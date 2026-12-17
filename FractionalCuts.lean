@@ -82,13 +82,13 @@ section CombinatorialCore
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
 omit [Fintype V] [DecidableEq V] in
-private lemma crossWeight_symm {x : V → V → ℝ} (hsym : ∀ u v, x u v = x v u)
+lemma crossWeight_symm {x : V → V → ℝ} (hsym : ∀ u v, x u v = x v u)
     (A B : Finset V) : crossWeight x A B = crossWeight x B A := by
   unfold crossWeight
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun v _ => Finset.sum_congr rfl fun u _ => hsym u v
 
-private lemma cutWeight_compl {x : V → V → ℝ} (hsym : ∀ u v, x u v = x v u)
+lemma cutWeight_compl {x : V → V → ℝ} (hsym : ∀ u v, x u v = x v u)
     (U : Finset V) : cutWeight x Uᶜ = cutWeight x U := by
   unfold cutWeight
   rw [compl_compl, crossWeight_symm hsym]
@@ -591,7 +591,7 @@ private lemma sum_le_cutWeight_of_forward {x : V → V → ℝ} (hx : SubtourFea
       rw [Finset.sum_product]
 
 omit [Fintype V] [DecidableEq V] in
-private lemma crossWeight_eq_sum_product (x : V → V → ℝ) (A B : Finset V) :
+lemma crossWeight_eq_sum_product (x : V → V → ℝ) (A B : Finset V) :
     crossWeight x A B = ∑ e ∈ A ×ˢ B, x e.1 e.2 := by
   unfold crossWeight
   exact (Finset.sum_product (s := A) (t := B) (f := fun e : V × V => x e.1 e.2)).symm

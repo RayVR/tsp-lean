@@ -67,7 +67,7 @@ def boundary (r : V) (p : PortPair) := insert r (p.1 ∪ p.2)
 noncomputable def state (r : V) (C : Finset V) (G : Graph) :=
   (ports C G, signature (boundary r (ports C G)) G)
 
-private theorem border (r : V) (C : Finset V) (G : Graph) :
+theorem border (r : V) (C : Finset V) (G : Graph) :
     ∀ e ∈ G, (e.1 ∈ C ∨ e.1 ∈ boundary r (ports C G)) ∧
       (e.2 ∈ C ∨ e.2 ∈ boundary r (ports C G)) := by
   intro e he
@@ -76,7 +76,7 @@ private theorem border (r : V) (C : Finset V) (G : Graph) :
   simp only [boundary,ports,mem_insert,mem_union,mem_sdiff]
   tauto
 
-private theorem exterior (r : V) (C : Finset V) (hs : separate G H) :
+theorem exterior (r : V) (C : Finset V) (hs : separate G H) :
     ∀ e ∈ H, (e.1 ∉ C ∨ e.1 ∈ boundary r (ports C G)) ∧
       (e.2 ∉ C ∨ e.2 ∈ boundary r (ports C G)) := by
   intro e he

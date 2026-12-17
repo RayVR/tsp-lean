@@ -1,4 +1,4 @@
-import ExactSolver
+import CleanSolver
 
 namespace TourDecomposition
 open Finset TreeBalance TSPRealTours SelectedCutTours
@@ -136,12 +136,12 @@ theorem accepts_iff (T : BinTree V) (B : Finset V → Finset V) (k : ℕ) (q : V
     ⟨fun h => ⟨fun P hP => (h P hP).1,fun P hP => (h P hP).2⟩,
      fun ⟨hk,hg⟩ P hP => ⟨hk P hP,hg P hP⟩⟩
 
-/-- Invalid certificates give no tour. Accepted certificates start the solver. -/
+/-- Invalid certificates give no tour. A zero exception limit uses the initial tree. -/
 def solveChecked (T : BinTree V) (B : Finset V → Finset V) (k : ℕ) (q : V → V → ℚ) (r : V) :
     Option (List V) :=
   if h : accepts T B k q then
     let h' := (accepts_iff T B k q).mp h
-    some (optimize T h'.1 h'.2.1 B k q r)
+    some (if k = 0 then solve q r Clean.pass T else optimize T h'.1 h'.2.1 B k q r)
   else none
 
 theorem solveChecked_isSome (T : BinTree V) (B : Finset V → Finset V)
@@ -160,7 +160,15 @@ theorem solveChecked_sound {T : BinTree V} {B : Finset V → Finset V}
   · rename_i hac
     obtain ⟨hd,hu,hs,hk,hg⟩ := (accepts_iff _ _ _ _).mp hac
     obtain rfl := Option.some.inj h
-    exact optimize_exact T hd hu B hk q r hs hg
+    split
+    · rename_i he
+      subst k
+      refine Clean.solve_clean_exact T hd hu q r hs ?_
+      intro P hP u v x y hu hx hv hy
+      have hb : B P = ∅ := card_eq_zero.mp (Nat.eq_zero_of_le_zero (hk P hP))
+      exact hg P hP u v x y hu hx hv hy (by simp [hb]) (by simp [hb])
+        (by simp [hb]) (by simp [hb])
+    · exact optimize_exact T hd hu B hk q r hs hg
   · contradiction
 
 #print axioms solveChecked
