@@ -95,5 +95,6 @@ roots = [
   "CoverSquares",
   "PackingDual", "BlossomSquares", "TourCostSize",
   "StandardSA", "StarCeiling", "CutSearch",
+  "SALifting", "SAEquivalence", "PrismMachine", "PrismAlgorithm", "PrismRecovery",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
