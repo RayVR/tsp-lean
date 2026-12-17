@@ -23,6 +23,17 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import DirectedSplit
+import DirectedOrder
+import DirectedCharge
+import DirectedParity
+import OrderedTour
+import NearestSigns
+import ParityTours
+import SupportPrice
+import TripleGraphic
+import VariableDegree
+import LinearParity
 import OrderDegree
 import StepScope
 import StepAllowed

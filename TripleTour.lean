@@ -141,10 +141,10 @@ private theorem unit_first {A : V → V → Prop} {u : V} {x : City V}
   rcases x with ⟨v, j⟩
   fin_cases j <;> simp [unit, internal, directed, middle, first, last] at h hne ⊢ <;> aesop
 
-private def bad (A : V → V → Prop) (σ : Equiv.Perm (City V)) : Finset (City V) :=
+def bad (A : V → V → Prop) (σ : Equiv.Perm (City V)) : Finset (City V) :=
   univ.filter fun x ↦ cost A x (σ x) = 2
 
-private def dirty (A : V → V → Prop) (σ : Equiv.Perm (City V)) : Finset V :=
+def dirty (A : V → V → Prop) (σ : Equiv.Perm (City V)) : Finset V :=
   (bad A σ).image Prod.fst ∪ (bad A σ).image (fun x ↦ (σ x).1)
 
 private def extracted (A : V → V → Prop) (σ : Equiv.Perm (City V)) (u v : V) : Prop :=
@@ -400,6 +400,38 @@ private theorem no_clean_reverse
   have hout : first w ∉ S := by simp [S, first, hwu, hwv]
   simp [s, hin, hout] at h
 
+/-- The same permutation gives tour prices and local errors. -/
+theorem tour_support (A : V → V → Prop) (hloop : ∀ u, ¬ A u u)
+    (hcard : 3 ≤ Fintype.card V) {a : City V} {l : List (City V)}
+    (ht : IsTour a l) :
+    ∃ (σ : Equiv.Perm (City V)) (R : V → V → Prop),
+      (∀ c, pathCost c a l a = ∑ x, c x (σ x)) ∧
+      (∀ x, x ≠ σ x) ∧
+      (∀ u v, R u v → A u v) ∧
+      (∀ u ∉ dirty A σ, ∃! v, R u v) ∧
+      (∀ v ∉ dirty A σ, ∃! u, R u v) ∧
+      (∀ u ∉ dirty A σ, ∀ v ∉ dirty A σ, R u v → ¬ R v u) := by
+  obtain ⟨σ, harcs, hconn, _⟩ := exists_perm_of_isTour a l ht
+  have harcset : (arcs a l a).toFinset =
+      univ.image (fun x : City V ↦ (x, σ x)) := by
+    ext e
+    rcases e with ⟨x, y⟩
+    simp only [List.mem_toFinset, harcs, mem_image, mem_univ, true_and,
+      Prod.mk.injEq, exists_eq_left]
+  refine ⟨σ,extracted A σ,?_,fun x => (no_fixed hconn x (other x) (other_ne _)).symm,
+    fun _ _ h => extracted_subgraph h,fun _ hu => clean_outgoing hconn hu,
+    fun _ hv => clean_incoming hconn hv,
+    fun _ hu _ hv huv => no_clean_reverse hloop hconn hcard hu hv huv⟩
+  intro c
+  calc
+    pathCost c a l a = ∑ e ∈ (arcs a l a).toFinset, c e.1 e.2 :=
+      (sum_arcs_eq_pathCost c a l ht).symm
+    _ = ∑ e ∈ univ.image (fun x : City V ↦ (x, σ x)), c e.1 e.2 := by rw [harcset]
+    _ = ∑ x, c x (σ x) := by
+      rw [Finset.sum_image]
+      intro x _ y _ hxy
+      exact congrArg Prod.fst hxy
+
 /-- A triple-city tour gives a directed cycle relation on the clean vertices. -/
 theorem tour_reduction (A : V → V → Prop) (hloop : ∀ u, ¬ A u u)
     (hcard : 3 ≤ Fintype.card V) {a : City V} {l : List (City V)}
@@ -411,26 +443,10 @@ theorem tour_reduction (A : V → V → Prop) (hloop : ∀ u, ¬ A u u)
       (∀ u ∉ D, ∃! v, R u v) ∧
       (∀ v ∉ D, ∃! u, R u v) ∧
       (∀ u ∉ D, ∀ v ∉ D, R u v → ¬ R v u) := by
-  obtain ⟨σ, harcs, hconn, _⟩ := exists_perm_of_isTour a l ht
-  have harcset : (arcs a l a).toFinset =
-      univ.image (fun x : City V ↦ (x, σ x)) := by
-    ext e
-    rcases e with ⟨x, y⟩
-    simp only [List.mem_toFinset, harcs, mem_image, mem_univ, true_and,
-      Prod.mk.injEq, exists_eq_left]
-  have hpath : pathCost (cost A) a l a = ∑ x, cost A x (σ x) := by
-    calc
-      pathCost (cost A) a l a = ∑ e ∈ (arcs a l a).toFinset, cost A e.1 e.2 :=
-        (sum_arcs_eq_pathCost (cost A) a l ht).symm
-      _ = ∑ e ∈ univ.image (fun x : City V ↦ (x, σ x)), cost A e.1 e.2 := by
-        rw [harcset]
-      _ = ∑ x, cost A x (σ x) := by
-        rw [Finset.sum_image]
-        intro x _ y _ hxy
-        exact congrArg Prod.fst hxy
+  obtain ⟨σ,R,hpath,hfix,hreg⟩ := tour_support A hloop hcard ht
   have hcost (x : City V) :
       cost A x (σ x) = 1 + if x ∈ bad A σ then 1 else 0 := by
-    have hne : x ≠ σ x := (no_fixed hconn x (other x) (other_ne _)).symm
+    have hne : x ≠ σ x := hfix x
     by_cases hu : unit A x (σ x)
     · simp [cost, bad, hne, hu]
     · simp [cost, bad, hne, hu]
@@ -458,14 +474,10 @@ theorem tour_reduction (A : V → V → Prop) (hloop : ∀ u, ¬ A u u)
       _ ≤ (bad A σ).card + (bad A σ).card :=
         Nat.add_le_add Finset.card_image_le Finset.card_image_le
       _ = 2 * (bad A σ).card := by omega
-  refine ⟨dirty A σ, extracted A σ, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [hpath_bad]
-    norm_num
-    exact_mod_cast hdirty
-  · exact fun _ _ h ↦ extracted_subgraph h
-  · exact fun _ hu ↦ clean_outgoing hconn hu
-  · exact fun _ hv ↦ clean_incoming hconn hv
-  · exact fun _ hu _ hv huv ↦ no_clean_reverse hloop hconn hcard hu hv huv
+  refine ⟨dirty A σ,R,?_,hreg⟩
+  rw [hpath_bad]
+  norm_num
+  exact_mod_cast hdirty
 
 #print axioms tour_reduction
 

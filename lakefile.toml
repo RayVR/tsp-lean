@@ -157,5 +157,7 @@ roots = [
   "GuardPaths", "ArcNeighbors", "DirtyRows", "CellDirection", "VariableOrder",
   "StepScope", "StepAllowed", "KeyBounds", "StepNext",
   "OrderDegree",
+  "NearestSigns", "ParityTours", "SupportPrice", "TripleGraphic", "VariableDegree", "LinearParity",
+  "DirectedSplit", "DirectedOrder", "DirectedCharge", "DirectedParity", "OrderedTour",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

@@ -20,7 +20,7 @@ def CleanBlock (D : Finset (Node n)) (v : Block n) : Prop :=
 def CleanRow (P : Ports n) (b : Eqn n → Bool) (D : Finset (Node n)) (i : Eqn n) : Prop :=
   (∀ q, clause (i,q) ∉ D) ∧ (∀ q w, Attach P b w (i,q) → CleanBlock D w.1)
 
-private def blockRows (P : Ports n) : Block n → Finset (Eqn n)
+def blockRows (P : Ports n) : Block n → Finset (Eqn n)
   | .inl v => univ.image fun a : Fin 16 => (a, (P (v.1,a)).symm v.2)
   | .inr (i,_) => {i}
 
@@ -30,14 +30,14 @@ private theorem blockRows_card_le (P : Ports n) (v : Block n) :
   · exact card_image_le.trans (by simp)
   · simp [blockRows]
 
-private def nodeRows (P : Ports n) : Node n → Finset (Eqn n)
+def nodeRows (P : Ports n) : Node n → Finset (Eqn n)
   | terminal v _ => blockRows P v
   | guardNode v _ => blockRows P v
   | left (v,_) => blockRows P v
   | right (v,_) => blockRows P v
   | clause (i,_) => {i}
 
-private theorem nodeRows_card_le (P : Ports n) (x : Node n) :
+theorem nodeRows_card_le (P : Ports n) (x : Node n) :
     (nodeRows P x).card ≤ 16 := by
   cases x with
   | clause q => simp [nodeRows]
@@ -55,8 +55,9 @@ private theorem mem_blockRows_of_attach (P : Ports n) (b : Eqn n → Bool)
 
 /-- Each dirty vertex occurs in at most sixteen equations. -/
 theorem dirty_rows (P : Ports n) (b : Eqn n → Bool) (D : Finset (Node n)) :
-    ∃ S : Finset (Eqn n), S.card ≤ 16*D.card ∧ ∀ i ∉ S, CleanRow P b D i := by
-  refine ⟨D.biUnion (nodeRows P), ?_, ?_⟩
+    (D.biUnion (nodeRows P)).card ≤ 16*D.card ∧
+      ∀ i ∉ D.biUnion (nodeRows P), CleanRow P b D i := by
+  constructor
   · calc (D.biUnion (nodeRows P)).card
       _ ≤ ∑ x ∈ D, (nodeRows P x).card := card_biUnion_le
       _ ≤ ∑ _ ∈ D, 16 := sum_le_sum fun x _ => nodeRows_card_le P x

@@ -99,7 +99,7 @@ theorem clean_parity {i : Eqn n} (hc : CleanRow P b D i) :
 /-- A vertex with an incorrect arc affects at most sixteen parity equations. -/
 theorem violation_count :
     (univ.filter fun i => parity P (inputs (sense R)) i ≠ b i).card ≤ 16*D.card := by
-  obtain ⟨S,hs,hclean⟩ := dirty_rows P b D
+  obtain ⟨hs,hclean⟩ := dirty_rows P b D
   refine (card_le_card ?_).trans hs
   intro i h
   by_contra hn

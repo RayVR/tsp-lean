@@ -1,4 +1,4 @@
-import ExactOne
+import NearestSigns
 import XorKernel
 
 /-!
@@ -91,14 +91,17 @@ private theorem vanishes {P : Ports n} {b : Eqn n → Bool}
 /-- The same bounded-degree equations give an integral lower bound and a positive functional. -/
 theorem parity_gap [NeZero n] (hd : 3 ≤ d) (hsize : 2^65*(8*d) ≤ n) :
     ∃ (P : Ports n) (b : Eqn n → Bool) (μ : ((Var n → Bool) → ℝ) →ₗ[ℝ] ℝ),
-      (∀ x, n ≤ (univ.filter fun i => parity P x i ≠ b i).card) ∧ μ 1 = 1 ∧
+      n ≤ (univ.filter fun i => b i = true).card ∧
+      (∀ x, (univ.filter fun i => b i = true).card ≤
+        (univ.filter fun i => parity P x i ≠ b i).card) ∧ μ 1 = 1 ∧
       (∀ f ∈ degreeSpace d, 0 ≤ μ (f^2)) ∧
       ∀ (i : Eqn n) (f : (Var n → Bool) → ℝ), f ∈ degreeSpace d →
         (∀ x, f x = 0 ∨ f x = 1) → (∀ x, parity P x i = b i → f x = 0) → μ f = 0 := by
   obtain ⟨P,hP⟩ := expand hsize
   obtain ⟨b,hb⟩ := distant_signs (NeZero.pos n) (by simp [Eqn,Fintype.card_prod])
     (by simp [Var,Fintype.card_prod]) (parity P)
-  refine ⟨P,b,functional d (row P) (fun i => spin (b i)),hb,functional_one _ _ _ hP,
+  obtain ⟨b,hweight,hmin⟩ := nearest_signs P b hb
+  refine ⟨P,b,functional d (row P) (fun i => spin (b i)),hweight,hmin,functional_one _ _ _ hP,
     functional_square_nonneg_of_expands hP (fun i => spin_sq _),?_⟩
   exact fun i _ hf h01 hz => vanishes hd hP i hf h01 hz
 
