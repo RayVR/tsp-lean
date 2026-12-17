@@ -5,33 +5,6 @@ open Finset
 
 variable {V : Type*} [LinearOrder V] [Fintype V]
 
-theorem findSome_some {f : α → Option β} {xs : List α} {y : β}
-    (h : xs.findSome? f = some y) : ∃ x ∈ xs, f x = some y := by
-  induction xs with
-  | nil => simp [List.findSome?] at h
-  | cons x xs ih =>
-      simp only [List.findSome?] at h
-      split at h
-      · rename_i y' heq
-        exact ⟨x,List.mem_cons_self,heq.trans h⟩
-      · obtain ⟨z,hz,heq⟩ := ih h
-        exact ⟨z,List.mem_cons_of_mem _ hz,heq⟩
-
-theorem findSome_isSome {f : α → Option β} {xs : List α}
-    (h : ∃ x ∈ xs, (f x).isSome = true) : (xs.findSome? f).isSome = true := by
-  induction xs with
-  | nil => simp at h
-  | cons x xs ih =>
-      obtain ⟨z,hz,hzsome⟩ := h
-      simp only [List.mem_cons] at hz
-      rcases hz with rfl|hz
-      · obtain ⟨y,hy⟩ := Option.isSome_iff_exists.mp hzsome
-        simp [List.findSome?,hy]
-      · simp only [List.findSome?]
-        split
-        · simp
-        · exact ih ⟨z,hz,hzsome⟩
-
 /-- A hitting set contains one vertex from each constraint. -/
 def Hits (D : Finset V) (F : Finset (Finset V)) : Prop :=
   ∀ Q ∈ F, ∃ v ∈ Q, v ∈ D
@@ -100,7 +73,7 @@ theorem search_sound {k : ℕ} {F : Finset (Finset V)} {D : Finset V}
           contradiction
         exact ⟨by simp,by simp [Hits,hF]⟩
       · rename_i Q qs he
-        obtain ⟨v,hv,hvsearch⟩ := findSome_some h
+        obtain ⟨_,v,_,_,hvsearch,_⟩ := List.findSome?_eq_some_iff.mp h
         obtain ⟨E,hE,hins⟩ := Option.map_eq_some_iff.mp hvsearch
         obtain rfl := hins
         have hspec := ih hE
@@ -142,7 +115,7 @@ theorem search_complete {k : ℕ} {F : Finset (Finset V)}
           exact ⟨w,hwR,mem_erase.mpr ⟨fun h => hvR (h ▸ hwR),hwD⟩⟩
         have hne' : ∀ R ∈ residual F v, R.Nonempty := fun R hR => hne R (mem_filter.mp hR).1
         have hrec := ih hne' hDcard hres
-        apply findSome_isSome
+        apply List.findSome?_isSome_iff.mpr
         refine ⟨v,?_,?_⟩
         · exact (Finset.mem_sort (· ≤ ·)).mpr hvQ
         · simpa using hrec

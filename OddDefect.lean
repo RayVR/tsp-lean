@@ -126,18 +126,15 @@ private theorem mass_le_loss_singleton
   rw [hcompl, hsum, add_assoc, add_comm (diag s u), sub_add_cancel, add_left_comm]
   exact le_add_of_nonneg_right (add_nonneg hvg hvg)
 
-/-- On an odd set `R`, the mass is less than or equal to the sum of vertex losses. -/
-theorem mass_le_sum_loss
+/-- Each step removes two vertices. The last set can have a different loss bound. -/
+theorem mass_le_sum_loss_from
     (h : Hypotheses mass vertGap diag horiz child ok)
-    (d : ℕ) (R : Finset I) (s : X) (hok : ok s d) (hcard : R.card = 2 * d + 1) :
+    (b : ℕ) (hbase : ∀ (s : X) (R : Finset I), ok s 0 → R.card = b →
+      mass s ≤ ∑ i ∈ R, loss vertGap diag horiz s R i)
+    (d : ℕ) (R : Finset I) (s : X) (hok : ok s d) (hcard : R.card = 2 * d + b) :
     mass s ≤ ∑ i ∈ R, loss vertGap diag horiz s R i := by
   induction d generalizing R s with
-  | zero =>
-    have hcard1 : R.card = 1 := by
-      simpa using hcard
-    rcases Finset.card_eq_one.mp hcard1 with ⟨u, rfl⟩
-    rw [Finset.sum_singleton]
-    exact mass_le_loss_singleton h hok u
+  | zero => exact hbase s R hok (by simpa using hcard)
   | succ d ih =>
     have hneR : R.Nonempty := Finset.card_pos.mp (by omega)
     rcases hneR with ⟨u, hu⟩
@@ -148,7 +145,7 @@ theorem mass_le_sum_loss
       set R' := (R.erase u).erase v
       have hne : v ≠ u := (Finset.mem_erase.mp hv).1
       have hc_ok : ok c d := h.child_ok s d hok u v hne
-      have hcard' : R'.card = 2 * d + 1 := by
+      have hcard' : R'.card = 2 * d + b := by
         rw [Finset.card_erase_of_mem hv, Finset.card_erase_of_mem hu, hcard]
         omega
       have hexpand :
@@ -197,6 +194,17 @@ theorem mass_le_sum_loss
       _ = ∑ i ∈ R, loss vertGap diag horiz s R i :=
           Finset.add_sum_erase R (fun i => loss vertGap diag horiz s R i) hu
 
+/-- On an odd set `R`, the mass is less than or equal to the sum of vertex losses. -/
+theorem mass_le_sum_loss
+    (h : Hypotheses mass vertGap diag horiz child ok)
+    (d : ℕ) (R : Finset I) (s : X) (hok : ok s d) (hcard : R.card = 2 * d + 1) :
+    mass s ≤ ∑ i ∈ R, loss vertGap diag horiz s R i := by
+  refine mass_le_sum_loss_from h 1 ?_ d R s hok hcard
+  intro c A hc ha
+  rcases Finset.card_eq_one.mp ha with ⟨u,rfl⟩
+  rw [Finset.sum_singleton]
+  exact mass_le_loss_singleton h hc u
+
 /-- On an odd index set, the mass is less than or equal to the sum of vertical gaps and diagonal weights. -/
 theorem mass_le_sum_univ
     (h : Hypotheses mass vertGap diag horiz child ok)
@@ -205,6 +213,7 @@ theorem mass_le_sum_univ
   have hmain := mass_le_sum_loss h d Finset.univ s hok (by simpa [Finset.card_univ] using hcard)
   simpa [loss_univ] using hmain
 
+#print axioms mass_le_sum_loss_from
 #print axioms mass_le_sum_loss
 #print axioms mass_le_sum_univ
 

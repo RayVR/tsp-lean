@@ -5,14 +5,13 @@ open TSPRealTours
 
 variable {V : Type*}
 
-/-- Rotation to any chosen anchor preserves the cycle objective, even for
-asymmetric cost. -/
+/-- A different anchor does not change the cycle cost. The cost can be asymmetric. -/
 theorem rotate_cost (c : V → V → ℝ) (a b : V) (p q : List V) :
     pathCost c a (p ++ b :: q) a = pathCost c b (q ++ a :: p) b := by
   rw [RobustTwoOptWitness.pathCost_split, RobustTwoOptWitness.pathCost_split]
   ring
 
-private theorem rotate_isTour (a b : V) (p q : List V)
+theorem rotate_isTour (a b : V) (p q : List V)
     (h : IsTour a (p ++ b :: q)) :
     IsTour b (q ++ a :: p) := by
   classical
@@ -71,7 +70,7 @@ private theorem interior_arc {a x y z : V} {l : List V}
     · obtain ⟨p,q,he⟩ := ih h
       exact ⟨a :: p,q,congrArg (List.cons a) he⟩
 
-/-- A strict 2-opt gain on two disjoint arcs improves the tour for any anchor. -/
+/-- A strict 2-opt gain on two disjoint arcs decreases the tour cost for each anchor. -/
 theorem improve_pair (c : V → V → ℝ) (hs : ∀ i j, c i j = c j i)
     {r a b x y : V} {l : List V} (ht : IsTour r l)
     (hab : (a,b) ∈ arcs r l r) (hxy : (x,y) ∈ arcs r l r)

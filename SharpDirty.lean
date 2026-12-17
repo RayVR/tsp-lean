@@ -280,16 +280,6 @@ theorem optTour_optimal (m : ℕ) :
   rw [optTour_cost]
   exact two_le_tourCost ht'
 
-private theorem rotate_isTour {α : Type*} (a b : α) (p q : List α)
-    (h : IsTour a (p ++ b :: q)) : IsTour b (q ++ a :: p) := by
-  have hd : (a :: (p ++ b :: q)).Nodup := List.nodup_cons.mpr ⟨h.2.1, h.1⟩
-  have hp : (a :: (p ++ b :: q)).Perm (b :: (q ++ a :: p)) := by
-    change ((a :: p) ++ (b :: q)).Perm ((b :: q) ++ (a :: p))
-    exact List.perm_append_comm
-  obtain ⟨hno, hl⟩ := List.nodup_cons.mp (hp.nodup_iff.mp hd)
-  refine ⟨hl, hno, fun v => ?_⟩
-  exact List.mem_cons.mp (hp.mem_iff.mp (List.mem_cons.mpr (h.2.2 v)))
-
 /-- Each anchor has a tour of cost `2`. -/
 theorem exists_cost_two_tour (m : ℕ) (r : V m) :
     ∃ l, IsTour r l ∧ pathCost cost r l r = 2 := by

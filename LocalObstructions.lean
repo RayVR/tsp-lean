@@ -8,7 +8,10 @@ variable {V : Type*} [LinearOrder V] [Fintype V]
 
 /-- All nonempty vertex sets with a maximum of five elements. -/
 def smallSets : Finset (Finset V) :=
-  (univ : Finset (Fin 5 → V)).image fun f => univ.image f
+  (Icc 1 5).disjiUnion (fun i => powersetCard i (univ : Finset V)) (by
+    intro i _ j _ hij
+    exact disjoint_left.mpr fun s hi hj =>
+      hij ((mem_powersetCard.mp hi).2.symm.trans (mem_powersetCard.mp hj).2))
 
 omit [Fintype V] in
 private theorem exists_map_range {A : Finset V} (hne : A.Nonempty)
@@ -35,39 +38,53 @@ private theorem exists_map_range {A : Finset V} (hne : A.Nonempty)
     rw [hij]
     exact congrArg Subtype.val (A.equivFin.symm_apply_apply ⟨x,hx⟩)
 
+omit [LinearOrder V] in
 theorem mem_smallSets (A : Finset V) :
     A ∈ smallSets (V := V) ↔ A.Nonempty ∧ A.card ≤ 5 := by
+  rw [smallSets,mem_disjiUnion]
   constructor
-  · intro hA
-    obtain ⟨f,_,rfl⟩ := Finset.mem_image.mp hA
-    constructor
-    · exact ⟨f 0,Finset.mem_image.mpr ⟨0,Finset.mem_univ _,rfl⟩⟩
-    · exact (Finset.card_image_le).trans (by simp)
+  · rintro ⟨i,hi,hA⟩
+    have h := mem_Icc.mp hi
+    rw [← (mem_powersetCard.mp hA).2] at h
+    exact ⟨card_pos.mp h.1,h.2⟩
   · rintro ⟨hne,hcard⟩
-    obtain ⟨f,hf⟩ := exists_map_range hne hcard
-    apply Finset.mem_image.mpr
-    exact ⟨f,Finset.mem_univ _,hf⟩
+    exact ⟨A.card,mem_Icc.mpr ⟨card_pos.mpr hne,hcard⟩,
+      mem_powersetCard.mpr ⟨subset_univ _,rfl⟩⟩
+
+omit [LinearOrder V] in
+theorem smallSets_card :
+    (smallSets (V := V)).card = ∑ i ∈ Icc 1 5, (Fintype.card V).choose i := by
+  simp only [smallSets,card_disjiUnion,card_powersetCard,card_univ]
 
 theorem smallSets_card_le :
     (smallSets (V := V)).card ≤ Fintype.card V ^ 5 := by
+  have hsub : smallSets (V := V) ⊆
+      (univ : Finset (Fin 5 → V)).image (fun f => univ.image f) := by
+    intro A hA
+    obtain ⟨hne,hcard⟩ := (mem_smallSets _).mp hA
+    obtain ⟨f,hf⟩ := exists_map_range hne hcard
+    exact mem_image.mpr ⟨f,mem_univ _,hf⟩
   calc
     (smallSets (V := V)).card ≤ (univ : Finset (Fin 5 → V)).card :=
-      Finset.card_image_le
+      (card_le_card hsub).trans card_image_le
     _ = Fintype.card V ^ 5 := by simp [Fintype.card_fun]
 
 /-- Keep each small set that does not satisfy the local predicate. -/
 def badSets (good : Finset V → Prop) [DecidablePred good] : Finset (Finset V) :=
   (smallSets (V := V)).filter fun A => ¬ good A
 
+omit [LinearOrder V] in
 theorem mem_badSets {good : Finset V → Prop} [DecidablePred good] (A : Finset V) :
     A ∈ badSets good ↔ A.Nonempty ∧ A.card ≤ 5 ∧ ¬ good A := by
   rw [badSets,Finset.mem_filter,mem_smallSets]
   tauto
 
+omit [LinearOrder V] in
 theorem badSets_nonempty {good : Finset V → Prop} [DecidablePred good]
     {A : Finset V} (hA : A ∈ badSets good) : A.Nonempty :=
   (mem_badSets A).mp hA |>.1
 
+omit [LinearOrder V] in
 theorem badSets_card_le_five {good : Finset V → Prop} [DecidablePred good]
     {A : Finset V} (hA : A ∈ badSets good) : A.card ≤ 5 :=
   (mem_badSets A).mp hA |>.2.1
@@ -122,6 +139,7 @@ theorem findDeletion_searchNodes_le (good : Finset V → Prop) [DecidablePred go
   searchNodes_le fun _ hA => badSets_card_le_five hA
 
 #print axioms mem_smallSets
+#print axioms smallSets_card
 #print axioms smallSets_card_le
 #print axioms hits_badSets_iff
 #print axioms findDeletion_sound
