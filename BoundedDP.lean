@@ -48,6 +48,18 @@ private theorem factor_eq (k n : ℕ) :
   change (2*k+2+1) * ((2*n)^34 * _) * _ = _
   ac_rfl
 
+theorem port_table_card (c : V → V → ℝ) (r : V) (s : BinTree V)
+    (a : V → ℕ) (H : ℕ) (D : ℕ → ℕ → Finset V) (L k : ℕ) (z : Finset V → V)
+    (hb : ∀ x, (namePairs a H D L (2*k) 2 x).card ≤ (2*k+2+1) *
+      ((2*Fintype.card V)^(8*2+1) * (24*(2*k+1))^(2*k+2) * (2*k+2).factorial)^2) :
+    (table c r (fun C => portFilter a H D L (2*k) 2 (z C)) s).card ≤
+      stateFactor k * (2*Fintype.card V)^34 := by
+  let A := fun C => portFilter a H D L (2*k) 2 (z C)
+  have he : A s.leaves ⊆ namePairs a H D L (2*k) 2 (z s.leaves) :=
+    portFilter_subset_namePairs _ _ _ _ _ _ _
+  refine (table_card c r A s (2*k+2) (fun _ h => namePairs_width _ _ _ _ _ _ _ (he h))).trans ?_
+  exact (Nat.mul_le_mul_right _ ((card_le_card he).trans (hb _))).trans (factor_eq k _).le
+
 /-- A single tree and its endpoint tests work for all cost tables with the
 specified clean exchanges. Each node uses at most `stateFactor k * (2*n)^34`
 entries. Each minimum at the root is a global minimum. -/
@@ -76,11 +88,8 @@ theorem bounded_exact (T : BinTree V) (hT : T.DisjointSubtrees) (hu : T.leaves =
   obtain ⟨t,hd,ht,hp⟩ := prefix_tree a (3*L) hi ha ⟨v⟩
   refine ⟨L,a,D,t,hn,hl,hD,hd,ht,?_⟩
   intro z hz A c r hs hg
-  have hM (s : BinTree V) : (table c r A s).card ≤ M := by
-    have he : A s.leaves ⊆ namePairs a (3*L) D L (2*k) 2 (z s.leaves) :=
-      portFilter_subset_namePairs _ _ _ _ _ _ _
-    refine (table_card c r A s (2*k+2) (fun _ h => namePairs_width _ _ _ _ _ _ _ (he h))).trans ?_
-    exact (Nat.mul_le_mul_right _ ((card_le_card he).trans (hb _))).trans (factor_eq k n).le
+  have hM (s : BinTree V) : (table c r A s).card ≤ M :=
+    port_table_card c r s a (3*L) D L k z hb
   refine ⟨hM,?_,?_⟩
   · simpa only [ht,card_univ] using trials_bound c r A M hM t hd
   obtain ⟨l,hl',ho,hpass⟩ := hop c r hs hg

@@ -77,7 +77,7 @@ theorem address_hierarchy {F : Finset (Finset V)} {P : Finset V} {h : ℕ}
   exact ⟨BinTree.code_injective hd hf, fun _ hx => BinTree.code_lt hf hx,
     fun _ he _ hz => hp _ (BinTree.prefixCell_mem_subtrees hd hf he hz)⟩
 
-private theorem compatible_sets (S : SplitSystem V) (P : Finset V) (hP : P ∈ S.sides)
+theorem compatible_sets (S : SplitSystem V) (P : Finset V) (hP : P ∈ S.sides)
     (Q : Finset V) (hQ : Q ∈ S.sides) (a b x y : V)
     (ha : decide (a ∈ P) = false) (hx : decide (x ∈ P) = false)
     (hb : decide (b ∈ P) = true) (hy : decide (y ∈ P) = true) :

@@ -38,5 +38,12 @@ roots = [
   "OddConditioning", "PrismUpper", "LiteralLifting", "LiftedSubtour", "PrismSigned",
   "PathSubtour", "PathParity", "ForestMoments",
   "PrismScale", "PrismExchange", "PrismForest",
+  "EndpointMass", "FreeEndpoints", "BoundaryRank", "PrismValid", "PrismPaths",
+  "SolverBounds",
+  "PrismResidual",
+  "SubtourMoments",
+  "PrismWeights", "PrismCounts",
+  "PrismMoments",
+  "BoundaryGlue",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
