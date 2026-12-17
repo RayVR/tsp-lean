@@ -23,5 +23,6 @@ roots = [
   "KalmansonSeparation", "GaugeUltrametricCut", "TourArcs", "WeakHierarchy",
   "FractionalCuts", "CombGap",
   "TreeBalance", "TreeAddresses",
+  "TreeOrder", "TourPermutation", "PrismPoint", "PrismTour",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
