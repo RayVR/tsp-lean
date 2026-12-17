@@ -144,5 +144,6 @@ roots = [
   "BalancedGap", "DirectedNPlus", "DirectedLimits", "SymmetricLayers",
   "DirectedWalk", "DirectedExpansion", "CutFilter", "DirectedLeakage", "CoverBound", "ProjectionCharge", "ConditionalAT",
   "FilterStep", "ShiftPositive", "ShiftMass", "CountFilter", "CountDescent", "ProjectedOrder",
+  "CloneOrder", "DirectedSequence",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
