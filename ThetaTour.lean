@@ -490,20 +490,16 @@ theorem not_two_zero_of_witness (h : ℕ) (lane : V → Fin 3) (pos : V → ℕ)
 omit [Fintype V] [DecidableEq V] in
 /-- The counts of two different intervals cannot be zero at the same time. -/
 theorem not_two_zero (h : ℕ) (lane : V → Fin 3) (pos : V → ℕ)
-    (hcover : ∀ i : Fin 3, ∀ x, x ≤ h → ∃ u, lane u = i ∧ pos u = x)
+    (hcover : ∀ i : Fin 3, ∀ x, 0 < x → x < h → ∃ u, lane u = i ∧ pos u = x)
     {r : V} {l : List V} (ht : IsTour r l) (i : Fin 3) {x y : Fin h}
     (hxy : x.val < y.val) :
     ¬(usage h lane pos i x r l r = 0 ∧ usage h lane pos i y r l r = 0) := by
-  obtain ⟨vin, hlin, hpin⟩ := hcover i (x.val + 1) (by omega)
-  obtain ⟨vout, hlout, hpout⟩ := hcover i 0 (by omega)
-  have hsin : segment lane pos i x.val y.val vin = true := by
-    simp [segment, hlin, hpin]
-    omega
-  have hsout : segment lane pos i x.val y.val vout = false := by
-    simp [segment, hlout, hpout]
+  obtain ⟨vin, hlin, hpin⟩ := hcover i (x.val + 1) (by omega) (by omega)
+  obtain ⟨j, hj⟩ := exists_ne i
+  obtain ⟨vout, hlout, _⟩ := hcover j (x.val + 1) (by omega) (by omega)
   apply not_two_zero_of_witness h lane pos ht i hxy vin vout
   · exact ⟨hlin, by omega⟩
-  · simp [hlout, hpout]
+  · exact fun hu => hj (hlout.symm.trans hu.1)
 
 private theorem sum_except (h : ℕ) (z : Fin h) :
     (∑ x : Fin h, if x = z then 0 else 2) = 2 * (h - 1) := by
@@ -700,7 +696,7 @@ omit [Fintype V] [DecidableEq V] in
 /-- All Hamiltonian tours have a minimum cost of `4 * h - 2`. -/
 theorem tour_lower (h : ℕ) (lane : V → Fin 3) (pos : V → ℕ)
     (hpos : ∀ u, pos u ≤ h)
-    (hcover : ∀ i : Fin 3, ∀ x, x ≤ h → ∃ u, lane u = i ∧ pos u = x)
+    (hcover : ∀ i : Fin 3, ∀ x, 0 < x → x < h → ∃ u, lane u = i ∧ pos u = x)
     (hh : 2 ≤ h) {r : V} {l : List V} (ht : IsTour r l) :
     (4 * h - 2 : ℕ) ≤ pathCost (ThetaMetric.dist h lane pos) r l r := by
   let base : Fin h := ⟨0, by omega⟩

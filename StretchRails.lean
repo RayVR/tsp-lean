@@ -243,7 +243,8 @@ private structure State (V₀ : Type u) [Fintype V₀] [DecidableEq V₀]
     objective (ThetaMetric.dist h lane₀ pos₀) (fun u v => m₀ {(u,v)})
   graphObjective_eq : objective (graphDist h lane pos) (fun u v => M {(u,v)}) =
     objective (graphDist h lane₀ pos₀) (fun u v => m₀ {(u,v)})
-  boundaryCount_eq : boundaryCount h pos = boundaryCount h pos₀
+  boundary_eq : ∀ q : ℕ → Prop, ∀ [DecidablePred q], (∀ j, 0 < j → j < h → ¬q j) →
+    (univ.filter fun v => q (pos v)).card = (univ.filter fun v => q (pos₀ v)).card
   interiorUnique : (∀ v, pos₀ v = 0 ∨ pos₀ v = h) → InteriorUnique h lane pos
   frontier : (∀ v, pos₀ v = 0 ∨ pos₀ v = h) →
     ∀ v, 0 < pos v → z (lane v) < pos v → pos v = h
@@ -411,7 +412,7 @@ private noncomputable def State.step
     covered := ?_
     objective_eq := ?_
     graphObjective_eq := ?_
-    boundaryCount_eq := ?_
+    boundary_eq := ?_
     interiorUnique := ?_
     frontier := ?_
     laneTwoBoundary := ?_
@@ -459,20 +460,10 @@ private noncomputable def State.step
     · exact s.graphObjective_eq
     · exact hvalue
     · exact hvalueRev
-  · let emb : s.W ↪ Option s.W :=
-      ⟨some,fun _ _ h => Option.some.inj h⟩
-    have heq :
-        (univ.filter fun v : Option s.W => pos' v = 0 ∨ pos' v = h) =
-          ((univ.filter fun v : s.W => s.pos v = 0 ∨ s.pos v = h).map emb) := by
-      ext v
-      cases v with
-      | none =>
-          have hne : s.z i + 1 ≠ h := by omega
-          simp [pos',addPos,hne]
-      | some v => simp [pos',addPos,emb]
-    unfold boundaryCount
-    rw [heq,card_map]
-    exact s.boundaryCount_eq
+  · intro q inst hq
+    refine Eq.trans ?_ (s.boundary_eq q hq)
+    simp only [card_filter,Fintype.sum_option,pos',addPos,hq _ (Nat.succ_pos _) hi,
+      ↓reduceIte,zero_add,add_zero]
   · intro hbase
     unfold InteriorUnique
     intro u v hu huint hlane hpos
@@ -632,7 +623,8 @@ theorem exists_stretched_core
         ∀ v, l v = 2 → p v = 0 ∨ p v = h) ∧
       Fintype.card W = Fintype.card V +
         (2 + if third then 1 else 0) * (h - 1) ∧
-      (∀ t, SubtourSquares.SubtourSOS t m → SubtourSquares.SubtourSOS t M) := by
+      (∀ t, SubtourSquares.SubtourSOS t m → SubtourSquares.SubtourSOS t M) ∧
+      (univ.filter fun v => p v = h).card = (univ.filter fun v => pos v = h).card := by
   let s0 : State V h d sos lane pos m := {
     W := V
     fintypeW := inferInstance
@@ -658,7 +650,7 @@ theorem exists_stretched_core
       exact ⟨a i,(hend i).1,(hend i).2.2.1⟩
     objective_eq := rfl
     graphObjective_eq := rfl
-    boundaryCount_eq := rfl
+    boundary_eq := fun _ _ _ => rfl
     interiorUnique := fun hbase => by
       unfold InteriorUnique
       intro u v hu huint hlane huv
@@ -706,7 +698,8 @@ theorem exists_stretched_core
   refine ⟨s3.W,inferInstance,inferInstance,s3.lane,s3.pos,s3.M,s3.a,s3.b,
     s3.certified,?_,s3.b_data,s3.forced,s3.forcedRev,s3.bound,?_,
     s3.objective_eq,s3.graphObjective_eq,
-    s3.boundaryCount_eq,s3.interiorUnique,?_,?_,s3.squares⟩
+    s3.boundary_eq (fun j => j = 0 ∨ j = h) (by intros; omega),s3.interiorUnique,?_,?_,s3.squares,
+    s3.boundary_eq (fun j => j = h) (by intros; omega)⟩
   · intro i
     refine ⟨(s3.a_data i).1,?_⟩
     rw [(s3.a_data i).2]
@@ -767,7 +760,7 @@ theorem exists_stretched
     exact (hm.base.symm (b i) (a i)).trans (hforced i)
   obtain ⟨W,iW,dW,l,p,M,A,B,hM,_hA,_hB,_hforced,_hforcedRev,hp,hcover,
       hobj,hgraph,_hboundary,_hunique,
-      _hlaneTwo,hcard,_hsquares⟩ :=
+      _hlaneTwo,hcard,_hsquares,_hright⟩ :=
     exists_stretched_core (sos := false) true hh lane pos hpos a b hend hm
       (by simp) hforced hrev
   refine ⟨W,iW,dW,l,p,M,hM,hp,?_,hobj,hcard⟩
@@ -799,7 +792,7 @@ theorem exists_stretched_sos
       Fintype.card W = Fintype.card V + 3 * (h - 1) := by
   obtain ⟨W,iW,dW,l,p,M,A,B,hM,_hA,_hB,_hforcedOut,_hforcedRevOut,hp,
       hcover,hobj,hgraph,hboundary,hunique,
-      _hlaneTwo,hcard,_hsquares⟩ :=
+      _hlaneTwo,hcard,_hsquares,_hright⟩ :=
     exists_stretched_core (sos := true) true hh lane pos hpos a b hend hm
       (by simpa using hd) hforced hforcedRev
   have hbaseCount : boundaryCount h pos = Fintype.card V := by
@@ -837,7 +830,7 @@ theorem exists_stretched_two_sos
         objective (graphDist h lane pos) (fun u v => m {(u,v)}) ∧
       Fintype.card W = Fintype.card V + 2 * (h - 1) := by
   obtain ⟨W,iW,dW,l,p,M,A,B,hM,hA,hB,hforceOut,hforceRevOut,hp,hcover,
-      hobj,hgraph,hboundary,hunique,hlineTwo,hcard,_hsquares⟩ :=
+      hobj,hgraph,hboundary,hunique,hlineTwo,hcard,_hsquares,_hright⟩ :=
     exists_stretched_core (sos := true) false hh lane pos hpos a b hend hm
       (by simpa using hd) hforced hforcedRev
   have hbaseCount : boundaryCount h pos = Fintype.card V := by

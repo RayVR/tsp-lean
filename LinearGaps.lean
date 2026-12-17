@@ -27,7 +27,7 @@ theorem path (n d : ℕ) (hn : 44*d + 64 ≤ n) :
       3*((n:ℝ)-1) - (44*d+58) ≤ 2*b ∧ 2*b < 3*((n:ℝ)-1) := by
   let h := (n - (44*d+54))/2 + 1
   have hh : 3 ≤ h := by unfold h; omega
-  obtain ⟨W,iW,eW,l,p,M,s,t,hcard,hM,hsq,hp,hcover,hu,hend,hcount,hval⟩ :=
+  obtain ⟨W,iW,eW,l,p,M,s,t,hcard,hM,hsq,hp,hcover,hu,hend,hcount,_,hval⟩ :=
     signed_stretch n h d false hh (by simp; unfold h; omega)
   obtain ⟨hls,hps,hlt,hpt,hfix,htwo⟩ := hend rfl
   simp only [Bool.false_eq_true,↓reduceIte,add_zero] at hcount hval
@@ -53,7 +53,7 @@ theorem cycle (n d : ℕ) (hn : 44*d + 64 ≤ n) :
       4*(n:ℝ) - (44*d+62) ≤ 3*b ∧ 3*b < 4*(n:ℝ) := by
   let h := (n - (44*d+54))/3 + 1
   have hh : 3 ≤ h := by unfold h; omega
-  obtain ⟨W,iW,eW,l,p,M,_,_,hcard,hM,hsq,hp,hcover,hu,_,hcount,hval⟩ :=
+  obtain ⟨W,iW,eW,l,p,M,_,_,hcard,hM,hsq,hp,hcover,hu,_,hcount,_,hval⟩ :=
     signed_stretch n h d true hh (by simp; unfold h; omega)
   simp only [↓reduceIte,add_zero] at hcount hval
   obtain ⟨G,hg,hsa,hsos,hopt,hw⟩ := ThetaGap.graphic_of_signed n h d l p M hh hcard

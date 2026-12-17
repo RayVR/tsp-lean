@@ -72,36 +72,33 @@ private lemma added_chain (h : ℕ) (lane : V → Fin 3) (pos : V → ℕ) :
   · norm_num
 
 omit [Fintype V] in
+omit [DecidableEq V] in
+private lemma closing_edges (h : ℕ) {s t : V} (R : Aug V h → Aug V h → Prop)
+    (hadd : (added (V := V) h).Chain' R)
+    (hr : R (Sum.inl t) (Sum.inr (Fin.last h)))
+    (hl : R (Sum.inr 0) (Sum.inl s)) :
+    (Sum.inl t :: (added (V := V) h ++ [Sum.inl s])).Chain' R := by
+  change ([Sum.inl t] ++ added (V := V) h ++ [Sum.inl s]).Chain' _
+  rw [List.chain'_append]
+  refine ⟨?_, by simp, ?_⟩
+  · rw [List.chain'_append]
+    refine ⟨by simp, hadd, ?_⟩
+    simpa [added_head] using hr
+  · rw [List.getLast?_append,added_last]
+    simpa using hl
+
+omit [Fintype V] in
 private lemma closing_chain (h : ℕ) (lane : V → Fin 3) (pos : V → ℕ)
     {s t : V} (hs : pos s = 0) (ht : pos t = h) :
     (Sum.inl t :: (added (V := V) h ++ [Sum.inl s])).Chain'
       (fun u v => augCost h lane pos u v = 1) := by
-  change ([Sum.inl t] ++ added (V := V) h ++ [Sum.inl s]).Chain' _
-  rw [List.chain'_append]
-  refine ⟨?_, ?_, ?_⟩
-  · rw [List.chain'_append]
-    refine ⟨by simp, added_chain h lane pos, ?_⟩
-    intro x hx y hy
-    simp only [List.getLast?_singleton, Option.mem_def, Option.some.injEq] at hx
-    rw [added_head] at hy
-    simp only [Option.mem_def, Option.some.injEq] at hy
-    subst x
-    subst y
-    by_cases hlt : lane t = 2
+  refine closing_edges h _ (added_chain h lane pos) ?_ ?_
+  · by_cases hlt : lane t = 2
     · simp [augCost, StretchRails.graphDist, augLane, augPos, ThetaMetric.dist, ht, hlt]
     · simp [augCost, StretchRails.graphDist, augLane, augPos, ThetaMetric.dist, ht, hlt]
       right
       linarith
-  · simp
-  · intro x hx y hy
-    rw [List.getLast?_append] at hx
-    rw [added_last] at hx
-    simp only [List.getLast?_singleton, Option.some_or, Option.mem_def,
-      Option.some.injEq] at hx
-    simp only [List.head?_singleton, Option.mem_def, Option.some.injEq] at hy
-    subst x
-    subst y
-    by_cases hls : lane s = 2 <;>
+  · by_cases hls : lane s = 2 <;>
       simp [augCost, StretchRails.graphDist, augLane, augPos, ThetaMetric.dist, hs, hls]
 
 omit [Fintype V] in
@@ -113,19 +110,15 @@ private lemma closing_cost (h : ℕ) (lane : V → Fin 3) (pos : V → ℕ)
   ring
 
 omit [Fintype V] in
-private lemma pathCost_inl (h : ℕ) (lane : V → Fin 3) (pos : V → ℕ)
-    (c : V → V → ℝ)
-    (hc : ∀ u v, c u v = if u = v then 0 else max 1 (ThetaMetric.dist h lane pos u v))
+omit [DecidableEq V] in
+private lemma pathCost_inl {h : ℕ} (D : Aug V h → Aug V h → ℝ)
+    (c : V → V → ℝ) (hc : ∀ u v, D (.inl u) (.inl v) = c u v)
     (s t : V) (l : List V) :
-    pathCost (augCost h lane pos) (Sum.inl s) (l.map Sum.inl) (Sum.inl t) =
+    pathCost D (Sum.inl s) (l.map Sum.inl) (Sum.inl t) =
       pathCost c s l t := by
-  have hcost : ∀ u v, augCost h lane pos (Sum.inl u) (Sum.inl v) = c u v := by
-    intro u v
-    simp [augCost, StretchRails.graphDist, ThetaMetric.dist, augLane, augPos, hc]
   induction l generalizing s with
-  | nil => simp [pathCost, hcost]
-  | cons u us ih =>
-      simp [pathCost, ih, hcost]
+  | nil => simp [pathCost,hc]
+  | cons u us ih => simp [pathCost,ih,hc]
 
 omit [Fintype V] [DecidableEq V] in
 private lemma augmented_tour (h : ℕ) {s t : V} {l : List V}
@@ -174,8 +167,69 @@ private lemma augmented_cost (h : ℕ) (lane : V → Fin 3) (pos : V → ℕ)
   change pathCost (augCost h lane pos) (Sum.inl s)
       (l.map Sum.inl ++ Sum.inl t :: added (V := V) h) (Sum.inl s) = _
   rw [pathCost_append]
-  rw [pathCost_inl h lane pos c hc]
+  rw [pathCost_inl _ c (fun u v => by
+    simp [augCost, StretchRails.graphDist, ThetaMetric.dist, augLane, augPos, hc])]
   rw [closing_cost h lane pos hs ht]
+
+private lemma pathCost_diff {W : Type*} (D : W → W → ℝ) (f : W → ℝ)
+    (x z : W) (l : List W)
+    (hc : (x :: (l ++ [z])).Chain' fun u v => D u v = f u - f v) :
+    pathCost D x l z = f x - f z := by
+  induction l generalizing x with
+  | nil => simpa [pathCost] using hc
+  | cons y l ih =>
+    rw [List.cons_append, List.chain'_cons] at hc
+    rw [pathCost,hc.1,ih y hc.2]
+    ring
+
+omit [Fintype V] [DecidableEq V] in
+/-- The closing rail for the pseudometric has zero extra cost at each endpoint. -/
+private lemma pure_close (h : ℕ) (lane : V → Fin 3) (pos : V → ℕ)
+    {s t : V} (hs : pos s = 0) (ht : pos t = h) :
+    pathCost (ThetaMetric.dist h (augLane lane) (augPos pos))
+      (Sum.inl t) (added (V := V) h) (Sum.inl s) = h := by
+  let D := ThetaMetric.dist h (augLane lane) (augPos (h := h) pos)
+  let f : Aug V h → ℝ := fun v => augPos pos v
+  suffices hc : (Sum.inl t :: (added (V := V) h ++ [Sum.inl s])).Chain'
+      (fun u v => D u v = f u - f v) by
+    simpa [D,f,augPos,hs,ht] using pathCost_diff D f (Sum.inl t) (Sum.inl s) (added h) hc
+  refine closing_edges h _ ?_ ?_ ?_
+  · rw [added,List.chain'_map,List.chain'_reverse,List.finRange,List.chain'_ofFn]
+    intro i hi
+    simp [D,f,augLane,augPos,ThetaMetric.dist,Nat.dist,Function.flip_def]
+  · by_cases he : lane t = 2
+    · simp [D,f,augLane,augPos,ThetaMetric.dist,he,ht]
+    simp [D,f,augLane,augPos,ThetaMetric.dist,he,ht]
+    rw [min_eq_right (by linarith)]; ring
+  · by_cases he : lane s = 2 <;>
+      simp [D,f,augLane,augPos,ThetaMetric.dist,hs,he]
+
+omit [Fintype V] [DecidableEq V] in
+/-- On two rails, a path from one end to the other costs `3*h-2` or more. -/
+theorem pure_lower (h : ℕ) (lane : V → Fin 3) (pos : V → ℕ)
+    (hpos : ∀ v, pos v ≤ h)
+    (hcover : ∀ i : Fin 3, i ≠ 2 → ∀ j, 0 < j → j < h → ∃ v, lane v = i ∧ pos v = j)
+    (hh : 3 ≤ h) {s t : V} {l : List V} (hs : pos s = 0) (ht : pos t = h)
+    (hnodup : (s :: (l ++ [t])).Nodup)
+    (hexhaust : ∀ v, v ∈ s :: (l ++ [t])) :
+    3 * (h : ℝ) - 2 ≤ pathCost (ThetaMetric.dist h lane pos) s l t := by
+  have hp : ∀ v : Aug V h, augPos pos v ≤ h := by
+    rintro (v|j)
+    · exact hpos v
+    exact Nat.le_of_lt_succ j.2
+  have hc : ∀ i : Fin 3, ∀ j, 0 < j → j < h →
+      ∃ u : Aug V h, augLane lane u = i ∧ augPos pos u = j := by
+    intro i j hj hk
+    by_cases hi : i = 2
+    · exact ⟨.inr ⟨j,by omega⟩,hi.symm,rfl⟩
+    obtain ⟨v,hv,hp⟩ := hcover i hi j hj hk
+    exact ⟨.inl v,hv,hp⟩
+  have hb := ThetaTour.tour_lower h _ _ hp hc (by omega) (augmented_tour h hnodup hexhaust)
+  simp only [List.map_append,List.map_singleton,List.append_assoc,List.singleton_append] at hb
+  rw [pathCost_append,pathCost_inl _ (ThetaMetric.dist h lane pos) (fun _ _ => rfl),
+    pure_close h lane pos hs ht,Nat.cast_sub (by omega : 2 ≤ 4*h)] at hb
+  push_cast at hb
+  linarith
 
 private lemma fin_boundary_card (h : ℕ) (hh : 3 ≤ h) :
     ({x : Fin (h + 1) | x.1 = 0 ∨ x.1 = h} : Finset _).card = 2 := by
@@ -256,6 +310,7 @@ theorem path_lower (h : ℕ) (lane : V → Fin 3) (pos : V → ℕ)
   push_cast at hlower
   linarith
 
+#print axioms pure_lower
 #print axioms path_lower
 
 end ThetaPath

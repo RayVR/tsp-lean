@@ -102,8 +102,9 @@ theorem objective_comap (e : V ≃ W) (c x : W → W → ℝ) :
       exact e.sum_comp (fun b => c (e u) b * x (e u) b)
     _ = _ := e.sum_comp (fun a => ∑ b : W, c a b * x a b)
 
+omit [LinearOrder V] in
 /-- A vertex-potential shift adds two times the total potential to each feasible objective. -/
-theorem objective_gauge {c d x : V → V → ℝ} (hx : SubtourFeasible x)
+theorem objective_gauge [DecidableEq V] {c d x : V → V → ℝ} (hx : SubtourFeasible x)
     (p : V → ℝ) (hcost : ∀ u v, u ≠ v → c u v = d u v + p u + p v) :
     StandardSA.objective c x = StandardSA.objective d x + 2 * ∑ u, p u := by
   have hreplace : StandardSA.objective c x =

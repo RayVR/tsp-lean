@@ -21,6 +21,7 @@ theorem signed_base (d h a : ℕ) (hh : 3 ≤ h) (ha : 44*d + 54 ≤ a) :
       Signed d M ∧
       (∀ r : ℕ, 4*(97*r+22)^2+5*(97*r+22) ≤ d → SubtourSquares.SubtourSOS r M) ∧
       (∀ i, M {(s i,t i)} = 1) ∧
+      (univ.filter fun v => p v = h).card = 22*d+27 ∧
       objective (graphDist h l p) (fun u v => M {(u,v)}) =
         (a : ℝ) + 3 * ((h-1 : ℕ) : ℝ) := by
   induction a, ha using Nat.le_induction with
@@ -43,12 +44,15 @@ theorem signed_base (d h a : ℕ) (hh : 3 ≤ h) (ha : 44*d + 54 ≤ a) :
       omega
     rw [hcount] at hcost
     refine ⟨Bool × V,inferInstance,inferInstance,l,(fun u => if u.1 then h else 0),
-      s,t,M,hcount,?_,hends,hM,(fun _ h => chain_squares hτ ht hV le_rfl h hM),hforce,hcost⟩
-    intro u
-    dsimp only
-    split <;> simp
+      s,t,M,hcount,?_,hends,hM,(fun _ h => chain_squares hτ ht hV le_rfl h hM),hforce,?_,hcost⟩
+    · intro u
+      dsimp only
+      split <;> simp
+    · simp only [card_filter,Fintype.sum_prod_type,Fintype.sum_bool,Bool.false_eq_true,
+        ↓reduceIte,(show 0 ≠ h by omega),sum_const,card_univ,smul_eq_mul,hV,k]
+      omega
   | succ a ha ih =>
-    obtain ⟨V,iV,eV,l,p,s,t,M,hcard,hbase,hends,hM,hsq,hforce,hcost⟩ := ih
+    obtain ⟨V,iV,eV,l,p,s,t,M,hcard,hbase,hends,hM,hsq,hforce,hendcount,hcost⟩ := ih
     let L : Option V → Fin 3 := fun u => u.elim 2 l
     let P : Option V → ℕ := fun u => u.elim 0 p
     let S := fun i => if i = 2 then none else some (s i)
@@ -64,7 +68,7 @@ theorem signed_base (d h a : ℕ) (hh : 3 ≤ h) (ha : 44*d + 54 ≤ a) :
       exact SubdivideSOS.subtourSOS_moment (hsq r hr) hne
         (SubdivideSOS.fixed_of_one (hsq r hr) (hforce 2))
     refine ⟨Option V,inferInstance,inferInstance,L,P,S,(fun i => some (t i)),N,
-      by simp [hcard],?_,?_,hN,hsqN,?_,?_⟩
+      by simp [hcard],?_,?_,hN,hsqN,?_,?_,?_⟩
     · rintro (_|x)
       · exact Or.inl rfl
       exact hbase x
@@ -83,6 +87,9 @@ theorem signed_base (d h a : ℕ) (hh : 3 ≤ h) (ha : 44*d + 54 ≤ a) :
       have hn' : s i ≠ t 2 := fun e =>
         hi ((hends i).1.symm.trans ((congrArg l e).trans (hends 2).2.1))
       simp [S,hi,SubdivideSA.matrix,hn,hn',hforce]
+    · refine Eq.trans ?_ hendcount
+      simp only [card_filter,Fintype.sum_option,P,Option.elim,(show 0 ≠ h by omega),
+        ↓reduceIte,zero_add,add_zero]
     · rw [hmat]
       have hrev := (hM.base.symm (t 2) (s 2)).trans (hforce 2)
       refine (objective_matrix (δ := 1) hne (graphDist h l p) (graphDist h L P)

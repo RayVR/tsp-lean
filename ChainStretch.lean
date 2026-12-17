@@ -21,15 +21,16 @@ theorem signed_stretch (n h d : ℕ) (third : Bool) (hh : 3 ≤ h)
       (third = false → l s = 2 ∧ p s = 0 ∧ l t = 2 ∧ p t = h ∧ M {(s,t)} = 1 ∧
         ∀ v, l v = 2 → p v = 0 ∨ p v = h) ∧
       n = boundaryCount h p + (2 + if third then 1 else 0) * (h-1) ∧
+      (Finset.univ.filter fun v => p v = h).card = 22*d+27 ∧
       objective (graphDist h l p) (fun u v => M {(u,v)}) =
         (Fintype.card W : ℝ) + (if third then 0 else (h:ℝ)-1) := by
   let a := n - (2 + if third then 1 else 0) * (h-1)
   have ha : 44*d + 54 ≤ a := by unfold a; omega
-  obtain ⟨V,iV,eV,l,p,s,t,M,hV,hp,hend,hM,hsq,hf,hcost⟩ := signed_base d h a hh ha
+  obtain ⟨V,iV,eV,l,p,s,t,M,hV,hp,hend,hM,hsq,hf,hendcount,hcost⟩ := signed_base d h a hh ha
   have hbound (v) : p v ≤ h := by rcases hp v with e|e <;> omega
   have hr (i) : M {(t i,s i)} = 1 := (hM.base.symm _ _).trans (hf i)
   obtain ⟨W,iW,eW,L,P,N,S,T,hN,hS,hT,hF,_,hP,hcov,hobj,hgraph,hbd,hu,hl,hcard,
-      hkeep⟩ :=
+      hkeep,hright⟩ :=
     exists_stretched_core (sos := false) third (by omega : 2 ≤ h) l p hbound s t hend
       hM (by simp) hf hr
   have hw : Fintype.card W = n := by
@@ -37,7 +38,7 @@ theorem signed_stretch (n h d : ℕ) (third : Bool) (hh : 3 ≤ h)
     unfold a
     omega
   have hb : boundaryCount h p = a := by simp [boundaryCount,hp,hV]
-  refine ⟨W,iW,eW,L,P,N,S 2,T 2,hw,hN,(fun r hb => hkeep r (hsq r hb)),hP,hcov,hu hp,?_,?_,?_⟩
+  refine ⟨W,iW,eW,L,P,N,S 2,T 2,hw,hN,(fun r hb => hkeep r (hsq r hb)),hP,hcov,hu hp,?_,?_,hright.trans hendcount,?_⟩
   · intro e
     refine ⟨(hS 2).1,?_,(hT 2).1,(hT 2).2,hF 2,hl e hp⟩
     simpa only [e,↓reduceIte,Bool.false_eq_true] using (hS 2).2

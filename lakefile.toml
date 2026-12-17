@@ -122,5 +122,7 @@ roots = [
   "SwapVariance", "ChainVariance", "ChainSwaps", "ChainTransport",
   "ChainExpansion", "ChainSplit", "ChainLarge", "ChainMinority",
   "ChainSmall", "ChainWeighted", "ChainSlack", "ChainSquares", "RoundRates",
+  "CappedLower", "CappedUpper", "CappedWitness", "RailRates", "CappedGap",
+  "SupportCharge", "CappedRails", "CappedCharge", "CappedMap", "CappedStructure",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
