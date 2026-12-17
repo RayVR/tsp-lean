@@ -71,10 +71,12 @@ theorem spacing (i : I) (a b : V) (hab : apart (B i) a b) :
 
 theorem certificate [Fintype V] [Fintype I] [Nontrivial I] :
     ∃ (S : (Σ i : I, Option ↥(B i)) → Finset V) (u : (Σ i : I, Option ↥(B i)) → ℝ),
-      OrientedBound S u (pathRest B (fun i => 1/(p i : ℝ)) z)
+      OrientedBound S u (blockResidual B (fun i => 1/(p i : ℝ)) (fun a b => |z a - z b|))
         (pathPrice B (fun i => 1/(p i : ℝ)) z) ∧ (∑ j, u j) = pathBase p := by
-  obtain ⟨S,u,ho,he⟩ := line_certificate h.pieces h.two_pieces h.nonempty h.columns
-    (fun i => by positivity) h.spacing
+  obtain ⟨S,u,ho,he⟩ := distance_certificate (d := fun a b => |z a - z b|)
+    (w := fun i => 1/(p i : ℝ)) h.pieces h.two_pieces h.nonempty h.columns
+    (fun a b => abs_sub_comm _ _) (fun a b c => abs_sub_le _ _ _)
+    (fun _ => line_four z _) (fun i => by positivity) h.spacing
   refine ⟨S,u,ho,he.trans (sum_congr rfl ?_)⟩
   intro i _
   rw [h.piece_count]
