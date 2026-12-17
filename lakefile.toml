@@ -143,5 +143,6 @@ roots = [
   "AmplificationPrice", "DirectedSOSLift", "LayerSystems", "LayerAmplification", "DirectedRound", "UniformLayers",
   "BalancedGap", "DirectedNPlus", "DirectedLimits", "SymmetricLayers",
   "DirectedWalk", "DirectedExpansion", "CutFilter", "DirectedLeakage", "CoverBound", "ProjectionCharge", "ConditionalAT",
+  "FilterStep", "ShiftPositive", "ShiftMass", "CountFilter", "CountDescent", "ProjectedOrder",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

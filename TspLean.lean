@@ -23,6 +23,12 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import FilterStep
+import ShiftPositive
+import ShiftMass
+import CountFilter
+import CountDescent
+import ProjectedOrder
 import DirectedWalk
 import DirectedExpansion
 import CutFilter
