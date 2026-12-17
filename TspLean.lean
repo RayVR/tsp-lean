@@ -23,6 +23,12 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import WireAnchors
+import AnchorForest
+import WireDegree
+import WireCorner
+import WireSlots
+import WirePacking
 import LayerDistance
 import SliceTrade
 import SliceSquares

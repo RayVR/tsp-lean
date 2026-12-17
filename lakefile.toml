@@ -147,5 +147,6 @@ roots = [
   "CloneOrder", "DirectedSequence",
   "SymmetricFamily", "SymmetricLimits",
   "LayerDistance", "SliceTrade", "SliceSquares", "DirectedSigned", "PackedLayers", "AnchoredCycles", "PadCycles", "PaddedLift",
+  "WireAnchors", "AnchorForest", "WireDegree", "WireCorner", "WireSlots", "WirePacking",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
