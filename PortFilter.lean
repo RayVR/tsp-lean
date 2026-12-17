@@ -33,7 +33,7 @@ theorem passesPorts_eq_true_iff {a : V → ℕ} {H : ℕ} {D : ℕ → ℕ → F
     passesPorts a H D L K b z p = true ↔ p ∈ portFilter a H D L K b z := by
   simp [passesPorts,mem_portFilter]
 
-/-- Bound all candidate sets that the charge test examines. -/
+/-- The candidate sets examined by the charge test have this limit. -/
 def chargeVisitBound (H K : ℕ) : ℕ := H * (H * (2^H * K))
 
 omit [Fintype V] in
@@ -48,6 +48,22 @@ theorem charge_candidates_bound (a : V → ℕ) (H : ℕ) (D : ℕ → ℕ → F
       exact Nat.mul_le_mul_right K (Nat.pow_le_pow_right (by omega) (by
         have := mem_range.mp hq
         omega))
+    _ = _ := by simp [chargeVisitBound]
+
+omit [Fintype V] [DecidableEq V] in
+theorem charge_list_visits_bound (a : V → ℕ) (H : ℕ) (D : ℕ → ℕ → Finset V)
+    {K : ℕ} (hK : ∀ d j, (D d j).card ≤ K) (z : V) :
+    ∑ q ∈ range H, ∑ p ∈ range H, ∑ j ∈ range (2^(q+1)),
+      (D (p+q+1) (2^(q+1) * block a H p z + j)).card ≤ chargeVisitBound H K := by
+  calc
+    _ ≤ ∑ q ∈ range H, ∑ _p ∈ range H, ∑ _j ∈ range (2^(q+1)), K := by
+      exact sum_le_sum (fun q _ => sum_le_sum (fun p _ => sum_le_sum (fun j _ => hK _ _)))
+    _ ≤ ∑ _q ∈ range H, H * (2^H * K) := by
+      apply sum_le_sum
+      intro q hq
+      simp only [sum_const,card_range,smul_eq_mul]
+      exact Nat.mul_le_mul_left H (Nat.mul_le_mul_right K
+        (Nat.pow_le_pow_right (by omega) (by have := mem_range.mp hq; omega)))
     _ = _ := by simp [chargeVisitBound]
 
 omit [Fintype V] in
@@ -142,6 +158,7 @@ theorem prefix_pair_mem_portFilter (a : V → ℕ) (H : ℕ)
 #print axioms portFilter_subset_namePairs
 #print axioms passesPorts_eq_true_iff
 #print axioms charge_candidates_bound
+#print axioms charge_list_visits_bound
 #print axioms namePairs_mem_portFilter
 #print axioms mem_portFilter_iff_namePairs
 #print axioms prefix_name_cards

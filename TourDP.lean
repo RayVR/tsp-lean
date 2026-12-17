@@ -3,7 +3,7 @@ import ArcTables
 namespace TourDecomposition
 open Finset TreeBalance TSPRealTours SelectedCutTours
 
-variable {V : Type*} [DecidableEq V]
+variable {V : Type*} [LinearOrder V]
 local notation "Graph" => Finset (V × V)
 local notation "Pools" => Finset V → Finset (Finset V × Finset V)
 variable {G H J T : Finset (V × V)}

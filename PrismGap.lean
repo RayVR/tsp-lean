@@ -52,12 +52,12 @@ theorem residual (t : BinTree I) (u v : V I) :
 theorem symm (t : BinTree I) (u v : V I) : cost t u v = cost t v u := by
   simp only [cost,treeCost_symm _ u v,bias,delta_symm _ u v]
 
-private theorem laminar {t : BinTree I} (ht : t.DisjointSubtrees) :
+theorem laminar {t : BinTree I} (ht : t.DisjointSubtrees) :
     ∀ P ∈ family t, ∀ Q ∈ family t, P ⊆ Q ∨ Q ⊆ P ∨ Disjoint P Q :=
   fun P hp Q hq => subtrees_laminar (prismExpand_disjointSubtrees ht)
     P (mem_erase.mp hp).2 Q (mem_erase.mp hq).2
 
-private theorem proper (t : BinTree I) :
+theorem proper (t : BinTree I) :
     ∀ P ∈ family t, P.Nonempty ∧ P ≠ univ := by
   intro P hp
   obtain ⟨hne,hsub⟩ := mem_erase.mp hp
@@ -106,14 +106,14 @@ noncomputable def baseline (t : BinTree I) : ℝ :=
 noncomputable def excess (t : BinTree I) (y : V I → V I → ℝ) : ℝ :=
   ∑ P ∈ family t, (cutWeight y P - 2)
 
-private theorem objective_eq (t : BinTree I) {y : V I → V I → ℝ} (hy : SubtourFeasible y) :
+theorem objective_eq (t : BinTree I) {y : V I → V I → ℝ} (hy : SubtourFeasible y) :
     objective (cost t) y = baseline t + 3 * excess t y + ∑ i : I, cutWeight y (blueHandle i) := by
   unfold cost bias
   rw [objective_add,objective_treeCost _ hy,objective_sum]
   simp only [objective_delta hy.symm,excess,sum_sub_distrib,sum_const,nsmul_eq_mul,baseline]
   ring
 
-private theorem excess_nonneg (t : BinTree I) {y : V I → V I → ℝ} (hy : SubtourFeasible y) :
+theorem excess_nonneg (t : BinTree I) {y : V I → V I → ℝ} (hy : SubtourFeasible y) :
     0 ≤ excess t y :=
   sum_nonneg fun _ hp => sub_nonneg.mpr (hy.subtour _ (proper t _ hp).1 (proper t _ hp).2)
 
@@ -163,7 +163,7 @@ private theorem tooth_cost (u v : V I) :
     _ = _ := by norm_num [sum_add_distrib,h]
 
 /-- Each unit of a degree contributes to a handle or to a tooth. -/
-private theorem degree_bound {y : V I → V I → ℝ} (hy : SubtourFeasible y) :
+theorem degree_bound {y : V I → V I → ℝ} (hy : SubtourFeasible y) :
     12 * (Fintype.card I : ℝ) ≤
       2 * (∑ i : I, cutWeight y (blueHandle i)) + ∑ i : I, ∑ j : Fin 3, cutWeight y (column i j) := by
   let c := fun u v : V I => 2 * bias u v + ∑ i : I, ∑ j : Fin 3, delta (column i j) u v

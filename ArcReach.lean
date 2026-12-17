@@ -28,9 +28,34 @@ def arcGraph (G : Finset (V × V)) : SimpleGraph V where
   symm _ _ := arcAdj_symm
   loopless _ h := h.1 rfl
 
-/-- One step adds all neighbors of the current set. -/
+/-- One step adds the arc neighbors of the current set. -/
 def reachStep (G : Finset (V × V)) (S : Finset V) : Finset V :=
-  S ∪ univ.filter fun v => ∃ u ∈ S, arcAdj G u v
+  (S ∪ (G.filter fun e => e.1 ∈ S).image Prod.snd) ∪
+    (G.filter fun e => e.2 ∈ S).image Prod.fst
+
+omit [Fintype V] in
+private theorem mem_reachStep {G : Finset (V × V)} {S : Finset V} {v : V} :
+    v ∈ reachStep G S ↔ v ∈ S ∨ ∃ u ∈ S, arcAdj G u v := by
+  simp only [reachStep,mem_union,mem_image,mem_filter]
+  constructor
+  · intro h
+    rcases h with (hv|hf)|hb
+    · exact Or.inl hv
+    · obtain ⟨e,⟨heG,heS⟩,hev⟩ := hf
+      subst v
+      by_cases h : e.1 = e.2
+      · exact Or.inl (h ▸ heS)
+      · exact Or.inr ⟨e.1,heS,h,Or.inl heG⟩
+    · obtain ⟨e,⟨heG,heS⟩,hev⟩ := hb
+      subst v
+      by_cases h : e.2 = e.1
+      · exact Or.inl (h ▸ heS)
+      · exact Or.inr ⟨e.2,heS,h,Or.inr heG⟩
+  · rintro (hv|⟨u,hu,hne,hG⟩)
+    · exact Or.inl (Or.inl hv)
+    · rcases hG with huv|hvu
+      · exact Or.inl (Or.inr ⟨(u,v),⟨huv,hu⟩,rfl⟩)
+      · exact Or.inr ⟨(v,u),⟨hvu,hu⟩,rfl⟩
 
 /-- This set contains the vertices with a path of at most `n` steps. -/
 def reachWithin (G : Finset (V × V)) (u : V) : Nat → Finset V
@@ -46,27 +71,28 @@ instance reachesDecidable (G : Finset (V × V)) (u v : V) :
   unfold reaches
   infer_instance
 
+omit [Fintype V] in
 private theorem mem_reachWithin_succ {G : Finset (V × V)} {u v : V} {n : Nat}
     (h : v ∈ reachWithin G u n) : v ∈ reachWithin G u (n + 1) := by
   change v ∈ reachStep G (reachWithin G u n)
   unfold reachStep
-  exact mem_union_left _ h
+  exact mem_union_left _ (mem_union_left _ h)
 
+omit [Fintype V] in
 private theorem mem_reachWithin_mono {G : Finset (V × V)} {u v : V} {n m : Nat}
     (h : v ∈ reachWithin G u n) (hnm : n ≤ m) : v ∈ reachWithin G u m := by
   induction m, hnm using Nat.le_induction with
   | base => exact h
   | succ m _ ih => exact mem_reachWithin_succ ih
 
+omit [Fintype V] in
 private theorem mem_reachWithin_adj {G : Finset (V × V)} {u x y : V} {n : Nat}
     (hx : x ∈ reachWithin G u n) (hxy : arcAdj G x y) :
     y ∈ reachWithin G u (n + 1) := by
   change y ∈ reachStep G (reachWithin G u n)
-  unfold reachStep
-  apply mem_union_right
-  simp only [mem_filter,mem_univ,true_and]
-  exact ⟨x,hx,hxy⟩
+  exact mem_reachStep.mpr (Or.inr ⟨x,hx,hxy⟩)
 
+omit [Fintype V] in
 private theorem walk_mem_reachWithin_add {G : Finset (V × V)} {u : V} :
     ∀ {x y : V} (p : (arcGraph G).Walk x y) (n : Nat),
       x ∈ reachWithin G u n → y ∈ reachWithin G u (n + p.length) := by
@@ -82,6 +108,7 @@ private theorem walk_mem_reachWithin_add {G : Finset (V × V)} {u : V} :
       have hz := ih (n + 1) hy
       simpa [Nat.add_assoc,Nat.add_comm,Nat.add_left_comm] using hz
 
+omit [Fintype V] in
 private theorem mem_reachWithin_reachable {G : Finset (V × V)} {u v : V} {n : Nat}
     (h : v ∈ reachWithin G u n) : (arcGraph G).Reachable u v := by
   induction n generalizing v with
@@ -91,11 +118,9 @@ private theorem mem_reachWithin_reachable {G : Finset (V × V)} {u v : V} {n : N
       exact ⟨SimpleGraph.Walk.nil⟩
   | succ n ih =>
       change v ∈ reachStep G (reachWithin G u n) at h
-      unfold reachStep at h
-      rcases mem_union.mp h with h|h
+      rcases mem_reachStep.mp h with h|h
       · exact ih h
-      · simp only [mem_filter,mem_univ,true_and] at h
-        obtain ⟨x,hx,hxv⟩ := h
+      · obtain ⟨x,hx,hxv⟩ := h
         have ha : (arcGraph G).Adj x v := hxv
         exact (ih hx).trans ha.reachable
 
@@ -161,47 +186,61 @@ theorem reaches_iff_agrees {G : Finset (V × V)} {u v : V} :
 
 /-- This executable set calculates the correct boundary signature. -/
 def signatureTest (B : Finset V) (G : Finset (V × V)) : Finset (V × V) :=
-  (B ×ˢ B).filter fun e => reaches G e.1 e.2
+  B.biUnion fun u => (B ∩ reachWithin G u (Fintype.card V)).image fun v => (u,v)
 
 theorem signatureTest_eq_signature (B : Finset V) (G : Finset (V × V)) :
     signatureTest B G = signature B G := by
   ext e
+  rcases e with ⟨x,y⟩
   constructor
   · intro h
-    simp only [signatureTest,mem_filter,mem_product] at h
-    exact mem_signature.mpr ⟨h.1.1,h.1.2,reaches_iff_agrees.mp h.2⟩
+    simp only [signatureTest,mem_biUnion,mem_image,mem_inter,Prod.mk.injEq] at h
+    obtain ⟨u,hu,v,⟨hv,hreach⟩,hux,hvy⟩ := h
+    subst u
+    subst v
+    exact mem_signature.mpr ⟨hu,hv,reaches_iff_agrees.mp hreach⟩
   · intro h
     obtain ⟨h₁,h₂,hc⟩ := mem_signature.mp h
-    simp only [signatureTest,mem_filter,mem_product]
-    exact ⟨⟨h₁,h₂⟩,reaches_iff_agrees.mpr hc⟩
+    simp only [signatureTest,mem_biUnion,mem_image,mem_inter,Prod.mk.injEq]
+    exact ⟨x,h₁,y,⟨h₂,reaches_iff_agrees.mpr hc⟩,rfl,rfl⟩
 
 /-- This Boolean test determines connectivity. -/
 def connectedTest (G : Finset (V × V)) : Bool :=
-  decide (∀ u v : V, reaches G u v)
+  decide (∀ u ∈ (univ : Finset V), reachWithin G u (Fintype.card V) = univ)
 
 theorem connectedTest_eq_true {G : Finset (V × V)} :
     connectedTest G = true ↔ connected G := by
   rw [connectedTest,decide_eq_true_eq]
   constructor
   · intro h f hf u v
-    exact reaches_iff_agrees.mp (h u v) f hf
-  · intro h u v
+    apply reaches_iff_agrees.mp _ f hf
+    have hu := h u (mem_univ u)
+    change v ∈ reachWithin G u (Fintype.card V)
+    rw [hu]
+    exact mem_univ v
+  · intro h u _
+    apply eq_univ_of_forall
+    intro v
     exact reaches_iff_agrees.mpr fun f hf => h f hf u v
 
 /-- This Boolean test determines if each cluster component has a boundary vertex. -/
 def liveTest (C B : Finset V) (G : Finset (V × V)) : Bool :=
-  decide (∀ u ∈ C, ∃ v ∈ B, reaches G u v)
+  decide (∀ u ∈ C, (B ∩ reachWithin G u (Fintype.card V)).Nonempty)
 
 theorem liveTest_eq_true {C B : Finset V} {G : Finset (V × V)} :
     liveTest C B G = true ↔ live C B G := by
   rw [liveTest,decide_eq_true_eq]
   constructor
   · intro h f hf b hb u hu
-    obtain ⟨v,hv,huv⟩ := h u hu
+    obtain ⟨v,hv⟩ := h u hu
+    obtain ⟨hv,huv⟩ := mem_inter.mp hv
     exact (reaches_iff_agrees.mp huv f hf).trans (hb v hv)
   · intro h u hu
     by_contra hn
-    push_neg at hn
+    have hn' : ∀ v ∈ B, ¬ reaches G u v := by
+      intro v hv huv
+      apply hn
+      exact ⟨v,mem_inter.mpr ⟨hv,huv⟩⟩
     let f := fun v => decide (reaches G u v)
     have hf : respects G f := by
       intro e he
@@ -211,7 +250,7 @@ theorem liveTest_eq_true {C B : Finset V} {G : Finset (V × V)} :
     have hB : ∀ v ∈ B, f v = false := by
       intro v hv
       simp only [f,decide_eq_false_iff_not]
-      exact hn v hv
+      exact hn' v hv
     have hC := h f hf false hB u hu
     have hu' : f u = true := by
       simp only [f,decide_eq_true_eq]

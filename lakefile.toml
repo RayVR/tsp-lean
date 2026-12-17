@@ -29,5 +29,9 @@ roots = [
   "AddressTree", "ArcOwnership", "ArcConnection", "ArcTables", "TourDP",
   "PortFilter", "BoundedDP",
   "ArcReach",
+  "ArcSelect", "ExactSolver",
+  "PrismRatio",
+  "BalancedBuild",
+  "BoundaryLists", "TreeCodes",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

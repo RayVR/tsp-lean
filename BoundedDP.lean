@@ -10,7 +10,7 @@ def stateFactor (k : ℕ) : ℕ :=
   (2*k+2+1) * ((24*(2*k+1))^(2*k+2) * (2*k+2).factorial)^2 *
     (2*(2*k+2)+1)^(2*(2*k+2)+1)
 
-variable {V : Type*} [DecidableEq V] [Fintype V]
+variable {V : Type*} [LinearOrder V] [Fintype V]
 local notation "Pools" => Finset V → Finset (Finset V × Finset V)
 
 /-- Count child pairs before the compatibility test.

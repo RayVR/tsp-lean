@@ -1,10 +1,11 @@
 import ArcConnection
 import ArcOwnership
+import ArcSelect
 
 namespace TourDecomposition
 open Finset
 
-variable {V : Type*} [DecidableEq V]
+variable {V : Type*} [LinearOrder V]
 local notation "Graph" => Finset (V × V)
 local notation "PortPair" => Finset V × Finset V
 
@@ -43,7 +44,7 @@ theorem separate_union : separate G (H ∪ J) ↔ separate G H ∧ separate G J 
 theorem price_union (c : V → V → ℝ) (h : separate G H) :
     price c (G ∪ H) = price c G + price c H := sum_union h.disjoint
 
-omit [DecidableEq V] in
+omit [LinearOrder V] in
 theorem partialCover.mono (hg : partialCover G) (hs : H ⊆ G) : partialCover H :=
   ⟨hg.1.mono hs,hg.2.mono hs⟩
 
@@ -91,27 +92,16 @@ noncomputable def eligible (r : V) (C : Finset V) (A : Finset PortPair) (R : Fin
   classical
   exact R.filter fun G => partialCover G ∧ ports C G ∈ A ∧ live C (boundary r (ports C G)) G
 
-private theorem has_least (c : V → V → ℝ) (r : V) (C : Finset V) (S : Finset Graph)
-    (k : ↥(S.image (state r C))) :
-    ∃ G ∈ S, state r C G = k.val ∧
-      ∀ H ∈ S, state r C H = k.val → price c G ≤ price c H := by
-  obtain ⟨G,hg,hk⟩ := mem_image.mp k.property
-  let T := S.filter fun H => state r C H = k.val
-  obtain ⟨J,hj,ho⟩ := exists_min_image T (price c) ⟨G,mem_filter.mpr ⟨hg,hk⟩⟩
-  exact ⟨J,(mem_filter.mp hj).1,(mem_filter.mp hj).2,fun H h he => ho H (mem_filter.mpr ⟨h,he⟩)⟩
-
 /-- Keep one minimum for each pair of port sets and connectivity signature. -/
 noncomputable def retain (c : V → V → ℝ) (r : V) (C : Finset V)
     (A : Finset PortPair) (R : Finset Graph) : Finset Graph :=
-  let S := eligible r C A R
-  (S.image (state r C)).attach.image fun k => (has_least c r C S k).choose
+  arcSelect (eligible r C A R) (state r C) (price c) arcTie
 
 theorem retain_spec {c : V → V → ℝ} {r : V} {C : Finset V} {A : Finset PortPair}
     {R : Finset Graph} (h : G ∈ retain c r C A R) :
     G ∈ R ∧ partialCover G ∧ ports C G ∈ A ∧ live C (boundary r (ports C G)) G := by
   classical
-  obtain ⟨k,_,rfl⟩ := mem_image.mp h
-  exact mem_filter.mp (has_least c r C (eligible r C A R) k).choose_spec.1
+  exact mem_filter.mp (mem_arcSelect.mp h).1
 
 /-- Each extension by an exterior graph survives the minimum selection. -/
 theorem retain_complete (c : V → V → ℝ) (r : V) (C : Finset V)
@@ -125,16 +115,14 @@ theorem retain_complete (c : V → V → ℝ) (r : V) (C : Finset V)
   have hG := border r C G
   have hH := exterior r C hs
   have hi : G ∈ S := mem_filter.mpr ⟨hg,hv,hp,live_of_connected hc hB hG hH⟩
-  let k : ↥(S.image (state r C)) := ⟨state r C G,mem_image_of_mem _ hi⟩
-  let J := (has_least c r C S k).choose
-  obtain ⟨hj,he,hm⟩ := (has_least c r C S k).choose_spec
-  change state r C J = state r C G at he
+  obtain ⟨J,hJ,he,hm⟩ := arcSelect_complete S (state r C) (price c) arcTie hi
+  have hj := (mem_arcSelect.mp hJ).1
   have hport : ports C J = ports C G := congrArg Prod.fst he
   have hsig : signature (boundary r (ports C J)) J = signature (boundary r (ports C G)) G :=
     congrArg Prod.snd he
   have hl : live C (boundary r (ports C J)) J := (mem_filter.mp hj).2.2.2
   rw [hport] at hsig hl
-  refine ⟨J,mem_image.mpr ⟨k,mem_attach _ _,rfl⟩,?_,?_,hm _ hi rfl,
+  refine ⟨J,hJ,?_,?_,hm,
     replace_connected hc hl hsig.symm hB hG hH⟩
   · rw [sources_eq C J,sources_eq C G,hport]
   · rw [targets_eq C J,targets_eq C G,hport]
@@ -151,9 +139,7 @@ theorem retain_card (c : V → V → ℝ) (r : V) (C : Finset V)
     obtain ⟨G,hg,rfl⟩ := mem_image.mp hk
     exact mem_biUnion.mpr ⟨ports C G,(mem_filter.mp hg).2.2.1,mem_image_of_mem _
       (signature_mem_signatures _ G)⟩
-  unfold retain
-  refine card_image_le.trans ?_
-  rw [card_attach]
+  refine (card_arcSelect_le S (state r C) (price c) arcTie arcTie_injective).trans ?_
   refine (card_le_card hs).trans (card_biUnion_le.trans ?_)
   refine (sum_le_card_nsmul _ _ _ ?_).trans (by rw [smul_eq_mul])
   intro p hp
