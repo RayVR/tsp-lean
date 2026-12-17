@@ -30,7 +30,7 @@ theorem rotations [Nonempty E] (g : E → V × V) (hs : Spanning g (fun _ => 1))
   · intro x h
     exact hconn x (by simpa using h)
 
-private theorem invariant_of_lt [DecidableEq E] (R : E → E)
+theorem invariant_of_lt [DecidableEq E] (R : E → E)
     (hR : Function.Bijective R) (x : E → Bool) (h : outMass x (hit R) < 1) :
     ∀ e, x (R e) = x e := by
   rw [outMass_hit] at h

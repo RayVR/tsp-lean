@@ -9,6 +9,7 @@ All nonempty sets in its support give the same permutation after a full sequence
 -/
 
 namespace DirectedGap
+open Finset
 
 theorem joint_lift {V E : Type} [Fintype E] [DecidableEq E] {D B L t d : ℕ} [NeZero L]
     (g : E → V × V) (hs : Function.Surjective fun e => (g e).1)
@@ -35,9 +36,25 @@ theorem joint_lift {V E : Type} [Fintype E] [DecidableEq E] {D B L t d : ℕ} [N
     intro h S hS
     apply h
     exact hS.imp_right fun ⟨j,hj⟩ => by rw [hj,pow_add,pow_one,pow_mul,hpow,one_pow,mul_one]
+  have hbase (x : E × Fin L → Bool) (hx : ∃ u v, x u ≠ x v)
+      (f : Finset (Fin L) → ℝ) (hf : ∀ S, 0 ≤ f S) :
+      let g := fun S => outMass x (hit (layered σ π S))
+      (1 ≤ g ∅ ∧ ∀ j ∈ range (d+1),
+        0 ≤ layerMean L (1+B*j^2) (fun S => f S * (g S - 1))) ∨
+        ∀ S, (D:ℝ)*S.card ≤ g S := by
+    intro g
+    refine (hc' x hx).imp_left fun h => ⟨h ∅ (.inl rfl),?_⟩
+    intro j _
+    rw [← layerMean_zero L (1+B*j^2)]
+    exact mean_le fun S hS => mul_nonneg (hf _)
+      (sub_nonneg.mpr (h S (.inr ⟨j,hS⟩)))
   exact ⟨μ,hn,hpos,hcard,
-    layered_directedSA hL σ π μ hn hpos (fun x hx => (happly _ (hc' x hx)).1),
-    layered_directedSOS hL (by omega) σ π μ hn hpos (fun x hx => (happly _ (hc' x hx)).2)⟩
+    layered_directedSA hL σ π μ hn hpos (fun x hx f hf hu =>
+      happly _ f (hbase x hx f hf) (.inl ⟨hf,hu⟩)),
+    layered_directedSOS (by omega) Prod.snd (layered σ π) (layered_bijective σ π)
+      (layered_ne_self hL σ π) (fun S T v hv => by simp only [layered,hv])
+      μ hn hpos (fun x hx _ _ _ _ _ hpoly =>
+        happly _ _ (hbase x hx _ (fun _ => sq_nonneg _)) (.inr ⟨_,rfl,hpoly⟩))⟩
 
 #print axioms joint_lift
 

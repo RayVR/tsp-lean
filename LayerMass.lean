@@ -13,7 +13,7 @@ noncomputable section
 
 variable {L d D : ℕ}
 
-private theorem mean_le {m : ℕ} {f g : Finset (Fin L) → ℝ}
+theorem mean_le {m : ℕ} {f g : Finset (Fin L) → ℝ}
     (h : ∀ S, S.card = m → f S ≤ g S) : layerMean L m f ≤ layerMean L m g := by
   unfold layerMean
   exact div_le_div_of_nonneg_right
@@ -35,7 +35,8 @@ theorem layer_mass (L d D : ℕ) (hD : 2 ≤ D) (m : ℕ → ℕ) (γ : ℕ → 
       (∀ f, (∀ S, 0 ≤ f S) → 0 ≤ μ f) ∧
       (D:ℝ) * μ (fun S => (S.card:ℝ)) ≤ 1 + η ∧
       ∀ g f : Finset (Fin L) → ℝ,
-        ((∀ S, S = ∅ ∨ (∃ j, S.card = m j) → 1 ≤ g S) ∨
+        ((1 ≤ g ∅ ∧ ∀ j ∈ range (d+1),
+            0 ≤ layerMean L (m j) (fun S => f S * (g S - 1))) ∨
           ∀ S, (D:ℝ) * S.card ≤ g S) →
         (∀ S, 0 ≤ f S) →
         f ∅ ≤ (∑ j ∈ range (d+1), γ j * layerMean L (m j) f) →
@@ -94,11 +95,8 @@ theorem layer_mass (L d D : ℕ) (hD : 2 ≤ D) (m : ℕ → ℕ) (γ : ℕ → 
     change 0 ≤ (t ∅ + ∑ j ∈ J, b j * layerMean L (m j) t) / Z
     apply div_nonneg _ hz'.le
     rcases hg with hcut|hcut
-    · have ht : 0 ≤ t ∅ := mul_nonneg (hf _) (sub_nonneg.mpr (hcut ∅ (.inl rfl)))
-      refine add_nonneg ht (sum_nonneg fun j hj => mul_nonneg (hb j hj) ?_)
-      rw [← layerMean_zero L (m j)]
-      exact mean_le fun S hS => mul_nonneg (hf _)
-        (sub_nonneg.mpr (hcut S (.inr ⟨j,hS⟩)))
+    · have ht : 0 ≤ t ∅ := mul_nonneg (hf _) (sub_nonneg.mpr hcut.1)
+      exact add_nonneg ht (sum_nonneg fun j hj => mul_nonneg (hb j hj) (hcut.2 j hj))
     · have ht : -f ∅ ≤ t ∅ := by
         have h0 := hcut ∅
         simp at h0

@@ -16,15 +16,14 @@ theorem layer_tests {L t d D B : ℕ} (hL : 2 ≤ L) (hD : 2 ≤ D) (hB : 8 ≤ 
       μ 1 = 1 ∧
       (∀ f, (∀ S, 0 ≤ f S) → 0 ≤ μ f) ∧
       (D:ℝ) * μ (fun S => (S.card:ℝ)) ≤ 1 + 64/(B:ℝ) ∧
-      ∀ g : Finset (Fin L) → ℝ,
-        ((∀ S, S = ∅ ∨ (∃ j : ℕ, S.card = 1+B*j^2) → 1 ≤ g S) ∨
+      ∀ g f : Finset (Fin L) → ℝ,
+        ((1 ≤ g ∅ ∧ ∀ j ∈ range (d+1),
+            0 ≤ layerMean L (1+B*j^2) (fun S => f S * (g S - 1))) ∨
           ∀ S, (D:ℝ)*S.card ≤ g S) →
-        (∀ f : Finset (Fin L) → ℝ, (∀ S, 0 ≤ f S) →
-          (∃ U : Finset (Fin L), U.card ≤ t ∧ ∀ j ∉ U, f {j} = f ∅) →
-          0 ≤ μ (fun S => f S * (g S - 1))) ∧
-        ∀ f : Finset (Fin L) → ℝ,
-          (∃ p : Polynomial ℝ, p.natDegree ≤ d ∧ ∀ m ≤ L, p.eval (m:ℝ) = layerMean L m f) →
-          0 ≤ μ (fun S => (f S)^2 * (g S - 1)) := by
+        ((∀ S, 0 ≤ f S) ∧ (∃ U : Finset (Fin L), U.card ≤ t ∧ ∀ j ∉ U, f {j} = f ∅) ∨
+          ∃ h : Finset (Fin L) → ℝ, f = (fun S => (h S)^2) ∧
+            ∃ p : Polynomial ℝ, p.natDegree ≤ d ∧ ∀ m ≤ L, p.eval (m:ℝ) = layerMean L m h) →
+        0 ≤ μ (fun S => f S * (g S - 1)) := by
   let m := fun j : ℕ => 1+B*j^2
   have hm (j) (hj : j ∈ range (d+1)) : 1 ≤ m j ∧ m j ≤ L := by
     have hjd := Nat.le_of_lt_succ (mem_range.mp hj)
@@ -34,10 +33,8 @@ theorem layer_tests {L t d D B : ℕ} (hL : 2 ≤ L) (hD : 2 ≤ D) (hB : 8 ≤ 
   obtain ⟨μ,h1,hpos,hcost,happly⟩ :=
     layer_mass L d D hD m γ hm hγ _ (by positivity) hs
   refine ⟨μ,h1,hpos,hcost,?_⟩
-  intro g hg
-  constructor
-  · intro f hf hu
-    apply happly g f hg hf
+  rintro g f hg (⟨hf,hu⟩|⟨f',rfl,p,hp,hmean⟩)
+  · apply happly g f hg hf
     have h0' : 0 ∈ range (d+1) := by simp
     have hle := single_le_sum (f := fun j => γ j * layerMean L (m j) f)
       (fun j _ => mul_nonneg (hγ j) (layerMean_nonneg hf)) h0'
@@ -45,7 +42,7 @@ theorem layer_tests {L t d D B : ℕ} (hL : 2 ≤ L) (hD : 2 ≤ D) (hB : 8 ≤ 
       (mul_le_mul_of_nonneg_right h0 (layerMean_nonneg hf))
     simpa [m] using hs'.trans (by simpa [m] using hle :
       γ 0 * layerMean L 1 f ≤ ∑ j ∈ range (d+1), γ j * layerMean L (m j) f)
-  · rintro f ⟨p,hp,hmean⟩
+  · rename' f' => f
     apply happly g (fun S => (f S)^2) hg (fun S => sq_nonneg _)
     have he : p.eval 0 = f ∅ := by
       have h := hmean 0 (Nat.zero_le _)

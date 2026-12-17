@@ -146,5 +146,6 @@ roots = [
   "FilterStep", "ShiftPositive", "ShiftMass", "CountFilter", "CountDescent", "ProjectedOrder",
   "CloneOrder", "DirectedSequence",
   "SymmetricFamily", "SymmetricLimits",
+  "LayerDistance", "SliceTrade", "SliceSquares", "DirectedSigned", "PackedLayers", "AnchoredCycles", "PadCycles", "PaddedLift",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
