@@ -109,5 +109,7 @@ roots = [
   "SubdivideSOS", "ThetaMetric", "ThetaGraph",
   "GraphHierarchy", "GraphicTour", "StretchRails", "ThetaBase", "ThetaSize",
   "ThetaLog", "ThetaTour", "ThetaSharp", "ThetaUpper", "ThetaGap",
+  "PathSystems", "PathSigned", "PathDelete", "PathValues", "PathHierarchy",
+  "PathInstance", "ThetaPath", "ThetaPathUpper", "PathGap", "PathRounding", "HierarchyLimits",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

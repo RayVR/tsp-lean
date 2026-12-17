@@ -23,6 +23,17 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import PathInstance
+import ThetaPath
+import ThetaPathUpper
+import PathGap
+import PathRounding
+import HierarchyLimits
+import PathSystems
+import PathSigned
+import PathDelete
+import PathValues
+import PathHierarchy
 import ThetaLog
 import ThetaTour
 import ThetaSharp

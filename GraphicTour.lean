@@ -165,6 +165,40 @@ theorem walk_optimum_of_tour (hconn : G.Connected) (L : ℝ)
   intro s q hqcover
   exact walk_length_lower_bound hconn L htourLower q hqcover
 
+/-- An optimal path in the graph metric and a shortest covering walk have equal costs. -/
+theorem path_walk_optimum (hconn : G.Connected) {s t : V} (hne : s ≠ t) {L : ℝ}
+    (hbest : IsLeast {b : ℝ | ∃ l, (s :: (l ++ [t])).Nodup ∧
+      (∀ v, v ∈ s :: (l ++ [t])) ∧ pathCost (distance G) s l t = b} L) :
+    IsLeast {b : ℝ | ∃ p : G.Walk s t, (∀ v, v ∈ p.support) ∧ (p.length : ℝ) = b} L := by
+  obtain ⟨l,_,hall,hvalue⟩ := hbest.1
+  refine ⟨⟨route hconn s l t, ?_, (route_length hconn s t l).trans hvalue⟩, ?_⟩
+  · intro v
+    have hv := hall v
+    simp only [List.mem_cons, List.mem_append, List.mem_singleton] at hv
+    by_cases he : v = t
+    · subst v
+      exact (route hconn s l t).end_mem_support
+    exact route_support hconn s t v l (by tauto)
+  rintro _ ⟨p,hp,rfl⟩
+  let a := (p.support.filter (fun v => v ≠ s ∧ v ≠ t)).dedup
+  have ha : (s :: (a ++ [t])).Nodup := by
+    simp [a, List.nodup_append, hne, List.disjoint_singleton, List.nodup_dedup]
+  have hc (v : V) : v ∈ s :: (a ++ [t]) := by
+    by_cases hv : v = s
+    · simp [hv]
+    by_cases ht : v = t
+    · simp [ht]
+    simp [a,hv,ht,hp]
+  have hle := hbest.2 (show pathCost (distance G) s a t ∈ _ from ⟨a,ha,hc,rfl⟩)
+  have hsub : a.Sublist p.support := (List.dedup_sublist _).trans List.filter_sublist
+  refine hle.trans ((pathCost_le_of_sublist (distance G) ?_ hsub s t).trans ?_)
+  · intro x y z
+    change (G.dist x z : ℝ) ≤ G.dist x y + G.dist y z
+    exact_mod_cast hconn.dist_triangle
+  · rw [support_cost]
+    simp [distance, SimpleGraph.dist_self]
+
+#print axioms path_walk_optimum
 #print axioms walk_to_tour
 #print axioms tour_to_walk
 #print axioms walk_length_lower_bound
