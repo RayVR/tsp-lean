@@ -23,6 +23,12 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import PermImageBound
+import IndependentPorts
+import SparseChoice
+import OddNeighbors
+import DistantSigns
+import RegularXor
 import NetworkSize
 import NetworkLayers
 import NetworkRate

@@ -150,5 +150,6 @@ roots = [
   "WireAnchors", "AnchorForest", "WireDegree", "WireCorner", "WireSlots", "WirePacking",
   "NetworkLayers", "NetworkRate", "DirectedDual", "DirectedAttainment", "WatsonLimit",
   "NetworkSize",
+  "PermImageBound", "IndependentPorts", "SparseChoice", "OddNeighbors", "DistantSigns", "RegularXor",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
