@@ -1,5 +1,6 @@
 import SpliceMetric
 import SplicePrice
+import ArmPrice
 
 /-!
 # Half-integral cuts for the splice
@@ -30,24 +31,11 @@ theorem pull_price {V W : Type} [DecidableEq V] [Fintype V]
     (M : Multiset (Finset V)) (hm : ∀ S ∈ M, S.Nonempty ∧ S ≠ univ)
     (he : ∀ a b, Even (lengthSum M a b)) (f : W → V) (hf : Function.Surjective f) :
     ((M.card ⌈/⌉ k : ℕ) : ℝ) ≤ objective (fun a b => treePrice M k (f a) (f b)) x := by
-  let pull (S : Finset V) := univ.filter (fun a : W => f a ∈ S)
-  let N := M.map pull
-  have hp : ∀ S ∈ N, S.Nonempty ∧ S ≠ univ := by
-    intro S hS
-    obtain ⟨T,hT,rfl⟩ := Multiset.mem_map.mp hS
-    obtain ⟨⟨b,hb⟩,ht⟩ := hm T hT
-    obtain ⟨a,ha⟩ := hf b
-    refine ⟨⟨a,by simp [pull,ha,hb]⟩,fun h => ht ?_⟩
-    apply eq_univ_of_forall
-    intro v
+  have hz (v : V) : ∃ w, lengthSum M (f w) v = 0 := by
     obtain ⟨w,rfl⟩ := hf v
-    have hw : w ∈ pull T := h.symm ▸ mem_univ w
-    exact (mem_filter.mp hw).2
-  have hl (a b : W) : lengthSum N a b = lengthSum M (f a) (f b) := by
-    simp [N,lengthSum,Function.comp_def,pull,across]
-  have h := tree_of_round hx hn hk hr N hp (fun a b => by rw [hl]; exact he _ _)
-  rw [show N.card = M.card from Multiset.card_map _ _] at h
-  simpa only [treePrice,halfDist,hl] using h
+    exact ⟨w,by simp [lengthSum,across]⟩
+  simpa [treePrice,halfDist,armPrice] using
+    hr.arms hx hn hk M hm f hz (fun _ => 0) (fun a b => he (f a) (f b))
 
 #print axioms Feasible.splice
 #print axioms pull_price

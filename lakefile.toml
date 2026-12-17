@@ -229,5 +229,10 @@ roots = [
   "TreeDiameter", "TreeMetric", "CanonicalTrees", "ShiftPrice",
   "SingletonShift", "TreeLeaves", "StrictTree", "BoundedClosure",
   "StableDenominators", "TripleToughness", "PrismClosure",
+  "ArmResidue", "TripleAverage", "TripleResidue", "CellSplits",
+  "ArmPrice", "TriplePush", "CellTransport", "TwinTriples",
+  "TripleRow", "TransportWeights", "ExpandTriples", "ShrinkTriples",
+  "ContractPrices", "ArmBudget", "NeutralArms", "LightTriangle",
+  "NeutralCell", "TripleObstruction",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
