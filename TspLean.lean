@@ -23,6 +23,8 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import PairCycle
+import PairOrder
 import TreeOrder
 import TourPermutation
 import PrismPoint

@@ -24,5 +24,6 @@ roots = [
   "FractionalCuts", "CombGap",
   "TreeBalance", "TreeAddresses",
   "TreeOrder", "TourPermutation", "PrismPoint", "PrismTour",
+  "PairCycle", "PairOrder",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
