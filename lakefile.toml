@@ -209,5 +209,11 @@ roots = [
   "SymmetricTriples", "TripleWeights", "HalfCuts", "MajorityMass",
   "HalfPerimeter", "HalfRounding", "TripleProjection", "TripleStrength",
   "HalfProjection", "ValidHalfCuts", "SharpProjection",
+  "DominoPrice", "CompatiblePartitions", "LaminarEven", "SplitPrices",
+  "SplitUncross", "RankOneIdentity", "RankOneForward", "RankOneBackward",
+  "TreePrices", "RankOneCuts", "NaturalMultipliers", "PositiveAlternative",
+  "StrictDual", "SubtourRows", "SupportClosure", "IntegralSupport",
+  "SubtourDual", "RoundedDual", "FirstClosure", "ReducedTrees",
+  "CofinalCuts", "ShortTrees",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

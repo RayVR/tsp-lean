@@ -7,14 +7,14 @@ open FractionalCuts Finset CutObjectives
 
 variable {V : Type} [Fintype V] [DecidableEq V] {x : V → V → ℝ}
 
-private theorem objective_const (hx : SubtourFeasible x) (b : ℕ) :
+theorem objective_const (hx : SubtourFeasible x) (b : ℕ) :
     objective (fun _ _ : V => (b : ℝ)) x = (b : ℝ) * Fintype.card V := by
   unfold objective
   simp_rw [← mul_sum, hx.row_sum]
   simp
   ring
 
-private theorem objective_ends (hx : SubtourFeasible x) (h : V → ℕ) :
+theorem objective_ends (hx : SubtourFeasible x) (h : V → ℕ) :
     objective (fun a d => ((h a + h d : ℕ) : ℝ)) x = 2 * ∑ v, (h v : ℝ) := by
   have hcol (d : V) : ∑ a, x a d = 2 := by
     calc
@@ -39,7 +39,7 @@ private theorem objective_ends (hx : SubtourFeasible x) (h : V → ℕ) :
   rw [objective_add, hfirst, hsecond]
   ring
 
-private theorem objective_inside_add_slack (hx : SubtourFeasible x) (S : Finset V) :
+theorem objective_inside_add_slack (hx : SubtourFeasible x) (S : Finset V) :
     objective (fun a d => (inside S a d : ℝ)) x + slack x S = (S.card : ℝ) - 1 := by
   have hrows : ∑ a ∈ S, ∑ d, x a d = 2 * (S.card : ℝ) := by
     simp_rw [hx.row_sum]

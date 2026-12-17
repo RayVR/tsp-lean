@@ -14,7 +14,7 @@ noncomputable section
 variable {V : Type} [Fintype V] [DecidableEq V]
 
 omit [Fintype V] in
-private theorem coeff_symm (L : List (Finset V)) (h : V → ℕ) (b : ℕ) (a d : V) :
+theorem coeff_symm (L : List (Finset V)) (h : V → ℕ) (b : ℕ) (a d : V) :
     coeff L h b a d = coeff L h b d a := by
   induction L with
   | nil => simp [coeff]; omega
