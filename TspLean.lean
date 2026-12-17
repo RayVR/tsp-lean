@@ -19,3 +19,4 @@ import BranchingDemidenkoWitness
 import BranchingDemidenkoCuts
 import KalmansonSeparation
 import GaugeUltrametricCut
+import WeakHierarchy

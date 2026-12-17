@@ -14,6 +14,18 @@ c(a,x) + c(b,y) < c(a,b) + c(x,y).
 
 Then each optimal tour crosses the cut at most `2m + 2` times. The anchor can be dirty. A closed tour has as many entries into `T` as exits. Each dirty vertex touches at most one entry. With `m + 2` entries, two entries have four clean endpoints. A 2-opt exchange then decreases the cost.
 
+### Compatible cuts with ties
+
+`WeakHierarchy.lean` permits equality in the exchange inequality. Take a finite family of compatible cuts. Two cuts are compatible if one of their four intersections is empty. Each cut can have its own set of dirty vertices.
+
+`SelectedCutTours.simultaneous_weak_cuts` gives **one common optimum**. At each cut it has at most one clean entry and one clean exit. The total bound at that cut is still `2m + 2`.
+
+The proof adds a small cost for each cut that an edge crosses. A repair at one cut cannot increase the count at any compatible cut. It strictly reduces the count at its own cut. A finite minimum permits a positive perturbation that preserves original optimality.
+
+The conclusion about one optimum is necessary. If all costs are zero, an alternating tour is optimal and can cross a cut more than twice.
+
+### Strict ultrametric margins
+
 `UltrametricOutsideCut.every_optimum_crossing_bound` proves the same bound with the margin `A + B < h`. The symmetric function `U` must satisfy the strong triangle inequality on all vertices. The bounds below apply only to clean pairs.
 
 | Pair of different clean vertices | Required bounds |

@@ -20,6 +20,6 @@ roots = [
   "SelectedCutGeometry", "SelectedCutCertificate", "PerturbedSingleLinkage",
   "PerturbedSingleLinkageLaws", "UltrametricOutsideCut", "PerturbedSingleLinkageTour",
   "UltrametricUnanchoredCut", "BranchingDemidenkoWitness", "BranchingDemidenkoCuts",
-  "KalmansonSeparation", "GaugeUltrametricCut", "TourArcs",
+  "KalmansonSeparation", "GaugeUltrametricCut", "TourArcs", "WeakHierarchy",
   "TspLean", "Research",
 ]
