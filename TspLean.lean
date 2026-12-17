@@ -23,6 +23,12 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import NetworkSize
+import NetworkLayers
+import NetworkRate
+import DirectedDual
+import DirectedAttainment
+import WatsonLimit
 import WireAnchors
 import AnchorForest
 import WireDegree

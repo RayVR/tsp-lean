@@ -148,5 +148,7 @@ roots = [
   "SymmetricFamily", "SymmetricLimits",
   "LayerDistance", "SliceTrade", "SliceSquares", "DirectedSigned", "PackedLayers", "AnchoredCycles", "PadCycles", "PaddedLift",
   "WireAnchors", "AnchorForest", "WireDegree", "WireCorner", "WireSlots", "WirePacking",
+  "NetworkLayers", "NetworkRate", "DirectedDual", "DirectedAttainment", "WatsonLimit",
+  "NetworkSize",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
