@@ -215,5 +215,12 @@ roots = [
   "StrictDual", "SubtourRows", "SupportClosure", "IntegralSupport",
   "SubtourDual", "RoundedDual", "FirstClosure", "ReducedTrees",
   "CofinalCuts", "ShortTrees",
+  "DominoCertificate", "DominoComb", "DominoReduction", "DominoSeparation",
+  "MetricDomino", "SingleDomino", "TerminalPartition", "EvenPartitions",
+  "SplitDominance", "PartitionBounds", "PartitionSplits", "NormalizedCuts",
+  "EvenOfHalf", "PartitionClosure", "TwoPartitions", "LargeParts",
+  "HalfStrength", "TwistTable", "TwinCuts", "TwistBlocks",
+  "TwistThirds", "TwistMetric", "ValidClosure", "TwistTour",
+  "TwistPoint", "TwistSeparation",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
