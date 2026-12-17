@@ -5,19 +5,6 @@ open CheckedWitness TSPRealTours SelectedCutTours
 
 variable {n w : ℕ}
 
-/-- A proposal contains no costs. Each potential has the same width as a cost. -/
-structure Proposal (n w : ℕ) where
-  side : Fin n → Bool
-  outlier : Fin n → Bool
-  potential : Fin n → BitVec w
-
-/-- Compare the cost with the sum of the potentials. Use a strict lower bound across the cut. -/
-def verify (c : Fin n → Fin n → BitVec w) (p : Proposal n w) : Bool :=
-  decide (∀ i j, c i j = c j i ∧
-    (i ≠ j → p.outlier i = false → p.outlier j = false →
-      ((c i j).toNat ≤ (p.potential i).toNat + (p.potential j).toNat ↔
-        p.side i = p.side j)))
-
 /-- The bias for each cost is two times the bias for each potential. -/
 def source (c : Fin n → Fin n → BitVec w) (bias : ℕ) (i j : Fin n) : ℚ :=
   ((c i j).toNat : ℚ) - 2 * bias

@@ -1,3 +1,4 @@
+import CutInput
 import SelectedCutTours
 
 namespace CheckedWitness
@@ -94,11 +95,6 @@ theorem crossing_bound_of_valid {n : Nat} (w : CutWitness n) (hv : ValidCut w)
       Rat.cast_lt.mpr hq
     simpa [realCost, Rat.cast_add] using hr
 
-/-- Evaluate the predicate for each unordered pair in list order. -/
-def allPairs {α : Type*} (p : α → α → Bool) : List α → Bool
-  | [] => true
-  | a :: xs => xs.all (fun b => p a b) && allPairs p xs
-
 private theorem allPairs_eq_true {α : Type*} {p : α → α → Bool} {xs : List α}
     (h : allPairs p xs = true) :
     ∀ a b, a ∈ xs → b ∈ xs → a ≠ b → p a b = true ∨ p b a = true := by
@@ -127,10 +123,6 @@ private theorem allPairs_of_forall {α : Type*} {p : α → α → Bool} {xs : L
     refine ⟨fun b hb => hp x b List.mem_cons_self (List.mem_cons_of_mem x hb)
       (fun heq => hx (heq ▸ hb)),
       ih hxs (fun a b ha hb => hp a b (List.mem_cons_of_mem x ha) (List.mem_cons_of_mem x hb))⟩
-
-/-- Clean vertices on the selected side of the cut. -/
-def cleanSide {n : Nat} (cut dirty : Fin n → Bool) (side : Bool) : List (Fin n) :=
-  (List.finRange n).filter (fun i => cut i == side && !dirty i)
 
 private theorem mem_cleanSide {n : Nat} {cut dirty : Fin n → Bool} {side : Bool} {i : Fin n} :
     i ∈ cleanSide cut dirty side ↔ cut i = side ∧ dirty i = false := by
