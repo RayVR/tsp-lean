@@ -57,7 +57,7 @@ theorem amplification [Nontrivial V] [Nonempty E] {ρ X C : ℝ} {D : ℕ}
     exact ⟨(e,0),he⟩
   refine ⟨DirectedProjection.cost_self p c M h0,
     fun _ _ h => DirectedProjection.one_le_cost p c hM h0 h1 h,
-    DirectedProjection.cost_triangle p c hM h0 h1 htri,?_⟩
+    DirectedProjection.cost_triangle p c hM htri,?_⟩
   intro t d ht hd
   obtain ⟨μ,hμ,hpos,hmean,hsa,hsos⟩ :=
     joint_lift (L := L) g hsurj hc σ π hσ hπ hfib hconn hpow hD hB (by omega) ht hd

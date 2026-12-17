@@ -23,6 +23,8 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import SymmetricFamily
+import SymmetricLimits
 import CloneOrder
 import DirectedSequence
 import FilterStep

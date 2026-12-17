@@ -35,31 +35,17 @@ theorem one_le_cost [DecidableEq W] (p : W → V) (c : V → V → ℝ) {M : ℝ
   rw [if_neg huv]
   exact le_add_of_nonneg_left (mul_nonneg hM.le (cost_nonneg c hdiag hpos _ _))
 
-private theorem cost_nonnegative [DecidableEq W] (p : W → V) (c : V → V → ℝ)
-    {M : ℝ} (hM : 0 < M) (hdiag : ∀ u, c u u = 0)
-    (hpos : ∀ u v, u ≠ v → 1 ≤ c u v) (u v : W) : 0 ≤ cost p c M u v := by
-  unfold cost
-  exact add_nonneg (mul_nonneg hM.le (cost_nonneg c hdiag hpos _ _)) (by split_ifs <;> norm_num)
-
 theorem cost_triangle [DecidableEq W] (p : W → V) (c : V → V → ℝ) {M : ℝ} (hM : 0 < M)
-    (hdiag : ∀ u, c u u = 0) (hpos : ∀ u v, u ≠ v → 1 ≤ c u v)
     (htriangle : ∀ u v w, c u w ≤ c u v + c v w)
     (u v w : W) : cost p c M u w ≤ cost p c M u v + cost p c M v w := by
-  by_cases huw : u = w
-  · subst w
-    rw [cost_self p c M hdiag]
-    exact add_nonneg (cost_nonnegative p c hM hdiag hpos u v)
-      (cost_nonnegative p c hM hdiag hpos v u)
+  have hscaled := mul_le_mul_of_nonneg_left (htriangle (p u) (p v) (p w)) hM.le
+  unfold cost
   by_cases huv : u = v
   · subst v
-    rw [cost_self p c M hdiag, zero_add]
-  by_cases hvw : v = w
-  · subst w
-    rw [cost_self p c M hdiag, add_zero]
-  unfold cost
-  rw [if_neg huw, if_neg huv, if_neg hvw]
-  have hscaled := mul_le_mul_of_nonneg_left (htriangle (p u) (p v) (p w)) hM.le
-  linarith
+    simp only [↓reduceIte]
+    linarith
+  rw [if_neg huv]
+  split_ifs <;> linarith
 
 private lemma pathCost_insert_le (c : V → V → ℝ)
     (htriangle : ∀ x y z, c x z ≤ c x y + c y z)
