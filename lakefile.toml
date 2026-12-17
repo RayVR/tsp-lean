@@ -163,5 +163,13 @@ roots = [
   "FiniteScan", "ZeroTour", "NodeRoles", "RowPrices", "PriceOptimal",
   "IncidenceLabels", "SignCode", "SignTail", "SparseDistance",
   "SparseCoordinates", "ShortVectors", "EuclideanParity",
+  "DoubleBlocks", "GroupBalance", "GroupedKey", "DoubleArcs",
+  "DoubleLower", "CyclicPositions", "PositionBlocks", "PositionIndicator",
+  "PackedSuccessor", "PackedDegree", "RepresentativePaths", "RepresentativeSlack",
+  "TwinOrder", "TwinOrderedPrice", "FiniteRestriction", "PositionArcs",
+  "PackedPlacement",
+  "DoubleSwap", "SwapSpace", "LocalAveraging", "FourLabels",
+  "EvenMoves", "RootAction", "RootSpan", "SmallSupport",
+  "InvariantTrace", "TwinRelabel", "TwinRestriction", "CongruenceMetric",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
