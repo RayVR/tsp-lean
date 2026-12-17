@@ -1,4 +1,5 @@
 import LocalHyperbolic
+import HyperbolicMetricSharp
 import QuartetBounds
 
 namespace TourDecomposition.Quartet
@@ -6,13 +7,17 @@ open Finset TreeBalance
 
 variable {V : Type*} [LinearOrder V] [Fintype V]
 
-/-- A rooted hyperbolic gauge separates one orientation of a clean cut. -/
+/-- A rooted or full four-point certificate separates one orientation of a clean cut. -/
 def HyperbolicSide (d : V → V → ℝ) (D A : Finset V) : Prop :=
   ∃ B : Finset V, (B = A ∨ B = Aᶜ) ∧
     ∃ r₀ : V, ∃ M δ h H : ℝ,
-      0 ≤ δ ∧ h + 4 * δ < H ∧
-      (∀ i j k, i ∉ D → j ∉ D → k ∉ D →
-        d i k + d j r₀ ≤ max (d i j + d k r₀) (d j k + d i r₀) + 2 * δ) ∧
+      0 ≤ δ ∧
+      ((h + 4 * δ < H ∧
+          ∀ i j k, i ∉ D → j ∉ D → k ∉ D →
+            d i k + d j r₀ ≤ max (d i j + d k r₀) (d j k + d i r₀) + 2 * δ) ∨
+        (h + 3 * δ < H ∧
+          ∀ a b c w, a ∉ D → b ∉ D → c ∉ D → (w = r₀ ∨ w ∉ D) →
+            d a c + d b w ≤ max (d a b + d c w) (d b c + d a w) + 2 * δ)) ∧
       (∀ v y, v ∈ B → y ∈ B → v ∉ D → y ∉ D → v ≠ y →
         HyperbolicGauge.gauge d r₀ M v y ≤ h) ∧
       (∀ u v, u ∉ B → v ∈ B → u ∉ D → v ∉ D →
@@ -37,7 +42,7 @@ private theorem strictOn_of_small_outside {q : V → V → ℚ} {S A : Finset V}
 private theorem strictOn_of_hyperbolicSide {q : V → V → ℚ}
     (hq : ∀ i j, q i j = q j i) {D A : Finset V}
     (hc : HyperbolicSide (fun i j => (q i j : ℝ)) D A) : StrictOn q Dᶜ A := by
-  obtain ⟨B,hBA,r₀,M,δ,h,H,hδ,hgap,hhyp,hin,hcross⟩ := hc
+  obtain ⟨B,hBA,r₀,M,δ,h,H,hδ,hmode,hin,hcross⟩ := hc
   let s : V → Bool := fun v => decide (v ∈ B)
   have hsTrue (v : V) : s v = true ↔ v ∈ B := by simp [s]
   have hsFalse (v : V) : s v = false ↔ v ∉ B := by simp [s]
@@ -50,22 +55,33 @@ private theorem strictOn_of_hyperbolicSide {q : V → V → ℚ}
     have hvD : v ∉ D := by simpa using hv
     have hxD : x ∉ D := by simpa using hx
     have hyD : y ∉ D := by simpa using hy
-    have he := LocalHyperbolic.hyperbolic_local_exchange
-      (fun i j => (q i j : ℝ)) r₀ M δ h H D s hδ hgap hdSymm hhyp
-      (fun a b ha hb da db hab => hin a b ((hsTrue a).mp ha) ((hsTrue b).mp hb)
-        da db hab)
-      (fun a b ha hb da db => hcross a b ((hsFalse a).mp ha) ((hsTrue b).mp hb)
-        da db)
-      ((hsFalse u).mpr huB) ((hsFalse x).mpr hxB)
-      ((hsTrue v).mpr hvB) ((hsTrue y).mpr hyB)
-      huD hvD hxD hyD hux hvy
+    have he : (q u x : ℝ) + q v y < q u v + q x y := by
+      rcases hmode with ⟨hrootGap,hhyp⟩ | ⟨hfullGap,hfour⟩
+      · exact LocalHyperbolic.hyperbolic_local_exchange
+          (fun i j => (q i j : ℝ)) r₀ M δ h H D s hδ hrootGap hdSymm hhyp
+          (fun a b ha hb da db hab => hin a b ((hsTrue a).mp ha) ((hsTrue b).mp hb)
+            da db hab)
+          (fun a b ha hb da db => hcross a b ((hsFalse a).mp ha) ((hsTrue b).mp hb)
+            da db)
+          ((hsFalse u).mpr huB) ((hsFalse x).mpr hxB)
+          ((hsTrue v).mpr hvB) ((hsTrue y).mpr hyB)
+          huD hvD hxD hyD hux hvy
+      · exact HyperbolicMetricSharp.four_point_local_exchange
+          (fun i j => (q i j : ℝ)) r₀ M δ h H D s hδ hfullGap hdSymm hfour
+          (fun a b ha hb da db hab => hin a b ((hsTrue a).mp ha) ((hsTrue b).mp hb)
+            da db hab)
+          (fun a b ha hb da db => hcross a b ((hsFalse a).mp ha) ((hsTrue b).mp hb)
+            da db)
+          ((hsFalse u).mpr huB) ((hsFalse x).mpr hxB)
+          ((hsTrue v).mpr hvB) ((hsTrue y).mpr hyB)
+          huD hvD hxD hyD hux hvy
     apply (Rat.cast_lt (K := ℝ)).mp
     simpa only [Rat.cast_add] using he
   rcases hBA with rfl | rfl
   · exact hstrictB
   · simpa using strictOn_compl hq hstrictB
 
-/-- Rooted hyperbolic certificates bound the inferred exception set. -/
+/-- Rooted hyperbolic certificates give a limit for the inferred exception set. -/
 theorem exceptions_card_le_of_hyperbolic_tree (q : V → V → ℚ)
     (hq : ∀ i j, q i j = q j i) (D : Finset V) (r : V) (t : BinTree V)
     (ht : t.DisjointSubtrees) (hleaves : t.leaves = univ)

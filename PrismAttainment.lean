@@ -69,7 +69,8 @@ private theorem lastPair_fst_mem {I : Type*} (u : I) (b : Bool) (cols : List I)
             (lastPair_fst_mem v (!b) (w :: tail) (by simp))
 termination_by cols.length
 
-private theorem cycleCost_alternate {I : Type*} [DecidableEq I]
+/-- Alternation attains the odd-prism bound for each order of the columns. -/
+theorem cycleCost_alternate {I : Type*} [DecidableEq I]
     (u : I) (cols : List I) (hcols : (u :: cols).Nodup)
     (hne : cols ≠ []) (heven : Even cols.length) :
     PairCycle.cycleCostPairs CombGap.cost u false (alternatePairs true cols) =

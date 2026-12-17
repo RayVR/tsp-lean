@@ -15,7 +15,8 @@ variable {I : Type*} [Fintype I] [DecidableEq I]
 def columns : Finset (Finset (V I)) :=
   univ.image CombGap.column
 
-private theorem column_injective : Function.Injective (CombGap.column : I → Finset (V I)) := by
+/-- Different columns give different two-vertex cuts. -/
+theorem column_injective : Function.Injective (CombGap.column : I → Finset (V I)) := by
   intro i j h
   have hm : (i,false) ∈ CombGap.column j := by
     rw [← h]
@@ -226,10 +227,33 @@ theorem tour_attainment {k : ℕ} (hk : Fintype.card I = 2*k + 1)
   rw [hcut] at hc
   exact_mod_cast hc
 
-/-- The same price gives the exact tour value and forces each optimum onto the column face. -/
+/-- At each nonnegative price, the high signed levels give the tour value.
+Each optimum lies on the column face, even at zero price. -/
+theorem high_level_exactness {k d : ℕ} (hk : Fintype.card I = 2*k + 1)
+    (hn : 3 ≤ Fintype.card I) (hd : 2*k ≤ d) {P : ℝ} (hP : 0 ≤ P)
+    {m : Finset (V I × V I) → ℝ} (hm : Signed d m) :
+    let x := fun u v => m {(u,v)}
+    value (I := I) k k P ≤ objective (PairCyclePrice.cost (columns (I := I)) P) x ∧
+      (objective (PairCyclePrice.cost (columns (I := I)) P) x = value (I := I) k k P →
+        Tight (columns (I := I)) x) := by
+  intro x
+  have hbase : 4 * (Fintype.card I : ℝ) + 1 ≤ objective CombGap.cost x :=
+    (PrismRank.levels ⟨k,hk⟩ hn d).2.2.2.1 (by omega) m hm
+  have hcuts : P * (2 * (Fintype.card I : ℝ)) ≤
+      P * ∑ A ∈ columns (I := I), cutWeight x A :=
+    mul_le_mul_of_nonneg_left (penalty_lower hn hm) hP
+  rw [PairCyclePrice.objective_cost _ _ hm.base.symm]
+  simp only [value,lt_self_iff_false,if_false]
+  constructor
+  · linarith only [hbase,hcuts]
+  · intro he
+    have hcost : objective CombGap.cost x = 4 * (Fintype.card I : ℝ) + 1 :=
+      by linarith only [hbase,hcuts,he]
+    exact (tight_iff hn).mpr (PrismRank.high_level_columns hk hd hm hcost).1
+
+/-- Each optimal tour has two crossings per column at each nonnegative price. -/
 theorem tour_exactness {k : ℕ} (hk : Fintype.card I = 2*k + 1)
-    (hn : 3 ≤ Fintype.card I) :
-    ∃ L : ℝ, 0 < L ∧ ∀ P : ℝ, L ≤ P →
+    (hn : 3 ≤ Fintype.card I) {P : ℝ} (hP : 0 ≤ P) :
       (∀ r : V I, ∀ l : List (V I), IsTour r l →
         value (I := I) k k P ≤
             pathCost (PairCyclePrice.cost (columns (I := I)) P) r l r ∧
@@ -240,9 +264,6 @@ theorem tour_exactness {k : ℕ} (hk : Fintype.card I = 2*k + 1)
       ∃ r : V I, ∃ l : List (V I), IsTour r l ∧
         pathCost (PairCyclePrice.cost (columns (I := I)) P) r l r =
           value (I := I) k k P := by
-  obtain ⟨L,hL,hprice⟩ := exists_price hk hn
-  refine ⟨L,hL,?_⟩
-  intro P hP
   constructor
   · intro r l htour
     have hvertices : 3 ≤ Fintype.card (V I) := by
@@ -256,7 +277,7 @@ theorem tour_exactness {k : ℕ} (hk : Fintype.card I = 2*k + 1)
     have hproj : (fun u v => TourMoments.moment x {(u,v)}) = x := by
       funext u v
       exact hsingle u v
-    have hb := hprice P hP (TourMoments.moment x) (hm k)
+    have hb := high_level_exactness hk hn le_rfl hP (hm (2*k))
     dsimp only at hb
     rw [hproj,hobjective _ (PairCyclePrice.cost_symm _ _)] at hb
     refine ⟨hb.1,fun he A hA => ?_⟩
@@ -271,6 +292,7 @@ theorem tour_exactness {k : ℕ} (hk : Fintype.card I = 2*k + 1)
 #print axioms exists_price
 #print axioms exact_levels
 #print axioms tour_attainment
+#print axioms high_level_exactness
 #print axioms tour_exactness
 
 end

@@ -88,5 +88,12 @@ roots = [
   "RationalFarkas", "BinaryOne", "OddPrice", "SignedStability",
   "BinaryPrice",
   "PrismSquares",
+  "HyperbolicSharp", "HyperbolicMetricSharp", "HyperbolicFractional", "MatchingPolynomial", "FarkasHeight", "GaugeAlternating", "GaugeSwitch",
+  "SquareCompact", "PrismSeparation", "MatchingFactorial", "MomentEvaluation", "MatchingBounds",
+  "MomentCauchy", "PolynomialSquares", "PackingSquares", "PrismMatching",
+  "PrismViolations", "PrismSquarePrice", "PrismSquareRank", "SquareError",
+  "CoverSquares",
+  "PackingDual", "BlossomSquares", "TourCostSize",
+  "StandardSA", "StarCeiling", "CutSearch",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
