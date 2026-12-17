@@ -23,6 +23,25 @@ theorem delta_triangle (P : Finset W) (u v w : W) :
   unfold delta
   cases decide (u ∈ P) <;> cases decide (v ∈ P) <;> cases decide (w ∈ P) <;> norm_num
 
+theorem fiber_delta_sum {J W : Type*} [Fintype J] [DecidableEq J]
+    [Fintype W] [DecidableEq W] (l : W → J) (u v : W) :
+    (∑ j, delta (Finset.univ.filter fun w => l w = j) u v) =
+      if l u = l v then 0 else 2 := by
+  classical
+  by_cases huv : l u = l v
+  · simp [delta, huv]
+  · have hterm : ∀ j : J,
+        delta (Finset.univ.filter fun w => l w = j) u v =
+          (if j = l u then 1 else 0) + (if j = l v then 1 else 0) := by
+      intro j
+      simp only [delta, Finset.mem_filter, Finset.mem_univ, true_and]
+      by_cases hju : j = l u <;> by_cases hjv : j = l v <;>
+        simp_all [eq_comm]
+    simp_rw [hterm]
+    rw [Finset.sum_add_distrib]
+    simp [huv]
+    norm_num
+
 variable [Fintype W]
 
 omit [DecidableEq W] in

@@ -93,7 +93,7 @@ lemma cutWeight_compl {x : V → V → ℝ} (hsym : ∀ u v, x u v = x v u)
   unfold cutWeight
   rw [compl_compl, crossWeight_symm hsym]
 
-private lemma isTightCut_compl {x : V → V → ℝ} (hsym : ∀ u v, x u v = x v u)
+lemma isTightCut_compl {x : V → V → ℝ} (hsym : ∀ u v, x u v = x v u)
     {U : Finset V} (hU : IsTightCut x U) : IsTightCut x Uᶜ := by
   refine ⟨?_, ?_, ?_⟩
   · by_contra h
@@ -107,7 +107,7 @@ private lemma isTightCut_compl {x : V → V → ℝ} (hsym : ∀ u v, x u v = x 
     exact hU.1.ne_empty hEq
   · rw [cutWeight_compl hsym, hU.2.2]
 
-private lemma isTightCut_singleton {x : V → V → ℝ} (hx : SubtourFeasible x)
+lemma isTightCut_singleton {x : V → V → ℝ} (hx : SubtourFeasible x)
     {a b : V} (hab : a ≠ b) : IsTightCut x {a} := by
   refine ⟨Finset.singleton_nonempty a, ?_, hx.degree_two a⟩
   intro h
@@ -159,7 +159,7 @@ private lemma two_mul_crossWeight_eq {x : V → V → ℝ} (hsym : ∀ u v, x u 
           simp_rw [Finset.sum_add_distrib]
 
 /-- Posimodularity identity for symmetric edge weights. -/
-private lemma posimodularity {x : V → V → ℝ} (hsym : ∀ u v, x u v = x v u)
+lemma posimodularity {x : V → V → ℝ} (hsym : ∀ u v, x u v = x v u)
     (U W : Finset V) :
     cutWeight x U + cutWeight x W =
       cutWeight x (U \ W) + cutWeight x (W \ U) + 2 * crossWeight x (U ∩ W) (U ∪ W)ᶜ := by
@@ -320,13 +320,13 @@ section TwoOptStep
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
 omit [Fintype V] in
-private lemma edgeInd_symm (p q u v : V) : edgeInd p q u v = edgeInd p q v u := by
+lemma edgeInd_symm (p q u v : V) : edgeInd p q u v = edgeInd p q v u := by
   unfold edgeInd
   rw [add_comm]
   congr 1 <;> simp [and_comm]
 
 omit [Fintype V] in
-private lemma edgeInd_diag_zero {p q : V} (hpq : p ≠ q) (u : V) :
+lemma edgeInd_diag_zero {p q : V} (hpq : p ≠ q) (u : V) :
     edgeInd p q u u = 0 := by
   unfold edgeInd
   have h1 : ¬ (u = p ∧ u = q) := fun h => hpq (h.1.symm.trans h.2)
@@ -334,12 +334,12 @@ private lemma edgeInd_diag_zero {p q : V} (hpq : p ≠ q) (u : V) :
   simp [h1, h2]
 
 omit [Fintype V] in
-private lemma edgeInd_nonneg (p q u v : V) : 0 ≤ edgeInd p q u v := by
+lemma edgeInd_nonneg (p q u v : V) : 0 ≤ edgeInd p q u v := by
   unfold edgeInd
   split_ifs <;> norm_num
 
 omit [Fintype V] in
-private lemma sum_ite_pair (A B : Finset V) (p q : V) :
+lemma sum_ite_pair (A B : Finset V) (p q : V) :
     (∑ u ∈ A, ∑ v ∈ B, (if u = p ∧ v = q then (1 : ℝ) else 0)) =
       if p ∈ A ∧ q ∈ B then 1 else 0 := by
   have hinner : ∀ u ∈ A,
@@ -393,7 +393,7 @@ private lemma objective_edgeInd {c : V → V → ℝ} (hc : ∀ u v, c u v = c v
   rw [hc q p]
   ring
 
-private lemma cutWeight_linear (x y : V → V → ℝ) (t : ℝ) (U : Finset V) :
+lemma cutWeight_linear (x y : V → V → ℝ) (t : ℝ) (U : Finset V) :
     cutWeight (fun u v => x u v + t * y u v) U = cutWeight x U + t * cutWeight y U := by
   unfold cutWeight crossWeight
   simp_rw [Finset.sum_add_distrib, Finset.mul_sum]
