@@ -64,9 +64,33 @@ section SubtreeCard
 
 variable {I : Type*} [DecidableEq I]
 
-/-- A disjoint binary tree has a maximum of `2 * t.leaves.card - 1` subtrees. -/
-theorem subtrees_card_add_one_le (t : BinTree I) (ht : t.DisjointSubtrees) :
-    t.subtrees.card + 1 ≤ 2 * t.leaves.card := by
+lemma nonempty_of_mem_subtrees {t : BinTree I} {P : Finset I}
+    (hP : P ∈ t.subtrees) : P.Nonempty := by
+  induction t with
+  | leaf v =>
+    rw [subtrees, Finset.mem_singleton] at hP
+    exact hP.symm ▸ Finset.singleton_nonempty v
+  | node l r ihl ihr =>
+    rw [subtrees, Finset.mem_insert, Finset.mem_union] at hP
+    rcases hP with rfl|hl|hr
+    · exact l.leaves_nonempty.mono Finset.subset_union_left
+    · exact ihl hl
+    · exact ihr hr
+
+lemma parent_not_in_children {l r : BinTree I} (hd : Disjoint l.leaves r.leaves) :
+    l.leaves ∪ r.leaves ∉ l.subtrees ∪ r.subtrees := by
+  intro h
+  rcases Finset.mem_union.mp h with h|h
+  · obtain ⟨v,hv⟩ := r.leaves_nonempty
+    exact Finset.disjoint_left.mp hd
+      (subset_leaves_of_mem_subtrees h (Finset.mem_union_right _ hv)) hv
+  · obtain ⟨v,hv⟩ := l.leaves_nonempty
+    exact Finset.disjoint_left.mp hd hv
+      (subset_leaves_of_mem_subtrees h (Finset.mem_union_left _ hv))
+
+/-- A binary tree with distinct leaves has `2 * t.leaves.card - 1` subtrees. -/
+theorem subtrees_card (t : BinTree I) (ht : t.DisjointSubtrees) :
+    t.subtrees.card + 1 = 2 * t.leaves.card := by
   induction t with
   | leaf v => simp [subtrees, leaves]
   | node l r ihl ihr =>
@@ -75,18 +99,19 @@ theorem subtrees_card_add_one_le (t : BinTree I) (ht : t.DisjointSubtrees) :
     have hr' := ihr hr
     have hcard : (l.leaves ∪ r.leaves).card = l.leaves.card + r.leaves.card :=
       Finset.card_union_of_disjoint hdisj
-    have hsub : (insert (l.leaves ∪ r.leaves) (l.subtrees ∪ r.subtrees)).card ≤
-        1 + l.subtrees.card + r.subtrees.card := by
-      have h1 := Finset.card_insert_le (l.leaves ∪ r.leaves) (l.subtrees ∪ r.subtrees)
-      have h2 := Finset.card_union_le l.subtrees r.subtrees
-      omega
-    simp only [subtrees, leaves]
+    have hsub : Disjoint l.subtrees r.subtrees := by
+      refine Finset.disjoint_left.mpr fun P hp hq => ?_
+      obtain ⟨v,hv⟩ := nonempty_of_mem_subtrees hp
+      exact Finset.disjoint_left.mp hdisj
+        (subset_leaves_of_mem_subtrees hp hv) (subset_leaves_of_mem_subtrees hq hv)
+    rw [subtrees, leaves, Finset.card_insert_of_not_mem (parent_not_in_children hdisj),
+      Finset.card_union_of_disjoint hsub, hcard]
     omega
 
 /-- A disjoint binary tree has a maximum of `2 * Fintype.card I` subtrees. -/
 theorem subtrees_card_le [Fintype I] (t : BinTree I) (ht : t.DisjointSubtrees) :
     t.subtrees.card ≤ 2 * Fintype.card I := by
-  have h1 := subtrees_card_add_one_le t ht
+  have h1 := subtrees_card t ht
   have h2 : t.leaves.card ≤ Fintype.card I := Finset.card_le_univ t.leaves
   omega
 
@@ -453,7 +478,7 @@ theorem mem_prismExpand_subtrees {t : BinTree I} (hcov : t.leaves = Finset.univ)
 end PrismExpansion
 
 #print axioms exists_covering_tree
-#print axioms subtrees_card_add_one_le
+#print axioms subtrees_card
 #print axioms subtrees_card_le
 #print axioms exists_interval_of_mem_subtrees
 #print axioms exists_tour_crossing_two

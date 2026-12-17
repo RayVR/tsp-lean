@@ -112,16 +112,19 @@ private theorem compatible_sets (S : SplitSystem V) (P : Finset V) (hP : P ∈ S
 The union of the two dirty sets has at most `2*k` vertices. -/
 private theorem lift_bounds (F : Finset (Finset V)) (B : Finset V → Finset V)
     {k : ℕ} (hk : ∀ P ∈ F, (B P).card ≤ k)
-    (r : V) (l : List V)
-    (hc : ∀ P ∈ F, ∀ t : Bool, ((entries (fun v => if v ∈ P then t else !t) r l).filter
-      (fun e => e.1 ∉ B P ∧ e.2 ∉ B P)).card ≤ 1)
     (a : V → ℕ) (H : ℕ)
     (hp : ∀ d ≤ H, ∀ z : V,
       IsTwoBoundary F (univ.filter fun x => block a H d x = block a H d z)) :
     ∃ D : ℕ → ℕ → Finset V, (∀ d j, (D d j).card ≤ 2*k) ∧
+      ∀ (r : V) (l : List V), (∀ P ∈ F, ∀ t : Bool,
+        ((entries (fun v => if v ∈ P then t else !t) r l).filter
+          (fun e => e.1 ∉ B P ∧ e.2 ∉ B P)).card ≤ 1) →
       ∀ z t d, d ≤ H → (clean a H D z t r l d).card ≤ 2 := by
   have h (d j : ℕ) : ∃ E : Finset V, E.card ≤ 2*k ∧
       ∀ z t, d ≤ H → block a H d z = j →
+      ∀ (r : V) (l : List V), (∀ P ∈ F, ∀ t : Bool,
+        ((entries (fun v => if v ∈ P then t else !t) r l).filter
+          (fun e => e.1 ∉ B P ∧ e.2 ∉ B P)).card ≤ 1) →
       ((entries (side a H z t d) r l).filter (fun e => e.1 ∉ E ∧ e.2 ∉ E)).card ≤ 2 := by
     by_cases hvalid : d ≤ H ∧ ∃ z, block a H d z = j
     · obtain ⟨hd,z,rfl⟩ := hvalid
@@ -129,7 +132,7 @@ private theorem lift_bounds (F : Finset (Finset V)) (B : Finset V → Finset V)
       have hu : (B P ∪ B Q).card ≤ 2*k :=
         (card_union_le _ _).trans (by have := hk P hP; have := hk Q hQ; omega)
       refine ⟨B P ∪ B Q,hu,?_⟩
-      intro w t _ hw
+      intro w t _ hw r l hc
       have hmem (v : V) : block a H d v = block a H d w ↔ v ∉ P ∧ v ∉ Q := by
         have hv := congrArg (fun X : Finset V => v ∈ X) he
         simpa [hw] using (Iff.of_eq hv)
@@ -143,29 +146,34 @@ private theorem lift_bounds (F : Finset (Finset V)) (B : Finset V → Finset V)
       cases t <;> simp [G,side,hmem] at he' ⊢ <;> tauto
     · exact ⟨∅,by simp,fun z _ hd hz => (hvalid ⟨hd,z,hz⟩).elim⟩
   choose D hD hclean using h
-  exact ⟨D,hD,fun z t d hd => hclean d _ z t hd rfl⟩
+  exact ⟨D,hD,fun r l hc z t d hd => hclean d _ z t hd rfl r l hc⟩
 
-/-- With weak margins, the balanced tree keeps one optimum.
-The same optimum satisfies all the new cut bounds. -/
+/-- The balanced tree and its dirty sets are independent of the costs.
+With weak margins, one optimum satisfies all the new cut bounds. -/
 theorem balanced_optimum (S : BinarySplitSystem V) (B : Finset V → Finset V)
     {k : ℕ} (hk : ∀ P ∈ S.sides, (B P).card ≤ k)
-    (c : V → V → ℝ) (hs : ∀ u v, c u v = c v u) (r : V)
-    (hg : ∀ P ∈ S.sides, ∀ u v x y, u ∉ P → x ∉ P → v ∈ P → y ∈ P →
-      u ∉ B P → v ∉ B P → x ∉ B P → y ∉ B P →
-      u ≠ x → v ≠ y → c u x + c v y ≤ c u v + c x y)
-    (L : ℕ) (hn : Fintype.card V ≤ 2^L) :
-    ∃ (a : V → ℕ) (D : ℕ → ℕ → Finset V) (l : List V),
+    (L : ℕ) (hn : Fintype.card V ≤ 2^L) (hne : Nonempty V) :
+    ∃ (a : V → ℕ) (D : ℕ → ℕ → Finset V),
       Function.Injective a ∧ (∀ x, a x < 2^(3*L)) ∧ (∀ d j, (D d j).card ≤ 2*k) ∧
-      IsTour r l ∧ (∀ l', IsTour r l' → pathCost c r l r ≤ pathCost c r l' r) ∧
+      ∀ (c : V → V → ℝ) (r : V), (∀ u v, c u v = c v u) →
+      (∀ P ∈ S.sides, ∀ u v x y, u ∉ P → x ∉ P → v ∈ P → y ∈ P →
+        u ∉ B P → v ∉ B P → x ∉ B P → y ∉ B P →
+        u ≠ x → v ≠ y → c u x + c v y ≤ c u v + c x y) →
+      ∃ l, IsTour r l ∧ (∀ l', IsTour r l' → pathCost c r l r ≤ pathCost c r l' r) ∧
       ∀ z t d, d ≤ 3*L → (clean a (3*L) D z t r l d).card ≤ 2 := by
+  obtain ⟨a,hinj,ha,hp⟩ := address_hierarchy (rebalance_root S L hne hn)
+  obtain ⟨D,hD,hclean⟩ := lift_bounds S.sides B hk
+    a (3*L) (fun d hd z => hp d hd z (mem_univ z))
+  refine ⟨a,D,fun u v h => hinj (mem_univ u) (mem_univ v) h,fun x => ha x (mem_univ x),
+    hD,?_⟩
+  intro c r hs hg
   let s := fun (P : Finset V) (v : V) => decide (v ∈ P)
   obtain ⟨l,ht,ho,hc⟩ := simultaneous_weak_cuts c hs s S.sides B r
     (compatible_sets S.toSplitSystem) (by
       intro P hP u v x y hu hx hv hy
       simp [s] at hu hx hv hy
       exact hg P hP u v x y hu hx hv hy)
-  obtain ⟨a,hinj,ha,hp⟩ := address_hierarchy (rebalance_root S L ⟨r⟩ hn)
-  obtain ⟨D,hD,hclean⟩ := lift_bounds S.sides B hk r l (by
+  refine ⟨l,ht,ho,hclean r l (by
     intro P hP t
     cases t
     · have he : (fun v => if v ∈ P then false else !false) = (s P)ᶜ := by
@@ -175,10 +183,7 @@ theorem balanced_optimum (S : BinarySplitSystem V) (B : Finset V → Finset V)
     · have he : (fun v => if v ∈ P then true else !true) = s P := by
         funext v; by_cases hv : v ∈ P <;> simp [s,hv]
       rw [he]
-      exact (hc P hP).1)
-    a (3*L) (fun d hd z => hp d hd z (mem_univ z))
-  exact ⟨a,D,l,fun u v h => hinj (mem_univ u) (mem_univ v) h,fun x => ha x (mem_univ x),
-    hD,ht,ho,hclean⟩
+      exact (hc P hP).1)⟩
 
 /-- Each row gives one set of endpoint names. The order in a row
 does not change these sets. -/
@@ -208,37 +213,41 @@ private theorem image_enum (s : Finset (V × V)) (f : V × V → V)
 /-- For each binary tree, one optimum uses only the specified endpoint sets.
 The exponent of the city count is independent of the local exception bound. -/
 theorem bounded_endpoints (T : BinTree V) (hT : T.DisjointSubtrees) (hu : T.leaves = univ)
-    (B : Finset V → Finset V) {k : ℕ} (hk : ∀ P ∈ T.sides, (B P).card ≤ k)
-    (c : V → V → ℝ) (hs : ∀ u v, c u v = c v u) (r : V)
-    (hg : ∀ P ∈ T.sides, ∀ u v x y, u ∉ P → x ∉ P → v ∈ P → y ∈ P →
-      u ∉ B P → v ∉ B P → x ∉ B P → y ∉ B P →
-      u ≠ x → v ≠ y → c u x + c v y ≤ c u v + c x y) :
+    (B : Finset V → Finset V) {k : ℕ} (hk : ∀ P ∈ T.sides, (B P).card ≤ k) :
     ∃ L : ℕ, Fintype.card V ≤ 2^L ∧ 2^L ≤ 2 * Fintype.card V ∧
     let H := 3*L
-    ∃ (a : V → ℕ) (D : ℕ → ℕ → Finset V) (l : List V),
+    ∃ (a : V → ℕ) (D : ℕ → ℕ → Finset V),
       Function.Injective a ∧ (∀ x, a x < 2^H) ∧ (∀ d j, (D d j).card ≤ 2*k) ∧
-      IsTour r l ∧ (∀ l', IsTour r l' → pathCost c r l r ≤ pathCost c r l' r) ∧
-      ∀ z : V, (namePairs a H D L (2*k) 2 z).card ≤
+      (∀ z : V, (namePairs a H D L (2*k) 2 z).card ≤
         (2*k+2+1) * ((2 * Fintype.card V)^(8*2+1) *
-          (24*(2*k+1))^(2*k+2) * (2*k+2).factorial)^2 ∧
-        ∀ d ≤ H, ((entries (side a H z true d) r l).image (arcName a H D),
+          (24*(2*k+1))^(2*k+2) * (2*k+2).factorial)^2) ∧
+      ∀ (c : V → V → ℝ) (r : V), (∀ u v, c u v = c v u) →
+      (∀ P ∈ T.sides, ∀ u v x y, u ∉ P → x ∉ P → v ∈ P → y ∈ P →
+        u ∉ B P → v ∉ B P → x ∉ B P → y ∉ B P →
+        u ≠ x → v ≠ y → c u x + c v y ≤ c u v + c x y) →
+      ∃ l, IsTour r l ∧ (∀ l', IsTour r l' → pathCost c r l r ≤ pathCost c r l' r) ∧
+        ∀ z d, d ≤ H → ((entries (side a H z true d) r l).image (arcName a H D),
           (entries (side a H z false d) r l).image (arcName a H D)) ∈
             namePairs a H D L (2*k) 2 z := by
   let n := Fintype.card V
+  obtain ⟨v,_⟩ := T.leaves_nonempty
   obtain ⟨L,hn,hl⟩ : ∃ L : ℕ, n ≤ 2^L ∧ 2^L ≤ 2*n := by
-    have hn0 : n ≠ 0 := (Fintype.card_pos_iff.mpr ⟨r⟩).ne'
+    have hn0 : n ≠ 0 := (Fintype.card_pos_iff.mpr ⟨v⟩).ne'
     refine ⟨Nat.log 2 n + 1, (Nat.lt_pow_succ_log_self (by decide : 1 < 2) n).le, ?_⟩
     rw [pow_succ,Nat.mul_comm]
     exact Nat.mul_le_mul_left _ (Nat.pow_log_le_self 2 hn0)
   refine ⟨L,hn,hl,?_⟩
   intro H
-  obtain ⟨a,D,l,hi,ha,hD,ht,ho,hc⟩ :=
-    balanced_optimum (T.toBinarySplitSystem hT hu) B hk c hs r hg L hn
-  refine ⟨a,D,l,hi,ha,hD,ht,ho,fun z => ⟨?_,?_⟩⟩
+  obtain ⟨a,D,hi,ha,hD,hopt⟩ :=
+    balanced_optimum (T.toBinarySplitSystem hT hu) B hk L hn ⟨v⟩
+  refine ⟨a,D,hi,ha,hD,fun z => ?_,?_⟩
   · unfold namePairs
     apply card_image_le.trans
     exact key_count a H D (L := L) (K := 2*k) 2 z hn hl le_rfl hD
-  intro d hd
+  intro c r hs hg
+  obtain ⟨l,ht,ho,hc⟩ := hopt c r hs hg
+  refine ⟨l,ht,ho,?_⟩
+  intro z d hd
   obtain ⟨w,⟨f⟩,⟨g⟩,he⟩ := covers_pairings a H D ha hD L z r l ht hd (hc z)
   let F := arcName a H D
   let q : Σ w : ℕ, (Fin w → V) × (Fin w → V) :=

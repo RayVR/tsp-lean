@@ -61,10 +61,7 @@ private theorem proper (t : BinTree I) :
     ∀ P ∈ family t, P.Nonempty ∧ P ≠ univ := by
   intro P hp
   obtain ⟨hne,hsub⟩ := mem_erase.mp hp
-  obtain ⟨_,mid,_,_,hm,hmem⟩ := exists_interval_of_mem_subtrees hsub
-  cases mid with
-  | nil => exact (hm rfl).elim
-  | cons x _ => exact ⟨⟨x,(hmem x).mp (by simp)⟩,hne⟩
+  exact ⟨nonempty_of_mem_subtrees hsub,hne⟩
 
 /-- Each optimal tour crosses each proper subtree cut two times.
 The result applies to all anchors. -/
