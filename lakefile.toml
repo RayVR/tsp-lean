@@ -33,5 +33,10 @@ roots = [
   "PrismRatio",
   "BalancedBuild",
   "BoundaryLists", "TreeCodes",
+  "CertifiedSolver",
+  "SharpDirty", "SparseCutEdges", "DiagonalWidth", "PathPairings",
+  "OddConditioning", "PrismUpper", "LiteralLifting", "LiftedSubtour", "PrismSigned",
+  "PathSubtour", "PathParity", "ForestMoments",
+  "PrismScale", "PrismExchange", "PrismForest",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
