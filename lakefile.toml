@@ -26,5 +26,8 @@ roots = [
   "TreeOrder", "TourPermutation", "PrismPoint", "PrismTour",
   "PairCycle", "PairOrder",
   "CutObjectives", "LaminarHeights", "PrismGap",
+  "AddressTree", "ArcOwnership", "ArcConnection", "ArcTables", "TourDP",
+  "PortFilter", "BoundedDP",
+  "ArcReach",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

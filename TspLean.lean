@@ -23,6 +23,14 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import ArcReach
+import PortFilter
+import BoundedDP
+import AddressTree
+import ArcOwnership
+import ArcConnection
+import ArcTables
+import TourDP
 import CutObjectives
 import LaminarHeights
 import PrismGap
