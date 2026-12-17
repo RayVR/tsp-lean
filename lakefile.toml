@@ -131,5 +131,10 @@ roots = [
   "StripRates", "StripScale", "StripLower", "StripCosts", "StripPathFrame",
   "StripGap",
   "StripOrder",
+  "DirectedBase", "DirectedNetwork", "DirectedSimple", "DirectedMetric", "BalancedProtection",
+  "DirectedMoments", "ConditionalRows", "ConditionalPorts", "BlockFlux", "DirectedFlux", "ConditionalFlux",
+  "BlockVariation", "CircleVariation", "SlotBound",
+  "DirectedSymmetry", "EmptySlots", "DirectedBalance",
+  "DirectedCost", "DirectedPrice", "DirectedMinimum",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
