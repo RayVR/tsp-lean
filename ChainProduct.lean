@@ -15,14 +15,14 @@ variable {V : Type} [DecidableEq V]
 
 noncomputable section
 
-private def localSet (τ : V → V)
+def localSet (τ : V → V)
     (S : Finset ((Bool × V) × (Bool × V))) (z : Bool) : Finset (V × V) :=
   CliqueMoments.localPairs (S.filter (fun e => link τ e.1 ≠ e.2)) z
 
-private def allowed (τ : V → V) (S : Finset ((Bool × V) × (Bool × V))) : Prop :=
+def allowed (τ : V → V) (S : Finset ((Bool × V) × (Bool × V))) : Prop :=
   ∀ e ∈ S, e.2 = link τ e.1 ∨ e.1.1 = e.2.1
 
-private noncomputable def chainMoment (τ : V → V) (m : Finset (V × V) → ℝ)
+noncomputable def chainMoment (τ : V → V) (m : Finset (V × V) → ℝ)
     (S : Finset ((Bool × V) × (Bool × V))) : ℝ := by
   classical
   exact if allowed τ S then m (localSet τ S false) * m (localSet τ S true) else 0
@@ -45,7 +45,7 @@ private theorem link_ne_self (τ : V → V) (u : Bool × V) : link τ u ≠ u :=
   · cases z <;> simp [link,hfix]
   · simp [link,hfix]
 
-private theorem localSet_card_le (τ : V → V)
+theorem localSet_card_le (τ : V → V)
     (S : Finset ((Bool × V) × (Bool × V))) (z : Bool) :
     (localSet τ S z).card ≤ S.card :=
   (CliqueMoments.localPairs_card_le _ _).trans (card_filter_le _ _)
@@ -78,7 +78,7 @@ private theorem chainMoment_empty {τ : V → V} {m : Finset (V × V) → ℝ}
     (hm : m ∅ = 1) : chainMoment τ m ∅ = 1 := by
   simp [chainMoment,allowed,localSet,hm]
 
-private theorem chainMoment_insert_link {τ : V → V} {m : Finset (V × V) → ℝ}
+theorem chainMoment_insert_link {τ : V → V} {m : Finset (V × V) → ℝ}
     (S : Finset ((Bool × V) × (Bool × V))) (u : Bool × V) :
     chainMoment τ m (insert (u,link τ u) S) = chainMoment τ m S := by
   unfold chainMoment
@@ -93,7 +93,7 @@ private theorem chainMoment_insert_link {τ : V → V} {m : Finset (V × V) → 
       fun h => hS fun e he => h e (mem_insert_of_mem he)
     rw [if_neg hS,if_neg hT]
 
-private theorem chainMoment_insert_forbidden {τ : V → V} {m : Finset (V × V) → ℝ}
+theorem chainMoment_insert_forbidden {τ : V → V} {m : Finset (V × V) → ℝ}
     (S : Finset ((Bool × V) × (Bool × V))) {u v : Bool × V}
     (hnlink : link τ u ≠ v) (hcross : u.1 ≠ v.1) :
     chainMoment τ m (insert (u,v) S) = 0 := by
@@ -113,7 +113,7 @@ private theorem chainMoment_nonneg {τ : V → V} {m : Finset (V × V) → ℝ}
       (hm _ ((localSet_card_le τ S true).trans hS))
   · exact le_rfl
 
-private theorem chainMoment_insert_same {τ : V → V} {m : Finset (V × V) → ℝ}
+theorem chainMoment_insert_same {τ : V → V} {m : Finset (V × V) → ℝ}
     (S : Finset ((Bool × V) × (Bool × V))) {u v : Bool × V}
     (hS : allowed τ S) (hnlink : link τ u ≠ v) (hsame : u.1 = v.1) :
     chainMoment τ m (insert (u,v) S) =
@@ -492,7 +492,7 @@ private theorem chainMoment_group_row [Fintype V]
     exact congrArg (fun f : (Bool × V) × (Bool × V) => f.2.2) h
 
 /-- Two local moments and the fixed links give one signed TSP moment. -/
-theorem exists_signed [Fintype V] {d : ℕ} {τ : V → V}
+theorem chain_signed [Fintype V] {d : ℕ} {τ : V → V}
     {m : Finset (V × V) → ℝ}
     (hτ : Function.Involutive τ)
     (hnorm : m ∅ = 1)
@@ -508,10 +508,10 @@ theorem exists_signed [Fintype V] {d : ℕ} {τ : V → V}
       2 ≤ (1 / 2 : ℝ) * ∑ u : Bool × V,
         ∑ v ∈ univ.filter (fun v => f u ≠ f v),
           combined τ (fun z i j => m (insert (i,j) (S z)) / m (S z)) u v) :
-    ∃ M : Finset ((Bool × V) × (Bool × V)) → ℝ,
-      LiftedSubtour.Signed d M ∧
+    let M := chainMoment τ m
+    LiftedSubtour.Signed d M ∧
       ∀ u v, M {(u,v)} = combined τ (fun _ i j => m {(i,j)}) u v := by
-  let M := chainMoment τ m
+  intro M
   have hpositive : ∀ S : Finset ((Bool × V) × (Bool × V)), S.card ≤ d →
       feasible (M S) (fun u v => M (insert (u,v) S)) := by
     intro S hS
@@ -533,7 +533,7 @@ theorem exists_signed [Fintype V] {d : ℕ} {τ : V → V}
             by rw [hv]⟩
         · exact fun T hT => chainMoment_group_row hrow hτzero T hT (u,v)
       · exact Or.inr (Or.inl fun T _ => chainMoment_insert_forbidden T hlink hsame)
-  refine ⟨M,hsigned,?_⟩
+  refine ⟨hsigned,?_⟩
   intro u v
   have hall : allowed τ (∅ : Finset ((Bool × V) × (Bool × V))) := by simp [allowed]
   have hlocalpos : ∀ z, 0 < m (localSet τ ∅ z) := by
@@ -548,7 +548,7 @@ theorem exists_signed [Fintype V] {d : ℕ} {τ : V → V}
   rw [hlocal] at h
   simpa [M,chainMoment_empty hnorm] using h
 
-#print axioms exists_signed
+#print axioms chain_signed
 
 end
 

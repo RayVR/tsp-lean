@@ -96,38 +96,23 @@ private theorem side_nonneg {τ : V → V} {X : Bool → V → V → ℝ}
   add_nonneg (Nat.cast_nonneg _)
     (Finset.sum_nonneg fun u _ => Finset.sum_nonneg fun v _ => hX z u v)
 
-/-- If `tips τ univ` has `3` elements and each side obeys the two lower limits, half of the
-directed sum of `combined τ X` is `2` or more. This lower bound holds for each map
-`f : Bool × V → Bool` that is not constant. -/
-theorem half_combined_cut_sum_ge_two
-    {τ : V → V} (htips : (tips τ univ).card = 3)
-    {X : Bool → V → V → ℝ} (hX : ∀ z u v, 0 ≤ X z u v)
+/-- Terminal links and the two side bounds supply four directed crossings. -/
+theorem four_of_side_bounds {τ : V → V} (htips : (tips τ univ).card = 3)
+    (Y : Bool → (V → Bool) → ℝ) (hn : ∀ z g, 0 ≤ Y z g)
     (hY : ∀ z (g : V → Bool), (∃ x y, g x ≠ g y) →
-      2 ≤ ((univ.filter (fun v => g v ≠ g (τ v))).card : ℝ) +
-            ∑ u, ∑ v ∈ univ.filter (fun v => g u ≠ g v), X z u v ∧
-      ((∃ c, ∀ u ∈ tips τ univ, g u = c) →
-        4 ≤ ((univ.filter (fun v => g v ≠ g (τ v))).card : ℝ) +
-              ∑ u, ∑ v ∈ univ.filter (fun v => g u ≠ g v), X z u v)) :
-    ∀ f : Bool × V → Bool, (∃ a b, f a ≠ f b) →
-      2 ≤ (1 / 2 : ℝ) *
-        ∑ u, ∑ v ∈ univ.filter (fun v => f u ≠ f v), combined τ X u v := by
-  intro f hf
-  rw [combined_cut_sum_eq]
+      2 ≤ Y z g ∧ ((∃ c, ∀ u ∈ tips τ univ, g u = c) → 4 ≤ Y z g))
+    (f : Bool × V → Bool) (hf : ∃ a b, f a ≠ f b) :
+    4 ≤ Y false (fun u => f (false,u)) + Y true (fun u => f (true,u)) +
+      2 * (((tips τ univ).filter (fun v => f (false,v) ≠ f (true,v))).card : ℝ) := by
   let f0 : V → Bool := fun u => f (false, u)
   let f1 : V → Bool := fun u => f (true, u)
-  let Y0 : ℝ := ((univ.filter (fun v => f0 v ≠ f0 (τ v))).card : ℝ) +
-    ∑ u, ∑ v ∈ univ.filter (fun v => f0 u ≠ f0 v), X false u v
-  let Y1 : ℝ := ((univ.filter (fun v => f1 v ≠ f1 (τ v))).card : ℝ) +
-    ∑ u, ∑ v ∈ univ.filter (fun v => f1 u ≠ f1 v), X true u v
+  let Y0 := Y false f0
+  let Y1 := Y true f1
   let K : Finset V := (tips τ univ).filter (fun v => f (false, v) ≠ f (true, v))
-  have hY0_nn : 0 ≤ Y0 := side_nonneg hX false f0
-  have hY1_nn : 0 ≤ Y1 := side_nonneg hX true f1
+  change 4 ≤ Y0 + Y1 + 2 * (K.card : ℝ)
+  have hY0_nn : 0 ≤ Y0 := hn false f0
+  have hY1_nn : 0 ≤ Y1 := hn true f1
   have hK_nn : (0 : ℝ) ≤ (K.card : ℝ) := Nat.cast_nonneg _
-  suffices h4 : 4 ≤ Y0 + Y1 + 2 * (K.card : ℝ) by
-    calc
-      (2 : ℝ) = (1 / 2 : ℝ) * 4 := by norm_num
-      _ ≤ (1 / 2 : ℝ) * (Y0 + Y1 + 2 * (K.card : ℝ)) :=
-        mul_le_mul_of_nonneg_left h4 (by norm_num)
   have htips_ne : (tips τ univ).Nonempty :=
     Finset.card_pos.mp (by omega)
   obtain ⟨v0, hv0⟩ := htips_ne
@@ -189,6 +174,29 @@ theorem half_combined_cut_sum_ge_two
         rw [hK_eq, htips]
         norm_num
       linarith
+
+/-- If `tips τ univ` has `3` elements and each side obeys the two lower limits, half of the
+directed sum of `combined τ X` is `2` or more. This lower bound holds for each map
+`f : Bool × V → Bool` that is not constant. -/
+theorem half_combined_cut_sum_ge_two
+    {τ : V → V} (htips : (tips τ univ).card = 3)
+    {X : Bool → V → V → ℝ} (hX : ∀ z u v, 0 ≤ X z u v)
+    (hY : ∀ z (g : V → Bool), (∃ x y, g x ≠ g y) →
+      2 ≤ ((univ.filter (fun v => g v ≠ g (τ v))).card : ℝ) +
+            ∑ u, ∑ v ∈ univ.filter (fun v => g u ≠ g v), X z u v ∧
+      ((∃ c, ∀ u ∈ tips τ univ, g u = c) →
+        4 ≤ ((univ.filter (fun v => g v ≠ g (τ v))).card : ℝ) +
+              ∑ u, ∑ v ∈ univ.filter (fun v => g u ≠ g v), X z u v)) :
+    ∀ f : Bool × V → Bool, (∃ a b, f a ≠ f b) →
+      2 ≤ (1 / 2 : ℝ) *
+        ∑ u, ∑ v ∈ univ.filter (fun v => f u ≠ f v), combined τ X u v := by
+  intro f hf
+  rw [combined_cut_sum_eq]
+  let Y := fun z (g : V → Bool) => ((univ.filter (fun v => g v ≠ g (τ v))).card : ℝ) +
+    ∑ u, ∑ v ∈ univ.filter (fun v => g u ≠ g v), X z u v
+  have h4 := four_of_side_bounds htips Y (side_nonneg hX) hY f hf
+  exact (show (2 : ℝ) = (1 / 2) * 4 by norm_num).le.trans
+    (mul_le_mul_of_nonneg_left h4 (by norm_num))
 
 #print axioms combined_cut_sum_eq
 #print axioms half_combined_cut_sum_ge_two

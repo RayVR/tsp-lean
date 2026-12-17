@@ -230,6 +230,7 @@ private structure State (V₀ : Type u) [Fintype V₀] [DecidableEq V₀]
   b : Fin 3 → W
   M : Finset (W × W) → ℝ
   certified : Certified sos d M
+  squares : ∀ t, SubtourSquares.SubtourSOS t m₀ → SubtourSquares.SubtourSOS t M
   positive : sos = true → 1 ≤ d
   bound : ∀ v, pos v ≤ h
   zbound : ∀ i, z i < h
@@ -286,7 +287,8 @@ private noncomputable def State.step
       (fun u v => M {(u,v)}) =
         SubdivideSA.matrix (s.a i) (s.b i) (fun u v => s.M {(u,v)}) ∧
       (∀ j, Forced sos d M (a' j,b' j)) ∧
-      (∀ j, Forced sos d M (b' j,a' j)) := by
+      (∀ j, Forced sos d M (b' j,a' j)) ∧
+      (∀ t, SubtourSquares.SubtourSOS t s.M → SubtourSquares.SubtourSOS t M) := by
     by_cases hs : sos = true
     ·
         have hcert : SubtourSquares.SubtourSOS d s.M := by
@@ -296,9 +298,11 @@ private noncomputable def State.step
         have hforceRev : SubdivideSOS.Fixed d s.M (s.b i,s.a i) := by
           simpa [Forced,hs] using s.forcedRev i
         have hd : 1 ≤ d := s.positive hs
-        obtain ⟨M,hM,hproj,hsa,has,hsb,hbs,htransport⟩ :=
+        obtain ⟨M,hM,hproj,hsa,has,hsb,hbs,htransport,hdet⟩ :=
           SubdivideSOS.exists_subdivision hd hcert hab hforce hforceRev
-        refine ⟨M,by simpa [Certified,hs] using hM,hproj,?_,?_⟩
+        have hone : s.M {(s.a i,s.b i)} = 1 :=
+          (hforce ∅ (by simp)).trans hcert.norm
+        refine ⟨M,by simpa [Certified,hs] using hM,hproj,?_,?_,?_⟩
         · intro j
           by_cases hji : j = i
           · subst j
@@ -319,13 +323,16 @@ private noncomputable def State.step
                 (some (s.b j),some (s.a j)) = .old (s.b j,s.a j) := by
               simp [SubdivideSA.arcImage,hbadRev j hji]
             simpa [Forced,hs,a',b',hji] using htransport _ _ himage hold
+        · intro t ht
+          rw [hdet]
+          exact SubdivideSOS.subtourSOS_moment ht hab (SubdivideSOS.fixed_of_one ht hone)
     · have hs0 : sos = false := Bool.eq_false_of_not_eq_true hs
       have hcert : Signed d s.M := by
         simpa [Certified,hs0] using s.certified
       have hforce : s.M {(s.a i,s.b i)} = 1 := by
         simpa [Forced,hs0] using s.forced i
-      obtain ⟨M,hM,hproj⟩ := SubdivideSA.exists_subdivision hcert hab hforce
-      refine ⟨M,by simpa [Certified,hs0] using hM,hproj,?_,?_⟩
+      obtain ⟨M,hM,hproj,hdet⟩ := SubdivideSA.exists_subdivision hcert hab hforce
+      refine ⟨M,by simpa [Certified,hs0] using hM,hproj,?_,?_,?_⟩
       · intro j
         by_cases hji : j = i
         · subst j
@@ -344,11 +351,15 @@ private noncomputable def State.step
             simpa [Forced,hs0] using s.forcedRev j
           simpa [Forced,hs0,a',b',hji,SubdivideSA.matrix,hbadRev j hji,hj] using
             congrFun (congrFun hproj (some (s.b j))) (some (s.a j))
+      · intro t ht
+        rw [hdet]
+        exact SubdivideSOS.subtourSOS_moment ht hab (SubdivideSOS.fixed_of_one ht hforce)
   let M := Classical.choose hex
   have hM := (Classical.choose_spec hex).1
   have hproj := (Classical.choose_spec hex).2.1
   have hforced := (Classical.choose_spec hex).2.2.1
-  have hforcedRev := (Classical.choose_spec hex).2.2.2
+  have hforcedRev := (Classical.choose_spec hex).2.2.2.1
+  have hsquares := (Classical.choose_spec hex).2.2.2.2
   let z' : Fin 3 → ℕ := Function.update s.z i (s.z i + 1)
   let lane' := addLane i s.lane
   let pos' := addPos (s.z i) s.pos
@@ -389,6 +400,7 @@ private noncomputable def State.step
     b := b'
     M := M
     certified := hM
+    squares := fun t hm => hsquares t (s.squares t hm)
     positive := s.positive
     bound := ?_
     zbound := ?_
@@ -619,7 +631,8 @@ theorem exists_stretched_core
       (third = false → (∀ v, pos v = 0 ∨ pos v = h) →
         ∀ v, l v = 2 → p v = 0 ∨ p v = h) ∧
       Fintype.card W = Fintype.card V +
-        (2 + if third then 1 else 0) * (h - 1) := by
+        (2 + if third then 1 else 0) * (h - 1) ∧
+      (∀ t, SubtourSquares.SubtourSOS t m → SubtourSquares.SubtourSOS t M) := by
   let s0 : State V h d sos lane pos m := {
     W := V
     fintypeW := inferInstance
@@ -631,6 +644,7 @@ theorem exists_stretched_core
     b := b
     M := m
     certified := hm
+    squares := fun _ h => h
     positive := hpositive
     bound := hpos
     zbound := fun _ => by omega
@@ -692,7 +706,7 @@ theorem exists_stretched_core
   refine ⟨s3.W,inferInstance,inferInstance,s3.lane,s3.pos,s3.M,s3.a,s3.b,
     s3.certified,?_,s3.b_data,s3.forced,s3.forcedRev,s3.bound,?_,
     s3.objective_eq,s3.graphObjective_eq,
-    s3.boundaryCount_eq,s3.interiorUnique,?_,?_⟩
+    s3.boundaryCount_eq,s3.interiorUnique,?_,?_,s3.squares⟩
   · intro i
     refine ⟨(s3.a_data i).1,?_⟩
     rw [(s3.a_data i).2]
@@ -753,7 +767,7 @@ theorem exists_stretched
     exact (hm.base.symm (b i) (a i)).trans (hforced i)
   obtain ⟨W,iW,dW,l,p,M,A,B,hM,_hA,_hB,_hforced,_hforcedRev,hp,hcover,
       hobj,hgraph,_hboundary,_hunique,
-      _hlaneTwo,hcard⟩ :=
+      _hlaneTwo,hcard,_hsquares⟩ :=
     exists_stretched_core (sos := false) true hh lane pos hpos a b hend hm
       (by simp) hforced hrev
   refine ⟨W,iW,dW,l,p,M,hM,hp,?_,hobj,hcard⟩
@@ -785,7 +799,7 @@ theorem exists_stretched_sos
       Fintype.card W = Fintype.card V + 3 * (h - 1) := by
   obtain ⟨W,iW,dW,l,p,M,A,B,hM,_hA,_hB,_hforcedOut,_hforcedRevOut,hp,
       hcover,hobj,hgraph,hboundary,hunique,
-      _hlaneTwo,hcard⟩ :=
+      _hlaneTwo,hcard,_hsquares⟩ :=
     exists_stretched_core (sos := true) true hh lane pos hpos a b hend hm
       (by simpa using hd) hforced hforcedRev
   have hbaseCount : boundaryCount h pos = Fintype.card V := by
@@ -823,7 +837,7 @@ theorem exists_stretched_two_sos
         objective (graphDist h lane pos) (fun u v => m {(u,v)}) ∧
       Fintype.card W = Fintype.card V + 2 * (h - 1) := by
   obtain ⟨W,iW,dW,l,p,M,A,B,hM,hA,hB,hforceOut,hforceRevOut,hp,hcover,
-      hobj,hgraph,hboundary,hunique,hlineTwo,hcard⟩ :=
+      hobj,hgraph,hboundary,hunique,hlineTwo,hcard,_hsquares⟩ :=
     exists_stretched_core (sos := true) false hh lane pos hpos a b hend hm
       (by simpa using hd) hforced hforcedRev
   have hbaseCount : boundaryCount h pos = Fintype.card V := by
@@ -839,6 +853,7 @@ theorem exists_stretched_two_sos
 #print axioms exists_stretched
 #print axioms exists_stretched_sos
 #print axioms exists_stretched_two_sos
+#print axioms exists_stretched_core
 
 end
 

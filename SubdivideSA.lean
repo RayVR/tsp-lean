@@ -715,8 +715,9 @@ theorem exists_subdivision {t : ℕ} {m : Finset (V × V) → ℝ}
     (hm : Signed t m) {a b : V} (hab : a ≠ b) (hforced : m {(a,b)} = 1) :
     ∃ m' : Finset (Option V × Option V) → ℝ,
       Signed t m' ∧
-        (fun u v => m' {(u,v)}) = matrix a b (fun u v => m {(u,v)}) := by
-  refine ⟨moment a b m,signed_moment hm hab hforced,?_⟩
+      (fun u v => m' {(u,v)}) = matrix a b (fun u v => m {(u,v)}) ∧
+      m' = moment a b m := by
+  refine ⟨moment a b m,signed_moment hm hab hforced,?_,rfl⟩
   funext u v
   exact moment_singleton hm.normalized u v
 

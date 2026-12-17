@@ -68,6 +68,10 @@ theorem graphic_of_signed {W : Type} [Fintype W] [DecidableEq W]
       G.Connected ∧
       (∀ t ≤ d, IsLeast
         {b : ℝ | ∃ y, Feasible t y ∧ objective c (projection y) = b} (n : ℝ)) ∧
+      (∀ q, 1 ≤ q → SubtourSquares.SubtourSOS q M →
+        ∀ r, 1 ≤ r → r ≤ q + 1 →
+          IsLeast {b : ℝ | ∃ y, StandardSOS.Feasible r y ∧
+            objective c (projection y) = b} (n : ℝ)) ∧
       IsLeast {b : ℝ | ∃ a l, IsTour a l ∧ pathCost c a l a = b}
         ((n : ℝ) + h - 3) ∧
       IsLeast {b : ℝ | ∃ (a : Fin n) (w : G.Walk a a),
@@ -127,8 +131,15 @@ theorem graphic_of_signed {W : Type} [Fintype W] [DecidableEq W]
   have hcost (u v : Fin n) : GraphicTour.distance G u v =
       StretchRails.graphDist h L P u v := by
     exact hc u v
+  have hSOS : ∀ q, 1 ≤ q → SubtourSquares.SubtourSOS q M →
+      ∀ r, 1 ≤ r → r ≤ q + 1 →
+        IsLeast {b : ℝ | ∃ y, StandardSOS.Feasible r y ∧
+          objective cost (projection y) = b} (n : ℝ) := by
+    intro q hq hMq
+    have hexact := GraphHierarchy.exact_of_squares hq e hMq baseCost hvalue G hG he
+    simpa only [Fintype.card_fin] using hexact.1
   have hopt := tour_optima G L P hh hG hcost hP hC hu' hsize
-  exact ⟨G, hG, hSA, hopt.1, hopt.2⟩
+  exact ⟨G, hG, hSA, hSOS, hopt.1, hopt.2⟩
 
 /-- An infinite family has a ratio with limit four thirds as its level increases. -/
 theorem graphic (t : ℕ) (ht : 1 ≤ t) :

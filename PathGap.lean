@@ -6,7 +6,7 @@ import ThetaPathUpper
 /-!
 The two paths have unit edge lengths in a connected graph.
 The fractional optimum is the number of vertices minus one.
-A shortest covering walk and a shortest Hamiltonian path have the same exact cost.
+A shortest covering walk and a shortest Hamiltonian path have the same cost.
 -/
 
 namespace PathGap
@@ -44,7 +44,7 @@ private theorem path_optima {n h : ℕ} (G : SimpleGraph (Fin n)) (e : Edge (Fin
     exact hlow
   exact ⟨hopt, GraphicTour.path_walk_optimum hG e.2.ne hopt⟩
 
-/-- A signed two-rail witness gives the exact graph path gap at each lower SA level. -/
+/-- A signed two-rail witness gives the graph path gap at each lower SA level. -/
 theorem graphic_of_signed {W : Type} [Fintype W] [DecidableEq W]
     (n h d : ℕ) (lane : W → Fin 3) (pos : W → ℕ)
     (M : Finset (W × W) → ℝ) (s t : W)
@@ -65,20 +65,24 @@ theorem graphic_of_signed {W : Type} [Fintype W] [DecidableEq W]
       (∀ r ≤ d, IsLeast
         {b : ℝ | ∃ y, PathSystems.SA e r y ∧ objective c (projection y) = b}
         (n - 1 : ℝ)) ∧
+      (∀ k, 1 ≤ k → SubtourSquares.SubtourSOS k M →
+        ∀ r, 1 ≤ r → r ≤ k + 1 →
+          IsLeast {b : ℝ | ∃ y, PathSystems.SOS e r y ∧ objective c (projection y) = b}
+            (n - 1 : ℝ)) ∧
       IsLeast {b : ℝ | ∃ l, (e.1.1 :: (l ++ [e.1.2])).Nodup ∧
         (∀ v, v ∈ e.1.1 :: (l ++ [e.1.2])) ∧ pathCost c e.1.1 l e.1.2 = b}
         ((n : ℝ) + h - 4) ∧
       IsLeast {b : ℝ | ∃ w : G.Walk e.1.1 e.1.2,
         (∀ v, v ∈ w.support) ∧ (w.length : ℝ) = b} ((n : ℝ) + h - 4) := by
-  obtain ⟨G, e, L, P, hG, hSA, hc, hp', hcover', htwo', hu',
+  obtain ⟨G, e, L, P, hG, hSA, hSOS, hc, hp', hcover', htwo', hu',
     hls', hps', hlt', hpt', hsize⟩ :=
     PathInstance.instance_of_signed n h d lane pos M s t hh hcard hM hp hcover
       hls hps hlt hpt hfix htwo hu hcount hvalue
   have hpaths := path_optima G e L P hh hG hc hp' hcover' htwo' hu'
     hls' hps' hlt' hpt' hsize
-  exact ⟨G, e, hG, hSA, hpaths.1, hpaths.2⟩
+  exact ⟨G, e, hG, hSA, hSOS, hpaths.1, hpaths.2⟩
 
-/-- The path gap approaches three halves for the two hierarchies on the same graph. -/
+/-- The path gap has limit three halves as the two hierarchy levels increase. -/
 theorem graphic (d : ℕ) (hd : 1 ≤ d) :
     ∃ (n h : ℕ) (G : SimpleGraph (Fin n)) (e : Edge (Fin n)),
       let c := fun u v => (G.dist u v : ℝ)

@@ -117,5 +117,10 @@ roots = [
   "ChainMoment", "ChainSide", "ChainCut",
   "PathSADrop", "ChainBase", "ChainProduct",
   "ChainSigned", "ChainStretch", "LinearGaps",
+  "ChainMarks", "ChainInvariant", "ChainLeaf", "ChainGuard", "ChainExpose",
+  "ChainTest", "ChainCovariance", "ChainAverage", "ChainPositive", "ChainTensor",
+  "SwapVariance", "ChainVariance", "ChainSwaps", "ChainTransport",
+  "ChainExpansion", "ChainSplit", "ChainLarge", "ChainMinority",
+  "ChainSmall", "ChainWeighted", "ChainSlack", "ChainSquares", "RoundRates",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

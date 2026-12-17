@@ -1,4 +1,5 @@
 import SubdivideSA
+import FullOrder
 import SquareForms
 
 /-!
@@ -247,7 +248,13 @@ private theorem fixed_new_of_old_image {d : ℕ} {m : Finset (V × V) → ℝ}
     exact hp _ ((SubdivideSA.oldSet_card_le a b S).trans hS)
   · rw [if_neg hA,SubdivideSA.moment,if_neg hA]
 
-private theorem subtourSOS_moment {d : ℕ}
+/-- At a unit singleton the moment matrix forces each product with this edge. -/
+theorem fixed_of_one {d : ℕ} {m : Finset (V × V) → ℝ} (hm : SubtourSOS d m)
+    {e : V × V} (he : m {e} = 1) : Fixed d m e := by
+  intro S hS
+  exact FullOrder.fixed_full (by omega) hm.psd (he.trans hm.norm.symm) S (by omega)
+
+theorem subtourSOS_moment {d : ℕ}
     {m : Finset (V × V) → ℝ} (hm : SubtourSOS d m)
     {a b : V} (hab : a ≠ b) (hfix : Fixed d m (a,b)) :
     SubtourSOS d (SubdivideSA.moment a b m) := by
@@ -401,9 +408,10 @@ theorem exists_subdivision {d : ℕ} (_hd : 1 ≤ d)
       Fixed d M (some a,none) ∧ Fixed d M (none,some a) ∧
       Fixed d M (some b,none) ∧ Fixed d M (none,some b) ∧
       (∀ e p, SubdivideSA.arcImage a b e = .old p →
-        Fixed d m p → Fixed d M e) := by
+        Fixed d m p → Fixed d M e) ∧
+      M = SubdivideSA.moment a b m := by
   let M := SubdivideSA.moment a b m
-  refine ⟨M,subtourSOS_moment hm hab hfix,?_,?_,?_,?_,?_,?_⟩
+  refine ⟨M,subtourSOS_moment hm hab hfix,?_,?_,?_,?_,?_,?_,rfl⟩
   · funext u v
     exact SubdivideSA.moment_singleton hm.norm u v
   · apply fixed_new_of_fixed_image

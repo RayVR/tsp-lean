@@ -53,6 +53,10 @@ theorem instance_of_signed {W : Type} [Fintype W] [DecidableEq W]
       (∀ r ≤ d, IsLeast
         {b : ℝ | ∃ y, PathSystems.SA e r y ∧ objective c (projection y) = b}
         (n - 1 : ℝ)) ∧
+      (∀ k, 1 ≤ k → SubtourSquares.SubtourSOS k M →
+        ∀ r, 1 ≤ r → r ≤ k + 1 →
+          IsLeast {b : ℝ | ∃ y, PathSystems.SOS e r y ∧ objective c (projection y) = b}
+            (n - 1 : ℝ)) ∧
       (∀ u v, c u v = graphDist h L P u v) ∧
       (∀ v, P v ≤ h) ∧
       (∀ i : Fin 3, i ≠ 2 → ∀ j, j ≤ h → ∃ v, L v = i ∧ P v = j) ∧
@@ -111,7 +115,16 @@ theorem instance_of_signed {W : Type} [Fintype W] [DecidableEq W]
     rw [hleft, hobj, hvalue, Fintype.card_fin, hcard, show c e.1.1 e.1.2 = h from hend]
   have hopt := PathSystems.exact_of_signed e hm hmfix c hsymm hone hmvalue
   rw [Fintype.card_fin] at hopt
-  refine ⟨G, e, L, P, hG, hopt, hc, HP, HC, HE, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  have hsos : ∀ k, 1 ≤ k → SubtourSquares.SubtourSOS k M →
+      ∀ r, 1 ≤ r → r ≤ k + 1 →
+        IsLeast {b : ℝ | ∃ y, PathSystems.SOS e r y ∧ objective c (projection y) = b}
+          (n - 1 : ℝ) := by
+    intro k hk hM'
+    have hm' : SubtourSquares.SubtourSOS k m :=
+      SquareRelabel.subtourSOS_comap g.symm hM'
+    have hsq := (PathSystems.exact_of_squares hk e hm' hmfix c hsymm hone hmvalue).1
+    simpa only [Fintype.card_fin] using hsq
+  refine ⟨G, e, L, P, hG, hopt, hsos, hc, HP, HC, HE, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro u v h1 h2 h3 h4
     exact g.symm.injective (hunique _ _ h1 h2 h3 h4)
   · simp [e, L, hls]
