@@ -189,5 +189,13 @@ roots = [
   "TurnBalance", "PairedCompact", "TurnSupermodular", "PairingStart",
   "LeastDefect", "TurnSides", "TurnOverlap", "TurnRewire",
   "BalancedTurns",
+  "OrientedCuts", "OrientedPay", "OrientedMix", "PartitionCuts",
+  "BlockPrice", "BlockSigns", "BlockSizes", "BlockCertificate",
+  "LinePerimeter", "LineCuts", "PathConfigurations", "PathSpacing",
+  "MetricPaths", "RegularPaths", "RegularColumn", "RegularRow",
+  "RegularVertical", "RegularDegree", "RegularCuts", "RegularPrice",
+  "RegularConfiguration", "SharpPaths", "HeightSets", "HeightIntegral",
+  "NestedGaps", "StepCover", "StepBound", "GapIntegral",
+  "LevelParity", "ValidPaths",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
