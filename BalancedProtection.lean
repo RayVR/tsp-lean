@@ -35,7 +35,7 @@ def Protected (x : V → V → ℝ) : Prop :=
     ∀ u v, ATbal (1-x u v)
       (fun a b => matrix none (some (a,b)) - matrix (some (u,v)) (some (a,b)))
 
-private def sparse (src dst : E → V) (a : E → ℝ) (u v : V) : ℝ :=
+def sparse (src dst : E → V) (a : E → ℝ) (u v : V) : ℝ :=
   ∑ e, if src e = u ∧ dst e = v then a e else 0
 
 omit [Fintype V] in
@@ -61,7 +61,7 @@ private theorem sparse_eq_zero (src dst : E → V) (a : E → ℝ) {u v : V}
   · next he => exact False.elim (h ⟨e,he⟩)
   · rfl
 
-private theorem sparse_sum (src dst : E → V) (a : E → ℝ) (F : V → V → ℝ) :
+theorem sparse_sum (src dst : E → V) (a : E → ℝ) (F : V → V → ℝ) :
     (∑ u, ∑ v, F u v * sparse src dst a u v) =
       ∑ e, F (src e) (dst e) * a e := by
   unfold sparse
@@ -121,7 +121,7 @@ private theorem sparse_cut (src dst : E → V) (a : E → ℝ) (f : V → Bool)
       intro e _
       split <;> simp_all
 
-private theorem sparse_scaled (src dst : E → V)
+theorem sparse_scaled (src dst : E → V)
     (hinj : Function.Injective (fun e => (src e,dst e))) (hloop : ∀ e, src e ≠ dst e)
     (A : E → ℕ) (q : ℕ)
     (hbox : ∀ e, A e ≤ q)

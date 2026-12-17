@@ -137,5 +137,10 @@ roots = [
   "DirectedSymmetry", "EmptySlots", "DirectedBalance",
   "DirectedCost", "DirectedPrice", "DirectedMinimum",
   "DirectedStrength", "DirectedVariation", "ConditionalCuts", "WatsonGap",
+  "DirectedProjection", "DirectedEuler", "LayerCycle", "FiberCycle", "DirectedSystems",
+  "SquareDenominator", "SquareInterpolation", "SquarePositive", "LayerMean", "LayerSingleton",
+  "LayerMass", "LayerTests", "LayerPrice", "LayerObjective", "DirectedSALift",
+  "AmplificationPrice", "DirectedSOSLift", "LayerSystems", "LayerAmplification", "DirectedRound", "UniformLayers",
+  "BalancedGap", "DirectedNPlus", "DirectedLimits", "SymmetricLayers",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
