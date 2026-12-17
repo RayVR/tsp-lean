@@ -151,5 +151,11 @@ roots = [
   "NetworkLayers", "NetworkRate", "DirectedDual", "DirectedAttainment", "WatsonLimit",
   "NetworkSize",
   "PermImageBound", "IndependentPorts", "SparseChoice", "OddNeighbors", "DistantSigns", "RegularXor",
+  "PathSplitSquares", "PathSplitLift", "OrderedCycle", "OrderedSplit",
+  "XorCharacters", "XorMoments", "XorKernel", "ExactOne", "ParityGap",
+  "TripleMetric", "TripleTour", "TripleOrder", "VariableGraph",
+  "GuardPaths", "ArcNeighbors", "DirtyRows", "CellDirection", "VariableOrder",
+  "StepScope", "StepAllowed", "KeyBounds", "StepNext",
+  "OrderDegree",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
