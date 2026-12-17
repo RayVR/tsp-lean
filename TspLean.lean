@@ -23,6 +23,13 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import QuartetData
+import RootedTriples
+import BuildRooted
+import RootedClusters
+import TreeClusters
+import AttachExceptions
+import LocalObstructions
 import PrismTightRank
 import AutoSolve
 import FindDefect

@@ -62,5 +62,7 @@ roots = [
   "CheckedWitness", "Localizing", "SubtourSquares", "PrismTightPrice", "SquareProjection",
   "AutoSolve", "FindDefect", "SquareFaces",
   "PrismTightRank",
+  "RootedTriples", "BuildRooted", "RootedClusters", "TreeClusters", "AttachExceptions", "LocalObstructions",
+  "QuartetData",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
