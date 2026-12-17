@@ -2,6 +2,7 @@ import Mathlib.Data.Real.Basic
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.Fintype.Card
 import Mathlib.Tactic.Linarith
+import NullMoments
 
 namespace OddConditioning
 
@@ -80,8 +81,8 @@ private lemma zero_of_covered
 
 private lemma exists_free_mate
     {d : ℕ} {m : Finset (I × I) → ℝ}
-    (hnonneg : ∀ S : Finset (I × I), S.card ≤ d → ∀ u v, 0 ≤ m (insert (u, v) S))
-    (hsymm : ∀ S : Finset (I × I), S.card ≤ d → ∀ u v, m (insert (u, v) S) = m (insert (v, u) S))
+    (hzero : ∀ S : Finset (I × I), S.card ≤ d → ∀ x u,
+      u ∈ covered S → x ∉ covered S → m (insert (x,u) S) = 0)
     (hdiag : ∀ S : Finset (I × I), S.card ≤ d → ∀ u, m (insert (u, u) S) = 0)
     (hsum : ∀ S : Finset (I × I), S.card ≤ d → ∀ u, ∑ v : I, m (insert (u, v) S) = m S)
     {S : Finset (I × I)} (hS : S.card ≤ d) (hmS : 0 < m S)
@@ -100,18 +101,17 @@ private lemma exists_free_mate
     rw [hdiag S hS v] at hv
     linarith
   have hv_cov : v ∉ covered S := fun hcov => by
-    have hzero := zero_of_covered hnonneg hsymm hsum hS hcov hu
+    have hz := hzero S hS u v hcov hu
     linarith
   exact ⟨v, hvu, hv_cov, hv⟩
 
-/-- Positive conditioning at depth `d` detects the perfect matching obstruction on `2 * d + 1` vertices. -/
-theorem odd_perfect_matching_infeasible
+private theorem odd_infeasible_of_zero
     {d : ℕ}
     (hcard : Fintype.card I = 2 * d + 1)
     (m : Finset (I × I) → ℝ)
     (hm_empty : m ∅ = 1)
-    (hnonneg : ∀ S : Finset (I × I), S.card ≤ d → ∀ u v, 0 ≤ m (insert (u, v) S))
-    (hsymm : ∀ S : Finset (I × I), S.card ≤ d → ∀ u v, m (insert (u, v) S) = m (insert (v, u) S))
+    (hzero : ∀ S : Finset (I × I), S.card ≤ d → ∀ x u,
+      u ∈ covered S → x ∉ covered S → m (insert (x,u) S) = 0)
     (hdiag : ∀ S : Finset (I × I), S.card ≤ d → ∀ u, m (insert (u, u) S) = 0)
     (hsum : ∀ S : Finset (I × I), S.card ≤ d → ∀ u, ∑ v : I, m (insert (u, v) S) = m S) :
     False := by
@@ -134,7 +134,7 @@ theorem odd_perfect_matching_infeasible
       obtain ⟨S, hScard, hcov, hmS⟩ := ih (Nat.le_of_succ_le hkd)
       obtain ⟨u, hu⟩ := exists_uncovered S (by omega)
       obtain ⟨v, hvu, hv, hm_uv⟩ :=
-        exists_free_mate hnonneg hsymm hdiag hsum (by omega : S.card ≤ d) hmS hu
+        exists_free_mate hzero hdiag hsum (by omega : S.card ≤ d) hmS hu
       have huv_not_mem : (u, v) ∉ S := fun h => hu (mem_covered.mpr ⟨v, Or.inl h⟩)
       refine ⟨insert (u, v) S, ?_, ?_, hm_uv⟩
       · rw [card_insert_of_not_mem huv_not_mem, hScard]
@@ -145,11 +145,74 @@ theorem odd_perfect_matching_infeasible
   obtain ⟨S, hScard, hcov, hmS⟩ := hstep d le_rfl
   obtain ⟨u, hu⟩ := exists_uncovered S (by omega)
   obtain ⟨v, hvu, hv, _⟩ :=
-    exists_free_mate hnonneg hsymm hdiag hsum (by omega : S.card ≤ d) hmS hu
+    exists_free_mate hzero hdiag hsum (by omega : S.card ≤ d) hmS hu
   have hle : (insert u (insert v (covered S))).card ≤ Fintype.card I := card_le_univ _
   rw [card_insert_of_not_mem (by simp [Ne.symm hvu, hu]),
       card_insert_of_not_mem hv, hcov, hcard] at hle
   omega
+
+/-- Positive conditioning at depth `d` detects the perfect matching obstruction on `2 * d + 1` vertices. -/
+theorem odd_perfect_matching_infeasible
+    {d : ℕ}
+    (hcard : Fintype.card I = 2 * d + 1)
+    (m : Finset (I × I) → ℝ)
+    (hm_empty : m ∅ = 1)
+    (hnonneg : ∀ S : Finset (I × I), S.card ≤ d → ∀ u v, 0 ≤ m (insert (u, v) S))
+    (hsymm : ∀ S : Finset (I × I), S.card ≤ d → ∀ u v, m (insert (u, v) S) = m (insert (v, u) S))
+    (hdiag : ∀ S : Finset (I × I), S.card ≤ d → ∀ u, m (insert (u, u) S) = 0)
+    (hsum : ∀ S : Finset (I × I), S.card ≤ d → ∀ u, ∑ v : I, m (insert (u, v) S) = m S) :
+    False := by
+  apply odd_infeasible_of_zero hcard m hm_empty
+    (fun S hS x u hu hx => zero_of_covered hnonneg hsymm hsum hS hu hx)
+    hdiag hsum
+
+/-- A PSD moment functional also detects the odd perfect-matching obstruction. -/
+theorem odd_psd_infeasible {k t : ℕ}
+    (hcard : Fintype.card I = 2*k + 1) (hk : 1 ≤ k) (ht : 2 ≤ t)
+    (hsize : k+1 ≤ 2*t) {m : Finset (I × I) → ℝ} (hm : m ∅ = 1)
+    (hpsd : Localizing.PSD t m)
+    (hsymm : ∀ S : Finset (I × I), S.card ≤ 1 → ∀ u v,
+      m (insert (u,v) S) = m (insert (v,u) S))
+    (hdiag : ∀ S : Finset (I × I), S.card ≤ k → ∀ u,
+      m (insert (u,u) S) = 0)
+    (hsum : ∀ S : Finset (I × I), S.card ≤ k → ∀ u,
+      ∑ v, m (insert (u,v) S) = m S) : False := by
+  have hnonneg : ∀ S : Finset (I × I), S.card ≤ 1 → ∀ u v,
+      0 ≤ m (insert (u,v) S) := by
+    intro S hS u v
+    exact Localizing.psd_nonneg hpsd
+      ((card_insert_le (u,v) S).trans (by omega))
+  have hsum_one : ∀ S : Finset (I × I), S.card ≤ 1 → ∀ u,
+      ∑ v, m (insert (u,v) S) = m S :=
+    fun S hS u => hsum S (hS.trans hk) u
+  have hzero : ∀ S : Finset (I × I), S.card ≤ k → ∀ x u,
+      u ∈ covered S → x ∉ covered S → m (insert (x,u) S) = 0 := by
+    intro S hS x u hu hx
+    obtain ⟨e,heS,hue⟩ : ∃ e ∈ S, u ∈ covered {e} := by
+      obtain ⟨w,hw | hw⟩ := mem_covered.mp hu
+      · exact ⟨(u,w),hw,mem_covered.mpr ⟨w,Or.inl (by simp)⟩⟩
+      · exact ⟨(w,u),hw,mem_covered.mpr ⟨w,Or.inr (by simp)⟩⟩
+    have he_sub : ({e} : Finset (I × I)) ⊆ S := singleton_subset_iff.mpr heS
+    have hxe : x ∉ covered ({e} : Finset (I × I)) :=
+      fun h => hx (covered_subset he_sub h)
+    have hz : m (insert (x,u) ({e} : Finset (I × I))) = 0 :=
+      zero_of_covered hnonneg hsymm hsum_one (by simp) hue hxe
+    apply hpsd.zero_superset
+    · calc
+        (insert (x,u) ({e} : Finset (I × I))).card ≤ ({e} : Finset (I × I)).card + 1 :=
+          card_insert_le _ _
+        _ ≤ 2 := by simp
+        _ ≤ t := ht
+    · exact hz
+    · intro z hzmem
+      rcases mem_insert.mp hzmem with rfl | hzmem
+      · exact mem_insert_self _ _
+      · exact mem_insert_of_mem (he_sub hzmem)
+    · calc
+        (insert (x,u) S).card ≤ S.card + 1 := card_insert_le _ _
+        _ ≤ k + 1 := Nat.add_le_add_right hS 1
+        _ ≤ 2*t := hsize
+  exact odd_infeasible_of_zero hcard m hm hzero hdiag hsum
 
 end PerfectMatchingDetection
 
@@ -552,6 +615,7 @@ theorem odd_partial_matching_counterexample
 end Constructions
 
 #print axioms odd_perfect_matching_infeasible
+#print axioms odd_psd_infeasible
 #print axioms odd_perfect_matching_tight
 #print axioms odd_partial_matching_zero
 #print axioms odd_partial_matching_counterexample

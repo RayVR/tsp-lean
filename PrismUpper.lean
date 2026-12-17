@@ -8,6 +8,19 @@ variable {I : Type*} [DecidableEq I] [Fintype I] [Nontrivial I]
 
 abbrev P (I : Type*) := I × Bool
 
+omit [Nontrivial I] in
+/-- One vertical edge and no diagonal edges leave one unit in the top row. -/
+theorem horizontal_sum (m : Finset (P I × P I) → ℝ) (T : Finset (P I × P I)) (u : I)
+    (hv : m (insert ((u,true),(u,false)) T) = m T)
+    (hz : ∀ v : I, v ≠ u → m (insert ((u,true),(v,false)) T) = 0)
+    (hall : ∑ v, m (insert ((u,true),v) T) = 2 * m T) :
+    ∑ v, m (insert ((u,true),(v,true)) T) = m T := by
+  have hbottom : ∑ v : I, m (insert ((u,true),(v,false)) T) = m T := by
+    rw [← add_sum_erase univ (fun v => m (insert ((u,true),(v,false)) T)) (mem_univ u),hv]
+    exact (add_eq_left.mpr (sum_eq_zero fun v hvu => hz v (mem_erase.mp hvu).1))
+  rw [Fintype.sum_prod_type_right,Fintype.sum_bool,hbottom] at hall
+  linarith
+
 /-- The fractional comb value is not possible with positive odd conditioning. -/
 theorem conditioned_strict
     (d : ℕ) (hcard : Fintype.card I = 2*d+1)
@@ -199,19 +212,7 @@ theorem conditioned_strict
       one_propagates _ (hvertical (u,true)) T hT
     have hz (v : I) (hne : v ≠ u) : m (insert ((u,true),(v,false)) T) = 0 :=
       zero_propagates _ (hoblique (u,true) (v,false) (Ne.symm hne) (by simp)) T hT
-    have hbottom : ∑ v : I, m (insert ((u,true),(v,false)) T) = m T := by
-      rw [← add_sum_erase univ (fun v => m (insert ((u,true),(v,false)) T)) (mem_univ u),hv]
-      have herase : ∑ v ∈ univ.erase u, m (insert ((u,true),(v,false)) T) = 0 := by
-        apply sum_eq_zero
-        intro v hvu
-        exact hz v (mem_erase.mp hvu).1
-      rw [herase,add_zero]
-    have hall := hsum T hT (u,true)
-    rw [Fintype.sum_prod_type] at hall
-    simp only [Fintype.sum_bool] at hall
-    rw [sum_add_distrib] at hall
-    have hraw : ∑ v, m (insert ((u,true),(v,true)) T) = m T := by linarith
-    simpa [top,lift,T] using hraw
+    simpa [top,lift,T] using horizontal_sum m T u hv hz (hsum T hT (u,true))
   exact OddConditioning.odd_perfect_matching_infeasible hcard top htop_empty
     htop_nonneg htop_symm htop_diag htop_sum
 

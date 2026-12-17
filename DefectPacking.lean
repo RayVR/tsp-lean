@@ -119,24 +119,29 @@ theorem packingUnion_hits {F : Finset (Finset V)}
   obtain ⟨v,hvQ,hvR⟩ := not_disjoint_iff.mp hQR
   exact ⟨v,hvQ,mem_biUnion.mpr ⟨R,hRP,hvR⟩⟩
 
-theorem packing_card_le_of_hits {F : Finset (Finset V)} {D : Finset V}
-    (hhit : Hits D F) : (packing F).card ≤ D.card := by
-  let chooseHit : ∀ Q : ↥(packing F), {v // v ∈ D} := fun Q =>
-    ⟨(hhit Q (packing_subset F Q.property)).choose,
-      (hhit Q (packing_subset F Q.property)).choose_spec.2⟩
+omit [LinearOrder V] [Fintype V] in
+theorem pairwise_card_le_of_hits {F : Finset (Finset V)} {D : Finset V}
+    (hpair : ((F : Finset (Finset V)) : Set (Finset V)).PairwiseDisjoint id)
+    (hhit : Hits D F) : F.card ≤ D.card := by
+  let chooseHit : ∀ Q : ↥F, {v // v ∈ D} := fun Q =>
+    ⟨(hhit Q Q.property).choose,(hhit Q Q.property).choose_spec.2⟩
   have hinj : Function.Injective chooseHit := by
     intro Q R heq
     apply Subtype.ext
     by_contra hQR
-    have hdisj := packing_pairwise F Q.property R.property hQR
-    have hvQ : (chooseHit Q).val ∈ Q.val :=
-      (hhit Q (packing_subset F Q.property)).choose_spec.1
-    have hvR : (chooseHit R).val ∈ R.val :=
-      (hhit R (packing_subset F R.property)).choose_spec.1
+    have hdisj := hpair Q.property R.property hQR
+    have hvQ := (hhit Q Q.property).choose_spec.1
+    have hvR := (hhit R R.property).choose_spec.1
     have hvEq : (chooseHit Q).val = (chooseHit R).val := congrArg Subtype.val heq
-    have hvR' : (chooseHit Q).val ∈ R.val := by simpa [hvEq] using hvR
-    exact (Finset.disjoint_left.mp hdisj) hvQ hvR'
+    have hvR' : (chooseHit Q).val ∈ R.val := by
+      rw [hvEq]
+      exact hvR
+    exact Finset.disjoint_left.mp hdisj hvQ hvR'
   simpa using Fintype.card_le_of_injective chooseHit hinj
+
+theorem packing_card_le_of_hits {F : Finset (Finset V)} {D : Finset V}
+    (hhit : Hits D F) : (packing F).card ≤ D.card :=
+  pairwise_card_le_of_hits (packing_pairwise F) fun Q hQ => hhit Q (packing_subset F hQ)
 
 theorem packingUnion_card_le {F : Finset (Finset V)} {w : ℕ}
     (hwidth : ∀ Q ∈ F, Q.card ≤ w) :

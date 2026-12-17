@@ -6,25 +6,25 @@ open Finset FractionalCuts LiftedSubtour TourHull
 
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
-private noncomputable def gap (c : V → V → ℝ) (v : ℝ) :
+noncomputable def gap (c : V → V → ℝ) (v : ℝ) :
     (Finset (V × V) → ℝ) →ₗ[ℝ] ℝ :=
   (1/2 : ℝ) • (∑ i, ∑ j, c i j • LinearMap.proj {(i,j)}) - v • LinearMap.proj ∅
 
-private noncomputable def excess (F : Finset (Finset V)) :
+noncomputable def excess (F : Finset (Finset V)) :
     (Finset (V × V) → ℝ) →ₗ[ℝ] ℝ :=
   ∑ A ∈ F, ((∑ i ∈ A, ∑ j ∈ Aᶜ, LinearMap.proj {(i,j)}) -
     (2 : ℝ) • LinearMap.proj ∅)
 
 omit [DecidableEq V] in
-private theorem gap_eq (c : V → V → ℝ) (v : ℝ) (m : Finset (V × V) → ℝ) :
+theorem gap_eq (c : V → V → ℝ) (v : ℝ) (m : Finset (V × V) → ℝ) :
     gap c v m = objective c (fun i j => m {(i,j)}) - v * m ∅ := by
   simp [gap,objective,LinearMap.sum_apply]
 
-private theorem excess_eq (F : Finset (Finset V)) (m : Finset (V × V) → ℝ) :
+theorem excess_eq (F : Finset (Finset V)) (m : Finset (V × V) → ℝ) :
     excess F m = ∑ A ∈ F, (cutWeight (fun i j => m {(i,j)}) A - 2 * m ∅) := by
   simp [excess,cutWeight,crossWeight,LinearMap.sum_apply]
 
-private theorem excess_spec {d : ℕ} (F : Finset (Finset V))
+theorem excess_spec {d : ℕ} (F : Finset (Finset V))
     (hp : ∀ A ∈ F, A.Nonempty ∧ A ≠ univ)
     {m : Finset (V × V) → ℝ} (hm : Signed d m) :
     0 ≤ excess F m ∧ (excess F m = 0 → Tight F (fun i j => m {(i,j)})) := by

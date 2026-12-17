@@ -82,5 +82,11 @@ roots = [
   "RationalCone", "OrbitSparsity", "CutDictionary",
   "SignedSlacks", "SignedPenalty",
   "CutSupport",
+  "QuartetAdaptive", "QuartetAdaptivity", "ConeSplit",
+  "QuartetExtension", "PairCyclePrice",
+  "DictionarySolver", "NullMoments",
+  "RationalFarkas", "BinaryOne", "OddPrice", "SignedStability",
+  "BinaryPrice",
+  "PrismSquares",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
