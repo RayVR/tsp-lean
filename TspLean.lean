@@ -23,6 +23,13 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import ChainMoment
+import ChainSide
+import ChainCut
+import ChainComponents
+import ChainDegree
+import ChainJoint
+import ChainLocal
 import ChainLinks
 import ChainTerminals
 import ChainMates
