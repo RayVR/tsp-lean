@@ -14,48 +14,38 @@ private lemma lengthSum_replicate {V : Type} [DecidableEq V]
     lengthSum (Multiset.replicate n S) a b = n * across S a b := by
   simp [lengthSum, Multiset.map_replicate]
 
-private lemma ceilDiv_add_mul (a n k : ℕ) (hk : 0 < k) :
+theorem ceilDiv_add_mul (a n k : ℕ) (hk : 0 < k) :
     (a + k * n) ⌈/⌉ k = a ⌈/⌉ k + n := by
   rw [Nat.ceilDiv_eq_add_pred_div, Nat.ceilDiv_eq_add_pred_div]
   have heq : a + k * n + k - 1 = (a + k - 1) + k * n := by omega
   rw [heq, Nat.add_mul_div_left (a + k - 1) n hk]
 
-theorem reduced_iff {V : Type} [Fintype V] [DecidableEq V]
-    {x : V → V → ℝ} (hx : SubtourFeasible x) (hn : 3 ≤ Fintype.card V)
-    {k : ℕ} (hk : 0 < k) (r : V) :
-    Denominator k x ↔
-      ∀ (M : Multiset (Finset V)),
+theorem reduced_subtrees {V : Type} [Fintype V] [DecidableEq V]
+    {x : V → V → ℝ} (hx : SubtourFeasible x)
+    {k : ℕ} (hk : 0 < k) (r : V) (L : Multiset (Finset V))
+    (hred : ∀ (M : Multiset (Finset V)), M ≤ L →
         (∀ S ∈ M, S.Nonempty ∧ r ∉ S) →
         (∀ A ∈ M, ∀ B ∈ M, Disjoint A B ∨ A ⊆ B ∨ B ⊆ A) →
         (∀ a b, Even (lengthSum M a b)) →
         (∀ S, M.count S < 2 * k) →
+        ((M.card ⌈/⌉ k : ℕ) : ℝ) ≤ objective (treePrice M k) x) :
+    ∀ (M : Multiset (Finset V)), M ≤ L →
+        (∀ S ∈ M, S.Nonempty ∧ r ∉ S) →
+        (∀ A ∈ M, ∀ B ∈ M, Disjoint A B ∨ A ⊆ B ∨ B ⊆ A) →
+        (∀ a b, Even (lengthSum M a b)) →
         ((M.card ⌈/⌉ k : ℕ) : ℝ) ≤ objective (treePrice M k) x := by
-  constructor
-  · intro hd M hm hlam he hcount
-    exact (denominator_iff_laminar hx hn hk r).mp hd M hm hlam he
-  · intro hred
-    apply (denominator_iff_laminar hx hn hk r).mpr
-    intro M hm hlam he
+    intro M hML hm hlam he
     generalize hcard : M.card = n
     induction n using Nat.strong_induction_on generalizing M with
     | h n ih =>
         by_cases hsmall : ∀ S, M.count S < 2 * k
         · rw [← hcard]
-          exact hred M hm hlam he hsmall
+          exact hred M hML hm hlam he hsmall
         · push_neg at hsmall
           obtain ⟨S, hS⟩ := hsmall
           let R : Multiset (Finset V) := Multiset.replicate (2 * k) S
           let K : Multiset (Finset V) := M - R
-          have hRM : R ≤ M := by
-            rw [Multiset.le_iff_count]
-            intro T
-            change Multiset.count T (Multiset.replicate (2 * k) S) ≤ Multiset.count T M
-            rw [Multiset.count_replicate]
-            split
-            · rename_i hST
-              subst T
-              exact hS
-            · omega
+          have hRM : R ≤ M := Multiset.le_count_iff_replicate_le.mp hS
           have hdecomp : K + R = M := by
             exact Multiset.sub_add_cancel hRM
           have hKM : K ≤ M := by
@@ -86,7 +76,7 @@ theorem reduced_iff {V : Type} [Fintype V] [DecidableEq V]
             have hright : Even (2 * k * across S a b) := by
               exact ⟨k * across S a b, by ring⟩
             exact (Nat.even_add.mp htotal).mpr hright
-          have hind := ih K.card hKlt K hmK hlamK heK rfl
+          have hind := ih K.card hKlt K (hKM.trans hML) hmK hlamK heK rfl
           have hSmem : S ∈ M := Multiset.count_pos.mp (by omega)
           have hSdata := hm S hSmem
           have hSproper : S ≠ univ := by
@@ -122,6 +112,20 @@ theorem reduced_iff {V : Type} [Fintype V] [DecidableEq V]
           rw [← hcard, hobjective, hceil]
           push_cast
           linarith
+
+theorem reduced_iff {V : Type} [Fintype V] [DecidableEq V]
+    {x : V → V → ℝ} (hx : SubtourFeasible x) (hn : 3 ≤ Fintype.card V)
+    {k : ℕ} (hk : 0 < k) (r : V) :
+    Denominator k x ↔
+      ∀ (M : Multiset (Finset V)),
+        (∀ S ∈ M, S.Nonempty ∧ r ∉ S) →
+        (∀ A ∈ M, ∀ B ∈ M, Disjoint A B ∨ A ⊆ B ∨ B ⊆ A) →
+        (∀ a b, Even (lengthSum M a b)) →
+        (∀ S, M.count S < 2 * k) →
+        ((M.card ⌈/⌉ k : ℕ) : ℝ) ≤ objective (treePrice M k) x := by
+  rw [denominator_iff_laminar hx hn hk r]
+  exact ⟨fun h M hm hc he _ => h M hm hc he,fun h M =>
+    reduced_subtrees hx hk r M (fun K _ => h K) M le_rfl⟩
 
 end HalfCuts
 

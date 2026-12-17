@@ -226,5 +226,8 @@ roots = [
   "SpliceValue", "SplicePrice", "SpliceMetric", "SpliceClosure",
   "RelabelPoint", "SpliceBounds", "SpliceVertex", "TwistSplits",
   "TwistFamily",
+  "TreeDiameter", "TreeMetric", "CanonicalTrees", "ShiftPrice",
+  "SingletonShift", "TreeLeaves", "StrictTree", "BoundedClosure",
+  "StableDenominators", "TripleToughness", "PrismClosure",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

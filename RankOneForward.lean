@@ -12,7 +12,7 @@ noncomputable section
 
 variable {V : Type} [Fintype V] [DecidableEq V]
 
-private theorem proper_shape (S : Finset V)
+theorem proper_shape (S : Finset V)
     (hS : S.Nonempty ∧ S ≠ univ) :
     S.card = 1 ∨ Sᶜ.card = 1 ∨ large S := by
   have hcard : 1 ≤ S.card := card_pos.mpr hS.1
@@ -28,7 +28,7 @@ private theorem proper_shape (S : Finset V)
   · exact Or.inr (Or.inr ⟨by omega, by omega⟩)
 
 omit [Fintype V] in
-private theorem across_singleton {a b v : V} (hab : a ≠ b) :
+theorem across_singleton {a b v : V} (hab : a ≠ b) :
     across {v} a b = (if a = v then 1 else 0) + (if b = v then 1 else 0) := by
   by_cases ha : a = v <;> by_cases hb : b = v <;> simp [across, ha, hb] at *
 

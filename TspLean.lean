@@ -23,6 +23,17 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import TreeDiameter
+import TreeMetric
+import CanonicalTrees
+import ShiftPrice
+import SingletonShift
+import TreeLeaves
+import StrictTree
+import BoundedClosure
+import StableDenominators
+import TripleToughness
+import PrismClosure
 import RootSplits
 import SplicePoint
 import SpliceEven
