@@ -16,13 +16,13 @@ Then each optimal tour crosses the cut at most `2m + 2` times. The anchor can be
 
 ### Compatible cuts with ties
 
-`WeakHierarchy.lean` permits equality in the exchange inequality. Take a finite family of compatible cuts. Two cuts are compatible if one of their four intersections is empty. Each cut can have its own set of dirty vertices.
+`WeakHierarchy.lean` permits equality in the exchange inequality for a finite family of compatible cuts. Two cuts are compatible if one of their four intersections is empty. Each cut can have its own set of dirty vertices.
 
-`SelectedCutTours.simultaneous_weak_cuts` gives **one common optimum**. At each cut it has at most one clean entry and one clean exit. The total bound at that cut is still `2m + 2`.
+`SelectedCutTours.simultaneous_weak_cuts` gives **one optimum for all cuts**. At each cut it has at most one clean entry and one clean exit. The total bound at that cut is `2m + 2`.
 
-The proof adds a small cost for each cut that an edge crosses. A repair at one cut cannot increase the count at any compatible cut. It strictly reduces the count at its own cut. A finite minimum permits a positive perturbation that preserves original optimality.
+The proof adds a small cost for each cut that an edge crosses. A repair at one cut cannot increase the count at a compatible cut. It decreases the count at its own cut. A finite minimum permits a positive perturbation that keeps the initial optimality.
 
-The conclusion about one optimum is necessary. If all costs are zero, an alternating tour is optimal and can cross a cut more than twice.
+The conclusion about one optimum is necessary. If all costs are zero, an optimal tour can have more than two crossings.
 
 ### Strict ultrametric margins
 
@@ -56,6 +56,51 @@ The three vertical edges change rows three times. A closed tour must change rows
 `CombGap.six_city_gap` proves the two optimal values. For an odd number `p ≥ 3` of columns, `CombGap.odd_gap` proves an LP optimum of `4p` and a tour lower bound of `4p + 1`. For `p ≥ 5`, the column cuts alone leave the order of the columns open.
 
 The proof uses a [comb inequality](https://math.mit.edu/~goemans/18453S17/TSP-CookCPS.pdf#page=13). One row is the handle. Each column is a tooth.
+
+### A certified cyclic order
+
+For three or more columns, test the cut of each column and the union of each two adjacent columns in the specified order.
+If each cut has two crossings, the column order is unique apart from rotation and reversal.
+`PairCycle.isCompatibleTour_of_pair_and_union_crossings` proves this statement.
+
+`PairCycle.dpSolve` tries each start orientation. It keeps two states at each subsequent column, one for each orientation.
+It adds the last edge back to the first column. The number of cost comparisons and additions is linear in the number of columns.
+`PairCycle.dpSolve_global_optimal_of_crossings` proves global optimality if one optimum satisfies the cut tests.
+The rational example gives a tour of cost `9 / 2` for its order.
+
+### A gap of one for each prism
+
+`PrismGap.binary_gap` applies to each binary tree with `k ≥ 1` distinct leaves.
+Replace each leaf with a six-city prism. Each of its three columns is a pair.
+Connect the first two pairs. Then connect the third pair to their union.
+
+Each tree edge has length three. Extend the terminal edges to put all cities at the same depth.
+Let `U` be the distance in this tree. Each prism has one handle, the set of its three blue cities.
+The cost of an edge is `U` plus one for each handle that the edge crosses.
+
+Between prisms, an edge between two red cities has zero surcharge. A mixed edge adds one.
+An edge between two blue cities adds two. Thus the residual is in `[0,2]`.
+
+For each proper subtree at height `H`, the internal distance is at most `H`.
+The distance across the cut is `H + 6` or more.
+`LaminarHeights.certified` uses `A = H + 2`, `B = 2`, and `h = H + 6`.
+The strict margin is two for each anchor.
+
+Let `C` be two times the total length of all tree edges after the extensions.
+The same metric gives these exact values.
+
+| Solution | Tree cost | Handle cost | Total |
+| --- | --- | --- | --- |
+| Held–Karp optimum | C | 3k | C + 3k |
+| Tour optimum | C | 4k | C + 4k |
+
+All optimal tours and all optimal LP points give each proper subtree cut weight two.
+The LP point uses blue triangles in each prism and red triangles that connect adjacent prisms.
+Each vertical edge has weight one. Each triangle edge has weight one half.
+
+The tour uses red endpoints for entry and exit at each prism.
+The proof uses the comb bound in each prism for all tours, also for tours with different endpoints.
+The additive gap is `k`. The ratio also depends on `C`.
 
 ## Consequence for bad edges
 

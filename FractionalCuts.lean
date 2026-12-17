@@ -41,6 +41,16 @@ structure SubtourFeasible (x : V → V → ℝ) : Prop where
   degree_two : ∀ v, degree x v = 2
   subtour : ∀ U : Finset V, U.Nonempty → U ≠ Finset.univ → 2 ≤ cutWeight x U
 
+open Finset in
+theorem SubtourFeasible.row_sum {x : V → V → ℝ} (hx : SubtourFeasible x) (v : V) :
+    ∑ w, x v w = 2 := by
+  rw [← hx.degree_two v]
+  simp only [degree,cutWeight,crossWeight,sum_singleton]
+  rw [← add_sum_erase univ (fun w => x v w) (mem_univ v),hx.diag_zero,zero_add]
+  congr 1
+  ext w
+  simp [eq_comm]
+
 /-- Global optimality for the symmetric Held–Karp LP. -/
 def IsLPOptimum (c x : V → V → ℝ) : Prop :=
   SubtourFeasible x ∧ ∀ x', SubtourFeasible x' → objective c x ≤ objective c x'

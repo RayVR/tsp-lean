@@ -47,15 +47,6 @@ theorem strict [Fintype I] (i : I) :
 
 variable [Fintype I]
 
-private theorem row_sum {x : I × Bool → I × Bool → ℝ} (hx : SubtourFeasible x)
-    (v : I × Bool) : ∑ w, x v w = 2 := by
-  rw [← hx.degree_two v]
-  simp only [degree,cutWeight,crossWeight,sum_singleton]
-  rw [← add_sum_erase univ (fun w => x v w) (mem_univ v),hx.diag_zero,zero_add]
-  congr 1
-  ext w
-  simp [eq_comm]
-
 theorem column_proper [Nontrivial I] (i : I) :
     (column i).Nonempty ∧ column i ≠ univ := by
   obtain ⟨j,hj⟩ := exists_ne i
@@ -70,7 +61,7 @@ theorem lp_columns [Nontrivial I] {x : I × Bool → I × Bool → ℝ}
 theorem lp_lower [Nontrivial I] {x : I × Bool → I × Bool → ℝ} (hx : SubtourFeasible x) :
     4 * (Fintype.card I : ℝ) ≤ objective cost x := by
   have hrow : ∑ u, ∑ v, x u v = 4 * (Fintype.card I : ℝ) := by
-    simp [row_sum hx,Fintype.card_prod]
+    simp [hx.row_sum,Fintype.card_prod]
     ring
   have hcut : 2 * (Fintype.card I : ℝ) ≤
       ∑ u, ∑ v, if u.1 ≠ v.1 then x u v else 0 := by

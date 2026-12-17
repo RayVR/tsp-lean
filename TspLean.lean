@@ -23,6 +23,9 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import CutObjectives
+import LaminarHeights
+import PrismGap
 import PairCycle
 import PairOrder
 import TreeOrder

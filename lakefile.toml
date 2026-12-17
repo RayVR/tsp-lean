@@ -25,5 +25,6 @@ roots = [
   "TreeBalance", "TreeAddresses",
   "TreeOrder", "TourPermutation", "PrismPoint", "PrismTour",
   "PairCycle", "PairOrder",
+  "CutObjectives", "LaminarHeights", "PrismGap",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
