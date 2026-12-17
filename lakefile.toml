@@ -222,5 +222,9 @@ roots = [
   "HalfStrength", "TwistTable", "TwinCuts", "TwistBlocks",
   "TwistThirds", "TwistMetric", "ValidClosure", "TwistTour",
   "TwistPoint", "TwistSeparation",
+  "RootSplits", "SplicePoint", "SpliceEven", "SpliceSplits",
+  "SpliceValue", "SplicePrice", "SpliceMetric", "SpliceClosure",
+  "RelabelPoint", "SpliceBounds", "SpliceVertex", "TwistSplits",
+  "TwistFamily",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

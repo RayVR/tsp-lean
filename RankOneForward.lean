@@ -89,7 +89,7 @@ private theorem decompose (M : Multiset (Finset V))
           omega
 
 omit [Fintype V] in
-private theorem depth_le_card (M : Multiset (Finset V)) (v : V) :
+theorem depth_le_card (M : Multiset (Finset V)) (v : V) :
     depth M v ≤ M.card := by
   induction M using Multiset.induction_on with
   | empty => simp [depth]
