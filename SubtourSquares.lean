@@ -84,7 +84,7 @@ section Forward
 
 variable {V : Type*} [Fintype V]
 
-private theorem sum_cutEdges (f : V → Bool) (g : V → V → ℝ) :
+theorem sum_cutEdges (f : V → Bool) (g : V → V → ℝ) :
     ∑ e ∈ cutEdges f, g e.1 e.2 =
       ∑ i : V, ∑ j ∈ Finset.univ.filter (fun j => f i ≠ f j), g i j := by
   unfold cutEdges

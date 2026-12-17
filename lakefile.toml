@@ -100,5 +100,12 @@ roots = [
   "DetourCuts", "DetourFeasible", "DetourTransfer", "MatchingLift", "StandardSOS",
   "SAPrismGauge", "PrismHidden", "SquareRelabel", "PrismScan", "PrismRows",
   "FullOrder", "SquaresImplySA", "PrismHierarchy", "LowPrice", "MatrixTour", "PrismBounds",
+  "ThetaFrame", "ThetaCuts", "ThetaNetwork", "CayleyCut",
+  "CayleyLarge", "GirthCount", "CayleySmall", "CayleyVertex",
+  "CayleyColors", "ThetaPairing", "SmallInvolutions", "SmallWide",
+  "CliqueMoments", "ConditionalClique", "ThetaSA", "MatrixVariance",
+  "TensorBudget", "TensorVariance", "MatchingMatrices", "CliqueFactor",
+  "CliqueSquares", "SquareForms", "ThetaSOS", "SubdivideSA",
+  "SubdivideSOS", "ThetaMetric", "ThetaGraph",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

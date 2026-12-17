@@ -1,6 +1,6 @@
 import PrismDetour
 import Localizing
-import SubtourSquares
+import SquareForms
 
 /-!
 The prism subtour relaxation uses square expansions of the matching moments.
@@ -11,11 +11,6 @@ namespace DetourTransfer
 open Finset Localizing PrismDetour LiftedSubtour
 
 variable {I : Type} [LinearOrder I] [Fintype I]
-
-/-- The value of a quadratic moment test. -/
-noncomputable def quadratic {E T : Type} [DecidableEq E] [Fintype T]
-    (F : Finset E → ℝ) (S : T → Finset E) (y : T → ℝ) : ℝ :=
-  ∑ i : T, ∑ j : T, y i * y j * F (S i ∪ S j)
 
 /-- Each prism square test expands into matching square tests. -/
 def SquareExpansion (d : ℕ) (σ : Equiv.Perm I)
@@ -78,56 +73,6 @@ private theorem sum_quadratic {E T J : Type} [DecidableEq E] [Fintype T] [Fintyp
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [Finset.mul_sum]
-
-private theorem quadratic_add {E T : Type} [DecidableEq E] [Fintype T]
-    (F G : Finset E → ℝ) (S : T → Finset E) (y : T → ℝ) :
-    quadratic (fun U => F U + G U) S y = quadratic F S y + quadratic G S y := by
-  unfold quadratic
-  simp only [mul_add, sum_add_distrib]
-
-private theorem quadratic_sub {E T : Type} [DecidableEq E] [Fintype T]
-    (F G : Finset E → ℝ) (S : T → Finset E) (y : T → ℝ) :
-    quadratic (fun U => F U - G U) S y = quadratic F S y - quadratic G S y := by
-  unfold quadratic
-  simp only [mul_sub, sum_sub_distrib]
-
-private theorem quadratic_const_mul {E T : Type} [DecidableEq E] [Fintype T]
-    (c : ℝ) (F : Finset E → ℝ) (S : T → Finset E) (y : T → ℝ) :
-    quadratic (fun U => c * F U) S y = c * quadratic F S y := by
-  unfold quadratic
-  rw [Finset.mul_sum]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [Finset.mul_sum]
-  refine Finset.sum_congr rfl fun j _ => by ring
-
-private theorem quadratic_finset_sum {E T J : Type} [DecidableEq E] [Fintype T]
-    (s : Finset J) (F : J → Finset E → ℝ) (S : T → Finset E) (y : T → ℝ) :
-    quadratic (fun U => ∑ a ∈ s, F a U) S y =
-      ∑ a ∈ s, quadratic (F a) S y := by
-  unfold quadratic
-  simp only [Finset.mul_sum]
-  calc
-    (∑ i : T, ∑ j : T, ∑ a ∈ s, y i * y j * F a (S i ∪ S j)) =
-        ∑ i : T, ∑ a ∈ s, ∑ j : T, y i * y j * F a (S i ∪ S j) := by
-          refine Finset.sum_congr rfl fun i _ => ?_
-          rw [Finset.sum_comm]
-    _ = ∑ a ∈ s, ∑ i : T, ∑ j : T, y i * y j * F a (S i ∪ S j) := by
-          rw [Finset.sum_comm]
-
-private theorem quadratic_linearResidual {E T : Type} [DecidableEq E] [Fintype T]
-    (F : Finset E → ℝ) (constant : ℝ) (s : Finset E) (coeff : E → ℝ)
-    (S : T → Finset E) (y : T → ℝ) :
-    quadratic (linearResidual F constant s coeff) S y =
-      constant * quadratic F S y +
-        ∑ e ∈ s, coeff e * quadratic (fun U => F (insert e U)) S y := by
-  unfold linearResidual
-  rw [quadratic_add, quadratic_const_mul]
-  rw [show quadratic (fun U => ∑ e ∈ s, coeff e * F (insert e U)) S y =
-      ∑ e ∈ s, quadratic (fun U => coeff e * F (insert e U)) S y from
-    quadratic_finset_sum s (fun e U => coeff e * F (insert e U)) S y]
-  refine congrArg (constant * quadratic F S y + ·) ?_
-  refine Finset.sum_congr rfl fun e _ =>
-    quadratic_const_mul (coeff e) (fun U => F (insert e U)) S y
 
 private theorem square_split {E : Type} [DecidableEq E] {d : ℕ}
     {F : Finset E → ℝ}
@@ -211,14 +156,6 @@ theorem square_test (T : Type) (instT : Fintype T)
   rw [hedge f]
   rfl
 
-omit [LinearOrder I] hdk hmpsd hmsymm hmdiag hmrow hexpand hcert in
-private theorem sum_cutEdges (f : City I → Bool) (g : City I → City I → ℝ) :
-    ∑ e ∈ SubtourSquares.cutEdges f, g e.1 e.2 =
-      ∑ i, ∑ j ∈ univ.filter (fun j => f i ≠ f j), g i j := by
-  unfold SubtourSquares.cutEdges
-  rw [sum_filter, Fintype.sum_prod_type]
-  refine Finset.sum_congr rfl fun i _ => by rw [sum_filter]
-
 include hdk hmpsd hmsymm hmdiag hmrow hexpand hcert hMnorm hMpsd
 
 /-- The matching system implies the prism subtour system by square expansion. -/
@@ -260,7 +197,7 @@ theorem subtourSOS_and_value :
     rw [quadratic_linearResidual, hbase]
     simp_rw [hedge]
     have hcut := hfeas.subtour f hf
-    rw [← sum_cutEdges f (liftEdges σ w)] at hcut
+    rw [← SubtourSquares.sum_cutEdges f (liftEdges σ w)] at hcut
     rw [← Finset.mul_sum]
     linarith
   refine ⟨hsos, ?_⟩
