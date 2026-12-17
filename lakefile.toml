@@ -76,5 +76,11 @@ roots = [
   "BottleneckSlack", "BottleneckSharp", "HyperbolicGauge", "LocalHyperbolic", "DefectPacking", "QuartetDistance", "QuartetUniform",
   "HyperbolicBottleneck", "HyperbolicSolver",
   "QuartetBreakpoints", "QuartetRobust", "PairLower",
+  "EqualityOrbit", "OrbitMinimax", "OrbitCircuit", "SwitchLower", "SwitchUpper", "RationalOrbit", "BoxOrbit", "OrbitCone",
+  "RankObstruction", "PotentialPaths", "GaugePaths", "GaugeRadius", "GaugeIntervals",
+  "ConePenalty",
+  "RationalCone", "OrbitSparsity", "CutDictionary",
+  "SignedSlacks", "SignedPenalty",
+  "CutSupport",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
