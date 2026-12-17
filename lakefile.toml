@@ -171,5 +171,8 @@ roots = [
   "DoubleSwap", "SwapSpace", "LocalAveraging", "FourLabels",
   "EvenMoves", "RootAction", "RootSpan", "SmallSupport",
   "InvariantTrace", "TwinRelabel", "TwinRestriction", "CongruenceMetric",
+  "OrthogonalAction", "TraceCongruence", "TraceLower", "AffineWitness",
+  "TracePositive", "OrbitAverage", "LiftPoint", "PositionPrice",
+  "PermutationGap", "SymmetricLift",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

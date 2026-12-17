@@ -23,6 +23,16 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import OrthogonalAction
+import TraceCongruence
+import TraceLower
+import AffineWitness
+import TracePositive
+import OrbitAverage
+import LiftPoint
+import PositionPrice
+import PermutationGap
+import SymmetricLift
 import DoubleSwap
 import SwapSpace
 import LocalAveraging
