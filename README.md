@@ -2,6 +2,43 @@
 
 This project uses Lean 4.19.0 and Mathlib 4.19.0.
 
+## Certificates from a neural network
+
+The input table gives the costs. A proposal gives a cut and an outlier mask. It gives one potential for each vertex.
+`ModelCut.verify` tests symmetry on all pairs. For each pair of different clean vertices, the test compares the cost with the sum of the potentials.
+The cost must be more than the sum if and only if the vertices are on different sides.
+
+`ModelCut.preserves` proves that the filter keeps each optimal tour for all models.
+For `m` outliers, the filter permits at most `2m + 2` crossings. The filter ignores each rejected proposal.
+If the model marks all vertices as outliers, the test checks only symmetry.
+
+The costs and potentials use `w` bits. A bias of `b` represents a potential as `p - b` and a cost as `c - 2b`.
+The bias cancels in each comparison. The sum uses a carry bit.
+`ModelCut.circuit_correct` proves that the Boolean formula gives the same result as the test.
+The formula uses `n` vertices. For one proposal, `ModelCut.circuit_size` bounds the total count of bit reads, constants and gates.
+
+```text
+n² (15w² + 30w + 22) + 2n + 1
+```
+
+The count includes each use of a bit or gate. Each gate has at most three inputs.
+The bound excludes the network, the rational tests for hierarchies and edges, and the search for a tour.
+
+`NeuralCut.lean` uses three ReLU units at each vertex. The network uses vertex zero as a reference.
+The loss includes a penalty for small sides, outliers and cost margins below six.
+The test selects the best of 108 weight combinations on two synthetic tables.
+The tests include 22 other tables from the same family. These results give no guarantee for other distributions.
+
+`CheckedWitness.checkHierarchy` tests the tree and each side with two row minima.
+Each accepted hierarchy gives a bound for all optimal tours. The solver returns one optimal tour.
+`CheckedWitness.checkEdges` permits different exceptions for edges across the cut and edges on the same side.
+
+Use this command to compile the proofs and run the tests.
+
+```sh
+lake build NeuralCutTest CutHierarchy CutEdges
+```
+
 ## Cut bounds with dirty vertices
 
 Lean proves `SelectedCutTours.crossing_bound` for symmetric costs. Let `D` contain the `m` dirty vertices. All other vertices are clean.

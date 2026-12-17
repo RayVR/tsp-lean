@@ -1,5 +1,7 @@
 import NeuralCut
 import CutBits
+import CutHierarchy
+import CutEdges
 
 open ModelCut Std.Tactic.BVDecide
 
@@ -57,5 +59,29 @@ def asymmetric (i j : Fin 7) := if i = 3 ∧ j = 0 then 0 else held i j
 #guard retain held [prediction] 0 [1, 4, 3, 2, 5, 6]
 #guard !retain held [prediction] 0 [2, 1, 5, 4, 6, 3]
 #guard retain tie [prediction] 0 [2, 1, 5, 4, 6, 3]
+
+open CheckedWitness TreeBalance
+
+def four (i j : Fin 4) : BitVec 8 :=
+  if i = j then 0 else if i.val % 2 = j.val % 2 then 2 else 20
+
+#guard
+  let p := propose learned four
+  let q := source four 0
+  let d := fun _ : Finset (Fin 4) => dirtySet p.outlier
+  let v := fun i => ((p.potential i).toNat : ℚ)
+  match (List.finRange 4).partition p.side with
+  | ([a,b], [x,y]) =>
+    let t : BinTree (Fin 4) := .node (.node (.leaf a) (.leaf b)) (.node (.leaf x) (.leaf y))
+    verify four p && checkEdges q p.side v ∅ ∅ && checkHierarchy q t d (fun _ => v) 0 &&
+      match TourDecomposition.solveChecked t d 0 q 0 with
+      | some l =>
+        TourDecomposition.rationalPrice q (SelectedCutTours.arcs 0 l 0).toFinset == 44
+      | none => false
+  | _ => false
+
+def high : Proposal 2 8 := ⟨fun _ => false, fun _ => false, fun _ => 128⟩
+#guard BoolExpr.eval (input (fun _ _ => 255) high) (circuit 2 8)
+#guard !BoolExpr.eval (input (fun _ _ => 255) { high with side := fun i => i == 0 }) (circuit 2 8)
 
 end NeuralCutTest
