@@ -36,10 +36,10 @@ def boundaryCount (h : ℕ) (pos : V → ℕ) : ℕ :=
 def InteriorUnique (h : ℕ) (lane : V → Fin 3) (pos : V → ℕ) : Prop :=
   ∀ u v, 0 < pos u → pos u < h → lane u = lane v → pos u = pos v → u = v
 
-private def Certified (sos : Bool) (d : ℕ) (m : Finset (V × V) → ℝ) : Prop :=
+def Certified (sos : Bool) (d : ℕ) (m : Finset (V × V) → ℝ) : Prop :=
   if sos then SubtourSquares.SubtourSOS d m else Signed d m
 
-private def Forced (sos : Bool) (d : ℕ) (m : Finset (V × V) → ℝ)
+def Forced (sos : Bool) (d : ℕ) (m : Finset (V × V) → ℝ)
     (e : V × V) : Prop :=
   if sos then SubdivideSOS.Fixed d m e else m {e} = 1
 
@@ -103,13 +103,13 @@ private theorem two_point_weight (w : V → ℝ) {a b : V} (hab : a ≠ b) :
           simp [hva,hvb,hav,hbv]
     _ = _ := by simp [sum_add_distrib]
 
-private theorem objective_matrix
+theorem objective_matrix {δ : ℝ}
     {a b : V} (hab : a ≠ b) (c : V → V → ℝ) (c' : Option V → Option V → ℝ)
     (hcOld : ∀ u v, c' (some u) (some v) = c u v)
     (hcSymm : ∀ u v, c' u v = c' v u)
-    (hcPath : c' none (some a) + c' none (some b) = c a b)
+    (hcPath : c' none (some a) + c' none (some b) = c a b + δ)
     (x : V → V → ℝ) (hxab : x a b = 1) (hxba : x b a = 1) :
-    objective c' (SubdivideSA.matrix a b x) = objective c x := by
+    objective c' (SubdivideSA.matrix a b x) = objective c x + δ := by
   unfold objective
   simp_rw [Fintype.sum_option]
   simp only [SubdivideSA.matrix,zero_mul,zero_add]
@@ -159,7 +159,7 @@ private theorem objective_step {h z : ℕ} {i : Fin 3}
     intro hab
     subst b
     omega
-  apply objective_matrix hab
+  refine (objective_matrix (δ := 0) hab _ _ ?_ ?_ ?_ x hxab hxba).trans (add_zero _)
   · intro u v
     rfl
   · exact ThetaMetric.dist_symm _ _ _
@@ -170,8 +170,6 @@ private theorem objective_step {h z : ℕ} {i : Fin 3}
       rw [Nat.dist_comm,Nat.dist_eq_sub_of_le (by omega : z ≤ z + 1)]
       omega
     exact_mod_cast hn
-  · exact hxab
-  · exact hxba
 
 private theorem graph_objective_step {h z : ℕ} {i : Fin 3}
     {lane : V → Fin 3} {pos : V → ℕ} {a b : V}
@@ -185,7 +183,7 @@ private theorem graph_objective_step {h z : ℕ} {i : Fin 3}
     intro hab
     subst b
     omega
-  apply objective_matrix hab
+  refine (objective_matrix (δ := 0) hab _ _ ?_ ?_ ?_ x hxab hxba).trans (add_zero _)
   · intro u v
     simp [graphDist,addLane,addPos,ThetaMetric.dist]
   · intro u v
@@ -194,7 +192,8 @@ private theorem graph_objective_step {h z : ℕ} {i : Fin 3}
     · subst v
       simp
     · rw [if_neg huv,if_neg (Ne.symm huv),ThetaMetric.dist_symm]
-  · have hzh : z ≤ h := by omega
+  · rw [add_zero]
+    have hzh : z ≤ h := by omega
     have hnext : z + 1 ≤ h := by omega
     have hdistOld : ThetaMetric.dist h lane pos a b = (h - z : ℕ) := by
       simp [ThetaMetric.dist,hla,hlb,hpa,hpb,Nat.dist_eq_sub_of_le hzh]
@@ -215,8 +214,6 @@ private theorem graph_objective_step {h z : ℕ} {i : Fin 3}
     have hwhole : 1 ≤ h - z := by omega
     rw [max_eq_right (by exact_mod_cast htail),max_eq_right (by exact_mod_cast hwhole)]
     exact_mod_cast (show 1 + (h - (z + 1)) = h - z by omega)
-  · exact hxab
-  · exact hxba
 
 private def total (z : Fin 3 → ℕ) : ℕ := ∑ i, z i
 
@@ -591,7 +588,7 @@ private noncomputable def advance
 termination_by n
 decreasing_by omega
 
-private theorem exists_stretched_core
+theorem exists_stretched_core
     {h d : ℕ} {sos : Bool} (third : Bool) (hh : 2 ≤ h)
     (lane : V → Fin 3) (pos : V → ℕ)
     (hpos : ∀ v, pos v ≤ h) (a b : Fin 3 → V)

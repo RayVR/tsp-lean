@@ -5,7 +5,7 @@ import StretchRails
 /-!
 The three paths start as fixed edges between the two parts.
 In each part all distances are zero. Each path edge costs `h`.
-Subdivision gives a vertex at each integral position without a change in the objective.
+Subdivision gives a vertex at each integer position without a change in the objective.
 -/
 
 namespace ThetaFrame
@@ -15,17 +15,61 @@ variable {H I : Type} [Fintype H] [DecidableEq H] [Fintype I] [DecidableEq I]
   {k B t : ℕ} {σ : H × I → H × I}
 
 omit [Fintype H] [Fintype I] [DecidableEq H] [DecidableEq I] in
-private theorem hub_dist (h : ℕ) (lane : City H I → Fin 3) (u v : City H I) :
-    dist h lane (fun a => if a.1.1 then h else 0) u v =
-      if u.1.1 = v.1.1 then 0 else (h : ℝ) := by
+/-- Hub distance depends only on the endpoint sides. -/
+theorem hub_dist {W : Type} (h : ℕ) (lane : W → Fin 3) (side : W → Bool) (u v : W) :
+    dist h lane (fun a => if side a then h else 0) u v =
+      if side u = side v then 0 else (h : ℝ) := by
   have hp : (0:ℝ) ≤ h := Nat.cast_nonneg _
   by_cases he : lane u = lane v
   · rw [dist_same _ _ _ he]
-    cases h1 : u.1.1 <;> cases h2 : v.1.1 <;> simp [Nat.dist]
+    cases h1 : side u <;> cases h2 : side v <;> simp [Nat.dist]
   rw [dist_cross _ _ _ he]
-  cases h1 : u.1.1 <;> cases h2 : v.1.1 <;>
+  cases h1 : side u <;> cases h2 : side v <;>
     simp only [Bool.false_eq_true, ↓reduceIte,Nat.cast_zero,Bool.true_eq_false] <;>
     rw [min_def] <;> split_ifs <;> linarith
+
+/-- The graph charge follows from degree two and six directed hub crossings. -/
+theorem graph_base_value_of_cross {W : Type} [Fintype W] [DecidableEq W]
+    {h : ℕ} (hh : 2 ≤ h) (lane : W → Fin 3) (side : W → Bool)
+    (x : W → W → ℝ) (hd : ∀ u, x u u = 0) (hr : ∀ u, ∑ v, x u v = 2)
+    (hcross : ∑ u, ∑ v ∈ univ.filter (fun v => side u ≠ side v), x u v = 6) :
+    objective (StretchRails.graphDist h lane (fun u => if side u then h else 0)) x =
+      Fintype.card W + 3 * ((h - 1 : ℕ) : ℝ) := by
+  let c := fun r => dist r lane (fun u => if side u then r else 0)
+  have hbase : objective (c (h - 1)) x = 3 * ((h - 1 : ℕ) : ℝ) := by
+    unfold objective
+    have he (u : W) :
+        (∑ v, c (h - 1) u v * x u v) =
+          ((h - 1 : ℕ) : ℝ) *
+            ∑ v ∈ univ.filter (fun v => side u ≠ side v), x u v := by
+      rw [sum_filter, mul_sum]
+      apply sum_congr rfl
+      intro v _
+      dsimp only [c]
+      rw [hub_dist]
+      by_cases hs : side u = side v <;> simp [hs]
+    simp_rw [he]
+    rw [← mul_sum, hcross]
+    ring
+  have hedge (u v : W) :
+      StretchRails.graphDist h lane (fun u => if side u then h else 0) u v * x u v =
+        x u v + c (h - 1) u v * x u v := by
+    by_cases huv : u = v
+    · subst v
+      simp [StretchRails.graphDist, hd]
+    rw [StretchRails.graphDist, if_neg huv, ← one_add_mul]
+    dsimp only [c]
+    rw [hub_dist, hub_dist]
+    have h1 : (1 : ℝ) ≤ h := by exact_mod_cast (show 1 ≤ h by omega)
+    by_cases hs : side u = side v
+    · simp [hs]
+    rw [if_neg hs, if_neg hs, max_eq_right h1, Nat.cast_sub (by omega : 1 ≤ h),
+      Nat.cast_one]
+    ring
+  unfold objective at hbase ⊢
+  simp_rw [hedge, sum_add_distrib, hr]
+  rw [sum_const, card_univ, nsmul_eq_mul]
+  linarith
 
 /-- All labels on the three paths give the same value before subdivision. -/
 theorem Wide.base_value (hσ : Wide B σ) (k h : ℕ) (lane : City H I → Fin 3) :
@@ -192,5 +236,7 @@ theorem Wide.graph_squares {d h : ℕ} (hσ : Wide (5*d+20) σ) (hb : Robust (5*
 #print axioms Wide.graph_base_value
 #print axioms Wide.ends
 #print axioms Wide.stretch
+#print axioms hub_dist
+#print axioms graph_base_value_of_cross
 
 end ThetaFrame

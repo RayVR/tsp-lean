@@ -115,5 +115,7 @@ roots = [
   "ChainLinks", "ChainTerminals", "ChainMates", "ChainCounts", "ChainParity", "ChainDefect",
   "ChainComponents", "ChainDegree", "ChainJoint", "ChainLocal",
   "ChainMoment", "ChainSide", "ChainCut",
+  "PathSADrop", "ChainBase", "ChainProduct",
+  "ChainSigned", "ChainStretch", "LinearGaps",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
