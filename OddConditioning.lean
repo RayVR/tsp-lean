@@ -19,7 +19,7 @@ def covered (S : Finset (I × I)) : Finset I :=
 @[simp] private lemma covered_empty : covered (∅ : Finset (I × I)) = ∅ := by
   simp [covered]
 
-private lemma covered_insert (u v : I) (S : Finset (I × I)) :
+lemma covered_insert (u v : I) (S : Finset (I × I)) :
     covered (insert (u, v) S) = insert u (insert v (covered S)) := by
   ext x
   simp [covered]
@@ -29,11 +29,11 @@ private lemma covered_insert_swap (u v : I) (S : Finset (I × I)) :
     covered (insert (u, v) S) = covered (insert (v, u) S) := by
   rw [covered_insert, covered_insert, insert_comm]
 
-private lemma covered_subset {S T : Finset (I × I)} (h : S ⊆ T) :
+lemma covered_subset {S T : Finset (I × I)} (h : S ⊆ T) :
     covered S ⊆ covered T :=
   union_subset_union (image_subset_image h) (image_subset_image h)
 
-private lemma mem_covered {u : I} {S : Finset (I × I)} :
+lemma mem_covered {u : I} {S : Finset (I × I)} :
     u ∈ covered S ↔ ∃ w, (u, w) ∈ S ∨ (w, u) ∈ S := by
   simp only [covered, mem_union, mem_image, Prod.exists]
   constructor
@@ -44,7 +44,7 @@ private lemma mem_covered {u : I} {S : Finset (I × I)} :
     · exact Or.inl ⟨u, w, h, rfl⟩
     · exact Or.inr ⟨w, u, h, rfl⟩
 
-private lemma covered_card_le (S : Finset (I × I)) : (covered S).card ≤ 2 * S.card := by
+lemma covered_card_le (S : Finset (I × I)) : (covered S).card ≤ 2 * S.card := by
   have h1 : (covered S).card ≤ (S.image Prod.fst).card + (S.image Prod.snd).card :=
     card_union_le _ _
   have h2 : (S.image Prod.fst).card ≤ S.card := card_image_le
@@ -231,10 +231,10 @@ def IsMatching (S : Finset (I × I)) : Prop :=
   (∀ p ∈ S, p.1 ≠ p.2) ∧
   (∀ p ∈ S, ∀ q ∈ S, shareEndpoint p q → sameUndirected p q)
 
-private lemma isMatching_empty : IsMatching (∅ : Finset (I × I)) :=
+lemma isMatching_empty : IsMatching (∅ : Finset (I × I)) :=
   ⟨fun _ h => absurd h (not_mem_empty _), fun _ h => absurd h (not_mem_empty _)⟩
 
-private lemma isMatching_subset {S T : Finset (I × I)} (hST : S ⊆ T) (hT : IsMatching T) :
+lemma isMatching_subset {S T : Finset (I × I)} (hST : S ⊆ T) (hT : IsMatching T) :
     IsMatching S :=
   ⟨fun p hp => hT.1 p (hST hp), fun p hp q hq => hT.2 p (hST hp) q (hST hq)⟩
 
@@ -264,7 +264,7 @@ private instance (S : Finset (I × I)) : Decidable (IsMatching S) := by
   unfold IsMatching shareEndpoint sameUndirected
   infer_instance
 
-private lemma isMatching_insert_diag (u : I) (S : Finset (I × I)) :
+lemma isMatching_insert_diag (u : I) (S : Finset (I × I)) :
     ¬ IsMatching (insert (u, u) S) := fun h =>
   h.1 (u, u) (mem_insert_self _ _) rfl
 
@@ -290,7 +290,7 @@ private lemma isMatching_insert_swap (u v : I) (S : Finset (I × I)) :
     IsMatching (insert (u, v) S) ↔ IsMatching (insert (v, u) S) :=
   ⟨isMatching_insert_swap_imp u v S, isMatching_insert_swap_imp v u S⟩
 
-private lemma isMatching_insert_free {S : Finset (I × I)} (hS : IsMatching S)
+lemma isMatching_insert_free {S : Finset (I × I)} (hS : IsMatching S)
     {u v : I} (huv : u ≠ v) (hu : u ∉ covered S) (hv : v ∉ covered S) :
     IsMatching (insert (u, v) S) := by
   refine ⟨?_, ?_⟩
@@ -317,7 +317,7 @@ private lemma isMatching_insert_free {S : Finset (I × I)} (hS : IsMatching S)
       · exact hv (mem_covered.mpr ⟨a, Or.inr hpS⟩)
     · exact hS.2 p hpS q hqS hsh
 
-private lemma not_isMatching_insert_free_covered {S : Finset (I × I)}
+lemma not_isMatching_insert_free_covered {S : Finset (I × I)}
     {u v : I} (hu : u ∉ covered S) (hv : v ∈ covered S) :
     ¬ IsMatching (insert (u, v) S) := by
   intro hM
@@ -333,7 +333,7 @@ private lemma not_isMatching_insert_free_covered {S : Finset (I × I)}
     · exact hu (h.1 ▸ mem_covered.mpr ⟨v, Or.inl hw⟩)
     · exact hu (h.1 ▸ hv)
 
-private lemma covered_unique_mate {S : Finset (I × I)} (hS : IsMatching S)
+lemma covered_unique_mate {S : Finset (I × I)} (hS : IsMatching S)
     {u : I} (hu : u ∈ covered S) :
     ∃ w ∈ covered S,
       IsMatching (insert (u, w) S) ∧
@@ -361,7 +361,7 @@ private lemma covered_unique_mate {S : Finset (I × I)} (hS : IsMatching S)
       · exact hne h.1.symm
       · exact hvw h.2
 
-private lemma covered_card_even : ∀ S : Finset (I × I), IsMatching S → 2 ∣ (covered S).card := by
+lemma covered_card_even : ∀ S : Finset (I × I), IsMatching S → 2 ∣ (covered S).card := by
   intro S
   induction S using Finset.induction_on with
   | empty =>
@@ -448,7 +448,7 @@ theorem tightMoment_loop (d : ℕ) (S : Finset (I × I)) (u : I) :
     tightMoment (I := I) d ∅ = 1 := by
   simp [tightMoment,isMatching_empty,matchingWeight]
 
-private theorem matching_perm (σ : Equiv.Perm I) (S : Finset (I × I))
+theorem matching_perm (σ : Equiv.Perm I) (S : Finset (I × I))
     (h : IsMatching S) : IsMatching (S.image (σ.prodCongr σ)) := by
   constructor
   · intro p hp
@@ -477,9 +477,10 @@ theorem tightMoment_perm (d : ℕ) (σ : Equiv.Perm I) (S : Finset (I × I)) :
     rfl
   simp only [tightMoment,he,hc,card_image_of_injective _ σ.injective]
 
-/-- Each free vertex has total conditional weight one relative to the current moment. -/
-theorem tightMoment_row [Fintype I] {d : ℕ} (hcard : Fintype.card I = 2*d+1)
-    (S : Finset (I × I)) (hS : S.card < d) (u : I) :
+/-- A row sums to the test mass if its vertex is covered or more than one vertex remains. -/
+theorem tightMoment_row_sum_of_covered [Fintype I] {d : ℕ} (hcard : Fintype.card I = 2*d+1)
+    (S : Finset (I × I)) (u : I)
+    (hS : u ∈ covered S ∨ (covered S).card < 2*d) :
     ∑ v : I, tightMoment d (insert (u,v) S) = tightMoment d S := by
     by_cases hM : IsMatching S
     · by_cases hu : u ∈ covered S
@@ -491,7 +492,7 @@ theorem tightMoment_row [Fintype I] {d : ℕ} (hcard : Fintype.card I = 2*d+1)
         simp [tightMoment, hM, hMw, hcovw]
       · obtain ⟨r, hr⟩ := covered_card_even S hM
         have hrd : r < d := by
-          have := covered_card_le S
+          have := hS.resolve_left hu
           omega
         have hsum_split :
             ∑ v : I, tightMoment d (insert (u, v) S) =
@@ -527,6 +528,12 @@ theorem tightMoment_row [Fintype I] {d : ℕ} (hcard : Fintype.card I = 2*d+1)
           simp [tightMoment, hnot]
       rw [hzero]
       simp [tightMoment, hM]
+
+/-- Each free vertex has total conditional weight one relative to the current moment. -/
+theorem tightMoment_row [Fintype I] {d : ℕ} (hcard : Fintype.card I = 2*d+1)
+    (S : Finset (I × I)) (hS : S.card < d) (u : I) :
+    ∑ v : I, tightMoment d (insert (u,v) S) = tightMoment d S :=
+  tightMoment_row_sum_of_covered hcard S u (.inr (by have := covered_card_le S; omega))
 
 /-- Below depth `d`, positive conditioning does not detect the perfect matching obstruction. -/
 theorem odd_perfect_matching_tight

@@ -20,19 +20,19 @@ theorem charge {n p : ℕ} (e : Fin n ≃ Fin p × Bool) (u v : Fin n) :
 
 /-- All orders have an instance, with no restriction on the choice of city names. -/
 theorem sizes (d : ℕ) :
-    Nonempty (Fin (48*d+54) ≃ Fin (2*(12*d+13)+1) × Bool) :=
+    Nonempty (Fin (24*d+30) ≃ Fin (2*(6*d+7)+1) × Bool) :=
   ⟨Fintype.equivOfCardEq (by simp; omega)⟩
 
 /-- A fixed program finds a minimum tour from a permuted cost matrix.
 At the same time the standard linear and semidefinite relaxations have a gap of one. -/
 theorem simultaneous (d : ℕ) (hd : 1 ≤ d)
-    (e : Fin (48*d+54) ≃ Fin (2*(12*d+13)+1) × Bool) :
-    let n := 48*d+54
-    let k := 12*d+13
+    (e : Fin (24*d+30) ≃ Fin (2*(6*d+7)+1) × Bool) :
+    let n := 24*d+30
+    let k := 6*d+7
     let b := 4 * ((2*k+1 : ℕ) : ℝ)
     let c := fun u v => (matrix e u v : ℝ)
     let data := input (matrix e) (List.finRange n)
-    n = 48*(d+1)+6 ∧ n = 4*(k-1)+6 ∧
+    n = 24*(d+1)+6 ∧ n = 4*(k-1)+6 ∧
     (∀ u, c u u = 0) ∧ (∀ u v, u ≠ v → 0 < c u v) ∧
     (∀ u v, c u v = c v u) ∧ (∀ u v w, c u w ≤ c u v + c v w) ∧
     (∀ u v, decodeCharge (bits (matrix e u v)) = some (matrix e u v)) ∧
@@ -93,7 +93,7 @@ theorem simultaneous (d : ℕ) (hd : 1 ≤ d)
       obtain ⟨z,hz',hp⟩ := StandardSOS.exists_sa hr hy
       rw [← hp]
       exact (hsa _).1 z hz'
-    · have hq : 2*k+1 = (2*(4*(d+1))+1)*3 := by dsimp [k]; omega
+    · have hq : 2*k+1 = (2*(2*(d+1))+1)*3 := by dsimp [k]; omega
       simpa only [sum_const_zero,mul_zero,add_zero] using
         PrismHierarchy.squares hd hr hrd (by omega) hq e (fun _ => 0) c hz
 

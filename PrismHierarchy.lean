@@ -61,7 +61,7 @@ theorem sa_threshold {k : ℕ} (hk : 1 ≤ k)
 
 /-- Three columns for each odd matching vertex give a standard sum-of-squares witness. -/
 theorem squares {k d r q : ℕ}
-    (hd : 1 ≤ d) (hr : 1 ≤ r) (hb : r ≤ d+1) (hk : 4*(d+1) ≤ k) (hq : q = (2*k+1)*3)
+    (hd : 1 ≤ d) (hr : 1 ≤ r) (hb : r ≤ d+1) (hk : 2*(d+1) ≤ k) (hq : q = (2*k+1)*3)
     (e : V ≃ Fin q × Bool) (p : V → ℝ) (c : V → V → ℝ)
     (hc : ∀ u v, u ≠ v → c u v = CombGap.cost (e u) (e v) + p u + p v) :
     ∃ y, StandardSOS.Feasible r y ∧
