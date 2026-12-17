@@ -111,5 +111,7 @@ roots = [
   "ThetaLog", "ThetaTour", "ThetaSharp", "ThetaUpper", "ThetaGap",
   "PathSystems", "PathSigned", "PathDelete", "PathValues", "PathHierarchy",
   "PathInstance", "ThetaPath", "ThetaPathUpper", "PathGap", "PathRounding", "HierarchyLimits",
+  "ChainMass", "ChainEstimate", "ChainReindex", "ChainRows", "TerminalChains",
+  "ChainLinks", "ChainTerminals", "ChainMates", "ChainCounts", "ChainParity", "ChainDefect",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

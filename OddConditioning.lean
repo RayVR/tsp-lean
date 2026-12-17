@@ -286,7 +286,7 @@ private lemma isMatching_insert_swap_imp (u v : I) (S : Finset (I × I))
           ((shareEndpoint_swap_right p u v).mpr hsh))
     · exact h.2 p (mem_insert_of_mem hpS) q (mem_insert_of_mem hqS) hsh
 
-private lemma isMatching_insert_swap (u v : I) (S : Finset (I × I)) :
+lemma isMatching_insert_swap (u v : I) (S : Finset (I × I)) :
     IsMatching (insert (u, v) S) ↔ IsMatching (insert (v, u) S) :=
   ⟨isMatching_insert_swap_imp u v S, isMatching_insert_swap_imp v u S⟩
 
