@@ -75,5 +75,6 @@ roots = [
   "QuartetBounds",
   "BottleneckSlack", "BottleneckSharp", "HyperbolicGauge", "LocalHyperbolic", "DefectPacking", "QuartetDistance", "QuartetUniform",
   "HyperbolicBottleneck", "HyperbolicSolver",
+  "QuartetBreakpoints", "QuartetRobust", "PairLower",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

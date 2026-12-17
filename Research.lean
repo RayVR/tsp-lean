@@ -28,6 +28,10 @@ def reversed (i j : Fin 4) : ℚ := -cost i j
 #guard Quartet.exceptions reversed == {0}
 #guard Quartet.solve cost 0 == [1, 2, 3]
 #guard Quartet.solve reversed 0 == [2, 1, 3]
+#guard Quartet.quartetBreakpoints cost == {1}
+#guard Quartet.robustExceptions cost (99/100) == ∅
+#guard Quartet.robustExceptions cost 1 == {0}
+#guard Quartet.robustSolve cost (99/100) cost 0 == [1, 2, 3]
 #guard Quartet.exceptions QuartetFive.q == {0}
 #guard Quartet.solve QuartetFive.q 0 == [1, 2, 3, 4]
 #guard Quartet.solve (fun _ _ : Fin 1 => 4) 0 == []

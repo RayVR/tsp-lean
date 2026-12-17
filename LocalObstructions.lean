@@ -138,6 +138,116 @@ theorem findDeletion_searchNodes_le (good : Finset V → Prop) [DecidablePred go
     (k : ℕ) : searchNodes k (badSets good) ≤ nodeBound 5 k :=
   searchNodes_le fun _ hA => badSets_card_le_five hA
 
+/-- The search starts at zero and uses the same obstructions for all budgets. -/
+def minimumDeletion (good : Finset V → Prop) [DecidablePred good] : Finset V :=
+  let F := badSets good
+  ((List.range (Fintype.card V + 1)).findSome? fun k => search k F).getD univ
+
+theorem minimumDeletion_congr {g h : Finset V → Prop} [DecidablePred g] [DecidablePred h]
+    (he : ∀ A, g A ↔ h A) : minimumDeletion g = minimumDeletion h := by
+  have hb : badSets g = badSets h := by
+    ext A
+    rw [mem_badSets,mem_badSets,he]
+  unfold minimumDeletion
+  rw [hb]
+
+theorem minimumDeletion_spec (good : Finset V → Prop) [DecidablePred good]
+    (hempty : good ∅)
+    (hlocal : ∀ S, good S ↔ ∀ A ⊆ S, A.card ≤ 5 → good A) :
+    good (minimumDeletion good)ᶜ ∧ ∀ D : Finset V, good Dᶜ → (minimumDeletion good).card ≤ D.card := by
+  let n := Fintype.card V
+  let f := findDeletion good
+  have hsome : ((List.range (n + 1)).findSome? f).isSome = true := by
+    apply List.findSome?_isSome_iff.mpr
+    refine ⟨n,List.mem_range.mpr (Nat.lt_succ_self _),?_⟩
+    apply (findDeletion_success_iff _ hempty hlocal n).mpr
+    exact ⟨univ,le_of_eq card_univ,by rw [compl_univ]; exact hempty⟩
+  obtain ⟨D,hD⟩ := Option.isSome_iff_exists.mp hsome
+  have heq : minimumDeletion good = D := by
+    change ((List.range (n + 1)).findSome? f).getD univ = D
+    rw [hD]
+    rfl
+  rw [heq]
+  obtain ⟨xs,k,ys,he,hk,hnone⟩ := List.findSome?_eq_some_iff.mp hD
+  obtain ⟨hsize,hgood⟩ := findDeletion_sound hempty hlocal hk
+  refine ⟨hgood,?_⟩
+  intro E hE
+  apply hsize.trans
+  by_contra! hlt
+  have hmem : E.card ∈ List.range (n + 1) :=
+    List.mem_range.mpr (Nat.lt_succ_of_le (card_le_univ E))
+  have hp := List.pairwise_lt_range (n := n + 1)
+  rw [he,List.mem_append,List.mem_cons] at hmem
+  rw [he,List.pairwise_append,List.pairwise_cons] at hp
+  have hxs : E.card ∈ xs := by
+    rcases hmem with h|h|h
+    · exact h
+    · exact False.elim (hlt.ne h)
+    · exact False.elim ((not_lt_of_ge hlt.le) (hp.2.1.1 _ h))
+  have hyes : (f E.card).isSome = true :=
+    (findDeletion_success_iff _ hempty hlocal E.card).mpr ⟨E,le_rfl,hE⟩
+  rw [hnone _ hxs] at hyes
+  contradiction
+
+/-- The search first succeeds at the size of the selected deletion set. -/
+theorem first_budget (good : Finset V → Prop) [DecidablePred good]
+    (hempty : good ∅)
+    (hlocal : ∀ S, good S ↔ ∀ A ⊆ S, A.card ≤ 5 → good A) :
+    let k := (minimumDeletion good).card
+    let f := findDeletion good
+    ((List.range k).findSome? f = none) ∧ f k = some (minimumDeletion good) := by
+  intro k f
+  obtain ⟨hg,hmin⟩ := minimumDeletion_spec good hempty hlocal
+  have hno : (List.range k).findSome? f = none := by
+    apply List.findSome?_eq_none_iff.mpr
+    intro i hi
+    cases he : f i with
+    | none => rfl
+    | some D =>
+      have hs := findDeletion_sound hempty hlocal he
+      exact False.elim (not_le_of_gt (List.mem_range.mp hi) ((hmin D hs.2).trans hs.1))
+  have hyes : (f k).isSome = true :=
+    (findDeletion_success_iff _ hempty hlocal _).mpr
+      ⟨minimumDeletion good,le_rfl,hg⟩
+  obtain ⟨D,hD⟩ := Option.isSome_iff_exists.mp hyes
+  refine ⟨hno,?_⟩
+  have hk : k ≤ Fintype.card V := card_le_univ _
+  have heq : (List.range (Fintype.card V + 1)).findSome? f = some D := by
+    rw [show Fintype.card V + 1 = k + 1 + (Fintype.card V - k) by omega,
+      List.range_add,List.range_succ,List.findSome?_append,List.findSome?_append,hno,
+      Option.none_or,List.findSome?_cons,hD]
+    rfl
+  change f k = some (((List.range (Fintype.card V + 1)).findSome? f).getD univ)
+  rw [heq,hD]
+  rfl
+
+private theorem nodeBound_five (k : ℕ) : 4 * nodeBound 5 k + 1 = 5^(k+1) := by
+  induction k with
+  | zero => rfl
+  | succ k ih => rw [nodeBound,pow_succ,← ih]; ring
+
+/-- The node count includes all budgets through the first success. -/
+theorem total_search_bound (good : Finset V → Prop) [DecidablePred good] (k : ℕ) :
+    16 * (∑ i ∈ range (k + 1), searchNodes i (badSets good)) +
+      4 * (k + 1) + 5 ≤ 5^(k+2) := by
+  have he : 16 * (∑ i ∈ range (k + 1), nodeBound 5 i) + 4 * (k + 1) + 5 = 5^(k+2) := by
+    induction k with
+    | zero => decide
+    | succ k ih =>
+      rw [sum_range_succ,pow_succ,← ih]
+      have hh := nodeBound_five (k+1)
+      rw [show k + 1 + 1 = k + 2 from rfl,← ih] at hh
+      omega
+  rw [← he]
+  have hsum := sum_le_sum (s := range (k+1)) (fun i _ =>
+    findDeletion_searchNodes_le good i)
+  omega
+
+#print axioms minimumDeletion_spec
+#print axioms minimumDeletion_congr
+#print axioms first_budget
+#print axioms total_search_bound
+
 #print axioms mem_smallSets
 #print axioms smallSets_card
 #print axioms smallSets_card_le

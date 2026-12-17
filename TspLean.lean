@@ -23,6 +23,9 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import QuartetBreakpoints
+import QuartetRobust
+import PairLower
 import HyperbolicBottleneck
 import HyperbolicSolver
 import BottleneckSlack

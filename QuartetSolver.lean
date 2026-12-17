@@ -15,55 +15,18 @@ theorem recognition_iff (q : V → V → ℚ) (hs : ∀ a b, q a b = q b a) (r :
   exact exists_congr fun D => and_congr_right fun _ =>
     (good_local q Dᶜ).trans (tree_iff hs Dᶜ r).symm
 
-/-- The search starts at zero and uses the same obstructions for all budgets. -/
+/-- A minimum set of dirty cities for the strict quartet tests. -/
 def exceptions (q : V → V → ℚ) : Finset V :=
-  let F := badSets (Good q)
-  ((List.range (Fintype.card V + 1)).findSome? fun k => search k F).getD univ
+  minimumDeletion (Good q)
 
 theorem exceptions_spec (q : V → V → ℚ) :
-    Good q (exceptions q)ᶜ ∧ ∀ D : Finset V, Good q Dᶜ → (exceptions q).card ≤ D.card := by
-  let n := Fintype.card V
-  let f := findDeletion (Good q)
-  have hsome : ((List.range (n + 1)).findSome? f).isSome = true := by
-    apply List.findSome?_isSome_iff.mpr
-    refine ⟨n,List.mem_range.mpr (Nat.lt_succ_self _),?_⟩
-    apply (findDeletion_success_iff _ (good_empty q) (good_local q) n).mpr
-    exact ⟨univ,le_of_eq card_univ,by rw [compl_univ]; exact good_empty q⟩
-  obtain ⟨D,hD⟩ := Option.isSome_iff_exists.mp hsome
-  have heq : exceptions q = D := by
-    change ((List.range (n + 1)).findSome? f).getD univ = D
-    rw [hD]
-    rfl
-  rw [heq]
-  obtain ⟨xs,k,ys,he,hk,hnone⟩ := List.findSome?_eq_some_iff.mp hD
-  obtain ⟨hsize,hgood⟩ := findDeletion_sound (good_empty q) (good_local q) hk
-  refine ⟨hgood,?_⟩
-  intro E hE
-  apply hsize.trans
-  by_contra! hlt
-  have hmem : E.card ∈ List.range (n + 1) :=
-    List.mem_range.mpr (Nat.lt_succ_of_le (card_le_univ E))
-  have hp := List.pairwise_lt_range (n := n + 1)
-  rw [he,List.mem_append,List.mem_cons] at hmem
-  rw [he,List.pairwise_append,List.pairwise_cons] at hp
-  have hxs : E.card ∈ xs := by
-    rcases hmem with h|h|h
-    · exact h
-    · exact False.elim (hlt.ne h)
-    · exact False.elim ((not_lt_of_ge hlt.le) (hp.2.1.1 _ h))
-  have hyes : (f E.card).isSome = true :=
-    (findDeletion_success_iff _ (good_empty q) (good_local q) E.card).mpr ⟨E,le_rfl,hE⟩
-  rw [hnone _ hxs] at hyes
-  contradiction
+    Good q (exceptions q)ᶜ ∧ ∀ D : Finset V, Good q Dᶜ → (exceptions q).card ≤ D.card :=
+  minimumDeletion_spec (Good q) (good_empty q) (good_local q)
 
 /-- Vertex potentials do not change the selected set of dirty cities. -/
 theorem exceptions_gauge (q : V → V → ℚ) (p : V → ℚ) :
-    exceptions (fun x y => q x y + p x + p y) = exceptions q := by
-  have he : badSets (Good (fun x y => q x y + p x + p y)) = badSets (Good q) := by
-    ext A
-    rw [mem_badSets,mem_badSets,good_gauge]
-  unfold exceptions
-  rw [he]
+    exceptions (fun x y => q x y + p x + p y) = exceptions q :=
+  minimumDeletion_congr fun S => iff_of_eq (congrFun (good_gauge q p) S)
 
 /-- The search gives a full tree and a minimum set of dirty vertices. -/
 theorem recover (q : V → V → ℚ) (hs : ∀ a b, q a b = q b a) (r : V) :
