@@ -116,16 +116,16 @@ theorem balanced_pairs (hx : SubtourFeasible x) (hn : 3 ≤ Fintype.card V) :
   obtain ⟨W,hw,hbound,hf⟩ := fewer_maxima h k r hmax hsafe S hs he (hlt.trans_le (hmax S hs))
   exact not_lt_of_ge (hcount W hw hbound) hf
 
-/-- One pairing limits the loss on each side of each cut. -/
-theorem balanced_turns (hx : SubtourFeasible x) (hn : 3 ≤ Fintype.card V) :
-    ∃ T, FullTurns x T ∧ ∀ S : Finset V, 2 ≤ S.card → S ≠ univ →
+/-- Sparse internal triples limit the loss on each side of each cut. -/
+theorem Paired.loss_bounds (h : Paired x T) (hx : SubtourFeasible x)
+    (hd : ∀ S ∈ sides V, defect T S ≤ 0) :
+    FullTurns x T ∧ ∀ S : Finset V, 2 ≤ S.card → S ≠ univ →
       oneLoss T S ≤ 2 * (cutWeight x S - 2) := by
-  obtain ⟨T,h,hd⟩ := balanced_pairs hx hn
   have hl (S : Finset V) (hs : 2 ≤ S.card) (hp : S ≠ univ) :
       oneLoss T S ≤ 2 * (cutWeight x S - 2) := by
     rw [one_loss_eq hx h]
     exact add_le_of_nonpos_left (hd _ (mem_filter.mpr ⟨mem_univ _,hs,hp⟩))
-  refine ⟨T,⟨h.1.nonneg,h.1.symm,h.1.diag,h.2,?_⟩,hl⟩
+  refine ⟨⟨h.1.nonneg,h.1.symm,h.1.diag,h.2,?_⟩,hl⟩
   intro S ha hb
   have hi := hl S ha (fun he => by simp [he] at hb)
   have ho := hl Sᶜ hb (fun he => by
@@ -134,6 +134,13 @@ theorem balanced_turns (hx : SubtourFeasible x) (hn : 3 ≤ Fintype.card V) :
   rw [cutWeight_compl hx.symm] at ho
   rw [two_sides]
   linarith
+
+/-- One pairing limits the loss on each side of each cut. -/
+theorem balanced_turns (hx : SubtourFeasible x) (hn : 3 ≤ Fintype.card V) :
+    ∃ T, FullTurns x T ∧ ∀ S : Finset V, 2 ≤ S.card → S ≠ univ →
+      oneLoss T S ≤ 2 * (cutWeight x S - 2) := by
+  obtain ⟨T,h,hd⟩ := balanced_pairs hx hn
+  exact ⟨T,h.loss_bounds hx hd⟩
 
 #print axioms balanced_pairs
 #print axioms balanced_turns

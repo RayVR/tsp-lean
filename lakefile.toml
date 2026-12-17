@@ -206,5 +206,8 @@ roots = [
   "Petersen", "PetersenFeasible", "PetersenObstruction", "PetersenCycles",
   "GraphTours", "GraphResidual", "GraphCertificate", "InterpolatedBounds",
   "MetricGraphs", "SharpGraphs", "JointStrength", "SharpIntersection",
+  "SymmetricTriples", "TripleWeights", "HalfCuts", "MajorityMass",
+  "HalfPerimeter", "HalfRounding", "TripleProjection", "TripleStrength",
+  "HalfProjection", "ValidHalfCuts", "SharpProjection",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

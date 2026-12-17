@@ -55,7 +55,7 @@ private theorem payment_signTurn {V : Type} [Fintype V] [DecidableEq V]
   rw [hturn]
   ring
 
-private theorem payment_joined {V : Type} [Fintype V]
+theorem payment_joined {V : Type} [Fintype V]
     (T : V → V → V → ℝ) (R : V → V → ℝ) :
     payment T (fun _ a b => R a b) = 2 * objective R (joined T) := by
   unfold payment objective joined
