@@ -73,5 +73,7 @@ roots = [
   "RankGauge",
   "QuartetRadius",
   "QuartetBounds",
+  "BottleneckSlack", "BottleneckSharp", "HyperbolicGauge", "LocalHyperbolic", "DefectPacking", "QuartetDistance", "QuartetUniform",
+  "HyperbolicBottleneck", "HyperbolicSolver",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
