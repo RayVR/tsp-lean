@@ -247,13 +247,6 @@ private theorem pathCost_cut_eq_crossing {α : Type*} (s : α → Bool) (a : α)
     rw [pathCost, crossing, ih b]
     cases hs : s a != s b <;> simp [hs]
 
-private theorem pathCost_mono {α : Type*} (f g : α → α → ℝ) (h : ∀ u v, f u v ≤ g u v)
-    (a : α) (l : List α) (z : α) :
-    pathCost f a l z ≤ pathCost g a l z := by
-  induction l generalizing a with
-  | nil => exact h a z
-  | cons b l ih => exact add_le_add (h a b) (ih b)
-
 private theorem cutX_le_cost {m : ℕ} (u v : V m) :
     (if cutX u != cutX v then (1 : ℝ) else 0) ≤ cost u v := by
   cases u <;> cases v <;> simp [cutX, cost]
@@ -414,23 +407,6 @@ theorem optimal_tour_cutX_edges {m : ℕ} {r : V m} {l : List (V m)} (ht : IsTou
     | x b => exact Or.inr ⟨⟨j, rfl⟩, ⟨b, rfl⟩⟩
     | d k => exact (hc rfl).elim
     | y j' => exact (hc rfl).elim
-
-private theorem pathCost_add {α : Type*} (f g : α → α → ℝ) (a : α) (l : List α) (z : α) :
-    pathCost (fun u v => f u v + g u v) a l z = pathCost f a l z + pathCost g a l z := by
-  induction l generalizing a with
-  | nil => rfl
-  | cons b l ih =>
-    simp only [pathCost, ih]
-    ring
-
-private theorem pathCost_const_mul {α : Type*} (k : ℝ) (f : α → α → ℝ) (a : α) (l : List α)
-    (z : α) :
-    pathCost (fun u v => k * f u v) a l z = k * pathCost f a l z := by
-  induction l generalizing a with
-  | nil => rfl
-  | cons b l ih =>
-    simp only [pathCost, ih]
-    ring
 
 private theorem sum_dirtyInd_eq_filter_length {m : ℕ} (xs : List (V m)) :
     (xs.map (fun v => if isDirty v then (1 : ℝ) else 0)).sum = ((xs.filter isDirty).length : ℝ) := by

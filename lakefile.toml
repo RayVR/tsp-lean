@@ -126,5 +126,10 @@ roots = [
   "SupportCharge", "CappedRails", "CappedCharge", "CappedMap", "CappedStructure",
   "RingUpper", "RingWitness", "RingGap",
   "PathCharge", "PathProjection", "RingDistance", "RingMap",
+  "StripGrid", "StripParity", "StripRelabel",
+  "StripCoverage", "StripPlane", "StripOffset",
+  "StripRates", "StripScale", "StripLower", "StripCosts", "StripPathFrame",
+  "StripGap",
+  "StripOrder",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

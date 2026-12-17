@@ -14,7 +14,8 @@ def dist {V : Type*} (h : ℕ) (lane : V → Fin 3) (pos : V → ℕ) (u v : V) 
   if lane u = lane v then (Nat.dist (pos u) (pos v) : ℝ)
   else min ((pos u : ℝ) + pos v) (2 * (h : ℝ) - pos u - pos v)
 
-private theorem natDist_cast (a b : ℕ) :
+/-- Natural distance equals the absolute difference of real coordinates. -/
+theorem natDist_cast (a b : ℕ) :
     (Nat.dist a b : ℝ) = |(a : ℝ) - b| := by
   by_cases hab : a ≤ b
   · have hr : (a : ℝ) ≤ b := by exact_mod_cast hab

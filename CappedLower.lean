@@ -27,14 +27,6 @@ private def hiPart {V : Type*} (lane : V → Fin 3) (p : V → ℕ)
     (i : Fin 3) (x : ℕ) (v : V) : Bool :=
   decide (lane v = i ∧ x < p v)
 
-private theorem pathCost_add {V : Type*} (f g : V → V → ℝ) (a : V) (l : List V) (z : V) :
-    pathCost (fun u v => f u v + g u v) a l z = pathCost f a l z + pathCost g a l z := by
-  induction l generalizing a with
-  | nil => rfl
-  | cons b l ih =>
-      simp only [pathCost, ih b]
-      ring
-
 private theorem pathCost_laneChanges {V : Type*} (lane : V → Fin 3)
     (a : V) (l : List V) (z : V) :
     pathCost (fun u v => if lane u = lane v then (0 : ℝ) else 1) a l z =

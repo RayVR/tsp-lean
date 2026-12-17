@@ -10,7 +10,7 @@ def SwitchBalanced (d : V → V → ℝ) : Prop :=
   ∀ i j k l : V, i ≠ j → i ≠ k → i ≠ l → j ≠ k → j ≠ l → k ≠ l →
     d i j + d k l = d i k + d j l
 
-/-- Over three or more vertices, balanced switches force a vertex potential.
+/-- On three or more vertices, balanced switches force a vertex potential.
 Diagonal entries have no role in simple undirected tours. -/
 theorem potential_of_switchBalanced (d : V → V → ℝ)
     (hsym : ∀ x y, d x y = d y x) (hquad : SwitchBalanced d)
@@ -80,12 +80,11 @@ theorem pathCost_reverse (d : V → V → ℝ) (hs : ∀ x y, d x y = d y x)
     rw [ih, hs x a]
     exact add_comm _ _
 
-/-- A cyclic listing visits each vertex once, then returns to its anchor. -/
+/-- The tour visits each vertex one time and returns to its anchor. -/
 def IsTour (a : V) (xs : List V) : Prop :=
   xs.Nodup ∧ a ∉ xs ∧ ∀ v : V, v = a ∨ v ∈ xs
 
-/-- Common remainder of two Hamiltonian tours in the complete graph;
-    reversing the path through it exhibits the four-point switch. -/
+/-- A path reversal in two Hamiltonian tours gives the four-point switch. -/
 theorem switchBalanced_of_constant_tours [Fintype V] (d : V → V → ℝ)
     (hs : ∀ x y, d x y = d y x)
     (hc : ∀ a xs ys, IsTour a xs → IsTour a ys →
@@ -194,8 +193,8 @@ theorem tourCost_of_potential [Fintype V] (d : V → V → ℝ)
     simp only [pathCost, hp a y hay, hrest, pathCost_potential, List.map_cons, List.sum_cons]
     ring
 
-/-- Equality of all Hamiltonian-tour gaps characterizes endpoint reweighting
-    on the complete graph over real numbers (three distinct vertices suffice).
+/-- Equality of all tour cost differences characterizes endpoint reweighting on a complete graph.
+    The graph has real costs and three or more vertices.
     The costs on the diagonal are arbitrary. -/
 theorem tourGaps_iff_vertexPotential [Fintype V]
     (d e : V → V → ℝ) (hd : ∀ x y, d x y = d y x)
@@ -226,5 +225,32 @@ theorem tourGaps_iff_vertexPotential [Fintype V]
     linarith only [h₁, h₂]
 
 #print axioms tourGaps_iff_vertexPotential
+
+/-- A cost inequality for each edge gives the same inequality for each path. -/
+theorem pathCost_mono {α : Type*} (f g : α → α → ℝ) (h : ∀ u v, f u v ≤ g u v)
+    (a : α) (l : List α) (z : α) :
+    pathCost f a l z ≤ pathCost g a l z := by
+  induction l generalizing a with
+  | nil => exact h a z
+  | cons b l ih => exact add_le_add (h a b) (ih b)
+
+/-- The sum of the edge costs gives the sum of the path costs. -/
+theorem pathCost_add {α : Type*} (f g : α → α → ℝ) (a : α) (l : List α) (z : α) :
+    pathCost (fun u v => f u v + g u v) a l z = pathCost f a l z + pathCost g a l z := by
+  induction l generalizing a with
+  | nil => rfl
+  | cons b l ih =>
+    simp only [pathCost, ih]
+    ring
+
+/-- A constant factor scales the path cost. -/
+theorem pathCost_const_mul {α : Type*} (k : ℝ) (f : α → α → ℝ) (a : α) (l : List α)
+    (z : α) :
+    pathCost (fun u v => k * f u v) a l z = k * pathCost f a l z := by
+  induction l generalizing a with
+  | nil => rfl
+  | cons b l ih =>
+    simp only [pathCost, ih]
+    ring
 
 end TSPRealTours

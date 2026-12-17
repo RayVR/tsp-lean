@@ -79,7 +79,8 @@ private theorem sum_fin_ge (a h : ℕ) (ha : a ≤ h) :
   exact (Fin.sum_univ_eq_sum_range (fun i => if a ≤ i then 1 else 0) h).trans
     (sum_range_ge a h ha)
 
-private theorem sum_fin_between (a b h : ℕ) (ha : a ≤ h) (hb : b ≤ h) :
+/-- The unit intervals between two positions count their distance. -/
+theorem sum_fin_between (a b h : ℕ) (ha : a ≤ h) (hb : b ≤ h) :
     (∑ x : Fin h,
       if (a ≤ x.val ∧ x.val < b) ∨ (b ≤ x.val ∧ x.val < a) then (1 : ℕ) else 0) =
       Nat.dist a b := by

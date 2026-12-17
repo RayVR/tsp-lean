@@ -6,7 +6,8 @@ This file gives a bound for each unit edge on a three-rail graph with two endpoi
 
 namespace CappedRails
 
-private theorem unit_dist_nat {V : Type} [DecidableEq V] {h : ℕ}
+/-- Unit edges follow a lane or touch one of the two ends. -/
+theorem unit_dist_nat {V : Type} [DecidableEq V] {h : ℕ}
     {l : V → Fin 3} {p : V → ℕ} {u v : V}
     (h1 : StretchRails.graphDist h l p u v = 1) :
     (l u = l v ∧ Nat.dist (p u) (p v) ≤ 1) ∨
