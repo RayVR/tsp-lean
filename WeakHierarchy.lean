@@ -7,8 +7,8 @@ open TSPRealTours
 
 variable {V I : Type*}
 
-/-- A finite minimum can tolerate a small perturbation. Every optimum
-of the perturbed objective also minimizes the original objective. -/
+/-- For a small perturbation on a finite set, each optimum
+of the perturbed objective also minimizes the initial objective. -/
 theorem finite_tie_break {α : Type*} (P : Finset α) (hP : P.Nonempty) (f g : α → ℝ) :
     ∃ ε : ℝ, 0 < ε ∧ ∀ t ∈ P,
       (∀ z ∈ P, f t + ε * g t ≤ f z + ε * g z) → ∀ z ∈ P, f t ≤ f z := by
@@ -92,9 +92,9 @@ private theorem compatible_penalty (s : I → V → Bool) (F : Finset I)
       norm_num [h₁,h₂,h₃,h₄] at h ⊢
   · exact ⟨i,hi,by norm_num [ha,hx,hb,hy]⟩
 
-/-- For compatible splits with weak margins, one common optimum satisfies
-the two directional bounds and the total bound at every split.
-Each split can have a different set of dirty vertices. -/
+/-- For compatible cuts with weak margins, one optimum satisfies
+the two directional bounds and the total bound at each cut.
+Each cut can have a different set of dirty vertices. -/
 theorem simultaneous_weak_cuts [Fintype V] [DecidableEq V]
     (c : V → V → ℝ) (hs : ∀ u v, c u v = c v u)
     (s : I → V → Bool) (F : Finset I) (D : I → Finset V) (r : V)
