@@ -42,7 +42,7 @@ private theorem cutWeight_relabel
       rfl
     _ = _ := by rw [hcomp]
 
-private theorem subtourFeasible_relabel
+theorem subtourFeasible_relabel
     {V W : Type} [Fintype V] [Fintype W]
     [DecidableEq V] [DecidableEq W]
     (e : W ≃ V) {x : V → V → ℝ} (hx : SubtourFeasible x) :

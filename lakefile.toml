@@ -234,5 +234,10 @@ roots = [
   "TripleRow", "TransportWeights", "ExpandTriples", "ShrinkTriples",
   "ContractPrices", "ArmBudget", "NeutralArms", "LightTriangle",
   "NeutralCell", "TripleObstruction",
+  "OddMatching", "MatchingExtreme", "MatchingSupport", "EvenOrbit",
+  "StrictMatching", "AtomicParity", "MatchingContraction", "MatchingCoupling",
+  "MatchingPorts", "MatchingJoin", "MatchingDecomposition", "TwoBits",
+  "MarkerPrice", "SplitVertex", "MarkerRound", "CutCopy",
+  "ParityPrice", "CopyCost", "ParityResidue",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

@@ -26,24 +26,11 @@ private theorem major_formula (S : Finset V) (v a b : V) :
   by_cases hv : v ∈ S <;> by_cases ha : a ∈ S <;> by_cases hb : b ∈ S <;>
     norm_num [major, hv, ha, hb]
 
-private theorem internal_used (hu : TripleWeights U) (S : Finset V) :
-    (∑ v ∈ S, ∑ a ∈ S, used U v a) =
-      2 * (S.card : ℝ) - cutWeight (used U) S := by
-  have hrow : (∑ v ∈ S, ∑ a, used U v a) = 2 * (S.card : ℝ) := by
-    simp_rw [hu.degree]
-    simp [mul_comm]
-  have hsplit :
-      (∑ v ∈ S, ∑ a ∈ S, used U v a) + cutWeight (used U) S =
-        ∑ v ∈ S, ∑ a, used U v a := by
-    unfold cutWeight crossWeight
-    rw [← sum_add_distrib]
-    exact sum_congr rfl fun v _ => sum_add_sum_compl S (used U v)
-  linarith
-
 private theorem pair_payment (hu : TripleWeights U) (S : Finset V) :
     payment U (fun v a _ => if v ∈ S ∧ a ∈ S then 1 else 0) =
       2 * (S.card : ℝ) - cutWeight (used U) S := by
-  rw [← internal_used hu S]
+  rw [cutWeight_eq_two_mul_card_sub hu.degree,sub_sub_cancel]
+  unfold crossWeight
   unfold payment used
   simp only [ite_mul, one_mul, zero_mul]
   simp only [ite_and, sum_ite_irrel, sum_const_zero, sum_ite_mem, univ_inter]
@@ -65,8 +52,8 @@ theorem major_mass (hu : TripleWeights U) (S : Finset V) :
   have hthird :
       payment U (fun _ a b => if a ∈ S ∧ b ∈ S then 1 else 0) =
         2 * (S.card : ℝ) - cutWeight (used U) S := by
-    rw [← internal_used hu S]
-    unfold payment
+    rw [cutWeight_eq_two_mul_card_sub hu.degree,sub_sub_cancel]
+    unfold crossWeight payment
     simp only [ite_mul, one_mul, zero_mul, ite_and, sum_ite_irrel,
       sum_const_zero, sum_ite_mem, univ_inter]
     rw [sum_comm]

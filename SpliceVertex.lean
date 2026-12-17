@@ -22,7 +22,7 @@ private theorem triangle {k : ℕ} :
   intro W _ _ f hf z hz hd
   simp [objective]
 
-private def dupEquiv {V : Type} [DecidableEq V] (r : V) :
+def dupEquiv {V : Type} [DecidableEq V] (r : V) :
     Option V ≃ ({v // v ≠ r} ⊕ Bool) :=
   let A := {v // v ≠ r}
   (Equiv.optionEquivSumPUnit V).trans <|
@@ -31,7 +31,7 @@ private def dupEquiv {V : Type} [DecidableEq V] (r : V) :
     (Equiv.sumAssoc A PUnit.{1} PUnit.{1}).trans <|
     Equiv.sumCongr (Equiv.refl _) Equiv.boolEquivPUnitSumPUnit.symm
 
-private theorem dup_map {V : Type} [DecidableEq V] (r : V) (a : Option V) :
+theorem dup_map {V : Type} [DecidableEq V] (r : V) (a : Option V) :
     (Equiv.optionSubtypeNe r) (leftMap (dupEquiv r a)) = a.getD r := by
   cases a with
   | none => rfl

@@ -63,6 +63,31 @@ theorem objective_sum (x : W → W → ℝ) (s : Finset J) (c : J → W → W �
   rw [sum_comm (s := s)]
   exact sum_congr rfl fun _ _ => sum_comm
 
+omit [DecidableEq W] in
+/-- The objective does not change when its two matrices interchange positions. -/
+theorem objective_comm (c x : W → W → ℝ) : objective c x = objective x c := by
+  simp only [objective, mul_comm]
+
+/-- An edge-indicator cost has the same value as its edge on a symmetric matrix. -/
+theorem objective_edge_value {x : W → W → ℝ}
+    (hs : ∀ u v, x u v = x v u) (p q : W) :
+    objective (edgeInd p q) x = x p q := by
+  rw [objective_comm, FractionalCuts.objective_edgeInd hs]
+
+omit [DecidableEq W] in
+/-- Endpoint values have a constant objective on a symmetric degree-two matrix. -/
+theorem objective_potential {x : W → W → ℝ}
+    (hs : ∀ u v, x u v = x v u) (hr : ∀ u, ∑ v, x u v = 2)
+    (p : W → ℝ) :
+    objective (fun u v => p u + p v) x = 2 * ∑ v, p v := by
+  have hleft : (∑ u, ∑ v, p u * x u v) = 2 * ∑ u, p u := by
+    simp only [← mul_sum, hr, ← sum_mul, mul_comm]
+  have hright : (∑ u, ∑ v, p v * x u v) = 2 * ∑ v, p v := by
+    rw [sum_comm]
+    simpa only [hs] using hleft
+  simp only [objective, add_mul, sum_add_distrib, hleft, hright]
+  ring
+
 /-- A cut cost evaluates to the weight of that cut in a symmetric solution. -/
 theorem objective_delta {x : W → W → ℝ} (hs : ∀ u v, x u v = x v u) (S : Finset W) :
     objective (delta S) x = cutWeight x S := by
@@ -161,6 +186,9 @@ theorem tour_point [Nontrivial W] {r : W} {l : List W} (ht : IsTour r l) :
     exact_mod_cast (show 2 ≤ 2 * up s r l r by omega)
 
 #print axioms objective_delta
+#print axioms objective_comm
+#print axioms objective_edge_value
+#print axioms objective_potential
 #print axioms tour_point
 
 end CutObjectives

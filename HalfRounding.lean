@@ -16,70 +16,16 @@ theorem objective_const (hx : SubtourFeasible x) (b : ℕ) :
 
 theorem objective_ends (hx : SubtourFeasible x) (h : V → ℕ) :
     objective (fun a d => ((h a + h d : ℕ) : ℝ)) x = 2 * ∑ v, (h v : ℝ) := by
-  have hcol (d : V) : ∑ a, x a d = 2 := by
-    calc
-      (∑ a, x a d) = ∑ a, x d a := by
-        apply sum_congr rfl
-        intro a _
-        exact hx.symm a d
-      _ = 2 := hx.row_sum d
-  have hfirst : objective (fun a _ => (h a : ℝ)) x = ∑ v, (h v : ℝ) := by
-    unfold objective
-    simp_rw [← mul_sum, hx.row_sum]
-    rw [← sum_mul]
-    ring
-  have hsecond : objective (fun _ d => (h d : ℝ)) x = ∑ v, (h v : ℝ) := by
-    unfold objective
-    rw [sum_comm]
-    simp_rw [← mul_sum, hcol]
-    rw [← sum_mul]
-    ring
-  rw [show (fun a d => ((h a + h d : ℕ) : ℝ)) =
-      (fun a d => (h a : ℝ) + (h d : ℝ)) by funext a d; simp]
-  rw [objective_add, hfirst, hsecond]
-  ring
+  simpa only [Nat.cast_add] using
+    objective_potential hx.symm hx.row_sum (fun v => (h v : ℝ))
 
 theorem objective_inside_add_slack (hx : SubtourFeasible x) (S : Finset V) :
     objective (fun a d => (inside S a d : ℝ)) x + slack x S = (S.card : ℝ) - 1 := by
-  have hrows : ∑ a ∈ S, ∑ d, x a d = 2 * (S.card : ℝ) := by
-    simp_rw [hx.row_sum]
-    simp
-    ring
-  have hpartition :
-      (∑ a ∈ S, ∑ d ∈ S, x a d) + cutWeight x S = 2 * (S.card : ℝ) := by
-    rw [cutWeight]
-    unfold crossWeight
-    calc
-      (∑ a ∈ S, ∑ d ∈ S, x a d) + ∑ a ∈ S, ∑ d ∈ Sᶜ, x a d =
-          ∑ a ∈ S, ((∑ d ∈ S, x a d) + ∑ d ∈ Sᶜ, x a d) := by
-            rw [sum_add_distrib]
-      _ = ∑ a ∈ S, ∑ d, x a d := by
-            apply sum_congr rfl
-            intro a _
-            exact sum_add_sum_compl S (x a)
-      _ = 2 * (S.card : ℝ) := hrows
-  have hsplit (a d : V) :
-      (if a ∈ S ∧ d ∈ S then x a d else 0) =
-        if a ∈ S then (if d ∈ S then x a d else 0) else 0 := by
-    by_cases ha : a ∈ S <;> by_cases hd : d ∈ S <;> simp [ha, hd]
-  unfold objective inside slack
-  simp_rw [Nat.cast_ite, Nat.cast_one, Nat.cast_zero, ite_mul, one_mul, zero_mul, hsplit]
-  have hcollapse (a : V) :
-      (∑ d, if a ∈ S then (if d ∈ S then x a d else 0) else 0) =
-        if a ∈ S then (∑ d, if d ∈ S then x a d else 0) else 0 := by
-    by_cases ha : a ∈ S <;> simp [ha]
-  simp_rw [hcollapse]
-  rw [← sum_filter]
-  have hset : (univ.filter fun a : V => a ∈ S) = S := by ext; simp
-  rw [hset]
-  have hinner : (∑ a ∈ S, ∑ d, if d ∈ S then x a d else 0) =
-      ∑ a ∈ S, ∑ d ∈ S, x a d := by
-    apply sum_congr rfl
-    intro a _
-    rw [← sum_filter]
-    rw [hset]
-  rw [hinner]
-  linarith
+  rw [slack, cutWeight_eq_two_mul_card_sub hx.row_sum]
+  simp only [objective, inside, Nat.cast_ite, Nat.cast_one, Nat.cast_zero,
+    ite_mul, one_mul, zero_mul, ite_and, sum_ite_irrel, sum_const_zero, sum_ite_mem,
+    univ_inter, crossWeight]
+  ring
 
 theorem coeff_value (hx : SubtourFeasible x) (L : List (Finset V)) (h : V → ℕ) (b : ℕ)
     (hl : ∀ S ∈ L, large S) :

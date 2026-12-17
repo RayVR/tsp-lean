@@ -25,6 +25,19 @@ def crossWeight (x : V → V → ℝ) (A B : Finset V) : ℝ :=
 def cutWeight (x : V → V → ℝ) (U : Finset V) : ℝ :=
   crossWeight x U Uᶜ
 
+/-- The cut weight and the internal sum add to twice the number of vertices. -/
+theorem cutWeight_eq_two_mul_card_sub {W : Type*} [Fintype W] [DecidableEq W]
+    {z : W → W → ℝ} (hrow : ∀ v, ∑ w, z v w = 2) (U : Finset W) :
+    cutWeight z U = 2 * (U.card : ℝ) - crossWeight z U U := by
+  have hsum : crossWeight z U U + cutWeight z U = 2 * (U.card : ℝ) := by
+    unfold cutWeight crossWeight
+    rw [← Finset.sum_add_distrib]
+    have hterm : ∀ u ∈ U, (∑ v ∈ U, z u v) + (∑ v ∈ Uᶜ, z u v) = 2 := by
+      intro u _
+      rw [Finset.sum_add_sum_compl, hrow u]
+    rw [Finset.sum_congr rfl hterm, Finset.sum_const, nsmul_eq_mul, mul_comm]
+  linarith
+
 /-- Sum of weights on all edges incident to vertex `v`. -/
 def degree (x : V → V → ℝ) (v : V) : ℝ :=
   cutWeight x {v}
@@ -373,7 +386,8 @@ private lemma degree_edgeInd {p q : V} (hpq : p ≠ q) (v : V) :
       simp [hpq, hpq.symm]
     · simp [hvp, hvq, Ne.symm hvp, Ne.symm hvq]
 
-private lemma objective_edgeInd {c : V → V → ℝ} (hc : ∀ u v, c u v = c v u) (p q : V) :
+/-- One edge indicator has the objective value of its edge cost. -/
+lemma objective_edgeInd {c : V → V → ℝ} (hc : ∀ u v, c u v = c v u) (p q : V) :
     objective c (edgeInd p q) = c p q := by
   unfold objective edgeInd
   have hpair : ∀ r s : V,
@@ -783,6 +797,8 @@ theorem dirty_vertex_cut_bounds {c x : V → V → ℝ}
 #print axioms exists_tight_cut_covering_good_edges
 #print axioms strict_twoOpt_cut_eq_two
 #print axioms dirty_vertex_cut_bounds
+#print axioms objective_edgeInd
+#print axioms cutWeight_eq_two_mul_card_sub
 
 end MainTheorems
 

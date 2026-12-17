@@ -475,25 +475,6 @@ private theorem objective_list_sum {V A : Type*} [Fintype V]
       simp only [List.map_cons,List.sum_cons]
       rw [objective_add,ih]
 
-private theorem objective_edgeInd {V : Type*} [Fintype V] [DecidableEq V]
-    {c : V → V → ℝ} (hc : ∀ u v, c u v = c v u) (p q : V) :
-    objective c (edgeInd p q) = c p q := by
-  unfold objective edgeInd
-  have hpair (a b : V) :
-      (∑ u : V, ∑ v : V, c u v * (if u = a ∧ v = b then (1 : ℝ) else 0)) = c a b := by
-    have hinner (u : V) :
-        (∑ v : V, c u v * (if u = a ∧ v = b then (1 : ℝ) else 0)) =
-          if u = a then c u b else 0 := by
-      by_cases hua : u = a
-      · subst u
-        simp
-      · simp [hua]
-    simp_rw [hinner]
-    simp
-  simp_rw [mul_add,Finset.sum_add_distrib,hpair]
-  rw [hc q p]
-  ring
-
 private theorem order_length {r : I} {l : List I} (hord : IsColumnOrder (r :: l)) :
     (arcs r l r).length = Fintype.card I := by
   have hfin : (r :: l).toFinset = univ := by
