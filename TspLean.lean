@@ -23,6 +23,10 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import DirectedStrength
+import DirectedVariation
+import ConditionalCuts
+import WatsonGap
 import DirectedCost
 import DirectedPrice
 import DirectedMinimum

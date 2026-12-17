@@ -136,5 +136,6 @@ roots = [
   "BlockVariation", "CircleVariation", "SlotBound",
   "DirectedSymmetry", "EmptySlots", "DirectedBalance",
   "DirectedCost", "DirectedPrice", "DirectedMinimum",
+  "DirectedStrength", "DirectedVariation", "ConditionalCuts", "WatsonGap",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
