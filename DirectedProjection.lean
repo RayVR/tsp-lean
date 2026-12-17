@@ -100,7 +100,7 @@ private theorem projectedTour_isTour [DecidableEq V] (p : W → V) (hp : Functio
     refine ⟨List.mem_map.mpr ⟨u, (htour.2.2 u).resolve_left hua, rfl⟩, ?_⟩
     simpa using hpa
 
-private theorem pathCost_map (p : W → V) (c : V → V → ℝ)
+theorem pathCost_map (p : W → V) (c : V → V → ℝ)
     (a : W) (z : List W) (w : W) :
     pathCost c (p a) (z.map p) (p w) =
       pathCost (fun u v => c (p u) (p v)) a z w := by
@@ -147,7 +147,7 @@ private theorem sum_scaled_add_one (M : ℝ) (f : W × W → ℝ) (l : List (W �
       simp only [List.map_cons, List.sum_cons, List.length_cons, Nat.cast_add, Nat.cast_one, ih]
       ring
 
-private theorem cost_formula [Fintype W] [DecidableEq W] [Nontrivial W]
+theorem cost_formula [Fintype W] [DecidableEq W] [Nontrivial W]
     (p : W → V) (c : V → V → ℝ) (M : ℝ)
     {a : W} {z : List W} (htour : IsTour a z) :
     pathCost (cost p c M) a z a =

@@ -23,6 +23,13 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import DirectedWalk
+import DirectedExpansion
+import CutFilter
+import DirectedLeakage
+import CoverBound
+import ProjectionCharge
+import ConditionalAT
 import BalancedGap
 import DirectedNPlus
 import DirectedLimits

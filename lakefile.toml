@@ -142,5 +142,6 @@ roots = [
   "LayerMass", "LayerTests", "LayerPrice", "LayerObjective", "DirectedSALift",
   "AmplificationPrice", "DirectedSOSLift", "LayerSystems", "LayerAmplification", "DirectedRound", "UniformLayers",
   "BalancedGap", "DirectedNPlus", "DirectedLimits", "SymmetricLayers",
+  "DirectedWalk", "DirectedExpansion", "CutFilter", "DirectedLeakage", "CoverBound", "ProjectionCharge", "ConditionalAT",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
