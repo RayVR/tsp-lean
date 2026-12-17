@@ -21,6 +21,9 @@ def reversed (i j : Fin 4) : ℚ := -cost i j
 #guard solveChecked tree (fun _ => ∅) 0 cost 0 == some [1, 2, 3]
 #guard solveChecked tree (fun _ => ∅) 0 reversed 0 == none
 #guard solveChecked tree (fun _ => {0}) 1 reversed 0 == some [2, 1, 3]
+#guard FindDefect.findDefect tree.sides reversed 0 == none
+#guard FindDefect.findDefect tree.sides reversed 1 == some {0}
+#guard AutoSolve.solveGlobal tree reversed 0 0 == none
 #guard solveChecked (.leaf 0) (fun _ => ∅) 0 (fun _ _ : Fin 1 => 0) 0 == some []
 #guard !accepts (.node tree (.leaf 0)) (fun _ => ∅) 0 cost
 #guard !accepts tree (fun _ => {0}) 0 cost

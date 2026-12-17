@@ -235,6 +235,26 @@ theorem beta_lower_of_all_sides {t : BinTree I} (hc : t.leaves = univ)
   exact hexchange (ab_mem_sides hc i) hp.1 hp.2.1 hp.2.2.1 hp.2.2.2
     (by simp [hik]) (by simp)
 
+/-- With two or more blocks, one scalar inequality characterizes all strict exchanges.
+The two-column cut gives the necessary inequality. -/
+theorem all_sides_iff {t : BinTree I} (ht : t.DisjointSubtrees) (hc : t.leaves = univ)
+    {i k : I} (hik : i ≠ k) {ε β : ℝ} (hε : 0 < ε) (hβ : 0 ≤ β) :
+    (∀ {P : Finset (V I)}, P ∈ t.prismExpand.sides →
+      ∀ {u x v y : V I}, u ∉ P → x ∉ P → v ∈ P → y ∈ P →
+        u ≠ x → v ≠ y →
+        PrismScale.cost t ε β u x + PrismScale.cost t ε β v y <
+          PrismScale.cost t ε β u v + PrismScale.cost t ε β x y) ↔
+      1 < β + 3 * ε := by
+  constructor
+  · intro h
+    have hbound := beta_lower_of_all_sides hc hik h
+    rw [treeMargin_eq_six hc hik] at hbound
+    linarith
+  · intro hg _ hP _ _ _ _ hu hx hv hy hux hvy
+    exact PrismExchange.sides_exchange ht hc hP hε hβ hg hu hx hv hy hux hvy
+
+#print axioms all_sides_iff
+
 /-- The tree margin of the witness is positive for a valid binary tree. -/
 theorem treeMargin_pos {t : BinTree I} (hc : t.leaves = univ)
     {i k : I} (hik : i ≠ k) :

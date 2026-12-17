@@ -95,7 +95,8 @@ theorem metric_gap {t : BinTree I} (ht : t.DisjointSubtrees) (hc : t.leaves = un
     norm_num at hgap ⊢
     exact hgap
   · intro P hP u x v z hu hx hv hz hux hvz
-    exact PrismExchange.sides_exchange ht hc hP hεreal hu hx hv hz hux hvz
+    exact PrismExchange.sides_exchange ht hc hP hεreal zero_le_one (by linarith)
+      hu hx hv hz hux hvz
 
 /-- The certified solver accepts the rational metric witness and attains its tour optimum. -/
 theorem metric_gap_checked [LinearOrder (V I)] {t : BinTree I}

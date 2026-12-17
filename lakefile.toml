@@ -59,5 +59,8 @@ roots = [
   "GlobalPorts", "TriangleComb", "BinaryFace",
   "PrismCombPrice", "PrismMarginLimit",
   "PairFlow",
+  "CheckedWitness", "Localizing", "SubtourSquares", "PrismTightPrice", "SquareProjection",
+  "AutoSolve", "FindDefect", "SquareFaces",
+  "PrismTightRank",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

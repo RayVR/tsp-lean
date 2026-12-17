@@ -23,6 +23,15 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import PrismTightRank
+import AutoSolve
+import FindDefect
+import SquareFaces
+import CheckedWitness
+import Localizing
+import SubtourSquares
+import PrismTightPrice
+import SquareProjection
 import PairFlow
 import PrismCombPrice
 import PrismMarginLimit

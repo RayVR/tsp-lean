@@ -113,10 +113,11 @@ private theorem tree_margin {t : BinTree I} (ht : t.DisjointSubtrees)
 
 private theorem structural_margin {t : BinTree I} (ht : t.DisjointSubtrees)
     (hc : t.leaves = univ) {P : Finset (V I)} (hP : P ∈ family t)
+    {β : ℝ} (hβ : 0 ≤ β)
     {u x v y : V I} (hu : u ∉ P) (hx : x ∉ P) (hv : v ∈ P) (hy : y ∈ P)
     (hvy : v ≠ y) :
-    0 ≤ (∑ i : I, ∑ j : Fin 3, margin (column i j) u x v y) +
-      (∑ i : I, margin (abColumns i) u x v y) +
+    min 0 (2 * β - 2) ≤ (∑ i : I, ∑ j : Fin 3, margin (column i j) u x v y) +
+      β * (∑ i : I, margin (abColumns i) u x v y) +
       ∑ i : I, margin (blueHandle i) u x v y := by
   have htooth (i : I) (j : Fin 3) : 0 ≤ margin (column i j) u x v y :=
     margin_nonneg hu hx hv hy
@@ -127,6 +128,8 @@ private theorem structural_margin {t : BinTree I} (ht : t.DisjointSubtrees)
     sum_nonneg fun i _ => sum_nonneg fun j _ => htooth i j
   have hab_sum : 0 ≤ ∑ i : I, margin (abColumns i) u x v y :=
     sum_nonneg fun i _ => hab i
+  have hterm := mul_nonneg hβ hab_sum
+  have hlow : min 0 (2 * β - 2) ≤ 0 := min_le_left _ _
   obtain hsub := (mem_erase.mp hP).2
   rcases (mem_prismExpand_subtrees hc P).mp hsub with
     ⟨q,rfl⟩ | ⟨i,j,hPcol⟩ | ⟨i,hPab⟩ | ⟨T,hT,hPblock⟩
@@ -171,7 +174,8 @@ private theorem structural_margin {t : BinTree I} (ht : t.DisjointSubtrees)
         have hki : k ≠ i := (mem_erase.mp hk).1
         exact hki ((mem_blueHandle.mp hqH).1.symm.trans (mem_abColumns.mp hqP).1))))
     rw [← add_sum_erase univ (fun k => margin (blueHandle k) u x v y) (mem_univ i)]
-    linarith [margin_lower (blueHandle i) u x v y]
+    linarith [margin_lower (blueHandle i) u x v y, mul_le_mul_of_nonneg_left hab_two hβ,
+      min_le_right (0 : ℝ) (2 * β - 2)]
   · have heq : P = blockUnion T := by
       rw [hPblock]
       ext q
@@ -197,46 +201,42 @@ private theorem structural_margin {t : BinTree I} (ht : t.DisjointSubtrees)
 /-- Each expanded subtree in the family has a strict clean exchange. -/
 theorem clean_exchange {t : BinTree I} (ht : t.DisjointSubtrees)
     (hc : t.leaves = univ) {P : Finset (V I)} (hP : P ∈ family t)
-    {ε : ℝ} (hε : 0 < ε) {u x v y : V I}
+    {ε β : ℝ} (hε : 0 < ε) (hβ : 0 ≤ β) (hg : 1 < β + 3 * ε) {u x v y : V I}
     (hu : u ∉ P) (hx : x ∉ P) (hv : v ∈ P) (hy : y ∈ P)
-    (hux : u ≠ x) (hvy : v ≠ y) :
-    PrismScale.cost t ε 1 u x + PrismScale.cost t ε 1 v y <
-      PrismScale.cost t ε 1 u v + PrismScale.cost t ε 1 x y := by
+    (hvy : v ≠ y) :
+    PrismScale.cost t ε β u x + PrismScale.cost t ε β v y <
+      PrismScale.cost t ε β u v + PrismScale.cost t ε β x y := by
   have htree := tree_margin ht hP hu hx hv hy
-  have hstruct := structural_margin ht hc hP hu hx hv hy hvy
+  have hstruct := structural_margin ht hc hP hβ hu hx hv hy hvy
   have hdiff :
-      (PrismScale.cost t ε 1 u v + PrismScale.cost t ε 1 x y) -
-          (PrismScale.cost t ε 1 u x + PrismScale.cost t ε 1 v y) =
+      (PrismScale.cost t ε β u v + PrismScale.cost t ε β x y) -
+          (PrismScale.cost t ε β u x + PrismScale.cost t ε β v y) =
         ε * (treeCost (family t) u v + treeCost (family t) x y -
           treeCost (family t) u x - treeCost (family t) v y) +
         ((∑ i : I, ∑ j : Fin 3, margin (column i j) u x v y) +
-          (∑ i : I, margin (abColumns i) u x v y) +
+          β * (∑ i : I, margin (abColumns i) u x v y) +
           ∑ i : I, margin (blueHandle i) u x v y) := by
     unfold PrismScale.cost bias
     simp_rw [margin]
     simp only [sum_add_distrib,sum_sub_distrib,one_mul]
     ring
-  have htree_pos : 0 < ε * (treeCost (family t) u v + treeCost (family t) x y -
-      treeCost (family t) u x - treeCost (family t) v y) :=
-    mul_pos hε (by linarith)
-  have hnew_pos : 0 < PrismScale.cost t ε 1 u x :=
-    PrismScale.positive (t := t) ht hc (hβ := by norm_num) hε hux
-  linarith [hnew_pos]
+  have hpos : -(ε * 6) < min 0 (2 * β - 2) := lt_min (by linarith) (by linarith)
+  linarith only [hdiff,hpos,hstruct,mul_le_mul_of_nonneg_left htree hε.le]
 
 /-- Each nontrivial side of the expanded tree has a strict clean exchange. -/
 theorem sides_exchange {t : BinTree I} (ht : t.DisjointSubtrees)
     (hc : t.leaves = univ) {P : Finset (V I)} (hP : P ∈ t.prismExpand.sides)
-    {ε : ℝ} (hε : 0 < ε) {u x v y : V I}
+    {ε β : ℝ} (hε : 0 < ε) (hβ : 0 ≤ β) (hg : 1 < β + 3 * ε) {u x v y : V I}
     (hu : u ∉ P) (hx : x ∉ P) (hv : v ∈ P) (hy : y ∈ P)
     (hux : u ≠ x) (hvy : v ≠ y) :
-    PrismScale.cost t ε 1 u x + PrismScale.cost t ε 1 v y <
-      PrismScale.cost t ε 1 u v + PrismScale.cost t ε 1 x y := by
+    PrismScale.cost t ε β u x + PrismScale.cost t ε β v y <
+      PrismScale.cost t ε β u v + PrismScale.cost t ε β x y := by
   rw [sides,mem_union] at hP
   rcases hP with hP | hP
   · have hproper : P ≠ univ := by
       intro he
       exact hu (by rw [he]; exact mem_univ u)
-    exact clean_exchange ht hc (mem_erase.mpr ⟨hproper,hP⟩) hε hu hx hv hy hux hvy
+    exact clean_exchange ht hc (mem_erase.mpr ⟨hproper,hP⟩) hε hβ hg hu hx hv hy hvy
   · obtain ⟨Q,hQ,rfl⟩ := mem_image.mp hP
     have hproper : Q ≠ univ := by
       intro he
@@ -247,9 +247,9 @@ theorem sides_exchange {t : BinTree I} (ht : t.DisjointSubtrees)
     have hxQ : x ∈ Q := by simpa using hx
     have hvQ : v ∉ Q := by simpa using hv
     have hyQ : y ∉ Q := by simpa using hy
-    have he := clean_exchange ht hc (mem_erase.mpr ⟨hproper,hQ⟩) hε
-      hvQ hyQ huQ hxQ hvy hux
-    rw [PrismScale.symm t ε 1 v u,PrismScale.symm t ε 1 y x] at he
+    have he := clean_exchange ht hc (mem_erase.mpr ⟨hproper,hQ⟩) hε hβ hg
+      hvQ hyQ huQ hxQ hux
+    rw [PrismScale.symm t ε β v u,PrismScale.symm t ε β y x] at he
     linarith
 
 #print axioms clean_exchange
