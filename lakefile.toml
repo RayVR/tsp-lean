@@ -54,5 +54,10 @@ roots = [
   "PathMinimum",
   "RankRetain", "PrismLimits",
   "PathAverage", "RankSolver",
+  "TourHull",
+  "SignedConvex",
+  "GlobalPorts", "TriangleComb", "BinaryFace",
+  "PrismCombPrice", "PrismMarginLimit",
+  "PairFlow",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
