@@ -23,6 +23,16 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import ThetaLog
+import ThetaTour
+import ThetaSharp
+import ThetaUpper
+import ThetaGap
+import GraphHierarchy
+import GraphicTour
+import StretchRails
+import ThetaBase
+import ThetaSize
 import SubdivideSOS
 import ThetaMetric
 import ThetaGraph

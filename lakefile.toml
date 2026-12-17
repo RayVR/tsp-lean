@@ -107,5 +107,7 @@ roots = [
   "TensorBudget", "TensorVariance", "MatchingMatrices", "CliqueFactor",
   "CliqueSquares", "SquareForms", "ThetaSOS", "SubdivideSA",
   "SubdivideSOS", "ThetaMetric", "ThetaGraph",
+  "GraphHierarchy", "GraphicTour", "StretchRails", "ThetaBase", "ThetaSize",
+  "ThetaLog", "ThetaTour", "ThetaSharp", "ThetaUpper", "ThetaGap",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

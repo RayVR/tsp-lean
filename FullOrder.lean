@@ -101,6 +101,30 @@ private theorem exists_split {d : ℕ} (U : Finset E) (hU : U.card ≤ 2 * d + 1
     rw [card_sdiff hQU, hQcard]
     omega
 
+private theorem extend_fixed {r : ℕ} {m : Finset E → ℝ} (h : PSD r m)
+    (e : E) (Q R : Finset E) (hQ : Q.card < r) (hR : R.card ≤ r)
+    (hf : m (insert e Q) = m Q) : m (insert e (Q ∪ R)) = m (Q ∪ R) := by
+  let A : Bool → Finset E := fun b => if b then insert e Q else Q
+  let α : Bool → ℝ := fun b => if b then -1 else 1
+  have hA : ∀ b, (A b).card ≤ r := by
+    rintro (_|_)
+    · exact hQ.le
+    · exact (card_insert_le _ _).trans hQ
+  have hz : ∑ a, ∑ b, α a * α b * m (A a ∪ A b) = 0 := by
+    simp [A,α,Fintype.sum_bool,insert_union,union_insert,hf]
+  have hk := psd_kernel h A α R hA hR hz
+  simp only [A,α,Fintype.sum_bool,↓reduceIte,Bool.false_eq_true,insert_union] at hk
+  linarith
+
+/-- A coordinate of value one is fixed in all moments through the maximum degree. -/
+theorem fixed_full {r : ℕ} (hr : 1 ≤ r) {m : Finset E → ℝ} (h : PSD r m)
+    {e : E} (hf : m {e} = m ∅) (U : Finset E) (hU : U.card ≤ 2*r-1) :
+    m (insert e U) = m U := by
+  obtain ⟨Q,R,rfl,hQ,hR⟩ := exists_split (d := r-1) U (by omega)
+  have hq := extend_fixed h e ∅ Q hr (by omega) hf
+  rw [empty_union] at hq
+  exact extend_fixed h e Q R (by omega) (by omega) hq
+
 end Kernel
 
 section Equalities
@@ -202,6 +226,7 @@ theorem row_sum_full {d : ℕ} (hd : 1 ≤ d) {m : Finset (V × V) → ℝ} (h :
 
 end Equalities
 
+#print axioms fixed_full
 #print axioms symm_full
 #print axioms diag_full
 #print axioms row_sum_full
