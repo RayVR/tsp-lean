@@ -23,6 +23,13 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import PathCharge
+import PathProjection
+import RingDistance
+import RingMap
+import RingUpper
+import RingWitness
+import RingGap
 import SupportCharge
 import CappedRails
 import CappedCharge

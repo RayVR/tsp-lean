@@ -124,5 +124,7 @@ roots = [
   "ChainSmall", "ChainWeighted", "ChainSlack", "ChainSquares", "RoundRates",
   "CappedLower", "CappedUpper", "CappedWitness", "RailRates", "CappedGap",
   "SupportCharge", "CappedRails", "CappedCharge", "CappedMap", "CappedStructure",
+  "RingUpper", "RingWitness", "RingGap",
+  "PathCharge", "PathProjection", "RingDistance", "RingMap",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
