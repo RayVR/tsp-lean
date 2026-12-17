@@ -159,5 +159,9 @@ roots = [
   "OrderDegree",
   "NearestSigns", "ParityTours", "SupportPrice", "TripleGraphic", "VariableDegree", "LinearParity",
   "DirectedSplit", "DirectedOrder", "DirectedCharge", "DirectedParity", "OrderedTour",
+  "RoleDecode", "RoleTable", "TourGauge", "PlantedValues", "ParityMachine",
+  "FiniteScan", "ZeroTour", "NodeRoles", "RowPrices", "PriceOptimal",
+  "IncidenceLabels", "SignCode", "SignTail", "SparseDistance",
+  "SparseCoordinates", "ShortVectors", "EuclideanParity",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
