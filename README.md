@@ -34,6 +34,29 @@ The conclusion about one optimum is necessary. If all costs are zero, an alterna
 | One on each side | `h ≤ U ≤ c` |
 | Two in S | `c − U ≤ B` |
 
+## Fractional optima and tours
+
+The symmetric Held–Karp LP gives each edge a nonnegative weight. Each city has total weight two. Each cut with two nonempty sides has weight two or more.
+
+`FractionalCuts.dirty_vertex_cut_bounds` uses the strict exchange inequality above. Each optimum has clean cut weight at most two. Its total cut weight is at most `2m + 2`. With no dirty cities, `strict_twoOpt_cut_eq_two` gives equality. The proof finds a single tight cut that contains all positive clean edges in the forward direction.
+
+### Six cities with a gap
+
+Use two rows and three columns. A row change costs one. A column change costs three. An edge that changes row and column costs four.
+
+Each column passes the strict exchange test. The three columns give all the internal cuts of a binary tree. Each optimum of the LP gives each column cut weight two.
+
+| Solution | Vertical edges | Horizontal edges | Diagonal edges | Cost |
+| --- | --- | --- | --- | --- |
+| Fractional optimum | Three of weight 1 | Six of weight ½ | None | 12 |
+| Optimal tour | Three | Two | One | 13 |
+
+The three vertical edges change rows three times. A closed tour must change rows an even number of times. The fractional point cannot come from a mixture of tours.
+
+`CombGap.six_city_gap` proves the two optimal values. For an odd number `p ≥ 3` of columns, `CombGap.odd_gap` proves an LP optimum of `4p` and a tour lower bound of `4p + 1`. For `p ≥ 5`, the column cuts alone leave the order of the columns open.
+
+The proof uses a [comb inequality](https://math.mit.edu/~goemans/18453S17/TSP-CookCPS.pdf#page=13). One row is the handle. Each column is a tooth.
+
 ## Consequence for bad edges
 
 `SelectedCutTours.crossing_bound_of_bad_edges` uses a set of `k` bad edges. The exchange inequality must hold if no bad edge connects two of the four vertices.

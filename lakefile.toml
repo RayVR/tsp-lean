@@ -21,5 +21,6 @@ roots = [
   "PerturbedSingleLinkageLaws", "UltrametricOutsideCut", "PerturbedSingleLinkageTour",
   "UltrametricUnanchoredCut", "BranchingDemidenkoWitness", "BranchingDemidenkoCuts",
   "KalmansonSeparation", "GaugeUltrametricCut", "TourArcs", "WeakHierarchy",
+  "FractionalCuts", "CombGap",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
