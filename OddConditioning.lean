@@ -426,28 +426,61 @@ private lemma two_mul_sub_mul_matchingWeight {d r : ℕ} (hr : r < d) :
 noncomputable def tightMoment (d : ℕ) (S : Finset (I × I)) : ℝ :=
   if IsMatching S then matchingWeight d ((covered S).card / 2) else 0
 
-/-- Below depth `d`, positive conditioning does not detect the perfect matching obstruction. -/
-theorem odd_perfect_matching_tight
-    [Fintype I] {d : ℕ}
-    (hcard : Fintype.card I = 2 * d + 1) :
-    ∃ m : Finset (I × I) → ℝ,
-      m ∅ = 1 ∧
-      (∀ S : Finset (I × I), S.card < d → ∀ u v, 0 ≤ m (insert (u, v) S)) ∧
-      (∀ S : Finset (I × I), S.card < d → ∀ u v, m (insert (u, v) S) = m (insert (v, u) S)) ∧
-      (∀ S : Finset (I × I), S.card < d → ∀ u, m (insert (u, u) S) = 0) ∧
-      (∀ S : Finset (I × I), S.card < d → ∀ u, ∑ v : I, m (insert (u, v) S) = m S) := by
-  refine ⟨tightMoment d, ?_, ?_, ?_, ?_, ?_⟩
-  · simp [tightMoment, isMatching_empty, matchingWeight]
-  · intro S _ u v
-    unfold tightMoment
-    split_ifs
-    · exact matchingWeight_nonneg d _
-    · exact le_rfl
-  · intro S _ u v
-    simp only [tightMoment, isMatching_insert_swap, covered_insert_swap]
-  · intro S _ u
-    simp [tightMoment, isMatching_insert_diag]
-  · intro S hS u
+theorem tightMoment_invalid (d : ℕ) (S : Finset (I × I)) (h : ¬IsMatching S) :
+    tightMoment d S = 0 := if_neg h
+
+theorem tightMoment_nonneg (d : ℕ) (S : Finset (I × I)) :
+    0 ≤ tightMoment d S := by
+  unfold tightMoment
+  split
+  · exact matchingWeight_nonneg d _
+  · exact le_rfl
+
+theorem tightMoment_swap (d : ℕ) (S : Finset (I × I)) (u v : I) :
+    tightMoment d (insert (u,v) S) = tightMoment d (insert (v,u) S) := by
+  simp only [tightMoment,isMatching_insert_swap,covered_insert_swap]
+
+theorem tightMoment_loop (d : ℕ) (S : Finset (I × I)) (u : I) :
+    tightMoment d (insert (u,u) S) = 0 :=
+  tightMoment_invalid _ _ (isMatching_insert_diag _ _)
+
+@[simp] theorem tightMoment_normalized (d : ℕ) :
+    tightMoment (I := I) d ∅ = 1 := by
+  simp [tightMoment,isMatching_empty,matchingWeight]
+
+private theorem matching_perm (σ : Equiv.Perm I) (S : Finset (I × I))
+    (h : IsMatching S) : IsMatching (S.image (σ.prodCongr σ)) := by
+  constructor
+  · intro p hp
+    obtain ⟨x,hx,rfl⟩ := mem_image.mp hp
+    exact fun he => h.1 x hx (σ.injective he)
+  · intro p hp q hq he
+    obtain ⟨x,hx,rfl⟩ := mem_image.mp hp
+    obtain ⟨y,hy,rfl⟩ := mem_image.mp hq
+    have hxy : shareEndpoint x y := by
+      simpa [shareEndpoint] using he
+    rcases h.2 x hx y hy hxy with hxy | hxy
+    · exact Or.inl (congrArg (σ.prodCongr σ) hxy)
+    · exact Or.inr (congrArg (σ.prodCongr σ) hxy)
+
+/-- The matching functional is invariant for each permutation of the vertices. -/
+theorem tightMoment_perm (d : ℕ) (σ : Equiv.Perm I) (S : Finset (I × I)) :
+    tightMoment d (S.image (σ.prodCongr σ)) = tightMoment d S := by
+  have he : IsMatching (S.image (σ.prodCongr σ)) ↔ IsMatching S := by
+    refine ⟨fun h => ?_,matching_perm σ S⟩
+    have h' := matching_perm σ.symm _ h
+    rw [image_image,show σ.symm.prodCongr σ.symm ∘ σ.prodCongr σ = id by
+      funext x; cases x; simp,image_id] at h'
+    exact h'
+  have hc : covered (S.image (σ.prodCongr σ)) = (covered S).image σ := by
+    simp only [covered,image_union,image_image]
+    rfl
+  simp only [tightMoment,he,hc,card_image_of_injective _ σ.injective]
+
+/-- Each free vertex has total conditional weight one relative to the current moment. -/
+theorem tightMoment_row [Fintype I] {d : ℕ} (hcard : Fintype.card I = 2*d+1)
+    (S : Finset (I × I)) (hS : S.card < d) (u : I) :
+    ∑ v : I, tightMoment d (insert (u,v) S) = tightMoment d S := by
     by_cases hM : IsMatching S
     · by_cases hu : u ∈ covered S
       · obtain ⟨w, _, hMw, hcovw, hother⟩ := covered_unique_mate hM hu
@@ -494,6 +527,19 @@ theorem odd_perfect_matching_tight
           simp [tightMoment, hnot]
       rw [hzero]
       simp [tightMoment, hM]
+
+/-- Below depth `d`, positive conditioning does not detect the perfect matching obstruction. -/
+theorem odd_perfect_matching_tight
+    [Fintype I] {d : ℕ}
+    (hcard : Fintype.card I = 2 * d + 1) :
+    ∃ m : Finset (I × I) → ℝ,
+      m ∅ = 1 ∧
+      (∀ S : Finset (I × I), S.card < d → ∀ u v, 0 ≤ m (insert (u, v) S)) ∧
+      (∀ S : Finset (I × I), S.card < d → ∀ u v, m (insert (u, v) S) = m (insert (v, u) S)) ∧
+      (∀ S : Finset (I × I), S.card < d → ∀ u, m (insert (u, u) S) = 0) ∧
+      (∀ S : Finset (I × I), S.card < d → ∀ u, ∑ v : I, m (insert (u, v) S) = m S) := by
+  exact ⟨tightMoment d,tightMoment_normalized d,fun _ _ _ _ => tightMoment_nonneg d _,
+    fun S _ => tightMoment_swap d S,fun S _ => tightMoment_loop d S,tightMoment_row hcard⟩
 
 /-- At `d = 0`, zero diagonals give the odd-set inequality for one vertex. -/
 theorem odd_partial_matching_zero
@@ -616,6 +662,8 @@ end Constructions
 
 #print axioms odd_perfect_matching_infeasible
 #print axioms odd_psd_infeasible
+#print axioms tightMoment_perm
+#print axioms tightMoment_row
 #print axioms odd_perfect_matching_tight
 #print axioms odd_partial_matching_zero
 #print axioms odd_partial_matching_counterexample

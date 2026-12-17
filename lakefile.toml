@@ -96,5 +96,9 @@ roots = [
   "PackingDual", "BlossomSquares", "TourCostSize",
   "StandardSA", "StarCeiling", "CutSearch",
   "SALifting", "SAEquivalence", "PrismMachine", "PrismAlgorithm", "PrismRecovery",
+  "EventMoments", "MatchingInvariant", "InvariantPSD", "PrismDetour", "DetourEvents",
+  "DetourCuts", "DetourFeasible", "DetourTransfer", "MatchingLift", "StandardSOS",
+  "SAPrismGauge", "PrismHidden", "SquareRelabel", "PrismScan", "PrismRows",
+  "FullOrder", "SquaresImplySA", "PrismHierarchy", "LowPrice", "MatrixTour", "PrismBounds",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
