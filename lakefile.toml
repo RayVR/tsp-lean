@@ -22,5 +22,6 @@ roots = [
   "UltrametricUnanchoredCut", "BranchingDemidenkoWitness", "BranchingDemidenkoCuts",
   "KalmansonSeparation", "GaugeUltrametricCut", "TourArcs", "WeakHierarchy",
   "FractionalCuts", "CombGap",
+  "TreeBalance", "TreeAddresses",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

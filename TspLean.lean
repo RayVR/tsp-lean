@@ -23,5 +23,7 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import TreeBalance
+import TreeAddresses
 import FractionalCuts
 import CombGap
