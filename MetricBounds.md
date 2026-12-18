@@ -228,6 +228,68 @@ The smaller set can have strict triangle inequalities at a vertex. Induction per
 For two cities, the tour and the subtour point have equal cost.
 The bound for positive tight triangular metrics is open.
 
+### A tour bound equivalent to the existence of shortcut weights
+
+Let `x` be one real subtour point on three or more cities. Let `t` be a real number.
+[The two statements below are equivalent](MetricDetours.lean).
+
+1. For each symmetric pseudometric `c`, some Hamiltonian tour costs at most `t(c·x)`.
+2. There is one nonnegative array `T(v,a,b) = T(v,b,a)` with the properties below.
+   The same array works for all costs.
+
+A turn of weight `T(v,a,b)` replaces the two edges at `v` by the edge `ab`.
+The weight is zero when two indices coincide.
+Set `U(v,a) = Σ_b T(v,a,b)` and `J(a,b) = Σ_v T(v,a,b)`.
+The [residual](TurnWeights.lean) must satisfy
+
+```text
+μ(a,b) = t x(a,b) − U(a,b) − U(b,a) + J(a,b)
+μ ∈ conv(tours).
+```
+
+The degree equations give `Σ_a U(v,a) = 2(t − 1)` at each city.
+This sum counts the two orders of each turn. At four thirds, the mass of unordered turns at each center is one third.
+The equations give the total change in each edge weight. They require no sequence of shortcuts.
+
+For the forward implication, [a finite alternative](MixedFarkas.lean) combines the tour tests with the triangle inequalities.
+It gives nonnegative weights on tours and turns. The tour weights sum to one.
+In the other direction, [the slack identity](ResidualSlack.lean) gives
+
+```text
+t(c·x) − c·μ = (1/2) Σ_{v,a,b} T(v,a,b) [c(v,a) + c(v,b) − c(a,b)] ≥ 0.
+```
+
+One tour costs at most the mean.
+The [balanced pairing](BalancedTurns.lean) `P` gives the candidate `T = (t − 1)P`.
+For this choice, `U = (t − 1)x` and `μ = (2 − t)x + (t − 1) joined(P)`.
+At `t = 4/3`, this is the triple projection `y`.
+The equivalence permits other values of `U`. If the specified projection fails, another array can still give the metric bound.
+
+### The structure at a maximum ratio
+
+[Cook, Hougardy and Petrich, Section 2](https://arxiv.org/pdf/2603.12995#page=4) normalize the minimum tour cost to one in their gap program.
+The [compactness proof](MetricMaximum.lean) uses the reciprocal normalization `c·x = 1`.
+Each distance is at most one half by the subtour constraints and triangle inequalities.
+
+If a metric gives a strict gap for `x`, a normalized metric attains a maximum ratio `t` above that bound.
+At this ratio, the [residual belongs to the convex hull of optimal tours](TightTurns.lean).
+The slack identity gives `c(v,a) + c(v,b) = c(a,b)` for each positive turn.
+If `t > 1`, the turn mass is positive at each center.
+
+In a [smallest violation](PositiveObstruction.lean) of four thirds, the maximum metric has positive distances between distinct cities.
+Each positive turn then has a [shortest path through two support edges](SupportGeodesics.lean).
+For each center `v`, there are cities `u,i,j,w` with these properties.
+
+- `x(v,i) > 0` and `x(v,j) > 0`,
+- an optimal tour uses `uw`, and
+- `c(u,i) + c(i,v) + c(v,j) + c(j,w) = c(u,w)`.
+
+The two end segments can have length zero.
+A [descent to shorter edges](TightNeighbor.lean) gives the two neighbors.
+An [extension to longer edges](OuterTightEdge.lean) gives an edge of positive weight in the optimal mixture.
+The same metric works at each city. The optimal tour can change with the city.
+The exclusion of such a configuration for `t > 4/3` remains open.
+
 ### Fractional paths with fixed ends
 
 A graph is two-tough if the removal of `s` vertices leaves `q ≥ 2` components only when `s ≥ 2q`.

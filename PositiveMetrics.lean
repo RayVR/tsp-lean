@@ -1,7 +1,5 @@
-import SplitPoint
+import PositiveObstruction
 import TightTriangle
-import InsertDuplicate
-import RelabelPoint
 import CombPieces
 
 /-!
@@ -72,38 +70,12 @@ theorem four_thirds_iff_positive_tight (n : ℕ) :
     have hn : 3 ≤ Fintype.card V := by omega
     apply (four_thirds_iff_tight_triangle hn r hx).mpr
     intro c hs hd ht htight
-    by_cases hpos : ∀ i j, i ≠ j → 0 < c i j
-    · exact h V hn hhi r x hx c hs hd ht hpos htight
-    obtain ⟨v, a, hvr, hva, hzero⟩ :
-        ∃ v a, v ≠ r ∧ v ≠ a ∧ c v a = 0 := by
-      push_neg at hpos
-      obtain ⟨i, j, hij, hle⟩ := hpos
-      have hzero : c i j = 0 := by
-        have htri := ht i j i
-        rw [hd, hs j i] at htri
-        linarith
-      by_cases hr : i = r
-      · exact ⟨j, i, hr ▸ hij.symm, hij.symm, by rw [hs, hzero]⟩
-      exact ⟨i, j, hr, hij, hzero⟩
-    let W := {i : V // i ≠ v}
-    let e : Option W ≃ V := Equiv.optionSubtypeNe v
-    have hcard : Fintype.card W + 1 = Fintype.card V := by
-      rw [← Fintype.card_option, Fintype.card_congr e]
-    have htwo : 2 ≤ Fintype.card W := by omega
-    obtain ⟨z, hz, _, hcost⟩ :=
-      fractional_metric_deletion htwo (HalfCuts.subtourFeasible_relabel e hx)
-    have hprice := hcost (fun i j => c (e i) (e j))
-      (fun _ _ => hs _ _) (fun _ _ _ => ht _ _ _)
-    rw [HalfCuts.objective_relabel] at hprice
-    simp only [e, Equiv.optionSubtypeNe_some] at hprice
-    have hsmaller := ih (fun U _ _ ha hb => h U ha (by omega)) W htwo
-      (by omega) ⟨r, hvr.symm⟩ z hz (fun i j => c i.val j.val)
-      (fun _ _ => hs _ _) (fun _ => hd _) (fun _ _ _ => ht _ _ _)
-    obtain ⟨l, hl, hbound⟩ := hsmaller
-    obtain ⟨l', htour, hprice'⟩ := insert_duplicate_tour c hs ht hvr hva hzero l hl
-    refine ⟨l', htour, ?_⟩
-    rw [hprice']
-    exact hbound.trans (mul_le_mul_of_nonneg_left hprice (by norm_num))
+    by_contra! hgap
+    have hpos := positive_of_smaller_four_thirds hn r hx
+      (fun W _ _ hlo' hlt => ih (fun U _ _ ha hb => h U ha (by omega)) W hlo' (by omega))
+      c hs hd ht hgap
+    obtain ⟨l, hl, hle⟩ := h V hn hhi r x hx c hs hd ht hpos htight
+    exact not_lt_of_ge hle (hgap l hl)
 
 #print axioms four_thirds_iff_positive_tight
 

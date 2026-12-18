@@ -23,6 +23,16 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import MixedFarkas
+import ResidualSlack
+import MetricDetours
+import MetricMaximum
+import OptimalFace
+import PositiveObstruction
+import TightTurns
+import TightNeighbor
+import OuterTightEdge
+import SupportGeodesics
 import TourCutParity
 import CutTie
 import ShoreTie

@@ -13,6 +13,9 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   [The facet tests](MetricBounds.md#tour-hull-tests-on-six-to-ten-cities) establish tour hull inclusion for six to nine cities with the published facet descriptions.
   [The reduction to integer triples](AllDenominators.lean) isolates the open question of a mixture of tours.
   [Sums of consecutive triples](WindowPacking.lean) admit an exact tour decomposition at each positive denominator.
+- [The metric tour bound](MetricBounds.md#a-tour-bound-equivalent-to-the-existence-of-shortcut-weights) for a fixed point is equivalent to the existence of one array of shortcut weights.
+  A smallest violation of four thirds requires [a shortest path through two support edges](SupportGeodesics.lean) at each city.
+  The general four-thirds bound remains open.
 - [Fractional Hamiltonian cycles](FractionalHamiltonian.lean) exist under a vertex deletion condition on graphs with three or more vertices.
   Each deletion of `s` vertices must leave at most `1 + floor(s/2)` components.
   [Fractional paths with fixed ends](MetricBounds.md#fractional-paths-with-fixed-ends) exist in two-tough graphs with three or more vertices.

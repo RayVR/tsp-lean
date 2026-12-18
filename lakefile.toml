@@ -332,5 +332,8 @@ roots = [
   "InsertDuplicate", "PositiveMetrics",
   "FacetRelabel",
   "TourCutParity", "CutTie", "ShoreTie",
+  "MixedFarkas", "ResidualSlack", "MetricDetours", "MetricMaximum",
+  "OptimalFace", "PositiveObstruction", "TightTurns", "TightNeighbor",
+  "OuterTightEdge", "SupportGeodesics",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
