@@ -754,6 +754,69 @@ For each factor `ρ ≥ k/(k − 1)`, the budget `ρ(2/k)` covers the local requ
 The [equivalence](BipartiteExpansion.lean) thus includes four thirds for all `k ≥ 4`.
 The bound on general base graphs remains open.
 
+### A single positive edge weight on a bipartite graph
+
+Select a positive integer `h` and a real factor `ρ`.
+The [fixed denominator theorem](UniformBound.lean) gives an equivalence between these two metric tour bounds.
+
+1. The factor `ρ` holds for each subtour point `x` with integral `h x`.
+2. The factor `ρ` holds for each subtour point with bipartite support and entries in `{0, 1/h}`.
+
+The base point can have entries larger than `1/h`.
+The second class has a simple support graph.
+Each vertex has degree `2h`. The minimum cut size is `2h`.
+
+For `h = 2`, this gives the half-integral problem on simple four-regular bipartite graphs.
+The construction uses `14 n` cities for a base point on `n` cities.
+The equivalence leaves the four-thirds bound on this class to prove.
+
+#### The construction
+
+An [integral scale](GraphRepresentation.lean) gives a multigraph with `h x(i,j)` copies of each edge.
+Set `k = 2h`. The degree and the minimum [cut size](GraphBoundary.lean) are `k`.
+
+Use a [balanced orientation](BalancedRegular.lean).
+Replace each city by [two vertices](RegularTwins.lean).
+One has the tails of the outgoing edges. The other has the heads of the incoming edges.
+Connect the two by `h` parallel edges.
+The two types of vertices give the colors of a bipartite graph.
+
+For a specified cut, use the cut labels on the tail vertices.
+If they give a nonconstant cut, use the base cut bound.
+Each base edge that crosses the cut has a path of length two between the tail vertices.
+The path uses the external edge and one of the parallel edges at its head.
+The paths can use different copies because each city has `h` incoming edges.
+If all tail vertices have one label, a head vertex with the other label has `k` edges across the cut.
+
+Next replace each vertex by a complete bipartite graph with `k` ports and `k − 1` centers.
+[Give each external incidence a different port](JoinExpandedGraph.lean) at that vertex.
+The [degree equation and cut bound](RegularRegion.lean) in one region imply the [global cut bound](JoinExpandedCut.lean).
+The new graph is [simple](ExpansionSimple.lean).
+Each port has the color of the vertex that it replaces.
+Each center has the other color.
+
+Give each edge weight `1/h`.
+The [scaled graph](RegularGraphPoint.lean) gives a [bipartite subtour point](ColoredExpansion.lean).
+The [full construction](UniformLift.lean) has `2(4h − 1)n` cities.
+
+#### Objective and projection
+
+For each symmetric base cost with zero diagonal, use the cost between the base cities of the two endpoints.
+All edges in a base city have zero cost.
+The two objectives are equal.
+The triangle inequality is optional for this identity.
+
+For metric costs, project a tour to the base cities and take shortcuts.
+The new tour visits each base city one time and costs no more than the expanded tour.
+For the other implication, the second class is a subset of the first.
+
+The [second theorem](UniformBound.lean) removes the fixed denominator.
+For each natural number `b`, it suffices to prove the bound for the second class for all `h > b`.
+A linear objective has an [extreme minimizer on the base face](SupportExtreme.lean).
+Each such point has a [positive integral denominator](SubtourDenominator.lean).
+Select a multiple of that denominator larger than `b`.
+This argument uses unbounded denominators.
+
 ### Gluing across two or four cut crossings
 
 Use a fixed list of two or four cut edges. Count each occurrence as a different contact.

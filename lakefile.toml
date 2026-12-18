@@ -389,5 +389,8 @@ roots = [
   "RepairTours", "RepairTwice",
   "JoinIncidence", "JoinLift", "JoinSubstitution", "JoinClosure",
   "PortCycle", "PortCenters", "BipartiteExpansion",
+  "GraphBoundary", "RegularGraphPoint", "GraphRepresentation", "JoinExpandedCut",
+  "JoinExpandedGraph", "RegularRegion", "ExpansionSimple", "BalancedRegular",
+  "RegularTwins", "ColoredExpansion", "UniformLift", "UniformBound",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

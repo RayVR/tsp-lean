@@ -48,6 +48,9 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
 - [Complete bipartite regions](MetricBounds.md#substitution-at-all-vertices) can replace all vertices of a connected multigraph.
   Use `k` ports and `k − 1` centers. The metric bounds on the two graphs are equivalent for `ρ ≥ k/(k − 1)`.
   The common edge weight is `2/k`.
+- [Uniform bipartite points](MetricBounds.md#a-single-positive-edge-weight-on-a-bipartite-graph) suffice at each fixed denominator `h`.
+  The positive weight is `1/h`. For `h = 2`, this reduces the half-integral problem to simple four-regular bipartite graphs.
+  All sufficiently large denominators together cover the full metric problem.
 - [Gluing across a cut](MetricBounds.md#gluing-across-two-or-four-cut-crossings) preserves the two distributions on the shores.
   For four fixed crossings, three inequalities are necessary and sufficient. The integral theorem preserves the number of copies.
 - [Three paths with endpoint triangles](MetricBounds.md#a-sharp-tour-mixture-on-three-paths) give an exact tour mixture for arbitrary positive path lengths.
