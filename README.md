@@ -53,6 +53,9 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   All sufficiently large denominators together cover the full metric problem.
 - [Gluing across a cut](MetricBounds.md#gluing-across-two-or-four-cut-crossings) preserves the two distributions on the shores.
   For four fixed crossings, three inequalities are necessary and sufficient. The integral theorem preserves the number of copies.
+- [Two rails with four contacts](MetricBounds.md#the-exact-boundary-test-for-two-rails) have an exact test before metric shortcuts.
+  With contact probabilities `2/3`, one pair mass plus one exterior partition mass must be at most `1/3`.
+  This condition suffices. Each exterior state gives two fixed tours.
 - [Three paths with endpoint triangles](MetricBounds.md#a-sharp-tour-mixture-on-three-paths) give an exact tour mixture for arbitrary positive path lengths.
   Equal steps on each path give a metric that attains the bound.
   The ratio tends to four thirds as all three lengths increase.

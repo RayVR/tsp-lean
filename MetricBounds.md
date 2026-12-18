@@ -866,6 +866,81 @@ Their mean cost is at most the sum of the two internal mean costs and the cost o
 Apply the test independently for each list of cut edges.
 The choice of lists with equal probabilities on the two shores remains open in general.
 
+### The exact boundary test for two rails
+
+Use two disjoint paths of arbitrary lengths. The ends are `a,b` and `c,d`.
+Add two edges, called rungs, from `a` to `c` and from `b` to `d`.
+One external edge occurs at each of the four contacts.
+The path steps have weight one. The rungs and external edges have weight one half.
+
+Use a finite exterior distribution with the local conditions above.
+Each state uses a pair of contacts or all four. Each contact has probability `2/3`.
+These [marginals](RailContactMass.lean) are equivalent to two conditions.
+
+- Each pair has the same mass as its complementary pair.
+- The states with four contacts have total mass `1/3`.
+
+Let `q` be the mass of the pair `ab` alone. The pair `cd` alone also has mass `q`.
+Let `z` be the mass of states with all four contacts and exterior partition `ab|cd`.
+The two masses are unconditional.
+
+The [test](RailPatchLaw.lean) for a connected lift with the specified exterior is
+
+```
+q + z ≤ 1/3.
+```
+
+This inequality is necessary and sufficient for the local edge budgets.
+The mean use of each rail step must be at most `4/3`.
+The mean use of each rung must be at most `2/3`.
+An edge can occur more than one time. It applies before metric shortcuts.
+
+#### Necessity
+
+Give each edge between the rails a price of one. Give the other edges a price of zero.
+The [minimum number of edges between the rails](RailCharge.lean) depends on the contacts.
+
+| Contacts | Lower bound | Reason |
+| --- | ---: | --- |
+| Two on one rail | 2 | The other rail needs a connection. Parity makes the count even. |
+| One on each rail | 1 | Parity makes the count odd. |
+| All four with exterior partition `ab|cd` | 2 | The same partition on the two shores prevents a connected join. Parity makes the count even. |
+
+The [mean price](RailPrice.lean) thus has lower bound `2(2q) + (2/3 − 2q) + 2z`.
+The two rung budgets give an upper bound of `4/3`. This proves the test.
+The argument includes all finite mixtures of local graphs.
+
+#### Sufficiency
+
+Use the two alternatives in the [table of edge counts](RailPatterns.lean) with equal weights.
+
+| Contacts | Copies of the rails | Rungs |
+| --- | --- | --- |
+| Two on one rail | One on that rail, two on the other | Two copies of one rung |
+| Same end of the two rails | One on each | One copy of the opposite rung |
+| Opposite corners | Two on the rail with a contact at the selected rung, one on the other | One copy of the selected rung |
+| All four with exterior partition `ab|cd` | One on each | Two copies of one rung |
+| Other states with all four contacts | One on each | None |
+
+When the table gives a choice of rung, use each rung in one alternative.
+The [joined graph](RailPatch.lean) is connected and has even degrees.
+The [mean counts](RailPatternMass.lean) on each rail step and each rung meet the [budget](RailPatchCost.lean).
+
+In the [construction](RailPatchTours.lean), each rail can be a connected graph with the parity of a path.
+For [two paths](RailPathJoin.lean), the two tours for each exterior state work for all symmetric metrics.
+Their mean cost is at most the mean exterior cost plus four thirds of the local and external edge value.
+The exterior must supply its own cost bound.
+
+#### Feasible subtour points
+
+A [doubled path](JoinPathRegion.lean) has two ports at each end.
+It can replace each vertex of a loopless four-regular multigraph with minimum cut size four.
+Use each port one time. Give each edge copy weight one half.
+The [subtour objective](JoinPathPoint.lean) counts each path step one time and each external edge with coefficient one half.
+
+The test applies to these points when two of the paths have the two rungs and the four external contacts.
+The existence of such a distribution for a general exterior remains open.
+
 ### Other cycles at the ends of the paths
 
 The [subtour construction](RailPoint.lean) permits two cyclic orders on the same set of rails.

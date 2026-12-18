@@ -392,5 +392,8 @@ roots = [
   "GraphBoundary", "RegularGraphPoint", "GraphRepresentation", "JoinExpandedCut",
   "JoinExpandedGraph", "RegularRegion", "ExpansionSimple", "BalancedRegular",
   "RegularTwins", "ColoredExpansion", "UniformLift", "UniformBound",
+  "JoinPathRegion", "JoinPathPoint", "RailPatterns", "RailPatternMass",
+  "RailContactMass", "RailPatch", "RailPatchCost", "RailCharge",
+  "RailPrice", "RailPatchLaw", "RailPatchTours", "RailPathJoin",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
