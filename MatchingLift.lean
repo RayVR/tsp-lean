@@ -37,9 +37,35 @@ theorem matching_psd [DecidableEq I] {k r : ℕ} (hcard : Fintype.card I = 2*k+1
   rw [union_comm]
   exact congrArg (y i * ·) he
 
+private theorem matching_one_infeasible_three [DecidableEq I]
+    (hcard : Fintype.card I = 3) {m : Finset (I × I) → ℝ} (hm : m ∅ = 1)
+    (hs : ∀ S : Finset (I × I), S.card < 2 → ∀ u v,
+      m (insert (u,v) S) = m (insert (v,u) S))
+    (hz : ∀ S : Finset (I × I), S.card < 2 → ∀ u, m (insert (u,u) S) = 0)
+    (hr : ∀ S : Finset (I × I), S.card < 2 → ∀ u,
+      ∑ v, m (insert (u,v) S) = m S) : False := by
+  obtain ⟨a, b, c, hab, hac, hbc, hu⟩ :=
+    card_eq_three.mp ((card_univ (α := I)).trans hcard)
+  have half (S : Finset (I × I)) (hS : S.card < 2) :
+      2 * m (insert (a,b) S) = m S := by
+    have row (i : I) := hr S hS i
+    simp only [hu, sum_insert (by simp [hab, hac] : a ∉ ({b,c} : Finset I)), sum_pair hbc] at row
+    have ha := row a
+    have hb := row b
+    have hc := row c
+    rw [hz S hS] at ha
+    rw [hz S hS, hs S hS b a] at hb
+    rw [hz S hS, hs S hS c a, hs S hS c b] at hc
+    linarith
+  have h₀ := half ∅ (by simp)
+  have h₁ := half {(a,b)} (by simp)
+  rw [insert_eq_of_mem (mem_singleton_self _)] at h₁
+  rw [insert_empty_eq, hm] at h₀
+  linarith
+
 /-- The exact order threshold for matching moments with all lifted degree equations. -/
 theorem matching_threshold [DecidableEq I] {k r : ℕ} (hcard : Fintype.card I = 2*k+1)
-    (hk : 1 ≤ k) (hr : 2 ≤ r) :
+    (hk : 1 ≤ k) (hr : 1 ≤ r) :
     (∃ m : Finset (I × I) → ℝ, m ∅ = 1 ∧ PSD r m ∧
       (∀ S : Finset (I × I), S.card < 2*r → ∀ u v, m (insert (u,v) S) = m (insert (v,u) S)) ∧
       (∀ S : Finset (I × I), S.card < 2*r → ∀ u, m (insert (u,u) S) = 0) ∧
@@ -47,9 +73,15 @@ theorem matching_threshold [DecidableEq I] {k r : ℕ} (hcard : Fintype.card I =
   constructor
   · rintro ⟨m,hm,hmpsd,hs,hz,hrow⟩
     by_contra hlt
-    exact odd_psd_infeasible hcard hk hr (by omega) hm hmpsd
-      (fun S hS => hs S (by omega)) (fun S hS => hz S (by omega))
-      (fun S hS => hrow S (by omega))
+    by_cases hr₂ : 2 ≤ r
+    · exact odd_psd_infeasible hcard hk hr₂ (by omega) hm hmpsd
+        (fun S hS => hs S (by omega)) (fun S hS => hz S (by omega))
+        (fun S hS => hrow S (by omega))
+    · have hr₁ : r = 1 := by omega
+      have hk₁ : k = 1 := by omega
+      subst r
+      subst k
+      exact matching_one_infeasible_three (by simpa using hcard) hm hs hz hrow
   · intro h
     exact ⟨tightMoment k,tightMoment_normalized k,matching_psd hcard h,
       fun S _ => tightMoment_swap k S,fun S _ => tightMoment_loop k S,

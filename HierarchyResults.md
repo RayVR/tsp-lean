@@ -93,7 +93,8 @@ The machine reads `3n²` bits. It receives no column or row labels.
 The [closure theorem](PrismClosure.lean) proves the last two rows and the simultaneous gap witnesses.
 
 The [odd matching threshold](MatchingLift.lean) applies to the perfect matching equations.
-On `2k + 1` vertices with `k ≥ 1` and `r ≥ 2`, its moment constraints are feasible if and only if `2r ≤ k`.
+On `2k + 1` vertices with `k ≥ 1` and `r ≥ 1`, its moment constraints are feasible if and only if `2r ≤ k`.
+For three vertices at order one, the lifted degree equations already give a contradiction.
 This equivalence does not give an exact Sum-of-Squares threshold for tours.
 
 ### Relative gaps
