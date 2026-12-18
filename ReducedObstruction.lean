@@ -1,4 +1,4 @@
-import BranchObstruction
+import TerminalBudget
 
 /-!
 # Necessary conditions on all internal cuts
@@ -24,11 +24,16 @@ theorem reduced_obstruction (hu : TripleWeights U) (hn : 3 ≤ Fintype.card V)
       (∀ A ∈ L, ∀ B ∈ L, Disjoint A B ∨ A ⊆ B ∨ B ⊆ A) ∧
       (∀ a b, Even (lengthSum L a b + q a + q b)) ∧
       (∀ S, L.count S < k) ∧ (∀ a, q a < 2*k) ∧
-      (2 ≤ g ∧ g < k ∧ L.card + (∑ v, q v) + g =
+      (3 ≤ g ∧ g < k ∧ L.card + (∑ v, q v) + g =
         k * ((L.card + ∑ v, q v) ⌈/⌉ k)) ∧
       (3 ≤ L.toFinset.card ∧ L.card < 3 * g) ∧
       (∀ a b, lengthSum L a b + k ≤ L.card + g) ∧
       (∑ a, residue k (q a)) < 4 * g ∧
+      (∀ (J : Type) [Fintype J], 2 ≤ Fintype.card J → ∀ A : J → Finset W,
+        (∀ i, (A i).Nonempty) →
+        (∀ i j, i ≠ j → Disjoint (A i) (A j)) →
+        (∀ i j, i ≠ j → ∀ a ∈ A i, ∀ b ∈ A j, 2 * k ∣ lengthSum L a b + q a + q b → used T a b = 0) →
+        Fintype.card J + ∑ i, (A i).card ≤ Fintype.card W) ∧
       (∀ D : Finset W, Even (Fintype.card W + D.card) →
         (∀ S ∈ L, Odd (S.card + (D ∩ S).card)) →
         ∀ B ⊆ D, D.card ≤ B.card + 2 → k ≤ g + ∑ v ∈ B, residue k (q v)) ∧
@@ -36,7 +41,7 @@ theorem reduced_obstruction (hu : TripleWeights U) (hn : 3 ≤ Fintype.card V)
         (((L.card + ∑ v, q v) ⌈/⌉ k : ℕ) : ℝ) := by
   classical
   have hp : 0 < k := by omega
-  obtain ⟨W,fw,dw,T,r,M,hw,hsize,ht,hm,hc,he,hmul,hml,hres,hfail⟩ :=
+  obtain ⟨W,fw,dw,T,r,M,hw,hsize,ht,hm,hc,he,hmul,hml,htough,hres,hfail⟩ :=
     bounded_witness hu hn hk hf
   let L := M.filter large
   let q := fun a => M.count (leaf r a)
@@ -61,22 +66,23 @@ theorem reduced_obstruction (hu : TripleWeights U) (hn : 3 ≤ Fintype.card V)
   obtain ⟨hthree,hdiam,hcopies⟩ := branch_obstruction ht.feasible hp r L q
     (fun S hs => hm S (Multiset.mem_of_le hsub hs)) hcL heL hbad
   have hN : N ≤ k * (N ⌈/⌉ k) := (ceilDiv_le_iff_le_mul hp).mp le_rfl
-  have hgap : g < k := by
-    unfold g
-    rw [Nat.ceilDiv_eq_add_pred_div]
-    have := Nat.mul_div_le (N+k-1) k
-    omega
-  have hshort : L.card < 3 * g := by
-    have hl := (short_tree ht.feasible (fun S hS => ht.cut_slack S hS) hp M
-      (fun S hS => ⟨(hm S hS).1,fun e => (hm S hS).2 (e.symm ▸ mem_univ _)⟩)
-      he (not_le.mpr hfail)).1
-    rw [hcount] at hl
-    change (1:ℝ) / 3 * (L.card : ℝ) < g at hl
-    have hr : (L.card : ℝ) < 3 * (g : ℝ) := by linarith
-    exact_mod_cast hr
-  have htwo : 2 ≤ g := by have := L.toFinset_card_le; omega
+  obtain ⟨hmin,hgap,hshort⟩ := violation_gap ht hp r L q hL hcL heL hbad
+  have hsupport : ∀ (J : Type) [Fintype J], 2 ≤ Fintype.card J → ∀ A : J → Finset W,
+        (∀ i, (A i).Nonempty) →
+        (∀ i j, i ≠ j → Disjoint (A i) (A j)) →
+        (∀ i j, i ≠ j → ∀ a ∈ A i, ∀ b ∈ A j, 2 * k ∣ lengthSum L a b + q a + q b → used T a b = 0) →
+        Fintype.card J + ∑ i, (A i).card ≤ Fintype.card W := by
+    intro J iJ hJ A hne hd hz
+    apply htough J hJ A hne hd
+    intro i j hij a ha b hb hk'
+    apply hz i j hij a ha b hb
+    have hab : a ≠ b := fun e => disjoint_left.mp (hd i j hij) ha (e.symm ▸ hb)
+    rw [← hlen a b hab]
+    have hev := Nat.even_iff.mp (he a b)
+    rw [show lengthSum M a b = 2 * halfDist M a b by unfold halfDist; omega]
+    exact Nat.mul_dvd_mul_left _ hk'
   refine ⟨W,fw,dw,T,r,L,q,g,hw,hsize,ht,hL,hcL,heL,?_,fun a => hmul _,
-    ⟨htwo,hgap,Nat.add_sub_of_le hN⟩,⟨hthree,hshort⟩,hdiam,?_,hcopies,hbad⟩
+    ⟨hmin,hgap,Nat.add_sub_of_le hN⟩,⟨hthree,hshort⟩,hdiam,?_,hsupport,hcopies,hbad⟩
   · intro S
     unfold L
     rw [Multiset.count_filter]

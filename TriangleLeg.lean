@@ -32,24 +32,83 @@ theorem exact_triangle {k : ℕ} (hk : 0 < k) (he : ∀ i j, Even (D i j + q i +
   exact ⟨hdiv _ _ (by omega),hdiv _ _ (by omega),hdiv _ _ (by omega)⟩
 
 omit [Fintype V] [DecidableEq V] in
-theorem neutral_leg (he : ∀ i j, Even (D i j + q i + q j))
-    (h : triError 3 q D a b c < 1) (ha : 3 ∣ q a) :
-    (D a b + D a c) % 3 = D b c % 3 := by
-  obtain ⟨h1,h2,h3⟩ := exact_triangle (by decide) he h
-  omega
+/-- Zero triangle error makes each full arm length a multiple of `2 * k`. -/
+theorem exact_triangle_two_mul {k : ℕ} (hk : 0 < k)
+    (he : ∀ i j, Even (D i j + q i + q j))
+    (h : triError k q D a b c < 1) :
+    2 * k ∣ D a b + q a + q b ∧ 2 * k ∣ D a c + q a + q c ∧
+      2 * k ∣ D b c + q b + q c := by
+  have hb : armError k q D a b + armError k q D a c + armError k q D b c < 2 := by
+    unfold triError at h
+    exact_mod_cast (show (armError k q D a b : ℝ) + armError k q D a c +
+        armError k q D b c < 2 by linarith)
+  have hdiv (i j : V) (hij : armError k q D i j < 2) :
+      2 * k ∣ D i j + q i + q j := by
+    have ht := arm_total hk q D i j (he i j)
+    rw [mul_assoc] at ht
+    obtain ⟨m, hm⟩ := he i j
+    have hz : armError k q D i j = 0 := by omega
+    refine ⟨armPrice k q D i j, ?_⟩
+    rw [hz, zero_add] at ht
+    simpa [mul_assoc] using ht
+  exact ⟨hdiv _ _ (by omega),hdiv _ _ (by omega),hdiv _ _ (by omega)⟩
 
 omit [Fintype V] [DecidableEq V] in
-theorem neutral_two (he : ∀ i j, Even (D i j + q i + q j))
-    (ha : 3 ∣ q a) (hb : 3 ∣ q b) (hab : D a b = 2) :
-    2 ≤ triError 3 q D a b c := by
-  have h := arm_total (by decide : 0 < 3) q D a b (he a b)
-  have het := he a b
-  rw [Nat.even_iff] at het
-  have h4 : 4 ≤ armError 3 q D a b := by omega
-  unfold triError
-  rw [le_div_iff₀ (by norm_num : (0:ℝ) < 2)]
-  exact_mod_cast (show 2 * 2 ≤ armError 3 q D a b + armError 3 q D a c +
-    armError 3 q D b c by omega)
+/-- A triangle leg with zero error makes its endpoint potential divisible by `k`. -/
+theorem zero_dist_neutral_of {k : ℕ} (hk : 0 < k)
+    (he : ∀ i j, Even (D i j + q i + q j))
+    (ht : triError k q D a b c < 1) (hd : D a b + D a c = D b c) :
+    k ∣ q a := by
+  obtain ⟨h1,h2,h3⟩ := exact_triangle_two_mul hk he ht
+  have hsum : 2 * k ∣ (D a b + q a + q b) + (D a c + q a + q c) :=
+    Nat.dvd_add h1 h2
+  have heq : (D a b + q a + q b) + (D a c + q a + q c) =
+      (D b c + q b + q c) + 2 * q a := by omega
+  rw [heq] at hsum
+  have hsum' : 2 * k ∣ 2 * q a + (D b c + q b + q c) := by
+    simpa [Nat.add_comm] using hsum
+  have hq : 2 * k ∣ 2 * q a := (Nat.dvd_add_left h3).mp hsum'
+  exact (Nat.mul_dvd_mul_iff_left (by decide : 0 < 2)).mp hq
+
+omit [Fintype V] [DecidableEq V] in
+/-- A nonzero residue gives two or more units of arm error. -/
+theorem edge_error_of {k : ℕ} (hk : 0 < k) {a b : V}
+    (he : ∀ i j, Even (D i j + q i + q j))
+    (h : ¬ k ∣ D a b + q a + q b) : 2 ≤ armError k q D a b := by
+  by_contra hn
+  have ht := arm_total hk q D a b (he a b)
+  rw [mul_assoc] at ht
+  obtain ⟨m, hm⟩ := he a b
+  have hz : armError k q D a b = 0 := by omega
+  apply h
+  refine ⟨2 * armPrice k q D a b, ?_⟩
+  rw [hz, zero_add] at ht
+  calc
+    D a b + q a + q b = 2 * (k * armPrice k q D a b) := ht
+    _ = k * (2 * armPrice k q D a b) := by ring
+
+omit [Fintype V] [DecidableEq V] in
+theorem neutral_leg {k : ℕ} (hk : 0 < k)
+    (he : ∀ i j, Even (D i j + q i + q j))
+    (h : triError k q D a b c < 1) (ha : k ∣ q a) :
+    (D a b + D a c) % (2 * k) = D b c % (2 * k) := by
+  obtain ⟨h1,h2,h3⟩ := exact_triangle_two_mul hk he h
+  have hsum : (D a b + q a + q b) + (D a c + q a + q c) ≡
+      D b c + q b + q c [MOD 2 * k] :=
+    (h1.modEq_zero_nat.add h2.modEq_zero_nat).trans h3.modEq_zero_nat.symm
+  have hqa : 2 * k ∣ 2 * q a := Nat.mul_dvd_mul_left 2 ha
+  have hnorm : (D a b + D a c) + (q a + q a + (q b + q c)) ≡
+      D b c + (q b + q c) [MOD 2 * k] := by
+    simpa [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using hsum
+  have hremove : (D a b + D a c) + (q b + q c) ≡
+      D b c + (q b + q c) [MOD 2 * k] := by
+    have hz : q a + q a ≡ 0 [MOD 2 * k] := by
+      simpa [two_mul] using hqa.modEq_zero_nat
+    have hs : (D a b + D a c) + (q a + q a + (q b + q c)) ≡
+        (D a b + D a c) + (0 + (q b + q c)) [MOD 2 * k] :=
+      Nat.ModEq.rfl.add (hz.add Nat.ModEq.rfl)
+    simpa using hs.symm.trans hnorm
+  exact Nat.ModEq.add_right_cancel' (q b + q c) hremove
 
 omit [Fintype V] [DecidableEq V] in
 theorem error_symm {k : ℕ} (hs : ∀ i j, D i j = D j i) (i j : V) :
@@ -94,6 +153,9 @@ theorem hits_compl (A : Finset V) (a b c : V) :
   by_cases ha : a ∈ A <;> by_cases hb : b ∈ A <;> by_cases hc : c ∈ A <;>
     simp [hits,ha,hb,hc]
 
+#print axioms exact_triangle_two_mul
+#print axioms zero_dist_neutral_of
+#print axioms edge_error_of
 #print axioms neutral_leg
 end
 end HalfCuts

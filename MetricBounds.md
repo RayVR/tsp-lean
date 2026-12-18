@@ -81,6 +81,13 @@ A simple two-factor can contain more than one cycle.
 A convex decomposition of each such `y` into Hamiltonian cycles would imply the four-thirds conjecture.
 The results above do not supply that decomposition.
 
+An [eight-city example](TripleParity.lean) has no decomposition into integral triple weights.
+Select three cities. Each triple of positive weight contains one or three of these cities.
+Each integral decomposition term would have eight triples, each with an odd count.
+Their total for the selected cities would be even, but the degree equations require nine.
+
+The projected edges can still admit a tour decomposition.
+
 ## The first Chvátal–Gomory closure
 
 Use the inequalities `x(E(S)) ≤ |S| − 1` for sets with two or more vertices on each side.
@@ -100,15 +107,22 @@ The [first closure theorem](FirstClosure.lean) gives two equivalent tests for a 
 For a triple projection, [integer metrics of diameter at most four](BoundedClosure.lean) also suffice for the full test.
 This limits the distances, not the denominator.
 
-### Why thirds suffice for the new bound
+### When a test fails
+
+For each subtour point, [fewer support graphs suffice](ToughDenominators.lean).
+Keep all and only the edges with positive weight for which `2k` divides `D(a,b)`.
+If a test fails, a test with a 1-tough graph also fails at the same denominator.
+If deletion of `s` vertices leaves `q ≥ 2` components, then `q ≤ s`.
+
+Set `g = k ceil(|M|/k) − |M|`.
+For a triple projection, [each test with `g ≤ 2` passes](ThirdsObstruction.lean) for each positive denominator.
+This includes all tests for thirds.
 
 A [reduced obstruction](ReducedObstruction.lean) to a denominator-`k` cut has a vertex count below `18(k − 1)`.
-It has three or more distinct internal splits. Their total multiplicity is less than `3g`, where `2 ≤ g < k`.
-For thirds, this leaves three to five internal splits.
+It has three or more distinct internal splits. Their total multiplicity is less than `3g`, where `3 ≤ g < k`.
 
 The [triangle budget](TriangleBudget.lean) counts the edge rounding errors and the weight above the cut bound of the crossed splits.
-[Three terminal shores](TerminalSplits.lean) and at most two other splits give a contradiction.
-Thus [`HalfCuts.thirds`](ThirdsObstruction.lean) holds in each dimension.
+For a gap of two, [three terminal shores](TerminalSplits.lean) and at most two other splits give a contradiction.
 The first closure for arbitrary denominators remains open.
 
 ### A separation between halves and thirds

@@ -71,7 +71,7 @@ private theorem neutral_others_in_third
     (hiB : i ∉ B) (hjB : j ∉ B) (hlB : l ∉ B) (hiC : i ∉ C)
     (herr : triError 3 q D i j l < 1) (hqi : 3 ∣ q i) :
     j ∈ C ∧ l ∈ C := by
-  have hleg := neutral_leg he herr hqi
+  have hleg := neutral_leg (by decide : 0 < 3) he herr hqi
   have hjC : j ∈ C := by
     by_cases hjC : j ∈ C
     · exact hjC

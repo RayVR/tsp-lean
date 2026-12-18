@@ -20,27 +20,30 @@ theorem ceilDiv_add_mul (a n k : ℕ) (hk : 0 < k) :
   have heq : a + k * n + k - 1 = (a + k - 1) + k * n := by omega
   rw [heq, Nat.add_mul_div_left (a + k - 1) n hk]
 
-theorem reduced_subtrees {V : Type} [Fintype V] [DecidableEq V]
+theorem reduced_subtrees_gap {V : Type} [Fintype V] [DecidableEq V]
     {x : V → V → ℝ} (hx : SubtourFeasible x)
-    {k : ℕ} (hk : 0 < k) (r : V) (L : Multiset (Finset V))
-    (hred : ∀ (M : Multiset (Finset V)), M ≤ L →
+    {k : ℕ} (hk : 0 < k) (r : V) :
+    ∀ (M : Multiset (Finset V)),
         (∀ S ∈ M, S.Nonempty ∧ r ∉ S) →
         (∀ A ∈ M, ∀ B ∈ M, Disjoint A B ∨ A ⊆ B ∨ B ⊆ A) →
         (∀ a b, Even (lengthSum M a b)) →
-        (∀ S, M.count S < 2 * k) →
-        ((M.card ⌈/⌉ k : ℕ) : ℝ) ≤ objective (treePrice M k) x) :
-    ∀ (M : Multiset (Finset V)), M ≤ L →
-        (∀ S ∈ M, S.Nonempty ∧ r ∉ S) →
-        (∀ A ∈ M, ∀ B ∈ M, Disjoint A B ∨ A ⊆ B ∨ B ⊆ A) →
-        (∀ a b, Even (lengthSum M a b)) →
-        ((M.card ⌈/⌉ k : ℕ) : ℝ) ≤ objective (treePrice M k) x := by
-    intro M hML hm hlam he
+        ∃ K : Multiset (Finset V), K ≤ M ∧
+          (∀ S ∈ K, S.Nonempty ∧ r ∉ S) ∧
+          (∀ A ∈ K, ∀ B ∈ K, Disjoint A B ∨ A ⊆ B ∨ B ⊆ A) ∧
+          (∀ a b, Even (lengthSum K a b)) ∧
+          (∀ S, K.count S < 2 * k) ∧
+          ((((K.card ⌈/⌉ k : ℕ) : ℝ) ≤ objective (treePrice K k) x) →
+            ((M.card ⌈/⌉ k : ℕ) : ℝ) ≤ objective (treePrice M k) x) ∧
+          k * (K.card ⌈/⌉ k) - K.card = k * (M.card ⌈/⌉ k) - M.card := by
+    intro M hm hlam he
     generalize hcard : M.card = n
     induction n using Nat.strong_induction_on generalizing M with
     | h n ih =>
         by_cases hsmall : ∀ S, M.count S < 2 * k
-        · rw [← hcard]
-          exact hred M hML hm hlam he hsmall
+        · refine ⟨M, le_rfl, hm, hlam, he, hsmall, ?_, ?_⟩
+          · intro hM
+            simpa [hcard] using hM
+          · simp [hcard]
         · push_neg at hsmall
           obtain ⟨S, hS⟩ := hsmall
           let R : Multiset (Finset V) := Multiset.replicate (2 * k) S
@@ -76,7 +79,8 @@ theorem reduced_subtrees {V : Type} [Fintype V] [DecidableEq V]
             have hright : Even (2 * k * across S a b) := by
               exact ⟨k * across S a b, by ring⟩
             exact (Nat.even_add.mp htotal).mpr hright
-          have hind := ih K.card hKlt K (hKM.trans hML) hmK hlamK heK rfl
+          obtain ⟨J, hJK, hmJ, hlamJ, heJ, hsmallJ, hind, hgapJ⟩ :=
+            ih K.card hKlt K hmK hlamK heK rfl
           have hSmem : S ∈ M := Multiset.count_pos.mp (by omega)
           have hSdata := hm S hSmem
           have hSproper : S ≠ univ := by
@@ -109,9 +113,19 @@ theorem reduced_subtrees {V : Type} [Fintype V] [DecidableEq V]
               rw [← hdecomp, Multiset.card_add, hRcard]
               omega
             rw [hc, ceilDiv_add_mul K.card 2 k hk]
-          rw [← hcard, hobjective, hceil]
-          push_cast
-          linarith
+          refine ⟨J, hJK.trans hKM, hmJ, hlamJ, heJ, hsmallJ, ?_, ?_⟩
+          · intro hJ
+            have hK := hind hJ
+            rw [← hcard, hobjective, hceil]
+            push_cast
+            linarith
+          · rw [hgapJ, ← hcard, hceil]
+            have hMcard : M.card = K.card + 2 * k := by
+              rw [← hdecomp, Multiset.card_add, hRcard]
+            rw [hMcard, Nat.mul_add]
+            have hle : K.card ≤ k * (K.card ⌈/⌉ k) :=
+              (ceilDiv_le_iff_le_mul hk).mp le_rfl
+            omega
 
 theorem reduced_iff {V : Type} [Fintype V] [DecidableEq V]
     {x : V → V → ℝ} (hx : SubtourFeasible x) (hn : 3 ≤ Fintype.card V)
@@ -124,8 +138,10 @@ theorem reduced_iff {V : Type} [Fintype V] [DecidableEq V]
         (∀ S, M.count S < 2 * k) →
         ((M.card ⌈/⌉ k : ℕ) : ℝ) ≤ objective (treePrice M k) x := by
   rw [denominator_iff_laminar hx hn hk r]
-  exact ⟨fun h M hm hc he _ => h M hm hc he,fun h M =>
-    reduced_subtrees hx hk r M (fun K _ => h K) M le_rfl⟩
+  refine ⟨fun h M hm hc he _ => h M hm hc he,?_⟩
+  intro h M hm hc he
+  obtain ⟨K,_,hmK,hcK,heK,hsmall,himp,_⟩ := reduced_subtrees_gap hx hk r M hm hc he
+  exact himp (h K hmK hcK heK hsmall)
 
 end HalfCuts
 

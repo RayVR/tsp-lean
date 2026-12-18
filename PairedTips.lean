@@ -39,18 +39,18 @@ private theorem away_pair (U : V → V → V → ℝ) (hP : ∀ S ∈ P, large S
         (disjoint_of_subset_left hb disjoint_compl_right) (spare_compl U S) (across_compl S)⟩
     exact ⟨_,add S hS ha hb rfl (fun _ _ => rfl)⟩
 
-theorem paired_bound (hu : TripleWeights U)
+theorem paired_bound {k : ℕ} (hu : TripleWeights U) (hk3 : 3 ≤ k)
     (hs : ∀ i j, D i j = D j i) (he : ∀ i j, Even (D i j + q i + q j))
     (hA : large A) (hB : large B) (hC : large C)
     (hab : Disjoint A B) (hac : Disjoint A C) (hbc : Disjoint B C)
-    (ha : ∀ i ∈ A, 3 ∣ q i) (hb : ∀ i ∈ B, 3 ∣ q i)
+    (ha : ∀ i ∈ A, k ∣ q i) (hb : ∀ i ∈ B, k ∣ q i)
     (hP : ∀ S ∈ P, large S)
     (ht : ∀ S ∈ P, (A ⊆ S ∧ B ⊆ S) ∨ (Disjoint A S ∧ Disjoint B S))
     (hd : ∀ a b, D a b = across A a b + across B a b + across C a b + lengthSum P a b) :
-    3 ≤ weigh U (triError 3 q D) + spare U A + spare U B + spare U C +
+    3 ≤ weigh U (triError k q D) + spare U A + spare U B + spare U C +
       totalSpare U P + (P.card : ℝ) := by
   obtain ⟨M,hc,hsp,hl,hh,hm⟩ := away_pair U hP ht
-  have h := sibling_tips hu hs he hA hB ha hb hab (P := C ::ₘ M)
+  have h := sibling_tips hu hk3 hs he hA hB ha hb hab (P := C ::ₘ M)
     (by simpa only [Multiset.forall_mem_cons] using And.intro (And.intro hac hbc) hh)
     (by simpa only [Multiset.forall_mem_cons] using And.intro hC hl) (by
       intro a b

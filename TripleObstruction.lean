@@ -2,7 +2,7 @@ import ContractPrices
 import NeutralCell
 import TripleResidue
 import ShrinkTriples
-import CanonicalTrees
+import ToughDenominators
 
 /-!
 # A finite obstruction for each fixed denominator
@@ -75,7 +75,7 @@ theorem small_violation (hu : TripleWeights U) (hn : 3 ≤ Fintype.card V)
     obtain ⟨W,_,_,T,hw,ht,hfail⟩ := smaller_violation hu hk (le_of_not_gt hsmall) hbad
     exact ih (Fintype.card W) (by omega) ht (by omega) hfail rfl
 
-/-- One small witness also has a bounded sum of residues. -/
+/-- One small witness has a residue bound and a one-tough graph on edges with zero error. -/
 theorem bounded_witness (hu : TripleWeights U) (hn : 3 ≤ Fintype.card V)
     {k : ℕ} (hk : 2 ≤ k) (hbad : ¬ Denominator k (used U)) :
     ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W) (T : W → W → W → ℝ)
@@ -85,16 +85,21 @@ theorem bounded_witness (hu : TripleWeights U) (hn : 3 ≤ Fintype.card V)
       (∀ A ∈ M, ∀ B ∈ M, Disjoint A B ∨ A ⊆ B ∨ B ⊆ A) ∧
       (∀ a b, Even (lengthSum M a b)) ∧ (∀ A, M.count A < 2 * k) ∧
       (∀ A, large A → M.count A < k) ∧
+      (∀ (J : Type) [Fintype J], 2 ≤ Fintype.card J → ∀ A : J → Finset W,
+        (∀ i, (A i).Nonempty) →
+        (∀ i j, i ≠ j → Disjoint (A i) (A j)) →
+        (∀ i j, i ≠ j → ∀ a ∈ A i, ∀ b ∈ A j, k ∣ halfDist M a b → used T a b = 0) →
+        Fintype.card J + ∑ i, (A i).card ≤ Fintype.card W) ∧
       (∑ a, residue k (M.count (leaf r a))) < 4 * (k * (M.card ⌈/⌉ k) - M.card) ∧
       objective (treePrice M k) (used T) < ((M.card ⌈/⌉ k : ℕ) : ℝ) := by
   classical
   have hk' : 0 < k := by omega
   obtain ⟨W,fw,dw,T,hw,hsize,ht,hfail⟩ := small_violation hu hn hk hbad
   obtain ⟨r⟩ := Fintype.card_pos_iff.mp (by omega : 0 < Fintype.card W)
-  rw [canonical_iff ht.feasible hw hk' r] at hfail
+  rw [denominator_iff_tough ht.feasible hw hk' r] at hfail
   push_neg at hfail
-  obtain ⟨M,hm,hc,he,hmul,hl,hfail⟩ := hfail
-  refine ⟨W,fw,dw,T,r,M,hw,hsize,ht,hm,hc,he,hmul,hl,?_,hfail⟩
+  obtain ⟨M,hm,hc,he,hmul,hl,htough,hfail⟩ := hfail
+  refine ⟨W,fw,dw,T,r,M,hw,hsize,ht,hm,hc,he,hmul,hl,htough,?_,hfail⟩
   have hc := residue_bound ht hw hk' r M hm he
   have hs := hc.trans_lt (mul_lt_mul_of_pos_left hfail (by positivity))
   norm_cast at hs

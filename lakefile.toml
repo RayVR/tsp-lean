@@ -250,5 +250,9 @@ roots = [
   "TerminalCharge", "ChargedTips", "SiblingTips", "AdjacentCuts",
   "OppositeTips", "FiveCuts", "PairedTips", "TerminalSplits",
   "TerminalResidues", "ResidualGeometry",
+  "FractionalSubdivision", "SubdivisionPrice", "PriceGain", "ExactToughness",
+  "ToughDenominators",
+  "TerminalBudget",
+  "TripleParity",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

@@ -23,6 +23,13 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import TripleParity
+import TerminalBudget
+import FractionalSubdivision
+import SubdivisionPrice
+import PriceGain
+import ExactToughness
+import ToughDenominators
 import TriangleMeasure
 import TriangleBudget
 import TriangleLeg
