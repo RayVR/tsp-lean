@@ -36,6 +36,9 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   A [construction on a connected graph](MetricBounds.md#one-square-for-each-edge-of-a-connected-graph) gives one square and four triangles for each edge.
   [Square caps from a cubic graph](MetricBounds.md#square-caps-from-a-cubic-graph) give a common tour mixture with eight tours for each matching.
   [Examples on five and eleven paths](MetricBounds.md#other-cycles-at-the-ends-of-the-paths) give sharp factors for two specific orders.
+- [Six fixed tours and perfect matchings](MetricBounds.md#six-tours-and-perfect-matchings) give equivalent conditions on long triangle expansions.
+  Six tours with arbitrary weights suffice for all metrics if and only if six perfect matchings cover each edge two times.
+  Five tours already imply a three-edge-coloring. The general cover problem remains open.
 - [Three paths with endpoint triangles](MetricBounds.md#a-sharp-tour-mixture-on-three-paths) give an exact tour mixture for arbitrary positive path lengths.
   Equal steps on each path give a metric that attains the bound.
   The ratio tends to four thirds as all three lengths increase.

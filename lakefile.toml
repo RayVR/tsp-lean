@@ -373,5 +373,10 @@ roots = [
   "SquareLinks", "SquareOrders", "SquareWalk", "SquareUsage",
   "SquareEight", "SquareAverage", "TriangleMatching", "TriangleMixture",
   "TwinParity", "SquareMixture", "TwinOrientation",
+  "LongRail", "RailRoutes", "RailPrices", "RailVertices",
+  "RouteSeparation", "RouteCounts", "RailBudget", "ShortRoute",
+  "RailTilt", "MatchingMasses", "SubdivisionPoint", "FixedMetrics",
+  "MatchedTours", "RailRigidity", "SixTours", "TriangleCoverTours",
+  "MatchingLimit", "RailWalkCover", "TourSupportLimit",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

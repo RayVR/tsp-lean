@@ -1157,6 +1157,113 @@ The [mean](SquareAverage.lean) is four thirds of the subtour point.
 Shortcuts give tours without an increase in metric cost.
 The theorem applies to square points with this triangle pattern on the rail labels.
 
+### Six tours and perfect matchings
+
+Use a simple cubic graph with `m` edges. Give its three edge ends at each vertex a cyclic order `R`.
+Each partition of the edges into two nonempty classes must split the incident edges at two or more vertices.
+Make one triangle of weight one half at each vertex. Replace each graph edge with a rail of `L` unit edges.
+The [subtour point](SubdivisionPoint.lean) has `m(L + 1)` cities, with a different city for each rail end.
+
+A [fixed mixture](FixedMetrics.lean) selects the Hamiltonian tours and their weights before the choice of a metric.
+Its expected cost must be at most four thirds of the cost of the point for all symmetric metrics.
+All edges of the complete graph are available.
+It suffices to test positive metrics. Add a small positive constant to all off-diagonal costs to prove this.
+
+| Tour condition | Equivalent matching condition | Sufficient rail length |
+| --- | --- | --- |
+| [At most five tours](SixTours.lean), arbitrary weights | Three disjoint perfect matchings | `L ≥ 64m + 18` |
+| [At most six tours](SixTours.lean), arbitrary weights | Six perfect matchings that cover each edge two times | `L ≥ 64m + 18` |
+| [3k tours of equal weight](MatchedTours.lean), `k ≥ 1` | 3k perfect matchings that cover each edge k times | `L ≥ (8m + 2)k + 3` |
+
+The second row gives the condition in the [Berge–Fulkerson conjecture, Conjecture 1.2](https://math.gsu.edu/gchen/files/2022/Tokar22.pdf#page=2).
+The theorem relates two existence statements. It does not give a double cover for a general cubic graph.
+The four-thirds conjecture permits the choice of a single tour after the choice of metric.
+
+#### From perfect matchings to tours
+
+Use two copies of each matched rail and one copy of each other rail.
+On each triangle, omit the side opposite the matched end. The two other sides connect the three ends.
+This gives a connected Eulerian walk.
+
+Let the matching probability of each edge be one third.
+The mean count is four thirds on each unit edge and two thirds on each triangle edge.
+The [shortcut proof](TriangleCoverTours.lean) preserves the number of choices and their weights. It applies to arbitrary positive rail lengths.
+
+#### From tours to perfect matchings
+
+Use one metric for each graph edge `i`.
+Give each step of rail `i` price five, each other step price four and all triangle edges price zero.
+A [bit vector](RailRoutes.lean) records the unit edges of a path modulo two.
+A test on an interval of a rail and tests on unions of triangles specify its boundary.
+The [minimum price](RailPrices.lean) for each pair of cities gives a symmetric pseudometric by addition modulo two.
+
+For a tour, select one such vector on each arc. Let `T` be the total number of unit steps.
+All steps of a rail have the same parity. Let `D` be the rails with even parity.
+The [cut counts](RouteCounts.lean) give these bounds.
+
+- A rail of odd parity needs `L` or more steps. A rail of even parity needs `2(L − 1)` or more.
+  Two missing steps would isolate an interval.
+- Each triangle has an even number of incident odd rails. Thus `3|D| ≥ m`.
+  Equality makes `D` a perfect matching.
+- The [total count](RailBudget.lean) satisfies
+  `T ≥ mL + |D|(L − 2) ≥ B`, where `B = (4mL − 2m)/3`.
+
+Suppose `L ≥ 8m + 4`. If all choices have `T ≥ B + (L − 2)/4`, use an arbitrary perfect matching.
+The excess in the base cost is then `L − 2` or more.
+If a choice has a smaller total, select it. Its even rails give a perfect matching.
+
+For this smaller total, the [step count for each arc](ShortRoute.lean) is strictly below `11L/8`.
+After removal of one arc, the other arcs must use all but at most one step of each rail.
+Otherwise no arc crosses the interval between two missing steps, since the two steps have equal parity.
+Thus the removed arc uses at most one step on each odd rail plus its excess above `L`.
+The sum of the excesses is below `(L − 2)/4`.
+
+On each odd rail, select a step that the arc does not use.
+On each even rail that the arc uses, select one step of the arc.
+These cuts assign the two ends of the arc to two vertex triangles, possibly the same one.
+Each selected step of the arc on a matched rail needs an end in each of its triangles by parity.
+Matched rails have disjoint ends. Thus the arc uses [at most one matched rail](RailVertices.lean).
+
+This gives the bound `L + m + (L − 2)/4 < 11L/8`.
+Two distinct choices for the same arc differ on [three or more complete rails](RouteSeparation.lean) by simplicity.
+Thus the short choice remains optimal if one rail has price five.
+
+One matching `D` thus works for all price tests.
+The [cost of the tour](RailTilt.lean) for test `i` has the lower bound
+
+```
+4B + L + (L − 2) 1[i ∈ D].
+```
+
+The cost of the subtour point is at most `4mL + L`.
+Thus in the [resulting distribution of matchings](MatchingMasses.lean) each edge has probability at most
+
+```
+(L + 8m) / (3(L − 2)).
+```
+
+#### Consequences of the probability bound
+
+At the stated length for equal weights, the bound is strictly below `(k + 1)/(3k)`.
+Thus the count on each edge is at most `k`. The three counts at each vertex sum to `3k`, which forces equality.
+
+For `L ≥ 64m + 18` the probability bound is at most `3/8`.
+The three probabilities at each vertex sum to one. Thus each is `1/4` or more.
+
+If an edge occurs in only one matching, that matching has weight `w ≥ 1/4`.
+If each other matching meets it, their total weight with the first is at most `w + 5(3/8 − w) ≤ 7/8`.
+Thus two matchings are disjoint. Their complement gives a third.
+If each edge occurs two or more times, [six matchings cover each edge two times](RailRigidity.lean).
+
+The [support theorem](TourSupportLimit.lean) applies to each fixed number of choices.
+This number suffices for arbitrarily long expansions if and only if it suffices for perfect matchings with edge probabilities one third.
+The [limit argument](MatchingLimit.lean) permits different weights for each length.
+
+With [fixed counts on the unit steps](RailWalkCover.lean) the shorter length `L ≥ k + 3` suffices.
+If `3k` walks use each step at most `4k` times in total, [at most k walks](LongRail.lean) can have even parity on a rail.
+The proof needs only the cuts of rail intervals and the parity at each triangle.
+This count hypothesis excludes changes of path when prices change.
+
 ### A fixed proportion can increase the factor
 
 [The nine-city example](NineTurnData.lean) uses the fifteenth data row of the
