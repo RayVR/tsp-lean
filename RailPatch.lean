@@ -73,6 +73,17 @@ theorem patch_attached (t : Fin 7) (bad u : Bool) :
     · exact (constant_on_rail g a hg 6 bad u f hf false v (a false false)).trans (hc (0 : Fin 4))
     · exact (constant_on_rail g a hg 6 bad u f hf true v (a true false)).trans (hc (2 : Fin 4))
 
+include hg in
+theorem no_obstruction_of_rung (t : Fin 7) (bad u : Bool) (h : t ≠ 6 ∨ bad = true)
+    (s : Fin (arity t) → ZMod 2) :
+    ¬ Obstructs (patch g a t bad u) (contacts a t) s := by
+  rintro ⟨hz, hn, f, hf, hc⟩
+  apply hn
+  funext i
+  let j : Fin (arity t) := ⟨0,arity_pos t⟩
+  exact (hc i).symm.trans ((constant_of_rung g a hg t bad u h f hf _ _).trans
+    ((hc j).trans (hz j rfl)))
+
 include hg he in
 theorem patch_connected {Y F : Type} [Fintype F] {t : Fin 7}
     {d : F → Y × Y} {b : Fin (arity t) → Y} (hd : Attached d b)
@@ -82,12 +93,7 @@ theorem patch_connected {Y F : Type} [Fintype F] {t : Fin 7}
   apply (connected_iff (arity_pos t) ha hd).mpr
   intro s hs hds
   by_cases h : t ≠ 6 ∨ bad = true
-  · obtain ⟨hz, hn, f, hf, hc⟩ := hs
-    apply hn
-    funext i
-    let j : Fin (arity t) := ⟨0,arity_pos t⟩
-    exact (hc i).symm.trans ((constant_of_rung g a hg t bad u h f hf _ _).trans
-      ((hc j).trans (hz j rfl)))
+  · exact no_obstruction_of_rung g a hg t bad u h _ hs
   push_neg at h
   obtain ⟨rfl, hbad⟩ := h
   have hh : Obstructs (patch g a 6 bad u) (contacts a 6) (split 6) := by

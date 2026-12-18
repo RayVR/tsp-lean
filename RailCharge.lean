@@ -16,7 +16,7 @@ open Finset
 noncomputable section
 
 variable {W : Bool → Type} (a : ∀ r, Bool → W r)
-    {X E F : Type} [Fintype E] [Fintype F]
+    {E : Type} [Fintype E]
 
 private theorem corner_sum : ∀ t : Fin 7,
     (∑ i, split t i) = if t = 0 ∨ t = 1 ∨ t = 6 then 0 else 1 := by
@@ -34,10 +34,9 @@ private theorem cut_parity {t : Fin 7}
   exact ha.1 f
 
 private theorem cross_pos {t : Fin 7}
-    {e : E → (Σ r, W r) × (Σ r, W r)} {d : F → X × X} {b : Fin (arity t) → X}
-    (ha : Attached e (contacts a t)) (hd : Attached d b)
-    (hc : Connected (edges e (contacts a t) d b) univ)
-    (h : t = 0 ∨ t = 1 ∨ (t = 6 ∧ Obstructs d b (split t))) :
+    {e : E → (Σ r, W r) × (Σ r, W r)}
+    (ha : Attached e (contacts a t))
+    (h : t = 0 ∨ t = 1 ∨ (t = 6 ∧ ¬ Obstructs e (contacts a t) (split t))) :
     0 < boundary e Sigma.fst := by
   by_contra! he
   have hh (x : E) : (e x).1.1 = (e x).2.1 := by
@@ -56,7 +55,7 @@ private theorem cross_pos {t : Fin 7}
       (fun x => by simp only [hh]) (by change ∀ i : Fin 2, _; intro i; fin_cases i <;> rfl)
       ⟨false,a false false⟩
     exact one_ne_zero (α := ZMod 2) h0
-  · apply (connected_iff (arity_pos 6) ha hd).mp hc _ _ hb
+  · apply hb
     refine ⟨?_, ?_, (fun v => if v.1 then 1 else 0), fun x => ?_, fun _ => rfl⟩
     · intro i hi
       rw [show i = (0 : Fin 4) from Fin.ext hi]
@@ -65,15 +64,14 @@ private theorem cross_pos {t : Fin 7}
     · simp only [hh]
 
 theorem crossing_charge {t : Fin 7}
-    {e : E → (Σ r, W r) × (Σ r, W r)} {d : F → X × X} {b : Fin (arity t) → X}
-    (ha : Attached e (contacts a t)) (hd : Attached d b)
-    (hc : Connected (edges e (contacts a t) d b) univ)
-    (bad : Bool) (hb : bad = true → Obstructs d b (split t)) :
+    {e : E → (Σ r, W r) × (Σ r, W r)}
+    (ha : Attached e (contacts a t))
+    (bad : Bool) (hb : bad = true → ¬ Obstructs e (contacts a t) (split t)) :
     (if t = 6 then 0 else if t = 0 ∨ t = 1 then 2 else 1) +
       (if t = 6 ∧ bad then 2 else 0) ≤ boundary e Sigma.fst := by
   have hp := cut_parity a ha
   rw [corner_sum] at hp
-  have hx := cross_pos a ha hd hc
+  have hx := cross_pos a ha
   by_cases h : t = 0 ∨ t = 1 ∨ t = 6
   · rw [if_pos h, add_zero] at hp
     have hh := (ZMod.natCast_zmod_eq_zero_iff_dvd (boundary e Sigma.fst) 2).mp hp

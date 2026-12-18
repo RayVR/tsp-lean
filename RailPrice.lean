@@ -5,7 +5,7 @@ import RailCharge
 
 A pair on one rail requires two edges between the rails.
 A pair on different rails requires one. Four contacts require two
-if the exterior has the rail partition.
+if the local graph does not have the rail partition.
 -/
 
 namespace RailBridge.Join.TwoRails
@@ -43,14 +43,13 @@ theorem price_sum (hp : ∀ j, (∑ i, if t i = j then p i else 0) = q j)
 
 def cutCost {W : Bool → Type} (v w : Σ r, W r) : ℝ := jump v.1 w.1
 
-theorem price_le {W : Bool → Type} {X E F : Type} [Fintype E] [Fintype F]
+theorem price_le {W : Bool → Type} {E : Type} [Fintype E]
     {a : ∀ r, Bool → W r} {j : Fin 7}
-    {e : E → (Σ r, W r) × (Σ r, W r)} {d : F → X × X} {b : Fin (arity j) → X}
-    (ha : Attached e (contacts a j)) (hd : Attached d b)
-    (hc : Connected (edges e (contacts a j) d b) univ)
-    (z : Bool) (hz : z = true → Obstructs d b (split j)) :
+    {e : E → (Σ r, W r) × (Σ r, W r)}
+    (ha : Attached e (contacts a j))
+    (z : Bool) (hz : z = true → ¬ Obstructs e (contacts a j) (split j)) :
     price j z ≤ ∑ x, cutCost (e x).1 (e x).2 := by
-  have h := crossing_charge a ha hd hc z hz
+  have h := crossing_charge a ha z hz
   unfold price cutCost
   unfold boundary at h
   exact_mod_cast h

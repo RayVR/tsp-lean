@@ -56,6 +56,8 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
 - [Two rails with four contacts](MetricBounds.md#the-exact-boundary-test-for-two-rails) have an exact test before metric shortcuts.
   With contact probabilities `2/3`, one pair mass plus one exterior partition mass must be at most `1/3`.
   This condition suffices. Each exterior state gives two fixed tours.
+- Two shores with the [same rail partition](MetricBounds.md#the-exact-rung-budgets-for-two-shores) have a minimum common rung budget of `1/2 + q`.
+  Here `q` is the mass of one specified pair on the same rail.
 - [Three paths with endpoint triangles](MetricBounds.md#a-sharp-tour-mixture-on-three-paths) give an exact tour mixture for arbitrary positive path lengths.
   Equal steps on each path give a metric that attains the bound.
   The ratio tends to four thirds as all three lengths increase.

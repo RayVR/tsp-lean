@@ -58,7 +58,8 @@ theorem patch_iff :
       · simp [← hz]
       obtain ⟨ha, hconn⟩ := hc i j hz
       exact mul_le_mul_of_nonneg_left
-        (price_le ha (hd i) hconn (bad i) (hbad i).mp) hz.le
+        (price_le ha (bad i) fun hi he =>
+          (connected_iff (arity_pos _) ha (hd i)).mp hconn _ he ((hbad i).mp hi)) hz.le
     rw [price_sum hp ht h₀ h₆ bad] at hl
     have hfinal := hl.trans hu
     norm_num [cutCost, tip, jump, Fintype.sum_bool] at hfinal
@@ -68,7 +69,7 @@ theorem patch_iff :
       (Σ r, Fin (rail (t i) u r) × D r) ⊕ (Σ l, Fin (rung (t i) (bad i) u l))
     refine ⟨Bool, inferInstance, fun i _ => p i / 2, A, fun _ _ => inferInstance,
       fun i u => patch g a (t i) (bad i) u, fun i _ => div_nonneg (hw i) (by norm_num), ?_, ?_,
-      patch_cost g a hp hw ht h₀ h₂ h₆ bad hz⟩
+      patch_cost g a hp hw ht h₀ h₂ h₆ bad (by linarith only [hz])⟩
     · intro i
       rw [Fintype.sum_bool, add_halves]
     · intro i u _

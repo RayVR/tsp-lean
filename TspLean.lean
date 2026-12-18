@@ -23,6 +23,12 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import RailPairPrice
+import RailPairMass
+import RailPairBudget
+import RailPairTours
+import RailSquarePoint
+import RailSquareTours
 import JoinPathRegion
 import JoinPathPoint
 import RailPatterns

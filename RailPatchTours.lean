@@ -55,7 +55,7 @@ theorem patch_tours
   choose l hl hcost using build
   refine ⟨l,hl,?_⟩
   intro c hs hdiag hn htri
-  have hlc := patch_cost g a hp hw ht h₀ h₂ h₆ bad hz
+  have hlc := patch_cost g a hp hw ht h₀ h₂ h₆ bad (β := 2/3) (by linarith only [hz])
     (fun x y => c (.inl x) (.inl y)) (fun _ _ => hn _ _)
   refine le_trans ?_ (add_le_add_right hlc _)
   rw [← sum_add_distrib]

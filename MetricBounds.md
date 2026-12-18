@@ -941,6 +941,46 @@ The [subtour objective](JoinPathPoint.lean) counts each path step one time and e
 The test applies to these points when two of the paths have the two rungs and the four external contacts.
 The existence of such a distribution for a general exterior remains open.
 
+### The exact rung budgets for two shores
+
+Use two rails on each shore. Each external edge joins equal corner labels.
+Thus the partition `ab|cd` is the same on each shore.
+Prescribe the seven pattern masses. Each contact has probability `2/3`.
+Let `q` be the mass of the pair `ab` alone.
+
+Keep a budget of `4/3` on each rail step.
+Use a budget of `β` on each left rung and `γ` on each right rung.
+The [necessary and sufficient conditions](RailPairBudget.lean) for a connected joint distribution are
+
+```
+β ≥ 1/3 + q
+γ ≥ 1/3 + q
+β + γ ≥ 1 + 2q.
+```
+
+On each shore, the states with two contacts contribute a minimum of `2/3 + 2q` to the mean count between rails.
+In a state with four contacts, one shore or the other must have two or more edges between its rails.
+Without these edges, the two shores have the partition `ab|cd` and the join is disconnected.
+The [lower bound](RailPairPrice.lean) counts this pair only one time.
+
+For the construction, [give the left shore](RailPairMass.lean) repair mass `max(0, 2/3 + q − γ)`.
+Give the right shore the rest of the four-contact mass.
+On each side, use the two alternatives from the table with equal weights.
+The mean use of each rung is `1/3 + q` plus the repair mass on its shore.
+
+The [minimum common budget](RailPairTours.lean) is `1/2 + q`.
+Thus a budget of `2/3` on each rung suffices if and only if `q ≤ 1/6`.
+
+For example, give mass `1/3` to the pattern with four contacts.
+Give the remaining mass to two complementary pairs with equal weights.
+The choice `ab,cd` fails. The choice `ac,bd` passes.
+The two choices have the same four contact probabilities.
+
+For [four paths of arbitrary lengths](RailSquarePoint.lean), the two ends have square caps in the same order.
+Each law that passes gives [fixed tours](RailSquareTours.lean) of mean cost at most four thirds of the subtour objective for each symmetric metric.
+The law prescribes contacts before shortcuts. If the test fails, this law is not possible with these budgets.
+The test gives no lower bound on the cost of a tour.
+
 ### Other cycles at the ends of the paths
 
 The [subtour construction](RailPoint.lean) permits two cyclic orders on the same set of rails.

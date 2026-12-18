@@ -5,7 +5,7 @@ import RailPatternMass
 # Expected cost of the two alternatives
 
 A rail edge has at most four thirds of a copy in expectation.
-A rung has at most two thirds of a copy.
+The repair mass determines the mean use of a rung.
 -/
 
 namespace RailBridge.Join.TwoRails
@@ -46,12 +46,13 @@ theorem patch_cost {I : Type} [Fintype I] {p : I → ℝ} {t : I → Fin 7} {q :
     (hp : ∀ j, (∑ i, if t i = j then p i else 0) = q j)
     (hw : ∀ i, 0 ≤ p i) (ht : ∑ i, p i = 1)
     (h₀ : q 0 = q 1) (h₂ : q 2 = q 3) (h₆ : q 6 = 1/3)
-    (bad : I → Bool) (hz : q 0 + (∑ i, if t i = 6 ∧ bad i then p i else 0) ≤ 1/3)
+    (bad : I → Bool) {β : ℝ}
+    (hz : 1/3 + q 0 + (∑ i, if t i = 6 ∧ bad i then p i else 0) ≤ β)
     (c : (Σ r, W r) → (Σ r, W r) → ℝ) (hn : ∀ i j, 0 ≤ c i j) :
     (∑ i, ∑ u, p i / 2 * ∑ x, c (patch g a (t i) (bad i) u x).1
       (patch g a (t i) (bad i) u x).2) ≤
       4/3 * (∑ r, ∑ e, c ⟨r,(g r e).1⟩ ⟨r,(g r e).2⟩) +
-      2/3 * ∑ b, c (tip a (false,b)) (tip a (true,b)) := by
+      β * ∑ b, c (tip a (false,b)) (tip a (true,b)) := by
   simp_rw [cost, mul_add, sum_add_distrib]
   apply add_le_add
   · exact total p (fun i => rail (t i))
@@ -59,7 +60,7 @@ theorem patch_cost {I : Type} [Fintype I] {p : I → ℝ} {t : I → Fin 7} {q :
       (fun _ => sum_nonneg fun _ _ => hn _ _) _ (rail_budget hp hw ht h₀ h₆)
   · exact total p (fun i => rung (t i) (bad i))
       (fun b => c (tip a (false,b)) (tip a (true,b)))
-      (fun _ => hn _ _) _ (rung_budget hp ht h₀ h₂ h₆ bad hz)
+      (fun _ => hn _ _) _ (fun b => (rung_budget hp ht h₀ h₂ h₆ bad b).le.trans hz)
 
 #print axioms patch_cost
 

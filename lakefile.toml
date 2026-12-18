@@ -395,5 +395,7 @@ roots = [
   "JoinPathRegion", "JoinPathPoint", "RailPatterns", "RailPatternMass",
   "RailContactMass", "RailPatch", "RailPatchCost", "RailCharge",
   "RailPrice", "RailPatchLaw", "RailPatchTours", "RailPathJoin",
+  "RailPairPrice", "RailPairMass", "RailPairBudget", "RailPairTours",
+  "RailSquarePoint", "RailSquareTours",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

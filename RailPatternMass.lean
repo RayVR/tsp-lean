@@ -38,10 +38,10 @@ theorem rail_budget (hp : ∀ j, (∑ i, if t i = j then p i else 0) = q j)
 
 theorem rung_budget (hp : ∀ j, (∑ i, if t i = j then p i else 0) = q j)
     (ht : ∑ i, p i = 1) (h₀ : q 0 = q 1) (h₂ : q 2 = q 3) (h₆ : q 6 = 1/3)
-    (bad : I → Bool) (hz : q 0 + (∑ i, if t i = 6 ∧ bad i then p i else 0) ≤ 1/3)
+    (bad : I → Bool)
     (b : Bool) :
-    (∑ i, p i * (((rung (t i) (bad i) false b : ℝ) + rung (t i) (bad i) true b) / 2)) ≤
-      2/3 := by
+    (∑ i, p i * (((rung (t i) (bad i) false b : ℝ) + rung (t i) (bad i) true b) / 2)) =
+      1/3 + q 0 + (∑ i, if t i = 6 ∧ bad i then p i else 0) := by
   let z := fun j => ((rung j false false b : ℝ) + rung j false true b) / 2
   have hid (j : Fin 7) (w : Bool) (a : ℝ) :
       a * (((rung j w false b : ℝ) + rung j w true b) / 2) =
