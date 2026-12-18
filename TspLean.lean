@@ -23,6 +23,10 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import SwitchParity
+import SwitchOptions
+import SwitchBound
+import SwitchPoint
 import ParityTour
 import RailCopies
 import BridgeExchange

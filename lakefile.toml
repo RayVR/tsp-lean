@@ -357,5 +357,6 @@ roots = [
   "ParityTour", "RailCopies", "BridgeExchange", "BridgeAverage",
   "CapAlternation", "CapCost", "CapPatterns", "CapWalk",
   "TwoCapBound",
+  "SwitchParity", "SwitchOptions", "SwitchBound", "SwitchPoint",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

@@ -69,8 +69,22 @@ theorem two_cap_tour [Fintype V] [DecidableEq V] [Nontrivial V]
     rw [← hi]
     exact sum_nonneg fun e _ => by split <;> [exact hn _ _; exact le_rfl]
   obtain ⟨T, heven, hcard, hratio⟩ := through_choice _ hpos hk
-  have bound := walk_bound c hc h0 hn ht r L hcover hL A B (cap_connected A B hcycleA) m hmin
-  obtain ⟨F, _, hFC, h₁⟩ := cap_pattern_bound A B hcycleA hcycleB hk w hw
+  have hloc (e : Bool × I) : (contact r L A B e).1 ∈ L (capEnds A B e).1 ∧
+      (contact r L A B e).2 ∈ L (capEnds A B e).2 := by
+    rcases e with ⟨_|_, i⟩
+    · exact ⟨H_mem r L hL i, H_mem r L hL (A i)⟩
+    · exact ⟨D_mem r L hL i, D_mem r L hL (B i)⟩
+  have bound (U : Finset I) (S : Finset (Bool × I)) (hs : Matches A B U S) :
+      m ≤ R + (∑ i ∈ Uᶜ, line c (L i)) + (∑ e ∈ S, w e) + 2 * fee (capEnds A B) w S := by
+    apply walk_bound c hc h0 hn ht r L hcover hL (capEnds A B) (contact r L A B)
+      hloc (cap_connected A B hcycleA) m hmin U S
+    intro f
+    refine Eq.trans ?_ (hs (fun i => f (H r L i)) (fun i => f (D r L i)))
+    apply sum_congr rfl
+    rintro ⟨_|_, i⟩ _
+    · rfl
+    · rfl
+  obtain ⟨F, hFC, h₁⟩ := cap_pattern_bound A B hcycleA hcycleB hk w hw
     m (R + ∑ i ∈ Tᶜ, line c (L i)) T heven hcard (bound T)
   have h₂ := cap_empty_bound A B hcycleA hcycleB w hw m R (by
     intro S hS

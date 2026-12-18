@@ -685,6 +685,54 @@ Use `2(k + 1)F ≤ (k − 1)C` to get [the stated factor](CapCost.lean).
 The [shortcut equivalence](MetricDetours.lean) then gives the single mixture.
 It does not prescribe the proportions of the turns.
 
+### Two Hamiltonian cycles after contraction
+
+The [switch theorem](SwitchPoint.lean) allows the two cycles to use the same end of a rail.
+Contract each rail to a label. The cap edges must split into two Hamiltonian cycles on the `k ≥ 3` labels.
+Count parallel edges as distinct copies.
+Before contraction, each end of a rail has two cap incidences.
+
+There are two possibilities at a label.
+
+- At a straight rail, one cycle uses the first end and the other cycle uses the last end.
+- At a switch, each cycle uses one edge at each end.
+
+The [point](RailPoint.lean) with unit rail weights and half cap weights satisfies the subtour constraints.
+One mixture of tours has cost at most four thirds of its cost for all symmetric metrics.
+With no switches, orient the rails to put the first cycle at the first ends and apply the previous theorem.
+
+#### Six choices with switches
+
+Let `W` be the set of switches. Select all labels for `T` if `k` is even.
+If `k` is odd, omit one switch from `T`.
+On each cycle select an edge set with boundary `T`, as in the previous proof.
+Write `P, P′` and `Q, Q′` for the two complementary pairs.
+
+Each mixed choice, for example `P ∪ Q`, gives equal degree parity at the two ends of each rail.
+At a straight rail the two parities are odd.
+At a switch the total degree is even because the two cycles have the same boundary.
+The [parity calculation](SwitchParity.lean) uses addition modulo two.
+
+Use one copy of a rail for odd endpoint parity and two for even parity.
+A change from one choice to its complement on one cycle changes the two parities at each switch.
+It preserves the parities at each straight rail.
+Thus each switch gets a second copy in two of the four mixed choices.
+Each full cycle uses a second copy only at straight rails.
+
+The [six choices](SwitchOptions.lean) use each rail eight times in total.
+They use each cap edge three times before completion.
+Each full cycle connects all labels. The four mixed choices have the same bound on completion costs as before.
+With `n = ⌊(k + 1)/2⌋`, the [tour cost](SwitchBound.lean) thus satisfies
+
+```
+6m ≤ 8R + 3C + 2F ≤ 8R + (4 − 1/n)C.
+```
+
+This gives a strict improvement of `C/(6n)` below four thirds of `R + C/2` if `C > 0`.
+The cost estimate applies to each metric independently. The common mixture has the four-thirds guarantee.
+The two Hamiltonian cycles after contraction are a hypothesis of the proof.
+It gives no such decomposition of an arbitrary four-regular graph.
+
 ### A fixed proportion can increase the factor
 
 [The nine-city example](NineTurnData.lean) uses the fifteenth data row of the

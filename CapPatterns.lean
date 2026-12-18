@@ -25,7 +25,7 @@ def Matches (A B : Equiv.Perm I) (T : Finset I) (S : Finset (Bool × I)) : Prop 
     (∑ e ∈ S, if e.1 then g e.2 + g (B e.2) else f e.2 + f (A e.2)) =
       ∑ i ∈ T, (f i + g i)
 
-private def capSet (b : Bool) (P : Finset I) : Finset (Bool × I) :=
+def capSet (b : Bool) (P : Finset I) : Finset (Bool × I) :=
   P.image fun i => (b, i)
 
 omit [Fintype I] in
@@ -77,7 +77,7 @@ private theorem capSet_compl_union (b : Bool) (P : Finset I) :
   simp
 
 omit [Fintype I] in
-private theorem capSet_false_true_disjoint (P Q : Finset I) :
+theorem capSet_false_true_disjoint (P Q : Finset I) :
     Disjoint (capSet false P) (capSet true Q) := by
   rw [Finset.disjoint_left]
   intro e heP heQ
@@ -126,28 +126,13 @@ private theorem one_cap_erase (A B : Equiv.Perm I) (b : Bool)
   exact hconst ⟨i, j, hij⟩
 
 omit [Fintype I] in
-private theorem sum_capSet_false (A B : Equiv.Perm I) (P : Finset I)
-    (f g : I → ZMod 2) :
-    (∑ e ∈ capSet false P,
-      if e.1 then g e.2 + g (B e.2) else f e.2 + f (A e.2)) =
-      ∑ i ∈ P, (f i + f (A i)) := by
+theorem sum_capSet {M : Type} [AddCommMonoid M] (b : Bool) (P : Finset I)
+    (f : Bool × I → M) :
+    (∑ e ∈ capSet b P, f e) = ∑ i ∈ P, f (b, i) := by
   unfold capSet
-  rw [Finset.sum_image]
-  · simp
-  · intro i _ j _ hij
-    exact congrArg Prod.snd hij
-
-omit [Fintype I] in
-private theorem sum_capSet_true (A B : Equiv.Perm I) (P : Finset I)
-    (f g : I → ZMod 2) :
-    (∑ e ∈ capSet true P,
-      if e.1 then g e.2 + g (B e.2) else f e.2 + f (A e.2)) =
-      ∑ i ∈ P, (g i + g (B i)) := by
-  unfold capSet
-  rw [Finset.sum_image]
-  · simp
-  · intro i _ j _ hij
-    exact congrArg Prod.snd hij
+  apply sum_image
+  intro i _ j _ hij
+  exact congrArg Prod.snd hij
 
 omit [Fintype I] in
 private theorem matches_caps (A B : Equiv.Perm I) (T P Q : Finset I)
@@ -158,7 +143,8 @@ private theorem matches_caps (A B : Equiv.Perm I) (T P Q : Finset I)
     Matches A B T (capSet false P ∪ capSet true Q) := by
   intro f g
   rw [Finset.sum_union (capSet_false_true_disjoint P Q),
-    sum_capSet_false, sum_capSet_true, hP f, hQ g, Finset.sum_add_distrib]
+    sum_capSet, sum_capSet]
+  simp only [Bool.false_eq_true, if_false, if_true, hP f, hQ g, sum_add_distrib]
 
 omit [DecidableEq I] in
 private theorem full_boundary_zero (A : Equiv.Perm I) (f : I → ZMod 2) :
@@ -172,48 +158,28 @@ private theorem both_caps_univ :
   ext e
   cases he : e.1 <;> simp [mem_capSet, he]
 
-private theorem fee_nonneg {ends : (Bool × I) → I × I} {w : Bool × I → ℝ}
-    (hall : Connected ends Finset.univ) (hw : ∀ e, 0 ≤ w e) (S : Finset (Bool × I)) :
-    0 ≤ fee ends w S := by
-  obtain ⟨F, _, hfee⟩ := fee_attained (ends := ends) (w := w) (X := S) hall
-  rw [hfee]
-  exact Finset.sum_nonneg fun e _ => hw e
+/-- The total cap cost includes two copies of a cheapest completion. -/
+def charge (A B : Equiv.Perm I) (w : Bool × I → ℝ) (P Q : Finset I) : ℝ :=
+  (∑ e ∈ capSet false P ∪ capSet true Q, w e) +
+    2 * fee (capEnds A B) w (capSet false P ∪ capSet true Q)
 
-theorem cap_pattern_bound (A B : Equiv.Perm I)
+theorem four_charges (A B : Equiv.Perm I)
     (hcycleA : ∀ g : I → Bool, PathSubtour.Nonconstant g →
       ∃ i, g i = true ∧ g (A i) = false)
     (hcycleB : ∀ g : I → Bool, PathSubtour.Nonconstant g →
       ∃ i, g i = true ∧ g (B i) = false)
-    (hcard : 3 ≤ Fintype.card I) (w : Bool × I → ℝ) (hw : ∀ e, 0 ≤ w e)
-    (m b : ℝ) (T : Finset I) (hT : Even T.card)
-    (hmiss : Fintype.card I ≤ T.card + 1)
-    (h : ∀ S : Finset (Bool × I), Matches A B T S →
-      m ≤ b + (∑ e ∈ S, w e) + 2 * fee (capEnds A B) w S) :
-    ∃ F : ℝ, 0 ≤ F ∧
-      2 * (((Fintype.card I + 1) / 2 : ℕ) : ℝ) * F ≤
-        ((((Fintype.card I + 1) / 2 : ℕ) : ℝ) - 1) * ∑ e, w e ∧
-      4 * m ≤ 4 * b + 2 * (∑ e, w e) + 2 * F := by
-  obtain ⟨P, hPA⟩ := cap_alternation_compl A hcycleA T hT
-  obtain ⟨Q, hQB⟩ := cap_alternation_compl B hcycleB T hT
-  have hPcard := boundary_nearly_balanced A P T hmiss
-    (fun f => (hPA f).1) (fun f => (hPA f).2)
-  have hQcard := boundary_nearly_balanced B Q T hmiss
-    (fun g => (hQB g).1) (fun g => (hQB g).2)
+    (w : Bool × I → ℝ) (hw : ∀ e, 0 ≤ w e)
+    (P Q : Finset I) (n : ℕ) (hn : 1 ≤ n)
+    (hPcard : P.card ≤ n ∧ Pᶜ.card ≤ n) (hQcard : Q.card ≤ n ∧ Qᶜ.card ≤ n) :
+    ∃ F : ℝ, 2 * (n : ℝ) * F ≤ ((n : ℝ) - 1) * ∑ e, w e ∧
+      charge A B w P Q + charge A B w P Qᶜ +
+        charge A B w Pᶜ Q + charge A B w Pᶜ Qᶜ = 2 * (∑ e, w e) + 2 * F := by
   let P₀ := capSet false P
   let P₁ := capSet false Pᶜ
   let Q₀ := capSet true Q
   let Q₁ := capSet true Qᶜ
-  let n := (Fintype.card I + 1) / 2
   let F := fee (capEnds A B) w (P₀ ∪ Q₀) + fee (capEnds A B) w (P₀ ∪ Q₁) +
     fee (capEnds A B) w (P₁ ∪ Q₀) + fee (capEnds A B) w (P₁ ∪ Q₁)
-  have hall : Connected (capEnds A B) Finset.univ := cap_connected A B hcycleA
-  have hF0 : 0 ≤ F := by
-    dsimp [F]
-    have h00 := fee_nonneg hall hw (P₀ ∪ Q₀)
-    have h01 := fee_nonneg hall hw (P₀ ∪ Q₁)
-    have h10 := fee_nonneg hall hw (P₁ ∪ Q₀)
-    have h11 := fee_nonneg hall hw (P₁ ∪ Q₁)
-    linarith
   have hconnA : Connected (capEnds A B) (P₀ ∪ P₁) := by
     rw [show P₀ ∪ P₁ = capSet false Finset.univ by
       simpa [P₀, P₁] using capSet_compl_union false P]
@@ -236,17 +202,16 @@ theorem cap_pattern_bound (A B : Equiv.Perm I)
       simpa [Q₀, Q₁, capSet_compl_union] using he
     simpa [Q₀, Q₁, capSet_compl_union] using
       one_cap_erase A B true (by simpa using hcycleB) e he'
-  have hn : 1 ≤ n := by dsimp [n]; omega
   have hfees := four_choice_fee (capEnds A B) w P₀ P₁ Q₀ Q₁ n hw hn
     (by simpa [P₀, P₁] using
       (capSet_disjoint false (show Disjoint P Pᶜ from disjoint_compl_right)))
     (by simpa [Q₀, Q₁] using
       (capSet_disjoint true (show Disjoint Q Qᶜ from disjoint_compl_right)))
     hconnA hconnB heraseA heraseB
-    (by simpa [P₀, capSet_card, n] using hPcard.1)
-    (by simpa [P₁, capSet_card, n] using hPcard.2)
-    (by simpa [Q₀, capSet_card, n] using hQcard.1)
-    (by simpa [Q₁, capSet_card, n] using hQcard.2)
+    (by simpa [P₀, capSet_card] using hPcard.1)
+    (by simpa [P₁, capSet_card] using hPcard.2)
+    (by simpa [Q₀, capSet_card] using hQcard.1)
+    (by simpa [Q₁, capSet_card] using hQcard.2)
   have hparts : (∑ e ∈ P₀, w e) + (∑ e ∈ P₁, w e) +
       (∑ e ∈ Q₀, w e) + (∑ e ∈ Q₁, w e) = ∑ e, w e := by
     have hPsum : (∑ e ∈ P₀, w e) + (∑ e ∈ P₁, w e) =
@@ -274,10 +239,6 @@ theorem cap_pattern_bound (A B : Equiv.Perm I)
         rw [← Finset.sum_union (capSet_false_true_disjoint Finset.univ Finset.univ),
           both_caps_univ]
   rw [hparts] at hfees
-  have h00 := h (P₀ ∪ Q₀) (matches_caps A B T P Q (fun f => (hPA f).1) (fun g => (hQB g).1))
-  have h01 := h (P₀ ∪ Q₁) (matches_caps A B T P Qᶜ (fun f => (hPA f).1) (fun g => (hQB g).2))
-  have h10 := h (P₁ ∪ Q₀) (matches_caps A B T Pᶜ Q (fun f => (hPA f).2) (fun g => (hQB g).1))
-  have h11 := h (P₁ ∪ Q₁) (matches_caps A B T Pᶜ Qᶜ (fun f => (hPA f).2) (fun g => (hQB g).2))
   have hcost4 : (∑ e ∈ P₀ ∪ Q₀, w e) + (∑ e ∈ P₀ ∪ Q₁, w e) +
       (∑ e ∈ P₁ ∪ Q₀, w e) + (∑ e ∈ P₁ ∪ Q₁, w e) =
         2 * ∑ e, w e := by
@@ -286,10 +247,53 @@ theorem cap_pattern_bound (A B : Equiv.Perm I)
       Finset.sum_union (capSet_false_true_disjoint Pᶜ Q),
       Finset.sum_union (capSet_false_true_disjoint Pᶜ Qᶜ)]
     linarith [hparts]
-  refine ⟨F, hF0, ?_, ?_⟩
-  · simpa [F, n] using hfees
-  · dsimp [F]
-    linarith [hcost4]
+  refine ⟨F, hfees, ?_⟩
+  dsimp [charge, F, P₀, P₁, Q₀, Q₁] at hcost4 ⊢
+  linarith only [hcost4]
+
+theorem cap_pattern_bound (A B : Equiv.Perm I)
+    (hcycleA : ∀ g : I → Bool, PathSubtour.Nonconstant g →
+      ∃ i, g i = true ∧ g (A i) = false)
+    (hcycleB : ∀ g : I → Bool, PathSubtour.Nonconstant g →
+      ∃ i, g i = true ∧ g (B i) = false)
+    (hcard : 3 ≤ Fintype.card I) (w : Bool × I → ℝ) (hw : ∀ e, 0 ≤ w e)
+    (m b : ℝ) (T : Finset I) (hT : Even T.card)
+    (hmiss : Fintype.card I ≤ T.card + 1)
+    (h : ∀ S : Finset (Bool × I), Matches A B T S →
+      m ≤ b + (∑ e ∈ S, w e) + 2 * fee (capEnds A B) w S) :
+    ∃ F : ℝ,
+      2 * (((Fintype.card I + 1) / 2 : ℕ) : ℝ) * F ≤
+        ((((Fintype.card I + 1) / 2 : ℕ) : ℝ) - 1) * ∑ e, w e ∧
+      4 * m ≤ 4 * b + 2 * (∑ e, w e) + 2 * F := by
+  obtain ⟨P, hPA⟩ := cap_alternation_compl A hcycleA T hT
+  obtain ⟨Q, hQB⟩ := cap_alternation_compl B hcycleB T hT
+  have hPcard := boundary_nearly_balanced A P T hmiss
+    (fun f => (hPA f).1) (fun f => (hPA f).2)
+  have hQcard := boundary_nearly_balanced B Q T hmiss
+    (fun g => (hQB g).1) (fun g => (hQB g).2)
+  obtain ⟨F, hFC, hsum⟩ := four_charges A B hcycleA hcycleB w hw P Q
+    ((Fintype.card I + 1) / 2) (by omega) hPcard hQcard
+  have h00 := h _ (matches_caps A B T P Q (fun f => (hPA f).1) (fun g => (hQB g).1))
+  have h01 := h _ (matches_caps A B T P Qᶜ (fun f => (hPA f).1) (fun g => (hQB g).2))
+  have h10 := h _ (matches_caps A B T Pᶜ Q (fun f => (hPA f).2) (fun g => (hQB g).1))
+  have h11 := h _ (matches_caps A B T Pᶜ Qᶜ (fun f => (hPA f).2) (fun g => (hQB g).2))
+  refine ⟨F, hFC, ?_⟩
+  unfold charge at hsum
+  linarith only [h00, h01, h10, h11, hsum]
+
+theorem full_charges (A B : Equiv.Perm I)
+    (hcycleA : ∀ g : I → Bool, PathSubtour.Nonconstant g →
+      ∃ i, g i = true ∧ g (A i) = false)
+    (hcycleB : ∀ g : I → Bool, PathSubtour.Nonconstant g →
+      ∃ i, g i = true ∧ g (B i) = false)
+    (w : Bool × I → ℝ) (hw : ∀ e, 0 ≤ w e) :
+    charge A B w univ ∅ + charge A B w ∅ univ = ∑ e, w e := by
+  have hconnP := one_cap_connected A B false hcycleA
+  have hconnQ := one_cap_connected A B true (by simpa using hcycleB)
+  have he (b : Bool) : capSet b (∅ : Finset I) = ∅ := by simp [capSet]
+  simp only [charge, he, union_empty, empty_union, fee_zero hconnP hw, fee_zero hconnQ hw,
+    mul_zero, add_zero]
+  rw [← sum_union (capSet_false_true_disjoint univ univ), both_caps_univ]
 
 theorem cap_empty_bound (A B : Equiv.Perm I)
     (hcycleA : ∀ g : I → Bool, PathSubtour.Nonconstant g →
@@ -304,31 +308,21 @@ theorem cap_empty_bound (A B : Equiv.Perm I)
   let Q := capSet true (Finset.univ : Finset I)
   have hmatchP : Matches A B ∅ P := by
     intro f g
-    rw [sum_capSet_false]
+    rw [sum_capSet]
     simp only [sum_empty]
     exact full_boundary_zero A f
   have hmatchQ : Matches A B ∅ Q := by
     intro f g
-    rw [sum_capSet_true]
+    rw [sum_capSet]
     simp only [sum_empty]
     exact full_boundary_zero B g
-  have hconnP : Connected (capEnds A B) P :=
-    one_cap_connected A B false hcycleA
-  have hconnQ : Connected (capEnds A B) Q :=
-    one_cap_connected A B true (by simpa using hcycleB)
-  have hfeeP : fee (capEnds A B) w P = 0 := fee_zero hconnP hw
-  have hfeeQ : fee (capEnds A B) w Q = 0 := fee_zero hconnQ hw
+  have hcost := full_charges A B hcycleA hcycleB w hw
+  have he (b : Bool) : capSet b (∅ : Finset I) = ∅ := by simp [capSet]
+  simp only [charge, he, union_empty, empty_union] at hcost
   have hP := h P hmatchP
   have hQ := h Q hmatchQ
-  rw [hfeeP] at hP
-  rw [hfeeQ] at hQ
-  have hcost : (∑ e ∈ P, w e) + (∑ e ∈ Q, w e) = ∑ e, w e := by
-    rw [← Finset.sum_union (by
-      simpa [P, Q] using capSet_false_true_disjoint
-        (Finset.univ : Finset I) Finset.univ)]
-    rw [show P ∪ Q = Finset.univ by simpa [P, Q] using
-      (both_caps_univ (I := I))]
-  linarith
+  dsimp [P, Q] at hP hQ
+  linarith only [hP, hQ, hcost]
 
 #print axioms RailBridge.cap_connected
 #print axioms RailBridge.cap_pattern_bound

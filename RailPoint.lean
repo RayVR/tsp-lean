@@ -23,6 +23,10 @@ def H (r : V) (L : I → List V) (i : I) : V := (L i).headD r
 
 def D (r : V) (L : I → List V) (i : I) : V := (L i).getLast?.getD r
 
+/-- The endpoint for a specified incidence of a rail. -/
+def tip (r : V) (L : I → List V) (p : I → Bool) (i : I) : V :=
+  if p i then D r L i else H r L i
+
 def railValue (r : V) (c : V → V → ℝ) (L : Fin 3 → List V) : ℝ :=
   (∑ i, line c (L i)) +
     (c (H r L 0) (H r L 1) + c (H r L 0) (H r L 2) + c (H r L 1) (H r L 2) +
@@ -34,15 +38,24 @@ def cycleValue (r : V) (c : V → V → ℝ) (L : I → List V)
     ((∑ i, c (H r L i) (H r L (A i))) +
       (∑ i, c (D r L i) (D r L (B i)))) / 2
 
+/-- Each cap incidence selects its endpoint before contraction. -/
+def portValue (r : V) (c : V → V → ℝ) (L : I → List V)
+    (A B : Equiv.Perm I) (p q s t : I → Bool) : ℝ :=
+  (∑ i, line c (L i)) +
+    ((∑ i, c (tip r L p i) (tip r L q (A i))) +
+      (∑ i, c (tip r L s i) (tip r L t (B i)))) / 2
+
 private def pathPart (L : I → List V) (u v : V) : ℝ :=
   ∑ i, PathSubtour.listWeight (L i) u v
 
-private def capPart (r : V) (L : I → List V) (A B : Equiv.Perm I) (u v : V) : ℝ :=
-  ((∑ i, PathSubtour.edgeWeight (H r L i) (H r L (A i)) u v) +
-    (∑ i, PathSubtour.edgeWeight (D r L i) (D r L (B i)) u v)) / 2
+private def capPart (r : V) (L : I → List V) (A B : Equiv.Perm I)
+    (p q s t : I → Bool) (u v : V) : ℝ :=
+  ((∑ i, PathSubtour.edgeWeight (tip r L p i) (tip r L q (A i)) u v) +
+    (∑ i, PathSubtour.edgeWeight (tip r L s i) (tip r L t (B i)) u v)) / 2
 
-private def point (r : V) (L : I → List V) (A B : Equiv.Perm I) : V → V → ℝ :=
-  pathPart L + capPart r L A B
+private def point (r : V) (L : I → List V) (A B : Equiv.Perm I)
+    (p q s t : I → Bool) : V → V → ℝ :=
+  pathPart L + capPart r L A B p q s t
 
 private def component (L : I → List V) (v : V) : I :=
   if h : ∃ i, v ∈ L i then Classical.choose h else Classical.choice inferInstance
@@ -76,6 +89,14 @@ theorem D_mem (r : V) (L : I → List V) (hL : ∀ i, 2 ≤ (L i).length)
     (i : I) : D r L i ∈ L i := by
   rw [D_eq_last r L hL]
   exact List.getLast_mem _
+
+omit [Fintype V] [DecidableEq V] [Fintype I] [DecidableEq I] [Nonempty I] in
+theorem tip_mem (r : V) (L : I → List V) (hL : ∀ i, 2 ≤ (L i).length)
+    (p : I → Bool) (i : I) : tip r L p i ∈ L i := by
+  unfold tip
+  split
+  · exact D_mem r L hL i
+  · exact H_mem r L hL i
 
 omit [Fintype V] [DecidableEq I] in
 private theorem component_eq {L : I → List V}
@@ -118,14 +139,10 @@ private theorem H_ne_D (r : V) (L : I → List V) (hall : ∀ i, (L i).Nodup)
 omit [Fintype V] [DecidableEq V] [Fintype I] [DecidableEq I] [Nonempty I] in
 private theorem endpoints_ne (r : V) (L : I → List V)
     (hdisj : ∀ i j, i ≠ j → (L i).Disjoint (L j)) (hL : ∀ i, 2 ≤ (L i).length)
-    {i j : I} (hij : i ≠ j) (s t : Bool) :
-    (if s then H r L i else D r L i) ≠ (if t then H r L j else D r L j) := by
-  cases s <;> cases t <;> simp only [Bool.false_eq_true, ↓reduceIte, if_true] <;>
-    intro h
-  · exact hdisj _ _ hij (D_mem r L hL i) (h ▸ D_mem r L hL j)
-  · exact hdisj _ _ hij (D_mem r L hL i) (h ▸ H_mem r L hL j)
-  · exact hdisj _ _ hij (H_mem r L hL i) (h ▸ D_mem r L hL j)
-  · exact hdisj _ _ hij (H_mem r L hL i) (h ▸ H_mem r L hL j)
+    {i j : I} (hij : i ≠ j) (s t : I → Bool) :
+    tip r L s i ≠ tip r L t j := by
+  intro h
+  exact hdisj _ _ hij (tip_mem r L hL s i) (h ▸ tip_mem r L hL t j)
 
 private theorem edgeWeight_row {u v x : V} (huv : u ≠ v) :
     ∑ y, PathSubtour.edgeWeight u v x y =
@@ -227,28 +244,29 @@ private theorem objective_sum (c : V → V → ℝ) (x : I → V → V → ℝ) 
 omit [DecidableEq I] [Nonempty I] in
 private theorem objective_capPart {c : V → V → ℝ} (hc : ∀ a b, c a b = c b a)
     (r : V) (L : I → List V) (A B : Equiv.Perm I)
+    (p q s t : I → Bool)
     (hA : ∀ i, A i ≠ i) (hB : ∀ i, B i ≠ i)
     (hdisj : ∀ i j, i ≠ j → (L i).Disjoint (L j))
     (hL : ∀ i, 2 ≤ (L i).length) :
-    objective c (capPart r L A B) =
-      ((∑ i, c (H r L i) (H r L (A i))) +
-        (∑ i, c (D r L i) (D r L (B i)))) / 2 := by
+    objective c (capPart r L A B p q s t) =
+      ((∑ i, c (tip r L p i) (tip r L q (A i))) +
+        (∑ i, c (tip r L s i) (tip r L t (B i)))) / 2 := by
   let xH : I → V → V → ℝ := fun i =>
-    PathSubtour.edgeWeight (H r L i) (H r L (A i))
+    PathSubtour.edgeWeight (tip r L p i) (tip r L q (A i))
   let xD : I → V → V → ℝ := fun i =>
-    PathSubtour.edgeWeight (D r L i) (D r L (B i))
-  have hform : capPart r L A B = fun u v => (1 / 2 : ℝ) *
+    PathSubtour.edgeWeight (tip r L s i) (tip r L t (B i))
+  have hform : capPart r L A B p q s t = fun u v => (1 / 2 : ℝ) *
       ((fun a b => ∑ i, xH i a b) + (fun a b => ∑ i, xD i a b)) u v := by
     funext u v
     simp [capPart, xH, xD, Pi.add_apply]
     ring
   rw [hform, objective_smul, objective_add, objective_sum, objective_sum]
-  have hH : (∑ i, objective c (xH i)) = ∑ i, c (H r L i) (H r L (A i)) :=
+  have hH : (∑ i, objective c (xH i)) = ∑ i, c (tip r L p i) (tip r L q (A i)) :=
     Finset.sum_congr rfl fun i _ =>
-      objective_edgeWeight hc (Ne.symm (endpoints_ne r L hdisj hL (hA i) true true))
-  have hD : (∑ i, objective c (xD i)) = ∑ i, c (D r L i) (D r L (B i)) :=
+      objective_edgeWeight hc (endpoints_ne r L hdisj hL (Ne.symm (hA i)) p q)
+  have hD : (∑ i, objective c (xD i)) = ∑ i, c (tip r L s i) (tip r L t (B i)) :=
     Finset.sum_congr rfl fun i _ =>
-      objective_edgeWeight hc (Ne.symm (endpoints_ne r L hdisj hL (hB i) false false))
+      objective_edgeWeight hc (endpoints_ne r L hdisj hL (Ne.symm (hB i)) s t)
   rw [hH, hD]
   ring
 
@@ -344,59 +362,41 @@ private theorem endpoint_sum (r : V) (L : I → List V)
 
 omit [DecidableEq I] in
 private theorem capPart_row (r u : V) (L : I → List V) (A B : Equiv.Perm I)
+    (p q s t : I → Bool)
+    (hbal : ∀ (i : I) (g : Bool → ℝ),
+      g (p i) + g (q i) + g (s i) + g (t i) = 2 * (g false + g true))
     (hA : ∀ i, A i ≠ i) (hB : ∀ i, B i ≠ i)
     (hdisj : ∀ i j, i ≠ j → (L i).Disjoint (L j))
     (hL : ∀ i, 2 ≤ (L i).length) :
-    ∑ v, capPart r L A B u v =
+    ∑ v, capPart r L A B p q s t u v =
       (if u = H r L (component L u) then 1 else 0) +
         (if u = D r L (component L u) then 1 else 0) := by
-  have hrowH (i : I) : ∑ v, PathSubtour.edgeWeight
-      (H r L i) (H r L (A i)) u v =
-      (if u = H r L i then 1 else 0) + (if u = H r L (A i) then 1 else 0) := by
-    have hne : H r L i ≠ H r L (A i) :=
-      Ne.symm (endpoints_ne r L hdisj hL (hA i) true true)
-    rw [edgeWeight_row hne]
-    by_cases hi : u = H r L i
-    · by_cases hj : u = H r L (A i)
-      · exact (hne (hi.symm.trans hj)).elim
-      · simp [hi, hj, hne]
-    · by_cases hj : u = H r L (A i) <;> simp [hi, hj, Ne.symm hne]
-  have hrowD (i : I) : ∑ v, PathSubtour.edgeWeight
-      (D r L i) (D r L (B i)) u v =
-      (if u = D r L i then 1 else 0) + (if u = D r L (B i) then 1 else 0) := by
-    have hne : D r L i ≠ D r L (B i) :=
-      Ne.symm (endpoints_ne r L hdisj hL (hB i) false false)
-    rw [edgeWeight_row hne]
-    by_cases hi : u = D r L i
-    · by_cases hj : u = D r L (B i)
-      · exact (hne (hi.symm.trans hj)).elim
-      · simp [hi, hj, hne]
-    · by_cases hj : u = D r L (B i) <;> simp [hi, hj, Ne.symm hne]
-  have hAH : (∑ i, if u = H r L (A i) then (1 : ℝ) else 0) =
-      ∑ i, if u = H r L i then 1 else 0 := by
-    simpa using Equiv.sum_comp A (fun i => if u = H r L i then (1 : ℝ) else 0)
-  have hBD : (∑ i, if u = D r L (B i) then (1 : ℝ) else 0) =
-      ∑ i, if u = D r L i then 1 else 0 := by
-    simpa using Equiv.sum_comp B (fun i => if u = D r L i then (1 : ℝ) else 0)
+  let w := fun a : V => if u = a then (1 : ℝ) else 0
+  have row {a b : V} (hab : a ≠ b) :
+      ∑ v, PathSubtour.edgeWeight a b u v = w a + w b := by
+    rw [edgeWeight_row hab]
+    unfold w
+    split_ifs with ha hb
+    · exact (hab (ha.symm.trans hb)).elim
+    all_goals ring
+  have side (K : Equiv.Perm I) (hK : ∀ i, K i ≠ i) (x y : I → Bool) :
+      (∑ v, ∑ i, PathSubtour.edgeWeight (tip r L x i) (tip r L y (K i)) u v) =
+      (∑ i, w (tip r L x i)) + (∑ i, w (tip r L y i)) := by
+    rw [sum_comm]
+    have he (i : I) := row (endpoints_ne r L hdisj hL (Ne.symm (hK i)) x y)
+    simp_rw [he, sum_add_distrib]
+    rw [Equiv.sum_comp K (fun i => w (tip r L y i))]
+  have hsum := sum_congr (s₁ := (univ : Finset I)) rfl
+    (fun i _ => hbal i (fun b => w (if b then D r L i else H r L i)))
+  simp only [Bool.false_eq_true, if_false, if_true, sum_add_distrib, ← mul_sum] at hsum
+  have hH : (∑ i, w (H r L i)) = w (H r L (component L u)) := endpoint_sum r L hdisj hL u true
+  have hD : (∑ i, w (D r L i)) = w (D r L (component L u)) := endpoint_sum r L hdisj hL u false
   unfold capPart
-  rw [← Finset.sum_div, Finset.sum_add_distrib]
-  have hcommH : (∑ v, ∑ i, PathSubtour.edgeWeight
-      (H r L i) (H r L (A i)) u v) =
-      ∑ i, ∑ v, PathSubtour.edgeWeight (H r L i) (H r L (A i)) u v :=
-    Finset.sum_comm
-  have hcommD : (∑ v, ∑ i, PathSubtour.edgeWeight
-      (D r L i) (D r L (B i)) u v) =
-      ∑ i, ∑ v, PathSubtour.edgeWeight (D r L i) (D r L (B i)) u v :=
-    Finset.sum_comm
-  rw [hcommH, hcommD]
-  simp_rw [hrowH, hrowD, Finset.sum_add_distrib]
-  rw [hAH, hBD]
-  have hsumH := endpoint_sum r L hdisj hL u true
-  have hsumD := endpoint_sum r L hdisj hL u false
-  simp only [if_true] at hsumH
-  simp only [Bool.false_eq_true, if_false] at hsumD
-  rw [hsumH, hsumD]
-  ring
+  rw [← sum_div, sum_add_distrib, side A hA p q, side B hB s t]
+  rw [hH, hD] at hsum
+  change _ = w (H r L (component L u)) + w (D r L (component L u))
+  unfold tip
+  linarith only [hsum]
 
 omit [Fintype V] in
 private theorem edgeWeight_nonneg (a b u v : V) :
@@ -428,7 +428,8 @@ private theorem pathPart_diag (L : I → List V) (hall : ∀ i, (L i).Nodup) (u 
 
 omit [Fintype V] [DecidableEq I] [Nonempty I] in
 private theorem capPart_nonneg (r : V) (L : I → List V) (A B : Equiv.Perm I)
-    (u v : V) : 0 ≤ capPart r L A B u v := by
+    (p q s t : I → Bool)
+    (u v : V) : 0 ≤ capPart r L A B p q s t u v := by
   unfold capPart
   exact div_nonneg (add_nonneg
     (Finset.sum_nonneg fun i _ => edgeWeight_nonneg _ _ _ _)
@@ -436,74 +437,85 @@ private theorem capPart_nonneg (r : V) (L : I → List V) (A B : Equiv.Perm I)
 
 omit [Fintype V] [DecidableEq I] [Nonempty I] in
 private theorem capPart_symm (r : V) (L : I → List V) (A B : Equiv.Perm I)
-    (u v : V) : capPart r L A B u v = capPart r L A B v u := by
+    (p q s t : I → Bool)
+    (u v : V) : capPart r L A B p q s t u v = capPart r L A B p q s t v u := by
   unfold capPart
   simp only [edgeWeight_symm]
 
 omit [Fintype V] [DecidableEq I] [Nonempty I] in
 private theorem capPart_diag (r : V) (L : I → List V) (A B : Equiv.Perm I)
+    (p q s t : I → Bool)
     (hA : ∀ i, A i ≠ i) (hB : ∀ i, B i ≠ i)
     (hdisj : ∀ i j, i ≠ j → (L i).Disjoint (L j))
-    (hL : ∀ i, 2 ≤ (L i).length) (u : V) : capPart r L A B u u = 0 := by
+    (hL : ∀ i, 2 ≤ (L i).length) (u : V) : capPart r L A B p q s t u u = 0 := by
   have edge_diag {a b : V} (hab : a ≠ b) : PathSubtour.edgeWeight a b u u = 0 := by
     unfold PathSubtour.edgeWeight
     rw [if_neg]
     rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) <;> exact hab rfl
   unfold capPart
-  have hH : (∑ i, PathSubtour.edgeWeight (H r L i) (H r L (A i)) u u) = 0 :=
+  have hH : (∑ i, PathSubtour.edgeWeight (tip r L p i) (tip r L q (A i)) u u) = 0 :=
     Finset.sum_eq_zero fun i _ => edge_diag
-      (Ne.symm (endpoints_ne r L hdisj hL (hA i) true true))
-  have hD : (∑ i, PathSubtour.edgeWeight (D r L i) (D r L (B i)) u u) = 0 :=
+      (endpoints_ne r L hdisj hL (Ne.symm (hA i)) p q)
+  have hD : (∑ i, PathSubtour.edgeWeight (tip r L s i) (tip r L t (B i)) u u) = 0 :=
     Finset.sum_eq_zero fun i _ => edge_diag
-      (Ne.symm (endpoints_ne r L hdisj hL (hB i) false false))
+      (endpoints_ne r L hdisj hL (Ne.symm (hB i)) s t)
   rw [hH, hD]
   norm_num
 
 omit [Fintype V] [DecidableEq I] [Nonempty I] in
-private theorem point_nonneg (r : V) (L : I → List V) (A B : Equiv.Perm I) (u v : V) :
-    0 ≤ point r L A B u v :=
-  add_nonneg (pathPart_nonneg L u v) (capPart_nonneg r L A B u v)
+private theorem point_nonneg (r : V) (L : I → List V) (A B : Equiv.Perm I)
+    (p q s t : I → Bool) (u v : V) :
+    0 ≤ point r L A B p q s t u v :=
+  add_nonneg (pathPart_nonneg L u v) (capPart_nonneg r L A B p q s t u v)
 
 omit [Fintype V] [DecidableEq I] [Nonempty I] in
-private theorem point_symm (r : V) (L : I → List V) (A B : Equiv.Perm I) (u v : V) :
-    point r L A B u v = point r L A B v u := by
-  simp only [point, Pi.add_apply, pathPart_symm L u v, capPart_symm r L A B u v]
+private theorem point_symm (r : V) (L : I → List V) (A B : Equiv.Perm I)
+    (p q s t : I → Bool) (u v : V) :
+    point r L A B p q s t u v = point r L A B p q s t v u := by
+  simp only [point, Pi.add_apply, pathPart_symm L u v, capPart_symm r L A B p q s t u v]
 
 omit [Fintype V] [DecidableEq I] [Nonempty I] in
 private theorem point_diag (r : V) (L : I → List V) (A B : Equiv.Perm I)
+    (p q s t : I → Bool)
     (hall : ∀ i, (L i).Nodup) (hA : ∀ i, A i ≠ i) (hB : ∀ i, B i ≠ i)
     (hdisj : ∀ i j, i ≠ j → (L i).Disjoint (L j))
-    (hL : ∀ i, 2 ≤ (L i).length) (u : V) : point r L A B u u = 0 := by
-  simp [point, pathPart_diag L hall u, capPart_diag r L A B hA hB hdisj hL u]
+    (hL : ∀ i, 2 ≤ (L i).length) (u : V) : point r L A B p q s t u u = 0 := by
+  simp [point, pathPart_diag L hall u, capPart_diag r L A B p q s t hA hB hdisj hL u]
 
 omit [DecidableEq I] in
 private theorem point_row (r u : V) (L : I → List V) (A B : Equiv.Perm I)
+    (p q s t : I → Bool)
+    (hbal : ∀ (i : I) (g : Bool → ℝ),
+      g (p i) + g (q i) + g (s i) + g (t i) = 2 * (g false + g true))
     (hall : ∀ i, (L i).Nodup) (hdisj : ∀ i j, i ≠ j → (L i).Disjoint (L j))
     (hcover : ∀ v, ∃ i, v ∈ L i) (hL : ∀ i, 2 ≤ (L i).length)
     (hA : ∀ i, A i ≠ i) (hB : ∀ i, B i ≠ i) :
-    ∑ v, point r L A B u v = 2 := by
+    ∑ v, point r L A B p q s t u v = 2 := by
   simp only [point, Pi.add_apply, Finset.sum_add_distrib]
-  rw [pathPart_row r u L hall hdisj hcover hL, capPart_row r u L A B hA hB hdisj hL]
+  rw [pathPart_row r u L hall hdisj hcover hL, capPart_row r u L A B p q s t hbal hA hB hdisj hL]
   ring
 
 omit [DecidableEq I] in
 private theorem point_degree (r u : V) (L : I → List V) (A B : Equiv.Perm I)
+    (p q s t : I → Bool)
+    (hbal : ∀ (i : I) (g : Bool → ℝ),
+      g (p i) + g (q i) + g (s i) + g (t i) = 2 * (g false + g true))
     (hall : ∀ i, (L i).Nodup) (hdisj : ∀ i j, i ≠ j → (L i).Disjoint (L j))
     (hcover : ∀ v, ∃ i, v ∈ L i) (hL : ∀ i, 2 ≤ (L i).length)
     (hA : ∀ i, A i ≠ i) (hB : ∀ i, B i ≠ i) :
-    degree (point r L A B) u = 2 := by
+    degree (point r L A B p q s t) u = 2 := by
   simp only [degree, cutWeight, crossWeight, Finset.sum_singleton]
   calc
-    ∑ v ∈ {u}ᶜ, point r L A B u v =
-        ∑ v ∈ Finset.univ.erase u, point r L A B u v := by
+    ∑ v ∈ {u}ᶜ, point r L A B p q s t u v =
+        ∑ v ∈ Finset.univ.erase u, point r L A B p q s t u v := by
       apply Finset.sum_congr
       · ext v
         simp [eq_comm]
       · simp
-    _ = ∑ v, point r L A B u v := by
-      rw [← Finset.add_sum_erase Finset.univ (fun v => point r L A B u v)
-        (Finset.mem_univ u), point_diag r L A B hall hA hB hdisj hL u, zero_add]
-    _ = 2 := point_row r u L A B hall hdisj hcover hL hA hB
+    _ = ∑ v, point r L A B p q s t u v := by
+      rw [← Finset.add_sum_erase Finset.univ (fun v => point r L A B p q s t u v)
+        (Finset.mem_univ u), point_diag r L A B p q s t hall hA hB hdisj hL u, zero_add]
+    _ = 2 := point_row r u L A B p q s t hbal hall hdisj hcover hL hA hB
 
 omit [Fintype V] [DecidableEq I] [Nonempty I] in
 private theorem pathPart_chain (L : I → List V) (hall : ∀ i, (L i).Nodup) (i : I) :
@@ -515,14 +527,18 @@ private theorem pathPart_chain (L : I → List V) (hall : ∀ i, (L i).Nodup) (i
 
 omit [Fintype V] [DecidableEq I] [Nonempty I] in
 private theorem capPart_support (r : V) (L : I → List V) (A B : Equiv.Perm I)
-    {u v : V} (huv : capPart r L A B u v ≠ 0) :
+    (p q s t : I → Bool)
+    {u v : V} (huv : capPart r L A B p q s t u v ≠ 0) :
     PathSubtour.IsEndpoint (H r L) (D r L) u := by
   by_contra hu
   simp only [PathSubtour.IsEndpoint, not_exists, not_or] at hu
   have hH : ∀ i, u ≠ H r L i := fun i h => (hu i).1 h
   have hD : ∀ i, u ≠ D r L i := fun i h => (hu i).2 h
   apply huv
-  simp [capPart, PathSubtour.edgeWeight, hH, hD]
+  have miss (z : I → Bool) (i : I) : u ≠ tip r L z i := by
+    unfold tip
+    split <;> [exact hD i; exact hH i]
+  simp [capPart, PathSubtour.edgeWeight, miss]
 
 omit [Fintype V] [DecidableEq V] [DecidableEq I] [Nonempty I] in
 private theorem transition_two (A : Equiv.Perm I) (g : I → Bool)
@@ -569,6 +585,7 @@ private theorem cut_smul (t : ℝ) (x : V → V → ℝ) (f : V → Bool) :
 omit [DecidableEq I] in
 private theorem capPart_component_cut (r : V) (L : I → List V)
     (A B : Equiv.Perm I)
+    (p q s t : I → Bool)
     (hdisj : ∀ i j, i ≠ j → (L i).Disjoint (L j))
     (hL : ∀ i, 2 ≤ (L i).length)
     (hcycleA : ∀ g : I → Bool, PathSubtour.Nonconstant g →
@@ -576,37 +593,38 @@ private theorem capPart_component_cut (r : V) (L : I → List V)
     (hcycleB : ∀ g : I → Bool, PathSubtour.Nonconstant g →
       ∃ i, g i = true ∧ g (B i) = false)
     (g : I → Bool) (hg : PathSubtour.Nonconstant g) :
-    2 ≤ PathSubtour.cut (capPart r L A B) (g ∘ component L) := by
-  have hcH (i : I) : component L (H r L i) = i :=
-    component_eq hdisj (H_mem r L hL i)
-  have hcD (i : I) : component L (D r L i) = i :=
-    component_eq hdisj (D_mem r L hL i)
-  have hform : capPart r L A B = fun u v => (1 / 2 : ℝ) *
-      ((∑ i, PathSubtour.edgeWeight (H r L i) (H r L (A i)) u v) +
-        ∑ i, PathSubtour.edgeWeight (D r L i) (D r L (B i)) u v) := by
+    2 ≤ PathSubtour.cut (capPart r L A B p q s t) (g ∘ component L) := by
+  have htip (z : I → Bool) (i : I) : component L (tip r L z i) = i :=
+    component_eq hdisj (tip_mem r L hL z i)
+  have hform : capPart r L A B p q s t = fun u v => (1 / 2 : ℝ) *
+      ((∑ i, PathSubtour.edgeWeight (tip r L p i) (tip r L q (A i)) u v) +
+        ∑ i, PathSubtour.edgeWeight (tip r L s i) (tip r L t (B i)) u v) := by
     funext u v
     simp [capPart]
     ring
   rw [hform, cut_smul]
   have hadd : (fun u v =>
-      (∑ i, PathSubtour.edgeWeight (H r L i) (H r L (A i)) u v) +
-        ∑ i, PathSubtour.edgeWeight (D r L i) (D r L (B i)) u v) =
-      (fun u v => ∑ i, PathSubtour.edgeWeight (H r L i) (H r L (A i)) u v) +
-        (fun u v => ∑ i, PathSubtour.edgeWeight (D r L i) (D r L (B i)) u v) := by
+      (∑ i, PathSubtour.edgeWeight (tip r L p i) (tip r L q (A i)) u v) +
+        ∑ i, PathSubtour.edgeWeight (tip r L s i) (tip r L t (B i)) u v) =
+      (fun u v => ∑ i, PathSubtour.edgeWeight (tip r L p i) (tip r L q (A i)) u v) +
+        (fun u v => ∑ i, PathSubtour.edgeWeight (tip r L s i) (tip r L t (B i)) u v) := by
     rfl
   rw [hadd, PathSubtour.cut_add, PathSubtour.cut_sum, PathSubtour.cut_sum]
-  simp only [PathSubtour.cut_edgeWeight, Function.comp_apply, hcH, hcD]
+  simp only [PathSubtour.cut_edgeWeight, Function.comp_apply, htip]
   have hAt := transition_two A g (hcycleA g hg)
   have hBt := transition_two B g (hcycleB g hg)
   linarith
 
-/-- Two arbitrary cycles on the first and last vertices give a subtour point. -/
-theorem exists_cycle_point (r : V) (L : I → List V)
+/-- Two cycles on the labels give a subtour point if each endpoint has two incidences. -/
+theorem exists_port_point (r : V) (L : I → List V)
     (hall : ∀ i, (L i).Nodup)
     (hdisj : ∀ i j, i ≠ j → (L i).Disjoint (L j))
     (hcover : ∀ v, ∃ i, v ∈ L i)
     (hL : ∀ i, 2 ≤ (L i).length)
     (A B : Equiv.Perm I)
+    (p q s t : I → Bool)
+    (hbal : ∀ (i : I) (g : Bool → ℝ),
+      g (p i) + g (q i) + g (s i) + g (t i) = 2 * (g false + g true))
     (hA : ∀ i, A i ≠ i) (hB : ∀ i, B i ≠ i)
     (hcycleA : ∀ g : I → Bool, PathSubtour.Nonconstant g →
       ∃ i, g i = true ∧ g (A i) = false)
@@ -614,19 +632,19 @@ theorem exists_cycle_point (r : V) (L : I → List V)
       ∃ i, g i = true ∧ g (B i) = false) :
     ∃ x : V → V → ℝ, SubtourFeasible x ∧
       ∀ c : V → V → ℝ, (∀ a b, c a b = c b a) →
-        objective c x = cycleValue r c L A B := by
-  let x := point r L A B
-  have hx_symm : ∀ u v, x u v = x v u := point_symm r L A B
-  have hx_diag : ∀ u, x u u = 0 := point_diag r L A B hall hA hB hdisj hL
-  have hx_nonneg : ∀ u v, 0 ≤ x u v := point_nonneg r L A B
+        objective c x = portValue r c L A B p q s t := by
+  let x := point r L A B p q s t
+  have hx_symm : ∀ u v, x u v = x v u := point_symm r L A B p q s t
+  have hx_diag : ∀ u, x u u = 0 := point_diag r L A B p q s t hall hA hB hdisj hL
+  have hx_nonneg : ∀ u v, 0 ≤ x u v := point_nonneg r L A B p q s t
   have hx_degree : ∀ u, degree x u = 2 := fun u =>
-    point_degree r u L A B hall hdisj hcover hL hA hB
-  have hcap_H (i : I) : ∑ v, capPart r L A B (H r L i) v = 1 := by
-    rw [capPart_row r (H r L i) L A B hA hB hdisj hL,
+    point_degree r u L A B p q s t hbal hall hdisj hcover hL hA hB
+  have hcap_H (i : I) : ∑ v, capPart r L A B p q s t (H r L i) v = 1 := by
+    rw [capPart_row r (H r L i) L A B p q s t hbal hA hB hdisj hL,
       component_eq hdisj (H_mem r L hL i)]
     simp [H_ne_D r L hall hL i]
-  have hcap_D (i : I) : ∑ v, capPart r L A B (D r L i) v = 1 := by
-    rw [capPart_row r (D r L i) L A B hA hB hdisj hL,
+  have hcap_D (i : I) : ∑ v, capPart r L A B p q s t (D r L i) v = 1 := by
+    rw [capPart_row r (D r L i) L A B p q s t hbal hA hB hdisj hL,
       component_eq hdisj (D_mem r L hL i)]
     simp [H_ne_D r L hall hL i, Ne.symm (H_ne_D r L hall hL i)]
   let i : I := Classical.choice inferInstance
@@ -648,15 +666,15 @@ theorem exists_cycle_point (r : V) (L : I → List V)
       (mem_iff_component hdisj hcover) (pathPart_chain L hall) f
     exact PathSubtour.two_le_cut_add_of_two_le_card
       hcompH hcompD
-      (capPart_nonneg r L A B) (capPart_symm r L A B)
-      (fun u v huv => capPart_support r L A B huv)
+      (capPart_nonneg r L A B p q s t) (capPart_symm r L A B p q s t)
+      (fun u v huv => capPart_support r L A B p q s t huv)
       (fun u hu => by
         rcases hu with ⟨j, huH | huD⟩
         · subst u
           exact le_of_eq (hcap_H j)
         · subst u
           exact le_of_eq (hcap_D j))
-      (capPart_component_cut r L A B hdisj hL hcycleA hcycleB)
+      (capPart_component_cut r L A B p q s t hdisj hL hcycleA hcycleB)
       hcard hcharge hf
   have hx_subtour : ∀ S : Finset V, S.Nonempty → S ≠ Finset.univ →
       2 ≤ cutWeight x S := by
@@ -685,11 +703,30 @@ theorem exists_cycle_point (r : V) (L : I → List V)
     rwa [heq] at hcut
   refine ⟨x, ⟨hx_symm, hx_diag, hx_nonneg, hx_degree, hx_subtour⟩, ?_⟩
   intro c hc
-  change objective c (point r L A B) = cycleValue r c L A B
-  rw [show point r L A B = pathPart L + capPart r L A B from rfl,
+  change objective c (point r L A B p q s t) = portValue r c L A B p q s t
+  rw [show point r L A B p q s t = pathPart L + capPart r L A B p q s t from rfl,
     objective_add, objective_pathPart hc L hall,
-    objective_capPart hc r L A B hA hB hdisj hL]
+    objective_capPart hc r L A B p q s t hA hB hdisj hL]
   rfl
+
+/-- Two arbitrary cycles on the first and last vertices give a subtour point. -/
+theorem exists_cycle_point (r : V) (L : I → List V)
+    (hall : ∀ i, (L i).Nodup)
+    (hdisj : ∀ i j, i ≠ j → (L i).Disjoint (L j))
+    (hcover : ∀ v, ∃ i, v ∈ L i)
+    (hL : ∀ i, 2 ≤ (L i).length)
+    (A B : Equiv.Perm I)
+    (hA : ∀ i, A i ≠ i) (hB : ∀ i, B i ≠ i)
+    (hcycleA : ∀ g : I → Bool, PathSubtour.Nonconstant g →
+      ∃ i, g i = true ∧ g (A i) = false)
+    (hcycleB : ∀ g : I → Bool, PathSubtour.Nonconstant g →
+      ∃ i, g i = true ∧ g (B i) = false) :
+    ∃ x : V → V → ℝ, SubtourFeasible x ∧
+      ∀ c : V → V → ℝ, (∀ a b, c a b = c b a) →
+        objective c x = cycleValue r c L A B := by
+  exact exists_port_point r L hall hdisj hcover hL A B
+    (fun _ => false) (fun _ => false) (fun _ => true) (fun _ => true)
+    (by intros; ring) hA hB hcycleA hcycleB
 
 omit [Fintype V] [DecidableEq V] in
 theorem three_rail_nodup {L : Fin 3 → List V}
@@ -765,6 +802,7 @@ theorem exists_point (r : V) (L : Fin 3 → List V)
     (three_cover hcover) hL A A hA hA hcycle hcycle
   exact ⟨x, hx, fun c hc => (hobj c hc).trans (triangle_value r c hc L)⟩
 
+#print axioms RailMixture.exists_port_point
 #print axioms RailMixture.exists_cycle_point
 #print axioms RailMixture.exists_point
 
