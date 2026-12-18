@@ -2,6 +2,7 @@ import CubicDarts
 import CubicCuts
 import CubicMatching
 import SixTours
+import RailOdd
 
 /-!
 # The tour count for an expansion of a simple bridgeless cubic graph
@@ -31,7 +32,8 @@ theorem cubic_tours (hg : G.IsRegularOfDegree 3) (hc : G.Connected)
       (∀ p, p.1 ≠ (R p).1) ∧ (∀ p, R (R (R p)) = p) ∧
       (∀ p q, Same R p q ↔ (d p).fst = (d q).fst) ∧
       ∀ n : ℕ, 2 ≤ n → ∃ (r : City ↥G.edgeSet n) (x : City ↥G.edgeSet n → City ↥G.edgeSet n → ℝ),
-        SubtourFeasible x ∧ Value r R x ∧
+        x ∈ Set.extremePoints ℝ {y | SubtourFeasible y} ∧
+        (∀ a b, x a b = 0 ∨ x a b = 1 / 2 ∨ x a b = 1) ∧ Value r R x ∧
         (∀ k : ℕ, 0 < k → (8 * Fintype.card ↥G.edgeSet + 2) * k + 3 ≤ n →
           (EqualTours r x k ↔ PerfectCover G k)) ∧
         (64 * Fintype.card ↥G.edgeSet + 18 ≤ n →
@@ -49,7 +51,10 @@ theorem cubic_tours (hg : G.IsRegularOfDegree 3) (hc : G.Connected)
   intro n hn
   let r : City ↥G.edgeSet n := (i, 0)
   obtain ⟨x, hx, hv⟩ := uniform_rail_point hn r R hR h4
-  exact ⟨r, x, hx, hv,
+  have ho (p) : ∃ m : ℕ, Odd m ∧ (R ^ m) p = p := by
+    exact ⟨3, by decide, htri p⟩
+  obtain ⟨hext, hhalf⟩ := rail_extreme hn ho hx hv
+  exact ⟨r, x, hext, hhalf, hv,
     fun k hk hl => (equal_tours_iff hR h4 htri hs hv hk hl).trans (hm k),
     fun hl => ⟨(five_tours_iff hR h4 htri hs hv hl).trans (hm 1),
       (six_tours_iff hR h4 htri hs hv hl).trans (hm 2)⟩⟩

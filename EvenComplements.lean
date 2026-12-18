@@ -187,6 +187,35 @@ private theorem sameEnds_cost {V : Type} {a b : V × V}
   · rfl
   · simpa using hc b.2 b.1
 
+/-- Each edge record occurs in two complements. -/
+theorem sum_complements {E M : Type} [Fintype E] [AddCommMonoid M]
+    (color : E → Fin 3) (w : E → M) :
+    (∑ i, ∑ e : Complement color i, w e.1) = 2 • ∑ e, w e := by
+  have hs (i : Fin 3) : (∑ e : Complement color i, w e.1) =
+      ∑ e ∈ univ.filter (fun e => color e ≠ i), w e := by
+    exact (sum_subtype _ (fun _ => by simp) _).symm
+  simp_rw [hs, sum_filter]
+  rw [sum_comm, smul_sum]
+  apply sum_congr rfl
+  intro e _
+  generalize color e = k
+  fin_cases k <;> simp [Fin.sum_univ_succ, two_nsmul]
+
+/-- Symmetric costs give the same total on the edge records and the table. -/
+theorem record_cost_identity {V E : Type} [Fintype V] [DecidableEq V] [Fintype E]
+    (ends : E → V × V) (x : V → V → ℝ)
+    (hdouble : ∀ a b, ∑ e, edgeInd (ends e).1 (ends e).2 a b = 2 * x a b)
+    (c : V → V → ℝ) (hc : ∀ u v, c u v = c v u) :
+    (∑ e, c (ends e).1 (ends e).2) = 2 * objective c x := by
+  calc
+    _ = ∑ e, objective (edgeInd (ends e).1 (ends e).2) c := by
+      simp_rw [CutObjectives.objective_edge_value hc]
+    _ = objective (fun a b => ∑ e, edgeInd (ends e).1 (ends e).2 a b) c :=
+      by rw [CutObjectives.objective_sum]
+    _ = 2 * objective c x := by
+      simp_rw [hdouble]
+      rw [CutObjectives.objective_mul, CutObjectives.objective_comm]
+
 /-- Connected even complements give one fixed tour-hull point with ratio `4/3`.
 
 The `Spanning` hypotheses give even degrees and connected complements.
@@ -236,48 +265,9 @@ theorem even_complements {V E : Type} [Fintype V] [DecidableEq V]
       objective c (z i) ≤ ∑ e : Complement color i, c (ends e.1).1 (ends e.1).2 := by
     rw [hvalue i c hc]
     exact hcost i c hc htriangle
-  have hcomplements :
-      (∑ i : Fin 3, ∑ e : Complement color i, c (ends e.1).1 (ends e.1).2) =
-        2 * ∑ e : E, c (ends e).1 (ends e).2 := by
-    have hsub (i : Fin 3) :
-        (∑ e : Complement color i, c (ends e.1).1 (ends e.1).2) =
-          ∑ e ∈ univ.filter (fun e ↦ color e ≠ i), c (ends e).1 (ends e).2 := by
-      symm
-      exact Finset.sum_subtype _ (fun _ ↦ by simp) _
-    simp_rw [hsub]
-    simp_rw [sum_filter]
-    rw [sum_comm]
-    rw [Finset.mul_sum]
-    apply sum_congr rfl
-    intro e _
-    have hval : (color e).val = 0 ∨ (color e).val = 1 ∨ (color e).val = 2 := by omega
-    rcases hval with h | h | h
-    · have heq : color e = 0 := Fin.ext h
-      simp [heq, Fin.sum_univ_succ, two_mul]
-    · have heq : color e = 1 := Fin.ext h
-      simp [heq, Fin.sum_univ_succ, two_mul]
-    · have heq : color e = 2 := Fin.ext h
-      simp [heq, Fin.sum_univ_succ, two_mul]
-  have hedgeCost :
-      (∑ e : E, c (ends e).1 (ends e).2) = 2 * objective c x := by
-    calc
-      (∑ e : E, c (ends e).1 (ends e).2) =
-          ∑ e : E, objective c (edgeInd (ends e).1 (ends e).2) := by
-        apply sum_congr rfl
-        intro e _
-        rw [FractionalCuts.objective_edgeInd hc]
-      _ = ∑ e : E, objective (edgeInd (ends e).1 (ends e).2) c := by
-        apply sum_congr rfl
-        intro e _
-        rw [CutObjectives.objective_comm]
-      _ = objective (fun a b ↦ ∑ e : E, edgeInd (ends e).1 (ends e).2 a b) c := by
-        rw [CutObjectives.objective_sum]
-      _ = objective (fun a b ↦ 2 * x a b) c := by
-        congr 1
-        funext a b
-        exact hdouble a b
-      _ = 2 * objective x c := CutObjectives.objective_mul c x 2
-      _ = 2 * objective c x := by rw [CutObjectives.objective_comm]
+  have hcomplements := sum_complements color (fun e => c (ends e).1 (ends e).2)
+  rw [two_nsmul, ← two_mul] at hcomplements
+  have hedgeCost := record_cost_identity ends x hdouble c hc
   have havg : objective c avg = (1 / 3 : ℝ) * ∑ i : Fin 3, objective c (z i) := by
     rw [CutObjectives.objective_comm]
     change objective (fun u v ↦ ∑ i : Fin 3, (1 / 3 : ℝ) * z i u v) c = _

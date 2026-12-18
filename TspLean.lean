@@ -23,6 +23,9 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import RailOdd
+import PetersenComplements
+import PetersenCounts
 import JoinMass
 import JoinCuts
 import JoinTours

@@ -2,6 +2,7 @@ import PetersenFactors
 import PetersenRotor
 import SixTours
 import RailWalkCover
+import RailOdd
 
 /-!
 # The minimum number of fixed tours on Petersen expansions
@@ -73,9 +74,15 @@ theorem no_odd_walks {k n : ℕ} (hk : Odd k) (hn : k + 3 ≤ n)
   exact (Nat.not_even_iff_odd.mpr hk) (cover_even (cover_of_rail_cuts hn a ha hb))
 
 theorem six_necessary {n : ℕ} (hn : 978 ≤ n) (r : RailBridge.Subdivision.City Edge n) :
-    ∃ x, SubtourFeasible x ∧ Value r rotor x ∧ EqualTours r x 2 ∧ ¬ Supported r x 5 := by
+    ∃ x, x ∈ Set.extremePoints ℝ {y | SubtourFeasible y} ∧
+      (∀ a b, x a b = 0 ∨ x a b = 1 / 2 ∨ x a b = 1) ∧
+      Value r rotor x ∧ EqualTours r x 2 ∧ ¬ Supported r x 5 := by
   obtain ⟨x, hx, hv⟩ := uniform_rail_point (by omega) r rotor rotor_ne rotor_four
-  refine ⟨x, hx, hv, Cover.tours rotor_ne rotor_four rotor_three cover_two hv (by decide) (by omega), ?_⟩
+  have ho (p) : ∃ m : ℕ, Odd m ∧ (rotor ^ m) p = p := by
+    exact ⟨3, by decide, rotor_three p⟩
+  obtain ⟨hext, hhalf⟩ := rail_extreme (by omega) ho hx hv
+  refine ⟨x, hext, hhalf, hv,
+    Cover.tours rotor_ne rotor_four rotor_three cover_two hv (by decide) (by omega), ?_⟩
   intro h
   have hu : 64 * Fintype.card Edge + 18 ≤ n := by simpa [Edge] using hn
   have he := (five_tours_iff rotor_ne rotor_four rotor_three rotor_simple hv hu).mp h

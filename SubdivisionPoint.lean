@@ -62,7 +62,7 @@ private theorem line_eq_sum_get {V : Type} (c : V → V → ℝ) : ∀ K : List 
             Fin.val_succ, line, leftIndex, rightIndex]
           congr 1
 
-private theorem portCity_rails (r : City I n) (p : I × Bool) :
+theorem portCity_rails (r : City I n) (p : I × Bool) :
     portCity r (rails n) p = tip n p := by
   obtain ⟨i, b⟩ := p
   cases b with

@@ -41,6 +41,7 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   Five tours already imply a three-edge-coloring. The general cover problem remains open.
   This applies to all finite connected bridgeless simple cubic graphs.
   A [Petersen expansion](MetricBounds.md#a-test-on-the-petersen-graph) needs six fixed tours even with arbitrary weights.
+  On 75 cities, the same family gives a half-integral extreme point without three connected even complements.
 - [Gluing across a cut](MetricBounds.md#gluing-across-two-or-four-cut-crossings) preserves the two distributions on the shores.
   For four fixed crossings, three inequalities are necessary and sufficient. The integral theorem preserves the number of copies.
 - [Three paths with endpoint triangles](MetricBounds.md#a-sharp-tour-mixture-on-three-paths) give an exact tour mixture for arbitrary positive path lengths.

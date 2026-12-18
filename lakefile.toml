@@ -381,5 +381,6 @@ roots = [
   "CubicDarts", "CubicCuts", "CubicMatching", "CubicTours",
   "PetersenFactors", "PetersenRotor", "PetersenTours",
   "JoinMass", "JoinCuts", "JoinTours", "JoinPacking",
+  "RailOdd", "PetersenComplements", "PetersenCounts",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

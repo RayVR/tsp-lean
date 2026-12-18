@@ -1213,6 +1213,16 @@ Each partition of the edges into two nonempty classes must split the incident ed
 Make one triangle of weight one half at each vertex. Replace each graph edge with a rail of `L` unit edges.
 The [subtour point](SubdivisionPoint.lean) has `m(L + 1)` cities, with a different city for each rail end.
 
+These points are [half-integral extreme points](RailOdd.lean) of the subtour relaxation.
+For three or more cities, it suffices that all strictly fractional edges lie on vertex-disjoint odd cycles.
+In a strict convex combination, the two terms must agree on each edge of weight zero or one.
+The degree equations force differences on consecutive cycle edges to have opposite signs and the same magnitude.
+An odd cycle forces each difference to be zero.
+
+On a rail expansion, the edge-indicator test gives an integer for each entry of `2x`.
+A strictly fractional edge thus has value one half and must occur on a cap.
+The extreme point proof applies when all cap cycles have odd length.
+
 A [fixed mixture](FixedMetrics.lean) selects the Hamiltonian tours and their weights before the choice of a metric.
 Its expected cost must be at most four thirds of the cost of the point for all symmetric metrics.
 All edges of the complete graph are available.
@@ -1337,6 +1347,15 @@ The [tour and walk bounds](PetersenTours.lean) have these consequences.
 
 These lengths need not be minimal. The last row gives an example on 14,685 cities.
 In that example, the six tours can have equal weights.
+
+At length four, the [three-color condition](PetersenComplements.lean) also fails.
+Give each unit edge two copies and each cap edge one copy.
+Three connected even complements give three walks with four uses of each unit edge in total.
+This contradicts the first row of the table.
+
+The [edge count theorem](PetersenCounts.lean) applies to each representation of `2x` by edge copies.
+Labels and endpoint orders can be arbitrary.
+The six matchings give the bound of four thirds on the same point.
 
 ### A fixed proportion can increase the factor
 
@@ -1860,6 +1879,7 @@ Use three colors. After removal of each color, the graph must be connected with 
 [Hall's theorem](OrientHall.lean) gives a balanced orientation of each complement.
 [The mean of three tours](EvenComplements.lean) then costs at most `(4/3)(c·x)` for all symmetric metrics.
 The proof assumes that such a coloring exists.
+The [Petersen expansion](#a-test-on-the-petersen-graph) on 75 cities gives a half-integral extreme point without such a coloring.
 
 ## A sufficient condition for a tour at the subtour bound
 
