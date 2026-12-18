@@ -23,6 +23,15 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import TwoExits
+import TwoSelections
+import SquareOrder
+import SquarePhase
+import SquareFans
+import SquareCircuit
+import SquareBoundary
+import SquareObjective
+import BipartiteSquares
 import RailPairPrice
 import RailPairMass
 import RailPairBudget

@@ -1566,6 +1566,74 @@ The [mean](SquareAverage.lean) is four thirds of the subtour point.
 Shortcuts give tours without an increase in metric cost.
 The theorem applies to square points with this triangle pattern on the rail labels.
 
+### Three tours for a bipartite system of squares
+
+Start with a finite nonempty directed multigraph. Use these conditions.
+
+- Each vertex has two incoming arcs and two outgoing arcs.
+- Each nonempty proper set of vertices has two or more arcs to its complement.
+- The graph is bipartite. Each arc joins different classes.
+
+For example, on an even cycle put one arc in each direction on each edge.
+Two directed Hamiltonian cycles can use different orders on the same vertices.
+If each cycle alternates between the same two classes, the union satisfies the conditions.
+
+Use one disjoint path of positive length for each arc. Its first city is the tail and its last city is the head.
+At each vertex, connect the two outgoing tails to the two incoming heads in all four ways.
+These four edges give a square. Give the path steps weight one and the square edges weight one half.
+
+The [theorem](BipartiteSquares.lean) gives a feasible subtour point `x` and three tours, all independent of the metric.
+
+For each symmetric metric `c`, the sum of the three tour costs is at most `4(c·x)`.
+The number of squares and the path lengths have no upper bound.
+
+#### Two choices of outgoing arcs
+
+Color one outgoing arc red and the other blue at each vertex.
+The [choice theorem](TwoSelections.lean) makes each color connected after removal of the directions.
+This specializes [Edmonds' theorem on disjoint branchings](https://www.lamsade.dauphine.fr/~cornaz/Enseignement/M2_MODO/DATA/B5.PDF#page=52) with the directions reversed.
+
+Extend a red tree towards one root. For blue, keep a free exit from each nonempty set that does not contain the root.
+A [minimum obstruction](TwoExits.lean) to a red extension would have only one free exit.
+Its unreached vertices have two exits in the full graph.
+Thus one arc from an unreached vertex can enter the reached part of the obstruction.
+If that arc has an obstruction, the intersection gives a smaller one.
+
+#### The two pairings at each square
+
+Use one [Euler circuit](SquareOrder.lean) to pair outgoing arcs with their predecessors.
+These square edges give one cycle `A` on the rail labels.
+Bipartiteness gives even length to each cycle of the complementary edges `B`.
+
+The [cut proof](SquareBoundary.lean) gives four or more square edges across each nontrivial cut of the labels.
+If the cut divides a cycle of `B`, it has two or more edges of each pairing.
+If the cut has no edge of `B`, the two exits force two squares with different colors on their outgoing labels.
+Two edges of `A` cross the cut at each such square.
+The [objective](SquareObjective.lean) is independent of the Euler circuit.
+
+#### Construction of the three walks
+
+Let `P` be the set of edges in `A` at red outgoing tails.
+Select each second edge on each cycle of `B`.
+At a red outgoing tail, remove the edge of `B` if selected. If not, add it.
+The [set](SquarePhase.lean) `Q` from this rule has the same odd boundary on the labels as `P`.
+
+| Walk | Single square edges | Double square edges |
+| --- | --- | --- |
+| First | All of `A` | None |
+| Second | `P` and `Q` | Edges of `B ∖ Q` at red outgoing tails |
+| Third | `A ∖ P` and `Q` | Edges of `B ∖ Q` at blue outgoing tails |
+
+The second walk connects the red tail at each square to the two incoming heads.
+Connectivity of the red arcs gives [connectivity of all rail labels](SquareFans.lean).
+The blue arcs give the same property for the third walk.
+Use a rail one time for odd endpoint parity and two times for even parity.
+Each rail has four copies in total. Each square edge has two.
+
+The [three tours](SquareCircuit.lean) follow by Euler circuits and metric shortcuts.
+The construction also applies without bipartiteness if one Euler circuit gives even cycles in `B`.
+The proof does not give this condition in general.
+
 ### Six tours and perfect matchings
 
 Use a simple cubic graph with `m` edges. Give its three edge ends at each vertex a cyclic order `R`.
