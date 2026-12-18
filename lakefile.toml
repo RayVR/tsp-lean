@@ -340,5 +340,6 @@ roots = [
   "SupportTours",
   "BalancedExtreme",
   "SupportExtreme",
+  "StrictAlternative",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

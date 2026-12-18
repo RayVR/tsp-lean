@@ -23,6 +23,7 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import StrictAlternative
 import SupportExtreme
 import BalancedExtreme
 import SupportTours

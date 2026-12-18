@@ -415,6 +415,34 @@ Run from the project root. The test checks the SHA-256 digest of each input file
 )
 ```
 
+### One cost identifies all possible turns
+
+A positive turn must have zero slack for **each** cost that attains the bound.
+A tour on three cities with distances on a line shows why the opposite implication needs a special cost.
+The minimum factor is one. All turn weights are zero, but the middle city gives a tight triangle.
+
+[Strict complementarity](StrictAlternative.lean) gives one cost and one array with a stronger property.
+At the minimum factor, the cost has positive value on the input.
+A triangle on three distinct cities is tight for this cost if and only if its turn has positive weight in this array.
+Thus the array uses all turns that can occur in an optimum.
+Different optima can give different weights.
+
+[The proof](MetricDetours.lean) applies to free turns and to support turns.
+The support version tests only allowed triangles.
+One cost identifies all forced zero arms.
+An arm has weight zero in all feasible arrays at this factor if and only if all its allowed turns have positive slack.
+
+For the proof, put the triangle inequalities and the tour lower bounds in one finite system.
+Select a cost with positive slack on each row that can have positive slack.
+The sum of individual witnesses has this property.
+For each other row, the finite alternative gives a nonnegative dependence with positive weight on that row.
+Add these dependences. Divide by the total coefficient of the tours.
+
+At a minimum factor, add one row for the input.
+A positive coefficient on that row would give the bound at a smaller factor.
+Thus this coefficient is zero, and the cost has positive value on the input.
+At other feasible factors the support result identifies forced zeros, but the input value can be zero.
+
 ### Forced zero arms and tight cuts
 
 The [arm table](experiments/zero_arms.csv) covers all 536 representatives on six to ten cities.
@@ -428,7 +456,6 @@ The [arm test](experiments/turn_arms.py) finds one array and one cost for each m
 It checks the tour bound and all allowed triangles with integer arithmetic.
 Each positive turn has zero slack. The check also requires positive weight on each allowed turn with zero slack.
 Thus each zero turn in this array has positive slack and has weight zero in all optimal arrays.
-A single arbitrary optimal cost need not have this property.
 
 The five tour inputs have factor one. All their 80 arms have zero turn weight.
 On the other 531 inputs the two tests give the same 61 forced zeros in 16,656 positive arms.
