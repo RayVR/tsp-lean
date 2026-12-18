@@ -23,6 +23,11 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import ClusterCaps
+import ClusterOrder
+import ClusterChanges
+import ClusterTour
+import GraphSquares
 import CapReplace
 import LocalFee
 import CoveredCaps

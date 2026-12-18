@@ -367,5 +367,7 @@ roots = [
   "PartitionDensity", "PartitionCharge", "FactorCharge", "PairedCost",
   "PartitionPair", "PartitionTour",
   "CapReplace", "LocalFee", "CoveredCaps", "AlternatingCaps",
+  "ClusterCaps", "ClusterOrder", "ClusterChanges", "ClusterTour",
+  "GraphSquares",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

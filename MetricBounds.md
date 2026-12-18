@@ -1050,6 +1050,51 @@ Each cycle between two components has four or more edges.
 Each edge gives the same connection. The rule can thus connect all the components.
 The [tour theorem](AlternatingCaps.lean) gives four thirds with no limit on the number of such cycles.
 
+### One square for each edge of a connected graph
+
+Start with a finite connected graph with one or more edges.
+Put two marks on each end of each edge.
+Give the marks at each vertex a [cyclic order](ClusterOrder.lean) `R`.
+On each edge, let `P` visit its four marks in a cycle that changes ends at each step.
+
+For each mark `i`, make two rails with labels `aᵢ` and `bᵢ`.
+Use these [cap cycles](ClusterCaps.lean).
+
+- For each mark `i`, use a triangle on `aᵢ, a_{R i}, bᵢ`.
+- For each edge, use a square on its four labels `bᵢ` in the order `P`.
+
+Each label occurs two times. Use a different end of its rail each time.
+This gives eight rails, four triangles and one square for each edge.
+The triangles connect all labels of the same vertex.
+Thus the squares meet the condition for successive connections.
+
+#### The cut count
+
+Give each label a Boolean value for its shore.
+Write `a(i)` and `b(i)` for these values.
+The number of cap edges across the cut is
+
+```
+2 |{i : a(i) ≠ a(R i) or a(i) ≠ b(i)}| + |{i : b(i) ≠ b(P i)}|.
+```
+
+The [lower bound of four](ClusterChanges.lean) holds for each nonconstant cut.
+
+- A change along `R` gives two or more divided triangles.
+- If there is only one divided triangle, the two rows differ at one mark.
+  The values of `a` agree at opposite marks of the square.
+  Thus the values of `b` must change on that square. This gives two more edges.
+- If no triangle is divided, connectivity of the initial graph forces a divided square.
+  All four edges of that square cross the cut.
+
+The [construction](GraphSquares.lean) gives a subtour point and one tour mixture at four thirds for all symmetric metrics.
+The order at each vertex is independent of the rail lengths.
+
+The [two-row theorem](ClusterTour.lean) also permits longer cycles for `P`.
+Two steps of `P` must keep each mark in the same orbit of `R`.
+The orders together must connect all marks.
+Each cycle of `R` needs two or more marks. Each cycle of `P` needs three or more.
+
 ### A fixed proportion can increase the factor
 
 [The nine-city example](NineTurnData.lean) uses the fifteenth data row of the

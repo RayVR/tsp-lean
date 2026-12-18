@@ -14,6 +14,27 @@ open Finset RailMixture TSPRealTours
 
 variable {I V : Type} [Fintype I] [DecidableEq I] [Fintype V] [DecidableEq V]
 
+omit [Fintype I] in
+/-- A change of shore repeats on four distinct edges. -/
+theorem four_changes (C : Equiv.Perm I) (h2 : ∀ j, C (C j) ≠ j)
+    (g : I → Bool) (halt : ∀ j, g j = g (C (C j)))
+    (X : Finset I) (hstep : ∀ j, j ∈ X ↔ C j ∈ X)
+    (u : I) (hx : u ∈ X) (hu' : g u ≠ g (C u)) : 4 ≤ X.card := by
+  have hx₁ := (hstep u).mp hx
+  have hx₂ := (hstep (C u)).mp hx₁
+  have hx₃ := (hstep (C (C u))).mp hx₂
+  have h₁ : u ≠ C u := fun h => hu' (congrArg g h)
+  have h₂ : u ≠ C (C u) := Ne.symm (h2 u)
+  have h₃ : u ≠ C (C (C u)) := fun h => hu' ((congrArg g h).trans (halt (C u)).symm)
+  have h₄ : C u ≠ C (C u) := fun h => h₁ (C.injective h)
+  have h₅ : C u ≠ C (C (C u)) := fun h => h₂ (C.injective h)
+  have h₆ : C (C u) ≠ C (C (C u)) := fun h => h₄ (C.injective h)
+  let F : Finset I := {u, C u, C (C u), C (C (C u))}
+  have hf : F ⊆ X :=
+    insert_subset hx (insert_subset hx₁ (insert_subset hx₂ (singleton_subset_iff.mpr hx₃)))
+  have hn : F.card = 4 := by simp [F, h₁, h₂, h₃, h₄, h₅, h₆]
+  exact hn.ge.trans (card_le_card hf)
+
 theorem alternating_cover (C : Equiv.Perm (I × Bool))
     (h4 : ∀ g : I → Bool, PathSubtour.Nonconstant g →
       4 ≤ (univ.filter fun j : I × Bool => g j.1 ≠ g (C j).1).card)
@@ -50,24 +71,8 @@ theorem alternating_cover (C : Equiv.Perm (I × Bool))
   have hdiff (j) (hj : j ∈ X) : g j.1 ≠ g (C j).1 :=
     ((mem_filter.mp hj).2 g (fun e he => hg e (hA.subset he))).mpr hu'
   have hd : Disjoint A X := disjoint_left.mpr fun j h hj => hdiff j hj (hg j h)
-  have hx₁ := (hstep u).mp hx
-  have hx₂ := (hstep (C u)).mp hx₁
-  have hx₃ := (hstep (C (C u))).mp hx₂
-  have h₁ : u ≠ C u := fun h => hu' (congrArg (fun j : I × Bool => g j.1) h)
-  have h₂ : u ≠ C (C u) := Ne.symm (h2 u)
-  have h₃ : u ≠ C (C (C u)) := by
-    intro h
-    have hh : g u.1 = g (C (C (C u))).1 := congrArg (fun j : I × Bool => g j.1) h
-    exact hu' (hh.trans (halt g (fun e he => hg e (hA.subset he)) (C u)).symm)
-  have h₄ : C u ≠ C (C u) := fun h => h₁ (C.injective h)
-  have h₅ : C u ≠ C (C (C u)) := fun h => h₂ (C.injective h)
-  have h₆ : C (C u) ≠ C (C (C u)) := fun h => h₄ (C.injective h)
-  have hsize : 4 ≤ X.card := by
-    let F : Finset (I × Bool) := {u, C u, C (C u), C (C (C u))}
-    have hf : F ⊆ X :=
-      insert_subset hx (insert_subset hx₁ (insert_subset hx₂ (singleton_subset_iff.mpr hx₃)))
-    have hn : F.card = 4 := by simp [F, h₁, h₂, h₃, h₄, h₅, h₆]
-    exact hn.ge.trans (card_le_card hf)
+  have hsize := four_changes C h2 (fun j => g j.1)
+    (halt g (fun e he => hg e (hA.subset he))) X hstep u hx hu'
   have hnew : CoveredCaps C T (A ∪ X) := by
     refine .add hA X X hd hstep Subset.rfl hsize ?_
     intro f hf he j hj
