@@ -23,6 +23,13 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import DetourMetric
+import PhaseLower
+import PhaseWalk
+import ZeroClassTour
+import PhaseOptimum
+import ArmDetour
+import FourPeriods
 import TripleParity
 import TerminalBudget
 import FractionalSubdivision

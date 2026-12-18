@@ -88,6 +88,28 @@ Their total for the selected cities would be even, but the degree equations requ
 
 The projected edges can still admit a tour decomposition.
 
+## A sufficient condition for a tour at the subtour bound
+
+Take a symmetric integer table `c` on at least three cities.
+Give each city an integer price `p(i)` with the bound below for all `j,l` different from `i`.
+The two other cities can coincide.
+
+```text
+p(i) ≤ c(i,j) + c(i,l) − c(j,l)
+```
+
+If `c·x < 4 + Σ p(i)`, then [some tour costs at most `c·x`](PhaseOptimum.lean).
+In particular, a subtour optimum below this threshold gives the exact tour value.
+The conclusion concerns the value. The subtour point can have fractional entries.
+
+The [new distance](DetourMetric.lean) is `2c(i,j) − p(i) − p(j)` off the diagonal and zero on the diagonal.
+Its triangle perimeters are even. Each pair has odd distance if and only if the two prices have different parities.
+The fractional cost for these distances is below eight.
+
+A [cut bound](PhaseLower.lean) leaves at most three locations of each parity after identification of cities at distance zero.
+The pairs at distance three are a matching.
+A [short walk](PhaseWalk.lean) through the locations gives a [tour through all cities](ZeroClassTour.lean) at no greater cost.
+
 ## The first Chvátal–Gomory closure
 
 Use the inequalities `x(E(S)) ≤ |S| − 1` for sets with two or more vertices on each side.
@@ -106,6 +128,11 @@ The [first closure theorem](FirstClosure.lean) gives two equivalent tests for a 
 
 For a triple projection, [integer metrics of diameter at most four](BoundedClosure.lean) also suffice for the full test.
 This limits the distances, not the denominator.
+
+With at least three cities, separate the splits with a singleton side.
+Let `q(i)` count the singleton occurrences at city `i`. Let `m` count the other occurrences.
+The price `floor(q(i)/k)` satisfies the [detour bound](ArmDetour.lean) for the rounded distances.
+Consequently, [the test passes](FourPeriods.lean) if `m + Σ (q(i) mod k) ≤ 4k`.
 
 ### When a test fails
 

@@ -254,5 +254,7 @@ roots = [
   "ToughDenominators",
   "TerminalBudget",
   "TripleParity",
+  "DetourMetric", "PhaseLower", "PhaseWalk", "ZeroClassTour",
+  "PhaseOptimum", "ArmDetour", "FourPeriods",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

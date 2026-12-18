@@ -24,7 +24,7 @@ theorem coeff_symm (L : List (Finset V)) (h : V → ℕ) (b : ℕ) (a d : V) :
       omega
 
 omit [Fintype V] [DecidableEq V] in
-private theorem pathCost_natCast (q : V → V → ℕ) (a : V) (l : List V) (z : V) :
+theorem pathCost_natCast (q : V → V → ℕ) (a : V) (l : List V) (z : V) :
     ∃ n : ℕ, pathCost (fun u v => (q u v : ℝ)) a l z = (n : ℝ) := by
   induction l generalizing a with
   | nil => exact ⟨q a z, rfl⟩
@@ -33,7 +33,7 @@ private theorem pathCost_natCast (q : V → V → ℕ) (a : V) (l : List V) (z :
       refine ⟨q a v + n, ?_⟩
       simp only [pathCost, hn, Nat.cast_add]
 
-/-- A tour gives a feasible point that satisfies each rounded half-cut inequality. -/
+/-- A tour gives a subtour point that satisfies each rounded half-cut inequality. -/
 theorem exists_valid {r : V} {l : List V} (hcard : 3 ≤ Fintype.card V)
     (ht : IsTour r l) :
     ∃ x : V → V → ℝ, SubtourFeasible x ∧
