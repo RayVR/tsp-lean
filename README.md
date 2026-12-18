@@ -16,6 +16,8 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
 - [The metric tour bound](MetricBounds.md#a-tour-bound-equivalent-to-the-existence-of-shortcut-weights) for a fixed point is equivalent to the existence of one array of shortcut weights.
   [Support edges as arms](MetricBounds.md#support-edges-as-arms) give an equivalent test with local triangle inequalities.
   For all sizes, the metric conjecture is equivalent to free arrays on [cubic extreme points with two Hamiltonian cycles](MetricBounds.md#a-reduction-to-two-hamiltonian-cycles).
+  At four thirds, set the total use of each edge to two thirds of its weight.
+  Then [one parameter gives all turn arrays](MetricBounds.md#one-parameter-for-the-turn-weights) on this class.
   For [six to eleven cities](MetricBounds.md#minimum-shortcut-factors-on-six-to-eleven-cities), the sharp uniform factor is the same with balanced turns.
   This result uses the published vertex lists and exact external checks.
   On [one nine-city example](NineTurnSeparation.lean), the minimum factor is `12/11`. Fixed arm proportions increase it to `23/21`.

@@ -14,7 +14,7 @@ noncomputable section
 
 variable {V : Type} [Fintype V]
 
-/-- The projection leaves all symmetric triple weights fixed. -/
+/-- The projection preserves all symmetric triple weights. -/
 theorem TripleWeights.fixed {U : V → V → V → ℝ} (hu : TripleWeights U) (r : ℝ) :
     mix (used U) U r = used U := by
   funext a b
@@ -28,18 +28,19 @@ theorem triple_projection [DecidableEq V] {x : V → V → ℝ}
       (∀ a b d, c a d ≤ c a b + c b d) →
         objective c (used U) ≤ 4/3 * objective c x := by
   obtain ⟨T,h,hd⟩ := balanced_pairs hx hn
-  obtain ⟨hp,ha,hc,h0,he,hm⟩ := h.symmetric_triples hx
-  have hf := (h.loss_bounds hx hd).1
-  refine ⟨symmetrizeTurns T,⟨hp,ha,hc,h0,?_,?_⟩,?_⟩
-  · intro v
-    rw [he]
-    exact (hf.mix_feasible hx (by norm_num : (0:ℝ) ≤ 1/3) le_rfl).row_sum v
+  have hz (i j : V) : T i i j = 0 := h.1.zero_of_used ((h.2 i i).trans (hx.diag_zero i)) j
+  have hr (i : V) : ∑ j, used T i j = 2 := by simp_rw [h.2,hx.row_sum]
+  have hc (i : V) : ∑ j, used T j i = 2 := by simp_rw [h.2,fun j => hx.symm j i,hx.row_sum]
+  refine ⟨_,oriented_triple_weights h.1.nonneg h.1.symm h.1.diag hz hr hc ?_,?_⟩
   · intro S hs ht
-    rw [hm]
     exact sub_nonpos.mp (hd S (mem_filter.mpr ⟨mem_univ _,hs,ht⟩))
   · intro c cs ct
+    have he : used (symmetrizeTurns T) = mix x T (1/3) := by
+      funext i j
+      rw [used_symmetrizeTurns h.1.symm, h.2, h.2, hx.symm j i, mix]
+      ring
     rw [he,show (4:ℝ)/3 = 1 + 1/3 by norm_num]
-    exact hf.mix_cost (by norm_num) c cs ct
+    exact (h.loss_bounds hx hd).1.mix_cost (by norm_num) c cs ct
 
 #print axioms triple_projection
 end

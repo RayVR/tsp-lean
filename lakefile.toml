@@ -345,5 +345,8 @@ roots = [
   "FundamentalExtreme", "FundamentalCopies", "FundamentalStart", "FundamentalInside",
   "FundamentalOutside", "FundamentalFeasible", "SubtourDenominator", "FundamentalLift",
   "ProjectTour", "FundamentalReduction", "CircleTurn",
+  "PairOrientation", "PairTurns", "PairTurnCost", "OrientedTurn",
+  "HalfPointFeasible", "CycleFlow",
+  "FlowInterval", "PairTotals",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

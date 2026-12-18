@@ -23,6 +23,14 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import FlowInterval
+import PairTotals
+import PairOrientation
+import PairTurns
+import PairTurnCost
+import OrientedTurn
+import HalfPointFeasible
+import CycleFlow
 import MatchSwitch
 import MatchJoin
 import MatchTour

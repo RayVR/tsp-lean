@@ -381,6 +381,81 @@ If a support array uses one unordered turn at each node, it must use the pair `M
 The equivalence above permits more general choices.
 The existence of free arrays at four thirds remains open.
 
+### One parameter for the turn weights
+
+Let `M` be a perfect matching of unit edges.
+Use a nonnegative matrix `A` with zero entries on the diagonal and on `M`.
+Each row and each column of `A` must have sum one.
+Write `M` also for its zero-one matrix. The input and the turns at four thirds are
+
+```text
+x = M + (A + Aᵀ)/2
+T(v, Mv, j) = T(v, j, Mv) = A(v,j)/3
+```
+
+All other turns have weight zero.
+Thus the turns use only support arms.
+The sum of the arm weights at the two ends of edge `ij` is `2x(i,j)/3`.
+The individual arm weights can differ.
+
+[The exact cost identity](PairTurnCost.lean) holds for each symmetric cost `c`.
+For the residual `y`, it gives
+
+```text
+4 c·x − 3 c·y = Σᵥ Σⱼ A(v,j) [c(v,Mv) + c(v,j) − c(Mv,j)].
+```
+
+#### Relation to the triple constraints
+
+Each directed entry `A(v,j)` gives this weight to the unordered triple `{v,Mv,j}`.
+[The cyclic mean](SymmetricTriples.lean) puts one third of its weight on each of its three edges.
+[The result](PairTurns.lean) is `y`. The triples satisfy the triple constraints if and only if `x` satisfies the subtour constraints.
+
+The proof needs only [sets of complete pairs](PairOrientation.lean).
+For a proper set `S` of size two or more, let `B` contain all complete pairs in `S`.
+The internal triple weight is `A(B,S)`, the sum from `B` to `S`.
+If `B` is empty, this sum is zero.
+For nonempty `B`, the cut at `B` gives `A(B,B) ≤ |B| − 2`.
+The column sums give `A(B,S ∖ B) ≤ |S ∖ B|`.
+
+For the reverse implication, the internal triple bound on each set of complete pairs gives the cut bound there.
+The row sums then give the cut bound on all sets.
+
+#### The extreme choices on one fractional cycle
+
+Let the feasible input have weights `1, 1 − a, a` on `M,H,L`, with `0 < a ≤ 1/2`.
+Let `F` give one orientation of the Hamiltonian cycle `H ∪ L`.
+Use the matrix of the successor map for `F`.
+
+[All compatible matrices](FlowInterval.lean) lie on the segment with endpoints
+
+```text
+A₊ = (1 − 2a) H + 2a F
+A₋ = (1 − 2a) H + 2a F⁻¹.
+```
+
+The midpoint gives the balanced turns.
+At [each endpoint](CycleFlow.lean), each light edge supplies weight at only one of its ends.
+For `a < 1/2`, one half of the vertices use one turn each and the other half use two each.
+
+[The reverse implication](PairTotals.lean) starts with arbitrary nonnegative turns with distinct arms and mass one third at each center.
+Let the total use of each edge `ij` be `2x(i,j)/3`.
+Each end of a unit edge must supply one third.
+Thus each turn contains the unit edge at its center. The second arms give a matrix on this segment.
+The free array equivalence imposes no such totals.
+
+#### Half-integral points
+
+When `a = 1/2`, the forward choice uses only the unit edge and the successor at each vertex.
+[The cut criterion](HalfPointFeasible.lean) needs four cycle edges across each proper nonempty union of matching pairs.
+[The residual](OrientedTurn.lean) has integer triple counts with denominator one.
+It satisfies the full first Chvátal–Gomory closure by [the integer triple theorem](UnitClosure.lean).
+
+In undirected edge counts, `3y = 2M + F + (F ∘ M)`.
+A permutation contributes one undirected edge for each arrow.
+The last permutation can have more than one cycle.
+The existence of a tour mixture with these edge weights remains open.
+
 ### A fixed proportion can increase the factor
 
 [The nine-city example](NineTurnData.lean) uses the fifteenth data row of the

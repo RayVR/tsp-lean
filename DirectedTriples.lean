@@ -101,58 +101,6 @@ private theorem endpoint_total (f g : V → V)
   rw [hf, hg, ← Nat.cast_add, hdegree v]
   norm_num
 
-omit [Fintype V] in
-private theorem triples_nonneg (f g : V → V) (i a b : V) :
-    0 ≤ directedTriples f g i a b := by
-  unfold directedTriples symmetrizeTurns
-  exact div_nonneg (add_nonneg (add_nonneg (turns_nonneg f g i a b)
-    (turns_nonneg f g a i b)) (turns_nonneg f g b a i)) (by norm_num)
-
-omit [Fintype V] in
-private theorem triples_arms (f g : V → V) (i a b : V) :
-    directedTriples f g i a b = directedTriples f g i b a := by
-  unfold directedTriples symmetrizeTurns
-  rw [turns_symm f g i, turns_symm f g a, turns_symm f g b]
-  ring
-
-omit [Fintype V] in
-private theorem triples_centers (f g : V → V) (i a b : V) :
-    directedTriples f g i a b = directedTriples f g a i b := by
-  unfold directedTriples symmetrizeTurns
-  rw [turns_symm f g b a i]
-  ring
-
-omit [Fintype V] in
-private theorem triples_diag (f g : V → V)
-    (hd : ∀ i, i ≠ f i ∧ i ≠ g i ∧ f i ≠ g i) (i a : V) :
-    directedTriples f g i a a = 0 := by
-  unfold directedTriples symmetrizeTurns
-  rw [turns_zero f g hd i a a (Or.inl rfl),
-    turns_zero f g hd a i a (Or.inr (Or.inr rfl)),
-    turns_zero f g hd a a i (Or.inr (Or.inl rfl))]
-  norm_num
-
-private theorem triples_degree (f g : V → V)
-    (hd : ∀ i, i ≠ f i ∧ i ≠ g i ∧ f i ≠ g i)
-    (hdegree : ∀ v,
-      (univ.filter fun i => f i = v).card +
-        (univ.filter fun i => g i = v).card = 2) (v : V) :
-    ∑ a, used (directedTriples f g) v a = 2 := by
-  unfold used directedTriples symmetrizeTurns
-  simp only [sum_add_distrib, ← sum_div]
-  have hrow := turns_row f g hd v
-  have hfirst := endpoint_total f g hd hdegree v
-  have hsecond : (∑ a, ∑ b, directedTurns f g b a v) = 2 := by
-    calc
-      (∑ a, ∑ b, directedTurns f g b a v) =
-          ∑ b, ∑ a, directedTurns f g b v a := by
-            rw [sum_comm]
-            exact sum_congr rfl fun b _ => sum_congr rfl fun a _ =>
-              turns_symm f g b a v
-      _ = 2 := endpoint_total f g hd hdegree v
-  rw [hrow, hfirst, hsecond]
-  norm_num
-
 private def internalRows (f g : V → V) (A : Finset V) : Finset V :=
   A.filter fun i => f i ∈ A ∧ g i ∈ A
 
@@ -252,29 +200,6 @@ private theorem turns_mass (f g : V → V)
   rw [← sum_filter]
   simp [internalRows, mul_comm]
 
-omit [Fintype V] in
-private theorem triples_mass (f g : V → V) (A : Finset V) :
-    tripleMass (directedTriples f g) A = tripleMass (directedTurns f g) A := by
-  unfold directedTriples symmetrizeTurns tripleMass
-  simp_rw [div_eq_mul_inv, add_mul]
-  simp only [sum_add_distrib, ← sum_mul]
-  have hswap : (∑ i ∈ A, ∑ a ∈ A, ∑ b ∈ A, directedTurns f g a i b) =
-      ∑ i ∈ A, ∑ a ∈ A, ∑ b ∈ A, directedTurns f g i a b := by
-    rw [sum_comm]
-  have hcycle : (∑ i ∈ A, ∑ a ∈ A, ∑ b ∈ A, directedTurns f g b a i) =
-      ∑ i ∈ A, ∑ a ∈ A, ∑ b ∈ A, directedTurns f g i a b := by
-    calc
-      (∑ i ∈ A, ∑ a ∈ A, ∑ b ∈ A, directedTurns f g b a i) =
-          ∑ a ∈ A, ∑ b ∈ A, ∑ i ∈ A, directedTurns f g b a i := by
-            rw [sum_comm]
-            apply sum_congr rfl
-            intro a _
-            rw [sum_comm]
-      _ = ∑ i ∈ A, ∑ a ∈ A, ∑ b ∈ A, directedTurns f g i a b := by
-        rw [sum_comm]
-  rw [hswap, hcycle]
-  ring
-
 /-- Directed triples with two endpoint occurrences satisfy all triple constraints. -/
 theorem directed_triples_weights (f g : V → V)
     (hd : ∀ i, i ≠ f i ∧ i ≠ g i ∧ f i ≠ g i)
@@ -284,10 +209,12 @@ theorem directed_triples_weights (f g : V → V)
     (hexpand : ∀ r (S : Finset V), S.Nonempty → S ⊂ univ.erase r →
       ∃ i ∈ S, (f i ∉ S ∧ f i ≠ r) ∨ (g i ∉ S ∧ g i ≠ r)) :
     TripleWeights (directedTriples f g) := by
-  refine ⟨triples_nonneg f g, triples_arms f g, triples_centers f g,
-    triples_diag f g hd, triples_degree f g hd hdegree, ?_⟩
+  refine oriented_triple_weights (turns_nonneg f g) (turns_symm f g)
+    (fun i j => turns_zero f g hd i j j (.inl rfl))
+    (fun i j => turns_zero f g hd i i j (.inr (.inl rfl)))
+    (turns_row f g hd) (endpoint_total f g hd hdegree) ?_
   intro A hA hproper
-  rw [triples_mass, turns_mass f g hd]
+  rw [turns_mass f g hd]
   have hrows := two_exit_rows f g hexpand A hA hproper
   have hrows' : ((internalRows f g A).card : ℝ) + 2 ≤ A.card := by
     exact_mod_cast hrows
