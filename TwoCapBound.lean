@@ -76,7 +76,7 @@ theorem two_cap_tour [Fintype V] [DecidableEq V] [Nontrivial V]
     · exact ⟨D_mem r L hL i, D_mem r L hL (B i)⟩
   have bound (U : Finset I) (S : Finset (Bool × I)) (hs : Matches A B U S) :
       m ≤ R + (∑ i ∈ Uᶜ, line c (L i)) + (∑ e ∈ S, w e) + 2 * fee (capEnds A B) w S := by
-    apply walk_bound c hc h0 hn ht r L hcover hL (capEnds A B) (contact r L A B)
+    apply walk_bound c hc h0 ht r L hcover hL (capEnds A B) (contact r L A B)
       hloc (cap_connected A B hcycleA) m hmin U S
     intro f
     refine Eq.trans ?_ (hs (fun i => f (H r L i)) (fun i => f (D r L i)))

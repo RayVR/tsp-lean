@@ -23,6 +23,14 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import DeficitPartition
+import DisjointCompletions
+import TwoBlocks
+import CapRepairs
+import EvenExtension
+import ToggleBoundary
+import ThreeWalks
+import ThreeTours
 import SwitchParity
 import SwitchOptions
 import SwitchBound

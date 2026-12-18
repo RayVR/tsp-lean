@@ -23,9 +23,7 @@ def contact (r : V) (L : I → List V) (A B : Equiv.Perm I) (e : Bool × I) : V 
   if e.1 then (D r L e.2, D r L (B e.2)) else (H r L e.2, H r L (A e.2))
 
 /-- One sum on the rail and cap copies gives the cost and the parity. -/
-private theorem copies [Fintype V] [DecidableEq V] [Nontrivial V]
-    (c : V → V → ℝ) (hc : ∀ i j, c i j = c j i) (h0 : ∀ i, c i i = 0)
-    (hn : ∀ i j, 0 ≤ c i j) (ht : ∀ i j k, c i k ≤ c i j + c j k)
+theorem fixed_walk [Fintype V] [DecidableEq V] [Nontrivial V]
     (r : V) (L : I → List V) (hcover : ∀ v, ∃ i, v ∈ L i)
     (hL : ∀ i, 2 ≤ (L i).length) {J : Type} [Fintype J] [DecidableEq J]
     (tag : J → I × I) (link : J → V × V)
@@ -34,7 +32,9 @@ private theorem copies [Fintype V] [DecidableEq V] [Nontrivial V]
       (∑ e ∈ S, (f (link e).1 + f (link e).2)) =
         ∑ i ∈ T, (f (H r L i) + f (D r L i)))
     (hconn : Connected tag (S ∪ F)) :
-    ∃ a l, IsTour a l ∧ pathCost c a l a ≤
+    ∃ l, IsTour r l ∧ ∀ c : V → V → ℝ, (∀ i j, c i j = c j i) →
+      (∀ i, c i i = 0) → (∀ i j k, c i k ≤ c i j + c j k) →
+      pathCost c r l r ≤
       (∑ i, line c (L i)) + (∑ i ∈ Tᶜ, line c (L i)) +
         (∑ e ∈ S, c (link e).1 (link e).2) +
         2 * ∑ e ∈ F, c (link e).1 (link e).2 := by
@@ -84,16 +84,18 @@ private theorem copies [Fintype V] [DecidableEq V] [Nontrivial V]
     obtain ⟨i, hi⟩ := hcover u
     obtain ⟨j, hj⟩ := hcover v
     exact (rail i u hi).trans ((const i j).trans (rail j v hj).symm)
-  obtain ⟨a, l, hl, hle⟩ := parity_tour c hc h0 hn ht ends heven connected
+  obtain ⟨l, hl, hcost⟩ := parity_tour r ends heven connected
+  refine ⟨l, hl, fun c hc h0 ht => ?_⟩
+  have hle := hcost c hc h0 ht
   have hall := sum_railEdges L c Finset.univ
   simp only [mem_univ, if_true] at hall
   rw [total, hall, sum_railEdges, ← two_mul] at hle
-  exact ⟨a, l, hl, hle⟩
+  exact hle
 
 /-- Two copies of a minimum completion give a tour by metric shortcuts. -/
 theorem walk_bound [Fintype V] [DecidableEq V] [Nontrivial V]
     (c : V → V → ℝ) (hc : ∀ i j, c i j = c j i) (h0 : ∀ i, c i i = 0)
-    (hn : ∀ i j, 0 ≤ c i j) (ht : ∀ i j k, c i k ≤ c i j + c j k)
+    (ht : ∀ i j k, c i k ≤ c i j + c j k)
     (r : V) (L : I → List V) (hcover : ∀ v, ∃ i, v ∈ L i)
     (hL : ∀ i, 2 ≤ (L i).length) {J : Type} [Fintype J] [DecidableEq J]
     (tag : J → I × I) (link : J → V × V)
@@ -108,10 +110,11 @@ theorem walk_bound [Fintype V] [DecidableEq V] [Nontrivial V]
       (∑ e ∈ S, w e) + 2 * fee tag w S := by
   intro w
   obtain ⟨F, hconn, heq⟩ := fee_attained (w := w) (X := S) hall
-  obtain ⟨a, l, hl, hle⟩ := copies c hc h0 hn ht r L hcover hL tag link hloc T S F hs hconn
+  obtain ⟨l, hl, hle⟩ := fixed_walk r L hcover hL tag link hloc T S F hs hconn
   rw [heq]
-  exact (hmin a l hl).trans hle
+  exact (hmin r l hl).trans (hle c hc h0 ht)
 
+#print axioms fixed_walk
 #print axioms walk_bound
 
 end

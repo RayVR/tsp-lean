@@ -64,7 +64,7 @@ theorem switch_mixture [Fintype V] [DecidableEq V]
   letI : Nontrivial V := Fintype.one_lt_card_iff_nontrivial.mp (by omega)
   letI : Nonempty I := Fintype.card_pos_iff.mp (by omega)
   obtain ⟨x, hx, hval⟩ := exists_port_point r L hall hdisj hcover hL A B p q u v
-    (end_balance p q u v W hsw hstraight) hA hB hcycleA hcycleB
+    (end_balance p q u v W hsw hstraight) hA hB (two_cycle_cut A B hcycleA hcycleB)
   refine ⟨x, hx, hval, ?_⟩
   have hcost := (metric_detours_iff hcard r hx (4 / 3)).mp
   rw [show 2 * ((4 / 3 : ℝ) - 1) = 2 / 3 by norm_num] at hcost

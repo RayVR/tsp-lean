@@ -28,6 +28,7 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   The `k` disjoint paths between the cycles have unit weights and arbitrary positive lengths.
   The factor is at most `1 + max{1/k, k/(3k + 2)}`, strictly below four thirds for `k > 3`.
   [The switch theorem](MetricBounds.md#two-hamiltonian-cycles-after-contraction) gives four thirds when the two cycles exist after contraction of the paths.
+  [Three fixed tours](MetricBounds.md#three-fixed-tours-from-disjoint-repairs) give four thirds for one Hamiltonian cycle and one or two reserve cycles under explicit switch conditions.
   [Examples on five and eleven paths](MetricBounds.md#other-cycles-at-the-ends-of-the-paths) give sharp factors for two specific orders.
 - [Three paths with endpoint triangles](MetricBounds.md#a-sharp-tour-mixture-on-three-paths) give an exact tour mixture for arbitrary positive path lengths.
   Equal steps on each path give a metric that attains the bound.

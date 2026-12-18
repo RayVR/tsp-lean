@@ -56,6 +56,33 @@ private theorem six_charges (A B : Equiv.Perm I)
   apply (le_div_iff₀ (by positivity)).2
   linarith only [mul_le_mul_of_nonneg_left hall hn0.le, hFC]
 
+omit [Fintype I] [DecidableEq I] in
+theorem ports_mem (r : V) (L : I → List V) (hL : ∀ i, 2 ≤ (L i).length)
+    (A B : Equiv.Perm I) (p q u v : I → Bool) :
+    let e := ports r L A B p q u v
+    ∀ j : Bool × I, (e j).1 ∈ L (capEnds A B j).1 ∧
+      (e j).2 ∈ L (capEnds A B j).2 := by
+  intro e j
+  rcases j with ⟨_|_, i⟩
+  · exact ⟨tip_mem r L hL p i, tip_mem r L hL q (A i)⟩
+  · exact ⟨tip_mem r L hL u i, tip_mem r L hL v (B i)⟩
+
+omit [Fintype I] in
+theorem fits_ports (r : V) (L : I → List V) {A B : Equiv.Perm I}
+    {p q u v : I → Bool} {U P Q : Finset I} (hfit : Fits A B p q u v U P Q) :
+    let e := ports r L A B p q u v
+    ∀ f : V → ZMod 2,
+      (∑ j ∈ capSet false P ∪ capSet true Q, (f (e j).1 + f (e j).2)) =
+        ∑ i ∈ U, (f (H r L i) + f (D r L i)) := by
+  intro e
+  intro f
+  have htip (t : I → Bool) (i : I) : f (tip r L t i) =
+      terminal (fun i => f (H r L i)) (fun i => f (D r L i)) (t i) i := by
+    simp only [tip, terminal, apply_ite f]
+  rw [sum_union (capSet_false_true_disjoint P Q), sum_capSet, sum_capSet]
+  simp only [e, ports, Bool.false_eq_true, if_false, if_true, htip]
+  exact hfit (fun i => f (H r L i)) (fun i => f (D r L i))
+
 /-- Each of the two cycles can enter a rail at one end and leave at the other. -/
 theorem switch_tour [Fintype V] [DecidableEq V] [Nontrivial V]
     (r : V) (L : I → List V) (hcover : ∀ v, ∃ i, v ∈ L i)
@@ -81,22 +108,11 @@ theorem switch_tour [Fintype V] [DecidableEq V] [Nontrivial V]
   refine ⟨a, l, hl, six_charges A B hcycleA hcycleB hk p q u v W hsw hstraight
     hcase w (fun _ => hn _ _) (fun i => line c (L i)) _ ?_⟩
   intro U P Q hfit
-  have hloc (j : Bool × I) : (e j).1 ∈ L (capEnds A B j).1 ∧
-      (e j).2 ∈ L (capEnds A B j).2 := by
-    rcases j with ⟨_|_, i⟩
-    · exact ⟨tip_mem r L hL p i, tip_mem r L hL q (A i)⟩
-    · exact ⟨tip_mem r L hL u i, tip_mem r L hL v (B i)⟩
   unfold charge
   rw [← add_assoc]
-  apply walk_bound c hc h0 hn ht r L hcover hL (capEnds A B) e
-    hloc (cap_connected A B hcycleA) _ hmin
-  intro f
-  have htip (t : I → Bool) (i : I) : f (tip r L t i) =
-      terminal (fun i => f (H r L i)) (fun i => f (D r L i)) (t i) i := by
-    simp only [tip, terminal, apply_ite f]
-  rw [sum_union (capSet_false_true_disjoint P Q), sum_capSet, sum_capSet]
-  simp only [e, ports, Bool.false_eq_true, if_false, if_true, htip]
-  exact hfit (fun i => f (H r L i)) (fun i => f (D r L i))
+  apply walk_bound c hc h0 ht r L hcover hL (capEnds A B) e
+    (ports_mem r L hL A B p q u v) (cap_connected A B hcycleA) _ hmin
+  exact fits_ports r L hfit
 
 #print axioms switch_tour
 

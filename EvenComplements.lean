@@ -144,7 +144,7 @@ private theorem shortcut_cost {V W : Type} [DecidableEq V]
     _ = _ := DirectedProjection.pathCost_map p c a z a
 
 /-- A spanning Euler orientation has one fixed metric shortcut at each anchor. -/
-private theorem fixed_spanning_tour {V E : Type} [Fintype V] [Fintype E]
+theorem fixed_spanning_tour {V E : Type} [Fintype V] [Fintype E]
     [DecidableEq V] [DecidableEq E] [Nontrivial V] [Nonempty E]
     (r : V) (g : E → V × V) (hspan : Spanning g (fun _ ↦ 1)) :
     ∃ l, IsTour r l ∧ ∀ c : V → V → ℝ,

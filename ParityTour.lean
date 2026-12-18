@@ -15,13 +15,14 @@ noncomputable section
 
 theorem parity_tour {V E : Type} [Fintype V] [DecidableEq V] [Nontrivial V]
     [Fintype E] [DecidableEq E]
-    (c : V → V → ℝ) (hc : ∀ i j, c i j = c j i) (h0 : ∀ i, c i i = 0)
-    (hn : ∀ i j, 0 ≤ c i j) (ht : ∀ i j k, c i k ≤ c i j + c j k)
+    (r : V)
     (ends : E → V × V)
     (heven : ∀ f : V → ZMod 2, (∑ e, (f (ends e).1 + f (ends e).2)) = 0)
     (hconn : ∀ f : V → Bool,
       (∀ e, f (ends e).1 = f (ends e).2) → ∀ i j, f i = f j) :
-    ∃ r l, IsTour r l ∧ pathCost c r l r ≤ ∑ e, c (ends e).1 (ends e).2 := by
+    ∃ l, IsTour r l ∧ ∀ c : V → V → ℝ, (∀ i j, c i j = c j i) →
+      (∀ i, c i i = 0) → (∀ i j k, c i k ≤ c i j + c j k) →
+      pathCost c r l r ≤ ∑ e, c (ends e).1 (ends e).2 := by
   classical
   let E' := {e : E // (ends e).1 ≠ (ends e).2}
   have hnonempty : Nonempty E' := by
@@ -97,8 +98,8 @@ theorem parity_tour {V E : Type} [Fintype V] [DecidableEq V] [Nontrivial V]
     exact (huv (hconn f hall u v)).elim
   obtain ⟨orient, horient, hspan⟩ :=
     spanning_orientation_of_even_degrees ends' (fun e ↦ e.2) heven' hconnected
-  obtain ⟨r, l, hl, hcost⟩ := spanning_tour c h0 hn ht orient hspan
-  refine ⟨r, l, hl, hcost.trans_eq ?_⟩
+  obtain ⟨l, hl, hcost⟩ := fixed_spanning_tour r orient hspan
+  refine ⟨l, hl, fun c hc h0 ht => (hcost c ht).trans_eq ?_⟩
   calc
     (∑ e : E', c (orient e).1 (orient e).2) =
         ∑ e : E', c (ends' e).1 (ends' e).2 := by

@@ -94,6 +94,65 @@ private theorem real_partition {U W : Finset I} (hWU : Wᶜ ⊆ U) (R : I → �
       by_cases hiW : i ∈ W <;> by_cases hiU : i ∈ U <;> simp [hiW, hiU]
       exact (hiU (hWU (by simp [hiW]))).elim
 
+/-- Two edge sets with the same boundary give six choices of rail parity. -/
+theorem boundary_options (A B : Equiv.Perm I) (p q u v : I → Bool)
+    (W T P Q : Finset I)
+    (hsw : ∀ i ∈ W, p i ≠ q i ∧ u i ≠ v i)
+    (hstraight : ∀ i ∉ W, p i = q i ∧ u i = v i ∧ p i ≠ u i)
+    (hT : Wᶜ ⊆ T)
+    (hP : ∀ f : I → ZMod 2,
+      (∑ i ∈ P, (f i + f (A i))) = ∑ i ∈ T, f i)
+    (hQ : ∀ f : I → ZMod 2,
+      (∑ i ∈ Q, (f i + f (B i))) = ∑ i ∈ T, f i) :
+    ∃ U V : Finset I,
+      (∀ R : I → ℝ, (∑ i ∈ Uᶜ, R i) + (∑ i ∈ Vᶜ, R i) +
+        (∑ i ∈ Wᶜ, R i) = ∑ i, R i) ∧
+      Fits A B p q u v U P Q ∧
+      Fits A B p q u v V P Qᶜ ∧
+      Fits A B p q u v V Pᶜ Q ∧
+      Fits A B p q u v U Pᶜ Qᶜ ∧
+      Fits A B p q u v W Finset.univ ∅ ∧
+      Fits A B p q u v W ∅ Finset.univ := by
+  obtain ⟨U, hWU, hfit⟩ := switch_parity A B p q u v W T P Q hsw hstraight hT hP hQ
+  let V := (W ∩ U)ᶜ
+  have hWA (i : I) : i ∈ W ↔ p i ≠ q i :=
+    ⟨fun hi => (hsw i hi).1, fun h => Classical.byContradiction fun hi => h (hstraight i hi).1⟩
+  have hWB (i : I) : i ∈ W ↔ u i ≠ v i :=
+    ⟨fun hi => (hsw i hi).2, fun h => Classical.byContradiction fun hi => h (hstraight i hi).2.1⟩
+  have hflip (f g : I → ZMod 2) :
+      (∑ i ∈ U, (f i + g i)) + (∑ i ∈ W, (f i + g i)) = ∑ i ∈ V, (f i + g i) :=
+    toggle_sum hWU (fun i => f i + g i)
+  refine ⟨U, V, ?_, hfit, ?_, ?_, ?_, ?_, ?_⟩
+  · intro R
+    simpa [V] using real_partition hWU R
+  · intro f g
+    rw [sideSum_compl B u v W Q hWB, ← add_assoc, hfit, hflip]
+  · intro f g
+    rw [sideSum_compl A p q W P hWA, add_right_comm, hfit, hflip]
+  · intro f g
+    rw [sideSum_compl A p q W P hWA, sideSum_compl B u v W Q hWB,
+      add_add_add_comm, hfit, ← two_mul, show (2 : ZMod 2) = 0 from ZMod.natCast_self 2,
+      zero_mul, add_zero]
+  · intro f g
+    rw [sideSum_all A p q W hWA f g]
+    simp [sideSum]
+  · intro f g
+    rw [sideSum_all B u v W hWB f g]
+    simp [sideSum]
+
+theorem almost_full_boundary (W : Finset I)
+    (hcase : W.Nonempty ∨ Even (Fintype.card I)) :
+    ∃ T : Finset I, Even T.card ∧ Wᶜ ⊆ T ∧ Fintype.card I ≤ T.card + 1 := by
+  by_cases heven : Even (Fintype.card I)
+  · exact ⟨univ, by simpa, subset_univ _, by simp⟩
+  obtain ⟨a, haW⟩ := hcase.resolve_right heven
+  have hcard : (univ.erase a : Finset I).card = Fintype.card I - 1 := by simp
+  refine ⟨univ.erase a, ?_, ?_, by omega⟩
+  · rw [hcard]
+    exact Nat.Odd.sub_odd (Nat.not_even_iff_odd.mp heven) (by norm_num)
+  · intro i hi
+    exact mem_erase.mpr ⟨fun h => (mem_compl.mp hi) (h.symm ▸ haW), mem_univ i⟩
+
 theorem switch_options (A B : Equiv.Perm I) (p q u v : I → Bool) (W : Finset I)
     (hsw : ∀ i ∈ W, p i ≠ q i ∧ u i ≠ v i)
     (hstraight : ∀ i ∉ W, p i = q i ∧ u i = v i ∧ p i ≠ u i)
@@ -113,106 +172,18 @@ theorem switch_options (A B : Equiv.Perm I) (p q u v : I → Bool) (W : Finset I
       Fits A B p q u v U Pᶜ Qᶜ ∧
       Fits A B p q u v W Finset.univ ∅ ∧
       Fits A B p q u v W ∅ Finset.univ := by
-  obtain ⟨T, hTeven, hWT, hmiss⟩ : ∃ T : Finset I,
-      Even T.card ∧ Wᶜ ⊆ T ∧ Fintype.card I ≤ T.card + 1 := by
-    by_cases heven : Even (Fintype.card I)
-    · exact ⟨Finset.univ, by simpa, Finset.subset_univ _, by simp⟩
-    · have hWne : W.Nonempty := hcase.resolve_right heven
-      obtain ⟨a, haW⟩ := hWne
-      refine ⟨Finset.univ.erase a, ?_, ?_, ?_⟩
-      · have hodd : Odd (Fintype.card I) := Nat.not_even_iff_odd.mp heven
-        have hcard : (Finset.univ.erase a : Finset I).card = Fintype.card I - 1 := by
-          rw [Finset.card_erase_of_mem (Finset.mem_univ a), Finset.card_univ]
-        rw [hcard]
-        exact Nat.Odd.sub_odd hodd (show Odd (1 : ℕ) by norm_num)
-      · intro i hi
-        rw [Finset.mem_erase]
-        refine ⟨?_, Finset.mem_univ i⟩
-        intro hia
-        subst i
-        exact (Finset.mem_compl.mp hi) haW
-      · rw [card_erase_of_mem (mem_univ a), card_univ]
-        omega
+  obtain ⟨T, hTeven, hWT, hmiss⟩ := almost_full_boundary W hcase
   obtain ⟨P, hP⟩ := cap_alternation_compl A hcycleA T hTeven
   obtain ⟨Q, hQ⟩ := cap_alternation_compl B hcycleB T hTeven
-  obtain ⟨U, hWU, hfit⟩ := switch_parity A B p q u v W T P Q hsw hstraight hWT
+  obtain ⟨U, V, hfit⟩ := boundary_options A B p q u v W T P Q hsw hstraight hWT
     (fun f => (hP f).1) (fun f => (hQ f).1)
-  let V := (W ∩ U)ᶜ
-  have hWA : ∀ i, i ∈ W ↔ p i ≠ q i := by
-    intro i
-    constructor
-    · intro hi
-      exact (hsw i hi).1
-    · intro hi
-      by_cases hiW : i ∈ W
-      · exact hiW
-      · exact (hi (hstraight i hiW).1).elim
-  have hWB : ∀ i, i ∈ W ↔ u i ≠ v i := by
-    intro i
-    constructor
-    · intro hi
-      exact (hsw i hi).2
-    · intro hi
-      by_cases hiW : i ∈ W
-      · exact hiW
-      · exact (hi (hstraight i hiW).2.1).elim
-  have hfitPQ : Fits A B p q u v U P Q := hfit
-  have hfitPQc : Fits A B p q u v V P Qᶜ := by
-    intro f g
-    rw [sideSum_compl B u v W Q hWB]
-    calc
-      sideSum A p q P f g +
-          (sideSum B u v Q f g + ∑ i ∈ W, (f i + g i)) =
-          (sideSum A p q P f g + sideSum B u v Q f g) +
-            ∑ i ∈ W, (f i + g i) := by ac_rfl
-      _ = (∑ i ∈ U, (f i + g i)) + ∑ i ∈ W, (f i + g i) := by
-        rw [hfitPQ f g]
-      _ = ∑ i ∈ V, (f i + g i) := by
-        simpa [V] using toggle_sum hWU (fun i => f i + g i)
-  have hfitPcQ : Fits A B p q u v V Pᶜ Q := by
-    intro f g
-    rw [sideSum_compl A p q W P hWA]
-    calc
-      (sideSum A p q P f g + ∑ i ∈ W, (f i + g i)) +
-          sideSum B u v Q f g =
-          (sideSum A p q P f g + sideSum B u v Q f g) +
-            ∑ i ∈ W, (f i + g i) := by ac_rfl
-      _ = (∑ i ∈ U, (f i + g i)) + ∑ i ∈ W, (f i + g i) := by
-        rw [hfitPQ f g]
-      _ = ∑ i ∈ V, (f i + g i) := by
-        simpa [V] using toggle_sum hWU (fun i => f i + g i)
-  have hfitPcQc : Fits A B p q u v U Pᶜ Qᶜ := by
-    intro f g
-    rw [sideSum_compl A p q W P hWA, sideSum_compl B u v W Q hWB]
-    have hzero : (∑ i ∈ W, (f i + g i)) + ∑ i ∈ W, (f i + g i) = 0 := by
-      have htwo : (2 : ZMod 2) = 0 := ZMod.natCast_self 2
-      calc
-        (∑ i ∈ W, (f i + g i)) + ∑ i ∈ W, (f i + g i) =
-            2 * ∑ i ∈ W, (f i + g i) := by ring
-        _ = 0 := by rw [htwo, zero_mul]
-    calc
-      (sideSum A p q P f g + ∑ i ∈ W, (f i + g i)) +
-          (sideSum B u v Q f g + ∑ i ∈ W, (f i + g i)) =
-          (sideSum A p q P f g + sideSum B u v Q f g) +
-            ((∑ i ∈ W, (f i + g i)) + ∑ i ∈ W, (f i + g i)) := by ac_rfl
-      _ = sideSum A p q P f g + sideSum B u v Q f g := by rw [hzero, add_zero]
-      _ = ∑ i ∈ U, (f i + g i) := hfitPQ f g
-  have hfitA : Fits A B p q u v W Finset.univ ∅ := by
-    intro f g
-    rw [sideSum_all A p q W hWA f g]
-    simp [sideSum]
-  have hfitB : Fits A B p q u v W ∅ Finset.univ := by
-    intro f g
-    rw [sideSum_all B u v W hWB f g]
-    simp [sideSum]
   have hPcard := boundary_nearly_balanced A P T hmiss
     (fun f => (hP f).1) (fun f => (hP f).2)
   have hQcard := boundary_nearly_balanced B Q T hmiss
     (fun f => (hQ f).1) (fun f => (hQ f).2)
-  refine ⟨U, V, P, Q, hPcard, hQcard, ?_, hfitPQ, hfitPQc, hfitPcQ, hfitPcQc, hfitA, hfitB⟩
-  intro R
-  simpa [V] using real_partition hWU R
+  exact ⟨U, V, P, Q, hPcard, hQcard, hfit⟩
 
+#print axioms RailBridge.boundary_options
 #print axioms RailBridge.switch_options
 
 end

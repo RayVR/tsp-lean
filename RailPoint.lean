@@ -3,10 +3,10 @@ import PathSubtour
 import CutObjectives
 
 /-!
-# Unit paths with two cyclic caps
+# Unit paths with cap edges
 
-Each path has weight one. The two endpoint cycles have weight one half.
-A cut of complete paths costs one or more units on each cycle.
+Each path has weight one. The cap edges have weight one half.
+Each cut of complete paths needs four or more cap edges.
 -/
 
 namespace RailMixture
@@ -541,8 +541,8 @@ private theorem capPart_support (r : V) (L : I → List V) (A B : Equiv.Perm I)
   simp [capPart, PathSubtour.edgeWeight, miss]
 
 omit [Fintype V] [DecidableEq V] [DecidableEq I] [Nonempty I] in
-private theorem transition_two (A : Equiv.Perm I) (g : I → Bool)
-    (h : ∃ i, g i = true ∧ g (A i) = false) :
+theorem transition_two (A : Equiv.Perm I) (g : I → Bool)
+    (h : ∃ i, g i ≠ g (A i)) :
     2 ≤ ∑ i, if g i ≠ g (A i) then (1 : ℝ) else 0 := by
   let down : I → ℝ := fun i => if g i = true ∧ g (A i) = false then 1 else 0
   let up : I → ℝ := fun i => if g i = false ∧ g (A i) = true then 1 else 0
@@ -558,12 +558,18 @@ private theorem transition_two (A : Equiv.Perm I) (g : I → Bool)
       ring
     rw [Finset.sum_sub_distrib] at hzero
     linarith
-  obtain ⟨i, hi, hAi⟩ := h
-  have hdown : 1 ≤ ∑ i, down i := by
+  obtain ⟨i, hi⟩ := h
+  have hdown : 1 ≤ ∑ j, down j := by
+    by_cases gi : g i = true
+    · calc
+        1 = down i := by simp [down, gi, show g (A i) = false by cases h : g (A i) <;> simp_all]
+        _ ≤ ∑ j, down j := Finset.single_le_sum
+          (fun j _ => by simp only [down]; split <;> norm_num) (Finset.mem_univ i)
+    rw [hbalance]
     calc
-      1 = down i := by simp [down, hi, hAi]
-      _ ≤ ∑ j, down j := Finset.single_le_sum
-        (fun j _ => by simp only [down]; split <;> norm_num) (Finset.mem_univ i)
+      1 = up i := by simp [up, gi, show g (A i) = true by cases h : g (A i) <;> simp_all]
+      _ ≤ ∑ j, up j := Finset.single_le_sum
+        (fun j _ => by simp only [up]; split <;> norm_num) (Finset.mem_univ i)
   have htrans : (∑ i, if g i ≠ g (A i) then (1 : ℝ) else 0) =
       (∑ i, down i) + ∑ i, up i := by
     rw [← Finset.sum_add_distrib]
@@ -571,6 +577,21 @@ private theorem transition_two (A : Equiv.Perm I) (g : I → Bool)
     intro i _
     cases gi : g i <;> cases gAi : g (A i) <;> simp [down, up, gi, gAi]
   rw [htrans, hbalance]
+  linarith
+
+omit [Fintype V] [DecidableEq V] [DecidableEq I] [Nonempty I] in
+theorem two_cycle_cut (A B : Equiv.Perm I)
+    (hcycleA : ∀ g : I → Bool, PathSubtour.Nonconstant g →
+      ∃ i, g i = true ∧ g (A i) = false)
+    (hcycleB : ∀ g : I → Bool, PathSubtour.Nonconstant g →
+      ∃ i, g i = true ∧ g (B i) = false)
+    (g : I → Bool) (hg : PathSubtour.Nonconstant g) :
+    4 ≤ (∑ i, if g i ≠ g (A i) then (1 : ℝ) else 0) +
+      ∑ i, if g i ≠ g (B i) then (1 : ℝ) else 0 := by
+  obtain ⟨i, hi, hAi⟩ := hcycleA g hg
+  obtain ⟨j, hj, hBj⟩ := hcycleB g hg
+  have hAt := transition_two A g ⟨i, by simp [hi, hAi]⟩
+  have hBt := transition_two B g ⟨j, by simp [hj, hBj]⟩
   linarith
 
 omit [DecidableEq V] in
@@ -588,10 +609,9 @@ private theorem capPart_component_cut (r : V) (L : I → List V)
     (p q s t : I → Bool)
     (hdisj : ∀ i j, i ≠ j → (L i).Disjoint (L j))
     (hL : ∀ i, 2 ≤ (L i).length)
-    (hcycleA : ∀ g : I → Bool, PathSubtour.Nonconstant g →
-      ∃ i, g i = true ∧ g (A i) = false)
-    (hcycleB : ∀ g : I → Bool, PathSubtour.Nonconstant g →
-      ∃ i, g i = true ∧ g (B i) = false)
+    (hfour : ∀ g : I → Bool, PathSubtour.Nonconstant g →
+      4 ≤ (∑ i, if g i ≠ g (A i) then (1 : ℝ) else 0) +
+        ∑ i, if g i ≠ g (B i) then (1 : ℝ) else 0)
     (g : I → Bool) (hg : PathSubtour.Nonconstant g) :
     2 ≤ PathSubtour.cut (capPart r L A B p q s t) (g ∘ component L) := by
   have htip (z : I → Bool) (i : I) : component L (tip r L z i) = i :=
@@ -611,11 +631,9 @@ private theorem capPart_component_cut (r : V) (L : I → List V)
     rfl
   rw [hadd, PathSubtour.cut_add, PathSubtour.cut_sum, PathSubtour.cut_sum]
   simp only [PathSubtour.cut_edgeWeight, Function.comp_apply, htip]
-  have hAt := transition_two A g (hcycleA g hg)
-  have hBt := transition_two B g (hcycleB g hg)
-  linarith
+  linarith only [hfour g hg]
 
-/-- Two cycles on the labels give a subtour point if each endpoint has two incidences. -/
+/-- Four edges on each label cut and two incidences at each endpoint give a subtour point. -/
 theorem exists_port_point (r : V) (L : I → List V)
     (hall : ∀ i, (L i).Nodup)
     (hdisj : ∀ i j, i ≠ j → (L i).Disjoint (L j))
@@ -626,10 +644,9 @@ theorem exists_port_point (r : V) (L : I → List V)
     (hbal : ∀ (i : I) (g : Bool → ℝ),
       g (p i) + g (q i) + g (s i) + g (t i) = 2 * (g false + g true))
     (hA : ∀ i, A i ≠ i) (hB : ∀ i, B i ≠ i)
-    (hcycleA : ∀ g : I → Bool, PathSubtour.Nonconstant g →
-      ∃ i, g i = true ∧ g (A i) = false)
-    (hcycleB : ∀ g : I → Bool, PathSubtour.Nonconstant g →
-      ∃ i, g i = true ∧ g (B i) = false) :
+    (hfour : ∀ g : I → Bool, PathSubtour.Nonconstant g →
+      4 ≤ (∑ i, if g i ≠ g (A i) then (1 : ℝ) else 0) +
+        ∑ i, if g i ≠ g (B i) then (1 : ℝ) else 0) :
     ∃ x : V → V → ℝ, SubtourFeasible x ∧
       ∀ c : V → V → ℝ, (∀ a b, c a b = c b a) →
         objective c x = portValue r c L A B p q s t := by
@@ -674,7 +691,7 @@ theorem exists_port_point (r : V) (L : I → List V)
           exact le_of_eq (hcap_H j)
         · subst u
           exact le_of_eq (hcap_D j))
-      (capPart_component_cut r L A B p q s t hdisj hL hcycleA hcycleB)
+      (capPart_component_cut r L A B p q s t hdisj hL hfour)
       hcard hcharge hf
   have hx_subtour : ∀ S : Finset V, S.Nonempty → S ≠ Finset.univ →
       2 ≤ cutWeight x S := by
@@ -726,7 +743,7 @@ theorem exists_cycle_point (r : V) (L : I → List V)
         objective c x = cycleValue r c L A B := by
   exact exists_port_point r L hall hdisj hcover hL A B
     (fun _ => false) (fun _ => false) (fun _ => true) (fun _ => true)
-    (by intros; ring) hA hB hcycleA hcycleB
+    (by intros; ring) hA hB (two_cycle_cut A B hcycleA hcycleB)
 
 omit [Fintype V] [DecidableEq V] in
 theorem three_rail_nodup {L : Fin 3 → List V}

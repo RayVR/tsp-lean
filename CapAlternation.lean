@@ -5,7 +5,7 @@ import Mathlib.GroupTheory.Perm.Cycle.Factors
 /-!
 # Alternating cap edges
 
-An even set of cap vertices is the boundary of a set of edges on one cycle.
+An even set on each permutation cycle is the boundary of a set of edges.
 -/
 
 namespace RailBridge
@@ -47,7 +47,7 @@ private theorem add_self_zero (a : ZMod 2) : a + a = 0 := by
     a + a = 2 * a := by ring
     _ = 0 := by rw [two_eq_zero, zero_mul]
 
-private theorem sum_symmDiff (P Q : Finset I) (g : I → ZMod 2) :
+theorem sum_symmDiff (P Q : Finset I) (g : I → ZMod 2) :
     ∑ i ∈ symmDiff P Q, g i = (∑ i ∈ P, g i) + ∑ i ∈ Q, g i := by
   have hmem (S : Finset I) :
       ∑ i ∈ S, g i = ∑ i, if i ∈ S then g i else 0 := by
@@ -65,16 +65,29 @@ private theorem sum_symmDiff (P Q : Finset I) (g : I → ZMod 2) :
   · simp [Finset.mem_symmDiff, hiP, hiQ]
   · simp [Finset.mem_symmDiff, hiP, hiQ]
 
-private theorem path_boundary (A : Equiv.Perm I)
-    (hA : A.IsCycleOn (Finset.univ : Finset I)) (u v : I) :
+theorem path_boundary (A : Equiv.Perm I) {u v : I}
+    (huv : u ≠ v) (hcycle : A.SameCycle u v) :
     ∃ Q : Finset I, ∀ f : I → ZMod 2,
       (∑ i ∈ Q, (f i + f (A i))) = f u + f v := by
-  obtain ⟨n, hncard, hn⟩ := hA.exists_pow_eq (mem_univ u) (mem_univ v)
+  have hu : A u ≠ u := by
+    intro hu
+    exact huv (hcycle.eq_of_left hu)
+  let O := (A.cycleOf u).support
+  have hA : A.IsCycleOn O := A.isCycleOn_support_cycleOf u
+  have huO : u ∈ O := by
+    change u ∈ (A.cycleOf u).support
+    rw [Equiv.Perm.mem_support_cycleOf_iff]
+    exact ⟨Equiv.Perm.SameCycle.rfl, Equiv.Perm.mem_support.mpr hu⟩
+  have hvO : v ∈ O := by
+    change v ∈ (A.cycleOf u).support
+    rw [Equiv.Perm.mem_support_cycleOf_iff]
+    exact ⟨hcycle, Equiv.Perm.mem_support.mpr hu⟩
+  obtain ⟨n, hncard, hn⟩ := hA.exists_pow_eq huO hvO
   let q : ℕ → I := fun k => (A ^ k) u
   let Q := (range n).image q
   have hqinj : ∀ a ∈ range n, ∀ b ∈ range n, q a = q b → a = b := by
     intro a ha b hb hab
-    apply Nat.ModEq.eq_of_lt_of_lt ((hA.pow_apply_eq_pow_apply (mem_univ u)).mp hab)
+    apply Nat.ModEq.eq_of_lt_of_lt ((hA.pow_apply_eq_pow_apply huO).mp hab)
     · exact (mem_range.mp ha).trans hncard
     · exact (mem_range.mp hb).trans hncard
   refine ⟨Q, fun f => ?_⟩
@@ -97,51 +110,98 @@ private theorem path_boundary (A : Equiv.Perm I)
   change f u + f ((A ^ n) u) = f u + f v
   rw [hn]
 
-private theorem exists_boundary (A : Equiv.Perm I)
-    (hA : A.IsCycleOn (Finset.univ : Finset I)) :
-    ∀ T : Finset I, Even T.card →
+def orbit (A : Equiv.Perm I) (i : I) : Finset I :=
+  univ.filter fun j => A.SameCycle i j
+
+theorem orbit_eq_of_sameCycle (A : Equiv.Perm I) {i j : I}
+    (hij : A.SameCycle i j) : orbit A i = orbit A j := by
+  ext x
+  simp only [orbit, mem_filter, mem_univ, true_and]
+  exact ⟨fun h => hij.symm.trans h, fun h => hij.trans h⟩
+
+private theorem exists_boundary (A : Equiv.Perm I) :
+    ∀ T : Finset I, (∀ i, Even ((orbit A i ∩ T).card)) →
       ∃ P : Finset I, ∀ f : I → ZMod 2,
         (∑ i ∈ P, (f i + f (A i))) = ∑ i ∈ T, f i := by
-  intro T hEven
-  refine Finset.strongInductionOn T (p := fun S => Even S.card →
-    ∃ P : Finset I, ∀ f : I → ZMod 2,
-      (∑ i ∈ P, (f i + f (A i))) = ∑ i ∈ S, f i) ?_ hEven
-  intro T ih hEven
-  by_cases hT : T = ∅
-  · subst T
+  intro T he
+  refine Finset.strongInductionOn T (p := fun S =>
+    (∀ i, Even ((orbit A i ∩ S).card)) →
+      ∃ P : Finset I, ∀ f : I → ZMod 2,
+        (∑ i ∈ P, (f i + f (A i))) = ∑ i ∈ S, f i) ?_ he
+  intro S ih heS
+  by_cases hS : S = ∅
+  · subst S
     exact ⟨∅, by simp⟩
-  · obtain ⟨k, hk⟩ := hEven
-    have hkpos : 0 < k := by
-      by_contra hk0
-      have : T.card = 0 := by omega
-      exact hT (card_eq_zero.mp this)
-    have hcard : 1 < T.card := by omega
-    obtain ⟨u, hu, v, hv, huv⟩ := one_lt_card.mp hcard
-    let T' := (T.erase u).erase v
-    have hvErase : v ∈ T.erase u := by simp [hv, Ne.symm huv]
-    have hTcard : T'.card = T.card - 2 := by
-      rw [show T' = (T.erase u).erase v from rfl,
+  · obtain ⟨u, hu⟩ := nonempty_iff_ne_empty.mpr hS
+    have huOrbit : u ∈ orbit A u := by simp [orbit, Equiv.Perm.SameCycle.rfl]
+    have huInter : u ∈ orbit A u ∩ S := mem_inter.mpr ⟨huOrbit, hu⟩
+    have hcardPos : 0 < (orbit A u ∩ S).card := card_pos.mpr ⟨u, huInter⟩
+    obtain ⟨k, hk⟩ := heS u
+    have hcardTwo : 2 ≤ (orbit A u ∩ S).card := by omega
+    have hSTwo : 2 ≤ S.card := hcardTwo.trans (card_le_card inter_subset_right)
+    obtain ⟨v, hvInter, huv⟩ :=
+      exists_ne_of_one_lt_card (s := orbit A u ∩ S) (by omega) u
+    have hv : v ∈ S := (mem_inter.mp hvInter).2
+    have huvCycle : A.SameCycle u v := by
+      simpa [orbit] using (mem_inter.mp hvInter).1
+    let S' := (S.erase u).erase v
+    have hvErase : v ∈ S.erase u := by simp [hv, huv]
+    have hScard : S'.card = S.card - 2 := by
+      rw [show S' = (S.erase u).erase v from rfl,
         card_erase_of_mem hvErase, card_erase_of_mem hu]
       omega
-    have hTlt : T'.card < T.card := by omega
-    have hTsub : T' ⊂ T := by
-      rw [ssubset_iff_subset_ne]
-      refine ⟨(Finset.erase_subset v (T.erase u)).trans (Finset.erase_subset u T), ?_⟩
+    have hSsub : S' ⊂ S := by
+      rw [Finset.ssubset_iff_subset_ne]
+      refine ⟨(erase_subset v (S.erase u)).trans (erase_subset u S), ?_⟩
       intro heq
       have := congrArg Finset.card heq
       omega
-    have hTEven : Even T'.card := by
-      use k - 1
-      omega
-    obtain ⟨P, hP⟩ := ih T' hTsub hTEven
-    obtain ⟨Q, hQ⟩ := path_boundary A hA u v
+    have heS' : ∀ i, Even ((orbit A i ∩ S').card) := by
+      intro i
+      by_cases hiu : A.SameCycle i u
+      · have hOrbit : orbit A i = orbit A u := orbit_eq_of_sameCycle A hiu
+        rw [hOrbit]
+        have huO : u ∈ orbit A u := huOrbit
+        have hvO : v ∈ orbit A u := by simpa [orbit] using huvCycle
+        have hEq : orbit A u ∩ S' = ((orbit A u ∩ S).erase u).erase v := by
+          ext x
+          simp [S', and_assoc, and_left_comm, and_comm]
+        rw [hEq, card_erase_of_mem (by simp [hvO, hv, huv]),
+          card_erase_of_mem (by simp [huO, hu])]
+        obtain ⟨k, hk⟩ := heS u
+        use k - 1
+        omega
+      · have huNot : u ∉ orbit A i := by simpa [orbit] using hiu
+        have hvNot : v ∉ orbit A i := by
+          simp only [orbit, mem_filter, mem_univ, true_and, not_true_eq_false]
+          intro hiv
+          exact hiu (hiv.trans huvCycle.symm)
+        have hEq : orbit A i ∩ S' = orbit A i ∩ S := by
+          ext x
+          simp only [S', mem_inter, mem_erase]
+          constructor
+          · exact fun h => ⟨h.1, h.2.2.2⟩
+          · intro h
+            have hxv : x ≠ v := by
+              intro hx
+              subst x
+              exact hvNot h.1
+            have hxu : x ≠ u := by
+              intro hx
+              subst x
+              exact huNot h.1
+            exact ⟨h.1, hxv, hxu, h.2⟩
+        rw [hEq]
+        exact heS i
+    obtain ⟨P, hP⟩ := ih S' hSsub heS'
+    obtain ⟨Q, hQ⟩ := path_boundary A huv.symm huvCycle
     refine ⟨symmDiff P Q, fun f => ?_⟩
     rw [sum_symmDiff, hP f, hQ f]
-    have hTsum : (∑ i ∈ T, f i) = f u + f v + ∑ i ∈ T', f i := by
+    have hSsum : (∑ i ∈ S, f i) = f u + f v + ∑ i ∈ S', f i := by
       rw [← sum_erase_add _ _ hu, ← sum_erase_add _ _ hvErase]
-      change (∑ i ∈ T', f i) + f v + f u = f u + f v + ∑ i ∈ T', f i
+      change (∑ i ∈ S', f i) + f v + f u = f u + f v + ∑ i ∈ S', f i
       ac_rfl
-    rw [hTsum]
+    rw [hSsum]
     ac_rfl
 
 omit [Fintype I] [DecidableEq I] in
@@ -215,24 +275,13 @@ theorem boundary_nearly_balanced (A : Equiv.Perm I) (P T : Finset I)
   have htotal := card_add_card_compl P
   omega
 
-/-- An even vertex set is the boundary of a cap-edge set on one cycle. -/
-theorem cap_alternation (A : Equiv.Perm I)
-    (hcycle : ∀ g : I → Bool, PathSubtour.Nonconstant g →
-      ∃ i, g i = true ∧ g (A i) = false)
-    (T : Finset I) (hT : Even T.card) :
-    ∃ P : Finset I, ∀ f : I → ZMod 2,
-      (∑ i ∈ P, (f i + f (A i))) = ∑ i ∈ T, f i := by
-  exact exists_boundary A (cycle_on_univ A hcycle) T hT
-
-/-- The complementary cap-edge set has the same boundary. -/
-theorem cap_alternation_compl (A : Equiv.Perm I)
-    (hcycle : ∀ g : I → Bool, PathSubtour.Nonconstant g →
-      ∃ i, g i = true ∧ g (A i) = false)
-    (T : Finset I) (hT : Even T.card) :
+/-- An even set on each cycle has a boundary representation and its complement. -/
+theorem perm_boundary (A : Equiv.Perm I) (T : Finset I)
+    (he : ∀ i, Even (((univ.filter fun j => A.SameCycle i j) ∩ T).card)) :
     ∃ P : Finset I, ∀ f : I → ZMod 2,
       ((∑ i ∈ P, (f i + f (A i))) = ∑ i ∈ T, f i) ∧
       ((∑ i ∈ Pᶜ, (f i + f (A i))) = ∑ i ∈ T, f i) := by
-  obtain ⟨P, hP⟩ := cap_alternation A hcycle T hT
+  obtain ⟨P, hP⟩ := exists_boundary A T (by simpa [orbit] using he)
   refine ⟨P, fun f => ⟨hP f, ?_⟩⟩
   let g : I → ZMod 2 := fun i => f i + f (A i)
   have htotal : ∑ i, g i = 0 := by
@@ -254,7 +303,21 @@ theorem cap_alternation_compl (A : Equiv.Perm I)
     _ = ∑ i ∈ P, g i := by rw [hparts', htotal, zero_add]
     _ = ∑ i ∈ T, f i := hP f
 
-#print axioms cap_alternation
+/-- A single cycle needs only the parity of the full set. -/
+theorem cap_alternation_compl (A : Equiv.Perm I)
+    (hcycle : ∀ g : I → Bool, PathSubtour.Nonconstant g →
+      ∃ i, g i = true ∧ g (A i) = false)
+    (T : Finset I) (hT : Even T.card) :
+    ∃ P : Finset I, ∀ f : I → ZMod 2,
+      ((∑ i ∈ P, (f i + f (A i))) = ∑ i ∈ T, f i) ∧
+      ((∑ i ∈ Pᶜ, (f i + f (A i))) = ∑ i ∈ T, f i) := by
+  apply perm_boundary
+  intro i
+  have h : ∀ j, A.SameCycle i j :=
+    fun j => (cycle_on_univ A hcycle).2 (mem_univ i) (mem_univ j)
+  simpa [h] using hT
+
+#print axioms perm_boundary
 #print axioms cap_alternation_compl
 #print axioms constant_of_cycle_eq_off
 #print axioms boundary_card_le_twice

@@ -29,7 +29,7 @@ def capSet (b : Bool) (P : Finset I) : Finset (Bool × I) :=
   P.image fun i => (b, i)
 
 omit [Fintype I] in
-private theorem mem_capSet {b : Bool} {P : Finset I} {e : Bool × I} :
+theorem mem_capSet {b : Bool} {P : Finset I} {e : Bool × I} :
     e ∈ capSet b P ↔ e.1 = b ∧ e.2 ∈ P := by
   constructor
   · intro he
@@ -71,7 +71,7 @@ private theorem capSet_union (b : Bool) (P Q : Finset I) :
     · exact mem_capSet.mpr ⟨(mem_capSet.mp he).1,
         Finset.mem_union_right _ (mem_capSet.mp he).2⟩
 
-private theorem capSet_compl_union (b : Bool) (P : Finset I) :
+theorem capSet_compl_union (b : Bool) (P : Finset I) :
     capSet b P ∪ capSet b Pᶜ = capSet b Finset.univ := by
   rw [← capSet_union]
   simp
@@ -85,7 +85,7 @@ theorem capSet_false_true_disjoint (P Q : Finset I) :
   have := (mem_capSet.mp heQ).1
   simp_all
 
-private theorem one_cap_connected (A B : Equiv.Perm I) (b : Bool)
+theorem one_cap_connected (A B : Equiv.Perm I) (b : Bool)
     (hcycle : ∀ g : I → Bool, PathSubtour.Nonconstant g →
       ∃ i, g i = true ∧ g ((if b then B else A) i) = false) :
     Connected (capEnds A B) (capSet b Finset.univ) := by
@@ -103,7 +103,7 @@ theorem cap_connected (A B : Equiv.Perm I)
   exact fun f hf => one_cap_connected A B false hcycleA f
     (fun e he => hf e (Finset.mem_univ e))
 
-private theorem one_cap_erase (A B : Equiv.Perm I) (b : Bool)
+theorem one_cap_erase (A B : Equiv.Perm I) (b : Bool)
     (hcycle : ∀ g : I → Bool, PathSubtour.Nonconstant g →
       ∃ i, g i = true ∧ g ((if b then B else A) i) = false)
     (e : Bool × I) (he : e ∈ capSet b Finset.univ) :

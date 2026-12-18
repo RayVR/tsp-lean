@@ -358,5 +358,7 @@ roots = [
   "CapAlternation", "CapCost", "CapPatterns", "CapWalk",
   "TwoCapBound",
   "SwitchParity", "SwitchOptions", "SwitchBound", "SwitchPoint",
+  "DeficitPartition", "DisjointCompletions", "TwoBlocks", "CapRepairs",
+  "EvenExtension", "ToggleBoundary", "ThreeWalks", "ThreeTours",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

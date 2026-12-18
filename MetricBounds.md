@@ -733,6 +733,79 @@ The cost estimate applies to each metric independently. The common mixture has t
 The two Hamiltonian cycles after contraction are a hypothesis of the proof.
 It gives no such decomposition of an arbitrary four-regular graph.
 
+### Three fixed tours from disjoint repairs
+
+The [three-tour theorem](ThreeTours.lean) chooses three tours before the metric.
+For each symmetric metric, the sum of their costs is at most `4(c·x)`.
+Their uniform mixture thus gives four thirds.
+Different metrics can give different cheapest tours.
+
+Contract the unit paths as before. Let `A` be a Hamiltonian cycle on the labels.
+Let `B` be a union of disjoint cycles that cover all labels.
+The edges of `A` and `B` have weight one half.
+Each rail end has two cap incidences. Orient the cycles.
+
+These two cases suffice.
+
+- If `B` is one cycle, the number of labels is even or there is a switch.
+- If `B` has two cycles, each odd cycle contains a switch.
+  Two distinct switches belong to one cycle of `B`. Their outgoing `A` edges go to the other cycle.
+  Three cross edges from switches guarantee such a pair by the pigeonhole principle.
+
+For two cycles in `B`, four or more edges of `A` between them ensure subtour feasibility.
+Each nontrivial cut of labels then has four or more edges.
+If a cut divides a cycle of `B`, it has two or more edges each from `A` and `B`.
+If the cycles are on different shores, the four cross edges suffice.
+
+The [point proof](RailPoint.lean) also checks cuts that divide paths.
+The cost bound itself needs no fourth cross edge. The paths can also share vertices.
+
+#### How to split the reserve
+
+Select an [even set on each cycle](EvenExtension.lean) of `B` that contains all straight labels on that cycle.
+Their union `T` has even size. Select subsets `P ⊆ A` and `Q ⊆ B` with boundary `T`.
+Write `P′ = A ∖ P`.
+
+With two reserve cycles, put one specified cross edge in each of `P` and `P′`.
+Put the second edge in `P′`.
+If the first edge is also in `P′`, [change membership](ToggleBoundary.lean) along the arc between the two switches in each cycle.
+The boundary changes at the same two labels in the two sets. It continues to contain all straight labels.
+
+The [partition theorem](CapRepairs.lean) gives `B = F ⊔ F′` such that `P ∪ F` and `P′ ∪ F′` are connected.
+The proof uses a result for general graphs.
+
+1. Fix `Z ⊆ B`. Write `f(Z)` for the minimum number of edges necessary to connect `P ∪ Z`.
+   Define `g(Z)` in the same way for `P′ ∪ Z`. Use all graph edges as candidates.
+   The exchange inequality gives supermodularity.
+2. At `Z = B`, the two numbers are zero. For `Z ≠ B`, choose `b ∈ B ∖ Z`.
+   One edge can connect `B ∖ {b}`. Use a cross edge for two cycles.
+   Since `P ∪ P′` is connected, supermodularity bounds `f(Z) + g(Z)` by the number of edges necessary to connect `Z`.
+   This is at most `|B ∖ Z|`.
+3. [Assign one edge at a time](DeficitPartition.lean).
+   If the two assignments of an edge fail, each failure gives a subset that violates a bound.
+   Supermodularity at their intersection and union contradicts the bounds before the assignment.
+   Thus [the two parts suffice](DisjointCompletions.lean).
+
+#### The three walks
+
+Use these cap edges in the [three walks](ThreeWalks.lean).
+
+| Walk | Single copies | Double copies |
+|---|---|---|
+| First | `A` | None |
+| Second | `P ∪ Q` | `F ∖ Q` |
+| Third | `P′ ∪ Q` | `F′ ∖ Q` |
+
+Each walk connects the labels. The three walks use two copies of each cap edge in total.
+At a rail, use one copy for odd endpoint parity and two for even parity.
+A straight rail has even parity only in the first walk.
+A switch has odd parity in the first walk and in one of the other two walks.
+Thus each rail occurs four times in total.
+
+The [fixed Euler circuits and shortcuts](CapWalk.lean) give the stated bound for all metrics.
+With more cycles, the three walks need a common boundary and disjoint repairs.
+The proof does not give those conditions in general.
+
 ### A fixed proportion can increase the factor
 
 [The nine-city example](NineTurnData.lean) uses the fifteenth data row of the
