@@ -14,19 +14,22 @@ noncomputable section
 
 variable {V : Type} [Fintype V] [DecidableEq V]
 
-/-- Separated endpoint pairs charge three units for each index. -/
-theorem SubtourFeasible.induced_price {J : Type} [Fintype J] [DecidableEq J]
+/-- A large-cut bound strengthens the price from separated endpoint pairs. -/
+theorem SubtourFeasible.induced_price_of_large_cut
+    {J : Type} [Fintype J] [DecidableEq J]
     {x : V → V → ℝ} (hx : SubtourFeasible x)
     (d : V → V → ℕ)
     (hs : ∀ a b, d a b = d b a) (hd : ∀ a, d a a = 0)
     (ht : ∀ a b c, d a c ≤ d a b + d b c)
     (A B : J → V) (hcard : 2 ≤ Fintype.card J)
+    (b : ℝ)
+    (hlarge : ∀ S : Finset V, 2 ≤ S.card → 2 ≤ Sᶜ.card → b ≤ cutWeight x S)
     (hpairs : ∀ i, 1 ≤ d (A i) (B i))
     (hAA : ∀ i j, i ≠ j → 2 ≤ d (A i) (A j))
     (hAB : ∀ i j, i ≠ j → 2 ≤ d (A i) (B j))
     (hBA : ∀ i j, i ≠ j → 2 ≤ d (B i) (A j))
     (hBB : ∀ i j, i ≠ j → 2 ≤ d (B i) (B j)) :
-    3 * (Fintype.card J : ℝ) ≤
+    (2 + b / 2) * (Fintype.card J : ℝ) ≤
       objective (fun u v ↦ (d u v : ℝ)) x := by
   let Z (a : V) := Finset.univ.filter fun v ↦ d a v = 0
   let P (i : J) := Z (A i) ∪ Z (B i)
@@ -188,7 +191,7 @@ theorem SubtourFeasible.induced_price {J : Type} [Fintype J] [DecidableEq J]
         · exact Finset.card_le_one.mp hvCard i hi j hj
       have hone : d u v = 1 := by omega
       exact hsum.trans (by exact_mod_cast hcardUnion.trans_eq hone.symm)
-  have hlower (i : J) : (3 : ℝ) ≤ objective (charge i) x := by
+  have hlower (i : J) : 2 + b / 2 ≤ objective (charge i) x := by
     obtain ⟨j, hij⟩ := Fintype.exists_ne_of_one_lt_card (by omega : 1 < Fintype.card J) i
     have hZA : 2 ≤ cutWeight x (Z (A i)) := by
       apply hx.subtour
@@ -207,19 +210,42 @@ theorem SubtourFeasible.induced_price {J : Type} [Fintype J] [DecidableEq J]
         have hfar := hpairs i
         rw [hs] at hz'
         omega
-    have hP : 2 ≤ cutWeight x (P i) := by
-      apply hx.subtour
-      · exact ⟨A i, Finset.mem_union_left _ (hZ _ _ |>.mpr (hd _))⟩
-      · intro heq
-        have hjP : A j ∈ P i := heq.symm ▸ Finset.mem_univ _
-        have hij' : i ≠ j := Ne.symm hij
-        rcases Finset.mem_union.mp hjP with h | h
-        · have hz' := hZ _ _ |>.mp h
-          have hfar := hAA i j hij'
-          omega
-        · have hz' := hZ _ _ |>.mp h
-          have hfar := hBA i j hij'
-          omega
+    have hABne : A i ≠ B i := by
+      intro heq
+      have hfar := hpairs i
+      rw [heq, hd] at hfar
+      omega
+    have hPcard : 2 ≤ (P i).card := by
+      exact Finset.one_lt_card.mpr ⟨A i,
+        Finset.mem_union_left _ (hZ _ _ |>.mpr (hd _)), B i,
+        Finset.mem_union_right _ (hZ _ _ |>.mpr (hd _)), hABne⟩
+    have hij' : i ≠ j := Ne.symm hij
+    have hAj : A j ∉ P i := by
+      intro hmem
+      rcases Finset.mem_union.mp hmem with h | h
+      · have hz' := hZ _ _ |>.mp h
+        have hfar := hAA i j hij'
+        omega
+      · have hz' := hZ _ _ |>.mp h
+        have hfar := hBA i j hij'
+        omega
+    have hBj : B j ∉ P i := by
+      intro hmem
+      rcases Finset.mem_union.mp hmem with h | h
+      · have hz' := hZ _ _ |>.mp h
+        have hfar := hAB i j hij'
+        omega
+      · have hz' := hZ _ _ |>.mp h
+        have hfar := hBB i j hij'
+        omega
+    have hABjne : A j ≠ B j := by
+      intro heq
+      have hfar := hpairs j
+      rw [heq, hd] at hfar
+      omega
+    have hPcomplCard : 2 ≤ (P i)ᶜ.card := by
+      exact Finset.one_lt_card.mpr ⟨A j, by simp [hAj], B j, by simp [hBj], hABjne⟩
+    have hP : b ≤ cutWeight x (P i) := hlarge (P i) hPcard hPcomplCard
     have hZA' := objective_delta hx.symm (Z (A i))
     have hZB' := objective_delta hx.symm (Z (B i))
     have hP' := objective_delta hx.symm (P i)
@@ -231,12 +257,35 @@ theorem SubtourFeasible.induced_price {J : Type} [Fintype J] [DecidableEq J]
       objective_mul, objective_add, objective_add, hZA', hZB', hP']
     linarith
   calc
-    3 * (Fintype.card J : ℝ) = ∑ i : J, (3 : ℝ) := by simp [mul_comm]
+    (2 + b / 2) * (Fintype.card J : ℝ) = ∑ i : J, (2 + b / 2 : ℝ) := by
+      simp
+      ring
     _ ≤ ∑ i, objective (charge i) x := Finset.sum_le_sum fun i _ ↦ hlower i
     _ = objective (fun u v ↦ ∑ i, charge i u v) x := by rw [objective_sum]
     _ ≤ objective (fun u v ↦ (d u v : ℝ)) x :=
       HalfCuts.objective_mono hx hpoint
 
+/-- Separated endpoint pairs charge three units for each index. -/
+theorem SubtourFeasible.induced_price {J : Type} [Fintype J] [DecidableEq J]
+    {x : V → V → ℝ} (hx : SubtourFeasible x)
+    (d : V → V → ℕ)
+    (hs : ∀ a b, d a b = d b a) (hd : ∀ a, d a a = 0)
+    (ht : ∀ a b c, d a c ≤ d a b + d b c)
+    (A B : J → V) (hcard : 2 ≤ Fintype.card J)
+    (hpairs : ∀ i, 1 ≤ d (A i) (B i))
+    (hAA : ∀ i j, i ≠ j → 2 ≤ d (A i) (A j))
+    (hAB : ∀ i j, i ≠ j → 2 ≤ d (A i) (B j))
+    (hBA : ∀ i j, i ≠ j → 2 ≤ d (B i) (A j))
+    (hBB : ∀ i j, i ≠ j → 2 ≤ d (B i) (B j)) :
+    3 * (Fintype.card J : ℝ) ≤
+      objective (fun u v ↦ (d u v : ℝ)) x := by
+  convert hx.induced_price_of_large_cut d hs hd ht A B hcard 2
+    (fun S hS hSc ↦ hx.subtour S (Finset.card_pos.mp (by omega))
+      (fun h ↦ by rw [h, Finset.compl_univ] at hSc; simp at hSc))
+    hpairs hAA hAB hBA hBB using 1
+  ring
+
+#print axioms SubtourFeasible.induced_price_of_large_cut
 #print axioms SubtourFeasible.induced_price
 
 end

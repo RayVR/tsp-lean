@@ -273,5 +273,11 @@ roots = [
   "PathExclusion", "PathPropagation", "PathReach", "PathCutTest",
   "GroupDefect",
   "PrismSharpPrice", "PrismUnpriced", "PrismExactPrice",
+  "SpanningFace", "TourCertificate", "ParityCertificate", "PetersenCertificate",
+  "EvenComplements", "InducedTriple", "PhaseBoundsFour", "EightWalk",
+  "SquareCompletion", "SquarePrices",
+  "TripleDual", "ToughGraph", "SquareSlots", "OrientHall",
+  "TripleNeighbors",
+  "DirectedTriples", "ToughExample",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

@@ -16,21 +16,21 @@ open Finset TSPRealTours
 
 variable {V : Type} [Fintype V] [DecidableEq V]
 
-private def separated (d : V → V → ℕ) (A : Finset V) : Prop :=
+def phaseSeparated (d : V → V → ℕ) (A : Finset V) : Prop :=
   ∀ a ∈ A, ∀ b ∈ A, a ≠ b → 0 < d a b
 
-private lemma exists_phase_representatives (d : V → V → ℕ) (p : V → Bool) (q : Bool)
+lemma exists_phase_representatives (d : V → V → ℕ) (p : V → Bool) (q : Bool)
     (hsym : ∀ a b, d a b = d b a) (hdiag : ∀ a, d a a = 0) :
     ∃ R : Finset V,
-      separated d R ∧
+      phaseSeparated d R ∧
       (∀ r ∈ R, p r = q) ∧
       ∀ x, p x = q → ∃ r ∈ R, d x r = 0 := by
   classical
   let C : Finset (Finset V) :=
-    Finset.univ.filter fun A => separated d A ∧ ∀ a ∈ A, p a = q
+    Finset.univ.filter fun A => phaseSeparated d A ∧ ∀ a ∈ A, p a = q
   have hC : C.Nonempty := by
     refine ⟨∅, ?_⟩
-    simp [C, separated]
+    simp [C, phaseSeparated]
   obtain ⟨R, hRC, hmax⟩ := Finset.exists_max_image C Finset.card hC
   refine ⟨R, (Finset.mem_filter.mp hRC).2.1, (Finset.mem_filter.mp hRC).2.2, ?_⟩
   intro x hx
@@ -226,7 +226,7 @@ private lemma representatives_walk_three (d : V → V → ℕ) (p : V → Bool)
     (hpar : ∀ a b, d a b % 2 = if p a = p b then 0 else 1)
     (hdiam : ∀ a b, d a b ≤ 3)
     (hthree : ∀ a b c, d a b = 3 → d a c = 3 → d b c = 0)
-    (hsep₀ : separated d R₀) (hsep₁ : separated d R₁)
+    (hsep₀ : phaseSeparated d R₀) (hsep₁ : phaseSeparated d R₁)
     (hp₀ : ∀ a ∈ R₀, p a = false) (hp₁ : ∀ a ∈ R₁, p a = true)
     (hc₀ : R₀.card ≤ 3) (hc₁ : R₁.card ≤ 3) (hne : (R₀ ∪ R₁).Nonempty) :
     ∃ a l, (∀ x ∈ R₀ ∪ R₁, x ∈ a :: l) ∧
@@ -593,7 +593,7 @@ private lemma representatives_walk_two (d : V → V → ℕ) (p : V → Bool)
     (hsym : ∀ a b, d a b = d b a) (hdiag : ∀ a, d a a = 0)
     (hpar : ∀ a b, d a b % 2 = if p a = p b then 0 else 1)
     (hdiam : ∀ a b, d a b ≤ 2)
-    (hsep₀ : separated d R₀) (hsep₁ : separated d R₁)
+    (hsep₀ : phaseSeparated d R₀) (hsep₁ : phaseSeparated d R₁)
     (hp₀ : ∀ a ∈ R₀, p a = false) (hp₁ : ∀ a ∈ R₁, p a = true)
     (hc₀ : R₀.card ≤ 2) (hc₁ : R₁.card ≤ 2) (hne : (R₀ ∪ R₁).Nonempty) :
     ∃ a l, (∀ x ∈ R₀ ∪ R₁, x ∈ a :: l) ∧

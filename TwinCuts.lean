@@ -28,7 +28,8 @@ private lemma cutWeight_card_two {V : Type} [Fintype V] [DecidableEq V]
     ring
   linarith [he a b]
 
-private lemma cutWeight_erase {V : Type} [Fintype V] [DecidableEq V]
+/-- Deletion of one vertex adds its internal weight and removes its external weight. -/
+lemma cutWeight_erase {V : Type} [Fintype V] [DecidableEq V]
     {x : V → V → ℝ} (hs : ∀ a b, x a b = x b a) (hd : ∀ a, x a a = 0)
     {T : Finset V} {u : V} (hu : u ∈ T) :
     cutWeight x (T.erase u) = cutWeight x T + ∑ w ∈ T, x u w - ∑ w ∈ Tᶜ, x u w := by

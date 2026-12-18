@@ -86,7 +86,53 @@ Select three cities. Each triple of positive weight contains one or three of the
 Each integral decomposition term would have eight triples, each with an odd count.
 Their total for the selected cities would be even, but the degree equations require nine.
 
-This parity argument gives no obstruction to a tour decomposition of the projected edges.
+[A mixture of 19 tours](ParityCertificate.lean) has these projected edge weights.
+The [Petersen example](PetersenCertificate.lean) uses 36 tours.
+These certificates use [integer weights](TourCertificate.lean) with a common denominator.
+
+### Support on a graph with toughness two
+
+A graph supports a triple projection if the projection has zero weight on all nonedges.
+Each positive triple must then induce a triangle.
+
+[The neighborhood bound](TripleNeighbors.lean) applies for `n ≥ 4`.
+Use an independent set `A` and a disjoint vertex set `B`.
+If each vertex of `A` has at most two neighbors after deletion of `B`, then `2|A| ≤ 3|B|`.
+The triple at a vertex and its two neighbors has weight at most one.
+Thus two or more of the three incident units must also meet `B`.
+A triangle contains at most one vertex of `A`.
+
+The [42-vertex graph of Bauer, Broersma and Veldman](https://doi.org/10.1016/S0166-218X%2899%2900141-9)
+has toughness two and no Hamiltonian cycle.
+The ten outer vertices of degree four give `A`. The two universal vertices give `B`.
+The necessary inequality would be `20 ≤ 6`.
+
+The [minimum total weight on nonedges](ToughExample.lean) is **14/3**.
+The [lower bound](ToughGraph.lean) uses the [dual inequality for triples](TripleDual.lean).
+
+Assign vertex prices two on `A`, zero on `B` and one elsewhere.
+Use edge price one on edges and two on nonedges.
+Only the ten local triangles through `A` have perimeter less than the sum of their vertex prices.
+Each exception costs one extra unit. Thus `3 × 50 ≤ 3 × (42 + y(nonedges)) + 10`.
+
+A [directed construction](DirectedTriples.lean) gives 42 triples of unit weight at the bound.
+Each vertex selects two successors. The directed graph stays strongly connected after deletion of each vertex.
+Thus each strict subset with two or more vertices has two or more exit vertices.
+The proof checks these exits with two distance tables.
+Three Hamiltonian cycles contain the same multiset of 126 edges as the triples.
+
+### Two other routes to four thirds
+
+For a point of degree two, [domination of a mixture of 2-edge-connected spanning multigraphs](SpanningFace.lean)
+is equivalent to membership in the tour polytope.
+Each vertex already has the minimum possible degree.
+For a weaker requirement, the capacity vector must permit higher degrees.
+
+For half-integral `x`, use the edge copies in `2x`.
+Use three colors. After removal of each color, the graph must be connected with all degrees even.
+[Hall's theorem](OrientHall.lean) gives a balanced orientation of each complement.
+[The mean of three tours](EvenComplements.lean) then costs at most `(4/3)(c·x)` for all symmetric metrics.
+The proof assumes that such a coloring exists.
 
 ## A sufficient condition for a tour at the subtour bound
 
@@ -167,6 +213,7 @@ For each finite simple graph on three or more vertices, [this condition suffices
 The weights vanish on nonedges. Each edge has weight in `[0,1]`.
 The weighted degrees equal two, and each nonempty proper cut has weight two or more.
 In particular, the condition holds for all 2-tough graphs.
+
 [Chen and Tang, Section 4](https://arxiv.org/pdf/2612.16583#page=19) prove the Scheinerman–Ullman conjecture for 2-tough graphs.
 Their proof uses Hamiltonian cycles in chordal graphs and [Wang's theorem](https://arxiv.org/pdf/2609.03412).
 The direct proof in Lean uses three facts.
@@ -183,7 +230,7 @@ The direct proof in Lean uses three facts.
    [No edge joins two groups](TreeSeparator.lean).
    This contradicts the component bound.
 
-Let `f` be any symmetric table of nonnegative integers.
+Let `f` be a symmetric table of nonnegative integers.
 If `f·y < 1`, the [triple bound](RobustTripleCuts.lean) gives the separator condition for the edges of cost zero.
 Thus [some subtour point has cost zero](SupportCycles.lean).
 
