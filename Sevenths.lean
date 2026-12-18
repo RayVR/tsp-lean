@@ -20,7 +20,7 @@ theorem sevenths (hu : TripleWeights U) (hn : 3 ≤ Fintype.card V) :
     Denominator 7 (used U) := by
   by_contra hf
   obtain ⟨W,fw,dw,T,r,L,q,g,hw,_,ht,hm,hl,he,_,_,⟨_,hg,hgap⟩,
-    ⟨⟨hratio,_,hdesc⟩,_⟩,_,hrem,⟨_,hm3,hlast⟩,_,_,_,_,hbad⟩ :=
+    ⟨⟨hratio,_,hdesc⟩,_⟩,_,hrem,⟨_,hm3,hlast,_⟩,_,_,_,_,hbad⟩ :=
     reduced_obstruction hu hn (by decide : 2 ≤ 7) hf
   have hsplit := hdesc (sixths ht hw)
   have hg6 : g = 6 := by omega

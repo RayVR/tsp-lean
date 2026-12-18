@@ -1,5 +1,6 @@
 import GapRatio
 import ShortBranches
+import CeilingProfile
 
 /-!
 # Necessary conditions on all internal cuts
@@ -32,7 +33,10 @@ theorem reduced_obstruction (hu : TripleWeights U) (hn : 3 ≤ Fintype.card V)
       (Even k → L.card + (∑ v, q v % 2) < 3 * g) ∧
       5 * k < L.card + ∑ v, q v % k ∧
       (3 ≤ L.toFinset.card ∧ L.card + 2 ≤ 3 * g ∧
-        (L.card + 2 = 3*g → 3*k + 5 ≤ 4*g)) ∧
+        (L.card + 2 = 3*g → 3*k + 5 ≤ 4*g) ∧
+        ((∀ i j, q i ⌈/⌉ k + q j ⌈/⌉ k ≤ 2 * armPrice k q (lengthSum L) i j) →
+          (∑ i, q i ⌈/⌉ k) + 2 = (L.card + ∑ i, q i) ⌈/⌉ k →
+          4*k < L.card + 2*g ∧ L.card + 3 ≤ 3*g ∧ 4*k + 4 ≤ 5*g)) ∧
       (∀ a b, lengthSum L a b + k ≤ L.card + g) ∧
       (∑ a, residue k (q a)) < 4 * g ∧
       (∀ (J : Type) [Fintype J], 2 ≤ Fintype.card J → ∀ A : J → Finset W,
@@ -124,7 +128,10 @@ theorem reduced_obstruction (hu : TripleWeights U) (hn : 3 ≤ Fintype.card V)
     omega
   refine ⟨W,fw,dw,T,r,L,q,g,hw,hsize,ht,hL,hcL,heL,hcounts,fun a => hmul _,
     ⟨hmin,hgap,Nat.add_sub_of_le hN⟩,⟨⟨hstrong,hsplit,hdesc⟩,htwo⟩,heven,hrem,
-    ⟨hthree,hbound,hlast⟩,hdiam,?_,hsupport,hcopies,hbad⟩
+    ⟨hthree,hbound,hlast,?_⟩,hdiam,?_,hsupport,hcopies,hbad⟩
+  · exact ceiling_gap_bound ht hw hk r L q hL hcL heL (fun a b => by
+      have := hdiam a b
+      omega) g (Nat.add_sub_of_le hN) hrem hshort hbad
   rw [hcount] at hres
   exact hres
 

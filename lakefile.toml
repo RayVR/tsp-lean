@@ -320,5 +320,7 @@ roots = [
   "ActiveTips", "NeutralStep", "NeutralTerminals", "NextCell",
   "ShortBranches", "ShortDirection", "SmallCeiling", "TipDirections",
   "UpperResidues",
+  "LargeGroups", "RerootLevels", "RadiusPruning", "SharpRadii",
+  "CompleteRadii", "CeilingProfile",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

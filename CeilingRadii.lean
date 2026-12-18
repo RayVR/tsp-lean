@@ -2,6 +2,7 @@ import SubtourGroups
 import TreeSeparator
 import ThresholdResidual
 import FiveResidues
+import SmallCeiling
 
 /-!
 # The ceiling of each leaf price
@@ -66,6 +67,34 @@ private theorem pair_charge_lt {k : ℕ} (hk : 0 < k) (q : V → ℕ)
   dsimp only [b] at hh hvpos
   omega
 
+/-- Valid ceiling prices of sum two below the target give an integral residual.
+On its zero edges, the two complementary residues cover the split length. -/
+theorem ceiling_zero_edges (hu : TripleWeights U) (hn : 3 ≤ Fintype.card V)
+    {k : ℕ} (hk : 0 < k) (q : V → ℕ) (L : Multiset (Finset V))
+    (hL : ∀ S ∈ L, S.Nonempty ∧ S ≠ univ)
+    (he : ∀ i j, Even (lengthSum L i j + q i + q j))
+    (hbad : objective (fun i j => (armPrice k q (lengthSum L) i j : ℝ)) (used U) <
+      (((L.card + ∑ i, q i) ⌈/⌉ k : ℕ) : ℝ))
+    (hprice : ∀ i j, q i ⌈/⌉ k + q j ⌈/⌉ k ≤ 2 * armPrice k q (lengthSum L) i j)
+    (hsum : (∑ i, q i ⌈/⌉ k) + 2 = (L.card + ∑ i, q i) ⌈/⌉ k) :
+    ∃ f : V → V → ℕ, objective (fun i j => (f i j : ℝ)) (used U) < 2 ∧
+      ∀ i j, f i j = 0 → lengthSum L i j ≤ residueCharge k (q i) + residueCharge k (q j) := by
+  let p (i) := q i ⌈/⌉ k
+  let C := armPrice k q (lengthSum L)
+  obtain ⟨hpar,hcost,_⟩ := HalfCuts.TripleWeights.price_residual hu hn
+    hk q L hL he hbad p hprice hsum
+  refine ⟨parityResidual C p,hcost,?_⟩
+  intro i j h
+  have hpi : p i + p j ≤ 2 * C i j := hprice i j
+  have hpar' := hpar i j
+  unfold parityResidual at h
+  have hzero : 2*C i j = p i + p j := by omega
+  have ht := arm_total hk q (lengthSum L) i j (he i j)
+  change _ = 2*k*C i j at ht
+  have hq (v : V) : k * p v = q v + residueCharge k (q v) := ceiling_product hk
+  rw [mul_comm 2 k,mul_assoc,hzero,mul_add,hq,hq] at ht
+  omega
+
 /-- If the split count and gap give three periods, three active leaves
 need more than one period of complementary residues. -/
 theorem ceiling_radii (hu : TripleWeights U) (hn : 3 ≤ Fintype.card V)
@@ -78,23 +107,11 @@ theorem ceiling_radii (hu : TripleWeights U) (hn : 3 ≤ Fintype.card V)
     (hc : 3 ≤ (univ.filter fun v => ¬ k ∣ q v).card) :
     k < ∑ i, residueCharge k (q i) := by
   let b (v : V) := residueCharge k (q v)
-  let p (v : V) := q v / k + if k ∣ q v then 0 else 1
+  let p (v : V) := q v ⌈/⌉ k
   let M := (L.card + ∑ i, q i) ⌈/⌉ k
-  let C := armPrice k q (lengthSum L)
-  have hq (v : V) : k * p v = q v + b v := by
-    have ht := Nat.mod_lt (q v) hk
-    have hd := Nat.mod_add_div (q v) k
-    unfold p b residueCharge
-    rw [mul_add]
-    by_cases hv : k ∣ q v
-    · have hz := Nat.dvd_iff_mod_eq_zero.mp hv
-      rw [if_pos hv,if_pos hv,mul_zero]
-      omega
-    rw [if_neg hv,if_neg hv,mul_one]
-    omega
   have htotal : k * (∑ i, p i) = (∑ i, q i) + ∑ i, b i := by
     rw [mul_sum,← sum_add_distrib]
-    exact sum_congr rfl fun i _ => hq i
+    exact sum_congr rfl fun _ _ => ceiling_product hk
   have hpos : 0 < ∑ i, b i := by
     obtain ⟨i,hi⟩ := card_pos.mp (lt_of_lt_of_le (by decide : 0 < 3) hc)
     exact lt_of_lt_of_le ((charge_lt hk q i).2 (mem_filter.mp hi).2)
@@ -116,36 +133,8 @@ theorem ceiling_radii (hu : TripleWeights U) (hn : 3 ≤ Fintype.card V)
   have hb : (∑ i, b i) = k := by
     rw [← hsum,mul_add,htotal] at h3
     omega
-  have hprice (i j : V) : p i + p j ≤ 2 * C i j := by
-    have ht := arm_total hk q (lengthSum L) i j (he i j)
-    change _ = 2*k*C i j at ht
-    rw [mul_assoc] at ht
-    by_cases hij : i = j
-    · subst j
-      have hbi : b i < k := (charge_lt hk q i).1
-      have hp : p i ≤ C i i := by
-        by_contra! h
-        have hmul := Nat.mul_le_mul_left k (show C i i + 1 ≤ p i by omega)
-        rw [mul_add,hq,mul_one] at hmul
-        omega
-      omega
-    have hpair : b i + b j < k := pair_charge_lt hk q hc hb i j hij
-    by_contra! h
-    have hmul := Nat.mul_le_mul_left k (show 2 * C i j + 1 ≤ p i + p j by omega)
-    rw [mul_add,mul_add,mul_one,hq,hq,mul_left_comm k 2] at hmul
-    omega
-  obtain ⟨hpar,hcost,_⟩ := HalfCuts.TripleWeights.price_residual hu hn
-    hk q L hL he hbad p hprice hsum
-  let f := parityResidual C p
-  have hz (i j : V) (h : f i j = 0) : lengthSum L i j ≤ b i + b j := by
-    have hpi := hprice i j
-    have hpar' := hpar i j
-    unfold f parityResidual at h
-    have hzero : 2*C i j = p i + p j := by omega
-    have ht := arm_total hk q (lengthSum L) i j (he i j)
-    change _ = 2*k*C i j at ht
-    rw [mul_comm 2 k,mul_assoc,hzero,mul_add,hq,hq] at ht
-    omega
+  have hprice := ceiling_pair_valid hk q L he (pair_charge_lt hk q hc hb)
+  obtain ⟨f,hcost,hz⟩ := ceiling_zero_edges hu hn hk q L hL he hbad hprice hsum
   have hcount := radius_sum_bound hu.feasible f hcost L hL b hz
   have hm : M ≤ (∑ i, p i) + 1 := by
     apply (ceilDiv_le_iff_le_mul hk).mpr

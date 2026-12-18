@@ -13,15 +13,15 @@ noncomputable section
 
 variable {V : Type} [Fintype V] [DecidableEq V] {x : V → V → ℝ}
 
-/-- The cost plus the number of vertices in no group bounds the number of groups. -/
-theorem subtour_group_cost (hx : SubtourFeasible x)
-    {J : Type} [Fintype J] [DecidableEq J] (hJ : 2 ≤ Fintype.card J)
-    (A : J → Finset V) (hne : ∀ j, (A j).Nonempty) (hd : ∀ i j, i ≠ j → Disjoint (A i) (A j))
+/-- Each omitted vertex can supply two units to the sum of the group cuts. -/
+theorem subtour_group_upper (hx : SubtourFeasible x)
+    {J : Type} [Fintype J] [DecidableEq J]
+    (A : J → Finset V) (hd : ∀ i j, i ≠ j → Disjoint (A i) (A j))
     (f : V → V → ℝ) (hf : ∀ a b, 0 ≤ f a b)
     (hcross : ∀ i j, i ≠ j → ∀ a ∈ A i, ∀ b ∈ A j, 1 ≤ f a b) :
-    (Fintype.card J : ℝ) + ∑ j, ((A j).card : ℝ) ≤ Fintype.card V + objective f x := by
+    (∑ j, cutWeight x (A j)) + 2 * ∑ j, ((A j).card : ℝ) ≤
+      2 * Fintype.card V + 2 * objective f x := by
   classical
-  letI : Nontrivial J := Fintype.one_lt_card_iff_nontrivial.mp hJ
   let depth (v : V) := ∑ j, if v ∈ A j then 1 else 0
   let p (v : V) := if ∃ j, v ∈ A j then 0 else 1
   have hdepth (v : V) : depth v + p v = 1 := by
@@ -34,9 +34,6 @@ theorem subtour_group_cost (hx : SubtourFeasible x)
         simp [disjoint_left.mp (hd i j (Ne.symm hji)) hi]
       · simp
     · push_neg at hv; simp [depth, p, hv]
-  have hproper (j : J) : A j ≠ univ := by
-    obtain ⟨i, hij⟩ := exists_ne j; obtain ⟨v, hv⟩ := hne i
-    exact fun h ↦ disjoint_left.mp (hd i j hij) hv (h.symm ▸ mem_univ v)
   have hpoint (a b : V) : (∑ j, delta (A j) a b) ≤
       (p a : ℝ) + p b + 2 * f a b := by
     have hinc (j : J) : delta (A j) a b ≤
@@ -80,9 +77,6 @@ theorem subtour_group_cost (hx : SubtourFeasible x)
       have hdle' : ((depth a + depth b : ℕ) : ℝ) ≤ (p a : ℝ) + p b := by
         push_cast; exact_mod_cast hdle
       exact hs.trans hdle' |>.trans (by linarith [hf a b])
-  have hcuts : 2 * (Fintype.card J : ℝ) ≤ ∑ j, cutWeight x (A j) := by
-    calc _ = ∑ _j : J, (2 : ℝ) := by simp; ring
-         _ ≤ _ := sum_le_sum fun j _ ↦ hx.subtour (A j) (hne j) (hproper j)
   have hmono := objective_mono hx hpoint
   have hleft : objective (fun a b ↦ ∑ j, delta (A j) a b) x = ∑ j, cutWeight x (A j) := by
     rw [objective_sum]
@@ -101,6 +95,24 @@ theorem subtour_group_cost (hx : SubtourFeasible x)
   have hc : (∑ v, (p v : ℝ)) + ∑ j, ((A j).card : ℝ) = Fintype.card V := by exact_mod_cast hcount
   linarith
 
+/-- The cost plus the number of vertices in no group bounds the number of groups. -/
+theorem subtour_group_cost (hx : SubtourFeasible x)
+    {J : Type} [Fintype J] [DecidableEq J] (hJ : 2 ≤ Fintype.card J)
+    (A : J → Finset V) (hne : ∀ j, (A j).Nonempty) (hd : ∀ i j, i ≠ j → Disjoint (A i) (A j))
+    (f : V → V → ℝ) (hf : ∀ a b, 0 ≤ f a b)
+    (hcross : ∀ i j, i ≠ j → ∀ a ∈ A i, ∀ b ∈ A j, 1 ≤ f a b) :
+    (Fintype.card J : ℝ) + ∑ j, ((A j).card : ℝ) ≤ Fintype.card V + objective f x := by
+  classical
+  letI : Nontrivial J := Fintype.one_lt_card_iff_nontrivial.mp hJ
+  have hproper (j : J) : A j ≠ univ := by
+    obtain ⟨i, hij⟩ := exists_ne j; obtain ⟨v, hv⟩ := hne i
+    exact fun h ↦ disjoint_left.mp (hd i j hij) hv (h.symm ▸ mem_univ v)
+  have hcuts : 2 * (Fintype.card J : ℝ) ≤ ∑ j, cutWeight x (A j) := by
+    calc _ = ∑ _j : J, (2 : ℝ) := by simp; ring
+         _ ≤ _ := sum_le_sum fun j _ ↦ hx.subtour (A j) (hne j) (hproper j)
+  linarith only [hcuts,subtour_group_upper hx A hd f hf hcross]
+
+#print axioms subtour_group_upper
 #print axioms subtour_group_cost
 end
 end HalfCuts

@@ -606,16 +606,18 @@ At `m = 3g − 2`, the bound `ρ ≥ 3` gives `4g ≥ 3k + 5`.
 
 Suppose now that `m = 3g − 1`. Then `Z < 1`.
 The [median bound](NodeBudget.lean) gives `X ≤ Z + 2(t − 2)`, so `t ≥ 4`.
-Every label on a terminal shore has residue zero.
+
+Each label on a terminal shore has residue zero.
 The [joint charge](NeutralTerminals.lean) gives `3ρ + 2kt ≤ 4m + (k + 1)Z`.
-For `t ≥ 5` the left side is at least `4m + k + 1`. Thus `t = 4`.
+For `t ≥ 5` the left side equals or exceeds `4m + k + 1`. Thus `t = 4`.
 
 Group labels of split distance zero into cells. Count the directions at each cell.
 A cell of degree at most two has only zero residues.
-A [short positive step](NeutralStep.lean) from a terminal shore to such a cell would cost at least one unit.
+A [short positive step](NeutralStep.lean) from a terminal shore to such a cell requires one unit or more.
 The multiplicity bound makes [each terminal step](ShortDirection.lean) shorter than `k`.
-Thus each [nonterminal direction](TipDirections.lean) contains at least two terminal shores.
-Each branch of degree `d ≥ 3` must have at least two terminal directions.
+
+Thus each [nonterminal direction](TipDirections.lean) contains two or more terminal shores.
+Each branch of degree `d ≥ 3` must have two or more terminal directions.
 
 If the branch has `w` labels of nonzero residue, [these directions](ActiveTips.lean) give `3w + 4 ≤ 2d + 3Z`.
 Since `Z < 1`, the integer `w` is at most `d − 2`.
@@ -624,6 +626,44 @@ The [sum over branches](ShortBranches.lean) gives `X ≤ t − 2 = 2`, a contrad
 This proves **`m + 2 ≤ 3g`** for all reduced violations.
 If `m + 3 ≤ 3g`, the inequality `18k < 5m + 9g` gives `4g ≥ 3k + 3`.
 The equality case above gives the stronger bound `4g ≥ 3k + 5` when `m + 2 = 3g`.
+
+### A strict separator bound
+
+Let `f` be a nonnegative integer edge cost with `f·y < 2`.
+Give each vertex a nonnegative integer radius `b(i)`. Write `ρ = Σ b(i)`.
+Require `D(i,j) ≤ b(i) + b(j)` on each edge of price zero.
+
+For a triple projection, [three terminal shores suffice](CompleteRadii.lean) for **`m < 2ρ`**.
+This requires a laminar family of internal splits.
+For a general subtour point, the [nonstrict bound](CeilingRadii.lean) gives only `m ≤ 2ρ`.
+
+Suppose equality holds.
+Each terminal shore has a [vertex of radius zero](RadiusPruning.lean).
+If all radii there are positive, remove one copy of its split. Subtract one from each radius on that shore.
+This preserves the distance bound on zero edges and contradicts the nonstrict bound.
+
+Use a vertex of radius zero as the [root](RerootLevels.lean).
+Count the splits at each integer level. Count the vertices with a radius that extends across that level.
+The second count must equal the first at [each level](SharpRadii.lean).
+
+A positive radius at depth zero would make the sum of the second counts too small.
+Thus all labels on each terminal shore have radius zero.
+
+Select two other terminal shores.
+At the last level before the nearer one ends, the root group and two descendant groups each have two or more vertices.
+Each of these [three groups](LargeGroups.lean) adds one third to the previous lower bound on cost.
+This forces `f·y ≥ 2`.
+
+A reduced violation has diameter below `m`. This forces three or more terminal shores.
+Use `p(i) = ceil(q(i)/k)` with `p(i) + p(j) ≤ 2C(i,j)` and `Σ p(i) = M − 2`.
+The radii `b(i) = kp(i) − q(i)` have sum `ρ = m + g − 2k`.
+The [strict bound and terminal count](CeilingProfile.lean) then give
+
+```text
+4k − 2g + 1 ≤ m ≤ 3g − 3,    5g ≥ 4k + 4.
+```
+
+These last inequalities require the two price conditions.
 
 ### A separator bound and a fractional Hamiltonian cycle
 
@@ -755,8 +795,7 @@ The [separator argument](TreeSeparator.lean) with coefficient one gives `m ≤ 2
 This contradicts `m = 15`.
 
 At each denominator, the argument excludes `ρ = k` when `m + g = 3k` and three or more residues are nonzero.
-In general, the separator gives `m ≤ 2ρ` when the ceiling prices are valid and sum to `M − 2`.
-Then `ρ = m + g − 2k`. This gives `m ≥ 4k − 2g` and `5g > 4k`.
+For a reduced violation with these price conditions, the [strict separator bound](#a-strict-separator-bound) gives `5g ≥ 4k + 4`.
 
 **The remaining case.** The minimum value of `ρ` is 14.
 Suppose there are [four terminal shores](FourTerminals.lean).
