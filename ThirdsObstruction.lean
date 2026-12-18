@@ -10,12 +10,12 @@ noncomputable section
 
 variable {V : Type} [Fintype V] [DecidableEq V] {U : V → V → V → ℝ}
 
-/-- Each gap of at most three or at most 71 percent of the denominator passes. -/
+/-- Each gap of at most three or at most three quarters of the denominator passes. -/
 theorem small_gap_round (hu : TripleWeights U) (hn : 3 ≤ Fintype.card V)
     {k : ℕ} (hk : 0 < k) (M : Multiset (Finset V))
     (hm : ∀ S ∈ M, S.Nonempty ∧ S ≠ univ) (he : ∀ i j, Even (lengthSum M i j))
     (hg : k * (M.card ⌈/⌉ k) - M.card ≤ 3 ∨
-      100 * (k * (M.card ⌈/⌉ k) - M.card) ≤ 71 * k) :
+      4 * (k * (M.card ⌈/⌉ k) - M.card) ≤ 3 * k) :
     ((M.card ⌈/⌉ k : ℕ) : ℝ) ≤ objective (treePrice M k) (used U) := by
   classical
   obtain ⟨r⟩ := Fintype.card_pos_iff.mp (by omega : 0 < Fintype.card V)
@@ -42,7 +42,7 @@ theorem small_gap_round (hu : TripleWeights U) (hn : 3 ≤ Fintype.card V)
   rw [tree_arms hu.feasible K k q (lengthSum L) hlen]
   by_contra! hf
   obtain ⟨hfour,_,_⟩ := strict_gap hu hn hk r L q hmL hlL heL hf
-  have hratio := (split_gap_ratio hu hn hk r L q hmL hlL heL hf).2
+  have hratio := (split_gap_ratio hu hn hk r L q hmL hlL heL hf).2.2
   omega
 
 /-- Each symmetric triple projection satisfies all cuts with denominator three. -/

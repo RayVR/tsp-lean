@@ -367,6 +367,7 @@ theorem exists_centered_threshold [Fintype V] [DecidableEq V]
         ∀ j, k ≤ U + d + residue (2 * k) (q j))) :
     ∃ a < k, (∀ i, q i ≤ k * thresholdPrice k q a i + (U + d) ∧
         k * thresholdPrice k q a i ≤ q i + (U + d)) ∧
+      (∃ z, q z ≤ k * thresholdPrice k q a z + d ∧ k * thresholdPrice k q a z ≤ q z + d) ∧
       (∀ i j, thresholdPrice k q a i % 2 = thresholdPrice k q a j % 2) ∧
       (∑ i, thresholdPrice k q a i) + 2 = M := by
   let s := fun a => ∑ v, thresholdPrice k q a v
@@ -409,7 +410,8 @@ theorem exists_centered_threshold [Fintype V] [DecidableEq V]
     have hzpar : thresholdPrice k q a z % 2 = 0 := by
       rw [thresholdPrice_parity hk haI.2 q z, hz]
       simp [show ¬a < d by omega]
-    refine ⟨a, haI.2, ?_, hpar, by simpa only [s] using haExact⟩
+    have hw := thresholdPrice_close_even hk (show d < k by omega) haI.2 q z hz.le hzpar
+    refine ⟨a, haI.2, ?_, ⟨z,hw⟩, hpar, by simpa only [s] using haExact⟩
     intro i
     apply thresholdPrice_close_even hk hU haI.2 q i (hright i)
     exact (hpar i z).trans hzpar
@@ -433,7 +435,9 @@ theorem exists_centered_threshold [Fintype V] [DecidableEq V]
         have haRange : a < k - d := by simpa [R] using Finset.mem_range.mp haR
         omega
       simp [haFold]
-    refine ⟨a, haI, ?_, hpar, by simpa only [s] using haExact⟩
+    have hw := thresholdPrice_close_odd hk haI q z
+      (show k ≤ d + residue (2*k) (q z) by omega) hzpar
+    refine ⟨a, haI, ?_, ⟨z,hw⟩, hpar, by simpa only [s] using haExact⟩
     intro i
     apply thresholdPrice_close_odd hk haI q i (hleft i)
     exact (hpar i z).trans hzpar

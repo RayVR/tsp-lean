@@ -1,4 +1,4 @@
-import ArmDeficit
+import IntervalPrice
 import PerimeterCharge
 import FoldedPrices
 import ResidueLayers
@@ -48,7 +48,7 @@ theorem folded_error_lower
     exists_common_threshold_price hk (show W < k by omega) q hside
   have hsum := constant_threshold_sum q _ hk a ha rfl
     (threshold_sum_add_two_le hu hn hk q L hL he hbad) R hr heq (by omega)
-  obtain ⟨f,_,hlo,hhi,_,hc⟩ := centered_residual hu hn hk q L hL he hbad
+  obtain ⟨f,_,hlo,hhi,_,_,hc⟩ := centered_residual hu hn hk q L hL he hbad
     g hg hgap hlarge a ha hpar hsum
   let s := fun i => (q i : ℝ) - k * (thresholdPrice k q a i : ℝ)
   let H := (L.card : ℝ) + g - k
@@ -79,7 +79,7 @@ theorem folded_error_lower
   dsimp only [H,E] at htotal
   linarith only [hcrit,htotal]
 
-/-- A violation requires a gap above 71 percent of a period.
+/-- A violation requires a gap above three quarters of a period.
 A separate inequality includes the count and slack of the internal splits. -/
 theorem split_gap_ratio (hu : TripleWeights U) (hn : 3 ≤ Fintype.card V)
     {k : ℕ} (hk : 0 < k) (r : V) (L : Multiset (Finset V)) (q : V → ℕ)
@@ -89,7 +89,8 @@ theorem split_gap_ratio (hu : TripleWeights U) (hn : 3 ≤ Fintype.card V)
     (hbad : objective (fun i j => (armPrice k q (lengthSum L) i j : ℝ)) (used U) <
       (((L.card + ∑ v, q v) ⌈/⌉ k : ℕ) : ℝ)) :
     let g := k * ((L.card + ∑ v, q v) ⌈/⌉ k) - (L.card + ∑ v, q v)
-    20*(k:ℝ) + 6 * totalSpare U L < L.card + 29*(g:ℝ) ∧ 71*k < 100*g := by
+    20*(k:ℝ) + 6 * totalSpare U L < L.card + 29*(g:ℝ) ∧
+      36*(k:ℝ) + 2*totalSpare U L < 7*L.card + 27*(g:ℝ) ∧ 3*k < 4*g := by
   intro g
   have hlarge (S) (hS : S ∈ L) := (hm _ hS).1
   have hL (S) (hS : S ∈ L) := (hlarge S hS).proper
@@ -136,59 +137,43 @@ theorem split_gap_ratio (hu : TripleWeights U) (hn : 3 ≤ Fintype.card V)
     exact_mod_cast (show W + 2*k = L.card + g + d by unfold W; omega)
   have hmain : 20*(k:ℝ) + 6 * totalSpare U L < L.card + 29*(g:ℝ) := by
     linarith only [hp,hW,ht,hmin']
-  refine ⟨hmain,?_⟩
-  by_contra! hlow
   let u := L.card + g - 2*k
   let R := 3*(g:ℝ) - L.card
-  have huR : (u:ℝ) + 2*k = L.card + (g:ℝ) := by
-    exact_mod_cast (show u + 2*k = L.card + g by unfold u; omega)
-  have hcrit : 25*((u:ℝ)+R) ≤ 21*k := by
-    have hh : 100*(g:ℝ) ≤ 71*k := by exact_mod_cast hlow
-    unfold R
-    linarith only [hh,huR]
-  have hwidth : (W:ℝ) ≤ u + R/4 := by
-    unfold R
-    linarith only [huR,hW,hmin',ht]
-  have hmr : 4*(L.card:ℝ) + R = 6*k + 3*u := by unfold R; linarith only [huR]
-  have hRf : 0 < R := by
-    unfold R
-    linarith only [ht,error_nonneg hu k q (lengthSum L),totalSpare_nonneg hu L hlarge]
-  have hw : u + d < k := by
-    change W < k
-    have hh : (W:ℝ) < k := hwidth.trans_lt (by
-      have hkp : (0:ℝ) < k := Nat.cast_pos.mpr hk
-      linear_combination hcrit/25 + 3*hRf/4 + 4*hkp/25)
-    exact_mod_cast hh
-  let M := (L.card + ∑ i, q i) ⌈/⌉ k
-  have hgoal : k*M = (∑ v, q v) + 2*k + u := by
-    have hg : L.card + (∑ v, q v) + g = k*M := Nat.add_sub_of_le hcount
-    unfold u
-    omega
-  have hmix (a : ℕ) (ha : a < k)
-      (hmx : (∑ i, thresholdPrice k q a i) + 2 = M) :
-      ∀ i j, thresholdPrice k q a i % 2 = thresholdPrice k q a j % 2 :=
-    (HalfCuts.TripleWeights.price_residual hu hn hk q L hL he hbad _
-      (thresholdPrice_pair hk q (lengthSum L) he ha) hmx).1
-  obtain ⟨a,ha,hs,hpar,hsum⟩ := exists_centered_threshold hk q hw hgoal
-    (threshold_sum_add_two_le hu hn hk q L hL he hbad) hmix hside
-  obtain ⟨f,hfs,_,hhi,hcost,hc⟩ := centered_residual hu hn hk q L hL he hbad
-    g (Nat.add_sub_of_le hcount) hgap hlarge a ha hpar hsum
-  have hcap (v w) : lengthSum L v w ≤ k+u := by
-    have hh : lengthSum L v w + k ≤ L.card + g := hdiam v w
-    unfold u
-    omega
-  refine exclude_small_period hu hk L q (thresholdPrice k q a) hlarge hl he u hcap f hfs hhi
-    R W (Nat.cast_nonneg _) hwidth hmr hcrit hcost hc ?_
-  intro v
-  have h₁ := Nat.cast_le (α := ℝ) |>.mpr (hs v).1
-  have h₂ := Nat.cast_le (α := ℝ) |>.mpr (hs v).2
-  change (q v:ℝ) ≤ ((k * thresholdPrice k q a v + W:ℕ):ℝ) at h₁
-  change ((k * thresholdPrice k q a v:ℕ):ℝ) ≤ ((q v + W:ℕ):ℝ) at h₂
-  push_cast at h₁ h₂
-  dsimp only
-  constructor
-  · linear_combination h₂
-  · linear_combination h₁
+  have hS := totalSpare_nonneg hu L hlarge
+  have hbudget : 6*(k:ℝ) + totalSpare U L ≤ 6*W + R := by
+    by_cases hw : u + d < k
+    · let M := (L.card + ∑ i, q i) ⌈/⌉ k
+      have hgoal : k*M = (∑ v, q v) + 2*k + u := by
+        have hg : L.card + (∑ v, q v) + g = k*M := Nat.add_sub_of_le hcount
+        unfold u
+        omega
+      have hmix (a : ℕ) (ha : a < k)
+          (hmx : (∑ i, thresholdPrice k q a i) + 2 = M) :
+          ∀ i j, thresholdPrice k q a i % 2 = thresholdPrice k q a j % 2 :=
+        (HalfCuts.TripleWeights.price_residual hu hn hk q L hL he hbad _
+          (thresholdPrice_pair hk q (lengthSum L) he ha) hmx).1
+      obtain ⟨a,ha,_,⟨z,hz⟩,hpar,hsum⟩ := exists_centered_threshold hk q hw hgoal
+        (threshold_sum_add_two_le hu hn hk q L hL he hbad) hmix hside
+      obtain ⟨f,hfs,_,hhi,hlow,hcost,hc⟩ := centered_residual hu hn hk q L hL he hbad
+        g (Nat.add_sub_of_le hcount) hgap hlarge a ha hpar hsum
+      have hq : k*(∑ v, thresholdPrice k q a v) = (∑ v, q v) + u := by
+        rw [← hsum,Nat.mul_add,mul_comm k 2] at hgoal
+        omega
+      have hx := interval_price_bound hu hn k L q (thresholdPrice k q a)
+        f hfs hhi hlow u d hq z hz hc
+      change 6*(k:ℝ) + totalSpare U L ≤ 6*((u+d:ℕ):ℝ) + (3*(g:ℝ) - L.card)
+      rw [Nat.cast_add]
+      linear_combination hx + hcost
+    · have hkW : (k:ℝ) ≤ W := by exact_mod_cast (show k ≤ W by exact le_of_not_gt hw)
+      unfold R
+      linarith only [hkW,ht,error_nonneg hu k q (lengthSum L)]
+  have hinter : 36*(k:ℝ) + 2*totalSpare U L < 7*L.card + 27*(g:ℝ) := by
+    unfold R at hbudget
+    linarith only [hbudget,hmin',ht,hW]
+  refine ⟨hmain,hinter,?_⟩
+  have hh : 3*(k:ℝ) < 4*(g:ℝ) := by
+    linarith only [hinter,hS,ht,error_nonneg hu k q (lengthSum L)]
+  exact_mod_cast hh
 
 #print axioms folded_error_lower
 #print axioms split_gap_ratio

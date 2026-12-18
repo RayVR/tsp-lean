@@ -26,7 +26,7 @@ theorem reduced_obstruction (hu : TripleWeights U) (hn : 3 ≤ Fintype.card V)
       (∀ S, L.count S < k) ∧ (∀ a, q a < 2*k) ∧
       (4 ≤ g ∧ g < k ∧ L.card + (∑ v, q v) + g =
         k * ((L.card + ∑ v, q v) ⌈/⌉ k)) ∧
-      (71 * k < 100 * g ∧ 2 * k ≤ L.card + g) ∧
+      ((3 * k < 4 * g ∧ 36*k < 7*L.card + 27*g) ∧ 2 * k ≤ L.card + g) ∧
       (Even k → L.card + (∑ v, q v % 2) < 3 * g) ∧
       5 * k < L.card + ∑ v, q v % k ∧
       (3 ≤ L.toFinset.card ∧ L.card < 3 * g) ∧
@@ -70,7 +70,12 @@ theorem reduced_obstruction (hu : TripleWeights U) (hn : 3 ≤ Fintype.card V)
     (fun S hs => hm S (Multiset.mem_of_le hsub hs)) hcL heL hbad
   have hN : N ≤ k * (N ⌈/⌉ k) := (ceilDiv_le_iff_le_mul hp).mp le_rfl
   obtain ⟨hmin,_,htwo,hshort,hgap⟩ := strict_gap ht hw hp r L q hL hcL heL hbad
-  have hratio := (split_gap_ratio ht hw hp r L q hL hcL heL hbad).2
+  obtain ⟨_,hprice,hratio⟩ := split_gap_ratio ht hw hp r L q hL hcL heL hbad
+  have hsplit : 36*k < 7*L.card + 27*g := by
+    have hnonneg := totalSpare_nonneg ht L (fun S hS => (hL S hS).1)
+    change _ < 7*(L.card:ℝ) + 27*(g:ℝ) at hprice
+    have hc : 36*(k:ℝ) < 7*L.card + 27*(g:ℝ) := by linarith only [hprice,hnonneg]
+    exact_mod_cast hc
   have heven (hev : Even k) : L.card + (∑ v, q v % 2) < 3 * g := by
     have ho := odd_budget ht hp hev r q L hcL (fun S hs => (hL S hs).2) heL
       (fun S hs => (hL S hs).1)
@@ -98,7 +103,7 @@ theorem reduced_obstruction (hu : TripleWeights U) (hn : 3 ≤ Fintype.card V)
     rw [show lengthSum M a b = 2 * halfDist M a b by unfold halfDist; omega]
     exact Nat.mul_dvd_mul_left _ hk'
   refine ⟨W,fw,dw,T,r,L,q,g,hw,hsize,ht,hL,hcL,heL,?_,fun a => hmul _,
-    ⟨hmin,hgap,Nat.add_sub_of_le hN⟩,⟨hratio,htwo⟩,heven,hrem,⟨hthree,hshort⟩,hdiam,?_,hsupport,hcopies,hbad⟩
+    ⟨hmin,hgap,Nat.add_sub_of_le hN⟩,⟨⟨hratio,hsplit⟩,htwo⟩,heven,hrem,⟨hthree,hshort⟩,hdiam,?_,hsupport,hcopies,hbad⟩
   · intro S
     unfold L
     rw [Multiset.count_filter]

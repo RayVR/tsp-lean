@@ -311,5 +311,7 @@ roots = [
   "TriplePriceCap",
   "OneLabelMass", "RootedError", "ZeroPriceNeighbor", "AdjustedDistance",
   "PricePerimeter", "MassPerimeter", "PerimeterCharge",
+  "ActiveNeighbors", "IntervalCover", "IntervalCount", "IntervalDiameter",
+  "IntervalPrice",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

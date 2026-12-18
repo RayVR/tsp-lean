@@ -1,0 +1,106 @@
+import IntervalCover
+import ActiveNeighbors
+import IntervalCount
+import TreeMetric
+
+/-!
+# Intervals for a residual price of zero
+
+Project all labels onto the line of distances from one label.
+A label has radius equal to the absolute value of its adjustment.
+Each interval at a positive adjustment lies in the intervals of all its
+neighbors of price zero. The neighbor count bounds the length of the union.
+-/
+
+namespace HalfCuts
+open Finset FractionalCuts
+noncomputable section
+
+variable {V : Type} [Fintype V] [DecidableEq V] {U : V → V → V → ℝ}
+
+omit [DecidableEq V] in
+private theorem signed_radii (q b : V → ℕ) (u : ℕ) (hsum : (∑ v, b v) = (∑ v, q v) + u)
+    (w : V → ℕ) (hr : ∀ v, w v = 2*(max (q v) (b v) - min (q v) (b v))) :
+    (∑ v, w v) = 2*u + 2*(∑ v ∈ univ.filter (fun v => b v < q v), w v) := by
+  have hp (v) (_ : v ∈ (univ : Finset V)) :
+      w v + 2*q v = 2*b v + 2*(if b v < q v then w v else 0) := by
+    have := hr v
+    split <;> omega
+  have hh := sum_congr rfl hp
+  simp only [sum_add_distrib,← mul_sum,← sum_filter,hsum] at hh
+  omega
+
+/-- The distance plus the two radii fits in twice the price deficit
+and twice the radius of any one label. -/
+theorem interval_diameter (hu : TripleWeights U) (hn : 3 ≤ Fintype.card V)
+    (L : Multiset (Finset V)) (q b : V → ℕ)
+    (f : V → V → ℕ) (hfs : ∀ i j, f i j = f j i)
+    (hf : objective (fun i j => (f i j:ℝ)) (used U) < 2)
+    (hlow : ∀ x, SubtourFeasible x → 1 < objective (fun i j => (f i j:ℝ)) x)
+    (hz : ∀ i j, f i j = 0 → lengthSum L i j + q i + q j ≤ b i + b j)
+    (u : ℕ) (hsum : (∑ v, b v) = (∑ v, q v) + u)
+    (z i j : V) :
+    let rad := fun v => max (q v) (b v) - min (q v) (b v)
+    lengthSum L i j + rad i + rad j ≤ 2*u + 2*rad z := by
+  intro rad
+  let K := ∑ v, rad v
+  let P := (univ : Finset V).filter fun v => b v < q v
+  let x := fun v => K + lengthSum L i v
+  let l := fun v => x v - rad v
+  let r := fun v => x v + rad v
+  have hrad (v) : rad v ≤ x v :=
+    (single_le_sum (f := rad) (fun _ _ => Nat.zero_le _) (mem_univ v)).trans
+      (Nat.le_add_right K _)
+  have hx (a c) : x c ≤ x a + lengthSum L a c := by
+    unfold x
+    rw [add_assoc]
+    exact Nat.add_le_add_left (lengthSum_triangle L i a c) _
+  have hlink (a c) (h : f a c = 0) : l c ≤ r a := by
+    have ht := hx a c
+    have hh := hz a c h
+    unfold l r rad
+    omega
+  have hc (t) : 2 * (activeIntervals l r t ∩ P).card +
+      (if (activeIntervals l r t).Nonempty ∧ activeIntervals l r t ≠ univ then 1 else 0) ≤
+      (activeIntervals l r t).card := by
+    apply active_neighbors hu hn f hfs hf hlow
+    intro a ha c _ h
+    have hap : b a < q a := (mem_filter.mp (mem_inter.mp ha).2).2
+    have hat : l a ≤ t ∧ t < r a := (mem_filter.mp (mem_inter.mp ha).1).2
+    have hh := hz a c h
+    have ht := hx a c
+    have ht' := hx c a
+    rw [length_symm L c a] at ht'
+    have hra := hrad a
+    have hrc := hrad c
+    refine ⟨mem_filter.mpr ⟨mem_univ _,?_⟩,fun hp => ?_⟩
+    · unfold l r rad at hat ⊢
+      unfold rad at hra hrc
+      omega
+    · have := (mem_filter.mp hp).2
+      omega
+  have hcov (t : ℕ) (hl : l i ≤ t) (hr : t < r j) : (activeIntervals l r t).Nonempty := by
+    obtain ⟨v,hv⟩ := covers_between l r f (low_price_connected hu.feasible f hfs hf)
+      hlink i j t hl hr
+    exact ⟨v,mem_filter.mpr ⟨mem_univ _,hv⟩⟩
+  have hcount := interval_count l r P hc hcov z
+  have hlen (v) : r v - l v = 2 * rad v := by
+    have := hrad v
+    unfold l r
+    omega
+  have hsum' := signed_radii q b u hsum (fun v => r v - l v) hlen
+  rw [hsum',hlen z] at hcount
+  have hii : lengthSum L i i = 0 := by simp [lengthSum,across]
+  have hi := hrad i
+  change r j + 2*(∑ v ∈ P, (r v - l v)) ≤ l i + (2*u + 2*∑ v ∈ P, (r v - l v)) +
+    2*rad z at hcount
+  have hl : l i + rad i = x i := Nat.sub_add_cancel hi
+  have hr : r j = x j + rad j := rfl
+  unfold x at hl hr
+  omega
+
+#print axioms interval_diameter
+
+
+end
+end HalfCuts

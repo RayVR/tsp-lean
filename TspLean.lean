@@ -23,6 +23,11 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import ActiveNeighbors
+import IntervalCover
+import IntervalCount
+import IntervalDiameter
+import IntervalPrice
 import OneLabelMass
 import RootedError
 import ZeroPriceNeighbor

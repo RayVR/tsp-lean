@@ -376,14 +376,14 @@ If a test fails, a test with a 1-tough graph also fails at the same denominator.
 If deletion of `s` vertices leaves `q ≥ 2` components, then `q ≤ s`.
 
 Set `g = k ceil(|M|/k) − |M|`.
-For each denominator, [the test passes](ThirdsObstruction.lean) if **`g ≤ 3` or `100g ≤ 71k`**.
+For each denominator, [the test passes](ThirdsObstruction.lean) if **`g ≤ 3` or `4g ≤ 3k`**.
 These conditions include all tests for thirds and quarters.
 The denominator applies to the multipliers of the inequalities.
 It puts no restriction on the entries of the original Held–Karp point or on the metric.
 
 A [reduced obstruction](ReducedObstruction.lean) to a denominator-`k` cut has fewer than `18(k − 1)` vertices.
 It has three or more distinct internal splits.
-Their total multiplicity `m` satisfies `2k − g ≤ m < 3g`, with `4 ≤ g < k` and `100g > 71k`.
+Their total multiplicity `m` satisfies `2k − g ≤ m < 3g`, with `4 ≤ g < k` and `4g > 3k`.
 Multiplication of all split counts and the denominator by the same positive integer also multiplies `g` by that integer.
 The ratio `g/k` stays constant.
 
@@ -503,6 +503,46 @@ Thus the [sum over all triples](MassPerimeter.lean) gives `(R/2) f·y ≤ E`.
 This contradicts the exact balance because `R < 6k` and `f·y < 2`.
 Consequently, each violation requires **`71k < 100g`**.
 The proof uses no enumeration of trees or denominators.
+
+### A bound from intervals
+
+The [interval argument](IntervalDiameter.lean) raises the bound to **`4g ≤ 3k`** for every denominator.
+It uses the same `u`, `d`, `W` and `R` as the perimeter argument.
+Suppose first that `W < k`.
+A [centered threshold](FoldedPrices.lean) has deficit two and gives a label `z` with `|s(z)| ≤ d`.
+The sum of the adjusted lengths is `−u`.
+
+Fix a label `i`. Put an interval of radius `|s(v)|` at `D(i,v)` for each label `v`.
+Use half-open intervals and count integer levels. A common translation makes all endpoints nonnegative.
+If `f(a,b) = 0`, then `D(a,b) + s(a) + s(b) ≤ 0`.
+Thus the intervals at `a` and `b` overlap or touch.
+The [zero-price graph is connected](IntervalCover.lean) because the projection has cost below two.
+
+At a fixed level let `A` contain the active labels and let `P` contain the labels with positive adjustments.
+Each zero-price neighbor of a label in `A ∩ P` belongs to `A ∖ P`.
+The [strict neighbor bound](ActiveNeighbors.lean) gives
+
+```text
+2 |A ∩ P| + 1[A is nonempty and proper] ≤ |A|.
+```
+
+Every level with all labels active lies in the interval at `z`.
+The [sum over levels](IntervalCount.lean) thus gives
+
+```text
+D(i,j) + |s(i)| + |s(j)| ≤ 2u + 2d.
+```
+
+Every positive residual price now requires [at least `2(k − W)` units of edge error per unit of price](IntervalPrice.lean).
+The balance gives `6k + S ≤ 6W + R`. This also holds when `W ≥ k` because `S < R`.
+Combine this with `4d ≤ E + S < R` to obtain
+
+```text
+36k + 2S < 7m + 27g.
+```
+
+Since `m < 3g`, each violation requires `3k < 4g`.
+This is a restriction on the gap of a split test. It leaves open the full first closure.
 
 ### A separator bound and a fractional Hamiltonian cycle
 

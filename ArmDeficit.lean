@@ -104,6 +104,7 @@ theorem centered_residual
     ∃ f : V → V → ℕ, (∀ i j, f i j = f j i) ∧
       (4:ℝ)/3 < objective (fun i j => (f i j : ℝ)) (used U) ∧
       objective (fun i j => (f i j : ℝ)) (used U) < 2 ∧
+      (∀ x, SubtourFeasible x → 1 < objective (fun i j => (f i j:ℝ)) x) ∧
       3 * k * (2 - objective (fun i j => (f i j : ℝ)) (used U)) +
         weigh U (triError k q (lengthSum L)) + totalSpare U L = 3*(g:ℝ) - L.card ∧
       ∀ i j, (armError k q (lengthSum L) i j : ℝ) + lengthSum L i j + s i + s j =
@@ -121,7 +122,7 @@ theorem centered_residual
   have hsymm (i j) : f i j = f j i := by
     unfold f parityResidual C
     rw [hs,add_comm (p i)]
-  have hf := (HalfCuts.TripleWeights.price_residual hu hn hk q L hL he hbad p hp hsum).2.1
+  have hf := (HalfCuts.TripleWeights.price_residual hu hn hk q L hL he hbad p hp hsum).2
   have hv : objective (fun i j => (C i j : ℝ)) (used U) =
       (∑ i, (p i : ℝ)) + objective (fun i j => (f i j : ℝ)) (used U) := by
     have heq : 2 * objective (fun i j => (C i j : ℝ)) (used U) =
@@ -146,7 +147,7 @@ theorem centered_residual
   have her := objective_nonneg_of_entries hu.feasible
     (fun i j => Nat.cast_nonneg (α := ℝ) (armError k q (lengthSum L) i j))
   push_cast at hgr hr'
-  refine ⟨f,hsymm,?_,hf,?_,charge_identity hk _ _ _ _ he hprice⟩
+  refine ⟨f,hsymm,?_,hf.1,hf.2,?_,charge_identity hk _ _ _ _ he hprice⟩
   · apply lt_of_mul_lt_mul_left _ (Nat.cast_nonneg (α := ℝ) k)
     linarith only [hgr,hr',hlo,hl',hns,ham,her]
   · linarith only [hgr,hlo,ham,weigh_triError hu k q (lengthSum L)]
