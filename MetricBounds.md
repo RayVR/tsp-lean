@@ -693,6 +693,67 @@ The integral slack preserves the rank inequalities in each case.
 The test uses a fixed list of parity states.
 It does not give integral turns or a decomposition of a specified edge table into tours.
 
+### Substitution at all vertices
+
+A region can have more than four ports. The [substitution theorem](JoinClosure.lean) uses the same number `k ≥ 1` of port labels at each vertex.
+Each vertex can have a different internal graph and a different port map.
+
+Start with a connected multigraph and a nonnegative budget for each edge.
+The metric bound gives a tour for each symmetric metric. Its cost is at most the total budget cost.
+Replace each vertex with a nonempty region. Each base edge joins two specified ports.
+Some edges can use the same port.
+
+Each region has its own budget for internal edges.
+For each even subset of the port labels and each metric, the region must have a connected graph with two properties.
+
+- The odd vertices are the cities with an odd number of selected labels.
+- The cost is at most the internal budget cost.
+
+The [local graphs](JoinLift.lean) can use copies of an edge.
+If all regions satisfy this condition, the metric bound on the base graph is equivalent to the bound on the expanded graph.
+For the other implication, set each internal distance to zero.
+[Project the tour](DirectedProjection.lean) and use metric shortcuts.
+
+#### Why the forward implication uses the parity test
+
+The distance between the two ends of each external edge gives a price on the base graph.
+The triangle inequality is optional for these prices. Parallel edges can have different prices.
+
+Apply the [price bound](ParityCharacter.lean) to get a connected even graph of external edge copies.
+Use the base port of each copy. At each vertex, count the incidences at each port modulo two.
+The [set of odd ports](JoinIncidence.lean) has even size. It can be empty.
+
+Select a local graph for this set in each region. Each internal odd degree cancels an external odd degree.
+Each region is connected, and the external copies connect the regions.
+An Euler walk and metric shortcuts give the [required tour](JoinSubstitution.lean).
+This construction uses no specified law for the external crossings.
+
+#### Complete bipartite regions
+
+Give a region `k` ports and `h` centers, where `1 ≤ h ≤ k`.
+Use all edges from a center to a port.
+The local budget `2/h` on each edge suffices for all even sets of odd ports.
+
+For each port, add its costs to the centers.
+[Divide the specified odd ports into two sets of equal size](PortCycle.lean).
+Make the set with higher total cost the leaves.
+Connect each leaf to a different port of the other set.
+Connect all the ports that are not leaves in one cycle.
+This cycle can be a loop or a pair of parallel edges.
+
+The port graph has `k` edges. The leaves have degree one and their partners have degree three.
+The other ports have degree two. Thus the sum of port costs with these degrees is at most two times the sum of port costs.
+
+[Subdivide each edge](PortCenters.lean) with a center. Use all centers.
+A cyclic shift of the center labels preserves this condition.
+In the list of `h` shifts, each end of each edge uses each center one time.
+Thus the minimum cost is at most `2/h` times the sum of all internal edge costs.
+
+For `k ≥ 2` and `h = k − 1`, give the base edges and all internal edges weight `2/k`.
+For each factor `ρ ≥ k/(k − 1)`, the budget `ρ(2/k)` covers the local requirement.
+The [equivalence](BipartiteExpansion.lean) thus includes four thirds for all `k ≥ 4`.
+The bound on general base graphs remains open.
+
 ### Gluing across two or four cut crossings
 
 Use a fixed list of two or four cut edges. Count each occurrence as a different contact.

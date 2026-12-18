@@ -4,8 +4,8 @@ import ParityTour
 /-!
 # Joint edge budgets for even subgraphs
 
-A state pays once for each edge that it uses.
-To connect distinct components, it pays twice for each edge of a completion.
+A state pays for one copy of each edge in the state.
+It pays for two copies of each edge in a completion.
 -/
 
 namespace RailBridge
@@ -60,6 +60,30 @@ theorem parity_bounds_completion [Nonempty V] (hall : Connected g univ)
   constructor <;> rintro ⟨J, hJ, z, F, hz, hz1, hc, hb⟩ <;>
     refine ⟨J, hJ, z, F, hz, hz1, hc, fun e => ?_⟩ <;> linarith [hb e]
 
+omit [Fintype V] [DecidableEq V] [Fintype E] in
+/-- Keep the edge identity when a repair requires two copies. -/
+theorem parity_walk {s F : Finset E} (he : EvenState g s) (hc : Connected g (s ∪ F)) :
+    ∃ (D : Type) (_ : Fintype D) (p : D → E), Connected (g ∘ p) univ ∧
+      (∀ f : V → ZMod 2, (∑ i, (f (g (p i)).1 + f (g (p i)).2)) = 0) ∧
+      ∀ w : E → ℝ, (∑ i, w (p i)) = (∑ e ∈ s, w e) + 2 * ∑ e ∈ F, w e := by
+  let D := ↥s ⊕ (Bool × ↥F)
+  let p : D → E := Sum.elim (fun e : ↥s => e.val) (fun a : Bool × ↥F => a.2.val)
+  have total {W : Type} [AddCommMonoid W] (w : E → W) :
+      (∑ i, w (p i)) = (∑ e ∈ s, w e) + ((∑ e ∈ F, w e) + ∑ e ∈ F, w e) := by
+    simp only [D, p, Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr,
+      Fintype.sum_prod_type, Fintype.sum_bool]
+    rw [sum_coe_sort s w, sum_coe_sort F w]
+  refine ⟨D, inferInstance, p, ?_, ?_, fun w => by rw [total w, two_mul]⟩
+  · intro f hf
+    apply hc f
+    intro e he
+    rcases mem_union.mp he with he|he
+    · exact hf (.inl ⟨e, he⟩) (mem_univ _)
+    · exact hf (.inr (false, ⟨e, he⟩)) (mem_univ _)
+  · intro f
+    have two : ∀ a : ZMod 2, a + a = 0 := by decide
+    rw [total (fun e => f (g e).1 + f (g e).2), he f, two, add_zero]
+
 variable [Nontrivial V]
 
 omit [Fintype E] in
@@ -69,29 +93,11 @@ theorem parity_completion_tour (r : V) {s F : Finset E}
       (∀ i, c i i = 0) → (∀ i j k, c i k ≤ c i j + c j k) →
       pathCost c r l r ≤ (∑ e ∈ s, c (g e).1 (g e).2) +
         2 * ∑ e ∈ F, c (g e).1 (g e).2 := by
-  let D := ↥s ⊕ (Bool × ↥F)
-  let ends : D → V × V := Sum.elim (fun e : ↥s => g e.val)
-    (fun a : Bool × ↥F => g a.2.val)
-  have total {W : Type} [AddCommMonoid W] (b : V → V → W) :
-      (∑ e, b (ends e).1 (ends e).2) =
-        (∑ e ∈ s, b (g e).1 (g e).2) +
-        ((∑ e ∈ F, b (g e).1 (g e).2) + ∑ e ∈ F, b (g e).1 (g e).2) := by
-    simp only [D, ends, Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr,
-      Fintype.sum_prod_type, Fintype.sum_bool]
-    rw [sum_coe_sort s (fun e => b (g e).1 (g e).2),
-      sum_coe_sort F (fun e => b (g e).1 (g e).2)]
-  have hex (f : V → ZMod 2) : (∑ e, (f (ends e).1 + f (ends e).2)) = 0 := by
-    have two : ∀ a : ZMod 2, a + a = 0 := by decide
-    rw [total (fun x y => f x + f y), he f, two, add_zero]
-  have hcx (f : V → Bool) (hf : ∀ e, f (ends e).1 = f (ends e).2) : ∀ i j, f i = f j := by
-    apply hc f
-    intro e he
-    rcases mem_union.mp he with he|he
-    · exact hf (.inl ⟨e, he⟩)
-    · exact hf (.inr (false, ⟨e, he⟩))
-  obtain ⟨l, hl, ht⟩ := parity_tour r ends hex hcx
+  classical
+  obtain ⟨D, hD, p, hconn, hpar, hw⟩ := parity_walk he hc
+  obtain ⟨l, hl, ht⟩ := parity_tour r (g ∘ p) hpar (fun f hf => hconn f (fun i _ => hf i))
   refine ⟨l, hl, fun c hs hd htri => ?_⟩
-  simpa only [total c, two_mul] using ht c hs hd htri
+  exact (ht c hs hd htri).trans_eq (hw fun e => c (g e).1 (g e).2)
 
 #print axioms parity_bounds_completion
 #print axioms parity_completion_tour

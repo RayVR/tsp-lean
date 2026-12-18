@@ -7,7 +7,7 @@ import FractionalCuts
 
 Even subgraphs can be disconnected. A common edge budget must cover the
 expected number of selected edges and the cost of a double completion.
-The converse uses the shortest distances for each nonnegative edge price.
+The other implication uses shortest paths with nonnegative edge prices.
 -/
 
 namespace RailBridge
@@ -19,6 +19,26 @@ noncomputable section
 variable {I V E : Type} [Fintype I] [Fintype V] [DecidableEq V]
     [Fintype E] [DecidableEq E]
     {g : E → V × V} {S : I → Finset E} {p : I → ℝ} {b : E → ℝ}
+
+/-- Test all symmetric metrics with one fixed table of edge budgets. -/
+def TourBudget {V E : Type} [Fintype V] [Fintype E]
+    (g : E → V × V) (r : V) (b : E → ℝ) : Prop :=
+  ∀ c : V → V → ℝ, (∀ i j, c i j = c j i) → (∀ i, c i i = 0) →
+    (∀ i j, 0 ≤ c i j) → (∀ i j k, c i k ≤ c i j + c j k) →
+    ∃ l, IsTour r l ∧ pathCost c r l r ≤ ∑ e, b e * c (g e).1 (g e).2
+
+/-- Apply a metric tour bound to arbitrary edge prices. Keep the selected
+edges and one completion, with the cost of each repair edge counted two times. -/
+theorem priced_parity (r : V) (hall : Connected g univ) (hb : ∀ e, 0 ≤ b e)
+    (ht : TourBudget g r b)
+    (w : E → ℝ) (hw : ∀ e, 0 ≤ w e) :
+    ∃ s F, EvenState g s ∧ Connected g (s ∪ F) ∧
+      (∑ e ∈ s, w e) + 2 * (∑ e ∈ F, w e) ≤ ∑ e, b e * w e := by
+  obtain ⟨c, hs, hd, hn, htri, hedge, hc⟩ := parity_compression g hall r w hw
+  obtain ⟨l, hl, hle⟩ := ht c hs hd hn htri
+  obtain ⟨s, f, he, hconn, hu⟩ := hc l hl
+  exact ⟨s, f, he, hconn, hu.trans (hle.trans
+    (sum_le_sum fun e _ => mul_le_mul_of_nonneg_left (hedge e) (hb e)))⟩
 
 variable [Nontrivial V]
 
@@ -40,9 +60,7 @@ theorem metric_iff_parity (r : V) (hall : Connected g univ) (hb : ∀ e, 0 ≤ b
       2 * (if e ∈ F a then (1 : ℝ) else 0)
     have hload (w : E → ℝ) (hw : ∀ e, 0 ≤ w e) :
         ∃ a, ∑ e, L a e * w e ≤ ∑ e, b e * w e := by
-      obtain ⟨c, hs, hd, hn, htri, hedge, hc⟩ := parity_compression g hall r w hw
-      obtain ⟨l, hl, hle⟩ := ht c hs hd hn htri
-      obtain ⟨s, f, he, hconn, hu⟩ := hc l hl
+      obtain ⟨s, f, he, hconn, hu⟩ := priced_parity r hall hb ht w hw
       let a : A := ⟨(s, f), he, hconn⟩
       refine ⟨a, ?_⟩
       calc
@@ -50,8 +68,7 @@ theorem metric_iff_parity (r : V) (hall : Connected g univ) (hb : ∀ e, 0 ≤ b
           simp only [L, add_mul, mul_assoc, ite_mul, one_mul, zero_mul, sum_add_distrib,
             ← sum_filter, filter_mem_eq_inter, univ_inter, ← mul_sum]
           rfl
-        _ ≤ _ := hu.trans (hle.trans
-          (sum_le_sum fun e _ => mul_le_mul_of_nonneg_left (hedge e) (hb e)))
+        _ ≤ _ := hu
     obtain ⟨q, hq, hq1, hL⟩ := load_distribution L hload
     refine ⟨A, inferInstance, q, T, hq, hq1, fun a => a.property.1, ?_⟩
     apply (parity_bounds_completion hall hq).mpr

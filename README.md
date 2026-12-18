@@ -45,6 +45,9 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   On 75 cities, the same family gives a half-integral extreme point without three connected even complements.
 - [A joint test for disconnected even subgraphs](MetricBounds.md#a-joint-test-for-disconnected-even-subgraphs) is equivalent to the metric tour bound at a fixed subtour point.
   A single distribution must meet the edge budgets and the connection bounds for each partition.
+- [Complete bipartite regions](MetricBounds.md#substitution-at-all-vertices) can replace all vertices of a connected multigraph.
+  Use `k` ports and `k − 1` centers. The metric bounds on the two graphs are equivalent for `ρ ≥ k/(k − 1)`.
+  The common edge weight is `2/k`.
 - [Gluing across a cut](MetricBounds.md#gluing-across-two-or-four-cut-crossings) preserves the two distributions on the shores.
   For four fixed crossings, three inequalities are necessary and sufficient. The integral theorem preserves the number of copies.
 - [Three paths with endpoint triangles](MetricBounds.md#a-sharp-tour-mixture-on-three-paths) give an exact tour mixture for arbitrary positive path lengths.

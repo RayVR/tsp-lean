@@ -23,6 +23,13 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import JoinIncidence
+import JoinLift
+import JoinSubstitution
+import JoinClosure
+import PortCycle
+import PortCenters
+import BipartiteExpansion
 import RepairRank
 import RepairSpend
 import RepairPack
