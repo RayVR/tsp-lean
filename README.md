@@ -23,6 +23,7 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   On [one nine-city example](NineTurnSeparation.lean), the minimum factor is `12/11`. Fixed arm proportions increase it to `23/21`.
   A smallest violation of four thirds requires [a shortest path through two support edges](SupportGeodesics.lean) at each city.
   The general four-thirds bound remains open.
+  [Integral repairs](MetricBounds.md#integral-repairs-on-a-fixed-list-of-states) need at most two copies of an admissible list of states with integral total budgets.
 - [Two cycles in arbitrary orders](MetricBounds.md#four-thirds-for-two-cycles-in-arbitrary-orders) admit one tour mixture for all symmetric metrics.
   Each cycle has length `k ≥ 3` and edge weight one half.
   The `k` disjoint paths between the cycles have unit weights and arbitrary positive lengths.

@@ -385,5 +385,7 @@ roots = [
   "JoinRank", "JointFee", "JointRankLaw", "ParityBudget",
   "ParityMixture", "ParityMetric", "ParityCompression", "ParityCharacter",
   "ParityQuotient",
+  "RepairRank", "RepairSpend", "RepairPack", "RepairLaw",
+  "RepairTours", "RepairTwice",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

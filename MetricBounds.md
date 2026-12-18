@@ -639,6 +639,60 @@ The total budget cost equals four thirds of the subtour cost.
 For a half-integral point, use the multigraph with multiplicities `2x` and budget `2/3` for each copy.
 The missing step is a distribution that satisfies the joint inequalities for each subtour point.
 
+### Integral repairs on a fixed list of states
+
+Give each copy of an even subset its own position in a list `S₁,…,Sₙ`.
+Let `u(e)` count the positions that contain edge `e`.
+The integral budget `b(e)` counts all permitted uses of an edge across the list.
+For a set `P` of edges, put `rᵢ(P) = k(Sᵢ,P) − 1`.
+
+The [integral test](RepairTours.lean) for connected repairs on this list is
+
+```
+u(e) ≤ b(e)                                           for each e,
+Σᵢ rᵢ(P) ≤ Σ_{e in P} floor((b(e) − u(e))/2)          for each P.
+```
+
+With a budget of two, a repair must use an edge with `u(e) = 0`.
+The test gives one connected even graph for each position.
+A shortcut gives one fixed tour for each graph, with the total cost bound for all symmetric metrics.
+
+#### Why a factor of two suffices
+
+The [fractional test](RepairTwice.lean) on the same list has no floor.
+If all residual capacities are even, the two tests agree.
+For odd residual capacities, use two copies of the list. Double the budgets.
+The ranks and the capacities double. The new residual capacities are even.
+Thus the fractional test gives `2n` tours for the doubled budgets.
+
+The factor of two can be necessary for the specified states.
+Use one empty state on two vertices with two parallel edges of budget one each.
+A fractional repair can select each edge with probability one half.
+Each edge has insufficient capacity for a direct repair.
+The doubled list uses two copies of the first edge in one state and two copies of the second edge in the other.
+
+This example applies only to the specified parity.
+
+#### How to assign one edge
+
+The [integer completion theorem](RepairLaw.lean) permits different graphs for the states.
+Let `a(e)` be the integral number of permitted repairs on edge `e`.
+A set `P` is tight when the total rank on `P` equals `Σ_{e in P} a(e)`.
+
+Each [rank function](RepairRank.lean) is supermodular.
+Thus the intersection of two tight sets is tight.
+For an edge `e` of positive capacity, use the [smallest tight set](RepairSpend.lean) that contains it.
+Deletion of `e` from this set must decrease the rank of some state.
+Supermodularity gives the same strict decrease for this state on all tight sets that contain `e`.
+
+Make the edge free in this state. Decrease its capacity by one.
+If no tight set contains the edge, use an arbitrary state.
+The integral slack preserves the rank inequalities in each case.
+[Induction on total capacity](RepairPack.lean) gives the repairs.
+
+The test uses a fixed list of parity states.
+It does not give integral turns or a decomposition of a specified edge table into tours.
+
 ### Gluing across two or four cut crossings
 
 Use a fixed list of two or four cut edges. Count each occurrence as a different contact.

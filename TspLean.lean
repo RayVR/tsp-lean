@@ -23,6 +23,12 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import RepairRank
+import RepairSpend
+import RepairPack
+import RepairLaw
+import RepairTours
+import RepairTwice
 import ParityQuotient
 import JoinRank
 import JointFee
