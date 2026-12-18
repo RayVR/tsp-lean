@@ -456,6 +456,75 @@ A permutation contributes one undirected edge for each arrow.
 The last permutation can have more than one cycle.
 The existence of a tour mixture with these edge weights remains open.
 
+### Two choices at eight cities
+
+The [half-integral extreme point](LadderSuccess.lean) has unit edges
+`03, 15, 24, 67` and half edges on the cycle `0 1 6 4 3 5 7 2 0`.
+At each city select the unit edge and one half edge. Give the turn weight `1/3`.
+
+- Select one of the two perfect matchings of the cycle. Use it at the two ends of each selected edge.
+  [Each choice](LadderChoice.lean) gives weight `2/3` on each edge of an [eight-city Möbius ladder](LadderEight.lean).
+  Each tour on the ladder uses at most two of the four opposite edges.
+  Their total weight in this table is `8/3`. This excludes the two tables from the tour hull.
+- Select the successor at all cities, or select the predecessor at all cities.
+  [The same three tours](LadderSuccess.lean) with equal weights give the two residuals.
+
+```text
+0 1 7 6 5 3 2 4 0
+0 2 4 6 7 5 1 3 0
+0 3 4 7 2 6 1 5 0
+```
+
+Only the second rule uses each half edge at one end.
+The first rule violates the specified edge totals.
+
+### A sharp tour mixture on three paths
+
+The three rails are disjoint paths that cover the cities.
+Each rail `i` has `ℓᵢ ≥ 1` edges of weight one.
+Give each edge of the triangle of first vertices weight one half.
+Do the same for the three last vertices.
+Let `x` be [this subtour point](RailPoint.lean).
+
+```text
+B = 3 + 2 Σᵢ 1/ℓᵢ
+s = 1/B.
+```
+
+[Zhong, Lemma 6.2](https://arxiv.org/pdf/2102.04765#page=20) gives the metric upper bound `1 + s` by a mixture of walks.
+The [tour construction](RailTour.lean) gives a specified edge table in the Hamiltonian tour hull.
+For each full pairing `T` of `x`, that table is
+
+```text
+(1 − s)x + s joined(T).
+```
+
+Select rail `i` and a split of its vertex list into a prefix and a suffix.
+An empty part is permitted. Each of the `ℓᵢ + 2` splits has mass `s/ℓᵢ`.
+The total mass is one.
+Traverse the two other rails in opposite directions.
+Use the prefix to connect their first vertices and the reversed suffix to connect their last vertices.
+
+For each connector, visit the even positions from the start, then the odd positions in order from the end. Positions start at zero.
+Use this [order](ZigzagConnector.lean) or the opposite order with equal probability for each part independently.
+An empty connector gives a direct edge.
+
+The [average cost](RailAverage.lean) has a rail term and a term for pairs at distance two.
+The [unit edges](ForcedPairing.lean) force these [shortcut costs](RailJump.lean) for each full pairing.
+The inequality for all signed symmetric costs proves [tour membership](RailHull.lean) by separation.
+
+The [metric for the lower bound](RailLower.lean) assigns heights from zero to one in steps of `1/ℓᵢ` on each rail.
+Distance is the absolute height difference. Between distinct rails `i` and `j`, add `1/ℓᵢ + 1/ℓⱼ`.
+
+The vertex price on rail `i` is `1/ℓᵢ`.
+For distinct vertices, the distance is below the sum of their prices only on consecutive pairs.
+Each such edge has capacity one and gets a refund of `1/ℓᵢ`.
+Two times the total vertex price minus the refunds gives the subtour lower bound `B`.
+
+The [sharpness theorem](RailSharp.lean) gives an LP optimum of `B` and a tour optimum of `B + 1` for the same metric.
+Thus the factor `1 + s` is exact for these rail lengths, even with free turns.
+The limit is four thirds when all three lengths go to infinity.
+
 ### A fixed proportion can increase the factor
 
 [The nine-city example](NineTurnData.lean) uses the fifteenth data row of the

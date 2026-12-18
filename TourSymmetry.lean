@@ -75,7 +75,7 @@ private theorem points_relabel (e : Equiv.Perm V) {r : V} {x : V → V → ℝ}
     _ = pathCost c (e.symm r) (l.map e.symm) (e.symm r) :=
       (DirectedProjection.pathCost_map e.symm c r l r).symm
 
-private theorem hull_relabel (e : Equiv.Perm V) {r : V} {x : V → V → ℝ}
+theorem hull_relabel (e : Equiv.Perm V) {r : V} {x : V → V → ℝ}
     (hx : x ∈ convexHull ℝ (TourHull.points r)) :
     (fun a b => x (e a) (e b)) ∈ convexHull ℝ (TourHull.points r) := by
   let f : (V → V → ℝ) →ₗ[ℝ] (V → V → ℝ) :=

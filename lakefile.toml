@@ -348,5 +348,8 @@ roots = [
   "PairOrientation", "PairTurns", "PairTurnCost", "OrientedTurn",
   "HalfPointFeasible", "CycleFlow",
   "FlowInterval", "PairTotals",
+  "LadderEight", "LadderChoice", "LadderSuccess", "ZigzagConnector",
+  "ForcedPairing", "RailPoint", "RailLower", "RailTour",
+  "RailAverage", "RailJump", "RailHull", "RailSharp",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

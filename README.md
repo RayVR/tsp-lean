@@ -23,6 +23,10 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   On [one nine-city example](NineTurnSeparation.lean), the minimum factor is `12/11`. Fixed arm proportions increase it to `23/21`.
   A smallest violation of four thirds requires [a shortest path through two support edges](SupportGeodesics.lean) at each city.
   The general four-thirds bound remains open.
+- [Three paths with endpoint triangles](MetricBounds.md#a-sharp-tour-mixture-on-three-paths) give an exact tour mixture for arbitrary positive path lengths.
+  Equal steps on each path give a metric that attains the bound.
+  The ratio tends to four thirds as all three lengths increase.
+  An [eight-city example](MetricBounds.md#two-choices-at-eight-cities) separates two rules for the turns.
 - [Fractional Hamiltonian cycles](FractionalHamiltonian.lean) exist under a vertex deletion condition on graphs with three or more vertices.
   Each deletion of `s` vertices must leave at most `1 + floor(s/2)` components.
   [Fractional paths with fixed ends](MetricBounds.md#fractional-paths-with-fixed-ends) exist in two-tough graphs with three or more vertices.
