@@ -376,14 +376,14 @@ If a test fails, a test with a 1-tough graph also fails at the same denominator.
 If deletion of `s` vertices leaves `q ≥ 2` components, then `q ≤ s`.
 
 Set `g = k ceil(|M|/k) − |M|`.
-For each denominator, [the test passes](ThirdsObstruction.lean) if **`g ≤ 3` or `2g ≤ k`**.
+For each denominator, [the test passes](ThirdsObstruction.lean) if **`g ≤ 3` or `8g ≤ 5k`**.
 These conditions include all tests for thirds and quarters.
 The denominator applies to the multipliers of the inequalities.
 It puts no restriction on the entries of the original Held–Karp point or on the metric.
 
 A [reduced obstruction](ReducedObstruction.lean) to a denominator-`k` cut has fewer than `18(k − 1)` vertices.
 It has three or more distinct internal splits.
-Their total multiplicity `m` satisfies `2k − g ≤ m < 3g`, with `4 ≤ g < k` and `2g > k`.
+Their total multiplicity `m` satisfies `2k − g ≤ m < 3g`, with `4 ≤ g < k` and `8g > 5k`.
 Multiplication of all split counts and the denominator by the same positive integer also multiplies `g` by that integer.
 The ratio `g/k` stays constant.
 
@@ -439,6 +439,38 @@ Let `w = max r − min r`. The [sum across levels](ThresholdSpread.lean) gives t
 
 Here `E` is the total triple error and `S` is the total split slack.
 The second inequality uses the lower bound of `8/3` on each internal cut weight.
+
+### The gap ratio and the diameter
+
+Let `d` be the minimum distance of a leaf length to a multiple of `k`.
+The [two ends of a diameter](ResidueLayers.lean) give `4d ≤ E + S`.
+In particular, `E + S < 4` requires a leaf length divisible by `k`.
+The [terminal count](NeutralExistence.lean) also gives a lower bound of `4 − E − S` on the number of such labels.
+
+For each integer `0 ≤ h < d`, count the triples that have error `e ≥ d − h`.
+At depth `h` from each end, the [initial shore](DiameterTail.lean) has diameter at most `2h`.
+A triple with two labels there meets the error threshold.
+Such triples have [mass two or more after addition of the split slack](NearEndMass.lean).
+The end shores are disjoint until they meet in the middle.
+From that level, all triples meet the threshold and their total mass is four or more.
+
+Each triple can count at most `e` times.
+The sum uses each split slack at most one time.
+This proves the bound on `d`.
+
+Set `u = m + g − 2k` and `W = u + d`.
+The spread bound gives a [common parity interval](FoldedPrices.lean) of radius `W`.
+If the interval of constant prices is sufficiently long, the [residual cost](ArmDeficit.lean) on the projection lies strictly between `4/3` and two.
+For each label, a [triple of small perimeter](SmallPerimeter.lean) then bounds its adjusted leaf length when the diameter is small.
+
+The [combined inequality](GapRatio.lean) at a violation is
+
+```text
+20k + 6S < m + 29g.
+```
+
+Since `m < 3g` and `S ≥ 0`, this requires **`5k < 8g`**.
+The proof uses no enumeration of trees or small denominators.
 
 ### A separator bound and a fractional Hamiltonian cycle
 
@@ -526,7 +558,7 @@ The [joint bound](TerminalThreshold.lean) also restricts a violation at an arbit
 7k < (4k − 5)(2g − k) + 4(k − 1)(t − 2)
 ```
 
-Thus `2g − k = 1` requires three or more terminal shores.
+The ratio bound excludes `2g − k = 1` for `k ≥ 4`.
 The first closure for arbitrary denominators remains open.
 
 ### A separation between halves and thirds

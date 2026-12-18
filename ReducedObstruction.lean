@@ -1,4 +1,4 @@
-import StrictGap
+import GapRatio
 
 /-!
 # Necessary conditions on all internal cuts
@@ -26,7 +26,7 @@ theorem reduced_obstruction (hu : TripleWeights U) (hn : 3 ≤ Fintype.card V)
       (∀ S, L.count S < k) ∧ (∀ a, q a < 2*k) ∧
       (4 ≤ g ∧ g < k ∧ L.card + (∑ v, q v) + g =
         k * ((L.card + ∑ v, q v) ⌈/⌉ k)) ∧
-      (k < 2 * g ∧ 2 * k ≤ L.card + g) ∧
+      (5 * k < 8 * g ∧ 2 * k ≤ L.card + g) ∧
       (Even k → L.card + (∑ v, q v % 2) < 3 * g) ∧
       5 * k < L.card + ∑ v, q v % k ∧
       (3 ≤ L.toFinset.card ∧ L.card < 3 * g) ∧
@@ -69,7 +69,8 @@ theorem reduced_obstruction (hu : TripleWeights U) (hn : 3 ≤ Fintype.card V)
   obtain ⟨hthree,hdiam,hcopies⟩ := branch_obstruction ht.feasible hp r L q
     (fun S hs => hm S (Multiset.mem_of_le hsub hs)) hcL heL hbad
   have hN : N ≤ k * (N ⌈/⌉ k) := (ceilDiv_le_iff_le_mul hp).mp le_rfl
-  obtain ⟨hmin,hhalf,htwo,hshort,hgap⟩ := strict_gap ht hw hp r L q hL hcL heL hbad
+  obtain ⟨hmin,_,htwo,hshort,hgap⟩ := strict_gap ht hw hp r L q hL hcL heL hbad
+  have hratio := (split_gap_ratio ht hw hp r L q hL hcL heL hbad).2
   have heven (hev : Even k) : L.card + (∑ v, q v % 2) < 3 * g := by
     have ho := odd_budget ht hp hev r q L hcL (fun S hs => (hL S hs).2) heL
       (fun S hs => (hL S hs).1)
@@ -97,7 +98,7 @@ theorem reduced_obstruction (hu : TripleWeights U) (hn : 3 ≤ Fintype.card V)
     rw [show lengthSum M a b = 2 * halfDist M a b by unfold halfDist; omega]
     exact Nat.mul_dvd_mul_left _ hk'
   refine ⟨W,fw,dw,T,r,L,q,g,hw,hsize,ht,hL,hcL,heL,?_,fun a => hmul _,
-    ⟨hmin,hgap,Nat.add_sub_of_le hN⟩,⟨hhalf,htwo⟩,heven,hrem,⟨hthree,hshort⟩,hdiam,?_,hsupport,hcopies,hbad⟩
+    ⟨hmin,hgap,Nat.add_sub_of_le hN⟩,⟨hratio,htwo⟩,heven,hrem,⟨hthree,hshort⟩,hdiam,?_,hsupport,hcopies,hbad⟩
   · intro S
     unfold L
     rw [Multiset.count_filter]

@@ -306,5 +306,8 @@ roots = [
   "ShorePrune", "ShoreLevels", "CompensatedSum", "ReflectedLevels",
   "PairedLevels", "TightShore",
   "ThresholdSpread", "StrictNeighbors", "SingleExit",
+  "ArmDeficit", "DiameterTail", "FoldedPrices", "GapRatio",
+  "NearEndMass", "NeutralExistence", "ResidueLayers", "SmallPerimeter",
+  "TriplePriceCap",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
