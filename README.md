@@ -122,9 +122,24 @@ The additive gap is `k`. The ratio also depends on `C`.
 
 Select one endpoint of each bad edge for `D`. No bad edge can connect two clean vertices. This excludes bad edges from the two new edges and the two removed edges. Thus `|D| ≤ k` gives at most `2k + 2` crossings. A smaller vertex cover gives a tighter bound with `SelectedCutTours.crossing_bound`.
 
+## Exact solver and table size
+
+The binary tree has `n` cities. The same set of at most `k` dirty cities applies at each cut.
+The [rank reduction](RankRetain.lean) records the symmetric difference of the entry and exit sets.
+The [weighted count](WeightedPorts.lean) gives at most `M = 4 · 6^k · (n+1)²` states in each table.
+The solver examines at most `n(n+1)² + (n−1)M²` candidates.
+
+The [edge solver](EdgePorts.lean) permits different edge exceptions at each cut.
+One common set of at most `k` cities must cover all exceptional cross edges.
+
+At each cut, let `b` count the exceptional internal edges. Choose `s` such that `2b < s(s+1)` at all cuts.
+If the other exchanges give strict improvements, the solver returns an optimal tour.
+The [table bound](EdgeWeights.lean) is `6^k · (2(n+1))^(2s)`.
+These counts omit the work to process each candidate.
+
 ## Why the bound is sharp
 
-This is a proof on paper. For each `m ≥ 1`, let `S` contain two clean vertices `X` and `m` dirty vertices `D`. Let `T` contain `m + 1` clean vertices `Y`. Use the symmetric costs below.
+[The proof in Lean](SharpDirty.lean) covers each `m ≥ 0`. For each `m ≥ 1`, let `S` contain two clean vertices `X` and `m` dirty vertices `D`. Let `T` contain `m + 1` clean vertices `Y`. Use the symmetric costs below.
 
 | Edge | Cost |
 | --- | --- |

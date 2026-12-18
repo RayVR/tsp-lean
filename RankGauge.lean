@@ -93,8 +93,8 @@ private theorem rankGroup_gauge (q : V → V → ℚ) (a b : V → ℚ)
       exact (Finset.sort_sorted (rankLE q') group).rel_get_of_lt hij
     · exact Finset.sort_sorted (rankLE q) group
   unfold rankGroup
-  change (BinaryBasis.selectBoundaryRepresentatives (boundaryVertices (boundary r p))
-      ⟨r, mem_insert_self r _⟩ (boundaryGraph (boundary r p))
+  change (BinaryBasis.selectBoundaryRepresentatives (boundaryVertices (rankBoundary r p))
+      ⟨r, mem_insert_self r _⟩ (boundaryGraph (rankBoundary r p))
       (group.sort (rankLE q'))).toFinset = _
   rw [hsort]
 

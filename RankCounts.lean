@@ -85,7 +85,7 @@ theorem rankGroup_card_le_input (q : V → V → ℚ) (r : V) (pass : Test)
     (C : Finset V) (R : Finset Graph) (p : PortPair) :
     (rankGroup q r C (rankCandidates r pass C R) p).card ≤
       (rankGroupInput r pass C R p).card := by
-  let B := boundary r p
+  let B := rankBoundary r p
   let S := rankCandidates r pass C R
   let group := S.filter fun G => ports C G = p
   let xs := group.sort (rankLE q)
@@ -104,12 +104,12 @@ theorem rankGroup_card_le_input (q : V → V → ℚ) (r : V) (pass : Test)
 
 /-- The binary matrix has one coordinate for each rooted boundary coloring. -/
 def boundaryCoordinateCount (r : V) (p : PortPair) : ℕ :=
-  2 ^ ((boundary r p).card - 1)
+  2 ^ ((rankBoundary r p).card - 1)
 
 theorem rankGroup_card_le_coordinates (q : V → V → ℚ) (r : V) (C : Finset V)
     (S : Finset Graph) (p : PortPair) :
     (rankGroup q r C S p).card ≤ boundaryCoordinateCount r p := by
-  let B := boundary r p
+  let B := rankBoundary r p
   let group := S.filter fun G => ports C G = p
   let xs := group.sort (rankLE q)
   have hsel := BinaryBasis.selectBoundaryRepresentatives_length_le
@@ -125,11 +125,11 @@ theorem rankGroup_card_le_coordinates (q : V → V → ℚ) (r : V) (C : Finset 
     _ ≤ 2 ^ (Fintype.card ↥B - 1) := hsel
     _ = 2 ^ (B.card - 1) := by rw [Fintype.card_coe]
 
-/-- A global dirty set bounds the boundary by two dirty copies and two clean ports. -/
+/-- A global dirty set bounds the rank boundary. -/
 theorem boundary_card_global_le (D : Finset V) {k : ℕ} (hk : D.card ≤ k)
     (r : V) {C : Finset V} {p : PortPair}
     (hp : p ∈ GlobalPorts.pools (fun _ => D) C) :
-    (boundary r p).card ≤ 2 * k + 3 := by
+    (rankBoundary r p).card ≤ 2 * k + 3 := by
   rw [GlobalPorts.pools, mem_product, GlobalPorts.mem_portSets,
     GlobalPorts.mem_portSets] at hp
   have h₁ : p.1.card ≤ k + 1 := by
@@ -140,9 +140,16 @@ theorem boundary_card_global_le (D : Finset V) {k : ℕ} (hk : D.card ≤ k)
     have he := card_sdiff_add_card_inter p.2 D
     have hi := card_le_card (inter_subset_right : p.2 ∩ D ⊆ D)
     omega
-  unfold boundary
+  unfold rankBoundary
   calc
-    (insert r (p.1 ∪ p.2)).card ≤ (p.1 ∪ p.2).card + 1 := card_insert_le _ _
+    (insert r (symmDiff p.1 p.2)).card ≤ (symmDiff p.1 p.2).card + 1 :=
+      card_insert_le _ _
+    _ ≤ (p.1 ∪ p.2).card + 1 := by
+      apply Nat.add_le_add_right (card_le_card ?_) 1
+      intro x hx
+      simp only [mem_symmDiff] at hx
+      simp only [mem_union]
+      tauto
     _ ≤ p.1.card + p.2.card + 1 := Nat.add_le_add_right (card_union_le p.1 p.2) 1
     _ ≤ 2 * k + 3 := by omega
 

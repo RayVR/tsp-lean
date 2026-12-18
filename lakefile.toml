@@ -267,5 +267,6 @@ roots = [
   "TerminalChargeBound", "StrictGap", "BallPrices", "MissingRectangle",
   "InducedPrice", "NinePrism",
   "ViolationHeight", "IntegerFarkas",
+  "WeightedPorts", "EdgePorts", "EdgeWeights",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

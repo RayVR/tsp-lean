@@ -23,6 +23,9 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import WeightedPorts
+import EdgePorts
+import EdgeWeights
 import ViolationHeight
 import IntegerFarkas
 import FreeUncross
