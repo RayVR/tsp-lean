@@ -84,8 +84,8 @@ theorem weigh_hits (hu : TripleWeights U) (A : Finset V) :
   rw [he, map_smul, smul_eq_mul, objective_ends hu.feasible, hh] at hw
   linarith
 
-theorem weigh_contained (hu : TripleWeights U) {A : Finset V} (ha : large A) :
-    weigh U (contained A) ≤ (A.card : ℝ) - 2 := by
+theorem weigh_contained_eq (U : V → V → V → ℝ) (A : Finset V) :
+    weigh U (contained A) = tripleMass U A / 2 := by
   have he : contained A = fun a b c => if a ∈ A ∧ b ∈ A ∧ c ∈ A then (1:ℝ) else 0 := by
     funext a b c
     by_cases ha : a ∈ A <;> by_cases hb : b ∈ A <;> by_cases hc : c ∈ A <;>
@@ -94,8 +94,11 @@ theorem weigh_contained (hu : TripleWeights U) {A : Finset V} (ha : large A) :
     rw [he]
     simp only [tripleMass,payment,ite_mul,one_mul,zero_mul,ite_and,sum_ite_irrel,
       sum_const_zero,sum_ite_mem,univ_inter]
-  change payment U (contained A) / 2 ≤ _
-  rw [hp]
+  exact congrArg (· / 2) hp
+
+theorem weigh_contained (hu : TripleWeights U) {A : Finset V} (ha : large A) :
+    weigh U (contained A) ≤ (A.card : ℝ) - 2 := by
+  rw [weigh_contained_eq]
   linarith [hu.sparse A ha.1 ha.proper.2]
 
 theorem hits_mass (hu : TripleWeights U) (A : Finset V) :

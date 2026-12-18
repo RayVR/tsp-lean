@@ -7,9 +7,9 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
 - [Exact tours and relaxation gaps](HierarchyResults.md) gives the limit of two for the balanced directed family in Watson's question.
   It also compares an exact algorithm with Sherali–Adams and Sum-of-Squares on the same symmetric metrics.
 - [Metric bounds](MetricBounds.md) gives sharp ratios for stronger subtour relaxations with the degree equations.
-  One construction satisfies the Chvátal–Gomory cuts with multiplier denominators two, three and four.
+  One construction satisfies the Chvátal–Gomory cuts with multiplier denominators two through five.
   Its cost is at most four thirds of the subtour cost for each symmetric metric.
-  A mixture of tours remains an open question.
+  [The reduction to integer triples](AllDenominators.lean) isolates the open question of a mixture of tours.
 - [Fractional Hamiltonian cycles](FractionalHamiltonian.lean) exist under a vertex deletion condition on graphs with three or more vertices.
   Each deletion of `s` vertices must leave at most `1 + floor(s/2)` components.
 - [Equality constraints](EqualityOrbit.lean) gives the cost shifts that preserve feasible gaps and certificates that fix or exclude variables.

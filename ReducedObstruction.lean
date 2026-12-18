@@ -28,7 +28,7 @@ theorem reduced_obstruction (hu : TripleWeights U) (hn : 3 ≤ Fintype.card V)
         k * ((L.card + ∑ v, q v) ⌈/⌉ k)) ∧
       (k < 2 * g ∧ 2 * k ≤ L.card + g) ∧
       (Even k → L.card + (∑ v, q v % 2) < 3 * g) ∧
-      4 * k < L.card + ∑ v, q v % k ∧
+      5 * k < L.card + ∑ v, q v % k ∧
       (3 ≤ L.toFinset.card ∧ L.card < 3 * g) ∧
       (∀ a b, lengthSum L a b + k ≤ L.card + g) ∧
       (∑ a, residue k (q a)) < 4 * g ∧
@@ -78,9 +78,9 @@ theorem reduced_obstruction (hu : TripleWeights U) (hn : 3 ≤ Fintype.card V)
     have hh : (L.card : ℝ) + leafOddMass q < 3 * (g : ℝ) := by linarith
     unfold leafOddMass at hh
     exact_mod_cast hh
-  have hrem : 4 * k < L.card + ∑ v, q v % k := by
+  have hrem : 5 * k < L.card + ∑ v, q v % k := by
     by_contra! hsmall
-    exact (not_lt.mpr (four_periods ht.feasible hw hp L q
+    exact (not_lt.mpr (five_periods ht hw hp L q
       (fun S hs => (hL S hs).1.proper) heL hsmall)) hbad
   have hsupport : ∀ (J : Type) [Fintype J], 2 ≤ Fintype.card J → ∀ A : J → Finset W,
         (∀ i, (A i).Nonempty) →

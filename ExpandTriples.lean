@@ -39,23 +39,14 @@ noncomputable def expand {B : Type} [DecidableEq B] (m : ℕ)
   else R (collapse a) (collapse b) (collapse c) /
     (m.descFactorial (leftCount a + leftCount b + leftCount c) : ℝ)
 
-private theorem denominator_pos {B : Type} [DecidableEq B] {m : ℕ}
-    (hm : 3 ≤ m) (a b c : Fin m ⊕ B) :
-    0 < m.descFactorial (leftCount a + leftCount b + leftCount c) := by
-  cases a <;> cases b <;> cases c <;>
-    simp [leftCount, Nat.descFactorial_succ] <;> omega
-
-theorem expand_nonneg {B : Type} [DecidableEq B] {m : ℕ} (hm : 3 ≤ m)
+theorem expand_nonneg {B : Type} [DecidableEq B] {m : ℕ}
     {R : Option B → Option B → Option B → ℝ}
     (hR : ∀ a b c, 0 ≤ R a b c) (a b c : Fin m ⊕ B) :
     0 ≤ expand m R a b c := by
   unfold expand
   split
   · exact le_rfl
-  · have hd : (0 : ℝ) < m.descFactorial
-        (leftCount a + leftCount b + leftCount c) := by
-      exact_mod_cast denominator_pos hm a b c
-    exact div_nonneg (hR _ _ _) hd.le
+  exact div_nonneg (hR _ _ _) (Nat.cast_nonneg _)
 
 theorem expand_swap23 {B : Type} [DecidableEq B] {m : ℕ}
     {R : Option B → Option B → Option B → ℝ}
@@ -180,7 +171,7 @@ private theorem tensor_repeat {B : Type}
       R (some b) v (some b) = R v (some b) (some b) := h12 _ _ _
       _ = 0 := hdiag _ _
 
-private theorem expand_inr {B : Type} [DecidableEq B] {m : ℕ}
+theorem expand_inr {B : Type} [DecidableEq B] {m : ℕ}
     {R : Option B → Option B → Option B → ℝ}
     (h23 : ∀ a b c, R a b c = R a c b)
     (h12 : ∀ a b c, R a b c = R b a c)
@@ -202,7 +193,7 @@ private theorem expand_inr {B : Type} [DecidableEq B] {m : ℕ}
           Nat.descFactorial_succ]
 
 private theorem sum_one_first {B : Type} [DecidableEq B] {m : ℕ}
-    (hm : 3 ≤ m) {R : Option B → Option B → Option B → ℝ}
+    (hm : 1 ≤ m) {R : Option B → Option B → Option B → ℝ}
     (hdiag : ∀ v b, R v (some b) (some b) = 0) (b c : B) :
     (∑ i : Fin m, expand m R (.inl i) (.inr b) (.inr c)) =
       R none (some b) (some c) := by
@@ -215,7 +206,7 @@ private theorem sum_one_first {B : Type} [DecidableEq B] {m : ℕ}
     field_simp
 
 private theorem sum_two_first {B : Type} [DecidableEq B] {m : ℕ}
-    (hm : 3 ≤ m) (R : Option B → Option B → Option B → ℝ) (b : B) :
+    (hm : 2 ≤ m) (R : Option B → Option B → Option B → ℝ) (b : B) :
     (∑ i : Fin m, ∑ j : Fin m, expand m R (.inl i) (.inl j) (.inr b)) =
       R none none (some b) := by
   have heq (i j : Fin m) : expand m R (.inl i) (.inl j) (.inr b) =
@@ -242,32 +233,35 @@ private theorem sum_three {B : Type} [DecidableEq B] {m : ℕ}
       simp [expand, repeated, leftCount, collapse, h, Nat.descFactorial_succ]
   simp_rw [heq]
   rw [sum_distinct_three hm (R none none none / (m.descFactorial 3 : ℝ))]
-  let i0 : Fin m := ⟨0, by omega⟩
-  have hdNat := denominator_pos hm (Sum.inl i0 : Fin m ⊕ B)
-    (Sum.inl i0) (Sum.inl i0)
-  change 0 < m.descFactorial 3 at hdNat
+  have hdNat : 0 < m.descFactorial 3 := by
+    simp [Nat.descFactorial_succ]
+    omega
   have hd : (m.descFactorial 3 : ℝ) ≠ 0 := by exact_mod_cast hdNat.ne'
   exact mul_div_cancel₀ (R none none none) hd
 
 theorem expand_push {B : Type} [Fintype B] [DecidableEq B] {m : ℕ}
-    (hm : 3 ≤ m) (R : Option B → Option B → Option B → ℝ)
+    (hm : 2 ≤ m) (R : Option B → Option B → Option B → ℝ)
     (h23 : ∀ a b c, R a b c = R a c b)
     (h12 : ∀ a b c, R a b c = R b a c)
-    (hdiag : ∀ v b, R v (some b) (some b) = 0) :
+    (hdiag : ∀ v b, R v (some b) (some b) = 0)
+    (hz : m = 2 → R none none none = 0) :
     triplePush (expand m R) collapse = R := by
   have hA := push_arms (expand_swap23 (m := m) h23) collapse
   have hC := push_centers (expand_swap12 (m := m) h12) collapse
   have hone (b c : B) : triplePush (expand m R) collapse none (some b) (some c) =
       R none (some b) (some c) := by
     simp [triplePush,Fintype.sum_sum_type,collapse,ite_and,sum_ite_irrel,
-      sum_one_first hm hdiag]
+      sum_one_first (m := m) (by omega) hdiag]
   have htwo (b : B) : triplePush (expand m R) collapse none none (some b) =
       R none none (some b) := by
     simp [triplePush,Fintype.sum_sum_type,collapse,ite_and,sum_ite_irrel,
-      sum_two_first hm R]
+      sum_two_first (m := m) (by omega) R]
   funext i j k
   cases i <;> cases j <;> cases k
-  · simp [triplePush,Fintype.sum_sum_type,collapse,sum_three hm R]
+  · by_cases he : m = 2
+    · subst m
+      simp [triplePush,Fintype.sum_sum_type,expand,collapse,hz rfl]
+    simp [triplePush,Fintype.sum_sum_type,collapse,sum_three (show 3 ≤ m by omega) R]
   · exact htwo _
   · rw [hA,htwo,h23]
   · exact hone _ _

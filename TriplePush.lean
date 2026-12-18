@@ -4,8 +4,7 @@ import TripleWeights
 # Triple weights after contraction
 
 Give the same label to the vertices of one set. Keep distinct labels elsewhere.
-Remove two units from the entry with three copies of that label.
-This decreases the total ordered mass by the degree of one vertex.
+For each vertex removed, subtract two units at the triple of that label.
 -/
 
 namespace FractionalCuts
@@ -71,50 +70,64 @@ theorem push_payment [Fintype Z] (U : V → V → V → ℝ) (p : V → Z)
   rw [hsum]
   simp [g,ite_and,sum_ite_irrel]
 
-def cellReduction (U : V → V → V → ℝ) (S : Finset V)
-    (i j k : Option {v // v ∉ S}) : ℝ :=
-  triplePush U (cellLabel S) i j k - if i = none ∧ j = none ∧ k = none then 2 else 0
+/-- Remove `k` vertices from one contracted label. -/
+def cellReduction (U : V → V → V → ℝ) (S : Finset V) (k : ℕ)
+    (i j l : Option {v // v ∉ S}) : ℝ :=
+  triplePush U (cellLabel S) i j l -
+    if i = none ∧ j = none ∧ l = none then 2 * (k : ℝ) else 0
 
-theorem cellReduction_nonneg (hu : TripleWeights U) {S : Finset V}
-    (hm : 2 ≤ tripleMass U S) (i j k : Option {v // v ∉ S}) :
-    0 ≤ cellReduction U S i j k := by
+theorem cellReduction_nonneg (hu : TripleWeights U) {S : Finset V} {k : ℕ}
+    (hm : 2 * (k : ℝ) ≤ tripleMass U S)
+    (i j l : Option {v // v ∉ S}) : 0 ≤ cellReduction U S k i j l := by
   apply sub_nonneg.mpr
   split
   · next h =>
-      obtain ⟨rfl,rfl,rfl⟩ := h
-      simpa only [triplePush,cellLabel_none,ite_and,sum_ite_irrel,sum_const_zero,sum_ite_mem,univ_inter]
-        using (show 2 ≤ ∑ a ∈ S, ∑ b ∈ S, ∑ c ∈ S, U a b c from hm)
-  · refine sum_nonneg fun a _ => sum_nonneg fun b _ => sum_nonneg fun c _ => ?_
+      obtain ⟨rfl, rfl, rfl⟩ := h
+      simpa only [triplePush, cellLabel_none, ite_and, sum_ite_irrel,
+        sum_const_zero, sum_ite_mem, univ_inter, Nat.cast_ofNat,
+        Nat.cast_mul] using hm
+  · unfold triplePush
+    refine sum_nonneg fun a _ => sum_nonneg fun b _ => sum_nonneg fun c _ => ?_
     split
     · exact hu.nonneg _ _ _
     · exact le_rfl
 
-theorem cellReduction_arms (hu : TripleWeights U) (S : Finset V)
-    (i j k : Option {v // v ∉ S}) :
-    cellReduction U S i j k = cellReduction U S i k j := by
+theorem cellReduction_arms (hu : TripleWeights U) (S : Finset V) (k : ℕ)
+    (i j l : Option {v // v ∉ S}) :
+    cellReduction U S k i j l = cellReduction U S k i l j := by
   unfold cellReduction
   rw [push_arms hu.arms]
-  simp only [and_comm,and_left_comm,and_assoc]
+  simp only [and_comm, and_left_comm, and_assoc]
 
-theorem cellReduction_centers (hu : TripleWeights U) (S : Finset V)
-    (i j k : Option {v // v ∉ S}) :
-    cellReduction U S i j k = cellReduction U S j i k := by
+theorem cellReduction_centers (hu : TripleWeights U) (S : Finset V) (k : ℕ)
+    (i j l : Option {v // v ∉ S}) :
+    cellReduction U S k i j l = cellReduction U S k j i l := by
   unfold cellReduction
   rw [push_centers hu.centers]
   simp only [and_left_comm]
 
-theorem cellReduction_diag (hu : TripleWeights U) (S : Finset V)
+theorem cellReduction_diag (hu : TripleWeights U) (S : Finset V) (k : ℕ)
     (i : Option {v // v ∉ S}) (j : {v // v ∉ S}) :
-    cellReduction U S i (some j) (some j) = 0 := by
-  simp [cellReduction,triplePush,ite_and,sum_ite_irrel,hu.diag]
+    cellReduction U S k i (some j) (some j) = 0 := by
+  simp [cellReduction, triplePush, ite_and, sum_ite_irrel, hu.diag]
 
-theorem cellReduction_payment (U : V → V → V → ℝ) (S : Finset V)
-    (f : Option {v // v ∉ S} → Option {v // v ∉ S} → Option {v // v ∉ S} → ℝ) :
-    payment (cellReduction U S) f =
+theorem cellReduction_payment (U : V → V → V → ℝ) (S : Finset V) (k : ℕ)
+    (f : Option {v // v ∉ S} → Option {v // v ∉ S} →
+      Option {v // v ∉ S} → ℝ) :
+    payment (cellReduction U S k) f =
       payment U (fun a b c => f (cellLabel S a) (cellLabel S b) (cellLabel S c)) -
-        2 * f none none none := by
+        2 * k * f none none none := by
   rw [← push_payment U (cellLabel S) f]
-  simp [payment,cellReduction,mul_sub,ite_and,sum_ite_irrel,sum_sub_distrib,mul_comm]
+  simp [payment, cellReduction, mul_sub, ite_and, sum_ite_irrel,
+    sum_sub_distrib, mul_comm, mul_left_comm]
+
+theorem cellReduction_zero (U : V → V → V → ℝ) (S : Finset V) (k : ℕ)
+    (hm : tripleMass U S = 2 * (k : ℝ)) :
+    cellReduction U S k none none none = 0 := by
+  simp only [cellReduction, if_pos, and_self, sub_eq_zero]
+  simpa only [triplePush, cellLabel_none, ite_and, sum_ite_irrel,
+    sum_const_zero, sum_ite_mem, univ_inter, Nat.cast_ofNat,
+    Nat.cast_mul] using hm
 
 #print axioms cellReduction_payment
 end

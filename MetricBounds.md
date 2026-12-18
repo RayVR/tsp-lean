@@ -46,7 +46,7 @@ This point satisfies all these conditions.
 
 - The subtour constraints, all combs, all clique trees, all path inequalities and all crown inequalities.
 - The graph inequalities with three or more groups.
-- All cuts with denominator two, three or four in the system below.
+- All cuts with multiplier denominators two through five in the system below.
 - Membership in the convex hull of simple two-factors.
 
 [`projected_sharp`](SharpProjection.lean) proves that no smaller factor suffices for this intersection.
@@ -80,6 +80,80 @@ If removal of `s` vertices leaves `q ≥ 2` components in the support, then [`s 
 A simple two-factor can contain more than one cycle.
 A convex decomposition of each such `y` into Hamiltonian cycles would imply the four-thirds conjecture.
 The results above do not supply that decomposition.
+
+### What an integer decomposition would prove
+
+Use a positive integer `q` and [integer counts](TripleCounts.lean) `m(T) = qλ(T)`.
+The triangle of each triple gives `m(T)` copies of each of its three edges.
+The resulting multigraph has multiplicity `3q y(a,b)` at the edge `{a,b}`.
+
+[The exact packing assertion](AllDenominators.lean) requires **`3q` tours** that use all these edge copies.
+The assertion must hold for all positive denominators.
+If it holds, a tour of cost at most `(4/3)(c·x)` exists for each real subtour point and each symmetric metric.
+
+The proof has three parts.
+
+1. The [extreme points are rational](ExtremeDenominator.lean).
+   The [active equations](TightExtreme.lean) have a trivial kernel, with integer coefficients of absolute value at most one.
+   Cramer's rule gives a denominator `q ≤ (n³)!` for the triple weights.
+2. At an extreme point, divide the sum of the tours by `3q`.
+   This gives the projected table in the tour hull.
+   [Compactness, convexity and linearity](ExtremeHull.lean) extend the inclusion to real tensors.
+3. [One tour costs at most the average](PackingBound.lean). The metric bound on the projection gives the result.
+
+For a fixed vertex set, the two assertions have different bounds.
+
+- The exact assertion needs only [finitely many indecomposable systems](IndecomposableTriples.lean).
+  Record the denominator, the triple counts and the slacks of the subset inequalities.
+  Subtraction of a smaller record in the coordinate order gives a feasible system.
+  [Carathéodory's theorem](TripleCaratheodory.lean) gives a convex combination of at most `n³ + 1` extreme points.
+  For `q > (n³ + 1)!`, the scaled combination contains one full integer summand from an extreme point.
+  [Subtraction of this summand](PackingDenominator.lean) gives a smaller feasible integer system.
+  Thus the bound `q ≤ (n³ + 1)!` suffices for the exact assertion.
+- [Tour hull inclusion](AllDenominators.lean) is equivalent to a weaker assertion.
+  There exists one positive integer `t` such that `t` copies of each system split into `3qt` tours.
+  [Rational tour coefficients](ScaledPacking.lean) first give a multiplier for each system.
+  The product of the multipliers for the indecomposable systems works for all denominators.
+  If the multiplier can vary with the system, only the bound `q ≤ (n³)!` is necessary for this test.
+
+These factorial bounds do not make enumeration practical.
+The two assertions remain open in general.
+[For three and four cities](PackingBase.lean), the exact assertion holds for each positive `q`.
+
+### Which conditions on the tours remain?
+
+[The cycle cover theorem](TripleCovers.lean) gives `3q` permutation covers with all the specified edge counts.
+Orient each triangle cyclically. Each vertex then has incoming and outgoing degree `3q`.
+A perfect matching between tails and heads removes one unit of each degree.
+Each cover has no fixed point, but it can have more than one cycle.
+A cycle of length two uses two copies of an edge.
+[One orbit per permutation](ConnectedLayers.lean) is equivalent to the tour requirement.
+
+For a set `S` with two or more vertices on each side, count the arcs from `S` to its complement.
+[The total](LayerCapacity.lean) is `4q` or more.
+If one cover has no departures, some other cover has two or more.
+An [alternating exchange](LayerExchange.lean) can divide these departures if they lie in different orbits of the relative permutation.
+At a [minimum of the sum of squares](LayerMinimum.lean), the departures of the second cover must lie in one orbit.
+The minimum applies to one cut. Connectivity requires all cuts at the same time.
+
+For five or more cities, [each extreme tensor has a tight shore](TightExtreme.lean).
+This means `λ(S) = |S| − 2` for the internal triple mass, with `3 ≤ |S| ≤ n − 2`.
+[Two markers can replace the shore](ShrinkTriples.lean).
+The smaller tensor satisfies all triple conditions and keeps each edge in the complement.
+At each vertex of the complement, the two markers receive equal shares of the initial boundary weight.
+The edge between the markers has weight `2 − y(δ(S))/2`.
+
+[A minimum counterexample](MinimumTripleFailure.lean) would resist each positive multiplier.
+Each such contraction would admit a tour decomposition.
+A proof by induction must recover the individual boundary edges when the shore replaces the markers.
+
+### Why integral triples do not suffice
+
+A [seven-city example](ProjectionGap.lean) separates the projections themselves.
+The objective adds the weights of nine edges in `3y`.
+Its minimum is `7/2` on all triple projections and `4` on the projections with integral `3y`.
+Each term of a mixture of unit systems satisfies the latter bound.
+Six tours of equal weight reproduce the fractional minimizer.
 
 An [eight-city example](TripleParity.lean) has no decomposition into integral triple weights.
 Select three cities. Each triple of positive weight contains one or three of these cities.
@@ -144,17 +218,19 @@ The two other cities can coincide.
 p(i) ≤ c(i,j) + c(i,l) − c(j,l)
 ```
 
-If `c·x < 4 + Σ p(i)`, then [some tour costs at most `c·x`](PhaseOptimum.lean).
+If `c·x < 9/2 + Σ p(i)`, then [some tour costs at most `c·x`](PhaseOptimum.lean).
+For a triple projection, the strict threshold is `5 + Σ p(i)`.
 A subtour optimum below this threshold gives the exact tour value.
 The conclusion concerns the value. The subtour point can have fractional entries.
 
 The [new distance](DetourMetric.lean) is `2c(i,j) − p(i) − p(j)` off the diagonal and zero on the diagonal.
 Its triangle perimeters are even. Each pair has odd distance if and only if the two prices have different parities.
-The fractional cost for these distances is below eight.
+The fractional cost for these distances is below nine for a subtour point and below ten for a triple projection.
 
-A [cut bound](PhaseLower.lean) leaves at most three locations of each parity after identification of cities at distance zero.
-The pairs at distance three are a matching.
-A [short walk](PhaseWalk.lean) through the locations gives a [tour through all cities](ZeroClassTour.lean) at the same cost or less.
+Below eight, the [short walk](PhaseWalk.lean) uses at most three locations of each parity.
+For the other costs, [four positions of each parity](PhaseEight.lean) suffice.
+An [alternating cycle](SquareAlternation.lean) avoids the pairs at distance three.
+The resulting [tour](ZeroClassTour.lean) costs at most eight for the new distances.
 A [six-city example](NinePrism.lean) has fractional cost nine for the new distances.
 Each tour costs ten or more. Thus a threshold that includes nine would fail.
 
@@ -180,7 +256,8 @@ This test uses all positive denominators.
 For three or more cities, first identify the splits with a singleton side.
 Let `q(i)` count the singleton occurrences at city `i`. Let `m` count the other occurrences.
 The price `floor(q(i)/k)` satisfies the [detour bound](ArmDetour.lean) for the rounded distances.
-Consequently, [the test passes](FourPeriods.lean) if `m + Σ (q(i) mod k) ≤ 4k`.
+Consequently, [the test passes](FourPeriods.lean) if `m + Σ (q(i) mod k) ≤ 4k` for a subtour point.
+For a triple projection the bound increases to `5k`.
 
 ### When a test fails
 
@@ -261,7 +338,26 @@ For `g = 3` only `k = 4` and `k = 5` remain.
   `3X + 30 ≤ 4m + 6(E + S) < 54 − 2m ≤ 40`.
   The left side is 42 or more. This [excludes a gap of three](StrictGap.lean).
 
-For denominator five, the case `g = 4` remains.
+### The gap of four at denominator five
+
+[The denominator-five theorem](Fifths.lean) covers the remaining gap.
+The [threshold inequalities](EndpointThresholds.lean) and [terminal charges](MixedTerminals.lean)
+leave three [residue patterns](FiveResidues.lean).
+The possible pairs `(m,X)` are `(9,5)`, `(10,4)`, `(11,4)` and `(11,5)`.
+Each has `m + X ≥ 14`.
+
+For a split tree with `t` terminal shores, the [median bound](NodeBudget.lean) gives
+`X ≤ E + S + 2(t − 2)` at each positive denominator.
+Each triple contributes its error at most one time.
+The [branch count](BranchCount.lean) bounds the contribution of nodes of degree three or more.
+[Four disjoint terminal shores](FourTerminals.lean) are impossible in the remaining case.
+Thus `m + X ≤ m + E + S + 2 < 14`, a contradiction.
+
+The [arm identities](OddArmErrors.lean) include the two extremal cases.
+Three odd multiples of `k` give zero error.
+Offsets `−1, +1, −1` from those lengths give one unit of error for `k ≥ 2`.
+The normalized contribution is `1/(3k)` per unit of triple weight.
+
 The first closure for arbitrary denominators remains open.
 
 ### A separation between halves and thirds

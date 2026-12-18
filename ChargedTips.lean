@@ -212,8 +212,84 @@ theorem charged_tips {k : ℕ} (hu : TripleWeights U) (hk : 0 < k)
   rw [map_add] at hle
   linarith
 
+omit [Fintype V] in
+private theorem tipCharge_three_sum_le_error
+    {k : ℕ} (hk : 0 < k)
+    (q : V → ℕ) (D : V → V → ℕ)
+    (hs : ∀ i j, D i j = D j i)
+    (he : ∀ i j, Even (D i j + q i + q j))
+    (A B C : Finset V) (hab : Disjoint A B) (hac : Disjoint A C)
+    (hbc : Disjoint B C)
+    (ha0 : ∀ i ∈ A, ∀ j ∈ A, D i j = 0 ∧ ∀ v, D i v = D j v)
+    (hb0 : ∀ i ∈ B, ∀ j ∈ B, D i j = 0 ∧ ∀ v, D i v = D j v)
+    (hc0 : ∀ i ∈ C, ∀ j ∈ C, D i j = 0 ∧ ∀ v, D i v = D j v)
+    (a b c : V) :
+    tipCharge A (A.filter fun v => k ∣ q v) a b c +
+        tipCharge B (B.filter fun v => k ∣ q v) a b c +
+        tipCharge C (C.filter fun v => k ∣ q v) a b c ≤
+      triError k q D a b c := by
+  have hAB := hits_disjoint hab a b c
+  have hAC := hits_disjoint hac a b c
+  have hBC := hits_disjoint hbc a b c
+  by_cases hA : 2 ≤ hits A a b c
+  · have hB : ¬2 ≤ hits B a b c := by omega
+    have hC : ¬2 ≤ hits C a b c := by omega
+    have hB3 : hits B a b c ≠ 3 := by omega
+    have hC3 : hits C a b c ≠ 3 := by omega
+    rw [show tipCharge B (B.filter fun v => k ∣ q v) a b c = 0 by
+      simp [tipCharge, hB, hB3],
+      show tipCharge C (C.filter fun v => k ∣ q v) a b c = 0 by
+        simp [tipCharge, hC, hC3], add_zero, add_zero]
+    exact tipCharge_le_error hk q D hs he A ha0 a b c
+  by_cases hB : 2 ≤ hits B a b c
+  · have hA3 : hits A a b c ≠ 3 := by omega
+    have hC : ¬2 ≤ hits C a b c := by omega
+    have hC3 : hits C a b c ≠ 3 := by omega
+    rw [show tipCharge A (A.filter fun v => k ∣ q v) a b c = 0 by
+      simp [tipCharge, hA, hA3],
+      show tipCharge C (C.filter fun v => k ∣ q v) a b c = 0 by
+        simp [tipCharge, hC, hC3], zero_add, add_zero]
+    exact tipCharge_le_error hk q D hs he B hb0 a b c
+  · have hA3 : hits A a b c ≠ 3 := by omega
+    have hB3 : hits B a b c ≠ 3 := by omega
+    rw [show tipCharge A (A.filter fun v => k ∣ q v) a b c = 0 by
+      simp [tipCharge, hA, hA3],
+      show tipCharge B (B.filter fun v => k ∣ q v) a b c = 0 by
+        simp [tipCharge, hB, hB3], zero_add, zero_add]
+    exact tipCharge_le_error hk q D hs he C hc0 a b c
+
+/-- Three disjoint non-neutral terminal groups give six units with one error term. -/
+theorem charged_three_tips {k : ℕ} (hu : TripleWeights U) (hk : 0 < k)
+    (q : V → ℕ) (D : V → V → ℕ)
+    (hs : ∀ i j, D i j = D j i)
+    (he : ∀ i j, Even (D i j + q i + q j))
+    (A B C : Finset V) (ha : large A) (hb : large B) (hc : large C)
+    (hab : Disjoint A B) (hac : Disjoint A C) (hbc : Disjoint B C)
+    (ha0 : ∀ i ∈ A, ∀ j ∈ A, D i j = 0 ∧ ∀ v, D i v = D j v)
+    (hb0 : ∀ i ∈ B, ∀ j ∈ B, D i j = 0 ∧ ∀ v, D i v = D j v)
+    (hc0 : ∀ i ∈ C, ∀ j ∈ C, D i j = 0 ∧ ∀ v, D i v = D j v)
+    (hna : ¬ ∀ a ∈ A, k ∣ q a) (hnb : ¬ ∀ b ∈ B, k ∣ q b)
+    (hnc : ¬ ∀ c ∈ C, k ∣ q c) :
+    6 ≤ weigh U (triError k q D) + spare U A + spare U B + spare U C := by
+  let NA := A.filter fun v => k ∣ q v
+  let NB := B.filter fun v => k ∣ q v
+  let NC := C.filter fun v => k ∣ q v
+  have hA := terminal_charge hu ha (neutral_filter_strict k q A hna)
+  have hB := terminal_charge hu hb (neutral_filter_strict k q B hnb)
+  have hC := terminal_charge hu hc (neutral_filter_strict k q C hnc)
+  have hle := weigh_le hu
+    (tipCharge_three_sum_le_error hk q D hs he A B C hab hac hbc ha0 hb0 hc0)
+  change 2 ≤ spare U A + weigh U (tipCharge A NA) at hA
+  change 2 ≤ spare U B + weigh U (tipCharge B NB) at hB
+  change 2 ≤ spare U C + weigh U (tipCharge C NC) at hC
+  change weigh U (tipCharge A NA + tipCharge B NB + tipCharge C NC) ≤
+    weigh U (triError k q D) at hle
+  rw [map_add, map_add] at hle
+  linarith
+
 #print axioms charged_tip
 #print axioms charged_tips
+#print axioms charged_three_tips
 
 end
 end HalfCuts

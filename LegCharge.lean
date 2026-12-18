@@ -8,9 +8,13 @@ Each modular edge identity pays its opposite leg charge.
 
 namespace HalfCuts
 
-/-- A neutral endpoint pays one period on a positive leg. A nonneutral endpoint pays one unit. -/
+/-- The distance from `x` to the next multiple of `k`. -/
+def residueCharge (k x : ℕ) : ℕ :=
+  if k ∣ x then 0 else k - x % k
+
+/-- A neutral endpoint pays one period on a positive leg. Other endpoints pay their residue. -/
 def legCharge (k a x : ℕ) : ℕ :=
-  if k ∣ x then if 0 < a then k else 0 else 1
+  if k ∣ x then if 0 < a then k else 0 else residueCharge k x
 
 private theorem one_leg_charge (k a x u v w : ℕ) (hk : 2 ≤ k)
     (hmod : (a + x + u + v) % k = w % k) :
@@ -34,15 +38,33 @@ private theorem one_leg_charge (k a x u v w : ℕ) (hk : 2 ≤ k)
     · rw [legCharge, if_pos hx, if_neg ha]
       exact Nat.zero_le _
   · rw [legCharge, if_neg hx]
-    apply Nat.one_le_iff_ne_zero.mpr
-    intro hz
-    have ha0 : a = 0 := by omega
-    have hu0 : u = 0 := by omega
-    have hv0 : v = 0 := by omega
-    have hw0 : w = 0 := by omega
-    rw [ha0, hu0, hv0, hw0] at hmod
-    simp only [zero_add, add_zero, Nat.zero_mod] at hmod
-    exact hx (Nat.dvd_iff_mod_eq_zero.mpr hmod)
+    rw [residueCharge, if_neg hx]
+    have hk0 : 0 < k := by omega
+    have hrlt : x % k < k := Nat.mod_lt x hk0
+    have hrpos : 0 < x % k := by
+      rw [Nat.pos_iff_ne_zero]
+      exact fun hz => hx (Nat.dvd_iff_mod_eq_zero.mpr hz)
+    by_cases hw : w = 0
+    · subst w
+      have hzero : (x + (a + u + v)) % k = 0 := by
+        simpa [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using hmod
+      by_contra hle
+      have hsmall : a + u + v < k - x % k := by omega
+      have hsumlt : x % k + (a + u + v) < k := by omega
+      have htlt : a + u + v < k := by omega
+      rw [Nat.add_mod, Nat.mod_eq_of_lt htlt, Nat.mod_eq_of_lt hsumlt] at hzero
+      omega
+    · have hwpos : 0 < w := Nat.pos_of_ne_zero hw
+      have hkw : k - 1 ≤ w + (k - 2) * w := by
+        have heq : w + (k - 2) * w = (k - 1) * w := by
+          calc
+            w + (k - 2) * w = (1 + (k - 2)) * w := by ring
+            _ = (k - 1) * w := by
+              congr 1
+              omega
+        rw [heq]
+        exact Nat.le_mul_of_pos_right _ hwpos
+      omega
 
 /-- The three modular leg identities pay all endpoint charges. -/
 theorem leg_charge (k a b c x y z u v w : ℕ) (hk : 2 ≤ k)
