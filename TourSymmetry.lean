@@ -18,7 +18,7 @@ noncomputable section
 
 variable {V : Type} [Fintype V] [DecidableEq V]
 
-private theorem subtourFeasible_convex :
+theorem subtourFeasible_convex :
     Convex ℝ {x : V → V → ℝ | SubtourFeasible x} := by
   intro x hx y hy a b ha hb hab
   have hcut (A : Finset V) :

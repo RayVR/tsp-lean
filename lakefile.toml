@@ -338,5 +338,7 @@ roots = [
   "TurnArmPrice", "NineTurnData", "NineTurnFeasible", "NineTourMinimum",
   "NineTurnMixtures", "NineTurnSeparation",
   "SupportTours",
+  "BalancedExtreme",
+  "SupportExtreme",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

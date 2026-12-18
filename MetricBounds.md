@@ -281,6 +281,33 @@ In the other direction, each positive term of the array multiplies a nonnegative
 If two cities have a common support neighbor, the cost bound applies even when the edge has zero input weight.
 [The tour mixture](SupportTours.lean) uses only support edges and pairs of cities with such a neighbor.
 
+### A common factor on a face
+
+For a fixed real factor, [the support test on extreme points suffices](SupportExtreme.lean).
+Use an input `x` and a signed cost `c` with the support triangles of `x`.
+Minimize `t(c·z)` on the face that keeps all zero entries and all tight cuts of `x`.
+An extreme minimum `z` on this face is an extreme point of the full subtour polytope.
+
+Each positive entry of `z` is positive in `x`.
+Thus the cost meets all support triangles of `z`.
+The test at `z` gives a tour of cost at most `t(c·z) ≤ t(c·x)`.
+
+The [balanced test](BalancedExtreme.lean) also extends from extreme points to all real inputs.
+At a fixed factor the equations for the point and the array are linear.
+The arrays lie in a compact box. The set of feasible inputs is closed and convex.
+
+The common factor matters. A signed cost can have `c·x < 0`.
+An upper bound at a smaller factor does not by itself give the bound at a larger one.
+
+For one input, let two balanced residuals belong to the tour hull at factors `1 + s` and `1 + u`.
+All factors between them then work.
+For weights `a,b ≥ 0` with `a + b = 1`, mix the arrays as `as P + bu Q`.
+If `as + bu > 0`, division by this sum gives a balanced pairing at the new factor.
+The two initial pairings can differ.
+
+The metric reductions by deletion and by a shift to a tight triangle use the full triangle inequality.
+They do not give the same reductions for signed costs with support triangles.
+
 ### A fixed proportion can increase the factor
 
 [The nine-city example](NineTurnData.lean) uses the fifteenth data row of the
@@ -318,6 +345,108 @@ The fixed proportion gives `U(7,0) = (t − 1)/3`, which implies `t ≥ 23/21`.
 The first uses eleven tours with multiplicity and one pair of neighbors at each center.
 The second uses 63 tours with multiplicity and satisfies all the subset bounds.
 The difference is `1/231`. The two factors are below four thirds.
+
+### Minimum shortcut factors on six to eleven cities
+
+The [Bonn tables, version 3](https://bonndata.uni-bonn.de/dataset.xhtml?persistentId=doi:10.60507/FK2/JK95PC)
+give one representative for each class of extreme points.
+Two points share a class if their weighted support graphs are isomorphic.
+Each size includes one tour. The tests are invariant to permutations of the cities.
+Row numbers count data rows from one.
+The unrestricted maxima agree with [Cook, Hougardy and Petrich, Table 4](https://arxiv.org/pdf/2603.12995#page=5).
+
+The [factor test](experiments/turn_factors.py) minimizes `t` with four conditions.
+The first permits all turns. The second uses only support arms.
+The third fixes the arm weights to `U = (t − 1)x`.
+The fourth also imposes all subset bounds on the pairing.
+The last test fixes `t = 4/3` with all subset bounds.
+
+| Cities | Classes | Maximum in all four tests | Row at maximum | Increase from fixed proportions | Largest increase | Balanced at 4/3 |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 6 | 2 | 10/9 | 2 | 0 | 0 | 2 |
+| 7 | 3 | 9/8 | 3 | 0 | 0 | 3 |
+| 8 | 13 | 8/7 | 3 | 0 | 0 | 13 |
+| 9 | 56 | 7/6 | 4 | 3 | 1/231 | 56 |
+| 10 | 462 | 20/17 | 294 | 76 | 1/110 | 462 |
+| 11 | 4,973 | 19/16 | 489 | 1,470 | 4/323 | 4,973 |
+
+The support restriction did not increase the minimum on these 5,509 inputs.
+Fixed arm proportions increased it on 1,549 inputs.
+The subset bounds did not change the result.
+At each size one representative gave the maximum for all four tests.
+
+**For each of these sizes, the table gives the sharp uniform factor for all four conditions.**
+For each extreme point, interpolate between its balanced minimum and four thirds.
+This gives one common interval from the maximum in the table to four thirds.
+[The extension from extreme points](#a-common-factor-on-a-face) then applies to each factor in this interval.
+At the lower endpoint, the unrestricted test on the row at the maximum excludes each smaller uniform factor.
+
+For each real input, at least one balanced pairing gives this bound.
+It does not imply that each balanced pairing works. It does not prove equality of the four minima for each real input.
+Lean checks the general extension. The list of extreme points and the numerical certificates are external inputs.
+
+Set `s = t − 1`. The program uses turn weights `T`, with subset bounds scaled by `s` in the balanced tests.
+At `s = 0`, the residual equals the input and [a balanced pairing exists](BalancedTurns.lean).
+The program adds tour columns as necessary.
+The checks use integer arithmetic for all primal equations, inequalities, dual bounds and equality of the two objective values.
+
+A tour with positive weight can use only input edges and possible shortcuts.
+The dual check covers all such tours. The temporary variables in the initial program must have zero weight.
+
+Run from the project root. The test checks the SHA-256 digest of each input file.
+
+```sh
+(
+  set -e
+  root="$PWD"
+  data=$(mktemp -d)
+  cd "$data"
+  base=https://bonndata.uni-bonn.de/api/access/datafile
+  curl -fsSL "$base/16109" -o vertices6.txt
+  curl -fsSL "$base/16118" -o vertices7.txt
+  curl -fsSL "$base/16117" -o vertices8.txt
+  curl -fsSL "$base/16108" -o vertices9.txt
+  curl -fsSL "$base/16112" -o vertices10.txt
+  curl -fsSL "$base/16106" -o vertices11.txt
+  uv run --no-project --with numpy==2.5.5 --with scipy==1.18.1 python "$root/experiments/turn_factors.py"
+  uv run --no-project --with numpy==2.5.5 --with scipy==1.18.1 python "$root/experiments/turn_arms.py"
+  cmp zero_arms.csv "$root/experiments/zero_arms.csv"
+  echo "$data/turn_arms.csv"
+)
+```
+
+### Forced zero arms and tight cuts
+
+The [arm table](experiments/zero_arms.csv) covers all 536 representatives on six to ten cities.
+An entry `v>a` means that `x(v,a)>0` and **each** optimal array has `U(v,a)=0`.
+City numbers start at zero.
+The columns `zeros` and `support_zeros` give the unrestricted and support results.
+Each row shows all tight cuts with two or more cities on each side.
+The list gives the shore without city zero.
+
+The [arm test](experiments/turn_arms.py) finds one array and one cost for each minimum.
+It checks the tour bound and all allowed triangles with integer arithmetic.
+Each positive turn has zero slack. The check also requires positive weight on each allowed turn with zero slack.
+Thus each zero turn in this array has positive slack and has weight zero in all optimal arrays.
+A single arbitrary optimal cost need not have this property.
+
+The five tour inputs have factor one. All their 80 arms have zero turn weight.
+On the other 531 inputs the two tests give the same 61 forced zeros in 16,656 positive arms.
+There are three on two nine-city inputs and 58 on 44 ten-city inputs.
+
+- The edge weight was the minimum positive weight of the input in all 61 cases.
+  It was one third in 56 cases and one quarter in five.
+- Each affected city had one forced zero. The opposite arm always had positive weight in the test array.
+- One nontrivial tight cut separated the ends in two cases.
+  Three cuts separated them in six cases, four in 40 cases and five in 13 cases.
+
+Fixed proportions increased the factor on all 46 affected inputs.
+They also increased it on 33 other inputs where a single optimal array could use each support arm.
+
+The commands above also produce `turn_arms.csv` with one row for each positive arm.
+The columns give the arm weight, minimum triangle slack for that arm, and the tight shores that contain its center.
+Each cost has minimum tour cost one. A positive slack identifies a forced zero.
+Different optimal arrays can give different positive arm weights.
 
 ### The structure at a maximum ratio
 

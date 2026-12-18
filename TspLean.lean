@@ -23,6 +23,8 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import SupportExtreme
+import BalancedExtreme
 import SupportTours
 import TurnArmPrice
 import NineTurnData

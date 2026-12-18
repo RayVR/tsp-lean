@@ -1,12 +1,12 @@
 """Search for a separating signed cost without a facet catalog."""
 
 from fractions import Fraction
-from itertools import combinations, permutations
+from itertools import combinations
 
 import numpy as np
 from scipy.optimize import linprog
 from sympy import Matrix
-from triple_hull import integer_scale, triple_program
+from triple_hull import integer_scale, tour_indices, triple_program
 
 
 def boundary(edges, y):
@@ -45,12 +45,7 @@ def confirm_mixture(tours, y, denominator):
 def compare(n):
     """Compare exact triple and tour optima for signed and sparse costs."""
     edges, triples, incidence, solve = triple_program(n)
-    index = np.zeros((n, n), dtype=int)
-    for k, (i, j) in enumerate(edges):
-        index[i, j] = index[j, i] = k
-    # Use city zero as the start and one direction for each cycle.
-    walks = np.array([(0, *p, 0) for p in permutations(range(1, n)) if p[0] < p[-1]])
-    tours = index[walks[:, :-1], walks[:, 1:]]
+    index, tours = tour_indices(n, edges)
     cut = np.array([int(i < 3 <= j) for i, j in edges])
     crossings = cut[tours].sum(axis=1)
     rng = np.random.default_rng(2026 + n)

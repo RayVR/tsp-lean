@@ -15,6 +15,8 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   [Sums of consecutive triples](WindowPacking.lean) admit an exact tour decomposition at each positive denominator.
 - [The metric tour bound](MetricBounds.md#a-tour-bound-equivalent-to-the-existence-of-shortcut-weights) for a fixed point is equivalent to the existence of one array of shortcut weights.
   [Support edges as arms](MetricBounds.md#support-edges-as-arms) give an equivalent test with local triangle inequalities.
+  For [six to eleven cities](MetricBounds.md#minimum-shortcut-factors-on-six-to-eleven-cities), the sharp uniform factor is the same with balanced turns.
+  This result uses the published vertex lists and exact external checks.
   On [one nine-city example](NineTurnSeparation.lean), the minimum factor is `12/11`. Fixed arm proportions increase it to `23/21`.
   A smallest violation of four thirds requires [a shortest path through two support edges](SupportGeodesics.lean) at each city.
   The general four-thirds bound remains open.

@@ -1,8 +1,8 @@
 """Minimize a signed edge cost over triple projections with exact LP checks."""
 
 from fractions import Fraction
-from itertools import combinations
-from math import lcm
+from itertools import combinations, permutations
+from math import factorial, lcm
 
 import numpy as np
 from scipy.optimize import linprog
@@ -17,6 +17,19 @@ def integer_scale(values):
     result = np.zeros(len(values), dtype=object)
     result[nonzero] = [int(x * scale) for x in entries]
     return result, scale
+
+
+def tour_indices(n, edges):
+    """Index the edges and list each tour once with city zero first."""
+    index = np.zeros((n, n), dtype=np.int16)
+    for k, (i, j) in enumerate(edges):
+        index[i, j] = index[j, i] = k
+    walks = np.array(
+        [(0, *p, 0) for p in permutations(range(1, n)) if p[0] < p[-1]], dtype=np.int16
+    )
+    if len(walks) != factorial(n - 1) // 2:
+        raise ArithmeticError("Incorrect tour count.")
+    return index, index[walks[:, :-1], walks[:, 1:]]
 
 
 def triple_program(n):

@@ -65,7 +65,7 @@ private lemma isClosed_subtourFeasible {V : Type*} [Fintype V] [DecidableEq V] :
   · exact isClosed_iInter fun U => isClosed_iInter fun _ => isClosed_iInter fun _ =>
       isClosed_le continuous_const (continuous_cutWeight U)
 
-private lemma isCompact_subtourFeasible {V : Type*} [Fintype V] [DecidableEq V] :
+lemma isCompact_subtourFeasible {V : Type*} [Fintype V] [DecidableEq V] :
     IsCompact {y : V → V → ℝ | SubtourFeasible y} := by
   have hBox : IsCompact (Set.univ.pi fun _ : V => Set.univ.pi fun _ : V => Set.Icc (0 : ℝ) 2) :=
     isCompact_univ_pi fun _ => isCompact_univ_pi fun _ => isCompact_Icc
