@@ -239,5 +239,8 @@ roots = [
   "MatchingPorts", "MatchingJoin", "MatchingDecomposition", "TwoBits",
   "MarkerPrice", "SplitVertex", "MarkerRound", "CutCopy",
   "ParityPrice", "CopyCost", "ParityResidue",
+  "FloorShift", "PairedPrices", "RoundedLine", "ArmDual",
+  "SingleParity", "ArmParity", "SplitSpan", "BranchObstruction",
+  "ReducedObstruction", "ThirdsObstruction",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

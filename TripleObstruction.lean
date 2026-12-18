@@ -85,7 +85,7 @@ theorem bounded_witness (hu : TripleWeights U) (hn : 3 ≤ Fintype.card V)
       (∀ A ∈ M, ∀ B ∈ M, Disjoint A B ∨ A ⊆ B ∨ B ⊆ A) ∧
       (∀ a b, Even (lengthSum M a b)) ∧ (∀ A, M.count A < 2 * k) ∧
       (∀ A, large A → M.count A < k) ∧
-      (∑ a, residue k (M.count (leaf r a))) < 4 * (k-1) ∧
+      (∑ a, residue k (M.count (leaf r a))) < 4 * (k * (M.card ⌈/⌉ k) - M.card) ∧
       objective (treePrice M k) (used T) < ((M.card ⌈/⌉ k : ℕ) : ℝ) := by
   classical
   have hk' : 0 < k := by omega
@@ -98,8 +98,8 @@ theorem bounded_witness (hu : TripleWeights U) (hn : 3 ≤ Fintype.card V)
   have hc := residue_bound ht hw hk' r M hm he
   have hs := hc.trans_lt (mul_lt_mul_of_pos_left hfail (by positivity))
   norm_cast at hs
-  rw [mul_assoc,Nat.ceilDiv_eq_add_pred_div] at hs
-  have := Nat.mul_div_le (M.card + k - 1) k
+  rw [mul_assoc] at hs
+  have : M.card ≤ k * (M.card ⌈/⌉ k) := (ceilDiv_le_iff_le_mul hk').mp le_rfl
   omega
 
 #print axioms bounded_witness
