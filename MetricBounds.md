@@ -112,13 +112,43 @@ For a fixed vertex set, the two assertions have different bounds.
   Thus the bound `q ≤ (n³ + 1)!` suffices for the exact assertion.
 - [Tour hull inclusion](AllDenominators.lean) is equivalent to a weaker assertion.
   There exists one positive integer `t` such that `t` copies of each system split into `3qt` tours.
-  [Rational tour coefficients](ScaledPacking.lean) first give a multiplier for each system.
-  The product of the multipliers for the indecomposable systems works for all denominators.
-  If the multiplier can vary with the system, only the bound `q ≤ (n³)!` is necessary for this test.
+  Write `F = (n² + 1)!`.
+  A [minor of the tour matrix](IntegralColumns.lean) gives a [multiplier](ScaledPacking.lean) of at most `F` for each system in the hull.
+  The same bound applies to all `q`.
+  The factorial of `F` works for all denominators on the same vertex set.
+  If each system can have its own multiplier, the test only needs `q ≤ (n³)!` and `t ≤ F`.
 
 These factorial bounds do not make enumeration practical.
 The two assertions remain open in general.
 [For three and four cities](PackingBase.lean), the exact assertion holds for each positive `q`.
+
+A [separation theorem](TourSeparator.lean) gives a different finite test for the tour hull.
+For a nonnegative integer `k`, put `M = 2(k + 1)F + 1`.
+It suffices to test integer metrics with all off-diagonal entries in `[M, M + 2F]`.
+The ratio of the largest distance to the smallest can be arbitrarily close to one.
+The constant shift preserves the gap between a projection and a tour.
+Such a separation concerns only the tour hull. The constant shift changes cost ratios.
+
+### An exact family for all denominators
+
+Choose `q` circular orders on the cities. For each order, add one triple for each group of three consecutive cities.
+[The sum](WindowPacking.lean) satisfies all the integer conditions. Its edges split into `3q` tours.
+
+For one order `P`, the [edge counts](CycleWindow.lean) give two copies of `P` and one of `P²`.
+At odd order, all three permutations are cycles.
+At even order, `P²` has two orbits.
+[An exchange](CycleSquare.lean) connects them. A transposition of adjacent cities in one copy of `P` restores the edge counts.
+
+A heavy edge has weight `2/3`.
+For `n ≥ 5`, each city has [at most two heavy neighbors](HeavyStar.lean).
+Two such neighbors and the city give a triple of weight one. The edge between the neighbors has weight `1/3`.
+A [contraction](HeavyContraction.lean) can remove the city and increase this weight to `2/3`.
+
+Each [proper nonempty set](HeavyForest.lean) contains more cities than heavy edges.
+Thus the heavy graph is a forest of paths or a single Hamiltonian cycle.
+If a heavy path visits all cities, the closing edge is also heavy.
+With `n − 1` or more heavy edges, [one order](HeavyCycle.lean) gives the full tensor.
+The [exact decomposition](WindowPacking.lean) then applies for each denominator.
 
 ### Which conditions on the tours remain?
 
@@ -127,7 +157,15 @@ Orient each triangle cyclically. Each vertex then has incoming and outgoing degr
 A perfect matching between tails and heads removes one unit of each degree.
 Each cover has no fixed point, but it can have more than one cycle.
 A cycle of length two uses two copies of an edge.
-[One orbit per permutation](ConnectedLayers.lean) is equivalent to the tour requirement.
+
+[One orbit for each permutation](ConnectedLayers.lean) is equivalent to the tour requirement.
+
+There is also a [choice of centers](CountedCenters.lean) with `q` triple copies at each city.
+Direct two arcs from each center to the other two cities of its triple.
+Each city receives `2q` arcs. The same orientation works for each deletion of one city.
+After the deletion, each nonempty proper set of the other cities has `q` or more exit arcs.
+At `q = 1`, two [permutations](PermutationCenters.lean) `F, G` give the triples `{i, F(i), G(i)}`.
+The three covers are `F`, `G` and `G ∘ F⁻¹`.
 
 For a set `S` with two or more vertices on each side, count the arcs from `S` to its complement.
 [The total](LayerCapacity.lean) is `4q` or more.
@@ -143,9 +181,17 @@ The smaller tensor satisfies all triple conditions and keeps each edge in the co
 At each vertex of the complement, the two markers receive equal shares of the initial boundary weight.
 The edge between the markers has weight `2 − y(δ(S))/2`.
 
-[A minimum counterexample](MinimumTripleFailure.lean) would resist each positive multiplier.
-Each such contraction would admit a tour decomposition.
-A proof by induction must recover the individual boundary edges when the shore replaces the markers.
+In [a minimum counterexample](MinimumTripleFailure.lean), each positive multiplier would fail.
+Each such contraction would have a tour decomposition.
+If the complement is also tight, the [marker edge](MarkerTours.lean) appears in two thirds of the tours by weight.
+A proof by induction must restore the individual boundary edges when the shore replaces the markers.
+
+For a tight shore of three cities, [a rank-one boundary suffices](RankOneBoundary.lean).
+Under this condition, the three rows of weights to the complement have the same ratios.
+One marker becomes one city. The second becomes a path through the other two cities.
+A [mixture of these choices](ShoreExpansion.lean) restores all the edge weights.
+This argument can increase the number of tours.
+Thus each tight triple of a minimum counterexample has a nonzero two-by-two boundary minor.
 
 ### Why integral triples do not suffice
 
@@ -350,7 +396,7 @@ For a split tree with `t` terminal shores, the [median bound](NodeBudget.lean) g
 `X ≤ E + S + 2(t − 2)` at each positive denominator.
 Each triple contributes its error at most one time.
 The [branch count](BranchCount.lean) bounds the contribution of nodes of degree three or more.
-[Four disjoint terminal shores](FourTerminals.lean) are impossible in the remaining case.
+The [terminal bound](FourTerminals.lean) excludes four disjoint terminal shores.
 Thus `m + X ≤ m + E + S + 2 < 14`, a contradiction.
 
 The [arm identities](OddArmErrors.lean) include the two extremal cases.
@@ -358,6 +404,13 @@ Three odd multiples of `k` give zero error.
 Offsets `−1, +1, −1` from those lengths give one unit of error for `k ≥ 2`.
 The normalized contribution is `1/(3k)` per unit of triple weight.
 
+The [joint bound](TerminalThreshold.lean) also restricts a violation at an arbitrary denominator.
+
+```text
+7k < (4k − 5)(2g − k) + 4(k − 1)(t − 2)
+```
+
+Thus `2g − k = 1` requires three or more terminal shores.
 The first closure for arbitrary denominators remains open.
 
 ### A separation between halves and thirds

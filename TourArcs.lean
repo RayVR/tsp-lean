@@ -25,6 +25,33 @@ theorem rotate_isTour (a b : V) (p q : List V)
   have hm : v ∈ a :: (p ++ b :: q) := List.mem_cons.mpr (h.2.2 v)
   exact List.mem_cons.mp (hp.mem_iff.mp hm)
 
+/-- A new anchor gives the same cost for each cost table. -/
+theorem reanchor (r a : V) {l : List V} (ht : IsTour a l) :
+    ∃ m, IsTour r m ∧ ∀ c : V → V → ℝ,
+      pathCost c r m r = pathCost c a l a := by
+  rcases ht.2.2 r with h | h
+  · subst r
+    exact ⟨l, ht, fun _ ↦ rfl⟩
+  · obtain ⟨p, q, rfl⟩ := List.append_of_mem h
+    refine ⟨q ++ a :: p, rotate_isTour a r p q ht, fun c ↦ ?_⟩
+    exact (rotate_cost c a r p q).symm
+
+/-- A bijection of the cities preserves the tour condition. -/
+theorem isTour_map_equiv {W : Type*}
+    (e : V ≃ W) {r : W} {l : List W} (h : IsTour r l) :
+    IsTour (e.symm r) (l.map e.symm) := by
+  refine ⟨h.1.map e.symm.injective, ?_, ?_⟩
+  · intro hr
+    obtain ⟨a, ha, har⟩ := List.mem_map.mp hr
+    have : a = r := e.symm.injective har
+    exact h.2.1 (this ▸ ha)
+  · intro v
+    rcases h.2.2 (e v) with hv | hv
+    · left
+      simpa using congrArg e.symm hv
+    · right
+      exact List.mem_map.mpr ⟨e v, hv, by simp⟩
+
 private theorem improve_rotated (c : V → V → ℝ) (a b : V) (p q : List V)
     (h : IsTour a (p ++ b :: q))
     (hb : ∃ m, IsTour b m ∧ pathCost c b m b < pathCost c b (q ++ a :: p) b) :

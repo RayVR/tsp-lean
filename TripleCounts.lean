@@ -15,16 +15,6 @@ noncomputable section
 
 variable {V : Type} [Fintype V]
 
-/-- A finite nonnegative rational family has a positive scale with natural entries. -/
-theorem nonnegative_multiples {ι : Type} [Finite ι] (z : ι → ℚ) (hz : ∀ i, 0 ≤ z i) :
-    ∃ q : ℕ, 0 < q ∧ ∀ i, ∃ m : ℕ, (q : ℚ) * z i = m := by
-  obtain ⟨b,hb⟩ := IsLocalization.exist_integer_multiples_of_finite (nonZeroDivisors ℤ) z
-  refine ⟨b.val.natAbs,Int.natAbs_pos.mpr (nonZeroDivisors.ne_zero b.property),fun i => ?_⟩
-  obtain ⟨m,hm⟩ := hb i
-  refine ⟨m.natAbs,?_⟩
-  have he : (m:ℚ) = (b.val:ℚ) * z i := by simpa [zsmul_eq_mul] using hm
-  simpa only [abs_mul,abs_of_nonneg (hz i),Int.cast_natAbs,Int.cast_abs] using congrArg abs he.symm
-
 /-- The integer constraints for denominator `q`. -/
 structure TripleCounts (q : ℕ) (m : V → V → V → ℕ) : Prop where
   positive : 0 < q

@@ -1,5 +1,6 @@
 import TripleCounts
 import TripleFactors
+import TourArcs
 import Mathlib.Data.Fin.Tuple.Basic
 
 /-!
@@ -9,7 +10,7 @@ Each edge weight is equal to its upper bound. The cycles below use all copies.
 -/
 
 namespace FractionalCuts
-open Finset TourCertificate TSPRealTours
+open Finset TourCertificate TSPRealTours SelectedCutTours
 noncomputable section
 
 variable {V : Type} [Fintype V] [DecidableEq V]
@@ -44,22 +45,6 @@ private theorem threeTour_isTour (r : Fin 3) : IsTour r (threeTour r) := by
 private theorem threeTour_edges (r i j : Fin 3) :
     pathEdgeCount i j r (threeTour r) r = if i = j then 0 else 1 := by
   fin_cases r <;> fin_cases i <;> fin_cases j <;> decide
-
-omit [Fintype V] [DecidableEq V] in
-private theorem isTour_map_equiv {W : Type}
-    (e : V ≃ W) {r : W} {l : List W} (h : IsTour r l) :
-    IsTour (e.symm r) (l.map e.symm) := by
-  refine ⟨h.1.map e.symm.injective, ?_, ?_⟩
-  · intro hr
-    obtain ⟨a, ha, har⟩ := List.mem_map.mp hr
-    have : a = r := e.symm.injective har
-    exact h.2.1 (this ▸ ha)
-  · intro v
-    rcases h.2.2 (e v) with hv | hv
-    · left
-      simpa using congrArg e.symm hv
-    · right
-      exact List.mem_map.mpr ⟨e v, hv, by simp⟩
 
 omit [Fintype V] in
 private theorem pathEdgeCount_map_equiv {W : Type} [DecidableEq W]

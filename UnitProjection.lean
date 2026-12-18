@@ -19,7 +19,7 @@ def unitProjection (C : Finset (Finset V)) (u v : V) : ℝ :=
   if u = v then 0 else ((C.filter fun T => u ∈ T ∧ v ∈ T).card : ℝ) / 3
 
 omit [Fintype V] in
-private theorem indicator_three {i a b u v : V} (hi : i ≠ a) (hj : i ≠ b)
+theorem indicator_three {i a b u v : V} (hi : i ≠ a) (hj : i ≠ b)
     (hab : a ≠ b) (huv : u ≠ v) :
     edgeInd u v i a + edgeInd u v i b + edgeInd u v a b =
       if u ∈ ({i,a,b} : Finset V) ∧ v ∈ ({i,a,b} : Finset V) then 1 else 0 := by

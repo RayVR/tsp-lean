@@ -1,5 +1,5 @@
 import TightExtreme
-import FarkasHeight
+import IntegralColumns
 
 /-!
 # Denominators of extreme triple tensors
@@ -165,102 +165,28 @@ private theorem kernel_zero
   have ht := congrFun (congrFun (congrFun hz t.1) t.2.1) t.2.2
   simpa using ht
 
-private theorem columns_independent
-    (hU : U ∈ Set.extremePoints ℝ {W | TripleWeights W}) :
-    LinearIndependent ℚ (fun t : Coord V => fun r : Row U =>
-      FarkasHeight.castIntMatrix (equations U) r t) := by
-  classical
-  by_contra hli
-  obtain ⟨c, hc, t₀, ht₀⟩ := Fintype.not_linearIndependent_iff.mp hli
-  let D : Coord V → ℝ := fun t => (c t : ℝ)
-  have hAD : castReal (equations U) *ᵥ D = 0 := by
-    funext r
-    have hr := congrFun hc r
-    simp only [Finset.sum_apply, Pi.smul_apply, Pi.zero_apply, smul_eq_mul] at hr
-    have hrR : ∑ x, (c x : ℝ) * (equations U r x : ℝ) = 0 := by
-      exact_mod_cast hr
-    simp only [Matrix.mulVec, dotProduct, castReal, D, Pi.zero_apply]
-    simpa only [mul_comm] using hrR
-  have hzero := kernel_zero hU hAD
-  have ht := congrFun hzero t₀
-  simp only [D, Pi.zero_apply, Rat.cast_eq_zero] at ht
-  exact ht₀ ht
-
-private theorem cramer_cast_real {n : Type} [Fintype n] [DecidableEq n]
-    (M : Matrix n n ℤ) (v : n → ℤ) (j : n) :
-    (castReal M).cramer (fun i => (v i : ℝ)) j = (M.cramer v j : ℝ) := by
-  rw [Matrix.cramer_apply, Matrix.cramer_apply]
-  have hupd : (castReal M).updateCol j (fun i => (v i : ℝ)) =
-      castReal (M.updateCol j v) := by
-    ext i l
-    by_cases hl : l = j
-    · subst l
-      simp [castReal]
-    · simp [castReal, Matrix.updateCol_ne hl]
-  rw [hupd]
-  simpa only [castReal] using ((Int.castRingHom ℝ).map_det (M.updateCol j v)).symm
-
-/-- Extreme triple tensors have a common denominator bounded by `(n³)!`. -/
+/-- Each extreme tensor has a common denominator bounded by `(n³)!`. -/
 theorem extreme_tripleWeights_denominator
     {U : V → V → V → ℝ}
     (hU : U ∈ Set.extremePoints ℝ {W | TripleWeights W}) :
     ∃ q : ℕ, 1 ≤ q ∧ q ≤ (Fintype.card V ^ 3).factorial ∧
       ∀ i j l, ∃ m : ℕ, 3 * (q : ℝ) * U i j l = m := by
   classical
-  let A : Matrix (Row U) (Coord V) ℤ := equations U
-  let Aq : Matrix (Row U) (Coord V) ℚ := FarkasHeight.castIntMatrix A
-  have hli : LinearIndependent ℚ (fun t : Coord V => fun r : Row U => Aq r t) :=
-    columns_independent hU
-  obtain ⟨row, _, hdet⟩ := FarkasHeight.exists_nonsingular_row_submatrix Aq hli
-  let M : Matrix (Coord V) (Coord V) ℤ := A.submatrix row id
-  let b : Coord V → ℤ := fun t => rightSide U (row t)
-  let x : Coord V → ℝ := fun t => U t.1 t.2.1 t.2.2
-  have hMdet : M.det ≠ 0 := by
-    intro hz
-    apply hdet
-    have hcast : (Aq.submatrix row id).det = (M.det : ℚ) := by
-      change (FarkasHeight.castIntMatrix (A.submatrix row id)).det =
-        ((A.submatrix row id).det : ℚ)
-      simpa [FarkasHeight.castIntMatrix] using
-        ((Int.castRingHom ℚ).map_det (A.submatrix row id)).symm
-    rw [hcast]
-    rw [hz]
-    norm_num
-  have hmul : castReal M *ᵥ x = fun t => (b t : ℝ) := by
-    funext t
-    have h := congrFun (tensor_solves hU.1) (row t)
-    exact h
-  have hcramer : (M.det : ℝ) • x = (castReal M).cramer (fun t => (b t : ℝ)) := by
-    have hdetcast : (castReal M).det = (M.det : ℝ) := by
-      simpa [castReal] using ((Int.castRingHom ℝ).map_det M).symm
-    rw [← hdetcast]
-    rw [← hmul, Matrix.cramer_eq_adjugate_mulVec, Matrix.mulVec_mulVec,
-      Matrix.adjugate_mul, Matrix.smul_mulVec_assoc, Matrix.one_mulVec]
-  let q : ℕ := M.det.natAbs
-  have hq : 1 ≤ q := Int.natAbs_pos.mpr hMdet
-  have hbound : q ≤ (Fintype.card V ^ 3).factorial := by
-    have hentry : ∀ i j, |M i j| ≤ (1 : ℤ) := fun i j => equations_bound U (row i) j
-    have hb := FarkasHeight.natAbs_det_le_factorial_mul_pow M 1 hentry
-    simpa [q, M, Coord, Fintype.card_prod, pow_succ, mul_assoc] using hb
-  refine ⟨q, hq, hbound, fun i j l => ?_⟩
-  let t : Coord V := (i, j, l)
-  have ht := congrFun hcramer t
-  rw [cramer_cast_real M b t] at ht
-  simp only [Pi.smul_apply, smul_eq_mul, x] at ht
-  change (M.det : ℝ) * U i j l = (M.cramer b t : ℝ) at ht
-  have hnonneg : 0 ≤ U i j l := hU.1.nonneg i j l
-  have habs : (q : ℝ) * U i j l = (M.cramer b t).natAbs := by
-    have hdetabs : (q : ℝ) = |(M.det : ℝ)| := by
-      simp only [q, ← Int.cast_abs, Int.abs_eq_natAbs, Int.cast_natCast]
-    have hnumabs : (((M.cramer b t).natAbs : ℕ) : ℝ) = |(M.cramer b t : ℝ)| := by
-      simp only [← Int.cast_abs, Int.abs_eq_natAbs, Int.cast_natCast]
-    have ha := congrArg abs ht
-    rw [abs_mul, abs_of_nonneg hnonneg] at ha
-    rw [hdetabs, hnumabs]
-    exact ha
-  refine ⟨3 * (M.cramer b t).natAbs, ?_⟩
-  push_cast
-  nlinarith
+  let D := equations U
+  have hli : LinearIndependent ℝ (fun t => fun r => (D r t : ℝ)) := by
+    apply Fintype.linearIndependent_iff.mpr
+    intro w hw t
+    have h0 : castReal (equations U) *ᵥ w = 0 := by
+      funext r
+      simpa [castReal,Matrix.mulVec,dotProduct,Finset.sum_apply,mul_comm,D] using congrFun hw r
+    exact congrFun (kernel_zero hU h0) t
+  obtain ⟨q,hq,hbound,_,hint⟩ := integral_scale_of_independent D (rightSide U)
+    (fun t => U t.1 t.2.1 t.2.2) (fun _ => hU.1.nonneg _ _ _)
+    (tensor_solves hU.1) hli (equations_bound U)
+  refine ⟨q,hq,?_,fun i j l => ?_⟩
+  · simpa [Coord,Fintype.card_prod,pow_succ,mul_assoc] using hbound
+  obtain ⟨m,hm⟩ := hint (i,j,l)
+  exact ⟨3*m,by rw [mul_assoc]; push_cast; exact congrArg (fun x : ℝ => 3*x) hm⟩
 
 #print axioms extreme_tripleWeights_denominator
 

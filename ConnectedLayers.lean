@@ -14,6 +14,10 @@ noncomputable section
 
 variable {V : Type} [Fintype V] [DecidableEq V] {r : V} {l : List V}
 
+/-- `permEdge P i j` counts the two orientations of the undirected edge `{i,j}` in `P`. -/
+def permEdge (P : Equiv.Perm V) (i j : V) : ℕ :=
+  (if P i = j then 1 else 0) + (if P j = i then 1 else 0)
+
 private theorem graph_count (p : Equiv.Perm V) (ht : IsTour r l)
     (hg : (arcs r l r).toFinset = univ.image (fun u => (u,p u))) (i j : V) :
     pathEdgeCount i j r l r =
@@ -52,7 +56,7 @@ private theorem tour_of_cycle (p : Equiv.Perm V) (h : p.IsCycleOn Set.univ) (a :
 /-- The packing problem reduces to the connectivity of each permutation. -/
 theorem packed_iff_cycles {q : ℕ} {m : V → V → V → ℕ} :
     Packed r q m ↔ ∃ p : Fin (3*q) → Equiv.Perm V, (∀ s, (p s).IsCycleOn Set.univ) ∧
-      ∀ i j, (∑ s, ((if p s i = j then 1 else 0) + (if p s j = i then 1 else 0))) =
+      ∀ i j, (∑ s, permEdge (p s) i j) =
         ∑ l, m i j l := by
   constructor
   · rintro ⟨t,ht,hcount⟩

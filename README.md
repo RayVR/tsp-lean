@@ -10,6 +10,7 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   One construction satisfies the Chvátal–Gomory cuts with multiplier denominators two through five.
   Its cost is at most four thirds of the subtour cost for each symmetric metric.
   [The reduction to integer triples](AllDenominators.lean) isolates the open question of a mixture of tours.
+  [Sums of consecutive triples](WindowPacking.lean) admit an exact tour decomposition at each positive denominator.
 - [Fractional Hamiltonian cycles](FractionalHamiltonian.lean) exist under a vertex deletion condition on graphs with three or more vertices.
   Each deletion of `s` vertices must leave at most `1 + floor(s/2)` components.
 - [Equality constraints](EqualityOrbit.lean) gives the cost shifts that preserve feasible gaps and certificates that fix or exclude variables.

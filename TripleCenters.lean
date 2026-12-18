@@ -1,128 +1,49 @@
+import TripleAnchor
 import DirectedTriples
-import Mathlib.Combinatorics.Hall.Basic
-import Mathlib.Combinatorics.Enumerative.DoubleCounting
 
 /-!
-# Distinct centers for triples of unit weight
+# Common centers for unit triple families
 
-Each vertex belongs to three triples. A matching assigns one center to
-each triple. From each center draw arcs to the other two vertices.
+The general center theorem gives the unit orientation with one slot at each city.
 -/
 
 namespace FractionalCuts
 open Finset
+noncomputable section
 
-variable {V : Type} [Fintype V] [DecidableEq V]
+variable {V I : Type} [Fintype V] [DecidableEq V] [Fintype I] [DecidableEq I]
 
-/-- A perfect matching assigns each vertex to a triple that contains it. -/
-theorem triple_centers (C : Finset (Finset V))
-    (hs : ∀ T ∈ C, T.card = 3)
-    (hv : ∀ v, (C.filter fun T => v ∈ T).card = 3) :
-    ∃ h : V ≃ ↥C, ∀ v, v ∈ (h v).val := by
-  let R (v : V) := C.filter fun T => v ∈ T
-  let r (v : V) (T : Finset V) := v ∈ T
-  have hcard : Fintype.card V = Fintype.card ↥C := by
-    have h := card_mul_eq_card_mul r (s := univ) (t := C)
-      (m := 3) (n := 3) (fun v _ => hv v) (by
-        intro T hT
-        simpa [bipartiteBelow,r] using hs T hT)
-    rw [card_univ] at h
-    rw [Fintype.card_coe]
-    omega
-  have hall (A : Finset V) : A.card ≤ (A.biUnion R).card := by
-    suffices h : A.card * 3 ≤ (A.biUnion R).card * 3 by omega
-    refine card_mul_le_card_mul r (fun v hv' => ?_) (fun T hT => ?_)
-    · rw [← hv v]
-      refine card_le_card fun T ht => mem_filter.mpr ⟨?_,(mem_filter.mp ht).2⟩
-      exact mem_biUnion.mpr ⟨v,hv',ht⟩
-    obtain ⟨v,_,hv'⟩ := mem_biUnion.mp hT
-    rw [← hs T (mem_filter.mp hv').1]
-    exact card_le_card fun u hu => (mem_filter.mp hu).2
-  obtain ⟨h,hi,hm⟩ := (all_card_le_biUnion_card_iff_exists_injective R).mp hall
-  let f : V → ↥C := fun v => ⟨h v,(mem_filter.mp (hm v)).1⟩
-  have hf : Function.Injective f := fun _ _ e => hi (congrArg Subtype.val e)
-  exact ⟨Equiv.ofBijective f ((Fintype.bijective_iff_injective_and_card f).mpr ⟨hf,hcard⟩),
-    fun v => (mem_filter.mp (hm v)).2⟩
-
-omit [Fintype V] in
-private theorem split_row (i : V) (T : Finset V) (hT : T.card = 3) (hi : i ∈ T) :
-    ∃ a b, (i ≠ a ∧ i ≠ b ∧ a ≠ b) ∧ T = {i,a,b} := by
-  obtain ⟨a,b,hab,he⟩ := card_eq_two.mp
-    (show (T.erase i).card = 2 by rw [card_erase_of_mem hi,hT])
-  have hn : i ∉ ({a,b} : Finset V) := by rw [← he]; simp
-  simp only [mem_insert,mem_singleton,not_or] at hn
-  exact ⟨a,b,⟨hn.1,hn.2,hab⟩,by rw [← he,insert_erase hi]⟩
-
-private theorem two_incoming {C : Finset (Finset V)}
-    (hv : ∀ v, (C.filter fun T => v ∈ T).card = 3)
-    (h : V ≃ ↥C) (f g : V → V)
-    (hd : ∀ i, i ≠ f i ∧ i ≠ g i ∧ f i ≠ g i)
-    (hr : ∀ i, (h i).val = {i, f i, g i}) (v : V) :
-    (univ.filter fun i => f i = v).card + (univ.filter fun i => g i = v).card = 2 := by
-  have hsum : (∑ i : V, if v ∈ (h i).val then (1:ℕ) else 0) = 3 := by
-    rw [sum_boole,← hv v]
-    apply card_bij (fun i _ => (h i).val)
-    · exact fun i hi => mem_filter.mpr ⟨(h i).property,(mem_filter.mp hi).2⟩
-    · exact fun _ _ _ _ e => h.injective (Subtype.ext e)
-    · intro T hT
-      obtain ⟨ht,hm⟩ := mem_filter.mp hT
-      obtain ⟨i,hi⟩ := h.surjective ⟨T,ht⟩
-      exact ⟨i,by simp [hi,hm],by simp [hi]⟩
-  have hterm (i) : (if v ∈ (h i).val then (1:ℕ) else 0) =
-      (if i = v then 1 else 0) + (if f i = v then 1 else 0) +
-      (if g i = v then 1 else 0) := by
-    obtain ⟨hi,hj,hij⟩ := hd i
-    rw [hr]
-    by_cases e : v = i
-    · subst v
-      simp [hi.symm,hj.symm]
-    by_cases e' : v = f i
-    · subst v
-      simp [hi,hij.symm]
-    by_cases e'' : v = g i
-    · subst v
-      simp [hj,hij]
-    simp [e,e',e'',Ne.symm e,Ne.symm e',Ne.symm e'']
-  simp_rw [hterm] at hsum
-  rw [sum_add_distrib,sum_add_distrib,sum_boole,sum_boole,sum_boole] at hsum
-  have he : (univ.filter fun i => i = v) = {v} := by ext; simp
-  simp only [he,card_singleton,Nat.cast_id] at hsum
-  omega
-
-/-- After the deletion of `r`, each nonempty strict subset has an outgoing arc. -/
-private theorem survives_deletion {C : Finset (Finset V)}
-    (hsparse : ∀ A : Finset V, 2 ≤ A.card → A ≠ univ →
-      (C.filter fun T => T ⊆ A).card + 2 ≤ A.card)
-    (h : V ≃ ↥C) (f g : V → V)
-    (hr : ∀ i, (h i).val = {i, f i, g i}) (r : V) (S : Finset V)
-    (hs : S.Nonempty) (ht : S ⊂ univ.erase r) :
-    ∃ i ∈ S, (f i ∉ S ∧ f i ≠ r) ∨ (g i ∉ S ∧ g i ≠ r) := by
-  have hnr : r ∉ S := fun e => (mem_erase.mp (ht.1 e)).1 rfl
-  have hsize : (insert r S).card = S.card + 1 := card_insert_of_not_mem hnr
-  have hp : insert r S ≠ univ := by
-    intro he
-    apply ht.2
-    rw [← he,erase_insert hnr]
-  have hcap := hsparse (insert r S) (by have := card_pos.mpr hs; omega) hp
-  by_contra! hn
-  have hs' : S.card ≤ (C.filter fun T => T ⊆ insert r S).card := by
-    apply card_le_card_of_injOn (fun i => (h i).val)
-    · intro i hi
-      have hi' : i ∈ S := hi
-      refine mem_filter.mpr ⟨(h i).property,?_⟩
-      rw [hr]
-      have hfi : f i ∈ insert r S := by
-        by_cases hf : f i ∈ S
-        · exact mem_insert_of_mem hf
-        exact mem_insert.mpr (Or.inl ((hn i hi').1 hf))
-      have hgi : g i ∈ insert r S := by
-        by_cases hg : g i ∈ S
-        · exact mem_insert_of_mem hg
-        exact mem_insert.mpr (Or.inl ((hn i hi').2 hg))
-      simp only [insert_subset_iff,singleton_subset_iff]
-      exact ⟨mem_insert_of_mem hi',hfi,hgi⟩
-    exact fun _ _ _ _ e => h.injective (Subtype.ext e)
-  omega
+/-- A unit regular triple family has one common orientation for all deleted cities. -/
+theorem unit_anchor (T : I → Finset V)
+    (hthree : ∀ i, (T i).card = 3)
+    (hdegree : ∀ v, (Finset.univ.filter fun i => v ∈ T i).card = 3)
+    (hsparse : ∀ U : Finset V, 2 ≤ U.card → U ≠ Finset.univ →
+      (Finset.univ.filter fun i => T i ⊆ U).card ≤ U.card - 2) :
+    ∃ (h : V ≃ I) (f g : V → V),
+      (∀ i, T (h i) = {i, f i, g i}) ∧
+      (∀ i, i ≠ f i ∧ i ≠ g i ∧ f i ≠ g i) ∧
+      (∀ v, (Finset.univ.filter fun i => f i = v).card +
+        (Finset.univ.filter fun i => g i = v).card = 2) ∧
+      (∀ r (S : Finset V), S.Nonempty → S ⊂ Finset.univ.erase r →
+        ∃ i, i ∈ S ∧
+          ((f i ∉ S ∧ f i ≠ r) ∨ (g i ∉ S ∧ g i ≠ r))) := by
+  obtain ⟨h,f,g,hrow,hd,hheads,_,hdelete⟩ :=
+    triple_anchor 1 (by omega) T hthree (by simpa using hdegree) (by simpa using hsparse)
+  let e := (Equiv.prodUnique V (Fin 1)).symm
+  refine ⟨e.trans h,f ∘ e,g ∘ e,fun i => hrow (e i),fun i => hd (e i),?_,?_⟩
+  · intro v
+    have hc (F : CenterSlot V 1 → V) :
+        (univ.filter fun i => (F ∘ e) i = v).card = (univ.filter fun s => F s = v).card := by
+      simp only [card_filter,Function.comp_apply]
+      exact e.sum_comp (fun s => if F s = v then (1:ℕ) else 0)
+    rw [hc f,hc g]
+    simpa using hheads v
+  intro r S hne hp
+  obtain ⟨s,hs⟩ := card_pos.mp (hdelete r S hne hp)
+  have hmem := mem_filter.mp hs
+  refine ⟨e.symm s,hmem.2.1,?_⟩
+  simp only [Function.comp_apply,Equiv.apply_symm_apply]
+  exact hmem.2.2
 
 /-- Each family of unit triples has a representation by two successors.
 The arcs keep strong connectivity after deletion of one vertex. -/
@@ -137,9 +58,17 @@ theorem unit_orientation (C : Finset (Finset V))
       (∀ v, (univ.filter fun i => f i = v).card + (univ.filter fun i => g i = v).card = 2) ∧
       (∀ r (S : Finset V), S.Nonempty → S ⊂ univ.erase r →
         ∃ i ∈ S, (f i ∉ S ∧ f i ≠ r) ∨ (g i ∉ S ∧ g i ≠ r)) := by
-  obtain ⟨h,hh⟩ := triple_centers C hs hv
-  choose f g hd hr using fun i => split_row i (h i).val (hs _ (h i).property) (hh i)
-  exact ⟨h,f,g,hr,hd,two_incoming hv h f g hd hr,survives_deletion hsparse h f g hr⟩
+  have hc (P : Finset V → Prop) [DecidablePred P] :
+      (univ.filter fun T : ↥C => P T.val).card = (C.filter P).card := by
+    rw [card_filter,card_filter]
+    exact (sum_subtype C (fun _ => Iff.rfl) (fun T => if P T then (1:ℕ) else 0)).symm
+  apply unit_anchor (fun T : ↥C => T.val) (fun T => hs T.val T.property)
+  · intro v
+    exact (hc (fun T => v ∈ T)).trans (hv v)
+  intro A hA hp
+  exact (hc (fun T => T ⊆ A)).le.trans (Nat.le_sub_of_add_le (hsparse A hA hp))
 
+#print axioms unit_anchor
 #print axioms unit_orientation
+end
 end FractionalCuts

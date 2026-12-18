@@ -30,16 +30,6 @@ theorem union_mem_cuts {r : I} {l : List I} {i j : I}
   apply Finset.mem_image.mpr
   exact ⟨(i,j),by simpa using hij,rfl⟩
 
-omit [Fintype I] [DecidableEq I] in
-private theorem reroot_tour (c : (I × Bool) → (I × Bool) → ℝ)
-    {w : I × Bool} {l : List (I × Bool)} (ht : IsTour w l) (a : I × Bool) :
-    ∃ s, IsTour a s ∧ pathCost c a s a = pathCost c w l w := by
-  rcases ht.2.2 a with h|h
-  · subst a
-    exact ⟨l,ht,rfl⟩
-  · obtain ⟨p,q,rfl⟩ := List.append_of_mem h
-    exact ⟨_,rotate_isTour w a p q ht,(rotate_cost c w a p q).symm⟩
-
 /-- Level one and each higher level give the full tight-cycle tour hull. -/
 theorem exact_projection
     (hcard : 3 ≤ Fintype.card I) (a : I × Bool)
@@ -76,8 +66,8 @@ theorem exact_projection
   have hbound : dpMinCost c r (j :: tail) ≤
       objective c (fun u v => m {(u,v)}) :=
     PairLifting.signed_one_cycle_bound (hm.mono hd) hcard c hc r j tail hcycle hcolumn hpair
-  obtain ⟨s,hs,hcost⟩ := reroot_tour c htour a
-  exact ⟨s,hs,by rw [hcost,hvalue]; exact hbound⟩
+  obtain ⟨s,hs,hcost⟩ := reanchor a _ htour
+  exact ⟨s,hs,by rw [hcost c,hvalue]; exact hbound⟩
 
 /-- The subtour SOS projection gives the same tour hull. -/
 theorem sos_projection

@@ -1,5 +1,5 @@
 import TripleRow
-import Mathlib.Analysis.Convex.Extreme
+import ExtremeDirection
 import Mathlib.LinearAlgebra.Dimension.Finite
 
 /-!
@@ -215,7 +215,7 @@ private theorem tripleBasis_diag (S : Finset V) (i j : V) : tripleBasis S i j j 
   simp [tripleBasis]
 
 omit [Fintype V] in
-private theorem tripleMass_three {U : V → V → V → ℝ}
+theorem tripleMass_three {U : V → V → V → ℝ}
     (harms : ∀ i j l, U i j l = U i l j)
     (hcenters : ∀ i j l, U i j l = U j i l)
     (hdiag : ∀ i j, U i j j = 0)
@@ -347,14 +347,6 @@ private theorem row_sum_sum_basis {E : Type} [Fintype E]
         rw [ih]
   simpa using haux univ
 
-private theorem eventually_forall_fintype {X I : Type} [Fintype I]
-    {f : Filter X} {p : I → X → Prop} (h : ∀ i, ∀ᶠ x in f, p i x) :
-    ∀ᶠ x in f, ∀ i, p i x := by
-  have hall : ∀ i ∈ (univ : Finset I), ∀ᶠ x in f, p i x := fun i _ => h i
-  filter_upwards [(Finset.eventually_all univ).mpr hall] with x hx
-  intro i
-  exact hx i (mem_univ i)
-
 /-- An extreme triple tensor has no supported perturbation that preserves each active constraint. -/
 theorem extreme_tripleWeights_perturbation_zero
     {U D : V → V → V → ℝ}
@@ -371,11 +363,11 @@ theorem extreme_tripleWeights_perturbation_zero
   have hu := hU.1
   have hnear : ∀ᶠ e in nhds (0 : ℝ), TripleWeights (perturb U D e) := by
     have hnonneg : ∀ᶠ e in nhds (0 : ℝ), ∀ i j l, 0 ≤ perturb U D e i j l := by
-      apply eventually_forall_fintype
+      apply Filter.eventually_all.mpr
       intro i
-      apply eventually_forall_fintype
+      apply Filter.eventually_all.mpr
       intro j
-      apply eventually_forall_fintype
+      apply Filter.eventually_all.mpr
       intro l
       by_cases hz : U i j l = 0
       · simp [perturb, hz, hsupport i j l hz]
@@ -387,7 +379,7 @@ theorem extreme_tripleWeights_perturbation_zero
           fun e he => he.le
     have hsparse : ∀ᶠ e in nhds (0 : ℝ), ∀ S : Finset V, 2 ≤ S.card → S ≠ univ →
         tripleMass (perturb U D e) S ≤ 2 * ((S.card : ℝ) - 2) := by
-      apply eventually_forall_fintype
+      apply Filter.eventually_all.mpr
       intro S
       by_cases hcard : 2 ≤ S.card
       · by_cases hproper : S ≠ univ
@@ -431,52 +423,7 @@ theorem extreme_tripleWeights_perturbation_zero
         _ = (∑ j, ∑ l, U i j l) + e * ∑ j, ∑ l, D i j l := by
           simp_rw [Finset.sum_add_distrib, Finset.mul_sum]
         _ = 2 := by rw [hdegree i, mul_zero, add_zero]; simpa only [used] using hu.degree i
-  apply Classical.byContradiction
-  intro hD
-  have hneg : ∀ᶠ e in nhds (0 : ℝ), TripleWeights (perturb U D (-e)) := by
-    have hc : ContinuousAt (fun e : ℝ => -e) 0 := continuousAt_id.neg
-    have ht : Tendsto (fun e : ℝ => -e) (nhds 0) (nhds 0) := by
-      simpa using hc.tendsto
-    exact ht.eventually hnear
-  have hboth : ∀ᶠ e in nhds (0 : ℝ),
-      TripleWeights (perturb U D e) ∧ TripleWeights (perturb U D (-e)) :=
-    hnear.and hneg
-  obtain ⟨d, hd, hball⟩ := Metric.mem_nhds_iff.mp hboth
-  let e : ℝ := d / 2
-  have he : 0 < e := by simp [e, hd]
-  have heball : e ∈ Metric.ball (0 : ℝ) d := by
-    rw [Metric.mem_ball]
-    simp only [dist_zero_right, Real.norm_eq_abs, abs_of_pos he]
-    dsimp [e]
-    linarith
-  have hp := (hball heball).1
-  have hm := (hball heball).2
-  have hplus_ne : perturb U D e ≠ U := by
-    intro heq
-    apply hD
-    funext i j l
-    have hc := congrFun (congrFun (congrFun heq i) j) l
-    simp only [perturb] at hc
-    simp only [Pi.zero_apply]
-    have hmul : e * D i j l = 0 := by linarith
-    exact (mul_eq_zero.mp hmul).resolve_left (ne_of_gt he)
-  have hminus_ne : perturb U D (-e) ≠ U := by
-    intro heq
-    apply hD
-    funext i j l
-    have hc := congrFun (congrFun (congrFun heq i) j) l
-    simp only [perturb] at hc
-    simp only [Pi.zero_apply]
-    have hmul : (-e) * D i j l = 0 := by linarith
-    exact (mul_eq_zero.mp hmul).resolve_left (neg_ne_zero.mpr (ne_of_gt he))
-  have hopen : U ∈ openSegment ℝ (perturb U D e) (perturb U D (-e)) := by
-    rw [mem_openSegment_iff_div]
-    refine ⟨1, 1, by norm_num, by norm_num, ?_⟩
-    funext i j l
-    norm_num [perturb]
-    ring
-  have heq := hU.2 hp hm hopen
-  exact hplus_ne heq.1
+  exact extreme_direction_zero (v := D) hU hnear
 
 /-- Each extreme triple tensor on five or more vertices has a tight internal cut. -/
 theorem extreme_tripleWeights_has_tight_cut

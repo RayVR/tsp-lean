@@ -22,16 +22,17 @@ theorem triple_hull_iff_bounded (r : V) (hn : 3 ≤ Fintype.card V) :
     (∀ U, TripleWeights U → used U ∈ convexHull ℝ (points r)) ↔
     ∀ (q : ℕ) (m : V → V → V → ℕ), q ≤ (Fintype.card V ^ 3).factorial →
       TripleCounts q m →
-      ∃ t : ℕ, 0 < t ∧ Packed r (t*q) (fun i j l => t * m i j l) := by
+      ∃ t : ℕ, 0 < t ∧ t ≤ (Fintype.card V ^ 2 + 1).factorial ∧
+        Packed r (t*q) (fun i j l => t * m i j l) := by
   constructor
-  · exact fun h _ _ _ hm => hm.scaled_packing r (h _ hm.weights)
+  · exact fun h _ _ _ hm => hm.bounded_multiplier r (h _ hm.weights)
   intro h
   apply extreme_triples_suffice r
   intro U he
   have hu : TripleWeights U := he.1
   obtain ⟨q,hq,hb,huq⟩ := extreme_tripleWeights_denominator he
   choose m hm using huq
-  obtain ⟨t,ht,hpack⟩ := h q m hb (hu.counts hq hm)
+  obtain ⟨t,ht,_,hpack⟩ := h q m hb (hu.counts hq hm)
   refine hpack.in_hull hn (Nat.mul_pos ht hq) ?_
   intro i j l
   rw [Nat.cast_mul,Nat.cast_mul,← hm]
@@ -44,34 +45,34 @@ theorem triple_hull_iff_scaled (r : V) (hn : 3 ≤ Fintype.card V) :
     (∀ U, TripleWeights U → used U ∈ convexHull ℝ (points r)) ↔
     ∀ (q : ℕ) (m : V → V → V → ℕ), TripleCounts q m →
       ∃ t : ℕ, 0 < t ∧ Packed r (t*q) (fun i j l => t * m i j l) := by
-  exact ⟨fun h _ _ hm => hm.scaled_packing r (h _ hm.weights),
-    fun h => (triple_hull_iff_bounded r hn).mpr (fun q m _ => h q m)⟩
+  constructor
+  · intro h q m hm
+    obtain ⟨t,ht,_,hp⟩ := hm.bounded_multiplier r (h _ hm.weights)
+    exact ⟨t,ht,hp⟩
+  intro h
+  apply (triple_hull_iff_bounded r hn).mpr
+  intro q m _ hm
+  obtain ⟨t,ht,hp⟩ := h q m hm
+  apply hm.bounded_multiplier r
+  refine hp.in_hull hn (Nat.mul_pos ht hm.positive) ?_
+  intro i j l
+  have := hm.positive
+  push_cast
+  field_simp
+  ring
 
 #print axioms triple_hull_iff_scaled
 
-/-- For a fixed vertex set, one multiplier suffices for all denominators.
-The multiplier need not equal one. -/
+/-- One explicit multiplier suffices for all input scales on a fixed vertex set. -/
 theorem triple_hull_iff_uniform (r : V) (hn : 3 ≤ Fintype.card V) :
+    let t := ((Fintype.card V ^ 2 + 1).factorial).factorial
     (∀ U, TripleWeights U → used U ∈ convexHull ℝ (points r)) ↔
-    ∃ t : ℕ, 0 < t ∧ ∀ (q : ℕ) (m : V → V → V → ℕ), TripleCounts q m →
+    ∀ (q : ℕ) (m : V → V → V → ℕ), TripleCounts q m →
       Packed r (t*q) (fun i j l => t * m i j l) := by
-  rw [triple_hull_iff_scaled r hn]
-  constructor
-  · intro h
-    let A := {z : ℕ × (V → V → V → ℕ) | IndecomposableTriples z.1 z.2}
-    letI : Fintype A := finite_indecomposable_triples.fintype
-    choose d hd hp using fun z : A => h z.val.1 z.val.2 z.property.1
-    let t := ∏ z : A, d z
-    refine ⟨t,prod_pos (fun z _ => hd z),pack_indecomposables r t ?_⟩
-    intro q m hm
-    let z : A := ⟨(q,m),hm⟩
-    have hv : d z ∣ t := dvd_prod_of_mem d (mem_univ z)
-    obtain ⟨b,hb⟩ := hv
-    have hp' : Packed r (d z*q) (fun i j l => d z * m i j l) := hp z
-    rw [hb,mul_comm (d z)]
-    simpa only [mul_assoc] using hp'.multiply b
-  rintro ⟨t,ht,h⟩ q m hm
-  exact ⟨t,ht,h q m hm⟩
+  intro t
+  refine ⟨fun h _ _ hm => hm.uniform_factorial_packing r (h _ hm.weights),
+    fun h => (triple_hull_iff_scaled r hn).mpr ?_⟩
+  exact fun q m hm => ⟨t,Nat.factorial_pos _,h q m hm⟩
 
 #print axioms triple_hull_iff_uniform
 

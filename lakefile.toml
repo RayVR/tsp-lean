@@ -290,5 +290,11 @@ roots = [
   "LayerExchange",
   "PackingBase", "LayerMinimum", "TripleCaratheodory", "PackingDenominator",
   "MinimumTripleFailure",
+  "IntegralColumns", "MarkerTours", "MinimalShore", "RankOneBoundary",
+  "ShoreExpansion", "SwitchShore", "TourExterior", "TourSeparator",
+  "TourSymmetry", "TripleBoundary", "BoundedNegative", "CountedCenters",
+  "CycleSquare", "CycleWindow", "ExtremeDirection", "HeavyStar",
+  "PermutationCenters", "TerminalThreshold", "TripleAnchor", "WindowPacking",
+  "HeavyCycle", "HeavyForest", "HeavyContraction",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

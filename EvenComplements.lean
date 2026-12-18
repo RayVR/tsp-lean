@@ -143,16 +143,6 @@ private theorem shortcut_cost {V W : Type} [DecidableEq V]
       pathCost_le_of_sublist c htriangle hsub _ _
     _ = _ := DirectedProjection.pathCost_map p c a z a
 
-private theorem reroot {V : Type} (r a : V) {l : List V} (ht : IsTour a l) :
-    ∃ m, IsTour r m ∧ ∀ c : V → V → ℝ,
-      pathCost c r m r = pathCost c a l a := by
-  rcases ht.2.2 r with h | h
-  · subst r
-    exact ⟨l, ht, fun _ ↦ rfl⟩
-  · obtain ⟨p, q, rfl⟩ := List.append_of_mem h
-    refine ⟨q ++ a :: p, rotate_isTour a r p q ht, fun c ↦ ?_⟩
-    exact (rotate_cost c a r p q).symm
-
 /-- A spanning Euler orientation has one fixed metric shortcut at each anchor. -/
 private theorem fixed_spanning_tour {V E : Type} [Fintype V] [Fintype E]
     [DecidableEq V] [DecidableEq E] [Nontrivial V] [Nonempty E]
@@ -165,7 +155,7 @@ private theorem fixed_spanning_tour {V E : Type} [Fintype V] [Fintype E]
   let p : E → V := fun e ↦ (g e).1
   have hp : Function.Surjective p := source_surjective g hspan τ hτ
   have hs := shortcut_isTour p hp htour
-  obtain ⟨l, hl, hroot⟩ := reroot r (p a) hs
+  obtain ⟨l, hl, hroot⟩ := reanchor r (p a) hs
   refine ⟨l, hl, fun c htriangle ↦ ?_⟩
   rw [hroot c]
   refine (shortcut_cost p c htriangle).trans ?_
