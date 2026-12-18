@@ -23,6 +23,12 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import ListPrice
+import MatchedTour
+import PriceBalance
+import PricePairs
+import ShortOrders
+import ShortStar
 import SubtourGroups
 import CeilingRadii
 import Sevenths

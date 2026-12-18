@@ -507,14 +507,16 @@ The proof uses no enumeration of trees or denominators.
 
 ### A bound from intervals
 
-The [interval argument](IntervalDiameter.lean) raises the bound to **`4g ≤ 3k`** for every denominator.
-It uses the same `u`, `d`, `W` and `R` as the perimeter argument.
-Suppose first that `W < k`.
-A [centered threshold](FoldedPrices.lean) has deficit two and gives a label `z` with `|s(z)| ≤ d`.
+The [interval argument](IntervalDiameter.lean) raises the bound to **`4g ≤ 3k`** for each denominator.
+It uses the same `u = m + g − 2k` and `R = 3g − m` as the perimeter argument.
+Suppose first that `u < k`.
+A [threshold](ThresholdResidual.lean) has deficit two and gives prices of the same parity.
+Each adjustment `s(i) = q(i) − k p(i)` has absolute value less than `k`.
 The sum of the adjusted lengths is `−u`.
 
-Fix a label `i`. Put an interval of radius `|s(v)|` at `D(i,v)` for each label `v`.
+Select a label `i`. Put an interval of radius `|s(v)|` at `D(i,v)` for each label `v`.
 Use half-open intervals and count integer levels. A common translation makes all endpoints nonnegative.
+
 If `f(a,b) = 0`, then `D(a,b) + s(a) + s(b) ≤ 0`.
 Thus the intervals at `a` and `b` overlap or touch.
 The [zero-price graph is connected](IntervalCover.lean) because the projection has cost below two.
@@ -527,19 +529,39 @@ The [strict neighbor bound](ActiveNeighbors.lean) gives
 2 |A ∩ P| + 1[A is nonempty and proper] ≤ |A|.
 ```
 
-Every level with all labels active lies in the interval at `z`.
-The [sum over levels](IntervalCount.lean) thus gives
+If all labels are active, only `2|P| = n` can prevent the increase by one.
+The price bounds [rule out equality](PricePairs.lean).
+
+- The vertices of `P` have positive prices between them.
+  The [bound for disjoint groups](RobustTripleCuts.lean) applied to these singletons gives `|P| ≤ 5` in the equality case.
+- The strict neighbor bound gives a [perfect matching](PriceBalance.lean) of zero price between `P` and its complement.
+  Write `P(i)` for the positive end of pair `i` and `N(i)` for its other end.
+  Add an arc from `i` to `j` if the edge `N(i) P(j)` has price zero.
+  Each nonempty proper set has an outgoing arc.
+- Each edge from a positive end to the complement has price at most one.
+  For this bound, count each full level against the interval of the end in the complement.
+  This length cancels the adjustment.
+  Two positive ends with a common predecessor have price at most one.
+  Two ends in the complement with a common successor have price zero.
+- A [longest path](ShortOrders.lean) on the pairs gives a [tour of price at most one](MatchedTour.lean).
+  A path on all pairs needs only one more edge.
+  A path on three of four or five pairs forces a [star](ShortStar.lean) if no longer path exists.
+  With four of five pairs, the incoming and outgoing arcs of the last pair give the remaining orders.
+
+This contradicts the strict lower bound of one on each subtour point.
+Thus the increase by one applies at each nonempty level.
+The [sum across levels](IntervalCount.lean) gives
 
 ```text
-D(i,j) + |s(i)| + |s(j)| ≤ 2u + 2d.
+D(i,j) + |s(i)| + |s(j)| ≤ 2u.
 ```
 
-Each unit of positive residual price gives [a minimum of `2(k − W)` units of edge error](IntervalPrice.lean).
-The balance gives `6k + S ≤ 6W + R`. This also holds when `W ≥ k` because `S < R`.
-Combine this with `4d ≤ E + S < R` to obtain
+Each unit of positive residual price gives [a minimum of `2(k − u)` units of edge error](IntervalPrice.lean).
+The balance gives `6k + S < 6u + R`. This also holds when `u ≥ k` because `S < R`.
+Substitution gives
 
 ```text
-36k + 2S < 7m + 27g.
+18k + S < 5m + 9g.
 ```
 
 Since `m < 3g`, each violation requires `3k < 4g`.
@@ -548,9 +570,9 @@ This is a restriction on the gap of a split test. It leaves open the full first 
 ### Descent to a smaller denominator
 
 Suppose that `k` is the smallest denominator with a violation on a triple projection.
-Then **`12k < 3m + 7g`** for each reduced witness.
+Then **`m + g ≥ 3k`** for each [reduced witness](ReducedObstruction.lean).
 
-To see this, suppose that `W < k`. The interval bound and the definition of the residual give
+Suppose that `u < k`. The interval bound and the definition of the residual give
 
 ```text
 D(i,j) + q(i) + q(j) ≤ k (p(i) + p(j)) + 2(k − 1) f(i,j).
@@ -563,8 +585,8 @@ But `m + Σ q(i) = k Σ p(i) + 2k − g`.
 Thus the new target is `2 + 2 Σ p(i)` or more.
 
 This [smaller violation](DenominatorDescent.lean) contradicts the choice of `k`.
-Therefore `k ≤ W = m + g − 2k + d`.
-The bound `4d < 3g − m` gives the claimed inequality.
+Thus `k ≤ u = m + g − 2k`.
+Since `g ≤ k − 1` and `m < 3g`, the possible interval is **`2k + 1 ≤ m ≤ 3k − 4`**.
 
 ### A separator bound and a fractional Hamiltonian cycle
 
@@ -681,25 +703,31 @@ Then `H + ρ = 7X`, `H ≤ 6X`, and `m + H > 35`, so `X ≥ 4`.
 The gap gives `ρ ≡ m + 6` modulo seven.
 
 **Why seven units of complementary residue do not suffice.**
-Consider the case `m = 15` and `ρ = 7`.
+Suppose that `m = 15` and `ρ = 7`.
 Use the [ceiling prices](CeilingRadii.lean) `p(i) = ceil(q(i)/7)` and the radii `b(i) = 7p(i) − q(i)`.
-Each pair of distinct labels has `b(i) + b(j) < 7` because another radius is positive.
+Each pair of distinct labels has `b(i) + b(j) < 7` because a third radius is positive.
+
 Thus `p(i) + p(j) ≤ 2C(i,j)`. The price sum is `M − 2`.
 The residual `f` has cost below two, and each zero edge satisfies `D(i,j) ≤ b(i) + b(j)`.
 
 For a subtour point, count disjoint nonempty groups with positive prices between distinct groups.
 The [sum of their cut bounds](SubtourGroups.lean) gives `number of groups ≤ number of omitted vertices + f·y`.
 Thus there is at most one more group than the number of omitted vertices.
-The [separator argument](TreeSeparator.lean) with coefficient one now gives `m ≤ 2 Σ b(i) = 14`.
-This contradicts `m = 15`. The argument applies to all denominators when `m + g = 3k` and three or more residues are nonzero.
+The [separator argument](TreeSeparator.lean) with coefficient one gives `m ≤ 2 Σ b(i) = 14`.
+This contradicts `m = 15`.
 
-**The remaining cases.** For `m = 15, 16, 17` the minimum values of `ρ` are now `14, 8, 9`, respectively.
+At each denominator, the argument excludes `ρ = k` when `m + g = 3k` and three or more residues are nonzero.
+In general, the separator gives `m ≤ 2ρ` when the ceiling prices are valid and sum to `M − 2`.
+Then `ρ = m + g − 2k`. This gives `m ≥ 4k − 2g` and `5g > 4k`.
+
+**The remaining cases.** The minimum value of `ρ` is 14 at `m = 15`, 8 at `m = 16` and 9 at `m = 17`.
 Suppose there are [four terminal shores](FourTerminals.lean).
 For `m = 15`, the budget gives `E + S < 3`. Thus three shores are neutral.
 Their charge gives `3ρ + 42 ≤ 4m + 8(E + S) < 84`, which contradicts `ρ ≥ 14`.
 
 For `m ≥ 16`, all four shores are neutral.
 Their charge gives `3ρ + 56 ≤ 4m + 8(E + S) < 144 − 4m ≤ 80`, which contradicts `ρ ≥ 8`.
+
 Thus there are at most three terminal shores. The median bound gives `m + X < 20`.
 For `m = 15` the residue bounds give `X ≥ 5`, and for `m ≥ 16` they give `X ≥ 4`.
 Both contradict the median bound.

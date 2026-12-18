@@ -107,6 +107,7 @@ theorem centered_residual
       (∀ x, SubtourFeasible x → 1 < objective (fun i j => (f i j:ℝ)) x) ∧
       3 * k * (2 - objective (fun i j => (f i j : ℝ)) (used U)) +
         weigh U (triError k q (lengthSum L)) + totalSpare U L = 3*(g:ℝ) - L.card ∧
+      (∀ i j, 2 * armPrice k q (lengthSum L) i j = p i + p j + 2 * f i j) ∧
       ∀ i j, (armError k q (lengthSum L) i j : ℝ) + lengthSum L i j + s i + s j =
         2 * k * (f i j : ℝ) := by
   intro p s
@@ -147,7 +148,7 @@ theorem centered_residual
   have her := objective_nonneg_of_entries hu.feasible
     (fun i j => Nat.cast_nonneg (α := ℝ) (armError k q (lengthSum L) i j))
   push_cast at hgr hr'
-  refine ⟨f,hsymm,?_,hf.1,hf.2,?_,charge_identity hk _ _ _ _ he hprice⟩
+  refine ⟨f,hsymm,?_,hf.1,hf.2,?_,hprice,charge_identity hk _ _ _ _ he hprice⟩
   · apply lt_of_mul_lt_mul_left _ (Nat.cast_nonneg (α := ℝ) k)
     linarith only [hgr,hr',hlo,hl',hns,ham,her]
   · linarith only [hgr,hlo,ham,weigh_triError hu k q (lengthSum L)]

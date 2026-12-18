@@ -4,7 +4,7 @@ import Mathlib
 # Counting active intervals
 
 An integrated capacity bound controls a covered interval by the total interval
-length and one selected interval.
+length and a sum for the selected intervals.
 -/
 
 namespace HalfCuts
@@ -13,7 +13,7 @@ open Finset
 
 variable {V : Type} [Fintype V] [DecidableEq V]
 
-/-- The labels whose half-open intervals contain one level. -/
+/-- The labels with half-open intervals that contain the specified level. -/
 def activeIntervals (l r : V → ℕ) (t : ℕ) : Finset V :=
   univ.filter fun i ↦ l i ≤ t ∧ t < r i
 
@@ -44,29 +44,27 @@ private theorem active_inter_count_sum (l r : V → ℕ) (P : Finset V) :
   exact sum_congr rfl fun i hi ↦ hone i
 
 /-- Active interval capacities bound each covered range. -/
-theorem interval_count (l r : V → ℕ) (P : Finset V)
+theorem interval_count (l r : V → ℕ) (P K : Finset V)
     (hcount : ∀ t : ℕ,
       2 * (((activeIntervals l r t) ∩ P).card) +
-          (if (activeIntervals l r t).Nonempty ∧ activeIntervals l r t ≠ univ then 1 else 0) ≤
-        (activeIntervals l r t).card)
-    {a b : ℕ} (hcov : ∀ t : ℕ, a ≤ t → t < b → (activeIntervals l r t).Nonempty)
-    (v : V) :
+          (if (activeIntervals l r t).Nonempty then 1 else 0) ≤
+        (activeIntervals l r t).card + (activeIntervals l r t ∩ K).card)
+    {a b : ℕ} (hcov : ∀ t : ℕ, a ≤ t → t < b → (activeIntervals l r t).Nonempty) :
     b + 2 * (∑ i ∈ P, (r i - l i)) ≤
-      a + (∑ i, (r i - l i)) + (r v - l v) := by
+      a + (∑ i, (r i - l i)) + ∑ i ∈ K, (r i - l i) := by
   let N := ∑ i, r i
   let proper : ℕ → ℕ := fun t ↦
-    if (activeIntervals l r t).Nonempty ∧ activeIntervals l r t ≠ univ then 1 else 0
+    if (activeIntervals l r t).Nonempty then 1 else 0
   have hPsum := active_inter_count_sum l r P
   have hAllsum := active_inter_count_sum l r univ
-  have hvsum := active_inter_count_sum l r {v}
-  simp only [inter_univ, sum_const_zero, sum_insert, not_mem_empty, sum_empty, add_zero,
-    mem_singleton, sum_singleton] at hAllsum hvsum
+  have hKsum := active_inter_count_sum l r K
+  simp only [inter_univ] at hAllsum
   have hglobal :
       2 * (∑ i ∈ P, (r i - l i)) + ∑ t ∈ range N, proper t ≤
-        ∑ i, (r i - l i) := by
+        (∑ i, (r i - l i)) + ∑ i ∈ K, (r i - l i) := by
     have h := sum_le_sum fun t (_ : t ∈ range N) ↦ hcount t
     simp only [sum_add_distrib, ← mul_sum, proper] at h
-    rw [hPsum, hAllsum] at h
+    rw [hPsum, hAllsum, hKsum] at h
     exact h
   by_cases hab : b ≤ a
   · have hproper : 0 ≤ ∑ t ∈ range N, proper t := Nat.zero_le _
@@ -83,23 +81,18 @@ theorem interval_count (l r : V → ℕ) (P : Finset V)
     dsimp [t] at hit
     omega
   have hpoint (t : ℕ) :
-      (if a ≤ t ∧ t < b then 1 else 0) ≤ proper t + ((activeIntervals l r t) ∩ {v}).card := by
+      (if a ≤ t ∧ t < b then 1 else 0) ≤ proper t := by
     by_cases ht : a ≤ t ∧ t < b
-    · have hn := hcov t ht.1 ht.2
-      by_cases hall : activeIntervals l r t = univ
-      · have hv : v ∈ activeIntervals l r t := by rw [hall]; exact mem_univ v
-        simp [ht, proper, hn, hall, hv]
-      · simp [ht, proper, hn, hall]
+    · simp [proper, ht, hcov t ht.1 ht.2]
     · simp [ht]
   have hwindow := sum_le_sum fun t (_ : t ∈ range N) ↦ hpoint t
-  simp only [sum_add_distrib] at hwindow
   have hfilter : (range N).filter (fun t ↦ a ≤ t ∧ t < b) = Ico a b := by
     ext t
     simp only [mem_filter, mem_range, mem_Ico]
     constructor
     · exact fun h ↦ h.2
     · exact fun h ↦ ⟨h.2.trans_le hbN, h⟩
-  rw [sum_boole, hfilter, Nat.card_Ico, hvsum] at hwindow
+  rw [sum_boole, hfilter, Nat.card_Ico] at hwindow
   norm_num at hwindow
   omega
 

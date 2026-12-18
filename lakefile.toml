@@ -315,5 +315,7 @@ roots = [
   "IntervalPrice",
   "DenominatorDescent", "SixResidues", "Sixths",
   "SubtourGroups", "CeilingRadii", "Sevenths",
+  "ListPrice", "MatchedTour", "PriceBalance", "PricePairs",
+  "ShortOrders", "ShortStar",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

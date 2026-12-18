@@ -1,5 +1,6 @@
 import DenominatorDescent
 import IntervalPrice
+import PricePairs
 import PerimeterCharge
 import FoldedPrices
 import ResidueLayers
@@ -49,7 +50,7 @@ theorem folded_error_lower
     exists_common_threshold_price hk (show W < k by omega) q hside
   have hsum := constant_threshold_sum q _ hk a ha rfl
     (threshold_sum_add_two_le hu hn hk q L hL he hbad) R hr heq (by omega)
-  obtain ⟨f,_,hlo,hhi,_,_,hc⟩ := centered_residual hu hn hk q L hL he hbad
+  obtain ⟨f,_,hlo,hhi,_,_,_,hc⟩ := centered_residual hu hn hk q L hL he hbad
     g hg hgap hlarge a ha hpar hsum
   let s := fun i => (q i : ℝ) - k * (thresholdPrice k q a i : ℝ)
   let H := (L.card : ℝ) + g - k
@@ -91,8 +92,8 @@ theorem split_gap_ratio (hu : TripleWeights U) (hn : 3 ≤ Fintype.card V)
       (((L.card + ∑ v, q v) ⌈/⌉ k : ℕ) : ℝ)) :
     let g := k * ((L.card + ∑ v, q v) ⌈/⌉ k) - (L.card + ∑ v, q v)
     20*(k:ℝ) + 6 * totalSpare U L < L.card + 29*(g:ℝ) ∧
-      36*(k:ℝ) + 2*totalSpare U L < 7*L.card + 27*(g:ℝ) ∧ 3*k < 4*g ∧
-      (Denominator (k-1) (used U) → 12*k < 3*L.card + 7*g) := by
+      18*(k:ℝ) + totalSpare U L < 5*L.card + 9*(g:ℝ) ∧ 3*k < 4*g ∧
+      (Denominator (k-1) (used U) → 3*k ≤ L.card + g) := by
   intro g
   have hlarge (S) (hS : S ∈ L) := (hm _ hS).1
   have hL (S) (hS : S ∈ L) := (hlarge S hS).proper
@@ -142,66 +143,73 @@ theorem split_gap_ratio (hu : TripleWeights U) (hn : 3 ≤ Fintype.card V)
   let u := L.card + g - 2*k
   let R := 3*(g:ℝ) - L.card
   have hS := totalSpare_nonneg hu L hlarge
-  have hbudget : 6*(k:ℝ) + totalSpare U L ≤ 6*W + R ∧
-      (Denominator (k-1) (used U) → k ≤ W) := by
-    by_cases hw : u + d < k
+  have hu' : (u:ℝ) + 2*k = L.card + (g:ℝ) := by
+    exact_mod_cast (show u + 2*k = L.card + g by unfold u; omega)
+  have hbudget : 6*(k:ℝ) + totalSpare U L < 6*u + R ∧
+      (Denominator (k-1) (used U) → k ≤ u) := by
+    by_cases hw : u < k
     · let M := (L.card + ∑ i, q i) ⌈/⌉ k
       have hgoal : k*M = (∑ v, q v) + 2*k + u := by
         have hg : L.card + (∑ v, q v) + g = k*M := Nat.add_sub_of_le hcount
         unfold u
         omega
-      have hmix (a : ℕ) (ha : a < k)
-          (hmx : (∑ i, thresholdPrice k q a i) + 2 = M) :
-          ∀ i j, thresholdPrice k q a i % 2 = thresholdPrice k q a j % 2 :=
-        (HalfCuts.TripleWeights.price_residual hu hn hk q L hL he hbad _
-          (thresholdPrice_pair hk q (lengthSum L) he ha) hmx).1
-      obtain ⟨a,ha,_,⟨z,hz⟩,hpar,hsum⟩ := exists_centered_threshold hk q hw hgoal
-        (threshold_sum_add_two_le hu hn hk q L hL he hbad) hmix hside
-      obtain ⟨f,hfs,_,hhi,hlow,hcost,hc⟩ := centered_residual hu hn hk q L hL he hbad
-        g (Nat.add_sub_of_le hcount) hgap hlarge a ha hpar hsum
-      have hq : k*(∑ v, thresholdPrice k q a v) = (∑ v, q v) + u := by
-        rw [← hsum,Nat.mul_add,mul_comm k 2] at hgoal
+      have hshort : L.card + g < 3*k := by unfold u at hw; omega
+      obtain ⟨a,ha,hsum,hprice⟩ := exists_threshold_add_two hu hn hk q L hL he hbad hshort
+      let p := thresholdPrice k q a
+      have hpar := (HalfCuts.TripleWeights.price_residual hu hn hk q L hL he hbad p hprice hsum).1
+      have hp (i j) : Even (p i + p j) := by
+        rw [Nat.even_iff]
+        have := hpar i j
         omega
-      obtain ⟨hx,hraw⟩ := interval_price_bound hu hn k L q (thresholdPrice k q a)
-        f hfs hhi hlow u d hq z hz hc
+      obtain ⟨f,hfs,_,hhi,hlow,hcost,heq,hc⟩ := centered_residual hu hn hk q L hL he hbad
+        g (Nat.add_sub_of_le hcount) hgap hlarge a ha hpar hsum
+      have hq : k*(∑ v, p v) = (∑ v, q v) + u := by
+        change _ + 2 = M at hsum
+        rw [← hsum,Nat.mul_add,mul_comm k 2] at hgoal
+        dsimp only [p]
+        omega
+      have hneq := no_balance hu hn hk L q p f hfs hhi hlow u hw hq
+        (fun i => ⟨(threshold_radius hk ha q i).1.le,(threshold_radius hk ha q i).2.le⟩) he hp heq
+      obtain ⟨hx,hraw⟩ := interval_price_bound hu hn k L q p f hfs hhi hlow u hq hneq hc
       constructor
-      · change 6*(k:ℝ) + totalSpare U L ≤ 6*((u+d:ℕ):ℝ) + (3*(g:ℝ) - L.card)
-        rw [Nat.cast_add]
-        linear_combination hx + hcost
+      · unfold R
+        have hu0 : 0 < (u:ℝ) := by
+          by_contra! hnon
+          have hz := le_antisymm hnon (Nat.cast_nonneg _)
+          rw [hz, mul_zero,zero_mul] at hx
+          have hgr : (g:ℝ) < k := by exact_mod_cast hgap
+          linarith only [hx,hcost,hgr,hS,Nat.cast_nonneg (α := ℝ) L.card]
+        have hmul := mul_pos (mul_pos (by norm_num : (0:ℝ)<3) hu0) (sub_pos.mpr hhi)
+        linarith only [hmul,hx,hcost]
       intro hden
       have hg4 : 4 ≤ g := hbound.1
       have hpred : k-1+1 = k := by omega
       apply False.elim
       refine denominator_descent hu.feasible hn L hL (show 0 < k-1 by omega)
-        (thresholdPrice k q a) q f he ?_ ?_ ?_ hhi hden
-      · intro i j
-        rw [Nat.even_iff]
-        have := hpar i j
-        omega
+        p q f he hp ?_ ?_ hhi hden
       · intro i j
         rw [hpred]
         exact (hraw i j).trans (Nat.add_le_add_left
-          (Nat.mul_le_mul_right _ (Nat.mul_le_mul_left 2 (show u+d ≤ k-1 by omega))) _)
+          (Nat.mul_le_mul_right _ (Nat.mul_le_mul_left 2 (show u ≤ k-1 by omega))) _)
       rw [hpred,hq]
       unfold u
       omega
-    · have hkW : k ≤ W := le_of_not_gt hw
-      refine ⟨?_,fun _ => hkW⟩
-      have hkW' : (k:ℝ) ≤ W := by exact_mod_cast hkW
-      unfold R
-      linarith only [hkW',ht,error_nonneg hu k q (lengthSum L)]
-  have hinter : 36*(k:ℝ) + 2*totalSpare U L < 7*L.card + 27*(g:ℝ) := by
+    have hku := le_of_not_gt hw
+    refine ⟨?_,fun _ => hku⟩
+    have hku' : (k:ℝ) ≤ u := by exact_mod_cast hku
+    unfold R
+    linarith only [hku',ht,error_nonneg hu k q (lengthSum L)]
+  have hinter : 18*(k:ℝ) + totalSpare U L < 5*L.card + 9*(g:ℝ) := by
     unfold R at hbudget
-    linarith only [hbudget.1,hmin',ht,hW]
+    linarith only [hbudget.1,hu']
   refine ⟨hmain,hinter,?_,?_⟩
   have hh : 3*(k:ℝ) < 4*(g:ℝ) := by
     linarith only [hinter,hS,ht,error_nonneg hu k q (lengthSum L)]
   · exact_mod_cast hh
   intro hden
-  have hdesc : (k:ℝ) ≤ W := by exact_mod_cast hbudget.2 hden
-  have hlast : 12*(k:ℝ) < 3*L.card + 7*(g:ℝ) := by
-    linarith only [hdesc,hW,hmin',ht]
-  exact_mod_cast hlast
+  have := hbudget.2 hden
+  unfold u at this
+  omega
 
 #print axioms folded_error_lower
 #print axioms split_gap_ratio

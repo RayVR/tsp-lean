@@ -6,7 +6,7 @@ import TreeMetric
 /-!
 # Intervals for a residual price of zero
 
-Project all labels onto the line of distances from one label.
+Use the distances from one label as coordinates on a line.
 A label has radius equal to the absolute value of its adjustment.
 Each interval at a positive adjustment lies in the intervals of all its
 neighbors of price zero. The neighbor count bounds the length of the union.
@@ -30,8 +30,8 @@ private theorem signed_radii (q b : V → ℕ) (u : ℕ) (hsum : (∑ v, b v) = 
   simp only [sum_add_distrib,← mul_sum,← sum_filter,hsum] at hh
   omega
 
-/-- The distance plus the two radii fits in twice the price deficit
-and twice the radius of any one label. -/
+/-- The distance plus the two radii is at most two times the price deficit.
+For equal sides, add the width of one interval to the bound. -/
 theorem interval_diameter (hu : TripleWeights U) (hn : 3 ≤ Fintype.card V)
     (L : Multiset (Finset V)) (q b : V → ℕ)
     (f : V → V → ℕ) (hfs : ∀ i j, f i j = f j i)
@@ -41,10 +41,12 @@ theorem interval_diameter (hu : TripleWeights U) (hn : 3 ≤ Fintype.card V)
     (u : ℕ) (hsum : (∑ v, b v) = (∑ v, q v) + u)
     (z i j : V) :
     let rad := fun v => max (q v) (b v) - min (q v) (b v)
-    lengthSum L i j + rad i + rad j ≤ 2*u + 2*rad z := by
-  intro rad
+    let P := univ.filter fun v => b v < q v
+    lengthSum L i j + rad i + rad j ≤
+      2*u + if 2*P.card = Fintype.card V then 2*rad z else 0 := by
+  intro rad P
   let K := ∑ v, rad v
-  let P := (univ : Finset V).filter fun v => b v < q v
+  let B : Finset V := if 2*P.card = Fintype.card V then {z} else ∅
   let x := fun v => K + lengthSum L i v
   let l := fun v => x v - rad v
   let r := fun v => x v + rad v
@@ -61,9 +63,9 @@ theorem interval_diameter (hu : TripleWeights U) (hn : 3 ≤ Fintype.card V)
     unfold l r rad
     omega
   have hc (t) : 2 * (activeIntervals l r t ∩ P).card +
-      (if (activeIntervals l r t).Nonempty ∧ activeIntervals l r t ≠ univ then 1 else 0) ≤
-      (activeIntervals l r t).card := by
-    apply active_neighbors hu hn f hfs hf hlow
+      (if (activeIntervals l r t).Nonempty then 1 else 0) ≤
+      (activeIntervals l r t).card + (activeIntervals l r t ∩ B).card := by
+    apply active_neighbors hu hn f hfs hf hlow _ _ z
     intro a ha c _ h
     have hap : b a < q a := (mem_filter.mp (mem_inter.mp ha).2).2
     have hat : l a ≤ t ∧ t < r a := (mem_filter.mp (mem_inter.mp ha).1).2
@@ -83,17 +85,21 @@ theorem interval_diameter (hu : TripleWeights U) (hn : 3 ≤ Fintype.card V)
     obtain ⟨v,hv⟩ := covers_between l r f (low_price_connected hu.feasible f hfs hf)
       hlink i j t hl hr
     exact ⟨v,mem_filter.mpr ⟨mem_univ _,hv⟩⟩
-  have hcount := interval_count l r P hc hcov z
+  have hcount := interval_count l r P B hc hcov
   have hlen (v) : r v - l v = 2 * rad v := by
     have := hrad v
     unfold l r
     omega
   have hsum' := signed_radii q b u hsum (fun v => r v - l v) hlen
-  rw [hsum',hlen z] at hcount
+  have hB : (∑ v ∈ B, (r v - l v)) =
+      if 2*P.card = Fintype.card V then 2*rad z else 0 := by
+    unfold B
+    split <;> simp [hlen]
+  rw [hsum',hB] at hcount
   have hii : lengthSum L i i = 0 := by simp [lengthSum,across]
   have hi := hrad i
   change r j + 2*(∑ v ∈ P, (r v - l v)) ≤ l i + (2*u + 2*∑ v ∈ P, (r v - l v)) +
-    2*rad z at hcount
+    (if 2*P.card = Fintype.card V then 2*rad z else 0) at hcount
   have hl : l i + rad i = x i := Nat.sub_add_cancel hi
   have hr : r j = x j + rad j := rfl
   unfold x at hl hr
