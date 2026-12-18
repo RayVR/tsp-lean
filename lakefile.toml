@@ -352,5 +352,7 @@ roots = [
   "ForcedPairing", "RailPoint", "RailLower", "RailTour",
   "RailAverage", "RailJump", "RailHull", "RailSharp",
   "RailLaw",
+  "ElevenPaths", "ElevenAverage", "ElevenSharp", "FiveRails",
+  "FiveRailMix",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

@@ -23,6 +23,11 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import ElevenPaths
+import ElevenAverage
+import ElevenSharp
+import FiveRails
+import FiveRailMix
 import RailLaw
 import LadderEight
 import LadderChoice

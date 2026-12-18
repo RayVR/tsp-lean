@@ -572,6 +572,51 @@ This uniqueness applies to the contributions by position in the zigzag rule.
 Other tour mixtures can have the same edge totals.
 The local tests leave the existence of compatible paths open.
 
+### Other cycles at the ends of the paths
+
+The [subtour construction](RailPoint.lean) permits two cyclic orders on the same set of rails.
+The [lower metric](RailLower.lean) works for each odd number `k ≥ 3` of rails.
+Use `B = k + 2 Σᵢ 1/ℓᵢ`.
+The subtour optimum is `B` and the tour minimum is `B + 1` or more.
+The two examples below test if the lower factor `1 + 1/B` is attainable for all symmetric metrics.
+
+#### Five rails of length one
+
+Use the order of a pentagon at one end and the order of a pentagram at the other.
+The support is the Petersen graph. Give each support edge cost one and each other pair of distinct cities cost two.
+[The LP optimum is ten and the tour optimum is eleven](FiveRails.lean).
+Thus the formula `1 + 1/B = 16/15` fails for this point.
+
+[Twenty tours](FiveRailMix.lean) give the exact upper bound `11/10` for this point.
+Each rail occurs 18 times and each cap edge occurs nine times.
+Each pair in different rows and on different rails occurs one time.
+Each such pair has a path of two support edges, one on a rail and one on a cap.
+The triangle inequalities on these paths give the cost bound.
+
+#### Eleven rails of arbitrary positive lengths
+
+Number the rails modulo 11. Use step one on the first cycle and step three on the last cycle.
+Select a split rail `i`. The entries below are offsets from `i`.
+Each [exterior path](ElevenPaths.lean) uses positions one, three and five in the forward direction.
+
+Read positions two and four in the opposite direction.
+
+| Split | First path | Second path |
+| --- | --- | --- |
+| Two nonempty parts | 1 4 5 2 3 | 10 7 6 9 8 |
+| Empty prefix | 5 2 1 4 3 | 6 9 10 7 8 |
+| Empty suffix | 1 9 8 5 4 | 10 2 3 6 7 |
+
+In the second row the edge from 5 to 6 replaces the first connector.
+In the third row the edge from 4 to 7 replaces the last connector.
+The remaining connector has the same contacts as in the first row.
+
+Each split position of rail `i` gets mass `1/(Bℓᵢ)`.
+The [sum of the cap costs](ElevenAverage.lean) and the [connector bound](RailTour.lean) give the specified table
+`(1 − 1/B)x + joined(T)/B` for each full pairing `T`.
+The [sharpness theorem](ElevenSharp.lean) proves tour membership and the exact factor `1 + 1/B`.
+No smaller coefficient on this line gives a point in the tour hull.
+
 ### A fixed proportion can increase the factor
 
 [The nine-city example](NineTurnData.lean) uses the fifteenth data row of the

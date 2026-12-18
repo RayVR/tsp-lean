@@ -2,10 +2,10 @@ import ValidPaths
 import EndCycle
 
 /-!
-# A lower bound for three rails
+# A lower bound for an odd number of rails
 
 Singleton blocks at equally spaced heights give a positive metric. The path
-inequality gives the tour lower bound.
+inequality gives the tour lower bound for each odd number of disjoint rails.
 -/
 
 namespace RailMixture
@@ -15,72 +15,71 @@ open scoped BigOperators
 
 noncomputable section
 
-variable {V : Type} [Fintype V] [DecidableEq V]
+variable {V I : Type} [Fintype V] [DecidableEq V]
+  [Fintype I] [DecidableEq I]
 
-/-- The number of consecutive edges on each rail. -/
-def p (L : Fin 3 → List V) (i : Fin 3) : ℕ := (L i).length - 1
+/-- The number of consecutive edges on a rail. -/
+def p (L : I → List V) (i : I) : ℕ := (L i).length - 1
 
-private abbrev RailCity (L : Fin 3 → List V) := Σ i : Fin 3, Fin (L i).length
+private abbrev RailCity (L : I → List V) := Σ i : I, Fin (L i).length
 
-private def vertex (L : Fin 3 → List V) (u : RailCity L) : V := (L u.1).get u.2
+private def vertex (L : I → List V) (u : RailCity L) : V := (L u.1).get u.2
 
-omit [Fintype V] [DecidableEq V] in
-private theorem rail_nodup {L : Fin 3 → List V}
-    (hall : (L 0 ++ L 1 ++ L 2).Nodup) (i : Fin 3) : (L i).Nodup := by
-  fin_cases i <;> simp only [List.nodup_append] at hall ⊢ <;> tauto
-
-omit [Fintype V] [DecidableEq V] in
-private theorem rails_disjoint {L : Fin 3 → List V}
-    (hall : (L 0 ++ L 1 ++ L 2).Nodup) {i j : Fin 3} (hij : i ≠ j)
-    {v : V} (hi : v ∈ L i) : v ∉ L j := by
-  simp only [List.nodup_append] at hall
-  fin_cases i <;> fin_cases j <;> simp_all [List.Disjoint] <;> aesop
-
-omit [Fintype V] [DecidableEq V] in
-private theorem vertex_injective {L : Fin 3 → List V}
-    (hall : (L 0 ++ L 1 ++ L 2).Nodup) : Function.Injective (vertex L) := by
+omit [Fintype V] [DecidableEq V] [Fintype I] [DecidableEq I] in
+private theorem vertex_injective {L : I → List V}
+    (hall : ∀ i, (L i).Nodup)
+    (hdisj : ∀ i j, i ≠ j → (L i).Disjoint (L j)) :
+    Function.Injective (vertex L) := by
   intro u v huv
   change (L u.1).get u.2 = (L v.1).get v.2 at huv
   have hrail : u.1 = v.1 := by
     by_contra hne
-    apply rails_disjoint hall hne (List.get_mem _ _)
+    have hd := List.disjoint_left.mp (hdisj u.1 v.1 hne)
+    apply hd (List.get_mem _ _)
     rw [huv]
     exact List.get_mem _ _
   rcases u with ⟨ui, up⟩
   rcases v with ⟨vi, vp⟩
   dsimp only at hrail huv ⊢
   subst vi
-  have hp : up = vp := (rail_nodup hall ui).get_inj_iff.mp huv
+  have hp : up = vp := (hall ui).get_inj_iff.mp huv
   subst vp
   rfl
 
-omit [Fintype V] in
-private theorem vertex_surjective {L : Fin 3 → List V}
-    (hcover : ∀ v, v ∈ L 0 ++ L 1 ++ L 2) : Function.Surjective (vertex L) := by
+omit [Fintype V] [DecidableEq V] [Fintype I] [DecidableEq I] in
+private theorem vertex_surjective {L : I → List V}
+    (hcover : ∀ v, ∃ i, v ∈ L i) : Function.Surjective (vertex L) := by
   intro v
-  have build (i : Fin 3) (hi : v ∈ L i) : ∃ u : RailCity L, vertex L u = v := by
-    let j := Classical.choose (List.mem_iff_get.mp hi)
-    exact ⟨⟨i, j⟩, Classical.choose_spec (List.mem_iff_get.mp hi)⟩
-  by_cases h0 : v ∈ L 0
-  · exact build 0 h0
-  by_cases h1 : v ∈ L 1
-  · exact build 1 h1
-  apply build 2
-  simpa [h0, h1] using hcover v
+  obtain ⟨i, hi⟩ := hcover v
+  obtain ⟨j, hj⟩ := List.mem_iff_get.mp hi
+  exact ⟨⟨i, j⟩, hj⟩
 
-private def railEquiv (L : Fin 3 → List V) (hall : (L 0 ++ L 1 ++ L 2).Nodup)
-    (hcover : ∀ v, v ∈ L 0 ++ L 1 ++ L 2) : RailCity L ≃ V :=
-  Equiv.ofBijective (vertex L) ⟨vertex_injective hall, vertex_surjective hcover⟩
+private def railEquiv (L : I → List V) (hall : ∀ i, (L i).Nodup)
+    (hdisj : ∀ i j, i ≠ j → (L i).Disjoint (L j))
+    (hcover : ∀ v, ∃ i, v ∈ L i) : RailCity L ≃ V :=
+  Equiv.ofBijective (vertex L)
+    ⟨vertex_injective hall hdisj, vertex_surjective hcover⟩
 
-private def blocks (L : Fin 3 → List V) (i : Fin 3) :
-    Finset (Finset (RailCity L)) := univ.image fun j : Fin (L i).length => {⟨i, j⟩}
+omit [DecidableEq V] [DecidableEq I] in
+/-- Each rail has two different endpoints. -/
+theorem card_ge_rails (L : I → List V) (hall : ∀ i, (L i).Nodup)
+    (hdisj : ∀ i j, i ≠ j → (L i).Disjoint (L j))
+    (hcover : ∀ v, ∃ i, v ∈ L i)
+    (hL : ∀ i, 2 ≤ (L i).length) : 2 * Fintype.card I ≤ Fintype.card V := by
+  rw [← Fintype.card_congr (railEquiv L hall hdisj hcover), Fintype.card_sigma]
+  simpa [mul_comm] using
+    (sum_le_sum (s := (univ : Finset I)) (f := fun _ => 2) fun i _ => hL i)
 
-private def height (L : Fin 3 → List V) (u : RailCity L) : ℝ :=
+private def blocks (L : I → List V) (i : I) :
+    Finset (Finset (RailCity L)) :=
+  univ.image fun j : Fin (L i).length ↦ {⟨i, j⟩}
+
+private def height (L : I → List V) (u : RailCity L) : ℝ :=
   u.2.val / (p L u.1 : ℝ)
 
 omit [Fintype V] [DecidableEq V] in
-private theorem covered_blocks (L : Fin 3 → List V) (i : Fin 3) :
-    covered (blocks L i) = univ.filter fun u : RailCity L => u.1 = i := by
+private theorem covered_blocks (L : I → List V) (i : I) :
+    covered (blocks L i) = univ.filter fun u : RailCity L ↦ u.1 = i := by
   ext u
   simp only [mem_filter, mem_univ, true_and]
   constructor
@@ -93,10 +92,10 @@ private theorem covered_blocks (L : Fin 3 → List V) (i : Fin 3) :
     dsimp only at hui ⊢
     subst u
     apply mem_biUnion.mpr
-    refine ⟨{⟨i, k⟩}, mem_image.mpr ⟨k, mem_univ _, rfl⟩, mem_singleton_self _⟩
+    exact ⟨{⟨i, k⟩}, mem_image.mpr ⟨k, mem_univ _, rfl⟩, mem_singleton_self _⟩
 
-omit [Fintype V] [DecidableEq V] in
-private theorem blocks_separated (L : Fin 3 → List V) (i : Fin 3) :
+omit [Fintype V] [DecidableEq V] [Fintype I] in
+private theorem blocks_separated (L : I → List V) (i : I) :
     Separated (blocks L i) := by
   intro A hA D hD hAD
   obtain ⟨a, _, rfl⟩ := mem_image.mp hA
@@ -106,27 +105,27 @@ private theorem blocks_separated (L : Fin 3 → List V) (i : Fin 3) :
     exact hAD (by simpa using h)
   simpa [Finset.disjoint_left] using had
 
-omit [Fintype V] [DecidableEq V] in
-private theorem blocks_nonempty (L : Fin 3 → List V) (i : Fin 3) :
+omit [Fintype V] [DecidableEq V] [Fintype I] in
+private theorem blocks_nonempty (L : I → List V) (i : I) :
     ∀ A ∈ blocks L i, A.Nonempty := by
   intro A hA
   obtain ⟨j, _, rfl⟩ := mem_image.mp hA
   exact singleton_nonempty _
 
-omit [Fintype V] [DecidableEq V] in
-private theorem blocks_levels (L : Fin 3 → List V) (hL : ∀ i, 2 ≤ (L i).length)
-    (i : Fin 3) :
+omit [Fintype V] [DecidableEq V] [Fintype I] in
+private theorem blocks_levels (L : I → List V) (hL : ∀ i, 2 ≤ (L i).length)
+    (i : I) :
     ∃ e : Fin (p L i + 1) ≃ ↥(blocks L i),
       ∀ j, ∀ a ∈ (e j).val, height L a = (j.val : ℝ) / p L i := by
   have hLi := hL i
   have hlen : p L i + 1 = (L i).length := by unfold p; omega
-  let f : Fin (L i).length → ↥(blocks L i) := fun j =>
+  let f : Fin (L i).length → ↥(blocks L i) := fun j ↦
     ⟨{⟨i, j⟩}, mem_image.mpr ⟨j, mem_univ _, rfl⟩⟩
   have hinj : Function.Injective f := by
     intro a b hab
     have h : (⟨i, a⟩ : RailCity L) = ⟨i, b⟩ :=
       Finset.singleton_injective (congrArg Subtype.val hab)
-    exact Fin.ext (congrArg (fun u : RailCity L => u.2.val) h)
+    exact Fin.ext (congrArg (fun u : RailCity L ↦ u.2.val) h)
   have hsurj : Function.Surjective f := by
     intro A
     obtain ⟨j, _, hj⟩ := mem_image.mp A.property
@@ -136,15 +135,16 @@ private theorem blocks_levels (L : Fin 3 → List V) (hL : ∀ i, 2 ≤ (L i).le
   refine ⟨e, ?_⟩
   intro j a ha
   have ha' : a = (⟨i, finCongr hlen j⟩ : RailCity L) := by
-    exact mem_singleton.mp (show a ∈ ({⟨i, finCongr hlen j⟩} : Finset (RailCity L)) from ha)
+    exact mem_singleton.mp
+      (show a ∈ ({⟨i, finCongr hlen j⟩} : Finset (RailCity L)) from ha)
   subst a
   simp [height]
 
 omit [Fintype V] [DecidableEq V] in
-private theorem configuration (L : Fin 3 → List V) (hL : ∀ i, 2 ≤ (L i).length) :
+private theorem configuration (L : I → List V) (hL : ∀ i, 2 ≤ (L i).length) :
     PathConfiguration (blocks L) (p L) (height L) := by
   refine
-    { positive := fun i => by have hi := hL i; unfold p; omega
+    { positive := fun i ↦ by have hi := hL i; unfold p; omega
       pieces := blocks_separated L
       nonempty := blocks_nonempty L
       columns := ?_
@@ -157,28 +157,60 @@ private theorem configuration (L : Fin 3 → List V) (hL : ∀ i, 2 ≤ (L i).le
   · intro u hout
     exact (hout u.1 (by rw [covered_blocks]; simp)).elim
 
-private def sourceCost (L : Fin 3 → List V) (u v : RailCity L) : ℝ :=
+private def sourceCost (L : I → List V) (u v : RailCity L) : ℝ :=
   |height L u - height L v| +
     if u.1 = v.1 then 0 else 1 / (p L u.1 : ℝ) + 1 / (p L v.1 : ℝ)
 
 omit [Fintype V] [DecidableEq V] in
-private theorem sourceCost_eq (L : Fin 3 → List V) :
-    sourceCost L = pathPrice (blocks L) (fun i => 1 / (p L i : ℝ)) (height L) := by
+private theorem sourceCost_eq (L : I → List V) :
+    sourceCost L = pathPrice (blocks L) (fun i ↦ 1 / (p L i : ℝ)) (height L) := by
   funext u v
   unfold sourceCost pathPrice
   simp only [covered_blocks, mem_filter, mem_univ, true_and, delta]
   rcases u with ⟨i, u⟩
   rcases v with ⟨j, v⟩
   dsimp only
-  fin_cases i <;> fin_cases j <;> simp [Fin.sum_univ_succ] <;> ring
+  by_cases hij : i = j
+  · subst j
+    simp
+  · rw [if_neg hij]
+    congr 1
+    have hterm (x : I) :
+        1 / (p L x : ℝ) *
+            (if decide (i = x) ≠ decide (j = x) then 1 else 0) =
+          (if x = i then 1 / (p L i : ℝ) else 0) +
+          (if x = j then 1 / (p L j : ℝ) else 0) := by
+      by_cases hix : i = x
+      · by_cases hjx : j = x
+        · exact (hij (hix.trans hjx.symm)).elim
+        · rw [decide_eq_true hix, decide_eq_false hjx,
+            if_pos hix.symm, if_neg (Ne.symm hjx)]
+          norm_num
+          exact congrArg (p L) hix.symm
+      · by_cases hjx : j = x
+        · rw [decide_eq_false hix, decide_eq_true hjx,
+            if_neg (Ne.symm hix), if_pos hjx.symm]
+          norm_num
+          exact congrArg (p L) hjx.symm
+        · rw [decide_eq_false hix, decide_eq_false hjx,
+            if_neg (Ne.symm hix), if_neg (Ne.symm hjx)]
+          norm_num
+    rw [show (∑ x, 1 / (p L x : ℝ) *
+          (if decide (i = x) ≠ decide (j = x) then 1 else 0)) =
+        ∑ x, ((if x = i then 1 / (p L i : ℝ) else 0) +
+          if x = j then 1 / (p L j : ℝ) else 0) by
+      apply sum_congr rfl
+      intro x _
+      exact hterm x]
+    rw [sum_add_distrib, Fintype.sum_ite_eq', Fintype.sum_ite_eq']
 
-omit [Fintype V] [DecidableEq V] in
-private theorem source_metric (L : Fin 3 → List V) (hL : ∀ i, 2 ≤ (L i).length) :
+omit [Fintype V] [DecidableEq V] [Fintype I] in
+private theorem source_metric (L : I → List V) (hL : ∀ i, 2 ≤ (L i).length) :
     (∀ a, sourceCost L a a = 0) ∧
     (∀ a b, a ≠ b → 0 < sourceCost L a b) ∧
     (∀ a b, sourceCost L a b = sourceCost L b a) ∧
     ∀ a b d, sourceCost L a d ≤ sourceCost L a b + sourceCost L b d := by
-  have hp (i : Fin 3) : 0 < (p L i : ℝ) := by
+  have hp (i : I) : 0 < (p L i : ℝ) := by
     have hi := hL i
     have hn : 0 < p L i := by unfold p; omega
     exact_mod_cast hn
@@ -215,13 +247,7 @@ private theorem source_metric (L : Fin 3 → List V) (hL : ∀ i, 2 ≤ (L i).le
     · simp [h, Ne.symm h, add_comm]
   · intro a b d
     have habs := abs_sub_le (height L a) (height L b) (height L d)
-    have hn (i : Fin 3) : 0 ≤ 1 / (p L i : ℝ) := le_of_lt (one_div_pos.mpr (hp i))
-    have hna := hn a.1
-    have hnb := hn b.1
-    have hnd := hn d.1
-    have hpa : 0 < 1 / (p L a.1 : ℝ) := one_div_pos.mpr (hp a.1)
-    have hpb : 0 < 1 / (p L b.1 : ℝ) := one_div_pos.mpr (hp b.1)
-    have hpd : 0 < 1 / (p L d.1 : ℝ) := one_div_pos.mpr (hp d.1)
+    have hn (i : I) : 0 ≤ 1 / (p L i : ℝ) := le_of_lt (one_div_pos.mpr (hp i))
     have hnon (u v : RailCity L) :
         0 ≤ if u.1 = v.1 then 0
           else 1 / (p L u.1 : ℝ) + 1 / (p L v.1 : ℝ) := by
@@ -234,7 +260,7 @@ private theorem source_metric (L : Fin 3 → List V) (hL : ∀ i, 2 ≤ (L i).le
       · rw [if_pos had]
         exact add_nonneg (hnon a b) (hnon b d)
       by_cases hab : a.1 = b.1
-      · have hbd : b.1 ≠ d.1 := fun h => had (hab.trans h)
+      · have hbd : b.1 ≠ d.1 := fun h ↦ had (hab.trans h)
         rw [if_neg had, if_pos hab, zero_add, if_neg hbd]
         simp only [hab]
         exact le_rfl
@@ -243,6 +269,9 @@ private theorem source_metric (L : Fin 3 → List V) (hL : ∀ i, 2 ≤ (L i).le
         simp only [hbd]
         exact le_rfl
       rw [if_neg had, if_neg hab, if_neg hbd]
+      have hna := hn a.1
+      have hnb := hn b.1
+      have hnd := hn d.1
       linarith
     unfold sourceCost
     linarith
@@ -263,21 +292,21 @@ omit [Fintype V] [DecidableEq V] in
 private theorem pathCost_comap {W : Type} (e : W ≃ V) (d : W → W → ℝ)
     (r : V) (l : List V) (z : V) :
     pathCost d (e.symm r) (l.map e.symm) (e.symm z) =
-      pathCost (fun a b => d (e.symm a) (e.symm b)) r l z := by
+      pathCost (fun a b ↦ d (e.symm a) (e.symm b)) r l z := by
   induction l generalizing r with
   | nil => rfl
   | cons a l ih => simp only [List.map_cons, pathCost, ih]
 
 /-- Pay one step at each vertex. -/
-private def price (L : Fin 3 → List V) (u : RailCity L) : ℝ :=
+private def price (L : I → List V) (u : RailCity L) : ℝ :=
   1 / (p L u.1 : ℝ)
 
-/-- Each consecutive edge gets one refund, in the direction of its predecessor. -/
-private def refund (L : Fin 3 → List V) (u v : RailCity L) : ℝ :=
+/-- Count the refund on each edge in the direction of its predecessor. -/
+private def refund (L : I → List V) (u v : RailCity L) : ℝ :=
   if u.1 = v.1 ∧ u.2.val = v.2.val + 1 then price L u else 0
 
 omit [Fintype V] [DecidableEq V] in
-private theorem refund_row (L : Fin 3 → List V) (i : Fin 3) (u : Fin (L i).length) :
+private theorem refund_row (L : I → List V) (i : I) (u : Fin (L i).length) :
     ∑ v, refund L ⟨i, u⟩ v =
       price L ⟨i, u⟩ - if u.val = 0 then price L ⟨i, u⟩ else 0 := by
   by_cases h : u.val = 0
@@ -295,7 +324,7 @@ private theorem refund_row (L : Fin 3 → List V) (i : Fin 3) (u : Fin (L i).len
   simp only [refund, hw, Fintype.sum_ite_eq', h, if_false, sub_zero]
 
 omit [Fintype V] [DecidableEq V] in
-private theorem price_total (L : Fin 3 → List V) (hL : ∀ i, 2 ≤ (L i).length) :
+private theorem price_total (L : I → List V) (hL : ∀ i, 2 ≤ (L i).length) :
     2 * (∑ u, price L u) - (∑ u, ∑ v, refund L u v) = pathBase (p L) := by
   rw [Fintype.sum_sigma, Fintype.sum_sigma (fun u ↦ ∑ v, refund L u v), mul_sum,
     ← sum_sub_distrib]
@@ -327,10 +356,11 @@ private theorem ordered_price (a b : ℕ) (hab : a < b)
     nlinarith [mul_le_mul_of_nonneg_right h1 hz]
   · rw [if_neg he, add_zero]
     have hk : (a : ℝ) + 2 ≤ b := by exact_mod_cast (show a + 2 ≤ b by omega)
-    exact mul_le_mul_of_nonneg_right (by nlinarith [mul_le_mul_of_nonneg_right hk hr]) hz
+    exact mul_le_mul_of_nonneg_right
+      (by nlinarith [mul_le_mul_of_nonneg_right hk hr]) hz
 
-omit [Fintype V] [DecidableEq V] in
-private theorem price_step (L : Fin 3 → List V) (u v : RailCity L)
+omit [Fintype V] [DecidableEq V] [Fintype I] in
+private theorem price_step (L : I → List V) (u v : RailCity L)
     (huv : u ≠ v) (z : ℝ) (hz : 0 ≤ z) (hz' : z ≤ 1) :
     (price L u + price L v) * z ≤
       sourceCost L u v * z + refund L u v + refund L v u := by
@@ -343,14 +373,14 @@ private theorem price_step (L : Fin 3 → List V) (u v : RailCity L)
     simp only [sourceCost, height, refund, price, if_pos, true_and, add_zero]
     have hmul (n : ℕ) : (n : ℝ) / p L i = n * (1 / (p L i : ℝ)) := by ring
     rw [hmul, hmul]
-    rcases lt_or_gt_of_ne hab with hlt|hlt
+    rcases lt_or_gt_of_ne hab with hlt | hlt
     · exact ordered_price a b hlt _ _ hp hz hz'
     · rw [abs_sub_comm, add_right_comm]
       exact ordered_price b a hlt _ _ hp hz hz'
   · simp only [sourceCost, refund, h, Ne.symm h, false_and, if_false, add_zero, price]
     exact mul_le_mul_of_nonneg_right (le_add_of_nonneg_left (abs_nonneg _)) hz
 
-private theorem source_lower (L : Fin 3 → List V) (hL : ∀ i, 2 ≤ (L i).length)
+private theorem source_lower (L : I → List V) (hL : ∀ i, 2 ≤ (L i).length)
     (e : RailCity L ≃ V) (hn : 3 ≤ Fintype.card V)
     (x : V → V → ℝ) (hx : SubtourFeasible x) :
     pathBase (p L) ≤ objective (fun a b ↦ sourceCost L (e.symm a) (e.symm b)) x := by
@@ -379,10 +409,13 @@ private theorem source_lower (L : Fin 3 → List V) (hL : ∀ i, 2 ≤ (L i).len
   unfold objective at hp ⊢
   linarith only [hp, hs]
 
-/-- Three disjoint rails give a positive metric with the path lower bound. -/
-theorem exists_metric (L : Fin 3 → List V) (hn : 3 ≤ Fintype.card V)
-    (hall : (L 0 ++ L 1 ++ L 2).Nodup)
-    (hcover : ∀ v, v ∈ L 0 ++ L 1 ++ L 2)
+/-- Disjoint rails indexed by an odd finite type give a positive metric with
+the path lower bound. -/
+theorem exists_metric (L : I → List V) (hn : 3 ≤ Fintype.card V)
+    (hodd : Odd (Fintype.card I)) (hI : 3 ≤ Fintype.card I)
+    (hall : ∀ i, (L i).Nodup)
+    (hdisj : ∀ i j, i ≠ j → (L i).Disjoint (L j))
+    (hcover : ∀ v, ∃ i, v ∈ L i)
     (hL : ∀ i, 2 ≤ (L i).length) :
     ∃ c : V → V → ℝ,
       (∀ a, c a a = 0) ∧
@@ -403,22 +436,25 @@ theorem exists_metric (L : Fin 3 → List V) (hn : 3 ≤ Fintype.card V)
         c ((L i).get ⟨(L i).length - 1, by have := hL i; omega⟩)
             ((L j).get ⟨(L j).length - 1, by have := hL j; omega⟩) =
           1 / (p L i : ℝ) + 1 / (p L j : ℝ) := by
-  let e := railEquiv L hall hcover
-  let c : V → V → ℝ := fun a b => sourceCost L (e.symm a) (e.symm b)
+  let e := railEquiv L hall hdisj hcover
+  let c : V → V → ℝ := fun a b ↦ sourceCost L (e.symm a) (e.symm b)
   refine ⟨c, ?_, ?_, ?_, ?_, source_lower L hL e hn, ?_, ?_, ?_, ?_⟩
-  · exact fun a => (source_metric L hL).1 (e.symm a)
+  · exact fun a ↦ (source_metric L hL).1 (e.symm a)
   · intro a b hab
-    exact (source_metric L hL).2.1 _ _ (fun h => hab (e.symm.injective h))
-  · exact fun a b => (source_metric L hL).2.2.1 (e.symm a) (e.symm b)
-  · exact fun a b d => (source_metric L hL).2.2.2 (e.symm a) (e.symm b) (e.symm d)
+    exact (source_metric L hL).2.1 _ _ (fun h ↦ hab (e.symm.injective h))
+  · exact fun a b ↦ (source_metric L hL).2.2.1 (e.symm a) (e.symm b)
+  · exact fun a b d ↦ (source_metric L hL).2.2.2 (e.symm a) (e.symm b) (e.symm d)
   · intro r l ht
+    letI : Nontrivial I := Fintype.one_lt_card_iff_nontrivial.mp (by omega)
+    let i₀ : I := Classical.choice inferInstance
     haveI : Nontrivial (RailCity L) := Fintype.one_lt_card_iff_nontrivial.mp (by
       rw [Fintype.card_sigma]
-      have h0 := hL 0
+      have hi := hL i₀
       simp only [Fintype.card_fin]
-      exact lt_of_lt_of_le (by omega) (Finset.single_le_sum (fun _ _ => Nat.zero_le _) (mem_univ 0)))
+      exact lt_of_lt_of_le (by omega)
+        (Finset.single_le_sum (fun _ _ ↦ Nat.zero_le _) (mem_univ i₀)))
     have ht' : IsTour (e.symm r) (l.map e.symm) := isTour_comap e ht
-    have hb := (configuration L hL).valid_tour (by decide) ht'
+    have hb := (configuration L hL).valid_tour hodd ht'
     rw [← sourceCost_eq L] at hb
     exact hb.trans_eq (pathCost_comap e (sourceCost L) r l r)
   · intro i j hj

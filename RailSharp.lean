@@ -5,10 +5,10 @@ import FactorOptimum
 import ShortcutCost
 
 /-!
-# Sharpness of the three-rail mixture
+# The lower metric for odd rails and sharpness for three rails
 
-The rail metric gives the base point value `pathBase (p L)`. The tour optimum
-exceeds this value by one. Thus no smaller shortcut factor can enter the tour hull.
+The rail metric gives the base point value `pathBase (p L)`. Each tour costs
+one or more units above this value. The three-rail construction attains the bound. Thus no smaller shortcut factor can enter the tour hull.
 -/
 
 namespace RailMixture
@@ -34,14 +34,14 @@ private theorem line_of_constant_chain (c : V → V → ℝ) (w : ℝ) :
       ring
 
 omit [Fintype V] [DecidableEq V] in
-private theorem pathBase_pos (L : Fin 3 → List V)
+theorem pathBase_pos {I : Type} [Fintype I] [Nonempty I] (L : I → List V)
     (hL : ∀ i, 2 ≤ (L i).length) : 0 < pathBase (p L) := by
   unfold pathBase
   apply sum_pos
   · intro i _
     have hp : 0 < p L i := by unfold p; have := hL i; omega
     positivity
-  · exact ⟨0, mem_univ 0⟩
+  · exact univ_nonempty
 
 omit [Fintype V] [DecidableEq V] in
 private theorem headD_eq_get_zero (r : V) (K : List V) (hK : 0 < K.length) :
@@ -58,8 +58,9 @@ private theorem getLastD_eq_get_last (r : V) (K : List V) (hK : 0 < K.length) :
   simp only [Option.getD_some, List.getLast_eq_getElem, List.get_eq_getElem]
 
 omit [Fintype V] [DecidableEq V] in
-private theorem metric_rail_value
-    (r : V) (L : Fin 3 → List V) (hL : ∀ i, 2 ≤ (L i).length)
+private theorem metric_rail_value {I : Type} [Fintype I]
+    (r : V) (L : I → List V) (hL : ∀ i, 2 ≤ (L i).length)
+    (A B : Equiv.Perm I) (hA : ∀ i, A i ≠ i) (hB : ∀ i, B i ≠ i)
     (c : V → V → ℝ)
     (hedge : ∀ i j (hj : j + 1 < (L i).length),
       c ((L i).get ⟨j, Nat.lt_of_succ_lt hj⟩) ((L i).get ⟨j + 1, hj⟩) =
@@ -72,43 +73,51 @@ private theorem metric_rail_value
       c ((L i).get ⟨(L i).length - 1, by have := hL i; omega⟩)
           ((L j).get ⟨(L j).length - 1, by have := hL j; omega⟩) =
         1 / (p L i : ℝ) + 1 / (p L j : ℝ)) :
-    railValue r c L = pathBase (p L) := by
-  have hp (i : Fin 3) : 0 < p L i := by unfold p; have := hL i; omega
-  have hchain (i : Fin 3) :
+    cycleValue r c L A B = pathBase (p L) := by
+  have hp (i : I) : 0 < p L i := by unfold p; have := hL i; omega
+  have hchain (i : I) :
       (L i).Chain' (fun a b ↦ c a b = 1 / (p L i : ℝ)) := by
     rw [List.chain'_iff_get]
     intro j hj
     exact hedge i j (by omega)
-  have hline (i : Fin 3) : line c (L i) = 1 := by
+  have hline (i : I) : line c (L i) = 1 := by
     rw [line_of_constant_chain c _ (L i) (hchain i)]
     change ((p L i : ℕ) : ℝ) * (1 / (p L i : ℝ)) = 1
     have hpR : (p L i : ℝ) ≠ 0 := by exact_mod_cast (hp i).ne'
     field_simp [hpR]
-  have hH (i : Fin 3) : H r L i =
+  have hH (i : I) : H r L i =
       (L i).get ⟨0, by have := hL i; omega⟩ := by
     unfold H
     exact headD_eq_get_zero r (L i) (by have := hL i; omega)
-  have hD (i : Fin 3) : D r L i =
+  have hD (i : I) : D r L i =
       (L i).get ⟨(L i).length - 1, by have := hL i; omega⟩ := by
     unfold D
     exact getLastD_eq_get_last r (L i) (by have := hL i; omega)
-  unfold railValue pathBase
-  rw [Fin.sum_univ_three, hline 0, hline 1, hline 2]
-  rw [hH 0, hH 1, hH 2, hD 0, hD 1, hD 2]
-  rw [hhead 0 1 (by decide), hhead 0 2 (by decide), hhead 1 2 (by decide)]
-  rw [hlast 0 1 (by decide), hlast 0 2 (by decide), hlast 1 2 (by decide)]
-  rw [Fin.sum_univ_three]
+  have htop (i : I) : c (H r L i) (H r L (A i)) =
+      1 / (p L i : ℝ) + 1 / (p L (A i) : ℝ) := by
+    rw [hH i, hH (A i)]
+    exact hhead i _ (hA i).symm
+  have hbottom (i : I) : c (D r L i) (D r L (B i)) =
+      1 / (p L i : ℝ) + 1 / (p L (B i) : ℝ) := by
+    rw [hD i, hD (B i)]
+    exact hlast i _ (hB i).symm
+  have hfrac (i : I) : 2 / (p L i : ℝ) = 2 * (1 / (p L i : ℝ)) := by ring
+  unfold cycleValue pathBase
+  simp only [hline, htop, hbottom, hfrac, sum_add_distrib, ← mul_sum]
+  rw [Equiv.sum_comp A (fun i => 1 / (p L i : ℝ)),
+    Equiv.sum_comp B (fun i => 1 / (p L i : ℝ))]
   ring
 
-/-- The rail metric has the base value and a one-unit tour gap. -/
-theorem exists_sharp_metric
-    (r : V) (L : Fin 3 → List V)
-    (hall : (L 0 ++ L 1 ++ L 2).Nodup)
-    (hcover : ∀ v : V, v ∈ L 0 ++ L 1 ++ L 2)
+/-- An odd number of unit paths gives a lower bound for all choices of cap cycles. -/
+theorem exists_sharp_metric {I : Type} [Fintype I] [DecidableEq I]
+    (r : V) (L : I → List V) (hodd : Odd (Fintype.card I)) (hI : 3 ≤ Fintype.card I)
+    (hall : ∀ i, (L i).Nodup) (hdisj : ∀ i j, i ≠ j → (L i).Disjoint (L j))
+    (hcover : ∀ v : V, ∃ i, v ∈ L i)
     (hL : ∀ i, 2 ≤ (L i).length)
+    (A B : Equiv.Perm I) (hA : ∀ i, A i ≠ i) (hB : ∀ i, B i ≠ i)
     {x : V → V → ℝ} (hx : SubtourFeasible x)
     (hvalue : ∀ c : V → V → ℝ, (∀ a b, c a b = c b a) →
-      objective c x = railValue r c L) :
+      objective c x = cycleValue r c L A B) :
     ∃ c : V → V → ℝ,
       (∀ a, c a a = 0) ∧
       (∀ a b, a ≠ b → 0 < c a b) ∧
@@ -117,10 +126,10 @@ theorem exists_sharp_metric
       IsLPOptimum c x ∧ objective c x = pathBase (p L) ∧
       ∀ {a : V} {l : List V}, IsTour a l →
         pathBase (p L) + 1 ≤ pathCost c a l a := by
-  have hn : 3 ≤ Fintype.card V := (six_le_card L hall hcover hL).trans' (by decide)
+  have hn : 3 ≤ Fintype.card V := (card_ge_rails L hall hdisj hcover hL).trans' (by omega)
   obtain ⟨c, hzero, hpos, hsymm, htri, hlp, htour, hedge, hhead, hlast⟩ :=
-    exists_metric L hn hall hcover hL
-  have hb := (hvalue c hsymm).trans (metric_rail_value r L hL c hedge hhead hlast)
+    exists_metric L hn hodd hI hall hdisj hcover hL
+  have hb := (hvalue c hsymm).trans (metric_rail_value r L hL A B hA hB c hedge hhead hlast)
   refine ⟨c, hzero, hpos, hsymm, htri, ⟨hx, fun z hz ↦ hb.trans_le (hlp z hz)⟩, hb, ?_⟩
   intro a l ht
   linarith [htour ht]
@@ -152,8 +161,8 @@ private theorem hull_cost_lower
   exact hlower.trans hzy
 
 /-- No smaller coefficient gives a mixture in the tour hull. -/
-theorem smaller_factor_not_tour_hull
-    (r : V) (L : Fin 3 → List V) (hL : ∀ i, 2 ≤ (L i).length)
+theorem smaller_factor_not_tour_hull {I : Type} [Fintype I] [Nonempty I]
+    (r : V) (L : I → List V) (hL : ∀ i, 2 ≤ (L i).length)
     {x : V → V → ℝ}
     {T : V → V → V → ℝ} (hT : Paired x T)
     (c : V → V → ℝ) (hc : ∀ a b, c a b = c b a)
@@ -208,7 +217,10 @@ theorem exists_sharp_rail
         mix x T t ∉ convexHull ℝ (points r) := by
   obtain ⟨x, hx, hvalue⟩ := exists_point r L hall hcover hL
   obtain ⟨c, hzero, hpos, hsymm, htri, hlp, hbase, htour⟩ :=
-    exists_sharp_metric r L hall hcover hL hx hvalue
+    exists_sharp_metric r L (by decide) (by decide) (three_rail_nodup hall)
+      (fun _ _ hij => three_rails_disjoint hall hij) (three_cover hcover) hL
+      (Equiv.addRight 1) (Equiv.addRight 1) (by decide) (by decide) hx
+      (fun d hd => (hvalue d hd).trans (triangle_value r d hd L).symm)
   obtain ⟨T, hT, hbalanced, hmix⟩ :=
     exists_balanced_mix r L hall hcover hL hx hvalue
   have hp := pathBase_pos L hL

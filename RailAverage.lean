@@ -1,4 +1,4 @@
-import ZigzagConnector
+import RailJump
 import RailTour
 import RailLower
 
@@ -16,37 +16,6 @@ open scoped BigOperators
 noncomputable section
 
 variable {V : Type} [Fintype V] [DecidableEq V]
-
-/-- The first city after the head of a rail. -/
-def N (r : V) (L : Fin 3 → List V) (i : Fin 3) : V :=
-  ((L i).drop 1).headD r
-
-/-- The first city before the last city of a rail. -/
-def P (r : V) (L : Fin 3 → List V) (i : Fin 3) : V :=
-  ((L i).reverse.drop 1).headD r
-
-/-- The base cost uses the three rails and the two endpoint triangles. -/
-def averageBase (r : V) (c : V → V → ℝ) (L : Fin 3 → List V) : ℝ :=
-  (∑ i, line c (L i)) +
-    (c ((L 0).headD r) ((L 1).headD r) +
-      c ((L 0).headD r) ((L 2).headD r) +
-      c ((L 1).headD r) ((L 2).headD r) +
-      c ((L 0).getLast?.getD r) ((L 1).getLast?.getD r) +
-      c ((L 0).getLast?.getD r) ((L 2).getLast?.getD r) +
-      c ((L 1).getLast?.getD r) ((L 2).getLast?.getD r)) / 2
-
-/-- The jump cost uses skipped rail edges and all directed adjacent-end pairs. -/
-def averageJump (r : V) (c : V → V → ℝ) (L : Fin 3 → List V) : ℝ :=
-  (∑ i, skip c (L i)) +
-    (c (N r L 0) ((L 1).headD r) + c (N r L 0) ((L 2).headD r) +
-      c (N r L 1) ((L 0).headD r) + c (N r L 1) ((L 2).headD r) +
-      c (N r L 2) ((L 0).headD r) + c (N r L 2) ((L 1).headD r) +
-      c (P r L 0) ((L 1).getLast?.getD r) +
-      c (P r L 0) ((L 2).getLast?.getD r) +
-      c (P r L 1) ((L 0).getLast?.getD r) +
-      c (P r L 1) ((L 2).getLast?.getD r) +
-      c (P r L 2) ((L 0).getLast?.getD r) +
-      c (P r L 2) ((L 1).getLast?.getD r)) / 2
 
 private def railBound (r : V) (c : V → V → ℝ)
     (I J K : List V) : ℝ :=
@@ -86,8 +55,8 @@ theorem rail_average (c : V → V → ℝ) (hc : ∀ a b, c a b = c b a)
     (L : Fin 3 → List V) (hL : ∀ i, 2 ≤ (L i).length)
     (hn : (L 0 ++ L 1 ++ L 2).Nodup)
     (hcover : ∀ v : V, v ∈ L 0 ++ L 1 ++ L 2) :
-    m ≤ (1 - 1 / pathBase (p L)) * averageBase r c L +
-      (1 / pathBase (p L)) * averageJump r c L := by
+    m ≤ (1 - 1 / pathBase (p L)) * railValue r c L +
+      (1 / pathBase (p L)) * cycleJump r c L (Equiv.addRight 1) (Equiv.addRight 1) := by
   have hperm₁ : (L 1 ++ L 2 ++ L 0).Perm (L 0 ++ L 1 ++ L 2) := by
     simpa only [List.append_assoc] using
       (List.perm_append_comm : ((L 1 ++ L 2) ++ L 0).Perm (L 0 ++ (L 1 ++ L 2)))
@@ -159,9 +128,9 @@ theorem rail_average (c : V → V → ℝ) (hc : ∀ a b, c a b = c b a)
         s / (p L 1 : ℝ) * railBound r c (L 1) (L 2) (L 0) +
         s / (p L 2 : ℝ) * railBound r c (L 2) (L 0) (L 1) := by
       linarith
-    _ = (1 - 1 / pathBase (p L)) * averageBase r c L +
-        (1 / pathBase (p L)) * averageJump r c L := by
-      change _ = (1 - s) * averageBase r c L + s * averageJump r c L
+    _ = (1 - 1 / pathBase (p L)) * railValue r c L +
+        (1 / pathBase (p L)) * cycleJump r c L (Equiv.addRight 1) (Equiv.addRight 1) := by
+      change _ = (1 - s) * railValue r c L + s * cycleJump r c L (Equiv.addRight 1) (Equiv.addRight 1)
       let u : Fin 3 → ℝ := fun i ↦ s / (p L i : ℝ)
       have hu (i : Fin 3) : u i * (p L i : ℝ) = s := by
         unfold u
@@ -175,18 +144,21 @@ theorem rail_average (c : V → V → ℝ) (hc : ∀ a b, c a b = c b a)
       change u 0 * railBound r c (L 0) (L 1) (L 2) +
           u 1 * railBound r c (L 1) (L 2) (L 0) +
           u 2 * railBound r c (L 2) (L 0) (L 1) = _
-      unfold railBound averageBase averageJump
+      unfold railBound railValue cycleJump
       rw [hlen 0, hlen 1, hlen 2, hstep 0, hstep 1, hstep 2]
-      simp only [hc]
-      unfold N P
-      rw [Fin.sum_univ_three, Fin.sum_univ_three]
+      have a₀ : Equiv.addRight (1 : Fin 3) 0 = 1 := by decide
+      have a₁ : Equiv.addRight (1 : Fin 3) 1 = 2 := by decide
+      have a₂ : Equiv.addRight (1 : Fin 3) 2 = 0 := by decide
+      have b₀ : (Equiv.addRight (1 : Fin 3)).symm 0 = 2 := by decide
+      have b₁ : (Equiv.addRight (1 : Fin 3)).symm 1 = 0 := by decide
+      have b₂ : (Equiv.addRight (1 : Fin 3)).symm 2 = 1 := by decide
+      simp only [Fin.sum_univ_three, a₀, a₁, a₂, b₀, b₁, b₂, H, D, N, P, hc]
       ring_nf
       have absorb (i : Fin 3) (a : ℝ) : a * u i * (p L i : ℝ) = a * s := by
         rw [mul_assoc, hu i]
       simp only [absorb 0, absorb 1, absorb 2, hu 0, hu 1, hu 2]
       have hu₂ : u 2 = (1 - 3 * s) / 2 - u 0 - u 1 := by linarith
       rw [hu₂]
-      simp only [hc]
       ring
 
 #print axioms rail_average
