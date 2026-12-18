@@ -384,7 +384,7 @@ It puts no restriction on the entries of the original Held–Karp point or on th
 
 A [reduced obstruction](ReducedObstruction.lean) to a denominator-`k` cut has at most `18(k − 1) − 1` vertices.
 It has three or more distinct internal splits.
-Their total multiplicity `m` satisfies `2k − g ≤ m < 3g`, with `4 ≤ g < k` and `4g > 3k`.
+Their total multiplicity `m` satisfies `2k − g ≤ m ≤ 3g − 2`, with `4 ≤ g < k` and `4g ≥ 3k + 3`.
 Multiplication of all split counts and the denominator by the same positive integer also multiplies `g` by that integer.
 The ratio `g/k` stays constant.
 
@@ -586,7 +586,44 @@ Thus the new target is `2 + 2 Σ p(i)` or more.
 
 This [smaller violation](DenominatorDescent.lean) contradicts the choice of `k`.
 Thus `k ≤ u = m + g − 2k`.
-Since `g ≤ k − 1` and `m < 3g`, the possible interval is **`2k + 1 ≤ m ≤ 3k − 4`**.
+Since `g ≤ k − 1` and `m ≤ 3g − 2`, the possible interval is **`2k + 1 ≤ m ≤ 3k − 5`**.
+
+### Two terminal directions at a branch
+
+For a reduced violation, put `Z = E + S` and `ρ = Σ ((−q(i)) mod k)`.
+Let `X` count the labels with nonzero residue. Let `t` count the terminal shores.
+Each terminal shore has split distance zero between each pair of its labels.
+
+Suppose that `m ≥ 3g − 2`. The [triangle budget](TriangleBudget.lean) gives `Z < 2`.
+The [terminal and residue bounds](UpperResidues.lean) force
+
+```text
+ρ + 3k = m + g,   3 ≤ X ≤ ρ < k,   Σ ceil(q(i)/k) = M − 3.
+```
+
+Thus the separator for prices of sum `M − 2` cannot apply to these cases.
+At `m = 3g − 2`, the bound `ρ ≥ 3` gives `4g ≥ 3k + 5`.
+
+Suppose now that `m = 3g − 1`. Then `Z < 1`.
+The [median bound](NodeBudget.lean) gives `X ≤ Z + 2(t − 2)`, so `t ≥ 4`.
+Every label on a terminal shore has residue zero.
+The [joint charge](NeutralTerminals.lean) gives `3ρ + 2kt ≤ 4m + (k + 1)Z`.
+For `t ≥ 5` the left side is at least `4m + k + 1`. Thus `t = 4`.
+
+Group labels of split distance zero into cells. Count the directions at each cell.
+A cell of degree at most two has only zero residues.
+A [short positive step](NeutralStep.lean) from a terminal shore to such a cell would cost at least one unit.
+The multiplicity bound makes [each terminal step](ShortDirection.lean) shorter than `k`.
+Thus each [nonterminal direction](TipDirections.lean) contains at least two terminal shores.
+Each branch of degree `d ≥ 3` must have at least two terminal directions.
+
+If the branch has `w` labels of nonzero residue, [these directions](ActiveTips.lean) give `3w + 4 ≤ 2d + 3Z`.
+Since `Z < 1`, the integer `w` is at most `d − 2`.
+The [sum over branches](ShortBranches.lean) gives `X ≤ t − 2 = 2`, a contradiction.
+
+This proves **`m + 2 ≤ 3g`** for all reduced violations.
+If `m + 3 ≤ 3g`, the inequality `18k < 5m + 9g` gives `4g ≥ 3k + 3`.
+The equality case above gives the stronger bound `4g ≥ 3k + 5` when `m + 2 = 3g`.
 
 ### A separator bound and a fractional Hamiltonian cycle
 
@@ -697,7 +734,8 @@ Their joint bound gives `3ρ + 36 ≤ 4m + 7(E + S) < 66`. The left side is 72 o
 ### Denominator seven
 
 [All cuts of denominator seven hold](Sevenths.lean).
-Descent gives `g = 6` and `15 ≤ m ≤ 17`.
+The gap and descent bounds give `g = 6` and `15 ≤ m ≤ 16`.
+At `m = 16`, the equality case requires `4g ≥ 3k + 5`, but `24 < 26`. Thus `m = 15`.
 Write `H = Σ (q(i) mod 7)`, `ρ = Σ ((−q(i)) mod 7)`, and let `X` count the nonzero residues.
 Then `H + ρ = 7X`, `H ≤ 6X`, and `m + H > 35`, so `X ≥ 4`.
 The gap gives `ρ ≡ m + 6` modulo seven.
@@ -720,17 +758,13 @@ At each denominator, the argument excludes `ρ = k` when `m + g = 3k` and three 
 In general, the separator gives `m ≤ 2ρ` when the ceiling prices are valid and sum to `M − 2`.
 Then `ρ = m + g − 2k`. This gives `m ≥ 4k − 2g` and `5g > 4k`.
 
-**The remaining cases.** The minimum value of `ρ` is 14 at `m = 15`, 8 at `m = 16` and 9 at `m = 17`.
+**The remaining case.** The minimum value of `ρ` is 14.
 Suppose there are [four terminal shores](FourTerminals.lean).
 For `m = 15`, the budget gives `E + S < 3`. Thus three shores are neutral.
 Their charge gives `3ρ + 42 ≤ 4m + 8(E + S) < 84`, which contradicts `ρ ≥ 14`.
 
-For `m ≥ 16`, all four shores are neutral.
-Their charge gives `3ρ + 56 ≤ 4m + 8(E + S) < 144 − 4m ≤ 80`, which contradicts `ρ ≥ 8`.
-
 Thus there are at most three terminal shores. The median bound gives `m + X < 20`.
-For `m = 15` the residue bounds give `X ≥ 5`, and for `m ≥ 16` they give `X ≥ 4`.
-Both contradict the median bound.
+The residue bounds give `X ≥ 5`, which contradicts `m = 15` and `m + X < 20`.
 
 ### A separation between halves and thirds
 
