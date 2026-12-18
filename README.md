@@ -16,6 +16,48 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
 - [Exact decomposition](BoundedDP.lean) gives an optimal tour under the cut hypotheses below.
   The theorem bounds the number of table entries and trials for a binary hierarchy.
 
+## Certificates from a neural network
+
+The input table gives the costs. A proposal gives a cut, an outlier mask and a potential for each vertex.
+[`ModelCut.verify`](CutInput.lean) checks symmetry and compares each clean pair of different vertices with the sum of its potentials.
+The cost must exceed this sum if and only if the vertices are on different sides.
+
+[`ModelCut.preserves`](ModelCut.lean) proves that the filter keeps each optimal tour for all proposals.
+For `m` outliers, it permits at most `2m + 2` crossings. It ignores each rejected proposal.
+If all cities are outliers, the test checks only symmetry.
+
+The costs and potentials use `w` bits. A bias `b` represents a potential as `p − b` and a cost as `c − 2b`.
+The bias cancels in each comparison. The sum uses a carry bit.
+[`ModelCut.circuit_correct`](CutBits.lean) proves that the Boolean formula gives the same result as the test.
+
+For one proposal on `n` cities, `ModelCut.circuit_size` bounds the total count of bit reads, constants and gates.
+
+```text
+n² (15w² + 30w + 22) + 2n + 1
+```
+
+The count includes each use of a bit or gate. Each gate has at most three inputs.
+The count omits the network, the rational tests for hierarchies and edges, and the search for a tour.
+
+[The small network](NeuralCut.lean) uses three ReLU units at each vertex. It uses vertex zero as a reference.
+The loss penalizes small sides, outliers and cost margins below six.
+The test selects the best of 108 weight combinations on two synthetic tables.
+It also uses 22 other tables from the same family.
+
+[The hierarchy test](CutHierarchy.lean) checks the tree and each side with two row minima.
+Each accepted hierarchy gives a bound for all optimal tours. The solver gives one optimal tour.
+[The edge test](CutEdges.lean) permits different exceptions for edges across the cut and edges on the same side.
+
+Use this command for the proofs and tests.
+
+```sh
+lake build NeuralCutTest CutHierarchy CutEdges
+```
+
+[The road experiment](experiments/README.md) uses a separate graph network and 15 test tables.
+Lean accepted 146 of 480 proposed cuts on 12 tables, no potential proposals and two of 1,369 star proposals.
+The cut search with direct fallback took less time in this trial. The trial does not establish a general speed improvement.
+
 ## Cut bounds with dirty vertices
 
 Lean proves `SelectedCutTours.crossing_bound` for symmetric costs. Let `D` contain the `m` dirty vertices. All other vertices are clean.

@@ -60,6 +60,8 @@ roots = [
   "PrismCombPrice", "PrismMarginLimit",
   "PairFlow",
   "CheckedWitness", "Localizing", "SubtourSquares", "PrismTightPrice", "SquareProjection",
+  "ModelCut", "CutBits", "NeuralCut", "NeuralCutTest", "CutHierarchy", "CutEdges",
+  "CutInput", "experiments.RoadCheck", "experiments.First", "RoadProof", "benchmarks.Replay",
   "AutoSolve", "FindDefect", "SquareFaces",
   "PrismTightRank",
   "RootedTriples", "BuildRooted", "RootedClusters", "TreeClusters", "AttachExceptions", "LocalObstructions",

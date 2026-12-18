@@ -787,6 +787,11 @@ import AutoSolve
 import FindDefect
 import SquareFaces
 import CheckedWitness
+import ModelCut
+import CutBits
+import NeuralCut
+import CutHierarchy
+import CutEdges
 import Localizing
 import SubtourSquares
 import PrismTightPrice
