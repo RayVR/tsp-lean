@@ -48,29 +48,31 @@ theorem cyclic_tour [Nonempty I] [Nontrivial V]
       intro g hg _ hb
       simpa using hcut g hg hb) P hp f hf
   obtain ⟨a, l, hl, h⟩ :=
-    complementary_tour r L hcover hL C h4 ∅ ∅ (by simp) D S (by
-      intro P hp
-      simpa using (hs P hp).2)
+    complementary_tour r L hcover hL C h4 ∅ ∅ (by simp) ∅ .start
+      D S (fun P hp => (hs P hp).2) (by
+        intro P hp
+        simpa using hp)
       (1 / 2 + 2 / (k : ℝ)) (by
         intro f g hf hg m x y hx hy h₁ h₂
         have hu := hprice S (hs Sᶜ (by simp)).1 f hf
         have hv := hprice Sᶜ (by simpa using (hs S (by simp)).1) g hg
         linarith only [h₁, h₂, mul_le_mul_of_nonneg_right hu hy,
           mul_le_mul_of_nonneg_right hv hx]) c hc h0 hn ht
-  simp only [sum_empty, add_zero, compl_empty] at h
+  simp at h
   unfold portSum
   exact ⟨a, l, hl, by linarith only [h, hd]⟩
 
-/-- The bound on cuts that respect the triangles includes a total charge of twelve. -/
+/-- The bound on cuts that respect the covered cycles includes a total charge of twelve. -/
 theorem triangle_tour [Nonempty I] [Nontrivial V]
     (r : V) (L : I → List V) (hcover : ∀ v, ∃ i, v ∈ L i)
     (hL : ∀ i, 2 ≤ (L i).length)
     (C : Equiv.Perm (I × Bool)) (hC : ∀ j, j.1 ≠ (C j).1)
     (h4 : ∀ g : I → Bool, PathSubtour.Nonconstant g →
       4 ≤ (univ.filter fun j : I × Bool => g j.1 ≠ g (C j).1).card)
+    (A : Finset (I × Bool)) (hA : CoveredCaps C (trianglePorts C) A)
     (tax : I → ℕ) (hbudget : ∑ i, tax i ≤ 12)
     (hcut : ∀ g : I → Bool, PathSubtour.Nonconstant g →
-      (∀ j ∈ trianglePorts C, g j.1 = g (C j).1) →
+      (∀ j ∈ A, g j.1 = g (C j).1) →
       (∀ b, (univ.filter fun j : I × Bool => g j.1 ≠ g (C j).1).card ≤
         2 * (univ.filter fun i => g i = b).card) →
       12 ≤ (univ.filter fun j : I × Bool => g j.1 ≠ g (C j).1).card +
@@ -79,31 +81,32 @@ theorem triangle_tour [Nonempty I] [Nontrivial V]
     (hn : ∀ i j, 0 ≤ c i j) (ht : ∀ i j k, c i k ≤ c i j + c j k) :
     ∃ a l, IsTour a l ∧ pathCost c a l a ≤
       4 / 3 * ((∑ i, line c (L i)) + portSum r L C c / 2) := by
-  refine partition_tour r L hcover hL C hC h4 ?_ c hc h0 hn ht
+  refine partition_tour r L hcover hL C hC h4 A hA ?_ c hc h0 hn ht
   intro S hs ht' f g hf hg
-  have h := factor_charge C (trianglePorts C) 12 tax hbudget hcut
+  have h := factor_charge C A 12 tax hbudget hcut
   have h₁ := h S ht' f hf
   have h₂ := h Sᶜ (by simpa using hs) g hg
   norm_num at h₁ h₂
   refine ⟨by linarith only [h₁], by linarith only [h₂], ?_⟩
   exact one_le_mul_of_one_le_of_one_le (by linarith only [h₁]) (by linarith only [h₂])
 
-/-- If the triangles leave at most two components, a cut of size four suffices. -/
+/-- If the covered cycles leave at most two components, a cut of size four suffices. -/
 theorem two_component_tour [Nonempty I] [Nontrivial V]
     (r : V) (L : I → List V) (hcover : ∀ v, ∃ i, v ∈ L i)
     (hL : ∀ i, 2 ≤ (L i).length)
     (C : Equiv.Perm (I × Bool)) (hC : ∀ j, j.1 ≠ (C j).1)
     (h4 : ∀ g : I → Bool, PathSubtour.Nonconstant g →
       4 ≤ (univ.filter fun j : I × Bool => g j.1 ≠ g (C j).1).card)
-    (htwo : ∀ f : I → I, (∀ j ∈ trianglePorts C, f j.1 = f (C j).1) →
+    (A : Finset (I × Bool)) (hA : CoveredCaps C (trianglePorts C) A)
+    (htwo : ∀ f : I → I, (∀ j ∈ A, f j.1 = f (C j).1) →
       (univ.image f).card ≤ 2)
     (c : V → V → ℝ) (hc : ∀ i j, c i j = c j i) (h0 : ∀ i, c i i = 0)
     (hn : ∀ i j, 0 ≤ c i j) (ht : ∀ i j k, c i k ≤ c i j + c j k) :
     ∃ a l, IsTour a l ∧ pathCost c a l a ≤
       4 / 3 * ((∑ i, line c (L i)) + portSum r L C c / 2) := by
-  refine partition_tour r L hcover hL C hC h4 ?_ c hc h0 hn ht
+  refine partition_tour r L hcover hL C hC h4 A hA ?_ c hc h0 hn ht
   intro S _ _ f g hf hg
-  obtain ⟨h₁, h₂, hz⟩ := two_blocks (fun j : I × Bool => (j.1, (C j).1)) (trianglePorts C)
+  obtain ⟨h₁, h₂, hz⟩ := two_blocks (fun j : I × Bool => (j.1, (C j).1)) A
     h4 htwo f g (fun j hj => hf j (mem_union_right _ hj))
     (fun j hj => hg j (mem_union_right _ hj)) (by
       intro j
@@ -124,7 +127,7 @@ theorem short_exception_tour [Nonempty I] [Nontrivial V]
     (hn : ∀ i j, 0 ≤ c i j) (ht : ∀ i j k, c i k ≤ c i j + c j k) :
     ∃ a l, IsTour a l ∧ pathCost c a l a ≤
       4 / 3 * ((∑ i, line c (L i)) + portSum r L C c / 2) := by
-  refine two_component_tour r L hcover hL C hC h4 ?_ c hc h0 hn ht
+  refine two_component_tour r L hcover hL C hC h4 (trianglePorts C) .start ?_ c hc h0 hn ht
   intro f hf
   have h := blocks_left (fun j : I × Bool => (j.1, (C j).1)) (trianglePorts C) h4 f hf
   omega
@@ -144,7 +147,7 @@ theorem all_triangles_tour [Nonempty I] [Nontrivial V]
   exact short_exception_tour r L hcover hL C hC h4 (by simp [trianglePorts, htri])
     c hc h0 hn ht
 
-/-- The cut condition after the triangle replacements gives one tour mixture at four thirds. -/
+/-- The cut condition after the local replacements gives one tour mixture at four thirds. -/
 theorem cyclic_mixture
     (r : V) (L : I → List V) (hall : ∀ i, (L i).Nodup)
     (hdisj : ∀ i j, i ≠ j → (L i).Disjoint (L j))
@@ -153,9 +156,10 @@ theorem cyclic_mixture
     (C : Equiv.Perm (I × Bool)) (hC : ∀ j, j.1 ≠ (C j).1)
     (h4 : ∀ g : I → Bool, PathSubtour.Nonconstant g →
       4 ≤ (univ.filter fun j : I × Bool => g j.1 ≠ g (C j).1).card)
+    (A : Finset (I × Bool)) (hA : CoveredCaps C (trianglePorts C) A)
     (tax : I → ℕ) (hbudget : ∑ i, tax i ≤ 12)
     (hcut : ∀ g : I → Bool, PathSubtour.Nonconstant g →
-      (∀ j ∈ trianglePorts C, g j.1 = g (C j).1) →
+      (∀ j ∈ A, g j.1 = g (C j).1) →
       (∀ b, (univ.filter fun j : I × Bool => g j.1 ≠ g (C j).1).card ≤
         2 * (univ.filter fun i => g i = b).card) →
       12 ≤ (univ.filter fun j : I × Bool => g j.1 ≠ g (C j).1).card +
@@ -177,7 +181,7 @@ theorem cyclic_mixture
   apply hcost
   intro c h0 hc hn ht
   obtain ⟨a, l, hl, hle⟩ :=
-    triangle_tour r L hcover hL C hC h4 tax hbudget hcut c hc h0 hn ht
+    triangle_tour r L hcover hL C hC h4 A hA tax hbudget hcut c hc h0 hn ht
   obtain ⟨z, hz, heq⟩ := mem_of_tour hcard hl
   refine ⟨z, points_reanchor hz, ?_⟩
   rw [heq c hc, hval c hc]

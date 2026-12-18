@@ -32,6 +32,7 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   [The cut theorem](MetricBounds.md#four-thirds-from-cuts-between-cycles) uses no Hamiltonian cycle hypothesis on the labels.
   [The triangle rule](MetricBounds.md#triangles-in-a-system-of-cap-cycles) removes the extra cut condition when all caps are triangles.
   [The partition bound](MetricBounds.md#two-partitions-with-different-repair-costs) includes one square or pentagon among the triangles.
+  [Successive connections](MetricBounds.md#successive-connections-of-cap-cycles) allow an arbitrary number of cycles between triangle components.
   [Examples on five and eleven paths](MetricBounds.md#other-cycles-at-the-ends-of-the-paths) give sharp factors for two specific orders.
 - [Three paths with endpoint triangles](MetricBounds.md#a-sharp-tour-mixture-on-three-paths) give an exact tour mixture for arbitrary positive path lengths.
   Equal steps on each path give a metric that attains the bound.

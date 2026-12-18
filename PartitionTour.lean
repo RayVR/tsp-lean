@@ -41,12 +41,13 @@ theorem partition_tour [Nonempty I] [Nontrivial V]
     (C : Equiv.Perm (I × Bool)) (hC : ∀ j, j.1 ≠ (C j).1)
     (h4 : ∀ g : I → Bool, PathSubtour.Nonconstant g →
       4 ≤ (univ.filter fun j : I × Bool => g j.1 ≠ g (C j).1).card)
+    (A : Finset (I × Bool)) (hA : CoveredCaps C (trianglePorts C) A)
     (hpair : ∀ S : Finset (I × Bool),
       (∀ i, portDegree C S (i, false) + portDegree C S (i, true) = 2) →
       (∀ i, portDegree C Sᶜ (i, false) + portDegree C Sᶜ (i, true) = 2) →
       ∀ f g : I → I,
-        (∀ j ∈ S ∪ trianglePorts C, f j.1 = f (C j).1) →
-        (∀ j ∈ Sᶜ ∪ trianglePorts C, g j.1 = g (C j).1) →
+        (∀ j ∈ S ∪ A, f j.1 = f (C j).1) →
+        (∀ j ∈ Sᶜ ∪ A, g j.1 = g (C j).1) →
         let ends := fun j => (j.1, (C j).1)
         4 * density ends f ≤ 1 ∧ 4 * density ends g ≤ 1 ∧
           1 ≤ (2 - 6 * density ends f) * (2 - 6 * density ends g))
@@ -67,11 +68,11 @@ theorem partition_tour [Nonempty I] [Nontrivial V]
   obtain ⟨hhi, hvalue⟩ := hcharge D hd hlo
   have hD := hpoint hhi
   obtain ⟨a, l, hl, h⟩ := complementary_tour r L hcover hL C h4 T (T \ U)
-    sdiff_subset D S (by
+    sdiff_subset A hA D S (fun P hp => (hs P hp).2) (by
       intro P hp
       have hX : P \ T ∪ T \ U = triangleChoice C D P := (triangleChoice_eq C D P).symm
       rw [hX]
-      exact ⟨triangle_degree C D P hD (hs P hp).2, triangle_links C D P hD⟩)
+      exact ⟨triangle_degree C D P hD hp, triangle_links C D P hD⟩)
     (2 / 3) (by
       intro f g hf hg m x y hx hy hx' hy'
       obtain ⟨h₁, h₂, hh⟩ :=
@@ -79,11 +80,12 @@ theorem partition_tour [Nonempty I] [Nontrivial V]
       exact paired_cost m x y _ _ hx hy h₁ h₂ hh hx' hy') c hc h0 hn ht
   refine ⟨a, l, hl, ?_⟩
   change _ ≤ (∑ i, R i) + (∑ i ∈ D, R i) +
-    (∑ j ∈ T \ U, w j) + (2 / 3) * ∑ j ∈ Tᶜ, w j at h
+    (∑ j ∈ T \ U, w j) + 2 / 3 * (∑ j ∈ A \ T, w j) +
+      2 / 3 * ∑ j ∈ Aᶜ, w j at h
   change 3 * (∑ i ∈ D, R i) - 3 * (∑ j ∈ U, w j) ≤ _ at hvalue
   change _ ≤ 4 / 3 * ((∑ i, R i) + (∑ j, w j) / 2)
-  rw [sum_sdiff_eq_sub hu] at h
-  linarith only [h, hvalue, sum_add_sum_compl T w]
+  rw [sum_sdiff_eq_sub hu, sum_sdiff_eq_sub (show T ⊆ A from hA.subset)] at h
+  linarith only [h, hvalue, sum_add_sum_compl A w]
 
 #print axioms partition_tour
 

@@ -1,4 +1,5 @@
 import FactorCuts
+import CoveredCaps
 import CutFee
 import CapWalk
 import DirectedPrice
@@ -38,7 +39,7 @@ theorem portCity_mem (r : V) (L : I → List V) (hL : ∀ i, 2 ≤ (L i).length)
 
 /-- Replace the part of each factor on `T` by the same set `Y`.
 The replacement must preserve parity and connect all ends of the edges in `T`.
-Only cuts that respect `T` enter the bound on repair costs. -/
+Only cuts that respect `A` enter the bound on repair costs. -/
 theorem complementary_tour
     (r : V) (L : I → List V) (hcover : ∀ v, ∃ i, v ∈ L i)
     (hL : ∀ i, 2 ≤ (L i).length)
@@ -46,15 +47,18 @@ theorem complementary_tour
     (h4 : ∀ g : I → Bool, PathSubtour.Nonconstant g →
       4 ≤ (univ.filter fun j : I × Bool => g j.1 ≠ g (C j).1).card)
     (T Y : Finset (I × Bool)) (hy : Y ⊆ T)
+    (A : Finset (I × Bool)) (hA : CoveredCaps C T A)
     (D : Finset I) (S : Finset (I × Bool))
     (hs : ∀ P ∈ ({S, Sᶜ} : Finset (Finset (I × Bool))),
+      ∀ j, (portDegree C P j : ZMod 2) = if j.1 ∈ D then 0 else 1)
+    (hr : ∀ P, (∀ j, (portDegree C P j : ZMod 2) = if j.1 ∈ D then 0 else 1) →
       (∀ j, (portDegree C ((P \ T) ∪ Y) j : ZMod 2) = if j.1 ∈ D then 0 else 1) ∧
       (∀ g : I → Bool, (∀ j ∈ (P \ T) ∪ Y, g j.1 = g (C j).1) →
         ∀ j ∈ P ∪ T, g j.1 = g (C j).1))
     (z : ℝ)
     (hbounds : ∀ f g : I → I,
-      (∀ j ∈ S ∪ T, f j.1 = f (C j).1) →
-      (∀ j ∈ Sᶜ ∪ T, g j.1 = g (C j).1) →
+      (∀ j ∈ S ∪ A, f j.1 = f (C j).1) →
+      (∀ j ∈ Sᶜ ∪ A, g j.1 = g (C j).1) →
       ∀ m a b : ℝ, 0 ≤ a → 0 ≤ b →
         m ≤ a + 2 * density (fun j => (j.1, (C j).1)) f * b →
         m ≤ b + 2 * density (fun j => (j.1, (C j).1)) g * a →
@@ -64,7 +68,8 @@ theorem complementary_tour
     ∃ a l, IsTour a l ∧ pathCost c a l a ≤
       (∑ i, line c (L i)) + (∑ i ∈ D, line c (L i)) +
       (∑ j ∈ Y, c (portCity r L j) (portCity r L (C j))) +
-      z * ∑ j ∈ Tᶜ, c (portCity r L j) (portCity r L (C j)) := by
+      2 / 3 * (∑ j ∈ A \ T, c (portCity r L j) (portCity r L (C j))) +
+      z * ∑ j ∈ Aᶜ, c (portCity r L j) (portCity r L (C j)) := by
   let tag := fun j => (j.1, (C j).1)
   let link := fun j => (portCity r L j, portCity r L (C j))
   let w := fun j => c (link j).1 (link j).2
@@ -81,43 +86,35 @@ theorem complementary_tour
   obtain ⟨a, l, hl, hmin⟩ := DirectedGap.tour_minimum c
   refine ⟨a, l, hl, ?_⟩
   have hbound (P : Finset (I × Bool)) (hp : P ∈ ({S, Sᶜ} : Finset (Finset (I × Bool)))) :
-      ∃ f : I → I, (∀ j ∈ P ∪ T, f j.1 = f (C j).1) ∧
+      ∃ f : I → I, (∀ j ∈ P ∪ A, f j.1 = f (C j).1) ∧
         pathCost c a l a - ((∑ i, line c (L i)) + (∑ i ∈ D, line c (L i)) +
-          ∑ j ∈ Y, w j) ≤ (∑ j ∈ P \ T, w j) + 2 * density tag f * ∑ j ∈ Pᶜ \ T, w j := by
-    let X := (P \ T) ∪ Y
-    obtain ⟨p, hp', hcut'⟩ := partition_fee tag w (P ∪ T) hall hw
+          (∑ j ∈ Y, w j) + 2 / 3 * ∑ j ∈ A \ T, w j) ≤
+          (∑ j ∈ P \ A, w j) + 2 * density tag f * ∑ j ∈ Pᶜ \ A, w j := by
+    obtain ⟨Q, he, hcover'⟩ := hA.cost w hw hall P
+    obtain ⟨hpar, hlink⟩ := hr Q (fun j => (he j).trans (hs P hp j))
+    let X := (Q \ T) ∪ Y
+    obtain ⟨p, hp', hcut'⟩ := partition_fee tag w (P ∪ A) hall hw
     refine ⟨p, hp', ?_⟩
-    obtain ⟨F, hconn, hsum⟩ := fee_attained (X := P ∪ T) (w := w) hall
-    have hsmall : fee tag w X ≤ fee tag w (P ∪ T) := by
-      rw [hsum]
-      apply fee_le hall
-      intro g hg
-      apply hconn
-      intro j hj
-      rcases mem_union.mp hj with ht' | hf
-      · exact (hs P hp).2 g (fun e he => hg e (mem_union_left _ he)) j ht'
-      · exact hg j (mem_union_right _ hf)
-    rw [show (P ∪ T)ᶜ = Pᶜ \ T by ext; simp] at hcut'
-    have hfee : 2 * fee tag w X ≤ 2 * density tag p * ∑ j ∈ Pᶜ \ T, w j := by
-      linarith only [hcut', hsmall]
+    have hsmall : fee tag w X ≤ fee tag w (Q ∪ T) := fee_of_links hall hlink
+    rw [show (P ∪ A)ᶜ = Pᶜ \ A by ext; simp] at hcut'
     have hwalk := walk_bound c hc h0 ht r L hcover hL tag link hloc hall _ hmin Dᶜ X
-      (fun f => factor_parity C X D (hs P hp).1 (f ∘ portCity r L))
+      (fun f => factor_parity C X D hpar (f ∘ portCity r L))
     rw [compl_compl] at hwalk
-    have hd : Disjoint (P \ T) Y :=
+    have hd : Disjoint (Q \ T) Y :=
       disjoint_left.mpr fun _ he hy' => (mem_sdiff.mp he).2 (hy hy')
-    have heq : (∑ j ∈ X, w j) = (∑ j ∈ P \ T, w j) + (∑ j ∈ Y, w j) :=
+    have heq : (∑ j ∈ X, w j) = (∑ j ∈ Q \ T, w j) + (∑ j ∈ Y, w j) :=
       sum_union hd
-    have hh := hwalk.trans (add_le_add_left hfee _)
-    rw [heq] at hh
-    linarith only [hh]
+    change _ ≤ _ + (∑ j ∈ X, w j) + 2 * fee tag w X at hwalk
+    rw [heq] at hwalk
+    linarith only [hwalk, hcover', hsmall, hcut']
   obtain ⟨f, hf, h₁⟩ := hbound S (by simp)
   obtain ⟨g, hg, h₂⟩ := hbound Sᶜ (by simp)
   rw [compl_compl] at h₂
-  change _ ≤ _ + (∑ j ∈ Y, w j) + _ * ∑ j ∈ Tᶜ, w j
-  have hpart : (∑ j ∈ Tᶜ, w j) = (∑ j ∈ S \ T, w j) + ∑ j ∈ Sᶜ \ T, w j := by
-    have hd : Disjoint (S \ T) (Sᶜ \ T) :=
+  change _ ≤ _ + 2 / 3 * (∑ j ∈ A \ T, w j) + _ * ∑ j ∈ Aᶜ, w j
+  have hpart : (∑ j ∈ Aᶜ, w j) = (∑ j ∈ S \ A, w j) + ∑ j ∈ Sᶜ \ A, w j := by
+    have hd : Disjoint (S \ A) (Sᶜ \ A) :=
       disjoint_left.mpr fun _ h h' => mem_compl.mp (mem_sdiff.mp h').1 (mem_sdiff.mp h).1
-    rw [← sum_union hd, show S \ T ∪ Sᶜ \ T = Tᶜ by ext; simp; tauto]
+    rw [← sum_union hd, show S \ A ∪ Sᶜ \ A = Aᶜ by ext; simp; tauto]
   rw [hpart]
   have h := hbounds f g hf hg _ _ _ (sum_nonneg fun j _ => hw j)
     (sum_nonneg fun j _ => hw j) h₁ h₂

@@ -1011,6 +1011,45 @@ With `p ≥ 3` components, the cut bounds would give `4p ≤ 2 · 5`, a contradi
 This includes one square or pentagon with an arbitrary number of triangles.
 The lower bound of four on label cuts remains necessary.
 
+### Successive connections of cap cycles
+
+Start with the triangle edges `T`. Let `A` contain all edges that the proof can use for connectivity.
+The [local rule](CoveredCaps.lean) adds a set `X` of full cap cycles disjoint from `A`.
+
+Select four edges of `X`. Use each cut that keeps the ends of each edge of `A` together.
+If one edge of `X` crosses the cut, all four selected edges must cross it.
+Thus each selected edge gives all the new connections of `X`.
+
+#### The price of the connection
+
+Let `P` be the current choice of edges on `X`.
+The [complement](CapReplace.lean) of `P` in `X` preserves the degree modulo two at each port.
+If the two choices each contain a selected edge, use the cheaper choice.
+
+If one choice contains all four selected edges, let its cost be `a` and the other cost `b`.
+The second choice can add two copies of the cheapest selected edge at a cost of at most `a/2`.
+The [local bound](LocalFee.lean) follows from
+
+```
+min(a, b + a/2) ≤ (1/3) a + (2/3) (b + a/2) = (2/3) w(X).
+```
+
+The proof makes these choices in the opposite order.
+Each step can use all connections of the preceding steps.
+The bound includes the cost of two copies of each edge necessary for connectivity.
+Thus the [tour proof](ComplementaryTour.lean) can use `A ∪ X` for the next test.
+
+#### Cycles between two components
+
+Contract each connected component of the triangle edges on the labels.
+Keep each isolated label as one component.
+The test requires that each cap cycle stay in one component or visit two components in strict alternation.
+Exclude cycles of length one or two. Keep the lower bound of four on each nontrivial label cut.
+
+Each cycle between two components has four or more edges.
+Each edge gives the same connection. The rule can thus connect all the components.
+The [tour theorem](AlternatingCaps.lean) gives four thirds with no limit on the number of such cycles.
+
 ### A fixed proportion can increase the factor
 
 [The nine-city example](NineTurnData.lean) uses the fifteenth data row of the

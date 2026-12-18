@@ -23,6 +23,10 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import CapReplace
+import LocalFee
+import CoveredCaps
+import AlternatingCaps
 import PartitionDensity
 import PartitionCharge
 import FactorCharge
