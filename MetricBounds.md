@@ -46,7 +46,7 @@ This point satisfies all these conditions.
 
 - The subtour constraints, all combs, all clique trees, all path inequalities and all crown inequalities.
 - The graph inequalities with three or more groups.
-- All cuts with multiplier denominators two through five in the system below.
+- All cuts with multiplier denominators two through six in the system below.
 - Membership in the convex hull of simple two-factors.
 
 [`projected_sharp`](SharpProjection.lean) proves that no smaller factor suffices for this intersection.
@@ -144,6 +144,7 @@ For `n ≥ 5`, each city has [at most two heavy neighbors](HeavyStar.lean).
 Two such neighbors and the city give a triple of weight one. The edge between the neighbors has weight `1/3`.
 A [contraction](HeavyContraction.lean) can remove the city and increase this weight to `2/3`.
 The [change in edge counts](HeavyDemand.lean) gives a demand for one insertion for each contracted tour.
+
 [Hall's inequalities](InsertionHall.lean) for these demands suffice for an [exact lift](InsertionPacking.lean).
 
 Each [proper nonempty set](HeavyForest.lean) contains more cities than heavy edges.
@@ -225,7 +226,7 @@ If the markers are adjacent, one exterior path remains. The other two labels for
 [Assign labels jointly](BoundaryCoupling.lean) to the four positions.
 The labels on one path must differ. The two paths together must use all three labels.
 For two paths, the common label connects one end of each path. An internal edge connects the other two labels.
-[The construction](ShorePaths.lean) also covers adjacent markers and preserves every exterior edge.
+[The construction](ShorePaths.lean) also covers adjacent markers and preserves each exterior edge.
 The [degree equations](SwitchShore.lean) then give the three internal edges.
 
 [The general theorem](CorrelatedBoundary.lean) permits different shares for each tour.
@@ -381,7 +382,7 @@ These conditions include all tests for thirds and quarters.
 The denominator applies to the multipliers of the inequalities.
 It puts no restriction on the entries of the original Held–Karp point or on the metric.
 
-A [reduced obstruction](ReducedObstruction.lean) to a denominator-`k` cut has fewer than `18(k − 1)` vertices.
+A [reduced obstruction](ReducedObstruction.lean) to a denominator-`k` cut has at most `18(k − 1) − 1` vertices.
 It has three or more distinct internal splits.
 Their total multiplicity `m` satisfies `2k − g ≤ m < 3g`, with `4 ≤ g < k` and `4g > 3k`.
 Multiplication of all split counts and the denominator by the same positive integer also multiplies `g` by that integer.
@@ -533,7 +534,7 @@ The [sum over levels](IntervalCount.lean) thus gives
 D(i,j) + |s(i)| + |s(j)| ≤ 2u + 2d.
 ```
 
-Every positive residual price now requires [at least `2(k − W)` units of edge error per unit of price](IntervalPrice.lean).
+Each unit of positive residual price gives [a minimum of `2(k − W)` units of edge error](IntervalPrice.lean).
 The balance gives `6k + S ≤ 6W + R`. This also holds when `W ≥ k` because `S < R`.
 Combine this with `4d ≤ E + S < R` to obtain
 
@@ -543,6 +544,27 @@ Combine this with `4d ≤ E + S < R` to obtain
 
 Since `m < 3g`, each violation requires `3k < 4g`.
 This is a restriction on the gap of a split test. It leaves open the full first closure.
+
+### Descent to a smaller denominator
+
+Suppose that `k` is the smallest denominator with a violation on a triple projection.
+Then **`12k < 3m + 7g`** for each reduced witness.
+
+To see this, suppose that `W < k`. The interval bound and the definition of the residual give
+
+```text
+D(i,j) + q(i) + q(j) ≤ k (p(i) + p(j)) + 2(k − 1) f(i,j).
+```
+
+Set `q′(i) = q(i) + (k − 2) p(i)`. Common parity preserves even distances.
+At denominator `k − 1` the new edge prices are at most `f(i,j) + p(i) + p(j)`.
+The degree equations give a total cost below `2 + 2 Σ p(i)`.
+But `m + Σ q(i) = k Σ p(i) + 2k − g`.
+Thus the new target is `2 + 2 Σ p(i)` or more.
+
+This [smaller violation](DenominatorDescent.lean) contradicts the choice of `k`.
+Therefore `k ≤ W = m + g − 2k + d`.
+The bound `4d < 3g − m` gives the claimed inequality.
 
 ### A separator bound and a fractional Hamiltonian cycle
 
@@ -632,6 +654,23 @@ The [joint bound](TerminalThreshold.lean) also restricts a violation at an arbit
 
 The ratio bound excludes `2g − k = 1` for `k ≥ 4`.
 The first closure for arbitrary denominators remains open.
+
+### Denominator six
+
+[All cuts of denominator six hold](Sixths.lean).
+The ratio bound requires `g = 5`. Descent to denominator five then gives `13 ≤ m < 15`.
+The even denominator gives `m + Σ (q(i) mod 2) < 15`.
+The left side has the parity of `m + Σ q(i)`, which is odd.
+Thus `m = 13` and all leaf lengths are even.
+
+The [residue calculation](SixResidues.lean) uses the sums
+`H = Σ (q(i) mod 6)` and `ρ = Σ ((−q(i)) mod 6)`.
+The five-period test gives `30 < 13 + H`. The gap gives `6 ∣ H`.
+Thus `H ≥ 18`. For each even residue `r`, the complement `s` modulo six satisfies `r ≤ 2s`.
+Consequently `ρ ≥ 9`. Since `6` divides `H + ρ`, this gives `ρ ≥ 12`.
+
+The budget `E + S < 2` forces three neutral terminal shores.
+Their joint bound gives `3ρ + 36 ≤ 4m + 7(E + S) < 66`. The left side is 72 or more.
 
 ### A separation between halves and thirds
 

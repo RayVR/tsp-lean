@@ -313,5 +313,6 @@ roots = [
   "PricePerimeter", "MassPerimeter", "PerimeterCharge",
   "ActiveNeighbors", "IntervalCover", "IntervalCount", "IntervalDiameter",
   "IntervalPrice",
+  "DenominatorDescent", "SixResidues", "Sixths",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

@@ -1,3 +1,4 @@
+import DenominatorDescent
 import IntervalPrice
 import PerimeterCharge
 import FoldedPrices
@@ -79,8 +80,8 @@ theorem folded_error_lower
   dsimp only [H,E] at htotal
   linarith only [hcrit,htotal]
 
-/-- A violation requires a gap above three quarters of a period.
-A separate inequality includes the count and slack of the internal splits. -/
+/-- Each violation has a gap above three quarters of a period.
+Descent gives a stronger bound at the first denominator with a violation. -/
 theorem split_gap_ratio (hu : TripleWeights U) (hn : 3 ≤ Fintype.card V)
     {k : ℕ} (hk : 0 < k) (r : V) (L : Multiset (Finset V)) (q : V → ℕ)
     (hm : ∀ S ∈ L, large S ∧ r ∉ S)
@@ -90,7 +91,8 @@ theorem split_gap_ratio (hu : TripleWeights U) (hn : 3 ≤ Fintype.card V)
       (((L.card + ∑ v, q v) ⌈/⌉ k : ℕ) : ℝ)) :
     let g := k * ((L.card + ∑ v, q v) ⌈/⌉ k) - (L.card + ∑ v, q v)
     20*(k:ℝ) + 6 * totalSpare U L < L.card + 29*(g:ℝ) ∧
-      36*(k:ℝ) + 2*totalSpare U L < 7*L.card + 27*(g:ℝ) ∧ 3*k < 4*g := by
+      36*(k:ℝ) + 2*totalSpare U L < 7*L.card + 27*(g:ℝ) ∧ 3*k < 4*g ∧
+      (Denominator (k-1) (used U) → 12*k < 3*L.card + 7*g) := by
   intro g
   have hlarge (S) (hS : S ∈ L) := (hm _ hS).1
   have hL (S) (hS : S ∈ L) := (hlarge S hS).proper
@@ -140,7 +142,8 @@ theorem split_gap_ratio (hu : TripleWeights U) (hn : 3 ≤ Fintype.card V)
   let u := L.card + g - 2*k
   let R := 3*(g:ℝ) - L.card
   have hS := totalSpare_nonneg hu L hlarge
-  have hbudget : 6*(k:ℝ) + totalSpare U L ≤ 6*W + R := by
+  have hbudget : 6*(k:ℝ) + totalSpare U L ≤ 6*W + R ∧
+      (Denominator (k-1) (used U) → k ≤ W) := by
     by_cases hw : u + d < k
     · let M := (L.card + ∑ i, q i) ⌈/⌉ k
       have hgoal : k*M = (∑ v, q v) + 2*k + u := by
@@ -159,21 +162,46 @@ theorem split_gap_ratio (hu : TripleWeights U) (hn : 3 ≤ Fintype.card V)
       have hq : k*(∑ v, thresholdPrice k q a v) = (∑ v, q v) + u := by
         rw [← hsum,Nat.mul_add,mul_comm k 2] at hgoal
         omega
-      have hx := interval_price_bound hu hn k L q (thresholdPrice k q a)
+      obtain ⟨hx,hraw⟩ := interval_price_bound hu hn k L q (thresholdPrice k q a)
         f hfs hhi hlow u d hq z hz hc
-      change 6*(k:ℝ) + totalSpare U L ≤ 6*((u+d:ℕ):ℝ) + (3*(g:ℝ) - L.card)
-      rw [Nat.cast_add]
-      linear_combination hx + hcost
-    · have hkW : (k:ℝ) ≤ W := by exact_mod_cast (show k ≤ W by exact le_of_not_gt hw)
+      constructor
+      · change 6*(k:ℝ) + totalSpare U L ≤ 6*((u+d:ℕ):ℝ) + (3*(g:ℝ) - L.card)
+        rw [Nat.cast_add]
+        linear_combination hx + hcost
+      intro hden
+      have hg4 : 4 ≤ g := hbound.1
+      have hpred : k-1+1 = k := by omega
+      apply False.elim
+      refine denominator_descent hu.feasible hn L hL (show 0 < k-1 by omega)
+        (thresholdPrice k q a) q f he ?_ ?_ ?_ hhi hden
+      · intro i j
+        rw [Nat.even_iff]
+        have := hpar i j
+        omega
+      · intro i j
+        rw [hpred]
+        exact (hraw i j).trans (Nat.add_le_add_left
+          (Nat.mul_le_mul_right _ (Nat.mul_le_mul_left 2 (show u+d ≤ k-1 by omega))) _)
+      rw [hpred,hq]
+      unfold u
+      omega
+    · have hkW : k ≤ W := le_of_not_gt hw
+      refine ⟨?_,fun _ => hkW⟩
+      have hkW' : (k:ℝ) ≤ W := by exact_mod_cast hkW
       unfold R
-      linarith only [hkW,ht,error_nonneg hu k q (lengthSum L)]
+      linarith only [hkW',ht,error_nonneg hu k q (lengthSum L)]
   have hinter : 36*(k:ℝ) + 2*totalSpare U L < 7*L.card + 27*(g:ℝ) := by
     unfold R at hbudget
-    linarith only [hbudget,hmin',ht,hW]
-  refine ⟨hmain,hinter,?_⟩
+    linarith only [hbudget.1,hmin',ht,hW]
+  refine ⟨hmain,hinter,?_,?_⟩
   have hh : 3*(k:ℝ) < 4*(g:ℝ) := by
     linarith only [hinter,hS,ht,error_nonneg hu k q (lengthSum L)]
-  exact_mod_cast hh
+  · exact_mod_cast hh
+  intro hden
+  have hdesc : (k:ℝ) ≤ W := by exact_mod_cast hbudget.2 hden
+  have hlast : 12*(k:ℝ) < 3*L.card + 7*(g:ℝ) := by
+    linarith only [hdesc,hW,hmin',ht]
+  exact_mod_cast hlast
 
 #print axioms folded_error_lower
 #print axioms split_gap_ratio

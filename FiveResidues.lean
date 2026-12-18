@@ -27,41 +27,32 @@ def fiveResidueCount (q : V → ℕ) : ℕ :=
 def fiveResidueCharge (q : V → ℕ) : ℕ :=
   ∑ i, residueCharge 5 (q i)
 
-/-- Complementary residues and ordinary residues partition five units. -/
-theorem five_residue_partition (q : V → ℕ) :
-    fiveResidueCharge q + fiveResidueMass q = 5 * fiveResidueCount q := by
+/-- A residue and its complement give one period at each active label. -/
+theorem residue_partition {k : ℕ} (hk : 0 < k) (q : V → ℕ) :
+    (∑ i, residueCharge k (q i)) + (∑ i, q i % k) =
+      k * (univ.filter fun i => ¬ k ∣ q i).card := by
   have hpoint (i : V) :
-      residueCharge 5 (q i) + q i % 5 = if ¬5 ∣ q i then 5 else 0 := by
-    by_cases hi : 5 ∣ q i
-    · have hz := Nat.dvd_iff_mod_eq_zero.mp hi
-      simp [residueCharge, hi, hz]
-    · have hp : 0 < q i % 5 := Nat.pos_of_ne_zero
-          (fun hz => hi (Nat.dvd_iff_mod_eq_zero.mpr hz))
-      simp [residueCharge, hi]
-  rw [fiveResidueCharge, fiveResidueMass, ← sum_add_distrib]
-  calc
-    ∑ i, (residueCharge 5 (q i) + q i % 5) =
-        ∑ i, if ¬5 ∣ q i then 5 else 0 := sum_congr rfl fun i _ => hpoint i
-    _ = 5 * fiveResidueCount q := by
-      rw [← sum_filter]
-      simp [fiveResidueCount, mul_comm]
+      residueCharge k (q i) + q i % k = if ¬ k ∣ q i then k else 0 := by
+    by_cases hi : k ∣ q i
+    · simp [residueCharge, hi, Nat.dvd_iff_mod_eq_zero.mp hi]
+    simp [residueCharge, hi, Nat.sub_add_cancel (Nat.mod_lt (q i) hk).le]
+  rw [← sum_add_distrib]
+  simp_rw [hpoint]
+  rw [← sum_filter]
+  simp [mul_comm]
 
-/-- Each nonzero residue is at most four. -/
-theorem five_residue_mass_le (q : V → ℕ) :
-    fiveResidueMass q ≤ 4 * fiveResidueCount q := by
-  rw [fiveResidueMass]
+/-- Each active label contributes at most the predecessor of the denominator. -/
+theorem residue_mass_le {k : ℕ} (hk : 0 < k) (q : V → ℕ) :
+    (∑ i, q i % k) ≤ (k-1) * (univ.filter fun i => ¬ k ∣ q i).card := by
   calc
-    ∑ i, q i % 5 ≤ ∑ i, if ¬5 ∣ q i then 4 else 0 := by
+    ∑ i, q i % k ≤ ∑ i, if ¬ k ∣ q i then k-1 else 0 := by
       apply sum_le_sum
       intro i _
-      by_cases hi : 5 ∣ q i
+      by_cases hi : k ∣ q i
       · simp [hi, Nat.dvd_iff_mod_eq_zero.mp hi]
-      · have hlt := Nat.mod_lt (q i) (by decide : 0 < 5)
-        simp [hi]
-        omega
-    _ = 4 * fiveResidueCount q := by
-      rw [← sum_filter]
-      simp [fiveResidueCount, mul_comm]
+      rw [if_pos hi]
+      exact Nat.le_sub_one_of_lt (Nat.mod_lt _ hk)
+    _ = _ := by rw [← sum_filter]; simp [mul_comm]
 
 /-- The denominator-five budget leaves three residue patterns. -/
 theorem five_residue_patterns (m R X ρ b : ℕ) (Z : ℝ)
@@ -136,8 +127,8 @@ theorem five_residue_patterns_of_violation [DecidableEq V] (hu : TripleWeights U
     refine ⟨M - Q, ?_⟩
     dsimp only [N] at hNeq
     omega
-  have hpart := five_residue_partition q
-  have hmass := five_residue_mass_le q
+  have hpart := residue_partition (by decide : 0 < 5) q
+  have hmass := residue_mass_le (by decide : 0 < 5) q
   have hbudget₀ := triangle_budget hu (by decide : 0 < 5) q L he hbad
   have hbudget : Z + L.card < 12 := by
     dsimp only [Z]
@@ -171,8 +162,8 @@ theorem five_residue_patterns_of_violation [DecidableEq V] (hu : TripleWeights U
     (fiveResidueCharge q) (nonneutralTipCount 5 q A B C) Z hbcount hlarge hdiv hpart hmass
     hthreshold hcharge hdefect hbudget
 
-#print axioms five_residue_partition
-#print axioms five_residue_mass_le
+#print axioms residue_partition
+#print axioms residue_mass_le
 #print axioms five_residue_patterns
 #print axioms five_residue_patterns_of_violation
 

@@ -42,7 +42,7 @@ theorem small_gap_round (hu : TripleWeights U) (hn : 3 ≤ Fintype.card V)
   rw [tree_arms hu.feasible K k q (lengthSum L) hlen]
   by_contra! hf
   obtain ⟨hfour,_,_⟩ := strict_gap hu hn hk r L q hmL hlL heL hf
-  have hratio := (split_gap_ratio hu hn hk r L q hmL hlL heL hf).2.2
+  have hratio := (split_gap_ratio hu hn hk r L q hmL hlL heL hf).2.2.1
   omega
 
 /-- Each symmetric triple projection satisfies all cuts with denominator three. -/
