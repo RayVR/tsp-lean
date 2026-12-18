@@ -1,7 +1,6 @@
 import GraphGroups
-import SupportCycles
+import EndCycle
 import HalfRounding
-import TourMoments
 
 namespace HalfCuts
 
@@ -40,14 +39,7 @@ theorem fractional_hamiltonian (G : SimpleGraph V) (hn : 3 ≤ Fintype.card V)
     by_cases hab : a = b
     · subst b
       simp [hx.diag_zero]
-    · have hpair : ({a, b} : Finset V) ≠ univ := by
-        intro heq
-        have hcard := congrArg Finset.card heq
-        simp [hab] at hcard
-        omega
-      have hpaircut := hx.subtour {a, b} (by simp) hpair
-      rw [TourMoments.cut_pair hx hab] at hpaircut
-      linarith
+    exact subtour_edge_le_one hn hx hab
   refine ⟨x, hx, hsupp, hbox, ?_⟩
   simpa using objective_const hx 1
 

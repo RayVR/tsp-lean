@@ -117,9 +117,8 @@ private theorem incident_sum_le {J : Type} [Fintype J] (hu : TripleWeights U)
     (A : J → Finset V)
     (hd : ∀ i j, i ≠ j → Disjoint (A i) (A j))
     (hz : ∀ i j, i ≠ j → ∀ a ∈ A i, ∀ b ∈ A j, used U a b = 0) :
-    (∑ j, incidentMass U (A j)) ≤ 2 * (Fintype.card V : ℝ) := by
-  rw [← HalfCuts.payment_one hu]
-  unfold incidentMass payment
+    (∑ j, incidentMass U (A j)) ≤ incidentMass U (univ.biUnion A) := by
+  unfold incidentMass
   rw [sum_comm]
   refine sum_le_sum fun v _ => ?_
   rw [sum_comm]
@@ -127,11 +126,18 @@ private theorem incident_sum_le {J : Type} [Fintype J] (hu : TripleWeights U)
   rw [sum_comm]
   refine sum_le_sum fun b _ => ?_
   by_cases hnone : ∀ j, ¬ (v ∈ A j ∨ a ∈ A j ∨ b ∈ A j)
-  · simpa [hnone] using hu.nonneg v a b
+  · simp only [if_neg (hnone _),sum_const_zero]
+    split
+    · exact hu.nonneg v a b
+    exact le_rfl
   push_neg at hnone
   obtain ⟨j, hj⟩ := hnone
   rw [sum_eq_single j]
-  · simp [hj]
+  · have hh : v ∈ univ.biUnion A ∨ a ∈ univ.biUnion A ∨ b ∈ univ.biUnion A :=
+      hj.imp (fun hx => subset_biUnion_of_mem A (mem_univ j) hx)
+        (Or.imp (fun hx => subset_biUnion_of_mem A (mem_univ j) hx)
+          (fun hx => subset_biUnion_of_mem A (mem_univ j) hx))
+    rw [if_pos hj,if_pos hh]
   · intro k _ hkj
     by_cases hk : v ∈ A k ∨ a ∈ A k ∨ b ∈ A k
     · have hzero : U v a b = 0 := by
@@ -154,13 +160,14 @@ private theorem incident_sum_le {J : Type} [Fintype J] (hu : TripleWeights U)
     · simp [hk]
   · simp
 
-/-- The separator needs two vertices for each component. -/
-theorem support_bound {J : Type} [Fintype J] (hu : TripleWeights U)
+/-- The separator pays for its internal triples and two vertices for each group. -/
+theorem support_mass_bound {J : Type} [Fintype J] (hu : TripleWeights U)
     (hJ : 2 ≤ Fintype.card J) (A : J → Finset V)
     (hne : ∀ j, (A j).Nonempty)
     (hd : ∀ i j, i ≠ j → Disjoint (A i) (A j))
     (hz : ∀ i j, i ≠ j → ∀ a ∈ A i, ∀ b ∈ A j, used U a b = 0) :
-    2 * Fintype.card J + ∑ j, (A j).card ≤ Fintype.card V := by
+    ((2 * Fintype.card J + ∑ j, (A j).card : ℕ) : ℝ) +
+      tripleMass U (univ.biUnion A)ᶜ / 2 ≤ Fintype.card V := by
   classical
   have hlower (j : J) : 2 * (((A j).card : ℝ) + 2) ≤ incidentMass U (A j) :=
     incident_mass_lower hu (A j) (hne j) (complement_card_two hu hJ A hne hd hz j)
@@ -171,14 +178,25 @@ theorem support_bound {J : Type} [Fintype J] (hu : TripleWeights U)
       2 * (∑ j, ((A j).card : ℝ)) + 4 * Fintype.card J := by
     simp only [mul_add, sum_add_distrib, ← mul_sum, sum_const, card_univ, nsmul_eq_mul]
     ring
-  rw [hexpand] at hbound
-  have hreal :
-      2 * (Fintype.card J : ℝ) + ∑ j, ((A j).card : ℝ) ≤ Fintype.card V := by
-    linarith
-  exact_mod_cast hreal
+  rw [hexpand,incident_mass_eq hu] at hbound
+  push_cast
+  linarith
+
+/-- The separator needs two vertices for each component. -/
+theorem support_bound {J : Type} [Fintype J] (hu : TripleWeights U)
+    (hJ : 2 ≤ Fintype.card J) (A : J → Finset V)
+    (hne : ∀ j, (A j).Nonempty)
+    (hd : ∀ i j, i ≠ j → Disjoint (A i) (A j))
+    (hz : ∀ i j, i ≠ j → ∀ a ∈ A i, ∀ b ∈ A j, used U a b = 0) :
+    2 * Fintype.card J + ∑ j, (A j).card ≤ Fintype.card V := by
+  have h := support_mass_bound hu hJ A hne hd hz
+  have hn : 0 ≤ tripleMass U (univ.biUnion A)ᶜ := sum_nonneg fun i _ =>
+    sum_nonneg fun j _ => sum_nonneg fun k _ => hu.nonneg i j k
+  exact_mod_cast (le_trans (le_add_of_nonneg_right (div_nonneg hn (by norm_num))) h)
 
 #print axioms incident_mass_lower
 #print axioms incident_mass_eq
+#print axioms support_mass_bound
 #print axioms support_bound
 
 end

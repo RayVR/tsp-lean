@@ -114,6 +114,28 @@ Let `F` contain the edges with `2c(i,j) > p(i) + p(j)`.
   If `y(F) < 1`, a [subtour point](SupportCycles.lean) uses no edges in `F`.
   Each edge across the parity cut saves a minimum of one half. The cut has weight two or more.
 
+### Two edges of a positive triple
+
+The [separator bound](TripleToughness.lean) includes the internal triple mass of the separator.
+If the support has `q ≥ 2` components after the removal of `S`, then
+
+```text
+2q + Σ_{T ⊆ S} λ(T) ≤ |S|.
+```
+
+For a triple `{a,v,b}` of positive weight, [one subtour point](SupportedTurn.lean) on the support has `x(v,a) = x(v,b) = 1`.
+Keep only the two specified edges at `v`.
+If a separator isolates `v`, it contains `a` and `b`.
+
+Add `v` to that separator. The internal triple mass is positive.
+For a separator of size `s` before this addition, the bound gives `2q < s + 1`. Thus `2q ≤ s`.
+This permits the isolated vertex in the fractional cycle theorem.
+
+Let `p(i) + p(j) ≥ c(i,j)` on the support.
+Write `d(i,j) = p(i) + p(j) − c(i,j)`.
+The point has cost at most `2Σ p(i) − d(v,a) − d(v,b)`.
+This result applies to arbitrary real triple weights. The point can change with the specified turn.
+
 ### All first-round cuts for integral triple weights
 
 Assume each unordered weight `λ(T)` is an integer.

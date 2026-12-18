@@ -98,6 +98,18 @@ private theorem end_cycle (hn : 3 ≤ Fintype.card V) (f : V → V → ℕ)
   rw [← sum_subtype K (fun _ => Iff.rfl) (fun l => (B l).card),hjK,sum_singleton] at hcard
   omega
 
+/-- A cut with two vertices bounds their edge by one. -/
+theorem subtour_edge_le_one (hn : 3 ≤ Fintype.card V) {x : V → V → ℝ}
+    (hx : SubtourFeasible x) {i j : V} (hij : i ≠ j) : x i j ≤ 1 := by
+  have hp : ({i,j} : Finset V) ≠ univ := by
+    intro h
+    have := congrArg card h
+    rw [card_pair hij,card_univ] at this
+    omega
+  have hc := hx.subtour {i,j} (by simp) hp
+  rw [TourMoments.cut_pair hx hij] at hc
+  linarith
+
 /-- The separator bound for two-tough graphs permits each pair of ends.
 The closing edge has weight one. All other edges have price zero. -/
 theorem separator_path (hn : 3 ≤ Fintype.card V) (f : V → V → ℕ)
@@ -110,19 +122,8 @@ theorem separator_path (hn : 3 ≤ Fintype.card V) (f : V → V → ℕ)
     {a b : V} (hab : a ≠ b) :
     ∃ x, SubtourFeasible x ∧ x a b = 1 ∧ ∀ i j, 0 < f i j → x i j = edgeInd a b i j := by
   obtain ⟨z,hz,hz0,hz1⟩ := end_cycle hn f hs hsep hab
-  have hle {W : Type} [DecidableEq W] [Fintype W] (hw : 3 ≤ Fintype.card W)
-      {y : W → W → ℝ} (hy : SubtourFeasible y) {i j : W} (hij : i ≠ j) :
-      y i j ≤ 1 := by
-    have hp : ({i,j} : Finset W) ≠ univ := by
-      intro h
-      have := congrArg card h
-      rw [card_pair hij,card_univ] at this
-      omega
-    have hc := hy.subtour {i,j} (by simp) hp
-    rw [TourMoments.cut_pair hy hij] at hc
-    linarith
   have hend (i : V) : z none (some i) ≤ 1 :=
-    hle (by rw [Fintype.card_option]; omega) hz (by simp)
+    subtour_edge_le_one (by rw [Fintype.card_option]; omega) hz (by simp)
   have hsum : z none (some a) + z none (some b) = 2 := by
     have hs := hz.row_sum none
     rw [Fintype.sum_option,hz.diag_zero,zero_add] at hs
@@ -182,7 +183,7 @@ theorem separator_path (hn : 3 ≤ Fintype.card V) (f : V → V → ℕ)
       rw [← cutWeight_compl hsy]
       exact hc _ ⟨i,mem_compl.mpr hi⟩ (by simpa)
     exact hc A hne ha
-  refine ⟨x,hx,(hle hn hx hab).antisymm ?_,fun i j h => by simp [x,hz0 i j h]⟩
+  refine ⟨x,hx,(subtour_edge_le_one hn hx hab).antisymm ?_,fun i j h => by simp [x,hz0 i j h]⟩
   simpa [x,edgeInd,hab] using hz.nonneg (some a) (some b)
 
 /-- The removal of an edge of weight one keeps all entries nonnegative. -/

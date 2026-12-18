@@ -23,6 +23,7 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import SupportedTurn
 import EndCycle
 import ForcedPrice
 import ObstructionPrices

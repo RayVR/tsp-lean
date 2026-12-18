@@ -325,5 +325,6 @@ roots = [
   "OmittedPairs", "OppositeCost", "DoubleChoice", "AssignmentDefect",
   "UnitClosure",
   "EndCycle", "ForcedPrice", "ObstructionPrices", "FractionalEndpoints",
+  "SupportedTurn",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
