@@ -309,5 +309,7 @@ roots = [
   "ArmDeficit", "DiameterTail", "FoldedPrices", "GapRatio",
   "NearEndMass", "NeutralExistence", "ResidueLayers", "SmallPerimeter",
   "TriplePriceCap",
+  "OneLabelMass", "RootedError", "ZeroPriceNeighbor", "AdjustedDistance",
+  "PricePerimeter", "MassPerimeter", "PerimeterCharge",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

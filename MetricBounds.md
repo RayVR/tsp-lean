@@ -376,14 +376,14 @@ If a test fails, a test with a 1-tough graph also fails at the same denominator.
 If deletion of `s` vertices leaves `q ≥ 2` components, then `q ≤ s`.
 
 Set `g = k ceil(|M|/k) − |M|`.
-For each denominator, [the test passes](ThirdsObstruction.lean) if **`g ≤ 3` or `8g ≤ 5k`**.
+For each denominator, [the test passes](ThirdsObstruction.lean) if **`g ≤ 3` or `100g ≤ 71k`**.
 These conditions include all tests for thirds and quarters.
 The denominator applies to the multipliers of the inequalities.
 It puts no restriction on the entries of the original Held–Karp point or on the metric.
 
 A [reduced obstruction](ReducedObstruction.lean) to a denominator-`k` cut has fewer than `18(k − 1)` vertices.
 It has three or more distinct internal splits.
-Their total multiplicity `m` satisfies `2k − g ≤ m < 3g`, with `4 ≤ g < k` and `8g > 5k`.
+Their total multiplicity `m` satisfies `2k − g ≤ m < 3g`, with `4 ≤ g < k` and `100g > 71k`.
 Multiplication of all split counts and the denominator by the same positive integer also multiplies `g` by that integer.
 The ratio `g/k` stays constant.
 
@@ -469,8 +469,40 @@ The [combined inequality](GapRatio.lean) at a violation is
 20k + 6S < m + 29g.
 ```
 
-Since `m < 3g` and `S ≥ 0`, this requires **`5k < 8g`**.
-The proof uses no enumeration of trees or small denominators.
+This forces `5k < 8g`. A charge at each label gives a stricter bound.
+
+### The residual perimeter
+
+Set `R = 3g − m`. A violation has `E + S < R`.
+Suppose `100g ≤ 71k`. Then `25(u + R) ≤ 21k` and `W ≤ u + R/4`.
+The [centered threshold](FoldedPrices.lean) gives prices of one parity with sum `M − 2`.
+Write `s(i) = q(i) − k p(i)` and let `f` be the residual edge price.
+The [exact balance](ArmDeficit.lean) is
+
+```text
+3k (2 − f·y) + E + S = R.
+```
+
+Set `P = min(W,R)` and `B = k + u + P`.
+The diameter bound gives `D(i,j) + s(i) ≤ B` when `W ≤ R`.
+When `W > R`, each label has a [neighbor of price zero](ZeroPriceNeighbor.lean).
+Count the [initial shores](RootedError.lean) on the path from this neighbor to the other end.
+The [distance bound](AdjustedDistance.lean) gives the same inequality.
+The [triple price bound](SmallPerimeter.lean) now gives `s(i) ≤ E`.
+
+Give label `i` the value `r(i) = min(max(s(i),0),R/2)`.
+On a triple let `F` be the sum of the three residual prices and `T` the sum of the three label values.
+Its [error](PricePerimeter.lean) satisfies the [local inequality](PerimeterCharge.lean)
+
+```text
+(R/6) F + (1 − F/2) T ≤ e.
+```
+
+Each label has mass three. The total of `F` is `3 f·y < 6`.
+Thus the [sum over all triples](MassPerimeter.lean) gives `(R/2) f·y ≤ E`.
+This contradicts the exact balance because `R < 6k` and `f·y < 2`.
+Consequently, each violation requires **`71k < 100g`**.
+The proof uses no enumeration of trees or denominators.
 
 ### A separator bound and a fractional Hamiltonian cycle
 

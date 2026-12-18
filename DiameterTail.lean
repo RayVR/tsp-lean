@@ -140,21 +140,25 @@ private theorem three_point_identity (L : Multiset (Finset V)) (a b c : V) :
         simp only [if_neg h] at hs
         omega
 
-theorem diameter_tail (L : Multiset (Finset V))
+theorem root_tail (L : Multiset (Finset V))
     (hlam : ∀ S ∈ L, ∀ T ∈ L, Disjoint S T ∨ S ⊆ T ∨ T ⊆ S)
-    (u v : V) (hdiam : ∀ a b, lengthSum L a b ≤ lengthSum L u v) :
+    (u v : V) (H : ℕ) (hcap : ∀ a b, lengthSum L a b ≤ H) :
     ∃ S A : ℕ → Finset V,
       (Multiset.range (lengthSum L u v)).map S ≤ L ∧
       (∀ h < lengthSum L u v,
         S h ∈ L ∧ across (S h) u v = 1 ∧
           A h = (if u ∈ S h then S h else (S h)ᶜ) ∧ u ∈ A h ∧ v ∉ A h) ∧
       (∀ h h', h ≤ h' → h' < lengthSum L u v → A h ⊆ A h') ∧
+      (∀ h < lengthSum L u v, ∀ w ∈ A h,
+        lengthSum L u w ≤ 2 * h + (H - lengthSum L u v)) ∧
       (∀ h < lengthSum L u v, ∀ w ∈ A h, ∀ z ∈ A h,
-        lengthSum L w z ≤ 2 * h) ∧
+        lengthSum L w z ≤ 2 * h + 2 * (H - lengthSum L u v)) ∧
       ∀ h < lengthSum L u v, ∀ w ∉ A h, ∀ z ∉ A h,
-        lengthSum L w z ≤ 2 * (lengthSum L u v - 1 - h) := by
+        lengthSum L w z ≤
+          2 * (lengthSum L u v - 1 - h) + 2 * (H - lengthSum L u v) := by
   classical
   let d := lengthSum L u v
+  have hdH : d ≤ H := hcap u v
   let P := L.filter fun T => across T u v = 1
   let r : Finset V → Finset V → Prop := fun B C => (toward u B).card ≤ (toward u C).card
   let l := P.toList.mergeSort (r · ·)
@@ -219,23 +223,18 @@ theorem diameter_tail (L : Multiset (Finset V))
     change (((List.range d).map S : List (Finset V)) : Multiset (Finset V)) ≤ L
     rw [hrange, hlcoe]
     exact Multiset.filter_le _ _
-  refine ⟨S, A, ?_, ?_, hmono, ?_, ?_⟩
-  · exact hEnum
-  · intro h hh
-    have hsides := toward_left (hSsep h hh)
-    exact ⟨hSL h hh, hSsep h hh, rfl, hsides.1, hsides.2⟩
-  · intro h hh w hw z hz
+  have htailCommon (h : ℕ) (hh : h < d) (w z : V)
+      (hw : w ∈ A h) (hz : z ∈ A h) :
+      d - h ≤ (L.filter fun T => across T w v = 1 ∧ across T z v = 1).card := by
     let I : Multiset ℕ := (Finset.Ico h d).val
     let Q : Multiset (Finset V) := I.map S
-    let C := L.filter fun T => across T w v = 1 ∧ across T z v = 1
     have hI : I ≤ Multiset.range d := by
       change (Finset.Ico h d).val ≤ (Finset.range d).val
       rw [Finset.val_le_iff]
       intro k hk
       exact Finset.mem_range.mpr (Finset.mem_Ico.mp hk).2
-    have hQL : Q ≤ L := by
-      exact (Multiset.map_le_map hI).trans hEnum
-    have hQC : Q ≤ C := by
+    have hQL : Q ≤ L := (Multiset.map_le_map hI).trans hEnum
+    have hQC : Q ≤ L.filter fun T => across T w v = 1 ∧ across T z v = 1 := by
       rw [Multiset.le_filter]
       refine ⟨hQL, ?_⟩
       intro T hT
@@ -253,14 +252,27 @@ theorem diameter_tail (L : Multiset (Finset V))
         simp [across, hwk', hvk]
       · rw [← across_toward u (S k) z v]
         simp [across, hzk', hvk]
-    have htail : d - h ≤ C.card := by
-      have hc := Multiset.card_le_card hQC
-      simpa [Q, I, Nat.card_Ico] using hc
+    have hc := Multiset.card_le_card hQC
+    simpa [Q, I, Nat.card_Ico] using hc
+  refine ⟨S, A, ?_, ?_, hmono, ?_, ?_, ?_⟩
+  · exact hEnum
+  · intro h hh
+    have hsides := toward_left (hSsep h hh)
+    exact ⟨hSL h hh, hSsep h hh, rfl, hsides.1, hsides.2⟩
+  · intro h hh w hw
+    have hu : u ∈ A h := by
+      simpa [A] using (toward_left (hSsep h hh)).1
+    have htail := htailCommon h hh u w hu hw
+    have hthree := three_point_identity L u w v
+    have hwv := hcap w v
+    dsimp [d] at htail
+    omega
+  · intro h hh w hw z hz
+    have htail := htailCommon h hh w z hw hz
     have hthree := three_point_identity L w z v
-    have hwv := hdiam w v
-    have hzv := hdiam z v
-    change lengthSum L w z ≤ 2 * h
-    dsimp [C, d] at htail
+    have hwv := hcap w v
+    have hzv := hcap z v
+    dsimp [d] at htail
     omega
   · intro h hh w hw z hz
     let I : Multiset ℕ := (Finset.range (h + 1)).val
@@ -297,11 +309,33 @@ theorem diameter_tail (L : Multiset (Finset V))
       have hc := Multiset.card_le_card hQC
       simpa [Q, I] using hc
     have hthree := three_point_identity L w z u
-    have hwu := hdiam w u
-    have hzu := hdiam z u
+    have hwu := hcap w u
+    have hzu := hcap z u
     dsimp [C, d] at hhead
     omega
 
+theorem diameter_tail (L : Multiset (Finset V))
+    (hlam : ∀ S ∈ L, ∀ T ∈ L, Disjoint S T ∨ S ⊆ T ∨ T ⊆ S)
+    (u v : V) (hdiam : ∀ a b, lengthSum L a b ≤ lengthSum L u v) :
+    ∃ S A : ℕ → Finset V,
+      (Multiset.range (lengthSum L u v)).map S ≤ L ∧
+      (∀ h < lengthSum L u v,
+        S h ∈ L ∧ across (S h) u v = 1 ∧
+          A h = (if u ∈ S h then S h else (S h)ᶜ) ∧ u ∈ A h ∧ v ∉ A h) ∧
+      (∀ h h', h ≤ h' → h' < lengthSum L u v → A h ⊆ A h') ∧
+      (∀ h < lengthSum L u v, ∀ w ∈ A h, ∀ z ∈ A h,
+        lengthSum L w z ≤ 2 * h) ∧
+      ∀ h < lengthSum L u v, ∀ w ∉ A h, ∀ z ∉ A h,
+        lengthSum L w z ≤ 2 * (lengthSum L u v - 1 - h) := by
+  obtain ⟨S, A, hEnum, hdata, hmono, _, hleft, hright⟩ :=
+    root_tail L hlam u v (lengthSum L u v) hdiam
+  refine ⟨S, A, hEnum, hdata, hmono, ?_, ?_⟩
+  · intro h hh w hw z hz
+    simpa using hleft h hh w hw z hz
+  · intro h hh w hw z hz
+    simpa using hright h hh w hw z hz
+
+#print axioms root_tail
 #print axioms diameter_tail
 
 end

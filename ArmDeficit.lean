@@ -16,7 +16,7 @@ variable {V : Type} [Fintype V] [DecidableEq V] {U : V → V → V → ℝ}
 
 omit [DecidableEq V] in
 /-- A sufficiently long interval of constant prices gives a sum two below the target. -/
-private theorem constant_threshold_sum
+theorem constant_threshold_sum
     {k M : ℕ} (q : V → ℕ) (p : V → ℕ)
     (hk : 0 < k) (a : ℕ) (ha : a < k) (hp : thresholdPrice k q a = p)
     (hlevel : ∀ u < k, (∑ v, thresholdPrice k q u v) + 2 ≤ M)
@@ -72,22 +72,22 @@ theorem residual_error_bound (hu : TripleWeights U)
     (s : V → ℝ)
     (hc : ∀ i j, (armError k q D i j : ℝ) + D i j + s i + s j =
       2 * k * (f i j : ℝ))
-    (H W : ℝ) (hH : ∀ i j, (D i j : ℝ) ≤ H) (hW : ∀ i, s i ≤ W)
-    (hpos : 0 ≤ H + 2*W) :
-    3 * (2*k - H - 2*W) * objective (fun i j => (f i j : ℝ)) (used U) ≤
+    (B : ℝ) (hpos : 0 ≤ B)
+    (hB : ∀ i j, 0 < f i j → (D i j : ℝ) + s i + s j ≤ B) :
+    3 * (2*k - B) * objective (fun i j => (f i j : ℝ)) (used U) ≤
       2 * weigh U (triError k q D) := by
   have hpt (i j) :
-      (3 * (2*k - H - 2*W)) * (f i j : ℝ) ≤ 3 * (armError k q D i j : ℝ) := by
+      (3 * (2*k - B)) * (f i j : ℝ) ≤ 3 * (armError k q D i j : ℝ) := by
     by_cases hz : f i j = 0
     · simp [hz]
     have ho : (1 : ℝ) ≤ f i j := by exact_mod_cast Nat.one_le_iff_ne_zero.mpr hz
-    linarith only [hc i j,hW i,hW j,hH i j,mul_le_mul_of_nonneg_left ho hpos]
+    linarith only [hc i j,hB i j (Nat.pos_of_ne_zero hz),mul_le_mul_of_nonneg_left ho hpos]
   rw [weigh_triError hu,← objective_mul,← objective_mul]
   exact objective_mono hu.feasible hpt
 
-/-- On a long constant interval the residual has cost between four thirds and two.
+/-- At a threshold with deficit two, the residual has cost between four thirds and two.
 The identity includes the error in the adjusted edge length. -/
-theorem plateau_residual
+theorem centered_residual
     (hu : TripleWeights U) (hn : 3 ≤ Fintype.card V) {k : ℕ} (hk : 0 < k)
     (q : V → ℕ) (L : Multiset (Finset V))
     (hL : ∀ S ∈ L, S.Nonempty ∧ S ≠ univ)
@@ -98,22 +98,20 @@ theorem plateau_residual
     (hgap : g < k) (hlarge : ∀ S ∈ L, large S)
     (a : ℕ) (ha : a < k)
     (hpar : ∀ i j, thresholdPrice k q a i % 2 = thresholdPrice k q a j % 2)
-    (R : Finset ℕ) (hr : R ⊆ range k)
-    (heq : ∀ u ∈ R, thresholdPrice k q u = thresholdPrice k q a)
-    (hsmall : L.card + g < 2*k + R.card) :
+    (hsum : (∑ i, thresholdPrice k q a i) + 2 = (L.card + ∑ v, q v) ⌈/⌉ k) :
     let p := thresholdPrice k q a
     let s := fun i => (q i : ℝ) - k * (p i : ℝ)
     ∃ f : V → V → ℕ, (∀ i j, f i j = f j i) ∧
       (4:ℝ)/3 < objective (fun i j => (f i j : ℝ)) (used U) ∧
       objective (fun i j => (f i j : ℝ)) (used U) < 2 ∧
+      3 * k * (2 - objective (fun i j => (f i j : ℝ)) (used U)) +
+        weigh U (triError k q (lengthSum L)) + totalSpare U L = 3*(g:ℝ) - L.card ∧
       ∀ i j, (armError k q (lengthSum L) i j : ℝ) + lengthSum L i j + s i + s j =
         2 * k * (f i j : ℝ) := by
   intro p s
   let C := armPrice k q (lengthSum L)
   let f := parityResidual C p
   have hp := thresholdPrice_pair hk q (lengthSum L) he ha
-  have hsum := constant_threshold_sum q p hk a ha rfl
-    (threshold_sum_add_two_le hu hn hk q L hL he hbad) R hr heq (by omega)
   have hprice (i j) : 2 * C i j = p i + p j + 2 * f i j := by
     have ht : p i + p j ≤ 2 * C i j := hp i j
     have hpar' : p i % 2 = p j % 2 := hpar i j
@@ -124,7 +122,6 @@ theorem plateau_residual
     unfold f parityResidual C
     rw [hs,add_comm (p i)]
   have hf := (HalfCuts.TripleWeights.price_residual hu hn hk q L hL he hbad p hp hsum).2.1
-  refine ⟨f,hsymm,?_,hf,charge_identity hk _ _ _ _ he hprice⟩
   have hv : objective (fun i j => (C i j : ℝ)) (used U) =
       (∑ i, (p i : ℝ)) + objective (fun i j => (f i j : ℝ)) (used U) := by
     have heq : 2 * objective (fun i j => (C i j : ℝ)) (used U) =
@@ -149,10 +146,12 @@ theorem plateau_residual
   have her := objective_nonneg_of_entries hu.feasible
     (fun i j => Nat.cast_nonneg (α := ℝ) (armError k q (lengthSum L) i j))
   push_cast at hgr hr'
-  apply lt_of_mul_lt_mul_left _ (Nat.cast_nonneg (α := ℝ) k)
-  linarith only [hgr,hr',hlo,hl',hns,ham,her]
+  refine ⟨f,hsymm,?_,hf,?_,charge_identity hk _ _ _ _ he hprice⟩
+  · apply lt_of_mul_lt_mul_left _ (Nat.cast_nonneg (α := ℝ) k)
+    linarith only [hgr,hr',hlo,hl',hns,ham,her]
+  · linarith only [hgr,hlo,ham,weigh_triError hu k q (lengthSum L)]
 
-#print axioms plateau_residual
+#print axioms centered_residual
 #print axioms residual_error_bound
 
 

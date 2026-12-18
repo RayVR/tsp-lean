@@ -1,5 +1,5 @@
 import ArmDeficit
-import SmallPerimeter
+import PerimeterCharge
 import FoldedPrices
 import ResidueLayers
 import StrictGap
@@ -9,9 +9,9 @@ import StrictGap
 
 The distance of each leaf price to one of the two parity classes is small
 when the split count and the total error are small.
-A long constant interval then forces a residual cost between four thirds and two.
-A triple of small perimeter bounds each positive adjusted leaf length.
-The two edge bounds contradict the available error.
+A common threshold gives a residual cost between four thirds and two.
+The error at each triple pays for a share of its residual cost.
+The total charge exceeds the error budget.
 -/
 
 namespace HalfCuts
@@ -46,8 +46,10 @@ theorem folded_error_lower
   have hw : L.card + g + W < 3*k := by exact_mod_cast hwr
   obtain ⟨a,ha,hs,hpar,R,hr,hcard,heq⟩ :=
     exists_common_threshold_price hk (show W < k by omega) q hside
-  obtain ⟨f,_,hlo,hhi,hc⟩ := plateau_residual hu hn hk q L hL he hbad
-    g hg hgap hlarge a ha hpar R hr heq (by omega)
+  have hsum := constant_threshold_sum q _ hk a ha rfl
+    (threshold_sum_add_two_le hu hn hk q L hL he hbad) R hr heq (by omega)
+  obtain ⟨f,_,hlo,hhi,_,hc⟩ := centered_residual hu hn hk q L hL he hbad
+    g hg hgap hlarge a ha hpar hsum
   let s := fun i => (q i : ℝ) - k * (thresholdPrice k q a i : ℝ)
   let H := (L.card : ℝ) + g - k
   have hH (i j) : (lengthSum L i j : ℝ) ≤ H := by
@@ -65,20 +67,20 @@ theorem folded_error_lower
   have hlong : H + W + E < 2*k := by
     dsimp only [H,E] at *
     linarith only [hE,hcrit]
-  have hcap := adjusted_leaf_cap hu hk L q s f hhi hc H W hH hW hshort hlong
+  have hcap := adjusted_leaf_cap hu L q s f hhi hc W (H+W) (fun j => (hW j).1)
+    (fun i j => add_le_add (hH i j) (hW i).2)
+    (by dsimp only [E] at *; linarith only [hshort,hE])
+    ((add_le_add le_rfl (show E/3 ≤ E by linarith only [hE])).trans_lt hlong)
   have hHpos : 0 ≤ H := by unfold H; linarith
-  have hbound (i) : s i ≤ ((W:ℝ)+E)/2 := by
-    rw [le_div_iff₀ (by norm_num : (0:ℝ) < 2),mul_two]
-    exact add_le_add (hW i).2 (hcap i)
-  have hp := residual_error_bound hu k q (lengthSum L) f s hc H ((W+E)/2) hH hbound
-    (by positivity)
-  have ht : 0 < 3 * (2*k - H - 2*((W+E)/2)) := by linarith
+  have hp := residual_error_bound hu k q (lengthSum L) f s hc (H+W+E)
+    (by positivity) (fun i j _ => add_le_add (add_le_add (hH i j) (hW i).2) (hcap j))
+  have ht : 0 < 3 * (2*k - (H+W+E)) := by linarith
   have htotal := (mul_lt_mul_of_pos_left hlo ht).trans_le hp
   dsimp only [H,E] at htotal
   linarith only [hcrit,htotal]
 
-/-- A strict violation requires more than five eighths of a period in the gap.
-The stronger inequality also includes the count and the slack of the internal splits. -/
+/-- A violation requires a gap above 71 percent of a period.
+A separate inequality includes the count and slack of the internal splits. -/
 theorem split_gap_ratio (hu : TripleWeights U) (hn : 3 ≤ Fintype.card V)
     {k : ℕ} (hk : 0 < k) (r : V) (L : Multiset (Finset V)) (q : V → ℕ)
     (hm : ∀ S ∈ L, large S ∧ r ∉ S)
@@ -87,7 +89,7 @@ theorem split_gap_ratio (hu : TripleWeights U) (hn : 3 ≤ Fintype.card V)
     (hbad : objective (fun i j => (armPrice k q (lengthSum L) i j : ℝ)) (used U) <
       (((L.card + ∑ v, q v) ⌈/⌉ k : ℕ) : ℝ)) :
     let g := k * ((L.card + ∑ v, q v) ⌈/⌉ k) - (L.card + ∑ v, q v)
-    20*(k:ℝ) + 6 * totalSpare U L < L.card + 29*(g:ℝ) ∧ 5*k < 8*g := by
+    20*(k:ℝ) + 6 * totalSpare U L < L.card + 29*(g:ℝ) ∧ 71*k < 100*g := by
   intro g
   have hlarge (S) (hS : S ∈ L) := (hm _ hS).1
   have hL (S) (hS : S ∈ L) := (hlarge S hS).proper
@@ -108,37 +110,85 @@ theorem split_gap_ratio (hu : TripleWeights U) (hn : 3 ≤ Fintype.card V)
   let d := residue k (q i)
   have hmin' := minimum_residue_bound hu hn4 hk L q hlarge hl he d (fun j => hmin j (mem_univ _))
   let W := L.card + g - 2*k + d
-  have hside : (∀ v, residue (2*k) (q v) ≤ W) ∨ (∀ v, k ≤ W + residue (2*k) (q v)) := by
+  have hside : (∃ j, residue (2*k) (q j) = d ∧ ∀ v, residue (2*k) (q v) ≤ W) ∨
+      (∃ j, k = residue (2*k) (q j) + d ∧ ∀ v, k ≤ W + residue (2*k) (q v)) := by
     have hres : d = min (residue (2*k) (q i)) (k - residue (2*k) (q i)) :=
       residue_eq_folded hk q i
     have hle := folded_residue_le hk q i
     by_cases hi : residue (2*k) (q i) ≤ k - residue (2*k) (q i)
-    · left
+    · refine Or.inl ⟨i,by omega,?_⟩
       intro v
       have hs := threshold_spread hu hn hk q L hL he hbad v i
       change 2*k + _ ≤ L.card + g + _ at hs
       unfold W
       omega
-    right
+    refine Or.inr ⟨i,by omega,?_⟩
     intro v
     have hs := threshold_spread hu hn hk q L hL he hbad i v
     change 2*k + _ ≤ L.card + g + _ at hs
     unfold W
     omega
   have hp := folded_error_lower hu hn hk q L hL he hbad g (Nat.add_sub_of_le hcount)
-    hgap hlarge hdiam W hside
+    hgap hlarge hdiam W (hside.imp (fun ⟨_,_,h⟩ => h) (fun ⟨_,_,h⟩ => h))
   have ht := triangle_budget hu hk q L he hbad
   change _ + _ + (L.card:ℝ) < 3*(g:ℝ) at ht
   have hW : (W:ℝ) + 2*k = L.card + (g:ℝ) + d := by
     exact_mod_cast (show W + 2*k = L.card + g + d by unfold W; omega)
-  have hm' : L.card < 3*g := hbound.2.2.2.1
-  have hmR : (L.card : ℝ) < 3*(g:ℝ) := by exact_mod_cast hm'
-  have hS := totalSpare_nonneg hu L hlarge
   have hmain : 20*(k:ℝ) + 6 * totalSpare U L < L.card + 29*(g:ℝ) := by
     linarith only [hp,hW,ht,hmin']
   refine ⟨hmain,?_⟩
-  have hr : 5*(k:ℝ) < 8*(g:ℝ) := by linarith only [hmain,hS,hmR]
-  exact_mod_cast hr
+  by_contra! hlow
+  let u := L.card + g - 2*k
+  let R := 3*(g:ℝ) - L.card
+  have huR : (u:ℝ) + 2*k = L.card + (g:ℝ) := by
+    exact_mod_cast (show u + 2*k = L.card + g by unfold u; omega)
+  have hcrit : 25*((u:ℝ)+R) ≤ 21*k := by
+    have hh : 100*(g:ℝ) ≤ 71*k := by exact_mod_cast hlow
+    unfold R
+    linarith only [hh,huR]
+  have hwidth : (W:ℝ) ≤ u + R/4 := by
+    unfold R
+    linarith only [huR,hW,hmin',ht]
+  have hmr : 4*(L.card:ℝ) + R = 6*k + 3*u := by unfold R; linarith only [huR]
+  have hRf : 0 < R := by
+    unfold R
+    linarith only [ht,error_nonneg hu k q (lengthSum L),totalSpare_nonneg hu L hlarge]
+  have hw : u + d < k := by
+    change W < k
+    have hh : (W:ℝ) < k := hwidth.trans_lt (by
+      have hkp : (0:ℝ) < k := Nat.cast_pos.mpr hk
+      linear_combination hcrit/25 + 3*hRf/4 + 4*hkp/25)
+    exact_mod_cast hh
+  let M := (L.card + ∑ i, q i) ⌈/⌉ k
+  have hgoal : k*M = (∑ v, q v) + 2*k + u := by
+    have hg : L.card + (∑ v, q v) + g = k*M := Nat.add_sub_of_le hcount
+    unfold u
+    omega
+  have hmix (a : ℕ) (ha : a < k)
+      (hmx : (∑ i, thresholdPrice k q a i) + 2 = M) :
+      ∀ i j, thresholdPrice k q a i % 2 = thresholdPrice k q a j % 2 :=
+    (HalfCuts.TripleWeights.price_residual hu hn hk q L hL he hbad _
+      (thresholdPrice_pair hk q (lengthSum L) he ha) hmx).1
+  obtain ⟨a,ha,hs,hpar,hsum⟩ := exists_centered_threshold hk q hw hgoal
+    (threshold_sum_add_two_le hu hn hk q L hL he hbad) hmix hside
+  obtain ⟨f,hfs,_,hhi,hcost,hc⟩ := centered_residual hu hn hk q L hL he hbad
+    g (Nat.add_sub_of_le hcount) hgap hlarge a ha hpar hsum
+  have hcap (v w) : lengthSum L v w ≤ k+u := by
+    have hh : lengthSum L v w + k ≤ L.card + g := hdiam v w
+    unfold u
+    omega
+  refine exclude_small_period hu hk L q (thresholdPrice k q a) hlarge hl he u hcap f hfs hhi
+    R W (Nat.cast_nonneg _) hwidth hmr hcrit hcost hc ?_
+  intro v
+  have h₁ := Nat.cast_le (α := ℝ) |>.mpr (hs v).1
+  have h₂ := Nat.cast_le (α := ℝ) |>.mpr (hs v).2
+  change (q v:ℝ) ≤ ((k * thresholdPrice k q a v + W:ℕ):ℝ) at h₁
+  change ((k * thresholdPrice k q a v:ℕ):ℝ) ≤ ((q v + W:ℕ):ℝ) at h₂
+  push_cast at h₁ h₂
+  dsimp only
+  constructor
+  · linear_combination h₂
+  · linear_combination h₁
 
 #print axioms folded_error_lower
 #print axioms split_gap_ratio

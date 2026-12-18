@@ -26,7 +26,7 @@ theorem reduced_obstruction (hu : TripleWeights U) (hn : 3 ≤ Fintype.card V)
       (∀ S, L.count S < k) ∧ (∀ a, q a < 2*k) ∧
       (4 ≤ g ∧ g < k ∧ L.card + (∑ v, q v) + g =
         k * ((L.card + ∑ v, q v) ⌈/⌉ k)) ∧
-      (5 * k < 8 * g ∧ 2 * k ≤ L.card + g) ∧
+      (71 * k < 100 * g ∧ 2 * k ≤ L.card + g) ∧
       (Even k → L.card + (∑ v, q v % 2) < 3 * g) ∧
       5 * k < L.card + ∑ v, q v % k ∧
       (3 ≤ L.toFinset.card ∧ L.card < 3 * g) ∧

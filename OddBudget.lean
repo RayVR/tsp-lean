@@ -30,7 +30,7 @@ theorem majorityBit_cast (S : Finset V) (a b c : V) :
     norm_num [majorityBit, major, hits, ha, hb, hc]
 
 omit [Fintype V] in
-private theorem split_perimeter (S : Finset V) (a b c : V) :
+theorem split_perimeter (S : Finset V) (a b c : V) :
     across S a b + across S a c + across S b c =
       2 * (if hits S a b c = 1 ∨ hits S a b c = 2 then 1 else 0) := by
   by_cases ha : a ∈ S <;> by_cases hb : b ∈ S <;> by_cases hc : c ∈ S <;>

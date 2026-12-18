@@ -15,14 +15,15 @@ noncomputable section
 variable {V : Type} [Fintype V] [DecidableEq V]
 variable {U : V → V → V → ℝ}
 
-/-- The total error exceeds the positive local bound on cheap triples. -/
+/-- The total error exceeds the bound after the residual cost pays its share on each cheap triple. -/
 theorem triple_price_cap
     (hu : TripleWeights U) (f : V → V → ℕ)
     (hcost : objective (fun a b ↦ (f a b : ℝ)) (used U) < 2)
     (e : V → V → V → ℝ) (he : ∀ a b c, 0 ≤ e a b c)
     (i : V) (R : ℝ) (hR : 0 < R)
     (hlocal : ∀ a b c, a ≠ b → a ≠ c → b ≠ c →
-      (i = a ∨ i = b ∨ i = c) → f a b + f a c + f b c < 3 → R ≤ e a b c) :
+      (i = a ∨ i = b ∨ i = c) → f a b + f a c + f b c < 3 →
+      R ≤ e a b c + (R / 3) * ((f a b : ℝ) + f a c + f b c)) :
     R < weigh U e := by
   let p : V → V → V → ℝ := fun a b c ↦
     (f a b : ℝ) + f a c + f b c
@@ -40,13 +41,7 @@ theorem triple_price_cap
       rw [hhits]
       norm_num
       by_cases hcheap : f a b + f a c + f b c < 3
-      · have hl := hlocal a b c hab hac hbc hi hcheap
-        have hp0 : 0 ≤ p a b c := by
-          unfold p
-          positivity
-        have hterm : 0 ≤ (R / 3) * p a b c :=
-          mul_nonneg (div_nonneg hR.le (by norm_num)) hp0
-        linarith
+      · exact hlocal a b c hab hac hbc hi hcheap
       · have hthree : 3 ≤ f a b + f a c + f b c := by omega
         have hthreeReal : (3 : ℝ) ≤ p a b c := by
           unfold p

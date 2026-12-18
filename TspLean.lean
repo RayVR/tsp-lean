@@ -23,6 +23,13 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import OneLabelMass
+import RootedError
+import ZeroPriceNeighbor
+import AdjustedDistance
+import PricePerimeter
+import MassPerimeter
+import PerimeterCharge
 import ArmDeficit
 import DiameterTail
 import FoldedPrices

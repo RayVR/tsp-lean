@@ -17,7 +17,7 @@ noncomputable section
 
 variable {V : Type} [Fintype V] [DecidableEq V] {U : V → V → V → ℝ}
 
-private theorem layer_count (d : ℕ) (e : ℝ) (he : 0 ≤ e) :
+theorem layer_count (d : ℕ) (e : ℝ) (he : 0 ≤ e) :
     (∑ h ∈ range d, if (d : ℝ) ≤ h + e then (1 : ℝ) else 0) ≤ e := by
   let T := (range d).filter (fun h : ℕ => (d : ℝ) ≤ h + e)
   rw [← sum_filter,sum_const,nsmul_eq_mul,mul_one]
@@ -106,7 +106,7 @@ private theorem paired_spare (D d : ℕ) (P : ℕ → ℝ)
   rw [show D - 1 - (D - 1 - h) = h by omega]
   split <;> split <;> first | omega | linarith [hpos h ht]
 
-private theorem diameter_spare (hu : TripleWeights U) (L : Multiset (Finset V))
+theorem diameter_spare (hu : TripleWeights U) (L : Multiset (Finset V))
     (hm : ∀ S ∈ L, large S) (D : ℕ) (S : ℕ → Finset V)
     (hsub : (Multiset.range D).map S ≤ L) :
     ∑ h ∈ range D, spare U (S h) ≤ totalSpare U L := by
