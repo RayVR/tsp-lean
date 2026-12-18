@@ -16,12 +16,33 @@ open Equiv Finset Function Set TourCertificate
 variable {V : Type} [Fintype V] [DecidableEq V]
 
 omit [Fintype V] in
-private theorem edgeUse_comm (a b i j : V) : edgeUse a b i j = edgeUse b a i j := by
+/-- The edge indicator is symmetric in the named endpoints. -/
+theorem edgeUse_comm (a b i j : V) : edgeUse a b i j = edgeUse b a i j := by
   simp only [edgeUse]
   omega
 
 omit [Fintype V] in
-private theorem permEdge_mul_swap (P : Equiv.Perm V) {a b : V} (hab : a ≠ b) (i j : V) :
+/-- The edge indicator is symmetric in the tested endpoints. -/
+theorem edgeUse_right_comm (a b i j : V) : edgeUse a b i j = edgeUse a b j i := by
+  have h1 : (i = a ∧ j = b) ↔ (j = b ∧ i = a) := and_comm
+  have h2 : (i = b ∧ j = a) ↔ (j = a ∧ i = b) := and_comm
+  simp only [edgeUse]
+  rw [if_congr h1 rfl rfl, if_congr h2 rfl rfl]
+  omega
+
+omit [Fintype V] in
+/-- The indicator is symmetric in the named edge and the tested edge. -/
+theorem edgeUse_transpose (a b i j : V) : edgeUse a b i j = edgeUse i j a b := by
+  have h1 : (i = a ∧ j = b) ↔ (a = i ∧ b = j) := by
+    constructor <;> rintro ⟨h, k⟩ <;> exact ⟨h.symm, k.symm⟩
+  have h2 : (i = b ∧ j = a) ↔ (a = j ∧ b = i) := by
+    constructor <;> rintro ⟨h, k⟩ <;> exact ⟨k.symm, h.symm⟩
+  simp only [edgeUse]
+  rw [if_congr h1 rfl rfl, if_congr h2 rfl rfl]
+
+omit [Fintype V] in
+/-- Swapping two permutation tails preserves all other undirected edge counts. -/
+theorem permEdge_mul_swap (P : Equiv.Perm V) {a b : V} (hab : a ≠ b) (i j : V) :
     permEdge (P * Equiv.swap a b) i j + edgeUse a (P a) i j + edgeUse b (P b) i j =
       permEdge P i j + edgeUse a (P b) i j + edgeUse b (P a) i j := by
   have hpab : P a ≠ P b := P.injective.ne hab
@@ -105,7 +126,8 @@ omit [Fintype V] in
   omega
 
 omit [Fintype V] in
-private lemma pow_mul_swap_eq (P : Equiv.Perm V) (a b x : V) :
+/-- The permutations agree until the first point of the transposition. -/
+theorem pow_mul_swap_eq (P : Equiv.Perm V) (a b x : V) :
     ∀ k : ℕ, (∀ j < k, (P ^ j) x ≠ a ∧ (P ^ j) x ≠ b) →
       ((P * Equiv.swap a b) ^ k) x = (P ^ k) x
   | 0, _ => rfl
@@ -218,56 +240,53 @@ theorem cycleSquare_two_cycles {P : Equiv.Perm V}
           rw [pow_succ, Equiv.Perm.mul_apply]
         _ = x := by rw [← hm]; exact hk
 
-/-- Use the opposite orientation for the orbit of the square that contains `P r`. -/
-noncomputable def reverseSecondCycle (P : Equiv.Perm V) (r : V) : Equiv.Perm V :=
-  (P ^ 2).cycleOf r * ((P ^ 2).cycleOf (P r))⁻¹
+/-- Use the opposite orientation on the second of two permutation orbits. -/
+noncomputable def reverseSecondOrbit (R : Equiv.Perm V) (a c : V) : Equiv.Perm V :=
+  R.cycleOf a * (R.cycleOf c)⁻¹
 
-theorem reverseSecondCycle_apply {P : Equiv.Perm V} {r x : V}
-    (hsep : ¬ (P ^ 2).SameCycle r (P r))
-    (hcover : ∀ y, (P ^ 2).SameCycle r y ∨ (P ^ 2).SameCycle (P r) y) :
-    reverseSecondCycle P r x =
-      if (P ^ 2).SameCycle r x then (P ^ 2) x else (P ^ 2)⁻¹ x := by
+/-- The two orbits retain opposite orientations. -/
+theorem reverseSecondOrbit_apply {R : Equiv.Perm V} {a c z : V}
+    (hsep : ¬ R.SameCycle a c)
+    (hcover : ∀ w, R.SameCycle a w ∨ R.SameCycle c w) :
+    reverseSecondOrbit R a c z = if R.SameCycle a z then R z else R⁻¹ z := by
   classical
-  let A := (P ^ 2).cycleOf r
-  let B := (P ^ 2).cycleOf (P r)
-  by_cases hx : (P ^ 2).SameCycle r x
-  · have hbx : ¬ (P ^ 2).SameCycle (P r) x := fun h =>
-      hsep (hx.trans h.symm)
-    have hB : B x = x := Equiv.Perm.cycleOf_apply_of_not_sameCycle hbx
-    have hBinv : B⁻¹ x = x := by
+  let A := R.cycleOf a
+  let B := R.cycleOf c
+  by_cases hz : R.SameCycle a z
+  · have hcz : ¬ R.SameCycle c z := fun h => hsep (hz.trans h.symm)
+    have hB : B z = z := Equiv.Perm.cycleOf_apply_of_not_sameCycle hcz
+    have hBinv : B⁻¹ z = z := by
       apply B.injective
       simp [hB]
-    simp only [reverseSecondCycle, A, B, Equiv.Perm.mul_apply, hBinv,
-      hx.cycleOf_apply, if_pos hx]
-  · have hbx := (hcover x).resolve_left hx
-    have hA : A x = x := Equiv.Perm.cycleOf_apply_of_not_sameCycle hx
-    have hprev : (P ^ 2).SameCycle (P r) ((P ^ 2)⁻¹ x) := by
+    simp only [reverseSecondOrbit, A, B, Equiv.Perm.mul_apply, hBinv,
+      hz.cycleOf_apply, if_pos hz]
+  · have hcz := (hcover z).resolve_left hz
+    have hA : A z = z := Equiv.Perm.cycleOf_apply_of_not_sameCycle hz
+    have hprev : R.SameCycle c (R⁻¹ z) := by
       rw [Equiv.Perm.sameCycle_inv_apply_right]
-      exact hbx
-    have hBprev : B ((P ^ 2)⁻¹ x) = x := by
+      exact hcz
+    have hBprev : B (R⁻¹ z) = z := by
       rw [hprev.cycleOf_apply, Equiv.Perm.apply_inv_self]
-    have hBinv : B⁻¹ x = (P ^ 2)⁻¹ x := by
+    have hBinv : B⁻¹ z = R⁻¹ z := by
       apply B.injective
       simpa using hBprev.symm
-    have hAprev : A ((P ^ 2)⁻¹ x) = (P ^ 2)⁻¹ x := by
+    have hAprev : A (R⁻¹ z) = R⁻¹ z := by
       apply Equiv.Perm.cycleOf_apply_of_not_sameCycle
       intro h
-      apply hx
+      apply hz
       rw [Equiv.Perm.sameCycle_inv_apply_right] at h
       exact h
-    simp only [reverseSecondCycle, A, B, Equiv.Perm.mul_apply, hBinv, hAprev, if_neg hx]
+    simp only [reverseSecondOrbit, A, B, Equiv.Perm.mul_apply, hBinv, hAprev, if_neg hz]
 
-/-- Reversing one square-cycle does not change its undirected edges. -/
-theorem reverseSecondCycle_permEdge {P : Equiv.Perm V} {r : V}
-    (hsep : ¬ (P ^ 2).SameCycle r (P r))
-    (hcover : ∀ y, (P ^ 2).SameCycle r y ∨ (P ^ 2).SameCycle (P r) y)
-    (i j : V) : permEdge (reverseSecondCycle P r) i j = permEdge (P ^ 2) i j := by
-  let R := P ^ 2
-  change permEdge (reverseSecondCycle P r) i j = permEdge R i j
-  by_cases hi : R.SameCycle r i <;> by_cases hj : R.SameCycle r j
+/-- Reversing one of two orbits preserves all undirected edge counts. -/
+theorem reverseSecondOrbit_permEdge {R : Equiv.Perm V} {a c : V}
+    (hsep : ¬ R.SameCycle a c)
+    (hcover : ∀ z, R.SameCycle a z ∨ R.SameCycle c z) (i j : V) :
+    permEdge (reverseSecondOrbit R a c) i j = permEdge R i j := by
+  by_cases hi : R.SameCycle a i <;> by_cases hj : R.SameCycle a j
   · simp only [permEdge]
-    rw [reverseSecondCycle_apply hsep hcover, if_pos hi,
-      reverseSecondCycle_apply hsep hcover, if_pos hj]
+    rw [reverseSecondOrbit_apply hsep hcover, if_pos hi,
+      reverseSecondOrbit_apply hsep hcover, if_pos hj]
   · have hij : R i ≠ j := by
       intro h
       apply hj
@@ -286,9 +305,9 @@ theorem reverseSecondCycle_permEdge {P : Equiv.Perm V} {r : V}
       apply hji
       exact (congrArg R h).symm.trans (R.apply_inv_self i)
     simp only [permEdge]
-    rw [reverseSecondCycle_apply hsep hcover, if_pos hi,
-      reverseSecondCycle_apply hsep hcover, if_neg hj]
-    simp [R, hij, hji, hinvji, hinvij]
+    rw [reverseSecondOrbit_apply hsep hcover, if_pos hi,
+      reverseSecondOrbit_apply hsep hcover, if_neg hj]
+    simp [hij, hji, hinvji, hinvij]
   · have hij : R i ≠ j := by
       intro h
       apply hi
@@ -307,93 +326,93 @@ theorem reverseSecondCycle_permEdge {P : Equiv.Perm V} {r : V}
       apply hji
       exact (congrArg R h).symm.trans (R.apply_inv_self i)
     simp only [permEdge]
-    rw [reverseSecondCycle_apply hsep hcover, if_neg hi,
-      reverseSecondCycle_apply hsep hcover, if_pos hj]
-    simp [R, hij, hji, hinvji, hinvij]
+    rw [reverseSecondOrbit_apply hsep hcover, if_neg hi,
+      reverseSecondOrbit_apply hsep hcover, if_pos hj]
+    simp [hij, hji, hinvji, hinvij]
   · simp only [permEdge]
-    rw [reverseSecondCycle_apply hsep hcover, if_neg hi,
-      reverseSecondCycle_apply hsep hcover, if_neg hj]
+    rw [reverseSecondOrbit_apply hsep hcover, if_neg hi,
+      reverseSecondOrbit_apply hsep hcover, if_neg hj]
     exact permEdge_inv R i j
 
-theorem reverseSecondCycle_cycles {P : Equiv.Perm V} {r : V}
-    (hsep : ¬ (P ^ 2).SameCycle r (P r))
-    (hcover : ∀ y, (P ^ 2).SameCycle r y ∨ (P ^ 2).SameCycle (P r) y) :
-    ∀ x, (reverseSecondCycle P r).SameCycle r x ∨
-      (reverseSecondCycle P r).SameCycle (P r) x := by
-  intro x
-  rcases hcover x with hx | hx
+/-- Orbit reversal preserves the same two orbit classes. -/
+theorem reverseSecondOrbit_cycles {R : Equiv.Perm V} {a c : V}
+    (hsep : ¬ R.SameCycle a c)
+    (hcover : ∀ z, R.SameCycle a z ∨ R.SameCycle c z) :
+    ∀ z, (reverseSecondOrbit R a c).SameCycle a z ∨
+      (reverseSecondOrbit R a c).SameCycle c z := by
+  intro z
+  rcases hcover z with hz | hz
   · left
-    obtain ⟨n, hn⟩ := hx.exists_nat_pow_eq
+    obtain ⟨n, hn⟩ := hz.exists_nat_pow_eq
     refine ⟨(n : ℕ), ?_⟩
     rw [zpow_natCast]
-    have hpow : ∀ m : ℕ, (reverseSecondCycle P r ^ m) r = ((P ^ 2) ^ m) r := by
+    have hpow : ∀ m : ℕ, (reverseSecondOrbit R a c ^ m) a = (R ^ m) a := by
       intro m
       induction m with
       | zero => rfl
       | succ m ih =>
           calc
-            (reverseSecondCycle P r ^ (m + 1)) r =
-                reverseSecondCycle P r ((reverseSecondCycle P r ^ m) r) := by
+            (reverseSecondOrbit R a c ^ (m + 1)) a =
+                reverseSecondOrbit R a c ((reverseSecondOrbit R a c ^ m) a) := by
               rw [pow_succ', Equiv.Perm.mul_apply]
-            _ = reverseSecondCycle P r (((P ^ 2) ^ m) r) := congrArg _ ih
-            _ = (P ^ 2) (((P ^ 2) ^ m) r) := by
-              have hs : (P ^ 2).SameCycle r (((P ^ 2) ^ m) r) :=
+            _ = reverseSecondOrbit R a c ((R ^ m) a) := congrArg _ ih
+            _ = R ((R ^ m) a) := by
+              have hs : R.SameCycle a ((R ^ m) a) :=
                 ⟨(m : ℤ), by rw [zpow_natCast]⟩
-              rw [reverseSecondCycle_apply hsep hcover, if_pos hs]
-            _ = ((P ^ 2) ^ (m + 1)) r := by
-              exact congrArg (fun Q : Equiv.Perm V => Q r) (pow_succ' (P ^ 2) m).symm
+              rw [reverseSecondOrbit_apply hsep hcover, if_pos hs]
+            _ = (R ^ (m + 1)) a := by
+              exact congrArg (fun Q : Equiv.Perm V => Q a) (pow_succ' R m).symm
     exact (hpow n).trans hn
   · right
-    have hxinv : (P ^ 2)⁻¹.SameCycle (P r) x := by
-      simpa only [Equiv.Perm.sameCycle_inv] using hx
-    obtain ⟨n, hn⟩ := hxinv.exists_nat_pow_eq
+    have hzInv : R⁻¹.SameCycle c z := by
+      simpa only [Equiv.Perm.sameCycle_inv] using hz
+    obtain ⟨n, hn⟩ := hzInv.exists_nat_pow_eq
     refine ⟨(n : ℕ), ?_⟩
     rw [zpow_natCast]
-    have hpow : ∀ m : ℕ, (reverseSecondCycle P r ^ m) (P r) =
-        (((P ^ 2)⁻¹) ^ m) (P r) := by
+    have hpow : ∀ m : ℕ, (reverseSecondOrbit R a c ^ m) c = (R⁻¹ ^ m) c := by
       intro m
       induction m with
       | zero => rfl
       | succ m ih =>
-          have hbInv : (P ^ 2)⁻¹.SameCycle (P r) ((((P ^ 2)⁻¹) ^ m) (P r)) :=
+          have hcInv : R⁻¹.SameCycle c ((R⁻¹ ^ m) c) :=
             ⟨(m : ℤ), by simp⟩
-          have hb : (P ^ 2).SameCycle (P r) ((((P ^ 2)⁻¹) ^ m) (P r)) := by
-            simpa only [Equiv.Perm.sameCycle_inv] using hbInv
+          have hc : R.SameCycle c ((R⁻¹ ^ m) c) := by
+            simpa only [Equiv.Perm.sameCycle_inv] using hcInv
           calc
-            (reverseSecondCycle P r ^ (m + 1)) (P r) =
-                reverseSecondCycle P r ((reverseSecondCycle P r ^ m) (P r)) := by
+            (reverseSecondOrbit R a c ^ (m + 1)) c =
+                reverseSecondOrbit R a c ((reverseSecondOrbit R a c ^ m) c) := by
               rw [pow_succ', Equiv.Perm.mul_apply]
-            _ = reverseSecondCycle P r ((((P ^ 2)⁻¹) ^ m) (P r)) := congrArg _ ih
-            _ = (P ^ 2)⁻¹ ((((P ^ 2)⁻¹) ^ m) (P r)) := by
-              rw [reverseSecondCycle_apply hsep hcover,
-                if_neg (fun ha => hsep (ha.trans hb.symm))]
-            _ = (((P ^ 2)⁻¹) ^ (m + 1)) (P r) := by
-              exact congrArg (fun Q : Equiv.Perm V => Q (P r))
-                (pow_succ' ((P ^ 2)⁻¹) m).symm
+            _ = reverseSecondOrbit R a c ((R⁻¹ ^ m) c) := congrArg _ ih
+            _ = R⁻¹ ((R⁻¹ ^ m) c) := by
+              rw [reverseSecondOrbit_apply hsep hcover,
+                if_neg (fun ha => hsep (ha.trans hc.symm))]
+            _ = (R⁻¹ ^ (m + 1)) c := by
+              exact congrArg (fun Q : Equiv.Perm V => Q c) (pow_succ' R⁻¹ m).symm
     exact (hpow n).trans hn
 
-theorem reverseSecondCycle_separate {P : Equiv.Perm V} {r : V}
-    (hsep : ¬ (P ^ 2).SameCycle r (P r))
-    (hcover : ∀ y, (P ^ 2).SameCycle r y ∨ (P ^ 2).SameCycle (P r) y) :
-    ¬ (reverseSecondCycle P r).SameCycle r (P r) := by
+/-- The two selected orbits stay disjoint after reversal. -/
+theorem reverseSecondOrbit_separate {R : Equiv.Perm V} {a c : V}
+    (hsep : ¬ R.SameCycle a c)
+    (hcover : ∀ z, R.SameCycle a z ∨ R.SameCycle c z) :
+    ¬ (reverseSecondOrbit R a c).SameCycle a c := by
   intro hsame
   obtain ⟨n, hn⟩ := hsame.exists_nat_pow_eq
-  have hpow : ∀ m : ℕ, (reverseSecondCycle P r ^ m) r = ((P ^ 2) ^ m) r := by
+  have hpow : ∀ m : ℕ, (reverseSecondOrbit R a c ^ m) a = (R ^ m) a := by
     intro m
     induction m with
     | zero => rfl
     | succ m ih =>
         calc
-          (reverseSecondCycle P r ^ (m + 1)) r =
-              reverseSecondCycle P r ((reverseSecondCycle P r ^ m) r) := by
+          (reverseSecondOrbit R a c ^ (m + 1)) a =
+              reverseSecondOrbit R a c ((reverseSecondOrbit R a c ^ m) a) := by
             rw [pow_succ', Equiv.Perm.mul_apply]
-          _ = reverseSecondCycle P r (((P ^ 2) ^ m) r) := congrArg _ ih
-          _ = (P ^ 2) (((P ^ 2) ^ m) r) := by
-            have hs : (P ^ 2).SameCycle r (((P ^ 2) ^ m) r) :=
+          _ = reverseSecondOrbit R a c ((R ^ m) a) := congrArg _ ih
+          _ = R ((R ^ m) a) := by
+            have hs : R.SameCycle a ((R ^ m) a) :=
               ⟨(m : ℤ), by rw [zpow_natCast]⟩
-            rw [reverseSecondCycle_apply hsep hcover, if_pos hs]
-          _ = ((P ^ 2) ^ (m + 1)) r := by
-            exact congrArg (fun Q : Equiv.Perm V => Q r) (pow_succ' (P ^ 2) m).symm
+            rw [reverseSecondOrbit_apply hsep hcover, if_pos hs]
+          _ = (R ^ (m + 1)) a := by
+            exact congrArg (fun Q : Equiv.Perm V => Q a) (pow_succ' R m).symm
   apply hsep
   exact ⟨(n : ℕ), (hpow n).symm.trans hn⟩
 
@@ -411,9 +430,9 @@ private theorem cycle_powers_ne {P : Equiv.Perm V} (hP : P.IsCycleOn Set.univ)
 /-- The edge switch joins the two reversed square cycles. -/
 theorem joinedSquareCycle {P : Equiv.Perm V}
     (heven : Even (Fintype.card V)) (hP : P.IsCycleOn Set.univ) (r : V) :
-    (reverseSecondCycle P r * Equiv.swap r ((P ^ 3) r)).IsCycleOn Set.univ := by
+    (reverseSecondOrbit (P ^ 2) r (P r) * Equiv.swap r ((P ^ 3) r)).IsCycleOn Set.univ := by
   obtain ⟨hsep, hcover⟩ := cycleSquare_two_cycles heven hP r
-  let Q := reverseSecondCycle P r
+  let Q := reverseSecondOrbit (P ^ 2) r (P r)
   have hsecond : (P ^ 2).SameCycle (P r) ((P ^ 3) r) := by
     refine ⟨(1 : ℤ), ?_⟩
     change P (P (P r)) = P (P (P r))
@@ -421,7 +440,7 @@ theorem joinedSquareCycle {P : Equiv.Perm V}
   have hnotfirst : ¬ (P ^ 2).SameCycle r ((P ^ 3) r) := fun h =>
     hsep (h.trans hsecond.symm)
   have hQapply : Q ((P ^ 3) r) = P r := by
-    rw [reverseSecondCycle_apply hsep hcover, if_neg hnotfirst]
+    rw [reverseSecondOrbit_apply hsep hcover, if_neg hnotfirst]
     apply (P ^ 2).injective
     rw [Equiv.Perm.apply_inv_self]
     change P (P (P r)) = P (P (P r))
@@ -431,10 +450,10 @@ theorem joinedSquareCycle {P : Equiv.Perm V}
     exact Equiv.Perm.sameCycle_apply_left.mpr Equiv.Perm.SameCycle.rfl
   have hQsep : ¬ Q.SameCycle r ((P ^ 3) r) := by
     intro h
-    exact reverseSecondCycle_separate hsep hcover (h.trans hQsecond.symm)
+    exact reverseSecondOrbit_separate hsep hcover (h.trans hQsecond.symm)
   apply merge_two_cycles Q hQsep
   intro x
-  rcases reverseSecondCycle_cycles hsep hcover x with hx | hx
+  rcases reverseSecondOrbit_cycles hsep hcover x with hx | hx
   · exact Or.inl hx
   · exact Or.inr (hQsecond.symm.trans hx)
 
@@ -443,7 +462,7 @@ private theorem even_switch_edge_balance {P : Equiv.Perm V}
     (hP : P.IsCycleOn Set.univ) (r i j : V) :
     permEdge (Equiv.swap (P r) ((P ^ 2) r) * P *
         Equiv.swap (P r) ((P ^ 2) r)) i j +
-      permEdge (reverseSecondCycle P r * Equiv.swap r ((P ^ 3) r)) i j =
+      permEdge (reverseSecondOrbit (P ^ 2) r (P r) * Equiv.swap r ((P ^ 3) r)) i j =
       permEdge P i j + permEdge (P ^ 2) i j := by
   have hn4 : 4 ≤ Fintype.card V := by
     obtain ⟨k, hk⟩ := heven
@@ -469,16 +488,16 @@ private theorem even_switch_edge_balance {P : Equiv.Perm V}
     change (P ^ 0) r ≠ (P ^ 3) r
     exact cycle_powers_ne hP r (by omega) (by omega) (by omega)
   obtain ⟨hsep, hcover⟩ := cycleSquare_two_cycles heven hP r
-  let Q := reverseSecondCycle P r
+  let Q := reverseSecondOrbit (P ^ 2) r (P r)
   have hQa : Q a = c := by
-    rw [reverseSecondCycle_apply hsep hcover, if_pos Equiv.Perm.SameCycle.rfl]
+    rw [reverseSecondOrbit_apply hsep hcover, if_pos Equiv.Perm.SameCycle.rfl]
   have hsecond : (P ^ 2).SameCycle (P r) d := by
     refine ⟨(1 : ℤ), ?_⟩
     change P (P (P r)) = P (P (P r))
     rfl
   have hnotfirst : ¬ (P ^ 2).SameCycle r d := fun h => hsep (h.trans hsecond.symm)
   have hQd : Q d = b := by
-    rw [reverseSecondCycle_apply hsep hcover, if_neg hnotfirst]
+    rw [reverseSecondOrbit_apply hsep hcover, if_neg hnotfirst]
     apply (P ^ 2).injective
     rw [Equiv.Perm.apply_inv_self]
     change P (P (P r)) = P (P (P r))
@@ -487,7 +506,7 @@ private theorem even_switch_edge_balance {P : Equiv.Perm V}
   have hjoin := permEdge_mul_swap Q hadne i j
   rw [hQa, hQd] at hjoin
   rw [edgeUse_comm d b i j, edgeUse_comm d c i j] at hjoin
-  have hQedge := reverseSecondCycle_permEdge hsep hcover i j
+  have hQedge := reverseSecondOrbit_permEdge hsep hcover i j
   change permEdge Q i j = permEdge (P ^ 2) i j at hQedge
   dsimp [Q, a, b, c, d] at hconj hjoin hQedge
   omega
@@ -514,7 +533,7 @@ theorem cycleSquare_packing_of_even {P : Equiv.Perm V}
   let C : Fin 3 → Equiv.Perm V := ![
     P,
     Equiv.swap (P r) ((P ^ 2) r) * P * Equiv.swap (P r) ((P ^ 2) r),
-    reverseSecondCycle P r * Equiv.swap r ((P ^ 3) r)]
+    reverseSecondOrbit (P ^ 2) r (P r) * Equiv.swap r ((P ^ 3) r)]
   refine ⟨C, ?_, ?_⟩
   · intro s
     fin_cases s
@@ -527,12 +546,13 @@ theorem cycleSquare_packing_of_even {P : Equiv.Perm V}
     change permEdge P i j +
         permEdge (Equiv.swap (P r) ((P ^ 2) r) * P *
           Equiv.swap (P r) ((P ^ 2) r)) i j +
-        permEdge (reverseSecondCycle P r * Equiv.swap r ((P ^ 3) r)) i j =
+        permEdge (reverseSecondOrbit (P ^ 2) r (P r) * Equiv.swap r ((P ^ 3) r)) i j =
       2 * permEdge P i j + permEdge (P ^ 2) i j
     omega
 
 omit [DecidableEq V] in
-private theorem isCycle_of_isCycleOn_univ {P : Equiv.Perm V}
+/-- A nontrivial cycle on the full type is a permutation cycle. -/
+theorem isCycle_of_isCycleOn_univ {P : Equiv.Perm V}
     (hn : 2 ≤ Fintype.card V) (hP : P.IsCycleOn Set.univ) : P.IsCycle := by
   letI : Nontrivial V := Fintype.one_lt_card_iff_nontrivial.mp hn
   rw [Equiv.Perm.isCycle_iff_exists_isCycleOn]

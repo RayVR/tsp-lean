@@ -78,13 +78,6 @@ theorem markerWeight_exact {I : Type} [Fintype I]
     rw [markerWeight_eq_edge w hn ht, ← hmargin, hmarker]
   exact ⟨he, by rw [hsum, he]; norm_num⟩
 
-omit [DecidableEq V] in
-private theorem scaled_edge_count {T : V → V → V → ℝ} {q : ℕ}
-    {m : V → V → V → ℕ}
-    (hscale : ∀ a b c, 3 * (q : ℝ) * T a b c = m a b c) (a b : V) :
-    ((∑ c, m a b c : ℕ) : ℝ) = 3 * q * used T a b := by
-  simp only [Nat.cast_sum, ← hscale, used, Finset.mul_sum]
-
 theorem packed_marker_tours {T : V → V → V → ℝ} (hT : TripleWeights T)
     (hn : 4 ≤ Fintype.card V) {q : ℕ} (hq : 0 < q)
     {m : V → V → V → ℕ}

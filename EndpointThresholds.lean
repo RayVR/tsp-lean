@@ -1,5 +1,5 @@
 import FiveResidues
-import ThresholdGap
+import ThresholdResidual
 
 /-!
 # Endpoint threshold deficits
@@ -38,56 +38,6 @@ theorem thresholdPrice_endpoints (q : V → ℕ) (i : V) :
         (fun hz => hd (Nat.dvd_iff_mod_eq_zero.mpr hz))
     interval_cases h10 : q i % 10 <;> simp [residueCharge, hd, h10] <;> omega
 
-/-- Each threshold level stays two units below the rounded target. -/
-theorem threshold_sum_add_two_le (hu : TripleWeights U) (hn : 3 ≤ Fintype.card V)
-    (q : V → ℕ) (L : Multiset (Finset V))
-    (hL : ∀ S ∈ L, S.Nonempty ∧ S ≠ univ)
-    (he : ∀ i j, Even (lengthSum L i j + q i + q j))
-    (hbad : objective (fun i j => (armPrice 5 q (lengthSum L) i j : ℝ)) (used U) <
-      (((L.card + ∑ i, q i) ⌈/⌉ 5 : ℕ) : ℝ))
-    (hgap : 5 * ((L.card + ∑ i, q i) ⌈/⌉ 5) -
-      (L.card + ∑ i, q i) = 4)
-    (a : ℕ) (ha : a < 5) :
-    (∑ i, thresholdPrice 5 q a i) + 2 ≤ (L.card + ∑ i, q i) ⌈/⌉ 5 := by
-  let M := (L.card + ∑ i, q i) ⌈/⌉ 5
-  let C := armPrice 5 q (lengthSum L)
-  let p := thresholdPrice 5 q a
-  have hbase := SubtourFeasible.thresholdPrice_le hu.feasible (by decide : 0 < 5)
-    q (lengthSum L) he ha
-  have hltR : ((∑ i, p i : ℕ) : ℝ) < M := by
-    rw [Nat.cast_sum]
-    exact hbase.trans_lt hbad
-  have hlt : (∑ i, p i) < M := by exact_mod_cast hltR
-  by_contra! hfail
-  change M < (∑ i, p i) + 2 at hfail
-  have heq : (∑ i, p i) + 1 = M := by omega
-  by_cases hmix : ∃ i j, p i % 2 ≠ p j % 2
-  · have hstrong := SubtourFeasible.thresholdPrice_parity_le hu.feasible
-      (by decide : 0 < 5) q (lengthSum L) he ha hmix
-    have := hstrong.trans_lt hbad
-    change (∑ i, (p i : ℝ)) + 1 < (M : ℝ) at this
-    have heqR : (∑ i, (p i : ℝ)) + 1 = (M : ℝ) := by exact_mod_cast heq
-    linarith
-  · push_neg at hmix
-    have hcost : objective (fun i j => (C i j : ℝ)) (used U) <
-        (∑ i, (p i : ℝ)) + 1 := by
-      change _ < (∑ i, (thresholdPrice 5 q a i : ℝ)) + 1
-      have heqR : (∑ i, (thresholdPrice 5 q a i : ℝ)) + 1 = (M : ℝ) := by
-        exact_mod_cast heq
-      rw [heqR]
-      exact hbad
-    obtain ⟨x, hx, hxval⟩ := unit_residual hu hn C
-      (arm_symmetric 5 L q) p hmix
-      (thresholdPrice_pair (by decide : 0 < 5) q (lengthSum L) he ha) hcost
-    have hfloor := arm_floor hx (by decide : 0 < 5) L q hL he
-    change ((L.card + ∑ i, q i : ℕ) : ℝ) ≤ 5 *
-      objective (fun i j => (C i j : ℝ)) x at hfloor
-    rw [hxval] at hfloor
-    have hfloorN : L.card + ∑ i, q i ≤ 5 * ∑ i, p i := by
-      exact_mod_cast hfloor
-    dsimp only [M] at heq
-    omega
-
 /-- The two endpoint thresholds give the denominator-five residue inequality. -/
 theorem endpoint_threshold_bound (hu : TripleWeights U) (hn : 3 ≤ Fintype.card V)
     (q : V → ℕ) (L : Multiset (Finset V))
@@ -103,7 +53,7 @@ theorem endpoint_threshold_bound (hu : TripleWeights U) (hn : 3 ≤ Fintype.card
   let s := fun a => ∑ i, p a i
   let deficit := fun a => M - 1 - s a
   have hlevel (a : ℕ) (ha : a < 5) : s a + 2 ≤ M := by
-    exact threshold_sum_add_two_le hu hn q L hL he hbad hgap a ha
+    exact threshold_sum_add_two_le hu hn (by decide : 0 < 5) q L hL he hbad a ha
   have hdefeq (a : ℕ) (ha : a < 5) : deficit a + s a + 1 = M := by
     dsimp only [deficit]
     have := hlevel a ha
@@ -171,7 +121,6 @@ theorem endpoint_threshold_bound (hu : TripleWeights U) (hn : 3 ≤ Fintype.card
   omega
 
 #print axioms thresholdPrice_endpoints
-#print axioms threshold_sum_add_two_le
 #print axioms endpoint_threshold_bound
 
 end

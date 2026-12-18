@@ -143,6 +143,8 @@ A heavy edge has weight `2/3`.
 For `n ≥ 5`, each city has [at most two heavy neighbors](HeavyStar.lean).
 Two such neighbors and the city give a triple of weight one. The edge between the neighbors has weight `1/3`.
 A [contraction](HeavyContraction.lean) can remove the city and increase this weight to `2/3`.
+The [change in edge counts](HeavyDemand.lean) gives a demand for one insertion for each contracted tour.
+[Hall's inequalities](InsertionHall.lean) for these demands suffice for an [exact lift](InsertionPacking.lean).
 
 Each [proper nonempty set](HeavyForest.lean) contains more cities than heavy edges.
 Thus the heavy graph is a forest of paths or a single Hamiltonian cycle.
@@ -164,8 +166,11 @@ There is also a [choice of centers](CountedCenters.lean) with `q` triple copies 
 Direct two arcs from each center to the other two cities of its triple.
 Each city receives `2q` arcs. The same orientation works for each deletion of one city.
 After the deletion, each nonempty proper set of the other cities has `q` or more exit arcs.
+
 At `q = 1`, two [permutations](PermutationCenters.lean) `F, G` give the triples `{i, F(i), G(i)}`.
 The three covers are `F`, `G` and `G ∘ F⁻¹`.
+For even order, the [permutation signs](BalancedParity.lean) exclude three Hamiltonian covers that use one edge of each triangle in each cover.
+An exact packing can use two edges of a triangle in one tour and none in a different tour.
 
 For a set `S` with two or more vertices on each side, count the arcs from `S` to its complement.
 [The total](LayerCapacity.lean) is `4q` or more.
@@ -184,14 +189,72 @@ The edge between the markers has weight `2 − y(δ(S))/2`.
 In [a minimum counterexample](MinimumTripleFailure.lean), each positive multiplier would fail.
 Each such contraction would have a tour decomposition.
 If the complement is also tight, the [marker edge](MarkerTours.lean) appears in two thirds of the tours by weight.
-A proof by induction must restore the individual boundary edges when the shore replaces the markers.
+A proof by induction must recover the individual boundary weights when the shore replaces the markers.
 
 For a tight shore of three cities, [a rank-one boundary suffices](RankOneBoundary.lean).
 Under this condition, the three rows of weights to the complement have the same ratios.
 One marker becomes one city. The second becomes a path through the other two cities.
 A [mixture of these choices](ShoreExpansion.lean) restores all the edge weights.
 This argument can increase the number of tours.
+
 Thus each tight triple of a minimum counterexample has a nonzero two-by-two boundary minor.
+
+### Reassembly across a boundary of rank three
+
+Let `S` contain three cities. Each column has total `B(u) = Σ_{i ∈ S} y(i,u)`.
+For `B(u) > 0`, the share of city `i` is `p_i(u) = y(i,u)/B(u)`.
+
+Start with a tour decomposition of the two-marker matrix.
+This matrix must keep each exterior edge and the sum of the two marker weights at each exterior city.
+[These two conditions on the shares suffice](BoundaryShares.lean) to recover the full matrix.
+
+- Each share is at most `1/2`.
+- For each label `i` and distinct exterior cities `u,v` with positive column totals, `p_i(u) + p_i(v) ≥ 1/2`.
+
+In particular, the lower bound `p_i(u) ≥ 1/4` implies the two conditions.
+A [six-city family](FullRankTriple.lean) has boundary determinant `8e²/9` and satisfies the two conditions for `0 < e ≤ 4/9`.
+At the endpoint, the three diagonal boundary entries vanish.
+The [five-city theorem](FiveCityHull.lean) applies to the contraction because each simple two-factor on five cities is a tour.
+
+To see the role of the two conditions, remove the markers from one tour.
+If they are separate, two exterior paths remain. A path with a single city has two ends.
+The two successors are distinct, and the two predecessors are distinct.
+Thus each label has a total share of one or more across all four ends.
+If the markers are adjacent, one exterior path remains. The other two labels for the assignment table are free.
+
+[Assign labels jointly](BoundaryCoupling.lean) to the four positions.
+The labels on one path must differ. The two paths together must use all three labels.
+For two paths, the common label connects one end of each path. An internal edge connects the other two labels.
+[The construction](ShorePaths.lean) also covers adjacent markers and preserves every exterior edge.
+The [degree equations](SwitchShore.lean) then give the three internal edges.
+
+[The general theorem](CorrelatedBoundary.lean) permits different shares for each tour.
+Only the average counts at the exterior cities must equal the specified boundary weights.
+A smallest counterexample has six or more cities.
+Each tight triple must have a share below one quarter and must fail one of the two conditions above.
+
+### The integer assignment question
+
+For a group of `d` copies of the same exterior tour, use an integer table with four rows and three columns.
+Each row gives the counts of the labels at one end.
+[These conditions are necessary and sufficient](IntegerEnds.lean) for `d` assignments.
+
+- Each row has sum `d`.
+- On each path, the two counts of each label have sum at most `d`.
+- Each column has sum `d` or more.
+
+Thus each choice of four permutations of the profile `(2,1,1)` needs only four assignments.
+The quarter bound is sharp if all four ends can have the same profile.
+[Compatible integer tables for all groups](EndpointPacking.lean) give a packing at the initial denominator.
+
+[Three fixed exterior tours](EndpointParity.lean) show why a joint table needs a different argument.
+Their ordered ends are `(3,3;1,0)`, `(0,2;1,3)` and `(1,1;3,2)`.
+The city budgets in order from zero to three are `(0,1,1)`, `(2,0,2)`, `(0,1,1)` and `(2,2,0)`.
+Two copies have an assignment. One copy has none.
+
+These budgets force two heavy edges at the first label.
+The [heavy-edge theorem](HeavyStar.lean) then excludes a positive internal triple.
+This obstruction applies to the joint assignment problem. The exact packing assertion stays open.
 
 ### Why integral triples do not suffice
 
@@ -323,6 +386,13 @@ It has three or more distinct internal splits.
 Their total multiplicity `m` satisfies `2k − g ≤ m < 3g`, with `4 ≤ g < k` and `2g > k`.
 Multiplication of all split counts and the denominator by the same positive integer also multiplies `g` by that integer.
 The ratio `g/k` stays constant.
+
+If `m + g < 3k`, a [threshold](ThresholdResidual.lean) gives endpoint prices with sum two below the rounded target.
+The [parity of the prices](ParityResidual.lean) gives a cut and an integer residual cost `f`.
+For mixed parity, the cut has two or more cities on each side.
+Some subtour point has residual cost zero. Each such point has a cut weight of more than two.
+For common parity, the projection has residual cost below two and each subtour point has residual cost above one.
+These are necessary conditions for failure.
 
 ### A separator bound and a fractional Hamiltonian cycle
 

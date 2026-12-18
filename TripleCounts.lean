@@ -74,6 +74,12 @@ theorem TripleCounts.weights (hm : TripleCounts q m) :
   rw [div_le_iff₀ (by positivity)]
   linarith
 
+theorem scaled_edge_count {T : V → V → V → ℝ} {q : ℕ}
+    {m : V → V → V → ℕ}
+    (hscale : ∀ a b c, 3 * (q : ℝ) * T a b c = m a b c) (a b : V) :
+    ((∑ c, m a b c : ℕ) : ℝ) = 3 * q * used T a b := by
+  simp only [Nat.cast_sum, ← hscale, used, Finset.mul_sum]
+
 variable [DecidableEq V]
 
 /-- The `3q` tours must use all copies of each edge. -/

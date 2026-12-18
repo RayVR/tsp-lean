@@ -296,5 +296,11 @@ roots = [
   "CycleSquare", "CycleWindow", "ExtremeDirection", "HeavyStar",
   "PermutationCenters", "TerminalThreshold", "TripleAnchor", "WindowPacking",
   "HeavyCycle", "HeavyForest", "HeavyContraction",
+  "BalancedParity", "BoundaryCoupling", "BoundaryShares", "CorrelatedBoundary",
+  "EndpointPacking", "FiveCityHull", "FullRankTriple", "HeavyDemand",
+  "InsertionHall", "InsertionPacking", "IntegerEnds", "MarkerPorts",
+  "ParityResidual", "ShorePaths", "SixTripleSparse", "SubdivideArc",
+  "ThresholdResidual", "TriangleExtension", "TriangleLift",
+  "EndpointParity",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

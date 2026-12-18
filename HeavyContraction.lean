@@ -26,18 +26,29 @@ omit [Fintype V] in
 private theorem pairAB_swap (a b i j : V) : pairAB a b i j ↔ pairAB a b j i := by
   simp [pairAB, and_comm, or_comm]
 
-private noncomputable def heavyTerm (U : V → V → V → ℝ) (v a b i j k : V) : ℝ := by
+private noncomputable def heavyTerm {R : Type} [Zero R] [Add R] (U : V → V → V → R) (v a b i j k : V) : R := by
   classical
   exact if pairAB a b i j ∧ k ≠ a ∧ k ≠ b then U v a k + U v b k else 0
 
 /-- The mass increment on triples through the two heavy neighbors. -/
-def heavyIncrement (U : V → V → V → ℝ) (v a b i j k : V) : ℝ :=
+def heavyIncrement {R : Type} [Zero R] [Add R] (U : V → V → V → R) (v a b i j k : V) : R :=
   heavyTerm U v a b i j k + heavyTerm U v a b i k j + heavyTerm U v a b j k i
 
 /-- Delete `v` and move its remaining mass through `a` and `b`. -/
-def heavyReduced (U : V → V → V → ℝ) (v a b : V) :
-    Without v → Without v → Without v → ℝ :=
+def heavyReduced {R : Type} [Zero R] [Add R] (U : V → V → V → R) (v a b : V) :
+    Without v → Without v → Without v → R :=
   fun i j k => U i j k + heavyIncrement U v a b i j k
+
+omit [Fintype V] in
+/-- The same formula contracts real weights and integer counts. -/
+theorem heavyReduced_scale {U : V → V → V → ℝ} {q : ℕ}
+    {m : V → V → V → ℕ} (hm : ∀ i j k, 3 * (q : ℝ) * U i j k = m i j k)
+    (v a b : V) (i j k : Without v) :
+    3 * (q : ℝ) * heavyReduced U v a b i j k = heavyReduced m v a b i j k := by
+  classical
+  unfold heavyReduced heavyIncrement heavyTerm
+  simp only [Nat.cast_add,mul_add,apply_ite (fun x : ℕ => (x : ℝ)),mul_ite,mul_zero,
+    Nat.cast_zero,hm]
 
 omit [Fintype V] in
 private theorem heavyTerm_swap (U : V → V → V → ℝ) (v a b i j k : V) :
@@ -116,13 +127,16 @@ private theorem heavyIncrement_eq_zero_of_no_pair
     by_cases hja : j = a <;> by_cases hjb : j = b <;>
       by_cases hka : k = a <;> by_cases hkb : k = b <;> simp_all
 
-private theorem sum_without (v : V) (f : V → ℝ) :
-    (∑ i : Without v, f i) = ∑ i, f i - f v := by
+theorem sum_without_add {R : Type} [AddCommMonoid R] (v : V) (f : V → R) :
+    (∑ i : Without v, f i) + f v = ∑ i, f i := by
   have hsub := Finset.sum_subtype (p := fun i : V => i ≠ v)
     (F := inferInstance) (Finset.univ.erase v) (by simp) f
   have herase := Finset.sum_erase_add (Finset.univ : Finset V) f (Finset.mem_univ v)
-  rw [hsub] at herase
-  linarith
+  rwa [hsub] at herase
+
+private theorem sum_without (v : V) (f : V → ℝ) :
+    (∑ i : Without v, f i) = ∑ i, f i - f v :=
+  eq_sub_of_add_eq (sum_without_add v f)
 
 private theorem sum_except_heavy_pair {v a b : V} (ha : a ≠ v) (hb : b ≠ v) (hab : a ≠ b)
     (f : Without v → ℝ) :
