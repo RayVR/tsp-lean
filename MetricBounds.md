@@ -81,6 +81,78 @@ A simple two-factor can contain more than one cycle.
 A convex decomposition of each such `y` into Hamiltonian cycles would imply the four-thirds conjecture.
 The results above do not supply that decomposition.
 
+### Tour hull tests on six to ten cities
+
+**Each real triple projection on six to nine cities belongs to the tour hull.**
+This result uses [Heidelberg's symmetric TSP catalog](https://comopt.ifi.uni-heidelberg.de/software/SMAPO/tsp/tsp.html).
+The catalog gives one representative for each class of facets related by permutations of cities.
+It reports complete descriptions through nine cities. Completeness at ten cities remains a conjecture in this catalog.
+
+For each row `a·x ≥ b`, [minimize](experiments/triple_hull.py) `a·y − b` subject to the full triple system above.
+The input cost of a triple is the sum of its three edge coefficients. Divide the objective by three.
+One linear program covers all real weights for that row.
+The calculation gives rational primal and dual solutions. Integer arithmetic checks all constraints and equality of their objective values.
+
+| Cities | Classes | Negative minima | Zero minima | Smallest positive minimum |
+| ---: | ---: | ---: | ---: | ---: |
+| 6 | 4 | 0 | 1 | 2/3 |
+| 7 | 6 | 0 | 1 | 2/3 |
+| 8 | 24 | 0 | 1 | 2/3 |
+| 9 | 192 | 0 | 1 | 2/3 |
+| 10 | 15,379 | 0 | 1 | 2/3 |
+
+Only edge nonnegativity has zero minimum. The slack values use the scale in the source files.
+The degree equations hold by construction.
+
+For six to nine cities, [the script](experiments/facets.py) writes 226 Lean theorems.
+Each [integer dual certificate](FacetCertificate.lean) proves a lower bound for [each permutation](FacetRelabel.lean) of the row.
+Lean checks the inequalities. The source files and the completeness of the lists are external inputs.
+For ten cities, Python checks only the catalog inequalities with exact arithmetic.
+
+An [independent test](experiments/separate.py) uses no catalog.
+It compares the exact triple minimum with the cost of the cheapest tour on six to ten cities.
+Each family has 256 trials for each size. The first uses random integer costs from −9 through 9.
+The other two add a penalty of 24 to one or two edges from each exterior city to `S = {0,1,2}`.
+
+- The second family adds 64 to each edge across the cut.
+- The third adjusts the cut price until the best tour with two crossings ties the best tour with more crossings.
+  Multiplication by a common denominator gives integer costs.
+
+| Costs | Trials | Tight triple at S | Tight triple with sparse boundary | Strict separations |
+| --- | ---: | ---: | ---: | ---: |
+| Random | 1,280 | 224 | 223 | 0 |
+| High cut price | 1,280 | 1,280 | 1,280 | 0 |
+| Equal tour minima | 1,280 | 1,120 | 1,120 | 0 |
+
+The sparse column counts rank-three boundaries with a share below `1/4` that fail a [share condition](#reassembly-across-a-boundary-of-rank-three).
+Each count refers to one optimal triple solution for each trial. Points can repeat.
+
+All 3,840 selected projections have rational tour mixtures.
+The test checks each edge weight and the sum of the mixture weights with integers.
+The number of tours can vary. These results apply only to the selected solutions.
+
+Use these commands from the project root.
+The downloads and the Lean proofs stay in a temporary directory.
+The test checks the SHA-256 digest of each input table.
+
+```sh
+(
+  set -e
+  lake build FacetRelabel
+  root="$PWD"
+  data=$(mktemp -d)
+  cd "$data"
+  base=https://comopt.ifi.uni-heidelberg.de/software/SMAPO/tsp
+  curl -fsSLO "$base/tsp_[6-9].txt"
+  curl -fsSLO "$base/tsp_10.txt.gz"
+  gzip -d tsp_10.txt.gz
+  uv run --no-project --with numpy==2.5.5 --with scipy==1.18.1 python "$root/experiments/facets.py" > Catalog.lean
+  cd "$root"
+  lake env lean -DwarningAsError=true "$data/Catalog.lean"
+  uv run --no-project --with numpy==2.5.5 --with scipy==1.18.1 --with sympy==1.14.0 python experiments/separate.py
+)
+```
+
 ### Positive tight triangular metrics
 
 A direct [reduction of the four-thirds conjecture](PositiveMetrics.lean) applies for each upper bound `n` on the number of cities.

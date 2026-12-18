@@ -23,6 +23,7 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import FacetRelabel
 import SplitMaximum
 import SplitPair
 import SplitPoint

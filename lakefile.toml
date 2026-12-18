@@ -330,5 +330,6 @@ roots = [
   "IndependentPrice",
   "SplitMaximum", "SplitPair", "SplitPoint", "TightTriangle",
   "InsertDuplicate", "PositiveMetrics",
+  "FacetRelabel",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
