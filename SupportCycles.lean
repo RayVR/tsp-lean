@@ -45,7 +45,7 @@ theorem separator_cycle (hn : 3 ≤ Fintype.card V) (f : V → V → ℕ)
       objective (fun a b => (f a b : ℝ)) x ≤ 0 := by
     by_contra! hp
     obtain ⟨M, b, hm, hdef, hf⟩ := support_obstruction hn f hs hp
-    obtain ⟨J, fj, hJ, A, hne, hd, hcost, hlt⟩ := tree_separator M b hm hdef
+    obtain ⟨J, fj, hJ, A, hne, hd, hcost, hlt⟩ := tree_separator 2 (by decide) (by decide) M b hm (by omega)
     refine not_le_of_gt hlt (hsep J hJ A hne hd ?_)
     intro i j hij a ha d hd'
     exact Nat.pos_of_ne_zero fun hzero => not_le_of_gt (hcost i j hij a ha d hd') (hf a d hzero)

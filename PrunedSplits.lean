@@ -12,12 +12,13 @@ noncomputable section
 
 variable {V : Type} [Fintype V] [DecidableEq V]
 
-/-- Each shore of the new family contains a vertex with price zero. -/
-theorem pruned_splits (M : Multiset (Finset V)) (b : V → ℕ)
+/-- The deficit persists if the coefficient of the split count is at most two. -/
+theorem pruned_splits (e : ℕ) (he : 0 < e) (he2 : e ≤ 2)
+    (M : Multiset (Finset V)) (b : V → ℕ)
     (hm : ∀ S ∈ M, S.Nonempty ∧ S ≠ univ)
-    (hdef : ∑ i, b i < M.card) :
+    (hdef : 2 * ∑ i, b i < e * M.card) :
     ∃ r : V, ∃ c : V → ℕ, ∃ K : Multiset (Finset V),
-      (∑ i, c i < K.card) ∧ c r = 0 ∧
+      (2 * ∑ i, c i < e * K.card) ∧ c r = 0 ∧
       (∀ S ∈ K, S.Nonempty ∧ r ∉ S ∧ ∃ i ∈ S, c i = 0) ∧
       (∀ S ∈ K, ∀ T ∈ K, Disjoint S T ∨ S ⊆ T ∨ T ⊆ S) ∧
       ∀ i j, lengthSum M i j ≤ b i + b j → lengthSum K i j ≤ c i + c j := by
@@ -75,7 +76,10 @@ theorem pruned_splits (M : Multiset (Finset V)) (b : V → ℕ)
         omega
       · simp [c, hi]
     have hAcard : 0 < A.card := card_pos.mpr (hroot A hAL).1
-    have hdef' : ∑ i, c i < N.card := by omega
+    have hdef' : 2 * ∑ i, c i < e * N.card := by
+      rw [← hsum, ← hNcard, mul_add] at hdef
+      have heq : e = 1 ∨ e = 2 := by omega
+      rcases heq with rfl | rfl <;> omega
     have hNm : ∀ S ∈ N, S.Nonempty ∧ S ≠ univ := by
       intro S hS
       have hSL : S ∈ L := Multiset.mem_of_mem_erase hS
@@ -83,7 +87,7 @@ theorem pruned_splits (M : Multiset (Finset V)) (b : V → ℕ)
       intro hSu
       exact (hroot S hSL).2 (by rw [hSu]; simp)
     obtain ⟨r', d, K, hKd, hdr, hKroot, hKlam, hKaff⟩ :=
-      pruned_splits N c hNm hdef'
+      pruned_splits e he he2 N c hNm hdef'
     refine ⟨r', d, K, hKd, hdr, hKroot, hKlam, ?_⟩
     intro i j hij
     apply hKaff i j

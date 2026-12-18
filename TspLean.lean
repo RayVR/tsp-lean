@@ -23,6 +23,9 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import SubtourGroups
+import CeilingRadii
+import Sevenths
 import DenominatorDescent
 import SixResidues
 import Sixths

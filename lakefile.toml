@@ -314,5 +314,6 @@ roots = [
   "ActiveNeighbors", "IntervalCover", "IntervalCount", "IntervalDiameter",
   "IntervalPrice",
   "DenominatorDescent", "SixResidues", "Sixths",
+  "SubtourGroups", "CeilingRadii", "Sevenths",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

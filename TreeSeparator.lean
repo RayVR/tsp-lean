@@ -8,7 +8,7 @@ import PrunedSplits
 Give each split copy one unit of length.
 Each copy gives one group at one level of the rooted tree.
 A vertex of radius b can meet at most 2b level boundaries.
-At some level, the boundary size is less than two times the group count.
+At some level the boundary size is below the threshold for the group count.
 After their removal, the distance between vertices in different groups exceeds the sum of their radii.
 -/
 
@@ -17,23 +17,25 @@ open Finset
 noncomputable section
 variable {V : Type} [Fintype V] [DecidableEq V]
 
-/-- The separator has less than two vertices for each group after the first. -/
-theorem tree_separator (M : Multiset (Finset V)) (b : V → ℕ)
+/-- The separator coefficient follows the preserved pruning deficit. -/
+theorem tree_separator (e : ℕ) (he : 0 < e) (he2 : e ≤ 2)
+    (M : Multiset (Finset V)) (b : V → ℕ)
     (hm : ∀ S ∈ M, S.Nonempty ∧ S ≠ univ)
-    (hdef : ∑ i, b i < M.card) :
+    (hdef : 2 * ∑ i, b i < e * M.card) :
     ∃ J : Type, ∃ _ : Fintype J, 2 ≤ Fintype.card J ∧ ∃ A : J → Finset V,
       (∀ j, (A j).Nonempty) ∧
       (∀ i j, i ≠ j → Disjoint (A i) (A j)) ∧
       (∀ i j, i ≠ j → ∀ a ∈ A i, ∀ d ∈ A j, b a + b d < lengthSum M a d) ∧
-      Fintype.card V - ∑ j, (A j).card < 2 * (Fintype.card J - 1) := by
-  obtain ⟨r, c, L, hsum, hr, hz, hl, haff⟩ := pruned_splits M b hm hdef
+      Fintype.card V - ∑ j, (A j).card < e * (Fintype.card J - 1) := by
+  obtain ⟨r, c, L, hsum, hr, hz, hl, haff⟩ :=
+    pruned_splits e he he2 M b hm hdef
   have hroot : ∀ S ∈ L, S.Nonempty ∧ r ∉ S :=
     fun S hS => ⟨(hz S hS).1, (hz S hS).2.1⟩
   let h := lengthSum L r
   have ht : ∑ t ∈ range L.card, (levelBand h c t).card <
-      ∑ t ∈ range L.card, 2 * (levelCuts L t).card := by
+      ∑ t ∈ range L.card, e * (levelCuts L t).card := by
     rw [← mul_sum, levelCuts_card_sum]
-    exact (total_band h c L.card).trans_lt (by omega)
+    exact (total_band h c L.card).trans_lt hsum
   obtain ⟨t, _, hband⟩ := exists_lt_of_sum_lt ht
   let J := Option ↥(levelCuts L t)
   let A : J → Finset V
@@ -73,7 +75,12 @@ theorem tree_separator (M : Multiset (Finset V)) (b : V → ℕ)
         have hbound : h a + h d ≤ lengthSum L a d + 2 * t :=
           levelCuts_distance hroot hl S.property haS hnot
         omega
-  refine ⟨J, inferInstance, by omega, A, ?_, ?_, hdist, ?_⟩
+  have hcutspos : 0 < (levelCuts L t).card := by
+    by_contra! hzero
+    have hzcard : (levelCuts L t).card = 0 := Nat.eq_zero_of_le_zero hzero
+    rw [hzcard, mul_zero] at hband
+    omega
+  refine ⟨J, inferInstance, by rw [hcard]; omega, A, ?_, ?_, hdist, ?_⟩
   · rintro (_ | S)
     · exact ⟨r, mem_filter.mpr ⟨mem_univ _, by simp [h, hr, lengthSum, across]⟩⟩
     · obtain ⟨a, ha, hzero⟩ := (hz S.val (levelCuts_mem S.property)).2.2
@@ -94,6 +101,8 @@ theorem tree_separator (M : Multiset (Finset V)) (b : V → ℕ)
       obtain ⟨S, hS, ha⟩ := (levelCuts_depth (i := a) hroot hl t).mp ht'
       exact .inr ⟨some ⟨S, hS⟩, mem_filter.mpr ⟨ha, by omega⟩⟩
     have hle := cover_count A (levelBand h c t) hcov
+    rw [hcard]
+    simp only [Nat.add_sub_cancel]
     omega
 
 #print axioms tree_separator

@@ -46,7 +46,7 @@ This point satisfies all these conditions.
 
 - The subtour constraints, all combs, all clique trees, all path inequalities and all crown inequalities.
 - The graph inequalities with three or more groups.
-- All cuts with multiplier denominators two through six in the system below.
+- All cuts with multiplier denominators two through seven in the system below.
 - Membership in the convex hull of simple two-factors.
 
 [`projected_sharp`](SharpProjection.lean) proves that no smaller factor suffices for this intersection.
@@ -671,6 +671,38 @@ Consequently `ρ ≥ 9`. Since `6` divides `H + ρ`, this gives `ρ ≥ 12`.
 
 The budget `E + S < 2` forces three neutral terminal shores.
 Their joint bound gives `3ρ + 36 ≤ 4m + 7(E + S) < 66`. The left side is 72 or more.
+
+### Denominator seven
+
+[All cuts of denominator seven hold](Sevenths.lean).
+Descent gives `g = 6` and `15 ≤ m ≤ 17`.
+Write `H = Σ (q(i) mod 7)`, `ρ = Σ ((−q(i)) mod 7)`, and let `X` count the nonzero residues.
+Then `H + ρ = 7X`, `H ≤ 6X`, and `m + H > 35`, so `X ≥ 4`.
+The gap gives `ρ ≡ m + 6` modulo seven.
+
+**Why seven units of complementary residue do not suffice.**
+Consider the case `m = 15` and `ρ = 7`.
+Use the [ceiling prices](CeilingRadii.lean) `p(i) = ceil(q(i)/7)` and the radii `b(i) = 7p(i) − q(i)`.
+Each pair of distinct labels has `b(i) + b(j) < 7` because another radius is positive.
+Thus `p(i) + p(j) ≤ 2C(i,j)`. The price sum is `M − 2`.
+The residual `f` has cost below two, and each zero edge satisfies `D(i,j) ≤ b(i) + b(j)`.
+
+For a subtour point, count disjoint nonempty groups with positive prices between distinct groups.
+The [sum of their cut bounds](SubtourGroups.lean) gives `number of groups ≤ number of omitted vertices + f·y`.
+Thus there is at most one more group than the number of omitted vertices.
+The [separator argument](TreeSeparator.lean) with coefficient one now gives `m ≤ 2 Σ b(i) = 14`.
+This contradicts `m = 15`. The argument applies to all denominators when `m + g = 3k` and three or more residues are nonzero.
+
+**The remaining cases.** For `m = 15, 16, 17` the minimum values of `ρ` are now `14, 8, 9`, respectively.
+Suppose there are [four terminal shores](FourTerminals.lean).
+For `m = 15`, the budget gives `E + S < 3`. Thus three shores are neutral.
+Their charge gives `3ρ + 42 ≤ 4m + 8(E + S) < 84`, which contradicts `ρ ≥ 14`.
+
+For `m ≥ 16`, all four shores are neutral.
+Their charge gives `3ρ + 56 ≤ 4m + 8(E + S) < 144 − 4m ≤ 80`, which contradicts `ρ ≥ 8`.
+Thus there are at most three terminal shores. The median bound gives `m + X < 20`.
+For `m = 15` the residue bounds give `X ≥ 5`, and for `m ≥ 16` they give `X ≥ 4`.
+Both contradict the median bound.
 
 ### A separation between halves and thirds
 

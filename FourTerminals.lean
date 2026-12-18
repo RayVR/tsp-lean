@@ -1,11 +1,10 @@
-import EndpointThresholds
-import ChargedTips
-import FiveCuts
+import MixedTerminals
+import NodeBudget
 
 /-!
 # Four terminal shores
 
-Four disjoint terminal shores cannot occur in a denominator-five gap-four violation.
+The number of neutral shores gives a lower bound on the total charge.
 -/
 
 namespace HalfCuts
@@ -153,33 +152,6 @@ private theorem three_sides_extract {r : V} {L : Multiset (Finset V)}
   have h3 : SC ::ₘ R = L2 := Multiset.cons_erase hSC2
   refine ⟨R, ?_⟩
   rw [← h1, ← h2, ← h3]
-
-/-- Three neutral sides can use the existing three-terminal residue bound. -/
-theorem three_side_terminal_residue (hu : TripleWeights U) {k : ℕ} (hk : 2 ≤ k)
-    (r : V) (q : V → ℕ) (L : Multiset (Finset V))
-    (hm : ∀ S ∈ L, large S ∧ r ∉ S)
-    (he : ∀ i j, Even (lengthSum L i j + q i + q j))
-    (A B C : Finset V) (ha : large A) (hb : large B) (hc : large C)
-    (hab : Disjoint A B) (hac : Disjoint A C) (hbc : Disjoint B C)
-    (hA : A ∈ L ∨ Aᶜ ∈ L) (hB : B ∈ L ∨ Bᶜ ∈ L)
-    (hC : C ∈ L ∨ Cᶜ ∈ L)
-    (hna : ∀ i ∈ A, k ∣ q i) (hnb : ∀ i ∈ B, k ∣ q i)
-    (hnc : ∀ i ∈ C, k ∣ q i) :
-    3 * (∑ i, (residueCharge k (q i) : ℝ)) + 6 * k ≤
-      4 * (L.card : ℝ) + ((k : ℝ) + 1) *
-        (weigh U (triError k q (lengthSum L)) + totalSpare U L) := by
-  obtain ⟨R, hLR⟩ := three_sides_extract (fun S hS => (hm S hS).2)
-    A B C ha hb hc hab hac hbc hA hB hC
-  have hR : ∀ S ∈ R, large S := by
-    intro S hS
-    exact (hm S (hLR ▸ by simp [hS])).1
-  have hcard : L.card = R.card + 3 := by rw [hLR]; simp
-  have hdist (i j : V) : lengthSum L i j =
-      across A i j + across B i j + across C i j + lengthSum R i j := by
-    rw [hLR, lengthSum_cons, lengthSum_cons, lengthSum_cons,
-      rootSide_across r A, rootSide_across r B, rootSide_across r C]
-    omega
-  exact three_terminal_residue hu hk q L he ha hb hc hab hac hbc hR hcard hdist hna hnb hnc
 
 omit [Fintype V] in
 private theorem four_tip_assignment_residue {A B C D : Finset V} {k : ℕ}
@@ -374,241 +346,109 @@ theorem four_terminal_residue (hu : TripleWeights U) {k : ℕ} (hk : 2 ≤ k)
 
 #print axioms four_terminal_residue
 
-/-- A denominator-five gap-four violation has no four disjoint terminal shores. -/
-theorem no_four_terminals (hu : TripleWeights U) (hn : 3 ≤ Fintype.card V)
-    (r : V) (L : Multiset (Finset V)) (q : V → ℕ)
+/-- Below four units of error and slack, three of four terminal shores are neutral.
+Below two units, all four are neutral. -/
+theorem four_terminal_budget (hu : TripleWeights U) {k : ℕ} (hk : 2 ≤ k)
+    (r : V) (q : V → ℕ) (L : Multiset (Finset V))
     (hm : ∀ S ∈ L, large S ∧ r ∉ S)
     (he : ∀ i j, Even (lengthSum L i j + q i + q j))
-    (hbad : objective (fun i j => (armPrice 5 q (lengthSum L) i j : ℝ)) (used U) <
-      (((L.card + ∑ i, q i) ⌈/⌉ 5 : ℕ) : ℝ))
-    (hgap : 5 * ((L.card + ∑ i, q i) ⌈/⌉ 5) -
-      (L.card + ∑ i, q i) = 4)
-    (hmass : 26 ≤ L.card + fiveResidueMass q)
-    (A B C D : Finset V) (ha : large A) (hb : large B) (hc : large C) (hd : large D)
-    (hab : Disjoint A B) (hac : Disjoint A C) (had : Disjoint A D)
-    (hbc : Disjoint B C) (hbd : Disjoint B D) (hcd : Disjoint C D)
-    (hA : A ∈ L ∨ Aᶜ ∈ L) (hB : B ∈ L ∨ Bᶜ ∈ L)
-    (hC : C ∈ L ∨ Cᶜ ∈ L) (hD : D ∈ L ∨ Dᶜ ∈ L)
-    (ha0 : ∀ i ∈ A, ∀ j ∈ A, lengthSum L i j = 0)
-    (hb0 : ∀ i ∈ B, ∀ j ∈ B, lengthSum L i j = 0)
-    (hc0 : ∀ i ∈ C, ∀ j ∈ C, lengthSum L i j = 0)
-    (hd0 : ∀ i ∈ D, ∀ j ∈ D, lengthSum L i j = 0) : False := by
-  classical
-  let Z := weigh U (triError 5 q (lengthSum L)) + totalSpare U L
-  have hrow (X : Finset V) (h0 : ∀ i ∈ X, ∀ j ∈ X, lengthSum L i j = 0) :
-      ∀ i ∈ X, ∀ j ∈ X,
+    (ht : 4 ≤ (terminalSides L).card) :
+    let Z := weigh U (triError k q (lengthSum L)) + totalSpare U L
+    let ρ := ∑ i, residueCharge k (q i)
+    (Z < 4 → 3*(ρ:ℝ) + 6*k ≤ 4*L.card + ((k:ℝ)+1)*Z) ∧
+    (Z < 2 → 3*(ρ:ℝ) + 8*k ≤ 4*L.card + ((k:ℝ)+1)*Z) := by
+  intro Z ρ
+  have hs (S : Finset V) (hS : S ∈ L) := (hm _ hS).1
+  have hthree (A B C : Finset V) (ha : terminalSide L A) (hb : terminalSide L B)
+      (hc : terminalSide L C) (hab : Disjoint A B) (hac : Disjoint A C)
+      (hbc : Disjoint B C) :
+      2 * (nonneutralTipCount k q A B C : ℝ) ≤ Z ∧
+      (nonneutralTipCount k q A B C = 0 → 3*(ρ:ℝ) + 6*k ≤ 4*L.card + ((k:ℝ)+1)*Z) := by
+    have hA := splitSide_large hs ha.1
+    have hB := splitSide_large hs hb.1
+    have hC := splitSide_large hs hc.1
+    obtain ⟨R,hLR⟩ := three_sides_extract (fun S hS => (hm S hS).2)
+      A B C hA hB hC hab hac hbc (splitSide_mem_or_compl_mem ha.1)
+      (splitSide_mem_or_compl_mem hb.1) (splitSide_mem_or_compl_mem hc.1)
+    have hr : ∀ S ∈ R, large S := fun S hS => hs S (hLR ▸ by simp [hS])
+    have hcard : L.card = R.card + 3 := by rw [hLR]; simp
+    have hdist (i j : V) : lengthSum L i j =
+        across A i j + across B i j + across C i j + lengthSum R i j := by
+      rw [hLR, lengthSum_cons, lengthSum_cons, lengthSum_cons,
+        rootSide_across r A, rootSide_across r B, rootSide_across r C]
+      omega
+    have row (X : Finset V) (hX : terminalSide L X) (i : V) (hi : i ∈ X) (j : V) (hj : j ∈ X) :
         lengthSum L i j = 0 ∧ ∀ v, lengthSum L i v = lengthSum L j v := by
-    intro i hi j hj
-    refine ⟨h0 i hi j hj, fun v => ?_⟩
-    have h₁ := lengthSum_triangle L i j v
-    have h₂ := lengthSum_triangle L j i v
-    rw [h0 i hi j hj, zero_add] at h₁
-    rw [length_symm L j i, h0 i hi j hj, zero_add] at h₂
+      refine ⟨hX.2.2 i hi j hj,fun v => ?_⟩
+      have := lengthSum_triangle L i j v
+      have := lengthSum_triangle L j i v
+      have := hX.2.2 i hi j hj
+      have := hX.2.2 j hj i hi
+      omega
+    refine ⟨mixed_terminal_defect hu hk q L he hA hB hC hab hac hbc hr hcard hdist
+      (row _ ha) (row _ hb) (row _ hc),?_⟩
+    intro hz
+    have h := three_mixed_terminal_residue hu hk q L he hA hB hC hab hac hbc hr hcard hdist
+    rw [hz] at h
+    unfold ρ Z
+    rw [Nat.cast_sum]
+    norm_num at h
+    linarith only [h]
+  obtain ⟨D,hD⟩ := card_pos.mp (by omega : 0 < (terminalSides L).card)
+  have hrest : 2 < ((terminalSides L).erase D).card := by
+    rw [card_erase_of_mem hD]
     omega
-  have ha0' := hrow A ha0
-  have hb0' := hrow B hb0
-  have hc0' := hrow C hc0
-  have hd0' := hrow D hd0
-  obtain ⟨R, hLR⟩ := four_sides_extract (fun S hS => (hm S hS).2) A B C D
-    ha hb hc hab hac had hbc hbd hcd hA hB hC hD
-  let P := rootSide r D ::ₘ R
-  have hP : ∀ S ∈ P, large S := by
-    intro S hS
-    apply (hm S ?_).1
-    rw [hLR]
-    simp only [Multiset.mem_cons]
-    simp only [P, Multiset.mem_cons] at hS
-    rcases hS with hS | hS
-    · exact Or.inr (Or.inr (Or.inr (Or.inl hS)))
-    · exact Or.inr (Or.inr (Or.inr (Or.inr hS)))
-  have hcard : L.card = P.card + 3 := by rw [hLR]; simp [P]
-  have hdist (i j : V) : lengthSum L i j =
-      across A i j + across B i j + across C i j + lengthSum P i j := by
-    dsimp only [P]
-    rw [hLR, lengthSum_cons, lengthSum_cons, lengthSum_cons, lengthSum_cons,
-      rootSide_across r A, rootSide_across r B, rootSide_across r C]
+  obtain ⟨A,hA,B,hB,C,hC,hAB,hAC,hBC⟩ := two_lt_card.mp hrest
+  obtain ⟨hAD,hAt⟩ := mem_erase.mp hA
+  obtain ⟨hBD,hBt⟩ := mem_erase.mp hB
+  obtain ⟨hCD,hCt⟩ := mem_erase.mp hC
+  have ha := mem_terminalSides.mp hAt
+  have hb := mem_terminalSides.mp hBt
+  have hc := mem_terminalSides.mp hCt
+  have hd := mem_terminalSides.mp hD
+  have disj {X Y} (hx : terminalSide L X) (hy : terminalSide L Y) (hne : X ≠ Y) :=
+    splitCells_disjoint (terminalSide_mem_splitCells hx) (terminalSide_mem_splitCells hy) hne
+  have hab := disj ha hb hAB
+  have hac := disj ha hc hAC
+  have had := disj ha hd hAD
+  have hbc := disj hb hc hBC
+  have hbd := disj hb hd hBD
+  have hcd := disj hc hd hCD
+  obtain ⟨hx,hx'⟩ := hthree A B C ha hb hc hab hac hbc
+  obtain ⟨hy,hy'⟩ := hthree A B D ha hb hd hab had hbd
+  obtain ⟨hu',hu''⟩ := hthree A C D ha hc hd hac had hcd
+  obtain ⟨hv,hv'⟩ := hthree B C D hb hc hd hbc hbd hcd
+  have lt {a b : ℕ} (h : 2*(a:ℝ) ≤ Z) (hz : Z < 2*(b:ℝ)) : a < b := by
+    exact_mod_cast (show (a:ℝ) < b by linarith only [h,hz])
+  constructor
+  · intro hZ
+    have hz : Z < 2*((2:ℕ):ℝ) := by norm_num; exact hZ
+    have h1 := lt hx hz
+    have h2 := lt hy hz
+    have h3 := lt hu' hz
+    have h4 := lt hv hz
+    by_contra hbad
+    have hx0 := mt hx' hbad
+    have hy0 := mt hy' hbad
+    have hu0 := mt hu'' hbad
+    have hv0 := mt hv' hbad
+    unfold nonneutralTipCount at h1 h2 h3 h4 hx0 hy0 hu0 hv0
     omega
-  have hthreshold := endpoint_threshold_bound hu hn q L
-    (fun S hS => (hm S hS).1.proper) he hbad hgap
-  have hpatterns := five_residue_patterns_of_violation hu q L he hbad hgap
-    ha hb hc hab hac hbc hP hcard hdist ha0' hb0' hc0' hmass hthreshold
-  have hbudget₀ := triangle_budget hu (by decide : 0 < 5) q L he hbad
-  have hbudget : Z + L.card < 12 := by
-    dsimp only [Z]
-    rw [hgap] at hbudget₀
-    norm_num at hbudget₀ ⊢
-    exact hbudget₀
-  have hspare : spare U A + spare U B + spare U C + spare U D ≤ totalSpare U L := by
-    rw [hLR]
-    simp only [totalSpare, Multiset.map_cons, Multiset.sum_cons]
-    rw [rootSide_spare U r A, rootSide_spare U r B, rootSide_spare U r C,
-      rootSide_spare U r D]
-    have hR : 0 ≤ (R.map (spare U)).sum := by
-      apply Multiset.sum_nonneg
-      intro z hz
-      obtain ⟨S, hS, rfl⟩ := Multiset.mem_map.mp hz
-      exact spare_nonneg hu (hm S (hLR ▸ by simp [hS])).1
-    linarith
-  have hspareD : spare U D ≤ totalSpare U L := by
-    linarith [hspare, spare_nonneg hu ha, spare_nonneg hu hb, spare_nonneg hu hc]
-  have hspareAD : spare U A + spare U D ≤ totalSpare U L := by
-    linarith [hspare, spare_nonneg hu hb, spare_nonneg hu hc]
-  have hspareBD : spare U B + spare U D ≤ totalSpare U L := by
-    linarith [hspare, spare_nonneg hu ha, spare_nonneg hu hc]
-  have hspareCD : spare U C + spare U D ≤ totalSpare U L := by
-    linarith [hspare, spare_nonneg hu ha, spare_nonneg hu hb]
-  have hsingle (X : Finset V) (hx : large X) (hSX : spare U X ≤ totalSpare U L)
-      (hx0 : ∀ i ∈ X, ∀ j ∈ X,
-        lengthSum L i j = 0 ∧ ∀ v, lengthSum L i v = lengthSum L j v)
-      (hnx : ¬∀ i ∈ X, 5 ∣ q i) : 2 ≤ Z := by
-    have ht := charged_tip hu (by decide : 0 < 5) q (lengthSum L)
-      (length_symm L) he X hx hx0 hnx
-    dsimp only [Z]
-    linarith
-  have hdouble (X Y : Finset V) (hx : large X) (hy : large Y)
-      (hxy : Disjoint X Y) (hSXY : spare U X + spare U Y ≤ totalSpare U L)
-      (hx0 : ∀ i ∈ X, ∀ j ∈ X,
-        lengthSum L i j = 0 ∧ ∀ v, lengthSum L i v = lengthSum L j v)
-      (hy0 : ∀ i ∈ Y, ∀ j ∈ Y,
-        lengthSum L i j = 0 ∧ ∀ v, lengthSum L i v = lengthSum L j v)
-      (hnx : ¬∀ i ∈ X, 5 ∣ q i) (hny : ¬∀ i ∈ Y, 5 ∣ q i) : 4 ≤ Z := by
-    have ht := charged_tips hu (by decide : 0 < 5) q (lengthSum L)
-      (length_symm L) he X Y hx hy hxy hx0 hy0 hnx hny
-    dsimp only [Z]
-    linarith
-  have hsum : (∑ i, (residueCharge 5 (q i) : ℝ)) =
-      (fiveResidueCharge q : ℝ) := by simp [fiveResidueCharge]
-  rcases hpatterns with h9 | h10 | h11
-  · obtain ⟨hm9, hρ, _, hcount⟩ := h9
-    have hcases :
-        (¬(∀ i ∈ A, 5 ∣ q i) ∧ (∀ i ∈ B, 5 ∣ q i) ∧ (∀ i ∈ C, 5 ∣ q i)) ∨
-        ((∀ i ∈ A, 5 ∣ q i) ∧ ¬(∀ i ∈ B, 5 ∣ q i) ∧ (∀ i ∈ C, 5 ∣ q i)) ∨
-        ((∀ i ∈ A, 5 ∣ q i) ∧ (∀ i ∈ B, 5 ∣ q i) ∧ ¬(∀ i ∈ C, 5 ∣ q i)) := by
-      by_cases hna : ∀ i ∈ A, 5 ∣ q i
-      · by_cases hnb : ∀ i ∈ B, 5 ∣ q i
-        · by_cases hnc : ∀ i ∈ C, 5 ∣ q i
-          · have hz : nonneutralTipCount 5 q A B C = 0 := by
-              simp only [nonneutralTipCount, if_pos hna, if_pos hnb, if_pos hnc,
-                add_zero]
-            omega
-          · exact Or.inr (Or.inr ⟨hna, hnb, hnc⟩)
-        · by_cases hnc : ∀ i ∈ C, 5 ∣ q i
-          · exact Or.inr (Or.inl ⟨hna, hnb, hnc⟩)
-          · simp [nonneutralTipCount, hna, hnb, hnc] at hcount
-      · by_cases hnb : ∀ i ∈ B, 5 ∣ q i
-        · by_cases hnc : ∀ i ∈ C, 5 ∣ q i
-          · exact Or.inl ⟨hna, hnb, hnc⟩
-          · simp [nonneutralTipCount, hna, hnb, hnc] at hcount
-        · by_cases hnc : ∀ i ∈ C, 5 ∣ q i
-          · have hz : nonneutralTipCount 5 q A B C = 2 := by
-              simp only [nonneutralTipCount, if_neg hna, if_neg hnb, if_pos hnc,
-                add_zero]
-            omega
-          · simp [nonneutralTipCount, hna, hnb, hnc] at hcount
-    have hnd : ∀ i ∈ D, 5 ∣ q i := by
-      by_cases hnd : ∀ i ∈ D, 5 ∣ q i
-      · exact hnd
-      · exfalso
-        rcases hcases with hna | hnb | hnc
-        · have hz := hdouble A D ha hd had hspareAD ha0' hd0' hna.1 hnd
-          rw [hm9] at hbudget
-          norm_num at hbudget
-          linarith
-        · have hz := hdouble B D hb hd hbd hspareBD hb0' hd0' hnb.2.1 hnd
-          rw [hm9] at hbudget
-          norm_num at hbudget
-          linarith
-        · have hz := hdouble C D hc hd hcd hspareCD hc0' hd0' hnc.2.2 hnd
-          rw [hm9] at hbudget
-          norm_num at hbudget
-          linarith
-    rcases hcases with hna | hnb | hnc
-    · have ht := three_side_terminal_residue hu (by decide : 2 ≤ 5) r q L hm he
-        B C D hb hc hd hbc hbd hcd hB hC hD hna.2.1 hna.2.2 hnd
-      rw [hsum, hρ, hm9] at ht
-      rw [hm9] at hbudget
-      norm_num at ht hbudget
-      change 54 ≤ 36 + 6 * Z at ht
-      linarith
-    · have ht := three_side_terminal_residue hu (by decide : 2 ≤ 5) r q L hm he
-        A C D ha hc hd hac had hcd hA hC hD hnb.1 hnb.2.2 hnd
-      rw [hsum, hρ, hm9] at ht
-      rw [hm9] at hbudget
-      norm_num at ht hbudget
-      change 54 ≤ 36 + 6 * Z at ht
-      linarith
-    · have ht := three_side_terminal_residue hu (by decide : 2 ≤ 5) r q L hm he
-        A B D ha hb hd hab had hbd hA hB hD hnc.1 hnc.2.1 hnd
-      rw [hsum, hρ, hm9] at ht
-      rw [hm9] at hbudget
-      norm_num at ht hbudget
-      change 54 ≤ 36 + 6 * Z at ht
-      linarith
-  · obtain ⟨hm10, hρ, _, hcount⟩ := h10
-    have hnabc : (∀ i ∈ A, 5 ∣ q i) ∧ (∀ i ∈ B, 5 ∣ q i) ∧
-        (∀ i ∈ C, 5 ∣ q i) := by
-      have hna : ∀ i ∈ A, 5 ∣ q i := by
-        by_cases hna : ∀ i ∈ A, 5 ∣ q i
-        · exact hna
-        · simp [nonneutralTipCount, hna] at hcount
-      have hnb : ∀ i ∈ B, 5 ∣ q i := by
-        by_cases hnb : ∀ i ∈ B, 5 ∣ q i
-        · exact hnb
-        · simp [nonneutralTipCount, hnb] at hcount
-      have hnc : ∀ i ∈ C, 5 ∣ q i := by
-        by_cases hnc : ∀ i ∈ C, 5 ∣ q i
-        · exact hnc
-        · simp [nonneutralTipCount, hnc] at hcount
-      exact ⟨hna, hnb, hnc⟩
-    have hnd : ∀ i ∈ D, 5 ∣ q i := by
-      by_cases hnd : ∀ i ∈ D, 5 ∣ q i
-      · exact hnd
-      · have hz := hsingle D hd hspareD hd0' hnd
-        rw [hm10] at hbudget
-        norm_num at hbudget
-        linarith
-    have ht := four_terminal_residue hu (by decide : 2 ≤ 5) r q L hm he
-      A B C D ha hb hc hd hab hac had hbc hbd hcd hA hB hC hD
-      hnabc.1 hnabc.2.1 hnabc.2.2 hnd
-    rw [hsum, hρ, hm10] at ht
-    rw [hm10] at hbudget
-    norm_num at ht hbudget
-    change 52 ≤ 40 + 6 * Z at ht
-    linarith
-  · obtain ⟨hm11, hρ, _, hcount⟩ := h11
-    have hnabc : (∀ i ∈ A, 5 ∣ q i) ∧ (∀ i ∈ B, 5 ∣ q i) ∧
-        (∀ i ∈ C, 5 ∣ q i) := by
-      have hna : ∀ i ∈ A, 5 ∣ q i := by
-        by_cases hna : ∀ i ∈ A, 5 ∣ q i
-        · exact hna
-        · simp [nonneutralTipCount, hna] at hcount
-      have hnb : ∀ i ∈ B, 5 ∣ q i := by
-        by_cases hnb : ∀ i ∈ B, 5 ∣ q i
-        · exact hnb
-        · simp [nonneutralTipCount, hnb] at hcount
-      have hnc : ∀ i ∈ C, 5 ∣ q i := by
-        by_cases hnc : ∀ i ∈ C, 5 ∣ q i
-        · exact hnc
-        · simp [nonneutralTipCount, hnc] at hcount
-      exact ⟨hna, hnb, hnc⟩
-    have hnd : ∀ i ∈ D, 5 ∣ q i := by
-      by_cases hnd : ∀ i ∈ D, 5 ∣ q i
-      · exact hnd
-      · have hz := hsingle D hd hspareD hd0' hnd
-        rw [hm11] at hbudget
-        norm_num at hbudget
-        linarith
-    have ht := four_terminal_residue hu (by decide : 2 ≤ 5) r q L hm he
-      A B C D ha hb hc hd hab hac had hbc hbd hcd hA hB hC hD
-      hnabc.1 hnabc.2.1 hnabc.2.2 hnd
-    rw [hsum, hρ, hm11] at ht
-    rw [hm11] at hbudget
-    norm_num at ht hbudget
-    change 55 ≤ 44 + 6 * Z at ht
-    linarith
+  intro hZ
+  have hz : Z < 2*((1:ℕ):ℝ) := by norm_num; exact hZ
+  have h1 := lt hx hz
+  have h2 := lt hy hz
+  unfold nonneutralTipCount at h1 h2
+  unfold ρ
+  rw [Nat.cast_sum]
+  refine four_terminal_residue hu hk r q L hm he A B C D
+    (splitSide_large hs ha.1) (splitSide_large hs hb.1) (splitSide_large hs hc.1)
+    (splitSide_large hs hd.1) hab hac had hbc hbd hcd
+    (splitSide_mem_or_compl_mem ha.1) (splitSide_mem_or_compl_mem hb.1)
+    (splitSide_mem_or_compl_mem hc.1) (splitSide_mem_or_compl_mem hd.1) ?_ ?_ ?_ ?_
+  all_goals by_contra h; simp only [if_neg h] at h1 h2; omega
 
-#print axioms three_side_terminal_residue
-#print axioms no_four_terminals
+#print axioms four_terminal_budget
 
 end
 
