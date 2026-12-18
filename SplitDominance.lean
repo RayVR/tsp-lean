@@ -34,7 +34,8 @@ theorem split_dominance (hx : SubtourFeasible x) (r : V)
     (ho : Odd L.card) :
     (L.card : ℝ) + 1 ≤ objective (rounded (halfDist L) H) x := by
   obtain ⟨M,hm,hM,heq⟩ := orient_splits r L hl
-  obtain ⟨K,hk,hn,hc,hp',hle⟩ := uncross r M hM
+  obtain ⟨K,hk,hn,hc,hroot,hp',hle⟩ := uncross r M hM
+  clear hroot
   have he' (a b : V) : Even (lengthSum K a b) := by
     rw [Nat.even_iff,hp',heq]
     exact Nat.even_iff.mp (he a b)

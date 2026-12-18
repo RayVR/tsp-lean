@@ -212,7 +212,35 @@ theorem exists_threshold_add_two_or_three (hu : TripleWeights U)
   obtain ⟨a, ha, heq⟩ := hex
   exact ⟨a, ha, heq, thresholdPrice_pair hk q (lengthSum L) he ha⟩
 
-/-- The remaining obstruction depends on the parity of the prices. -/
+/-- Each admissible price vector two below the rounded target has common parity.
+The residual problem then has integer costs. -/
+theorem TripleWeights.price_residual (hu : TripleWeights U)
+    (hn : 3 ≤ Fintype.card V) {k : ℕ} (hk : 0 < k)
+    (q : V → ℕ) (L : Multiset (Finset V))
+    (hL : ∀ S ∈ L, S.Nonempty ∧ S ≠ univ)
+    (he : ∀ i j, Even (lengthSum L i j + q i + q j))
+    (hbad : objective (fun i j => (armPrice k q (lengthSum L) i j : ℝ)) (used U) <
+      (((L.card + ∑ i, q i) ⌈/⌉ k : ℕ) : ℝ))
+    (p : V → ℕ)
+    (hprice : ∀ i j, p i + p j ≤ 2 * armPrice k q (lengthSum L) i j)
+    (heq : (∑ i, p i) + 2 = (L.card + ∑ i, q i) ⌈/⌉ k) :
+    (∀ i j, p i % 2 = p j % 2) ∧
+      (let f := parityResidual (armPrice k q (lengthSum L)) p
+       objective (fun i j => (f i j : ℝ)) (used U) < 2 ∧
+         ∀ x, SubtourFeasible x → 1 < objective (fun i j => (f i j : ℝ)) x) := by
+  apply HalfCuts.TripleWeights.common_parity_residual hu hn _ (arm_symmetric k L q) p hprice
+  · rw [← heq] at hbad
+    simpa only [Nat.cast_add,Nat.cast_sum,Nat.cast_ofNat] using hbad
+  intro x hx
+  have hstrict : k * ((∑ i, p i) + 1) < L.card + ∑ i, q i := by
+    by_contra! h
+    have hh := (ceilDiv_le_iff_le_mul hk).mpr h
+    omega
+  have hlt := lt_of_lt_of_le (Nat.cast_lt.mpr hstrict) (arm_floor hx hk L q hL he)
+  rw [Nat.cast_mul,Nat.cast_add,Nat.cast_sum,Nat.cast_one] at hlt
+  exact lt_of_mul_lt_mul_left hlt (by positivity)
+
+/-- A gap shorter than three periods leaves only common parity at the selected level. -/
 theorem TripleWeights.threshold_residual (hu : TripleWeights U)
     (hn : 3 ≤ Fintype.card V) {k : ℕ} (hk : 0 < k)
     (q : V → ℕ) (L : Multiset (Finset V))
@@ -225,154 +253,17 @@ theorem TripleWeights.threshold_residual (hu : TripleWeights U)
     ∃ a < k, (∑ i, thresholdPrice k q a i) + 2 =
       (L.card + ∑ i, q i) ⌈/⌉ k ∧
       (let p := thresholdPrice k q a
-       let C := armPrice k q (lengthSum L)
-       let f := parityResidual C p
-       let A := oddPriceSet p
-       ((∃ i j, p i % 2 ≠ p j % 2) ∧ 2 ≤ A.card ∧ 2 ≤ Aᶜ.card ∧
-          (∃ x, SubtourFeasible x ∧ objective (fun i j => (f i j : ℝ)) x = 0 ∧
-            ∀ i j, 0 < f i j → x i j = 0) ∧
-          (∀ x, SubtourFeasible x → objective (fun i j => (f i j : ℝ)) x = 0 →
-            2 < cutWeight x A)) ∨
-        ((∀ i j, p i % 2 = p j % 2) ∧
-          objective (fun i j => (f i j : ℝ)) (used U) < 2 ∧
-          ∀ x, SubtourFeasible x → 1 < objective (fun i j => (f i j : ℝ)) x)) := by
-  obtain ⟨a, ha, heq, hprice⟩ := exists_threshold_add_two hu hn hk q L hL he hbad hshort
-  refine ⟨a, ha, heq, ?_⟩
-  dsimp only
-  let N := L.card + ∑ i, q i
-  let M := N ⌈/⌉ k
-  let p := thresholdPrice k q a
-  let C := armPrice k q (lengthSum L)
-  let f := parityResidual C p
-  let A := oddPriceSet p
-  change (∑ i, p i) + 2 = M at heq
-  change objective (fun i j => (C i j : ℝ)) (used U) < (M : ℝ) at hbad
-  have hM : 2 ≤ M := by
-    omega
-  have hN : 0 < N := by
-    by_contra h
-    have hNz : N = 0 := by omega
-    have hMz : M = 0 := by
-      change N ⌈/⌉ k = 0
-      rw [hNz]
-      simp
-    omega
-  have hgap : k * M - N < k := ceil_gap_lt hk hN
-  have hNle : N ≤ k * M := by
-    dsimp only [M]
-    exact (ceilDiv_le_iff_le_mul hk).mp le_rfl
-  have hgapEq : N + (k * M - N) = k * M := Nat.add_sub_of_le hNle
-  have hmul : k * (M - 1) + k = k * M := by
-    calc
-      _ = k * ((M - 1) + 1) := by ring
-      _ = _ := by rw [Nat.sub_add_cancel (by omega)]
-  have hstrictN : k * (M - 1) < N := by omega
-  have heq' : (∑ i, p i) + 2 = M := by exact heq
-  have hcost : objective (fun i j => (C i j : ℝ)) (used U) <
-      (∑ i, (p i : ℝ)) + 2 := by
-    have heqR : (∑ i, (p i : ℝ)) + 2 = (M : ℝ) := by exact_mod_cast heq'
-    rw [heqR]
-    exact hbad
-  have hs : ∀ i j, C i j = C j i := arm_symmetric k L q
-  have hfloor (x : V → V → ℝ) (hx : SubtourFeasible x) :
-      (N : ℝ) ≤ k * objective (fun i j => (C i j : ℝ)) x := by
-    exact arm_floor hx hk L q hL he
-  by_cases hmix : ∃ i j, p i % 2 ≠ p j % 2
-  · have hsingleFalse : ¬(A.card = 1 ∨ Aᶜ.card = 1) := by
-      intro hsingle
-      obtain ⟨x, hx, _, _, hxval⟩ :=
-        HalfCuts.TripleWeights.singleton_parity_residual hu hn C hs p hprice hcost hmix hsingle
-      have hflo := hfloor x hx
-      have hp : (∑ i, (p i : ℝ)) + 1 = ((M - 1 : ℕ) : ℝ) := by
-        have : (∑ i, p i) + 1 = M - 1 := by omega
-        exact_mod_cast this
-      rw [hxval, hp] at hflo
-      exact (not_le_of_gt (show ((k * (M - 1) : ℕ) : ℝ) < N by exact_mod_cast hstrictN)
-        (by norm_num [Nat.cast_mul] at hflo ⊢; exact hflo))
-    have hproper : A.Nonempty ∧ A ≠ Finset.univ := by
-      obtain ⟨i, j, hij⟩ := hmix
-      have hi : p i % 2 = 0 ∨ p i % 2 = 1 := by omega
-      have hj : p j % 2 = 0 ∨ p j % 2 = 1 := by omega
-      rcases hi with hi | hi <;> rcases hj with hj | hj
-      · exact (hij (hi.trans hj.symm)).elim
-      · refine ⟨⟨j, by simp [A, oddPriceSet, Nat.odd_iff, hj]⟩, ?_⟩
-        intro h
-        have : i ∈ A := h.symm ▸ Finset.mem_univ i
-        simp [A, oddPriceSet, Nat.odd_iff, hi] at this
-      · refine ⟨⟨i, by simp [A, oddPriceSet, Nat.odd_iff, hi]⟩, ?_⟩
-        intro h
-        have : j ∈ A := h.symm ▸ Finset.mem_univ j
-        simp [A, oddPriceSet, Nat.odd_iff, hj] at this
-      · exact (hij (hi.trans hj.symm)).elim
-    have hA : 2 ≤ A.card := by
-      have hpos : 0 < A.card := Finset.card_pos.mpr hproper.1
-      have hne : A.card ≠ 1 := fun h => hsingleFalse (Or.inl h)
-      omega
-    have hAc : 2 ≤ Aᶜ.card := by
-      have hpos : 0 < Aᶜ.card := Finset.card_pos.mpr
-        (nonempty_iff_ne_empty.mpr (by simpa [A] using hproper.2))
-      have hne : Aᶜ.card ≠ 1 := fun h => hsingleFalse (Or.inr h)
-      omega
-    obtain ⟨x, hx, hz, hsupp, _, _, _⟩ :=
-      HalfCuts.TripleWeights.mixed_parity_residual hu hn C hs p hprice hcost hmix
-    refine Or.inl ⟨hmix, hA, hAc, ⟨x, hx, hz, hsupp⟩, ?_⟩
-    intro z hzfeas hzres
-    have hval := HalfCuts.SubtourFeasible.parity_residual_value hzfeas C p hprice
-    have hflo := hfloor z hzfeas
-    rw [hzres, add_zero] at hval
-    by_contra hcut
-    have hcut' : cutWeight z A ≤ 2 := by exact le_of_not_gt hcut
-    have hpR : (∑ i, (p i : ℝ)) = ((M - 2 : ℕ) : ℝ) := by
-      have : (∑ i, p i) = M - 2 := by omega
-      exact_mod_cast this
-    dsimp only [A] at hcut' hval
-    rw [hpR] at hval
-    have hMrel : ((M - 2 : ℕ) : ℝ) + 1 = (M - 1 : ℕ) := by
-      exact_mod_cast (show M - 2 + 1 = M - 1 by omega)
-    have hupper : objective (fun i j => (C i j : ℝ)) z ≤ (M - 1 : ℕ) := by
-      linarith
-    have hstrictR : ((k * (M - 1) : ℕ) : ℝ) < N := by exact_mod_cast hstrictN
-    norm_num [Nat.cast_mul] at hflo hupper hstrictR
-    nlinarith
-  · push_neg at hmix
-    have hAshape : A = ∅ ∨ A = univ := by
-      have hcard : 0 < Fintype.card V := by omega
-      obtain ⟨i⟩ := Fintype.card_pos_iff.mp hcard
-      have hi : p i % 2 = 0 ∨ p i % 2 = 1 := by omega
-      rcases hi with hi | hi
-      · left
-        ext j
-        have hj := hmix j i
-        simp [A, oddPriceSet, Nat.odd_iff, hj, hi]
-      · right
-        ext j
-        have hj := hmix j i
-        simp [A, oddPriceSet, Nat.odd_iff, hj, hi]
-    have hcutZero (x : V → V → ℝ) : cutWeight x A = 0 := by
-      rcases hAshape with hA | hA <;> rw [hA] <;> simp [cutWeight, crossWeight]
-    have hvalueY := HalfCuts.SubtourFeasible.parity_residual_value hu.feasible C p hprice
-    have hfY : objective (fun i j => (f i j : ℝ)) (used U) < 2 := by
-      rw [hcutZero] at hvalueY
-      dsimp only [f]
-      linarith
-    refine Or.inr ⟨hmix, hfY, ?_⟩
-    intro x hx
-    have hvalue := HalfCuts.SubtourFeasible.parity_residual_value hx C p hprice
-    have hflo := hfloor x hx
-    rw [hcutZero] at hvalue
-    have hpR : (∑ i, (p i : ℝ)) = ((M - 2 : ℕ) : ℝ) := by
-      have : (∑ i, p i) = M - 2 := by omega
-      exact_mod_cast this
-    rw [hpR] at hvalue
-    have hstrictR : ((k * (M - 1) : ℕ) : ℝ) < N := by exact_mod_cast hstrictN
-    have hMrel : ((M - 2 : ℕ) : ℝ) + 1 = (M - 1 : ℕ) := by
-      exact_mod_cast (show M - 2 + 1 = M - 1 by omega)
-    norm_num [Nat.cast_mul] at hflo hstrictR
-    nlinarith
+       let f := parityResidual (armPrice k q (lengthSum L)) p
+       (∀ i j, p i % 2 = p j % 2) ∧
+         objective (fun i j => (f i j : ℝ)) (used U) < 2 ∧
+         ∀ x, SubtourFeasible x → 1 < objective (fun i j => (f i j : ℝ)) x) := by
+  obtain ⟨a,ha,heq,hprice⟩ := exists_threshold_add_two hu hn hk q L hL he hbad hshort
+  exact ⟨a,ha,heq,HalfCuts.TripleWeights.price_residual hu hn hk q L hL he hbad _ hprice heq⟩
 
 #print axioms threshold_sum_add_two_le
 #print axioms exists_threshold_add_two
 #print axioms exists_threshold_add_two_or_three
+#print axioms TripleWeights.price_residual
 #print axioms TripleWeights.threshold_residual
 
 end

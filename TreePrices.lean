@@ -61,7 +61,7 @@ theorem tree_uncross (hx : SubtourFeasible x) {k : ℕ} (hk : 0 < k)
       (∀ A ∈ K, ∀ B ∈ K, Disjoint A B ∨ A ⊆ B ∨ B ⊆ A) ∧
       (∀ a b, Even (lengthSum K a b)) ∧ objective (treePrice K k) x ≤ objective (treePrice L k) x := by
   obtain ⟨M,hm,hM,heq⟩ := orient_splits r L hl
-  obtain ⟨K,hk',hn,hc,hp',hle⟩ := uncross r M hM
+  obtain ⟨K,hk',hn,hc,_,hp',hle⟩ := uncross r M hM
   have he' (a b : V) : Even (lengthSum K a b) := by
     rw [Nat.even_iff,hp',heq]
     exact Nat.even_iff.mp (he a b)

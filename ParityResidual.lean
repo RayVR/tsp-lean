@@ -1,10 +1,11 @@
 import ThresholdGap
+import TightShore
 
 /-!
 # A parity residual reduction
 
 Endpoint prices split an integer cost into a cut term and a nonnegative residual.
-A mixed parity forces the residual below one on a triple projection.
+Mixed parity gives a tight cut on a fractional Hamiltonian cycle of residual cost zero.
 -/
 
 namespace HalfCuts
@@ -116,7 +117,8 @@ private theorem oddPriceSet_proper (p : V → ℕ)
     simp [oddPriceSet, Nat.odd_iff, hj] at this
   · exact (hij (hi.trans hj.symm)).elim
 
-/-- A mixed endpoint parity leaves a zero-residual subtour point. -/
+/-- Mixed parity gives a fractional Hamiltonian cycle of cost one
+above the sum of the prices. Its parity cut is tight. -/
 theorem TripleWeights.mixed_parity_residual {U : V → V → V → ℝ}
     (hu : TripleWeights U) (hn : 3 ≤ Fintype.card V)
     (C : V → V → ℕ) (hs : ∀ i j, C i j = C j i) (p : V → ℕ)
@@ -124,65 +126,60 @@ theorem TripleWeights.mixed_parity_residual {U : V → V → V → ℝ}
     (hcost : objective (fun i j => (C i j : ℝ)) (used U) <
       (∑ i, (p i : ℝ)) + 2)
     (hmix : ∃ i j, p i % 2 ≠ p j % 2) :
-    ∃ x, SubtourFeasible x ∧
+    ∃ x, SubtourFeasible x ∧ cutWeight x (oddPriceSet p) = 2 ∧
       objective (fun i j => (parityResidual C p i j : ℝ)) x = 0 ∧
       (∀ i j, 0 < parityResidual C p i j → x i j = 0) ∧
-      objective (fun i j => (C i j : ℝ)) x =
-        (∑ i, (p i : ℝ)) + cutWeight x (oddPriceSet p) / 2 ∧
-      objective (fun i j => (parityResidual C p i j : ℝ)) (used U) < 1 ∧
-      (2 ≤ (oddPriceSet p).card → 2 ≤ (oddPriceSet p)ᶜ.card →
-        objective (fun i j => (parityResidual C p i j : ℝ)) (used U) < 2 / 3) := by
-  let A := oddPriceSet p
-  let f := parityResidual C p
+      objective (fun i j => (C i j : ℝ)) x = (∑ i, (p i : ℝ)) + 1 := by
   have hproper := oddPriceSet_proper p hmix
   have hvalue := HalfCuts.SubtourFeasible.parity_residual_value hu.feasible C p hle
-  have hcut := hu.feasible.subtour A hproper.1 hproper.2
-  have hflt : objective (fun i j => (f i j : ℝ)) (used U) < 1 := by
-    dsimp only [A, f] at hcut ⊢
-    linarith
-  have hfs (i j : V) : f i j = f j i := by
-    unfold f parityResidual
-    rw [hs]
-    simp [add_comm]
-  obtain ⟨x, hx, hz, hsupp⟩ := below_one hu hn f hfs hflt
-  refine ⟨x, hx, hz, hsupp, ?_, hflt, ?_⟩
-  · rw [HalfCuts.SubtourFeasible.parity_residual_value hx C p hle, hz, add_zero]
-  · intro hA hAc
-    have hstrong := hu.cut_slack A ⟨hA, hAc⟩
-    unfold slack at hstrong
-    dsimp only [A, f] at hstrong ⊢
-    linarith
+  have hfs (i j : V) : parityResidual C p i j = parityResidual C p j i := by
+    unfold parityResidual
+    rw [hs,add_comm (p i)]
+  obtain ⟨x,hx,hcut,hz,hsupp⟩ := HalfCuts.TripleWeights.tight_shore hu hn _ hfs (oddPriceSet p)
+    hproper.1 hproper.2 (by linarith)
+  refine ⟨x,hx,hcut,hz,hsupp,?_⟩
+  rw [HalfCuts.SubtourFeasible.parity_residual_value hx C p hle,hcut,hz]
+  ring
 
-/-- A singleton parity class gives an exact one-unit residual cost. -/
-theorem TripleWeights.singleton_parity_residual {U : V → V → V → ℝ}
+/-- With a gap of one, all admissible prices two below the target share one parity. -/
+theorem TripleWeights.common_parity_residual {U : V → V → V → ℝ}
     (hu : TripleWeights U) (hn : 3 ≤ Fintype.card V)
     (C : V → V → ℕ) (hs : ∀ i j, C i j = C j i) (p : V → ℕ)
     (hle : ∀ i j, p i + p j ≤ 2 * C i j)
     (hcost : objective (fun i j => (C i j : ℝ)) (used U) <
       (∑ i, (p i : ℝ)) + 2)
-    (hmix : ∃ i j, p i % 2 ≠ p j % 2)
-    (hsingle : (oddPriceSet p).card = 1 ∨ (oddPriceSet p)ᶜ.card = 1) :
-    ∃ x, SubtourFeasible x ∧
-      objective (fun i j => (parityResidual C p i j : ℝ)) x = 0 ∧
-      (∀ i j, 0 < parityResidual C p i j → x i j = 0) ∧
-      objective (fun i j => (C i j : ℝ)) x = (∑ i, (p i : ℝ)) + 1 := by
-  obtain ⟨x, hx, hz, hsupp, hvalue, _, _⟩ :=
-    HalfCuts.TripleWeights.mixed_parity_residual hu hn C hs p hle hcost hmix
-  have hcut : cutWeight x (oddPriceSet p) = 2 := by
-    rcases hsingle with h | h
-    · obtain ⟨i, hi⟩ := Finset.card_eq_one.mp h
-      rw [hi]
-      exact hx.degree_two i
-    · obtain ⟨i, hi⟩ := Finset.card_eq_one.mp h
-      rw [← cutWeight_compl hx.symm, hi]
-      exact hx.degree_two i
-  refine ⟨x, hx, hz, hsupp, ?_⟩
-  rw [hvalue, hcut]
-  ring
+    (hlow : ∀ x, SubtourFeasible x →
+      (∑ i, (p i : ℝ)) + 1 < objective (fun i j => (C i j : ℝ)) x) :
+    (∀ i j, p i % 2 = p j % 2) ∧
+      objective (fun i j => (parityResidual C p i j : ℝ)) (used U) < 2 ∧
+      ∀ x, SubtourFeasible x →
+        1 < objective (fun i j => (parityResidual C p i j : ℝ)) x := by
+  have hpar (i j) : p i % 2 = p j % 2 := by
+    by_contra h
+    obtain ⟨x,hx,_,_,_,heq⟩ := HalfCuts.TripleWeights.mixed_parity_residual hu hn C hs p hle hcost ⟨i,j,h⟩
+    exact (hlow x hx).ne heq.symm
+  have hcut (x : V → V → ℝ) : cutWeight x (oddPriceSet p) = 0 := by
+    obtain ⟨i⟩ := Fintype.card_pos_iff.mp (show 0 < Fintype.card V by omega)
+    by_cases hi : p i % 2 = 1
+    · have heq : oddPriceSet p = univ := by
+        ext j
+        simp [oddPriceSet,Nat.odd_iff,hpar j i,hi]
+      simp [heq,cutWeight,crossWeight]
+    · have heq : oddPriceSet p = ∅ := by
+        ext j
+        simp [oddPriceSet,Nat.odd_iff,hpar j i,hi]
+      simp [heq,cutWeight,crossWeight]
+  refine ⟨hpar,?_,?_⟩
+  · rw [HalfCuts.SubtourFeasible.parity_residual_value hu.feasible C p hle,hcut] at hcost
+    linarith
+  · intro x hx
+    have h := hlow x hx
+    rw [HalfCuts.SubtourFeasible.parity_residual_value hx C p hle,hcut] at h
+    linarith
 
 #print axioms SubtourFeasible.parity_residual_value
 #print axioms TripleWeights.mixed_parity_residual
-#print axioms TripleWeights.singleton_parity_residual
+#print axioms TripleWeights.common_parity_residual
 
 end
 end HalfCuts

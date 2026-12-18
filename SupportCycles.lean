@@ -16,6 +16,21 @@ open Finset FractionalCuts
 noncomputable section
 variable {V : Type} [Fintype V] [DecidableEq V]
 
+/-- A zero objective excludes each edge with positive cost. -/
+theorem zero_price_support {x : V → V → ℝ} (hx : SubtourFeasible x) (f : V → V → ℕ)
+    (heq : objective (fun i j => (f i j : ℝ)) x = 0) (a b : V) (hab : 0 < f a b) :
+    x a b = 0 := by
+  have hnneg (i j : V) : 0 ≤ (f i j : ℝ) * x i j :=
+    mul_nonneg (Nat.cast_nonneg _) (hx.nonneg _ _)
+  have hsum : ∑ i, ∑ j, (f i j : ℝ) * x i j = 0 := by
+    unfold objective at heq
+    linarith
+  have hrow := (sum_eq_zero_iff_of_nonneg (fun i _ => sum_nonneg
+    (fun j _ => hnneg i j))).mp hsum a (mem_univ _)
+  have hedge := (sum_eq_zero_iff_of_nonneg
+    (fun j _ => hnneg a j)).mp hrow b (mem_univ _)
+  exact (mul_eq_zero.mp hedge).resolve_left (by exact_mod_cast hab.ne')
+
 /-- A condition on disjoint groups gives a fractional Hamiltonian cycle. -/
 theorem separator_cycle (hn : 3 ≤ Fintype.card V) (f : V → V → ℕ)
     (hs : ∀ a b, f a b = f b a)
@@ -36,18 +51,7 @@ theorem separator_cycle (hn : 3 ≤ Fintype.card V) (f : V → V → ℕ)
     exact Nat.pos_of_ne_zero fun hzero => not_le_of_gt (hcost i j hij a ha d hd') (hf a d hzero)
   obtain ⟨x, hx, hz⟩ := hfeas
   have heq := hz.antisymm (objective_nonneg_of_entries hx fun _ _ => Nat.cast_nonneg _)
-  refine ⟨x, hx, heq, ?_⟩
-  intro a b hab
-  have hnneg (i j : V) : 0 ≤ (f i j : ℝ) * x i j :=
-    mul_nonneg (Nat.cast_nonneg _) (hx.nonneg _ _)
-  have hsum : ∑ i, ∑ j, (f i j : ℝ) * x i j = 0 := by
-    unfold objective at heq
-    linarith
-  have hrow := (sum_eq_zero_iff_of_nonneg (fun i _ => sum_nonneg
-    (fun j _ => hnneg i j))).mp hsum a (mem_univ _)
-  have hedge := (sum_eq_zero_iff_of_nonneg
-    (fun j _ => hnneg a j)).mp hrow b (mem_univ _)
-  exact (mul_eq_zero.mp hedge).resolve_left (by exact_mod_cast hab.ne')
+  exact ⟨x, hx, heq, zero_price_support hx f heq⟩
 
 /-- An integer price below one on the triple projection vanishes on some subtour point. -/
 theorem below_one {U : V → V → V → ℝ} (hu : TripleWeights U)

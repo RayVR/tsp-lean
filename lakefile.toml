@@ -302,5 +302,9 @@ roots = [
   "ParityResidual", "ShorePaths", "SixTripleSparse", "SubdivideArc",
   "ThresholdResidual", "TriangleExtension", "TriangleLift",
   "EndpointParity",
+  "ParityShore", "PairedShore", "ShorePath", "ShoreSplitConversion",
+  "ShorePrune", "ShoreLevels", "CompensatedSum", "ReflectedLevels",
+  "PairedLevels", "TightShore",
+  "ThresholdSpread", "StrictNeighbors", "SingleExit",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

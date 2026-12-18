@@ -18,7 +18,7 @@ theorem laminar_reduction (r : V) (M : Multiset (Finset V))
       (∀ A ∈ K, ∀ B ∈ K, Disjoint A B ∨ A ⊆ B ∨ B ⊆ A) ∧
       ∀ a b, lengthSum K a b ≤ lengthSum M a b := by
   obtain ⟨L,hl,hL,hD⟩ := orient_splits r M hm
-  obtain ⟨K,hk,hn,hc,_,hle⟩ := uncross r L hL
+  obtain ⟨K,hk,hn,hc,_,_,hle⟩ := uncross r L hL
   exact ⟨K,hk.trans hl,hn,hc,by simpa only [hD] using hle⟩
 
 #print axioms laminar_reduction

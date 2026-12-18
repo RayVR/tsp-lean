@@ -30,12 +30,13 @@ theorem uncross (r : V) (L : Multiset (Finset V))
     ∃ K : Multiset (Finset V), K.card = L.card ∧
       (∀ S ∈ K, S.Nonempty ∧ r ∉ S) ∧
       (∀ A ∈ K, ∀ B ∈ K, Disjoint A B ∨ A ⊆ B ∨ B ⊆ A) ∧
+      (∀ i, lengthSum K r i = lengthSum L r i) ∧
       (∀ a b, lengthSum K a b % 2 = lengthSum L a b % 2) ∧
       ∀ a b, lengthSum K a b ≤ lengthSum L a b := by
   induction ht : (∑ a, ∑ b, lengthSum L a b) using Nat.strong_induction_on generalizing L with
   | h n ih =>
     by_cases hl : ∀ A ∈ L, ∀ B ∈ L, Disjoint A B ∨ A ⊆ B ∨ B ⊆ A
-    · exact ⟨L,rfl,hn,hl,fun _ _ => rfl,fun _ _ => le_rfl⟩
+    · exact ⟨L,rfl,hn,hl,fun _ => rfl,fun _ _ => rfl,fun _ _ => le_rfl⟩
     push_neg at hl
     obtain ⟨A,hA,B,hB,hI,hab,hba⟩ := hl
     obtain ⟨u,hu,hv⟩ := Finset.not_subset.mp hab
@@ -66,8 +67,13 @@ theorem uncross (r : V) (L : Multiset (Finset V))
       rw [← ht]
       refine sum_lt_sum (fun a _ => sum_le_sum (fun b _ => (hp a b).2)) ⟨u,mem_univ _,?_⟩
       exact sum_lt_sum (fun b _ => (hp u b).2) ⟨v,mem_univ _,hs⟩
-    obtain ⟨K,hc,hkn,hkl,hke,hkp⟩ := ih _ hlt D hd rfl
-    exact ⟨K,by simpa [D] using hc,hkn,hkl,fun a b => (hke a b).trans (hp a b).1,
+    have hroot (i) : lengthSum D r i = lengthSum (A ::ₘ B ::ₘ N) r i := by
+      have h := at_pair A B r i
+      simp only [not_false_eq_true, (hn _ hA).2, (hn _ hB).2, false_and, and_false,
+        or_self, if_false, add_zero] at h
+      simp only [D,lengthSum_cons,← add_assoc,h]
+    obtain ⟨K,hc,hkn,hkl,hkr,hke,hkp⟩ := ih _ hlt D hd rfl
+    exact ⟨K,by simpa [D] using hc,hkn,hkl,fun i => (hkr i).trans (hroot i),fun a b => (hke a b).trans (hp a b).1,
       fun a b => (hkp a b).trans (hp a b).2⟩
 
 /-- One root can be in the complement of each shore without a change of length. -/

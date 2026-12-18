@@ -387,12 +387,58 @@ Their total multiplicity `m` satisfies `2k − g ≤ m < 3g`, with `4 ≤ g < k`
 Multiplication of all split counts and the denominator by the same positive integer also multiplies `g` by that integer.
 The ratio `g/k` stays constant.
 
-If `m + g < 3k`, a [threshold](ThresholdResidual.lean) gives endpoint prices with sum two below the rounded target.
-The [parity of the prices](ParityResidual.lean) gives a cut and an integer residual cost `f`.
-For mixed parity, the cut has two or more cities on each side.
-Some subtour point has residual cost zero. Each such point has a cut weight of more than two.
-For common parity, the projection has residual cost below two and each subtour point has residual cost above one.
-These are necessary conditions for failure.
+### Endpoint prices and a tight cut
+
+Let `f` be a symmetric table of nonnegative integers and let `A` be a nonempty proper set.
+The [joint bound on the two shores](TightShore.lean) has this consequence for a triple projection `y`.
+
+```text
+If y(δA) + 2 f·y < 4, some subtour point x satisfies x(δA) = 2 and f·x = 0.
+```
+
+To prove this, add one to the cost of each edge across the cut.
+An optimum above two would give a [dual family of splits with endpoint prices](SupportObstruction.lean).
+[Divide the splits](ShoreSplitConversion.lean) into families on the two shores.
+[Uncross and prune](ShorePrune.lean) each family without loss of the dual inequality.
+
+[Compare complementary levels](PairedLevels.lean) on the two shores.
+At some levels only one shore has upper groups.
+[Reflection](ReflectedLevels.lean) pairs each excess there with slack at a distinct lower level.
+The total bound contradicts the dual inequality.
+
+For the split test, let `M` be the rounded target and `C` the rounded edge costs.
+Use nonnegative integer prices with `p(i) + p(j) ≤ 2C(i,j)`.
+The [parity identity](ParityResidual.lean) holds for each subtour point.
+
+```text
+A = {i | p(i) is odd}
+f(i,j) = floor((2C(i,j) − p(i) − p(j))/2)
+C·x = Σ p(i) + x(δA)/2 + f·x
+```
+
+At a violation, `C·y < M` but `C·x > M − 1` for all subtour points.
+For `Σ p(i) = M − 2`, mixed parity would give a point with cost `M − 1`.
+Thus **each price vector with this sum has common parity**.
+The residual then satisfies `f·y < 2` and `f·x > 1` for all subtour points.
+
+The edges of cost zero give each vertex [two or more neighbors](StrictNeighbors.lean).
+Each nonempty independent set has more neighbors than vertices unless the set and its neighbors include all vertices.
+Suppose that all edges of cost zero from each group have [at most one external endpoint](SingleExit.lean).
+At most two such groups can be disjoint if each complement has three or more vertices.
+
+If `m + g < 3k`, a [threshold](ThresholdResidual.lean) gives prices with sum `M − 2`.
+For `m + g < 4k`, some threshold gives sum `M − 2` or `M − 3`.
+Let `r(i)` be the distance of leaf length `q(i)` to the nearest multiple of `2k`.
+This distance counts the levels with an odd price at `i`.
+Let `w = max r − min r`. The [sum across levels](ThresholdSpread.lean) gives two bounds at a violation.
+
+```text
+2k + w ≤ m + g
+2k + w + E + S < 4g
+```
+
+Here `E` is the total triple error and `S` is the total split slack.
+The second inequality uses the lower bound of `8/3` on each internal cut weight.
 
 ### A separator bound and a fractional Hamiltonian cycle
 
