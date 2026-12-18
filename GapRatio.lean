@@ -186,7 +186,7 @@ theorem split_gap_ratio (hu : TripleWeights U) (hn : 3 ≤ Fintype.card V)
       have hpred : k-1+1 = k := by omega
       apply False.elim
       refine denominator_descent hu.feasible hn L hL (show 0 < k-1 by omega)
-        p q f he hp ?_ ?_ hhi hden
+        p q f he hp ?_ 1 ?_ (by norm_num; exact hhi) hden
       · intro i j
         rw [hpred]
         exact (hraw i j).trans (Nat.add_le_add_left

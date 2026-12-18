@@ -326,5 +326,7 @@ roots = [
   "UnitClosure",
   "EndCycle", "ForcedPrice", "ObstructionPrices", "FractionalEndpoints",
   "SupportedTurn",
+  "CommonCeiling", "CeilingParity",
+  "IndependentPrice",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

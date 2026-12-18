@@ -23,6 +23,9 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import IndependentPrice
+import CommonCeiling
+import CeilingParity
 import SupportedTurn
 import EndCycle
 import ForcedPrice

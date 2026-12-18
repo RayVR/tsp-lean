@@ -15,6 +15,28 @@ noncomputable section
 
 variable {V : Type} [Fintype V] [DecidableEq V] {U : V → V → V → ℝ}
 
+/-- Equal parity makes the residual an integer table on the same vertices. -/
+theorem SubtourFeasible.even_price_value {x : V → V → ℝ} (hx : SubtourFeasible x)
+    (c : V → V → ℕ) (p : V → ℕ) (hpar : ∀ i j, p i % 2 = p j % 2)
+    (hle : ∀ i j, p i + p j ≤ 2 * c i j) :
+    objective (fun i j => (c i j : ℝ)) x =
+      objective (fun i j => ((c i j - (p i + p j) / 2 : ℕ) : ℝ)) x +
+      ∑ i, (p i : ℝ) := by
+  let f (i j : V) := c i j - (p i + p j) / 2
+  have hid (i j : V) : 2 * c i j = 2 * f i j + (p i + p j) := by
+    dsimp only [f]
+    have := hle i j
+    have := hpar i j
+    omega
+  have heq : 2 * objective (fun i j => (c i j : ℝ)) x =
+      2 * objective (fun i j => (f i j : ℝ)) x + 2 * ∑ i, (p i : ℝ) := by
+    rw [← objective_ends hx, ← objective_mul, ← objective_mul, ← objective_add]
+    congr 1
+    funext i j
+    exact_mod_cast hid i j
+  change _ = objective (fun i j => (f i j : ℝ)) x + _
+  linarith
+
 /-- The first unit above a common-parity price requires a zero-residual subtour point. -/
 theorem unit_residual (hu : TripleWeights U) (hn : 3 ≤ Fintype.card V)
     (c : V → V → ℕ) (hs : ∀ i j, c i j = c j i)
@@ -25,21 +47,8 @@ theorem unit_residual (hu : TripleWeights U) (hn : 3 ≤ Fintype.card V)
       objective (fun i j => (c i j : ℝ)) x = ∑ i, (p i : ℝ) := by
   let f (i j : V) := c i j - (p i + p j) / 2
   have hfs (i j : V) : f i j = f j i := by simp only [f, hs i j, add_comm (p i)]
-  have hr (x : V → V → ℝ) (hx : SubtourFeasible x) :
-      objective (fun i j => (c i j : ℝ)) x =
-        objective (fun i j => (f i j : ℝ)) x + ∑ i, (p i : ℝ) := by
-    have hid (i j : V) : 2 * c i j = 2 * f i j + (p i + p j) := by
-      dsimp only [f]
-      have := hle i j
-      have := hpar i j
-      omega
-    have heq : 2 * objective (fun i j => (c i j : ℝ)) x =
-        2 * objective (fun i j => (f i j : ℝ)) x + 2 * ∑ i, (p i : ℝ) := by
-      rw [← objective_ends hx, ← objective_mul, ← objective_mul, ← objective_add]
-      congr 1
-      funext i j
-      exact_mod_cast hid i j
-    linarith
+  have hr (x : V → V → ℝ) (hx : SubtourFeasible x) :=
+    SubtourFeasible.even_price_value hx c p hpar hle
   rw [hr _ hu.feasible] at hcost
   obtain ⟨x, hx, hz, _⟩ := below_one hu hn f hfs (by linarith)
   exact ⟨x, hx, by rw [hr x hx, hz, zero_add]⟩
@@ -98,6 +107,7 @@ theorem two_periods (hu : TripleWeights U) (hn : 3 ≤ Fintype.card V)
   have hbound : M ≤ ∑ i, p i := (ceilDiv_le_iff_le_mul hk).mpr hN
   omega
 
+#print axioms SubtourFeasible.even_price_value
 #print axioms unit_residual
 #print axioms arm_floor
 #print axioms two_periods

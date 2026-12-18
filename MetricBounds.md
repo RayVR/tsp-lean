@@ -721,6 +721,39 @@ This proves **`m + 2 ≤ 3g`** for all reduced violations.
 If `m + 3 ≤ 3g`, the inequality `18k < 5m + 9g` gives `4g ≥ 3k + 3`.
 The equality case above gives the stronger bound `4g ≥ 3k + 5` when `m + 2 = 3g`.
 
+### A common parity at a price deficit of three
+
+Use a reduced violation at the first denominator that fails.
+Let the nonnegative integer prices satisfy `p(i) + p(j) ≤ 2C(i,j)` and `Σ p = M − 3`.
+Use prices of one parity. Set `b(i) = kp(i) − q(i)` and `f(i,j) = C(i,j) − (p(i) + p(j))/2`.
+The sum of the signed radii is `m + g − 3k < k`.
+
+The [neighbor bound](CommonCeiling.lean) gives a nonempty set `I` of labels with negative radii.
+All neighbors of `I` at price `f = 0` belong to a set `N` with nonnegative radii and `|N| ≤ |I|`.
+The [ceiling prices at the largest possible split count](CeilingParity.lean) include an odd price and an even price.
+They have deficit three and all their radii are nonnegative.
+
+The proof uses the bounds `f·y < 3` and `f·z > 2` for each subtour point `z`.
+The edges of price zero connect the graph.
+If the graph is disconnected, subtract one cut between components from `f`.
+The [tight shore theorem](TightShore.lean) gives a subtour point of price two.
+
+If the neighbor bound fails, each nonempty set of negative radii has more neighbors than members.
+Count the active intervals for each distance coordinate.
+Each active negative radius has all its neighbors active.
+The [interval bound](IntervalDiameter.lean) then gives `D(i,j) + |b(i)| + |b(j)| ≤ 2Σ b < 2k`.
+The [descent theorem](DenominatorDescent.lean) gives a violation at denominator `k − 1`, a contradiction.
+
+The [triple count](IndependentPrice.lean) makes the obstruction local.
+On each triple, the number of vertices in `I` is at most the sum of its edge prices plus one.
+The additional unit applies only if the triple is in `I ∪ N`.
+Thus `3|I| ≤ λ[I ∪ N] + 3(f·y)`.
+
+- If `I ∪ N` is proper, then `λ[I ∪ N] ≤ 2|I| − 2` and **`|I| ≤ 6`**.
+- If `I ∪ N` covers the graph, then `3|I| < n + 9 ≤ 2|I| + 9` and **`n ≤ 16`**.
+
+For `n ≥ 17`, the bound `|I ∪ N| ≤ 12` is independent of the denominator.
+
 ### A strict separator bound
 
 Let `f` be a nonnegative integer edge cost with `f·y < 2`.

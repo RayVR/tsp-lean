@@ -24,8 +24,8 @@ theorem denominator_descent {x : V → V → ℝ} (hx : SubtourFeasible x)
     (hp : ∀ i j, Even (p i + p j))
     (hbound : ∀ i j, lengthSum L i j + q i + q j ≤
       (k' + 1) * (p i + p j) + 2 * k' * f i j)
-    (hcard : (k' + 1) * (∑ i, p i) + k' < L.card + ∑ i, q i)
-    (hcost : objective (fun i j ↦ (f i j : ℝ)) x < 2) :
+    (d : ℕ) (hcard : (k' + 1) * (∑ i, p i) + d * k' < L.card + ∑ i, q i)
+    (hcost : objective (fun i j ↦ (f i j : ℝ)) x < d + 1) :
     ¬ Denominator k' x := by
   intro hden
   let q' : V → ℕ := fun i ↦ q i + (k' - 1) * p i
@@ -96,38 +96,28 @@ theorem denominator_descent {x : V → V → ℝ} (hx : SubtourFeasible x)
       push_cast
       ring]
     rw [objective_add, objective_ends hx p]
-  have hstrict : objective (treePrice K k') x < 2 + 2 * ∑ i, (p i : ℝ) := by
+  have hstrict : objective (treePrice K k') x < d + 1 + 2 * ∑ i, (p i : ℝ) := by
     rw [htarget_value] at hupper
     linarith
   have hq'sum : ∑ i, q' i = (∑ i, q i) + (k' - 1) * ∑ i, p i := by
     dsimp [q']
     rw [sum_add_distrib, mul_sum]
-  have hthreshold : k' * (2 * (∑ i, p i) + 1) < K.card := by
+  have hthreshold : k' * (2 * (∑ i, p i) + d) < K.card := by
     rw [hKcard, hq'sum]
     calc
-      k' * (2 * (∑ i, p i) + 1) =
-          ((k' + 1) * (∑ i, p i) + k') +
-            (k' - 1) * (∑ i, p i) := by
-        calc
-          k' * (2 * (∑ i, p i) + 1) =
-              k' + 2 * k' * (∑ i, p i) := by ring
-          _ = k' + ((k' + 1) + (k' - 1)) * (∑ i, p i) := by rw [hcoef]
-          _ = _ := by ring
+      _ = d * k' + 2 * k' * ∑ i, p i := by ring
+      _ = d * k' + ((k' + 1) + (k' - 1)) * ∑ i, p i := by rw [hcoef]
+      _ = ((k' + 1) * (∑ i, p i) + d * k') +
+            (k' - 1) * ∑ i, p i := by ring
       _ < (L.card + ∑ i, q i) + (k' - 1) * ∑ i, p i :=
         Nat.add_lt_add_right hcard _
-      _ = L.card + ((∑ i, q i) + (k' - 1) * ∑ i, p i) := by ring
-  have hceil : 2 * (∑ i, p i) + 2 ≤ K.card ⌈/⌉ k' := by
-    have hcover : K.card ≤ k' * (K.card ⌈/⌉ k') :=
-      (ceilDiv_le_iff_le_mul hk').mp le_rfl
-    have hlt : 2 * (∑ i, p i) + 1 < K.card ⌈/⌉ k' :=
-      Nat.lt_of_mul_lt_mul_left (hthreshold.trans_le hcover)
-    omega
-  have hcast : (2 : ℝ) + 2 * ∑ i, (p i : ℝ) ≤
-      ((K.card ⌈/⌉ k' : ℕ) : ℝ) := by
-    have hc : (((2 * (∑ i, p i) + 2 : ℕ) : ℝ)) ≤
-        ((K.card ⌈/⌉ k' : ℕ) : ℝ) := by exact_mod_cast hceil
-    simpa only [Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_sum,
-      add_comm] using hc
+      _ = _ := by ring
+  have hcover : K.card ≤ k' * (K.card ⌈/⌉ k') :=
+    (ceilDiv_le_iff_le_mul hk').mp le_rfl
+  have hceil : 2 * (∑ i, p i) + d + 1 ≤ K.card ⌈/⌉ k' :=
+    Nat.lt_of_mul_lt_mul_left (hthreshold.trans_le hcover)
+  have hcast : 2 * (∑ i, (p i : ℝ)) + d + 1 ≤
+      ((K.card ⌈/⌉ k' : ℕ) : ℝ) := by exact_mod_cast hceil
   linarith
 
 #print axioms denominator_descent
