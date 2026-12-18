@@ -23,6 +23,12 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import SplitMaximum
+import SplitPair
+import SplitPoint
+import TightTriangle
+import InsertDuplicate
+import PositiveMetrics
 import IndependentPrice
 import CommonCeiling
 import CeilingParity

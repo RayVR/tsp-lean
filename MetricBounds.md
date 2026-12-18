@@ -81,6 +81,37 @@ A simple two-factor can contain more than one cycle.
 A convex decomposition of each such `y` into Hamiltonian cycles would imply the four-thirds conjecture.
 The results above do not supply that decomposition.
 
+### Positive tight triangular metrics
+
+A direct [reduction of the four-thirds conjecture](PositiveMetrics.lean) applies for each upper bound `n` on the number of cities.
+It suffices to test three to `n` cities with strictly positive distances between distinct cities.
+For each `v`, two distinct vertices `a,b` other than `v` must satisfy `c(v,a) + c(v,b) = c(a,b)`.
+This is the [tight triangular condition of the metric cone](https://arxiv.org/pdf/0712.1269#page=9).
+The reduction uses real costs and real subtour points. A decomposition of `y` is not necessary.
+
+For each city, set `p(v)` to half the minimum of `c(v,a) + c(v,b) − c(a,b)` for distinct `a,b` different from `v`.
+[Subtract](TightTriangle.lean) `p(i) + p(j)` on each edge between distinct cities.
+The result is a pseudometric with a tight triangle at each city.
+The cost of each tour and each subtour point decreases by the same nonnegative amount `2Σ p(v)`.
+A strict violation stays strict.
+
+[Goemans and Bertsimas, Theorem 5](https://www.mit.edu/~dbertsim/papers/ApproximationAlgorithms/Survivable%20networks%2C%20LP%20relaxations%20and%20the%20parsimonious%20property.pdf#page=8) show that vertex removal cannot increase the Held–Karp bound.
+The [Lean proof](SplitPoint.lean) starts with one feasible point `x`.
+Remove a city. Set `z(i,j) ≥ x(i,j)` on the other cities and limit each row sum of `z` to two.
+
+[Maximize the total edge weight](SplitMaximum.lean) subject to these lower and upper bounds.
+Keep the inequalities `z(E(S)) ≤ |S| − 1` for each nonempty proper subset `S`.
+At a maximum, each pair of deficient rows belongs to a common tight shore.
+[The cut inequalities for unions and differences](SplitPair.lean) give equality in all row bounds.
+The same subtour point works for all symmetric metrics. Its cost is at most `c·x` by the triangle inequality.
+
+If two distinct cities have zero distance, remove one of them and apply the bound for the smaller set.
+[Add the city adjacent to its match](InsertDuplicate.lean) at zero cost.
+
+The smaller set can have strict triangle inequalities at a vertex. Induction permits a new normalization at each size.
+For two cities, the tour and the subtour point have equal cost.
+The bound for positive tight triangular metrics is open.
+
 ### Fractional paths with fixed ends
 
 A graph is two-tough if the removal of `s` vertices leaves `q ≥ 2` components only when `s ≥ 2q`.

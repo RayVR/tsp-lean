@@ -328,5 +328,7 @@ roots = [
   "SupportedTurn",
   "CommonCeiling", "CeilingParity",
   "IndependentPrice",
+  "SplitMaximum", "SplitPair", "SplitPoint", "TightTriangle",
+  "InsertDuplicate", "PositiveMetrics",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
