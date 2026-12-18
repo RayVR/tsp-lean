@@ -693,6 +693,37 @@ The integral slack preserves the rank inequalities in each case.
 The test uses a fixed list of parity states.
 It does not give integral turns or a decomposition of a specified edge table into tours.
 
+### Lower and upper limits on minimum repairs
+
+Each state has a fixed set of free edges. The graphs can differ, with one common set of edge names.
+Write `r(P)` for the sum of the repair ranks of the states on `P`.
+Thus `r(E)` is the minimum total number of repairs for the full edge set `E`.
+
+For each edge `e`, specify an integer interval `0 ≤ b(e) ≤ u(e)` for its number of uses.
+Each state must use the minimum number of repairs.
+The [interval theorem](RepairInterval.lean) gives an exact test for simultaneous repairs.
+
+```
+r(P) ≤ u(P)                     for each P ⊆ E
+r(P) + b(E ∖ P) ≤ r(E)          for each P ⊆ E
+```
+
+Necessity follows by counting repairs in the two parts of the edge set.
+For sufficiency, select [integer capacities](CapacityInterval.lean) `x` between the limits.
+Minimize their sum subject to `r(P) ≤ x(P)` for each set.
+
+If `x(e) > b(e)`, some tight set contains `e`. If no tight set contains `e`, its capacity can decrease by one.
+Supermodularity makes the union `A` of the tight sets tight.
+All capacities in its complement are at their lower limits. Thus
+
+```
+r(E) ≤ x(E) = r(A) + b(E ∖ A) ≤ r(E).
+```
+
+The upper limit theorem gives repairs with capacities `x`.
+At equality, each state uses a minimum number of repairs.
+The states use the full capacity of each edge. Thus the repairs meet the lower limits.
+
 ### Substitution at all vertices
 
 A region can have more than four ports. The [substitution theorem](JoinClosure.lean) uses the same number `k ≥ 1` of port labels at each vertex.
@@ -1790,6 +1821,79 @@ These counts apply before the shortcuts.
 
 For a proper coloring, three connected edge sets with the same multiplicity limit suffice.
 Select a minimal connected subset of each set. This gives the tree condition.
+
+### Degree bounds for three tours
+
+The [degree theorem](DegreeSquares.lean) gives three fixed tours for each of two classes of base graphs.
+Use the same squares, arbitrary twists and disjoint rails as above.
+The base graph must have no loops. Each nontrivial cut must have three or more edges.
+
+- For a simple base graph, maximum degree **17** suffices.
+- For a multigraph, use an order in which each vertex has at most **11** edges to lower vertices.
+  Count parallel edges independently. There is no limit on the maximum degree.
+
+A proper coloring with three colors is not necessary.
+The degree and cut conditions apply to the base graph. Its edges specify the squares of the subtour point.
+
+#### Which edges can the trees cover?
+
+Let `H` be a set of required edges in a connected graph `R`.
+Write `H[S]` for the edges of `H` with the two ends in `S`.
+Let `r(P)` be the number of components of `R − P` minus one.
+The [tree test](TreeCoverage.lean) is necessary and sufficient for three spanning trees with these properties.
+
+- Each edge occurs in at most two trees.
+- Each edge in `H` occurs in one or more trees.
+
+The test uses two inequalities.
+
+```
+3r(P) ≤ 2|P|                     for each set P of edges
+|H[S]| ≤ 3(|S| − 1)              for each nonempty set S of vertices
+```
+
+Use three states with no free edges in the [interval theorem](RepairInterval.lean).
+The upper limit is two. The lower limit is one on `H` and zero elsewhere.
+The first inequality is the upper limit test.
+To get the [lower limit test](TreeShore.lean), add the second inequality for the components of `R − P`.
+For the converse, keep only `H[S]` and apply the lower limit test to the deleted edges.
+All vertices external to `S` are then isolated.
+
+#### How to select the colors
+
+The cut condition implies the first inequality.
+Give each vertex one of three colors. Use all monochromatic edges as `H`.
+The second inequality suffices to apply the tree theorem.
+
+For a simple graph, [minimize the number of monochromatic edges](DescentDegree.lean).
+For each vertex, count the adjacent vertices of each color.
+The count for its own color must be a minimum.
+At degree 17 or less, at most five incident edges are monochromatic.
+
+On a set of size `s`, the [internal monochromatic degree](TreeDegree.lean) is at most `min(5, s − 1)`.
+The degree sum is at most `6(s − 1)` for all positive `s`.
+This gives the second inequality.
+
+For the order condition, [select the colors in order](DescentColors.lean).
+At most eleven incident edges go to lower vertices.
+For one color, at most three of these edges go to a vertex of that color.
+Use this color.
+
+[Count each internal edge at its higher end](TreeDescent.lean).
+The first vertex in a set has no such edge. This gives the same inequality.
+
+#### A limit of the test
+
+These two thresholds are sharp for this tree and color criterion.
+A [clique with edge multiplicity](TreeClique.lean) `m` has `m s(s − 1)/2` or more edges in each color class of size `s`.
+For `s ≥ 2`, the second inequality implies `m s ≤ 6`.
+
+- The complete graph on 19 vertices has degree 18. Some color class has seven or more vertices.
+- The complete graph on four vertices with four copies of each edge has degree 12.
+  The last vertex has twelve edges to lower vertices. Two vertices must have the same color.
+
+In each example the tree and color test fails for all three-color assignments.
+This gives no lower bound on the cost of tours.
 
 ### Six tours and perfect matchings
 

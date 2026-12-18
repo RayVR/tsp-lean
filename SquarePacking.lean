@@ -33,11 +33,10 @@ theorem connected_of_three_cut (h3 : ∀ f : I → Bool, (∃ i j, f i ≠ f j) 
   have h := h3 f ⟨i,j,hij⟩
   simp [fun v => hf v (mem_univ v)] at h
 
-theorem square_packing [Nonempty I] [Fintype I] [DecidableEq I] (h3 : ∀ f : I → Bool, (∃ i j, f i ≠ f j) →
+theorem three_cut_rank [Nonempty I] [Fintype I] [DecidableEq I] (h3 : ∀ f : I → Bool, (∃ i j, f i ≠ f j) →
       3 ≤ (univ.filter fun v => f (d v).1 ≠ f (d v).2).card) :
-    ∃ W : Fin 3 → Finset V, (∀ j, Connected d (W j)) ∧ ∀ v, ∃ j, v ∉ W j := by
+    ∀ P, 3 * repairRank d ∅ P ≤ 2 * P.card := by
   have hall := connected_of_three_cut d h3
-  apply square_packing_rank d hall
   intro P
   obtain ⟨g,hg,he⟩ := repair_rank_labels hall ∅ P
   by_cases h : (univ.image g).card ≤ 1
@@ -53,6 +52,11 @@ theorem square_packing [Nonempty I] [Fintype I] [DecidableEq I] (h3 : ∀ f : I 
     simpa using h3 (fun i => decide (g i = j)) ⟨u,w,by simp [hu,hw]⟩) (by omega)
   simp only [sum_const_zero,add_zero] at hcut
   omega
+
+theorem square_packing [Nonempty I] [Fintype I] [DecidableEq I] (h3 : ∀ f : I → Bool, (∃ i j, f i ≠ f j) →
+      3 ≤ (univ.filter fun v => f (d v).1 ≠ f (d v).2).card) :
+    ∃ W : Fin 3 → Finset V, (∀ j, Connected d (W j)) ∧ ∀ v, ∃ j, v ∉ W j := by
+  exact square_packing_rank d (connected_of_three_cut d h3) (three_cut_rank d h3)
 
 #print axioms square_packing_rank
 #print axioms square_packing

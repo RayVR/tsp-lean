@@ -18,7 +18,7 @@ variable {I V E : Type} [Fintype I] [Fintype E] [DecidableEq E]
     {g : I → E → V × V} {S : I → Finset E} {b : E → ℕ}
 
 omit [Fintype E] in
-private theorem sum_replace {X : Type} [Fintype X] [DecidableEq X]
+theorem sum_replace {X : Type} [Fintype X] [DecidableEq X]
     (v w : X → ℕ) (x : X) (T : Finset X) (hx : x ∈ T)
     (h : ∀ y, y ≠ x → w y = v y) :
     (∑ y ∈ T, w y) + v x = (∑ y ∈ T, v y) + w x := by

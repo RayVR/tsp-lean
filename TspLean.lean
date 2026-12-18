@@ -23,6 +23,16 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import CapacityInterval
+import RepairInterval
+import TreeShore
+import TreeCoverage
+import DescentDegree
+import TreeDegree
+import DescentColors
+import TreeDescent
+import TreeClique
+import DegreeSquares
 import SquareTree
 import TwistWalk
 import TwistTree

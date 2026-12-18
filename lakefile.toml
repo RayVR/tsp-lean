@@ -407,5 +407,8 @@ roots = [
   "RotationSquares", "OrderSquares",
   "SquareTree", "TwistWalk", "TwistTree", "TwistLinks",
   "TwistColors", "TwistCuts", "TwistTours",
+  "CapacityInterval", "RepairInterval", "TreeShore", "TreeCoverage",
+  "DescentDegree", "TreeDegree", "DescentColors", "TreeDescent",
+  "TreeClique", "DegreeSquares",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
