@@ -940,6 +940,77 @@ R + cost(D) + w(T) − w(U) + (2/3) W ≤ (4/3) R + (2/3) (w(T) + W).
 This proves four thirds for the stated class.
 The size condition can fail at a small cut with no divided triangle.
 
+### Two partitions with different repair costs
+
+The [partition theorem](PartitionTour.lean) allows different coefficients for the two walks.
+It uses the same double rails and the same triangle paths as the preceding theorem.
+
+For each pair of complementary 2-factors, partition the labels in two ways.
+The first partition keeps the ends of each edge of the first factor in one block.
+The second partition does this for the other factor.
+Each partition must also keep each cap triangle in one block.
+
+For a partition with `p` blocks and `e` edges between blocks,
+use the [ratio](PartitionDensity.lean) `(p − 1)/e`.
+Use zero for the partition with one block.
+Let `u` and `v` be the two ratios.
+These tests suffice for four thirds if they hold for all such pairs of partitions and factors.
+
+```
+4u ≤ 1,     4v ≤ 1,     (2 − 6u)(2 − 6v) ≥ 1.
+```
+
+#### Why the tests suffice
+
+For fixed free edges, the [connection lemma](CutFee.lean) selects a partition of maximum ratio.
+The cost to connect the free graph is at most this ratio times the total cost of the other edges.
+
+To see the bound, subtract the smallest positive cost from all positive costs.
+Repeat until the costs are zero.
+At each stage the zero-cost edges give a partition into components.
+A tree on `p` components uses at most `p − 1` positive edges.
+All `e` edges between the blocks have positive cost.
+Thus the ratio bounds the share of each cost increment necessary for the tree.
+
+Let `a` and `b` be the costs of the two factors after removal of the triangle edges.
+Remove the common rail and triangle costs from the minimum tour cost.
+
+The [remaining cost](ComplementaryTour.lean) has two upper bounds after the repairs.
+
+```
+a + 2ub      and      b + 2va.
+```
+
+The [weights](PairedCost.lean) have ratio `(1 − 2v) : (1 − 2u)` in that order.
+The three tests give an upper bound of `2(a + b)/3`.
+
+#### A budget of twelve on the labels
+
+A simpler [cut test](CyclicTour.lean) assigns nonnegative integers to the labels with total at most twelve.
+Use the same cuts as in the triangle theorem.
+For each shore, the size of its cut plus the sum on that shore must be twelve or more.
+
+For a partition with two or more blocks, [sum these inequalities](PartitionCharge.lean) for all its blocks.
+Each edge between blocks contributes two. The sum includes each label one time.
+The inequality `12p ≤ 2e + 12` gives a ratio of at most `1/6`.
+The [factor degree bound](FactorCharge.lean) justifies the use of the cut test for each block.
+Zero charges give the previous cut condition.
+
+#### Two components after the triangle paths
+
+Let the triangle edges alone give at most two connected components on the labels.
+Count isolated labels as components.
+Each nonconstant partition then gives the same cut, with four or more edges.
+The crossing edges must be in the opposite factor.
+
+Thus [at most one partition](PartitionPair.lean) can be nonconstant.
+The two ratios are at most `1/4` and one is zero. This satisfies all three tests.
+
+For example, the [tour bound](CyclicTour.lean) applies when at most five cap edges belong to other cycles.
+With `p ≥ 3` components, the cut bounds would give `4p ≤ 2 · 5`, a contradiction.
+This includes one square or pentagon with an arbitrary number of triangles.
+The lower bound of four on label cuts remains necessary.
+
 ### A fixed proportion can increase the factor
 
 [The nine-city example](NineTurnData.lean) uses the fifteenth data row of the

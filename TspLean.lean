@@ -23,6 +23,12 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import PartitionDensity
+import PartitionCharge
+import FactorCharge
+import PairedCost
+import PartitionPair
+import PartitionTour
 import TriangleChoice
 import TriangleCount
 import TrianglePrice

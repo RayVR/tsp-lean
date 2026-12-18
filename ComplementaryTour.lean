@@ -46,24 +46,25 @@ theorem complementary_tour
     (h4 : ∀ g : I → Bool, PathSubtour.Nonconstant g →
       4 ≤ (univ.filter fun j : I × Bool => g j.1 ≠ g (C j).1).card)
     (T Y : Finset (I × Bool)) (hy : Y ⊆ T)
-    (k : ℕ) (hk : 0 < k)
-    (hcut : ∀ g : I → Bool, PathSubtour.Nonconstant g →
-      (∀ j ∈ T, g j.1 = g (C j).1) →
-      (∀ b, (univ.filter fun j : I × Bool => g j.1 ≠ g (C j).1).card ≤
-        2 * (univ.filter fun i => g i = b).card) →
-      k ≤ (univ.filter fun j : I × Bool => g j.1 ≠ g (C j).1).card)
     (D : Finset I) (S : Finset (I × Bool))
     (hs : ∀ P ∈ ({S, Sᶜ} : Finset (Finset (I × Bool))),
-      (∀ i, portDegree C P (i, false) + portDegree C P (i, true) = 2) ∧
       (∀ j, (portDegree C ((P \ T) ∪ Y) j : ZMod 2) = if j.1 ∈ D then 0 else 1) ∧
       (∀ g : I → Bool, (∀ j ∈ (P \ T) ∪ Y, g j.1 = g (C j).1) →
         ∀ j ∈ P ∪ T, g j.1 = g (C j).1))
+    (z : ℝ)
+    (hbounds : ∀ f g : I → I,
+      (∀ j ∈ S ∪ T, f j.1 = f (C j).1) →
+      (∀ j ∈ Sᶜ ∪ T, g j.1 = g (C j).1) →
+      ∀ m a b : ℝ, 0 ≤ a → 0 ≤ b →
+        m ≤ a + 2 * density (fun j => (j.1, (C j).1)) f * b →
+        m ≤ b + 2 * density (fun j => (j.1, (C j).1)) g * a →
+        m ≤ z * (a + b))
     (c : V → V → ℝ) (hc : ∀ i j, c i j = c j i) (h0 : ∀ i, c i i = 0)
     (hn : ∀ i j, 0 ≤ c i j) (ht : ∀ i j k, c i k ≤ c i j + c j k) :
     ∃ a l, IsTour a l ∧ pathCost c a l a ≤
       (∑ i, line c (L i)) + (∑ i ∈ D, line c (L i)) +
       (∑ j ∈ Y, c (portCity r L j) (portCity r L (C j))) +
-      (1 / 2 + 2 / (k : ℝ)) * ∑ j ∈ Tᶜ, c (portCity r L j) (portCity r L (C j)) := by
+      z * ∑ j ∈ Tᶜ, c (portCity r L j) (portCity r L (C j)) := by
   let tag := fun j => (j.1, (C j).1)
   let link := fun j => (portCity r L j, portCity r L (C j))
   let w := fun j => c (link j).1 (link j).2
@@ -80,15 +81,12 @@ theorem complementary_tour
   obtain ⟨a, l, hl, hmin⟩ := DirectedGap.tour_minimum c
   refine ⟨a, l, hl, ?_⟩
   have hbound (P : Finset (I × Bool)) (hp : P ∈ ({S, Sᶜ} : Finset (Finset (I × Bool)))) :
-      pathCost c a l a ≤ (∑ i, line c (L i)) + (∑ i ∈ D, line c (L i)) +
-        (∑ j ∈ Y, w j) + (∑ j ∈ P \ T, w j) + 4 / (k : ℝ) * ∑ j ∈ Pᶜ \ T, w j := by
-    have hp' : Pᶜ ∈ ({S, Sᶜ} : Finset (Finset (I × Bool))) := by
-      simp only [mem_insert, mem_singleton] at hp ⊢
-      rcases hp with rfl | rfl <;> simp
+      ∃ f : I → I, (∀ j ∈ P ∪ T, f j.1 = f (C j).1) ∧
+        pathCost c a l a - ((∑ i, line c (L i)) + (∑ i ∈ D, line c (L i)) +
+          ∑ j ∈ Y, w j) ≤ (∑ j ∈ P \ T, w j) + 2 * density tag f * ∑ j ∈ Pᶜ \ T, w j := by
     let X := (P \ T) ∪ Y
-    have hcut' := cut_fee tag w (P ∪ T) k hk hw (fun g hg hclosed =>
-      hcut g hg (fun j hj => hclosed j (mem_union_right _ hj))
-        (factor_cut C P (hs Pᶜ hp').1 g (fun j hj => hclosed j (mem_union_left _ hj))))
+    obtain ⟨p, hp', hcut'⟩ := partition_fee tag w (P ∪ T) hall hw
+    refine ⟨p, hp', ?_⟩
     obtain ⟨F, hconn, hsum⟩ := fee_attained (X := P ∪ T) (w := w) hall
     have hsmall : fee tag w X ≤ fee tag w (P ∪ T) := by
       rw [hsum]
@@ -97,15 +95,13 @@ theorem complementary_tour
       apply hconn
       intro j hj
       rcases mem_union.mp hj with ht' | hf
-      · exact (hs P hp).2.2 g (fun e he => hg e (mem_union_left _ he)) j ht'
+      · exact (hs P hp).2 g (fun e he => hg e (mem_union_left _ he)) j ht'
       · exact hg j (mem_union_right _ hf)
     rw [show (P ∪ T)ᶜ = Pᶜ \ T by ext; simp] at hcut'
-    have hfee : 2 * fee tag w X ≤ 4 / (k : ℝ) * ∑ j ∈ Pᶜ \ T, w j := by
-      rw [div_mul_eq_mul_div, le_div_iff₀ (show (0 : ℝ) < k by exact_mod_cast hk)]
-      have hmul := mul_le_mul_of_nonneg_left hsmall (Nat.cast_nonneg k)
-      linarith only [hcut', hmul]
+    have hfee : 2 * fee tag w X ≤ 2 * density tag p * ∑ j ∈ Pᶜ \ T, w j := by
+      linarith only [hcut', hsmall]
     have hwalk := walk_bound c hc h0 ht r L hcover hL tag link hloc hall _ hmin Dᶜ X
-      (fun f => factor_parity C X D (hs P hp).2.1 (f ∘ portCity r L))
+      (fun f => factor_parity C X D (hs P hp).1 (f ∘ portCity r L))
     rw [compl_compl] at hwalk
     have hd : Disjoint (P \ T) Y :=
       disjoint_left.mpr fun _ he hy' => (mem_sdiff.mp he).2 (hy hy')
@@ -114,8 +110,8 @@ theorem complementary_tour
     have hh := hwalk.trans (add_le_add_left hfee _)
     rw [heq] at hh
     linarith only [hh]
-  have h₁ := hbound S (by simp)
-  have h₂ := hbound Sᶜ (by simp)
+  obtain ⟨f, hf, h₁⟩ := hbound S (by simp)
+  obtain ⟨g, hg, h₂⟩ := hbound Sᶜ (by simp)
   rw [compl_compl] at h₂
   change _ ≤ _ + (∑ j ∈ Y, w j) + _ * ∑ j ∈ Tᶜ, w j
   have hpart : (∑ j ∈ Tᶜ, w j) = (∑ j ∈ S \ T, w j) + ∑ j ∈ Sᶜ \ T, w j := by
@@ -123,8 +119,9 @@ theorem complementary_tour
       disjoint_left.mpr fun _ h h' => mem_compl.mp (mem_sdiff.mp h').1 (mem_sdiff.mp h).1
     rw [← sum_union hd, show S \ T ∪ Sᶜ \ T = Tᶜ by ext; simp; tauto]
   rw [hpart]
-  rw [show 4 / (k : ℝ) = 2 * (2 / k) by ring] at h₁ h₂
-  linarith only [h₁, h₂]
+  have h := hbounds f g hf hg _ _ _ (sum_nonneg fun j _ => hw j)
+    (sum_nonneg fun j _ => hw j) h₁ h₂
+  exact sub_le_iff_le_add'.mp h
 
 #print axioms complementary_tour
 

@@ -364,5 +364,7 @@ roots = [
   "CutFee", "ComplementaryTour", "PermutationPoint", "ThirdsPoint",
   "CheapRails", "CyclicTour",
   "TriangleChoice", "TriangleCount", "TrianglePrice",
+  "PartitionDensity", "PartitionCharge", "FactorCharge", "PairedCost",
+  "PartitionPair", "PartitionTour",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

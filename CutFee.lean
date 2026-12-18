@@ -1,11 +1,12 @@
 import BridgeExchange
+import PartitionDensity
 import Mathlib.Combinatorics.SimpleGraph.Acyclic
 import Mathlib.Combinatorics.SimpleGraph.Connectivity.WalkCounting
 
 /-!
-# A cut bound for connection fees
+# A partition bound for connection costs
 
-Many crossing edges give a low-cost completion of a free edge set.
+A tree on the components of the free graph supplies the necessary edges.
 -/
 
 namespace RailBridge
@@ -132,11 +133,14 @@ private theorem cutFee_eq_of_reachable {ends : E → I × I} {Z : Finset E}
       · have hh : f b = f a := by simpa [h] using hf e he
         exact hh.symm.trans ih
 
+variable [DecidableEq I]
+
 omit [Fintype E] in
 private theorem cutFee_small_completion {ends : E → I × I} (Z F : Finset E)
     (hconn : Connected ends (Z ∪ F)) :
     ∃ K : Finset E, K ⊆ F \ Z ∧ Connected ends (Z ∪ K) ∧
-      K.card + 1 ≤ Nat.card (cutFeeGraph ends Z).ConnectedComponent := by
+      ∃ g : I → I, (∀ e ∈ Z, g (ends e).1 = g (ends e).2) ∧
+        K.card + 1 ≤ (univ.image g).card := by
   classical
   let G := cutFeeGraph ends Z
   let Q := G.ConnectedComponent
@@ -204,135 +208,45 @@ private theorem cutFee_small_completion {ends : E → I × I} (Z F : Finset E)
       apply SimpleGraph.ConnectedComponent.exact
       exact hrep _
     exact hi.trans ((hgall _ _).trans hj.symm)
-  refine ⟨K, hKsub, hKconn, ?_⟩
-  exact (Nat.add_le_add_right card_image_le 1).trans (by
-    simpa [Q] using hKQcard)
+  refine ⟨K, hKsub, hKconn, rep ∘ comp, fun e he ↦ congrArg rep (hZcomp e he), ?_⟩
+  have hsurj : Function.Surjective comp := hrep_exists
+  have hinj : Function.Injective rep := Function.LeftInverse.injective hrep
+  rw [← image_image, image_univ_of_surjective hsurj, card_image_of_injective _ hinj, card_univ]
+  exact (Nat.add_le_add_right card_image_le 1).trans hKQcard
 
 omit [Nonempty I] in
-private theorem cutFee_component_bound (ends : E → I × I) (S Z : Finset E)
-    (hSZ : S ⊆ Z) (k : ℕ)
-    (hcut : ∀ g : I → Bool, (∃ i j, g i ≠ g j) →
-      (∀ e ∈ S, g (ends e).1 = g (ends e).2) →
-      k ≤ (univ.filter fun e ↦ g (ends e).1 ≠ g (ends e).2).card) :
-    k * (Nat.card (cutFeeGraph ends Z).ConnectedComponent - 1) ≤
-      2 * (univ \ Z).card := by
-  classical
-  let G := cutFeeGraph ends Z
-  let Q := G.ConnectedComponent
-  let comp : I → Q := G.connectedComponentMk
-  letI : Fintype Q := Fintype.ofFinite Q
-  by_cases hq : Fintype.card Q ≤ 1
-  · rw [Nat.card_eq_fintype_card]
-    change k * (Fintype.card Q - 1) ≤ 2 * (univ \ Z).card
-    simp [Nat.sub_eq_zero_of_le hq]
-  have hq2 : 2 ≤ Fintype.card Q := by omega
-  letI : Nonempty Q := Fintype.card_pos_iff.mp (by omega)
-  have hrep_exists (q : Q) : ∃ i : I, comp i = q := by
-    induction q using SimpleGraph.ConnectedComponent.ind with
-    | _ i => exact ⟨i, rfl⟩
-  let rep (q : Q) : I := Classical.choose (hrep_exists q)
-  have hrep (q : Q) : comp (rep q) = q := Classical.choose_spec (hrep_exists q)
-  let color (q : Q) : I → Bool := fun i ↦ decide (comp i = q)
-  have hnonconstant (q : Q) : ∃ i j, color q i ≠ color q j := by
-    obtain ⟨a, b, hab⟩ := Fintype.one_lt_card_iff.mp (by omega : 1 < Fintype.card Q)
-    let r := if a = q then b else a
-    have hr : r ≠ q := by
-      by_cases haq : a = q
-      · dsimp [r]
-        rw [if_pos haq]
-        subst a
-        exact Ne.symm hab
-      · simp [r, haq]
-    refine ⟨rep q, rep r, ?_⟩
-    simp [color, hrep, hr]
-  have hZeq (e : E) (he : e ∈ Z) : comp (ends e).1 = comp (ends e).2 := by
-    by_cases hloop : (ends e).1 = (ends e).2
-    · exact congrArg comp hloop
-    apply SimpleGraph.ConnectedComponent.sound
-    exact ((cutFeeGraph_adj hloop).2 ⟨e, he, Or.inl rfl⟩).reachable
-  have hcuts (q : Q) :
-      k ≤ (univ.filter fun e ↦
-        color q (ends e).1 ≠ color q (ends e).2).card := by
-    apply hcut (color q) (hnonconstant q)
+private theorem partition_bound (ends : E → I × I) (hall : Connected ends univ)
+    (Z : Finset E) (g : I → I) (hg : ∀ e ∈ Z, g (ends e).1 = g (ends e).2)
+    (t : ℝ) (ht : 0 ≤ t) (hcost : density ends g ≤ t) :
+    (((univ.image g).card - 1 : ℕ) : ℝ) ≤ t * (univ \ Z).card := by
+  let B := univ.filter fun e => g (ends e).1 ≠ g (ends e).2
+  have hsub : B ⊆ univ \ Z := by
     intro e he
-    have := hZeq e (hSZ he)
-    simp only [color]
-    rw [this]
-  have hinner (e : E) :
-      (∑ q : Q, if color q (ends e).1 ≠ color q (ends e).2 then 1 else 0) ≤
-        if e ∈ univ \ Z then 2 else 0 := by
-    by_cases heZ : e ∈ Z
-    · have hc := hZeq e heZ
-      simp [color, hc, heZ]
-    · have heP : e ∈ univ \ Z := mem_sdiff.mpr ⟨mem_univ _, heZ⟩
-      by_cases hc : comp (ends e).1 = comp (ends e).2
-      · simp [color, hc, heP]
-      · have heach (q : Q) :
-            (if color q (ends e).1 ≠ color q (ends e).2 then 1 else 0) =
-              (if q = comp (ends e).1 then 1 else 0) +
-                if q = comp (ends e).2 then 1 else 0 := by
-            by_cases h₁ : q = comp (ends e).1
-            · by_cases h₂ : q = comp (ends e).2
-              · exact (hc (h₁.symm.trans h₂)).elim
-              · have h₁' := h₁.symm
-                have h₂' : comp (ends e).2 ≠ q := fun h ↦ h₂ h.symm
-                have hc₁ : color q (ends e).1 = true := by simp [color, h₁']
-                have hc₂ : color q (ends e).2 = false := by simp [color, h₂']
-                rw [hc₁, hc₂, if_pos h₁, if_neg h₂]
-                decide
-            · by_cases h₂ : q = comp (ends e).2
-              · have h₁' : comp (ends e).1 ≠ q := fun h ↦ h₁ h.symm
-                have h₂' := h₂.symm
-                have hc₁ : color q (ends e).1 = false := by simp [color, h₁']
-                have hc₂ : color q (ends e).2 = true := by simp [color, h₂']
-                rw [hc₁, hc₂, if_neg h₁, if_pos h₂]
-                decide
-              · have h₁' : comp (ends e).1 ≠ q := fun h ↦ h₁ h.symm
-                have h₂' : comp (ends e).2 ≠ q := fun h ↦ h₂ h.symm
-                have hc₁ : color q (ends e).1 = false := by simp [color, h₁']
-                have hc₂ : color q (ends e).2 = false := by simp [color, h₂']
-                rw [hc₁, hc₂, if_neg h₁, if_neg h₂]
-                decide
-        rw [sum_congr rfl (fun q _ ↦ heach q), sum_add_distrib]
-        simp [heP]
-  have hsum :
-      (∑ q : Q, (univ.filter fun e ↦
-        color q (ends e).1 ≠ color q (ends e).2).card) ≤
-        2 * (univ \ Z).card := by
-    calc
-      (∑ q : Q, (univ.filter fun e ↦
-          color q (ends e).1 ≠ color q (ends e).2).card) =
-          ∑ q : Q, ∑ e : E,
-            if color q (ends e).1 ≠ color q (ends e).2 then 1 else 0 := by
-              apply sum_congr rfl
-              intro q _
-              rw [card_filter]
-      _ = ∑ e : E, ∑ q : Q,
-            if color q (ends e).1 ≠ color q (ends e).2 then 1 else 0 := sum_comm
-      _ ≤ ∑ e : E, if e ∈ univ \ Z then 2 else 0 :=
-          sum_le_sum fun e _ ↦ hinner e
-      _ = 2 * (univ \ Z).card := by
-          rw [← sum_filter]
-          have heq : (univ.filter fun e : E ↦ e ∈ univ \ Z) = univ \ Z := by ext; simp
-          rw [heq]
-          simp [mul_comm]
-  have hlower : k * Fintype.card Q ≤
-      ∑ q : Q, (univ.filter fun e ↦
-        color q (ends e).1 ≠ color q (ends e).2).card := by
-    calc
-      k * Fintype.card Q = ∑ _q : Q, k := by simp [mul_comm]
-      _ ≤ _ := sum_le_sum fun q _ ↦ hcuts q
-  rw [Nat.card_eq_fintype_card]
-  exact (Nat.mul_le_mul_left k (Nat.sub_le _ _)).trans (hlower.trans hsum)
+    exact mem_sdiff.mpr ⟨mem_univ _, fun hz => (mem_filter.mp he).2 (hg e hz)⟩
+  by_cases h : B.Nonempty
+  · have hp : 0 < (B.card : ℝ) := by exact_mod_cast card_pos.mpr h
+    exact ((div_le_iff₀ hp).mp hcost).trans
+      (mul_le_mul_of_nonneg_left (by exact_mod_cast card_le_card hsub) ht)
+  · have he (e : E) : g (ends e).1 = g (ends e).2 := by
+      by_contra hn
+      exact h ⟨e, mem_filter.mpr ⟨mem_univ _, hn⟩⟩
+    have hc : (univ.image g).card ≤ 1 := by
+      apply card_le_one.mpr
+      intro a ha b hb
+      obtain ⟨i, _, rfl⟩ := mem_image.mp ha
+      obtain ⟨j, _, rfl⟩ := mem_image.mp hb
+      have heq := hall (fun z => decide (g i = g z)) (fun e _ => by simp [he e]) i j
+      simpa using heq.symm
+    rw [Nat.sub_eq_zero_of_le hc, Nat.cast_zero]
+    exact mul_nonneg ht (Nat.cast_nonneg _)
 
 private theorem cutFee_exists_completion (ends : E → I × I) (S : Finset E)
-    (k : ℕ) (hk : 0 < k) (w : E → ℝ) (hw : ∀ e, 0 ≤ w e)
+    (hall : Connected ends univ) (w : E → ℝ) (hw : ∀ e, 0 ≤ w e)
     (hzero : ∀ e ∈ S, w e = 0)
-    (hcut : ∀ g : I → Bool, (∃ i j, g i ≠ g j) →
-      (∀ e ∈ S, g (ends e).1 = g (ends e).2) →
-      k ≤ (univ.filter fun e ↦ g (ends e).1 ≠ g (ends e).2).card) :
+    (t : ℝ) (ht : 0 ≤ t)
+    (hpart : ∀ g : I → I, (∀ e ∈ S, g (ends e).1 = g (ends e).2) → density ends g ≤ t) :
     ∃ F : Finset E, Connected ends (S ∪ F) ∧
-      (k : ℝ) * (∑ e ∈ F, w e) ≤ 2 * ∑ e, w e := by
+      ∑ e ∈ F, w e ≤ t * ∑ e, w e := by
   classical
   induction hn : (univ.filter fun e ↦ 0 < w e).card using Nat.strong_induction_on
       generalizing w with
@@ -348,17 +262,7 @@ private theorem cutFee_exists_completion (ends : E → I × I) (S : Finset E)
           exact le_antisymm he (hw e)
         refine ⟨univ \ S, ?_, by simp [hwall]⟩
         have heq : S ∪ (univ \ S) = univ := by ext; simp
-        rw [heq]
-        intro g hg i j
-        by_cases hij : g i = g j
-        · exact hij
-        · have hc := hcut g ⟨i, j, hij⟩ (fun e _ ↦ hg e (mem_univ e))
-          have hempty : (univ.filter fun e ↦
-              g (ends e).1 ≠ g (ends e).2) = ∅ := by
-            ext e
-            simp [hg e (mem_univ e)]
-          simp [hempty] at hc
-          omega
+        rwa [heq]
       · have hPne : P.Nonempty := nonempty_iff_ne_empty.mpr hP
         let a := P.inf' hPne w
         obtain ⟨e₀, he₀P, he₀⟩ := exists_mem_eq_inf' hPne w
@@ -388,7 +292,7 @@ private theorem cutFee_exists_completion (ends : E → I × I) (S : Finset E)
           exact card_lt_card (Finset.ssubset_iff_subset_ne.mpr
             ⟨hP'sub, fun heq ↦ he₀not (heq ▸ he₀P)⟩)
         obtain ⟨F, hFconn, hFcost⟩ := ih P'.card hP'lt w' hw' hzero' rfl
-        obtain ⟨K, hKsub, hKconn, hKcard⟩ := cutFee_small_completion Z F (by
+        obtain ⟨K, hKsub, hKconn, g, hg, hKcard⟩ := cutFee_small_completion Z F (by
           exact connected_mono hFconn (by
             intro e he
             rcases mem_union.mp he with he | he
@@ -429,13 +333,12 @@ private theorem cutFee_exists_completion (ends : E → I × I) (S : Finset E)
               intro e he
               exact hwrel e (hKP he)
             _ = _ := by simp [sum_add_distrib, mul_comm]
-        have hcard := cutFee_component_bound ends S Z hSZ k hcut
-        have hKbound : k * K.card ≤ 2 * P.card := by
-          rw [hZP] at hcard
-          have hkle : K.card ≤ Nat.card (cutFeeGraph ends Z).ConnectedComponent - 1 := by
-            omega
-          exact (Nat.mul_le_mul_left k hkle).trans hcard
-        have hKboundR : (k : ℝ) * K.card ≤ 2 * P.card := by exact_mod_cast hKbound
+        have hcard := partition_bound ends hall Z g hg t ht
+          (hpart g (fun e he => hg e (hSZ he)))
+        rw [hZP] at hcard
+        have hkle : K.card ≤ (univ.image g).card - 1 := by omega
+        have hKbound : (K.card : ℝ) ≤ t * P.card := le_trans
+          (by exact_mod_cast hkle : (K.card : ℝ) ≤ ((univ.image g).card - 1 : ℕ)) hcard
         let R := Z \ S
         refine ⟨R ∪ K, ?_, ?_⟩
         · have heq : S ∪ (R ∪ K) = Z ∪ K := by
@@ -449,16 +352,20 @@ private theorem cutFee_exists_completion (ends : E → I × I) (S : Finset E)
             exact (mem_sdiff.mp (hKsub heK)).2 (mem_sdiff.mp heR).1
           rw [sum_union hdisj, sum_eq_zero (fun e he ↦ hZzero e (mem_sdiff.mp he).1),
             zero_add, hKcost, htotal]
-          nlinarith [hFcost, hKcost']
+          linarith only [hFcost, hKcost', mul_le_mul_of_nonneg_left hKbound ha0.le]
 
-/-- A cut lower bound controls the weighted connection fee of a free edge set. -/
-theorem cut_fee (ends : E → I × I) (w : E → ℝ) (S : Finset E) (k : ℕ)
-    (hk : 0 < k) (hw : ∀ e, 0 ≤ w e)
-    (hcut : ∀ g : I → Bool, (∃ i j, g i ≠ g j) →
-      (∀ e ∈ S, g (ends e).1 = g (ends e).2) →
-      k ≤ (univ.filter fun e ↦ g (ends e).1 ≠ g (ends e).2).card) :
-    (k : ℝ) * fee ends w S ≤ 2 * ∑ e ∈ Sᶜ, w e := by
+/-- A partition that respects the free edges bounds the cost of a minimum completion. -/
+theorem partition_fee (ends : E → I × I) (w : E → ℝ) (S : Finset E)
+    (hall : Connected ends univ) (hw : ∀ e, 0 ≤ w e) :
+    ∃ g : I → I, (∀ e ∈ S, g (ends e).1 = g (ends e).2) ∧
+      fee ends w S ≤ density ends g * ∑ e ∈ Sᶜ, w e := by
   classical
+  let G := univ.filter fun g : I → I => ∀ e ∈ S, g (ends e).1 = g (ends e).2
+  have hne : G.Nonempty :=
+    ⟨fun _ => Classical.arbitrary I, mem_filter.mpr ⟨mem_univ _, fun _ _ => rfl⟩⟩
+  obtain ⟨g, hg, hm⟩ := exists_max_image G (density ends) hne
+  have hn : 0 ≤ density ends g := div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)
+  refine ⟨g, (mem_filter.mp hg).2, ?_⟩
   let w₀ : E → ℝ := fun e ↦ if e ∈ S then 0 else w e
   have hw₀ (e : E) : 0 ≤ w₀ e := by
     by_cases he : e ∈ S <;> simp [w₀, he, hw e]
@@ -466,13 +373,13 @@ theorem cut_fee (ends : E → I × I) (w : E → ℝ) (S : Finset E) (k : ℕ)
     intro e he
     simp [w₀, he]
   obtain ⟨F, hFconn, hFcost⟩ :=
-    cutFee_exists_completion ends S k hk w₀ hw₀ hz₀ hcut
+    cutFee_exists_completion ends S hall w₀ hw₀ hz₀ (density ends g) hn
+      fun f hf => hm f (mem_filter.mpr ⟨mem_univ _, hf⟩)
   have hconn : Connected ends (S ∪ (F \ S)) := by
     have heq : S ∪ (F \ S) = S ∪ F := by
       ext e
       simp
     rwa [heq]
-  have hall : Connected ends univ := connected_mono hFconn (subset_univ _)
   have hfee := fee_le (ends := ends) (w := w) hall hconn
   have hFsum : (∑ e ∈ F, w₀ e) = ∑ e ∈ F \ S, w e := by
     calc
@@ -499,9 +406,9 @@ theorem cut_fee (ends : E → I × I) (w : E → ℝ) (S : Finset E) (k : ℕ)
         intro e he
         simp [w₀, (mem_compl.mp he)]
   rw [hFsum, htotal] at hFcost
-  nlinarith
+  exact hfee.trans hFcost
 
-#print axioms RailBridge.cut_fee
+#print axioms partition_fee
 
 end
 
