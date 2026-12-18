@@ -341,5 +341,9 @@ roots = [
   "BalancedExtreme",
   "SupportExtreme",
   "StrictAlternative",
+  "MatchSwitch", "MatchJoin", "MatchTour", "FundamentalTable",
+  "FundamentalExtreme", "FundamentalCopies", "FundamentalStart", "FundamentalInside",
+  "FundamentalOutside", "FundamentalFeasible", "SubtourDenominator", "FundamentalLift",
+  "ProjectTour", "FundamentalReduction", "CircleTurn",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

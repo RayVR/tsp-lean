@@ -308,6 +308,79 @@ The two initial pairings can differ.
 The metric reductions by deletion and by a shift to a tight triangle use the full triangle inequality.
 They do not give the same reductions for signed costs with support triangles.
 
+### A reduction to two Hamiltonian cycles
+
+[Carr and Vempala, Section 3.1](https://digital.library.unt.edu/ark:/67531/metadc725045/m2/1/high_res_d/7891.pdf#page=8)
+reduce the metric problem to cubic extreme points with a unit matching and a Hamiltonian cycle of fractional edges.
+
+[The Lean equivalence](FundamentalReduction.lean) uses a subclass with two specified Hamiltonian cycles.
+Let `t` be a real factor and `b` a natural number.
+Consider the metric bound with factor `t` for all real subtour points on three or more cities.
+This bound holds if and only if free turn arrays exist at that factor on all tables of this form.
+
+- Use three disjoint perfect matchings `M,H,L` on the same vertices.
+- Give them weights `1, 1 − a, a`, where `a = 1/(4q)` and `q > b` is an integer.
+- `M ∪ L` and `H ∪ L` must be Hamiltonian cycles. The table must be an extreme subtour point.
+
+The array must have a residual in the tour hull.
+At four thirds it gives total weight one third to the unordered turns at each center.
+It can use arms that belong to none of the three matchings.
+The threshold `b` can be as large as required.
+
+#### Construction
+
+For a cost `c`, [select an extreme point](SupportExtreme.lean) that minimizes `t(c·x)` on the input face.
+[The denominator proof](SubtourDenominator.lean) gives an integer denominator `d`.
+Select a multiple `q` of `d` above the threshold.
+
+For each edge `ij`, make `4q x(i,j)` copies.
+The [incidences](FundamentalCopies.lean) of these edges give `8q` nodes at each city.
+Each copy connects its two incidences by an edge of `L`.
+[The initial matchings](FundamentalStart.lean) connect the nodes at each city in one circle.
+
+The [switch proof](MatchSwitch.lean) uses Boolean colors to detect components.
+Suppose `M ∪ L` has more than one component.
+A nonconstant coloring that respects these two matchings must change on some edge of `H`.
+A switch of the two incident `M` edges preserves the city circle.
+The switch removes this coloring and adds no new invariant colorings for `M ∪ L`.
+
+[Minimization of the number of colorings](MatchJoin.lean) gives a connected pair.
+The same argument changes `H` while it keeps `M` fixed.
+[Each connected pair](MatchTour.lean) gives a tour.
+
+[Feasibility](FundamentalFeasible.lean) follows by three cases.
+A cut of complete circles has the same weight as the cut of the initial cities.
+Two divided circles supply [one unit each](FundamentalInside.lean).
+For one divided circle, first suppose all other circles lie on one shore.
+The external matching supplies the deficit of the internal edges of the divided circle.
+
+If the other circles lie on two different shores, [put the divided circle on each shore in turn](FundamentalOutside.lean).
+The two cut weights have sum four or more. The edges incident to the circle supply two of these units.
+Thus the external edges between the two groups of other cities supply one unit or more in the initial cut.
+
+For [extremality](FundamentalExtreme.lean), a convex decomposition fixes all zero edges and all unit edges.
+The degree equations leave one alternating change on the cycle `H ∪ L`.
+A tight cut around a city circle makes that change zero.
+
+[The expanded table](FundamentalLift.lean) has the same cost as the initial point when all copies of a city have distance zero.
+A tour on the expansion gives a closed walk on the initial cities.
+[Metric shortcuts](ProjectTour.lean) give one visit for each city without a cost increase.
+This last step uses the full triangle inequality.
+Contraction alone gives no such conclusion for the signed support bound.
+
+#### One turn at each node
+
+For support arrays on this expansion, an external edge cannot be a shortcut.
+Its endpoints have no common support neighbor.
+At a node `p`, the weight of the internal turn plus the weight on the external arm is `t − 1`.
+Nonnegativity of the external residual bounds the latter by `ta`.
+This gives [the lower bound `t − 1 − ta` for the internal turn](CircleTurn.lean).
+
+At `t = 4/3` and `a < 1/4`, this weight is positive.
+If a support array uses one unordered turn at each node, it must use the pair `M,H` at each node.
+The equivalence above permits more general choices.
+The existence of free arrays at four thirds remains open.
+
 ### A fixed proportion can increase the factor
 
 [The nine-city example](NineTurnData.lean) uses the fifteenth data row of the
