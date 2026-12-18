@@ -109,6 +109,8 @@ The fractional cost for these distances is below eight.
 A [cut bound](PhaseLower.lean) leaves at most three locations of each parity after identification of cities at distance zero.
 The pairs at distance three are a matching.
 A [short walk](PhaseWalk.lean) through the locations gives a [tour through all cities](ZeroClassTour.lean) at the same cost or less.
+A [six-city example](NinePrism.lean) has fractional cost nine for the new distances.
+Each tour costs ten or more. Thus a threshold that includes nine would fail.
 
 ## The first Chvátal–Gomory closure
 
@@ -142,23 +144,77 @@ If a test fails, a test with a 1-tough graph also fails at the same denominator.
 If deletion of `s` vertices leaves `q ≥ 2` components, then `q ≤ s`.
 
 Set `g = k ceil(|M|/k) − |M|`.
-For a triple projection, [each test with `g ≤ 2` passes](ThirdsObstruction.lean) for each positive denominator.
-For even denominators, [the tests with `g = 3` also pass](ThreeGap.lean).
-These results include all tests for thirds and quarters.
+For each denominator, [the test passes](ThirdsObstruction.lean) if **`g ≤ 3` or `2g ≤ k`**.
+These conditions include all tests for thirds and quarters.
+The denominator applies to the multipliers of the inequalities.
+It puts no restriction on the entries of the original Held–Karp point or on the metric.
 
-A [reduced obstruction](ReducedObstruction.lean) to a denominator-`k` cut has a vertex count below `18(k − 1)`.
-It has three or more distinct internal splits. Their total multiplicity is less than `3g`, where `3 ≤ g < k`.
+A [reduced obstruction](ReducedObstruction.lean) to a denominator-`k` cut has fewer than `18(k − 1)` vertices.
+It has three or more distinct internal splits.
+Their total multiplicity `m` satisfies `2k − g ≤ m < 3g`, with `4 ≤ g < k` and `2g > k`.
+Multiplication of all split counts and the denominator by the same positive integer also multiplies `g` by that integer.
+The ratio `g/k` stays constant.
 
-The [triangle budget](TriangleBudget.lean) counts the edge rounding errors and the weight above the cut bound of the crossed splits.
-For a gap of two, [three terminal shores](TerminalSplits.lean) and at most two other splits give a contradiction.
+### A separator bound and a fractional Hamiltonian cycle
 
-For even denominators, [the number of odd leaf weights](OddLeaves.lean) is at most this budget.
-If `g = 3`, then `m` plus the number of odd leaf weights is at most seven.
-This leaves [two terminal shores with even leaf weights](EvenTerminals.lean).
-The [two shores and the other labels](PairBudget.lean) share the same budget.
-The count of even leaf weights with a nonzero remainder modulo `k` gives [the four-period bound](SmallParityTotals.lean).
+Let `c(G − S)` count the components after deletion of the vertices in `S`.
+For each finite simple graph on three or more vertices, [this condition suffices](FractionalHamiltonian.lean) for a fractional Hamiltonian cycle.
 
-Thus an obstruction with even denominator has `g ≥ 4`.
+```text
+|S| ≥ 2(c(G − S) − 1)    for each S.
+```
+
+The weights vanish on nonedges. Each edge has weight in `[0,1]`.
+The weighted degrees equal two, and each nonempty proper cut has weight two or more.
+In particular, the condition holds for all 2-tough graphs.
+[Chen and Tang, Section 4](https://arxiv.org/pdf/2612.16583#page=19) prove the Scheinerman–Ullman conjecture for 2-tough graphs.
+Their proof uses Hamiltonian cycles in chordal graphs and [Wang's theorem](https://arxiv.org/pdf/2609.03412).
+The direct proof in Lean uses three facts.
+
+1. If no fractional cycle exists, [duality gives a family of splits and radii](SupportObstruction.lean).
+   For each graph edge, the number of splits between its ends is at most the sum of the two radii.
+   The total radius is less than the number of splits.
+2. [Uncross and prune](PrunedSplits.lean) the splits.
+   The root and one vertex in each shore have radius zero.
+3. [Count split copies by level](SplitHeights.lean).
+   A vertex of radius `b` meets at most `2b` level boundaries.
+   Some level has fewer boundary vertices than two times the number of split copies there.
+   Delete these vertices. One group contains the root and each split gives one more group.
+   [No edge joins two groups](TreeSeparator.lean).
+   This contradicts the component bound.
+
+Let `f` be any symmetric table of nonnegative integers.
+If `f·y < 1`, the [triple bound](RobustTripleCuts.lean) gives the separator condition for the edges of cost zero.
+Thus [some subtour point has cost zero](SupportCycles.lean).
+
+### The gap of three
+
+The [threshold prices](LeafThresholds.lean) count the singleton lengths in one period.
+If `m + g < 2k` at a violation, one threshold has prices of the same parity.
+After subtraction of half the sum of the endpoint prices, the costs are nonnegative integers.
+Their value on `y` is below one.
+The subtour point of cost zero would contradict the [unrounded split bound](ThresholdGap.lean).
+Thus `m + g ≥ 2k`.
+
+The [triangle budget](TriangleBudget.lean) gives `E + S + m < 3g` at a violation.
+Here `E` is the sum of the edge rounding errors on each triple, in units of half the split distance, with weights `λ`.
+For each internal split, add the weight of the triples that cross it minus four to obtain `S`.
+The two quantities are nonnegative.
+Thus `2k ≤ m + g < 4g`.
+For `g = 3` only `k = 4` and `k = 5` remain.
+
+- For four, [the number of odd leaf weights](OddLeaves.lean) plus `m` is at most seven.
+  [Two terminal shores](EvenTerminals.lean) have even leaf weights.
+  [Their joint bound](PairBudget.lean) gives the [four-period test](SmallParityTotals.lean).
+- For five, `m` is seven or eight. Thus `E + S < 2`.
+  Each of [three disjoint terminal shores](TerminalSplits.lean) has only leaf lengths divisible by five.
+  Let `X` count the vertices with a leaf length that is not divisible by five.
+  The four-period test requires `X ≥ 4` at a violation.
+  But the [three terminal charges](TerminalChargeBound.lean) give
+  `3X + 30 ≤ 4m + 6(E + S) < 54 − 2m ≤ 40`.
+  The left side is 42 or more. This [excludes a gap of three](StrictGap.lean).
+
+For denominator five, the case `g = 4` remains.
 The first closure for arbitrary denominators remains open.
 
 ### A separation between halves and thirds

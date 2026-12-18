@@ -3,8 +3,8 @@ import PhaseLower
 /-!
 # A missing metric rectangle
 
-Two separated groups in opposite phases price their zero-class cuts and
-one additional phase cut without exceeding the integer metric.
+Two disjoint groups in opposite phases give one more phase cut.
+The integer metric bounds the total cut price.
 -/
 
 namespace FractionalCuts
@@ -17,7 +17,7 @@ variable {V : Type} [Fintype V] [DecidableEq V] {x : V → V → ℝ}
 private theorem Bool.eq_of_ne_eq {a b q : Bool} (ha : a ≠ q) (hb : b ≠ q) : a = b := by
   cases a <;> cases b <;> cases q <;> simp_all
 
-/-- Opposite remote groups force one additional subtour-cut unit. -/
+/-- Opposite remote groups give one more subtour-cut unit. -/
 theorem SubtourFeasible.missing_rectangle (hx : SubtourFeasible x)
     (hs : ∀ a b, d a b = d b a) (hd : ∀ a, d a a = 0)
     (ht : ∀ a b c, d a c ≤ d a b + d b c)

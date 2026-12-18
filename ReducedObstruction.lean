@@ -1,4 +1,4 @@
-import ThreeGap
+import StrictGap
 
 /-!
 # Necessary conditions on all internal cuts
@@ -24,9 +24,10 @@ theorem reduced_obstruction (hu : TripleWeights U) (hn : 3 ≤ Fintype.card V)
       (∀ A ∈ L, ∀ B ∈ L, Disjoint A B ∨ A ⊆ B ∨ B ⊆ A) ∧
       (∀ a b, Even (lengthSum L a b + q a + q b)) ∧
       (∀ S, L.count S < k) ∧ (∀ a, q a < 2*k) ∧
-      (3 ≤ g ∧ g < k ∧ L.card + (∑ v, q v) + g =
+      (4 ≤ g ∧ g < k ∧ L.card + (∑ v, q v) + g =
         k * ((L.card + ∑ v, q v) ⌈/⌉ k)) ∧
-      (Even k → 4 ≤ g ∧ L.card + (∑ v, q v % 2) < 3 * g) ∧
+      (k < 2 * g ∧ 2 * k ≤ L.card + g) ∧
+      (Even k → L.card + (∑ v, q v % 2) < 3 * g) ∧
       4 * k < L.card + ∑ v, q v % k ∧
       (3 ≤ L.toFinset.card ∧ L.card < 3 * g) ∧
       (∀ a b, lengthSum L a b + k ≤ L.card + g) ∧
@@ -68,9 +69,8 @@ theorem reduced_obstruction (hu : TripleWeights U) (hn : 3 ≤ Fintype.card V)
   obtain ⟨hthree,hdiam,hcopies⟩ := branch_obstruction ht.feasible hp r L q
     (fun S hs => hm S (Multiset.mem_of_le hsub hs)) hcL heL hbad
   have hN : N ≤ k * (N ⌈/⌉ k) := (ceilDiv_le_iff_le_mul hp).mp le_rfl
-  obtain ⟨hmin,hgap,hshort⟩ := violation_gap ht hp r L q hL hcL heL hbad
-  have heven (hev : Even k) : 4 ≤ g ∧ L.card + (∑ v, q v % 2) < 3 * g := by
-    refine ⟨even_violation_gap ht hw hp hev r L q hL hcL heL hbad,?_⟩
+  obtain ⟨hmin,hhalf,htwo,hshort,hgap⟩ := strict_gap ht hw hp r L q hL hcL heL hbad
+  have heven (hev : Even k) : L.card + (∑ v, q v % 2) < 3 * g := by
     have ho := odd_budget ht hp hev r q L hcL (fun S hs => (hL S hs).2) heL
       (fun S hs => (hL S hs).1)
     have hb := triangle_budget ht hp q L heL hbad
@@ -97,7 +97,7 @@ theorem reduced_obstruction (hu : TripleWeights U) (hn : 3 ≤ Fintype.card V)
     rw [show lengthSum M a b = 2 * halfDist M a b by unfold halfDist; omega]
     exact Nat.mul_dvd_mul_left _ hk'
   refine ⟨W,fw,dw,T,r,L,q,g,hw,hsize,ht,hL,hcL,heL,?_,fun a => hmul _,
-    ⟨hmin,hgap,Nat.add_sub_of_le hN⟩,heven,hrem,⟨hthree,hshort⟩,hdiam,?_,hsupport,hcopies,hbad⟩
+    ⟨hmin,hgap,Nat.add_sub_of_le hN⟩,⟨hhalf,htwo⟩,heven,hrem,⟨hthree,hshort⟩,hdiam,?_,hsupport,hcopies,hbad⟩
   · intro S
     unfold L
     rw [Multiset.count_filter]

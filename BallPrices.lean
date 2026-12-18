@@ -15,7 +15,7 @@ noncomputable section
 
 variable {V : Type} [Fintype V] [DecidableEq V]
 
-/-- Pairwise separated metric balls charge twice their total radius. -/
+/-- If the distance for each pair bounds the sum of its radii, the lower bound is two times the total radius. -/
 theorem SubtourFeasible.ball_prices {J : Type} [DecidableEq J]
     {x : V → V → ℝ} (hx : SubtourFeasible x)
     (d : V → V → ℕ)

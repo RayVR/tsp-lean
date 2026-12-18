@@ -10,12 +10,12 @@ noncomputable section
 
 variable {V : Type} [Fintype V] [DecidableEq V] {U : V → V → V → ℝ}
 
-/-- A gap of two suffices for all denominators. A gap of three suffices for even denominators. -/
+/-- Each gap of at most three or at most half the denominator passes. -/
 theorem small_gap_round (hu : TripleWeights U) (hn : 3 ≤ Fintype.card V)
     {k : ℕ} (hk : 0 < k) (M : Multiset (Finset V))
     (hm : ∀ S ∈ M, S.Nonempty ∧ S ≠ univ) (he : ∀ i j, Even (lengthSum M i j))
-    (hg : k * (M.card ⌈/⌉ k) - M.card ≤ 2 ∨
-      Even k ∧ k * (M.card ⌈/⌉ k) - M.card ≤ 3) :
+    (hg : k * (M.card ⌈/⌉ k) - M.card ≤ 3 ∨
+      2 * (k * (M.card ⌈/⌉ k) - M.card) ≤ k) :
     ((M.card ⌈/⌉ k : ℕ) : ℝ) ≤ objective (treePrice M k) (used U) := by
   classical
   obtain ⟨r⟩ := Fintype.card_pos_iff.mp (by omega : 0 < Fintype.card V)
@@ -41,9 +41,8 @@ theorem small_gap_round (hu : TripleWeights U) (hn : 3 ≤ Fintype.card V)
   rw [hcount] at hg ⊢
   rw [tree_arms hu.feasible K k q (lengthSum L) hlen]
   by_contra! hf
-  rcases hg with hg|⟨hke,hg⟩
-  · exact Nat.not_le_of_lt (violation_gap hu hk r L q hmL hlL heL hf).1 hg
-  exact Nat.not_le_of_lt (even_violation_gap hu hn hk hke r L q hmL hlL heL hf) hg
+  obtain ⟨hfour,hhalf,_⟩ := strict_gap hu hn hk r L q hmL hlL heL hf
+  omega
 
 /-- Each symmetric triple projection satisfies all cuts with denominator three. -/
 theorem thirds (hu : TripleWeights U) (hn : 3 ≤ Fintype.card V) :
@@ -57,9 +56,9 @@ theorem thirds (hu : TripleWeights U) (hn : 3 ≤ Fintype.card V) :
 theorem quarters (hu : TripleWeights U) (hn : 3 ≤ Fintype.card V) :
     Denominator 4 (used U) := by
   by_contra hf
-  obtain ⟨_,_,_,_,_,_,_,g,_,_,_,_,_,_,_,_,⟨_,hg,_⟩,hev,_⟩ :=
+  obtain ⟨_,_,_,_,_,_,_,g,_,_,_,_,_,_,_,_,⟨hmin,hg,_⟩,_⟩ :=
     reduced_obstruction hu hn (by decide : 2 ≤ 4) hf
-  exact Nat.not_le_of_lt hg (hev (by decide)).1
+  omega
 
 #print axioms quarters
 #print axioms small_gap_round

@@ -1,7 +1,7 @@
 import SplitPrices
 
 /-!
-# Uncross even split distances
+# Uncross split distances
 
 Replace two sets that cross by their intersection and their union.
 This keeps the parity of each distance. It decreases the total
@@ -26,17 +26,16 @@ private theorem at_pair (A B : Finset V) (a b : V) :
 
 /-- A set can occur more than one time in the new family. -/
 theorem uncross (r : V) (L : Multiset (Finset V))
-    (hn : ∀ S ∈ L, S.Nonempty ∧ r ∉ S)
-    (he : ∀ a b, Even (lengthSum L a b)) :
+    (hn : ∀ S ∈ L, S.Nonempty ∧ r ∉ S) :
     ∃ K : Multiset (Finset V), K.card = L.card ∧
       (∀ S ∈ K, S.Nonempty ∧ r ∉ S) ∧
       (∀ A ∈ K, ∀ B ∈ K, Disjoint A B ∨ A ⊆ B ∨ B ⊆ A) ∧
-      (∀ a b, Even (lengthSum K a b)) ∧
+      (∀ a b, lengthSum K a b % 2 = lengthSum L a b % 2) ∧
       ∀ a b, lengthSum K a b ≤ lengthSum L a b := by
   induction ht : (∑ a, ∑ b, lengthSum L a b) using Nat.strong_induction_on generalizing L with
   | h n ih =>
     by_cases hl : ∀ A ∈ L, ∀ B ∈ L, Disjoint A B ∨ A ⊆ B ∨ B ⊆ A
-    · exact ⟨L,rfl,hn,hl,he,fun _ _ => le_rfl⟩
+    · exact ⟨L,rfl,hn,hl,fun _ _ => rfl,fun _ _ => le_rfl⟩
     push_neg at hl
     obtain ⟨A,hA,B,hB,hI,hab,hba⟩ := hl
     obtain ⟨u,hu,hv⟩ := Finset.not_subset.mp hab
@@ -54,11 +53,11 @@ theorem uncross (r : V) (L : Multiset (Finset V))
       rcases Multiset.mem_cons.mp hS with rfl | hS
       · exact ⟨⟨u,mem_union_left _ hu⟩,by simp [hra,hrb]⟩
       exact hn S (by simp [hS])
-    have hp (a b : V) : Even (lengthSum D a b) ∧
+    have hp (a b : V) : lengthSum D a b % 2 =
+        lengthSum (A ::ₘ B ::ₘ N) a b % 2 ∧
         lengthSum D a b ≤ lengthSum (A ::ₘ B ::ₘ N) a b := by
-      have hh := he a b
       have heq := at_pair A B a b
-      simp only [Nat.even_iff,D,lengthSum_cons] at hh ⊢
+      simp only [D,lengthSum_cons]
       split at heq <;> omega
     have hs : lengthSum D u v < lengthSum (A ::ₘ B ::ₘ N) u v := by
       simp [D,across,hu,hv,hw,hz]
@@ -67,11 +66,11 @@ theorem uncross (r : V) (L : Multiset (Finset V))
       rw [← ht]
       refine sum_lt_sum (fun a _ => sum_le_sum (fun b _ => (hp a b).2)) ⟨u,mem_univ _,?_⟩
       exact sum_lt_sum (fun b _ => (hp u b).2) ⟨v,mem_univ _,hs⟩
-    obtain ⟨K,hc,hkn,hkl,hke,hkp⟩ := ih _ hlt D hd (fun a b => (hp a b).1) rfl
-    exact ⟨K,by simpa [D] using hc,hkn,hkl,hke,
+    obtain ⟨K,hc,hkn,hkl,hke,hkp⟩ := ih _ hlt D hd rfl
+    exact ⟨K,by simpa [D] using hc,hkn,hkl,fun a b => (hke a b).trans (hp a b).1,
       fun a b => (hkp a b).trans (hp a b).2⟩
 
-/-- Orient all splits away from one root without a change of length. -/
+/-- One root can be in the complement of each shore without a change of length. -/
 theorem orient_splits (r : V) (L : Multiset (Finset V))
     (hl : ∀ S ∈ L, S.Nonempty ∧ S ≠ univ) :
     ∃ M : Multiset (Finset V), M.card = L.card ∧

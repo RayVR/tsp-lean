@@ -260,5 +260,11 @@ roots = [
   "EvenTerminals", "ZeroLegCharge", "SendLegs", "PairedLeaves",
   "CorePayment", "PairPayment", "PairBudget", "SmallParityTotals",
   "ThreeGap",
+  "FreeUncross", "PrunedSplits", "LevelBand", "SplitHeights",
+  "TreeSeparator", "SupportObstruction", "GraphGroups", "RobustTripleCuts",
+  "SupportCycles", "FractionalHamiltonian", "LeafThresholds", "ThresholdGap",
+  "LegCharge", "TerminalSends", "TriangleCharge", "TipAssignment",
+  "TerminalChargeBound", "StrictGap", "BallPrices", "MissingRectangle",
+  "InducedPrice", "NinePrism",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

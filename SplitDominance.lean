@@ -34,7 +34,10 @@ theorem split_dominance (hx : SubtourFeasible x) (r : V)
     (ho : Odd L.card) :
     (L.card : ℝ) + 1 ≤ objective (rounded (halfDist L) H) x := by
   obtain ⟨M,hm,hM,heq⟩ := orient_splits r L hl
-  obtain ⟨K,hk,hn,hc,he',hle⟩ := uncross r M hM (by simpa [heq] using he)
+  obtain ⟨K,hk,hn,hc,hp',hle⟩ := uncross r M hM
+  have he' (a b : V) : Even (lengthSum K a b) := by
+    rw [Nat.even_iff,hp',heq]
+    exact Nat.even_iff.mp (he a b)
   have hmono (u v : V) : rounded (halfDist K) H u v ≤ rounded (halfDist L) H u v := by
     apply rounded_mono
     unfold halfDist
@@ -45,7 +48,7 @@ theorem split_dominance (hx : SubtourFeasible x) (r : V)
       mul_le_mul_of_nonneg_right (hmono u v) (hx.nonneg u v)) (by norm_num)
   refine le_trans ?_ hdom
   rw [← hm,← hk] at ho ⊢
-  clear hdom hmono hle hk
+  clear hdom hmono hle hk hp'
   induction ht : K.card using Nat.strong_induction_on generalizing K H with
   | h n ih =>
     by_cases hd : K.Nodup
