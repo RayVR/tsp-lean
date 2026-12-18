@@ -331,5 +331,6 @@ roots = [
   "SplitMaximum", "SplitPair", "SplitPoint", "TightTriangle",
   "InsertDuplicate", "PositiveMetrics",
   "FacetRelabel",
+  "TourCutParity", "CutTie", "ShoreTie",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

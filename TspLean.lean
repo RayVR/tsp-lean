@@ -23,6 +23,9 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import TourCutParity
+import CutTie
+import ShoreTie
 import FacetRelabel
 import SplitMaximum
 import SplitPair

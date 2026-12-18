@@ -153,6 +153,50 @@ The test checks the SHA-256 digest of each input table.
 )
 ```
 
+### A cost test at one tight shore
+
+A [tight shore](MinimalShore.lean) of the triple system has `λ[S] = |S| − 2`.
+Write `b = y(δ(S))`. If each side has two or more cities, then `8/3 ≤ b ≤ 4`.
+The upper bound follows from `y(E(S)) ≥ λ[S]` and the degree equations.
+
+[One test for tour hull inclusion](ShoreTie.lean) uses signed integer costs.
+For five or more cities, select a smallest tight shore for each extreme triple system.
+Require three or more cities on that shore and two or more on the other side.
+
+It suffices to test costs with two optimal tours that have different counts at that shore.
+One tour must have two crossings. The other must have four or more.
+The test requires `c·y` to equal or exceed the common minimum.
+
+To see why, suppose `c·y` is strictly below all tour costs.
+An [integer cost](TourSeparator.lean) suffices.
+Let `u` be a cheapest tour with two crossings.
+For each tour `v` with `r ≥ 4` crossings, calculate
+
+```text
+(c·u − c·v) / (r − 2).
+```
+
+[Each type of tour exists](TourCutParity.lean). Let `t` be the maximum.
+[Add](CutTie.lean) `t` to each cost across the cut.
+The tours `u` and a maximizer `v` have equal minimum cost.
+
+For `t ≥ 0`, use `b ≤ r` to compare the new cost of `y` with that of `v`.
+For `t ≤ 0`, use `b ≥ 2` and compare with `u`.
+The strict gap persists. Multiplication by the denominator gives a signed integer separator.
+
+There is a second exact test when `S` has three cities and the two shores are tight.
+Then [`b = 8/3`](MarkerTours.lean).
+The projection belongs to the tour hull if and only if each symmetric real cost admits one of these pairs.
+
+| Crossings of tour u | Crossings of tour v | Required cost bound |
+| ---: | ---: | --- |
+| 2 | 4 | `2(c·u) + c·v ≤ 3(c·y)` |
+| 2 | 6 | `5(c·u) + c·v ≤ 6(c·y)` |
+
+The two ratios give the required mean cut weight.
+The tours can change with the cost. The test does not require equality of individual edge weights.
+The existence of such pairs for arbitrary sizes remains open.
+
 ### Positive tight triangular metrics
 
 A direct [reduction of the four-thirds conjecture](PositiveMetrics.lean) applies for each upper bound `n` on the number of cities.
