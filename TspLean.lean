@@ -23,6 +23,8 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import ViolationHeight
+import IntegerFarkas
 import FreeUncross
 import PrunedSplits
 import LevelBand

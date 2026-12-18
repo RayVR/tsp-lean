@@ -266,5 +266,6 @@ roots = [
   "LegCharge", "TerminalSends", "TriangleCharge", "TipAssignment",
   "TerminalChargeBound", "StrictGap", "BallPrices", "MissingRectangle",
   "InducedPrice", "NinePrism",
+  "ViolationHeight", "IntegerFarkas",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
