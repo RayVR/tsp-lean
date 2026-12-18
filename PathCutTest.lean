@@ -4,12 +4,12 @@ import PathReach
 # Executable forward-set certificates
 
 The checker uses integer costs and Boolean prior exclusions.
-Its accepted sets certify the two directions of one endpoint pair.
+The two sets rule out each direction of the endpoint pair.
 -/
 
 namespace PathCutTest
 
-/-- The integer form of a viable internal edge. -/
+/-- Viability of an internal edge for integer costs. -/
 def IntViable {n : ℕ} (cost : Fin n → Fin n → ℤ)
     (prior : Fin n → Fin n → Bool) (a b x y : Fin n) : Prop :=
   x ≠ y ∧ cost a b + cost x y ≤ cost a x + cost b y ∧ prior x y = false
@@ -21,8 +21,9 @@ def accepts {n : ℕ} (cost : Fin n → Fin n → ℤ)
   let vertices := (Finset.univ.erase a).erase b
   let leftSet := left.toFinset
   let rightSet := right.toFinset
-  letI : DecidableRel (IntViable cost prior a b) := fun x y => by
-    unfold IntViable
+  letI (S : Finset (Fin n)) :
+      Decidable (PathReach.ForwardClosed vertices (IntViable cost prior a b) S) := by
+    unfold PathReach.ForwardClosed IntViable
     infer_instance
   decide (a ≠ b ∧ ¬leftSet ⊆ rightSet ∧ ¬rightSet ⊆ leftSet ∧
     PathReach.ForwardClosed vertices (IntViable cost prior a b) leftSet ∧
@@ -58,7 +59,7 @@ theorem intViable_iff {n : ℕ} (cost : Fin n → Fin n → ℤ)
     · exact_mod_cast hle
     · cases hp : prior x y <;> simp_all
 
-/-- Accepted sets exclude the endpoint pair from all optimal tours. -/
+/-- No optimal tour uses the endpoint pair if the checker accepts the two sets. -/
 theorem accepted_excludes {n : ℕ} (cost : Fin n → Fin n → ℤ)
     (prior : Fin n → Fin n → Bool) (a b : Fin n)
     (left right : List (Fin n))
@@ -89,6 +90,16 @@ theorem accepted_excludes {n : ℕ} (cost : Fin n → Fin n → ℤ)
     · intro x hx y hy hxy
       apply hrightClosed.2 x hx y hy
       exact (intViable_iff cost prior a b x y).mpr hxy
+
+section
+private def fourCost (i j : Fin 4) : ℤ :=
+  if i = j then 0 else if i.val < 2 ∧ j.val < 2 then 3 else 1
+
+#guard accepts fourCost (fun _ _ => false) 0 1 [2] [3]
+#guard !accepts fourCost (fun _ _ => false) 0 1 [2] [2,3]
+#guard !accepts fourCost (fun _ _ => false) 0 1 [0,2] [3]
+#guard !accepts (fun _ _ : Fin 4 => 1) (fun _ _ => false) 0 1 [2] [3]
+end
 
 #print axioms accepts_eq_true_iff
 #print axioms intViable_iff

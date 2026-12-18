@@ -23,6 +23,11 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import PathExclusion
+import PathPropagation
+import PathReach
+import PathCutTest
+import GroupDefect
 import WeightedPorts
 import EdgePorts
 import EdgeWeights

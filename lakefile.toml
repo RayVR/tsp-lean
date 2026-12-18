@@ -268,5 +268,7 @@ roots = [
   "InducedPrice", "NinePrism",
   "ViolationHeight", "IntegerFarkas",
   "WeightedPorts", "EdgePorts", "EdgeWeights",
+  "PathExclusion", "PathPropagation", "PathReach", "PathCutTest",
+  "GroupDefect",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
