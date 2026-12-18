@@ -256,5 +256,9 @@ roots = [
   "TripleParity",
   "DetourMetric", "PhaseLower", "PhaseWalk", "ZeroClassTour",
   "PhaseOptimum", "ArmDetour", "FourPeriods",
+  "OddBudget", "ParityOrientation", "TipMajority", "OddLeaves",
+  "EvenTerminals", "ZeroLegCharge", "SendLegs", "PairedLeaves",
+  "CorePayment", "PairPayment", "PairBudget", "SmallParityTotals",
+  "ThreeGap",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

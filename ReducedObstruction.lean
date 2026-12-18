@@ -1,4 +1,4 @@
-import TerminalBudget
+import ThreeGap
 
 /-!
 # Necessary conditions on all internal cuts
@@ -26,6 +26,8 @@ theorem reduced_obstruction (hu : TripleWeights U) (hn : 3 ≤ Fintype.card V)
       (∀ S, L.count S < k) ∧ (∀ a, q a < 2*k) ∧
       (3 ≤ g ∧ g < k ∧ L.card + (∑ v, q v) + g =
         k * ((L.card + ∑ v, q v) ⌈/⌉ k)) ∧
+      (Even k → 4 ≤ g ∧ L.card + (∑ v, q v % 2) < 3 * g) ∧
+      4 * k < L.card + ∑ v, q v % k ∧
       (3 ≤ L.toFinset.card ∧ L.card < 3 * g) ∧
       (∀ a b, lengthSum L a b + k ≤ L.card + g) ∧
       (∑ a, residue k (q a)) < 4 * g ∧
@@ -67,6 +69,19 @@ theorem reduced_obstruction (hu : TripleWeights U) (hn : 3 ≤ Fintype.card V)
     (fun S hs => hm S (Multiset.mem_of_le hsub hs)) hcL heL hbad
   have hN : N ≤ k * (N ⌈/⌉ k) := (ceilDiv_le_iff_le_mul hp).mp le_rfl
   obtain ⟨hmin,hgap,hshort⟩ := violation_gap ht hp r L q hL hcL heL hbad
+  have heven (hev : Even k) : 4 ≤ g ∧ L.card + (∑ v, q v % 2) < 3 * g := by
+    refine ⟨even_violation_gap ht hw hp hev r L q hL hcL heL hbad,?_⟩
+    have ho := odd_budget ht hp hev r q L hcL (fun S hs => (hL S hs).2) heL
+      (fun S hs => (hL S hs).1)
+    have hb := triangle_budget ht hp q L heL hbad
+    change _ + _ + (L.card : ℝ) < 3 * (g : ℝ) at hb
+    have hh : (L.card : ℝ) + leafOddMass q < 3 * (g : ℝ) := by linarith
+    unfold leafOddMass at hh
+    exact_mod_cast hh
+  have hrem : 4 * k < L.card + ∑ v, q v % k := by
+    by_contra! hsmall
+    exact (not_lt.mpr (four_periods ht.feasible hw hp L q
+      (fun S hs => (hL S hs).1.proper) heL hsmall)) hbad
   have hsupport : ∀ (J : Type) [Fintype J], 2 ≤ Fintype.card J → ∀ A : J → Finset W,
         (∀ i, (A i).Nonempty) →
         (∀ i j, i ≠ j → Disjoint (A i) (A j)) →
@@ -82,7 +97,7 @@ theorem reduced_obstruction (hu : TripleWeights U) (hn : 3 ≤ Fintype.card V)
     rw [show lengthSum M a b = 2 * halfDist M a b by unfold halfDist; omega]
     exact Nat.mul_dvd_mul_left _ hk'
   refine ⟨W,fw,dw,T,r,L,q,g,hw,hsize,ht,hL,hcL,heL,?_,fun a => hmul _,
-    ⟨hmin,hgap,Nat.add_sub_of_le hN⟩,⟨hthree,hshort⟩,hdiam,?_,hsupport,hcopies,hbad⟩
+    ⟨hmin,hgap,Nat.add_sub_of_le hN⟩,heven,hrem,⟨hthree,hshort⟩,hdiam,?_,hsupport,hcopies,hbad⟩
   · intro S
     unfold L
     rw [Multiset.count_filter]

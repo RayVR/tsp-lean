@@ -46,7 +46,7 @@ This point satisfies all these conditions.
 
 - The subtour constraints, all combs, all clique trees, all path inequalities and all crown inequalities.
 - The graph inequalities with three or more groups.
-- All cuts of denominator two and all cuts of denominator three in the system below.
+- All cuts with denominator two, three or four in the system below.
 - Membership in the convex hull of simple two-factors.
 
 [`projected_sharp`](SharpProjection.lean) proves that no smaller factor suffices for this intersection.
@@ -86,11 +86,11 @@ Select three cities. Each triple of positive weight contains one or three of the
 Each integral decomposition term would have eight triples, each with an odd count.
 Their total for the selected cities would be even, but the degree equations require nine.
 
-The projected edges can still admit a tour decomposition.
+This parity argument gives no obstruction to a tour decomposition of the projected edges.
 
 ## A sufficient condition for a tour at the subtour bound
 
-Take a symmetric integer table `c` on at least three cities.
+Use a symmetric integer table `c` on three or more cities.
 Give each city an integer price `p(i)` with the bound below for all `j,l` different from `i`.
 The two other cities can coincide.
 
@@ -99,7 +99,7 @@ p(i) ≤ c(i,j) + c(i,l) − c(j,l)
 ```
 
 If `c·x < 4 + Σ p(i)`, then [some tour costs at most `c·x`](PhaseOptimum.lean).
-In particular, a subtour optimum below this threshold gives the exact tour value.
+A subtour optimum below this threshold gives the exact tour value.
 The conclusion concerns the value. The subtour point can have fractional entries.
 
 The [new distance](DetourMetric.lean) is `2c(i,j) − p(i) − p(j)` off the diagonal and zero on the diagonal.
@@ -108,7 +108,7 @@ The fractional cost for these distances is below eight.
 
 A [cut bound](PhaseLower.lean) leaves at most three locations of each parity after identification of cities at distance zero.
 The pairs at distance three are a matching.
-A [short walk](PhaseWalk.lean) through the locations gives a [tour through all cities](ZeroClassTour.lean) at no greater cost.
+A [short walk](PhaseWalk.lean) through the locations gives a [tour through all cities](ZeroClassTour.lean) at the same cost or less.
 
 ## The first Chvátal–Gomory closure
 
@@ -118,18 +118,18 @@ For denominator `k`, combine rows with integer multiplicities, divide by `k` and
 The [first closure theorem](FirstClosure.lean) gives two equivalent tests for a subtour point.
 
 1. Check these cuts for all positive denominators.
-2. Select a root. Check all laminar multisets `M` of nonempty shores that do not contain the root.
+2. Select a root. Examine all laminar multisets `M` of nonempty shores that do not contain the root.
    Count all occurrences of a split. Let `D(a,b)` count the splits between two vertices.
-   Use only multisets with even distances. Check the inequality below for each positive integer `k`.
+   Use only multisets with even distances. Test the inequality below for each positive integer `k`.
 
 ```text
 Σ_{a<b} ceil(D(a,b)/(2k)) x(a,b) ≥ ceil(|M|/k)
 ```
 
 For a triple projection, [integer metrics of diameter at most four](BoundedClosure.lean) also suffice for the full test.
-This limits the distances, not the denominator.
+This test uses all positive denominators.
 
-With at least three cities, separate the splits with a singleton side.
+For three or more cities, first identify the splits with a singleton side.
 Let `q(i)` count the singleton occurrences at city `i`. Let `m` count the other occurrences.
 The price `floor(q(i)/k)` satisfies the [detour bound](ArmDetour.lean) for the rounded distances.
 Consequently, [the test passes](FourPeriods.lean) if `m + Σ (q(i) mod k) ≤ 4k`.
@@ -143,13 +143,22 @@ If deletion of `s` vertices leaves `q ≥ 2` components, then `q ≤ s`.
 
 Set `g = k ceil(|M|/k) − |M|`.
 For a triple projection, [each test with `g ≤ 2` passes](ThirdsObstruction.lean) for each positive denominator.
-This includes all tests for thirds.
+For even denominators, [the tests with `g = 3` also pass](ThreeGap.lean).
+These results include all tests for thirds and quarters.
 
 A [reduced obstruction](ReducedObstruction.lean) to a denominator-`k` cut has a vertex count below `18(k − 1)`.
 It has three or more distinct internal splits. Their total multiplicity is less than `3g`, where `3 ≤ g < k`.
 
 The [triangle budget](TriangleBudget.lean) counts the edge rounding errors and the weight above the cut bound of the crossed splits.
 For a gap of two, [three terminal shores](TerminalSplits.lean) and at most two other splits give a contradiction.
+
+For even denominators, [the number of odd leaf weights](OddLeaves.lean) is at most this budget.
+If `g = 3`, then `m` plus the number of odd leaf weights is at most seven.
+This leaves [two terminal shores with even leaf weights](EvenTerminals.lean).
+The [two shores and the other labels](PairBudget.lean) share the same budget.
+The count of even leaf weights with a nonzero remainder modulo `k` gives [the four-period bound](SmallParityTotals.lean).
+
+Thus an obstruction with even denominator has `g ≥ 4`.
 The first closure for arbitrary denominators remains open.
 
 ### A separation between halves and thirds
