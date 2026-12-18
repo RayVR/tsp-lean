@@ -63,11 +63,7 @@ theorem two_cap_tour [Fintype V] [DecidableEq V] [Nontrivial V]
   let R := ∑ i, line c (L i)
   let w := fun e => c (contact r L A B e).1 (contact r L A B e).2
   have hw (e : Bool × I) : 0 ≤ w e := hn _ _
-  have hpos (i : I) : 0 ≤ line c (L i) := by
-    have hi := sum_railEdges L c {i}
-    rw [sum_singleton] at hi
-    rw [← hi]
-    exact sum_nonneg fun e _ => by split <;> [exact hn _ _; exact le_rfl]
+  have hpos (i : I) : 0 ≤ line c (L i) := line_nonneg c hn _
   obtain ⟨T, heven, hcard, hratio⟩ := through_choice _ hpos hk
   have hloc (e : Bool × I) : (contact r L A B e).1 ∈ L (capEnds A B e).1 ∧
       (contact r L A B e).2 ∈ L (capEnds A B e).2 := by

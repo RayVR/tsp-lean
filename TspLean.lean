@@ -23,6 +23,16 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import PortPermutations
+import RailForest
+import FactorBits
+import FactorCuts
+import CutFee
+import ComplementaryTour
+import PermutationPoint
+import ThirdsPoint
+import CheapRails
+import CyclicTour
 import DeficitPartition
 import DisjointCompletions
 import TwoBlocks

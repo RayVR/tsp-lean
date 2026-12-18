@@ -806,6 +806,84 @@ The [fixed Euler circuits and shortcuts](CapWalk.lean) give the stated bound for
 With more cycles, the three walks need a common boundary and disjoint repairs.
 The proof does not give those conditions in general.
 
+### Four thirds from cuts between cycles
+
+The [cut theorem](CyclicTour.lean) has no Hamiltonian cycle hypothesis on the labels.
+Use disjoint unit paths that cover all cities, with one or more edges on each path.
+The remaining positive edges have weight one half and give cycles on the path ends.
+Orient those cycles. Each path end is a port.
+
+Contract the paths to labels. Each cap edge must connect distinct labels.
+Count parallel edges with their multiplicities. The resulting graph has degree four.
+
+For the four-thirds bound, use these two conditions on each nontrivial label cut of size `d`.
+
+- The cut has `d ≥ 4`.
+- If `d < 12`, some shore has size below `d/2`.
+
+The second condition has a simple graph interpretation.
+A shore of `n` labels has `2n − d/2` internal edges.
+Thus on one shore of each small cut, the number of internal edges must be below the number of labels.
+A partition of a 2-factor into two nonempty sets of cycles gives a cut of size 12 or more.
+
+The [subtour point](PermutationPoint.lean) uses the first condition only.
+[Hall's theorem on the ports](PortPermutations.lean) splits the cap edges into two permutations of the labels.
+The proof above for label cuts then applies even if each permutation has many cycles.
+For the cost bound, the proof uses a different partition of the cap edges.
+
+#### How to select double rails
+
+Use an auxiliary cubic graph on ports. Keep the two cap edges at each port.
+Connect the two ports of each rail.
+Give each rail its full path cost. Give the cap edges zero cost in this auxiliary calculation.
+
+The [fractional perfect matching](ThirdsPoint.lean) gives each edge weight one third.
+Lean scales these weights by two because the matching theorem uses degree two.
+An odd cut divides an odd number of rails. If it divides only one, it must also divide a cap cycle.
+If no cap cycle were divided, one choice of side for the split rail would give a label cut of size at most two.
+This contradicts the first cut condition.
+
+Let `R` be the total rail cost.
+The [matching decomposition](MatchingDecomposition.lean) thus gives a [perfect matching](CheapRails.lean) with rail cost at most `R/3`.
+On each cap cycle the number of ports without a matched rail is even.
+Keep a minimal subset `D` of the matched rails with this property.
+The total cost of `D` is also at most `R/3`.
+
+#### Two factors with the same double rails
+
+On each cap cycle, select edges with odd degree at the ports of the rails not in `D`.
+At a rail in `D`, each end has degree zero or two.
+The proof must put degree two at one end and zero at the other.
+
+The [independence lemma](RailForest.lean) gives this choice for all rails of `D`.
+One bit for each cap cycle controls the choice of the set or its complement.
+A nonzero dependence between the rail equations would give a nonempty subset of `D` with even incidence on each cap cycle.
+Deletion of that subset would contradict minimality.
+
+Two selected edges meet each label.
+The [selected edges and their complement](FactorBits.lean) thus give two spanning 2-factors.
+For each factor, use two copies of each rail in `D`.
+Use one copy of each other rail.
+
+#### How much connectivity costs
+
+Let `C` be the total cap cost at unit weight.
+Replace 12 by a positive integer `k` in the second cut condition.
+A cut that respects one factor can use [only edges of its complement](FactorCuts.lean).
+The complement has degree two at each label.
+The second condition gives a minimum size of `k` for this cut.
+
+The [weighted completion lemma](CutFee.lean) bounds the cost to connect one factor by `2/k` times the cost of its complement.
+Use two copies of each repair edge. The average of the two [tour bounds](ComplementaryTour.lean) gives
+
+```
+minimum tour cost ≤ R + cost(D) + (1/2 + 2/k) C.
+```
+
+At `k = 12` the right side is at most `(4/3)(R + C/2)`.
+The turn equivalence gives a single mixture for all symmetric metrics.
+The proof does not include all cuts of size below 12.
+
 ### A fixed proportion can increase the factor
 
 [The nine-city example](NineTurnData.lean) uses the fifteenth data row of the

@@ -15,6 +15,12 @@ noncomputable section
 
 variable {I V : Type}
 
+theorem line_nonneg (c : V → V → ℝ) (hn : ∀ a b, 0 ≤ c a b) :
+    ∀ K : List V, 0 ≤ line c K
+  | [] => le_rfl
+  | [_] => le_rfl
+  | a :: b :: K => add_nonneg (hn a b) (line_nonneg c hn (b :: K))
+
 /-- The consecutive edges of a family of rails. -/
 abbrev RailEdge (L : I → List V) := Σ i : I, Fin ((L i).length - 1)
 

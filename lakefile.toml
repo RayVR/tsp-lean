@@ -360,5 +360,8 @@ roots = [
   "SwitchParity", "SwitchOptions", "SwitchBound", "SwitchPoint",
   "DeficitPartition", "DisjointCompletions", "TwoBlocks", "CapRepairs",
   "EvenExtension", "ToggleBoundary", "ThreeWalks", "ThreeTours",
+  "PortPermutations", "RailForest", "FactorBits", "FactorCuts",
+  "CutFee", "ComplementaryTour", "PermutationPoint", "ThirdsPoint",
+  "CheapRails", "CyclicTour",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
