@@ -160,6 +160,34 @@ private theorem twin_step (R : Equiv.Perm (I × Bool)) (t : I × Bool → Bool)
   rw [squareSlots_apply, squareSlots_apply]
   exact fun heq ↦ h ((hside p true).symm.trans (heq.trans (hside (twin p) false)))
 
+theorem squareCaps_four_of_two (R : Equiv.Perm (I × Bool)) (t : I × Bool → Bool)
+    (g : I × Bool → Bool)
+    (h : (∃ p q, p.1 ≠ q.1 ∧ g (R p) ≠ g (R (R p)) ∧ g (R q) ≠ g (R (R q))) ∨
+      ((∀ p, g p = g (R p)) ∧ ∃ i j, i ≠ j ∧ g (i,false) ≠ g (i,true) ∧
+        g (j,false) ≠ g (j,true))) :
+    4 ≤ (univ.filter fun j : (I × Bool) × Bool ↦
+      g j.1 ≠ g (squareCaps R t j).1).card := by
+  let z : I → Bool → Bool → Bool := fun i k d ↦ g (squareSlots R t (i, k, d)).1
+  let F : I → ℕ := fun i ↦ ∑ k : Bool, ∑ d : Bool,
+    if z i k d ≠ z i (!k) (k ^^ d) then 1 else 0
+  have hcount : (univ.filter fun j : (I × Bool) × Bool ↦
+      g j.1 ≠ g (squareCaps R t j).1).card = ∑ i, F i := by
+    rw [Finset.card_filter, ← Equiv.sum_comp (squareSlots R t), Fintype.sum_prod_type]
+    refine sum_congr rfl fun i _ => ?_
+    rw [Fintype.sum_prod_type]
+    simp only [F, z, squareCaps, Equiv.permCongr_apply, Equiv.symm_apply_apply]
+    rfl
+  rw [hcount]
+  rcases h with ⟨p,q,hpq,hp,hq⟩ | ⟨hg,i,j,hij,hi,hj⟩
+  · have hs (x) (hx : g (R x) ≠ g (R (R x))) : 2 ≤ F x.1 := by
+      apply square_fiber_two (z x.1) false x.2
+      simpa [z] using divided_step R t g x hx
+    exact two_terms_le_sum F hpq (hs p hp) (hs q hq)
+  have hs (x) (hx : g (x,false) ≠ g (x,true)) : 2 ≤ F x := by
+    apply square_fiber_two (z x) true false
+    exact twin_step R t g hg x hx
+  exact two_terms_le_sum F hij (hs i hi) (hs j hj)
+
 theorem squareCaps_four
     (R : Equiv.Perm (I × Bool)) (hR : ∀ p, p.1 ≠ (R p).1)
     (h4 : ∀ g : I → Bool, PathSubtour.Nonconstant g →
@@ -169,78 +197,21 @@ theorem squareCaps_four
       4 ≤ (univ.filter fun j : (I × Bool) × Bool ↦
         g j.1 ≠ g (squareCaps R t j).1).card := by
   intro g hg
-  let z : I → Bool → Bool → Bool := fun i k d ↦
-    g (squareSlots R t (i, k, d)).1
-  let F : I → ℕ := fun i ↦ ∑ k : Bool, ∑ d : Bool,
-    if z i k d ≠ z i (!k) (k ^^ d) then 1 else 0
-  have hcount : (univ.filter fun j : (I × Bool) × Bool ↦
-      g j.1 ≠ g (squareCaps R t j).1).card = ∑ i, F i := by
-    rw [Finset.card_filter]
-    rw [← Equiv.sum_comp (squareSlots R t)]
-    rw [Fintype.sum_prod_type]
-    apply Finset.sum_congr rfl
-    intro i _
-    rw [Fintype.sum_prod_type]
-    simp only [F, z, squareCaps, Equiv.permCongr_apply, Equiv.symm_apply_apply]
-    apply Finset.sum_congr rfl
-    intro k _
-    apply Finset.sum_congr rfl
-    intro d _
-    rfl
+  apply squareCaps_four_of_two
   by_cases hdiv : ∃ p, g (R p) ≠ g (R (R p))
-  · obtain ⟨p, hp⟩ := hdiv
-    have hother : g (R (R p)) ≠ g p ∨ g p ≠ g (R p) := by
-      by_cases h : g (R (R p)) = g p
-      · exact Or.inr (fun he ↦ hp (he.symm.trans h.symm))
-      · exact Or.inl h
-    rcases hother with hq | hq
-    · have hne : p.1 ≠ (R p).1 := hR p
-      have hpF : 2 ≤ F p.1 := by
-        apply square_fiber_two (fun k d ↦ z p.1 k d) false p.2
-        simpa [z] using divided_step R t g p hp
-      have hqF : 2 ≤ F (R p).1 := by
-        apply square_fiber_two (fun k d ↦ z (R p).1 k d) false (R p).2
-        have hraw : g (R (R p)) ≠ g (R (R (R p))) := by
-          rw [htri p]
-          exact hq
-        simpa [z] using divided_step R t g (R p) hraw
-      rw [hcount]
-      exact two_terms_le_sum F hne hpF hqF
+  · obtain ⟨p,hp⟩ := hdiv
+    left
+    by_cases h : g (R (R p)) = g p
     · have hne : p.1 ≠ (R (R p)).1 := by
         have h := hR (R (R p))
         rw [htri p] at h
-        exact fun he ↦ h he.symm
-      have hpF : 2 ≤ F p.1 := by
-        apply square_fiber_two (fun k d ↦ z p.1 k d) false p.2
-        simpa [z] using divided_step R t g p hp
-      have hqF : 2 ≤ F (R (R p)).1 := by
-        apply square_fiber_two (fun k d ↦ z (R (R p)).1 k d) false (R (R p)).2
-        have hraw : g (R (R (R p))) ≠ g (R (R (R (R p)))) := by
-          rw [htri p]
-          exact hq
-        simpa [z] using divided_step R t g (R (R p)) hraw
-      rw [hcount]
-      exact two_terms_le_sum F hne hpF hqF
-  · have hgR (p : I × Bool) : g p = g (R p) := by
-      have h := Classical.not_not.mp (not_exists.mp hdiv (R.symm p))
-      simpa using h
-    have hcross := triangle_cross R hR h4 g hgR hg
-    let D := univ.filter fun i ↦ g (i, false) ≠ g (i, true)
-    obtain ⟨i, hi⟩ := card_pos.mp (lt_of_lt_of_le (by omega) hcross)
-    have hrest : 1 ≤ (D.erase i).card := by
-      rw [card_erase_of_mem hi]
-      omega
-    obtain ⟨j, hj⟩ := card_pos.mp hrest
-    have hjD : j ∈ D := (mem_erase.mp hj).2
-    have hij : i ≠ j := fun h ↦ (mem_erase.mp hj).1 h.symm
-    have hiF : 2 ≤ F i := by
-      apply square_fiber_two (fun k d ↦ z i k d) true false
-      exact twin_step R t g hgR i (mem_filter.mp hi).2
-    have hjF : 2 ≤ F j := by
-      apply square_fiber_two (fun k d ↦ z j k d) true false
-      exact twin_step R t g hgR j (mem_filter.mp hjD).2
-    rw [hcount]
-    exact two_terms_le_sum F hij hiF hjF
+        exact h.symm
+      exact ⟨p,R (R p),hne,hp,by rw [htri p,← h]; exact hp.symm⟩
+    exact ⟨p,R p,hR p,hp,by rw [htri p]; exact h⟩
+  have hgR (p : I × Bool) : g p = g (R p) := by
+    simpa using Classical.not_not.mp (not_exists.mp hdiv (R.symm p))
+  obtain ⟨i,hi,j,hj,hij⟩ := one_lt_card.mp (triangle_cross R hR h4 g hgR hg)
+  exact Or.inr ⟨hgR,i,j,hij,(mem_filter.mp hi).2,(mem_filter.mp hj).2⟩
 
 #print axioms RailBridge.triangle_cross
 #print axioms RailBridge.squareCaps_four

@@ -43,6 +43,8 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
 - [Cyclic orders on a graph](MetricBounds.md#three-tours-from-cyclic-orders-on-a-graph) give three fixed tours at four thirds.
   A proper vertex coloring with three colors and a minimum cut of three suffice.
   The result includes two directed Hamiltonian cycles in arbitrary orders on the same squares.
+  [Independent choices of the cross pair](MetricBounds.md#independent-choices-of-the-cross-pair) also permit three fixed tours.
+  For three spanning trees with edge multiplicity at most two, only edges in none of the trees require distinct colors.
 - [Six fixed tours and perfect matchings](MetricBounds.md#six-tours-and-perfect-matchings) give equivalent conditions on long triangle expansions.
   Six tours with arbitrary weights suffice for all metrics if and only if six perfect matchings cover each edge two times.
   Five tours already imply a three-edge-coloring. The general cover problem remains open.

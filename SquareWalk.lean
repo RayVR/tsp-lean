@@ -24,7 +24,7 @@ theorem sidePort_sum (R : Equiv.Perm (I × Bool)) (t : I × Bool → Bool)
   ring
 
 omit [DecidableEq I] in
-private theorem squareEdge_sum (R : Equiv.Perm (I × Bool)) (t : I × Bool → Bool)
+theorem squareEdge_sum (R : Equiv.Perm (I × Bool)) (t : I × Bool → Bool)
     (y : I × Bool → Bool) (q : I × Bool → Bool) (w : (I × Bool) × Bool → ℝ) :
     (∑ j ∈ squareEdges R t y q, w j) =
       ∑ p, ((if y p then w (sidePort R t p false) else 0) +

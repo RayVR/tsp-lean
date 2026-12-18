@@ -23,6 +23,13 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import SquareTree
+import TwistWalk
+import TwistTree
+import TwistLinks
+import TwistColors
+import TwistCuts
+import TwistTours
 import ColorWalk
 import ColorTours
 import SquareSchedule

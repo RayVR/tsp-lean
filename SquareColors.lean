@@ -19,13 +19,13 @@ variable {V : Type} [Fintype V] [DecidableEq V]
     (a b : Equiv.Perm (V × Bool)) (hb : ∀ v j, b (v,j) = a (v,!j))
 
 omit [Fintype V] [DecidableEq V] in
-private theorem assign_pair (g : V × Bool → Fin 3)
-    (hd : ∀ v, g (v,false) ≠ g (v,true)) (P : Fin 3 → Finset V)
-    (hu : ∀ v, ∃ t, v ∉ P t) (v : V) :
+theorem assign_pair (g : V × Bool → Fin 3)
+    (P : Fin 3 → Finset V) (hu : ∀ v, ∃ t, v ∉ P t)
+    (v : V) (hd : g (v,false) ≠ g (v,true)) :
     ∃ k, v ∉ P k ∧ ∀ t, k ≠ t → v ∉ P t → ∃ j, g (v,j) = t := by
   have hthree : ∀ x y : Fin 3, x ≠ y → ∃ z : Fin 3, ∀ t, z ≠ t → x = t ∨ y = t := by
     decide
-  obtain ⟨z,hz⟩ := hthree _ _ (hd v)
+  obtain ⟨z,hz⟩ := hthree _ _ hd
   have hx (t) (ht : z ≠ t) : ∃ j, g (v,j) = t := by
     rcases hz t ht with h | h
     · exact ⟨false,h⟩
@@ -57,7 +57,7 @@ theorem square_color_tours [Nonempty V]
   have hu' (v) : ∃ t, v ∉ P t := by
     obtain ⟨t,ht⟩ := hu v
     exact ⟨t,fun h => ht (hp t h)⟩
-  choose k hk using assign_pair g hd P hu'
+  choose k hk using fun v => assign_pair g P hu' v (hd v)
   exact scheduled_tours a b hb r L hcover hL g hg P k hc hk
 
 #print axioms square_color_tours

@@ -26,7 +26,7 @@ variable {I V X : Type} [Fintype V] [DecidableEq V] [Nonempty V]
 
 omit [Nonempty V] [DecidableEq V] in
 include ha in
-private theorem rotation_constant (f : V × Bool → Bool) (hf : ∀ i, f i = f (a i)) :
+theorem rotation_constant (f : V × Bool → Bool) (hf : ∀ i, f i = f (a i)) :
     ∃ y : I → Bool, f = y ∘ d := by
   apply (Function.factorsThrough_iff f).mp
   intro i j hij

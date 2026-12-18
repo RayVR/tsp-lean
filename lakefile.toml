@@ -405,5 +405,7 @@ roots = [
   "ColorWalk", "ColorTours", "SquareSchedule", "SquareConnect",
   "SquareColors", "SquareCutPair", "SquareColorPoint", "SquarePacking",
   "RotationSquares", "OrderSquares",
+  "SquareTree", "TwistWalk", "TwistTree", "TwistLinks",
+  "TwistColors", "TwistCuts", "TwistTours",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

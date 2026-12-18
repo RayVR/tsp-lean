@@ -1739,6 +1739,58 @@ The [subtour proof](SquareColorPoint.lean) uses this lower bound of four.
 The three colors belong to vertices of `R`, independent of the lengths of the cycles on the rail labels.
 These cycles can have odd length.
 
+### Independent choices of the cross pair
+
+The [tree theorem](TwistTours.lean) permits two options for the cross pair at each square.
+The choice at one square is independent of the other squares.
+
+Use a loopless multigraph with three spanning trees.
+Each edge occurs in at most two trees.
+Give each vertex one of three colors.
+Each edge **outside the union of the trees** must have ends of different colors.
+There is no color restriction on the other edges.
+
+Use a cyclic order `a` of the marks at each vertex.
+Each mark has its own rail. The direct edge at mark `p` joins successive rails `a p` and `a (a p)`.
+The port orders at the two marks of an edge specify its cross pair.
+Each rail has positive length. Each city occurs on exactly one rail.
+
+The point has weight one on rail steps and one half on square edges.
+[Each nontrivial cut of the rail labels](TwistCuts.lean) has four or more square edges.
+The point is subtour feasible. Three fixed tours have total cost at most four times its cost for each symmetric metric.
+
+#### Connectivity after the switches
+
+Start with direct pairs. Switch to the cross pair on a spanning tree.
+This [connects the labels](TwistTree.lean) for all choices of the cross pairs.
+
+The [parity lemma](SquareTree.lean) requires that each label occurs at two corners.
+Select a minimal set of switches that connects all labels if all direct edges also remain available.
+Suppose that the selected pairs alone miss a cut.
+Some omitted direct edge crosses this cut. Remove the switch at its square.
+
+Minimality gives a second cut. It puts the two direct edges on different sides and crosses no other available pair.
+Without this switch, the selected pairs cross the intersection of the two shores exactly one time.
+Each label has degree two, which precludes one crossing.
+
+#### When the two ends have the same color
+
+Suppose that only one tree uses the edge and the two ends have its color.
+Give that walk **two copies of each cross edge**.
+Give each other walk the direct pair. This keeps all three choices of the trees.
+
+In all other cases, give the direct pair to one walk and the cross pair to the other two.
+Add the direct edge at each mark to the walk of its color.
+The [choice rule](TwistColors.lean) ensures that a walk which must change its pair also has a direct edge.
+The [three edges connect the four labels](TwistLinks.lean).
+
+Give each walk one copy of each rail and a second copy of each rail of its color.
+The [degree and cost calculation](TwistWalk.lean) gives even degrees, four copies of each rail step and two copies of each square edge.
+These counts apply before the shortcuts.
+
+For a proper coloring, three connected edge sets with the same multiplicity limit suffice.
+Select a minimal connected subset of each set. This gives the tree condition.
+
 ### Six tours and perfect matchings
 
 Use a simple cubic graph with `m` edges. Give its three edge ends at each vertex a cyclic order `R`.
