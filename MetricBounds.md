@@ -617,6 +617,74 @@ The [sum of the cap costs](ElevenAverage.lean) and the [connector bound](RailTou
 The [sharpness theorem](ElevenSharp.lean) proves tour membership and the exact factor `1 + 1/B`.
 No smaller coefficient on this line gives a point in the tour hull.
 
+### Four thirds for two cycles in arbitrary orders
+
+Let `k ≥ 3`. Take two disjoint cycles of length `k` as the caps.
+Use an arbitrary perfect matching between them. Replace each matching edge with a path of one or more edges.
+The paths, or rails, are disjoint and cover all cities.
+Give each rail edge weight one and each cycle edge weight one half.
+
+For this subtour point `x`, the [tour bound](TwoCapBound.lean) uses
+
+```
+s = max{1/k, k/(3k + 2)}.
+```
+
+One mixture of tours has cost at most `(1 + s)c·x` for **all** symmetric metrics `c`.
+The factor is at most four thirds. It is strictly smaller for each fixed `k > 3`.
+The factor compares a tour with this point.
+It bounds the ratio to the subtour optimum when the point is optimal.
+
+[Klodt and van Zuylen, page 152](https://ris.utwente.nl/ws/files/5296686/CTW2013_Proceedings.pdf#page=152)
+described the four-thirds question for two equal odd cycles with paths between them in 2013.
+They reported an open question for odd `k > 5` at that time.
+
+#### How to connect the paths
+
+Let `R` be the rail cost and `C` the full cap cost. Let `m` be the tour minimum.
+Then `c·x = R + C/2`.
+
+1. Use one copy of each rail. For odd `k`, add a copy of a minimum-cost rail. The added cost `D` satisfies `kD ≤ R`.
+2. Select a subset of the edges of each cap. Its odd-degree vertices must be exactly the ends of the single-copy rails.
+   [Complementary choices](CapAlternation.lean) give the same parity. Each has at most `n = ⌊(k + 1)/2⌋` edges.
+3. Combine one choice from each cap. This gives four graphs with even degrees.
+   Contract each rail to a vertex. Use a set `S` of cap edges at zero cost. Let `τ(S)` be the minimum cost to connect these vertices.
+4. Add two copies of each edge of a minimum completion. This preserves parity.
+   [An Euler circuit and metric shortcuts](CapWalk.lean) give a tour on all cities.
+
+The [exchange inequality](BridgeExchange.lean) holds for `X ⊆ Y` and each set `Z`.
+
+```
+τ(X ∪ Z) + τ(Y) ≤ τ(X) + τ(Y ∪ Z).
+```
+
+Select a set `P` on one cap. Let `U,V` be the complementary choices on the other cap.
+Apply the inequality to `X = P`, `Y = P ∪ U` and `Z = V`.
+The set `P ∪ U ∪ V` contains a full cap. Its completion costs zero.
+Thus `τ(P ∪ U) + τ(P ∪ V) ≤ τ(P)`.
+
+Each missing cap edge can be the one edge to omit from a complete cycle.
+The average cost of these completions bounds `τ(P)` by `(n − 1)/n` times the missing cost.
+If no edge is missing, the cost is zero.
+Add the bounds for the two choices on each cap.
+Each of the four completion costs has coefficient two. Each cap edge has coefficient one before the factor `(n − 1)/n`.
+Thus the [sum of the four completion costs](BridgeAverage.lean) `F` satisfies `2nF ≤ (n − 1)C`.
+
+Each cap edge occurs in two of the four graphs before completion.
+A second construction doubles all rails and uses one full cap.
+The [two averages](CapPatterns.lean) give
+
+```
+m ≤ R + C/2 + D + F/2
+m ≤ 2R + C/2.
+```
+
+For `k = 3` the first inequality suffices.
+For `k ≥ 4`, give the first inequality weight `2k(k + 1)/((3k + 2)(k − 1))` and the second the remaining weight.
+Use `2(k + 1)F ≤ (k − 1)C` to get [the stated factor](CapCost.lean).
+The [shortcut equivalence](MetricDetours.lean) then gives the single mixture.
+It does not prescribe the proportions of the turns.
+
 ### A fixed proportion can increase the factor
 
 [The nine-city example](NineTurnData.lean) uses the fifteenth data row of the

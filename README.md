@@ -23,6 +23,11 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   On [one nine-city example](NineTurnSeparation.lean), the minimum factor is `12/11`. Fixed arm proportions increase it to `23/21`.
   A smallest violation of four thirds requires [a shortest path through two support edges](SupportGeodesics.lean) at each city.
   The general four-thirds bound remains open.
+- [Two cycles in arbitrary orders](MetricBounds.md#four-thirds-for-two-cycles-in-arbitrary-orders) admit one tour mixture for all symmetric metrics.
+  Each cycle has length `k ≥ 3` and edge weight one half.
+  The `k` disjoint paths between the cycles have unit weights and arbitrary positive lengths.
+  The factor is at most `1 + max{1/k, k/(3k + 2)}`, strictly below four thirds for `k > 3`.
+  [Examples on five and eleven paths](MetricBounds.md#other-cycles-at-the-ends-of-the-paths) give sharp factors for two specific orders.
 - [Three paths with endpoint triangles](MetricBounds.md#a-sharp-tour-mixture-on-three-paths) give an exact tour mixture for arbitrary positive path lengths.
   Equal steps on each path give a metric that attains the bound.
   The ratio tends to four thirds as all three lengths increase.

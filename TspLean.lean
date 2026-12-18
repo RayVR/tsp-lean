@@ -23,6 +23,15 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import ParityTour
+import RailCopies
+import BridgeExchange
+import BridgeAverage
+import CapAlternation
+import CapCost
+import CapPatterns
+import CapWalk
+import TwoCapBound
 import ElevenPaths
 import ElevenAverage
 import ElevenSharp

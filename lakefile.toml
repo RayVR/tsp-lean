@@ -354,5 +354,8 @@ roots = [
   "RailLaw",
   "ElevenPaths", "ElevenAverage", "ElevenSharp", "FiveRails",
   "FiveRailMix",
+  "ParityTour", "RailCopies", "BridgeExchange", "BridgeAverage",
+  "CapAlternation", "CapCost", "CapPatterns", "CapWalk",
+  "TwoCapBound",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
