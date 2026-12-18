@@ -9,6 +9,7 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
 - [Metric bounds](MetricBounds.md) gives sharp ratios for stronger subtour relaxations with the degree equations.
   One construction satisfies the Chvátal–Gomory cuts with multiplier denominators two through seven.
   Its cost is at most four thirds of the subtour cost for each symmetric metric.
+  For [integral triple weights](MetricBounds.md#all-first-round-cuts-for-integral-triple-weights), the projection belongs to the full first closure.
   [The reduction to integer triples](AllDenominators.lean) isolates the open question of a mixture of tours.
   [Sums of consecutive triples](WindowPacking.lean) admit an exact tour decomposition at each positive denominator.
 - [Fractional Hamiltonian cycles](FractionalHamiltonian.lean) exist under a vertex deletion condition on graphs with three or more vertices.

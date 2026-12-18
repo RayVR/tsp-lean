@@ -322,5 +322,7 @@ roots = [
   "UpperResidues",
   "LargeGroups", "RerootLevels", "RadiusPruning", "SharpRadii",
   "CompleteRadii", "CeilingProfile",
+  "OmittedPairs", "OppositeCost", "DoubleChoice", "AssignmentDefect",
+  "UnitClosure",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

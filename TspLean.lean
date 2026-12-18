@@ -23,6 +23,11 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import OmittedPairs
+import OppositeCost
+import DoubleChoice
+import AssignmentDefect
+import UnitClosure
 import LargeGroups
 import RerootLevels
 import RadiusPruning

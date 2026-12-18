@@ -81,6 +81,45 @@ A simple two-factor can contain more than one cycle.
 A convex decomposition of each such `y` into Hamiltonian cycles would imply the four-thirds conjecture.
 The results above do not supply that decomposition.
 
+### All first-round cuts for integral triple weights
+
+Assume each unordered weight `λ(T)` is an integer.
+For each symmetric integer cost `c`, [the rounding theorem](UnitClosure.lean) gives a point `z` with these properties.
+
+- It satisfies all subtour constraints and uses only edges with `y(a,b) > 0`.
+- Each `2z(a,b)` is an integer.
+- `c·z ≤ floor(c·y)`.
+
+Thus `y` belongs to the [first Chvátal–Gomory closure](FirstClosure.lean) for **all multiplier denominators**.
+The point `z` can change with the cost. It need not be a tour.
+The hypothesis concerns `λ`. The initial subtour point `x` can be real.
+The theorem leaves the case of fractional triple weights open.
+
+To prove the bound, use one row for each copy of a triple.
+An assignment pairs each row with one of its vertices. Each vertex occurs in one pair.
+The [price of a pair](OppositeCost.lean) is the cost of the edge opposite that vertex.
+The sum `P` of all incidence prices equals `3(c·y)`.
+
+Two assignments can agree in one row.
+[The mean of their edge tables](OmittedPairs.lean) satisfies the subtour constraints if all other rows differ.
+For each cut, use the side that excludes the common vertex.
+The internal triple bound on that side gives the cut inequality.
+
+Suppose all such means cost more than `M − 1`, for an integer `M`.
+Each assignment has [two disjoint complements](DoubleChoice.lean).
+Their total cost is an integer greater than `2(M − 1)`.
+Thus each assignment costs at most `P − 2M + 1`.
+The incidence table splits into three assignments, so `P ≤ 3(P − 2M + 1)`.
+This gives `P ≥ 3M − 1`.
+
+At equality, each assignment costs at most `M`.
+[Some incidence](AssignmentDefect.lean) occurs in no assignment of cost `M`.
+Otherwise, sum one such assignment for each incidence and subtract the full incidence table.
+The residual regular table would have total cost above the bound for its number of assignments.
+[Hall's theorem](DoubleChoice.lean) gives two assignments that agree only at this incidence.
+Both cost at most `M − 1`, a contradiction. Thus `P ≥ 3M`.
+Set `M = floor(c·y) + 1` to prove the result.
+
 ### What an integer decomposition would prove
 
 Use a positive integer `q` and [integer counts](TripleCounts.lean) `m(T) = qλ(T)`.
