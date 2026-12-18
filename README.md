@@ -2,6 +2,17 @@
 
 This project uses Lean 4.19.0 and Mathlib 4.19.0.
 
+## Main results
+
+- [Exact tours and relaxation gaps](HierarchyResults.md) gives the limit of two for the balanced directed family in Watson's question.
+  It also compares an exact algorithm with Sherali–Adams and Sum-of-Squares on the same symmetric metrics.
+- [Metric bounds](MetricBounds.md) gives sharp ratios for stronger subtour relaxations with the degree equations.
+  One construction satisfies all cuts of denominator two and three at a cost of at most four thirds of the subtour bound.
+  A proof that this construction gives a mixture of tours remains open.
+- [Equality constraints](EqualityOrbit.lean) gives the cost shifts that preserve feasible gaps and certificates that fix or exclude variables.
+- [Exact decomposition](BoundedDP.lean) gives an optimal tour under the cut hypotheses below.
+  The theorem bounds the number of table entries and trials for a binary hierarchy.
+
 ## Cut bounds with dirty vertices
 
 Lean proves `SelectedCutTours.crossing_bound` for symmetric costs. Let `D` contain the `m` dirty vertices. All other vertices are clean.
