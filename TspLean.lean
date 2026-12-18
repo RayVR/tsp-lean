@@ -23,6 +23,12 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import OneRepair
+import OrbitParity
+import ExceptSquares
+import OrbitChanges
+import SquareRepair
+import SquareTransfer
 import TwoExits
 import TwoSelections
 import SquareOrder

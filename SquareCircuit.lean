@@ -38,7 +38,7 @@ theorem square_circuit_tours [Nonempty V]
   let P := univ.filter fun i : V × Bool => i.2 = s i.1
   exact three_fixed_tours r L hcover hL a b ha (fun _ => false) (fun _ => true)
     (fun _ => false) (fun _ => true) univ T P Q P (by simp) (by simp) (by simp)
-    hP hQ h₁ h₂
+    hP hQ (connected_mono h₁ subset_union_left) (connected_mono h₂ subset_union_left)
 
 #print axioms square_circuit_tours
 

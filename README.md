@@ -39,6 +39,7 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   [Examples on five and eleven paths](MetricBounds.md#other-cycles-at-the-ends-of-the-paths) give sharp factors for two specific orders.
 - [Bipartite systems of squares](MetricBounds.md#three-tours-for-a-bipartite-system-of-squares) give three fixed tours at four thirds.
   Each vertex has two incoming arcs and two outgoing arcs. Each nonempty proper set has two or more exits.
+  The bound also holds for [two odd cycles at one square](MetricBounds.md#two-odd-cycles-at-one-square).
 - [Six fixed tours and perfect matchings](MetricBounds.md#six-tours-and-perfect-matchings) give equivalent conditions on long triangle expansions.
   Six tours with arbitrary weights suffice for all metrics if and only if six perfect matchings cover each edge two times.
   Five tours already imply a three-edge-coloring. The general cover problem remains open.

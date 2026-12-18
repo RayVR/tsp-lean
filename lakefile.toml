@@ -400,5 +400,7 @@ roots = [
   "TwoExits", "TwoSelections", "SquareOrder", "SquarePhase",
   "SquareFans", "SquareCircuit", "SquareBoundary", "SquareObjective",
   "BipartiteSquares",
+  "OneRepair", "OrbitParity", "ExceptSquares", "OrbitChanges",
+  "SquareRepair", "SquareTransfer",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

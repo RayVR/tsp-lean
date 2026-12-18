@@ -145,7 +145,7 @@ private theorem exists_minimal_join {ends : E → V × V} {X F : Finset E} {e : 
   exact Finset.inf'_le _ (by simp [C, hQF, hQ])
 
 omit [Fintype E] in
-private theorem transfer_edge {ends : E → V × V}
+theorem transfer_edge {ends : E → V × V}
     {X Y F G : Finset E} {e : E} (hXY : X ⊆ Y)
     (hF : Connected ends (X ∪ F))
     (hG : Connected ends ((insert e Y) ∪ G))

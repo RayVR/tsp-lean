@@ -4,8 +4,8 @@ import RailPoint
 /-!
 # Four edges across each cut of the rail labels
 
-If the second pairing respects the cut, the first pairing crosses twice
-at each square with different colors on its two outgoing arcs.
+If no edge of the second pairing crosses the cut, count the squares
+with distinct colors on their outgoing arcs. Each gives two edges across the cut.
 -/
 
 namespace RailBridge
@@ -21,7 +21,7 @@ variable (h2 : TwoExits (fun i => (a.symm i).1)) (hl : ∀ i, (a i).1 ≠ i.1)
 
 omit [DecidableEq V] in
 include hb h2 hl in
-private theorem two_mixed (g : V × Bool → Bool) (hg : PathSubtour.Nonconstant g)
+theorem two_mixed (g : V × Bool → Bool) (hg : PathSubtour.Nonconstant g)
     (hf : ∀ i, g i = g (b i)) :
     ∃ u v, u ≠ v ∧ g (u,false) ≠ g (u,true) ∧ g (v,false) ≠ g (v,true) := by
   let S := univ.filter fun v => ∀ j : Bool, g (v,j) = true

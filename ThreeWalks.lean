@@ -4,8 +4,8 @@ import SwitchBound
 # Three fixed tours from a partition of the second set of edges
 
 The first walk uses a full cycle. The next two use complementary
-parts of that cycle and the same parity correction. No walk uses
-two copies of an edge in the correction.
+parts of that cycle and the same parity correction. Each of these
+two walks uses one copy of each correction edge for connectivity.
 -/
 
 namespace RailBridge
@@ -21,7 +21,7 @@ private theorem fixed_choice
     (hL : ∀ i, 2 ≤ (L i).length) {A B : Equiv.Perm I}
     {p q u v : I → Bool} {U P Q F : Finset I}
     (hfit : Fits A B p q u v U P Q)
-    (hconn : Connected (capEnds A B) (capSet false P ∪ capSet true F)) :
+    (hconn : Connected (capEnds A B) (capSet false P ∪ capSet true F ∪ capSet true Q)) :
     let e := ports r L A B p q u v
     ∃ l, IsTour r l ∧ ∀ c : V → V → ℝ, (∀ i j, c i j = c j i) →
       (∀ i, c i i = 0) → (∀ i j k, c i k ≤ c i j + c j k) →
@@ -70,8 +70,8 @@ theorem three_fixed_tours
       (∑ i ∈ P, (f i + f (A i))) = ∑ i ∈ T, f i)
     (hQ : ∀ f : I → ZMod 2,
       (∑ i ∈ Q, (f i + f (B i))) = ∑ i ∈ T, f i)
-    (h₁ : Connected (capEnds A B) (capSet false P ∪ capSet true F))
-    (h₂ : Connected (capEnds A B) (capSet false Pᶜ ∪ capSet true Fᶜ)) :
+    (h₁ : Connected (capEnds A B) (capSet false P ∪ capSet true F ∪ capSet true Q))
+    (h₂ : Connected (capEnds A B) (capSet false Pᶜ ∪ capSet true Fᶜ ∪ capSet true Q)) :
     ∃ l₀ l₁ l₂, IsTour r l₀ ∧ IsTour r l₁ ∧ IsTour r l₂ ∧
       ∀ c : V → V → ℝ, (∀ i j, c i j = c j i) →
         (∀ i, c i i = 0) → (∀ i j k, c i k ≤ c i j + c j k) →
@@ -81,7 +81,7 @@ theorem three_fixed_tours
     boundary_options A B p q u v W T P Q hsw hstraight hT hP hQ
   have hconn : Connected (capEnds A B) (capSet false univ ∪ capSet true ∅) :=
     connected_mono (one_cap_connected A B false hcycleA) subset_union_left
-  obtain ⟨l₀, hl₀, hb₀⟩ := fixed_choice r L hcover hL hfit₀ hconn
+  obtain ⟨l₀, hl₀, hb₀⟩ := fixed_choice r L hcover hL hfit₀ (connected_mono hconn subset_union_left)
   obtain ⟨l₁, hl₁, hb₁⟩ := fixed_choice r L hcover hL hfit₁ h₁
   obtain ⟨l₂, hl₂, hb₂⟩ := fixed_choice r L hcover hL hfit₂ h₂
   refine ⟨l₀, l₁, l₂, hl₀, hl₁, hl₂, fun c hc h0 ht => ?_⟩

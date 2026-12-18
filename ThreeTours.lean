@@ -42,7 +42,8 @@ theorem cycle_three_tours [Nontrivial V]
   obtain ⟨Q, hq⟩ := cap_alternation_compl B hcycleB T ht
   obtain ⟨F, hf, hf'⟩ := cycle_repairs A B P hcycleA hcycleB
   exact three_fixed_tours r L hcover hL A B hcycleA p q u v W T P Q F hsw hstraight hs
-    (fun f => (hp f).1) (fun f => (hq f).1) hf hf'
+    (fun f => (hp f).1) (fun f => (hq f).1)
+    (connected_mono hf subset_union_left) (connected_mono hf' subset_union_left)
 
 /-- Two switches in one reserve cycle can put cross edges in different parts. -/
 theorem block_three_tours [Nontrivial V]
@@ -70,7 +71,7 @@ theorem block_three_tours [Nontrivial V]
     toggle_boundary A B hcycleA W T hs ht hiW hjW hij hBij
   obtain ⟨F, hf, hf'⟩ := block_repairs A B P hcycleA g hblocks hi hj hip hjp
   exact three_fixed_tours r L hcover hL A B hcycleA p q u v W T' P Q F hsw hstraight
-    hs' hp hq hf hf'
+    hs' hp hq (connected_mono hf subset_union_left) (connected_mono hf' subset_union_left)
 
 /-- Four cross edges ensure subtour feasibility for disjoint paths with distinct ends. -/
 theorem block_point_three_tours

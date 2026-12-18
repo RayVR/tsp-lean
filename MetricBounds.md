@@ -1212,8 +1212,8 @@ A switch has odd parity in the first walk and in one of the other two walks.
 Thus each rail occurs four times in total.
 
 The [fixed Euler circuits and shortcuts](CapWalk.lean) give the stated bound for all metrics.
-With more cycles, the three walks need a common boundary and disjoint repairs.
-The proof does not give those conditions in general.
+The common set `Q` can also help connect the second and third walks.
+Only the repairs with two copies must be disjoint.
 
 ### Four thirds from cuts between cycles
 
@@ -1633,6 +1633,40 @@ Each rail has four copies in total. Each square edge has two.
 The [three tours](SquareCircuit.lean) follow by Euler circuits and metric shortcuts.
 The construction also applies without bipartiteness if one Euler circuit gives even cycles in `B`.
 The proof does not give this condition in general.
+
+#### Two odd cycles at one square
+
+Fix an Euler circuit and a square `z`.
+On each cycle of `B`, count the outgoing labels at squares other than `z`.
+Assume that each count is even.
+This includes two odd cycles through `z` if all other cycles are even.
+
+The [transfer theorem](SquareTransfer.lean) gives the same three-tour bound.
+Give the red edge of `A` at `z` to the third walk.
+Keep the allocation of the double edges by color.
+
+- **Parity.** On each cycle of `B`, count the ends of the remaining red edges of `A`.
+  At each square other than `z`, the two ends lie on the cycles of the two outgoing labels, with multiplicity.
+  The [counts are even](ExceptSquares.lean).
+  Thus a [set of edges](OrbitParity.lean) `Q ⊆ B` has the required odd boundary.
+  Its complement in `B` has the same boundary.
+- **Connectivity.** The third walk gains an edge.
+  The second walk has at most two components.
+  All of `B` can [connect them](SquareRepair.lean).
+  If this fails, some cut has no edge of `B` and no remaining red edge of `A`.
+  Only `z` can then have outgoing labels on different sides, contrary to the two-square cut property.
+  Thus [one of the two choices](OneRepair.lean) of the common correction suffices.
+
+A condition on the directed graph suffices for each Euler circuit.
+Color the vertices with two colors. Exclude loops.
+The two arcs into one specified vertex must keep the color.
+All other arcs must change color.
+[Color changes](OrbitChanges.lean) on each cycle of `B` have even count.
+
+For example, double each arc of an odd directed cycle of length three or more.
+Change color at each vertex after the first. The last vertex has the same color as the first.
+
+The argument does not apply to arbitrary sets of odd cycles.
 
 ### Six tours and perfect matchings
 
