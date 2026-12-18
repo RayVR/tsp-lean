@@ -23,6 +23,9 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import PrismSharpPrice
+import PrismUnpriced
+import PrismExactPrice
 import PathExclusion
 import PathPropagation
 import PathReach

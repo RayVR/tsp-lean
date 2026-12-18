@@ -270,5 +270,6 @@ roots = [
   "WeightedPorts", "EdgePorts", "EdgeWeights",
   "PathExclusion", "PathPropagation", "PathReach", "PathCutTest",
   "GroupDefect",
+  "PrismSharpPrice", "PrismUnpriced", "PrismExactPrice",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
