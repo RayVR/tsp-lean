@@ -23,6 +23,13 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import CubicDarts
+import CubicCuts
+import CubicMatching
+import CubicTours
+import PetersenFactors
+import PetersenRotor
+import PetersenTours
 import LongRail
 import RailRoutes
 import RailPrices

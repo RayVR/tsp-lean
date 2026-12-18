@@ -378,5 +378,7 @@ roots = [
   "RailTilt", "MatchingMasses", "SubdivisionPoint", "FixedMetrics",
   "MatchedTours", "RailRigidity", "SixTours", "TriangleCoverTours",
   "MatchingLimit", "RailWalkCover", "TourSupportLimit",
+  "CubicDarts", "CubicCuts", "CubicMatching", "CubicTours",
+  "PetersenFactors", "PetersenRotor", "PetersenTours",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

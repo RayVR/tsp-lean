@@ -1179,6 +1179,12 @@ The second row gives the condition in the [Berge–Fulkerson conjecture, Conject
 The theorem relates two existence statements. It does not give a double cover for a general cubic graph.
 The four-thirds conjecture permits the choice of a single tour after the choice of metric.
 
+The [cubic graph theorem](CubicTours.lean) applies to each finite, simple, connected, bridgeless cubic graph.
+It gives a [dart](CubicDarts.lean) to each end and proves the three equivalences on the same point.
+To check the [partition condition](CubicCuts.lean), give each vertex the majority color of its three edges.
+A single minority end would give a bridge.
+The [matching theorem](CubicMatching.lean) uses perfect matchings in the cubic graph.
+
 #### From perfect matchings to tours
 
 Use two copies of each matched rail and one copy of each other rail.
@@ -1263,6 +1269,25 @@ With [fixed counts on the unit steps](RailWalkCover.lean) the shorter length `L 
 If `3k` walks use each step at most `4k` times in total, [at most k walks](LongRail.lean) can have even parity on a rail.
 The proof needs only the cuts of rail intervals and the parity at each triangle.
 This count hypothesis excludes changes of path when prices change.
+
+#### A test on the Petersen graph
+
+The [Petersen expansion](PetersenRotor.lean) has 15 rails and 10 triangles.
+Each [perfect matching](PetersenFactors.lean) uses one or five spokes.
+In a cover by `3k` matchings, let `a` be the number with five spokes.
+The total spoke count gives `3k + 4a = 5k`. Thus `k` must be even.
+Six explicit matchings give a double cover.
+
+The [tour and walk bounds](PetersenTours.lean) have these consequences.
+
+| Constraint | Sufficient length | Result |
+| --- | --- | --- |
+| Three connected spanning Eulerian walks on the support with at most four uses of each unit edge in total | `L ≥ 4` | No such walks, including at 75 cities |
+| `3k` fixed tours of equal weight for all metrics, odd `k` | `L ≥ 122k + 3` | No such tours, even with arbitrary shortcuts |
+| Fixed tours of arbitrary weights for all metrics | `L ≥ 978` | Six are necessary and sufficient |
+
+These lengths need not be minimal. The last row gives an example on 14,685 cities.
+In that example, the six tours can have equal weights.
 
 ### A fixed proportion can increase the factor
 
