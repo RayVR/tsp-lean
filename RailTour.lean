@@ -2,7 +2,7 @@ import ZigzagConnector
 import TourArcs
 
 /-!
-# Tours on three rails
+# Tours from one rail and two exterior paths
 
 Four tours use the two orientations of each zigzag connector.
 Their mean cost gives the rail bound.
@@ -44,36 +44,6 @@ private theorem pathCost_tail_append (c : V → V → ℝ) (r z : V)
           rw [pathCost]
           rw [h]
           simp only [List.getLast?_cons_cons]
-          ring
-
-private theorem line_append_singleton (c : V → V → ℝ) (L : List V) (a : V) :
-    line c (L ++ [a]) = line c L +
-      match L.getLast? with
-      | none => 0
-      | some b => c b a := by
-  induction L with
-  | nil => simp [line]
-  | cons b L ih =>
-      cases L with
-      | nil => simp [line]
-      | cons d L =>
-          simp only [List.cons_append, line]
-          change c b d + line c ((d :: L) ++ [a]) = _
-          rw [ih]
-          cases L <;> simp <;> ring
-
-private theorem line_reverse (c : V → V → ℝ)
-    (hc : ∀ a b, c a b = c b a) (L : List V) :
-    line c L.reverse = line c L := by
-  induction L with
-  | nil => simp [line]
-  | cons a L ih =>
-      cases L with
-      | nil => simp [line]
-      | cons b L =>
-          rw [List.reverse_cons, line_append_singleton, ih]
-          simp only [List.getLast?_reverse, List.head?_cons, line]
-          rw [hc b a]
           ring
 
 private theorem cycleCost_blocks (c : V → V → ℝ)
@@ -141,7 +111,7 @@ theorem rail_tour [Fintype V] [DecidableEq V]
     (c : V → V → ℝ) (hc : ∀ a b, c a b = c b a)
     (r : V) (m : ℝ)
     (hmin : ∀ l, IsTour r l → m ≤ pathCost c r l r)
-    (I J K : List V) (hJ : 2 ≤ J.length) (hK : 2 ≤ K.length)
+    (I J K : List V) (hJne : J ≠ []) (hKne : K ≠ [])
     (hn : (I ++ J ++ K).Nodup) (hcover : ∀ v : V, v ∈ I ++ J ++ K)
     (q : ℕ) (hq : q ≤ I.length) :
     m ≤ line c J + line c K +
@@ -153,8 +123,6 @@ theorem rail_tour [Fintype V] [DecidableEq V]
   let A₁ := (zig Q.reverse).reverse
   let B₀ := zig P
   let B₁ := (zig P).reverse
-  have hJne : J ≠ [] := by intro h; simp [h] at hJ
-  have hKne : K ≠ [] := by intro h; simp [h] at hK
   have hA₀ : A₀.Perm Q := (zig_perm Q.reverse).trans (List.reverse_perm Q)
   have hA₁ : A₁.Perm Q := (List.reverse_perm (zig Q.reverse)).trans hA₀
   have hB₀ : B₀.Perm P := zig_perm P
@@ -178,10 +146,7 @@ theorem rail_tour [Fintype V] [DecidableEq V]
       m ≤ cycleCost c (J ++ A ++ K.reverse ++ B) :=
     lower_cycle c r m hmin (I ++ J ++ K) _ hn hcover (full_perm A B hA hB) (by
       intro he
-      have := List.Perm.length_eq (full_perm A B hA hB)
-      rw [he] at this
-      simp at this
-      omega)
+      simp [hJne] at he)
   have h₀₀ := lower A₀ B₀ hA₀ hB₀
   have h₀₁ := lower A₀ B₁ hA₀ hB₁
   have h₁₀ := lower A₁ B₀ hA₁ hB₀
@@ -202,6 +167,124 @@ theorem rail_tour [Fintype V] [DecidableEq V]
   simp only [link]
   linarith
 
+/-- Use a different exterior for an empty prefix or suffix.
+The charges `A` and `B` include the change in path cost.
+Each exterior path can have one city. -/
+theorem splice_bound [Fintype V] [DecidableEq V]
+    (c : V → V → ℝ) (hc : ∀ a b, c a b = c b a)
+    (r : V) (m : ℝ) (hmin : ∀ l, IsTour r l → m ≤ pathCost c r l r)
+    (I J K : List V) (hI : 2 ≤ I.length) (hJ : J ≠ []) (hK : K ≠ [])
+    (hn : (I ++ J ++ K).Nodup) (hcover : ∀ v : V, v ∈ I ++ J ++ K)
+    (A B : ℝ)
+    (h₀ : m ≤ line c J + line c K + A +
+      link c (J.getLast?.getD r) (K.getLast?.getD r) I.reverse)
+    (h₁ : m ≤ line c J + line c K + link c (J.headD r) (K.headD r) I + B) :
+    ((I.length + 1 : ℕ) : ℝ) * m ≤
+      ((I.length + 1 : ℕ) : ℝ) * (line c J + line c K) +
+        (A + B +
+          (1 + ((I.length - 1 : ℕ) : ℝ) / 2) *
+            (c (J.headD r) (I.headD r) + c (I.headD r) (K.headD r) +
+              c (J.getLast?.getD r) (I.getLast?.getD r) +
+              c (I.getLast?.getD r) (K.getLast?.getD r)) +
+          ((I.length - 1 : ℕ) : ℝ) / 2 *
+            (c (J.headD r) ((I.drop 1).headD r) + c ((I.drop 1).headD r) (K.headD r) +
+              c (J.getLast?.getD r) ((I.reverse.drop 1).headD r) +
+              c ((I.reverse.drop 1).headD r) (K.getLast?.getD r)) +
+          2 * line c I + ((I.length - 1 : ℕ) : ℝ) * skip c I) := by
+  let y := J.headD r
+  let z := K.headD r
+  let w := J.getLast?.getD r
+  let t := K.getLast?.getD r
+  have hq (q : ℕ) (hq : q ∈ range (I.length + 1)) :
+      m ≤ (line c J + line c K) +
+        (link c y z (I.take q) + link c w t (I.drop q).reverse) +
+        (if q = 0 then A - c y z else 0) +
+        (if q = I.length then B - c w t else 0) := by
+    by_cases h : q = 0
+    · subst q
+      simp only [List.take_zero, List.drop_zero, link_nil, if_true,
+        if_neg (show 0 ≠ I.length by omega), w, t]
+      linarith
+    by_cases k : q = I.length
+    · subst q
+      simp only [List.take_length, List.drop_length, List.reverse_nil, link_nil, if_true,
+        if_neg h, y, z]
+      linarith
+    rw [if_neg h, if_neg k, add_zero, add_zero, ← add_assoc]
+    exact rail_tour c hc r m hmin I J K hJ hK hn hcover q (Nat.le_of_lt_succ (mem_range.mp hq))
+  have hs := sum_le_sum hq
+  rw [sum_add_distrib, sum_add_distrib, sum_add_distrib,
+    connector_sum_default c hc r y z w t I hI] at hs
+  simp only [sum_const, card_range, nsmul_eq_mul, sum_ite_eq', mem_range,
+    Nat.lt_succ_self, Nat.zero_lt_succ, if_true, y, z, w, t] at hs
+  linarith only [hs]
+
+private theorem zig_triangle (c : V → V → ℝ) (hc : ∀ a b, c a b = c b a)
+    (ht : ∀ a b d, c a d ≤ c a b + c b d) (y z a : V) (R : List V) :
+    pathCost c y (zig (a :: R)) z ≤ c y a + c a z + 2 * line c (a :: R) := by
+  induction R generalizing y z a with
+  | nil => simp [zig, line, pathCost]
+  | cons b R ih =>
+    rw [zig, pathCost, pathCost_reverse c hc, List.reverse_reverse, line]
+    have h := ih z a b
+    rw [hc b a] at h
+    have h' := ht z a b
+    rw [hc z a] at h'
+    linarith
+
+/-- A connector costs at most a return along the same edges. -/
+theorem link_triangle (c : V → V → ℝ) (hc : ∀ a b, c a b = c b a)
+    (ht : ∀ a b d, c a d ≤ c a b + c b d) (r y z : V) (I : List V) (hi : I ≠ []) :
+    link c y z I ≤ c y (I.headD r) + c (I.headD r) z + 2 * line c I := by
+  obtain ⟨a, R, rfl⟩ := List.exists_cons_of_ne_nil hi
+  rw [link, List.headD_cons, ← pathCost_reverse c hc z (zig (a :: R)) y]
+  have h := zig_triangle c hc ht z y a R
+  rw [hc z a, hc a y] at h
+  linarith [zig_triangle c hc ht y z a R]
+
+/-- Close one exterior path by a through traversal or by a return from one end. -/
+theorem one_path [Fintype V] [DecidableEq V]
+    (c : V → V → ℝ) (hc : ∀ a b, c a b = c b a)
+    (ht : ∀ a b d, c a d ≤ c a b + c b d)
+    (r : V) (m : ℝ) (hmin : ∀ l, IsTour r l → m ≤ pathCost c r l r)
+    (I J : List V) (hi : I ≠ []) (hj : J ≠ [])
+    (hn : (J ++ I).Nodup) (hall : ∀ v : V, v ∈ J ++ I) :
+    (m ≤ line c J + c (J.getLast?.getD r) (I.getLast?.getD r) +
+      c (I.headD r) (J.headD r) + line c I) ∧
+    (m ≤ line c J + c (J.getLast?.getD r) (I.headD r) +
+      c (I.headD r) (J.headD r) + 2 * line c I) ∧
+    (m ≤ line c J + c (J.getLast?.getD r) (I.getLast?.getD r) +
+      c (I.getLast?.getD r) (J.headD r) + 2 * line c I) := by
+  have low (A : List V) (hA : A.Perm I) : m ≤ cycleCost c (J ++ A) :=
+    lower_cycle c r m hmin (J ++ I) _ hn hall (hA.append_left J) (by simp [hj])
+  have back (A : List V) (hA : A.Perm I) :
+      m ≤ line c J + c (J.getLast?.getD r) (A.headD r) +
+        c (A.headD r) (J.headD r) + 2 * line c A := by
+    have h := low (zig A) ((zig_perm A).trans hA)
+    have hne : A ≠ [] := by
+      intro hnil
+      rw [hnil] at hA
+      exact hi hA.symm.eq_nil
+    obtain ⟨a, R, rfl⟩ := List.exists_cons_of_ne_nil hne
+    obtain ⟨y, W, rfl⟩ := List.exists_cons_of_ne_nil hj
+    simp only [List.cons_append, cycleCost] at h
+    have e := pathCost_tail_append c r y (y :: W) (zig (a :: R)) (by simp)
+    simp only [List.headD_cons, List.tail_cons] at e ⊢
+    rw [e] at h
+    linarith only [h, zig_triangle c hc ht ((y :: W).getLast?.getD r) y a R]
+  refine ⟨?_, back I (.refl _), ?_⟩
+  · have h := low I.reverse (List.reverse_perm I)
+    have e := cycleCost_blocks c hc r J [] I [] hj hi
+    simp only [List.append_nil, pathCost] at e
+    linarith
+  · have h := back I.reverse (List.reverse_perm I)
+    have he : I.reverse.headD r = I.getLast?.getD r := by
+      rw [← List.dropLast_append_getLast hi]
+      simp [List.headD]
+    rwa [he, line_reverse c hc] at h
+
+#print axioms one_path
+#print axioms splice_bound
 #print axioms rail_tour
 
 end

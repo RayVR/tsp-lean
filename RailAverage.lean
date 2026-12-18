@@ -48,60 +48,6 @@ def averageJump (r : V) (c : V → V → ℝ) (L : Fin 3 → List V) : ℝ :=
       c (P r L 2) ((L 0).getLast?.getD r) +
       c (P r L 2) ((L 1).getLast?.getD r)) / 2
 
-omit [Fintype V] [DecidableEq V] in
-private theorem connector_sum_default (c : V → V → ℝ)
-    (hc : ∀ a b, c a b = c b a) (r y z w t : V)
-    (L : List V) (hL : 2 ≤ L.length) :
-    (∑ q ∈ range (L.length + 1),
-      (link c y z (L.take q) + link c w t (L.drop q).reverse)) =
-      c y z + c w t +
-      (1 + (((L.length - 1 : ℕ) : ℝ) / 2)) *
-        (c y (L.headD r) + c (L.headD r) z +
-          c w (L.getLast?.getD r) + c (L.getLast?.getD r) t) +
-      ((((L.length - 1 : ℕ) : ℝ) / 2)) *
-        (c y ((L.drop 1).headD r) + c ((L.drop 1).headD r) z +
-          c w ((L.reverse.drop 1).headD r) +
-          c ((L.reverse.drop 1).headD r) t) +
-      2 * line c L + ((L.length - 1 : ℕ) : ℝ) * skip c L := by
-  obtain ⟨a₀, a₁, R, hfront⟩ : ∃ a₀ a₁ R, L = a₀ :: a₁ :: R := by
-    cases L with
-    | nil => simp at hL
-    | cons a L =>
-        cases L with
-        | nil => simp at hL
-        | cons b R => exact ⟨a, b, R, rfl⟩
-  obtain ⟨aLast, aPen, S, hback⟩ :
-      ∃ aLast aPen S, L.reverse = aLast :: aPen :: S := by
-    cases h : L.reverse with
-    | nil =>
-        have hlen := congrArg List.length h
-        simp at hlen
-        rw [hlen] at hL
-        norm_num at hL
-    | cons a Lr =>
-        cases Lr with
-        | nil =>
-            have hlen := congrArg List.length h
-            simp at hlen
-            omega
-        | cons b S => exact ⟨a, b, S, rfl⟩
-  have hsum := connector_sum c hc y z w t a₀ a₁ aPen aLast L R S L.length
-    rfl hL hfront hback
-  have ha₀ : a₀ = L.headD r := by rw [hfront]; rfl
-  have ha₁ : a₁ = (L.drop 1).headD r := by rw [hfront]; rfl
-  have hrevhead : L.reverse.headD r = L.getLast?.getD r := by
-    have hne : L ≠ [] := by intro h; simp [h] at hL
-    rw [← List.dropLast_append_getLast hne]
-    simp [List.headD]
-  have haLast : aLast = L.getLast?.getD r := by
-    rw [← hrevhead, hback]
-    rfl
-  have haPen : aPen = (L.reverse.drop 1).headD r := by
-    rw [hback]
-    rfl
-  rw [ha₀, ha₁, haLast, haPen] at hsum
-  simpa only [List.reverse_drop] using hsum
-
 private def railBound (r : V) (c : V → V → ℝ)
     (I J K : List V) : ℝ :=
   ((I.length + 1 : ℕ) : ℝ) * (line c J + line c K) +
@@ -123,33 +69,14 @@ private theorem summed_rail (c : V → V → ℝ)
     (hn : (I ++ J ++ K).Nodup) (hcover : ∀ v : V, v ∈ I ++ J ++ K) :
     ((I.length + 1 : ℕ) : ℝ) * m ≤
       railBound r c I J K := by
-  have hq (q : ℕ) (hq : q ∈ range (I.length + 1)) :
-      m ≤ line c J + line c K +
-        link c (J.headD r) (K.headD r) (I.take q) +
-        link c (J.getLast?.getD r) (K.getLast?.getD r) (I.drop q).reverse :=
-    rail_tour c hc r m hmin I J K hJ hK hn hcover q (by
-      have := mem_range.mp hq
-      omega)
-  have hsum := sum_le_sum fun q hq' ↦ hq q hq'
-  simp only [sum_const, card_range, nsmul_eq_mul] at hsum
-  rw [sum_add_distrib, sum_add_distrib] at hsum
-  have hconn := connector_sum_default c hc r (J.headD r) (K.headD r)
-    (J.getLast?.getD r) (K.getLast?.getD r) I hI
-  calc
-    ((I.length + 1 : ℕ) : ℝ) * m ≤
-        ∑ q ∈ range (I.length + 1),
-          ((line c J + line c K) +
-            (link c (J.headD r) (K.headD r) (I.take q) +
-              link c (J.getLast?.getD r) (K.getLast?.getD r) (I.drop q).reverse)) := by
-      simpa only [sum_add_distrib, sum_const, card_range, nsmul_eq_mul,
-        add_assoc] using hsum
-    _ = ((I.length + 1 : ℕ) : ℝ) * (line c J + line c K) +
-        ∑ q ∈ range (I.length + 1),
-          (link c (J.headD r) (K.headD r) (I.take q) +
-            link c (J.getLast?.getD r) (K.getLast?.getD r) (I.drop q).reverse) := by
-      simp only [sum_add_distrib, sum_const, card_range, nsmul_eq_mul]
-      ring
-    _ = _ := by rw [hconn]; rfl
+  have hj : J ≠ [] := by intro h; simp [h] at hJ
+  have hk : K ≠ [] := by intro h; simp [h] at hK
+  have lower := rail_tour c hc r m hmin I J K hj hk hn hcover
+  apply splice_bound c hc r m hmin I J K hI hj hk hn hcover
+    (c (J.headD r) (K.headD r)) (c (J.getLast?.getD r) (K.getLast?.getD r))
+  · simpa only [List.take_zero, List.drop_zero, link_nil] using lower 0 (Nat.zero_le _)
+  · simpa only [List.take_length, List.drop_length, List.reverse_nil, link_nil] using
+      lower I.length (le_refl _)
 
 /-- The three cyclic rail bounds give the convex combination of the base and
 jump costs. The jump coefficient is the reciprocal of `pathBase (p L)`. -/
@@ -262,7 +189,6 @@ theorem rail_average (c : V → V → ℝ) (hc : ∀ a b, c a b = c b a)
       simp only [hc]
       ring
 
-#print axioms connector_sum_default
 #print axioms rail_average
 
 end

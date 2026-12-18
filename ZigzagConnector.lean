@@ -77,7 +77,7 @@ private theorem line_append_singleton (c : V → V → ℝ) (L : List V) (a : V)
           rw [ih]
           cases L <;> simp <;> ring
 
-private theorem line_reverse (c : V → V → ℝ) (hc : ∀ a b, c a b = c b a)
+theorem line_reverse (c : V → V → ℝ) (hc : ∀ a b, c a b = c b a)
     (L : List V) : line c L.reverse = line c L := by
   induction L with
   | nil => simp [line]
@@ -123,7 +123,7 @@ private theorem line_zig (c : V → V → ℝ) (hc : ∀ a b, c a b = c b a) :
               simp only [skip, lastPair]
               ring
 
-private theorem link_nil (c : V → V → ℝ) (y z : V) :
+theorem link_nil (c : V → V → ℝ) (y z : V) :
     link c y z [] = c y z := by simp [link, zig, pathCost]
 
 private theorem link_singleton (c : V → V → ℝ) (y z a : V) :
@@ -394,6 +394,45 @@ theorem connector_sum (c : V → V → ℝ) (hc : ∀ a b, c a b = c b a)
   push_cast at hweighted
   linear_combination hweighted
 
+/-- Sum the mean costs for all split positions. -/
+theorem connector_sum_default (c : V → V → ℝ)
+    (hc : ∀ a b, c a b = c b a) (r y z w t : V)
+    (L : List V) (hL : 2 ≤ L.length) :
+    (∑ q ∈ range (L.length + 1),
+      (link c y z (L.take q) + link c w t (L.drop q).reverse)) =
+      c y z + c w t +
+      (1 + (((L.length - 1 : ℕ) : ℝ) / 2)) *
+        (c y (L.headD r) + c (L.headD r) z +
+          c w (L.getLast?.getD r) + c (L.getLast?.getD r) t) +
+      ((((L.length - 1 : ℕ) : ℝ) / 2)) *
+        (c y ((L.drop 1).headD r) + c ((L.drop 1).headD r) z +
+          c w ((L.reverse.drop 1).headD r) +
+          c ((L.reverse.drop 1).headD r) t) +
+      2 * line c L + ((L.length - 1 : ℕ) : ℝ) * skip c L := by
+  have ends (A : List V) (hA : 2 ≤ A.length) : ∃ a b R, A = a :: b :: R := by
+    match A with
+    | [] | [_] => simp at hA
+    | a :: b :: R => exact ⟨a, b, R, rfl⟩
+  obtain ⟨a₀, a₁, R, hfront⟩ := ends L hL
+  obtain ⟨aLast, aPen, S, hback⟩ := ends L.reverse (by simpa using hL)
+  have hsum := connector_sum c hc y z w t a₀ a₁ aPen aLast L R S L.length
+    rfl hL hfront hback
+  have ha₀ : a₀ = L.headD r := by rw [hfront]; rfl
+  have ha₁ : a₁ = (L.drop 1).headD r := by rw [hfront]; rfl
+  have hrevhead : L.reverse.headD r = L.getLast?.getD r := by
+    have hne : L ≠ [] := by intro h; simp [h] at hL
+    rw [← List.dropLast_append_getLast hne]
+    simp [List.headD]
+  have haLast : aLast = L.getLast?.getD r := by
+    rw [← hrevhead, hback]
+    rfl
+  have haPen : aPen = (L.reverse.drop 1).headD r := by
+    rw [hback]
+    rfl
+  rw [ha₀, ha₁, haLast, haPen] at hsum
+  simpa only [List.reverse_drop] using hsum
+
+#print axioms connector_sum_default
 #print axioms zig_perm
 #print axioms connector_sum
 

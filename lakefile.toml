@@ -351,5 +351,6 @@ roots = [
   "LadderEight", "LadderChoice", "LadderSuccess", "ZigzagConnector",
   "ForcedPairing", "RailPoint", "RailLower", "RailTour",
   "RailAverage", "RailJump", "RailHull", "RailSharp",
+  "RailLaw",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

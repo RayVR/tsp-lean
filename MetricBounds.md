@@ -525,6 +525,53 @@ The [sharpness theorem](RailSharp.lean) gives an LP optimum of `B` and a tour op
 Thus the factor `1 + s` is exact for these rail lengths, even with free turns.
 The limit is four thirds when all three lengths go to infinity.
 
+### A unit chain in an arbitrary exterior
+
+A chain has `ℓ ≥ 1` edges of weight one and `ℓ + 1` cities.
+A through traversal has probability `t`.
+A split after the first `q` cities has probability `μ(q)`.
+Write `a = μ(0)` and `b = μ(ℓ + 1)`. These are the probabilities of an empty prefix and an empty suffix.
+
+Before shortcuts, each return uses two copies of each edge in its part.
+Only the split at `q = i + 1` omits edge `i`, with indices from zero.
+The mean number of uses is `2 − t − 2μ(i+1)`.
+For fixed nonnegative `t, a, b`, the [necessary and sufficient conditions](RailLaw.lean) for means at most `1 + s` are
+
+```text
+t + a + b ≤ 1
+ℓ(1 − s − t) ≤ 2(1 − t − a − b).
+```
+
+Give each interior split mass `(1 − t − a − b)/ℓ`.
+At four thirds, `t ≥ 2/3` suffices for each length.
+If the same through probability must work for arbitrarily long chains, this lower bound is necessary.
+
+The [exterior test](RailLaw.lean) uses a symmetric metric and compatible paths.
+A through traversal or a return from one end needs one path on the exterior cities.
+An interior split needs two disjoint paths that cover those cities.
+An exterior cost includes the contacts with the chain.
+
+Take lower bounds on the exterior costs in this order. Use the through traversal, the empty prefix, the empty suffix and the interior split.
+Give them weights `t, a, b, 1 − t − a − b` in that order.
+Let `Z` be the full cost and `C` the sum of chain edge costs.
+If each weighted sum is at most `(1 + s)(Z − C)`, the tour minimum is at most `(1 + s)Z`.
+The [construction](RailTour.lean) closes the paths by zigzags. The two empty parts can use different exterior paths.
+
+For the specified weights after shortcuts, count the contribution of each chain position independently.
+An adjacent pair survives on a through traversal and on splits `i, i + 2`.
+Only splits `i, i + 1` omit the link across center `i`.
+At the ends this link goes to an exterior city.
+To give each adjacent pair weight `1 − s` and each center total link weight `s`, the only possible masses are
+
+```text
+μ(q) = s/ℓ   for every q
+t = 1 − (ℓ + 2)s/ℓ.
+```
+
+This uniqueness applies to the contributions by position in the zigzag rule.
+Other tour mixtures can have the same edge totals.
+The local tests leave the existence of compatible paths open.
+
 ### A fixed proportion can increase the factor
 
 [The nine-city example](NineTurnData.lean) uses the fifteenth data row of the
