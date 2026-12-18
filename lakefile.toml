@@ -246,5 +246,9 @@ roots = [
   "FactorCut", "FactorBlossom", "FactorBlossomCut", "FactorPoint",
   "FactorMixture", "HalfFactors", "TripleFactors", "FactorPrice",
   "FactorOptimum",
+  "TriangleMeasure", "TriangleBudget", "TriangleLeg", "LeafSpacing",
+  "TerminalCharge", "ChargedTips", "SiblingTips", "AdjacentCuts",
+  "OppositeTips", "FiveCuts", "PairedTips", "TerminalSplits",
+  "TerminalResidues", "ResidualGeometry",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

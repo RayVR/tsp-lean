@@ -1,62 +1,89 @@
+import TerminalResidues
+import ResidualGeometry
 import ReducedObstruction
 
 /-!
 # Cuts with denominator three
 
-A violation on a symmetric triple projection has a witness on at most 35 vertices.
-The witness has from three to five internal edges, with repetitions.
-Their total length and the sum of the leaf lengths add to one modulo three.
+Each violating tree must have branches. The three ends supply the price bound
+for all possible positions of the other two cuts.
 -/
 
 namespace HalfCuts
-open Finset FractionalCuts
+open Finset FractionalCuts CutObjectives
 noncomputable section
 
-theorem thirds_obstruction {V : Type} [Fintype V] [DecidableEq V]
-    {U : V → V → V → ℝ} (hu : TripleWeights U) (hn : 3 ≤ Fintype.card V)
-    (hf : ¬ Denominator 3 (used U)) :
-    ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W)
-      (T : W → W → W → ℝ) (r : W) (L : Multiset (Finset W)) (q : W → ℕ),
-      3 ≤ Fintype.card W ∧ Fintype.card W ≤ 35 ∧ TripleWeights T ∧
-      (∀ S ∈ L, large S ∧ r ∉ S) ∧
-      (∀ A ∈ L, ∀ B ∈ L, Disjoint A B ∨ A ⊆ B ∨ B ⊆ A) ∧
-      (∀ a b, Even (lengthSum L a b + q a + q b)) ∧
-      (∀ S, L.count S ≤ 2) ∧ (∀ a, q a ≤ 5) ∧
-      3 ≤ L.toFinset.card ∧ L.card ≤ 5 ∧ (L.card + ∑ v, q v) % 3 = 1 ∧
-      (∀ a b, lengthSum L a b < L.card) ∧
-      (univ.filter fun a => ¬ 3 ∣ q a).card ≤ 7 ∧
-      (∀ D : Finset W, Even (Fintype.card W + D.card) →
-        (∀ S ∈ L, Odd (S.card + (D ∩ S).card)) →
-        3 ≤ (D.filter fun a => ¬ 3 ∣ q a).card) ∧
-      objective (fun a b => (armPrice 3 q (lengthSum L) a b : ℝ)) (used T) <
-        (((L.card + ∑ v, q v) ⌈/⌉ 3 : ℕ) : ℝ) := by
-  obtain ⟨W,fw,dw,T,r,L,q,g,hw,hsize,ht,hm,hc,he,hl,hq,⟨hg,hg',hn'⟩,
-    ⟨hthree,hshort⟩,hdiam,hres,hcopies,hfail⟩ := reduced_obstruction hu hn (by decide) hf
-  have htotal : (univ.filter fun a => ¬ 3 ∣ q a).card = ∑ a, residue 3 (q a) := by
-    rw [card_filter]
-    refine sum_congr rfl fun a _ => ?_
-    unfold residue
-    split <;> omega
-  refine ⟨W,fw,dw,T,r,L,q,hw,by omega,ht,hm,hc,he,fun S => by have := hl S; omega,
-    fun a => by have := hq a; omega,hthree,by omega,by omega,?_,by omega,?_,hfail⟩
-  · intro a b
-    have := hdiam a b
-    omega
-  intro D hD ho
-  by_contra! hsmall
-  let B := D.filter fun v => 3 ∣ q v
-  have hB : B.card + (D.filter fun a => ¬ 3 ∣ q a).card = D.card := by
-    unfold B
-    rw [← card_union_of_disjoint (disjoint_filter_filter_neg ..), filter_union_filter_neg_eq]
-  have hzero : (∑ a ∈ B, residue 3 (q a)) = 0 := by
-    apply sum_eq_zero
-    intro a ha
-    have h := (mem_filter.mp ha).2
-    unfold residue
-    omega
-  have h := hcopies D hD ho B (filter_subset _ _) (by omega)
-  omega
+variable {V : Type} [Fintype V] [DecidableEq V] {U : V → V → V → ℝ}
 
-#print axioms thirds_obstruction
+variable {q : V → ℕ} {D : V → V → ℕ} {A B C : Finset V} {P : Multiset (Finset V)}
+
+theorem three_ends (hu : TripleWeights U)
+    (hs : ∀ i j, D i j = D j i) (he : ∀ i j, Even (D i j + q i + q j))
+    (ha : large A) (hb : large B) (hc : large C)
+    (hab : Disjoint A B) (hac : Disjoint A C) (hbc : Disjoint B C)
+    (hp : ∀ S ∈ P, large S)
+    (ht : ∀ S ∈ P, (A ⊆ S ∨ Disjoint A S) ∧
+      (B ⊆ S ∨ Disjoint B S) ∧ (C ⊆ S ∨ Disjoint C S))
+    (hd : ∀ a b, D a b = across A a b + across B a b + across C a b + lengthSum P a b)
+    (hl : ∀ S ∈ P, ∀ T ∈ P, Disjoint S T ∨ S ⊆ T ∨ T ⊆ S) (hm : P.card ≤ 2) :
+    3 ≤ weigh U (triError 3 q D) + spare U A + spare U B + spare U C +
+      totalSpare U P + (P.card : ℝ) := by
+  by_contra! hf
+  have hd' (i j : V) : D i j =
+      across A i j + across C i j + across B i j + lengthSum P i j := by rw [hd]; omega
+  have hd'' (i j : V) : D i j =
+      across B i j + across C i j + across A i j + lengthSum P i j := by rw [hd]; omega
+  have hdC (i j : V) : D i j =
+      across C i j + across A i j + across B i j + lengthSum P i j := by rw [hd]; omega
+  have hna := terminal_neutral hu hs he ha hb hc hab hac hbc hp ht hd hf
+  have hnb := terminal_neutral hu hs he hb hc ha hbc hab.symm hac.symm hp
+    (fun S h => ⟨(ht S h).2.1,(ht S h).2.2,(ht S h).1⟩) hd'' (by linarith)
+  have hnc := terminal_neutral hu hs he hc ha hb hac.symm hbc.symm hab hp
+    (fun S h => ⟨(ht S h).2.2,(ht S h).1,(ht S h).2.1⟩) hdC (by linarith)
+  rcases residual_geometry A B C P ha hb hc hp ht hl hm with h|h|h|h|h|h
+  · exact (not_le.mpr hf) (paired_bound hu hs he ha hb hc hab hac hbc hna hnb hp h hd)
+  · linarith only [hf,paired_bound hu hs he ha hc hb hac hab hbc.symm hna hnc hp h hd']
+  · linarith only [hf,paired_bound hu hs he hb hc ha hbc hab.symm hac.symm hnb hnc hp h hd'']
+  · exact (not_le.mpr hf) (separate_bound hu hs he ha hb hc hna hnb hd h)
+  · linarith only [hf,separate_bound hu hs he ha hc hb hna hnc hd' h]
+  · linarith only [hf,separate_bound hu hs he hb hc ha hnb hnc hd'' h]
+
+/-- A tree with branches uses six or more units of internal length, cut slacks and price error. -/
+theorem tree_six (hu : TripleWeights U) (r : V) (L : Multiset (Finset V)) (q : V → ℕ)
+    (hm : ∀ S ∈ L, large S ∧ r ∉ S)
+    (hl : ∀ S ∈ L, ∀ T ∈ L, Disjoint S T ∨ S ⊆ T ∨ T ⊆ S)
+    (he : ∀ i j, Even (lengthSum L i j + q i + q j))
+    (hd : ∀ a b, lengthSum L a b < L.card) (hc : 3 ≤ L.card) :
+    6 ≤ weigh U (triError 3 q (lengthSum L)) + totalSpare U L + (L.card : ℝ) := by
+  by_cases h : 6 ≤ L.card
+  · have hn : (6:ℝ) ≤ L.card := by exact_mod_cast h
+    linarith [error_nonneg hu 3 q (lengthSum L),totalSpare_nonneg hu L (fun S hS => (hm S hS).1)]
+  obtain ⟨A,B,C,P,ha,hb,hc',hab,hac,hbc,hp,ht,hP,hsize,heq⟩ :=
+    terminal_splits r L hm hl hd hc
+  have hv := three_ends hu (length_symm L) he ha hb hc' hab hac hbc hp ht heq hP (by omega)
+  have hs : totalSpare U L = totalSpare U (A ::ₘ B ::ₘ C ::ₘ P) := by
+    refine totalSpare_eq hu (by simp; omega) ?_
+    intro a b
+    rw [heq]
+    simp [lengthSum,add_assoc]
+  rw [hs,hsize,Nat.cast_add,Nat.cast_ofNat]
+  simp only [totalSpare,Multiset.map_cons,Multiset.sum_cons] at hv ⊢
+  linarith
+
+/-- Each symmetric triple projection satisfies all cuts with denominator three. -/
+theorem thirds (hu : TripleWeights U) (hn : 3 ≤ Fintype.card V) :
+    Denominator 3 (used U) := by
+  by_contra hf
+  obtain ⟨W,fw,dw,T,r,L,q,g,_,_,ht,hm,hc,he,_,_,⟨hg,hg',hn'⟩,
+    ⟨hthree,_⟩,hdiam,_,_,hfail⟩ := reduced_obstruction hu hn (by decide) hf
+  have hcard : 3 ≤ L.card := hthree.trans L.toFinset_card_le
+  have hl (a b : W) : lengthSum L a b < L.card := by have := hdiam a b; omega
+  have hb := triangle_budget ht (by decide : 0 < 3) q L he hfail
+  rw [← hn', Nat.add_sub_cancel_left, show g = 2 by omega] at hb
+  norm_num at hb
+  exact (not_lt.mpr (tree_six ht r L q hm hc he hl hcard)) hb
+
+#print axioms tree_six
+#print axioms thirds
 end
 end HalfCuts
