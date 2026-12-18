@@ -572,6 +572,55 @@ This uniqueness applies to the contributions by position in the zigzag rule.
 Other tour mixtures can have the same edge totals.
 The local tests leave the existence of compatible paths open.
 
+### Gluing across two or four cut crossings
+
+Use a fixed list of two or four cut edges. Count each occurrence as a different contact.
+The same vertex can occur at different contacts.
+On each shore, a state gives the internal edge copies.
+The [local conditions](JoinCuts.lean) are these.
+
+- Each vertex has even degree when the count includes the contacts.
+- Each component meets a contact.
+
+A component has an even number of contacts.
+Two contacts thus give a connected shore.
+With four contacts, a disconnected shore has two components with two contacts each.
+The two pairs give a partition of the contact list.
+A connected shore has no partition.
+
+Two states give a connected spanning Eulerian multigraph if and only if they have no common partition.
+For example, `12|34` on the two shores leaves two components.
+The combination of `12|34` and `13|24` connects all four contacts.
+
+Give each shore a probability distribution on its states.
+For each partition `P`, let `p(P)` and `q(P)` be its probabilities on the left and right shores.
+These three tests are necessary and sufficient for a [joint distribution](JoinTours.lean) on connected walks with the specified marginals.
+
+```
+p(12|34) + q(12|34) ≤ 1
+p(13|24) + q(13|24) ≤ 1
+p(14|23) + q(14|23) ≤ 1
+```
+
+The [mass proof](JoinMass.lean) uses a finite linear alternative.
+Give each state a price. The two prices must have a nonnegative sum for each compatible pair.
+
+If the two minimum prices have a negative sum, the two states have the same partition.
+Each state without this partition can occur with the opposite minimum.
+Thus the negative of the opposite minimum is a lower bound on its price.
+The test for this partition then gives a nonnegative sum of the mean prices.
+
+For two lists of the same positive size `N`, replace probabilities by counts and the right side by `N`.
+[Hall's theorem](JoinPacking.lean) gives a bijection between the lists. The number of copies stays the same.
+A set of left states with a missing neighbor on the right must have a common partition.
+The missing neighbors must have that partition. The count test gives Hall's inequality.
+
+The shortcuts give Hamiltonian tours independent of the metric.
+Their mean cost is at most the sum of the two internal mean costs and the cost of the cut edges.
+
+Apply the test independently for each list of cut edges.
+The choice of lists with equal probabilities on the two shores remains open in general.
+
 ### Other cycles at the ends of the paths
 
 The [subtour construction](RailPoint.lean) permits two cyclic orders on the same set of rails.

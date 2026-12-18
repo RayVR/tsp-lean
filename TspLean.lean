@@ -23,6 +23,10 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import JoinMass
+import JoinCuts
+import JoinTours
+import JoinPacking
 import CubicDarts
 import CubicCuts
 import CubicMatching

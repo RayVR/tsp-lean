@@ -380,5 +380,6 @@ roots = [
   "MatchingLimit", "RailWalkCover", "TourSupportLimit",
   "CubicDarts", "CubicCuts", "CubicMatching", "CubicTours",
   "PetersenFactors", "PetersenRotor", "PetersenTours",
+  "JoinMass", "JoinCuts", "JoinTours", "JoinPacking",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
