@@ -1,4 +1,5 @@
 import GapRatio
+import ShortBranches
 
 /-!
 # Necessary conditions on all internal cuts
@@ -26,11 +27,12 @@ theorem reduced_obstruction (hu : TripleWeights U) (hn : 3 ≤ Fintype.card V)
       (∀ S, L.count S < k) ∧ (∀ a, q a < 2*k) ∧
       (4 ≤ g ∧ g < k ∧ L.card + (∑ v, q v) + g =
         k * ((L.card + ∑ v, q v) ⌈/⌉ k)) ∧
-      ((3 * k < 4 * g ∧ 18*k < 5*L.card + 9*g ∧
+      ((3 * k + 3 ≤ 4 * g ∧ 18*k < 5*L.card + 9*g ∧
         (Denominator (k-1) (used T) → 3*k ≤ L.card + g)) ∧ 2 * k ≤ L.card + g) ∧
       (Even k → L.card + (∑ v, q v % 2) < 3 * g) ∧
       5 * k < L.card + ∑ v, q v % k ∧
-      (3 ≤ L.toFinset.card ∧ L.card < 3 * g) ∧
+      (3 ≤ L.toFinset.card ∧ L.card + 2 ≤ 3 * g ∧
+        (L.card + 2 = 3*g → 3*k + 5 ≤ 4*g)) ∧
       (∀ a b, lengthSum L a b + k ≤ L.card + g) ∧
       (∑ a, residue k (q a)) < 4 * g ∧
       (∀ (J : Type) [Fintype J], 2 ≤ Fintype.card J → ∀ A : J → Finset W,
@@ -71,7 +73,7 @@ theorem reduced_obstruction (hu : TripleWeights U) (hn : 3 ≤ Fintype.card V)
     (fun S hs => hm S (Multiset.mem_of_le hsub hs)) hcL heL hbad
   have hN : N ≤ k * (N ⌈/⌉ k) := (ceilDiv_le_iff_le_mul hp).mp le_rfl
   obtain ⟨hmin,_,htwo,hshort,hgap⟩ := strict_gap ht hw hp r L q hL hcL heL hbad
-  obtain ⟨_,hprice,hratio,hdesc⟩ := split_gap_ratio ht hw hp r L q hL hcL heL hbad
+  obtain ⟨_,hprice,_,hdesc⟩ := split_gap_ratio ht hw hp r L q hL hcL heL hbad
   have hsplit : 18*k < 5*L.card + 9*g := by
     have hnonneg := totalSpare_nonneg ht L (fun S hS => (hL S hS).1)
     change _ < 5*(L.card:ℝ) + 9*(g:ℝ) at hprice
@@ -103,14 +105,26 @@ theorem reduced_obstruction (hu : TripleWeights U) (hn : 3 ≤ Fintype.card V)
     have hev := Nat.even_iff.mp (he a b)
     rw [show lengthSum M a b = 2 * halfDist M a b by unfold halfDist; omega]
     exact Nat.mul_dvd_mul_left _ hk'
-  refine ⟨W,fw,dw,T,r,L,q,g,hw,hsize,ht,hL,hcL,heL,?_,fun a => hmul _,
-    ⟨hmin,hgap,Nat.add_sub_of_le hN⟩,⟨⟨hratio,hsplit,hdesc⟩,htwo⟩,heven,hrem,⟨hthree,hshort⟩,hdiam,?_,hsupport,hcopies,hbad⟩
-  · intro S
+  have hcounts (S) : L.count S < k := by
     unfold L
     rw [Multiset.count_filter]
     split
     · exact hml _ (by assumption)
     exact hp
+  have hbound := strict_split_bound ht hk r L q hL hcL hcounts heL g hgap
+    (Nat.add_sub_of_le hN) hrem hshort hbad
+  have hlast (htop : L.card + 2 = 3*g) : 3*k + 5 ≤ 4*g := by
+    obtain ⟨_,hr,_,_,hx,hr',_⟩ := top_split_ceiling ht hk r L q hL hcL heL g hgap
+      (Nat.add_sub_of_le hN) hrem (by omega) hshort hbad
+    omega
+  have hstrong : 3*k + 3 ≤ 4*g := by
+    by_cases ht : L.card + 2 = 3*g
+    · have := hlast ht
+      omega
+    omega
+  refine ⟨W,fw,dw,T,r,L,q,g,hw,hsize,ht,hL,hcL,heL,hcounts,fun a => hmul _,
+    ⟨hmin,hgap,Nat.add_sub_of_le hN⟩,⟨⟨hstrong,hsplit,hdesc⟩,htwo⟩,heven,hrem,
+    ⟨hthree,hbound,hlast⟩,hdiam,?_,hsupport,hcopies,hbad⟩
   rw [hcount] at hres
   exact hres
 

@@ -317,5 +317,8 @@ roots = [
   "SubtourGroups", "CeilingRadii", "Sevenths",
   "ListPrice", "MatchedTour", "PriceBalance", "PricePairs",
   "ShortOrders", "ShortStar",
+  "ActiveTips", "NeutralStep", "NeutralTerminals", "NextCell",
+  "ShortBranches", "ShortDirection", "SmallCeiling", "TipDirections",
+  "UpperResidues",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
