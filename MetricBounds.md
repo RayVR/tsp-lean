@@ -265,6 +265,60 @@ For this choice, `U = (t − 1)x` and `μ = (2 − t)x + (t − 1) joined(P)`.
 At `t = 4/3`, this is the triple projection `y`.
 The equivalence permits other values of `U`. If the specified projection fails, another array can still give the metric bound.
 
+### Support edges as arms
+
+Set the conditions `x(v,a) > 0` and `x(v,b) > 0` for each positive turn `T(v,a,b)`.
+[The equivalent cost test](MetricDetours.lean) then uses all symmetric signed costs subject only to
+
+```text
+c(a,b) ≤ c(v,a) + c(v,b)   if a ≠ b and x(v,a) > 0 and x(v,b) > 0.
+```
+
+The ends must be distinct. There is no nonnegativity constraint.
+In the finite alternative, keep only the rows for two support edges at the center.
+In the other direction, each positive term of the array multiplies a nonnegative triangle slack.
+
+If two cities have a common support neighbor, the cost bound applies even when the edge has zero input weight.
+[The tour mixture](SupportTours.lean) uses only support edges and pairs of cities with such a neighbor.
+
+### A fixed proportion can increase the factor
+
+[The nine-city example](NineTurnData.lean) uses the fifteenth data row of the
+[Bonn tables of Cook, Hougardy and Petrich](https://bonndata.uni-bonn.de/dataset.xhtml?persistentId=doi:10.60507/FK2/JK95PC), version 3.
+The city labels here start at zero.
+Lean checks [subtour feasibility and the metric](NineTurnFeasible.lean) directly from the tables.
+
+| Condition on the array | [Minimum factor](NineTurnSeparation.lean) |
+| --- | ---: |
+| Shortcut equations only | 12/11 |
+| Two arms in the support | 12/11 |
+| `U = (t − 1)x` | 23/21 |
+| `T = (t − 1)P` with a balanced pairing | 23/21 |
+
+The metric gives `c·x = 44/3`. [Each tour costs 16 or more](NineTourMinimum.lean).
+Let `r` count crossings of `{0,1,2,3}`. Let `m` count tour edges in the matching `{05,14,27,38}`.
+Let `b` count tour edges in `{01,13,45,48,57,78}`.
+The tour cost is `18 + r − 2m + 2b`.
+
+Since `r` is even and `m ≤ min(4,r)`, a cost below 16 implies `r = m = 4` and `b = 0`.
+The degree equations then permit connections between `{0,3,5,8}` and `{1,2,4,7}` only through city 6.
+The two subtour inequalities imply a minimum degree of four there.
+
+Each turn at city 7 with an arm to city 0 saves two or more units for each unit of weight.
+[An arm price](TurnArmPrice.lean) gives the inequality
+
+```text
+16 + 2 U(7,0) ≤ (44/3)t.
+```
+
+Thus each optimal array has `U(7,0) = 0`, although `x(7,0) = 1/3`.
+The fixed proportion gives `U(7,0) = (t − 1)/3`, which implies `t ≥ 23/21`.
+
+[Two explicit mixtures](NineTurnMixtures.lean) give the lower bounds.
+The first uses eleven tours with multiplicity and one pair of neighbors at each center.
+The second uses 63 tours with multiplicity and satisfies all the subset bounds.
+The difference is `1/231`. The two factors are below four thirds.
+
 ### The structure at a maximum ratio
 
 [Cook, Hougardy and Petrich, Section 2](https://arxiv.org/pdf/2603.12995#page=4) normalize the minimum tour cost to one in their gap program.

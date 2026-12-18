@@ -26,6 +26,13 @@ private def detourRow (t : V × V × V) : V × V → ℝ :=
 private def undirectedCost (d : V × V → ℝ) (i j : V) : ℝ :=
   if i = j then 0 else d (i, j) + d (j, i)
 
+omit [Fintype V] in
+private theorem undirected_symm (d : V × V → ℝ) (i j : V) :
+    undirectedCost d i j = undirectedCost d j i := by
+  by_cases h : i = j
+  · rw [h]
+  simp only [undirectedCost, if_neg h, if_neg (Ne.symm h), add_comm]
+
 private theorem metric_of_detour_rows (hn : 3 ≤ Fintype.card V) (d : V × V → ℝ)
     (hd : ∀ t, 0 ≤ detourRow t ⬝ᵥ d) :
     (∀ i, undirectedCost d i i = 0) ∧
@@ -38,10 +45,6 @@ private theorem metric_of_detour_rows (hn : 3 ≤ Fintype.card V) (d : V × V �
       single_dotProduct, one_mul] at h
     linarith
   have diag (i : V) : undirectedCost d i i = 0 := by simp [undirectedCost]
-  have sym (i j : V) : undirectedCost d i j = undirectedCost d j i := by
-    by_cases h : i = j
-    · rw [h]
-    simp only [undirectedCost, if_neg h, if_neg (Ne.symm h), add_comm]
   have nn (i j : V) : 0 ≤ undirectedCost d i j := by
     by_cases h : i = j
     · rw [h, diag]
@@ -50,7 +53,7 @@ private theorem metric_of_detour_rows (hn : 3 ≤ Fintype.card V) (d : V × V �
     simp only [mem_compl, mem_insert, mem_singleton, not_or] at hk
     rw [undirectedCost, if_neg h]
     linarith only [tri k i j hk.2, tri k j i hk.1]
-  refine ⟨diag, sym, nn, ?_⟩
+  refine ⟨diag, undirected_symm d, nn, ?_⟩
   intro i j k
   by_cases hik : i = k
   · rw [hik, diag]
@@ -91,29 +94,35 @@ private theorem detour_entry (a : V × V × V → ℝ) (i j : V) :
   simp only [Fintype.sum_prod_type, term, sum_sub_distrib, sum_add_distrib,
     ite_and, sum_ite_irrel, sum_const_zero, Fintype.sum_ite_eq]
 
-/-- The same distribution of tours and array of turns work for all metrics. -/
-private theorem metric_detours (hn : 3 ≤ Fintype.card V) (r : V)
-    {x : V → V → ℝ} (hx : SubtourFeasible x) (ρ : ℝ)
-    (h : ∀ c : V → V → ℝ, (∀ i, c i i = 0) → (∀ i j, c i j = c j i) →
-      (∀ i j, 0 ≤ c i j) → (∀ i j k, c i k ≤ c i j + c j k) →
-        ∃ z ∈ points r, objective c z ≤ ρ * objective c x) :
+/-- Use a row only if the two arms satisfy the condition. -/
+private theorem detours_on (r : V) {x : V → V → ℝ} (hx : SubtourFeasible x)
+    (ρ : ℝ) (P : V → V → Prop)
+    (h : ∀ d : V × V → ℝ,
+      (∀ t : V × V × V, P t.1 t.2.1 → P t.1 t.2.2 → 0 ≤ detourRow t ⬝ᵥ d) →
+        ∃ z ∈ points r, objective (undirectedCost d) z ≤ ρ * objective (undirectedCost d) x) :
     ∃ T : V → V → V → ℝ,
       (∀ v a b, 0 ≤ T v a b) ∧ (∀ v a b, T v a b = T v b a) ∧
-      (∀ v a, T v a a = 0) ∧
+      (∀ v a, T v a a = 0) ∧ (∀ v a b, 0 < T v a b → P v a ∧ P v b) ∧
       residual (fun i j => ρ * x i j) T ∈ convexHull ℝ (points r) := by
   classical
   letI := (points_finite r).fintype
   let H (z : points r) := fun e : V × V => z.val e.1 e.2 - ρ * x e.1 e.2
-  have halt (d : V × V → ℝ) (hd : ∀ t, 0 ≤ detourRow t ⬝ᵥ d) :
+  let allowed (t : V × V × V) := P t.1 t.2.1 ∧ P t.1 t.2.2
+  let row (t : V × V × V) := if allowed t then detourRow t else 0
+  have halt (d : V × V → ℝ) (hd : ∀ t, 0 ≤ row t ⬝ᵥ d) :
       ∃ z, H z ⬝ᵥ d ≤ 0 := by
-    obtain ⟨h0, hs, hp, ht⟩ := metric_of_detour_rows hn d hd
-    obtain ⟨z, hz, hbound⟩ := h _ h0 hs hp ht
+    obtain ⟨z, hz, hbound⟩ := h d fun t ha hb => by
+      simpa only [row, if_pos (show allowed t from ⟨ha, hb⟩)] using hd t
     refine ⟨⟨z, hz⟩, ?_⟩
     rw [undirected_value hz.1, undirected_value hx] at hbound
     change ((fun e : V × V => z e.1 e.2) -
       ρ • (fun e : V × V => x e.1 e.2)) ⬝ᵥ d ≤ 0
     rwa [sub_dotProduct, smul_dotProduct, smul_eq_mul, sub_nonpos]
-  obtain ⟨a, p, ha, hp, hs, he⟩ := MixedFarkas.mixed_alternative detourRow H halt
+  obtain ⟨b, p, hb, hp, hs, he⟩ := MixedFarkas.mixed_alternative row H halt
+  let a t := if allowed t then b t else 0
+  have ha (t) : 0 ≤ a t := by unfold a; split <;> simp [hb]
+  have hrow (t e) : b t * row t e = a t * detourRow t e := by
+    by_cases h : allowed t <;> simp [row, a, h]
   let y := ∑ z : points r, p z • z.val
   have hy : y ∈ convexHull ℝ (points r) :=
     mem_convexHull_iff_exists_fintype.mpr
@@ -121,12 +130,16 @@ private theorem metric_detours (hn : 3 ≤ Fintype.card V) (r : V)
   let T v i j := (armMass a v i j + armMass a v j i) / 2
   have hmass (v i j : V) : 0 ≤ armMass a v i j := by unfold armMass; split <;> simp [ha]
   refine ⟨T, fun v i j => div_nonneg (add_nonneg (hmass v i j) (hmass v j i)) (by norm_num),
-    fun v i j => by unfold T; rw [add_comm], fun v i => by simp [T, armMass], ?_⟩
+    fun v i j => by unfold T; rw [add_comm], fun v i => by simp [T, armMass], ?_, ?_⟩
+  · intro v i j hpos
+    by_contra hbad
+    have hrev : ¬(P v j ∧ P v i) := fun h => hbad h.symm
+    simp [T, armMass, a, allowed, hbad, hrev] at hpos
   have hedges (i j) :
       y i j - ρ * x i j + ((∑ k, armMass a i j k) + (∑ k, armMass a j k i) -
         ∑ k, armMass a k j i) = 0 := by
     have h' := he (i,j)
-    rw [detour_entry] at h'
+    simp only [hrow, detour_entry] at h'
     simp only [H, mul_sub, sum_sub_distrib, ← sum_mul, hs, one_mul] at h'
     simpa only [y, sum_apply, Pi.smul_apply, smul_eq_mul] using h'
   suffices residual (fun i j => ρ * x i j) T = y by rwa [this]
@@ -172,7 +185,10 @@ theorem metric_detours_iff (hn : 3 ≤ Fintype.card V) (r : V)
       residual (fun i j => ρ * x i j) T ∈ convexHull ℝ (points r) := by
   constructor
   · intro h
-    obtain ⟨T, hT, hs, hd, hy⟩ := metric_detours hn r hx ρ h
+    obtain ⟨T, hT, hs, hd, _, hy⟩ := detours_on r hx ρ (fun _ _ => True) (by
+      intro d hd
+      obtain ⟨h0, hs, hp, ht⟩ := metric_of_detour_rows hn d (fun t => hd t trivial trivial)
+      exact h _ h0 hs hp ht)
     obtain ⟨hz, ht⟩ := detour_totals hx hT hd (hull_feasible hy)
     exact ⟨T, hT, hs, hd, hz, ht, hy⟩
   rintro ⟨T, hT, hs, _, _, _, hy⟩ c _ hc _ htri
@@ -182,6 +198,49 @@ theorem metric_detours_iff (hn : 3 ≤ Fintype.card V) (r : V)
   rw [CutObjectives.objective_comm c _, CutObjectives.objective_mul,
     CutObjectives.objective_comm x c] at h
   linarith only [h, payment_slack_nonneg c hc htri hT]
+
+/-- For signed costs the triangle inequality applies only to distinct ends of two support arms.
+The same array and the same tour mixture work for all these costs. -/
+theorem support_detours_iff (r : V) {x : V → V → ℝ} (hx : SubtourFeasible x) (ρ : ℝ) :
+    (∀ c : V → V → ℝ, (∀ i j, c i j = c j i) →
+      (∀ v a b, a ≠ b → 0 < x v a → 0 < x v b → c a b ≤ c v a + c v b) →
+        ∃ z ∈ points r, objective c z ≤ ρ * objective c x) ↔
+    ∃ T : V → V → V → ℝ,
+      (∀ v a b, 0 ≤ T v a b) ∧ (∀ v a b, T v a b = T v b a) ∧
+      (∀ v a, T v a a = 0) ∧ (∀ v a, T v v a = 0) ∧
+      (∀ v a b, 0 < T v a b → 0 < x v a ∧ 0 < x v b) ∧
+      (∀ v, ∑ a, used T v a = 2 * (ρ - 1)) ∧
+      residual (fun i j => ρ * x i j) T ∈ convexHull ℝ (points r) := by
+  constructor
+  · intro h
+    obtain ⟨T, hT, hs, hd, hsup, hy⟩ := detours_on r hx ρ (fun v a => 0 < x v a) (by
+      intro d hrow
+      apply h _ (undirected_symm d)
+      intro v a b hab ha hb
+      have hva : v ≠ a := by rintro rfl; rw [hx.diag_zero] at ha; exact lt_irrefl _ ha
+      have hvb : v ≠ b := by rintro rfl; rw [hx.diag_zero] at hb; exact lt_irrefl _ hb
+      have h₁ := hrow (v,a,b) ha hb
+      have h₂ := hrow (v,b,a) hb ha
+      simp only [detourRow, if_neg hab, if_neg hab.symm, sub_dotProduct,
+        add_dotProduct, single_dotProduct, one_mul] at h₁ h₂
+      simp only [undirectedCost, if_neg hab, if_neg hva, if_neg hvb]
+      linarith only [h₁, h₂])
+    obtain ⟨hz, ht⟩ := detour_totals hx hT hd (hull_feasible hy)
+    exact ⟨T, hT, hs, hd, hz, hsup, ht, hy⟩
+  rintro ⟨T, hT, hs, hd, _, hsup, _, hy⟩ c hc htri
+  obtain ⟨z, hz, hle⟩ := minimum_of_mixture hy c
+  refine ⟨z, hz, hle.trans ?_⟩
+  have hp : 0 ≤ payment T (fun v a b => c v a + c v b - c a b) := by
+    refine sum_nonneg fun v _ => sum_nonneg fun a _ => sum_nonneg fun b _ => ?_
+    rcases (hT v a b).eq_or_lt with he | hpos
+    · simp [← he]
+    have hab : a ≠ b := fun h => by rw [h, hd] at hpos; exact lt_irrefl _ hpos
+    obtain ⟨ha, hb⟩ := hsup v a b hpos
+    exact mul_nonneg (sub_nonneg.mpr (htri v a b hab ha hb)) hpos.le
+  have h := residual_slack (x := fun i j => ρ * x i j) c hc hs
+  rw [CutObjectives.objective_comm c _, CutObjectives.objective_mul,
+    CutObjectives.objective_comm x c] at h
+  linarith only [h, hp]
 
 /-- A full pairing uses a fixed fraction of each incident edge.
 This recovers the convex combination with the shortcut table. -/
@@ -196,6 +255,7 @@ theorem FullTurns.mix_residual {x : V → V → ℝ} {T : V → V → V → ℝ}
 
 #print axioms detour_totals
 #print axioms metric_detours_iff
+#print axioms support_detours_iff
 #print axioms FullTurns.mix_residual
 
 end

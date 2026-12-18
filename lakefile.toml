@@ -335,5 +335,8 @@ roots = [
   "MixedFarkas", "ResidualSlack", "MetricDetours", "MetricMaximum",
   "OptimalFace", "PositiveObstruction", "TightTurns", "TightNeighbor",
   "OuterTightEdge", "SupportGeodesics",
+  "TurnArmPrice", "NineTurnData", "NineTurnFeasible", "NineTourMinimum",
+  "NineTurnMixtures", "NineTurnSeparation",
+  "SupportTours",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

@@ -14,6 +14,8 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   [The reduction to integer triples](AllDenominators.lean) isolates the open question of a mixture of tours.
   [Sums of consecutive triples](WindowPacking.lean) admit an exact tour decomposition at each positive denominator.
 - [The metric tour bound](MetricBounds.md#a-tour-bound-equivalent-to-the-existence-of-shortcut-weights) for a fixed point is equivalent to the existence of one array of shortcut weights.
+  [Support edges as arms](MetricBounds.md#support-edges-as-arms) give an equivalent test with local triangle inequalities.
+  On [one nine-city example](NineTurnSeparation.lean), the minimum factor is `12/11`. Fixed arm proportions increase it to `23/21`.
   A smallest violation of four thirds requires [a shortest path through two support edges](SupportGeodesics.lean) at each city.
   The general four-thirds bound remains open.
 - [Fractional Hamiltonian cycles](FractionalHamiltonian.lean) exist under a vertex deletion condition on graphs with three or more vertices.
