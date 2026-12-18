@@ -81,6 +81,39 @@ A simple two-factor can contain more than one cycle.
 A convex decomposition of each such `y` into Hamiltonian cycles would imply the four-thirds conjecture.
 The results above do not supply that decomposition.
 
+### Fractional paths with fixed ends
+
+A graph is two-tough if the removal of `s` vertices leaves `q ≥ 2` components only when `s ≥ 2q`.
+[Chen and Tang](https://arxiv.org/abs/2612.16583) report fractional Hamiltonicity for two-tough graphs with three or more vertices.
+The [path theorem](FractionalEndpoints.lean) permits each pair of distinct endpoints in such a graph.
+The endpoints can be nonadjacent.
+
+The path table has degree one at each end and degree two elsewhere. All entries are nonnegative.
+It uses only graph edges. The addition of one edge between the ends gives a subtour point.
+
+The proof uses [one new vertex](EndCycle.lean) adjacent only to the two ends.
+The removal of `s` vertices leaves at most `1 + floor(s/2)` components in this graph.
+If the new vertex is isolated, the separator contains the two ends.
+The [fractional cycle theorem](SupportCycles.lean) applies.
+The two edges at the new vertex each have weight one. Its removal gives the path.
+
+For **real triple weights**, [the same path result](ForcedPrice.lean) survives the removal of edges of total `y`-weight below `1/3`.
+The [separator inequality](RobustTripleCuts.lean) bounds the loss by three times the removed weight.
+A loss below one preserves the integer separator bound.
+Each edge of positive weight in `y` can have weight one in a subtour point on the same support.
+The point can change with the selected edge.
+
+This gives a [necessary condition](ObstructionPrices.lean) for a violation of the first closure.
+Let `c` be a symmetric integer cost. Suppose `c·y < M` and `c·z > M − 1` for all subtour points `z`, with `M` an integer.
+Use signed integer prices `p` with `Σ p(i) = M`.
+Let `F` contain the edges with `2c(i,j) > p(i) + p(j)`.
+
+- If the prices have common parity, `y(F) ≥ 1/3`.
+  If `y(F) < 1/3`, a path without edges in `F` can close on an edge with a discount of one or more.
+- If some prices are even and others are odd, `y(F) ≥ 1`.
+  If `y(F) < 1`, a [subtour point](SupportCycles.lean) uses no edges in `F`.
+  Each edge across the parity cut saves a minimum of one half. The cut has weight two or more.
+
 ### All first-round cuts for integral triple weights
 
 Assume each unordered weight `λ(T)` is an integer.

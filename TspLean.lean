@@ -23,6 +23,10 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import EndCycle
+import ForcedPrice
+import ObstructionPrices
+import FractionalEndpoints
 import OmittedPairs
 import OppositeCost
 import DoubleChoice

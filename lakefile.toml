@@ -324,5 +324,6 @@ roots = [
   "CompleteRadii", "CeilingProfile",
   "OmittedPairs", "OppositeCost", "DoubleChoice", "AssignmentDefect",
   "UnitClosure",
+  "EndCycle", "ForcedPrice", "ObstructionPrices", "FractionalEndpoints",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

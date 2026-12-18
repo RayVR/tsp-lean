@@ -14,6 +14,8 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   [Sums of consecutive triples](WindowPacking.lean) admit an exact tour decomposition at each positive denominator.
 - [Fractional Hamiltonian cycles](FractionalHamiltonian.lean) exist under a vertex deletion condition on graphs with three or more vertices.
   Each deletion of `s` vertices must leave at most `1 + floor(s/2)` components.
+  [Fractional paths with fixed ends](MetricBounds.md#fractional-paths-with-fixed-ends) exist in two-tough graphs with three or more vertices.
+  The removal of edges of total projected weight below one third preserves all choices of ends.
 - [Equality constraints](EqualityOrbit.lean) gives the cost shifts that preserve feasible gaps and certificates that fix or exclude variables.
 - [Exact decomposition](BoundedDP.lean) gives an optimal tour under the cut hypotheses below.
   The theorem bounds the number of table entries and trials for a binary hierarchy.
