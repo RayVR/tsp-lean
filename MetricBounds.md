@@ -572,6 +572,73 @@ This uniqueness applies to the contributions by position in the zigzag rule.
 Other tour mixtures can have the same edge totals.
 The local tests leave the existence of compatible paths open.
 
+### A joint test for disconnected even subgraphs
+
+Use a finite connected undirected multigraph on two or more vertices.
+Each edge has its own budget `b(e) ≥ 0`. Give each edge the distance between its ends in a symmetric metric `c`.
+The [metric criterion](ParityCharacter.lean) tests this assertion.
+
+```
+For every c there is a tour of cost at most Σ_e b(e) c(e).
+```
+
+Select a random edge subset `S` with even degree at each vertex. Isolated vertices count as components.
+For each edge set `P`, let `k(S,P)` count the components of the graph with edges `S ∪ (E ∖ P)`.
+The assertion holds if and only if one distribution on even subsets satisfies
+
+```
+E[ |S ∩ P| + 2 (k(S,P) − 1) ] ≤ Σ_{e in P} b(e)      for every P.
+```
+
+The [Lean statement](ParityBudget.lean) counts the components with vertex labels.
+Give each vertex a label. The ends of each free edge must have the same label.
+The maximum number of distinct labels is the number of components.
+Different states can use different labels. The set `P` is common to all states.
+
+It suffices to check the [individual edge budgets and vertex partitions](ParityQuotient.lean).
+For a partition, take `P` to be all edges between blocks. In each state, join blocks along the selected edges.
+The number of remaining blocks gives `k(S,P)`.
+For arbitrary labels, their common refinement gives one partition. The other edges of `P` have nonnegative budgets after subtraction of their mean use.
+
+#### Why one distribution suffices
+
+Let the remaining budget for repairs on edge `e` be `(b(e) − Pr[e ∈ S])/2`.
+The [joint completion theorem](JointRankLaw.lean) applies to a finite family of states.
+Each state can have its own free edges and even its own endpoints for each repair edge.
+A [rank bound](JoinRank.lean) counts how many edges a completion needs between labels.
+The resulting partition inequalities suffice for a distribution of completions with the required mean edge counts.
+
+To see sufficiency, give the edges arbitrary nonnegative prices.
+[Subtract the minimum positive price](JointFee.lean) from each positive price.
+In each state, contract the free edges and the edges of price zero.
+A tree on `k` components uses `k − 1` edges.
+The partition inequality pays for this number of edges on average.
+Induction on the number of positive prices gives the total cost bound.
+
+A finite alternative gives one distribution for all edge budgets.
+
+Use one copy of each selected edge and two copies of each repair edge.
+The graph is connected and even. A shortcut of each Euler walk gives
+[one mixture of tours for all metrics](ParityMixture.lean).
+
+#### Why the test is necessary
+
+Give the edges arbitrary nonnegative prices.
+[Minimum binary chains](ParityMetric.lean) give a distance on the vertices.
+This distance can be zero between distinct vertices.
+Each tour edge expands to a chain with the same cost.
+
+[Keep one copy of each odd edge and two of each positive even edge](ParityCompression.lean).
+The graph stays connected.
+The edges of odd multiplicity give the even subset, and the other edges give a completion.
+A finite alternative gives the required distribution.
+
+For a subtour point `x`, give each of the two orders of a pair the budget `(2/3)x(i,j)`.
+The total budget cost equals four thirds of the subtour cost.
+
+For a half-integral point, use the multigraph with multiplicities `2x` and budget `2/3` for each copy.
+The missing step is a distribution that satisfies the joint inequalities for each subtour point.
+
 ### Gluing across two or four cut crossings
 
 Use a fixed list of two or four cut edges. Count each occurrence as a different contact.

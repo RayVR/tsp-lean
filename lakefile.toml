@@ -382,5 +382,8 @@ roots = [
   "PetersenFactors", "PetersenRotor", "PetersenTours",
   "JoinMass", "JoinCuts", "JoinTours", "JoinPacking",
   "RailOdd", "PetersenComplements", "PetersenCounts",
+  "JoinRank", "JointFee", "JointRankLaw", "ParityBudget",
+  "ParityMixture", "ParityMetric", "ParityCompression", "ParityCharacter",
+  "ParityQuotient",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

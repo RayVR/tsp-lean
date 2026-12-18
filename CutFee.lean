@@ -136,7 +136,7 @@ private theorem cutFee_eq_of_reachable {ends : E → I × I} {Z : Finset E}
 variable [DecidableEq I]
 
 omit [Fintype E] in
-private theorem cutFee_small_completion {ends : E → I × I} (Z F : Finset E)
+theorem cutFee_small_completion {ends : E → I × I} (Z F : Finset E)
     (hconn : Connected ends (Z ∪ F)) :
     ∃ K : Finset E, K ⊆ F \ Z ∧ Connected ends (Z ∪ K) ∧
       ∃ g : I → I, (∀ e ∈ Z, g (ends e).1 = g (ends e).2) ∧

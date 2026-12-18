@@ -23,6 +23,15 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import ParityQuotient
+import JoinRank
+import JointFee
+import JointRankLaw
+import ParityBudget
+import ParityMixture
+import ParityMetric
+import ParityCompression
+import ParityCharacter
 import RailOdd
 import PetersenComplements
 import PetersenCounts

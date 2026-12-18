@@ -19,12 +19,13 @@ variable {I : Type} [Fintype I] [DecidableEq I] {n : ℕ}
 
 open TSPRealTours TourDecomposition SelectedCutTours
 
-def Spans (σ : Equiv.Perm (City I n)) : Prop :=
-  ∀ f : City I n → ZMod 2, (∀ x, f x = f (σ x)) → ∀ x y, f x = f y
+def Spans {V : Type} (σ : Equiv.Perm V) : Prop :=
+  ∀ f : V → ZMod 2, (∀ x, f x = f (σ x)) → ∀ x y, f x = f y
 
-theorem tour_order {r : City I n} {l : List (City I n)} (ht : IsTour r l) :
-    ∃ σ : Equiv.Perm (City I n), Spans σ ∧
-      ∀ c : City I n → City I n → ℝ, pathCost c r l r = ∑ x, c x (σ x) := by
+theorem tour_order {V : Type} [Fintype V] [DecidableEq V]
+    {r : V} {l : List V} (ht : IsTour r l) :
+    ∃ σ : Equiv.Perm V, Spans σ ∧
+      ∀ c : V → V → ℝ, pathCost c r l r = ∑ x, c x (σ x) := by
   obtain ⟨σ, ha, hc, _⟩ := exists_perm_of_isTour r l ht
   refine ⟨σ, ?_, ?_⟩
   · intro f hf x y
