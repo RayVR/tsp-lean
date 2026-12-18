@@ -242,5 +242,9 @@ roots = [
   "FloorShift", "PairedPrices", "RoundedLine", "ArmDual",
   "SingleParity", "ArmParity", "SplitSpan", "BranchObstruction",
   "ReducedObstruction", "ThirdsObstruction",
+  "FactorGadget", "FactorExtraction", "FactorSupport", "FactorParity",
+  "FactorCut", "FactorBlossom", "FactorBlossomCut", "FactorPoint",
+  "FactorMixture", "HalfFactors", "TripleFactors", "FactorPrice",
+  "FactorOptimum",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
