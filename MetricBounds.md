@@ -1668,6 +1668,77 @@ Change color at each vertex after the first. The last vertex has the same color 
 
 The argument does not apply to arbitrary sets of odd cycles.
 
+### Three tours from cyclic orders on a graph
+
+Use a finite multigraph `R` with one or more edges.
+Give its vertices three colors. Adjacent vertices must have different colors.
+Each nontrivial cut must have three or more edges.
+Parallel edges are permitted.
+
+Select a cyclic order of the edge ends at each vertex. Use one rail for each edge end.
+Write `A i` for the next end after `i` at its vertex.
+For each edge of `R` with ends `i,j`, make one square.
+
+- The direct pair joins the tail of rail `i` to the head of rail `A i`, and likewise for `j`.
+- The cross pair joins the same two tails to the opposite heads.
+
+The rails are disjoint paths of positive length and contain all cities.
+The [theorem](RotationSquares.lean) gives a feasible subtour point `x` with weight one on each rail step and one half on each square edge.
+It gives **three fixed tours** with total cost at most `4(c·x)` for all symmetric metrics `c`.
+The proof can use different cyclic orders at different vertices.
+
+For example, use two vertices with parallel edges.
+The two orders give [two directed Hamiltonian cycles](OrderSquares.lean) on the squares.
+They can have different orders. This example works with two or more squares, of even or odd order.
+
+#### How to select the pairs
+
+The [packing lemma](SquarePacking.lean) gives three connected sets of edges `W₀,W₁,W₂` on all vertices of `R`.
+Each edge belongs to at most two sets.
+These sets suffice even if the minimum cut is smaller.
+For example, two distinct edges suffice for the graph on two vertices.
+
+For each set `P` of edges, let `r(P)` be the number of components of `R − P` minus one.
+For a connected graph, `3r(P) ≤ 2|P|` for all `P` suffices by the integral repair theorem.
+A minimum cut of three gives this bound. Add the cut sizes of all components when there is more than one component.
+
+Use one walk for each color `t`.
+Start with the direct pairs. A switch replaces a direct pair with the cross pair.
+For each walk, [switches in a subset](SquareConnect.lean) of `Wₜ` give one cycle on all rail labels.
+The proof identifies the two outgoing labels at each permitted square and takes an Euler circuit.
+Thus no square has switches in all three walks.
+
+#### How to keep the connections
+
+At each square, give the direct pair to one walk without a switch there.
+Give the cross pair to the other two walks.
+In addition, each walk receives all direct edges of its own color.
+
+The [choice rule](SquareColors.lean) gives priority to the color missing at the two ends of the edge of `R`.
+If that color has a switch, select a different walk without a switch.
+Thus a walk that must replace its direct pair with the cross pair has one more direct edge.
+This edge and the cross pair [connect all four labels](SquareSchedule.lean).
+Each walk keeps the connections of its cycle.
+
+Use each rail one time in each walk. Add a second copy in the walk of its color.
+The [parity argument](ColorWalk.lean) uses a full permutation and the cycles of that color.
+Each square edge has two copies in total. Each rail has four.
+[Euler circuits and shortcuts](ColorTours.lean) give the tours.
+
+#### The cut count on the rail labels
+
+If a cut divides cycles of each pair, each pair contributes two or more edges.
+If no cross edge crosses the cut, a divided square gives direct edges in two different color classes.
+[Each class supplies two or more edges](SquareCutPair.lean).
+
+If no direct edge crosses the cut, connectivity requires a divided square.
+One switch set omits this square and remains connected. Thus a second square must also divide.
+Each of the two squares gives two cross edges.
+
+The [subtour proof](SquareColorPoint.lean) uses this lower bound of four.
+The three colors belong to vertices of `R`, independent of the lengths of the cycles on the rail labels.
+These cycles can have odd length.
+
 ### Six tours and perfect matchings
 
 Use a simple cubic graph with `m` edges. Give its three edge ends at each vertex a cyclic order `R`.

@@ -402,5 +402,8 @@ roots = [
   "BipartiteSquares",
   "OneRepair", "OrbitParity", "ExceptSquares", "OrbitChanges",
   "SquareRepair", "SquareTransfer",
+  "ColorWalk", "ColorTours", "SquareSchedule", "SquareConnect",
+  "SquareColors", "SquareCutPair", "SquareColorPoint", "SquarePacking",
+  "RotationSquares", "OrderSquares",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

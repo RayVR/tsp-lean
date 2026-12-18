@@ -23,6 +23,16 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import ColorWalk
+import ColorTours
+import SquareSchedule
+import SquareConnect
+import SquareColors
+import SquareCutPair
+import SquareColorPoint
+import SquarePacking
+import RotationSquares
+import OrderSquares
 import OneRepair
 import OrbitParity
 import ExceptSquares
