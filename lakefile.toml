@@ -369,5 +369,9 @@ roots = [
   "CapReplace", "LocalFee", "CoveredCaps", "AlternatingCaps",
   "ClusterCaps", "ClusterOrder", "ClusterChanges", "ClusterTour",
   "GraphSquares",
+  "SquarePorts", "SquareCapCuts", "SquareLegs", "SquareBits",
+  "SquareLinks", "SquareOrders", "SquareWalk", "SquareUsage",
+  "SquareEight", "SquareAverage", "TriangleMatching", "TriangleMixture",
+  "TwinParity", "SquareMixture", "TwinOrientation",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

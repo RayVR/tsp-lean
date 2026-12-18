@@ -1095,6 +1095,68 @@ Two steps of `P` must keep each mark in the same orbit of `R`.
 The orders together must connect all marks.
 Each cycle of `R` needs two or more marks. Each cycle of `P` needs three or more.
 
+### Square caps from a cubic graph
+
+All cap cycles in this family have length four.
+Use one mark at each end of each edge of a cubic graph.
+Let `R` be a cyclic order of the three marks at each vertex.
+The three marks must refer to different edges.
+For each partition of the edges into two nonempty parts, two or more vertices must have incident edges in each part.
+
+Give each mark a rail of one or more unit edges. Each city occurs one time in this family of rails.
+On the rail labels at each vertex, make a triangle.
+The side opposite a mark is its internal edge.
+
+For each graph edge, use the two internal edges of its marks as opposite sides of a [square](SquarePorts.lean).
+Connect these sides by two cross edges. Each side has two possible orders.
+Use a different end of a rail at each of its two occurrences.
+The triangle exists only on the labels after rail contraction.
+
+The square edges have weight one half. Each nontrivial cut of the labels has [four or more square edges](SquareCapCuts.lean).
+The [point and tour theorem](SquareMixture.lean) gives a subtour point and one tour distribution for all symmetric metrics.
+
+#### Eight walks for one perfect matching
+
+Use a [distribution of perfect matchings](TriangleMixture.lean) with probability one third on each graph edge.
+For each matching, use two copies of the rails at its marks. Use one copy of each other rail.
+Each triangle of labels has a base between its two single rails and two legs to its double rail.
+
+- On a matched square, use the two cross edges.
+- On each other square, use one cross edge.
+  Use a leg if and only if the selected cross edge meets that leg at the double rail.
+
+This gives [even degrees](SquareBits.lean).
+Give the vertices two colors. Use opposite colors at matched ends.
+The [choice of colors](TwinOrientation.lean) ensures that each component of the other graph edges has the two colors.
+
+Select one color for protection. On each unmatched square, a change of cross edge reverses the choice of a leg at each end.
+Thus the [parity equations](TwinParity.lean) can give a single leg at each protected vertex.
+The other color permits a free parity in each component.
+A simultaneous change on all unmatched squares preserves the condition.
+
+For a matched pair, let `x` have protection and let `y` be the other vertex.
+Select an index `k` of one of the two legs at `y`.
+
+- If leg `k` is missing, add two copies of the base at `x`.
+- If the other leg is missing, add two copies of that leg at `y`.
+
+Each vertex has a leg. The pair has the base at `x` or the two legs at `y`.
+The two cross edges thus [connect the pair](SquareLinks.lean). Each other square also has a cross edge.
+
+Three binary choices give [eight walks](SquareEight.lean) for this matching.
+They select the protected color, the simultaneous change and the index `k`.
+The table gives the [counts](SquareUsage.lean) before shortcuts for each mark.
+
+| Edge | Total if matched | Total if unmatched | Expected count in one walk |
+| --- | ---: | ---: | ---: |
+| Unit edge of its rail | 16 | 8 | 4/3 |
+| Internal edge | 4 | 6 | 2/3 |
+| Cross edge | 8 | 4 | 2/3 |
+
+The [mean](SquareAverage.lean) is four thirds of the subtour point.
+Shortcuts give tours without an increase in metric cost.
+The theorem applies to square points with this triangle pattern on the rail labels.
+
 ### A fixed proportion can increase the factor
 
 [The nine-city example](NineTurnData.lean) uses the fifteenth data row of the
