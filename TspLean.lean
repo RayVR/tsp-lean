@@ -23,6 +23,9 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import TriangleChoice
+import TriangleCount
+import TrianglePrice
 import PortPermutations
 import RailForest
 import FactorBits

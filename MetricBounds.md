@@ -884,6 +884,62 @@ At `k = 12` the right side is at most `(4/3)(R + C/2)`.
 The turn equivalence gives a single mixture for all symmetric metrics.
 The proof does not include all cuts of size below 12.
 
+### Triangles in a system of cap cycles
+
+The [triangle theorem](CyclicTour.lean) removes one class of small cuts from the second condition.
+Apply the size test at 12 only to cuts that keep each cap triangle on one shore.
+The lower bound of four applies to each nontrivial label cut.
+There is no limit on the number of triangle caps.
+
+If all caps are triangles, the second condition disappears.
+For the classical bound on half-triangle points, see
+[Boyd and Carr](https://doi.org/10.1016/j.disopt.2011.05.002).
+The same argument applies to a mixture of triangles and other cycles if the cuts satisfy the two conditions.
+
+#### One double rail on each triangle
+
+Let `T` be the set of edges on the triangle caps.
+Let `w` give the cost of a cap edge, and let `Rᵢ` be the cost of rail `i`.
+An edge of a triangle has one opposite port. Charge the rail of that port.
+The [price](TrianglePrice.lean) of a rail is
+
+```
+price(i) = Rᵢ + Σ (K − w(e))     over edges e in T opposite rail i
+K = 1 + Σ Rᵢ + 3 w(T).
+```
+
+The proof uses these nonnegative prices to select the set `D` of double rails and the two factors.
+Let `U` contain the edges in `T` opposite a rail of `D`.
+
+Each triangle has an even number of ports of odd degree in each factor.
+Thus each triangle meets one or three double rails.
+The [count](TriangleCount.lean) gives `3|U| ≥ |T|`.
+The price bound `3 price(D) ≤ Σ price(i)` rules out a strict inequality because of the choice of `K`.
+Equality gives a unique double rail on each triangle.
+The constant terms cancel and leave
+
+```
+3 cost(D) − 3 w(U) ≤ R − w(T).
+```
+
+#### The same two edges in each walk
+
+In each factor, replace its edges in `T` by `T ∖ U`.
+The [two remaining edges](TriangleChoice.lean) of each triangle connect all three labels.
+They give degree two at the double rail and degree one at the other two ports.
+Thus the replacement preserves parity at each port.
+
+For each factor, the [repair bound](ComplementaryTour.lean) treats all edges of `T` as free connections.
+The bound includes one copy of `T ∖ U`. Let `W` be the cost of the other cap cycles.
+The average bound on the two walks is
+
+```
+R + cost(D) + w(T) − w(U) + (2/3) W ≤ (4/3) R + (2/3) (w(T) + W).
+```
+
+This proves four thirds for the stated class.
+The size condition can fail at a small cut with no divided triangle.
+
 ### A fixed proportion can increase the factor
 
 [The nine-city example](NineTurnData.lean) uses the fifteenth data row of the

@@ -363,5 +363,6 @@ roots = [
   "PortPermutations", "RailForest", "FactorBits", "FactorCuts",
   "CutFee", "ComplementaryTour", "PermutationPoint", "ThirdsPoint",
   "CheapRails", "CyclicTour",
+  "TriangleChoice", "TriangleCount", "TrianglePrice",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
