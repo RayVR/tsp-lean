@@ -1184,6 +1184,67 @@ For a tight pair, the three weights between the other three blocks sum to two.
 At half-integral weights, [one of these three weights must equal one](FivePairs.lean).
 This gives a second disjoint tight pair.
 
+### Three blocks with one prescribed endpoint law
+
+[Three blocks](TriangleGluing.lean) can share a tour bound even when two blocks have no prescribed order for their ends.
+Use a symmetric metric and three nonempty blocks `A, B, C`.
+Each block has a finite probability distribution on connected spanning multigraphs with two marked ends.
+Only the ends have odd degree. If the ends coincide, all degrees are even.
+
+Let `X, Y, Z` give nonnegative weights on the edges of `AC, AB, BC`, respectively.
+Each table has total weight one.
+
+- At each city in `A` or `B`, the expected number of ends equals the total incident weight in the two tables.
+- In `C`, the first end has the column distribution of `X`. The second has that of `Z`.
+
+Then a tour costs at most four thirds of the sum of the three expected internal costs and the three table costs.
+This conclusion gives a cost bound. It does not prescribe the edge frequencies of the tour.
+
+#### Three graphs for each choice of ends
+
+[The parity lemma](TripleParityJoin.lean) takes two connected graphs `H, G` on one block.
+Specify three even sets of vertices. Each vertex must occur in zero or two sets.
+One set must be the odd vertices of `H`.
+Use `H` for that set.
+Take the symmetric difference of the second set and the odd vertices of `G`.
+Select edges of `H` with this odd set. Add them to one copy of `G`.
+Add the remaining edges of `H` to a second copy of `G`.
+The total cost equals twice the sum of the costs of `H` and `G`.
+
+[Four choices of cross edges](TriangleCrossEdges.lean) supply these sets to [three connected graphs](TriangleTemplate.lean).
+In each block the internal parity cancels the external parity.
+A shortcut of the cheapest graph gives a tour.
+
+#### Prices for the two blocks without a prescribed order
+
+For a city `u` in `A`, let `a(u)` and `b(u)` be the cheapest links to `C` and `B`.
+Let `m` be the least cost of a state of positive probability in `A`.
+Let `d` be the cheapest link between `A` and `B`.
+For a state of cost `P` with ends `u,w`, the two available prices at `u` are
+
+```
+2P + b(w),     P + m + d + a(w) − a(u).
+```
+
+Take the least such price `φ(u)` over states of positive probability at `u`.
+Set `ψ(u) = max(φ(u) − m − d, m + d − b(u))`.
+The four comparisons give `ψ(u) + ψ(w) ≤ 2P` for every state of positive probability.
+[The price bound](SidePrice.lean) follows by expectation.
+The constants cancel because `X` and `Y` have equal total weight.
+The mean price under the row weights of `X` is at most twice the expected internal cost plus the cost of `Y`.
+Apply the same argument to `B`.
+[Average the three-graph bound](TriangleAverage.lean) at the designated ends of `C` to obtain the result.
+
+#### Five chains with two disjoint tight pairs
+
+Suppose five ordered blocks have tight suffix cuts.
+Assume that two disjoint pairs have tight unions.
+[Group each pair](FiveChainTriangle.lean) into one block.
+The remaining chain supplies the two designated ends.
+[The three cross tables](BlockTriangle.lean) each have total weight one.
+Thus [four thirds holds](FiveChainLabels.lean) for arbitrary real subtour weights in this case.
+For half-integral weights, a single tight pair suffices because it forces a second disjoint pair.
+
 ### A reduction by disjoint pairs
 
 Partition the cities into `n ≥ 2` pairs. Call the edge in pair `i` its rung.

@@ -6,7 +6,7 @@ import RelabelPoint
 # Four-thirds tour limit for four tight chains with a tight pair
 
 A subtour point on `Σ i : Fin 4, W i` has tight suffix cuts on each arm `W i`.
-One pair of different blocks `block i ∪ block j` also has cut weight `2`.
+The cut weight of `block i ∪ block j` is also `2`.
 A permutation `p` of `Fin 4` sends `(0, 1)` to `(i, j)` and gives an equivalence with
 `(W (p 0) ⊕ W (p 1)) ⊕ (W (p 2) ⊕ W (p 3))`.
 `FourChains.four_chains_four_thirds` and `RelabelPoint` then give a metric tour at each root.
@@ -80,7 +80,7 @@ private lemma image_compl_equiv {V₁ V₂ : Type} [Fintype V₁] [Fintype V₂]
   · intro hv
     refine ⟨e.symm v, fun h => hv ⟨e.symm v, h, e.apply_symm_apply v⟩, e.apply_symm_apply v⟩
 
-private lemma cutWeight_relabel_image {V₁ V₂ : Type} [Fintype V₁] [Fintype V₂]
+lemma cutWeight_relabel_image {V₁ V₂ : Type} [Fintype V₁] [Fintype V₂]
     [DecidableEq V₁] [DecidableEq V₂] (e : V₁ ≃ V₂) (x : V₂ → V₂ → ℝ) (S : Finset V₁) :
     FractionalCuts.cutWeight (fun u v => x (e u) (e v)) S =
       FractionalCuts.cutWeight x (S.image e) := by

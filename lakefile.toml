@@ -543,5 +543,8 @@ roots = [
   "LegPortReduction", "PentagonCycles", "PentagonPorts", "PentagonMean",
   "FivePairs",
   "PentagonExtreme",
+  "SidePrice", "TripleParityJoin", "TriangleAverage", "TriangleTemplate",
+  "TriangleCrossEdges", "TriangleGluing", "BlockTriangle", "FiveChainTriangle",
+  "FiveChainLabels",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

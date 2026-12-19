@@ -25,6 +25,7 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   One valid decomposition at one root gives four thirds.
   [Two edges can replace the root](DegreeCuts.md#two-edges-in-place-of-the-root). The bound then decreases by one sixth of their total cost.
   If [each tight quotient passes the block test](CubicRatio.lean), the bound is `4/3 − 2/(3n)`.
+- [Three blocks](MetricBounds.md#three-blocks-with-one-prescribed-endpoint-law) need a prescribed order of the ends in only one block. This gives four thirds for five tight chains with two disjoint tight pairs.
 - [Five tight chains](MetricBounds.md#five-chains-with-no-tight-pair-at-an-extreme-point) give four thirds at an extreme point if no pair of blocks has a tight union.
   The tour costs at most the LP objective plus one third of the cost internal to the blocks.
 - [Four or more tight chains](MetricBounds.md#tight-unions-or-a-four-regular-quotient) give two cases at an extreme point.

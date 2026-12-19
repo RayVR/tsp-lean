@@ -19,7 +19,7 @@ open scoped BigOperators
 
 noncomputable section
 
-/-- Show that the full arm image has cut weight `2` when each suffix cut has weight `2`. -/
+/-- The cut weight of the full arm image is `2` when each suffix cut has weight `2`. -/
 lemma cutWeight_image_of_tight_suffix {W V : Type}
     [Fintype W] [LinearOrder W] [OrderTop W] [Fintype V] [DecidableEq V]
     {x : V → V → ℝ} (q : W → V)
@@ -80,7 +80,7 @@ theorem two_leg_bridge_weight {A B V : Type}
   linarith
 
 /-- Give a permutation law on one tight arm with exact marginals and exact internal cost. -/
-private lemma single_leg_law {W V : Type}
+lemma single_leg_law {W V : Type}
     [Fintype W] [LinearOrder W] [OrderTop W] [Fintype V] [DecidableEq V]
     {x : V → V → ℝ} (hx : FractionalCuts.SubtourFeasible x)
     (q : W → V) (hq : Function.Injective q)
