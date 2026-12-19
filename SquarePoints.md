@@ -618,6 +618,76 @@ The interval `b ≤ aᵢ ≤ 3/8 + p/4` gives `p + 1/k ≤ 4aᵢ − yᵢ ≤ 3/
 Thus the [metric bound](SquareTreeMix.lean) applies to this larger interval.
 The tour hull conclusion applies only to `x(p)` in this argument.
 
+### Connections with even degrees
+
+Let the quotient have degree and minimum cut size `k ≥ 3`. Set `p = (2 − 2/n)/k`.
+Select a random connected spanning edge set `T` with a finite distribution.
+Each edge must have probability at most `b ≤ 2/k`.
+
+For each outcome, choose capacities `uᵢ ∈ [0,1/2]`.
+Their sum must be one or more on each quotient cut with an odd number of edges from `T`.
+The [tour bound](SquareJoinLaw.lean) gives four thirds for independent weights in this range.
+
+```text
+p + b + E[uᵢ] ≤ 4aᵢ ≤ p + b + 1/2
+```
+
+**Lift of one connection.** Write `m` for the cost of the unit matching.
+In square `i`, the heavy pair costs `hᵢ` and the light pair costs `lᵢ`.
+The [cost of the table](SquarePairCost.lean) is
+
+```text
+f(a) = m + ∑ᵢ ((1 − aᵢ)hᵢ + aᵢ lᵢ).
+```
+
+[Remove a most expensive heavy edge](SquareForest.lean) from each circle.
+The [remaining edges](FiberDelete.lean) connect each circle.
+Add the cheaper light edge for each square in `T`.
+Each cut of complete circles has the same parity as its quotient cut in `T`.
+Each cut that splits a circle has weight two or more in `x(u)`.
+The [odd-cut bound](SquareOddLift.lean) thus gives a tour of cost at most
+
+```text
+m + (1 − 1/k)∑ᵢ hᵢ + (1/2)∑ᵢ∈T lᵢ + f(u)/2.
+```
+
+**Average cost.** Increase each mean capacity to `jᵢ = 4aᵢ − p − b` by interpolation with the constant one half.
+This preserves each lower bound on a cut.
+Use one tour at `p` and two tours from the lift.
+Since `1 − 1/k ≤ 1 − b/2`, the [sum of their expected costs](LiftPrice.lean) is at most `4f(a)`.
+
+**Even connections.** Let `t` be a lower bound on the probability that all degrees in `T` are even.
+Use zero capacities in those outcomes. Use `1/k` elsewhere.
+With `b = 2/k`, the lower endpoint becomes `(5 − 2/n − t)/(4k)`.
+
+If `t ≥ 1 − 2/n`, the [common interval](SquareEvenInterval.lean) includes all of `[1/k,1/2]`.
+A decomposition into Hamiltonian cycles suffices. Give each cycle the same probability.
+
+The last sufficient condition has a limit.
+In a non-Hamiltonian quotient each connected even spanning edge set has `n + 1` or more edges.
+Each connected spanning edge set has `n − 1` or more edges.
+The edge probabilities give a mean size of at most `n`. Thus `t ≤ 1/2`. The condition fails for `n > 4`.
+
+**One specified even connection.** Let `S` be a connected even spanning edge set.
+Let `X` be a set of edges. Each cut of size less than `k + 2` must contain at most two edges of `S ∖ X`.
+The [construction](SquareEvenReserve.lean) gives the bound above for
+
+```text
+0 ≤ t ≤ 4/k²,     t |X| ≤ 1 − t.
+```
+
+Use `S` with probability `t`.
+For the other outcomes, the [connection estimate](ReserveCycle.lean) gives edge probabilities of at most
+`(2/k − t 1[i ∈ S])/(1 − t)`.
+Cuts of size `k + 2` or more have sufficient capacity.
+An increase of `t/(1 − t)` on each edge in `X` covers the deficits on the small cuts.
+The total increase is at most one. Thus the connection estimate can omit it from the price bound.
+
+For example, use a 4-regular quotient. Let each cut with two or more vertices on each side have size six or more.
+Let two cycles meet at one vertex only and cover the quotient together.
+Use their union for `S` and two of their edges at the common vertex for `X`.
+Then `t = 1/4` works. This improves the lower endpoint from `(5 − 4/n)/16` to `(19/4 − 2/n)/16` when `n > 8`.
+
 ## Unequal squares on six-cycles
 
 Let `D` be a loopless, 3-edge-connected cubic multigraph with two or more vertices.

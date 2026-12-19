@@ -586,5 +586,8 @@ roots = [
   "CommonLightCut", "SquareNarrow",
   "CopyScale", "CopyCut", "CopyMatching", "TerminalJoin",
   "SquareConnection",
+  "FiberDelete", "SquareForest", "SquarePairCost", "SquareOddLift",
+  "LiftPrice", "SquareJoinLaw", "SquareEvenInterval", "ReserveCycle",
+  "SquareEvenReserve",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

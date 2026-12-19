@@ -404,6 +404,10 @@ The reduction needs `1/k`. The ratio of the lower endpoint to this target tends 
 A [condition on two sets of edges](SquarePoints.md#cuts-at-the-feasibility-threshold) permits a minimum cut sum of one for nonuniform weights.
 The [tree marginal](SquareTreeHull.lean) at `(2 − 2/n)/k` gives exact membership in the tour hull.
 
+[Connected edge sets](SquarePoints.md#connections-with-even-degrees) give four thirds at `1/k` for some regular quotients of arbitrary order.
+Each edge must have probability at most `2/k`. All degrees must be even with probability at least `1 − 2/n`.
+A Hamiltonian decomposition suffices. This condition cannot hold for a non-Hamiltonian quotient with more than four vertices.
+
 **Theorem.** Let `ρ` be a real factor and `b` a natural number.
 The metric bound with factor `ρ` holds for all subtour points if and only if it holds for all feasible tables of this type.
 

@@ -23,6 +23,7 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   The [minimum can be one](SquareNarrow.lean) for two families of cuts below five quarters.
   In each family the common edges must have total light weight `1/16` or more.
   At `(2 − 2/n)/k`, a regular quotient gives [exact tour hull membership](SquareTreeHull.lean).
+  A Hamiltonian decomposition of the regular quotient suffices for [four thirds throughout the common interval](SquarePoints.md#connections-with-even-degrees) `[1/k,1/2]`.
 - [Four thirds for unequal squares](SquarePoints.md#unequal-squares) holds for three disjoint perfect matchings with alternating square weights in `[4/9,5/9]`.
   Each light edge must join two different cycles of the unit and heavy matchings. The weights can vary by square.
   The [Lean proof](UnequalSquares.lean) gives an exact convex decomposition into feasible half-weight square points.
