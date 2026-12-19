@@ -1459,6 +1459,85 @@ For the classical bound on half-triangle points, see
 [Boyd and Carr](https://doi.org/10.1016/j.disopt.2011.05.002).
 The same argument applies to a mixture of triangles and other cycles if the cuts satisfy the two conditions.
 
+#### A strict bound for each finite triangle expansion
+
+Use a connected loopless cubic multigraph without bridges.
+Replace each vertex with a triangle of half edges.
+Replace each edge `i` with a rail of `Lᵢ ≥ 1` unit edges.
+Use distinct ports at each triangle. The rails have disjoint city sets.
+The [cut equivalence](TriangleCuts.lean) converts the cubic cut bound of two to the label cut bound of four.
+
+The [strict bound](StrictTriangles.lean) uses one integer `k > 0` for each cubic graph.
+It gives a fixed list of `3kN` Hamiltonian tours.
+For each symmetric metric, the mean tour cost is at most
+
+```text
+(4/3 − 2/(3N)) (c·x).
+```
+
+The [walk construction](StrictPacking.lean) precedes the metric shortcuts.
+The total count on each edge is at most `(4kN − 2k)xₑ`.
+The same matching cover works for all positive rail lengths.
+
+| Condition on the cubic graph | Choice of N | Factor |
+| --- | --- | --- |
+| No bridges | `Σᵢ Lᵢ` | `4/3 − 2/(3 Σᵢ Lᵢ)` |
+| Edge connectivity three and all `Lᵢ ≤ M` | `2(M + 2)` | `4/3 − 1/(3(M + 2))` |
+| Edge connectivity three and all `Lᵢ = 1` | `6` | `11/9` |
+
+Use the smaller applicable value of `N`.
+The last two bounds are independent of the number of triangles.
+The first bound gives `10/9` for the triangular prism.
+The [three-path result](#a-sharp-tour-mixture-on-three-paths) gives a sharper bound for unequal lengths on that graph.
+
+**The local changes.** Use an [exact cover](RationalSplitCover.lean) of `3k` perfect matchings with each edge in `k` of them.
+For one matching, double its rails. Use the other rails one time each.
+In each triangle use the path of two edges through the matched port.
+
+Give this walk `N` copies.
+Each matched rail has one [event](StrictEventSchedule.lean) for each step and one for each end.
+
+- At a step event, omit the two copies of the step.
+- At an end event, replace the two cap edges through that port with the opposite edge.
+
+The [local proof](MultiEvent.lean) keeps even degrees at all ports.
+For connectivity, delete the changed rails from the cubic graph.
+If the graph stays connected, the walk also stays connected.
+After a step omission each part of the rail has one attached end.
+After an end change the doubled rail keeps its other attachment.
+
+**The counts.** Each rail step loses two copies in each matching that selects its rail.
+The [total](StrictEventLoads.lean) is `4kN − 2k`.
+
+Each cap edge is opposite the matched port in `k` matchings.
+Each such matching uses that edge in one copy only.
+The other `2k` matchings use this cap edge in all but one copy.
+The total count is `k + 2k(N − 1) = 2kN − k`.
+
+**The schedules.** With no bridge, change one rail in each copy or keep the copy unchanged.
+A matching of size `d` selects one third of the rails.
+The matched rails have one event for each of their steps and `2d` end events.
+The `2d` other rails have a total of `2d` or more steps.
+Thus `Σᵢ Lᵢ` copies suffice.
+
+Assume edge connectivity three. Select a cut of three edges.
+Each perfect matching uses an odd number of these edges.
+The sum for the cover is `3k`. Thus [each matching uses one](MatchedCutFour.lean).
+
+Contract the cycles of the unmatched rails.
+Each cut that remains has size four or more.
+
+The [two disjoint sets](DoubleRepair.lean) each connect these contracted cycles.
+Color the matched rails with two colors with this property.
+Use [two blocks of copies](TriangleSchedules.lean), one for each color.
+Keep one color unchanged while the other color uses its events.
+Each path has at most `M + 2` events. Thus `M + 2` copies suffice for each block.
+
+**Other list sizes.** The [remainder bound](TriangleLists.lean) gives total edge counts at most `((4m − 2)/3)x` for each `m ≥ 3kN`.
+Start with the strict list. Add as many unmodified lists of length `3k` as possible.
+Fill the remaining positions with the connected even multigraph `2x`.
+At most `3k − 1` positions remain. Their excess above four thirds is at most `2k − 2/3`.
+
 #### One double rail on each triangle
 
 Let `T` be the set of edges on the triangle caps.

@@ -32,6 +32,9 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   [Three fixed tours](MetricBounds.md#three-fixed-tours-from-disjoint-repairs) give four thirds for one Hamiltonian cycle and one or two reserve cycles under explicit switch conditions.
   [The cut theorem](MetricBounds.md#four-thirds-from-cuts-between-cycles) uses no Hamiltonian cycle hypothesis on the labels.
   [The triangle rule](MetricBounds.md#triangles-in-a-system-of-cap-cycles) removes the extra cut condition when all caps are triangles.
+  Each [finite triangle expansion](MetricBounds.md#a-strict-bound-for-each-finite-triangle-expansion) of a bridgeless connected cubic graph has a strict bound.
+  For edge connectivity three and paths of at most `M` steps, the factor is `4/3 − 1/(3(M + 2))`.
+  This gives `11/9` for single edges, independent of the number of triangles.
   [The partition bound](MetricBounds.md#two-partitions-with-different-repair-costs) includes one square or pentagon among the triangles.
   [Successive connections](MetricBounds.md#successive-connections-of-cap-cycles) allow an arbitrary number of cycles between triangle components.
   A [construction on a connected graph](MetricBounds.md#one-square-for-each-edge-of-a-connected-graph) gives one square and four triangles for each edge.

@@ -440,5 +440,9 @@ roots = [
   "SquareChainBound", "PortDeletion",
   "OptimalLoad", "LoadPeriod", "WalkRows", "SharpWalks",
   "WalkSaturation", "WalkPeriods", "WalkThreshold",
+  "DoubleRepair", "MatchedCutFour", "StrictEventSchedule", "StrictEventCounts",
+  "StrictScheduledEvent", "StrictEventLoads", "StrictEventProperties", "MultiEvent",
+  "TriangleSchedules", "StrictPacking", "TriangleLists", "StrictTriangles",
+  "TriangleCuts",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
