@@ -535,5 +535,9 @@ roots = [
   "FourLegCuts", "PortSplitWeight", "PortHalfRound", "FourInterpolate",
   "ArmOrder", "FourFeasible", "FourChainLabels", "FourFree",
   "HullBudget",
+  "UnionCuts",
+  "UnionRigid", "StrictBundles",
+  "SlotRank", "HalfSlots", "ChainCore",
+  "StrictCuts",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

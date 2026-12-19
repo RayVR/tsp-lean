@@ -1066,6 +1066,61 @@ For a cut that splits both pairs, use cut submodularity with a tight pair.
 [Relabel the blocks](FourChainLabels.lean) and apply the result for two pairs above.
 The cut between the pairs costs at least `2δ`, which gives the stated deduction.
 
+### Tight unions or a four-regular quotient
+
+Fix four or more nonempty ordered blocks.
+Assume that each nonempty suffix in each block has weight two across its cut.
+The [reduction](ChainCore.lean) applies to any real subtour point `x` and any linear cost.
+It gives an extreme point `y` of no greater cost.
+All tight cuts of `x` stay tight, and each edge of positive weight in `y` had positive weight in `x`.
+
+There are two cases at `y`.
+
+1. Some tight cut separates two groups of full blocks with two or more blocks on each side.
+2. All such cuts have weight above two. In this case `y` is half-integral on all edges.
+   Each block has two or more cities.
+   After contraction, each block has four different neighbors with weight `1/2` to each.
+   Each [cut between groups](StrictCuts.lean) with two or more blocks on each side contains six or more quotient edges.
+   With five blocks the quotient is the complete graph.
+
+#### Why the second case has this form
+
+The [cut lemma](UnionCuts.lean) reduces feasibility to the suffix equations and the cuts between groups of blocks.
+It also requires symmetry, nonnegativity, a zero diagonal and degree two.
+Each nonempty subset of a block has cut weight two or more.
+If a cut splits one block, add the rest of that block to one side.
+Submodularity shows that the cut weight cannot increase.
+If this addition covers all cities, the other side was a subset of one block.
+
+Thus strict inequalities on the groups give [uniqueness on the support](UnionRigid.lean) at an extreme point.
+Any different solution of the same support, degree and suffix equations would give a nonzero direction.
+Small moves in both directions would preserve all the inequalities.
+The [permutation construction](PortHalfRound.lean) above gives a half-integral solution of these equations on the support.
+It must equal `y`.
+
+For different blocks `i,j`, the weight of the cut of their union is four minus twice the weight between them.
+Hence the [weight between blocks](StrictBundles.lean) is zero or one half.
+Each block sends weight two in total, so it has four neighbors.
+Each quotient cut has even size by the degree sum.
+A strict cut has more than four edges, so it has six or more.
+
+At each city, separate the higher neighbors of its block from all other neighbors.
+Each of the two groups has an integer sum.
+If it contains one edge of weight one half, it contains two or more.
+The [rank bound](SlotRank.lean) gives the opposite inequality.
+The map from weights on those edges to sums in the groups that use them is injective by uniqueness.
+The number of edges thus cannot exceed the number of groups that use them.
+Each edge contributes to two groups, so each such [group](HalfSlots.lean) has exactly two of these edges.
+
+At the top all edges belong to one group of total weight two.
+They cannot all have weight one half or zero.
+An edge of weight one or more must stay in the block.
+This excludes a block of one city.
+
+The strict case applies at the selected extreme point.
+Strict cuts at the initial point can become tight there.
+The reduction alone gives no tour for an arbitrary four-regular quotient.
+
 ### A reduction by disjoint pairs
 
 Partition the cities into `n ≥ 2` pairs. Call the edge in pair `i` its rung.

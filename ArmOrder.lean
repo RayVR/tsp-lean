@@ -1,9 +1,9 @@
 import FourLegCuts
 
 /-!
-# Order relation on four arms
+# Order in each block
 
-Four ordered blocks divide the vertex set `Σ i : Fin 4, W i`.
+Ordered blocks divide the vertex set `Σ i : I, W i`.
 The relation `armUp` holds when two vertices are in the same block and the first vertex is smaller.
 A subtour point with tight suffix cuts sends total weight `1` to higher vertices in the same arm
 from each non-top vertex.
@@ -18,11 +18,14 @@ namespace TightChain
 
 open Finset FractionalCuts
 
+variable {I : Type} [Fintype I] [DecidableEq I]
+
 /-- Give the strict order relation on vertices in the same arm. -/
-def armUp {W : Fin 4 → Type} [∀ i, LT (W i)] : (Σ i, W i) → (Σ i, W i) → Prop
+def armUp {W : I → Type} [∀ i, LT (W i)] : (Σ i, W i) → (Σ i, W i) → Prop
   | ⟨i, a⟩, ⟨j, b⟩ => ∃ h : i = j, h ▸ a < b
 
-instance instDecidableRelArmUp {W : Fin 4 → Type} [∀ i, LT (W i)]
+omit [Fintype I] in
+instance instDecidableRelArmUp {W : I → Type} [∀ i, LT (W i)]
     [∀ i, DecidableRel (α := W i) (· < ·)] :
     DecidableRel (armUp (W := W)) := by
   rintro ⟨i, a⟩ ⟨j, b⟩
@@ -33,9 +36,10 @@ instance instDecidableRelArmUp {W : Fin 4 → Type} [∀ i, LT (W i)]
     · exact isFalse fun ⟨_, hlt⟩ => hab hlt
   · exact isFalse fun ⟨heq, _⟩ => h heq
 
+omit [Fintype I] [DecidableEq I] in
 /-- Show that `armUp` on two vertices in the same arm is the arm order. -/
 @[simp]
-lemma armUp_mk_same {W : Fin 4 → Type} [∀ i, LT (W i)] (i : Fin 4) (a b : W i) :
+lemma armUp_mk_same {W : I → Type} [∀ i, LT (W i)] (i : I) (a b : W i) :
     armUp (W := W) ⟨i, a⟩ ⟨i, b⟩ ↔ a < b := by
   constructor
   · rintro ⟨_, hlt⟩
@@ -43,16 +47,18 @@ lemma armUp_mk_same {W : Fin 4 → Type} [∀ i, LT (W i)] (i : Fin 4) (a b : W 
   · intro hab
     exact ⟨rfl, hab⟩
 
+omit [Fintype I] [DecidableEq I] in
 /-- Show that `armUp` does not hold for vertices in different arms. -/
-lemma armUp_mk_ne {W : Fin 4 → Type} [∀ i, LT (W i)] {i j : Fin 4} (h : i ≠ j)
+lemma armUp_mk_ne {W : I → Type} [∀ i, LT (W i)] {i j : I} (h : i ≠ j)
     (a : W i) (b : W j) :
     ¬ armUp (W := W) ⟨i, a⟩ ⟨j, b⟩ := by
   rintro ⟨heq, _⟩
   exact h heq
 
+omit [Fintype I] [DecidableEq I] in
 /-- Show that a vertex has a higher vertex in `armUp` if and only if it is not `⊤`. -/
-lemma exists_armUp_iff_ne_top {W : Fin 4 → Type} [∀ i, LinearOrder (W i)] [∀ i, OrderTop (W i)]
-    (i : Fin 4) (a : W i) :
+lemma exists_armUp_iff_ne_top {W : I → Type} [∀ i, LinearOrder (W i)] [∀ i, OrderTop (W i)]
+    (i : I) (a : W i) :
     (∃ v : Σ j, W j, armUp ⟨i, a⟩ v) ↔ a ≠ ⊤ := by
   constructor
   · rintro ⟨⟨j, b⟩, rfl, hlt⟩
@@ -62,9 +68,9 @@ lemma exists_armUp_iff_ne_top {W : Fin 4 → Type} [∀ i, LinearOrder (W i)] [�
   · intro ha
     exact ⟨⟨i, ⊤⟩, rfl, lt_top_iff_ne_top.mpr ha⟩
 
-/-- Restrict the sum to the higher vertices of one arm. -/
-lemma sum_armUp_eq {W : Fin 4 → Type} [∀ i, Fintype (W i)] [∀ i, LinearOrder (W i)]
-    (f : (Σ j, W j) → ℝ) (i : Fin 4) (a : W i) :
+/-- Only higher vertices of the same arm contribute to the sum. -/
+lemma sum_armUp_eq {W : I → Type} [∀ i, Fintype (W i)] [∀ i, LinearOrder (W i)]
+    (f : (Σ j, W j) → ℝ) (i : I) (a : W i) :
     (∑ v : Σ j, W j, if armUp ⟨i, a⟩ v then f v else 0) =
       ∑ b : W i, if a < b then f ⟨i, b⟩ else 0 := by
   rw [Fintype.sum_sigma]
@@ -79,7 +85,7 @@ lemma sum_armUp_eq {W : Fin 4 → Type} [∀ i, Fintype (W i)] [∀ i, LinearOrd
 
 /-- Each tight suffix gives one unit of weight to higher vertices if these vertices exist. -/
 theorem armUp_hout_of_tight_suffixes
-    {W : Fin 4 → Type} [∀ i, Fintype (W i)] [∀ i, LinearOrder (W i)] [∀ i, OrderTop (W i)]
+    {W : I → Type} [∀ i, Fintype (W i)] [∀ i, LinearOrder (W i)] [∀ i, OrderTop (W i)]
     {x : (Σ i, W i) → (Σ i, W i) → ℝ}
     (hx : SubtourFeasible x)
     (ht : ∀ i (w : W i), cutWeight x
@@ -92,7 +98,7 @@ theorem armUp_hout_of_tight_suffixes
 
 /-- Unit sums for `armUp` give tight suffix cuts when the row sums are two. -/
 theorem tight_suffixes_of_armUp_hout
-    {W : Fin 4 → Type} [∀ i, Fintype (W i)] [∀ i, LinearOrder (W i)] [∀ i, OrderTop (W i)]
+    {W : I → Type} [∀ i, Fintype (W i)] [∀ i, LinearOrder (W i)] [∀ i, OrderTop (W i)]
     {y : (Σ i, W i) → (Σ i, W i) → ℝ}
     (hsym : ∀ u v, y u v = y v u)
     (hdiag : ∀ u, y u u = 0)
@@ -186,7 +192,7 @@ theorem tight_suffixes_of_armUp_hout
   rw [hcard, hcross] at hcut
   linarith
 
-private lemma exists_nat_two_mul_sum {α : Type*} (s : Finset α) (f : α → ℝ)
+lemma exists_nat_two_mul_sum {α : Type*} (s : Finset α) (f : α → ℝ)
     (hf : ∀ a ∈ s, ∃ k : ℕ, 2 * f a = k) :
     ∃ k : ℕ, 2 * ∑ a ∈ s, f a = k := by
   classical
@@ -198,12 +204,13 @@ private lemma exists_nat_two_mul_sum {α : Type*} (s : Finset α) (f : α → �
     refine ⟨ka + ks, ?_⟩
     rw [Finset.sum_insert ha, mul_add, hka, hks, Nat.cast_add]
 
+omit [Fintype I] [DecidableEq I] in
 /-- Show that half-integral edge weights give half-integral values of `bundleMass`. -/
 theorem bundleMass_half_integral
-    {W : Fin 4 → Type} [∀ i, Fintype (W i)]
+    {W : I → Type} [∀ i, Fintype (W i)]
     {y : (Σ i, W i) → (Σ i, W i) → ℝ}
     (hhalf : ∀ u v : Σ i, W i, ∃ k : ℕ, 2 * y u v = k) :
-    ∀ i j : Fin 4, ∃ k : ℕ, 2 * bundleMass y i j = k := by
+    ∀ i j : I, ∃ k : ℕ, 2 * bundleMass y i j = k := by
   intro i j
   unfold bundleMass
   refine exists_nat_two_mul_sum Finset.univ (fun u : W i => ∑ v : W j, y ⟨i, u⟩ ⟨j, v⟩) ?_

@@ -23,6 +23,13 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import StrictCuts
+import SlotRank
+import HalfSlots
+import ChainCore
+import UnionRigid
+import StrictBundles
+import UnionCuts
 import HullBudget
 import FourLegCuts
 import PortSplitWeight

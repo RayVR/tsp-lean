@@ -25,11 +25,16 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   One valid decomposition at one root gives four thirds.
   [Two edges can replace the root](DegreeCuts.md#two-edges-in-place-of-the-root). The bound then decreases by one sixth of their total cost.
   If [each tight quotient passes the block test](CubicRatio.lean), the bound is `4/3 − 2/(3n)`.
-- [Four ordered blocks](MetricBounds.md#four-thirds-on-four-tight-chains) give four thirds when each nonempty suffix has cut weight two.
+- [Four or more tight chains](MetricBounds.md#tight-unions-or-a-four-regular-quotient) give two cases at an extreme point.
+  A tight cut can separate two groups of two or more blocks each.
+  Otherwise the point is half-integral with a simple four-regular quotient.
+  Each cut between two such groups has six or more quotient edges.
+- [Four ordered blocks](MetricBounds.md#four-thirds-on-four-tight-chains) give four thirds when the cut weight of each nonempty suffix is two.
   The bound decreases by two thirds of the least distance between distinct cities.
-  The blocks can have any sizes and the subtour weights can be real.
+  The result permits all block sizes and real subtour weights.
 - [Two contractions in the tour hull](MetricBounds.md#two-contractions-in-the-tour-hull) give four thirds for the full instance.
-  One [distribution](HullBudget.lean) preserves each cross weight and uses the cut exactly twice before shortcuts.
+  One [distribution](HullBudget.lean) preserves each cross weight.
+  Each graph in its support has two edges across the cut before shortcuts.
   The factor of four thirds applies only to internal edges.
 - [Three ordered blocks](MetricBounds.md#four-thirds-on-three-tight-chains) suffice for four thirds with one cut condition.
   Each nonempty suffix of each block must have cut weight two.
@@ -75,7 +80,7 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   The `k` disjoint paths between the cycles have unit weights and arbitrary positive lengths.
   The factor is at most `1 + max{1/k, k/(3k + 2)}`, strictly below four thirds for `k > 3`.
   [The switch theorem](MetricBounds.md#two-hamiltonian-cycles-after-contraction) gives four thirds when the two cycles exist after contraction of the paths.
-  [Three fixed tours](MetricBounds.md#three-fixed-tours-from-disjoint-repairs) give four thirds for one Hamiltonian cycle and one or two reserve cycles under explicit switch conditions.
+  [Three fixed tours](MetricBounds.md#three-fixed-tours-from-disjoint-repairs) give four thirds for one Hamiltonian cycle and one or two reserve cycles with explicit switch conditions.
   [The cut theorem](MetricBounds.md#four-thirds-from-cuts-between-cycles) uses no Hamiltonian cycle hypothesis on the labels.
   [The triangle rule](MetricBounds.md#triangles-in-a-system-of-cap-cycles) removes the extra cut condition when all caps are triangles.
   Each [finite triangle expansion](MetricBounds.md#a-strict-bound-for-each-finite-triangle-expansion) of a bridgeless connected cubic graph has a strict bound.
@@ -154,11 +159,11 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   Equal steps on each path give a metric that attains the bound.
   The ratio tends to four thirds as all three lengths increase.
   An [eight-city example](MetricBounds.md#two-choices-at-eight-cities) separates two rules for the turns.
-- [Fractional Hamiltonian cycles](FractionalHamiltonian.lean) exist under a vertex deletion condition on graphs with three or more vertices.
+- [Fractional Hamiltonian cycles](FractionalHamiltonian.lean) exist in graphs of three or more vertices that meet a vertex deletion condition.
   Each deletion of `s` vertices must leave at most `1 + floor(s/2)` components.
   [Fractional paths with fixed ends](MetricBounds.md#fractional-paths-with-fixed-ends) exist in two-tough graphs with three or more vertices.
   The removal of edges of total projected weight below one third preserves all choices of ends.
-- [Equality constraints](EqualityOrbit.lean) gives the cost shifts that preserve feasible gaps and certificates that fix or exclude variables.
+- [Equality constraints](EqualityOrbit.lean) give cost changes that preserve feasible gaps and certificates that fix or exclude variables.
 - [Exact decomposition](BoundedDP.lean) gives an optimal tour under the cut hypotheses below.
   The theorem bounds the number of table entries and trials for a binary hierarchy.
 
