@@ -473,5 +473,8 @@ roots = [
   "SocketMask", "SocketUnit", "SocketUnitCut", "SocketResidual",
   "SocketFlip", "SocketCapCut", "SocketShare", "MixedSocket",
   "MixedConnected", "MixedFourThirds",
+  "CutParityLaw", "CutParityTriangle", "CutParityObstruction", "RootParityCoupling",
+  "CycleParityRegion", "KFivePatterns", "KFiveCounts", "KFiveLift",
+  "KFiveBoundary", "KFiveGlue",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

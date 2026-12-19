@@ -1,0 +1,130 @@
+# The exact boundary condition for a degree cut on five vertices
+
+**Result.** The full parent region of Jin, Klein and Williamson fails on the complete graph on five vertices.
+This failure occurs before the connectivity and cost tests.
+A triangle in that region is necessary and sufficient for all choices of the child splits.
+Each point of the triangle has a connected construction with mean use at most `7/12` on each internal edge.
+
+The graph has a root and four children. Each child has one edge to the root.
+The root is the contracted exterior. Its four incident edges have their multiplicities from the exterior.
+The six edges between the children are internal.
+
+A proper cut has two or three vertices on one side and six edges.
+Thus this graph has no proper minimum cut.
+
+The theorem tests the boundary condition in the [open question on degree cuts](https://arxiv.org/pdf/2211.04639#page=20).
+It does not contradict the cycle-cut theorem in that paper.
+The half-integral conjecture remains open.
+
+## Parity at a boundary
+
+Number the ports from zero. In the order of [Figures 8–10](https://arxiv.org/pdf/2211.04639#page=11), use left top, left bottom, right top and right bottom.
+A bit is one for an odd multiplicity. Zero and two copies give the same bit.
+
+| State | Odd set or its complement | State mass |
+|---|---|---|
+| 1 | `{0,3}` | `p₁` |
+| 2 | `{0,2}` | `p₂` |
+| 3 | `{0,1}` | `p₃` |
+| 4 | Empty set | `p₄` |
+
+The two patterns of each state have equal probability.
+Write `dᵢⱼ` for the probability that bits `i` and `j` differ.
+A split has odd multiplicity on its first pair with this probability.
+
+[Definition 10](https://arxiv.org/pdf/2211.04639#page=10) requires `p₁ + p₂ = 2/3` and `p₂ + p₄ ≥ 1/3`.
+For a distribution on even patterns, [Lean proves](CutParityLaw.lean) that these conditions and the equal probabilities are equivalent to three requirements.
+
+- Each bit is one with probability `1/2`.
+- `d₀₁ = 2/3`.
+- `d₀₂ ≤ 2/3`.
+
+The limit of `2/3` on mean edge use permits a double edge with probability at most `1/12`.
+
+## The obstruction
+
+At children 0 and 3, pair the edge to the root with the common edge between the two children.
+Let `x,y` be the two root bits and `z` the bit of the common edge.
+At most two of the three pairs of bits can differ.
+Thus
+
+```text
+d₀₃ + Pr(x ≠ z) + Pr(y ≠ z) ≤ 2.
+```
+
+Each child needs probability `2/3` or more in its selected split.
+Hence `d₀₃ ≤ 2/3`.
+The parent masses `(0, 2/3, 1/3, 0)` satisfy Definition 10 but give `d₀₃ = 1`.
+The [inequality](CutParityObstruction.lean) also applies at two adjacent children in a larger graph.
+
+## The construction
+
+Add the inequality `d₀₃ ≤ 2/3`. With this inequality, the law stays in the region after interchange of states 1 and 2.
+The [smaller region](CutParityTriangle.lean) is the convex hull of three laws.
+
+| Law | State masses | Rule for the odd root edges |
+|---|---|---|
+| A | `(1/3, 1/3, 1/3, 0)` | Each of the six pairs has probability `1/6`. |
+| B | `(0, 2/3, 0, 1/3)` | Each pair in the division `02 / 13` has probability `1/3`. The empty and full sets each have probability `1/6`. |
+| C | `(2/3, 0, 0, 1/3)` | Use the rule for B with the division `03 / 12`. |
+
+Use these [internal edges](KFivePatterns.lean).
+
+1. For two odd root edges, connect the four children by a path between the two specified ends.
+   Give each order of the other two children probability one half.
+2. For the empty set, use the four-cycle between the two parts of the division.
+3. For the full set, use the two edges in the parts.
+   Give the four edges between the parts equal probabilities. Use two copies of the selected edge.
+
+The internal graph is connected for each output.
+The sum of the internal degree and the root multiplicity at each child is even.
+The [24 samples for each law](KFiveCounts.lean) give each child each odd pair four times.
+Each internal edge has at most 14 copies. Its mean use is at most `14/24 = 7/12`.
+The child law is A in each order of its ports.
+
+[Convex combinations](KFiveLift.lean) give the same conclusions on the full triangle.
+[The exact test](KFiveBoundary.lean) uses different strengths in its two directions.
+The weak condition can use a different distribution for each choice of splits.
+One connected distribution meets all choices at the same time in the construction.
+
+The [attachment theorem](KFiveGlue.lean) keeps the complete exterior distribution.
+The [coupling](RootParityCoupling.lean) matches only the four parities.
+Thus a double edge in the exterior keeps its two copies.
+The interior stays connected for all choices of exterior copies.
+
+## Relation to the cycle step
+
+[Theorem 2 of Jin, Klein and Williamson](https://arxiv.org/pdf/2211.04639#page=18) gives transitions into a region symmetric in the first two states.
+The [Lean calculation](CycleParityRegion.lean) checks the two matrices of Figure 11 on the smaller triangle.
+For each input, the straight and twisted outputs stay in the triangle.
+This calculation checks only the transition probabilities.
+
+## Finite checks through seven vertices
+
+The [linear programs](experiments/degree_cuts.py) use the complete graph on five vertices and the octahedron on six.
+On seven vertices the complement has degree two.
+It is a seven-cycle or the disjoint union of a triangle and a square.
+These are all the simple four-regular graphs of these orders.
+
+The tests use one root and input law from each orbit of the graph automorphisms.
+They include all choices of a split at each child.
+Each column contains an even set of edges and a minimal set of internal double edges that connects the children.
+Each child must satisfy the three parity conditions and the last inequality.
+The program checks each witness after the numerical solve.
+
+| Vertices | Cases | Largest probability of a double edge in the witnesses |
+|---|---:|---:|
+| 5 | 162 | `1/28` |
+| 6 | 729 | `1/24` |
+| 7 | 6,561 | `1/24` |
+
+The program permits different laws for different children.
+The five-vertex Lean construction uses the stronger uniform output law.
+The test checks feasibility, without a claim that the reported probabilities are minimal.
+These computations use integer arithmetic in Python.
+
+Use this command in the project directory.
+
+```sh
+uv run --no-project --with networkx --with scipy python -B experiments/degree_cuts.py
+```
