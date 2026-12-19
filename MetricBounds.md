@@ -950,6 +950,25 @@ for every symmetric metric and every root.
 Thus a strict counterexample must fail one or both hull tests at each cut.
 The two smaller points must have exact tour mixtures. A four-thirds cost bound on each smaller instance alone does not suffice for this proof.
 
+#### One distribution for all edge bounds
+
+The [edge theorem](HullBudget.lean) gives a single finite distribution of connected even spanning multigraphs.
+It uses the same two hull assumptions and requires no choice of a metric.
+For an unordered pair `uv`, the mean number of copies is
+
+- exactly `x(u,v)` across the cut,
+- at most `(4/3)x(u,v)` within either shore.
+
+Each graph of positive probability crosses the cut exactly twice, with multiplicity.
+The proof first uses the [metric criterion](ParityCharacter.lean) to get upper bounds for every edge.
+Each graph must cross at least twice by connectivity and parity.
+The cross bounds sum to two, so each graph of positive probability attains two.
+Each cross edge must also attain its own bound in the mean.
+
+These counts apply before metric shortcuts.
+A second application at a different cut can charge an internal edge twice.
+The theorem does not give simultaneous equalities at several cuts.
+
 #### How three choices share the cost
 
 Remove the contracted city from each tour in its mixture.

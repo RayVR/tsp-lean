@@ -29,7 +29,8 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   The bound decreases by two thirds of the least distance between distinct cities.
   The blocks can have any sizes and the subtour weights can be real.
 - [Two contractions in the tour hull](MetricBounds.md#two-contractions-in-the-tour-hull) give four thirds for the full instance.
-  Three choices of edges share the repair cost. The factor of four thirds applies only to internal edges.
+  One [distribution](HullBudget.lean) preserves each cross weight and uses the cut exactly twice before shortcuts.
+  The factor of four thirds applies only to internal edges.
 - [Three ordered blocks](MetricBounds.md#four-thirds-on-three-tight-chains) suffice for four thirds with one cut condition.
   Each nonempty suffix of each block must have cut weight two.
   The theorem permits real subtour weights. It charges the fractional cost between blocks only once.
