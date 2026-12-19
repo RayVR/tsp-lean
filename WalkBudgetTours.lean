@@ -161,79 +161,49 @@ private theorem table_tour {V : Type} [Fintype V] [DecidableEq V] [Nontrivial V]
             simp [h0]
           · simp [h]
 
+/-- Metric shortcuts preserve an arbitrary bound on the sum of the walk costs. -/
+theorem WalkPacking.tours {V : Type} [Fintype V] [DecidableEq V]
+    (hn : 3 ≤ Fintype.card V) (r : V) {x : V → V → ℝ} {m : ℕ} {C : ℝ}
+    (hw : WalkPacking x m C) :
+    ∃ l : Fin m → List V, (∀ j, IsTour r (l j)) ∧
+      ∀ c : V → V → ℝ, (∀ u v, c u v = c v u) → (∀ u, c u u = 0) →
+      (∀ u v z, c u z ≤ c u v + c v z) →
+      (∑ j, pathCost c r (l j) r) ≤ C * objective c x := by
+  haveI : Nontrivial V := Fintype.one_lt_card_iff_nontrivial.mp (by omega)
+  obtain ⟨f,hf,hc,hb⟩ := hw
+  choose l hl hcost using fun j ↦ table_tour r (f j) (hf j) (hc j)
+  refine ⟨l,hl,?_⟩
+  intro c hs h0 ht
+  have hnonneg (u v : V) : 0 ≤ c u v := by
+    linarith [ht u v u, h0 u, hs u v]
+  apply le_trans (sum_le_sum (s := univ) fun j _ => hcost j c hs h0 ht)
+  rw [← mul_sum, sum_comm]
+  unfold objective
+  rw [mul_left_comm C]
+  apply mul_le_mul_of_nonneg_left _ (by norm_num)
+  rw [mul_sum]
+  apply sum_le_sum
+  intro u _
+  rw [sum_comm,mul_sum]
+  apply sum_le_sum
+  intro v _
+  rw [← sum_mul, ← Nat.cast_sum, mul_comm (c u v), ← mul_assoc]
+  exact mul_le_mul_of_nonneg_right (hb u v) (hnonneg u v)
+
+#print axioms WalkPacking.tours
+
 theorem WalkBudget.equalTours {V : Type} [Fintype V] [DecidableEq V]
     (hn : 3 ≤ Fintype.card V) (r : V) {x : V → V → ℝ} {k : ℕ}
     (hk : 0 < k) (hw : WalkBudget x k) : EqualTours r x k := by
-  haveI : Nontrivial V := Fintype.one_lt_card_iff_nontrivial.mp (by omega)
-  obtain ⟨f, hf, hc, hb⟩ := hw
-  choose l hl hcost using fun j ↦ table_tour r (f j) (hf j) (hc j)
+  obtain ⟨l,hl,hcost⟩ := WalkPacking.tours hn r hw
   have hk' : 0 < (k : ℝ) := by exact_mod_cast hk
   refine ⟨l, hl, fun _ ↦ by positivity, ?_, ?_⟩
   · rw [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
     field_simp
   intro c hs h0 ht
-  have hnonneg (u v : V) : 0 ≤ c u v := by
-    linarith [ht u v u, ht u u u, hs u v]
-  calc
-    (∑ j, (1 / (3 * (k : ℝ))) * pathCost c r (l j) r) ≤
-        ∑ j, (1 / (3 * (k : ℝ))) *
-          ((1 / 2 : ℝ) * ∑ u, ∑ v, (f j u v : ℝ) * c u v) :=
-      sum_le_sum fun j _ ↦ mul_le_mul_of_nonneg_left (hcost j c hs h0 ht) (by positivity)
-    _ = (1 / (6 * (k : ℝ))) *
-        ∑ u, ∑ v, ((∑ j, f j u v : ℕ) : ℝ) * c u v := by
-      calc
-        _ = ∑ j, (1 / (6 * (k : ℝ))) *
-            (∑ u, ∑ v, (f j u v : ℝ) * c u v) := by
-              apply sum_congr rfl
-              intro j _
-              ring
-        _ = (1 / (6 * (k : ℝ))) *
-            ∑ j, ∑ u, ∑ v, (f j u v : ℝ) * c u v := by rw [mul_sum]
-        _ = (1 / (6 * (k : ℝ))) *
-            ∑ u, ∑ v, ∑ j, (f j u v : ℝ) * c u v := by
-              congr 1
-              rw [sum_comm]
-              apply sum_congr rfl
-              intro u _
-              rw [sum_comm]
-        _ = _ := by
-              congr 1
-              apply sum_congr rfl
-              intro u _
-              apply sum_congr rfl
-              intro v _
-              rw [← sum_mul, ← Nat.cast_sum]
-    _ ≤ (1 / (6 * (k : ℝ))) *
-        ∑ u, ∑ v, (4 * k * x u v) * c u v := by
-      apply mul_le_mul_of_nonneg_left _ (by positivity)
-      apply sum_le_sum
-      intro u _
-      apply sum_le_sum
-      intro v _
-      exact mul_le_mul_of_nonneg_right (hb u v) (hnonneg u v)
-    _ = 4 / 3 * objective c x := by
-      have hcomm : (∑ u, ∑ v, x u v * c u v) = ∑ u, ∑ v, c u v * x u v := by
-        apply sum_congr rfl
-        intro u _
-        apply sum_congr rfl
-        intro v _
-        ring
-      calc
-        _ = (1 / (6 * (k : ℝ))) *
-            (4 * k * ∑ u, ∑ v, x u v * c u v) := by
-              congr 1
-              rw [mul_sum]
-              apply sum_congr rfl
-              intro u _
-              rw [mul_sum]
-              apply sum_congr rfl
-              intro v _
-              ring
-        _ = _ := by
-              rw [hcomm]
-              unfold objective
-              field_simp
-              ring
+  rw [← mul_sum]
+  apply le_trans (mul_le_mul_of_nonneg_left (hcost c hs h0 ht) (by positivity))
+  exact le_of_eq (by field_simp; ring)
 
 #print axioms WalkBudget.equalTours
 

@@ -438,5 +438,7 @@ roots = [
   "SquareChainMixture", "ChainCycleCuts",
   "RationalSplitCover", "TypedJoinPacking",
   "SquareChainBound", "PortDeletion",
+  "OptimalLoad", "LoadPeriod", "WalkRows", "SharpWalks",
+  "WalkSaturation", "WalkPeriods", "WalkThreshold",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

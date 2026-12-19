@@ -16,14 +16,15 @@ noncomputable section
 variable {I : Type} [Fintype I] [DecidableEq I] {k : ℕ}
   {R : Equiv.Perm (I × Bool)}
 
-private def reducedCount (m : ℕ) : ℕ :=
+/-- Preserve parity and positive support with at most two copies. -/
+def reducedCount (m : ℕ) : ℕ :=
   if m = 0 then 0 else if Even m then 2 else 1
 
-private theorem reducedCount_le_two (m : ℕ) : reducedCount m ≤ 2 := by
+theorem reducedCount_le_two (m : ℕ) : reducedCount m ≤ 2 := by
   by_cases hm : m = 0 <;> simp [reducedCount, hm]
   by_cases he : Even m <;> simp [reducedCount, hm, he]
 
-private theorem reducedCount_le (m : ℕ) : reducedCount m ≤ m := by
+theorem reducedCount_le (m : ℕ) : reducedCount m ≤ m := by
   by_cases hm : m = 0
   · simp [reducedCount, hm]
   by_cases he : Even m
@@ -33,7 +34,7 @@ private theorem reducedCount_le (m : ℕ) : reducedCount m ≤ m := by
   · simp [reducedCount, hm, he]
     omega
 
-private theorem reducedCount_pos_iff (m : ℕ) : 0 < reducedCount m ↔ 0 < m := by
+theorem reducedCount_pos_iff (m : ℕ) : 0 < reducedCount m ↔ 0 < m := by
   rw [Nat.pos_iff_ne_zero, Nat.pos_iff_ne_zero]
   constructor
   · intro hred hm
@@ -42,7 +43,7 @@ private theorem reducedCount_pos_iff (m : ℕ) : 0 < reducedCount m ↔ 0 < m :=
   · intro hm
     by_cases he : Even m <;> simp [reducedCount, hm, he]
 
-private theorem reducedCount_even_iff (m : ℕ) :
+theorem reducedCount_even_iff (m : ℕ) :
     Even (reducedCount m) ↔ Even m := by
   unfold reducedCount
   split
@@ -56,7 +57,7 @@ private theorem reducedCount_even_iff (m : ℕ) :
         norm_num at h
       · exact fun h => (he h).elim
 
-private theorem reduced_sum_even_iff {E : Type} [DecidableEq E]
+theorem reduced_sum_even_iff {E : Type} [DecidableEq E]
     (S : Finset E) (a : E → ℕ) :
     Even (∑ e ∈ S, reducedCount (a e)) ↔ Even (∑ e ∈ S, a e) := by
   rw [Finset.even_sum_iff_even_card_odd, Finset.even_sum_iff_even_card_odd]
@@ -146,7 +147,7 @@ private theorem core_member (hR : ∀ p, p.1 ≠ (R p).1)
     simp [g, (hR (i,false)).symm] at h
 
 /-- For each path, at most k members omit a step.
-A decrease of two in the quota requires L or more omissions. -/
+A decrease of two in the quota implies L or more omissions. -/
 theorem PortBudget.project {L : I → ℕ} (hR : ∀ p, p.1 ≠ (R p).1)
     (h : PortBudget L R k) :
     ∃ b : Fin (3 * k) → I × Bool → ℕ,

@@ -613,6 +613,56 @@ Add it to one member to get equality on each edge.
 For half-integral points, the [split cover equivalence](PetersenSplit.md#the-half-integral-conjecture-and-variable-multiplicity)
 removes the metric from the test. The multiplicity can change with the core.
 
+### The sharp metric factor and the period of the walk budgets
+
+Keep one rational subtour point `x` and an integer `d ≥ 1` with `d x` integral.
+Write `P(m,b)` if `m` connected spanning even multigraphs have total edge counts at most `b x`.
+Use integers `m,b ≥ 0`. Let `B(m)` be the least feasible `b`.
+
+The [period theorem](WalkPeriods.lean) gives integers `q > 0` and `p ≥ 0` with four properties.
+
+1. `P(q,p)` holds. Each feasible pair satisfies `p m ≤ q b`.
+2. A fixed list of `q` Hamiltonian tours has mean cost at most `(p/q)(c·x)` for each symmetric metric `c`.
+3. One metric has `c·x = 1` and minimum tour cost `p/q`. Each tour of the list has this cost.
+4. For all sufficiently large `m`, `B(m+q) = B(m) + p`.
+
+Thus `p/q` is the exact metric factor at `x`.
+The fraction need not be in lowest terms. Its denominator is a feasible list length.
+The proof gives no small upper bound on this length.
+
+The [finite system](WalkRows.lean) uses only edge counts zero, one and two.
+Replace each larger count by one or two to retain its parity.
+This preserves all positive edges and all cut parities.
+Record the number of copies of each row, the budget and the slack on each edge.
+After multiplication by `d`, the record satisfies integer equations.
+
+[Dickson's lemma](OptimalLoad.lean) gives finitely many minimal records of positive length.
+Subtract a smaller record to split a nonminimal record.
+A part of positive length has ratio at most the original ratio.
+For the [period](LoadPeriod.lean), consider the nonnegative integer `q B(m) − p m`.
+It cannot increase when the list length increases by `q`.
+It thus becomes constant in each residue class.
+
+The [metric lower bound](SharpWalks.lean) uses the convex combination criterion and rational approximation.
+A smaller maximum metric factor would give a rational bound strictly between the two factors.
+This rational bound would give a better list.
+
+At equality, [each walk](WalkSaturation.lean) has minimum tour cost.
+Each edge of positive cost uses its full budget.
+If its weight has reduced denominator `a`, then `a` divides the total integer budget.
+
+The [four-thirds test](WalkThreshold.lean) uses lists of length `3k` with budget `4k`.
+
+| Sharp factor at this point | Feasible multipliers |
+| --- | --- |
+| Less than `4/3` | Each `k ≥ d q²` works. |
+| Equal to `4/3` | `q` works. For all sufficiently large `k`, feasibility repeats with period `q`. |
+| Greater than `4/3` | No positive `k` works. |
+
+In the first case, repeat the optimal list and fill the remainder with copies of `d x`.
+A failed test at one multiplier does not exclude a strict metric bound.
+The theorem does not determine which case holds for a general point.
+
 ### A joint test for disconnected even subgraphs
 
 [Carr and Vempala, Theorem 3 in the report](https://digital.library.unt.edu/ark:/67531/metadc725045/m2/1/high_res_d/7891.pdf)

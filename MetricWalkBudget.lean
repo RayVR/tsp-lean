@@ -70,26 +70,28 @@ private theorem state_cut (s F : Finset (V × V)) (he : EvenState id s)
   rw [Nat.even_iff] at hp
   omega
 
-/-- With rational entries, a metric guarantee gives a common denominator for the walks. -/
-theorem walk_budget_of_metric (r : V) {x : V → V → ℝ} (hx : SubtourFeasible x)
+/-- A rational bound for all metrics gives one list of walks for all edge prices. -/
+theorem walk_packing_of_metric (r : V) {x : V → V → ℝ} (hx : SubtourFeasible x)
     {d : ℕ} (hd : 0 < d) (hden : ∀ u v, ∃ m : ℕ, (d : ℝ) * x u v = m)
+    (a t : ℕ) (htpos : 0 < t)
     (ht : ∀ c : V → V → ℝ, (∀ i j, c i j = c j i) → (∀ i, c i i = 0) →
       (∀ i j, 0 ≤ c i j) → (∀ i j k, c i k ≤ c i j + c j k) →
-      ∃ l, IsTour r l ∧ pathCost c r l r ≤ 4 / 3 * objective c x) :
-    ∃ q : ℕ, 0 < q ∧ WalkBudget x (d * q) := by
+      ∃ l, IsTour r l ∧ pathCost c r l r ≤ 2 * (a : ℝ) / t * objective c x) :
+    ∃ q : ℕ, 0 < q ∧ WalkPacking x (t * (d * q)) (2 * (a : ℝ) * (d * q)) := by
   classical
   choose m hm using hden
-  let b := fun e : V × V => 2 * m e.1 e.2
-  have heq (e : V × V) : (b e : ℝ) / ((3 * d : ℕ) : ℝ) = 2 / 3 * x e.1 e.2 := by
-    simp only [b, Nat.cast_mul, Nat.cast_ofNat, ← hm]
+  let b := fun e : V × V => a * m e.1 e.2
+  have heq (e : V × V) : (b e : ℝ) / ((t * d : ℕ) : ℝ) = (a : ℝ) / t * x e.1 e.2 := by
+    simp only [b, Nat.cast_mul, ← hm]
     have hd' : (0 : ℝ) < d := by exact_mod_cast hd
+    have ht' : (0 : ℝ) < t := by exact_mod_cast htpos
     field_simp
     ring
   have hall : Connected (id : V × V → V × V) univ := fun g hg u v => hg (u,v) (mem_univ _)
-  have ht' : TourBudget id r (fun e => 2 / 3 * x e.1 e.2) := by
+  have ht' : TourBudget id r (fun e => (a : ℝ) / t * x e.1 e.2) := by
     intro c hc hz hn htri
-    have hobj : 4 / 3 * objective c x =
-        ∑ e : V × V, 2 / 3 * x e.1 e.2 * c (id e).1 (id e).2 := by
+    have hobj : 2 * (a : ℝ) / t * objective c x =
+        ∑ e : V × V, (a : ℝ) / t * x e.1 e.2 * c (id e).1 (id e).2 := by
       rw [objective, Fintype.sum_prod_type, ← mul_assoc, mul_sum]
       refine sum_congr rfl fun i _ => ?_
       rw [mul_sum]
@@ -101,15 +103,15 @@ theorem walk_budget_of_metric (r : V) {x : V → V → ℝ} (hx : SubtourFeasibl
   let M := fun (a : A) e => (if e ∈ a.val.1 then (1 : ℕ) else 0) +
     2 * (if e ∈ a.val.2 then 1 else 0)
   have hc (w : V × V → ℝ) (hw : ∀ e, 0 ≤ w e) :
-      ∃ a, (∑ e, (M a e : ℝ) * w e) ≤ ∑ e, (b e : ℝ) / ((3*d : ℕ) : ℝ) * w e := by
+      ∃ a, (∑ e, (M a e : ℝ) * w e) ≤ ∑ e, (b e : ℝ) / ((t*d : ℕ) : ℝ) * w e := by
     obtain ⟨s,F,hs,hF,hc⟩ := priced_parity r hall
-      (fun e : V × V => mul_nonneg (by norm_num : (0:ℝ) ≤ 2 / 3) (hx.nonneg e.1 e.2)) ht' w hw
+      (fun e : V × V => mul_nonneg (by positivity : (0:ℝ) ≤ (a : ℝ) / t) (hx.nonneg e.1 e.2)) ht' w hw
     refine ⟨⟨(s,F),hs,hF⟩, ?_⟩
     simp_rw [heq]
     simpa only [M, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_ite,
       Nat.cast_one, Nat.cast_zero, add_mul, mul_assoc, ite_mul, one_mul,
       zero_mul, sum_add_distrib, ← sum_filter, filter_mem_eq_inter, univ_inter, ← mul_sum] using hc
-  obtain ⟨q,hq,hf⟩ := uniform_load (3 * d) (by positivity) M b hc
+  obtain ⟨q,hq,hf⟩ := uniform_load (t * d) (by positivity) M b hc
   rw [Nat.mul_assoc] at hf
   obtain ⟨f,hf⟩ := hf
   refine ⟨q,hq,fun j u v => M (f j) (u,v) + M (f j) (v,u), ?_, ?_, ?_⟩
@@ -118,8 +120,24 @@ theorem walk_budget_of_metric (r : V) {x : V → V → ℝ} (hx : SubtourFeasibl
   intro u v
   rw [sum_add_distrib]
   refine (Nat.cast_le (α := ℝ) |>.mpr (Nat.add_le_add (hf (u,v)) (hf (v,u)))).trans ?_
-  simp only [b, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, ← hm, hx.symm v u]
+  simp only [b, Nat.cast_add, Nat.cast_mul, ← hm, hx.symm v u]
   exact le_of_eq (by ring)
+
+#print axioms walk_packing_of_metric
+
+/-- With rational entries, a metric guarantee gives a common denominator for the walks. -/
+theorem walk_budget_of_metric (r : V) {x : V → V → ℝ} (hx : SubtourFeasible x)
+    {d : ℕ} (hd : 0 < d) (hden : ∀ u v, ∃ m : ℕ, (d : ℝ) * x u v = m)
+    (ht : ∀ c : V → V → ℝ, (∀ i j, c i j = c j i) → (∀ i, c i i = 0) →
+      (∀ i j, 0 ≤ c i j) → (∀ i j k, c i k ≤ c i j + c j k) →
+      ∃ l, IsTour r l ∧ pathCost c r l r ≤ 4 / 3 * objective c x) :
+    ∃ q : ℕ, 0 < q ∧ WalkBudget x (d * q) := by
+  obtain ⟨q,hq,hw⟩ := walk_packing_of_metric r hx hd hden 2 3 (by decide) (by norm_num; exact ht)
+  refine ⟨q,hq,?_⟩
+  unfold WalkBudget
+  push_cast
+  norm_num at hw
+  exact hw
 
 theorem WalkBudget.metric (hn : 3 ≤ Fintype.card V) (r : V)
     {x : V → V → ℝ} {k : ℕ} (hk : 0 < k) (h : WalkBudget x k)

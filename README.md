@@ -56,6 +56,9 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   The chains have a common length. Their port orders and unit-path lengths can differ.
   One number of equally weighted tours works for each base rotation at four thirds.
   The points are extreme. If all base degrees are three or more, they fail the cycle-cut test.
+- At each rational subtour point, [one finite list attains the sharp metric factor](MetricBounds.md#the-sharp-metric-factor-and-the-period-of-the-walk-budgets).
+  The list length gives an eventual period for the minimum integer walk budgets.
+  If the factor is below four thirds, each sufficiently large multiplier works.
 - [The Petersen line graph](PetersenSplit.md) has a split with no uniform cover by three Eulerian multigraphs.
   This answers the half-integral core question in [Conjecture 13(i)](https://zenodo.org/records/24971816/files/tsp43_bounded_excess_v3.pdf#page=13).
   Even degrees and the required odd incidence counts alone are incompatible. Six members suffice.
@@ -65,7 +68,7 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
 - [A simple bipartite graph on 360 vertices](BipartiteWalks.md) has degree and edge connectivity four.
   Two copies of each edge cannot give three connected spanning even multigraphs.
   Four copies admit a partition into six.
-  For any finite range of walk counts, [one graph realizes the exact load formula](BipartiteWalks.md#counts-other-than-multiples-of-three) throughout that range.
+  For each finite range of walk counts, [one graph realizes the exact load formula](BipartiteWalks.md#counts-other-than-multiples-of-three) on the full range.
 - The [half-integral conjecture](PetersenSplit.md#the-half-integral-conjecture-and-variable-multiplicity) is equivalent to split covers with variable multiplicity.
   A second equivalent test uses one cyclic word on a simple bipartite graph, with no odd incidence quota.
   The [walk criterion for rational points](MetricBounds.md#integral-walk-counts-and-a-common-denominator) gives exact edge counts before shortcuts.
