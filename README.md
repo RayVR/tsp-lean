@@ -23,6 +23,7 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   [Inside the decomposition](CubicConnector.lean), three-edge connectivity suffices if the root edge lies in no triangle or square.
   [At the top](TerminalRatio.lean), the same cut bound suffices without a restriction on short cycles.
   One valid decomposition at one root gives four thirds.
+  [Two edges can replace the root](DegreeCuts.md#two-edges-in-place-of-the-root). The bound then decreases by one sixth of their total cost.
   If [each tight quotient passes the block test](CubicRatio.lean), the bound is `4/3 − 2/(3n)`.
 - [Unequal squares with one common light weight](MetricBounds.md#a-common-light-weight-on-all-squares) suffice for the full metric conjecture.
   The light and unit edges give a Hamiltonian cycle. The heavy and unit edges give cycles of equal length.

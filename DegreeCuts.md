@@ -309,10 +309,10 @@ Give each remote triangle its majority color and each root triangle color 0.
 [One or more remote triangles](TriangleOutside.lean) have color 1.
 Thus three or more labels cross the cut of triangles.
 If none of these labels meets a root triangle, [four or more labels cross](ThreeRoot.lean).
-This argument applies to the induced colors of the triangles under the condition on `S`.
+The triangle colors here come from a child cut that respects `S`.
 
 Let `a(i)` be two times the number of incidences of child `i` in root triangles.
-The [remote edges and child charges](TriangleRemote.lean) give eight units unless exactly three labels cross and all other labels agree with their triangles.
+The [remote edges and child charges](TriangleRemote.lean) give eight units unless three labels cross and all other labels agree with their triangles.
 In this case they give six or more units.
 
 The [three-edge cut proof](ThreeRoot.lean) supplies the two missing units.
@@ -342,6 +342,32 @@ Each edge is available with probability at most `1/3`.
 The [partition bound](RootRank.lean) gives `E[N − 1] ≤ |P|/12`.
 The repair adds two copies of an edge with probability at most `1/12`.
 This gives the mean bound `1/2 + 2(1/12) = 2/3`.
+
+## Two edges in place of the root
+
+A [shore with four ports](SmoothShore.lean) can also close without an extra vertex.
+Join ports `0,2` and `1,3`, or join ports `0,3` and `1,2`.
+Write `F` for the two new edges and `E` for the full edge set after this change.
+
+For each choice of `F` and each nonnegative edge cost, a connected even walk has cost at most
+
+```text
+(2/3) ∑_{e ∈ E} c(e) − (1/6) ∑_{e ∈ F} c(e).
+```
+
+Use law B for the first choice and C for the second.
+Each new pair has equal parity bits at its two ports.
+Use the new edge once if the bits are odd. Omit it if the bits are even.
+Each new edge has mean multiplicity `1/2`. The internal edges retain their bound of `2/3`.
+
+The shore supplies connectivity.
+
+For [metric costs](SmoothTour.lean) the same bound holds for a Hamiltonian tour.
+It also holds after a map from the vertices onto two or more cities.
+For an open cubic line graph, the two new edges complete a square at the top.
+The result holds for arbitrary child shores and each of the two pairs of new edges.
+If the children are regular shores, each choice gives a feasible subtour point `x` with weight `1/2` for each edge copy.
+The tour then has cost at most `(4/3) c·x − c(F)/6`.
 
 ## Reduction from a half-integral point
 

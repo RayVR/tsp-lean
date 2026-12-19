@@ -23,6 +23,8 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import SmoothShore
+import SmoothTour
 import RootSize
 import TriangleCut
 import TruncatedTetrahedron

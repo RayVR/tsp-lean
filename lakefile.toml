@@ -502,5 +502,6 @@ roots = [
   "ThreeRoot", "ClearRoot", "TerminalLine", "TerminalSubstitution",
   "TerminalRatio",
   "RootSize", "TriangleCut", "TruncatedTetrahedron",
+  "SmoothShore", "SmoothTour",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
