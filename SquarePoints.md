@@ -32,25 +32,25 @@ The [extension to triangles and squares](#triangles-and-squares) also uses weigh
 The [unequal case below](#unequal-squares) permits light weights from `4/9` to `1/2` on squares between different heavy circles.
 [Unit chords](#longer-cycles-from-unit-chords) allow cycles of unbounded length in the mixed theorem.
 
-[Cycle expansions](#expansions-by-longer-cycles) permit any common length of four or more, with a girth and separator condition on the quotient graph.
+[Cycle expansions](#expansions-by-longer-cycles) permit different lengths of four or more in the same instance.
+The quotient graph must satisfy a girth condition and a separator condition.
 The general cases of unequal weights and fractional cycles of length five or more remain open.
 
 ## Expansions by longer cycles
 
-**[Four-thirds theorem](CycleExpansion.lean).** Start with a simple regular graph `D` of degree `k ≥ 4`.
-Replace each vertex by a cycle of `k` cities.
+**[Four-thirds theorem](MixedExpansion.lean).** Start with a simple graph `D` of minimum degree four or more.
+Replace each vertex of degree `d` by a cycle of `d` cities.
 Use an arbitrary bijection from its incident edges to these cities.
 
 Replace each edge of `D` by a path between the two assigned cities.
 These paths, called rails, have one or more edges and have no common cities.
 Give each rail edge weight one and each cycle side weight one half.
 
-The graph `D` must satisfy three conditions.
+The graph `D` must satisfy two conditions.
 
 - The girth is six or more.
 - Consider two disjoint sets of four or more vertices each with no edge between them.
   Their union must omit six or more vertices.
-- For odd `k`, each nontrivial cut has `k` or more edges.
 
 The resulting table `x` is subtour-feasible.
 For some positive integer `t`, one list of `3t` tours works for all symmetric metrics `c`.
@@ -58,7 +58,8 @@ Its mean cost is no more than `(4/3)c·x`.
 There is also a list of `3t` connected even spanning multigraphs with total edge counts exactly `4t·x`.
 The proof gives no fixed value of `t`.
 
-A [cut test](CycleRegularCut.lean) can replace the last two conditions.
+For a regular graph of degree `k`, a [cut test](CycleRegularCut.lean) can replace the separator condition.
+This test also gives the connectivity for the stronger cost bound below.
 Each cut with four or more vertices on each side must have more than `5 floor(k/2)` edges.
 For pentagons this means eleven or more edges.
 
@@ -78,7 +79,63 @@ Thus the earlier [test for cuts between cycles](MetricBounds.md#four-thirds-from
 The new proof selects the doubled rails first.
 This choice excludes that cut from the set of cuts that need repair.
 
-### The construction
+### Different cycle lengths
+
+The first step applies to each loopless graph of minimum degree three or more without a bridge.
+The [reserve theorem](ReserveLaw.lean) gives a distribution on sets of rails.
+Each rail has probability one third of selection.
+At each vertex, an even number of rails stay single, with two or more such rails.
+
+Use one port for each incident edge. Add two auxiliary vertices at each vertex of `D`.
+Use a fractional perfect matching with these weights at degree `d`.
+
+- Give the edge between the two ports of a rail weight `1/3`.
+- Give each edge from a local auxiliary vertex to a local port weight `1/d`.
+- Give each pair of distinct local ports weight `(2/3 − 2/d)/(d−1)`.
+
+Each row has sum one. The [odd cut proof](ReserveCut.lean) uses twice these weights.
+A cut between the two auxiliary vertices already has weight one in the initial units.
+If each auxiliary pair stays together, an odd number of rails cross the cut.
+If only one crosses, the cut must separate some local ports, since no rail is a bridge.
+The local edges there contribute the other two thirds or more.
+
+Use the decomposition of the matrix into perfect matchings.
+Select a rail if the matching pairs its two ports.
+The two auxiliary vertices reserve two distinct ports for single rails.
+The remaining single ports have local partners.
+
+[Select a set](ReserveFactors.lean) with cost no more than one third of the total rail cost.
+Reduce this set to a minimal subset with the same degree parities.
+Use two copies of each rail in this subset. The parity equations give two complementary choices of cycle sides.
+Each single port touches one selected side.
+For a doubled rail, one end touches two selected sides and the other touches none.
+
+Take a cut that crosses no rail or selected side.
+Color each rail by the side of the cut that contains it.
+For each color, let `U` contain the vertices with a single rail of that color.
+[Parity and the two reserved ports](MixedActive.lean) give a nonempty set with induced minimum degree two.
+Thus `|U| ≥ 6`.
+
+Assume that five or fewer vertices have two colors.
+Some `v ∈ U` has only the chosen color.
+Put `t = |N(v) ∩ U|`. The [girth bound](CycleBall.lean) gives `|U| ≥ 1 + 2t`.
+Thus `|U ∪ N(v)| ≥ max(6,1+2t) + 4 − t ≥ 8`.
+Thus three or more vertices have only this color.
+
+If only three do, two of them are nonadjacent because there is no triangle.
+Each closed neighborhood contains five or more vertices. The union contains eight or fewer.
+Two common neighbors give a four-cycle, a contradiction.
+Thus [four or more vertices](MixedSpread.lean) have only this color.
+
+The two sets of vertices with only one color have no edge between them.
+The separator condition gives six or more vertices with two colors, a contradiction.
+Each such vertex gives two or more sides across the cut.
+Thus the [repair bound](MixedMetric.lean) can use twelve sides, as in the regular case below.
+
+### The stronger cost bound for equal lengths
+
+Let `D` be [regular of degree k](CycleExpansion.lean).
+For odd `k`, each nontrivial cut must have `k` or more edges.
 
 For even `k`, use one copy of each rail.
 For odd `k`, use two copies of each rail in a [perfect matching](CycleMatching.lean) of `D`.
@@ -122,7 +179,7 @@ The [tour cost](CycleMetric.lean) is no more than
 
 For pentagons the coefficient on the rails is `6/5`.
 The coefficient on each part is below four thirds of its coefficient in `R + P/2`.
-Short cycles in `D`, small separators and different cycle lengths remain open in general.
+Short cycles in `D` and small separators remain open in general.
 
 ### A 210-city example
 
@@ -143,6 +200,14 @@ The cut has size `zᵀ(5I−A)z ≥ 3s(42−s)/42`.
 This is greater than ten for `4 ≤ s ≤ 38`.
 Thus the cut test applies to the 42 pentagons, in all cyclic orders.
 Longer unit paths give examples of unbounded size.
+
+For a mixed example on paper, remove one edge of `D` before the expansion.
+The result has two squares and forty pentagons, with 208 cities for rails of one edge.
+Each cut with a shore of size four had fourteen or more edges, since the four vertices induced a forest.
+For `5 ≤ s ≤ 37`, the spectral bound exceeds thirteen.
+Thus each cut with four or more vertices on each side retains thirteen or more edges.
+Five vertices can supply only ten minority ends, since the maximum degree is five.
+The same majority argument proves the separator condition.
 
 ## Longer cycles from unit chords
 

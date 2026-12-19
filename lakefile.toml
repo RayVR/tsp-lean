@@ -576,5 +576,8 @@ roots = [
   "SubtourSubset", "MatchingEdges", "OddEndpointSet", "MetricOddJoin",
   "SubtourConnection", "MetricThreeHalves", "SquareTreeHull", "SquareParityMix",
   "SquareReserve", "SquareTreeMix",
+  "PortReserve", "ReserveWeight", "ReserveCut", "ReserveLaw",
+  "MixedChanges", "MixedSpread", "MixedActive", "MixedNoBridge",
+  "ReserveFactors", "MixedCapCut", "MixedMetric", "MixedExpansion",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

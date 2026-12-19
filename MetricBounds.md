@@ -2052,8 +2052,9 @@ Only the repairs with two copies must be disjoint.
 
 ### Four thirds from cuts between cycles
 
-The [cycle expansion theorem](SquarePoints.md#expansions-by-longer-cycles) includes pentagons that fail the cut test below.
-The choice of doubled paths excludes each cut around one pentagon from the cost estimate.
+The [cycle expansion theorem](SquarePoints.md#expansions-by-longer-cycles) permits mixtures of squares, pentagons and longer cycles under girth and separator conditions.
+The [choice of doubled paths](ReserveFactors.lean) excludes the cut around one pentagon from the repair estimate.
+This cut would fail the test below.
 
 The [cut theorem](CyclicTour.lean) has no Hamiltonian cycle hypothesis on the labels.
 Use disjoint unit paths that cover all cities, with one or more edges on each path.

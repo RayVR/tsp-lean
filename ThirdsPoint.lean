@@ -23,7 +23,7 @@ def capThirds (C : Equiv.Perm (I × Bool)) (a b : I × Bool) : ℝ :=
     (if b = (a.1, !a.2) then 1 else 0))
 
 omit [Fintype I] [DecidableEq I] in
-private theorem rail_flip_iff (a b : I × Bool) :
+theorem rail_flip_iff (a b : I × Bool) :
     b = (a.1, !a.2) ↔ a = (b.1, !b.2) := by
   obtain ⟨i, s⟩ := a
   obtain ⟨j, t⟩ := b
@@ -70,7 +70,7 @@ private theorem capThirds_row (C : Equiv.Perm (I × Bool)) (a : I × Bool) :
   rw [hfirst, hsecond, hrail]
   norm_num
 
-private def splitRails (S : Finset (I × Bool)) : Finset I :=
+def splitRails (S : Finset (I × Bool)) : Finset I :=
   Finset.univ.filter fun i ↦ decide ((i, false) ∈ S) ≠ decide ((i, true) ∈ S)
 
 private def splitCaps (C : Equiv.Perm (I × Bool))
@@ -151,7 +151,7 @@ private theorem capThirds_cut (C : Equiv.Perm (I × Bool))
     sum_delta_caps, sum_delta_rails]
   ring
 
-private theorem odd_splitRails (S : Finset (I × Bool))
+theorem odd_splitRails (S : Finset (I × Bool))
     (hS : Odd S.card) : Odd (splitRails S).card := by
   have hcast : (S.card : ZMod 2) = ((splitRails S).card : ZMod 2) := by
     have hSsum : (S.card : ZMod 2) =

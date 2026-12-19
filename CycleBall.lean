@@ -44,7 +44,7 @@ private theorem no_triangle {V : Type} [DecidableEq V] {N : V → Finset V}
   omega
 
 /-- Two different neighbors of `v` have no common neighbor other than `v`. -/
-private theorem no_four_cycle {V : Type} [DecidableEq V] {N : V → Finset V}
+theorem no_four_cycle {V : Type} [DecidableEq V] {N : V → Finset V}
     (hs : ∀ v w, w ∈ N v ↔ v ∈ N w)
     (hg : ∀ T : Finset V, T.Nonempty → T.card ≤ 5 → ∃ v ∈ T, (T ∩ N v).card ≤ 1)
     {v a b w : V} (ha : a ∈ N v) (hb : b ∈ N v) (hab : a ≠ b)
