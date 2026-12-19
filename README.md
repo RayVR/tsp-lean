@@ -25,6 +25,9 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   One valid decomposition at one root gives four thirds.
   [Two edges can replace the root](DegreeCuts.md#two-edges-in-place-of-the-root). The bound then decreases by one sixth of their total cost.
   If [each tight quotient passes the block test](CubicRatio.lean), the bound is `4/3 − 2/(3n)`.
+- [A cut test for real weights](DegreeCuts.md#a-cut-test-for-real-weights) gives four thirds for a class of subtour points with entries at most `2/3`.
+  The [proof](ResidualBound.lean) chooses a two-factor with adjusted costs and connects its cycles.
+  [Graphs of degree four](LongGraphTour.lean) with the cut condition below give `4/3 − 2/n` for `n ≥ 6`.
 - [Bipartite blocks at the top](DegreeCuts.md#bipartite-blocks-at-the-top) give a second construction with no fixed size limit.
   The [graph theorem](BipartiteRatio.lean) covers simple bipartite graphs of degree four with a cut condition.
   Each cut of size `d < 12` must have a side with fewer than `d/2` vertices.

@@ -506,5 +506,11 @@ roots = [
   "LongCuts", "ColorPairs", "RegularMatching", "BipartitePins",
   "BipartiteQuotient", "ColorRule",
   "BipartiteRatio",
+  "RealCheapFactor", "LightFactors", "PricedForest", "RealRepairs",
+  "GraphCharge", "SquareFreeCut", "PlaneFour",
+  "AverageRepair", "ResidualBound",
+  "LongGraphTour",
+  "StableWeights",
+  "PlaneWeights",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

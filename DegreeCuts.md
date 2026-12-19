@@ -418,7 +418,9 @@ For each cut with two or more vertices on each side, write `d` for its size and 
 Require `d ≥ 12` or `d > 2s`.
 The vector with weight one half on each edge of `H` is feasible.
 The singleton partition at each root gives the smaller factor for this vector.
-The argument uses law A at the root. An internal block also needs laws B and C.
+The argument uses law A at the root.
+
+An internal block also needs laws B and C.
 
 ## Reduction from a half-integral point
 
@@ -539,6 +541,105 @@ Thus an [obstruction](FourBlockRatio.lean) needs five or more children.
 The [density bounds](BlockDensity.lean) give four distinct neighbors at the root.
 Each proper set of `s ≥ 2` children has a minimum of six edges to its complement.
 It has at most `2s − 3` internal edges.
+
+## A cut test for real weights
+
+Let `x` be a feasible real subtour point on `n` cities with `x(i,j) ≤ 2/3`.
+The support graph has an edge for each positive entry.
+The test uses nontrivial cuts with two or more support neighbors on the same side as each city.
+Set `p(i,j) = x(i,j)/(1 − x(i,j))`.
+
+**Theorem.** Let `0 ≤ m ≤ n`. Each tested cut must have price twelve or more and `m` or more cities on each side.
+For each symmetric metric `c`, a [tour](ResidualBound.lean) has cost at most
+
+```text
+(4/3 − m/(3n)) c·x.
+```
+
+The theorem does not require half-integral weights.
+It gives a sufficient condition. The general four-thirds bound remains open.
+
+### Selection and repair of a two-factor
+
+The [blossom proof](LightFactors.lean) gives a convex decomposition of `x` into simple two-factors.
+For three or more special edges, each term `1 − x(i,j)` contributes one third or more.
+For one special edge, the subtour cut bound suffices.
+The [support lemma](RealCheapFactor.lean) gives a two-factor in the support of `x` for each linear objective.
+Each cut with no edge of this factor meets the test on neighbors.
+
+The general argument starts with a point in the two-factor hull.
+Use nonnegative prices `z`, a number `τ` and city charges `a` with
+
+```text
+z(i,j) (1 − x(i,j)) ≤ τ x(i,j),        ∑ᵢ a(i) ≤ 12.
+z(δ(A)) + ∑_{i ∈ A} a(i) ≥ 12          for each tested side A.
+```
+
+Select a supported two-factor `y` with minimum cost for `d(i,j) = c(i,j)(1 − z(i,j)/3)`.
+Then `d·y ≤ d·x`.
+Set `w(i,j) = z(i,j)(1 − y(i,j))`.
+On each cut that uses no edge of `y`, the prices `w` and `z` agree.
+
+Partition the cycles of `y` into `k ≥ 2` nonempty classes.
+Add the inequalities for all classes. The total charge is at most twelve.
+The ordered pairs between classes have total price `12(k − 1)` or more.
+Thus the [repair proof](PricedForest.lean) connects the classes at cost at most `c·w/6`.
+Here the objective on a table is half of the sum on ordered pairs.
+
+Use [two copies of each repair edge](RealRepairs.lean) and take a metric shortcut.
+The cost bound is
+
+```text
+c·y + c·w/3 = d·y + c·z/3
+            ≤ d·x + c·z/3
+            ≤ (1 + τ/3) c·x.
+```
+
+The stated theorem uses `τ = 1 − m/n`, `z = τ p` and `a(i) = 12/n`.
+The city charges on each tested side total `12m/n` or more.
+The price adjustment in `d` connects the two cost estimates.
+It pays for the repair on edges that the selected two-factor omits.
+
+### Graphs of degree four
+
+Let `G` be a finite simple graph of degree four.
+Each cut of size `d < 12` must have a side of size below `d/2`.
+Give each edge weight one half.
+The [graph proof](GraphCharge.lean) gives feasibility and a price of one on each edge.
+
+Each city of a tested cut has at most two edges across the cut.
+Thus a tested cut has twelve or more edges and six or more cities on each side.
+The [tour theorem](LongGraphTour.lean) gives the factor `4/3 − 2/n` for `n ≥ 6`.
+For `n ≤ 11` it gives the factor one.
+The graph can have odd cycles.
+
+The [result for real weights](StableWeights.lean) also uses this graph condition, with `n ≥ 6`.
+Let `x` be a feasible subtour point with zero entries off the graph.
+Each edge has weight between `t > 0` and `2/3`.
+The proof assigns price `1 − 6/n` to each edge and charge `12/n` to each city.
+The factor is
+
+```text
+1 + (n − 6)(1 − t)/(3nt).
+```
+
+In particular, `t ≥ (n − 6)/(2n − 6)` gives four thirds.
+
+The [26-vertex example](PlaneFour.lean) uses two sets of thirteen vertices.
+A vertex in the first set has neighbors at offsets `0, 1, 3, 9` modulo thirteen in the second set.
+The graph has no square.
+A [count of common neighbors](SquareFreeCut.lean) proves the cut condition for this example.
+The factor from the general theorem is `49/39`. The proof makes no claim of sharpness.
+
+The [real-weight theorem](PlaneWeights.lean) gives four thirds for each symmetric table on this graph with these properties.
+
+- The row sums are two.
+- The weight of each edge is between `10/23` and `2/3`.
+- All other entries are zero.
+
+The graph cut bound and the row sums imply subtour feasibility.
+Each cut with two or more vertices on each side has even size greater than four.
+Thus six or more edges cross it. An edge minimum of `1/3` suffices for feasibility.
 
 ## Why the child laws need flexibility
 
