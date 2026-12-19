@@ -51,6 +51,9 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   For three spanning trees with edge multiplicity at most two, only edges in none of the trees require distinct colors.
   With minimum cut three, [degree bounds](MetricBounds.md#degree-bounds-for-three-tours) suffice without a proper coloring hypothesis.
   The maximum degree can be 17 on simple graphs. A vertex order with at most eleven edges to lower vertices also suffices.
+- [The Petersen line graph](PetersenSplit.md) has a split with no uniform cover by three Eulerian multigraphs.
+  This answers the half-integral core question in [Conjecture 13(i)](https://zenodo.org/records/24971816/files/tsp43_bounded_excess_v3.pdf#page=13).
+  Even degrees and the required odd incidence counts alone are incompatible. Six members suffice.
 - [Six fixed tours and perfect matchings](MetricBounds.md#six-tours-and-perfect-matchings) give equivalent conditions on long triangle expansions.
   Six tours with arbitrary weights suffice for all metrics if and only if six perfect matchings cover each edge two times.
   Five tours already imply a three-edge-coloring. The general cover problem remains open.

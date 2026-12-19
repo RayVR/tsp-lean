@@ -20,11 +20,36 @@ variable {I V J : Type} [Fintype I] [DecidableEq I]
   [Fintype V] [DecidableEq V] [Nontrivial V]
   [Fintype J]
 
+theorem triangle_choice_connected
+    (R : Equiv.Perm (I × Bool)) (h4 : ∀ g : I → Bool, PathSubtour.Nonconstant g →
+      4 ≤ (univ.filter fun p : I × Bool ↦ g p.1 ≠ g (R p).1).card)
+    (htri : ∀ p, R (R (R p)) = p) (D : Finset I)
+    (hD : ∀ p,
+      (if p.1 ∈ D then 1 else 0) +
+        (if (R p).1 ∈ D then 1 else 0) +
+        (if (R (R p)).1 ∈ D then 1 else 0) = (1 : ℕ)) :
+    Connected (fun p : I × Bool => (p.1, (R p).1)) (triangleChoice R D ∅) := by
+  intro g hg a b
+  by_contra hab
+  have hDsym : ∀ q ∈ trianglePorts R,
+      (if q.1 ∈ D then 1 else 0) +
+        (if (R q).1 ∈ D then 1 else 0) +
+        (if (R.symm q).1 ∈ D then 1 else 0) = (1 : ℕ) := by
+    intro q _
+    rw [show R.symm q = R (R q) by apply R.injective; simpa using (htri q).symm]
+    exact hD q
+  have hlinks := triangle_links R D ∅ hDsym g hg
+  have hc := h4 g ⟨a, b, hab⟩
+  obtain ⟨p, hp⟩ := card_pos.mp (lt_of_lt_of_le (by decide : 0 < 4) hc)
+  have hne := (mem_filter.mp hp).2
+  have hm : p ∈ trianglePorts R := by simp [trianglePorts, htri]
+  exact hne (hlinks p (mem_union_right ∅ hm))
+
 /-- A balanced weighted choice gives a fixed family of tours. -/
 theorem triangle_weighted_tours
     (r : V) (L : I → List V) (hcover : ∀ v, ∃ i, v ∈ L i)
     (hL : ∀ i, 2 ≤ (L i).length)
-    (R : Equiv.Perm (I × Bool)) (hR : ∀ p, p.1 ≠ (R p).1)
+    (R : Equiv.Perm (I × Bool)) (_hR : ∀ p, p.1 ≠ (R p).1)
     (h4 : ∀ g : I → Bool, PathSubtour.Nonconstant g →
       4 ≤ (univ.filter fun p : I × Bool ↦ g p.1 ≠ g (R p).1).card)
     (htri : ∀ p, R (R (R p)) = p)
@@ -70,30 +95,8 @@ theorem triangle_weighted_tours
       (link p).1 ∈ L (tag p).1 ∧ (link p).2 ∈ L (tag p).2 := by
     exact ⟨portCity_mem r L hL p, portCity_mem r L hL (R p)⟩
   have hconn (j : J) : Connected tag (S j ∪ ∅) := by
-    intro g hg
-    have hs (p : I × Bool) (hp : p ∈ S j) : g p.1 = g (R p).1 := by
-      exact hg p (by simp [hp])
-    have hDsym : ∀ q ∈ trianglePorts R,
-        (if q.1 ∈ D j then 1 else 0) +
-          (if (R q).1 ∈ D j then 1 else 0) +
-          (if (R.symm q).1 ∈ D j then 1 else 0) = (1 : ℕ) := by
-      intro q _
-      rw [hsymm]
-      exact hD j q
-    have hlinks := triangle_links R (D j) ∅ hDsym g hs
-    have hall (p : I × Bool) : g p.1 = g (R p).1 := by
-      by_cases heq : p.1 = (R p).1
-      · exact (hR p heq).elim
-      · exact hlinks p (mem_union_right ∅ (hports p))
-    intro a b
-    by_cases hab : g a = g b
-    · exact hab
-    · have hc := h4 g ⟨a, b, hab⟩
-      have hz : (univ.filter fun p : I × Bool ↦ g p.1 ≠ g (R p).1) = ∅ := by
-        ext p
-        simp [hall p]
-      rw [hz] at hc
-      simp at hc
+    rw [union_empty]
+    exact triangle_choice_connected R h4 htri (D j) (hD j)
   have hparity (j : J) (f : V → ZMod 2) :
       (∑ p ∈ S j, (f (link p).1 + f (link p).2)) =
         ∑ i ∈ (D j)ᶜ, (f (H r L i) + f (RailMixture.D r L i)) := by

@@ -574,6 +574,13 @@ The local tests leave the existence of compatible paths open.
 
 ### A joint test for disconnected even subgraphs
 
+[Carr and Vempala, Theorem 3 in the report](https://digital.library.unt.edu/ark:/67531/metadc725045/m2/1/high_res_d/7891.pdf)
+give the criterion by convex combinations of spanning Eulerian multigraphs.
+[Wang, Theorem 5.1](https://zenodo.org/records/24630526/files/Wang-Fixed-Terminal-Metric-TSP.pdf#page=9)
+gives the partition criterion for a prescribed law of odd edges.
+It also permits compulsory edges and a prescribed mixture of open and closed walks.
+The closed case with no compulsory edges gives the same partition test below at budget `4x/3`.
+
 Use a finite connected undirected multigraph on two or more vertices.
 Each edge has its own budget `b(e) ≥ 0`. Give each edge the distance between its ends in a symmetric metric `c`.
 The [metric criterion](ParityCharacter.lean) tests this assertion.
@@ -786,6 +793,10 @@ The [equivalence](BipartiteExpansion.lean) thus includes four thirds for all `k 
 The bound on general base graphs remains open.
 
 ### A single positive edge weight on a bipartite graph
+
+[Carr and Vempala, Section 3.1](https://digital.library.unt.edu/ark:/67531/metadc725045/m2/1/high_res_d/7891.pdf#page=8)
+use integral scaling to obtain a regular multigraph with edge connectivity equal to its degree.
+The construction below also gives simplicity and a bipartition at the same denominator.
 
 Select a positive integer `h` and a real factor `ρ`.
 The [fixed denominator theorem](UniformBound.lean) gives an equivalence between these two metric tour bounds.
@@ -2018,6 +2029,12 @@ This gives no lower bound on the cost of tours.
 
 ### Six tours and perfect matchings
 
+[Wang, Proposition 7.3](https://zenodo.org/records/24630526/files/Wang-Fixed-Terminal-Metric-TSP.pdf#page=15)
+proves the matching criterion for walks on the support.
+This includes the Petersen example and the relation with Berge–Fulkerson.
+The [core proof](PetersenSplit.md) gives the criterion directly on the line graph.
+The results below also give necessary conditions for fixed Hamiltonian tours with unrestricted shortcuts.
+
 Use a simple cubic graph with `m` edges. Give its three edge ends at each vertex a cyclic order `R`.
 Each partition of the edges into two nonempty classes must split the incident edges at two or more vertices.
 Make one triangle of weight one half at each vertex. Replace each graph edge with a rail of `L` unit edges.
@@ -2156,6 +2173,10 @@ Each [perfect matching](PetersenFactors.lean) uses one or five spokes.
 In a cover by `3k` matchings, let `a` be the number with five spokes.
 The total spoke count gives `3k + 4a = 5k`. Thus `k` must be even.
 Six explicit matchings give a double cover.
+
+The [line graph split](PetersenSplits.lean) on 15 vertices has no uniform cover by three Eulerian multigraphs.
+The proof needs only even degrees and the odd incidence condition.
+The [proof and scope](PetersenSplit.md) give the relation to the conjecture in the preprint on bounded excess.
 
 The [tour and walk bounds](PetersenTours.lean) have these consequences.
 

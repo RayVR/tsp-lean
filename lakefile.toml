@@ -418,5 +418,6 @@ roots = [
   "SoloMixture", "SquareChain", "SquareChainCut", "SquareChainPrice",
   "ChainTours",
   "TightCapDirection", "SquareChainIntervals", "ChainExtreme", "PetersenChains",
+  "LineCore", "PetersenSplits",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

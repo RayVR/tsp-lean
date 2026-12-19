@@ -24,6 +24,27 @@ def RailCuts (R : Equiv.Perm (I × Bool)) (a : I → Fin n → ℕ) : Prop :=
 
 variable {R : Equiv.Perm (I × Bool)} {k : ℕ}
 
+omit [Fintype I] in
+/-- The three incident counts must all attain their upper bound. -/
+theorem cover_of_hits (D : Fin (3 * k) → Finset I)
+    (hu : ∀ i, (univ.filter fun j => i ∈ D j).card ≤ k)
+    (hl : ∀ j p, 1 ≤ Hits R (D j) p) : Cover R k := by
+  have hd (j) : Matching R (D j) := by
+    intro p
+    have hsum : (∑ t, Hits R (D t) p) ≤ 3 * k := by
+      simp only [Hits, sum_add_distrib, ← card_filter]
+      have := hu p.1
+      have := hu (R p).1
+      have := hu (R (R p)).1
+      omega
+    apply Classical.byContradiction
+    intro h
+    have he := sum_lt_sum (s := univ) (fun t _ => hl t p)
+      ⟨j, mem_univ _, lt_of_le_of_ne (hl j p) (Ne.symm h)⟩
+    simp only [sum_const, card_univ, Fintype.card_fin, smul_eq_mul, mul_one] at he
+    omega
+  exact ⟨D, hd, cover_exact (Fintype.card_fin _) D hd hu⟩
+
 theorem cover_of_rail_cuts
     (hn : k + 3 ≤ n) (a : Fin (3 * k) → I → Fin n → ℕ)
     (ha : ∀ j, RailCuts R (a j)) (hb : ∀ i t, (∑ j, a j i t) ≤ 4 * k) : Cover R k := by
@@ -49,21 +70,7 @@ theorem cover_of_rail_cuts
     have he := (ha j).2 p s
     simp only [Hits, D, mem_filter, mem_univ, true_and]
     split_ifs <;> omega
-  have hd (j) : Matching R (D j) := by
-    intro p
-    have hsum : (∑ t, Hits R (D t) p) ≤ 3 * k := by
-      simp only [Hits, sum_add_distrib, ← card_filter]
-      have := hu p.1
-      have := hu (R p).1
-      have := hu (R (R p)).1
-      omega
-    apply Classical.byContradiction
-    intro h
-    have he := sum_lt_sum (s := univ) (fun t _ => hl t p)
-      ⟨j, mem_univ _, lt_of_le_of_ne (hl j p) (Ne.symm h)⟩
-    simp only [sum_const, card_univ, Fintype.card_fin, smul_eq_mul, mul_one] at he
-    omega
-  exact ⟨D, hd, cover_exact (Fintype.card_fin _) D hd hu⟩
+  exact cover_of_hits D hu hl
 
 theorem rail_cuts_of_routes {σ : Equiv.Perm (City I n)} {P : City I n → Steps I n}
     (htri : ∀ p, R (R (R p)) = p) (hc : Spans σ) (hp : ∀ x, Route R x (σ x) (P x)) :

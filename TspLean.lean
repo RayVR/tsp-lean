@@ -23,6 +23,8 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import LineCore
+import PetersenSplits
 import TightCapDirection
 import SquareChainIntervals
 import ChainExtreme
