@@ -2074,6 +2074,7 @@ proves the matching criterion for walks on the support.
 This includes the Petersen example and the relation with Berge–Fulkerson.
 The [core proof](PetersenSplit.md) gives the criterion directly on the line graph.
 The [split criterion](PetersenSplit.md#the-split-criterion-for-arbitrary-cap-cycles) applies to paths of different lengths and cap cycles of length three or more.
+The [exact test on the ports](PetersenSplit.md#an-exact-test-for-every-path-length) also permits paths of at most `q` steps.
 For `3k` walks, it suffices that each path has more than `k` steps.
 The results below also give necessary conditions for fixed Hamiltonian tours with unrestricted shortcuts.
 

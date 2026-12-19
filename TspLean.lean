@@ -23,6 +23,9 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import CapSupport
+import RailSlots
+import RailPortCuts
 import TightMerges
 import TightQuotient
 import RailQuotient

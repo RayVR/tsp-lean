@@ -3,10 +3,9 @@ import CycleSquare
 import FactorCuts
 
 /-!
-# Constant multiplicities along paths
+# Multiplicities along paths
 
-Each path has one integer multiplicity. The cap edges have individual multiplicities.
-A zero path multiplicity is permitted if the path has no internal city.
+Each rail edge can have its own integer multiplicity. Its parity agrees with the base rail value.
 -/
 
 namespace RailBridge.Subdivision
@@ -19,12 +18,13 @@ variable {I V : Type} [Fintype I] [DecidableEq I] [Fintype V] [DecidableEq V]
   {L : I → List V} {R : Equiv.Perm (I × Bool)} {r : V} {k : ℕ}
 
 private def counts (L : I → List V) (R : Equiv.Perm (I × Bool)) (r : V)
-    (a : I → ℕ) (b : I × Bool → ℕ) (u v : V) : ℕ :=
+    (d : RailEdge L → ℕ) (b : I × Bool → ℕ) (u v : V) : ℕ :=
   (∑ e : RailEdge L,
-    a e.1 * edgeUse u v (railEnds L e).1 (railEnds L e).2) +
+    d e * edgeUse u v (railEnds L e).1 (railEnds L e).2) +
   ∑ p, b p * edgeUse u v (portCity r L p) (portCity r L (R p))
 
-private theorem cut_sum {E : Type} [Fintype E] (s t : E → V) (a : E → ℕ) (g : V → Bool) :
+private theorem cut_sum {E : Type} [Fintype E] (s t : E → V) (a : E → ℕ)
+    (g : V → Bool) :
     railCut (fun u v => ∑ e, a e * edgeUse u v (s e) (t e)) g =
       ∑ e, a e * (if (g (s e) != g (t e)) = true then 1 else 0) := by
   unfold railCut
@@ -35,20 +35,22 @@ private theorem cut_sum {E : Type} [Fintype E] (s t : E → V) (a : E → ℕ) (
   exact sum_comm
 
 omit [DecidableEq I] in
-private theorem cut_counts (a : I → ℕ) (b : I × Bool → ℕ) (g : V → Bool) :
-    railCut (counts L R r a b) g =
-      (∑ e : RailEdge L, a e.1 * (if (g (railEnds L e).1 != g (railEnds L e).2) = true
-        then 1 else 0)) +
+private theorem cut_counts (d : RailEdge L → ℕ) (b : I × Bool → ℕ)
+    (g : V → Bool) :
+    railCut (counts L R r d b) g =
+      (∑ e : RailEdge L, d e *
+        (if (g (railEnds L e).1 != g (railEnds L e).2) = true then 1 else 0)) +
       ∑ p, b p * (if (g (portCity r L p) != g (portCity r L (R p))) = true
         then 1 else 0) := by
-  rw [← cut_sum (fun e => (railEnds L e).1) (fun e => (railEnds L e).2)
-        (fun e => a e.1), ← cut_sum (portCity r L) (fun p => portCity r L (R p))]
+  rw [← cut_sum (fun e => (railEnds L e).1) (fun e => (railEnds L e).2) d,
+    ← cut_sum (portCity r L) (fun p => portCity r L (R p))]
   simp only [railCut, counts, sum_add_distrib]
 
 private theorem parity_counts (hL : ∀ i, 2 ≤ (L i).length)
-    (a : I → ℕ) (b : I × Bool → ℕ)
-    (he : ∀ p, Even (a p.1 + b p + b (R.symm p))) (g : V → Bool) :
-    Even (railCut (counts L R r a b) g) := by
+    (a : I → ℕ) (b : I × Bool → ℕ) (d : RailEdge L → ℕ)
+    (he : ∀ p, Even (a p.1 + b p + b (R.symm p)))
+    (hpar : ∀ e, (d e : ZMod 2) = (a e.1 : ZMod 2)) (g : V → Bool) :
+    Even (railCut (counts L R r d b) g) := by
   let z := fun v => if g v = true then (1 : ZMod 2) else 0
   let D := univ.filter fun i => Even (a i)
   let S := univ.filter fun p => Odd (b p)
@@ -56,10 +58,12 @@ private theorem parity_counts (hL : ∀ i, 2 ≤ (L i).length)
       ((if (g u != g v) = true then 1 else 0 : ℕ) : ZMod 2) = z u + z v := by
     unfold z
     cases hu : g u <;> cases hv : g v <;> decide
-  have hd (i) : (a i : ZMod 2) = if i ∈ D then 0 else 1 := by
+  have ha (i) : (a i : ZMod 2) = if i ∈ D then 0 else 1 := by
     by_cases h : Even (a i)
     · simp [D, h, ZMod.eq_zero_iff_even.mpr h]
     · simp [D, h, ZMod.eq_one_iff_odd.mpr (Nat.not_even_iff_odd.mp h)]
+  have hd (e : RailEdge L) : (d e : ZMod 2) = if e.1 ∈ D then 0 else 1 := by
+    rw [hpar, ha]
   have hs (p) : (b p : ZMod 2) = if p ∈ S then 1 else 0 := by
     by_cases h : Odd (b p)
     · simp [S, h, ZMod.eq_one_iff_odd.mpr h]
@@ -71,8 +75,9 @@ private theorem parity_counts (hL : ∀ i, 2 ≤ (L i).length)
     have hn (y : ZMod 2) : -y = y := by
       rw [neg_eq_iff_add_eq_zero]
       exact twice _
-    rw [hn, hd, hs, hs] at h
-    simpa only [portDegree, Nat.cast_add, Nat.cast_ite, Nat.cast_zero, Nat.cast_one] using h.symm
+    rw [hn, ha, hs, hs] at h
+    simpa only [portDegree, Nat.cast_add, Nat.cast_ite, Nat.cast_zero, Nat.cast_one]
+      using h.symm
   rw [cut_counts]
   apply ZMod.eq_zero_iff_even.mp
   simp only [Nat.cast_add, Nat.cast_sum, Nat.cast_mul, hc, hd, hs,
@@ -83,44 +88,88 @@ private theorem parity_counts (hL : ∀ i, 2 ≤ (L i).length)
     factor_parity R S D hp (fun p => z (portCity r L p))]
   exact twice _
 
-omit [DecidableEq I] in
 private theorem positive_counts (hcover : ∀ v, ∃ i, v ∈ L i)
-    (hL : ∀ i, 2 ≤ (L i).length) (a : I → ℕ) (b : I × Bool → ℕ)
-    (hstep : ∀ i, 2 < (L i).length → 0 < a i)
-    (hconn : ∀ g : I × Bool → Bool, (∀ i, 0 < a i → g (i, false) = g (i, true)) →
+    (hL : ∀ i, 2 ≤ (L i).length)
+    (a : I → ℕ) (b : I × Bool → ℕ) (d : RailEdge L → ℕ)
+    (hstep : ∀ e, 0 < a e.1 → 0 < d e)
+    (hmiss : ∀ e f : RailEdge L, e.1 = f.1 → d e = 0 → d f = 0 → e = f)
+    (hconn : ∀ g : I × Bool → Bool,
+      (∀ i, 0 < a i → g (i, false) = g (i, true)) →
       (∀ p, 0 < b p → g p = g (R p)) → ∀ p q, g p = g q)
     (g : V → Bool) (hg : PathSubtour.Nonconstant g) :
-    0 < railCut (counts L R r a b) g := by
+    0 < railCut (counts L R r d b) g := by
   rw [cut_counts]
   by_contra! h
   obtain ⟨hr, hc⟩ := Nat.add_eq_zero_iff.mp (Nat.eq_zero_of_le_zero h)
-  have eqOf {E : Type} [Fintype E] (d : E → ℕ) (s t : E → V)
-      (hz : (∑ e, d e * (if (g (s e) != g (t e)) = true then 1 else 0)) = 0)
-      (e : E) (he : 0 < d e) : g (s e) = g (t e) := by
+  have eqOf {E : Type} [Fintype E] (m : E → ℕ) (s t : E → V)
+      (hz : (∑ e, m e * (if (g (s e) != g (t e)) = true then 1 else 0)) = 0)
+      (e : E) (he : 0 < m e) : g (s e) = g (t e) := by
     have hzero := (sum_eq_zero_iff_of_nonneg
-      (fun i _ => Nat.zero_le (d i * (if (g (s i) != g (t i)) = true then 1 else 0)))).mp
-      hz e (mem_univ e)
+      (fun i _ => Nat.zero_le (m i *
+        (if (g (s i) != g (t i)) = true then 1 else 0)))).mp hz e (mem_univ e)
     by_contra hne
     simp [hne, he.ne'] at hzero
+  have railEq (e : RailEdge L) (he : 0 < d e) :
+      g (railEnds L e).1 = g (railEnds L e).2 :=
+    eqOf d (fun e => (railEnds L e).1) (fun e => (railEnds L e).2) hr e he
   have one (i) (hi : 0 < a i) (v : V) (hv : v ∈ L i) : g v = g (H r L i) := by
     apply eq_head_of_eq_railEnds (fun _ : Unit => L i) g r _ () v hv
     intro e
-    exact eqOf (fun e : RailEdge L => a e.1) (fun e => (railEnds L e).1)
-      (fun e => (railEnds L e).2) hr ⟨i, e.2⟩ hi
+    exact railEq ⟨i, e.2⟩ (hstep ⟨i, e.2⟩ hi)
   have same := hconn (fun p => g (portCity r L p))
     (fun i hi => (one i hi _ (D_mem r L hL i)).symm)
     (eqOf b (portCity r L) (fun p => portCity r L (R p)) hc)
   have all (v : V) : ∃ p, g v = g (portCity r L p) := by
-    obtain ⟨i, hi⟩ := hcover v
-    by_cases hpos : 0 < a i
-    · exact ⟨(i, false), one i hpos v hi⟩
-    have hlen := hL i
-    have hle := mt (hstep i) hpos
-    obtain ⟨u, w, hlist⟩ := List.length_eq_two.mp (show (L i).length = 2 by omega)
-    rw [hlist, List.mem_cons, List.mem_singleton] at hi
-    rcases hi with rfl | rfl
-    · exact ⟨(i, false), by simp [portCity, H, hlist]⟩
-    exact ⟨(i, true), by simp [portCity, D, hlist]⟩
+    obtain ⟨i, hv⟩ := hcover v
+    have hend : g (H r L i) = g (D r L i) := same (i, false) (i, true)
+    refine ⟨(i, false), ?_⟩
+    · apply eq_head_of_eq_railEnds (fun _ : Unit => L i) g r _ () v hv
+      intro e
+      let q : RailEdge L := ⟨i, e.2⟩
+      apply Classical.byContradiction
+      intro hcross
+      change g (railEnds L q).1 ≠ g (railEnds L q).2 at hcross
+      have hqzero : d q = 0 := by
+        apply Nat.eq_zero_of_not_pos
+        intro hqpos
+        exact hcross (railEq q hqpos)
+      let z := fun u => if g u = true then (1 : ZMod 2) else 0
+      have hleft : (∑ f : RailEdge L, if f.1 ∈ ({i} : Finset I) then
+          z (railEnds L f).1 + z (railEnds L f).2 else 0) = 1 := by
+        rw [sum_eq_single q]
+        · have hqi : q.1 = i := rfl
+          simp only [mem_singleton, hqi, if_true]
+          unfold z
+          cases hu : g (railEnds L q).1 <;>
+            cases hw : g (railEnds L q).2 <;>
+            simp [hu, hw] at hcross ⊢
+        · intro f _ hfq
+          by_cases hfi : f.1 = i
+          · have hfpos : 0 < d f := by
+              apply Nat.pos_of_ne_zero
+              intro hfzero
+              have hqf : q.1 = f.1 := by
+                change i = f.1
+                exact hfi.symm
+              exact hfq (hmiss q f hqf hqzero hfzero).symm
+            have hfeq := railEq f hfpos
+            simp only [mem_singleton, hfi, if_true]
+            unfold z
+            rw [hfeq]
+            exact twice _
+          · simp [hfi]
+        · intro hnot
+          simp at hnot
+      have htelescope := sum_railEdges_parity L z hL r ({i} : Finset I)
+      have hright : (∑ u ∈ ({i} : Finset I),
+          (z ((L u).headD r) + z ((L u).getLast?.getD r))) = 0 := by
+        simp only [sum_singleton]
+        unfold H D at hend
+        unfold z
+        rw [hend]
+        exact twice _
+      rw [hleft, hright] at htelescope
+      norm_num at htelescope
   obtain ⟨u, v, huv⟩ := hg
   obtain ⟨p, hp⟩ := all u
   obtain ⟨q, hq⟩ := all v
@@ -130,19 +179,19 @@ private theorem counts_load {x : V → V → ℝ}
     (hx : SubtourFeasible x)
     (hv : ∀ c : V → V → ℝ, (∀ u v, c u v = c v u) →
       objective c x = (∑ i, line c (L i)) + portSum r L R c / 2)
-    (a : Fin (3 * k) → I → ℕ) (b : Fin (3 * k) → I × Bool → ℕ)
-    (ha : ∀ i, (∑ j, a j i) ≤ 4 * k) (hb : ∀ p, (∑ j, b j p) ≤ 2 * k) (u v : V) :
-    ((∑ j, counts L R r (a j) (b j) u v : ℕ) : ℝ) ≤ 4 * k * x u v := by
-  have aux {E : Type} [Fintype E] (d : Fin (3 * k) → E → ℕ) (q : E → ℕ)
-      (m : ℕ) (hd : ∀ e, (∑ j, d j e) ≤ m) :
-      (∑ j, ∑ e, d j e * q e) ≤ m * ∑ e, q e := by
+    (d : Fin (3 * k) → RailEdge L → ℕ) (b : Fin (3 * k) → I × Bool → ℕ)
+    (ha : ∀ e, (∑ j, d j e) ≤ 4 * k) (hb : ∀ p, (∑ j, b j p) ≤ 2 * k)
+    (u v : V) :
+    ((∑ j, counts L R r (d j) (b j) u v : ℕ) : ℝ) ≤ 4 * k * x u v := by
+  have aux {E : Type} [Fintype E] (m : Fin (3 * k) → E → ℕ) (q : E → ℕ)
+      (c : ℕ) (hm : ∀ e, (∑ j, m j e) ≤ c) :
+      (∑ j, ∑ e, m j e * q e) ≤ c * ∑ e, q e := by
     rw [sum_comm, mul_sum]
     apply sum_le_sum
     intro e _
     rw [← sum_mul]
-    exact Nat.mul_le_mul_right _ (hd e)
-  have hr := aux (fun j (e : RailEdge L) => a j e.1)
-    (fun e => edgeUse u v (railEnds L e).1 (railEnds L e).2) _ (fun e => ha e.1)
+    exact Nat.mul_le_mul_right _ (hm e)
+  have hr := aux d (fun e => edgeUse u v (railEnds L e).1 (railEnds L e).2) _ ha
   have hc := aux b (fun p => edgeUse u v (portCity r L p) (portCity r L (R p))) _ hb
   unfold counts
   rw [sum_add_distrib]
@@ -156,29 +205,37 @@ private theorem counts_load {x : V → V → ℝ}
   push_cast
   exact le_of_eq (by ring)
 
-theorem walk_budget_of_multiplicities {x : V → V → ℝ}
+/-- Variable step multiplicities give a walk budget. -/
+theorem walk_budget_of_steps {x : V → V → ℝ}
     (hcover : ∀ v, ∃ i, v ∈ L i) (hL : ∀ i, 2 ≤ (L i).length)
     (hx : SubtourFeasible x)
     (hv : ∀ c : V → V → ℝ, (∀ u v, c u v = c v u) →
       objective c x = (∑ i, line c (L i)) + portSum r L R c / 2)
     (a : Fin (3 * k) → I → ℕ) (b : Fin (3 * k) → I × Bool → ℕ)
-    (ha : ∀ i, (∑ j, a j i) ≤ 4 * k) (hb : ∀ p, (∑ j, b j p) ≤ 2 * k)
+    (d : Fin (3 * k) → RailEdge L → ℕ)
+    (ha : ∀ e, (∑ j, d j e) ≤ 4 * k) (hb : ∀ p, (∑ j, b j p) ≤ 2 * k)
     (he : ∀ j p, Even (a j p.1 + b j p + b j (R.symm p)))
-    (hstep : ∀ j i, 2 < (L i).length → 0 < a j i)
+    (hpar : ∀ j e, (d j e : ZMod 2) = (a j e.1 : ZMod 2))
+    (hstep : ∀ j (e : RailEdge L), 0 < a j e.1 → 0 < d j e)
+    (hmiss : ∀ j (e f : RailEdge L), e.1 = f.1 →
+      d j e = 0 → d j f = 0 → e = f)
     (hconn : ∀ j (g : I × Bool → Bool),
       (∀ i, 0 < a j i → g (i, false) = g (i, true)) →
       (∀ p, 0 < b j p → g p = g (R p)) → ∀ p q, g p = g q) :
     WalkBudget x k := by
-  refine ⟨fun j => counts L R r (a j) (b j), ?_, ?_, counts_load hx hv a b ha hb⟩
+  refine ⟨fun j => counts L R r (d j) (b j), ?_, ?_, counts_load hx hv d b ha hb⟩
   · intro j u v
     simp only [counts, edgeUse_comm u v]
   intro j g hg
-  have hp := positive_counts (r := r) hcover hL (a j) (b j) (hstep j) (hconn j) g hg
-  have hpar := parity_counts (r := r) hL (a j) (b j) (he j) g
-  refine ⟨?_, hpar⟩
-  change 2 ≤ railCut (counts L R r (a j) (b j)) g
-  rw [Nat.even_iff] at hpar
+  have hp := positive_counts (r := r) hcover hL (a j) (b j) (d j)
+    (hstep j) (hmiss j) (hconn j) g hg
+  have hparity := parity_counts (r := r) hL (a j) (b j) (d j) (he j) (hpar j) g
+  refine ⟨?_, hparity⟩
+  change 2 ≤ railCut (counts L R r (d j) (b j)) g
+  rw [Nat.even_iff] at hparity
   omega
+
+#print axioms walk_budget_of_steps
 
 end
 end RailBridge.Subdivision

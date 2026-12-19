@@ -165,6 +165,22 @@ theorem cap_entries {I : Type} [Fintype I] (r : V) (L : I → List V)
       (∑ p, u p) = 0 ∧ ((∑ i, m i) = 0 ∨ (∑ i, m i) = 1) by omega) with
     ⟨hu, h₀⟩ | ⟨hu, h₀ | h₀⟩ <;> norm_num [heq, hu, h₀]
 
+theorem cap_extreme {I : Type} [Fintype I] (r : V) (L : I → List V)
+    (R : Equiv.Perm (I × Bool)) (hsize : 3 ≤ Fintype.card V)
+    (hi : Function.Injective (portCity r L))
+    (ho : ∀ p, ∃ m : ℕ, Odd m ∧ (R ^ m) p = p)
+    {y : V → V → ℝ} (hx : SubtourFeasible y)
+    (hv : ∀ c : V → V → ℝ, (∀ a b, c a b = c b a) →
+      objective c y = (∑ i, line c (L i)) + portSum r L R c / 2) :
+    y ∈ Set.extremePoints ℝ {z | SubtourFeasible z} ∧
+    ∀ a b, y a b = 0 ∨ y a b = 1 / 2 ∨ y a b = 1 := by
+  have h := cap_entries r L R hsize hx hv
+  refine ⟨extreme_of_odd_cycles hsize hx _ hi R ho ?_, ?_⟩
+  · intro a b ha hb
+    exact ((h a b).resolve_left ha.ne' |>.resolve_left hb.ne).2
+  intro a b
+  exact (h a b).imp_right fun he => he.symm.imp_left And.left
+
 variable {I : Type} [Fintype I] [DecidableEq I] {n : ℕ}
   {R : Equiv.Perm (I × Bool)} {r : City I n} {y : City I n → City I n → ℝ}
 
@@ -189,17 +205,9 @@ theorem rail_extreme (hn : 1 ≤ n) (hsize : 3 ≤ Fintype.card (City I n))
   let s := fun _ : I => (⟨0, by omega⟩ : Fin n)
   have hi : Function.Injective (tip n : I × Bool → City I n) :=
     Function.LeftInverse.injective (endOf_tip s)
-  refine ⟨extreme_of_odd_cycles hsize hx _ hi R ho ?_, ?_⟩
-  · intro a b ha hb
-    rcases rail_entries hsize hx hv a b with h | h | h
-    · exact (ha.ne' h).elim
-    · exact (hb.ne h).elim
-    · exact h.2
-  intro a b
-  rcases rail_entries hsize hx hv a b with h | h | h
-  · exact .inl h
-  · exact .inr (.inr h)
-  exact .inr (.inl h.1)
+  apply cap_extreme r (rails n) R hsize _ ho hx hv
+  rw [funext (portCity_rails r)]
+  exact hi
 
 #print axioms rail_extreme
 

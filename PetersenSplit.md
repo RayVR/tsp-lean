@@ -154,11 +154,58 @@ This preserves connectivity and parity.
 Thus the minimum permitted length `q + 1` suffices for the reverse implication.
 This argument gives no necessity of that length for each split.
 
+## An exact test for every path length
+
+The [port test](RailPortCuts.lean) permits different positive path lengths in the same expansion.
+It keeps the two ports of each path.
+The number of edges in the test depends on the core, even if a path has many internal cities.
+
+For each of the `3q` members, give each cap edge a nonnegative integer count.
+Give each path one nonnegative integer count `a` between its ports.
+In each member the positive counts must connect the ports and give even degrees.
+Each cap edge has total count at most `2q`.
+
+For each path of length `L`, calculate two numbers.
+
+- `z` is the number of members with `a = 0`.
+- `F` is the sum of the counts after replacement of each zero by two.
+
+**Criterion.** The walk budget on the cities is feasible if and only if such counts exist with
+`F ≤ 4q + 2⌊z/L⌋` on each path.
+
+Lean uses the equivalent integer conditions `Lt ≤ z` and `F ≤ 4q + 2t` for some `t ≥ 0`.
+
+### From walks to counts
+
+Select a step of minimum multiplicity in each path of each walk. Use that minimum as `a`.
+Contract all other steps on that path.
+A cut of the ports extends to a cut of the cities with the same multiplicity.
+Thus each member is connected and has even degrees.
+
+The [cut of an internal interval](RailCutTest.lean) shows that two distinct steps have counts of equal parity with sum two or more.
+A member with minimum zero omits one step. It uses each other step two or more times.
+Some step has at most `⌊z/L⌋` of the `z` omissions.
+Its total count lies between `F − 2⌊z/L⌋` and `4q`, inclusive.
+
+### From counts to walks
+
+For a positive count, use that count on each step.
+For a zero count, use two copies of each step, with at most one exception.
+[Assign](RailSlots.lean) `t` omissions to each step. Use a different member for each omission on this path.
+This is possible because `Lt ≤ z`. Each step has count `F − 2t ≤ 4q`.
+
+All parity equations hold. A break leaves two pieces, each attached to a port.
+Paths with positive counts connect their two ports.
+Thus the [expanded multigraph](RailMultiplicity.lean) is connected, even if two or more paths have breaks in the same member.
+
+The criterion removes internal cities from the feasibility test.
+The proof gives no polynomial bound on the search for the counts.
+
 ## A sharp threshold for three walks
 
 The [Lean theorem](PetersenWalks.lean) distinguishes two cases at the same support excess.
 The points are half-integral extreme points.
-The [Lean edge count](RailEdgeCount.lean) gives two ordered pairs for each positive edge.
+The [Lean edge count](CapSupport.lean) gives two ordered pairs for each positive edge.
 
 | Steps on each path | Cities | Positive edges | Three walks with total use at most `4x` |
 | --- | --- | --- | --- |

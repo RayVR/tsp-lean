@@ -8,6 +8,40 @@ noncomputable section
 
 variable {I : Type} [Fintype I] [DecidableEq I] {n : ℕ}
 
+theorem path_intervals {l : I → ℕ} (a : ∀ i, Fin (l i) → ℕ)
+    (hcut : ∀ g : ∀ i, Fin (l i + 1) → Bool,
+      (∃ i, ∃ s : Fin (l i), g i s.castSucc ≠ g i s.succ) →
+      (∀ i, g i 0 = false ∧ g i (Fin.last (l i)) = false) →
+      2 ≤ (∑ i, ∑ s : Fin (l i),
+        if g i s.castSucc ≠ g i s.succ then a i s else 0) ∧
+      Even (∑ i, ∑ s : Fin (l i),
+        if g i s.castSucc ≠ g i s.succ then a i s else 0)) :
+    ∀ i s t, s ≠ t → 2 ≤ a i s + a i t ∧ Even (a i s + a i t) := by
+  intro i s t hst
+  let g := fun j (u : Fin (l j + 1)) =>
+    decide (j = i ∧ min s.val t.val < u.val ∧ u.val ≤ max s.val t.val)
+  have hc (u : Fin (l i)) : g i u.castSucc ≠ g i u.succ ↔ u = s ∨ u = t := by
+    simp only [g, Fin.coe_castSucc, Fin.val_succ, ne_eq, decide_eq_decide, eq_iff_iff]
+    simp only [true_and, Fin.ext_iff, min_def, max_def] at hst ⊢
+    split <;> omega
+  have hh := hcut g ⟨i, s, (hc s).mpr (.inl rfl)⟩ (by
+    intro j
+    by_cases h : j = i
+    · subst j
+      simp [g, max_lt s.isLt t.isLt]
+    simp [g, h])
+  have hu : (∑ j, ∑ u : Fin (l j),
+      if g j u.castSucc ≠ g j u.succ then a j u else 0) = a i s + a i t := by
+    rw [Fintype.sum_eq_single i]
+    · simp_rw [hc]
+      rw [← sum_filter]
+      have hf : (univ.filter fun u => u = s ∨ u = t) = {s, t} := by ext; simp
+      rw [hf]
+      simp [hst]
+    · intro j hj
+      simp [g, hj]
+  rwa [hu] at hh
+
 theorem interval_rail_cuts (R : Equiv.Perm (I × Bool))
     (a : I → Fin n → ℕ)
     (hcut : ∀ g : City I n → Bool, PathSubtour.Nonconstant g →
@@ -17,73 +51,15 @@ theorem interval_rail_cuts (R : Equiv.Perm (I × Bool))
       Even (∑ i, ∑ s : Fin n,
         if g (i, s.castSucc) ≠ g (i, s.succ) then a i s else 0)) :
     ∀ i s t, s ≠ t → 2 ≤ a i s + a i t ∧ Even (a i s + a i t) := by
-  classical
-  · intro i s t hst
-    let g : City I n → Bool := fun x =>
-      decide (x.1 = i ∧ ((s.val < x.2.val) ≠ (t.val < x.2.val)))
-    have hg : PathSubtour.Nonconstant g := by
-      refine ⟨(i, s.castSucc), (i, s.succ), ?_⟩
-      dsimp only [g]
-      have hs : s.val < s.val + 1 := by omega
-      by_cases hts : t.val < s.val
-      · have ht : t.val < s.val + 1 := by omega
-        simp [hs, hts, ht]
-      · have ht : ¬t.val < s.val + 1 := by omega
-        simp [hs, hts, ht]
-    have hcap : ∀ p, g (tip n p) = g (tip n (R p)) := by
-      intro p
-      have hz (q : I × Bool) : g (tip n q) = false := by
-        obtain ⟨j, b⟩ := q
-        cases b <;> simp [g, tip, s.isLt, t.isLt]
-      rw [hz p, hz (R p)]
-    have heq :
-        (∑ j, ∑ u : Fin n,
-          if g (j, u.castSucc) ≠ g (j, u.succ) then a j u else 0) =
-          a i s + a i t := by
-      rw [Fintype.sum_eq_single i]
-      · have hu (u : Fin n) :
-            (if g (i, u.castSucc) ≠ g (i, u.succ) then a i u else 0) =
-              if u = s ∨ u = t then a i u else 0 := by
-          dsimp only [g]
-          by_cases hus : u = s
-          · subst u
-            simp only [Fin.coe_castSucc, Fin.val_succ, Prod.fst, Prod.snd]
-            have hs : s.val < s.val + 1 := by omega
-            by_cases ht : t.val < s.val
-            · have ht' : t.val < s.val + 1 := by omega
-              simp [hst, hs, ht, ht']
-            · have ht' : ¬t.val < s.val + 1 := by omega
-              simp [hst, hs, ht, ht']
-          by_cases hut : u = t
-          · subst u
-            simp only [Fin.coe_castSucc, Fin.val_succ, Prod.fst, Prod.snd]
-            have ht : t.val < t.val + 1 := by omega
-            by_cases hs : s.val < t.val
-            · have hs' : s.val < t.val + 1 := by omega
-              simp [hst, ht, hs, hs']
-            · have hs' : ¬s.val < t.val + 1 := by omega
-              simp [hst, ht, hs, hs']
-          have hss : decide (s.val < u.val + 1) = decide (s.val < u.val) := by
-            apply decide_eq_decide.mpr
-            omega
-          have htt : decide (t.val < u.val + 1) = decide (t.val < u.val) := by
-            apply decide_eq_decide.mpr
-            omega
-          simp [hus, hut, hss, htt]
-        simp_rw [hu]
-        calc
-          (∑ u, if u = s ∨ u = t then a i u else 0) =
-              ∑ u ∈ ({s, t} : Finset (Fin n)), a i u := by
-            rw [← Finset.sum_filter]
-            congr 1
-            ext u
-            simp
-          _ = a i s + a i t := by simp [hst]
-      · intro j hji
-        simp [g, hji]
-    have hc := hcut g hg hcap
-    rw [heq] at hc
-    exact hc
+  apply path_intervals (l := fun _ => n) a
+  rintro g ⟨i,s,hs⟩ he
+  let z := fun u : City I n => g u.1 u.2
+  have hz (p : I × Bool) : z (tip n p) = false := by
+    obtain ⟨j,b⟩ := p
+    cases b
+    · exact (he j).1
+    exact (he j).2
+  exact hcut z ⟨(i,s.castSucc), (i,s.succ), hs⟩ (fun p => (hz p).trans (hz _).symm)
 
 theorem rail_cuts_of_cut_test (R : Equiv.Perm (I × Bool))
     (hR : ∀ p, p.1 ≠ (R p).1) (htri : ∀ p, R (R (R p)) = p)

@@ -424,5 +424,6 @@ roots = [
   "TightMerges", "TightQuotient", "RailQuotient", "SimpleCaps",
   "VariableRails", "RailContraction", "RailMultiplicity", "RailMatchingWalk",
   "RailEndpoint", "RailSplitNecessary", "SplitExpansion",
+  "CapSupport", "RailSlots", "RailPortCuts",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

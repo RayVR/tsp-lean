@@ -16,14 +16,22 @@ variable {I : Type} [Fintype I] [DecidableEq I] {n : ℕ}
   {R : Equiv.Perm (I × Bool)} {r : City I n}
   {x : City I n → City I n → ℝ}
 
-theorem raw_cut_weight (hn : 2 ≤ n) (hR : ∀ p, p.1 ≠ (R p).1)
-    (hsep : ∀ p, R (R p) ≠ p) (hv : Value r R x) (hx : SubtourFeasible x)
-    (f : City I n → City I n → ℕ) (hf : ∀ u v, f u v = f v u)
-    (hsupp : ∀ u v, 0 < f u v → 0 < x u v) (g : City I n → Bool) :
+theorem path_cut_weight {V : Type} [Fintype V] [DecidableEq V]
+    (r : V) (L : I → List V) (l : I → ℕ) (v : ∀ i, Fin (l i + 1) → V)
+    (hform : ∀ i, L i = List.ofFn (v i))
+    (hall : ∀ i, (L i).Nodup) (hdis : ∀ i j, i ≠ j → (L i).Disjoint (L j))
+    (hL : ∀ i, 2 ≤ (L i).length) (hsize : 3 ≤ Fintype.card V)
+    {x : V → V → ℝ} (hx : SubtourFeasible x)
+    (hv : ∀ c : V → V → ℝ, (∀ u w, c u w = c w u) →
+      objective c x = (∑ i, line c (L i)) + portSum r L R c / 2)
+    (hR : ∀ p, p.1 ≠ (R p).1) (hsep : ∀ p, R (R p) ≠ p)
+    (f : V → V → ℕ) (hf : ∀ u w, f u w = f w u)
+    (hsupp : ∀ u w, 0 < f u w → 0 < x u w) (g : V → Bool) :
     railCut f g =
-      (∑ i, ∑ s : Fin n, if g (i, s.castSucc) ≠ g (i, s.succ) then
-        f (i, s.castSucc) (i, s.succ) else 0) +
-      ∑ p, if g (tip n p) ≠ g (tip n (R p)) then f (tip n p) (tip n (R p)) else 0 := by
+      (∑ i, ∑ s : Fin (l i), if g (v i s.castSucc) ≠ g (v i s.succ) then
+        f (v i s.castSucc) (v i s.succ) else 0) +
+      ∑ p, if g (portCity r L p) ≠ g (portCity r L (R p)) then
+        f (portCity r L p) (portCity r L (R p)) else 0 := by
   let S := univ.filter fun u => g u = true
   let y := fun u v => (f u v : ℝ)
   let c := fun u v => delta S u v * y u v * (if x u v = 1 / 2 then 2 else 1)
@@ -35,7 +43,7 @@ theorem raw_cut_weight (hn : 2 ≤ n) (hR : ∀ p, p.1 ≠ (R p).1)
     unfold objective
     congr 1
     refine sum_congr rfl fun u _ => sum_congr rfl fun v _ => ?_
-    rcases rail_entries (rail_card r hn) hx hv u v with h | h | ⟨h, _⟩
+    rcases cap_entries r L R hsize hx hv u v with h | h | ⟨h, _⟩
     · have h0 : f u v = 0 := Nat.eq_zero_of_not_pos fun ht => (hsupp u v ht).ne' h
       simp [c, y, h0]
     · norm_num [c, h]
@@ -43,27 +51,23 @@ theorem raw_cut_weight (hn : 2 ≤ n) (hR : ∀ p, p.1 ≠ (R p).1)
       ring
   have hd (u v) : delta S u v = if g u ≠ g v then 1 else 0 := by
     cases hu : g u <;> cases hw : g v <;> simp [delta, S, hu, hw]
-  have hs (i) (a b : Fin (n + 1)) : x (i,a) (i,b) ≠ 1/2 := by
-    intro he
-    rcases rail_entries (rail_card r hn) hx hv (i,a) (i,b) with h | h | ⟨_, p, hp⟩
-    · linarith
-    · linarith
-    simp only [tip, Prod.mk.injEq] at hp
-    rcases hp with h | h
-    · exact hR p (h.1.1.symm.trans h.2.1)
-    · exact hR p (h.2.1.symm.trans h.1.1)
-  have hl (i) : line c (rails n i) = ∑ s : Fin n,
-      if g (i, s.castSucc) ≠ g (i, s.succ) then y (i, s.castSucc) (i, s.succ) else 0 := by
-    rw [rails, line_ofFn]
+  have hs (i) (a b : Fin (l i + 1)) : x (v i a) (v i b) ≠ 1 / 2 := by
+    have hm (t) : v i t ∈ L i := by
+      rw [hform, List.mem_ofFn']
+      exact ⟨t, rfl⟩
+    exact same_rail_ne_half r L R hdis hL hsize hx hv hR i _ _ (hm a) (hm b)
+  have hl (i) : line c (L i) = ∑ s : Fin (l i),
+      if g (v i s.castSucc) ≠ g (v i s.succ) then y (v i s.castSucc) (v i s.succ) else 0 := by
+    rw [hform, line_ofFn]
     refine sum_congr rfl fun s _ => ?_
     simp only [c, hs, if_false, hd, mul_one, ite_mul, one_mul, zero_mul]
-  have hp : portSum r (rails n) R c / 2 = ∑ p,
-      if g (tip n p) ≠ g (tip n (R p)) then y (tip n p) (tip n (R p)) else 0 := by
+  have hp : portSum r L R c / 2 = ∑ p,
+      if g (portCity r L p) ≠ g (portCity r L (R p)) then
+        y (portCity r L p) (portCity r L (R p)) else 0 := by
     unfold portSum
     rw [Finset.sum_div]
     refine sum_congr rfl fun p _ => ?_
-    rw [portCity_rails, portCity_rails]
-    simp [c, hd, port_arc_half (show 1 ≤ n by omega) hx hv hR hsep p, ite_mul, ite_div]
+    simp [c, hd, cap_half r L hall hdis hL hx hv hR hsep p, ite_mul, ite_div]
   have h := hv c hc
   have ht : Sᶜ = univ.filter fun u => g u = false := by
     ext u
@@ -73,6 +77,18 @@ theorem raw_cut_weight (hn : 2 ≤ n) (hR : ∀ p, p.1 ≠ (R p).1)
   unfold railCut
   unfold S y at h
   exact_mod_cast h
+
+theorem raw_cut_weight (hn : 2 ≤ n) (hR : ∀ p, p.1 ≠ (R p).1)
+    (hsep : ∀ p, R (R p) ≠ p) (hv : Value r R x) (hx : SubtourFeasible x)
+    (f : City I n → City I n → ℕ) (hf : ∀ u v, f u v = f v u)
+    (hsupp : ∀ u v, 0 < f u v → 0 < x u v) (g : City I n → Bool) :
+    railCut f g =
+      (∑ i, ∑ s : Fin n, if g (i, s.castSucc) ≠ g (i, s.succ) then
+        f (i, s.castSucc) (i, s.succ) else 0) +
+      ∑ p, if g (tip n p) ≠ g (tip n (R p)) then f (tip n p) (tip n (R p)) else 0 := by
+  simpa only [portCity_rails] using path_cut_weight r (rails n) (fun _ => n)
+    (fun i a => (i,a)) (fun _ => rfl) (rails_nodup n) (fun _ _ => rails_disjoint n)
+    (by intro i; rw [rails_length]; omega) (rail_card r hn) hx hv hR hsep f hf hsupp g
 
 theorem endpoint_side_even (hn : 2 ≤ n) (hR : ∀ p, p.1 ≠ (R p).1)
     (hsep : ∀ p, R (R p) ≠ p) (hv : Value r R x) (hx : SubtourFeasible x)

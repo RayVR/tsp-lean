@@ -57,6 +57,7 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   Even degrees and the required odd incidence counts alone are incompatible. Six members suffice.
   The [general split criterion](PetersenSplit.md#the-split-criterion-for-arbitrary-cap-cycles) permits cap cycles of length three or more.
   For `3q` walks it applies if each path has more than `q` steps.
+  The [port test](PetersenSplit.md#an-exact-test-for-every-path-length) characterizes the same walk budget for any positive path lengths.
 - [Six fixed tours and perfect matchings](MetricBounds.md#six-tours-and-perfect-matchings) give equivalent conditions on long triangle expansions.
   Six tours with arbitrary weights suffice for all metrics if and only if six perfect matchings cover each edge two times.
   Five tours already imply a three-edge-coloring. The general cover problem remains open.

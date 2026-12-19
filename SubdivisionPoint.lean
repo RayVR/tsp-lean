@@ -20,7 +20,7 @@ theorem rails_cover (n : ℕ) (v : City I n) : ∃ i, v ∈ rails n i := by
   rw [rails, List.mem_ofFn']
   exact ⟨v.2, rfl⟩
 
-private theorem rails_nodup (n : ℕ) (i : I) : (rails n i).Nodup := by
+theorem rails_nodup (n : ℕ) (i : I) : (rails n i).Nodup := by
   rw [rails, List.nodup_ofFn]
   intro s t h
   exact Fin.ext (congrArg (fun v ↦ v.2.val) h)

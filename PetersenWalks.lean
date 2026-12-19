@@ -59,7 +59,9 @@ theorem walk_threshold (hn : 1 ≤ n) (r : RailBridge.Subdivision.City Edge n) :
     (by decide) hn, hbudget 2 (by decide),
     three_walks_iff hn hx hv, ?_⟩
   · simpa only [Fintype.card_prod, Edge, Fintype.card_fin] using
-      rail_edge_count hn hs hx hv rotor_ne rotor_three
+      cap_support_count r (rails n) rotor (rails_nodup n) (fun _ _ => rails_disjoint n)
+        (by intro i; rw [rails_length]; omega) hs hx hv rotor_ne
+        (no_two_cycle rotor_ne rotor_three)
   intro k hk
   refine ⟨fun hw => ?_, hbudget k⟩
   by_cases hz : k = 0

@@ -1,4 +1,4 @@
-import RailMultiplicity
+import RailSlots
 import LineCore
 
 /-!
@@ -26,9 +26,11 @@ theorem walk_budget_of_split {V : Type} [Fintype V] [DecidableEq V]
   let z := fun j i => ∑ e ∈ side R (i, false), b j e
   let a := fun j i => if Odd (z j i) then 1 else (2 : ℕ)
   have hpos (j i) : 0 < a j i := by unfold a; split <;> decide
-  refine walk_budget_of_multiplicities hcover hL hx hv a b ?_ hb ?_
-    (fun j i _ => hpos j i) ?_
+  refine PortBudget.expand ⟨a, b, ?_, hb, ?_, ?_⟩ hcover hL hx hv
   · intro i
+    refine ⟨0, by simp, ?_⟩
+    have hn (j) : a j i ≠ 0 := (hpos j i).ne'
+    simp only [hn, if_false, mul_zero, add_zero]
     have ha (j) : a j i + (if Odd (z j i) then 1 else 0) = 2 := by
       unfold a
       split <;> decide
