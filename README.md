@@ -4,6 +4,9 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
 
 ## Main results
 
+- [Unequal squares on six-cycles](SquarePoints.md#unequal-squares-on-six-cycles) preserve the walk bound of a 3-edge-connected cubic graph.
+  At light weight `1/3`, the [four-thirds walk budget](HexagonEquivalence.lean) is equivalent to a mean load bound of `8/9` on the cubic graph.
+  A cover of the cubic graph gives the metric tour bound for each common light weight in `[1/3,1/2]`.
 - [Four thirds for unequal squares](SquarePoints.md#unequal-squares) holds for three disjoint perfect matchings with alternating square weights in `[4/9,5/9]`.
   Each light edge must join two different cycles of the unit and heavy matchings. The weights can vary by square.
   The [Lean proof](UnequalSquares.lean) gives an exact convex decomposition into feasible half-weight square points.

@@ -128,6 +128,89 @@ The half-weight theorem now gives the tour bound.
 Separation from the convex hull of the finite set of rounded tables would give a signed cost with no such choice.
 Thus `FundamentalMatch.square_hull` gives an exact convex decomposition.
 
+## Unequal squares on six-cycles
+
+Let `D` be a loopless, 3-edge-connected cubic multigraph with two or more vertices.
+Replace each vertex by a [cycle of six cities](Hexagon.lean) with three unit edges and three heavy edges in alternating order.
+Each heavy edge is a slot for one incident edge of `D`.
+For each edge of `D`, join its slots by the two light sides of a square.
+
+Either order of the two ends is possible at each slot.
+Give each light edge the same weight `a` and each heavy edge weight `1 − a`.
+This [point](HexagonTable.lean) is [subtour feasible](HexagonFeasible.lean) for `1/3 ≤ a ≤ 1/2`.
+
+**Theorem.** At `a = 1/3`, the following two statements are [equivalent in Lean](HexagonEquivalence.lean).
+
+- Some finite nonempty list of connected even spanning multigraphs on `D` has mean load at most `8/9` on each edge.
+- The expanded graph has such a list with mean loads at most `4/3` on unit, `8/9` on heavy and `4/9` on light edges.
+
+The first statement is the uniform cover question in [Haddadan, Newman and Ravi, Conjecture 2](https://arxiv.org/pdf/1707.05387#page=3).
+The Lean statement uses walk budgets and a variable list size.
+For the cubic graph the subtour point gives weight `2/3` to each edge.
+[Assignment to parallel edges](CubicWalks.lean) and repetition give a list of `9k` walks for some positive integer `k`.
+[Contraction](HexagonProjection.lean) preserves the budget in the reverse direction.
+
+If the cubic graph has this cover, the tour cost bound holds for each common light weight in `[1/3,1/2]`.
+For each metric, the [cost](HexagonCost.lean) is affine in `a`.
+Use the cheaper endpoint and the tour theorem for that endpoint.
+This argument does not establish the cover for all cubic graphs.
+
+### Local choices and bridges
+
+[Remove redundant pairs](HexagonReduction.lean) from each walk on `D` until all multiplicities are zero, one or two.
+Each doubled edge is now a bridge of the support.
+For a single edge, select one light side with a fair bit. For a doubled edge, use the two sides.
+All vertices use the same bit for the same edge.
+
+At a vertex with two single edges, let `A` be the unit edge between their slots.
+Let `B` be the other arc between these slots. It contains two unit edges and the third heavy edge.
+Each selected light side ends next to `A` or `B`.
+The [base pattern](HexagonPattern.lean) has the following multiplicities.
+
+| Selected ends | Unit on A | Units on B | Heavy on B | Heavy edges of the two single slots |
+| --- | --- | --- | --- | --- |
+| A and A | 0 | 1 each | 1 | 1 each |
+| B and B | 1 | 2 each | 0 | 1 each |
+| A and B | 2 | 1 each | 1 | 1 at the A choice, 0 at the B choice |
+
+Each base connects all six cities.
+Only the selected ends have odd degree.
+[Uniform local bits](HexagonBits.lean) give [mean loads](HexagonMeans.lean) of `5/4` on unit edges and `3/4` on heavy edges.
+At a vertex without single edges, start with one copy of the six-cycle.
+
+For each doubled bridge, change the multiplicity at each of its two slots.
+Add one copy if the heavy edge is absent. Otherwise remove one.
+This [restores parity](HexagonParity.lean) with the two light sides.
+
+For [connectivity](HexagonConnected.lean), give each edge of positive multiplicity the same color at its two ends.
+Restrict one color to one shore of a bridge cut in the support of the cubic walk.
+Only the two light sides of this bridge can cross the resulting cut.
+Parity gives zero or two such edges.
+
+Thus the ends of each bridge slot have the same color, even if the change removed the heavy edge.
+The connected bases force a single color on each six-cycle.
+Connectivity of the cubic walk gives a single color everywhere.
+
+### Heavy edges at vertices without singles
+
+At one vertex, let `z` count walks with two singles.
+Let `bᵢ` count walks without singles that double slot `i`.
+For each slot, the sum of its mean heavy loads in the `9k` walks is at most `9k − z/4 − bᵢ`.
+The limit is `8k`.
+For distinct slots `i,j`, the third slot is doubled in at most `4k` walks.
+Each walk without singles doubles some slot. Thus `bᵢ + bⱼ ≥ 5k − z`.
+
+If `4bᵢ + z < 4k`, then `z < 4k` and `4bⱼ + z ≥ 8k` for each other slot.
+[Select](HexagonCorrection.lean) exactly `k` walks without singles and with zero multiplicity at slot `i`.
+There are `9k − z − bᵢ ≥ k` such walks.
+In their bases, omit that heavy edge and double the other five edges.
+Each base stays connected and even. Apply the same bridge rule.
+
+This saves `k` uses of slot `i` and adds `k` to each of the other two slots.
+Each unit edge now has total mean load at most `9k + z/4 + k ≤ 12k`.
+The [total counts](HexagonTotals.lean) hold simultaneously because each vertex can select its own corrections.
+The [lift](HexagonLift.lean) takes all bit assignments. Its list size can be exponential.
+
 ## Reduction to extreme points
 
 **Theorem.** A point of this type is extreme if and only if each square has two distinct partners.

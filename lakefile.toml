@@ -555,5 +555,10 @@ roots = [
   "ThirdConnection", "BridgeLaminar", "LaminarColors", "BridgeColors",
   "BridgeSavings", "SquareCoordinates", "SplitFiber", "SquareWeights",
   "RetainedSquares", "SquareLinear", "UnequalSquares",
+  "Hexagon", "HexagonEdges", "HexagonPattern", "HexagonParity",
+  "HexagonConnected", "HexagonTable", "HexagonFeasible", "HexagonCost",
+  "HexagonBits", "HexagonMeans", "HexagonCorrection", "HexagonTotals",
+  "HexagonReduction", "CubicSlots", "CubicWalks", "HexagonLift",
+  "HexagonProjection", "HexagonEquivalence",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
