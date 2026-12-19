@@ -452,5 +452,9 @@ roots = [
   "TriangleDistance", "PetersenOptimal", "TrianglePatternPorts", "TrianglePatternSteps",
   "TrianglePatternLift", "TriangleMetricOptimum",
   "TriangleCoverCuts", "TrianglePatternMinimum", "TriangleGapSequence",
+  "SquareAxes", "SquareSeparation", "SquareCorners", "SquarePartners",
+  "SquareInterior", "SquareMoves", "SquareFreedom", "SquareAdjust",
+  "SquareHalves", "SquareTriangles", "SquareExtremes", "SquareQuotient",
+  "SquareSeries", "SquareStates",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

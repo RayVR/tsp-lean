@@ -49,6 +49,8 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   For long chains, [the equivalences](MetricBounds.md#when-the-number-of-tours-determines-a-cover) give the same bounds on the number of tours and perfect matchings.
   Three fixed tours suffice for a cycle of pairs.
   [Examples on five and eleven paths](MetricBounds.md#other-cycles-at-the-ends-of-the-paths) give sharp factors for two specific orders.
+- [An extreme square point](SquarePoints.md) has two or more partners for each square on tight cuts. The converse also holds.
+  Every square point is an equal-weight average of extreme square points with the same original zero and unit edges.
 - [Bipartite systems of squares](MetricBounds.md#three-tours-for-a-bipartite-system-of-squares) give three fixed tours at four thirds.
   Each vertex has two incoming arcs and two outgoing arcs. Each nonempty proper set has two or more exits.
   The bound also holds for [two odd cycles at one square](MetricBounds.md#two-odd-cycles-at-one-square).

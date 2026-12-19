@@ -1908,6 +1908,13 @@ Two steps of `P` must keep each mark in the same orbit of `R`.
 The orders together must connect all marks.
 Each cycle of `R` needs two or more marks. Each cycle of `P` needs three or more.
 
+### An exact test for extreme square points
+
+A [square point](SquarePoints.md) is extreme exactly when each square has two distinct partners on tight cuts.
+Every point with `m` squares is an equal-weight average of `2^m` extreme square points.
+Each member preserves all original zero and unit edges.
+A [unique choice of rows](SquareSeries.lean) gives series classes of size at least three at each extreme square point.
+
 ### Comparison with the cycle-cut condition
 
 The [cycle-cut test and examples](CycleCuts.md) distinguish the square families below.
