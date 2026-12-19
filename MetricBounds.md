@@ -877,6 +877,42 @@ The distribution can depend on the laminar family.
 If the resulting table has support in `x` and weight at most `8/3` on each cut in that family, a tour costs at most `(4/3)c·x`.
 This implication does not give the distributions for arbitrary families.
 
+### Walks at a fixed subtour optimum
+
+Fix any real subtour point `x` on two or more cities.
+Test only symmetric metrics for which `x` minimizes the subtour LP.
+The following two statements are [equivalent](TightWalkEquivalence.lean).
+
+- For every such metric `c`, a tour costs at most `(4/3)c·x`.
+- For some positive integer `q`, there are `3q` connected even spanning multigraphs on the support of `x`.
+  Across the list, each tight cut of `x` has at most `8q` crossings, with multiplicity.
+
+The list can repeat a multigraph. It must work on all tight cuts at once.
+It need not meet individual edge budgets. The entries of `x` need no common denominator.
+
+For sufficiency, apply the [mean cut bound](TightWalkTour.lean) to the uniform distribution on the list.
+Nonnegative prices on the tight cuts give the cost bound.
+Select one multigraph of at most the mean cost and take shortcuts on an Euler walk.
+
+For necessity, give the tight cuts any nonnegative prices.
+Their sum, with each price on the associated cut indicator, defines a pseudometric `d`.
+The point `x` minimizes this cost because each priced cut has weight two.
+Add a penalty above the full budget to each edge outside the support.
+The [support proof](TightSupportCosts.lean) takes the maximum of `d` and a pseudometric from the penalized prices.
+This maximum equals `d` on the support and dominates `d` everywhere. Thus `x` stays optimal.
+Expansion of a tour within budget gives a connected even multigraph that cannot use a penalized edge.
+The [finite alternative](IntegralLoads.lean) gives one list for all tight cuts.
+
+If every tight cut has a side of size one, the [vertex prices](AtomicPrices.lean) satisfy
+
+```text
+p(u) ≥ 0,    c(u,v) = p(u) + p(v) on the support,    c·x = 2 Σ p(u).
+```
+
+Here each tight cut counts the degree of one vertex.
+A mean degree of at most `8/3` at each vertex suffices.
+The equivalence leaves the construction of the list open.
+
 ### Exact tour mixtures on a chain
 
 Order the cities. Suppose each nonempty proper prefix of this order has cut weight two.

@@ -17,7 +17,7 @@ open Finset FractionalCuts TSPRealTours
 variable {V : Type} [Fintype V] [DecidableEq V]
 
 omit [DecidableEq V] in
-private theorem symm_cut (m : V × V → ℕ) (g : V → Bool) :
+theorem symm_cut (m : V × V → ℕ) (g : V → Bool) :
     railCut (fun u v => m (u,v) + m (v,u)) g =
       ∑ e, m e * (if g e.1 ≠ g e.2 then 1 else 0) := by
   unfold railCut
@@ -33,7 +33,7 @@ private theorem symm_cut (m : V × V → ℕ) (g : V → Bool) :
       zero_add] <;> apply sum_congr rfl <;> intro v _ <;>
     rcases Bool.eq_false_or_eq_true (g v) with hv | hv <;> simp [hv]
 
-private theorem state_cut (s F : Finset (V × V)) (he : EvenState id s)
+theorem state_cut (s F : Finset (V × V)) (he : EvenState id s)
     (hc : Connected id (s ∪ F)) (g : V → Bool) (hg : PathSubtour.Nonconstant g) :
     let m := fun e => (if e ∈ s then 1 else 0) + 2 * (if e ∈ F then 1 else 0 : ℕ)
     let t := railCut (fun u v => m (u,v) + m (v,u)) g

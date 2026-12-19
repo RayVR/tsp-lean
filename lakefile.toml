@@ -551,5 +551,6 @@ roots = [
   "ExternalCount", "BundleDenominator",
   "DartMatching", "SplitDegrees", "SplitBridge", "SplitPatterns",
   "SplitReadout", "DegreeParity",
+  "AtomicPrices", "TightWalkTour", "TightSupportCosts", "TightWalkEquivalence",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

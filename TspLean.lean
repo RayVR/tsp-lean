@@ -23,6 +23,10 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import AtomicPrices
+import TightWalkTour
+import TightSupportCosts
+import TightWalkEquivalence
 import DartMatching
 import SplitDegrees
 import SplitBridge
