@@ -429,5 +429,8 @@ roots = [
   "ParallelLoads", "EvenLoads", "IntegralLoads", "WalkExact",
   "MetricWalkBudget", "UniformWalkLift", "CoreWalkBudget", "SingleRotation",
   "RotationSupport", "SplitLimit", "SplitMetric", "SplitSuffices",
+  "CompactUniformLift", "CompactThreeParities", "RegionParity", "CompactExact",
+  "CoreExact", "CoreCosts", "BipartitePetersen", "PortOrientation",
+  "UnorderedSplit", "HamiltonianComplement",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

@@ -23,6 +23,16 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import CompactUniformLift
+import CompactThreeParities
+import RegionParity
+import CompactExact
+import CoreExact
+import CoreCosts
+import BipartitePetersen
+import PortOrientation
+import UnorderedSplit
+import HamiltonianComplement
 import ParallelLoads
 import EvenLoads
 import IntegralLoads

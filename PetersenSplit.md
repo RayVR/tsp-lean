@@ -227,6 +227,13 @@ Each port supplies a pair of incidences at its label, one incoming and one outgo
    For each rotation, some positive `q` gives `3q` connected spanning even multigraphs.
    Each edge has total multiplicity at most `2q`. There is no odd incidence condition here.
 
+In the [unordered form](UnorderedSplit.lean) of statement 2, each edge specifies one port at each end.
+Each port has degree two. A [choice of orientations](PortOrientation.lean) gives a rotation with the same incidence pairs.
+This preserves every fixed count.
+
+One [sufficient condition](HamiltonianComplement.lean) is a partition into two connected factors with one edge per port in each factor.
+The three members are the full graph and the two factors.
+
 The second statement implies the third by omission of conditions.
 The proof from the third statement to the second changes the graph.
 It gives no such implication for one fixed graph.
@@ -261,8 +268,8 @@ That theorem treats marked cores and a joint path and tour inequality.
 ### From a single cycle to the metric bound
 
 Start with a half-integral point on three or more cities.
-The [bipartite expansion](UniformWalkLift.lean) gives a subtour point with all positive entries equal to one half.
-Contraction preserves the walk count and all edge budgets on the base graph.
+The [eight-vertex expansion](CompactExact.lean) gives a bipartite subtour point with all positive entries equal to one half.
+It preserves [all feasible counts](BipartiteWalks.md) at the four-thirds budget in both directions.
 
 Each vertex has degree four.
 An [Euler circuit](SingleRotation.lean) gives one cyclic word in which each label occurs two times.

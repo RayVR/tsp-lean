@@ -850,7 +850,9 @@ The second class has a simple support graph.
 Each vertex has degree `2h`. The minimum cut size is `2h`.
 
 For `h = 2`, this gives the half-integral problem on simple four-regular bipartite graphs.
-The construction uses `14 n` cities for a base point on `n` cities.
+The general construction uses `14 n` cities in this case.
+A [second construction](BipartiteWalks.md) uses `8 n` cities and preserves all walk counts `3q` at the four-thirds budget.
+It gives a simple bipartite graph on 360 vertices where three walks fail and six suffice.
 The equivalence leaves the four-thirds bound on this class to prove.
 
 #### The construction

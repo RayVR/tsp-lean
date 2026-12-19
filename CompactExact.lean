@@ -1,0 +1,96 @@
+import CompactThreeParities
+import RegionParity
+import UniformWalkLift
+import SingleRotation
+import RotationSupport
+
+/-!
+# A bipartite expansion that preserves all walk counts
+
+Group the walks in threes at each vertex. Each group can connect the eight new
+vertices and restore even degrees with at most two copies of each internal edge.
+-/
+
+namespace RailBridge.Join
+
+open Finset FractionalCuts Subdivision
+
+private theorem compact_groups {k : ℕ} (S : Fin (3 * k) → Finset (Fin 4))
+    (hS : ∀ j, Even (S j).card) :
+    ∃ f : Fin (3 * k) → Fin 14 → ℕ,
+      (∀ j v, Odd (loadDegree compactEdge (f j) v) ↔
+        ∃ p ∈ S j, compactPort p = v) ∧
+      (∀ j, Connected compactEdge (univ.filter fun e ↦ 0 < f j e)) ∧
+      ∀ e, (∑ j, f j e) ≤ 2 * k := by
+  let σ : Fin 3 × Fin k ≃ Fin (3 * k) := finProdFinEquiv
+  choose a ha hc hb using fun i : Fin k =>
+    compact_three_parities (fun u => S (σ (u,i))) (fun u => hS _)
+  let f := fun j => a (σ.symm j).2 (σ.symm j).1
+  have hf (u i) : f (σ (u,i)) = a i u := by simp [f]
+  refine ⟨f, ?_, ?_, ?_⟩
+  · intro j v
+    obtain ⟨⟨u,i⟩,rfl⟩ := σ.surjective j
+    rw [hf]
+    exact ha i u v
+  · intro j
+    exact hc _ _
+  intro e
+  rw [← σ.sum_comp (fun j => f j e), Fintype.sum_prod_type, sum_comm]
+  simp_rw [hf]
+  exact (sum_le_sum (s := univ) (fun i _ => hb i e)).trans_eq (by simp [mul_comm])
+
+/-- The 8-vertex expansion preserves each feasible number of walks in both directions. -/
+theorem compact_walk_iff {V : Type} [Fintype V] [DecidableEq V]
+    (hn : 3 ≤ Fintype.card V) {x : V → V → ℝ}
+    (hx : SubtourFeasible x)
+    (hden : ∀ i j, ∃ m : ℕ, (2 : ℝ) * x i j = (m : ℝ)) :
+    ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W) (p : W → V)
+      (y : W → W → ℝ) (z : W → Bool),
+      Fintype.card W = 8 * Fintype.card V ∧
+      Function.Surjective p ∧ SubtourFeasible y ∧
+      (∀ i j, y i j = 0 ∨ y i j = 1 / 2) ∧
+      (∀ i j, z i = z j → y i j = 0) ∧
+      (∀ c : V → V → ℝ, (∀ i j, c i j = c j i) → (∀ i, c i i = 0) →
+        objective (fun i j => c (p i) (p j)) y = objective c x) ∧
+      ∀ k, WalkBudget y k ↔ WalkBudget x k := by
+  letI : Nonempty V := Fintype.card_pos_iff.mp (by omega)
+  obtain ⟨R,hR,_,hv⟩ := half_support_single_rotation hx hden
+  obtain ⟨t,hG,hy,hu,hz⟩ := compact_rotation R hR (rotation_cut hx R hv)
+  let d := fun e : V × Bool => (e.1,(R e).1)
+  let W := Σ _ : V, CompactVertex
+  let p : W → V := Sigma.fst
+  let G := expansion d t (fun _ ↦ CompactVertex) (fun _ ↦ Fin 14)
+    (fun _ ↦ compactEdge) (fun _ ↦ compactPort)
+  let y := graphPoint 4 G
+  have hp : Function.Surjective p := fun v => ⟨⟨v,compactPort 0⟩,rfl⟩
+  have hyg (c : W → W → ℝ) (hs : ∀ u v, c u v = c v u) :
+      objective c y = (∑ e, c (G e).1 (G e).2) / 2 := by
+    rw [graphPoint_cost 4 G c hs]
+    norm_num
+    ring
+  have hcost (c : V → V → ℝ) (hs : ∀ u v, c u v = c v u) (hz : ∀ i, c i i = 0) :
+      objective (fun i j => c (p i) (p j)) y = objective c x := by
+    rw [hyg _ (fun _ _ => hs _ _), hv c hs]
+    simp only [G,p,d,Fintype.sum_sum_type,Fintype.sum_sigma,expansion,external,
+      Sum.elim_inl,Sum.elim_inr,hz,sum_const_zero,add_zero]
+  refine ⟨W, inferInstance, inferInstance, p, y, (fun w => w.2.2),
+    by simp [W,CompactVertex]; ring, hp,hy,hu,hz,hcost,?_⟩
+  intro k
+  refine ⟨walk_contract_of_cost hx hy p hp hcost, ?_⟩
+  intro hw
+  obtain ⟨a,ha,he⟩ := (half_edge_loads hx d hR hv).mp hw
+  choose S hS hglue using fun j =>
+    region_parity d (a j) (he j).1 (he j).2 t compactEdge compactPort compact_port_injective
+  choose b hb hc hlim using fun v =>
+    compact_groups (fun j => S j v) (fun j => hS j v)
+  apply (half_edge_loads (x := y) hy G hG hyg).mpr
+  refine ⟨fun j => Sum.elim (a j) (fun e => b e.1 j e.2), ?_, ?_⟩
+  · rintro (e | ⟨v,e⟩)
+    · exact ha e
+    exact hlim v e
+  intro j
+  exact hglue j (fun v => b v j) (fun v => hc v j) (fun v => hb v j)
+
+#print axioms compact_walk_iff
+
+end RailBridge.Join

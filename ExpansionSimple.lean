@@ -31,7 +31,7 @@ private theorem edgeInd_eq_indicator {X : Type} [DecidableEq X]
     · rw [if_neg h₁, if_neg h₂, if_neg (not_or_intro h₁ h₂)]
       norm_num
 
-private theorem graphPoint_simple {X A : Type} [DecidableEq X] [Fintype A]
+theorem graphPoint_simple {X A : Type} [DecidableEq X] [Fintype A]
     [DecidableEq A] (k : ℕ) (d : A → X × X)
     (hloop : ∀ e, (d e).1 ≠ (d e).2)
     (hsimple : ∀ e f,

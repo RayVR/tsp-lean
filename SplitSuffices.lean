@@ -1,7 +1,5 @@
 import CoreWalkBudget
-import UniformWalkLift
-import SingleRotation
-import RotationSupport
+import CompactExact
 import SplitMetric
 
 /-!
@@ -21,24 +19,26 @@ theorem half_rotation_lift {V : Type} [Fintype V] [DecidableEq V]
     (hn : 3 ≤ Fintype.card V) {x : V → V → ℝ}
     (hx : SubtourFeasible x) (hd : ∀ i j, ∃ m : ℕ, (2 : ℝ) * x i j = (m : ℝ)) :
     ∃ (I : Type) (_ : Fintype I) (_ : DecidableEq I) (R : Equiv.Perm (I × Bool)),
-      Fintype.card I = 14 * Fintype.card V ∧
+      Fintype.card I = 8 * Fintype.card V ∧
       (∀ p, p.1 ≠ (R p).1) ∧
       Function.Injective (fun p ↦ s(p.1, (R p).1)) ∧
       (∃ z : I → Bool, ∀ p, z p.1 ≠ z (R p).1) ∧
       (∀ g : I × Bool → Bool, (∀ p, g p = g (R p)) → ∀ p q, g p = g q) ∧
       (∀ g : I → Bool, PathSubtour.Nonconstant g →
         4 ≤ (univ.filter fun p : I × Bool ↦ g p.1 ≠ g (R p).1).card) ∧
-      ∀ k, CoreCover R k → WalkBudget x k := by
-  obtain ⟨I,hI,dI,_,y,z,hcard,hnI,_,hy,hu,hz,hpush⟩ := Join.uniform_walk_lift hn hx 2
-    (by decide) (by simpa using hd)
+      ∀ k, CoreCover R k ↔ WalkBudget x k := by
+  obtain ⟨I,hI,dI,_,y,z,hcard,_,hy,hu,hz,_,hpush⟩ := Join.compact_walk_iff hn hx hd
   letI : Fintype I := hI
   letI : DecidableEq I := dI
   letI : Nonempty I := Fintype.card_pos_iff.mp (by omega)
-  norm_num at hu
-  obtain ⟨R,hR,hs,hv⟩ := half_support_single_rotation hy hu
+  have hden (i j) : ∃ m : ℕ, (2 : ℝ) * y i j = m := by
+    rcases hu i j with h | h
+    · exact ⟨0,by norm_num [h]⟩
+    exact ⟨1,by norm_num [h]⟩
+  obtain ⟨R,hR,hs,hv⟩ := half_support_single_rotation hy hden
   obtain ⟨hfour,hi,hc⟩ := rotation_support hy hu z hz R hR hv
   exact ⟨I,hI,dI,R,by omega,hR,hi,⟨z,hc⟩,hs,hfour,
-    fun k h => hpush k ((walk_budget_iff_core hR hy hv).mpr h)⟩
+    fun k => (walk_budget_iff_core hR hy hv).symm.trans (hpush k)⟩
 
 #print axioms half_rotation_lift
 
@@ -63,7 +63,7 @@ theorem budgets_of_single_cycles (P : ℕ → Prop)
   letI : DecidableEq I := dI
   letI : Nonempty I := Fintype.card_pos_iff.mp (by omega)
   obtain ⟨k,hk,hc⟩ := h I R hR hi hz hs h4
-  exact ⟨k,hk,hpush k hc⟩
+  exact ⟨k,hk,(hpush k).mp hc⟩
 
 /-- Fixed walk counts on arbitrary half-integral points force the odd quotas.
 A path with more than k steps detects the quotas for 3k walks. -/
@@ -92,7 +92,7 @@ theorem fixed_walks_iff_split {k : ℕ} (hk : 0 < k) :
   letI : Fintype I := hI
   letI : DecidableEq I := dI
   letI : Nonempty I := Fintype.card_pos_iff.mp (by omega)
-  exact hpush k (h _ _ hR h4).core
+  exact (hpush k).mp (h _ _ hR h4).core
 
 #print axioms fixed_walks_iff_split
 

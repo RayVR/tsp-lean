@@ -3,7 +3,7 @@ import BalancedRegular
 import DirectedEuler
 
 /-!
-# One cycle for points with all positive entries equal to one half
+# One cycle for half-integral points
 
 The balanced support orientation has an Euler successor permutation. Its arc
 cycle gives one rotation through all two-slot ports.
@@ -18,7 +18,7 @@ noncomputable section
 /-- The support has one Euler circuit. Each vertex occurs two times. -/
 theorem half_support_single_rotation {V : Type} [Fintype V] [DecidableEq V] [Nonempty V]
     {x : V → V → ℝ} (hx : SubtourFeasible x)
-    (hhalf : ∀ i j, x i j = 0 ∨ x i j = 1 / 2) :
+    (hd : ∀ i j, ∃ m : ℕ, (2 : ℝ) * x i j = (m : ℝ)) :
     ∃ R : Equiv.Perm (V × Bool),
       (∀ p, p.1 ≠ (R p).1) ∧
       (∀ g : V × Bool → Bool, (∀ p, g p = g (R p)) → ∀ p q, g p = g q) ∧
@@ -26,9 +26,8 @@ theorem half_support_single_rotation {V : Type} [Fintype V] [DecidableEq V] [Non
         objective c x = (∑ p, c p.1 (R p).1) / 2 := by
   classical
   have hscale (i j : V) : ∃ m : ℕ, (4 : ℝ) * x i j = 2 * (m : ℝ) := by
-    rcases hhalf i j with h | h
-    · exact ⟨0, by rw [h]; norm_num⟩
-    · exact ⟨1, by rw [h]; norm_num⟩
+    obtain ⟨m,hm⟩ := hd i j
+    exact ⟨m,by linarith⟩
   obtain ⟨E, hE, g, hg, hdegree, hcut, hpoint⟩ :=
     graph_representation hx 4 (by omega) hscale
   letI : Fintype E := hE
