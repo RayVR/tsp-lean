@@ -17,6 +17,61 @@ These are bounds on the multigraph before metric shortcuts.
 They apply to a fixed tree law. The four-thirds conjecture remains open.
 The [lower bound of 11/8](https://arxiv.org/abs/2311.01950) for maximum entropy uses a different family with cycle cuts.
 
+## Parity correction on odd cuts
+
+The [T-join theorem](TerminalJoin.lean) applies to each finite graph.
+Set the entries of a symmetric nonnegative table `z` to zero on the diagonal and on missing edges.
+Let `S` be the set of terminals. Require
+
+```text
+z(δ(U)) ≥ 2    whenever |S ∩ U| is odd.
+```
+
+One finite distribution of multigraphs has these properties.
+
+- Each terminal has odd degree. Each other vertex has even degree.
+- No multigraph has a loop. Parallel edges are permitted.
+- Each edge `e` has mean multiplicity `z(e)/2`.
+
+The last identity holds for all signed symmetric costs with zero diagonal.
+Use the cost of one undirected edge to get its mean multiplicity.
+The result is the sufficiency direction of the [Edmonds–Johnson description, Section 3](https://web.eecs.umich.edu/~pettie/matching/Edmonds-Johnson-chinese-postman.pdf).
+Parity gives the reverse implication. Each multigraph crosses each cut with an odd number of terminals one or more times.
+
+### Proof by vertex copies
+
+[Make copies of each vertex](CopyMatching.lean) to divide the incident weight into shares of two or less.
+Only terminals get an odd number of copies.
+[Each pair of copies](CopyScale.lean) at the two ends gets the same share of the edge weight.
+Fill the remaining degree with equal weights between distinct copies of the same vertex.
+
+A cut through a group of copies has [weight two or more](CopyCut.lean).
+For example, suppose the cut puts `x` of the `m` copies on one side, where `0 < x < m`.
+The cut splits `x(m − x) ≥ m − 1` pairs in the group.
+For each copy in a different group, the cut splits one or more pairs with this group.
+These contributions cover the full row sum of one copy.
+
+If no group splits, an odd cut corresponds to a cut with an odd number of terminals.
+Thus the [perfect matching decomposition](MatchingDecomposition.lean) applies.
+Project each matching back to the graph and discard loops.
+This preserves parity and gives the stated means.
+
+### From joins to tours
+
+Let `D` be a connected spanning multigraph.
+Take its [odd vertices](OddEndpointSet.lean) as terminals.
+The cut inequality applies only where `D` crosses the cut an odd number of times.
+Add a join to `D` and shortcut the resulting [Euler walk](ParityTour.lean).
+
+The same [tour distribution](MetricOddJoin.lean) satisfies this bound for all symmetric metrics.
+
+```text
+mean tour cost ≤ cost(D) + (c · z)/2
+```
+
+The proof permits a different table for each initial graph.
+The choice of a graph and a table that meet the four-thirds budget remains open.
+
 ## A ring of pairs
 
 Let `r ≥ 4` be even. The graph has `r` pairs in a circle.
@@ -91,8 +146,9 @@ On constants the matrix is two times the cycle Laplacian.
 The matrix-tree theorem gives `4^r · 2^(r−1) · r²/(2r) = τ`.
 
 The calculation reads one tile at a time.
-The first tile has six cases up to exchanges in each pair.
-The state records connectivity among the first and current pairs, the two incoming parity bits and the payment bit.
+Exchanges in each pair reduce the first tile to six cases.
+The state records which vertices of the first and current pairs are connected.
+It also records two parity bits and the payment bit.
 
 Reject an edge that closes a cycle.
 Reject a component when its last vertex leaves the state.

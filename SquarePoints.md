@@ -537,8 +537,7 @@ Its cut sums are one or more. Thus `x(u)` is feasible.
 Apply the [Christofides bound](https://www.dm.uni-bonn.de/tspbook/book.pdf#page=52) to `x(u)`.
 The [Lean proof](MetricThreeHalves.lean) gives the factor `3/2 − 1/N` for `N` cities.
 The [connection](SubtourConnection.lean) costs at most `1 − 1/N` times the objective.
-[Restrict the point](SubtourSubset.lean) to the [odd vertices](OddEndpointSet.lean) when this set is nonempty.
-A [perfect matching](MatchingEdges.lean) there costs at most half the objective.
+The [odd-cut bound](TreeJoins.md#parity-correction-on-odd-cuts) gives a join at half the objective or less.
 The [parity correction](MetricOddJoin.lean) gives a tour by shortcut.
 
 The cheaper tour costs at most the weighted mean with probabilities `1/3` and `2/3`.

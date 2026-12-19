@@ -42,6 +42,8 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
 - [Parity on arbitrary degree blocks](DegreeCuts.md#parity-on-arbitrary-degree-blocks) gives all three root laws for each order of the child ports.
   Each internal edge has odd multiplicity with probability one half.
   The [proof](DegreeParity.lean) leaves the cost of connectivity open.
+- The [T-join theorem](TreeJoins.md#parity-correction-on-odd-cuts) gives exact mean edge multiplicities from the odd cut inequalities.
+  Each connected spanning multigraph and feasible correction give one tour distribution for all symmetric metrics.
 - [Uniform trees with minimum parity correction](TreeJoins.md) need more than two thirds on average from 192 cities onward.
   This result applies to rings with an even number of vertex pairs.
   The limit before shortcuts is `27/40`. A square-free example needs more than `8/3` at one vertex.

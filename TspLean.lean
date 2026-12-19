@@ -23,6 +23,10 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import CopyScale
+import CopyCut
+import CopyMatching
+import TerminalJoin
 import CommonLightCut
 import SquareNarrow
 import SmallCore

@@ -1,11 +1,12 @@
 import MetricOddJoin
+import CombPieces
 import SubtourConnection
 
 /-!
 # A finite-size metric tour bound
 
 The connected set costs at most `1 - 1/n` times the objective.
-The cost of the matching is at most half the objective.
+The parity correction costs at most half the objective.
 The two bounds can use different subtour points.
 -/
 

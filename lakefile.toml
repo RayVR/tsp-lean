@@ -584,5 +584,6 @@ roots = [
   "BridgeSquareHull", "BridgeSquareTour",
   "SmallCore", "CoreLeaves",
   "CommonLightCut", "SquareNarrow",
+  "CopyScale", "CopyCut", "CopyMatching", "TerminalJoin",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
