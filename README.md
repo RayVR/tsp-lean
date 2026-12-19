@@ -17,7 +17,9 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
 - [Bounds by connectivity](SquarePoints.md#bounds-by-connectivity) permit arbitrarily small light weights on squares.
   Contract the cycles of the heavy and unit edges to `n` vertices. Let `k` be the minimum cut size of this quotient.
   The [Lean proof](SquareConnectivity.lean) permits independent weights from `2(k−1)/k²` to `1/2` for `k ≥ 3`.
-  For `k ≥ 6`, the common lower endpoint is `3(n−1)/(2nk)`. The full reduction needs `1/k`.
+  For `k ≥ 4`, the common interval includes `[(5 − 2/n)/(4k), 1/2]`. The full reduction needs `1/k`.
+  [Parity correction](SquarePoints.md#switches-and-parity-correction) covers independent weights in `[0,3/8]` with a minimum cut sum of `(5 − 2/n)/4`.
+  At `(2 − 2/n)/k`, a regular quotient gives [exact tour hull membership](SquareTreeHull.lean).
 - [Four thirds for unequal squares](SquarePoints.md#unequal-squares) holds for three disjoint perfect matchings with alternating square weights in `[4/9,5/9]`.
   Each light edge must join two different cycles of the unit and heavy matchings. The weights can vary by square.
   The [Lean proof](UnequalSquares.lean) gives an exact convex decomposition into feasible half-weight square points.

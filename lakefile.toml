@@ -573,5 +573,8 @@ roots = [
   "CycleMatching", "CycleAlternation", "CycleBall", "CycleSpread",
   "CycleBoundary", "CycleRepair", "CycleMetric", "CycleRegularCut",
   "CycleExpansion",
+  "SubtourSubset", "MatchingEdges", "OddEndpointSet", "MetricOddJoin",
+  "SubtourConnection", "MetricThreeHalves", "SquareTreeHull", "SquareParityMix",
+  "SquareReserve", "SquareTreeMix",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

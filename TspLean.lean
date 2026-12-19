@@ -23,6 +23,16 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import SubtourSubset
+import MatchingEdges
+import OddEndpointSet
+import MetricOddJoin
+import SubtourConnection
+import MetricThreeHalves
+import SquareTreeHull
+import SquareParityMix
+import SquareReserve
+import SquareTreeMix
 import CycleMatching
 import CycleAlternation
 import CycleBall

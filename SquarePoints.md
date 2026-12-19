@@ -249,23 +249,27 @@ The split circle has two or more crossings of unit or heavy edges.
 
 ### Bounds by connectivity
 
-Let `n` count the heavy circles. Let each nontrivial quotient cut have `k` or more edges.
-The [two metric bounds](SquareConnectivity.lean) hold for arbitrary orders on the circles.
-The proof needs no initial feasibility test.
+Let `n` count the heavy circles. Require `k` or more edges on each nontrivial quotient cut.
+Write `b = (5 − 2/n)/(4k)` and `p = (2 − 2/n)/k`.
+The results allow arbitrary orders on the circles.
 
 | Light weights | Lower endpoint | Upper endpoint | Condition |
 | --- | --- | --- | --- |
-| Independent | `2(k−1)/k²` | `1/2` | `k ≥ 3` |
-| Common | `3(n−1)/(2nk)` | `1/2` | `k ≥ 6` |
+| [Independent](SquareConnectivity.lean) | `2(k−1)/k²` | `1/2` | `k ≥ 3` |
+| [Independent](SquareReserve.lean) | `b` | `3/8` | `k ≥ 4` |
+| [Independent](SquareTreeMix.lean) | `b` | `3/8 + p/4` | Regular quotient of degree `k ≥ 3` |
+| [Common](SquareConnectivity.lean) | `min(b, 3(n−1)/(2nk))` | `1/2` | `k ≥ 4` |
 
-The independent case gives an exact decomposition into feasible half-weight square points.
+The first row gives an exact decomposition into feasible half-weight square points.
 For example, `k = 4, 5, 6` give lower endpoints `3/8, 8/25, 5/18`.
-The common case permits a different tour for each metric.
-Both lower endpoints tend to zero as `k` tends to infinity.
+The other rows give the metric bound. The two independent intervals in the first two rows overlap for `k ≥ 4`.
+A single row must cover all weights. Overlap alone cannot justify a mix of the two intervals.
 
 The [full reduction](MetricBounds.md#a-common-light-weight-on-all-squares) needs the weight `1/k` on a regular quotient of degree `k = 4q`.
-For `n > 3`, the ratio of the common lower endpoint to this weight is `3(n−1)/(2n)`.
-The difference in factors remains as `n` increases.
+The common interval contains this weight for `n ≤ 3`.
+For `n ≥ 4`, the lower endpoint is `b`.
+Its ratio to the required weight is `5/4 − 1/(2n)`.
+For example, at `k = 4` the lower endpoint tends to `5/16`. The reduction needs `1/4`.
 
 ### Selection by signed prices
 
@@ -344,11 +348,61 @@ Three times this upper bound equals `4c·x` minus the cost of a nonnegative tabl
 That table uses light weight `4aᵢ` where `wᵢ < 0` and zero elsewhere.
 This proves the claim.
 
-For `k ≥ 6`, the common lower endpoint in the table above is no more than `1/4`.
-It gives the required cut capacity.
+### Switches and parity correction
+
+The [metric proof](SquareReserve.lean) applies to `0 ≤ aᵢ ≤ 3/8` if each nontrivial quotient cut satisfies
+
+```text
+Σᵢ across the cut aᵢ ≥ (5 − 2/n)/4.
+```
+
+Individual weights can be zero. The quotient need not be regular.
+The tree argument alone requires a minimum sum of `(6 − 6/n)/4`.
+
+Set `d = 2 − 2/n` and `zᵢ = 4d aᵢ/(d + 3)`.
+On each cut the sum of `zᵢ` is `d` or more.
+The sum of `4aᵢ − zᵢ` is three or more.
+The [split theorem](SquareParityMix.lean) accepts all such allocations with `0 ≤ zᵢ ≤ 4aᵢ`.
+
+Write `x(a)` for the square table.
+Set `yᵢ = zᵢ` for nonnegative switch prices and `yᵢ = 0` for negative prices.
+The [tree estimate](SquareLightTree.lean) gives a tour of cost at most `c·x(y)`.
+The second vector `uᵢ = (4aᵢ − yᵢ)/3` has entries in `[0,1/2]`.
+Its cut sums are one or more. Thus `x(u)` is feasible.
+
+Apply the [Christofides bound](https://www.dm.uni-bonn.de/tspbook/book.pdf#page=52) to `x(u)`.
+The [Lean proof](MetricThreeHalves.lean) gives the factor `3/2 − 1/N` for `N` cities.
+The [connection](SubtourConnection.lean) costs at most `1 − 1/N` times the objective.
+[Restrict the point](SubtourSubset.lean) to the [odd vertices](OddEndpointSet.lean) when this set is nonempty.
+A [perfect matching](MatchingEdges.lean) there costs at most half the objective.
+The [parity correction](MetricOddJoin.lean) gives a tour by shortcut.
+
+The cheaper tour costs at most the weighted mean with probabilities `1/3` and `2/3`.
+Affinity of the table gives
+
+```text
+(1/3) c·x(y) + (2/3)(3/2) c·x(u) = (4/3) c·x(a).
+```
+
+For common weights, use the smaller applicable lower endpoint from the two tree arguments.
 The half-weight theorem gives the upper endpoint.
-For a fixed metric the objective is affine in the common weight.
-The [endpoint comparison](SquareLinear.lean) therefore suffices for every intermediate weight.
+The [endpoint comparison](SquareLinear.lean) suffices for each intermediate weight.
+
+### Exact tree marginal
+
+If the quotient has `nk/2` edges, the [constant table at p](SquareTreeHull.lean) belongs to the tour hull.
+This statement holds for all signed symmetric objectives.
+
+Add a constant to each switch price to make all prices nonnegative.
+The tree estimate gives a tour with a total shifted switch price of at most `p` times the sum of all shifted prices.
+The switched squares connect the quotient. The minimum possible count is `n − 1 = p(nk/2)`.
+
+Subtract the shift. The same bound holds for the initial prices. Separation gives membership.
+
+Use `yᵢ = p` for all squares in the parity proof.
+The interval `b ≤ aᵢ ≤ 3/8 + p/4` gives `1/k ≤ uᵢ ≤ 1/2`.
+Thus the [metric bound](SquareTreeMix.lean) applies to this larger interval.
+The tour hull conclusion applies only to `x(p)` in this argument.
 
 ## Unequal squares on six-cycles
 

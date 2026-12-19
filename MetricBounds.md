@@ -394,8 +394,10 @@ The expanded point must be feasible. It need not be extreme.
 The [unequal square theorem](SquarePoints.md#unequal-squares) gives four thirds for real light weights in `[4/9,1/2]` between different heavy circles.
 The [bounds by connectivity](SquarePoints.md#bounds-by-connectivity) reach smaller weights.
 Write `n` for the number of circles and `k = 4q` for the degree of the quotient.
-For `k ≥ 6`, the [common interval](SquareConnectivity.lean) starts at `3(n−1)/(2nk)`.
-The reduction needs `1/k`, which is below this endpoint for `n > 3`.
+For `n ≥ 4`, the [common interval](SquareConnectivity.lean) starts at `(5 − 2/n)/(4k)`.
+The reduction needs `1/k`. The ratio of the lower endpoint to this target tends to `5/4`.
+[Parity correction](SquarePoints.md#switches-and-parity-correction) gives the interval.
+The [tree marginal](SquareTreeHull.lean) at `(2 − 2/n)/k` gives exact membership in the tour hull.
 
 **Theorem.** Let `ρ` be a real factor and `b` a natural number.
 The metric bound with factor `ρ` holds for all subtour points if and only if it holds for all feasible tables of this type.
