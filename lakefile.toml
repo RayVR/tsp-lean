@@ -410,5 +410,9 @@ roots = [
   "CapacityInterval", "RepairInterval", "TreeShore", "TreeCoverage",
   "DescentDegree", "TreeDegree", "DescentColors", "TreeDescent",
   "TreeClique", "DegreeSquares",
+  "DigonBits", "DigonTours", "PairBits", "PairLinks",
+  "PairCut", "PairEnds", "PairRotation", "PairTransport",
+  "PairWalk", "PairUsage", "MixedSquares", "PairOrbits",
+  "PairCompress",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

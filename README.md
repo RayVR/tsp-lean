@@ -36,6 +36,8 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   [Successive connections](MetricBounds.md#successive-connections-of-cap-cycles) allow an arbitrary number of cycles between triangle components.
   A [construction on a connected graph](MetricBounds.md#one-square-for-each-edge-of-a-connected-graph) gives one square and four triangles for each edge.
   [Square caps from a cubic graph](MetricBounds.md#square-caps-from-a-cubic-graph) give a common tour mixture with eight tours for each matching.
+  [Chains of squares](MetricBounds.md#chains-of-squares-between-triangles) permit subdivisions of arbitrary lengths and independent port orders.
+  Three fixed tours suffice for a cycle of pairs.
   [Examples on five and eleven paths](MetricBounds.md#other-cycles-at-the-ends-of-the-paths) give sharp factors for two specific orders.
 - [Bipartite systems of squares](MetricBounds.md#three-tours-for-a-bipartite-system-of-squares) give three fixed tours at four thirds.
   Each vertex has two incoming arcs and two outgoing arcs. Each nonempty proper set has two or more exits.

@@ -58,12 +58,14 @@ theorem sidePort_edge (R : Equiv.Perm (I × Bool)) (t : I × Bool → Bool) (g :
   cases h : t p <;> simp [sidePort, h, eq_comm]
 
 theorem squareEdges_parity [Fintype I]
-    (R : Equiv.Perm (I × Bool)) (t : I × Bool → Bool) (D : Finset I) (q : I × Bool → Bool)
-    (hD : ∀ p : I × Bool, (if p.1 ∈ D then 1 else 0) +
-      (if (R p).1 ∈ D then 1 else 0) + (if (R (R p)).1 ∈ D then 1 else 0) = (1 : ℕ))
-    (hq : ∀ p : I × Bool, if p.1 ∈ D then q p = true else q p ≠ q (twin p)) (j : (I × Bool) × Bool) :
-    (portDegree (squareCaps R t) (squareEdges R t (innerBit R t D q) q) j : ZMod 2) =
-      if j.1.1 ∈ D then 0 else 1 := by
+    (R : Equiv.Perm (I × Bool)) (t : I × Bool → Bool) (M : I → Bool)
+    (D y q : I × Bool → Bool)
+    (hy : ∀ p, y p = (!M p.1 && (q p == D (sidePort R t p true).1)))
+    (hD : ∀ p : I × Bool, (if M p.1 then 1 else 0) +
+      (if D (R p) then 1 else 0) + (if D (R (R p)) then 1 else 0) = (1 : ℕ))
+    (hq : ∀ p : I × Bool, if M p.1 then q p = true else q p ≠ q (twin p)) (j : (I × Bool) × Bool) :
+    (portDegree (squareCaps R t) (squareEdges R t y q) j : ZMod 2) =
+      if D j.1 then 0 else 1 := by
   obtain ⟨p, b, rfl⟩ := sidePort_cases R t j
   have hl : (squareCaps R t).symm (sidePort R t p false) =
       sidePort R t (twin p) true := by
@@ -74,18 +76,18 @@ theorem squareEdges_parity [Fintype I]
     simp
   have hd := hD p
   have h := hq p
-  have he : (if p.1 ∈ D then 1 else 0) +
-      (if (sidePort R t p false).1.1 ∈ D then 1 else 0) +
-      (if (sidePort R t p true).1.1 ∈ D then 1 else 0) = (1 : ℕ) := by
+  have he : (if M p.1 then 1 else 0) +
+      (if D (sidePort R t p false).1 then 1 else 0) +
+      (if D (sidePort R t p true).1 then 1 else 0) = (1 : ℕ) := by
     cases ht : t p <;> simp [sidePort, ht] <;> omega
   have h' := hq (twin p)
   rw [twin_fst] at h'
   have h₂ : (2 : ZMod 2) = 0 := by decide
   clear hq hD hd
   cases b <;> simp only [portDegree, hl, hr, mem_squareEdges, Bool.false_eq_true, if_false,
-    if_true, innerBit, rightDouble]
+    if_true, hy]
   all_goals
-    clear hl hr
+    clear hl hr hy
     split_ifs at h h' he <;> first | omega | skip
   all_goals
     cases hx : q p <;> cases hy : q (twin p) <;> simp_all

@@ -14,7 +14,7 @@ open Finset
 
 variable {I : Type} [DecidableEq I]
 
-private theorem local_triangle_links (R : Equiv.Perm (I × Bool)) (D : Finset I) (u : I × Bool → Bool) (y : I × Bool → Bool) (k : Bool)
+theorem local_triangle_links (R : Equiv.Perm (I × Bool)) (D : Finset I) (u : I × Bool → Bool) (y : I × Bool → Bool) (k : Bool)
     (htri : ∀ p, R (R (R p)) = p)
     (hD : ∀ p : I × Bool, (if p.1 ∈ D then 1 else 0) +
       (if (R p).1 ∈ D then 1 else 0) + (if (R (R p)).1 ∈ D then 1 else 0) = (1 : ℕ))
@@ -85,53 +85,6 @@ private theorem local_triangle_links (R : Equiv.Perm (I × Bool)) (D : Finset I)
   · exact ha.symm.trans hb
   · exact hb.symm
 
-theorem paired_squares_connected [Fintype I]
-    (R : Equiv.Perm (I × Bool)) (t : I × Bool → Bool) (D : Finset I) (u : I × Bool → Bool) (y : I × Bool → Bool)
-    (q : I × Bool → Bool) (k : Bool)
-    (htri : ∀ p, R (R (R p)) = p)
-    (hD : ∀ p : I × Bool, (if p.1 ∈ D then 1 else 0) +
-      (if (R p).1 ∈ D then 1 else 0) + (if (R (R p)).1 ∈ D then 1 else 0) = (1 : ℕ))
-    (hu : ∀ p, u p ≠ u (twin p))
-    (hleg : ∀ p : I × Bool, p.1 ∈ D → u p = true → y (R p) ≠ y (R (R p)))
-    (hq : ∀ p : I × Bool, if p.1 ∈ D then q p = true else q p ≠ q (twin p))
-    (hall : Connected (fun j : (I × Bool) × Bool => (j.1, (squareCaps R t j).1)) univ) :
-    Connected (fun j : (I × Bool) × Bool => (j.1, (squareCaps R t j).1))
-      (squareEdges R t y q ∪ squareEdges R t (repairBit R D u y k) (fun _ => false)) := by
-  intro g hg
-  have hi (p) (hp : y p = true ∨ repairBit R D u y k p = true) : g (R p) = g (R (R p)) := by
-    apply (sidePort_edge R t g p).mp
-    simpa using hg (sidePort R t p false) (by simpa using hp)
-  have ht (p) (hp : q p = true) :
-      g (sidePort R t p true).1 = g (sidePort R t (twin p) false).1 := by
-    simpa using hg (sidePort R t p true) (by simp [hp])
-  have he (p : I × Bool) (hp : p.1 ∈ D) :
-      g (R p) = g (R (R p)) ↔ g (R (twin p)) = g (R (R (twin p))) := by
-    have ha := ht p (by simpa [hp] using hq p)
-    have hb := ht (twin p) (by simpa [hp] using hq (twin p))
-    rw [twin_twin] at hb
-    rw [← sidePort_edge R t g p, ← sidePort_edge R t g (twin p), ha, hb, eq_comm]
-  have hfix := local_triangle_links R D u y k htri hD hu hleg g hi he
-  have hp (p) : g (sidePort R t p false).1 = g (sidePort R t p true).1 :=
-    (sidePort_edge R t g p).mpr (hfix _)
-  apply hall g
-  intro j _
-  change g j.1 = g (squareCaps R t j).1
-  obtain ⟨p, b, rfl⟩ := sidePort_cases R t j
-  cases b
-  · rw [squareCaps_left]
-    exact hp p
-  · rw [squareCaps_right]
-    by_cases ha : q p = true
-    · exact ht p ha
-    have hb : q (twin p) = true := by
-      have hs := hq p
-      split at hs
-      · exact (ha hs).elim
-      · simpa [show q p = false by simpa using ha] using hs
-    have h := ht (twin p) hb
-    rw [twin_twin] at h
-    exact (hp p).symm.trans (h.symm.trans (hp (twin p)).symm)
-
-#print axioms paired_squares_connected
+#print axioms local_triangle_links
 
 end RailBridge

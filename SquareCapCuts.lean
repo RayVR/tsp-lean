@@ -192,7 +192,7 @@ theorem squareCaps_four
     (R : Equiv.Perm (I × Bool)) (hR : ∀ p, p.1 ≠ (R p).1)
     (h4 : ∀ g : I → Bool, PathSubtour.Nonconstant g →
       4 ≤ (univ.filter fun p : I × Bool ↦ g p.1 ≠ g (R p).1).card)
-    (htri : ∀ p, R (R (R p)) = p) (t : I × Bool → Bool) :
+    (hshape : ∀ p, R (R p) = p ∨ R (R (R p)) = p) (t : I × Bool → Bool) :
     ∀ g : I × Bool → Bool, PathSubtour.Nonconstant g →
       4 ≤ (univ.filter fun j : (I × Bool) × Bool ↦
         g j.1 ≠ g (squareCaps R t j).1).card := by
@@ -201,13 +201,15 @@ theorem squareCaps_four
   by_cases hdiv : ∃ p, g (R p) ≠ g (R (R p))
   · obtain ⟨p,hp⟩ := hdiv
     left
+    rcases hshape p with hpair | htri
+    · exact ⟨p,R p,hR p,hp,by simpa [hpair] using hp.symm⟩
     by_cases h : g (R (R p)) = g p
     · have hne : p.1 ≠ (R (R p)).1 := by
         have h := hR (R (R p))
-        rw [htri p] at h
+        rw [htri] at h
         exact h.symm
-      exact ⟨p,R (R p),hne,hp,by rw [htri p,← h]; exact hp.symm⟩
-    exact ⟨p,R p,hR p,hp,by rw [htri p]; exact h⟩
+      exact ⟨p,R (R p),hne,hp,by rw [htri,← h]; exact hp.symm⟩
+    exact ⟨p,R p,hR p,hp,by rw [htri]; exact h⟩
   have hgR (p : I × Bool) : g p = g (R p) := by
     simpa using Classical.not_not.mp (not_exists.mp hdiv (R.symm p))
   obtain ⟨i,hi,j,hj,hij⟩ := one_lt_card.mp (triangle_cross R hR h4 g hgR hg)

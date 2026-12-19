@@ -1597,6 +1597,55 @@ The [mean](SquareAverage.lean) is four thirds of the subtour point.
 Shortcuts give tours without an increase in metric cost.
 The theorem applies to square points with this triangle pattern on the rail labels.
 
+### Chains of squares between triangles
+
+The [same theorem](SquareMixture.lean) applies to graphs with degrees two and three.
+This includes arbitrary subdivisions of the cubic graph.
+Each vertex has a cyclic order on its incident edges.
+At a vertex of degree two, each of the two row edges joins the same two rail labels.
+The two edges use different ports. Each row has two possible port orders.
+
+The input graph has no loops.
+Color the edges with two colors. Use each color one or more times.
+The hypothesis is that each such coloring gives four or more changes of color in the cyclic orders.
+Thus two or more vertices have edges of each color.
+
+If a triangle occurs, [compress](PairCompress.lean) each chain to one edge.
+The two involutions exchange the ends of a square and the marks of a vertex of degree two.
+The second involution fixes the triangle marks.
+[Apply the two involutions in sequence](PairOrbits.lean) until the first terminal.
+The cut condition excludes a component without a terminal.
+The [compressed graph](PairRotation.lean) is cubic and has the [same cut bound](PairCut.lean).
+
+Use the distribution of perfect matchings on this graph.
+Each chain has the status of its compressed edge.
+The eight choices on the triangles extend to all chains at the same time.
+
+- On a matched chain, each square uses the two cross edges.
+  Each internal rail has one copy. Assign one color to each component.
+  If the two colors at one end are equal, the two colors at the [other end](PairTransport.lean) are equal.
+- On an unmatched chain, each square uses one cross edge.
+  At each internal vertex, [double one rail](PairBits.lean). This choice gives a row edge between the two rails.
+  The second choice of sign exchanges the double and single rails.
+- The [connection proof](PairWalk.lean) first connects all triangle labels at each vertex.
+  The paired cross edges then connect the internal rails on matched chains. No more repairs are necessary.
+
+The table gives the [bounds for internal marks](PairUsage.lean) before shortcuts.
+
+| Edge | Total if matched | Total if unmatched | Mean upper bound |
+| --- | ---: | ---: | ---: |
+| Unit edge of its rail | 8 | 12 | 4/3 |
+| Row edge | 0 | 8 | 2/3 |
+| Cross edge | 8 | 4 | 2/3 |
+
+The [mixture](MixedSquares.lean) uses the same eight choices for each matching for all chain lengths.
+If all vertices have degree two, [three fixed tours](DigonTours.lean) suffice.
+One walk uses all cross edges and two copies of one row edge.
+The other two walks omit that row edge. They use complementary choices of cross edges and double rails.
+
+The theorem has no upper limit on the chain lengths.
+It gives no bound for a graph with a vertex of degree four or more.
+
 ### Three tours for a bipartite system of squares
 
 Start with a finite nonempty directed multigraph. Use these conditions.
