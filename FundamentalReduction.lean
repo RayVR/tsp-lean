@@ -54,7 +54,7 @@ theorem metric_iff_two_cycles (ρ : ℝ) (b : ℕ) :
     push_cast
     rw [← hk]
     ring
-  obtain ⟨R,M,H,L,hR,hpi,hcard,hM,hH,hL,hMH,hML,hHL,_,_,_,_,h₁,h₂,he,hobj⟩ :=
+  obtain ⟨R,M,H,L,hR,hpi,hcard,hM,hH,hL,hMH,hML,hHL,_,_,_,_,h₁,h₂,he,hobj,_⟩ :=
     expand_point hn hy.1 (by omega) hm r
   have hden : (2 * ((2*q : ℕ) : ℝ)) = 4 * (q : ℝ) := by push_cast; ring
   rw [hden] at he hobj

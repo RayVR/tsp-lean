@@ -464,5 +464,6 @@ roots = [
   "MatchingLabels", "WalkBarycenter", "SquareAuxiliary", "SquareAuxGraph",
   "SquareAuxParity", "SquareAuxCut", "SquareThirds",
   "SquareLabelLaw", "SquarePaths", "SquareInitial", "SquareFourThirds",
+  "UniformSquares",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

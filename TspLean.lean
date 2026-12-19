@@ -23,6 +23,7 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import UniformSquares
 import SquareLabelLaw
 import SquarePaths
 import SquareInitial

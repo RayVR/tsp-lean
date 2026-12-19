@@ -60,13 +60,11 @@ theorem internalLink_internal {m : V → V → ℕ}
 
 /-- A cyclic order on the ports connects the two copies in each city. -/
 theorem exists_internal_start (m : V → V → ℕ) :
-    ∃ M H : Node m → Node m,
-      IsMatching M ∧ IsMatching H ∧ Internal city M ∧ Internal city H ∧
-        FiberConnected city M H := by
+    ∃ M : Node m → Node m, IsMatching M ∧ Internal city M ∧
+      FiberConnected city M internalFlip := by
   choose σ hσ _ using fun v => (univ : Finset (Port m v)).exists_cycleOn
-  refine ⟨internalFlip, internalLink σ, internalFlip_matching,
-    internalLink_matching σ, internalFlip_internal, internalLink_internal σ, ?_⟩
-  intro b hbFlip hbLink p q hpq
+  refine ⟨internalLink σ,internalLink_matching σ,internalLink_internal σ,?_⟩
+  intro b hbLink hbFlip p q hpq
   rcases p with ⟨v, i, s⟩
   rcases q with ⟨w, j, t⟩
   change v = w at hpq

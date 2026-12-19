@@ -26,7 +26,8 @@ The Lean result here covers the upper bound.
 The [comparison of the hypotheses](CycleCuts.md) includes square points that fail the cycle-cut condition.
 The proof here uses no cycle-cut hypothesis.
 
-The restriction to one half is essential to the proof.
+The proof uses the value one half.
+The [uniform reduction](MetricBounds.md#a-common-light-weight-on-all-squares) explains why unequal squares matter for the general problem.
 The theorem leaves open unequal alternating weights on the four-cycles, other fractional cycles, and the general four-thirds conjecture.
 
 ## Reduction to extreme points

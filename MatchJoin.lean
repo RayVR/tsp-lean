@@ -74,7 +74,7 @@ theorem exists_left_join
   exact (not_lt_of_ge (hmin K hK)) (card_lt_card hsub)
 
 /-- Each internal matching can complete the external matching to a cycle.
-The internal pair stays connected in each fiber. -/
+The first new matching connects each fiber with the initial second matching and with its replacement. -/
 theorem exists_two_joins
     (pi : W → V) (L M H : W → W)
     (hL : IsMatching L) (hM : IsMatching M) (hH : IsMatching H)
@@ -84,7 +84,7 @@ theorem exists_two_joins
       FiberConstant pi b → Invariant L b → GloballyConstant b) :
     ∃ N K : W → W,
       IsMatching N ∧ IsMatching K ∧
-      Internal pi N ∧ Internal pi K ∧ FiberConnected pi N K ∧
+      Internal pi N ∧ Internal pi K ∧ FiberConnected pi N K ∧ FiberConnected pi N H ∧
       (∀ b : W → Bool, Invariant N b → Invariant L b → GloballyConstant b) ∧
       ∀ b : W → Bool, Invariant K b → Invariant L b → GloballyConstant b := by
   obtain ⟨N, hNmatch, hNint, hNH, hNL⟩ :=
@@ -93,7 +93,7 @@ theorem exists_two_joins
     exists_left_join pi L H N hL hH hNmatch hHi hNint
       (fiberConnected_comm hNH) hbase
   exact ⟨N, K, hNmatch, hKmatch, hNint, hKint,
-    fiberConnected_comm hKN, hNL, hKL⟩
+    fiberConnected_comm hKN, hNH, hNL, hKL⟩
 
 #print axioms exists_left_join
 #print axioms exists_two_joins

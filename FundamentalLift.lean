@@ -72,8 +72,19 @@ private theorem across_city_ne {m : V → V → ℕ} (hsym : ∀ v w, m v w = m 
   rw [hdiag v] at i
   exact Fin.elim0 i
 
-/-- Each rational subtour point gives a cubic extreme point. The two internal
-matchings give two different Hamiltonian cycles with the light matching. -/
+private theorem city_card {m : V → V → ℕ} {d : ℕ}
+    (hrow : ∀ i, ∑ j, m i j = 2 * d) (i : V) :
+    (univ.filter fun p : Node m => city p = i).card = 4 * d := by
+  rw [card_filter,Fintype.sum_sigma]
+  rw [sum_eq_single i]
+  · simp [city,card_fiber hrow]
+  · intro v _ hv
+    simp [city,hv]
+  · simp
+
+/-- The unit and light matchings give a tour. There are two choices of heavy matching.
+One gives an extreme point with a second tour. The other gives disjoint squares.
+Each choice preserves the projected objective. -/
 theorem expand_point (hn : 3 ≤ Fintype.card V)
     (hx : SubtourFeasible x) {m : V → V → ℕ} {d : ℕ}
     (hd : 1 ≤ d) (hmx : ∀ v w, (m v w : ℝ) = (d : ℝ) * x v w) (r : V) :
@@ -87,9 +98,16 @@ theorem expand_point (hn : 3 ≤ Fintype.card V)
       (fun p q => (if q = H p then 1 else 0) + if q = L p then 1 else 0) ∈ points R ∧
       table M H L (1 / (2 * d : ℝ)) ∈
         Set.extremePoints ℝ {y : Node m → Node m → ℝ | SubtourFeasible y} ∧
-      ∀ c : V → V → ℝ, (∀ i, c i i = 0) →
+      (∀ c : V → V → ℝ, (∀ i, c i i = 0) →
         objective (fun p q => c (city p) (city q)) (table M H L (1 / (2 * d : ℝ))) =
-          objective c x := by
+          objective c x) ∧
+      (∀ i, (univ.filter fun p : Node m => city p = i).card = 4 * d) ∧
+      ∃ J : Node m → Node m, IsMatching J ∧ (∀ p, M p ≠ J p) ∧ (∀ p, J p ≠ L p) ∧
+        Function.Commute J L ∧ Internal city J ∧ FiberConnected city M J ∧
+        SubtourFeasible (table M J L (1 / (2 * d : ℝ))) ∧
+        ∀ c : V → V → ℝ, (∀ i, c i i = 0) →
+          objective (fun p q => c (city p) (city q)) (table M J L (1 / (2 * d : ℝ))) =
+            objective c x := by
   have hsym (v w) : m v w = m w v := by
     apply Nat.cast_injective (R := ℝ)
     rw [hmx, hmx, hx.symm]
@@ -114,15 +132,23 @@ theorem expand_point (hn : 3 ≤ Fintype.card V)
   have hpi := city_surjective hd hrow
   obtain ⟨R,hR⟩ := hpi r
   have hcard := hn.trans (Fintype.card_le_of_surjective _ hpi)
-  obtain ⟨M₀,H₀,hM₀,hH₀,hi₀,hj₀,hc₀⟩ := exists_internal_start m
-  obtain ⟨M,H,hM,hH,hMi,hHi,hc,hMLc,hHLc⟩ :=
-    exists_two_joins city L M₀ H₀ hL hM₀ hH₀ hi₀ hj₀ hc₀ (base_connected hx hp)
+  obtain ⟨M₀,hM₀,hi₀,hc₀⟩ := exists_internal_start m
+  let J : Node m → Node m := internalFlip
+  have hJ : IsMatching J := internalFlip_matching
+  have hJi : Internal city J := internalFlip_internal
+  obtain ⟨M,H,hM,hH,hMi,hHi,hc,hcJ,hMLc,hHLc⟩ :=
+    exists_two_joins city L M₀ J hL hM₀ hJ hi₀ hJi hc₀ (base_connected hx hp)
+  have hMJ := internal_ne hM hJ hcJ (large_circle hd hrow)
+  have hJL (p) : J p ≠ L p := fun h => he p ((congrArg city h).symm.trans (hJi p))
+  have hcJL : Function.Commute J L := fun _ => rfl
   have hMH := internal_ne hM hH hc (large_circle hd hrow)
   have hML (p) : M p ≠ L p := fun h => he p ((congrArg city h).symm.trans (hMi p))
   have hHL (p) : H p ≠ L p := fun h => he p ((congrArg city h).symm.trans (hHi p))
   refine ⟨R, M, H, L, hR, hpi, hcard, hM, hH, hL, hMH, hML, hHL,
     hMi, hHi, he, hc, matching_tour_point M L hM hL hcard hMLc R,
-    matching_tour_point H L hH hL hcard hHLc R, ?_, objective_base hMi hHi hp⟩
+    matching_tour_point H L hH hL hcard hHLc R, ?_, objective_base hMi hHi hp,
+    city_card hrow,J,hJ,hMJ,hJL,hcJL,hJi,hcJ,
+    table_subtour hM hJ hL hMi hJi he hcJ ha ha' hx hp,objective_base hMi hJi hp⟩
   refine ⟨table_subtour hM hH hL hMi hHi he hc ha ha' hx hp, ?_⟩
   rintro y hy z hz ⟨s,t,hs,ht,hst,hmix⟩
   let S := univ.filter fun p : Node m => city p ∈ ({r} : Finset V)

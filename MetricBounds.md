@@ -385,6 +385,39 @@ If a support array uses one unordered turn at each node, it must use the pair `M
 The equivalence above permits more general choices.
 The existence of free arrays at four thirds remains open.
 
+### A common light weight on all squares
+
+[Boyd and Sebő](https://arxiv.org/pdf/1705.02385#page=4) describe the fundamental class of Boyd–Carr points with fractional edges on disjoint squares.
+The [half-weight theorem](SquarePoints.md) applies when all fractional weights equal one half.
+The reduction below uses equal light weights and equal lengths of the city circles.
+The expanded point must be feasible. It need not be extreme.
+
+**Theorem.** Let `ρ` be a real factor and `b` a natural number.
+The metric bound with factor `ρ` holds for all subtour points if and only if it holds for all feasible tables of this type.
+
+- Take three disjoint perfect matchings `M,H,L`. Give them weights `1, 1 − a, a` with `a = 1/(4q)` for some integer `q > b`.
+- The partner maps of `H` and `L` commute. Thus their union is a set of disjoint squares.
+- The edges of `M ∪ L` give a Hamiltonian cycle.
+- Each cycle of `M ∪ H` has `8q` vertices. Each edge of `L` joins distinct cycles of `M ∪ H`.
+
+The [Lean equivalence](UniformSquares.lean) applies to symmetric metrics on three or more cities. It permits zero distances.
+The threshold can be arbitrarily large. The test must hold for all `q` above it.
+
+**Proof.** Use the same [expansion](FundamentalLift.lean) as in the two-cycle reduction.
+Keep the initial heavy matching `H`, which exchanges two copies at the same end of an edge.
+The light matching `L` exchanges the ends and preserves the copy.
+Thus each vertex `p` lies on the square `p, H p, L (H p), L p`. The matching conditions make its four vertices distinct.
+
+[Change only the unit matching](MatchJoin.lean) until its union with the light matching is a Hamiltonian cycle.
+Each change preserves the circle at each city.
+The [cut proof](FundamentalFeasible.lean) gives feasibility.
+The new table has the same objective for all costs that depend only on the initial city labels.
+[Metric shortcuts](ProjectTour.lean) give the bound on the initial cities.
+
+This result gives a target for the four-thirds conjecture.
+The known Hamiltonian cycle can have high cost because it uses each light edge.
+A bound for this class at factor `4/3` remains open.
+
 ### One parameter for the turn weights
 
 Let `M` be a perfect matching of unit edges.

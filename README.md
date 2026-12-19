@@ -8,6 +8,8 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   The [Lean proof](SquareFourThirds.lean) gives one finite list of tours whose mean cost is at most `(4/3)c·x` for every symmetric metric `c`.
   For some positive integer `k`, the `3k` walks before shortcuts use each edge `e` exactly `4k·x(e)` times in total.
   The general four-thirds conjecture remains open.
+- [Unequal squares with one common light weight](MetricBounds.md#a-common-light-weight-on-all-squares) suffice for the full metric conjecture.
+  The light and unit edges give a Hamiltonian cycle. The heavy and unit edges give cycles of equal length.
 - [Exact tours and relaxation gaps](HierarchyResults.md) gives the limit of two for the balanced directed family in Watson's question.
   It also compares an exact algorithm with Sherali–Adams and Sum-of-Squares on the same symmetric metrics.
 - [Metric bounds](MetricBounds.md) gives sharp ratios for stronger subtour relaxations with the degree equations.
