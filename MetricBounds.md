@@ -836,6 +836,60 @@ On the same odd prisms with unit rungs, this upper bound tends to one, while the
 The restriction on fixed points causes the obstruction. The general test for even subsets permits isolated vertices.
 The general four-thirds conjecture remains open.
 
+### A laminar family of prices at a metric optimum
+
+Fix a symmetric metric `c` and a subtour optimum `x`. Select a root city `r`.
+There is [one laminar family](LaminarRepair.lean) of tight shores that exclude `r`.
+Two shores in this family are disjoint or one contains the other.
+Each shore `S` has a positive price `p(S)`. For each signed symmetric table `y` with support in `x`,
+
+```
+c·y = Σ_S p(S) y(δ(S)),       c·x = 2 Σ_S p(S).
+```
+
+The prices can depend on `x` and `c`. The identity on the support holds for all these tables `y` at the same time.
+
+The [split theorem](MetricSplit.lean) starts with a symmetric nonnegative table with zero diagonal and all proper cut weights at least two.
+A split replaces two edges at a vertex of excess degree by an edge between their other ends.
+The split preserves the cut bounds and cannot increase a metric cost.
+A minimum of the total weight on a compact set gives a table of degree two.
+One such table works for all symmetric metrics.
+
+Thus `x` also minimizes the cost without the degree equations.
+If `y(δ(S)) ≤ 2α` on all tight cuts, the [perturbation](TightPrice.lean) `((t+α)x − y)/t` satisfies the cut bounds for sufficiently large `t`.
+Optimality gives `c·y ≤ α c·x`.
+At `α = 0`, a [finite alternative](TightDualPrices.lean) gives nonnegative cut prices for the cost on the support.
+
+For two tight shores that cross, their [two differences](TightSpan.lean) are tight.
+The sum of the two cut indicators stays the same on the support.
+The [price proof](LaminarPrices.lean) minimizes the sum of shore sizes times their prices.
+A transfer from two shores that cross to their differences would decrease this sum.
+
+The [repair theorem](TightPooled.lean) permits fixed points.
+For a permutation marginal `y` and ordered repair prices `b`, give a distinct pair `i,j` the weight
+
+```
+y(i,j) + 2 (b(i,j) + b(j,i)).
+```
+
+Set the diagonal to zero. The joint test still applies to the repair prices.
+The distribution can depend on the laminar family.
+If the resulting table has support in `x` and weight at most `8/3` on each cut in that family, a tour costs at most `(4/3)c·x`.
+This implication does not give the distributions for arbitrary families.
+
+### Exact tour mixtures on a chain
+
+Order the cities. Suppose each nonempty proper prefix of this order has cut weight two.
+For three or more cities the [tour mixture](PrefixHull.lean) has exactly the given edge weights.
+Each tour in the mixture crosses each prefix cut twice.
+
+Orient the edges from smaller to larger cities. Differences of consecutive cut equations give one unit in each direction at each interior city.
+The first city supplies two units and the last city receives two.
+The [assignment proof](PrefixAssignment.lean) gives two copies to the source and the destination.
+A doubly stochastic matrix gives a distribution of permutations between the two lists.
+Each matched source precedes its destination. The two paths from the first to the last city cover all cities.
+The [cost proof](PrefixParity.lean) applies to all signed symmetric costs. Cost separation gives the hull result.
+
 ### Integral repairs on a fixed list of states
 
 Give each copy of an even subset its own position in a list `S₁,…,Sₙ`.

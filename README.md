@@ -25,6 +25,8 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   One valid decomposition at one root gives four thirds.
   [Two edges can replace the root](DegreeCuts.md#two-edges-in-place-of-the-root). The bound then decreases by one sixth of their total cost.
   If [each tight quotient passes the block test](CubicRatio.lean), the bound is `4/3 − 2/(3n)`.
+- [Exact tour mixtures on a chain](MetricBounds.md#exact-tour-mixtures-on-a-chain) preserve all edge weights when each proper prefix cut is tight.
+  For a metric optimum, [one laminar family of prices](MetricBounds.md#a-laminar-family-of-prices-at-a-metric-optimum) suffices to test the cost of a supported repair.
 - [A limit for cycle covers](MetricBounds.md#an-exact-limit-for-cycle-covers) separates two bounds on the same odd prisms with `n` columns.
   A cycle cover without fixed points and a doubled repair need factor `2 − 2/n` at unit rung weight.
   The [metric tour bound](RingBound.lean) is `1 + 1/n` or less, even with unequal weights between adjacent columns.

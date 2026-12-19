@@ -519,5 +519,8 @@ roots = [
   "MergeLabels", "PrismBudget", "PrismTraverse", "PrismObstruction",
   "RingWeight", "RingData", "RingFlow", "RingParity",
   "RingBound",
+  "MetricSplit", "TightPrice", "TightPooled", "TightDualPrices",
+  "LaminarPrices", "LaminarRepair", "PrefixAssignment", "PrefixParity",
+  "PrefixHull",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

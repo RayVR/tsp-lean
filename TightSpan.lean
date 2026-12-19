@@ -58,11 +58,9 @@ private theorem uncross_tight {x : V → V → ℝ} (hx : SubtourFeasible x)
   refine ⟨⟨hAne, hAproper, ?_⟩, ⟨hBne, hBproper, ?_⟩, ?_⟩ <;>
     linarith [hS.2.2, hT.2.2]
 
-private theorem crossWeight_zero_of_support {x y : V → V → ℝ}
-    (hx : SubtourFeasible x) (hsupp : ∀ u v, x u v = 0 → y u v = 0)
-    {A B : Finset V} (hzero : crossWeight x A B = 0) :
-    crossWeight y A B = 0 := by
-  have hedge : ∀ u ∈ A, ∀ v ∈ B, x u v = 0 := by
+private theorem zero_on_block {x : V → V → ℝ}
+    (hx : SubtourFeasible x) {A B : Finset V} (hzero : crossWeight x A B = 0) :
+    ∀ u ∈ A, ∀ v ∈ B, x u v = 0 := by
     intro u hu v hv
     have hle : x u v ≤ crossWeight x A B := by
       unfold crossWeight
@@ -72,6 +70,31 @@ private theorem crossWeight_zero_of_support {x y : V → V → ℝ}
         _ ≤ ∑ q ∈ A, ∑ w ∈ B, x q w :=
           single_le_sum (fun q _ ↦ sum_nonneg fun w _ ↦ hx.nonneg q w) hu
     linarith [hx.nonneg u v]
+
+/-- Replace two tight cuts by their differences. The sum of their prices
+stays the same on every edge of the support. -/
+theorem tight_difference_cost {x : V → V → ℝ} (hx : SubtourFeasible x)
+    {S T : Finset V} (hS : IsTightCut x S) (hT : IsTightCut x T)
+    (hd : ¬Disjoint S T) (hs : ¬ S ⊆ T) (ht : ¬ T ⊆ S) :
+    IsTightCut x (S \ T) ∧ IsTightCut x (T \ S) ∧
+      ∀ i j, x i j ≠ 0 → delta S i j + delta T i j =
+        delta (S \ T) i j + delta (T \ S) i j := by
+  obtain ⟨hA, hB, hz⟩ := uncross_tight hx hS hT ⟨hd, hs, ht⟩
+  refine ⟨hA, hB, ?_⟩
+  intro i j hij
+  have hf : ¬(i ∈ S ∧ i ∈ T ∧ j ∉ S ∧ j ∉ T) :=
+    fun ⟨hi, hi', hj, hj'⟩ => hij (zero_on_block hx hz i (by simp [hi,hi']) j (by simp [hj,hj']))
+  have hr : ¬(j ∈ S ∧ j ∈ T ∧ i ∉ S ∧ i ∉ T) :=
+    fun ⟨hj, hj', hi, hi'⟩ => hij ((hx.symm i j).trans
+      (zero_on_block hx hz j (by simp [hj,hj']) i (by simp [hi,hi'])))
+  by_cases a : i ∈ S <;> by_cases b : i ∈ T <;> by_cases d : j ∈ S <;>
+    by_cases e : j ∈ T <;> simp [delta,a,b,d,e] at hf hr ⊢
+
+private theorem crossWeight_zero_of_support {x y : V → V → ℝ}
+    (hx : SubtourFeasible x) (hsupp : ∀ u v, x u v = 0 → y u v = 0)
+    {A B : Finset V} (hzero : crossWeight x A B = 0) :
+    crossWeight y A B = 0 := by
+  have hedge := zero_on_block hx hzero
   unfold crossWeight
   apply sum_eq_zero
   intro u hu
