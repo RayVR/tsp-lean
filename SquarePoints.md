@@ -552,6 +552,51 @@ For common weights, use the smaller applicable lower endpoint from the two tree 
 The half-weight theorem gives the upper endpoint.
 The [endpoint comparison](SquareLinear.lean) suffices for each intermediate weight.
 
+### Cuts at the feasibility threshold
+
+A [second criterion](SquareNarrow.lean) allows a minimum quotient cut sum of one.
+Assume `0 ≤ aᵢ ≤ 3/8` and that all nontrivial cut sums are one or more.
+Call a cut narrow if its sum is less than `5/4`.
+
+Suppose a set of edges belongs to all narrow cuts.
+A total light weight of `3/8` or more on this set gives the four-thirds bound.
+For a single narrow cut, use its entire edge set.
+There is no limit on the number of narrow cuts.
+
+As an example, use a ring of three or more vertices with two parallel edges on each link.
+Give one link total weight `3/8` and each other link total weight `5/8`.
+Split each total equally between two parallel edges.
+Each narrow cut crosses the first link and one other link, with sum one.
+The number of distinct cuts of this type grows with the length of the ring.
+
+**[Proof](SquareReserve.lean).** Put one unit of [capacity](CommonLightCut.lean) on the common set in proportion to its light weights.
+Write `uᵢ` for this capacity, with zero elsewhere.
+Each edge satisfies `3uᵢ ≤ 8aᵢ`. The sum of `4aᵢ + uᵢ` on each cut is five or more.
+
+Set `zᵢ = (8aᵢ − 3uᵢ)/5`.
+On each cut, the sum of `4aᵢ − zᵢ` is three or more.
+The sum of `zᵢ + uᵢ` is two or more.
+
+For a partition into `r ≥ 2` classes, add the last inequalities and divide by two.
+The edges between classes have total capacity `z + u` of `r` or more.
+The sum of `u` is one. Thus `z` gives `r − 1` or more.
+This pays for the [connection](ThirdConnection.lean) in the switch argument.
+
+The more general bound permits a uniform discount `d ∈ [0,2]` on each class.
+It requires nonnegative `u` and
+
+```text
+nd + 2 Σᵢ uᵢ ≤ 2,     3uᵢ ≤ 4aᵢ(2 − d),
+Σᵢ across each nontrivial cut (4aᵢ + uᵢ) ≥ 5 − d.
+```
+
+Use `zᵢ = 4aᵢ − 3(4aᵢ + uᵢ)/(5 − d)`.
+Set `u = 0` and `d = 2/n` for the uniform cut threshold above.
+
+At the common weight `1/k` on a regular quotient of degree `k`, all singleton cuts have sum one.
+For three or more vertices no edge belongs to all these cuts.
+The common-set condition does not cover this target.
+
 ### Exact tree marginal
 
 If the quotient has `nk/2` edges, the [constant table at p](SquareTreeHull.lean) belongs to the tour hull.

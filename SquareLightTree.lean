@@ -49,26 +49,23 @@ theorem switch_price_bound (v : (I × Bool × Bool) ≃ W) (M H L : W → W)
   rw [hw,heq]
   linarith
 
+omit [Fintype F] [DecidableEq F] in
 /-- Charge only switches of positive price to the connection. -/
 theorem tree_price_tour
     (hs : Function.Surjective pi) (hM : IsMatching M) (hH : IsMatching H) (hL : IsMatching L)
     (hc : FiberConnected pi M H)
     (hv : ∀ i b d, H (v (i,b,d)) = v (i,b,!d))
     (hw : ∀ i b d, L (v (i,b,d)) = v (i,!b,d))
-    (z : I → ℝ) (hz : ∀ i, 0 ≤ z i)
-    (hcap : ∀ g : F → Bool, (∃ i j, g i ≠ g j) →
-      2 - 2 / (Fintype.card F : ℝ) ≤
-        ∑ i, if g (squareEnds v pi i).1 ≠ g (squareEnds v pi i).2 then z i else 0)
+    (z : I → ℝ)
+    (hcap : ∀ p : I → ℝ, (∀ i, 0 ≤ p i) →
+      ∃ T : Finset I, RailBridge.Connected (squareEnds v pi) T ∧
+        (∑ i ∈ T, p i) ≤ ∑ i, z i * p i)
     (hn : 3 ≤ Fintype.card W) (r : W) (c : W → W → ℝ) (cs : ∀ p q, c p q = c q p)
     (w : I → ℝ) (hprice : ∀ a, objective c (squareTable v M H L a) =
       objective c (table M H L 0) + ∑ i, a i * w i) :
     ∃ l, IsTour r l ∧ pathCost c r l r ≤
       objective c (table M H L 0) + ∑ i, z i * max (w i) 0 := by
-  letI : Nonempty F := ⟨pi r⟩
-  obtain ⟨T,ht,htp⟩ := RailBridge.weighted_connection (squareEnds v pi) ∅
-    z hz
-    (fun g hg _ => hcap g hg) (fun i => max (w i) 0) (fun _ => le_max_right _ _)
-  rw [empty_union] at ht
+  obtain ⟨T,ht,htp⟩ := hcap (fun i => max (w i) 0) (fun _ => le_max_right _ _)
   obtain ⟨S,hS,hcy⟩ := square_switch_tour hs hM hH hL hc hv hw T ht hn r
   obtain ⟨l,hl,ho⟩ := hcy.2.2
   refine ⟨l,hl,?_⟩
@@ -97,8 +94,12 @@ theorem light_tree_four_thirds
     rw [← sum_filter, ← mul_sum] at h ⊢
     simp only [div_eq_mul_inv] at h ⊢
     linarith
+  letI : Nonempty F := ⟨pi r⟩
+  have hconn := RailBridge.weighted_connection (squareEnds v pi) ∅ (fun i => 4/3 * a i)
+    (fun i => mul_nonneg (by norm_num) (ha i)) (fun g hg _ => hcap g hg)
+  simp only [empty_union] at hconn
   obtain ⟨l,hl,hle⟩ := tree_price_tour hs hM hH hL hc hv hw
-    (fun i => 4/3 * a i) (fun i => mul_nonneg (by norm_num) (ha i)) hcap hn r c cs w hprice
+    (fun i => 4/3 * a i) hconn hn r c cs w hprice
   exact ⟨l,hl,hle.trans (switch_price_bound v M H L a ha hu c hd w hprice)⟩
 
 #print axioms tree_price_tour

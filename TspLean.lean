@@ -23,6 +23,8 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import CommonLightCut
+import SquareNarrow
 import SmallCore
 import CoreLeaves
 import ForceSwitch

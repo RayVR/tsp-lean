@@ -58,9 +58,9 @@ theorem square_parity_mix (a y : I → ℝ)
 A negative price needs no connection budget. -/
 theorem square_split_bound (a z : I → ℝ)
     (hz : ∀ i, 0 ≤ z i) (ha : ∀ i, z i ≤ 4 * a i) (hu : ∀ i, a i ≤ 3/8)
-    (hcap : ∀ g : F → Bool, (∃ i j, g i ≠ g j) →
-      2 - 2 / (Fintype.card F : ℝ) ≤
-        ∑ i, if g (squareEnds v pi i).1 ≠ g (squareEnds v pi i).2 then z i else 0)
+    (hcap : ∀ p : I → ℝ, (∀ i, 0 ≤ p i) →
+      ∃ T : Finset I, RailBridge.Connected (squareEnds v pi) T ∧
+        (∑ i ∈ T, p i) ≤ ∑ i, z i * p i)
     (hcut : ∀ g : F → Bool, (∃ i j, g i ≠ g j) →
       3 ≤ ∑ i, if g (squareEnds v pi i).1 ≠ g (squareEnds v pi i).2 then
         4 * a i - z i else 0)
@@ -79,7 +79,7 @@ theorem square_split_bound (a z : I → ℝ)
   · intro g hg
     apply (hcut g hg).trans
     exact sum_le_sum fun i _ => by split <;> linarith [(hy i).2]
-  obtain ⟨l,hl,hcost⟩ := tree_price_tour hs hM hH hL hc hv hw z hz hcap hn r c cs w h
+  obtain ⟨l,hl,hcost⟩ := tree_price_tour hs hM hH hL hc hv hw z hcap hn r c cs w h
   refine ⟨l,hl,hcost.trans_eq ?_⟩
   rw [h]
   congr 1

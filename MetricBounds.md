@@ -399,6 +399,7 @@ Write `n` for the number of circles and `k = 4q` for the degree of the quotient.
 For `n ≥ 4`, the [common interval](SquareConnectivity.lean) starts at `(5 − 2/n)/(4k)`.
 The reduction needs `1/k`. The ratio of the lower endpoint to this target tends to `5/4`.
 [Parity correction](SquarePoints.md#switches-and-parity-correction) gives the interval.
+A [shared set of edges](SquarePoints.md#cuts-at-the-feasibility-threshold) permits a minimum cut sum of one for nonuniform weights.
 The [tree marginal](SquareTreeHull.lean) at `(2 − 2/n)/k` gives exact membership in the tour hull.
 
 **Theorem.** Let `ρ` be a real factor and `b` a natural number.
