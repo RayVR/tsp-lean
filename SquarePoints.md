@@ -36,6 +36,89 @@ The [unequal case below](#unequal-squares) permits light weights from `4/9` to `
 The quotient graph must satisfy a girth condition and a separator condition.
 The general cases of unequal weights and fractional cycles of length five or more remain open.
 
+## Omit one arc in each cycle
+
+Start with disjoint cycles. Each city has one unit edge to its partner.
+A *side* is an edge of a cycle. Each side has weight one half.
+Select unit edges that connect all cycles after contraction. The core consists of these edges.
+
+**[Three tours](ArcLabels.lean).** Give each side one of three colors. Check the conditions that follow.
+
+- At each end of each core edge, the two incident sides have different colors.
+  The two ends must have the same missing color.
+- At each end of each other unit edge, the two incident sides have the same color.
+  The two ends must have different colors.
+- Orient each cycle. At its core ports, the outgoing sides have distinct colors.
+
+There are three connected even spanning walks with total edge counts `4x`.
+After metric shortcuts, the three tours have mean cost at most `(4/3)c·x` for each symmetric metric `c`.
+The proof also gives subtour feasibility. Thus the cut constraints on `x` follow from the local tests and core connectivity.
+
+For each color, omit all sides of this color. The [multiplicities](PortArcs.lean) on unit edges are as follows.
+
+| Edge | Condition | Copies | Copies if false |
+| --- | --- | ---: | ---: |
+| Core | Its missing color is the selected color. | 2 | 1 |
+| Other | One end has the selected color. | 2 | 0 |
+
+At each core port, one or two sides remain. The core edge has the same multiplicity as this number.
+At each other port, zero or two sides remain. Its unit edge has even multiplicity.
+
+The omitted sides have at most one start on each cycle.
+Thus all sides that remain on that cycle lie in one component.
+All core ports belong to such components. The core edges connect them.
+Each port with no side has a doubled unit edge to a port with two sides.
+This gives [connectivity](ArcSpanning.lean).
+
+Each side occurs in two walks. Each unit edge has four copies in total.
+The [sum and tour proof](ArcTours.lean) also works for `3k` omissions if the list omits each side `k` times.
+Each walk must satisfy the local conditions in `Omission`.
+
+### Cycles of arbitrary length on a complete bipartite graph
+
+For each `p ≥ 3`, use two sets of `p` cycles of length `p`.
+Number the cycles and their ports from zero to `p−1`. Calculate the indices modulo `p`.
+Join port `i` of left cycle `a` to right cycle `a+i`.
+On the right, interchange ports zero and one. Keep the other indices.
+
+The graph of cycles is `K_{p,p}`. The table has `2p²` cities.
+The [three-tour theorem](BipartiteLabels.lean) also applies to odd `p`. For `p = 5` it gives ten pentagons.
+The graph of cycles has four-cycles for all these sizes. The minimum cut of that graph has `p` edges.
+
+The [core](BipartiteArcs.lean) consists of the edges from left ports zero, one and two.
+The first two shifts connect the cycles.
+On each left cycle use colors `2, 0, 1, …, 1` in order on the outgoing sides.
+Use `2, 1, 0, …, 0` on each right cycle.
+The missing color on each core edge is its left port index.
+Each other edge has color one at the left end and zero at the right end.
+
+The proof also applies to two sets of cycles of equal size.
+Each shift can be an arbitrary permutation between the two sets.
+Only the first three permutations must connect all cycles together.
+The port order is part of the construction. The proof does not give the bound for all port orders.
+
+### Labels from three-edge cuts
+
+The [label theorem](TightLabels.lean) permits the edges of a nonempty 3-edge-connected cubic graph as labels.
+Use the same tests with these changes.
+
+- At each end of a core edge, the two side labels and a third label must constitute a three-edge cut.
+  Use the same third label at the two ends.
+- For each other unit edge, the two labels at opposite ends must occur together in some three-edge cut.
+  The two side labels at each end must agree.
+- For each pair of different core ports of one cycle, the outgoing labels must occur together in some three-edge cut.
+
+Use a uniform list of perfect matchings with frequency one third for each label.
+Each matching uses one edge of each [three-edge cut](CubicTight.lean).
+Omit a side if its label belongs to the matching.
+The first test synchronizes the two ends of each core edge.
+The second prevents an omitted arc at the two ends of an edge that is not in the core.
+The last gives at most one start on each cycle.
+
+This proof applies to cubic graphs without a proper three-edge coloring.
+The list can have more than three walks.
+The theorem assumes a core and labels with the specified properties. General half-integral cycles remain open.
+
 ## Expansions by longer cycles
 
 **[Four-thirds theorem](MixedExpansion.lean).** Start with a simple graph `D` of minimum degree three or more.

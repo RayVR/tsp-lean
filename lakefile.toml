@@ -591,5 +591,7 @@ roots = [
   "SquareEvenReserve",
   "RailPair", "PairFeasible", "PairInsertion", "BudgetCuts",
   "PentagonSides", "PentagonOrders", "PentagonFeasible",
+  "PortArcs", "ArcSpanning", "ArcTours", "ArcLabels",
+  "TightLabels", "BipartiteArcs", "BipartiteLabels",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

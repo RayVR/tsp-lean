@@ -4,6 +4,9 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
 
 ## Main results
 
+- [Three tours for cycles of arbitrary length](SquarePoints.md#omit-one-arc-in-each-cycle) follow from a connected set of unit edges and three side colors.
+  The [complete bipartite construction](BipartiteLabels.lean) gives `2p` cycles of length `p` for each `p ≥ 3`, with a specified port order.
+  [Three-edge cuts](TightLabels.lean) can replace the colors if more tours are available.
 - [Four thirds for mixtures of triangles, squares and longer cycles](SquarePoints.md#expansions-by-longer-cycles) permits arbitrary cyclic orders and unit path lengths.
   The quotient must be simple, have girth six or more, and satisfy a separator condition.
   The [Lean proof](MixedExpansion.lean) gives one list of tours for all metrics.

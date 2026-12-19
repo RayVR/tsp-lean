@@ -41,6 +41,7 @@ theorem tight_matching {V E J : Type} [Fintype V] [Fintype E] [DecidableEq E] [F
     (hp : ∀ j v, ∃! i, w.edge v i ∈ F j)
     (hf : ∀ e, 3 * (univ.filter fun j => e ∈ F j).card = Fintype.card J)
     (g : V → Bool) (h3 : boundary w.ends g = 3) (j : J) :
+    (∑ e, if e ∈ F j then jump (g (w.ends e).1) (g (w.ends e).2) else 0) = 1 ∧
     ∃ e, e ∉ F j ∧ g (w.ends e).1 ≠ g (w.ends e).2 := by
   let c : J → ℕ := fun k => ∑ e, if e ∈ F k then jump (g (w.ends e).1) (g (w.ends e).2) else 0
   let u : J → ℕ := fun k => ∑ e, if e ∈ F k then 0 else jump (g (w.ends e).1) (g (w.ends e).2)
@@ -81,6 +82,7 @@ theorem tight_matching {V E J : Type} [Fintype V] [Fintype E] [DecidableEq E] [F
   have hcj : c j = 1 := by
     have hall := (sum_eq_sum_iff_of_le (fun k _ => hpos k)).mp hsum.symm
     exact (hall j (mem_univ j)).symm
+  refine ⟨hcj,?_⟩
   have huj : u j ≠ 0 := by
     have := hadd j
     omega

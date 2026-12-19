@@ -57,7 +57,7 @@ theorem Wiring.repair_matching [DecidableEq V] [Nonempty V] [DecidableEq E]
     refine ha' f h ?_
     have h3 := hc f hne
     by_contra! hn'
-    obtain ⟨e,he,hd⟩ := tight_matching w F hp hf f (by omega) j
+    obtain ⟨_,e,he,hd⟩ := tight_matching w F hp hf f (by omega) j
     exact hd (h e he)) c hn
   obtain ⟨m,hm,hs,hcost'⟩ := repaired w (F j) T (hp j) ht c hn
   have hpos : (0 : ℝ) < k := Nat.cast_pos.mpr (by omega)

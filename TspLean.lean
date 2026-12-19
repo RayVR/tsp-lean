@@ -23,6 +23,13 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import PortArcs
+import ArcSpanning
+import ArcTours
+import ArcLabels
+import TightLabels
+import BipartiteArcs
+import BipartiteLabels
 import RailPair
 import PairFeasible
 import PairInsertion
