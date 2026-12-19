@@ -4,6 +4,9 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
 
 ## Main results
 
+- [Four thirds for unequal squares](SquarePoints.md#unequal-squares) holds for three disjoint perfect matchings with alternating square weights in `[4/9,5/9]`.
+  Each light edge must join two different cycles of the unit and heavy matchings. The weights can vary by square.
+  The [Lean proof](UnequalSquares.lean) gives an exact convex decomposition into feasible half-weight square points.
 - [Four thirds for all square points](SquarePoints.md) holds if the fractional edges of a feasible subtour point are disjoint half-weight four-cycles.
   The [Lean proof](SquareFourThirds.lean) gives one finite list of tours with mean cost at most `(4/3)c·x` for each symmetric metric `c`.
   For some positive integer `k`, the `3k` walks before shortcuts use each edge `e` exactly `4k·x(e)` times in total.

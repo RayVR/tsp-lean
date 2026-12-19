@@ -552,5 +552,8 @@ roots = [
   "DartMatching", "SplitDegrees", "SplitBridge", "SplitPatterns",
   "SplitReadout", "DegreeParity",
   "AtomicPrices", "TightWalkTour", "TightSupportCosts", "TightWalkEquivalence",
+  "ThirdConnection", "BridgeLaminar", "LaminarColors", "BridgeColors",
+  "BridgeSavings", "SquareCoordinates", "SplitFiber", "SquareWeights",
+  "RetainedSquares", "SquareLinear", "UnequalSquares",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

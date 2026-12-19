@@ -23,6 +23,17 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import ThirdConnection
+import BridgeLaminar
+import LaminarColors
+import BridgeColors
+import BridgeSavings
+import SquareCoordinates
+import SplitFiber
+import SquareWeights
+import RetainedSquares
+import SquareLinear
+import UnequalSquares
 import AtomicPrices
 import TightWalkTour
 import TightSupportCosts

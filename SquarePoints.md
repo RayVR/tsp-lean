@@ -29,7 +29,104 @@ The proof here uses no cycle-cut hypothesis.
 The proof uses the value one half.
 The [uniform reduction](MetricBounds.md#a-common-light-weight-on-all-squares) explains why unequal squares matter for the general problem.
 The [extension to triangles and squares](#triangles-and-squares) also uses weight one half.
+The [unequal case below](#unequal-squares) permits light weights from `4/9` to `1/2` on squares between different heavy circles.
 The general cases of unequal weights and fractional cycles of length five or more remain open.
+
+## Unequal squares
+
+**Theorem.** Let `M`, `H` and `L` be three disjoint perfect matchings on the cities.
+The partner maps of `H` and `L` commute. Their edges give disjoint squares.
+
+Give `M` weight one. On square `i`, give `H` weight `1 − aᵢ` and `L` weight `aᵢ`.
+Assume that the resulting table `x` is subtour-feasible.
+
+The [Lean theorem](UnequalSquares.lean) uses two conditions.
+
+- Each real light weight `aᵢ` lies in `[4/9, 1/2]`.
+- Each light edge joins two different cycles of `M ∪ H`.
+
+Then `x` is in the convex hull of feasible square points with light weights zero or one half.
+The same decomposition applies to all costs.
+For each symmetric metric on three or more cities, a tour has cost at most `(4/3)c·x`.
+
+The matchings can have different orders around the cycles.
+The cycles of `M ∪ H` can have different lengths.
+The proof has no Hamiltonian hypothesis on `M ∪ L`.
+The [reduction for the full conjecture](MetricBounds.md#a-common-light-weight-on-all-squares) needs light weights arbitrarily close to zero.
+The interval above does not reach those weights.
+
+### Which cuts control the weights
+
+Call a cycle of `M ∪ H` a heavy circle.
+Contract each heavy circle to a vertex.
+Use one edge of the quotient for each square. It represents two light sides.
+Parallel edges have distinct labels.
+
+For weights in `[0, 1/2]`, the [cut criterion](SquareWeights.lean) is exact.
+The table is feasible if and only if each nontrivial quotient cut has weight two or more with edge weights `2aᵢ`.
+A cut of whole circles gives this weight directly.
+
+For a cut that [splits two or more circles](SplitFiber.lean), each split circle contributes one or more from its internal edges.
+Now consider a cut that splits only one circle.
+Each heavy side that crosses has a light side of the same square across the cut.
+The opposite heavy side lies in a different circle and has its ends on the same side of the cut.
+Thus each heavy crossing costs one with its light side.
+The split circle has two or more crossings of unit or heavy edges.
+
+### Selection by signed prices
+
+Set `pᵢ = 2aᵢ`.
+The [price lemma](BridgeSavings.lean) applies to a multigraph with `8/9 ≤ pᵢ ≤ 1` and cut sums of two or more.
+For arbitrary real prices `wᵢ`, it gives a spanning subgraph `K` with no bridge and
+
+```text
+Σᵢ∈K wᵢ ≤ Σᵢ pᵢ wᵢ.
+```
+
+Keep the edges with `pᵢ = 1`.
+Set their auxiliary prices to zero. Use `max(wᵢ,0)` on the other edges.
+Let `P` be the sum of these auxiliary prices.
+Each nontrivial cut that avoids the fixed edges has three or more edges.
+The [partition bound](ThirdConnection.lean) gives a connected set `T` that contains the fixed edges and costs at most `2P/3`.
+
+Select a root. The shores without the root that cross `T` in one edge form a [laminar family](BridgeLaminar.lean).
+Each such shore has two or more edges outside `T` across its cut.
+In fact, a cut of size two has two fixed edges.
+
+[Color the edges outside the connection](LaminarColors.lean) with three colors.
+Use the number of shores that contain the two endpoints as the depth of an edge.
+Process the edges in order of increasing depth.
+For each endpoint of a new edge, find the smallest shore with these properties.
+
+- The shore contains that endpoint and excludes the other one.
+- An earlier edge crosses the shore.
+
+If such a shore exists, avoid the color of one earlier edge across it.
+That earlier edge crosses each larger shore that separates the new endpoints.
+If it stayed inside a larger shore, its depth would exceed the depth of the new edge.
+The two endpoints exclude at most two colors.
+Thus the first two edges across each shore have different colors.
+
+This argument uses the order of links in [top-down tree augmentation](https://arxiv.org/pdf/1707.05240#page=7).
+The [deletion proof](BridgeColors.lean) applies directly to the cuts of the connected set `T`.
+Delete the positive-price edges of the most expensive color.
+No cut has fewer than two edges after deletion.
+The saving is at least `(P − 2P/3)/3 = P/9`.
+This covers `Σᵢ (1 − pᵢ) wᵢ`, even for signed prices.
+
+### Return to the squares
+
+For a fixed cost table, the [objective](SquareLinear.lean) is affine in the light weights.
+Its coefficient on one square is the cost of its two light sides minus the cost of its two heavy sides.
+Use these coefficients as prices.
+Set the new light weight to one half on `K` and to zero on the other squares.
+The cut criterion gives feasibility. The new cost is at most the initial cost.
+
+[Square coordinates](SquareCoordinates.lean) identify the four corners of each orbit of the two commuting partner maps.
+The [retained squares](RetainedSquares.lean) contain all fractional edges after the change.
+The half-weight theorem now gives the tour bound.
+Separation from the convex hull of the finite set of rounded tables would give a signed cost with no such choice.
+Thus `FundamentalMatch.square_hull` gives an exact convex decomposition.
 
 ## Reduction to extreme points
 
