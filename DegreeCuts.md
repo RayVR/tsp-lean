@@ -1,6 +1,22 @@
-# The exact boundary condition for a degree cut on five vertices
+# Four thirds for half-integral points with binary and complete blocks
 
-**Result.** The full parent region of Jin, Klein and Williamson fails on the complete graph on five vertices.
+Let `x` be a half-integral subtour point on `n` cities. A tight set has cut weight two.
+Use a partition of a tight set into proper tight parts.
+If no proper union of two or more parts is tight, the parts are the children of a tight quotient.
+
+**Theorem.** If each tight quotient of `x` has at most four children, then for each symmetric metric `c`, [there is a tour](FourBlockRatio.lean) with
+
+```text
+cost(tour) ≤ (4/3 − 2/(3n)) c·x.
+```
+
+The number of cities has no upper limit.
+The same instance can contain binary blocks and complete blocks.
+The proof constructs the decomposition.
+
+## The complete block
+
+The full parent region of Jin, Klein and Williamson fails on the complete graph on five vertices.
 This failure occurs before the connectivity and cost tests.
 A triangle in that region is necessary and sufficient for all choices of the child splits.
 Each point of the triangle has a connected construction with mean use at most `7/12` on each internal edge.
@@ -141,7 +157,7 @@ cost(tour) ≤ (4/3) c·x − (1/6) Σ c(e),
 ```
 
 where the sum uses the four root edges only.
-In the cost bound, a surjection can map the vertices to cities.
+In the cost bound, a surjection from vertices to cities is possible.
 The feasibility statement applies before this map.
 
 ## Exact test for the cost of connectivity
@@ -180,7 +196,7 @@ A [local rule](OpenShore.lean) can select one order of the root edges after the 
 The same root order must work for all three input laws.
 This is a weaker request than extension for each specified order of the root edges.
 
-**Conditional theorem.** The hypothesis requires a rule for each degree block of a size that occurs in a tight quotient of `x`.
+**Conditional theorem.** Assume a rule exists for each degree block whose size occurs in a tight quotient of `x`.
 For each symmetric metric `c`, [Lean proves the bound](DegreeRatio.lean)
 
 ```text
@@ -190,7 +206,7 @@ cost(tour) ≤ (4/3 − 2/(3n)) c·x.
 The proof gives a tour from an arbitrary start city.
 It uses the [mean cost at the root](RootedMetric.lean).
 The sum of the incident costs over the possible roots is `4 c·x`.
-The saving of one sixth of the incident cost at a suitable root gives the term `2/(3n)`.
+The saving of one sixth of the incident cost at a root of maximum incident cost gives the term `2/(3n)`.
 
 ### Why only degree blocks remain
 
@@ -223,7 +239,40 @@ Thus the [first obstruction](DegreeObstruction.lean) has three or more children.
 No rule works for **any** order of its root edges.
 The [reduction](HalfDegree.lean) uses no assumption that a decomposition is supplied with the point.
 It does not prove that a rule exists at arbitrary degree blocks.
-A block without a rule would leave the metric conjecture open.
+A block without a rule does not disprove the metric conjecture.
+
+### Size and density of an obstruction
+
+A quotient with `r` children has `2r − 2` internal edges.
+For `r ≥ 3`, the strict cut bound on two children [prevents parallel edges](SmallDegreeConnector.lean).
+Three children cannot supply four distinct edges.
+Four children must supply all six pairs.
+Each child then has one root edge. Thus the complete block rule applies.
+
+Thus an [obstruction](FourBlockRatio.lean) needs five or more children.
+The [density bounds](BlockDensity.lean) give four distinct neighbors at the root.
+Each proper set of `s ≥ 2` children has a minimum of six edges to its complement.
+It has at most `2s − 3` internal edges.
+
+## Why the child laws need flexibility
+
+The complete block gives law A at each child. Two examples show the limit of this rule.
+
+**Octahedron.** Use opposite vertices as poles. Give one pole law B or C and the other pole law A.
+The [sum of the state 4 probabilities](OctahedronTurns.lean) at the four equator vertices must be `1/3` or more.
+
+Use signs `+, −, +, −` around the equator.
+Each equator edge cancels in the signed sum of odd degrees.
+The absolute imbalance at a pole is two for an opposite pair. It is zero in all other cases.
+The two probabilities of an opposite pair differ by `1/3`.
+The [balance inequality](PoleBalance.lean) charges the difference to state 4.
+
+**Complement of a seven-cycle.** Use edges from `i` to `i + 2` and `i + 3` modulo seven.
+In a spanning two-factor, at most two vertices use the outgoing pair or the incoming pair.
+Law A at all seven vertices would give mean count `7/3`.
+Thus [no such law exists](SevenTurnObstruction.lean), even without a connectivity requirement.
+
+These examples do not exclude a local rule with different laws in the triangle.
 
 ## Finite checks through seven vertices
 

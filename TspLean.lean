@@ -23,6 +23,12 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import SmallDegreeConnector
+import FourBlockRatio
+import BlockDensity
+import PoleBalance
+import OctahedronTurns
+import SevenTurnObstruction
 import CyclePairSamples
 import CyclePairOrder
 import CyclePairPins

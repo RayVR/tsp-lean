@@ -486,5 +486,7 @@ roots = [
   "PartCutSize", "PartDegree", "PartEnds", "PartPins",
   "PartSubstitution", "DegreeObstruction", "FirstDegreeFailure", "HalfDegree",
   "RootedMetric", "DegreeRatio",
+  "SmallDegreeConnector", "FourBlockRatio", "BlockDensity", "PoleBalance",
+  "OctahedronTurns", "SevenTurnObstruction",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

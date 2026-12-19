@@ -4,16 +4,18 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
 
 ## Main results
 
-- [Four thirds for all square points](SquarePoints.md) holds for every feasible subtour point whose fractional edges are disjoint half-weight four-cycles.
-  The [Lean proof](SquareFourThirds.lean) gives one finite list of tours whose mean cost is at most `(4/3)c·x` for every symmetric metric `c`.
+- [Four thirds for all square points](SquarePoints.md) holds if the fractional edges of a feasible subtour point are disjoint half-weight four-cycles.
+  The [Lean proof](SquareFourThirds.lean) gives one finite list of tours with mean cost at most `(4/3)c·x` for each symmetric metric `c`.
   For some positive integer `k`, the `3k` walks before shortcuts use each edge `e` exactly `4k·x(e)` times in total.
   The [extension to triangles and squares](SquarePoints.md#triangles-and-squares) permits all mixtures of these disjoint cycles at weight one half.
   The [Lean theorem](MixedFourThirds.lean) gives the same edge counts. The general four-thirds conjecture remains open.
-- [The boundary law for a degree cut on five vertices](DegreeCuts.md) gives an exact test for the parent distribution.
+- [Binary and complete blocks](DegreeCuts.md) give a ratio of `4/3 − 2/(3n)` for half-integral points on `n` cities.
+  The [theorem](FourBlockRatio.lean) requires a maximum of four children in each tight quotient.
+  [The boundary law for a degree cut on five vertices](DegreeCuts.md#parity-at-a-boundary) gives an exact test for the parent distribution.
   One [connected construction](KFiveGlue.lean) gives the same law at all four children and mean use at most `7/12` on each internal edge.
   [Repeated substitution](DegreeCuts.md#recursive-construction-and-metric-bound) preserves degree four and minimum cut four.
   The [metric bound](ShoreTour.lean) saves one sixth of the total root cost relative to four thirds.
-  For half-integral points, [the reduction to degree cuts](DegreeCuts.md#reduction-from-a-half-integral-point) includes the binary case and all choices of child port orders.
+  For half-integral points, [the reduction to degree cuts](DegreeCuts.md#reduction-from-a-half-integral-point) includes binary blocks and all choices of child port orders.
 - [Unequal squares with one common light weight](MetricBounds.md#a-common-light-weight-on-all-squares) suffice for the full metric conjecture.
   The light and unit edges give a Hamiltonian cycle. The heavy and unit edges give cycles of equal length.
 - [Exact tours and relaxation gaps](HierarchyResults.md) gives the limit of two for the balanced directed family in Watson's question.
