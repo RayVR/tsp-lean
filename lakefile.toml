@@ -529,5 +529,8 @@ roots = [
   "PairCutReduction", "PairMeanDP", "PairTransportBound", "PairContractionStep",
   "PairPadding",
   "PairPartial",
+  "PathLawGlue", "ShoreTriple", "ShoreAverage", "TwoLegShore",
+  "ShoreGluing", "HullShore", "FourChains",
+  "ContractedHulls",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

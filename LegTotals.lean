@@ -25,7 +25,7 @@ noncomputable def incoming {n : ℕ} [NeZero n] {W : Fin n → Type} [∀ i, Fin
   ∑ w : W (i - 1), x ⟨i, v⟩ ⟨i - 1, w⟩
 
 /-- Calculate the cut weight of a disjoint union from the two cuts and their cross weight. -/
-private lemma cutWeight_union_of_disjoint {V : Type*} [Fintype V] [DecidableEq V]
+lemma cutWeight_union_of_disjoint {V : Type*} [Fintype V] [DecidableEq V]
     {x : V → V → ℝ} (hsym : ∀ u v, x u v = x v u)
     {A B : Finset V} (hdisj : Disjoint A B) :
     FractionalCuts.cutWeight x A + FractionalCuts.cutWeight x B =

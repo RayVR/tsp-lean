@@ -934,6 +934,78 @@ The result here assumes tight suffixes and a ring of blocks.
 Four blocks can have positive weights between all six pairs, even when the union of two blocks is tight.
 The ring argument does not cover that case.
 
+### Two contractions in the tour hull
+
+Fix a cut with shores `U,V`. Contract `V` to one city and sum its incident weights.
+Also form the other contraction, which replaces `U` with one city.
+Suppose each contracted point belongs to the Hamiltonian tour hull on its own city set.
+Write `C` for the fractional cost across the cut, with each edge counted once.
+The [contraction theorem](ContractedHulls.lean) gives a tour of cost at most
+
+```
+(4/3) c·x − C/3
+```
+
+for every symmetric metric and every root.
+Thus a strict counterexample must fail one or both hull tests at each cut.
+The two smaller points must have exact tour mixtures. A four-thirds cost bound on each smaller instance alone does not suffice for this proof.
+
+#### How three choices share the cost
+
+Remove the contracted city from each tour in its mixture.
+The [remaining edges](HullShore.lean) connect all cities of the shore.
+Their two ends have the required total incidence at each boundary city.
+The [proof](ShoreGluing.lean) also permits any connected spanning multigraph with the same endpoint parity.
+
+Use endpoints `a₁,a₂` on the first shore and `b₁,b₂` on the second.
+Take three edges across the cut
+
+```
+e₁ = a₁b₀,     e₂ = a₂b₁,     e₃ = a₃b₂.
+```
+
+The cities `a₃,b₀` can be anywhere on their respective shores.
+Split the first graph into an edge subset `R` with odd ends `a₁,a₃` and its complement.
+The complement has odd ends `a₂,a₃`.
+Split the second graph into `S` with odd ends `b₂,b₀` and its complement with odd ends `b₁,b₀`.
+Equal ends cancel in each parity equation.
+
+Each [choice](ShoreTriple.lean) starts with the two full graphs and adds the indicated edges.
+
+| Cross edges | Additional copies on the first shore | Additional copies on the second shore |
+|---|---|---|
+| `e₁,e₂` | None | `S` |
+| `e₂,e₃` | `R` | None |
+| `e₁,e₃` | Complement of `R` | Complement of `S` |
+
+All three graphs are connected and even.
+Across the three choices, each internal edge occurs four times and each cross edge occurs twice.
+A metric shortcut gives a tour.
+
+The [average](ShoreAverage.lean) uses the row and column sums of the cross table.
+For the middle edge, use half the cross weights as probabilities.
+For each incident endpoint, use its distribution of shore states with the other end free.
+At that free end a cheapest edge to the opposite shore costs at most the conditional mean.
+Thus each of the three cross edges has mean cost at most `C/2`.
+The resulting bound charges `C` for all cross edges and four thirds of the mean internal cost.
+No rank or density condition applies to the cross table.
+
+There is a [different bound](PathLawGlue.lean) when each cross weight is at least `3/8` times its row sum times its column sum.
+Independent states and the cheaper of two endpoint matchings then permit internal costs up to four thirds on each shore.
+
+#### Four blocks with a tight union
+
+Partition the cities into nonempty ordered blocks `A,B,C,D`.
+Assume each nonempty suffix of each block has cut weight two.
+If the union of `A,B` also has cut weight two, the [four-block construction](FourChains.lean) gives the bound above.
+Here `C` in the cost formula denotes the cross cost between the two pairs of blocks.
+All six pairs of blocks can have positive weights.
+
+On each [shore](TwoLegShore.lean) the two blocks have total weight one between them.
+Each block supplies a path distribution with one endpoint for the other block and one for the opposite shore.
+Couple the two paths by the edge weights between their blocks. The resulting graph has the required two ends.
+Its mean internal cost equals the fractional cost of the shore.
+
 ### A reduction by disjoint pairs
 
 Partition the cities into `n ≥ 2` pairs. Call the edge in pair `i` its rung.

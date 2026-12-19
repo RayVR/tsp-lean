@@ -25,6 +25,8 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   One valid decomposition at one root gives four thirds.
   [Two edges can replace the root](DegreeCuts.md#two-edges-in-place-of-the-root). The bound then decreases by one sixth of their total cost.
   If [each tight quotient passes the block test](CubicRatio.lean), the bound is `4/3 − 2/(3n)`.
+- [Two contractions in the tour hull](MetricBounds.md#two-contractions-in-the-tour-hull) give four thirds for the full instance.
+  Three choices of edges share the repair cost. The factor of four thirds applies only to internal edges.
 - [Three ordered blocks](MetricBounds.md#four-thirds-on-three-tight-chains) suffice for four thirds with one cut condition.
   Each nonempty suffix of each block must have cut weight two.
   The theorem permits real subtour weights. It charges the fractional cost between blocks only once.

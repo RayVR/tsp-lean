@@ -23,6 +23,14 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import ContractedHulls
+import ShoreGluing
+import HullShore
+import FourChains
+import PathLawGlue
+import ShoreTriple
+import ShoreAverage
+import TwoLegShore
 import PairPartial
 import PairCutReduction
 import PairMeanDP
