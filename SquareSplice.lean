@@ -75,29 +75,50 @@ theorem Rows.gap_unchanged (hg : Rows v x a g) (σ : Equiv.Perm J) (D : J → V 
 
 variable [Fintype J]
 
-theorem Law.splice (h : Law v x a D M) (hg : Rows v x a g) (σ : Equiv.Perm J)
-    (hm : ∀ j i, Crosses v g i → M (σ j) i = M j i) :
+theorem Law.splice_cross {y : V → V → ℝ} (h : Law v x a D M) (hg : Rows v y a g)
+    (σ : Equiv.Perm J) (hm : ∀ j i, Crosses v g i → M (σ j) i = M j i)
+    (hu : ∀ j u w, 1 ≤ x u w → g u ≠ g w → D (σ j) u = D j u)
+    (ht : ∀ u w, u ∉ Set.range v → x u w = 1/2 → g u = g w) :
     Law v x a (changeRows g σ D) (changeStatus v g σ M) := by
   constructor
-  · refine fun j => ⟨?_,?_⟩
+  · refine fun j => ⟨?_,?_,?_⟩
     · intro u w hw
-      simp only [changeRows,hg.1 u w hw]
-      exact (h.valid _).unit u w hw
-    intro i s
-    have he : changeStatus v g σ M j i = M (if view v g i (s,s) then σ j else j) i := by
-      unfold changeStatus
-      by_cases hc : Crosses v g i
-      · split_ifs <;> simp [hm j i hc]
-      have hj := not_ne_iff.mp (show view v g i (false,false) ≠ view v g i (true,true) → False from hc)
-      cases s <;> simp [hj]
-    simp only [changeRows,hg.diagonal,he]
-    exact (h.valid _).count i s
+      by_cases hsame : g u = g w
+      · simp only [changeRows,hsame]
+        exact (h.valid _).unit u w hw
+      have hfix := hu j u w hw hsame
+      unfold changeRows
+      split_ifs <;> simp only [← (h.valid (σ j)).unit u w hw,← (h.valid j).unit u w hw,hfix]
+    · intro i s
+      have he : changeStatus v g σ M j i = M (if view v g i (s,s) then σ j else j) i := by
+        unfold changeStatus
+        by_cases hc : Crosses v g i
+        · split_ifs <;> simp [hm j i hc]
+        have hj := not_ne_iff.mp (show view v g i (false,false) ≠ view v g i (true,true) → False from hc)
+        cases s <;> simp [hj]
+      simp only [changeRows,hg.diagonal,he]
+      exact (h.valid _).count i s
+    intro u w z h0 h1 h2 hne
+    simp only [changeRows,← ht u w h0 h1,← ht u z h0 h2]
+    exact (h.valid _).triple u w z h0 h1 h2 hne
   intro u
   cases he : g u
   · simpa [changeRows,he] using h.freq u
   simp only [changeRows,he,↓reduceIte]
   rw [Equiv.sum_comp σ (fun j => bit (D j u))]
   exact h.freq u
+
+theorem Law.splice (h : Law v x a D M) (hg : Rows v x a g) (σ : Equiv.Perm J)
+    (hm : ∀ j i, Crosses v g i → M (σ j) i = M j i) :
+    Law v x a (changeRows g σ D) (changeStatus v g σ M) := by
+  apply h.splice_cross hg σ hm
+  · exact fun _ u w hw hne => (hne (hg.1 u w (.inl hw))).elim
+  intro u w h0 h1
+  apply hg.1
+  refine .inr ⟨by rw [h1]; norm_num,?_⟩
+  rintro i p (hp | hp)
+  · exact h0 ⟨_,hp.1.symm⟩
+  · exact h0 ⟨_,hp.2.symm⟩
 
 theorem Rows.gap_sum (hg : Rows v x a g) (σ : Equiv.Perm J) (D : J → V → Bool)
     {i : I} (hi : ¬ Crosses v g i) :

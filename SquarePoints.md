@@ -28,7 +28,8 @@ The proof here uses no cycle-cut hypothesis.
 
 The proof uses the value one half.
 The [uniform reduction](MetricBounds.md#a-common-light-weight-on-all-squares) explains why unequal squares matter for the general problem.
-The theorem leaves open unequal alternating weights on the four-cycles, other fractional cycles, and the general four-thirds conjecture.
+The [extension to triangles and squares](#triangles-and-squares) also uses weight one half.
+The general cases of unequal weights and fractional cycles of length five or more remain open.
 
 ## Reduction to extreme points
 
@@ -261,3 +262,60 @@ The [exact walk theorem](SquareFourThirds.lean) also gives a list with equality 
 This uses the integer values of `4k·x` and the [exact count equivalence](WalkExact.lean).
 Euler circuits and [metric shortcuts](WalkBudgetTours.lean) give a common list of Hamiltonian tours.
 For each metric, a cheapest member costs at most the mean.
+
+## Triangles and squares
+
+**Theorem.** The same three conclusions hold if the fractional edges are the edges of disjoint triangles and squares of weight one half.
+The paths of unit edges can have all lengths.
+The two lists of cycles can be empty.
+See [the hypotheses](MixedAxes.lean) and [the Lean theorems](MixedFourThirds.lean) in `SquareAxes.Mixed`.
+
+The proof changes three parts of the square construction.
+
+### Cuts with one square
+
+A tight cut can split a single square along an axis.
+The square is pinned if the cut has zero alternating change on each other square.
+The [reduction by opposite changes](MixedHalves.lean) keeps all triangle edges.
+After this reduction, each class has three or more squares or a [pinned square](MixedFreedom.lean).
+
+The pinned square uses one unit of cut weight.
+The other unit can come from one unit edge, a triangle or a single corner of a second square.
+In the last two cases, change the side of the isolated vertex.
+This removes two half edges from the cut and adds the unit edge of that vertex.
+The [new cut](MixedSocket.lean) separates the two rows of the pinned square and crosses one unit edge.
+Use the pinned square as the [representative](MixedSelection.lean) of a class of size one or two.
+
+### One path for each triangle
+
+The auxiliary graph has one vertex for each triangle, one for each square row and two for each city on no fractional cycle.
+The [odd cut argument](SquareAuxCut.lean) applies.
+At each triangle, the matching selects one of the three incident unit edges for a second copy.
+Connect its endpoint to the other two triangle vertices.
+Each endpoint has probability one third of selection. Thus each [triangle edge](MixedTriangleCounts.lean) has mean use two thirds.
+
+For the parity count, use only endpoints of unit edges with one copy.
+Each full triangle contributes two such endpoints.
+Thus a cut through two squares gives the same matching state at the two squares.
+At a cut through one square and one unit edge, the square is matched if and only if the unit edge has two copies.
+This permits [alignment at the representative](MixedAlign.lean) without a change to the unit edge.
+
+### Connectivity
+
+Color the cities by a cut that uses no edge of a walk.
+A triangle has one color because the path connects all three vertices.
+In each row, count the vertices of color one at unit edges with one copy.
+The two rows have [equal counts](MixedColors.lean).
+The [parity argument](MixedSingle.lean) gives equal parities at partner squares.
+
+In a matched class, a repair or a unit edge with two copies gives even parity at the representative.
+Thus each matched square has one color.
+Alignment gives one color at each unmatched representative.
+Only the optional rows of other unmatched squares can change color.
+
+If such a row exists, select a [minimum selected shore](MixedShore.lean).
+Laminarity excludes changes at interior squares.
+Keep the colors on this shore and give all other cities the color of the representative.
+This nontrivial cut uses edges of only one square and has weight at most one.
+This contradicts feasibility and proves [connectivity](MixedConnected.lean).
+The same count and shortcut arguments give the theorem.

@@ -1,9 +1,9 @@
-import SquareUnitDegree
+import MixedCities
 
 /-!
-# Vertices of the square matching graph
+# Vertices of the matching graph
 
-Each square row gives one vertex. Each other city gives two vertices.
+Each square row and each triangle gives one vertex. Each other city gives two vertices.
 -/
 
 namespace SquareAxes
@@ -12,182 +12,134 @@ open Finset FractionalCuts
 
 noncomputable section
 
-variable {I V : Type} [Fintype I] [DecidableEq I] [Fintype V] [DecidableEq V]
-variable {v : I × Bool × Bool → V} {x : V → V → ℝ}
+variable {I T V : Type} [Fintype I] [Fintype T] [Fintype V] [DecidableEq V]
+variable {v : I × Bool × Bool → V} {t : T × Fin 3 → V} {x : V → V → ℝ}
 
-def unitEnds (x : V → V → ℝ) (u : V) : Finset V :=
-  univ.filter fun w => 1 ≤ x u w
+abbrev Aux (v : I × Bool × Bool → V) (t : T × Fin 3 → V) :=
+  ((I ⊕ Rest v t) × Bool) ⊕ T
 
-def UnitEnd (x : V → V → ℝ) (u : V) := {w : V // w ∈ unitEnds x u}
+def outsideEquiv (h : Mixed v t x) (hn : 3 ≤ Fintype.card V)
+    (u : Rest v t) : UnitEnd x u.1 ≃ Bool := by
+  exact Fintype.equivOfCardEq (by rw [h.rest_deg hn u, Fintype.card_bool])
 
-noncomputable instance unitEndFintype (x : V → V → ℝ) (u : V) :
-    Fintype (UnitEnd x u) :=
-  Fintype.ofFinset (unitEnds x u) (by intro w; rfl)
-
-def Outside (v : I × Bool × Bool → V) := {u : V // u ∉ Set.range v}
-
-noncomputable instance outsideFintype (v : I × Bool × Bool → V) :
-    Fintype (Outside v) :=
-  Fintype.ofFinset (univ.filter fun u => u ∉ Set.range v) (by
-    intro u
-    simp only [mem_filter, mem_univ, true_and]
-    rfl)
-
-instance outsideDecidableEq (v : I × Bool × Bool → V) : DecidableEq (Outside v) := by
-  unfold Outside
-  infer_instance
-
-abbrev AuxBase (v : I × Bool × Bool → V) := I ⊕ Outside v
-
-abbrev Aux (v : I × Bool × Bool → V) := AuxBase v × Bool
-
-omit [DecidableEq I] in
-def cityEquiv (h : Point v x) : (I × Bool × Bool) ⊕ Outside v ≃ V :=
-  (Equiv.sumCongr (Equiv.ofInjective v h.injective) (Equiv.refl _)).trans
-    (Equiv.sumCompl fun u => u ∈ Set.range v)
-
-omit [DecidableEq I] in
-private theorem unitEnd_card (h : Point v x) (hn : 3 ≤ Fintype.card V)
-    (u : V) (hu : u ∉ Set.range v) : Fintype.card (UnitEnd x u) = 2 := by
-  rw [show Fintype.card (UnitEnd x u) = (unitEnds x u).card from
-    Fintype.card_coe (unitEnds x u)]
-  simpa only [unitEnds] using (h.unit_degree hn u).trans (if_neg hu)
-
-omit [DecidableEq I] in
-def outsideEquiv (h : Point v x) (hn : 3 ≤ Fintype.card V)
-    (u : Outside v) : UnitEnd x u.1 ≃ Bool := by
-  exact Fintype.equivOfCardEq (by rw [unitEnd_card h hn u.1 u.2, Fintype.card_bool])
-
-def squareIndex (v : I × Bool × Bool → V) (u : V) (hu : u ∈ Set.range v) :
-    I × Bool × Bool := Classical.choose hu
-
-omit [Fintype I] [DecidableEq I] [Fintype V] [DecidableEq V] in
-theorem squareIndex_spec (v : I × Bool × Bool → V) (u : V) (hu : u ∈ Set.range v) :
-    v (squareIndex v u hu) = u := Classical.choose_spec hu
-
-omit [DecidableEq I] in
-theorem sum_cities (h : Point v x) (F : V → ℕ) :
-    (∑ u, F u) = (∑ p : I × Bool × Bool, F (v p)) + ∑ u : Outside v, F u.1 := by
-  rw [← Equiv.sum_comp (cityEquiv h) F, Fintype.sum_sum_type]
-  rfl
-
-omit [DecidableEq I] in
-theorem unitEnd_card_all (h : Point v x) (hn : 3 ≤ Fintype.card V) (u : V) :
-    Fintype.card (UnitEnd x u) = if u ∈ Set.range v then 1 else 2 := by
+theorem unitEnd_card_all (h : Mixed v t x) (hn : 3 ≤ Fintype.card V) (u : V) :
+    Fintype.card (UnitEnd x u) = if u ∈ Set.range v ∨ u ∈ Set.range t then 1 else 2 := by
   rw [show Fintype.card (UnitEnd x u) = (unitEnds x u).card from
     Fintype.card_coe (unitEnds x u)]
   exact h.unit_degree hn u
 
-omit [DecidableEq I] in
-def auxSlot (h : Point v x) (hn : 3 ≤ Fintype.card V) (a : I → Bool)
-    (u w : V) (hw : 1 ≤ x u w) : Aux v :=
+def auxSlot (h : Mixed v t x) (hn : 3 ≤ Fintype.card V) (a : I → Bool)
+    (u w : V) (hw : 1 ≤ x u w) : Aux v t :=
   if hu : u ∈ Set.range v then
-    (.inl (squareIndex v u hu).1,
-      axis (a (squareIndex v u hu).1) (squareIndex v u hu).2)
+    let p := Classical.choose hu
+    .inl (.inl p.1, axis (a p.1) p.2)
+  else if ht : u ∈ Set.range t then
+    .inr (Classical.choose ht).1
   else
-    (.inr ⟨u, hu⟩, outsideEquiv h hn ⟨u, hu⟩ ⟨w, by simp [unitEnds, hw]⟩)
+    let y : Rest v t := ⟨u,not_or_intro hu ht⟩
+    .inl (.inr y, outsideEquiv h hn y ⟨w, by simp [y,unitEnds,hw]⟩)
 
-omit [DecidableEq I] in
-theorem auxSlot_square (h : Point v x) (hn : 3 ≤ Fintype.card V) (a : I → Bool)
+theorem auxSlot_square (h : Mixed v t x) (hn : 3 ≤ Fintype.card V) (a : I → Bool)
     (i : I) (p : Bool × Bool) (w : V) (hw : 1 ≤ x (v (i, p)) w) :
-    auxSlot h hn a (v (i, p)) w hw = (.inl i, axis (a i) p) := by
-  rw [auxSlot, dif_pos (Set.mem_range_self (i, p))]
-  have he := h.injective (squareIndex_spec v (v (i, p)) (Set.mem_range_self (i, p)))
-  rw [he]
+    auxSlot h hn a (v (i, p)) w hw = .inl (.inl i, axis (a i) p) := by
+  have hu : v (i,p) ∈ Set.range v := Set.mem_range_self (i,p)
+  rw [auxSlot, dif_pos hu, h.injective (Classical.choose_spec hu)]
 
-omit [DecidableEq I] in
-theorem auxSlot_outside (h : Point v x) (hn : 3 ≤ Fintype.card V) (a : I → Bool)
-    (u : Outside v) (w : V) (hw : 1 ≤ x u.1 w) :
+theorem auxSlot_triangle (h : Mixed v t x) (hn : 3 ≤ Fintype.card V) (a : I → Bool)
+    (j : T) (p : Fin 3) (w : V) (hw : 1 ≤ x (t (j, p)) w) :
+    auxSlot h hn a (t (j, p)) w hw = .inr j := by
+  have hu : t (j,p) ∉ Set.range v := by
+    rintro ⟨q,hq⟩
+    exact h.apart q (j,p) hq
+  have ht : t (j,p) ∈ Set.range t := Set.mem_range_self (j,p)
+  rw [auxSlot, dif_neg hu, dif_pos ht, h.unique (Classical.choose_spec ht)]
+
+theorem auxSlot_outside (h : Mixed v t x) (hn : 3 ≤ Fintype.card V) (a : I → Bool)
+    (u : Rest v t) (w : V) (hw : 1 ≤ x u.1 w) :
     auxSlot h hn a u.1 w hw =
-      (.inr u, outsideEquiv h hn u ⟨w, by simp [unitEnds, hw]⟩) := by
-  rw [auxSlot, dif_neg u.2]
-  congr 2
+      .inl (.inr u, outsideEquiv h hn u ⟨w, by simp [unitEnds, hw]⟩) := by
+  rw [auxSlot, dif_neg (not_or.mp u.2).1, dif_neg (not_or.mp u.2).2]
 
-omit [DecidableEq I] in
-theorem auxSlot_eq_square (h : Point v x) (hn : 3 ≤ Fintype.card V) (a : I → Bool)
+theorem auxSlot_eq_square (h : Mixed v t x) (hn : 3 ≤ Fintype.card V) (a : I → Bool)
     {u w : V} (hw : 1 ≤ x u w) {i : I} {s : Bool}
-    (he : auxSlot h hn a u w hw = (.inl i, s)) :
+    (he : auxSlot h hn a u w hw = .inl (.inl i, s)) :
     ∃ p : Bool × Bool, u = v (i, p) ∧ axis (a i) p = s := by
-  classical
   by_cases hu : u ∈ Set.range v
   · obtain ⟨⟨j, p⟩, rfl⟩ := hu
     rw [auxSlot_square] at he
-    have hji : j = i := Sum.inl.inj (congrArg Prod.fst he)
+    have hji : j = i := Sum.inl.inj (congrArg Prod.fst (Sum.inl.inj he))
     subst j
-    exact ⟨p, rfl, congrArg Prod.snd he⟩
-  rw [auxSlot_outside h hn a ⟨u, hu⟩] at he
-  exact (Sum.inr_ne_inl (congrArg Prod.fst he)).elim
+    exact ⟨p, rfl, congrArg Prod.snd (Sum.inl.inj he)⟩
+  rw [auxSlot, dif_neg hu] at he
+  split at he <;> simp at he
 
-omit [DecidableEq I] in
-theorem auxSlot_eq_outside (h : Point v x) (hn : 3 ≤ Fintype.card V) (a : I → Bool)
-    {u w : V} (hw : 1 ≤ x u w) (z : Outside v) {s : Bool}
-    (he : auxSlot h hn a u w hw = (.inr z, s)) : u = z.1 := by
-  classical
-  by_cases hu : u ∈ Set.range v
-  · obtain ⟨⟨j, p⟩, rfl⟩ := hu
-    rw [auxSlot_square] at he
-    exact (Sum.inl_ne_inr (congrArg Prod.fst he)).elim
-  rw [auxSlot_outside h hn a ⟨u, hu⟩] at he
-  exact congrArg (fun y : Aux v => match y.1 with
-    | .inl _ => u
-    | .inr r => r.1) he
+theorem auxSlot_eq_triangle (h : Mixed v t x) (hn : 3 ≤ Fintype.card V) (a : I → Bool)
+    {u w : V} (hw : 1 ≤ x u w) {j : T} (he : auxSlot h hn a u w hw = .inr j) :
+    ∃ p : Fin 3, u = t (j,p) := by
+  by_cases ht : u ∈ Set.range t
+  · obtain ⟨⟨k, p⟩, rfl⟩ := ht
+    rw [auxSlot_triangle] at he
+    obtain rfl := Sum.inr.inj he
+    exact ⟨p,rfl⟩
+  simp [auxSlot,ht] at he
+  split at he <;> contradiction
 
-omit [Fintype I] [DecidableEq I] in
-theorem unit_ne (h : Point v x) {u w : V} (hw : 1 ≤ x u w) : u ≠ w := by
+theorem auxSlot_eq_outside (h : Mixed v t x) (hn : 3 ≤ Fintype.card V) (a : I → Bool)
+    {u w : V} (hw : 1 ≤ x u w) (z : Rest v t) {s : Bool}
+    (he : auxSlot h hn a u w hw = .inl (.inr z, s)) : u = z.1 := by
+  by_cases hu : u ∈ Set.range v ∨ u ∈ Set.range t
+  · rcases hu with ⟨⟨i, p⟩, rfl⟩ | ⟨⟨j, p⟩, rfl⟩
+    · rw [auxSlot_square] at he
+      simp at he
+    rw [auxSlot_triangle] at he
+    contradiction
+  rw [auxSlot_outside h hn a ⟨u, hu⟩] at he
+  exact congrArg Subtype.val (Sum.inr.inj (congrArg Prod.fst (Sum.inl.inj he)))
+
+omit [Fintype I] [Fintype T] in
+theorem unit_ne (h : Mixed v t x) {u w : V} (hw : 1 ≤ x u w) : u ≠ w := by
   intro huw
   subst w
   rw [h.feasible.diag_zero] at hw
   norm_num at hw
 
-omit [DecidableEq I] in
-theorem unitSlot_ne (h : Point v x) (hn : 3 ≤ Fintype.card V) (a : I → Bool)
+theorem unitSlot_ne (h : Mixed v t x) (hn : 3 ≤ Fintype.card V) (a : I → Bool)
     {u w : V} (hw : 1 ≤ x u w) :
     auxSlot h hn a u w hw ≠
       auxSlot h hn a w u (by simpa only [h.feasible.symm] using hw) := by
-  classical
-  by_cases hu : u ∈ Set.range v
-  · obtain ⟨⟨i, p⟩, rfl⟩ := hu
-    by_cases hwv : w ∈ Set.range v
-    · obtain ⟨⟨j, q⟩, rfl⟩ := hwv
-      rw [auxSlot_square, auxSlot_square]
-      intro he
-      have hij : i = j := Sum.inl.inj (congrArg Prod.fst he)
-      subst j
-      have haxis : axis (a i) p = axis (a i) q := congrArg Prod.snd he
-      have hpq : p = q ∨ q = next p ∨ p = next q := by
-        rcases p with ⟨p₁, p₂⟩
-        rcases q with ⟨q₁, q₂⟩
-        cases ha : a i <;> cases p₁ <;> cases p₂ <;> cases q₁ <;> cases q₂ <;>
-          simp [axis, next] at haxis ⊢
-      rcases hpq with rfl | hpq | hpq
-      · exact unit_ne h hw rfl
-      · subst q
-        rw [h.half] at hw
-        norm_num at hw
-      · subst p
-        rw [h.feasible.symm, h.half] at hw
-        norm_num at hw
-    · rw [auxSlot_square, auxSlot_outside h hn a ⟨w, hwv⟩]
-      intro he
-      exact Sum.inl_ne_inr (congrArg Prod.fst he)
-  · by_cases hwv : w ∈ Set.range v
-    · obtain ⟨⟨j, q⟩, rfl⟩ := hwv
-      rw [auxSlot_outside h hn a ⟨u, hu⟩, auxSlot_square]
-      intro he
-      exact Sum.inr_ne_inl (congrArg Prod.fst he)
-    · rw [auxSlot_outside h hn a ⟨u, hu⟩, auxSlot_outside h hn a ⟨w, hwv⟩]
-      intro he
-      have huw : u = w := congrArg (fun z : Aux v => match z.1 with
-        | .inl _ => u
-        | .inr z => z.1) he
-      exact unit_ne h hw huw
+  intro he
+  rcases hs : auxSlot h hn a u w hw with ⟨i | z,s⟩ | j
+  · obtain ⟨p,rfl,hp⟩ := auxSlot_eq_square h hn a hw hs
+    obtain ⟨q,rfl,hq⟩ := auxSlot_eq_square h hn a _ (he.symm.trans hs)
+    have haxis := hp.trans hq.symm
+    have hpq : p = q ∨ q = next p ∨ p = next q := by
+      rcases p with ⟨p₁, p₂⟩
+      rcases q with ⟨q₁, q₂⟩
+      cases ha : a i <;> cases p₁ <;> cases p₂ <;> cases q₁ <;> cases q₂ <;>
+        simp [axis, next] at haxis ⊢
+    rcases hpq with rfl | hpq | hpq
+    · exact unit_ne h hw rfl
+    · subst q
+      rw [h.half] at hw
+      norm_num at hw
+    · subst p
+      rw [h.feasible.symm, h.half] at hw
+      norm_num at hw
+  · have hu := auxSlot_eq_outside h hn a hw z hs
+    have hw' := auxSlot_eq_outside h hn a _ z (he.symm.trans hs)
+    exact unit_ne h hw (hu.trans hw'.symm)
+  · obtain ⟨p,rfl⟩ := auxSlot_eq_triangle h hn a hw hs
+    obtain ⟨q,rfl⟩ := auxSlot_eq_triangle h hn a _ (he.symm.trans hs)
+    have hpq : p ≠ q := fun e => unit_ne h hw (by rw [e])
+    rw [h.tri j p q hpq] at hw
+    norm_num at hw
 
 #print axioms outsideEquiv
-#print axioms cityEquiv
-#print axioms sum_cities
 #print axioms auxSlot_square
+#print axioms auxSlot_triangle
 #print axioms auxSlot_outside
 #print axioms auxSlot_eq_square
+#print axioms auxSlot_eq_triangle
 #print axioms auxSlot_eq_outside
 #print axioms unitSlot_ne
 

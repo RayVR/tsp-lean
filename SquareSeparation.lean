@@ -59,7 +59,7 @@ theorem share_pos {c : Bool × Bool → Bool} {p q : Bool × Bool}
 
 variable [Fintype V] [DecidableEq V]
 
-theorem Point.price_ge (h : Point v x) {f : V → Bool} (hf : PathSubtour.Nonconstant f) :
+theorem Frame.price_ge (h : Frame v x) {f : V → Bool} (hf : PathSubtour.Nonconstant f) :
     2 ≤ price x f := by
   let S := univ.filter fun a => f a = true
   have hf' (a : V) : decide (a ∈ S) = f a := by simp [S]
@@ -87,7 +87,7 @@ def squareOrdered (p : (Bool × Bool) × Bool) :
 private theorem squareOrdered_injective : Function.Injective squareOrdered := by
   exact (show ∀ p q, squareOrdered p = squareOrdered q → p = q by decide)
 
-theorem Point.ordered_injective (h : Point v x) :
+theorem Frame.ordered_injective (h : Frame v x) :
     Function.Injective (fun e : I × (Bool × Bool) × Bool =>
       (v (e.1,(squareOrdered e.2).1),v (e.1,(squareOrdered e.2).2))) := by
     intro a b hab
@@ -96,7 +96,7 @@ theorem Point.ordered_injective (h : Point v x) :
     obtain ⟨_,hq⟩ := Prod.mk_inj.mp (h.injective h2)
     exact Prod.ext hi (squareOrdered_injective (Prod.ext hp hq))
 
-theorem Point.squares_le (h : Point v x) (U : Finset I) (c : V → V → ℝ)
+theorem Frame.squares_le (h : Frame v x) (U : Finset I) (c : V → V → ℝ)
     (hs : ∀ a b, c a b = c b a) (hn : ∀ a b, 0 ≤ c a b) :
     ∑ i ∈ U, part v c i ≤ objective c x := by
   classical
@@ -123,8 +123,8 @@ theorem Point.squares_le (h : Point v x) (U : Finset I) (c : V → V → ℝ)
 
 variable [DecidableEq I]
 
-theorem Point.constant_of_pair {i j : I} {d e : Bool} {f : V → Bool}
-    (h : Point v x) (hij : i ≠ j) (hf : price x f = 2)
+theorem Frame.constant_of_pair {i j : I} {d e : Bool} {f : V → Bool}
+    (h : Frame v x) (hij : i ≠ j) (hf : price x f = 2)
     (hi : Along (view v f i) d) (hj : Along (view v f j) e)
     {k : I} (hki : k ≠ i) (hkj : k ≠ j) (p q : Bool × Bool) :
     view v f k p = view v f k q := by
@@ -134,7 +134,7 @@ theorem Point.constant_of_pair {i j : I} {d e : Bool} {f : V → Bool}
   change price x f ≥ _ at hl
   linarith [share_pos hn]
 
-#print axioms Point.constant_of_pair
+#print axioms Frame.constant_of_pair
 
 end
 end SquareAxes

@@ -3,7 +3,7 @@ import SquareSeparation
 /-!
 # Cuts on the quotient of square rows
 
-Unit edges contract before each square contracts along one selected axis.
+Contract each positive edge that is a side of no square. Contract one pair of opposite edges on each square.
 -/
 
 namespace SquareAxes
@@ -15,10 +15,37 @@ noncomputable section
 variable {I V : Type} [Fintype I] [DecidableEq I] [Fintype V] [DecidableEq V]
 variable {v : I × Bool × Bool → V} {x : V → V → ℝ}
 
-/-- A cut is constant on unit edges and on one row direction in each square. -/
+/-- A positive edge that is a side of no square. -/
+def Link (v : I × Bool × Bool → V) (x : V → V → ℝ) (u w : V) : Prop :=
+  1 ≤ x u w ∨ 0 < x u w ∧ ∀ i p, ¬ ((u = v (i,p) ∧ w = v (i,next p)) ∨
+      (w = v (i,p) ∧ u = v (i,next p)))
+
+omit [Fintype I] [DecidableEq I] in
+theorem Point.link_unit (h : Point v x) {u w : V} (he : Link v x u w) : 1 ≤ x u w := by
+  rcases he with hh | ⟨hp,he⟩
+  · exact hh
+  by_contra! hl
+  obtain ⟨i,p,hp' | hp'⟩ := h.support u w hp hl
+  · exact he i p (.inl hp')
+  · exact he i p (.inr ⟨hp'.2,hp'.1⟩)
+
+omit [Fintype I] [DecidableEq I] in
+theorem Frame.other (h : Frame v x) {u w : V} (hl : Link v x u w) :
+    0 < x u w ∧ ∀ i p, ¬ ((u = v (i,p) ∧ w = v (i,next p)) ∨
+      (w = v (i,p) ∧ u = v (i,next p))) := by
+  rcases hl with hu | hp
+  · refine ⟨by linarith,?_⟩
+    rintro i p (⟨rfl,rfl⟩ | ⟨rfl,rfl⟩)
+    · rw [h.half] at hu
+      norm_num at hu
+    rw [h.feasible.symm,h.half] at hu
+    norm_num at hu
+  exact hp
+
+/-- A cut is constant on all other positive edges and on each chosen row. -/
 def Rows (v : I × Bool × Bool → V) (x : V → V → ℝ)
     (a : I → Bool) (f : V → Bool) : Prop :=
-  (∀ u w, 1 ≤ x u w → f u = f w) ∧
+  (∀ u w, Link v x u w → f u = f w) ∧
     ∀ i p q, axis (a i) p = axis (a i) q → view v f i p = view v f i q
 
 private def squareCost (v : I × Bool × Bool → V) (c : V → V → ℝ) (a b : V) : ℝ :=
@@ -30,7 +57,7 @@ private theorem next_ne (p : Bool × Bool) : next p ≠ p := by
   | mk a b => cases a <;> cases b <;> decide
 
 omit [DecidableEq I] in
-private theorem squareCost_square (h : Point v x) (c : V → V → ℝ)
+private theorem squareCost_square (h : Frame v x) (c : V → V → ℝ)
     (i : I) (p : Bool × Bool) :
     squareCost v c (v (i, p)) (v (i, next p)) =
       c (v (i, p)) (v (i, next p)) := by
@@ -75,36 +102,24 @@ private theorem squareCost_symm (c : V → V → ℝ) (a b : V) :
   rw [edgeInd_symm]
 
 omit [DecidableEq I] in
-private theorem squareCost_term (h : Point v x) {a : I → Bool} {f : V → Bool}
-    (hf : Rows v x a f) (u w : V) :
+private theorem squareCost_term (h : Frame v x) {f : V → Bool}
+    (hf : ∀ u w, Link v x u w → f u = f w) (u w : V) :
     fee f u w * x u w = squareCost v (fee f) u w * x u w := by
   by_cases hz : x u w = 0
   · simp [hz]
   have hpos : 0 < x u w := lt_of_le_of_ne (h.feasible.nonneg u w) (Ne.symm hz)
-  by_cases hu : 1 ≤ x u w
-  · have hsame := hf.1 u w hu
-    have hnone : ∀ i p, ¬ ((u = v (i, p) ∧ w = v (i, next p)) ∨
-        (w = v (i, p) ∧ u = v (i, next p))) := by
-      intro i p hp
-      rcases hp with hp | hp
-      · rcases hp with ⟨rfl, rfl⟩
-        rw [h.half] at hu
-        norm_num at hu
-      · rcases hp with ⟨rfl, rfl⟩
-        rw [h.feasible.symm, h.half] at hu
-        norm_num at hu
-    rw [squareCost_zero _ _ _ hnone]
-    simp [fee, hsame]
-  · have hlt : x u w < 1 := lt_of_not_ge hu
-    obtain ⟨i, p, hp | hp⟩ := h.support u w hpos hlt
-    · rcases hp with ⟨rfl, rfl⟩
-      rw [squareCost_square h]
-    · rcases hp with ⟨rfl, rfl⟩
-      rw [squareCost_symm, squareCost_square h]
-      rw [fee_symm]
+  by_cases hl : Link v x u w
+  · rw [squareCost_zero _ _ _ (h.other hl).2]
+    simp [fee,hf u w hl]
+  have he : ∃ i p, (u = v (i,p) ∧ w = v (i,next p)) ∨ (w = v (i,p) ∧ u = v (i,next p)) := by
+    by_contra hn
+    exact hl (.inr ⟨hpos,fun i p hp => hn ⟨i,p,hp⟩⟩)
+  obtain ⟨i,p,⟨rfl,rfl⟩ | ⟨rfl,rfl⟩⟩ := he
+  · rw [squareCost_square h]
+  rw [squareCost_symm,squareCost_square h,fee_symm]
 
 omit [DecidableEq I] in
-private theorem objective_squareCost (h : Point v x) (c : V → V → ℝ)
+private theorem objective_squareCost (h : Frame v x) (c : V → V → ℝ)
     : objective (squareCost v c) x = ∑ i, part v c i := by
   classical
   unfold squareCost
@@ -138,11 +153,10 @@ private theorem row_share (a : Bool) (c : Bool × Bool → Bool)
   cases a <;> cases c00 <;> cases c01 <;> cases c10 <;> cases c11 <;>
     norm_num [share, Fintype.sum_prod_type, Fintype.sum_bool, fee, next, axis, quad] at h ⊢
 
-omit [DecidableEq I] in theorem Point.row_price (h : Point v x) {a : I → Bool} {f : V → Bool}
-    (hf : Rows v x a f) :
-    price x f = ((univ.filter fun i =>
-      view v f i (false, false) ≠ view v f i (true, true)).card : ℝ) := by
-  classical
+omit [DecidableEq I] in
+theorem Frame.price_of_links (h : Frame v x) {f : V → Bool}
+    (hf : ∀ u w, Link v x u w → f u = f w) :
+    price x f = ∑ i, share (view v f i) := by
   have heq : objective (fee f) x = objective (squareCost v (fee f)) x := by
     unfold objective
     congr 1
@@ -153,7 +167,15 @@ omit [DecidableEq I] in theorem Point.row_price (h : Point v x) {a : I → Bool}
     exact squareCost_term h hf u w
   rw [show price x f = objective (fee f) x from rfl, heq,
     objective_squareCost h _]
-  simp only [part_fee, row_share (a := a _) (view v f _) (hf.2 _)]
+  simp only [part_fee]
+
+omit [DecidableEq I] in theorem Frame.row_price (h : Frame v x) {a : I → Bool} {f : V → Bool}
+    (hf : Rows v x a f) :
+    price x f = ((univ.filter fun i =>
+      view v f i (false, false) ≠ view v f i (true, true)).card : ℝ) := by
+  classical
+  rw [h.price_of_links hf.1]
+  simp only [row_share (a := a _) (view v f _) (hf.2 _)]
   rw [Finset.card_filter, Nat.cast_sum]
   simp
 
@@ -180,10 +202,11 @@ private theorem removeEdge_nonneg {f : V → Bool} {u w : V} (huw : u ≠ w)
       rw [hz, sub_zero]
       exact fee_nonneg f a b
 
-omit [Fintype I] in theorem Point.unit_of_pair (h : Point v x) {i j : I} {d e : Bool} {f : V → Bool}
+omit [Fintype I] in theorem Frame.link_of_pair (h : Frame v x) {i j : I} {d e : Bool} {f : V → Bool}
     (hij : i ≠ j) (hf : price x f = 2)
     (hi : Along (view v f i) d) (hj : Along (view v f j) e)
-    (u w : V) (hw : 1 ≤ x u w) : f u = f w := by
+    (u w : V) (hw : Link v x u w) : f u = f w := by
+  obtain ⟨hw,ho⟩ := h.other hw
   by_contra hcross
   have huw : u ≠ w := fun huw => hcross (congrArg f huw)
   have hnot (k : I) (p : Bool × Bool) :
@@ -197,13 +220,10 @@ omit [Fintype I] in theorem Point.unit_of_pair (h : Point v x) {i j : I} {d e : 
       · by_cases h₂ : v (k, p) = w ∧ v (k, next p) = u
         · exact Or.inr h₂
         · simp [h₁, h₂] at hn
-    rcases hedge with hedge | hedge
-    · rcases hedge with ⟨rfl, rfl⟩
-      rw [h.half] at hw
-      norm_num at hw
-    · rcases hedge with ⟨rfl, rfl⟩
-      rw [h.feasible.symm, h.half] at hw
-      norm_num at hw
+    apply ho k p
+    rcases hedge with he | he
+    · exact .inl ⟨he.1.symm,he.2.symm⟩
+    · exact .inr ⟨he.1.symm,he.2.symm⟩
   have hpart (k : I) : part v (removeEdge f u w) k = part v (fee f) k := by
     unfold part removeEdge
     simp only [sum_sub_distrib, hnot, sub_zero]
@@ -225,8 +245,9 @@ omit [Fintype I] in theorem Point.unit_of_pair (h : Point v x) {i j : I} {d e : 
   rw [hobj, hf] at hl
   linarith
 
-#print axioms Point.row_price
-#print axioms Point.unit_of_pair
+#print axioms Frame.price_of_links
+#print axioms Frame.row_price
+#print axioms Frame.link_of_pair
 
 end
 end SquareAxes

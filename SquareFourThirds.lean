@@ -26,7 +26,7 @@ theorem Paired.walk_budget (hp : Paired x) (hn : 3 ≤ Fintype.card V) :
   classical
   obtain ⟨K,_,w,h,ht⟩ := hp
   obtain ⟨a,ha,_⟩ := h.two_iff_series.mp ht
-  obtain ⟨J,_,_,D,M,hw⟩ := h.initial_law hn a
+  obtain ⟨J,_,_,D,M,hw⟩ := h.noTriangles.initial_law hn a
   exact h.budget_of_law hn ha hw
 
 variable [Fintype I]

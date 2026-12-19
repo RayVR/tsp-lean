@@ -90,21 +90,21 @@ theorem Selection.paired_zero (L : Selection v x a) (h : Point v x)
     (hn : 3 ≤ Fintype.card V) {f : V → Bool}
     (hu : ∀ u w, 1 ≤ x u w → f u = f w)
     (hm : ∀ i, delta v a f i false = delta v a f i true)
-    (z : Bool)
+    (z : Bool) (active : ∀ i, L.b i ≠ L.c i)
     (hr : ∀ i, L.repair z i = true → delta v a f i (L.opt i) = false) :
     ∀ i s, delta v a f i s = false := by
   intro i s
-  obtain ⟨j,hclass,hrepair⟩ := L.repaired h z i
+  obtain ⟨j,hclass,hrepair⟩ := L.repaired h.toFrame z i (active _)
   have hj : L.r j ≠ j := by
     intro he
     unfold Selection.repair at hrepair
-    simp [he] at hrepair
+    simp [he,active] at hrepair
     cases z
     · simp at hrepair
-      have hc := (L.right j).1
+      have hc := (L.right j (active j)).1
       exact hc hrepair
     · simp at hrepair
-      have hb := (L.left j).1
+      have hb := (L.left j (active j)).1
       exact hb hrepair
   have hj0 : delta v a f j false = false := by
     have hopt := hr j hrepair

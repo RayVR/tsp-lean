@@ -80,7 +80,7 @@ omit [DecidableEq I] in theorem adjust_price {v : I × Bool × Bool → V} {x : 
 
 omit [DecidableEq I] in
 private theorem edge_at_square {v : I × Bool × Bool → V} {x : V → V → ℝ}
-    (h : Point v x) (t : I → ℝ) (i : I) (p : Bool × Bool) :
+    (h : Frame v x) (t : I → ℝ) (i : I) (p : Bool × Bool) :
     (∑ j, ∑ q, change t j q *
       edgeInd (v (j, q)) (v (j, next q)) (v (i, p)) (v (i, next p))) =
       change t i p := by
@@ -98,7 +98,7 @@ private theorem edge_at_square {v : I × Bool × Bool → V} {x : V → V → �
   · simp
 
 omit [DecidableEq I] in theorem adjust_half {v : I × Bool × Bool → V} {x : V → V → ℝ}
-    (h : Point v x) (t : I → ℝ) (i : I) (p : Bool × Bool) :
+    (h : Frame v x) (t : I → ℝ) (i : I) (p : Bool × Bool) :
     adjust v x t (v (i, p)) (v (i, next p)) =
       1 / 2 + (if p.1 ≠ p.2 then t i / 2 else -(t i / 2)) := by
   rw [adjust, h.half, edge_at_square h]
@@ -125,7 +125,7 @@ omit [DecidableEq I] [Fintype V] in theorem adjust_other {v : I × Bool × Bool 
 
 omit [DecidableEq I] in
 theorem adjust_symm {v : I × Bool × Bool → V} {x : V → V → ℝ}
-    (h : Point v x) (t : I → ℝ) (a b : V) :
+    (h : Frame v x) (t : I → ℝ) (a b : V) :
     adjust v x t a b = adjust v x t b a := by
   unfold adjust
   rw [h.feasible.symm a b]
@@ -138,7 +138,7 @@ theorem adjust_symm {v : I × Bool × Bool → V} {x : V → V → ℝ}
 
 omit [DecidableEq I] in
 private theorem adjust_diag {v : I × Bool × Bool → V} {x : V → V → ℝ}
-    (h : Point v x) (t : I → ℝ) (a : V) : adjust v x t a a = 0 := by
+    (h : Frame v x) (t : I → ℝ) (a : V) : adjust v x t a a = 0 := by
   unfold adjust
   rw [h.feasible.diag_zero]
   simp only [zero_add]
@@ -154,7 +154,7 @@ private theorem adjust_diag {v : I × Bool × Bool → V} {x : V → V → ℝ}
 
 omit [Fintype I] [DecidableEq I] in
 private theorem square_row_zero {v : I × Bool × Bool → V} {x : V → V → ℝ}
-    (h : Point v x) (t : I → ℝ) (i : I) (a : V) :
+    (h : Frame v x) (t : I → ℝ) (i : I) (a : V) :
     (∑ p, change t i p * ∑ b, edgeInd (v (i, p)) (v (i, next p)) a b) = 0 := by
   classical
   by_cases ha : ∃ q, a = v (i, q)
@@ -168,7 +168,7 @@ private theorem square_row_zero {v : I × Bool × Bool → V} {x : V → V → �
 
 omit [DecidableEq I] in
 private theorem adjust_row {v : I × Bool × Bool → V} {x : V → V → ℝ}
-    (h : Point v x) (t : I → ℝ) (a : V) :
+    (h : Frame v x) (t : I → ℝ) (a : V) :
     (∑ b, adjust v x t a b) = ∑ b, x a b := by
   classical
   unfold adjust
@@ -183,7 +183,7 @@ private theorem adjust_row {v : I × Bool × Bool → V} {x : V → V → ℝ}
 
 omit [DecidableEq I] in
 private theorem adjust_nonneg {v : I × Bool × Bool → V} {x : V → V → ℝ}
-    (h : Point v x) (t : I → ℝ) (ht : ∀ i, |t i| ≤ 1) (a b : V) :
+    (h : Frame v x) (t : I → ℝ) (ht : ∀ i, |t i| ≤ 1) (a b : V) :
     0 ≤ adjust v x t a b := by
   classical
   by_cases he : ∃ i p, (a = v (i, p) ∧ b = v (i, next p)) ∨
@@ -200,7 +200,7 @@ private theorem adjust_nonneg {v : I × Bool × Bool → V} {x : V → V → ℝ
     · simpa only [not_exists] using he
 
 omit [DecidableEq I] in theorem adjust_feasible {v : I × Bool × Bool → V} {x : V → V → ℝ}
-    (h : Point v x) (t : I → ℝ) (ht : ∀ i, |t i| ≤ 1)
+    (h : Frame v x) (t : I → ℝ) (ht : ∀ i, |t i| ≤ 1)
     (hc : ∀ f : V → Bool, PathSubtour.Nonconstant f → 2 ≤ price (adjust v x t) f) :
     SubtourFeasible (adjust v x t) := by
   refine ⟨adjust_symm h t, adjust_diag h t, adjust_nonneg h t ht, ?_, ?_⟩

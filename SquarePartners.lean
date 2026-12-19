@@ -61,7 +61,7 @@ def TwoPartners (v : I × Bool × Bool → V) (x : V → V → ℝ) : Prop :=
 
 variable [DecidableEq V] [DecidableEq I]
 
-theorem Point.xor_pair (h : Point v x) {i j k : I} {d e r : Bool}
+theorem Frame.xor_pair (h : Frame v x) {i j k : I} {d e r : Bool}
     (hjk : j ≠ k) (hp : Pair v x i j d e) (hq : Pair v x i k d r) :
     Pair v x j k e r := by
   obtain ⟨hij,f,hf,hi,hj⟩ := hp
@@ -89,7 +89,7 @@ theorem Point.xor_pair (h : Point v x) {i j k : I} {d e r : Bool}
       share (view v a i) = 0 from xor_same hi hgi] at hl
   linarith
 
-theorem Point.partner_trans (h : Point v x) {i j k : I}
+theorem Frame.partner_trans (h : Frame v x) {i j k : I}
     (hik : i ≠ k) (hp : Partner v x i j) (hq : Partner v x j k) : Partner v x i k := by
   obtain ⟨d,e,he⟩ := hp
   obtain ⟨a,b,hb⟩ := hq
@@ -98,7 +98,7 @@ theorem Point.partner_trans (h : Point v x) {i j k : I}
   exact ⟨d,b,h.xor_pair hik he.swap hb⟩
 
 /-- The axis of each square works for each partner in its class. -/
-theorem Point.common_axes (h : Point v x) (ht : TwoPartners v x) :
+theorem Frame.common_axes (h : Frame v x) (ht : TwoPartners v x) :
     ∃ a : I → Bool, ∀ i j d e, Pair v x i j d e → d = a i ∧ e = a j := by
   choose j k hk hp hq using ht
   choose d e he using hp
@@ -111,7 +111,7 @@ theorem Point.common_axes (h : Point v x) (ht : TwoPartners v x) :
     exact h.axis_agreement hne (he i) hw
   exact ⟨d,fun i l u w hw => ⟨ha i l u w hw,ha l i w u hw.swap⟩⟩
 
-theorem Point.triangles (h : Point v x) (ht : TwoPartners v x) :
+theorem Frame.triangles (h : Frame v x) (ht : TwoPartners v x) :
     ∀ i, ∃ j k d e r, Pair v x i j d e ∧ Pair v x j k e r ∧ Pair v x k i r d := by
   intro i
   obtain ⟨j,k,hjk,⟨d,e,hp⟩,⟨a,b,hq⟩⟩ := ht i
@@ -119,9 +119,9 @@ theorem Point.triangles (h : Point v x) (ht : TwoPartners v x) :
   subst a
   exact ⟨j,k,d,e,b,hp,h.xor_pair hjk hp hq,hq.swap⟩
 
-#print axioms Point.partner_trans
-#print axioms Point.common_axes
-#print axioms Point.triangles
+#print axioms Frame.partner_trans
+#print axioms Frame.common_axes
+#print axioms Frame.triangles
 
 end
 end SquareAxes

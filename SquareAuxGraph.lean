@@ -13,8 +13,8 @@ open Finset FractionalCuts
 
 noncomputable section
 
-variable {I V : Type} [Fintype I] [DecidableEq I] [Fintype V] [DecidableEq V]
-variable {v : I × Bool × Bool → V} {x : V → V → ℝ}
+variable {I T V : Type} [Fintype I] [Fintype T] [Fintype V] [DecidableEq V]
+variable {v : I × Bool × Bool → V} {t : T × Fin 3 → V} {x : V → V → ℝ}
 
 abbrev UnitArc (x : V → V → ℝ) := Σ u : V, UnitEnd x u
 
@@ -23,87 +23,91 @@ def unitArcProof (e : UnitArc x) : 1 ≤ x e.1 e.2.1 := by
   change e.2.1 ∈ (univ.filter fun w => 1 ≤ x e.1 w) at he
   exact (mem_filter.mp he).2
 
-abbrev AuxEdge (v : I × Bool × Bool → V) (x : V → V → ℝ) :=
-  UnitArc x ⊕ (I × Bool) ⊕ (Outside v × Fin 4)
+abbrev AuxEdge (v : I × Bool × Bool → V) (t : T × Fin 3 → V) (x : V → V → ℝ) :=
+  UnitArc x ⊕ (I × Bool) ⊕ (Rest v t × Fin 4)
 
-omit [DecidableEq I] in
-def auxEnds (h : Point v x) (hn : 3 ≤ Fintype.card V) (a : I → Bool) :
-    AuxEdge v x → Aux v × Aux v
+def auxEnds (h : Mixed v t x) (hn : 3 ≤ Fintype.card V) (a : I → Bool) :
+    AuxEdge v t x → Aux v t × Aux v t
   | .inl e =>
       let hu : 1 ≤ x e.1 e.2.1 := unitArcProof e
       (auxSlot h hn a e.1 e.2.1 hu,
         auxSlot h hn a e.2.1 e.1 (by simpa only [h.feasible.symm] using hu))
-  | .inr (.inl e) => ((.inl e.1, false), (.inl e.1, true))
-  | .inr (.inr e) => ((.inr e.1, false), (.inr e.1, true))
+  | .inr (.inl e) => (.inl (.inl e.1, false), .inl (.inl e.1, true))
+  | .inr (.inr e) => (.inl (.inr e.1, false), .inl (.inr e.1, true))
 
-omit [DecidableEq I] in
-theorem auxEnds_loopless (h : Point v x) (hn : 3 ≤ Fintype.card V) (a : I → Bool) :
+theorem auxEnds_loopless (h : Mixed v t x) (hn : 3 ≤ Fintype.card V) (a : I → Bool) :
     ∀ e, (auxEnds h hn a e).1 ≠ (auxEnds h hn a e).2 := by
   intro e
   rcases e with e | e
   · exact unitSlot_ne h hn a (unitArcProof e)
   rcases e with e | e
   · intro he
-    exact Bool.false_ne_true (congrArg Prod.snd he)
+    exact Bool.false_ne_true (congrArg Prod.snd (Sum.inl.inj he))
   · intro he
-    exact Bool.false_ne_true (congrArg Prod.snd he)
+    exact Bool.false_ne_true (congrArg Prod.snd (Sum.inl.inj he))
 
-omit [DecidableEq I] in
-private theorem unit_tail_square (h : Point v x) (hn : 3 ≤ Fintype.card V)
-    (a : I → Bool) (F : Aux v → ℕ) (i : I) (p : Bool × Bool) :
+private theorem unit_tail_square (h : Mixed v t x) (hn : 3 ≤ Fintype.card V)
+    (a : I → Bool) (F : Aux v t → ℕ) (i : I) (p : Bool × Bool) :
     (∑ w : UnitEnd x (v (i, p)),
       F (auxSlot h hn a (v (i, p)) w.1 (by
         have hw := w.2
         change w.1 ∈ (univ.filter fun z => 1 ≤ x (v (i, p)) z) at hw
-        exact (mem_filter.mp hw).2))) = F (.inl i, axis (a i) p) := by
+        exact (mem_filter.mp hw).2))) = F (.inl (.inl i, axis (a i) p)) := by
   have hslot (w : UnitEnd x (v (i, p))) :
       auxSlot h hn a (v (i, p)) w.1 (by
         have hw := w.2
         change w.1 ∈ (univ.filter fun z => 1 ≤ x (v (i, p)) z) at hw
-        exact (mem_filter.mp hw).2) = (.inl i, axis (a i) p) :=
+        exact (mem_filter.mp hw).2) = .inl (.inl i, axis (a i) p) :=
     auxSlot_square h hn a i p w.1 _
   simp_rw [hslot]
   rw [sum_const, card_univ, unitEnd_card_all h hn]
   simp
 
-omit [DecidableEq I] in
-private theorem unit_tail_outside (h : Point v x) (hn : 3 ≤ Fintype.card V)
-    (a : I → Bool) (F : Aux v → ℕ) (u : Outside v) :
+private theorem unit_tail_triangle (h : Mixed v t x) (hn : 3 ≤ Fintype.card V)
+    (a : I → Bool) (F : Aux v t → ℕ) (j : T) (p : Fin 3) :
+    (∑ w : UnitEnd x (t (j, p)),
+      F (auxSlot h hn a (t (j, p)) w.1 (unitArcProof ⟨t (j,p),w⟩))) = F (.inr j) := by
+  simp_rw [auxSlot_triangle]
+  rw [sum_const, card_univ, unitEnd_card_all h hn,if_pos (Or.inr (Set.mem_range_self (j,p)))]
+  simp
+
+private theorem unit_tail_outside (h : Mixed v t x) (hn : 3 ≤ Fintype.card V)
+    (a : I → Bool) (F : Aux v t → ℕ) (u : Rest v t) :
     (∑ w : UnitEnd x u.1,
       F (auxSlot h hn a u.1 w.1 (by
         have hw := w.2
         change w.1 ∈ (univ.filter fun z => 1 ≤ x u.1 z) at hw
-        exact (mem_filter.mp hw).2))) = ∑ b : Bool, F (.inr u, b) := by
+        exact (mem_filter.mp hw).2))) = ∑ b : Bool, F (.inl (.inr u, b)) := by
   have hslot (w : UnitEnd x u.1) :
       auxSlot h hn a u.1 w.1 (by
         have hw := w.2
         change w.1 ∈ (univ.filter fun z => 1 ≤ x u.1 z) at hw
-        exact (mem_filter.mp hw).2) = (.inr u, outsideEquiv h hn u w) :=
+        exact (mem_filter.mp hw).2) = .inl (.inr u, outsideEquiv h hn u w) :=
     auxSlot_outside h hn a u w.1 _
   simp_rw [hslot]
-  exact Equiv.sum_comp (outsideEquiv h hn u) (fun b => F (.inr u, b))
+  exact Equiv.sum_comp (outsideEquiv h hn u) (fun b => F (.inl (.inr u, b)))
 
-omit [DecidableEq I] in
-theorem unit_tail (h : Point v x) (hn : 3 ≤ Fintype.card V)
-    (a : I → Bool) (F : Aux v → ℕ) :
+theorem unit_tail (h : Mixed v t x) (hn : 3 ≤ Fintype.card V)
+    (a : I → Bool) (F : Aux v t → ℕ) :
     (∑ e : UnitArc x, F (auxEnds h hn a (.inl e)).1) =
-      2 * (∑ i : I, ∑ s : Bool, F (.inl i, s)) +
-        ∑ u : Outside v, ∑ s : Bool, F (.inr u, s) := by
+      2 * (∑ i : I, ∑ s : Bool, F (.inl (.inl i, s))) + 3 * (∑ j : T, F (.inr j)) +
+        ∑ u : Rest v t, ∑ s : Bool, F (.inl (.inr u, s)) := by
   rw [Fintype.sum_sigma]
   change (∑ u : V, ∑ w : UnitEnd x u,
     F (auxSlot h hn a u w.1 (unitArcProof ⟨u, w⟩))) = _
-  rw [sum_cities h]
-  simp_rw [unit_tail_square h hn a F, unit_tail_outside h hn a F]
+  rw [h.sum_cities]
+  simp_rw [unit_tail_square h hn a F, unit_tail_triangle h hn a F, unit_tail_outside h hn a F]
   simp only [Fintype.sum_prod_type]
   apply congrArg₂ (· + ·) ?_ rfl
+  refine congrArg₂ (· + ·) ?_ ?_
+  case refine_2 => simp [← mul_sum]
   rw [mul_sum]
   apply sum_congr rfl
   intro i _
   simp only [Fintype.sum_prod_type, Fintype.sum_bool, axis]
   cases a i <;> simp <;> omega
 
-omit [DecidableEq I] in
-def reverseUnitArc (h : Point v x) : Equiv.Perm (UnitArc x) where
+def reverseUnitArc (h : Mixed v t x) : Equiv.Perm (UnitArc x) where
   toFun e := ⟨e.2.1, ⟨e.1, by
     change e.1 ∈ (univ.filter fun z => 1 ≤ x e.2.1 z)
     rw [mem_filter]
@@ -115,9 +119,8 @@ def reverseUnitArc (h : Point v x) : Equiv.Perm (UnitArc x) where
   left_inv e := by rcases e with ⟨u, w⟩; rfl
   right_inv e := by rcases e with ⟨u, w⟩; rfl
 
-omit [DecidableEq I] in
-private theorem unit_head (h : Point v x) (hn : 3 ≤ Fintype.card V)
-    (a : I → Bool) (F : Aux v → ℕ) :
+private theorem unit_head (h : Mixed v t x) (hn : 3 ≤ Fintype.card V)
+    (a : I → Bool) (F : Aux v t → ℕ) :
     (∑ e : UnitArc x, F (auxEnds h hn a (.inl e)).2) =
       ∑ e : UnitArc x, F (auxEnds h hn a (.inl e)).1 := by
   let G : UnitArc x → ℕ := fun e => F (auxEnds h hn a (.inl e)).1
@@ -127,15 +130,15 @@ private theorem unit_head (h : Point v x) (hn : 3 ≤ Fintype.card V)
   simp_rw [heq]
   exact Equiv.sum_comp (reverseUnitArc h) G
 
-omit [DecidableEq I] in
-theorem auxEnds_regular (h : Point v x) (hn : 3 ≤ Fintype.card V) (a : I → Bool)
-    (F : Aux v → ℕ) :
+theorem auxEnds_regular (h : Mixed v t x) (hn : 3 ≤ Fintype.card V) (a : I → Bool)
+    (F : Aux v t → ℕ) :
     (∑ e, (F (auxEnds h hn a e).1 + F (auxEnds h hn a e).2)) =
       6 * ∑ z, F z := by
-  have haux : (∑ z : Aux v, F z) =
-      (∑ i : I, (F (.inl i, false) + F (.inl i, true))) +
-        ∑ u : Outside v, (F (.inr u, false) + F (.inr u, true)) := by
-    rw [Fintype.sum_prod_type, Fintype.sum_sum_type]
+  have haux : (∑ z : Aux v t, F z) =
+      (∑ i : I, (F (.inl (.inl i, false)) + F (.inl (.inl i, true)))) +
+        (∑ u : Rest v t, (F (.inl (.inr u, false)) + F (.inl (.inr u, true)))) +
+        ∑ j : T, F (.inr j) := by
+    rw [Fintype.sum_sum_type, Fintype.sum_prod_type, Fintype.sum_sum_type]
     simp only [Fintype.sum_bool, sum_add_distrib]
     ring
   rw [haux, Fintype.sum_sum_type, Fintype.sum_sum_type]

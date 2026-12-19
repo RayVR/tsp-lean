@@ -2,7 +2,7 @@ import SquareAuxCut
 import OddMatching
 
 /-!
-# The fractional perfect matching on square rows
+# The fractional perfect matching on square rows and triangles
 
 In the degree two convention, each copy has weight one third.
 A selected edge in a perfect matching has weight two.
@@ -14,9 +14,9 @@ open Finset RailBridge FractionalCuts
 
 noncomputable section
 
-variable {I V : Type} [Fintype I] [Fintype V] [DecidableEq V]
-    {v : I × Bool × Bool → V} {x : V → V → ℝ}
-    (h : Point v x) (hn : 3 ≤ Fintype.card V) (a : I → Bool) [DecidableEq I]
+variable {I T V : Type} [Fintype I] [Fintype T] [Fintype V] [DecidableEq V]
+    {v : I × Bool × Bool → V} {t : T × Fin 3 → V} {x : V → V → ℝ}
+    (h : Mixed v t x) (hn : 3 ≤ Fintype.card V) (a : I → Bool) [DecidableEq I] [DecidableEq T]
 
 theorem aux_thirds_point : OddMatching.Point (graphPoint 6 (auxEnds h hn a)) := by
   refine ⟨graphPoint_symm _ _,graphPoint_diag _ _ (auxEnds_loopless h hn a),
@@ -32,7 +32,7 @@ theorem aux_thirds_point : OddMatching.Point (graphPoint 6 (auxEnds h hn a)) := 
     rw [hr']
     norm_num
   intro S hs
-  let f (z : Aux v) := decide (z ∈ S)
+  let f (z : Aux v t) := decide (z ∈ S)
   have hm : (∑ z, bit (f z)) = S.card := by simp [f,bit]
   have hb := six_of_odd h hn a f (hm.symm ▸ hs)
   rw [graphPoint_cut]

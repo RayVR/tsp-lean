@@ -55,7 +55,7 @@ private theorem bool_select (a b t : Bool) (hab : a ≠ b) :
     decide (a = t) ≠ decide (b = t) := by
   cases a <;> cases b <;> cases t <;> simp_all
 
-theorem Point.row_laminar (h : Point v x) {a : I → Bool} {r i s j : I}
+theorem Frame.row_laminar (h : Frame v x) {a : I → Bool} {r i s j : I}
     {f g : V → Bool} (hr : r ≠ i) (hs : s ≠ j)
     (hri : Series v x a r i) (hsj : Series v x a s j)
     (hd : r = s ∨ ¬ Partner v x r s) (hf : Rows v x a f) (hg : Rows v x a g)
@@ -153,7 +153,7 @@ theorem Point.row_laminar (h : Point v x) {a : I → Bool} {r i s j : I}
   · exact hrs hrs'
   · exact hnp hp
 
-#print axioms Point.row_laminar
+#print axioms Frame.row_laminar
 
 end
 end SquareAxes

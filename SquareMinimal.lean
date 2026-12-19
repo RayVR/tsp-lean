@@ -18,17 +18,70 @@ noncomputable section
 variable {I V : Type} [Fintype I] [DecidableEq I] [Fintype V] [DecidableEq V]
 variable {v : I × Bool × Bool → V} {x : V → V → ℝ} {a : I → Bool}
 
-private def shoreSet (L : Selection v x a) (i : I) : Finset V :=
+def shoreSet (L : Selection v x a) (i : I) : Finset V :=
   univ.filter fun u => L.shore i u = true
 
 private def rowTerm (L : Selection v x a) (f : V → Bool) (i k : I) : ℕ :=
   ∑ s : Bool, if L.shore i (tip v a k s false) then bit (delta v a f k s) else 0
 
 omit [DecidableEq V] in
-private theorem Selection.cut_boundary (L : Selection v x a) {i : I} (hi : L.r i ≠ i) :
+theorem Selection.cut_boundary (L : Selection v x a) {i : I} (hi : L.r i ≠ i) :
     boundary v (L.shore i) = {L.r i,i} := by
   ext k
   simpa [boundary,Crosses] using L.ends hi k
+
+theorem Selection.smaller (L : Selection v x a) (h : Frame v x)
+    {i k : I} (hir : L.r i ≠ i) (hkr : L.r k ≠ k) (hki : k ≠ i)
+    (hinside : L.shore i (tip v a k (L.opt k) false) = true) :
+    (shoreSet L k).card < (shoreSet L i).card := by
+  have hkrep : k ≠ L.r i := by
+    intro he
+    subst k
+    exact hkr (L.fixed h i)
+  have hcross : ¬ Crosses v (L.shore i) k := by
+    rw [L.ends hir]
+    exact not_or_intro hkrep hki
+  have hotherInside : L.shore i (tip v a k (!(L.opt k)) false) = true := by
+    calc
+      L.shore i (tip v a k (!(L.opt k)) false) =
+          view v (L.shore i) k (!(L.opt k),!(L.opt k)) := (L.rows i).diagonal _ _ _
+      _ = view v (L.shore i) k (L.opt k,L.opt k) := by
+        have hd := not_ne_iff.mp hcross
+        cases ho : L.opt k
+        · simpa [ho] using hd.symm
+        · simpa [ho] using hd
+      _ = L.shore i (tip v a k (L.opt k) false) := ((L.rows i).diagonal _ _ _).symm
+      _ = true := hinside
+  have hrep : L.r i = L.r k ∨ ¬ Partner v x (L.r i) (L.r k) := by
+    by_cases he : L.r i = L.r k
+    · exact Or.inl he
+    right
+    intro hp
+    have heq := L.same hp
+    rw [L.fixed h i,L.fixed h k] at heq
+    exact he heq
+  have hlam := h.row_laminar hir hkr (L.rep hir) (L.rep hkr) hrep
+    (L.rows i) (L.rows k) (L.cut_boundary hir) (L.cut_boundary hkr)
+    L.root (L.away i) (L.away k) (tip v a k (L.opt k) false) hinside
+    (L.inside hkr)
+  have hsub : shoreSet L k ⊆ shoreSet L i := by
+    rcases hlam with hik | hki'
+    · exfalso
+      have := hik (tip v a k (!(L.opt k)) false) hotherInside
+      rw [L.outside hkr] at this
+      exact Bool.noConfusion this
+    intro z hz
+    exact mem_filter.mpr ⟨mem_univ _,hki' z (mem_filter.mp hz).2⟩
+  have hproper : shoreSet L k ⊂ shoreSet L i := by
+    refine Finset.ssubset_iff_subset_ne.mpr ⟨hsub,?_⟩
+    intro he
+    have hy : tip v a k (!(L.opt k)) false ∈ shoreSet L k := by
+      rw [he]
+      exact mem_filter.mpr ⟨mem_univ _,hotherInside⟩
+    have hy' := (mem_filter.mp hy).2
+    rw [L.outside hkr] at hy'
+    exact Bool.noConfusion hy'
+  exact card_lt_card hproper
 
 theorem Selection.unmatched_zero (L : Selection v x a) (h : Point v x)
     (hn : 3 ≤ Fintype.card V) {D : V → Bool} {M : I → Bool}
@@ -117,58 +170,11 @@ theorem Selection.unmatched_zero (L : Selection v x a) (h : Point v x)
     intro he
     have := hr k hMk he
     simp_all
-  have hkrep : k ≠ L.r i := by
-    intro he
-    subst k
-    exact hkr (L.fixed h i)
-  have hcross : ¬ Crosses v (L.shore i) k := by
-    rw [L.ends hir]
-    exact not_or_intro hkrep hki
-  have hotherInside : L.shore i (tip v a k (!(L.opt k)) false) = true := by
-    calc
-      L.shore i (tip v a k (!(L.opt k)) false) =
-          view v (L.shore i) k (!(L.opt k),!(L.opt k)) := (L.rows i).diagonal _ _ _
-      _ = view v (L.shore i) k (L.opt k,L.opt k) := by
-        have hd := not_ne_iff.mp hcross
-        cases ho : L.opt k
-        · simpa [ho] using hd.symm
-        · simpa [ho] using hd
-      _ = L.shore i (tip v a k (L.opt k) false) := ((L.rows i).diagonal _ _ _).symm
-      _ = true := hinside
-  have hrep : L.r i = L.r k ∨ ¬ Partner v x (L.r i) (L.r k) := by
-    by_cases he : L.r i = L.r k
-    · exact Or.inl he
-    right
-    intro hp
-    have heq := L.same hp
-    rw [L.fixed h i,L.fixed h k] at heq
-    exact he heq
-  have hlam := h.row_laminar hir hkr (L.rep hir) (L.rep hkr) hrep
-    (L.rows i) (L.rows k) (L.cut_boundary hir) (L.cut_boundary hkr)
-    L.root (L.away i) (L.away k) (tip v a k (L.opt k) false) hinside
-    (L.inside hkr)
-  have hsub : shoreSet L k ⊆ shoreSet L i := by
-    rcases hlam with hik | hki'
-    · exfalso
-      have := hik (tip v a k (!(L.opt k)) false) hotherInside
-      rw [L.outside hkr] at this
-      exact Bool.noConfusion this
-    intro z hz
-    exact mem_filter.mpr ⟨mem_univ _,hki' z (mem_filter.mp hz).2⟩
-  have hproper : shoreSet L k ⊂ shoreSet L i := by
-    refine Finset.ssubset_iff_subset_ne.mpr ⟨hsub,?_⟩
-    intro he
-    have hy : tip v a k (!(L.opt k)) false ∈ shoreSet L k := by
-      rw [he]
-      exact mem_filter.mpr ⟨mem_univ _,hotherInside⟩
-    have hy' := (mem_filter.mp hy).2
-    rw [L.outside hkr] at hy'
-    exact Bool.noConfusion hy'
   have hkB : k ∈ B := mem_filter.mpr ⟨mem_univ _,hMk,hkopt⟩
   have hle := hminimal k hkB
-  have hlt := card_lt_card hproper
-  omega
+  exact (Nat.not_lt_of_ge hle) (L.smaller h.toFrame hir hkr hki hinside)
 
+#print axioms Selection.smaller
 #print axioms Selection.unmatched_zero
 
 end

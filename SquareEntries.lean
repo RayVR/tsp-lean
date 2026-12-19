@@ -19,7 +19,7 @@ variable {I V J : Type} {v : I × Bool × Bool → V} {x : V → V → ℝ}
 
 variable [Fintype V] [DecidableEq V]
 
-theorem Point.tip_eq (h : Point v x) {i j : I} {s b t c : Bool} :
+theorem Frame.tip_eq (h : Frame v x) {i j : I} {s b t c : Bool} :
     tip v a i s b = tip v a j t c ↔ i = j ∧ s = t ∧ b = c := by
   rw [tip,tip,h.injective.eq_iff,Prod.mk.injEq]
   by_cases he : i = j
@@ -35,7 +35,7 @@ theorem tip_range (u : V) (hu : u ∈ Set.range v) (a : I → Bool) :
   · exact ⟨i,p,q,by simp [tip,corner,he]⟩
   exact ⟨i,q,p,by simp [tip,corner,he]⟩
 
-theorem Point.tip_halves (h : Point v x) (a : I → Bool) (i : I) (s b : Bool) :
+theorem Frame.tip_halves (h : Frame v x) (a : I → Bool) (i : I) (s b : Bool) :
     x (tip v a i s b) (tip v a i s (!b)) = 1 / 2 ∧
     x (tip v a i s b) (tip v a i (!s) b) = 1 / 2 := by
   have hr (p q : Bool × Bool) (he : next p = q ∨ next q = p) : x (v (i,p)) (v (i,q)) = 1/2 := by
@@ -55,7 +55,7 @@ def Selection.walk (L : Selection v x a) (D : V → Bool) (M : I → Bool)
       ((if s(u,w) = s(tip v a i s false,tip v a i s true) then L.rowUse D M z i s else 0) +
       (if s(u,w) = s(tip v a i false s,tip v a i true s) then L.crossUse D M i s else 0))
 
-variable (L : Selection v x a) (h : Point v x)
+variable (L : Selection v x a) (h : Frame v x)
     {D : V → Bool} {M : I → Bool} (z : Bool)
 
 include h
@@ -116,7 +116,8 @@ theorem Selection.walk_zero (D : V → Bool) (M : I → Bool) (u : V) :
     simp [L.walk_tip h,h.feasible.diag_zero,h.tip_eq]
   simp [L.walk_outside z D M u hv,h.feasible.diag_zero]
 
-theorem Selection.degree_even (hn : 3 ≤ Fintype.card V) (st : State v x a D M) (u : V) :
+omit h in
+theorem Selection.degree_even (h : Point v x) (hn : 3 ≤ Fintype.card V) (st : State v x a D M) (u : V) :
     Even (∑ w, L.walk D M z u w) := by
   have hsum : (∑ w, if 1 ≤ x u w then 1 + bit (D u) else 0) =
       (if u ∈ Set.range v then 1 else 2) * (1 + bit (D u)) := by
@@ -124,7 +125,7 @@ theorem Selection.degree_even (hn : 3 ≤ Fintype.card V) (st : State v x a D M)
   by_cases hv : u ∈ Set.range v
   · rw [if_pos hv,one_mul] at hsum
     obtain ⟨i,s,b,rfl⟩ := tip_range u hv a
-    simp only [L.walk_tip h,sum_add_distrib,hsum]
+    simp only [L.walk_tip h.toFrame,sum_add_distrib,hsum]
     simpa using L.tip_even st z i s b
   rw [if_neg hv] at hsum
   simp only [L.walk_outside z D M u hv,hsum,even_two_mul]

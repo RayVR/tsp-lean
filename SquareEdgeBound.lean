@@ -25,7 +25,7 @@ private theorem half_bound {m n : ℕ} (hc : 3 * m ≤ 2 * n) :
   have hl : (3 : ℝ) * m ≤ 2 * n := by exact_mod_cast hc
   linarith
 
-theorem Law.edge_bound (h : Point v x) (hw : Law v x a D M)
+theorem Law.edge_bound (h : Frame v x) (hw : Law v x a D M)
     (ht : ∀ i, L.r i = i → Tuned L D i) (u w : V) :
     3 * ((∑ p : J × Bool, L.walk (D p.1) (M p.1) p.2 u w : ℕ) : ℝ) ≤
       4 * Fintype.card (J × Bool) * x u w := by

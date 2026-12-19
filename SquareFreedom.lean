@@ -33,19 +33,16 @@ private theorem shifted {c : Bool × Bool → Bool} {d : Bool} (h : Along c d) :
     shift c ≠ 0 := by
   cases d <;> simp [h.shift_eq,sign]
 
-theorem Point.freedom (h : Point v x)
-    (ht : ¬ TwoPartners v x) :
+theorem Frame.freedom_at (h : Frame v x) (i : I)
+    (hi : ¬ ∃ j k, j ≠ k ∧ Partner v x i j ∧ Partner v x i k)
+    (hint : ∀ f, ∃ n : ℕ, price x f = (n : ℝ))
+    (hit : ∀ {f : V → Bool} {l : I}, l = i ∨ Partner v x i l →
+      price x f = 2 → shift (view v f l) ≠ 0 →
+      ∃ k, Partner v x l k ∧ shift (view v f k) ≠ 0) :
     ∃ t : I → ℝ, (∀ i, t i = 0 ∨ t i = 1 ∨ t i = -1) ∧ (∃ i, t i ≠ 0) ∧
       ∀ f, PathSubtour.Nonconstant f →
         |∑ i, t i * shift (view v f i)| ≤ price x f - 2 := by
   classical
-  obtain ⟨i,hi⟩ := not_forall.mp ht
-  have hint := h.integer_price i
-  have hit {f : V → Bool} {l : I} (hf : price x f = 2) (hs : shift (view v f l) ≠ 0) :
-      ∃ k, Partner v x l k ∧ shift (view v f k) ≠ 0 := by
-    obtain ⟨d,hd⟩ := (shift_cases _).resolve_left hs
-    obtain ⟨k,e,hk,he⟩ := h.partner_of_along hf hd
-    exact ⟨k,⟨d,e,hk,f,hf,hd,he⟩, shifted he⟩
   by_cases hm : ∃ j, Partner v x i j
   · obtain ⟨j,hp⟩ := hm
     have hij := hp.ne
@@ -81,10 +78,10 @@ theorem Point.freedom (h : Point v x)
         by_cases hne : shift (view v f i) = 0
         · by_cases hnj : shift (view v f j) = 0
           · simp [hne,hnj]
-          obtain ⟨k,hk,hsk⟩ := hit he hnj
+          obtain ⟨k,hk,hsk⟩ := hit (.inr ⟨d,e,hp⟩) he hnj
           rw [hrev hk] at hsk
           exact (hsk hne).elim
-        obtain ⟨k,hk,hsk⟩ := hit he hne
+        obtain ⟨k,hk,hsk⟩ := hit (.inl rfl) he hne
         rw [huniq hk] at hsk
         exact hz hne hsk
       simp [heq,he]
@@ -101,10 +98,25 @@ theorem Point.freedom (h : Point v x)
   · have hz : shift (view v f i) = 0 := by
       apply Classical.byContradiction
       intro hh
-      obtain ⟨k,hk,_⟩ := hit he hh
+      obtain ⟨k,hk,_⟩ := hit (.inl rfl) he hh
       exact hm ⟨k,hk⟩
     simp [hz,he]
   exact (shift_bound _).trans (by linarith)
+
+#print axioms Frame.freedom_at
+
+theorem Point.freedom (h : Point v x)
+    (ht : ¬ TwoPartners v x) :
+    ∃ t : I → ℝ, (∀ i, t i = 0 ∨ t i = 1 ∨ t i = -1) ∧ (∃ i, t i ≠ 0) ∧
+      ∀ f, PathSubtour.Nonconstant f →
+        |∑ i, t i * shift (view v f i)| ≤ price x f - 2 := by
+  classical
+  obtain ⟨i,hi⟩ := not_forall.mp ht
+  apply h.freedom_at i hi (h.integer_price i)
+  intro f l _ hf hs
+  obtain ⟨d,hd⟩ := (shift_cases _).resolve_left hs
+  obtain ⟨k,e,hk,he⟩ := h.partner_of_along hf hd
+  exact ⟨k,⟨d,e,hk,f,hf,hd,he⟩, shifted he⟩
 
 #print axioms Point.freedom
 

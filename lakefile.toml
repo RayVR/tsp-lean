@@ -465,5 +465,13 @@ roots = [
   "SquareAuxParity", "SquareAuxCut", "SquareThirds",
   "SquareLabelLaw", "SquarePaths", "SquareInitial", "SquareFourThirds",
   "UniformSquares",
+  "MixedAxes", "MixedFreedom", "MixedHalves", "MixedSeries",
+  "MixedSelection", "MixedTriangles", "MixedTriangleCounts", "MixedBitLaw",
+  "MixedUnitDegree", "MixedCities", "MixedCounts", "MixedBudget",
+  "MixedShore", "MixedAlign", "MixedColors",
+  "MixedSingle",
+  "SocketMask", "SocketUnit", "SocketUnitCut", "SocketResidual",
+  "SocketFlip", "SocketCapCut", "SocketShare", "MixedSocket",
+  "MixedConnected", "MixedFourThirds",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

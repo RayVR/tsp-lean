@@ -55,7 +55,7 @@ variable {I V : Type} [Fintype V] [DecidableEq V] [DecidableEq I]
     {v : I × Bool × Bool → V} {x : V → V → ℝ}
 
 /-- A change of two units requires a cut of weight four or more. -/
-theorem Point.opposed (h : Point v x) {i j : I} {d e : Bool} {f : V → Bool}
+theorem Frame.opposed (h : Frame v x) {i j : I} {d e : Bool} {f : V → Bool}
     (hp : Pair v x i j d e) (hf : price x f < 4)
     (hi : shift (view v f i) ≠ 0) (hj : shift (view v f j) ≠ 0) :
     sign d * shift (view v f i) = sign e * shift (view v f j) := by
@@ -78,7 +78,7 @@ theorem Point.opposed (h : Point v x) {i j : I} {d e : Bool} {f : V → Bool}
   subst b
   cases d <;> cases e <;> simp [ha.shift_eq,hb.shift_eq,sign]
 
-#print axioms Point.opposed
+#print axioms Frame.opposed
 
 end
 end SquareAxes

@@ -5,6 +5,7 @@ import SquareSeries
 
 Each mark is one row of a square. The two rows have the same number of doubled ends.
 That number is zero for a matched square and one for each other square.
+At a triangle disjoint from the squares, one of the three ends has a second copy.
 -/
 
 namespace SquareAxes
@@ -26,6 +27,8 @@ structure State (v : I × Bool × Bool → V) (x : V → V → ℝ) (a : I → B
     (D : V → Bool) (M : I → Bool) : Prop where
   unit : ∀ u w, 1 ≤ x u w → D u = D w
   count : ∀ i s, bit (M i) + bit (D (tip v a i s false)) + bit (D (tip v a i s true)) = 1
+  triple : ∀ u w z, u ∉ Set.range v → x u w = 1/2 → x u z = 1/2 → w ≠ z →
+    bit (D u) + bit (D w) + bit (D z) = 1
 
 /-- Each unit path occurs two times in one third of the list. -/
 structure Law [Fintype J] (v : I × Bool × Bool → V) (x : V → V → ℝ) (a : I → Bool)

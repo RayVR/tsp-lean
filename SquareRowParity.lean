@@ -133,7 +133,7 @@ theorem Point.row_even (h : Point v x) (hn : 3 ≤ Fintype.card V)
   let d := fun u => g u && f u
   have hd (u w : V) (huw : 1 ≤ x u w) : d u = d w := by
     unfold d
-    rw [hg.1 u w huw, hf u w huw]
+    rw [hg.1 u w (.inl huw), hf u w huw]
   have hc := h.corner_even hn d hd
   rw [sum_tip (a := a) (fun u => bit (d u))] at hc
   let q := fun i s b => bit (d (tip v a i s b))
@@ -178,7 +178,7 @@ private theorem State.tip_count {D : V → Bool} {M : I → Bool}
   · simpa [hm, bit, Nat.add_assoc] using hc
 
 omit [Fintype I] [DecidableEq I] [Fintype V] [DecidableEq V] in
-private theorem Rows.constant_of_not_split {f : V → Bool} (hr : Rows v x a f) (i : I)
+theorem Rows.constant_of_not_split {f : V → Bool} (hr : Rows v x a f) (i : I)
     (hi : ¬ view v f i (false, false) ≠ view v f i (true, true))
     (p : Bool × Bool) : view v f i p = view v f i (false, false) := by
   have hd : view v f i (false, false) = view v f i (true, true) := not_ne_iff.mp hi
@@ -241,7 +241,7 @@ theorem State.series_equal {D : V → Bool} {M : I → Bool}
   let d := fun u => D u && f u
   have hd (u w : V) (huw : 1 ≤ x u w) : d u = d w := by
     unfold d
-    rw [st.unit u w huw, hr.1 u w huw]
+    rw [st.unit u w huw, hr.1 u w (.inl huw)]
   have htotal := h.corner_even hn d hd
   let q := fun k => ∑ p : Bool × Bool, bit (d (v (k, p)))
   change Even (∑ k, q k) at htotal

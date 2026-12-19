@@ -80,7 +80,7 @@ private theorem absent {f g : V → Bool} {j : I} {u : Bool → Bool}
 variable [Fintype V] [DecidableEq V] [DecidableEq I]
 
 /-- The price includes one more unit if the second square also splits. -/
-theorem Point.opposite_bound (h : Point v x) {i j : I} {d e : Bool} {f g : V → Bool}
+theorem Frame.opposite_bound (h : Frame v x) {i j : I} {d e : Bool} {f g : V → Bool}
     (hij : i ≠ j) (hf : price x f = 2)
     (hi : Along (view v f i) d) (hj : Along (view v f j) e)
     (hgi : Along (view v g i) (!d)) (u : Bool → Bool)
@@ -93,7 +93,7 @@ theorem Point.opposite_bound (h : Point v x) {i j : I} {d e : Bool} {f g : V →
     h0,h1,absent hu,hf] at hl
   linarith [h.price_ge h0', h.price_ge h1']
 
-theorem Point.axis_agreement (h : Point v x) {i j k : I} {d e a b : Bool}
+theorem Frame.axis_agreement (h : Frame v x) {i j k : I} {d e a b : Bool}
     (hjk : j ≠ k) (hp : Pair v x i j d e) (hq : Pair v x i k a b) : a = d := by
   obtain ⟨hij,f,hf,hi,hj⟩ := hp
   obtain ⟨hik,g,hg,hgi,hgk⟩ := hq
@@ -106,7 +106,7 @@ theorem Point.axis_agreement (h : Point v x) {i j k : I} {d e a b : Bool}
     mul_nonneg (by norm_num) (sum_nonneg fun _ _ => fee_nonneg _ _ _)
   linarith
 
-theorem Point.change_one_axis (h : Point v x) {i j : I} {d e : Bool} {g : V → Bool}
+theorem Frame.change_one_axis (h : Frame v x) {i j : I} {d e : Bool} {g : V → Bool}
     (hp : Pair v x i j d e) (hi : Along (view v g i) (!d))
     (hj : Along (view v g j) e) : 4 ≤ price x g := by
   obtain ⟨hij,f,hf,hfi,hfj⟩ := hp
@@ -117,8 +117,8 @@ theorem Point.change_one_axis (h : Point v x) {i j : I} {d e : Bool} {g : V → 
     (by intro p; rw [ht,hs]; simp)
   linarith
 
-#print axioms Point.axis_agreement
-#print axioms Point.change_one_axis
+#print axioms Frame.axis_agreement
+#print axioms Frame.change_one_axis
 
 end
 end SquareAxes

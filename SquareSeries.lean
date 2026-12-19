@@ -48,7 +48,7 @@ def SeriesClasses (v : I × Bool × Bool → V) (x : V → V → ℝ) (a : I →
 
 variable [Fintype V] [DecidableEq V]
 
-theorem Point.series_iff (h : Point v x) {a : I → Bool} {i j : I} :
+theorem Frame.series_iff (h : Frame v x) {a : I → Bool} {i j : I} :
     Series v x a i j ↔ Pair v x i j (a i) (a j) := by
   constructor
   · rintro ⟨hij,f,hr,he⟩
@@ -59,7 +59,7 @@ theorem Point.series_iff (h : Point v x) {a : I → Bool} {i j : I} :
   rintro ⟨hij,f,hf,hi,hj⟩
   have hc := fun (k : I) (hne : k ≠ i) (hnj : k ≠ j) =>
     h.constant_of_pair hij hf hi hj hne hnj
-  refine ⟨hij,f,⟨h.unit_of_pair hij hf hi hj,?_⟩,?_⟩
+  refine ⟨hij,f,⟨h.link_of_pair hij hf hi hj,?_⟩,?_⟩
   · intro k
     by_cases hki : k = i
     · subst k
@@ -78,7 +78,7 @@ theorem Point.series_iff (h : Point v x) {a : I → Bool} {i j : I} :
   simp [hki,hkj,hc k hki hkj (false,false) (true,true)]
 
 omit [DecidableEq I] in
-theorem Point.min_row_cut (h : Point v x) {a : I → Bool} {f : V → Bool}
+theorem Frame.min_row_cut (h : Frame v x) {a : I → Bool} {f : V → Bool}
     (hr : Rows v x a f) (hf : PathSubtour.Nonconstant f) :
     2 ≤ (univ.filter fun i => view v f i (false,false) ≠ view v f i (true,true)).card := by
   have hp := h.price_ge hf
@@ -86,7 +86,7 @@ theorem Point.min_row_cut (h : Point v x) {a : I → Bool} {f : V → Bool}
   exact_mod_cast hp
 
 /-- The directions of the rows are unique when each class has three or more members. -/
-theorem Point.two_iff_series (h : Point v x) :
+theorem Frame.two_iff_series (h : Frame v x) :
     TwoPartners v x ↔ ∃! a, SeriesClasses v x a := by
   constructor
   · intro ht
@@ -107,8 +107,8 @@ theorem Point.two_iff_series (h : Point v x) :
   obtain ⟨j,k,hjk,hj,hk⟩ := ha i
   exact ⟨j,k,hjk,⟨_,_,h.series_iff.mp hj⟩,⟨_,_,h.series_iff.mp hk⟩⟩
 
-#print axioms Point.min_row_cut
-#print axioms Point.two_iff_series
+#print axioms Frame.min_row_cut
+#print axioms Frame.two_iff_series
 
 end
 end SquareAxes
