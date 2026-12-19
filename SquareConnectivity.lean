@@ -59,12 +59,12 @@ theorem square_cut_four_thirds (k : ℕ) (hk : 3 ≤ k)
     k hk a ha hu (fun g hg _ => hcut g hg)
   exact ⟨hx, rounded_hull hx h, rounded_tour hn r c cs cz ct (h c)⟩
 
-/-- Use the smaller of the two cut bounds for a common light weight. -/
+/-- Interpolate from the two connections to the half-weight table. -/
 theorem square_common_four_thirds (k : ℕ) (hk : 4 ≤ k)
     (hcut : ∀ g : F → Bool, (∃ i j, g i ≠ g j) →
       k ≤ (univ.filter fun i => g (squareEnds v pi i).1 ≠ g (squareEnds v pi i).2).card)
     (a : ℝ)
-    (ha : min (6 - 6 / (Fintype.card F : ℝ)) (5 - 2 / (Fintype.card F : ℝ)) /
+    (ha : (5 - 4 / (Fintype.card F : ℝ)) /
       (4 * (k : ℝ)) ≤ a)
     (hu : a ≤ 1/2)
     (hn : 3 ≤ Fintype.card W) (r : W)
@@ -73,15 +73,13 @@ theorem square_common_four_thirds (k : ℕ) (hk : 4 ≤ k)
     ∃ l, IsTour r l ∧ pathCost c r l r ≤ 4/3 * objective c (table M H L a) := by
   letI : Nonempty F := ⟨pi r⟩
   let n := (Fintype.card F : ℝ)
-  let t := min (6 - 6 / n) (5 - 2 / n)
+  let t := 5 - 4 / n
   let b := t / (4 * (k : ℝ))
   have hn' : 1 ≤ n := by unfold n; exact_mod_cast (Fintype.card_pos (α := F))
   have hk' : (4 : ℝ) ≤ k := by exact_mod_cast hk
   have hk0 : (0 : ℝ) < k := by linarith
   have hn0 : 0 < n := by linarith
-  have ht : 0 ≤ t := le_min
-    (sub_nonneg.mpr ((div_le_iff₀ hn0).mpr (by linarith)))
-    (sub_nonneg.mpr ((div_le_iff₀ hn0).mpr (by linarith)))
+  have ht : 0 ≤ t := sub_nonneg.mpr ((div_le_iff₀ hn0).mpr (by linarith))
   have hb : 0 ≤ b := by unfold b; positivity
   have hbc (g : F → Bool) (hg : ∃ i j, g i ≠ g j) :
       t / 4 ≤ ∑ i, if g (squareEnds v pi i).1 ≠ g (squareEnds v pi i).2 then b else 0 := by
@@ -95,39 +93,12 @@ theorem square_common_four_thirds (k : ℕ) (hk : 4 ≤ k)
     rw [div_le_iff₀ (by positivity)]
     nlinarith [sq_nonneg ((k : ℝ) - 2)]
   refine square_interpolate (b := b) ha hu r c ?_ ?_
-  · by_cases hsmall : Fintype.card F ≤ 3
-    · have hnf : n ≤ 3 := by unfold n; exact_mod_cast hsmall
-      have he : t = 6 - 6 / n := by
-        apply min_eq_left
-        have h4 : 1 ≤ 4 / n := (le_div_iff₀ hn0).mpr (by linarith)
-        simp only [div_eq_mul_inv] at h4 ⊢
-        linarith
-      have hbu : b ≤ 1/4 := by
-        apply (div_le_iff₀ (by positivity : 0 < 4 * (k : ℝ))).mpr
-        have h2 : 2 ≤ 6 / n := (le_div_iff₀ hn0).mpr (by linarith)
-        linarith
-      have hd (p q : W) : 0 ≤ c p q := by linarith [ct p q p,cz p,cs p q]
-      refine light_tree_four_thirds hs hM hH hL hc hv hw (fun _ => b) (fun _ => hb)
-        (fun _ => hbu) ?_ hn r c cs hd
-      intro g hg
-      have h := hbc g hg
-      rw [← sum_filter] at h ⊢
-      rw [← mul_sum]
-      change 3 - 3 / n ≤ _
-      simp only [div_eq_mul_inv] at he ⊢
-      linarith
-    have hlarge : t = 5 - 2 / n := by
-      have hnf : (4 : ℝ) ≤ n := by unfold n; exact_mod_cast (show 4 ≤ Fintype.card F by omega)
-      apply min_eq_right
-      have h4 : 4 / n ≤ 1 := (div_le_iff₀ hn0).mpr (by linarith)
-      simp only [div_eq_mul_inv] at h4 ⊢
-      linarith
-    have hbu : b ≤ 3/8 := by
+  · have hbu : b ≤ 3/8 := by
       apply (div_le_iff₀ (by positivity : 0 < 4 * (k : ℝ))).mpr
-      linarith [show 0 ≤ (2 : ℝ) / n by positivity]
+      unfold t
+      linarith [show 0 ≤ (4 : ℝ) / n by positivity]
     exact square_reserve_four_thirds hs hM hH hL hMi hHi he hc hcomm hv hw
-      (fun _ => b) (fun _ => hb) (fun _ => hbu)
-      (fun g hg => by rw [← show t = 5 - 2 / (Fintype.card F : ℝ) from hlarge]; exact hbc g hg) hn r c cs cz ct
+      (fun _ => b) (fun _ => hb) (fun _ => hbu) hbc hn r c cs cz ct
   exact (square_cut_four_thirds hs hM hH hL hMH hML hHL hMi hHi he hc hcomm hv hw
     k (by omega) hcut (fun _ => 1/2) (fun _ => hu') (fun _ => le_rfl) hn r c cs cz ct).2.2
 

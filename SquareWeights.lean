@@ -114,6 +114,38 @@ theorem square_of_cuts {I W : Type} [Fintype W] [DecidableEq W]
   simp only [mem_compl, mem_singleton, not_not] at h
   exact h.symm ▸ hd p
 
+/-- The two matchings in each square keep its light weight. -/
+theorem square_constants {I W : Type} {v : (I × Bool × Bool) ≃ W} {H L : W → W}
+    (hv : ∀ i b d, H (v (i,b,d)) = v (i,b,!d))
+    (hw : ∀ i b d, L (v (i,b,d)) = v (i,!b,d)) (a : I → ℝ) :
+    (∀ p, a (v.symm (H p)).1 = a (v.symm p).1) ∧
+    (∀ p, a (v.symm (L p)).1 = a (v.symm p).1) := by
+  constructor <;> intro p <;> obtain ⟨⟨i,r,d⟩,rfl⟩ := v.surjective p <;> simp [hv,hw]
+
+/-- A cut of weight less than two is a union of fibers. -/
+theorem square_cut_cases {I W F : Type} [Fintype I] [Fintype W] [DecidableEq W]
+    [DecidableEq F] {v : (I × Bool × Bool) ≃ W} {M H L : W → W}
+    {pi : W → F}
+    (hM : IsMatching M) (hH : IsMatching H) (hL : IsMatching L)
+    (hMi : Internal pi M) (hHi : Internal pi H) (he : ∀ p, pi (L p) ≠ pi p)
+    (hc : FiberConnected pi M H) (hcomm : Function.Commute H L)
+    (hv : ∀ i b d, H (v (i,b,d)) = v (i,b,!d))
+    (hw : ∀ i b d, L (v (i,b,d)) = v (i,!b,d))
+    (a : I → ℝ) (ha : ∀ i, 0 ≤ a i) (hu : ∀ i, a i ≤ 1/2)
+    (S : Finset W) :
+    2 ≤ cutWeight (squareTable v M H L a) S ∨
+      ∃ g : F → Bool, ∀ p, g (pi p) ↔ p ∈ S := by
+  obtain ⟨bh,bl⟩ := square_constants hv hw a
+  by_cases hm : ∃ i j, pi i = pi j ∧ i ∈ S ∧ j ∉ S
+  · exact Or.inl (split_fiber_bound hM hH hL hMi hHi he hc hcomm (fun p => a (v.symm p).1) (fun _ => ha _)
+      (fun _ => hu _) bh bl S hm)
+  let g := fun t => decide (t ∈ S.image pi)
+  have hmem (p) : g (pi p) ↔ p ∈ S := by
+    simp only [g,decide_eq_true_eq,mem_image]
+    exact ⟨fun ⟨i,hi,h⟩ => Classical.byContradiction fun hp => hm ⟨i,p,h,hi,hp⟩,
+      fun h => ⟨p,h,rfl⟩⟩
+  exact Or.inr ⟨g,hmem⟩
+
 /-- It suffices to test cuts of complete circles when light edges connect different circles. -/
 theorem square_subtour_iff {I W F : Type} [Fintype I] [Fintype W] [DecidableEq W]
     [Fintype F] [DecidableEq F] {v : (I × Bool × Bool) ≃ W} {M H L : W → W}
@@ -130,23 +162,11 @@ theorem square_subtour_iff {I W F : Type} [Fintype I] [Fintype W] [DecidableEq W
   constructor
   · exact square_outer_min hs hMi hHi hv hw
   intro hcut
-  let b := fun p => a (v.symm p).1
-  have bh (p) : b (H p) = b p := by
-    obtain ⟨⟨i,r,d⟩,rfl⟩ := v.surjective p
-    simp [b,hv]
-  have bl (p) : b (L p) = b p := by
-    obtain ⟨⟨i,r,d⟩,rfl⟩ := v.surjective p
-    simp [b,hw]
+  obtain ⟨bh,bl⟩ := square_constants hv hw a
   apply square_of_cuts hM hH hL ha (fun i => by linarith [hu i]) bh bl
   intro S hne hproper
-  by_cases hm : ∃ i j, pi i = pi j ∧ i ∈ S ∧ j ∉ S
-  · exact split_fiber_bound hM hH hL hMi hHi he hc hcomm b (fun _ => ha _)
-      (fun _ => hu _) bh bl S hm
-  let g := fun t => decide (t ∈ S.image pi)
-  have hmem (p) : g (pi p) ↔ p ∈ S := by
-    simp only [g,decide_eq_true_eq,mem_image]
-    exact ⟨fun ⟨i,hi,h⟩ => Classical.byContradiction fun hp => hm ⟨i,p,h,hi,hp⟩,
-      fun h => ⟨p,h,rfl⟩⟩
+  rcases square_cut_cases hM hH hL hMi hHi he hc hcomm hv hw a ha hu S with h | ⟨g,hmem⟩
+  · exact h
   have heq : S = univ.filter fun p => g (pi p) := by
     ext p
     simp only [mem_filter,mem_univ,true_and,hmem]
@@ -157,6 +177,7 @@ theorem square_subtour_iff {I W F : Type} [Fintype I] [Fintype W] [DecidableEq W
     exact hproper (eq_univ_of_forall h)
   exact hcut g ⟨pi p,pi q,fun h => hq ((hmem q).mp (h ▸ (hmem p).mpr hp))⟩
 
+#print axioms square_cut_cases
 #print axioms square_subtour_iff
 
 end

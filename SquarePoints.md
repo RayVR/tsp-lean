@@ -414,7 +414,7 @@ This last deduction is a direct degree count on paper.
 ### Bounds by connectivity
 
 Let `n` count the heavy circles. Require `k` or more edges on each nontrivial quotient cut.
-Write `b = (5 − 2/n)/(4k)` and `p = (2 − 2/n)/k`.
+Write `b = (5 − 4/n)/(4k)` and `p = (2 − 2/n)/k`.
 The results allow arbitrary orders on the circles.
 
 | Light weights | Lower endpoint | Upper endpoint | Condition |
@@ -422,7 +422,7 @@ The results allow arbitrary orders on the circles.
 | [Independent](SquareConnectivity.lean) | `2(k−1)/k²` | `1/2` | `k ≥ 3` |
 | [Independent](SquareReserve.lean) | `b` | `3/8` | `k ≥ 4` |
 | [Independent](SquareTreeMix.lean) | `b` | `3/8 + p/4` | Regular quotient of degree `k ≥ 3` |
-| [Common](SquareConnectivity.lean) | `min(b, 3(n−1)/(2nk))` | `1/2` | `k ≥ 4` |
+| [Common](SquareConnectivity.lean) | `b` | `1/2` | `k ≥ 4` |
 
 The first row gives an exact decomposition into feasible half-weight square points.
 For example, `k = 4, 5, 6` give lower endpoints `3/8, 8/25, 5/18`.
@@ -430,9 +430,8 @@ The other rows give the metric bound. The two independent intervals in the first
 A single row must cover all weights. Overlap alone cannot justify a mix of the two intervals.
 
 The [full reduction](MetricBounds.md#a-common-light-weight-on-all-squares) needs the weight `1/k` on a regular quotient of degree `k = 4q`.
-The common interval contains this weight for `n ≤ 3`.
-For `n ≥ 4`, the lower endpoint is `b`.
-Its ratio to the required weight is `5/4 − 1/(2n)`.
+The common interval contains this weight for `n ≤ 4`.
+The ratio of its lower endpoint to the required weight is `5/4 − 1/n`.
 For example, at `k = 4` the lower endpoint tends to `5/16`. The reduction needs `1/4`.
 
 ### Selection by signed prices
@@ -517,39 +516,48 @@ This proves the claim.
 The [metric proof](SquareReserve.lean) applies to `0 ≤ aᵢ ≤ 3/8` if each nontrivial quotient cut satisfies
 
 ```text
-Σᵢ across the cut aᵢ ≥ (5 − 2/n)/4.
+Σᵢ across the cut aᵢ ≥ (5 − 4/n)/4.
 ```
 
 Individual weights can be zero. The quotient need not be regular.
-The tree argument alone requires a minimum sum of `(6 − 6/n)/4`.
+The proof uses two connections. Each can save `2/n` on each quotient cut.
 
-Set `d = 2 − 2/n` and `zᵢ = 4d aᵢ/(d + 3)`.
-On each cut the sum of `zᵢ` is `d` or more.
-The sum of `4aᵢ − zᵢ` is three or more.
-The [split theorem](SquareParityMix.lean) accepts all such allocations with `0 ≤ zᵢ ≤ 4aᵢ`.
+Set `d = 2/n`, `tᵢ = 4aᵢ/(5 − 2d)` and `zᵢ = (2 − d)tᵢ`.
+Thus `2zᵢ + tᵢ = 4aᵢ`.
+The sum of `z` on each nontrivial cut is `2 − d` or more.
+The sum of `t` is one or more.
 
-Write `x(a)` for the square table.
+**First tour.** Write `x(a)` for the square table.
 Set `yᵢ = zᵢ` for nonnegative switch prices and `yᵢ = 0` for negative prices.
 The [tree estimate](SquareLightTree.lean) gives a tour of cost at most `c·x(y)`.
-The second vector `uᵢ = (4aᵢ − yᵢ)/3` has entries in `[0,1/2]`.
-Its cut sums are one or more. Thus `x(u)` is feasible.
 
-Apply the [Christofides bound](https://www.dm.uni-bonn.de/tspbook/book.pdf#page=52) to `x(u)`.
-The [Lean proof](MetricThreeHalves.lean) gives the factor `3/2 − 1/N` for `N` cities.
-The [connection](SubtourConnection.lean) costs at most `1 − 1/N` times the objective.
-The [odd-cut bound](TreeJoins.md#parity-correction-on-odd-cuts) gives a join at half the objective or less.
-The [parity correction](MetricOddJoin.lean) gives a tour by shortcut.
-
-The cheaper tour costs at most the weighted mean with probabilities `1/3` and `2/3`.
-Affinity of the table gives
+**Second tour.** Split the remaining weight between a connection and a parity correction.
 
 ```text
-(1/3) c·x(y) + (2/3)(3/2) c·x(u) = (4/3) c·x(a).
+jᵢ = max(tᵢ, 4aᵢ − yᵢ − 1)
+sᵢ = (4aᵢ − yᵢ − jᵢ)/2
 ```
 
-For common weights, use the smaller applicable lower endpoint from the two tree arguments.
-The half-weight theorem gives the upper endpoint.
-The [endpoint comparison](SquareLinear.lean) suffices for each intermediate weight.
+The [split theorem](SquareParityMix.lean) gives `0 ≤ jᵢ,sᵢ ≤ 1/2`, `2sᵢ ≥ zᵢ` and `jᵢ ≥ tᵢ`.
+The table `x(j)` is thus subtour feasible.
+The table `x(s)` can have cuts of weight less than two.
+
+A cut that splits a circle has [weight two or more](SquareWeights.lean) in `x(s)`.
+A nontrivial cut of complete circles has weight `2 − d` or more.
+[Give one city per circle](SquareConnection.lean) a deficit of `d`.
+These deficits cover all shortfalls and sum to two.
+The [partition bound](SubtourConnection.lean) gives a connected graph of cost at most `c·x(s)`.
+The [odd-cut theorem](TreeJoins.md#parity-correction-on-odd-cuts) gives a parity correction of cost at most `c·x(j)/2`.
+
+The cheaper tour costs no more than the mean with probabilities `1/3` and `2/3`.
+The square table is affine, so
+
+```text
+(1/3) c·x(y) + (2/3) c·x(s) + (1/3) c·x(j) = (4/3) c·x(a).
+```
+
+For common weights the half-weight theorem gives the upper endpoint.
+The [endpoint comparison](SquareLinear.lean) gives the result for each intermediate weight.
 
 ### Cuts at the feasibility threshold
 
@@ -557,44 +565,42 @@ A [second criterion](SquareNarrow.lean) allows a minimum quotient cut sum of one
 Assume `0 ≤ aᵢ ≤ 3/8` and that all nontrivial cut sums are one or more.
 Call a cut narrow if its sum is less than `5/4`.
 
-Suppose a set of edges belongs to all narrow cuts.
-A total light weight of `3/8` or more on this set gives the four-thirds bound.
-For a single narrow cut, use its entire edge set.
+Choose two sets of edges `J` and `K`, each of total light weight `1/16` or more.
+Each narrow cut must contain all of `J` or all of `K`.
+The sets can overlap or coincide.
 There is no limit on the number of narrow cuts.
 
-As an example, use a ring of three or more vertices with two parallel edges on each link.
-Give one link total weight `3/8` and each other link total weight `5/8`.
-Split each total equally between two parallel edges.
-Each narrow cut crosses the first link and one other link, with sum one.
-The number of distinct cuts of this type grows with the length of the ring.
+For example, let two rings share a single vertex.
+Each ring has three or more vertices and one special link of weight `1/16`.
+Use three parallel edges of weight `5/16` each for each other link.
 
-**[Proof](SquareReserve.lean).** Put one unit of [capacity](CommonLightCut.lean) on the common set in proportion to its light weights.
-Write `uᵢ` for this capacity, with zero elsewhere.
-Each edge satisfies `3uᵢ ≤ 8aᵢ`. The sum of `4aᵢ + uᵢ` on each cut is five or more.
+A cut that splits the two rings has weight two or more.
+A narrow cut crosses one special link and one other link of the same ring.
+Its weight is one. No edge belongs to all these cuts.
+Use the two special links as `J` and `K`.
 
-Set `zᵢ = (8aᵢ − 3uᵢ)/5`.
-On each cut, the sum of `4aᵢ − zᵢ` is three or more.
-The sum of `zᵢ + uᵢ` is two or more.
+**Proof.** [Give each set one unit](CommonLightCut.lean) in proportion to its light weights.
+Use the larger of the two amounts on each edge as `uᵢ`.
+Then `Σᵢ uᵢ ≤ 2`, `uᵢ ≤ 16aᵢ` and `uᵢ ≤ 1`.
+Each nontrivial cut has total weight five or more with weights `4aᵢ + uᵢ`.
 
-For a partition into `r ≥ 2` classes, add the last inequalities and divide by two.
-The edges between classes have total capacity `z + u` of `r` or more.
-The sum of `u` is one. Thus `z` gives `r − 1` or more.
-This pays for the [connection](ThirdConnection.lean) in the switch argument.
-
-The more general bound permits a uniform discount `d ∈ [0,2]` on each class.
-It requires nonnegative `u` and
+The [general bound](SquareReserve.lean) allows a uniform discount `d ∈ [0,2]` and nonnegative weights `u`.
+It requires
 
 ```text
-nd + 2 Σᵢ uᵢ ≤ 2,     3uᵢ ≤ 4aᵢ(2 − d),
-Σᵢ across each nontrivial cut (4aᵢ + uᵢ) ≥ 5 − d.
+nd + Σᵢ uᵢ ≤ 2,
+uᵢ ≤ (4 − 2d)4aᵢ,     2(4aᵢ + uᵢ) ≤ 5 − 2d,
+Σᵢ across each nontrivial cut (4aᵢ + uᵢ) ≥ 5 − 2d.
 ```
 
-Use `zᵢ = 4aᵢ − 3(4aᵢ + uᵢ)/(5 − d)`.
-Set `u = 0` and `d = 2/n` for the uniform cut threshold above.
+Set `tᵢ = (4aᵢ + uᵢ)/(5 − 2d)` and `zᵢ = (4aᵢ − tᵢ)/2`.
+Then `zᵢ + uᵢ/2 = (2 − d)tᵢ`.
+Each connection can use the discount `d` and half the extra capacity `u`.
+Use `d = 0` for the two sets above. Use `u = 0` and `d = 2/n` for the uniform cut bound.
 
-At the common weight `1/k` on a regular quotient of degree `k`, all singleton cuts have sum one.
-For three or more vertices no edge belongs to all these cuts.
-The common-set condition does not cover this target.
+At weight `1/k` on a regular quotient of degree `k`, all singleton cuts have sum one.
+Each set of positive weight can belong to at most two singleton cuts.
+For `n > 4`, the two sets cannot cover them all.
 
 ### Exact tree marginal
 
@@ -607,8 +613,8 @@ The switched squares connect the quotient. The minimum possible count is `n − 
 
 Subtract the shift. The same bound holds for the initial prices. Separation gives membership.
 
-Use `yᵢ = p` for all squares in the parity proof.
-The interval `b ≤ aᵢ ≤ 3/8 + p/4` gives `1/k ≤ uᵢ ≤ 1/2`.
+Use `yᵢ = zᵢ = p` and `tᵢ = 1/k` for all squares in the parity proof.
+The interval `b ≤ aᵢ ≤ 3/8 + p/4` gives `p + 1/k ≤ 4aᵢ − yᵢ ≤ 3/2`.
 Thus the [metric bound](SquareTreeMix.lean) applies to this larger interval.
 The tour hull conclusion applies only to `x(p)` in this argument.
 

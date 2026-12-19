@@ -23,6 +23,7 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import SquareConnection
 import CopyScale
 import CopyCut
 import CopyMatching

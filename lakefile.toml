@@ -585,5 +585,6 @@ roots = [
   "SmallCore", "CoreLeaves",
   "CommonLightCut", "SquareNarrow",
   "CopyScale", "CopyCut", "CopyMatching", "TerminalJoin",
+  "SquareConnection",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

@@ -395,11 +395,13 @@ The [unequal square theorem](SquarePoints.md#unequal-squares) gives four thirds 
 The [bounds by connectivity](SquarePoints.md#bounds-by-connectivity) reach smaller weights.
 The [two-edge connectivity criterion](SquarePoints.md#two-edge-connectivity-and-half-square-choices) permits a full interchange of opposite pairs in a square.
 It characterizes the convex hull of feasible choices with light weights zero, one half or one inside the initial weight box.
+
 Write `n` for the number of circles and `k = 4q` for the degree of the quotient.
-For `n ≥ 4`, the [common interval](SquareConnectivity.lean) starts at `(5 − 2/n)/(4k)`.
+The [common interval](SquareConnectivity.lean) starts at `(5 − 4/n)/(4k)`. It contains `1/k` for `n ≤ 4`.
 The reduction needs `1/k`. The ratio of the lower endpoint to this target tends to `5/4`.
 [Parity correction](SquarePoints.md#switches-and-parity-correction) gives the interval.
-A [shared set of edges](SquarePoints.md#cuts-at-the-feasibility-threshold) permits a minimum cut sum of one for nonuniform weights.
+
+A [condition on two sets of edges](SquarePoints.md#cuts-at-the-feasibility-threshold) permits a minimum cut sum of one for nonuniform weights.
 The [tree marginal](SquareTreeHull.lean) at `(2 − 2/n)/k` gives exact membership in the tour hull.
 
 **Theorem.** Let `ρ` be a real factor and `b` a natural number.
