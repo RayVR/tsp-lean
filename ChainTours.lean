@@ -37,7 +37,7 @@ theorem chain_realization
   letI : Nontrivial X := Fintype.one_lt_card_iff_nontrivial.mp (by omega)
   obtain ⟨hne, hshape, hsep, hdg, hi, hij, hpair⟩ := chainPerm_properties hn R hR htri
   have ha := chainPerm_end hn R
-  have h4a := square_chain_cut n hn R hR htri h4 (chainEnd hn) (fun _ => rfl) _
+  have h4a := square_chain_cut n hn R hR h4 (chainEnd hn) (fun _ => rfl) _
     ha (chainPerm_step hn R)
   have hc := squareCaps_connected _ hne h4a hshape t
   refine ⟨chain_projection r L hd hcover hL R _ t _ (chainCity_surjective hn) (fun _ => rfl)
@@ -69,7 +69,7 @@ theorem square_chain_point
   letI : Nontrivial X := Fintype.one_lt_card_iff_nontrivial.mp (by omega)
   letI : Nonempty ((B × Fin n) × Bool) := ⟨(hcover r).choose⟩
   obtain ⟨hne, hshape, _⟩ := chainPerm_properties hn R hR htri
-  have h4a := square_chain_cut n hn R hR htri h4 (chainEnd hn) (fun _ => rfl) _
+  have h4a := square_chain_cut n hn R hR h4 (chainEnd hn) (fun _ => rfl) _
     (chainPerm_end hn R) (chainPerm_step hn R)
   obtain ⟨x, hx, he⟩ := exists_factor_point r L hnodup hd hcover hL _
     (squareCaps_ne _ t hne) (squareCaps_four _ hne h4a hshape t)

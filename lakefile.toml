@@ -433,5 +433,10 @@ roots = [
   "CoreExact", "CoreCosts", "BipartitePetersen", "PortOrientation",
   "UnorderedSplit", "HamiltonianComplement",
   "PetersenFour", "CoreResidues",
+  "SquareChainLinks", "ChainChoice", "SquareChainRows", "ChainFlip",
+  "SquareChainAverage", "RotationCuts", "RotationMixture", "SquareChainConnected",
+  "SquareChainMixture", "ChainCycleCuts",
+  "RationalSplitCover", "TypedJoinPacking",
+  "SquareChainBound", "PortDeletion",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

@@ -86,7 +86,7 @@ variable {B : Type} [Fintype B] [DecidableEq B]
 /-- Subdivision of each rail preserves the four-edge cut bound. -/
 theorem square_chain_cut (n : ℕ) (hn : 2 ≤ n)
     (R : Equiv.Perm (B × Bool))
-    (hR : ∀ p, p.1 ≠ (R p).1) (htri : ∀ p, R (R (R p)) = p)
+    (hR : ∀ p, p.1 ≠ (R p).1)
     (h4 : ∀ g : B → Bool, PathSubtour.Nonconstant g →
       4 ≤ (univ.filter fun p : B × Bool => g p.1 ≠ g (R p).1).card)
     (i : B × Bool → (B × Fin n) × Bool)
@@ -254,35 +254,10 @@ theorem square_chain_cut (n : ℕ) (hn : 2 ≤ n)
       change 2 ≤ D.card at htwo
       omega
     obtain ⟨p, hp⟩ := hEne
-    have hpchange := (mem_filter.mp hp).2
     have hE2 : 2 ≤ E.card := by
-      by_cases hnext : G (R p) ≠ G (R (R p))
-      · have hRp : R p ∈ E := by simp [E, hnext]
-        have hne : p ≠ R p := fun h => hR p (congrArg Prod.fst h)
-        rw [← card_pair hne]
-        apply card_le_card
-        intro x hx
-        simp only [mem_insert, mem_singleton] at hx
-        rcases hx with rfl | rfl
-        · exact hp
-        · exact hRp
-      · have heq : G (R p) = G (R (R p)) := Classical.not_not.mp hnext
-        have hlast : G (R (R p)) ≠ G (R (R (R p))) := by
-          rw [htri p]
-          exact fun h => hpchange (h.symm.trans heq.symm)
-        have hR2p : R (R p) ∈ E := by simp [E, hlast]
-        have hne : p ≠ R (R p) := by
-          intro h
-          have hr := congrArg R h
-          rw [htri p] at hr
-          exact hR p (congrArg Prod.fst hr.symm)
-        rw [← card_pair hne]
-        apply card_le_card
-        intro x hx
-        simp only [mem_insert, mem_singleton] at hx
-        rcases hx with rfl | rfl
-        · exact hp
-        · exact hR2p
+      have h := RailMixture.transition_two R G ⟨p, (mem_filter.mp hp).2⟩
+      have h' : (2 : ℝ) ≤ E.card := by simpa [E, Finset.card_filter] using h
+      exact_mod_cast h'
     omega
 
 #print axioms square_chain_cut

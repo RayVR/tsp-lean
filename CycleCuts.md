@@ -144,6 +144,10 @@ Even parallel chains have distinct internal blocks.
 The quotient is simple. Thus the test rejects.
 The chain lengths can differ.
 
+For equal lengths of two or more, the [formal proof](ChainCycleCuts.lean) merges all internal digons of each chain into one block.
+For equal lengths of three or more, the [same points](SquareChainBound.lean) are extreme and have a tour mixture at four thirds.
+The latter theorem needs four or more changes in each nonconstant edge coloring of the base rotation.
+
 ### A mixed example
 
 In the [graph with triangles and squares](GraphSquares.lean), use the notation `aᵢ,bᵢ` of the [construction](MetricBounds.md#one-square-for-each-edge-of-a-connected-graph).

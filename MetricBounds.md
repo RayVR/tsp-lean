@@ -954,6 +954,12 @@ For two lists of the same positive size `N`, replace probabilities by counts and
 A set of left states with a missing neighbor on the right must have a common partition.
 The missing neighbors must have that partition. The count test gives Hall's inequality.
 
+A [test with boundary types](TypedJoinPacking.lean) also preserves a specified label on each state.
+Use the same two or four cut contacts in both lists.
+For each label, the lists must have the same number of states with this label.
+Apply the count test to these states alone, with their number in place of `N`.
+These conditions are necessary and sufficient for a connected pairing that preserves all labels.
+
 The shortcuts give Hamiltonian tours independent of the metric.
 Their mean cost is at most the sum of the two internal mean costs and the cost of the cut edges.
 
@@ -1720,7 +1726,7 @@ One walk uses all cross edges and two copies of one row edge.
 The other two walks omit that row edge. They use complementary choices of cross edges and double rails.
 
 The theorem has no upper limit on the chain lengths.
-It gives no bound for a graph with a vertex of degree four or more.
+A [different construction](#square-chains-with-no-degree-bound) treats higher degrees with a common chain length of three or more.
 
 #### One tour for each perfect matching
 
@@ -1793,6 +1799,70 @@ For `k ≥ 1` and `n ≥ 122k + 3`, a list of `3k` equal weights works if and on
 With one unit edge on each path there are `60n` cities.
 The same distribution must meet the bound for all metrics.
 The lower bound permits a different metric for each proposed distribution.
+
+### Square chains with no degree bound
+
+Let a finite nonempty base graph have a cyclic order of the edge ends at each vertex.
+Write `B` for its edges. Each edge has two marks, one for each end.
+The permutation `R` sends a mark to the next mark at its vertex.
+
+- Consecutive marks must have different edge labels.
+- Color the edges with two colors. Use each color one or more times.
+  Each such assignment must give four or more changes of color in the cyclic orders.
+
+Replace each edge by a chain of `n ≥ 3` squares.
+Use the same `n` for all edges. Use the [row and cross pairs](#independent-choices-of-the-cross-pair) at each square.
+Select the port orders independently. The disjoint paths of unit edges must include all cities.
+Each path can have a different positive length.
+
+The [square-chain theorem](SquareChainBound.lean) gives a half-integral extreme subtour point and **`6k` equally weighted Hamiltonian tours**.
+Their mean cost is at most `4(c·x)/3` for all symmetric metrics `c`.
+One positive integer `k` works for the base rotation.
+This same `k` works for all values of `n`, all port orders and all path lengths.
+
+For example, use two vertices with `d ≥ 3` parallel edges in arbitrary cyclic orders.
+Each order has two or more color changes.
+If all base degrees are three or more, the [quotient](ChainCycleCuts.lean) is simple.
+The [cycle-cut test](CycleCuts.md) then fails.
+There is no upper limit on the degrees.
+The theorem does not apply to all square points.
+
+#### A perfect matching on the marks
+
+The [auxiliary cubic graph](RotationMixture.lean) has one vertex for each mark.
+Connect the two marks of each base edge. Add the edges of each cyclic order.
+A cyclic order of length two gives two parallel edges.
+
+Assume that at most one vertex has incident edges of different colors.
+Then the colors on the base edges change at most two times.
+Thus the base edges all have the same color.
+Each cyclic edge has an end where all three edges have the same color.
+Thus all edges have the same color. This gives the cut condition for the cubic matching theorem.
+
+The [integer cover](RationalSplitCover.lean) has `3k` perfect matchings.
+Each edge occurs `k` times.
+The proof uses the minimum cost matching inequality and [finite separation](IntegralLoads.lean).
+Different base graphs can use different values of `k`.
+
+#### Two tours for each matching
+
+A chain is matched if its two terminal marks are paired in the matching.
+Use the [two choices](ChainChoice.lean) with equal weights.
+
+- A matched chain uses all cross edges. Double one row edge at the first or second internal vertex.
+  This row connects the two paths there. The pairs of cross edges [connect the other rows](SquareChainLinks.lean) along the chain.
+- An unmatched chain uses one cross edge at each square.
+  The [terminal rows](SquareChainRows.lean) and one row at each internal vertex give the necessary connections.
+  Exchange the cross edges at the second square between the two choices.
+  This [reverses the selection](ChainFlip.lean) of a specified row at each of the first two internal vertices.
+
+At each specified row, the sum of the two counts is two on a matched chain and one on an unmatched chain.
+The overall mean is `(1/3)·1 + (2/3)·(1/2) = 2/3`.
+The [complete calculation](SquareChainAverage.lean) gives mean use at most two thirds on each square edge and four thirds on each unit edge.
+
+The [cut proof](RotationCuts.lean) uses the fact that each square has an end at an internal vertex of degree two.
+The [walk proof](SquareChainConnected.lean) gives connectivity before shortcuts.
+The [tour proof](SquareChainMixture.lean) applies to each matching cover of the auxiliary graph.
 
 ### Three tours for a bipartite system of squares
 

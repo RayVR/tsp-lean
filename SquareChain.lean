@@ -188,6 +188,50 @@ theorem chainCity_surjective {n : ℕ} (hn : 2 ≤ n) :
     change t.val - 1 + 1 = t.val
     omega
 
+theorem chainMark_cases {n : ℕ} (hn : 2 ≤ n) (p : (B × Fin n) × Bool) :
+    (∃ z, p = chainEnd hn z) ∨
+    ∃ b s, ∃ hs : s + 1 < n,
+      p = ((b, ⟨s, by omega⟩), true) ∨ p = ((b, ⟨s + 1, hs⟩), false) := by
+  obtain ⟨q, rfl⟩ := (chainSlots hn).surjective p
+  rcases q with z | ⟨⟨b, s⟩, bit⟩
+  · exact .inl ⟨z, rfl⟩
+  right
+  refine ⟨b, s.val, by omega, ?_⟩
+  cases bit
+  · exact .inl rfl
+  · exact .inr rfl
+
+theorem chainPerm_separated {n : ℕ} (hn : 2 ≤ n)
+    (R : Equiv.Perm (B × Bool)) (hR : ∀ p, p.1 ≠ (R p).1) :
+    let a := chainPerm hn R
+    (∀ p, p.1 ≠ (a p).1) ∧
+    (∀ p, a (a p) = p ∨ a (a (twin p)) = twin p) := by
+  let a := chainPerm hn R
+  constructor
+  · intro p
+    obtain ⟨q, rfl⟩ := (chainSlots hn).surjective p
+    rcases q with q | ⟨⟨b, s⟩, bit⟩
+    · intro h
+      have h' : (chainEnd hn q).1 = (chainEnd hn (R q)).1 := by simpa [a] using h
+      exact hR q (congrArg (fun z : B × Fin n ↦ z.1) h')
+    · cases bit <;> simp [a, chainPerm, Equiv.permCongr_apply]
+  · intro p
+    obtain ⟨q, rfl⟩ := (chainSlots hn).surjective p
+    rcases q with ⟨b, bit⟩ | ⟨⟨b, s⟩, bit⟩
+    · right
+      cases bit
+      · have hs := chainPerm_step hn R b 0 (by omega)
+        simpa [a, twin, chainEnd] using (congrArg a hs.1).trans hs.2
+      · have hs := chainPerm_step hn R b (n - 2) (by omega)
+        have he : twin (chainEnd hn (b, true)) =
+            ((b, ⟨n - 2 + 1, by omega⟩), false) := by
+          simp [twin, chainEnd]
+          omega
+        rw [chainSlots_inl, he]
+        exact (congrArg a hs.2).trans hs.1
+    · left
+      cases bit <;> simp [a, chainPerm, Equiv.permCongr_apply]
+
 theorem chainPerm_properties {n : ℕ} (hn : 2 ≤ n)
     (R : Equiv.Perm (B × Bool)) (hR : ∀ p, p.1 ≠ (R p).1)
     (htri : ∀ p, R (R (R p)) = p) :
@@ -209,34 +253,13 @@ theorem chainPerm_properties {n : ℕ} (hn : 2 ≤ n)
       let p := chainSlots hn (Sum.inr ((b, s), bit))
       a (a p) = p := by
     cases bit <;> simp [a, chainPerm, Equiv.permCongr_apply]
-  refine ⟨?_, ?_, ?_, ?_, hi, ?_, ?_⟩
-  · intro p
-    obtain ⟨q, rfl⟩ := (chainSlots hn).surjective p
-    rcases q with q | ⟨⟨b, s⟩, bit⟩
-    · intro h
-      have h' : (chainEnd hn q).1 = (chainEnd hn (R q)).1 := by simpa [a] using h
-      exact hR q (congrArg (fun z : B × Fin n ↦ z.1) h')
-    · cases bit <;> simp [a, chainPerm, Equiv.permCongr_apply]
+  obtain ⟨hne, hs⟩ := chainPerm_separated hn R hR
+  refine ⟨hne, ?_, hs, ?_, hi, ?_, ?_⟩
   · intro p
     obtain ⟨q, rfl⟩ := (chainSlots hn).surjective p
     rcases q with q | ⟨⟨b, s⟩, bit⟩
     · right
       simp only [a, chainSlots_inl, chainPerm_end, htri]
-    · exact .inl (hd b s bit)
-  · intro p
-    obtain ⟨q, rfl⟩ := (chainSlots hn).surjective p
-    rcases q with ⟨b, bit⟩ | ⟨⟨b, s⟩, bit⟩
-    · right
-      cases bit
-      · have hs := chainPerm_step hn R b 0 (by omega)
-        simpa [a, twin, chainEnd] using (congrArg a hs.1).trans hs.2
-      · have hs := chainPerm_step hn R b (n - 2) (by omega)
-        have he : twin (chainEnd hn (b, true)) =
-            ((b, ⟨n - 2 + 1, by omega⟩), false) := by
-          simp [twin, chainEnd]
-          omega
-        rw [chainSlots_inl, he]
-        exact (congrArg a hs.2).trans hs.1
     · exact .inl (hd b s bit)
   · intro p hp
     obtain ⟨q, rfl⟩ := (chainSlots hn).surjective p
