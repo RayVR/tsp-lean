@@ -1,8 +1,35 @@
-# Extreme square points of the subtour relaxation
+# The four-thirds bound for square points
 
-Use three or more cities. Let `x` satisfy the degree equations and all subtour inequalities.
-The fractional edges occur in vertex-disjoint squares. Each edge of a square has weight one half.
-The other edges have weight zero or one. The list of squares can be empty.
+**Theorem.** Let `x` be a feasible point of the symmetric subtour relaxation on three or more cities.
+Suppose the fractional edges are vertex-disjoint four-cycles with weight one half on each edge.
+The list of squares can be empty. The other edges have weight zero or one.
+
+For each symmetric metric `c`, there is a Hamiltonian tour of cost at most `(4/3)c·x`.
+The [Lean proof](SquareFourThirds.lean) permits zero distances and puts no restriction on the lengths of the unit paths.
+The point `x` need not be extreme or optimal.
+
+| Lean theorem in `SquareAxes` | Conclusion |
+| --- | --- |
+| `Point.exact_walks` | For some positive integer `k`, the multigraph `4k·x` splits into `3k` connected even spanning multigraphs. |
+| `Point.tours` | One list of Hamiltonian tours has mean cost at most `(4/3)c·x` for all symmetric metrics at the same time. |
+| `Point.four_thirds` | For each metric, one tour has the stated cost bound. |
+
+The exact edge counts apply to the walks before metric shortcuts.
+The proof gives no polynomial bound on the list size.
+
+[Boyd and Sebő, Theorem 8](https://arxiv.org/pdf/1705.02385#page=11) give the upper bound `10/7` for this class.
+Their [donut family and Corollary 4](https://arxiv.org/pdf/1705.02385#page=12) give the lower bound `4/3` in the limit.
+Thus the upper bound here matches the published lower bound.
+The Lean result here covers the upper bound.
+
+[Jin, Klein and Williamson](https://arxiv.org/pdf/2211.04639#page=6) give four thirds for half-integral cycle-cut instances.
+The [comparison of the hypotheses](CycleCuts.md) includes square points that fail the cycle-cut condition.
+The proof here uses no cycle-cut hypothesis.
+
+The restriction to one half is essential to the proof.
+The theorem leaves open unequal alternating weights on the four-cycles, other fractional cycles, and the general four-thirds conjecture.
+
+## Reduction to extreme points
 
 **Theorem.** A point of this type is extreme if and only if each square has two distinct partners.
 
@@ -88,7 +115,7 @@ Each choice with this property gives the two required partners for each square.
 
 A series class need not be a path of consecutive squares.
 The [square-chain construction](MetricBounds.md#square-chains-with-no-degree-bound) assumes actual chains.
-The extremality test alone gives no tour bound.
+The next argument uses only the series classes, without any chain condition.
 
 ## From matchings to connected walks
 
@@ -108,6 +135,41 @@ An unmatched square thus has one doubled end on each row.
 Each city bit must be one in one third of the states.
 The row equation gives the same frequency for each square bit.
 No independence assumption is necessary.
+
+### Existence of the initial law
+
+The [auxiliary graph](SquareAuxiliary.lean) has one vertex for each square row.
+An edge connects the two rows of each square.
+Each unit edge at a square corner uses the vertex of its row.
+
+Each city off the squares has two unit edges.
+Replace that city by two vertices with two parallel edges between them.
+Assign one incident unit edge to each vertex. This gives degree three at each vertex.
+The [formal graph](SquareAuxGraph.lean) uses two copies of each edge and has degree six.
+
+For an odd shore, the degree sum is two modulo four.
+Each internal edge has a second copy. Thus the [boundary size](SquareAuxParity.lean) is two modulo four.
+A boundary smaller than six must have size two.
+A split of the two vertices of a city off the squares costs four.
+
+The vertices occur in pairs. An odd shore must split at least one pair.
+Thus a boundary of size two separates one square and crosses no unit edge.
+This gives a [cut of size one](SquareAuxCut.lean) in the row graph, a contradiction.
+
+Give each copy matching weight one sixth.
+The [odd-cut inequalities](SquareThirds.lean) hold, with the matching degree scaled to two in Lean.
+The [perfect matching theorem](MatchingDecomposition.lean) gives a mixture on vertex pairs.
+A [finite list of matchings on edge labels](MatchingLabels.lean) gives each individual copy frequency one sixth.
+The proof permits parallel edges between the same vertices.
+
+For each matching, set `M` at a square if the matching uses a copy of the edge between its rows.
+Set `D` at a city if a copy of an incident unit edge belongs to the matching.
+The two vertices of a city off the squares use an internal edge together or each uses its incident unit edge.
+Thus the [city bits agree](SquarePaths.lean) on unit edges.
+
+The [matching condition at a row](SquareLabelLaw.lean) gives the required sum of three bits.
+Each unit edge has two copies. Thus its selection frequency is one third.
+This proves [existence of the law](SquareInitial.lean) for each choice of rows.
 
 ### Row selection
 
@@ -187,3 +249,14 @@ The repair prevents a change in each matched class. Thus each square has constan
 
 The initial support is connected. Thus the cut is trivial.
 This proves [connectivity of each walk](SquareConnected.lean).
+
+## From walks to tours
+
+The decomposition into extreme points has equal weights.
+The [replication argument](WalkBarycenter.lean) puts their lists of walks on the same scale.
+Concatenation gives a list for the initial point with the required upper bounds on edge counts.
+
+The [exact walk theorem](SquareFourThirds.lean) also gives a list with equality on each edge.
+This uses the integer values of `4k·x` and the [exact count equivalence](WalkExact.lean).
+Euler circuits and [metric shortcuts](WalkBudgetTours.lean) give a common list of Hamiltonian tours.
+For each metric, a cheapest member costs at most the mean.

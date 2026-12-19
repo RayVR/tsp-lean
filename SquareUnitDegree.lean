@@ -31,7 +31,7 @@ private theorem next_ne_previous (p : Bool × Bool) : next p ≠ previous p := b
   cases a <;> cases b <;> decide
 
 omit [Fintype I] [DecidableEq I] in
-private theorem unit_value (h : Point v x) (hn : 3 ≤ Fintype.card V)
+theorem Point.unit_value (h : Point v x) (hn : 3 ≤ Fintype.card V)
     {u w : V} (hw : 1 ≤ x u w) : x u w = 1 := by
   have huw : u ≠ w := by
     intro he
@@ -49,7 +49,7 @@ private theorem square_row (h : Point v x) (hn : 3 ≤ Fintype.card V)
       (if w = v (i, previous p) then 1 / 2 else 0) := by
   classical
   by_cases hu : 1 ≤ x (v (i, p)) w
-  · rw [unit_value h hn hu]
+  · rw [h.unit_value hn hu]
     have hn₁ : w ≠ v (i, next p) := by
       intro he
       subst w
@@ -112,7 +112,7 @@ private theorem outside_row (h : Point v x) (hn : 3 ≤ Fintype.card V)
     x u w = if 1 ≤ x u w then 1 else 0 := by
   classical
   by_cases hw : 1 ≤ x u w
-  · rw [unit_value h hn hw]
+  · rw [h.unit_value hn hw]
     simp
   rw [if_neg hw]
   have hnot : ¬ 0 < x u w := by

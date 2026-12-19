@@ -7,6 +7,7 @@ For example, change the direction of one of two equal cyclic orders. This change
 give the cycle-cut condition and a four-thirds bound for half-integral points in that class.
 [Boyd and Sebő, Theorem 8](https://arxiv.org/pdf/1705.02385#page=11) give a bound of `10/7` for all square points.
 A square point can have paths of unit edges between squares.
+The [four-thirds proof for all square points](SquarePoints.md) permits these paths and needs no cycle-cut assumption.
 
 The results below compare the hypotheses. They make no claim of priority.
 

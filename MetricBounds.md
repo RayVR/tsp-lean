@@ -1908,6 +1908,15 @@ Two steps of `P` must keep each mark in the same orbit of `R`.
 The orders together must connect all marks.
 Each cycle of `R` needs two or more marks. Each cycle of `P` needs three or more.
 
+### Four thirds for all square points
+
+Let the fractional edges be vertex-disjoint four-cycles, with weight one half on each edge.
+Unit paths can have any length.
+The [four-thirds theorem](SquareFourThirds.lean) gives one finite list of tours for all symmetric metrics.
+For each metric `c`, their mean cost is at most `(4/3)c·x`.
+Before shortcuts, the [construction](SquarePoints.md) gives an exact decomposition of `4k·x` into `3k` connected even spanning multigraphs for some positive integer `k`.
+The [donut family of Boyd and Sebő](https://arxiv.org/pdf/1705.02385#page=12) gives the same limit from below.
+
 ### An exact test for extreme square points
 
 A [square point](SquarePoints.md) is extreme exactly when each square has two distinct partners on tight cuts.
@@ -2132,7 +2141,7 @@ Each order has two or more color changes.
 If all base degrees are three or more, the [quotient](ChainCycleCuts.lean) is simple.
 The [cycle-cut test](CycleCuts.md) then fails.
 There is no upper limit on the degrees.
-The theorem does not apply to all square points.
+The uniform choice of `k` here uses the chain structure. The general square theorem allows `k` to depend on the point.
 
 #### A perfect matching on the marks
 

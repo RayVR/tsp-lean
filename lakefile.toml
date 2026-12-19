@@ -461,5 +461,8 @@ roots = [
   "SquareTuning", "SquareCounts", "SquareMinimal", "SquareRowClass",
   "SquareAverages", "SquareEntries", "SquareEdgeBound", "SquareConnected",
   "SquareWalkLaw",
+  "MatchingLabels", "WalkBarycenter", "SquareAuxiliary", "SquareAuxGraph",
+  "SquareAuxParity", "SquareAuxCut", "SquareThirds",
+  "SquareLabelLaw", "SquarePaths", "SquareInitial", "SquareFourThirds",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

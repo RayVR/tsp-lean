@@ -54,7 +54,7 @@ private theorem pair_indicator (u v a b : V) (h : a ≠ b) :
   simp [Sym2.eq_iff, h₁]
 
 omit [Fintype V] in
-private theorem assign_pairs {J : Type} [Fintype J]
+theorem assign_pairs {J : Type} [Fintype J]
     (g : E → V × V) (hg : ∀ e, (g e).1 ≠ (g e).2)
     (c : E → ℕ) (d : J → V → V → ℕ) (hs : ∀ j u v, d j u v = d j v u)
     (hb : ∀ u v, (∑ j, d j u v) ≤ ∑ e, c e * edgeUse u v (g e).1 (g e).2) :

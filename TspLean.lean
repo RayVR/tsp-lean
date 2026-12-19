@@ -23,6 +23,17 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import SquareLabelLaw
+import SquarePaths
+import SquareInitial
+import SquareFourThirds
+import MatchingLabels
+import WalkBarycenter
+import SquareAuxiliary
+import SquareAuxGraph
+import SquareAuxParity
+import SquareAuxCut
+import SquareThirds
 import SquareUnitDegree
 import SquareInterfaces
 import SquareLaminar

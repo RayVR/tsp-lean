@@ -19,7 +19,7 @@ def graphPoint {V E : Type} [Fintype E] [DecidableEq V]
     (k : ℕ) (g : E → V × V) (i j : V) : ℝ :=
   (2 / (k : ℝ)) * ∑ e, edgeInd (g e).1 (g e).2 i j
 
-private theorem graphPoint_symm {V E : Type} [Fintype E] [DecidableEq V]
+theorem graphPoint_symm {V E : Type} [Fintype E] [DecidableEq V]
     (k : ℕ) (g : E → V × V) (i j : V) :
     graphPoint k g i j = graphPoint k g j i := by
   unfold graphPoint
@@ -28,7 +28,7 @@ private theorem graphPoint_symm {V E : Type} [Fintype E] [DecidableEq V]
   intro e _
   exact edgeInd_symm _ _ _ _
 
-private theorem graphPoint_diag {V E : Type} [Fintype E] [DecidableEq V]
+theorem graphPoint_diag {V E : Type} [Fintype E] [DecidableEq V]
     (k : ℕ) (g : E → V × V) (hloop : ∀ e, (g e).1 ≠ (g e).2) (i : V) :
     graphPoint k g i i = 0 := by
   unfold graphPoint
@@ -37,7 +37,7 @@ private theorem graphPoint_diag {V E : Type} [Fintype E] [DecidableEq V]
   · intro e _
     exact edgeInd_diag_zero (hloop e) i
 
-private theorem graphPoint_nonneg {V E : Type} [Fintype E] [DecidableEq V]
+theorem graphPoint_nonneg {V E : Type} [Fintype E] [DecidableEq V]
     (k : ℕ) (g : E → V × V) (i j : V) :
     0 ≤ graphPoint k g i j := by
   unfold graphPoint
