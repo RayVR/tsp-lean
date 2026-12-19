@@ -1245,6 +1245,40 @@ The remaining chain supplies the two designated ends.
 Thus [four thirds holds](FiveChainLabels.lean) for arbitrary real subtour weights in this case.
 For half-integral weights, a single tight pair suffices because it forces a second disjoint pair.
 
+### Four thirds for five half-integral chains
+
+[The five-chain theorem](FiveChainHalf.lean) applies to five nonempty ordered blocks of arbitrary sizes.
+Every suffix in each block must have cut weight two in a half-integral subtour point `x`.
+For every symmetric metric, a tour costs at most `(4/3)c·x`.
+The theorem allows singleton blocks. It does not require an extreme point.
+
+#### What a failure would require for real weights
+
+A strict failure gives an extreme point `y` on the support of `x` with a tight pair.
+The proof above rules out two disjoint tight pairs.
+[Two pairs with one block in common](FiveUnique.lean) would give a tight union of three blocks by submodularity.
+Its complement would then be a disjoint tight pair.
+Thus only the pair and its complement can be tight among unions with at least two blocks on each side.
+
+Suppose all positive edges between the two blocks meet a single city `a`.
+Their weights sum to one.
+At `a`, [split off these edges](StarRounding.lean) in place of the edges to higher cities in its own block.
+If the latter group exists, its weight is also one.
+The two groups then account for the full degree at `a`.
+The half-integral matrix from the permutation construction preserves both sums because it preserves every zero entry.
+It therefore preserves the tight pair as well as the suffix equations.
+
+[Uniqueness on the support](UnionRigid.lean) applies because these equations also preserve all tight unions.
+Thus `y` itself is half-integral, which forces a second disjoint tight pair.
+Consequently a failure requires at least two distinct endpoints on **each** side of the unique tight pair.
+
+#### Why half-integrality suffices
+
+If `x` has a tight pair, the three-block proof applies.
+Otherwise each pair of blocks has total weight one half by the [five-block count](StrictBundles.lean).
+Half-integrality leaves exactly one positive edge between each pair.
+No extreme point on that support can meet the endpoint requirement.
+
 ### A reduction by disjoint pairs
 
 Partition the cities into `n ≥ 2` pairs. Call the edge in pair `i` its rung.

@@ -2,13 +2,13 @@ import UnionCuts
 import ExtremeDirection
 
 /-!
-# Rigidity from strict block union cuts
+# Rigidity from tight cuts on block unions
 
 Finite linear blocks divide the vertex set `Σ i : I, W i`.
 An extreme point is subtour feasible and has tight suffix cuts on each block.
-The cut weight exceeds `2` for each block union with two or more blocks on each side.
 A symmetric matrix has a zero diagonal and row sum `2` at each vertex.
 This matrix is zero where the extreme point is zero, and it has the same tight suffix cuts.
+It preserves the tight unions with two or more blocks on each side.
 Then this matrix is equal to the extreme point.
 -/
 
@@ -38,16 +38,18 @@ private lemma cutWeight_sub {V : Type*} [Fintype V] [DecidableEq V]
   unfold FractionalCuts.cutWeight FractionalCuts.crossWeight
   simp_rw [Pi.sub_apply, Finset.sum_sub_distrib]
 
-/-- Show that `y = x` when `x` is extreme with tight suffix cuts and strict block union cuts.
-The matrix `y` is symmetric with zero diagonal, row sum `2`, the same zeros, and the same suffix cuts. -/
-theorem strict_union_rigid
+/-- Show that `y = x` when `x` is extreme with tight suffix cuts.
+The matrix `y` is symmetric with zero diagonal and row sum `2`.
+It preserves the zero entries, tight suffixes and tight block unions of `x`. -/
+theorem tight_union_rigid
     {x y : (Σ i, W i) → (Σ i, W i) → ℝ}
     (hx : x ∈ Set.extremePoints ℝ
       {x : (Σ i, W i) → (Σ i, W i) → ℝ | FractionalCuts.SubtourFeasible x})
     (ht : ∀ i (w : W i), FractionalCuts.cutWeight x
       ((Finset.univ.filter fun t : W i => w ≤ t).image (Sigma.mk i : W i → Σ k, W k)) = 2)
-    (hstrict : ∀ S : Finset I, 2 ≤ S.card → 2 ≤ Sᶜ.card →
-      2 < FractionalCuts.cutWeight x (armUnion W S))
+    (htight : ∀ S : Finset I, 2 ≤ S.card → 2 ≤ Sᶜ.card →
+      FractionalCuts.cutWeight x (armUnion W S) = 2 →
+      FractionalCuts.cutWeight y (armUnion W S) = 2)
     (hysym : ∀ u v, y u v = y v u)
     (hydiag : ∀ v, y v v = 0)
     (hyrow : ∀ v, ∑ w, y v w = 2)
@@ -75,10 +77,26 @@ theorem strict_union_rigid
     rw [Filter.eventually_all]
     intro S
     by_cases hS : 2 ≤ S.card ∧ 2 ≤ Sᶜ.card
-    · exact (eventually_add_mul_ge (b := FractionalCuts.cutWeight d (armUnion W S))
-        (hstrict S hS.1 hS.2)).mono fun ε hε _ _ => by
-          rw [hlinear]
-          exact hε
+    · obtain ⟨i, hi⟩ := Finset.card_pos.mp (by omega : 0 < S.card)
+      obtain ⟨j, hj⟩ := Finset.card_pos.mp (by omega : 0 < Sᶜ.card)
+      have hne : (armUnion W S).Nonempty :=
+        ⟨⟨i, ⊤⟩, mem_filter.mpr ⟨mem_univ _, hi⟩⟩
+      have hproper : armUnion W S ≠ univ := by
+        intro he
+        have hm : (⟨j, ⊤⟩ : Σ k, W k) ∈ armUnion W S := he.symm ▸ mem_univ _
+        exact mem_compl.mp hj (mem_filter.mp hm).2
+      rcases eq_or_lt_of_le (hxfeas.subtour (armUnion W S) hne hproper) with h2 | hgt
+      · have hy2 : FractionalCuts.cutWeight y (armUnion W S) = 2 :=
+          htight S hS.1 hS.2 h2.symm
+        exact Eventually.of_forall fun ε _ _ => by
+          have heq : FractionalCuts.cutWeight (x + ε • d) (armUnion W S) = 2 := by
+            rw [hlinear, cutWeight_sub, h2.symm, hy2]
+            ring
+          exact heq.ge
+      · exact (eventually_add_mul_ge (b := FractionalCuts.cutWeight d (armUnion W S)) hgt).mono
+          fun ε hε _ _ => by
+            rw [hlinear]
+            exact hε
     · exact Eventually.of_forall fun _ h1 h2 => False.elim (hS ⟨h1, h2⟩)
   have hnear : ∀ᶠ ε : ℝ in nhds 0,
       x + ε • d ∈ {x : (Σ i, W i) → (Σ i, W i) → ℝ | FractionalCuts.SubtourFeasible x} := by
@@ -104,6 +122,6 @@ theorem strict_union_rigid
 
 end TightBlocks
 
-#print axioms strict_union_rigid
+#print axioms tight_union_rigid
 
 end TightChain

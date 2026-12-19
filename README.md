@@ -19,15 +19,16 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
 - [Four thirds on cubic line graphs with arbitrary certified shores](DegreeCuts.md#a-graph-of-triangles-with-arbitrary-four-port-subgraphs) permits a block of unbounded size.
   The [Lean theorem](TriangleSubstitution.lean) assumes a three-edge-connected cubic graph with more than three edges.
   The [repair proof](TriangleRepair.lean) preserves the six uniform odd pairs at each child.
-- The proof permits [open cubic line graphs](DegreeCuts.md#open-cubic-line-graphs) at each depth of a tight cut decomposition.
+- The proof covers [open cubic line graphs](DegreeCuts.md#open-cubic-line-graphs) at each depth of a tight cut decomposition.
   [In a block below the root](CubicConnector.lean), three-edge connectivity suffices if the root edge lies in no triangle or square.
   [At the top](TerminalRatio.lean), the same cut bound suffices without a restriction on short cycles.
   One valid decomposition at one root gives four thirds.
   [Two edges can replace the root](DegreeCuts.md#two-edges-in-place-of-the-root). The bound then decreases by one sixth of their total cost.
   If [each tight quotient passes the block test](CubicRatio.lean), the bound is `4/3 − 2/(3n)`.
-- [Three blocks](MetricBounds.md#three-blocks-with-one-prescribed-endpoint-law) need a prescribed order of the ends in only one block. This gives four thirds for five tight chains with two disjoint tight pairs.
-- [Five tight chains](MetricBounds.md#five-chains-with-no-tight-pair-at-an-extreme-point) give four thirds at an extreme point if no pair of blocks has a tight union.
-  The tour costs at most the LP objective plus one third of the cost internal to the blocks.
+- [Three blocks](MetricBounds.md#three-blocks-with-one-prescribed-endpoint-law) give a tour bound with a fixed order of the ends in only one block. This gives four thirds for five tight chains with two disjoint tight pairs.
+- [Five tight chains](MetricBounds.md#four-thirds-for-five-half-integral-chains) give four thirds for all half-integral points with these chains.
+  Each block can have one or more cities.
+  [At an extreme point without a tight pair](MetricBounds.md#five-chains-with-no-tight-pair-at-an-extreme-point), the tour costs at most the LP objective plus one third of the internal cost.
 - [Four or more tight chains](MetricBounds.md#tight-unions-or-a-four-regular-quotient) give two cases at an extreme point.
   A tight cut can separate two groups of two or more blocks each.
   Otherwise the point is half-integral with a simple four-regular quotient.

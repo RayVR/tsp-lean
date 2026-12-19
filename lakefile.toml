@@ -546,5 +546,6 @@ roots = [
   "SidePrice", "TripleParityJoin", "TriangleAverage", "TriangleTemplate",
   "TriangleCrossEdges", "TriangleGluing", "BlockTriangle", "FiveChainTriangle",
   "FiveChainLabels",
+  "StarRounding", "FiveUnique", "FiveChainHalf",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

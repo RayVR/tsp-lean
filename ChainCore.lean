@@ -35,7 +35,8 @@ theorem strict_union_half
     exists_port_split x armUp h.symm h.nonneg h.row_sum (armUp_hout_of_tight_suffixes h ht)
   obtain ⟨y, hy, hd, _, hr', hu', hh, hz, _⟩ :=
     half_of_port_split (c := x) h.diag_zero h.symm hb hn hr hp hu
-  have he : y = x := strict_union_rigid hx ht hs hy hd hr' hz
+  have he : y = x := tight_union_rigid hx ht
+    (fun S h₁ h₂ he => ((hs S h₁ h₂).ne he.symm).elim) hy hd hr' hz
     (tight_suffixes_of_armUp_hout hy hd hr' hu')
   rw [← he]
   exact hh
@@ -54,7 +55,8 @@ theorem strict_union_top
     rw [exists_armUp_iff_ne_top]
     simp
   obtain ⟨⟨j, v⟩, hv⟩ := exists_ge_one_of_no_higher h hh (armUp_hout_of_tight_suffixes h ht)
-    (fun _ h1 h2 h3 h4 h5 => strict_union_rigid hx ht hs h1 h2 h3 h4
+    (fun _ h1 h2 h3 h4 h5 => tight_union_rigid hx ht
+      (fun S h₁ h₂ he => ((hs S h₁ h₂).ne he.symm).elim) h1 h2 h3 h4
       (tight_suffixes_of_armUp_hout h1 h2 h3 h5)) ⟨i, ⊤⟩ ht0
   by_cases hij : i = j
   · subst j
