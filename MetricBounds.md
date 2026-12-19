@@ -934,6 +934,54 @@ The result here assumes tight suffixes and a ring of blocks.
 Four blocks can have positive weights between all six pairs, even when the union of two blocks is tight.
 The ring argument does not cover that case.
 
+### A reduction by disjoint pairs
+
+Partition the cities into `n ≥ 2` pairs. Call the edge in pair `i` its rung.
+Let `rᵢ` be its cost and `λᵢ` its subtour weight.
+For each other pair `j`, compare the two total weights from the ends of `i` to `j`.
+Write `βᵢ` for half the sum of the absolute differences.
+
+The [quotient distance](PairTransportBound.lean) between two pairs is half the cheaper of the two perfect matching costs.
+This distance is a metric. Let `X` sum the weights between each two distinct pairs, with zero diagonal.
+The [cut reduction](PairCutReduction.lean) gives one smaller subtour point `z` for all metrics.
+It can differ from `X` when some rung weights are below one.
+For the quotient distance `d`,
+
+```
+d·z ≤ d·X ≤ c·x − Σᵢ (λᵢ − βᵢ) rᵢ.
+```
+
+Start a quotient tour at a cheapest rung. The [two-state program](PairMeanDP.lean) selects the order of the two cities in each pair.
+The resulting tour costs at most the quotient tour cost plus `Σᵢ rᵢ + minᵢ rᵢ`.
+Thus a four-thirds tour for `d,z` [gives four thirds](PairContractionStep.lean) for `c,x` if
+
+```
+Σᵢ (4λᵢ − 3 − 4βᵢ) rᵢ ≥ 3 minᵢ rᵢ.
+```
+
+It suffices that `4λᵢ ≥ 3 + 4βᵢ + 3/n` for every pair.
+In particular, unit rungs and equal totals from the two ends of each pair suffice for `n ≥ 3`.
+Then `X` itself is a subtour point.
+The proof requires a four-thirds tour on the smaller instance. It gives no such tour for an arbitrary quotient.
+
+#### A matching that leaves at least one city single
+
+For a [partial matching](PairPartial.lean), count each single city as one block in each sum for `βᵢ`.
+Replace each such city with [two copies](PairPadding.lean) at distance zero.
+They share the external weights equally and have a unit rung.
+A cut that separates the copies costs at least two by symmetry. All other cuts keep their weights.
+The minimum rung cost is now zero. A shortcut removes the copies after the lift.
+
+The sufficient condition becomes `Σᵢ (4λᵢ − 3 − 4βᵢ) rᵢ ≥ 0` on the actual pairs.
+For one pair `u,v`, it suffices that
+
+```
+x(u,v) ≥ 3/4 + (1/2) Σ_{w ≠ u,v} |x(u,w) − x(v,w)|.
+```
+
+This step assumes four thirds for the smaller size.
+Thus every edge of a smallest counterexample must satisfy the opposite strict inequality.
+
 ### Integral repairs on a fixed list of states
 
 Give each copy of an even subset its own position in a list `S₁,…,Sₙ`.

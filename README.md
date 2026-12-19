@@ -19,8 +19,8 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
 - [Four thirds on cubic line graphs with arbitrary certified shores](DegreeCuts.md#a-graph-of-triangles-with-arbitrary-four-port-subgraphs) permits a block of unbounded size.
   The [Lean theorem](TriangleSubstitution.lean) assumes a three-edge-connected cubic graph with more than three edges.
   The [repair proof](TriangleRepair.lean) preserves the six uniform odd pairs at each child.
-- [Open cubic line graphs](DegreeCuts.md#open-cubic-line-graphs) can occur at any depth of a tight cut decomposition.
-  [Inside the decomposition](CubicConnector.lean), three-edge connectivity suffices if the root edge lies in no triangle or square.
+- The proof permits [open cubic line graphs](DegreeCuts.md#open-cubic-line-graphs) at each depth of a tight cut decomposition.
+  [In a block below the root](CubicConnector.lean), three-edge connectivity suffices if the root edge lies in no triangle or square.
   [At the top](TerminalRatio.lean), the same cut bound suffices without a restriction on short cycles.
   One valid decomposition at one root gives four thirds.
   [Two edges can replace the root](DegreeCuts.md#two-edges-in-place-of-the-root). The bound then decreases by one sixth of their total cost.
@@ -30,6 +30,8 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   The theorem permits real subtour weights. It charges the fractional cost between blocks only once.
 - [Exact tour mixtures on a chain](MetricBounds.md#exact-tour-mixtures-on-a-chain) preserve all edge weights when each proper prefix cut is tight.
   For a metric optimum, [one laminar family of prices](MetricBounds.md#a-laminar-family-of-prices-at-a-metric-optimum) suffices to test the cost of a supported repair.
+- [Disjoint pairs](MetricBounds.md#a-reduction-by-disjoint-pairs) reduce the number of cities in the four-thirds problem.
+  The test permits single cities. For one pair, it compares the external weights of the two endpoints.
 - [A limit for cycle covers](MetricBounds.md#an-exact-limit-for-cycle-covers) separates two bounds on the same odd prisms with `n` columns.
   A cycle cover without fixed points and a doubled repair need factor `2 − 2/n` at unit rung weight.
   The [metric tour bound](RingBound.lean) is `1 + 1/n` or less, even with unequal weights between adjacent columns.

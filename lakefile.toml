@@ -526,5 +526,8 @@ roots = [
   "LegCuts", "LegAssignment", "LegEnds", "EdgeExtension",
   "LegStates", "LegTotals", "LegCost", "LegRing",
   "LegBound", "LegBudget",
+  "PairCutReduction", "PairMeanDP", "PairTransportBound", "PairContractionStep",
+  "PairPadding",
+  "PairPartial",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

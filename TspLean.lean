@@ -23,6 +23,12 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import PairPartial
+import PairCutReduction
+import PairMeanDP
+import PairTransportBound
+import PairContractionStep
+import PairPadding
 import RetargetPath
 import RepairRing
 import RingStates
