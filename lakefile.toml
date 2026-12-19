@@ -589,5 +589,7 @@ roots = [
   "FiberDelete", "SquareForest", "SquarePairCost", "SquareOddLift",
   "LiftPrice", "SquareJoinLaw", "SquareEvenInterval", "ReserveCycle",
   "SquareEvenReserve",
+  "RailPair", "PairFeasible", "PairInsertion", "BudgetCuts",
+  "PentagonSides", "PentagonOrders", "PentagonFeasible",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

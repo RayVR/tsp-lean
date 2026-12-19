@@ -23,6 +23,13 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import RailPair
+import PairFeasible
+import PairInsertion
+import BudgetCuts
+import PentagonSides
+import PentagonOrders
+import PentagonFeasible
 import FiberDelete
 import SquareForest
 import SquarePairCost

@@ -25,12 +25,12 @@ theorem Cover.diag (hf : Cover x k f) (hx : SubtourFeasible x) (j : Fin (3*k)) (
   exact Nat.eq_zero_of_le_zero ((single_le_sum (f := fun i => f i u u)
     (fun _ _ => Nat.zero_le _) (mem_univ j)).trans hh)
 
-theorem Cover.degree_even (hf : Cover x k f) (hx : SubtourFeasible x) (h : Corner m a b)
+theorem Cover.degree_even (hf : Cover x k f) (hx : SubtourFeasible x) (h : m ≠ a)
     (j : Fin (3*k)) (u : V) : Even (∑ v, f j u v) := by
   let g : V → Bool := fun v => decide (v = u)
   have hnc : PathSubtour.Nonconstant g := by
     by_cases hu : u = m
-    · exact ⟨u,a,by simp [g,hu,h.ma.symm]⟩
+    · exact ⟨u,a,by simp [g,hu,h.symm]⟩
     exact ⟨u,m,by simp [g,Ne.symm hu]⟩
   have he := (hf.cut j g hnc).2
   have ht : univ.filter (fun v => g v = true) = {u} := by ext; simp [g]
@@ -71,7 +71,7 @@ theorem Cover.different (hf : Cover x k f) (hx : SubtourFeasible x) (h : Corner 
   have hlo (j) : 2 ≤ z j + if D j then 1 else 0 := by
     have hp : 0 < z j := (hf.unit j _ _ hu).trans_le
       (single_le_sum (f := f j m) (fun _ _ => Nat.zero_le _) huS)
-    have he := hf.degree_even hx h j m
+    have he := hf.degree_even hx h.ma j m
     rw [hs,Nat.even_iff] at he
     change (f j m a + (f j m b + z j)) % 2 = 0 at he
     simp only [D]

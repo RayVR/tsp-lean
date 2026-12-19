@@ -75,12 +75,12 @@ theorem Cover.expanded_cut (hf : Cover x k f) (hx : SubtourFeasible x) (h : Corn
   rintro (v | d)
   · by_cases hv : v = m
     · subst v
-      have he := hf.degree_even hx h j m
+      have he := hf.degree_even hx h.ma j m
       have hr := h.row_center (f j) l r t
       rw [Nat.even_iff] at ha hb he ⊢
       omega
     rw [h.row_other _ _ _ _ hv]
-    exact hf.degree_even hx h j v
+    exact hf.degree_even hx h.ma j v
   rw [h.row_tip]
   cases d
   · exact ha

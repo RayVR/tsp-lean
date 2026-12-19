@@ -243,6 +243,7 @@ Use these operations in a finite sequence.
 - Select consecutive cities `a,m,b` on a fractional cycle. The center `m` must have a unit edge.
   Replace `a-m-b` with `a-p-m-q-b`, where `p,q` are new cities.
   Give the four sides weight one half. Give the chord `p-q` weight one.
+- Replace a unit edge by [two pentagons](#substitution-of-two-pentagons) with four unit edges between them.
 - [Subdivide a unit edge](ChordSubdivision.lean) into two unit edges.
 - [Change the city labels](ChordRelabel.lean) by a bijection.
 
@@ -295,6 +296,58 @@ Each member keeps all unit edges. This proves the [insertion rule](ChordInsert.l
 
 For [subtour feasibility](ChordFeasible.lean), each new path has cut weight equal to or greater than that of the initial side.
 A nontrivial cut with all initial cities on the same side has weight two.
+
+### Substitution of two pentagons
+
+The [pentagon substitution](PentagonFeasible.lean) adds ten cities.
+Delete a unit edge `uv`. Add two disjoint pentagons with half-weight sides.
+Join `u` to one vertex of the first pentagon and `v` to one vertex of the second.
+Use a perfect matching between the four other vertices of each pentagon.
+All six new links have weight one.
+
+**All 24 matchings work.** Each pentagon has five unit edges to other vertices and no unit chord.
+Each unit edge can receive a pair of pentagons. This also applies to new unit edges.
+The number of walks stays at `3k`.
+The girth has no restriction. The cut with the two links to the initial cities is tight.
+
+**Connectivity.** Let `m` be the multiplicity of `uv` in one walk.
+Use `m` copies of each link to the initial cities.
+The internal edges must connect all ten new cities.
+
+Only the two attachment vertices can have odd internal degree.
+Their parity must agree with `m`.
+The [cut proof](RailPair.lean) then gives a connected even spanning multigraph.
+
+All multiplicities on `uv` are positive and their sum is at most `4k`.
+Thus at most `k` of the `3k` multiplicities can be even.
+[Put the walks](PairInsertion.lean) in groups of three with two odd multiplicities first.
+This gives two possible parity patterns. The even multiplicities can occur in zero to `k` groups.
+
+**Internal edges.** Give the attachment vertex label zero on each pentagon.
+Number the first pentagon in cyclic order. Give the ends of each internal unit edge the same label.
+The [first pentagon](PentagonSides.lean) uses the sides in the table.
+Side `i` joins label `i` to label `i + 1` modulo five.
+
+| Position in the group | Parity of `m` | First pentagon sides | Internal unit edges with two copies |
+| --- | --- | --- | --- |
+| First | Odd | 0, 1, 3 | 1 |
+| Second | Odd | 1, 2, 4 | 2 |
+| Third | Odd | 0, 2, 3 | 3 |
+| Third | Even | 0, 2, 3, 4 | 3, 4 |
+
+All other internal unit edges have one copy.
+For each pattern, the [finite proof](PentagonOrders.lean) checks the second pentagon in each possible order.
+Its sides attach label zero and connect the parts of the first pentagon.
+Each side occurs at most two times in a group. Each internal unit edge occurs at most four times.
+
+The [general rule](ChordFourThirds.lean) works for two attachment vertices with these two groups of internal walks and the same budget conditions.
+The [cut calculation](PairFeasible.lean) preserves subtour feasibility when two unit edges in feasible tables give the two new links.
+The [walk test](BudgetCuts.lean) gives a feasibility test for half-integral symmetric tables of degree two with zero diagonal.
+A walk budget with ratio less than two forces subtour feasibility.
+Each nontrivial cut then has weight more than one, and its weight is an integer.
+
+There is no upper bound on the number of pairs of pentagons.
+An arbitrary network of pentagons without the specified pairs remains open.
 
 ## Unequal squares
 

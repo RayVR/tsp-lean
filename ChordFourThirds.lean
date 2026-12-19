@@ -3,11 +3,14 @@ import ChordInsert
 import ChordRelabel
 import ChordSubdivision
 import MixedFourThirds
+import PairFeasible
+import PairInsertion
 
 /-!
 # Four thirds for cycles from unit chords
 
-The start point can have triangles and squares.
+The initial point can have triangles and squares.
+A unit edge can receive a set of vertices with three internal walks for each parity pattern.
 Each insertion increases the length of a fractional cycle by two.
 Each unit chord can become a unit path of arbitrary positive length.
 -/
@@ -20,7 +23,7 @@ noncomputable section
 
 variable {V : Type} [Fintype V] [DecidableEq V] {x : V → V → ℝ}
 
-/-- A finite sequence of chord insertions, unit subdivisions and changes of labels. -/
+/-- A sequence of chord insertions, unit edge substitutions, subdivisions and changes of labels. -/
 inductive Expansion (x : V → V → ℝ) :
     {W : Type} → [Fintype W] → [DecidableEq W] → (W → W → ℝ) → Prop where
   | start : Expansion x x
@@ -28,6 +31,14 @@ inductive Expansion (x : V → V → ℝ) :
       (prev : Expansion x y) {m a b : W} (h : Corner m a b)
       (ha : y m a = 1/2) (hb : y m b = 1/2) (hu : ∃ u, y m u = 1) :
       Expansion x (expand m a b y (1/2) (1/2) 1)
+  | pair {W U : Type} [Fintype W] [DecidableEq W] [Fintype U] [DecidableEq U]
+      {y : W → W → ℝ} (prev : Expansion x y) {u v : W} (he : y u v = 1)
+      {z : U → U → ℝ} (hz : SubtourFeasible z) {a b : U} (hab : z a b = 1)
+      {t : Bool → Fin 3 → U → U → ℕ}
+      (ht : ThreeStates a b
+        (fun i j => if (i = a ∧ j = b) ∨ (i = b ∧ j = a) then 0 else z i j) t) :
+      Expansion x (insertPair u v a b y
+        (fun i j => if (i = a ∧ j = b) ∨ (i = b ∧ j = a) then 0 else z i j))
   | subdivide {W : Type} [Fintype W] [DecidableEq W] {y : W → W → ℝ}
       (prev : Expansion x y) {u v : W} (he : y u v = 1) :
       Expansion x (unitSplit y u v)
@@ -46,6 +57,10 @@ theorem Expansion.transfer (hy : Expansion x y) (hx : SubtourFeasible x)
   | chord _ h ha hb hu ih =>
     obtain ⟨hs,_,hc⟩ := ih
     exact ⟨h.feasible hs ha hb,hc.insert hs h ha hb hu⟩
+  | pair _ he hz hab ht ih =>
+    obtain ⟨hs,_,hc⟩ := ih
+    exact ⟨insertPair_feasible hs hz he hab, hc.insert_pair hs he
+      (fun eq => by rw [eq, hz.diag_zero] at hab; norm_num at hab) ht⟩
   | subdivide _ he ih =>
     obtain ⟨hs,_,hc⟩ := ih
     exact ⟨unitSplit_feasible hs he,hc.subdivide hs he⟩
@@ -57,6 +72,7 @@ theorem Expansion.card (hy : Expansion x y) : Fintype.card V ≤ Fintype.card W 
   induction hy with
   | start => exact le_rfl
   | chord _ _ _ _ _ ih => rw [Fintype.card_sum]; omega
+  | pair _ _ _ _ _ ih => rw [Fintype.card_sum]; omega
   | subdivide _ _ ih => rw [Fintype.card_option]; omega
   | relabel _ e ih => rwa [Fintype.card_congr e]
 
