@@ -392,7 +392,10 @@ The [half-weight theorem](SquarePoints.md) applies when all fractional weights e
 The reduction below uses equal light weights and equal lengths of the city circles.
 The expanded point must be feasible. It need not be extreme.
 The [unequal square theorem](SquarePoints.md#unequal-squares) gives four thirds for real light weights in `[4/9,1/2]` between different heavy circles.
-The common weights in this reduction lie below that interval.
+The [bounds by connectivity](SquarePoints.md#bounds-by-connectivity) reach smaller weights.
+Write `n` for the number of circles and `k = 4q` for the degree of the quotient.
+For `k ≥ 6`, the [common interval](SquareConnectivity.lean) starts at `3(n−1)/(2nk)`.
+The reduction needs `1/k`, which is below this endpoint for `n > 3`.
 
 **Theorem.** Let `ρ` be a real factor and `b` a natural number.
 The metric bound with factor `ρ` holds for all subtour points if and only if it holds for all feasible tables of this type.

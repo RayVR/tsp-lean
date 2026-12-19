@@ -2,10 +2,10 @@ import RootedClusters
 import BridgeExchange
 
 /-!
-# Three colors for edges across laminar cuts
+# Color pairs for edges across laminar cuts
 
-Process an edge before all edges strictly below it in the family.
-At each end, one previous edge specifies a color to avoid.
+Process each edge before all edges below it in the family.
+Each edge keeps two colors so that each shore without all colors gets a new color.
 -/
 
 namespace RailBridge
@@ -50,64 +50,139 @@ private theorem earlier_crosses (hf : Laminar F) {e i : E}
     obtain ⟨_,hx,hy⟩ := mem_filter.mp (h (mem_filter.mpr ⟨hb,hboth⟩))
     exact he.elim (fun z => z.2 hy) (fun z => z.2 hx)
 
-private theorem end_color (hf : Laminar F) (S : Finset E) (c : E → Fin 3)
-    (e : E) (hle : ∀ i ∈ S, depth F (d i) ≤ depth F (d e)) (v : V) :
-    ∃ a : Fin 3, ∀ B ∈ F, v ∈ B → across d B e → (∃ j ∈ S, across d B j) →
-      ∃ i ∈ S, across d B i ∧ c i = a := by
+private theorem end_color (hf : Laminar F) (S : Finset E) {k : ℕ} (hk : 0 < k)
+    (c : E → Finset (Fin k)) (e : E)
+    (hle : ∀ i ∈ S, depth F (d i) ≤ depth F (d e)) (v : V) :
+    ∃ a : Fin k, ∀ A ∈ F, v ∈ A → across d A e →
+      (∃ x : Fin k, x ∉ (S.filter fun i => across d A i).biUnion c) →
+      a ∉ (S.filter fun i => across d A i).biUnion c := by
   classical
-  let G := F.filter fun A => v ∈ A ∧ across d A e ∧ ∃ i ∈ S, across d A i
+  let G := F.filter fun A => v ∈ A ∧ across d A e ∧
+    ∃ x : Fin k, x ∉ (S.filter fun i => across d A i).biUnion c
   by_cases hg : G.Nonempty
-  · obtain ⟨A,hA,hmin⟩ := exists_min_image G card hg
-    obtain ⟨ha,hv,_,i,hi,hc⟩ := mem_filter.mp hA
-    refine ⟨c i, fun B hb hw he hj => ⟨i,hi,earlier_crosses hf (hle i hi) ?_ hb he hc,rfl⟩⟩
-    rcases hf A ha B hb with h | h | h
-    · exact h
-    · rw [eq_of_subset_of_card_le h (hmin B (mem_filter.mpr ⟨hb,hw,he,hj⟩))]
-    · exact False.elim (disjoint_left.mp h hv hw)
-  exact ⟨0,fun B hb hv he hi => False.elim (hg ⟨B,mem_filter.mpr ⟨hb,hv,he,hi⟩⟩)⟩
+  · obtain ⟨B, hB, hmax⟩ := exists_max_image G card hg
+    obtain ⟨hb, hv, hbe, a, ha⟩ := mem_filter.mp hB
+    refine ⟨a, fun A hA hw hAe hx hmem => ha ?_⟩
+    have hsub : A ⊆ B := by
+      rcases hf A hA B hb with h | h | h
+      · exact h
+      · rw [eq_of_subset_of_card_le h (hmax A (mem_filter.mpr ⟨hA, hw, hAe, hx⟩))]
+      · exact False.elim (disjoint_left.mp h hw hv)
+    obtain ⟨i, hi, hai⟩ := mem_biUnion.mp hmem
+    obtain ⟨hiS, hiA⟩ := mem_filter.mp hi
+    exact mem_biUnion.mpr ⟨i, mem_filter.mpr ⟨hiS, earlier_crosses hf (hle i hiS) hsub hb hbe hiA⟩, hai⟩
+  · exact ⟨⟨0, hk⟩, fun A hA hv hAe hx => False.elim (hg ⟨A, mem_filter.mpr ⟨hA, hv, hAe, hx⟩⟩)⟩
 
-/-- Each shore with two or more crossing edges has two different colors. -/
-theorem laminar_colors [DecidableEq E] (hf : Laminar F) (d : E → V × V) (S : Finset E) :
-    ∃ c : E → Fin 3, ∀ A ∈ F, ∀ a, (∀ i ∈ S, across d A i → c i = a) →
-      (S.filter fun i => across d A i).card ≤ 1 := by
+/-- If a shore does not have a color `a`, the edge count plus one is less than `k`. -/
+theorem laminar_colors [DecidableEq E] (hf : Laminar F) (d : E → V × V) (S : Finset E)
+    (k : ℕ) (hk : 3 ≤ k) :
+    ∃ c : E → Finset (Fin k), (∀ e, (c e).card ≤ 2) ∧
+      ∀ A ∈ F, ∀ a : Fin k, (∀ i ∈ S, across d A i → a ∉ c i) →
+        (S.filter fun i => across d A i).card + 1 < k := by
   classical
-  induction S using Finset.strongInductionOn with
-  | _ S ih =>
-    by_cases hs : S.Nonempty
-    swap
-    · rw [not_nonempty_iff_eq_empty.mp hs]
-      exact ⟨fun _ => 0,by simp⟩
-    obtain ⟨e,he,hmax⟩ := exists_max_image S (fun i => depth F (d i)) hs
-    let P := S.erase e
-    obtain ⟨c,hc⟩ := ih P (erase_ssubset he)
-    have hle (i) (hi : i ∈ P) := hmax i (mem_of_mem_erase hi)
-    obtain ⟨a,ha⟩ := end_color hf P c e hle (d e).1
-    obtain ⟨b,hb⟩ := end_color hf P c e hle (d e).2
-    obtain ⟨k,hka,hkb⟩ := (by decide : ∀ a b : Fin 3, ∃ k, k ≠ a ∧ k ≠ b) a b
-    let c' := fun i => if i = e then k else c i
-    refine ⟨c',?_⟩
-    intro A hA l hmono
-    have hm (i) (hi : i ∈ P) (hx : across d A i) : c i = l := by
-      simpa [c',(mem_erase.mp hi).1] using hmono i (mem_of_mem_erase hi) hx
-    have hS : S = insert e P := (insert_erase he).symm
-    rw [hS,filter_insert]
-    split
-    next hx =>
-      have hk : k = l := by simpa [c'] using hmono e he hx
-      have hn : ¬ ∃ j ∈ P, across d A j := by
-        intro hj
-        by_cases h : (d e).1 ∈ A
-        · obtain ⟨i,hi,hiA,hcol⟩ := ha A hA h hx hj
-          exact hka (hk.trans ((hm i hi hiA).symm.trans hcol))
-        · have h' : (d e).2 ∈ A := by
-            by_contra ho
-            simp [across,h,ho] at hx
-          obtain ⟨i,hi,hiA,hcol⟩ := hb A hA h' hx hj
-          exact hkb (hk.trans ((hm i hi hiA).symm.trans hcol))
-      have hz : (P.filter fun i => across d A i) = ∅ := by
-        exact Finset.filter_eq_empty_iff.mpr fun i h k => hn ⟨i,h,k⟩
-      simp [hz]
-    next => exact hc A hA l hm
+  have hinv : ∃ c : E → Finset (Fin k), (∀ e, (c e).card ≤ 2) ∧
+      ∀ A ∈ F, (S.filter fun i => across d A i).Nonempty →
+        (∃ a : Fin k, a ∉ (S.filter fun i => across d A i).biUnion c) →
+        (S.filter fun i => across d A i).card + 1 ≤
+          ((S.filter fun i => across d A i).biUnion c).card := by
+    induction S using Finset.strongInductionOn with
+    | _ S ih =>
+      by_cases hs : S.Nonempty
+      swap
+      · rw [not_nonempty_iff_eq_empty.mp hs]
+        exact ⟨fun _ => ∅, by simp, by simp⟩
+      obtain ⟨e, he, hmax⟩ := exists_max_image S (fun i => depth F (d i)) hs
+      let P := S.erase e
+      obtain ⟨c, hcard, hc⟩ := ih P (erase_ssubset he)
+      have hle (i) (hi : i ∈ P) := hmax i (mem_of_mem_erase hi)
+      have hk0 : 0 < k := by omega
+      obtain ⟨a, ha⟩ := end_color hf P hk0 c e hle (d e).1
+      obtain ⟨b, hb⟩ := end_color hf P hk0 c e hle (d e).2
+      let b' : Fin k := if a = b then (if a = ⟨0, hk0⟩ then ⟨1, by omega⟩ else ⟨0, hk0⟩) else b
+      have hab' : a ≠ b' := by
+        dsimp [b']
+        split_ifs <;> simp_all [Fin.ext_iff]
+        omega
+      let s : Finset (Fin k) := {a, b'}
+      have hs_card : s.card = 2 := by
+        rw [card_pair hab']
+      have ha_s : a ∈ s := by simp [s]
+      have hb_s : b ∈ s := by
+        by_cases h : a = b
+        · simpa [h] using ha_s
+        · simp [s, b', h]
+      let c' : E → Finset (Fin k) := fun i => if i = e then s else c i
+      refine ⟨c', ?_, ?_⟩
+      · intro i
+        by_cases hi : i = e
+        · simp [c', hi, hs_card]
+        · simpa [c', hi] using hcard i
+      · intro A hA hne ⟨x, hx⟩
+        have hPeq : (P.filter fun i => across d A i).biUnion c' =
+            (P.filter fun i => across d A i).biUnion c := by
+          apply biUnion_congr rfl
+          intro i hi
+          simp [c', (mem_erase.mp (mem_filter.mp hi).1).1]
+        have hS : S = insert e P := (insert_erase he).symm
+        rw [hS, filter_insert] at hne hx ⊢
+        by_cases heA : across d A e
+        · rw [if_pos heA] at hne hx ⊢
+          have heP : e ∉ P.filter fun i => across d A i := by
+            intro h
+            exact (mem_erase.mp (mem_filter.mp h).1).1 rfl
+          have hU : (insert e (P.filter fun i => across d A i)).biUnion c' =
+              s ∪ (P.filter fun i => across d A i).biUnion c := by
+            rw [biUnion_insert, hPeq]
+            simp [c']
+          rw [hU] at hx ⊢
+          rw [card_insert_of_not_mem heP]
+          by_cases hPne : (P.filter fun i => across d A i).Nonempty
+          · have hxP : ∃ y : Fin k, y ∉ (P.filter fun i => across d A i).biUnion c :=
+              ⟨x, fun h => hx (mem_union_right s h)⟩
+            have hih := hc A hA hPne hxP
+            have hgain : ((P.filter fun i => across d A i).biUnion c).card + 1 ≤
+                (s ∪ (P.filter fun i => across d A i).biUnion c).card := by
+              by_cases h1 : (d e).1 ∈ A
+              · have haP := ha A hA h1 heA hxP
+                calc ((P.filter fun i => across d A i).biUnion c).card + 1
+                    = (insert a ((P.filter fun i => across d A i).biUnion c)).card :=
+                      (card_insert_of_not_mem haP).symm
+                  _ ≤ (s ∪ (P.filter fun i => across d A i).biUnion c).card :=
+                      card_le_card (insert_subset_iff.mpr ⟨mem_union_left _ ha_s, subset_union_right⟩)
+              · have h2 : (d e).2 ∈ A := by
+                  by_contra h2
+                  simp [across, h1, h2] at heA
+                have hbP := hb A hA h2 heA hxP
+                calc ((P.filter fun i => across d A i).biUnion c).card + 1
+                    = (insert b ((P.filter fun i => across d A i).biUnion c)).card :=
+                      (card_insert_of_not_mem hbP).symm
+                  _ ≤ (s ∪ (P.filter fun i => across d A i).biUnion c).card :=
+                      card_le_card (insert_subset_iff.mpr ⟨mem_union_left _ hb_s, subset_union_right⟩)
+            omega
+          · have hPempty : (P.filter fun i => across d A i) = ∅ :=
+              not_nonempty_iff_eq_empty.mp hPne
+            simp [hPempty, hs_card]
+        · rw [if_neg heA] at hne hx ⊢
+          rw [hPeq] at hx ⊢
+          exact hc A hA hne ⟨x, hx⟩
+  obtain ⟨c, hcard, hbound⟩ := hinv
+  refine ⟨c, hcard, fun A hA a ha => ?_⟩
+  by_cases hne : (S.filter fun i => across d A i).Nonempty
+  · have haU : a ∉ (S.filter fun i => across d A i).biUnion c := by
+      intro hmem
+      obtain ⟨i, hi, hai⟩ := mem_biUnion.mp hmem
+      obtain ⟨hiS, hiA⟩ := mem_filter.mp hi
+      exact ha i hiS hiA hai
+    have hle := hbound A hA hne ⟨a, haU⟩
+    have hlt : ((S.filter fun i => across d A i).biUnion c).card < k := by
+      have h1 : (insert a ((S.filter fun i => across d A i).biUnion c)).card ≤ k := by
+        simpa using card_le_univ (insert a ((S.filter fun i => across d A i).biUnion c))
+      rw [card_insert_of_not_mem haU] at h1
+      omega
+    omega
+  · have hempty : (S.filter fun i => across d A i) = ∅ := not_nonempty_iff_eq_empty.mp hne
+    simp [hempty]
+    omega
 
 #print axioms laminar_colors
 end RailBridge

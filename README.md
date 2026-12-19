@@ -9,6 +9,10 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   The [Lean proof](HexagonVariable.lean) reaches `1/3` if the small cuts meet a charge condition.
   At light weight `1/3`, the [four-thirds walk budget](HexagonEquivalence.lean) is equivalent to a mean load bound of `8/9` on the cubic graph.
   A cover of the cubic graph gives the metric tour bound for each common light weight in `[1/3,1/2]`.
+- [Bounds by connectivity](SquarePoints.md#bounds-by-connectivity) permit arbitrarily small light weights on squares.
+  Contract the cycles of the heavy and unit edges to `n` vertices. Let `k` be the minimum cut size of this quotient.
+  The [Lean proof](SquareConnectivity.lean) permits independent weights from `2(k−1)/k²` to `1/2` for `k ≥ 3`.
+  For `k ≥ 6`, the common lower endpoint is `3(n−1)/(2nk)`. The full reduction needs `1/k`.
 - [Four thirds for unequal squares](SquarePoints.md#unequal-squares) holds for three disjoint perfect matchings with alternating square weights in `[4/9,5/9]`.
   Each light edge must join two different cycles of the unit and heavy matchings. The weights can vary by square.
   The [Lean proof](UnequalSquares.lean) gives an exact convex decomposition into feasible half-weight square points.

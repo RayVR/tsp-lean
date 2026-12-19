@@ -2,6 +2,7 @@ import HexagonLift
 import HexagonProjection
 import CubicWalks
 import SquareFourThirds
+import SquareLinear
 
 /-!
 # The cubic graph and its expansion
@@ -40,15 +41,8 @@ theorem Wiring.interpolate {a b : ℝ} (hba : b ≤ a) (ha : a ≤ 1/2)
     (h : ∃ l, IsTour u l ∧ pathCost c u l u ≤ 4/3 * objective c (w.point b)) :
     ∃ l, IsTour u l ∧ pathCost c u l u ≤ 4/3 * objective c (w.point a) := by
   classical
-  by_cases hp : (∑ p, c p (heavy p)) ≤ ∑ p, c p (w.light p)
-  · obtain ⟨l,hl,hcost⟩ := h
-    refine ⟨l,hl,hcost.trans ?_⟩
-    rw [Wiring.point,Wiring.point,FundamentalMatch.objective_table,FundamentalMatch.objective_table]
-    nlinarith only [mul_nonneg (sub_nonneg.mpr hba) (sub_nonneg.mpr hp)]
-  obtain ⟨l,hl,hcost⟩ := (w.half hc).four_thirds hn u c cs cz ct
-  refine ⟨l,hl,hcost.trans ?_⟩
-  rw [Wiring.point,Wiring.point,FundamentalMatch.objective_table,FundamentalMatch.objective_table]
-  nlinarith only [mul_nonneg (sub_nonneg.mpr ha) (sub_nonneg.mpr (le_of_not_ge hp))]
+  exact FundamentalMatch.square_interpolate (M := step) (H := heavy) (L := w.light)
+    hba ha u c h ((w.half hc).four_thirds hn u c cs cz ct)
 
 theorem Wiring.from_cubic (hw : ∃ k : ℕ, 0 < k ∧ WalkBudget (graphPoint 3 w.ends) k)
     {a : ℝ} (ha : 1/3 ≤ a) (hu : a ≤ 1/2) (hn : 3 ≤ Fintype.card (City V))

@@ -101,7 +101,7 @@ A nontrivial cut with all initial cities on the same side has weight two.
 The partner maps of `H` and `L` commute. Their edges give disjoint squares.
 
 Give `M` weight one. On square `i`, give `H` weight `1 − aᵢ` and `L` weight `aᵢ`.
-Assume that the resulting table `x` is subtour-feasible.
+Let `x` be the resulting subtour-feasible table.
 
 The [Lean theorem](UnequalSquares.lean) uses two conditions.
 
@@ -116,18 +116,18 @@ The matchings can have different orders around the cycles.
 The cycles of `M ∪ H` can have different lengths.
 The proof has no Hamiltonian hypothesis on `M ∪ L`.
 The [reduction for the full conjecture](MetricBounds.md#a-common-light-weight-on-all-squares) needs light weights arbitrarily close to zero.
-The interval above does not reach those weights.
+The [bounds by connectivity](#bounds-by-connectivity) permit arbitrarily small weights for quotients of high connectivity.
 
 ### Which cuts control the weights
 
-Call a cycle of `M ∪ H` a heavy circle.
+Each cycle of `M ∪ H` is a heavy circle.
 Contract each heavy circle to a vertex.
-Use one edge of the quotient for each square. It represents two light sides.
+Use one edge of the quotient for each square. It corresponds to two light sides.
 Parallel edges have distinct labels.
 
 For weights in `[0, 1/2]`, the [cut criterion](SquareWeights.lean) is exact.
 The table is feasible if and only if each nontrivial quotient cut has weight two or more with edge weights `2aᵢ`.
-A cut of whole circles gives this weight directly.
+A cut of full circles gives this weight directly.
 
 For a cut that [splits two or more circles](SplitFiber.lean), each split circle contributes one or more from its internal edges.
 A cut can also split only one circle.
@@ -136,46 +136,66 @@ The opposite heavy side lies in a different circle and has its ends on the same 
 Thus each heavy crossing costs one with its light side.
 The split circle has two or more crossings of unit or heavy edges.
 
+### Bounds by connectivity
+
+Let `n` count the heavy circles. Let each nontrivial quotient cut have `k` or more edges.
+The [two metric bounds](SquareConnectivity.lean) hold for arbitrary orders on the circles.
+The proof needs no initial feasibility test.
+
+| Light weights | Lower endpoint | Upper endpoint | Condition |
+| --- | --- | --- | --- |
+| Independent | `2(k−1)/k²` | `1/2` | `k ≥ 3` |
+| Common | `3(n−1)/(2nk)` | `1/2` | `k ≥ 6` |
+
+The independent case gives an exact decomposition into feasible half-weight square points.
+For example, `k = 4, 5, 6` give lower endpoints `3/8, 8/25, 5/18`.
+The common case permits a different tour for each metric.
+Both lower endpoints tend to zero as `k` tends to infinity.
+
+The [full reduction](MetricBounds.md#a-common-light-weight-on-all-squares) needs the weight `1/k` on a regular quotient of degree `k = 4q`.
+For `n > 3`, the ratio of the common lower endpoint to this weight is `3(n−1)/(2n)`.
+The difference in factors remains as `n` increases.
+
 ### Selection by signed prices
 
-Set `pᵢ = 2aᵢ`.
-The [price lemma](BridgeSavings.lean) applies to a multigraph with `8/9 ≤ pᵢ ≤ 1` and cut sums of two or more.
-For arbitrary real prices `wᵢ`, it gives a spanning subgraph `K` with no bridge and
+Set `pᵢ = 2aᵢ`. Keep the edges with `pᵢ = 1`.
+The [price lemma](BridgeSavings.lean) requires `k` or more edges on each nontrivial cut with at most one fixed edge.
+For `k = 3`, feasibility gives this condition because a two-edge cut has two fixed edges.
+For arbitrary real prices `wᵢ`, the lemma gives a spanning subgraph `K` without bridges and
 
 ```text
 Σᵢ∈K wᵢ ≤ Σᵢ pᵢ wᵢ.
 ```
 
-Keep the edges with `pᵢ = 1`.
-Set their auxiliary prices to zero. Use `max(wᵢ,0)` on the other edges.
-Let `P` be the sum of these auxiliary prices.
-Each nontrivial cut that avoids the fixed edges has three or more edges.
-The [partition bound](ThirdConnection.lean) gives a connected set `T` that contains the fixed edges and costs at most `2P/3`.
+Give each fixed edge an auxiliary price of zero. Use `max(wᵢ,0)` on the other edges.
+Let `P` be the sum of the auxiliary prices.
+The [partition bound](ThirdConnection.lean) gives a connected set `T` that contains the fixed edges and costs no more than `2P/k`.
 
 Select a root. The shores without the root that cross `T` in one edge form a [laminar family](BridgeLaminar.lean).
-Each such shore has two or more edges outside `T` across its cut.
-In fact, a cut of size two has two fixed edges.
+Each such shore has `k−1` or more cross edges in the complement of `T`.
+Adapt the method of [Iglesias and Ravi](https://arxiv.org/pdf/1707.05240#page=7) to these shores.
 
-[Color the edges outside the connection](LaminarColors.lean) with three colors.
-Use the number of shores that contain the two endpoints as the depth of an edge.
+[Assign two distinct colors](LaminarColors.lean) from a set of `k` colors to each edge in the complement of `T`.
+The depth of an edge is the number of shores that contain both endpoints.
 Process the edges in order of increasing depth.
-For each endpoint of a new edge, find the smallest shore with these properties.
 
-- The shore contains that endpoint and excludes the other one.
-- An earlier edge crosses the shore.
+For each endpoint, select the largest shore that contains only this endpoint of the edge and still lacks a color.
+Select a color that this shore lacks.
+If a previous edge crosses a smaller such shore, it must also cross the selected shore.
+Otherwise, its depth would be greater than that of the new edge.
+Thus the new color also serves each smaller shore.
 
-If such a shore exists, avoid the color of one earlier edge across it.
-That earlier edge crosses each larger shore that separates the new endpoints.
-If it stayed inside a larger shore, its depth would exceed the depth of the new edge.
-The two endpoints exclude at most two colors.
-Thus the first two edges across each shore have different colors.
+If the two endpoints give the same color, add a different color.
+Fill each unused position with a distinct color.
 
-This argument uses the order of links in [top-down tree augmentation](https://arxiv.org/pdf/1707.05240#page=7).
-The [deletion proof](BridgeColors.lean) applies directly to the cuts of the connected set `T`.
-Delete the positive-price edges of the most expensive color.
-No cut has fewer than two edges after deletion.
-This gives a saving of `P/9` or more.
-This covers `Σᵢ (1 − pᵢ) wᵢ`, even for signed prices.
+The first edge across each shore supplies two colors.
+Each subsequent edge supplies one or more new colors until the shore has all `k` colors.
+Thus [each color](BridgeColors.lean) covers all bridges.
+
+The cheapest color costs no more than `2/k` of the price of the complement of `T`.
+Retain `T`, that color and all edges of nonpositive price.
+The saving is `(1 − 2/k)² P` or more.
+Since `pᵢ ≥ 1 − (1 − 2/k)²`, this covers `Σᵢ (1 − pᵢ) wᵢ`.
 
 ### Return to the squares
 
@@ -190,6 +210,34 @@ The [retained squares](RetainedSquares.lean) contain all fractional edges after 
 The half-weight theorem now gives the tour bound.
 Separation from the convex hull of the finite set of rounded tables would give a signed cost with no such choice.
 Thus `FundamentalMatch.square_hull` gives an exact convex decomposition.
+
+### A tour from a tree of switches
+
+There is a [second bound](SquareLightTree.lean) for independent light weights `0 ≤ aᵢ ≤ 1/4`.
+Require every nontrivial cut of the quotient to have weight `3 − 3/n` or more with edge weights `2aᵢ`.
+This result holds for all nonnegative symmetric costs.
+
+Start with all unit and heavy edges.
+A switch on a square replaces both heavy edges with both light edges.
+Every connected set of squares contains a [subset that gives one Hamiltonian cycle](SquareSwitchTour.lean) after the switches.
+
+Let `wᵢ` be the signed cost of a switch.
+Use the prices `max(wᵢ,0)` and capacities `bᵢ = 4aᵢ/3`.
+Each class of a partition into `r ≥ 2` classes has cut capacity `2 − 2/n` or more.
+The total capacity between classes is no less than `r(1−1/n) ≥ r−1`.
+The [partition theorem](ThirdConnection.lean) gives a connected set with cost no more than `Σᵢ bᵢ max(wᵢ,0)`.
+This bound also covers the switches in the subset.
+
+The tour cost is no more than the base cost plus that sum.
+Three times this upper bound equals `4c·x` minus the cost of a nonnegative table.
+That table uses light weight `4aᵢ` where `wᵢ < 0` and zero elsewhere.
+This proves the claim.
+
+For `k ≥ 6`, the common lower endpoint in the table above is no more than `1/4`.
+It gives the required cut capacity.
+The half-weight theorem gives the upper endpoint.
+For a fixed metric the objective is affine in the common weight.
+The [endpoint comparison](SquareLinear.lean) therefore suffices for every intermediate weight.
 
 ## Unequal squares on six-cycles
 

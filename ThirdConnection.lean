@@ -1,12 +1,13 @@
 import JointFee
 
 /-!
-# A low-cost connection after contraction of free edges
+# A low-cost connection from weighted cuts
 
-Each nontrivial cut that avoids the free edges has three or more edges.
+Each nontrivial cut that avoids the free edges has weight at least `2 − 2/n` for `b`.
+A partition has at most `n` classes. The total discount on the classes is at most two.
 The sum of the fiber cuts counts each edge between different classes two times.
-The `RailBridge.joint_fee` theorem then gives a connected edge set with 2/3 of the total weight
-or less.
+The `RailBridge.joint_fee` theorem then gives a connected edge set with a total weight of
+`∑ e, b e * w e` or less.
 -/
 
 namespace RailBridge
@@ -15,32 +16,33 @@ open Finset
 
 noncomputable section
 
-private theorem connected_univ_of_cut3 {V E : Type} [Fintype E]
-    (ends : E → V × V)
-    (S : Finset E) (h3 : ∀ g : V → Bool, (∃ i j, g i ≠ g j) →
+private theorem connected_univ_of_weighted_cut {V E : Type} [Fintype V] [Fintype E]
+    (ends : E → V × V) (S : Finset E) (b : E → ℝ)
+    (hcut : ∀ g : V → Bool, (∃ i j, g i ≠ g j) →
       (∀ e ∈ S, g (ends e).1 = g (ends e).2) →
-      3 ≤ (univ.filter fun e => g (ends e).1 ≠ g (ends e).2).card) :
+      2 - 2 / (Fintype.card V : ℝ) ≤ ∑ e, if g (ends e).1 ≠ g (ends e).2 then b e else 0) :
     Connected ends univ := by
   intro g hg i j
   by_contra hne
-  have hcut := h3 g ⟨i, j, hne⟩ (fun e _ => hg e (mem_univ _))
-  have hempty : (univ.filter fun e => g (ends e).1 ≠ g (ends e).2) = ∅ := by
-    ext e
-    simp [hg e (mem_univ e)]
-  rw [hempty, card_empty] at hcut
-  omega
+  have hc := hcut g ⟨i, j, hne⟩ (fun e _ => hg e (mem_univ _))
+  have hzero : (∑ e, if g (ends e).1 ≠ g (ends e).2 then b e else 0) = 0 :=
+    sum_eq_zero fun e _ => by simp [hg e (mem_univ e)]
+  have hn : (1 : ℝ) < Fintype.card V := by
+    exact_mod_cast (Fintype.one_lt_card_iff_nontrivial.mpr ⟨i,j,ne_of_apply_ne g hne⟩)
+  have h : 2 / (Fintype.card V : ℝ) < 2 := (div_lt_iff₀ (by linarith)).mpr (by linarith)
+  linarith
 
-private theorem sum_fiber_cuts {V E : Type} [Fintype V] [DecidableEq V] [Fintype E]
-    (ends : E → V × V) (f : V → V) :
+private theorem sum_fiber_cuts_weighted {V E : Type} [Fintype V] [DecidableEq V] [Fintype E]
+    (ends : E → V × V) (b : E → ℝ) (f : V → V) :
     (∑ q ∈ univ.image f,
-      (univ.filter fun e => decide (f (ends e).1 = q) ≠ decide (f (ends e).2 = q)).card) =
-      2 * (univ.filter fun e => f (ends e).1 ≠ f (ends e).2).card := by
+      ∑ e : E, if decide (f (ends e).1 = q) ≠ decide (f (ends e).2 = q) then b e else 0) =
+      2 * ∑ e : E, if f (ends e).1 ≠ f (ends e).2 then b e else 0 := by
   let Q : Finset V := univ.image f
   have hinner (e : E) :
-      (∑ q ∈ Q, if decide (f (ends e).1 = q) ≠ decide (f (ends e).2 = q) then (1 : ℕ) else 0) =
-        if f (ends e).1 ≠ f (ends e).2 then 2 else 0 := by
+      (∑ q ∈ Q, if decide (f (ends e).1 = q) ≠ decide (f (ends e).2 = q) then b e else 0) =
+        if f (ends e).1 ≠ f (ends e).2 then 2 * b e else 0 := by
     by_cases hne : f (ends e).1 ≠ f (ends e).2
-    · rw [if_pos hne, ← sum_filter, sum_const, smul_eq_mul, mul_one]
+    · rw [if_pos hne, ← sum_filter, sum_const, nsmul_eq_mul]
       have hpair :
           (Q.filter fun q => decide (f (ends e).1 = q) ≠ decide (f (ends e).2 = q)) =
             {f (ends e).1, f (ends e).2} := by
@@ -56,36 +58,35 @@ private theorem sum_fiber_cuts {V E : Type} [Fintype V] [DecidableEq V] [Fintype
         · rintro (rfl | rfl)
           · exact ⟨mem_image_of_mem f (mem_univ _), fun h => hne (h.mp rfl).symm⟩
           · exact ⟨mem_image_of_mem f (mem_univ _), fun h => hne (h.mpr rfl)⟩
-      rw [hpair, card_pair hne]
+      rw [hpair, card_pair hne, Nat.cast_ofNat]
     · rw [if_neg hne]
       push_neg at hne
       simp [hne]
   calc
     (∑ q ∈ Q,
-        (univ.filter fun e => decide (f (ends e).1 = q) ≠ decide (f (ends e).2 = q)).card)
-      = ∑ q ∈ Q,
-          ∑ e : E, if decide (f (ends e).1 = q) ≠ decide (f (ends e).2 = q) then 1 else 0 := by
-        refine sum_congr rfl fun q _ => ?_
-        rw [card_filter]
-    _ = ∑ e : E,
-          ∑ q ∈ Q, if decide (f (ends e).1 = q) ≠ decide (f (ends e).2 = q) then 1 else 0 :=
+        ∑ e : E, if decide (f (ends e).1 = q) ≠ decide (f (ends e).2 = q) then b e else 0)
+      = ∑ e : E,
+          ∑ q ∈ Q, if decide (f (ends e).1 = q) ≠ decide (f (ends e).2 = q) then b e else 0 :=
         sum_comm
-    _ = ∑ e : E, if f (ends e).1 ≠ f (ends e).2 then 2 else 0 :=
+    _ = ∑ e : E, if f (ends e).1 ≠ f (ends e).2 then 2 * b e else 0 :=
         sum_congr rfl fun e _ => hinner e
-    _ = 2 * (univ.filter fun e => f (ends e).1 ≠ f (ends e).2).card := by
-        rw [← sum_filter, sum_const, smul_eq_mul, mul_comm]
+    _ = 2 * ∑ e : E, if f (ends e).1 ≠ f (ends e).2 then b e else 0 := by
+        rw [mul_sum]
+        refine sum_congr rfl fun e _ => ?_
+        split_ifs <;> ring
 
-private theorem partition_bound_cut3 {V E : Type} [Fintype V] [DecidableEq V] [Fintype E]
-    (ends : E → V × V)
-    (S : Finset E) (h3 : ∀ g : V → Bool, (∃ i j, g i ≠ g j) →
+private theorem partition_bound_weighted {V E : Type} [Fintype V] [DecidableEq V] [Fintype E]
+    (ends : E → V × V) (S : Finset E) (b : E → ℝ) (hb : ∀ e, 0 ≤ b e)
+    (hcut : ∀ g : V → Bool, (∃ i j, g i ≠ g j) →
       (∀ e ∈ S, g (ends e).1 = g (ends e).2) →
-      3 ≤ (univ.filter fun e => g (ends e).1 ≠ g (ends e).2).card)
+      2 - 2 / (Fintype.card V : ℝ) ≤ ∑ e, if g (ends e).1 ≠ g (ends e).2 then b e else 0)
     (P : Finset E) (f : V → V) (hf : ∀ e, e ∈ S ∨ e ∉ P → f (ends e).1 = f (ends e).2) :
-    (((univ.image f).card - 1 : ℕ) : ℝ) ≤ ∑ _e ∈ P, (2 / 3 : ℝ) := by
+    (((univ.image f).card - 1 : ℕ) : ℝ) ≤ ∑ e ∈ P, b e := by
   let Q : Finset V := univ.image f
   by_cases hQ : 2 ≤ Q.card
   · have hclass (q : V) (hq : q ∈ Q) :
-        3 ≤ (univ.filter fun e => decide (f (ends e).1 = q) ≠ decide (f (ends e).2 = q)).card := by
+        2 - 2 / (Fintype.card V : ℝ) ≤ ∑ e : E,
+          if decide (f (ends e).1 = q) ≠ decide (f (ends e).2 = q) then b e else 0 := by
       obtain ⟨i, _, hi⟩ := mem_image.mp hq
       obtain ⟨q₁, hq₁, q₂, hq₂, hq₁₂⟩ := one_lt_card.mp (by omega : 1 < Q.card)
       have hother : ∃ q' ∈ Q, q' ≠ q := by
@@ -94,64 +95,99 @@ private theorem partition_bound_cut3 {V E : Type} [Fintype V] [DecidableEq V] [F
         · exact ⟨q₁, hq₁, h1⟩
       obtain ⟨q', hq', hne⟩ := hother
       obtain ⟨j, _, hj⟩ := mem_image.mp hq'
-      refine h3 (fun v => decide (f v = q)) ⟨i, j, ?_⟩ ?_
+      refine hcut (fun v => decide (f v = q)) ⟨i, j, ?_⟩ ?_
       · simp [hi, hj, hne]
       intro e he
       simp only [hf e (.inl he)]
-    have hsum_nat :
-        3 * Q.card ≤ 2 * (univ.filter fun e => f (ends e).1 ≠ f (ends e).2).card := by
-      rw [← sum_fiber_cuts ends f]
+    have hsum :
+        (2 - 2 / (Fintype.card V : ℝ)) * (Q.card : ℝ) ≤ 2 * ∑ e : E, if f (ends e).1 ≠ f (ends e).2 then b e else 0 := by
+      rw [← sum_fiber_cuts_weighted ends b f]
       calc
-        3 * Q.card = ∑ _q ∈ Q, 3 := by rw [sum_const, smul_eq_mul, mul_comm]
+        (2 - 2 / (Fintype.card V : ℝ)) * (Q.card : ℝ) = ∑ _q ∈ Q, (2 - 2 / (Fintype.card V : ℝ)) := by rw [sum_const, nsmul_eq_mul, mul_comm]
         _ ≤ _ := sum_le_sum fun q hq => hclass q hq
-    have hsub : (univ.filter fun e => f (ends e).1 ≠ f (ends e).2) ⊆ P := by
-      intro e he
-      have hne : f (ends e).1 ≠ f (ends e).2 := (mem_filter.mp he).2
-      exact Classical.byContradiction fun h => hne (hf e (Or.inr h))
-    have hcard_le : (univ.filter fun e => f (ends e).1 ≠ f (ends e).2).card ≤ P.card :=
-      card_le_card hsub
-    have hnat : 3 * (Q.card - 1) ≤ 2 * P.card := by omega
-    have hreal : (3 : ℝ) * (((Q.card - 1 : ℕ) : ℝ)) ≤ (2 : ℝ) * (P.card : ℝ) := by
-      exact_mod_cast hnat
-    rw [sum_const, nsmul_eq_mul]
+    have hle_P : (∑ e : E, if f (ends e).1 ≠ f (ends e).2 then b e else 0) ≤ ∑ e ∈ P, b e := by
+      calc
+        (∑ e : E, if f (ends e).1 ≠ f (ends e).2 then b e else 0)
+          = ∑ e ∈ P, if f (ends e).1 ≠ f (ends e).2 then b e else 0 := by
+            symm
+            refine sum_subset (subset_univ P) fun e _ heP => ?_
+            rw [if_neg (not_not.mpr (hf e (Or.inr heP)))]
+        _ ≤ ∑ e ∈ P, b e := by
+            refine sum_le_sum fun e _ => ?_
+            split_ifs
+            · exact le_rfl
+            · exact hb e
+    have hQN : (Q.card : ℝ) ≤ Fintype.card V := Nat.cast_le.mpr (card_le_univ Q)
+    have hQ' : (2 : ℝ) ≤ Q.card := by exact_mod_cast hQ
+    have hdisc : 2 / (Fintype.card V : ℝ) * Q.card ≤ 2 := by
+      rw [div_mul_eq_mul_div,div_le_iff₀ (by linarith)]
+      linarith
+    change ((Q.card - 1 : ℕ) : ℝ) ≤ _
+    rw [Nat.cast_sub (by omega : 1 ≤ Q.card),Nat.cast_one]
     linarith
   · have hzero : Q.card - 1 = 0 := by omega
     rw [hzero, Nat.cast_zero]
-    exact sum_nonneg fun _ _ => by norm_num
+    exact sum_nonneg fun e _ => hb e
 
-/-- A connection of the free components costs at most two thirds of the total price. -/
-theorem cheap_connection {V E : Type} [Fintype V] [DecidableEq V] [Nonempty V]
-    [Fintype E] [DecidableEq E] (ends : E → V × V)
-    (S : Finset E) (h3 : ∀ g : V → Bool, (∃ i j, g i ≠ g j) →
+/-- A connection of the free components has a total weight of `∑ e, b e * w e` or less. -/
+theorem weighted_connection {V E : Type} [Fintype V] [DecidableEq V] [Nonempty V]
+    [Fintype E] [DecidableEq E] (ends : E → V × V) (S : Finset E)
+    (b : E → ℝ) (hb : ∀ e, 0 ≤ b e)
+    (hcut : ∀ g : V → Bool, (∃ i j, g i ≠ g j) →
       (∀ e ∈ S, g (ends e).1 = g (ends e).2) →
-      3 ≤ (univ.filter fun e => g (ends e).1 ≠ g (ends e).2).card)
+      2 - 2 / (Fintype.card V : ℝ) ≤ ∑ e, if g (ends e).1 ≠ g (ends e).2 then b e else 0)
     (w : E → ℝ) (hw : ∀ e, 0 ≤ w e) :
-    ∃ T : Finset E, Connected ends (S ∪ T) ∧ 3 * (∑ e ∈ T, w e) ≤ 2 * ∑ e, w e := by
+    ∃ T : Finset E, Connected ends (S ∪ T) ∧
+      (∑ e ∈ T, w e) ≤ ∑ e, b e * w e := by
   have hpb :
       PartitionBounds
         (fun _ : Unit => ends)
         (fun _ : Unit => S)
         (fun _ : Unit => (1 : ℝ))
-        (fun _ : E => (2 / 3 : ℝ)) := by
+        b := by
     intro P g hg
-    simpa using partition_bound_cut3 ends S h3 P (g ()) (hg ())
+    simpa using partition_bound_weighted ends S b hb hcut P (g ()) (hg ())
   obtain ⟨F, hconn, hcost⟩ :=
     joint_fee
       (ends := fun _ : Unit => ends)
       (S := fun _ : Unit => S)
       (p := fun _ : Unit => (1 : ℝ))
-      (b := fun _ : E => (2 / 3 : ℝ))
-      (fun _ => connected_univ_of_cut3 ends S h3)
+      (b := b)
+      (fun _ => connected_univ_of_weighted_cut ends S b hcut)
       (fun _ => by norm_num)
       hpb
       w
       hw
-  refine ⟨F (), ?_, ?_⟩
-  · exact hconn ()
-  · have hcost' : (∑ e ∈ F (), w e) ≤ (2 / 3 : ℝ) * ∑ e, w e := by
-      simpa [mul_sum] using hcost
-    linarith
+  exact ⟨F (), hconn (), by simpa using hcost⟩
 
+/-- A connection of the free components has `(2 − 2/n) / k` of the total weight or less. -/
+theorem cheap_connection {V E : Type} [Fintype V] [DecidableEq V] [Nonempty V]
+    [Fintype E] [DecidableEq E] (ends : E → V × V)
+    (k : ℕ) (hk : 1 ≤ k) (S : Finset E)
+    (hcut : ∀ g : V → Bool, (∃ i j, g i ≠ g j) →
+      (∀ e ∈ S, g (ends e).1 = g (ends e).2) →
+      k ≤ (univ.filter fun e => g (ends e).1 ≠ g (ends e).2).card)
+    (w : E → ℝ) (hw : ∀ e, 0 ≤ w e) :
+    ∃ T : Finset E, Connected ends (S ∪ T) ∧
+      (∑ e ∈ T, w e) ≤ (2 - 2 / (Fintype.card V : ℝ)) / (k : ℝ) * ∑ e, w e := by
+  have hk' : (0 : ℝ) < (k : ℝ) := Nat.cast_pos.mpr (by omega)
+  have hn : (1 : ℝ) ≤ Fintype.card V := by exact_mod_cast (Fintype.card_pos (α := V))
+  have hpos : 0 ≤ 2 - 2 / (Fintype.card V : ℝ) :=
+    sub_nonneg.mpr ((div_le_iff₀ (by linarith)).mpr (by linarith))
+  have hwcut : ∀ g : V → Bool, (∃ i j, g i ≠ g j) →
+      (∀ e ∈ S, g (ends e).1 = g (ends e).2) →
+      2 - 2 / (Fintype.card V : ℝ) ≤ ∑ e, if g (ends e).1 ≠ g (ends e).2 then (2 - 2 / (Fintype.card V : ℝ)) / (k : ℝ) else 0 := by
+    intro g hne hS
+    have hc : (k : ℝ) ≤ ((univ.filter fun e => g (ends e).1 ≠ g (ends e).2).card : ℝ) :=
+      Nat.cast_le.mpr (hcut g hne hS)
+    rw [← sum_filter, sum_const, nsmul_eq_mul, ← mul_div_assoc, le_div_iff₀ hk']
+    rw [mul_comm]
+    exact mul_le_mul_of_nonneg_right hc hpos
+  obtain ⟨T, hconn, hcost⟩ :=
+    weighted_connection ends S (fun _ => (2 - 2 / (Fintype.card V : ℝ)) / (k : ℝ)) (fun _ => by positivity) hwcut w hw
+  exact ⟨T, hconn, by simpa [mul_sum] using hcost⟩
+
+#print axioms weighted_connection
 #print axioms cheap_connection
 
 end

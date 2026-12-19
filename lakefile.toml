@@ -569,5 +569,6 @@ roots = [
   "CubicSolveBits", "CubicFairCycles", "HexagonActive", "HexagonAxis",
   "HexagonAxisLocal", "HexagonAxisWalk", "HexagonPrices", "HexagonSinglePrice",
   "HexagonMatchedPrice", "HexagonAverage", "HexagonChoose", "HexagonVariable",
+  "SquareSwitchTour", "SquareLightTree", "SquareConnectivity",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

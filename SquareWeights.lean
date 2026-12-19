@@ -68,6 +68,32 @@ theorem square_outer_cut {I W F : Type} [Fintype I] [Fintype W] [DecidableEq W]
           simp [h0, h1] <;> ring
 
 
+/-- The necessary cut inequality has no restriction on the weights. -/
+theorem square_outer_min {I W F : Type} [Fintype I] [Fintype W] [DecidableEq W]
+    {v : (I × Bool × Bool) ≃ W} {M H L : W → W} {pi : W → F}
+    (hs : Function.Surjective pi) (hMi : Internal pi M) (hHi : Internal pi H)
+    (hv : ∀ i b d, H (v (i,b,d)) = v (i,b,!d))
+    (hw : ∀ i b d, L (v (i,b,d)) = v (i,!b,d))
+    {a : I → ℝ} (hx : SubtourFeasible (squareTable v M H L a))
+    (g : F → Bool) (hg : ∃ i j, g i ≠ g j) :
+    2 ≤ ∑ i, if g (squareEnds v pi i).1 ≠ g (squareEnds v pi i).2 then 2 * a i else 0 := by
+  obtain ⟨i,j,hij⟩ := hg
+  obtain ⟨p,rfl⟩ := hs i
+  obtain ⟨q,rfl⟩ := hs j
+  rw [← square_outer_cut hMi hHi hv hw]
+  apply hx.subtour
+  · by_contra hn
+    have hzero := not_nonempty_iff_eq_empty.mp hn
+    have hf (r) : g (pi r) = false := by
+      have h : r ∉ univ.filter fun k => g (pi k) := by rw [hzero]; simp
+      simpa using h
+    exact hij ((hf p).trans (hf q).symm)
+  · intro h
+    have ht (r) : g (pi r) = true := by
+      have h' : r ∈ univ.filter fun k => g (pi k) := by rw [h]; simp
+      simpa using h'
+    exact hij ((ht p).trans (ht q).symm)
+
 /-- It suffices to test cuts of complete circles when light edges connect different circles. -/
 theorem square_subtour_iff {I W F : Type} [Fintype I] [Fintype W] [DecidableEq W]
     [Fintype F] [DecidableEq F] {v : (I × Bool × Bool) ≃ W} {M H L : W → W}
@@ -82,22 +108,7 @@ theorem square_subtour_iff {I W F : Type} [Fintype I] [Fintype W] [DecidableEq W
       ∀ g : F → Bool, (∃ i j, g i ≠ g j) →
         2 ≤ ∑ i, if g (squareEnds v pi i).1 ≠ g (squareEnds v pi i).2 then 2 * a i else 0 := by
   constructor
-  · rintro hx g ⟨i,j,hij⟩
-    obtain ⟨p,rfl⟩ := hs i
-    obtain ⟨q,rfl⟩ := hs j
-    rw [← square_outer_cut hMi hHi hv hw]
-    apply hx.subtour
-    · by_contra hn
-      have hzero := not_nonempty_iff_eq_empty.mp hn
-      have hf (r) : g (pi r) = false := by
-        have h : r ∉ univ.filter fun k => g (pi k) := by rw [hzero]; simp
-        simpa using h
-      exact hij ((hf p).trans (hf q).symm)
-    · intro h
-      have ht (r) : g (pi r) = true := by
-        have h' : r ∈ univ.filter fun k => g (pi k) := by rw [h]; simp
-        simpa using h'
-      exact hij ((ht p).trans (ht q).symm)
+  · exact square_outer_min hs hMi hHi hv hw
   intro hcut
   let b := fun p => a (v.symm p).1
   have bh (p) : b (H p) = b p := by

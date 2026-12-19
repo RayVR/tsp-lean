@@ -23,6 +23,9 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import SquareSwitchTour
+import SquareLightTree
+import SquareConnectivity
 import CubicSolveBits
 import CubicFairCycles
 import HexagonActive
