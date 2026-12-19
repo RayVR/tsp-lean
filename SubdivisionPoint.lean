@@ -34,33 +34,21 @@ private theorem rails_disjoint (n : ℕ) {i j : I} (hij : i ≠ j) :
   obtain ⟨t, ht⟩ := hj
   exact hij (congrArg Prod.fst ht).symm
 
-private def leftIndex (K : List V) (j : Fin (K.length - 1)) : Fin K.length :=
-  ⟨j.val, by omega⟩
-
-private def rightIndex (K : List V) (j : Fin (K.length - 1)) : Fin K.length :=
-  ⟨j.val + 1, by omega⟩
-
-private theorem line_eq_sum_get {V : Type} (c : V → V → ℝ) : ∀ K : List V,
-    (∑ j : Fin (K.length - 1),
-      c (K.get (leftIndex K j)) (K.get (rightIndex K j))) = line c K := by
-  intro K
-  induction K with
-  | nil => simp [line]
-  | cons a K ih =>
-      cases K with
-      | nil => simp [line]
-      | cons b K =>
-          change (∑ j : Fin (K.length + 1),
-            c ((a :: b :: K).get ⟨j, by
-                change j.val < K.length + 2
-                omega⟩)
-              ((a :: b :: K).get ⟨j + 1, by
-                change j.val + 1 < K.length + 2
-                omega⟩)) = _
-          rw [Fin.sum_univ_succ]
-          simp only [List.get_cons_zero, Fin.val_zero, zero_add, List.get_cons_succ,
-            Fin.val_succ, line, leftIndex, rightIndex]
-          congr 1
+theorem line_ofFn {V : Type} (c : V → V → ℝ) :
+    ∀ {n : ℕ} (v : Fin (n + 1) → V),
+      line c (List.ofFn v) = ∑ s : Fin n, c (v s.castSucc) (v s.succ)
+  | 0, v => by simp [List.ofFn_zero, line]
+  | n + 1, v => by
+      rw [List.ofFn_succ]
+      have htail : List.ofFn (fun i : Fin (n + 1) => v i.succ) =
+          v 1 :: List.ofFn (fun i : Fin n => v i.succ.succ) := by
+        rw [List.ofFn_succ]
+        rfl
+      rw [htail]
+      simp only [line]
+      rw [← htail]
+      rw [line_ofFn c (fun i : Fin (n + 1) => v i.succ), Fin.sum_univ_succ]
+      congr 1
 
 theorem portCity_rails (r : City I n) (p : I × Bool) :
     portCity r (rails n) p = tip n p := by
@@ -80,7 +68,7 @@ def Value [Fintype I] {n : ℕ} (r : City I n) (R : Equiv.Perm (I × Bool))
     objective c x = (∑ i, line c (rails n i)) + portSum r (rails n) R c / 2
 
 theorem uniform_rail_point {I : Type} [Fintype I] [DecidableEq I] [Nonempty I]
-    {n : ℕ} (hn : 2 ≤ n) (r : City I n)
+    {n : ℕ} (hn : 1 ≤ n) (r : City I n)
     (R : Equiv.Perm (I × Bool)) (hR : ∀ p, p.1 ≠ (R p).1)
     (h4 : ∀ g : I → Bool, PathSubtour.Nonconstant g →
       4 ≤ (univ.filter fun p : I × Bool ↦ g p.1 ≠ g (R p).1).card) :
@@ -100,26 +88,12 @@ theorem Value.le [Fintype I] {n : ℕ} {r : City I n} {R : Equiv.Perm (I × Bool
   intro w c hc hcap hedge
   rw [hvalue c hc]
   have hports : portSum r (rails n) R c = 0 := by
-    unfold portSum
-    apply Finset.sum_eq_zero
-    intro p _
-    rw [portCity_rails, portCity_rails, hcap]
+    simp [portSum, portCity_rails, hcap]
   rw [hports, zero_div, add_zero]
-  apply Finset.sum_le_sum
+  apply sum_le_sum
   intro i _
-  rw [← line_eq_sum_get]
-  have hedge' (j : Fin ((rails n i).length - 1)) :
-      c ((rails n i).get (leftIndex _ j)) ((rails n i).get (rightIndex _ j)) ≤ w i := by
-    let s : Fin n := ⟨j.val, by simpa [rails] using j.isLt⟩
-    change c ((List.ofFn fun t : Fin (n + 1) ↦ (i, t)).get _)
-      ((List.ofFn fun t : Fin (n + 1) ↦ (i, t)).get _) ≤ w i
-    simp only [List.get_ofFn]
-    simpa [s] using hedge i s
-  have h := Finset.sum_le_card_nsmul univ
-    (fun j : Fin ((rails n i).length - 1) ↦
-      c ((rails n i).get (leftIndex _ j)) ((rails n i).get (rightIndex _ j)))
-    (w i) (fun j _ ↦ hedge' j)
-  simpa [rails, nsmul_eq_mul] using h
+  rw [rails, line_ofFn]
+  simpa using sum_le_sum (s := univ) (fun s _ => hedge i s)
 
 #print axioms RailBridge.Subdivision.uniform_rail_point
 

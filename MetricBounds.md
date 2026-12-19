@@ -2164,7 +2164,13 @@ At each vertex the three probabilities sum to one. Thus all three equal one thir
 With [fixed counts on the unit steps](RailWalkCover.lean) the shorter length `L ≥ k + 3` suffices.
 If `3k` walks use each step at most `4k` times in total, [at most k walks](LongRail.lean) can have even parity on a rail.
 The proof needs only the cuts of rail intervals and the parity at each triangle.
-This count hypothesis excludes changes of path when prices change.
+This count hypothesis does not permit changes of path when prices change.
+
+For [full edge budgets](RailWalkBudget.lean), `L > k` suffices.
+The cut of a whole rail has weight two. Each walk crosses it two or more times.
+A walk that omits a step must cross it four or more times.
+The total budget of `8k` limits the number of such walks to `k`.
+The [proof](PetersenSplit.md#a-sharp-threshold-for-three-walks) gives a common step on each rail.
 
 #### A test on the Petersen graph
 
@@ -2182,11 +2188,13 @@ The [tour and walk bounds](PetersenTours.lean) have these consequences.
 
 | Constraint | Sufficient length | Result |
 | --- | --- | --- |
+| [Three connected spanning Eulerian walks](PetersenWalks.lean) with total multiplicity at most `4x` | All `L ≥ 1` | Possible at 30 cities and impossible for `L ≥ 2`, from 45 cities |
 | Three connected spanning Eulerian walks on the support with at most four uses of each unit edge in total | `L ≥ 4` | No such walks, including at 75 cities |
 | `3k` fixed tours of equal weight for all metrics, odd `k` | `L ≥ 122k + 3` | No such tours, even with arbitrary shortcuts |
 | Fixed tours of arbitrary weights for all metrics | `L ≥ 978` | Six are necessary and sufficient |
 
-These lengths need not be minimal. The last row gives an example on 14,685 cities.
+The first row gives the exact threshold on this family. The other lengths need not be minimal.
+The last row gives an example on 14,685 cities.
 In that example, the six tours can have equal weights.
 
 At length four, the [three-color condition](PetersenComplements.lean) also fails.

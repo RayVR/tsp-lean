@@ -419,5 +419,7 @@ roots = [
   "ChainTours",
   "TightCapDirection", "SquareChainIntervals", "ChainExtreme", "PetersenChains",
   "LineCore", "PetersenSplits",
+  "RailCutTest", "RailCutWeight", "RailEdgeCount", "RailOmission",
+  "SharedRailStep", "RailWalkBudget", "PetersenShort", "PetersenWalks",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

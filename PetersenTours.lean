@@ -80,7 +80,7 @@ theorem six_necessary {n : ℕ} (hn : 978 ≤ n) (r : RailBridge.Subdivision.Cit
   obtain ⟨x, hx, hv⟩ := uniform_rail_point (by omega) r rotor rotor_ne rotor_four
   have ho (p) : ∃ m : ℕ, Odd m ∧ (rotor ^ m) p = p := by
     exact ⟨3, by decide, rotor_three p⟩
-  obtain ⟨hext, hhalf⟩ := rail_extreme (by omega) ho hx hv
+  obtain ⟨hext, hhalf⟩ := rail_extreme (by omega) (rail_card r (by omega)) ho hx hv
   refine ⟨x, hext, hhalf, hv,
     Cover.tours rotor_ne rotor_four rotor_three cover_two hv (by decide) (by omega), ?_⟩
   intro h

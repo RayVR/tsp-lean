@@ -1,0 +1,57 @@
+import PetersenShort
+import PetersenSplits
+import RailWalkBudget
+
+/-!
+# The threshold for three walks on a Petersen expansion
+
+With one step on each rail, three explicit walks satisfy the budget.
+Two or more steps force a matching cover of multiplicity one.
+The Petersen graph has no such cover.
+-/
+
+namespace Petersen
+
+open Finset FractionalCuts RailBridge.Subdivision
+
+variable {n : ℕ}
+
+theorem three_walks_iff (hn : 1 ≤ n)
+    {r : RailBridge.Subdivision.City Edge n} {x}
+    (hx : SubtourFeasible x) (hv : Value r rotor x) :
+    WalkBudget x 1 ↔ n = 1 := by
+  constructor
+  · intro hw
+    by_contra h
+    have hc := cover_of_walk_budget (by omega) (by omega) rotor_ne rotor_three hx hv hw
+    exact (by decide : ¬ Even 1) (cover_even hc)
+  rintro rfl
+  rw [← Short.point_eq hx hv]
+  refine ⟨Short.count, Short.count_symm, Short.count_cut, ?_⟩
+  intro u v
+  simpa only [Nat.cast_sum, Nat.cast_one, mul_one] using Short.count_load u v
+
+/-- The count uses ordered pairs. Each undirected edge occurs two times. -/
+theorem walk_threshold (hn : 1 ≤ n) (r : RailBridge.Subdivision.City Edge n) :
+    ∃ x, x ∈ Set.extremePoints ℝ {y | SubtourFeasible y} ∧
+      (∀ u v, x u v = 0 ∨ x u v = 1 / 2 ∨ x u v = 1) ∧
+      Value r rotor x ∧
+      (univ.filter fun e : RailBridge.Subdivision.City Edge n × RailBridge.Subdivision.City Edge n =>
+        0 < x e.1 e.2).card = 2 * (15 * (n + 1) + 15) ∧
+      EqualTours r x 2 ∧ (WalkBudget x 1 ↔ n = 1) := by
+  obtain ⟨x, hx, hv⟩ := uniform_rail_point hn r rotor rotor_ne rotor_four
+  have hs : 3 ≤ Fintype.card (RailBridge.Subdivision.City Edge n) := by
+    simp only [Fintype.card_prod, Edge, Fintype.card_fin]
+    omega
+  have ho (p) : ∃ m : ℕ, Odd m ∧ (rotor ^ m) p = p :=
+    ⟨3, by decide, rotor_three p⟩
+  obtain ⟨hext, hhalf⟩ := rail_extreme hn hs ho hx hv
+  refine ⟨x, hext, hhalf, hv, ?_, Cover.tours rotor_ne rotor_four rotor_three cover_two hv
+    (by decide) hn, three_walks_iff hn hx hv⟩
+  simpa only [Fintype.card_prod, Edge, Fintype.card_fin] using
+    rail_edge_count hn hs hx hv rotor_ne rotor_three
+
+#print axioms three_walks_iff
+#print axioms walk_threshold
+
+end Petersen

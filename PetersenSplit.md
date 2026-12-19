@@ -32,7 +32,7 @@ Each core vertex belongs to two such triangles.
 Split its four incident edges by triangle.
 
 **Matching criterion.** The split has a cover if and only if `G` has `3q` perfect matchings that cover each edge `q` times.
-Repetitions are permitted. See [the Lean equivalence](LineCore.lean).
+Repetitions are permitted. See [the Lean equivalence](LineCore.lean) and its [application to simple cubic graphs](CubicTours.lean).
 
 The core has degree four and no loops.
 Each nonconstant coloring of the edges of `G` with two colors gives two or more mixed vertices.
@@ -61,7 +61,7 @@ Each member marks one edge there. Each edge receives `q` marks.
 These marks give the required perfect matchings.
 This argument uses only even degree and the odd incidence condition.
 
-Now start with the perfect matchings. In each triangle keep the path of length two through the matched label.
+Start with the perfect matchings. In each triangle keep the path of length two through the matched label.
 The path connects all three vertices. Its degrees are two at the matched label and one at each other label.
 The union of the paths is connected and has even degrees.
 
@@ -96,12 +96,46 @@ Replace each Petersen edge by a path of `L` unit edges.
 Use different endpoints on the ten triangles and give each triangle edge weight one half.
 There are `n = 15(L + 1)` cities and `15L + 30 = n + 15` positive edges.
 
-For `L ≥ 4`, three support walks cannot have total multiplicities at most `4x`.
-Each walk can omit at most one edge of a path. Two omissions would isolate an interval.
-Thus one edge on each path occurs in all three walks.
-The total budget of four forces two or more odd counts on that edge.
-Even degrees propagate this parity to the endpoint pair.
-Contraction would give the impossible split above.
+## A sharp threshold for three walks
+
+The [Lean theorem](PetersenWalks.lean) distinguishes two cases at the same support excess.
+The points are half-integral extreme points.
+The [Lean edge count](RailEdgeCount.lean) gives two ordered pairs for each positive edge.
+
+| Steps on each path | Cities | Positive edges | Three walks with total use at most `4x` |
+| --- | --- | --- | --- |
+| 1 | 30 | 45 | Yes |
+| 2 | 45 | 60 | No |
+| `L ≥ 2` | `15(L + 1)` | `15(L + 2)` | No |
+
+At one step, the [three explicit walks](PetersenShort.lean) visit all cities.
+Lean checks the exact edge counts against the same point.
+Two rails have counts `(2,2,0)` and `(0,2,2)`.
+Thus the walks on the expansion need not satisfy the odd incidence condition after contraction.
+
+The lower bound applies to all cubic expansions of this type.
+Suppose `3q` connected spanning even multigraphs have total use at most `4q x`.
+Use the [cut around a full path](RailOmission.lean).
+The four cap edges give it weight two and a total budget of `8q`.
+
+Each member must cross this cut two or more times.
+If it omits a path edge, the two resulting pieces have no support edge between them in that member.
+Each piece requires two crossings to the exterior.
+The [budget](RailWalkBudget.lean) gives `6q + 2m ≤ 8q`, where `m` counts members with an omission.
+Thus `m ≤ q`.
+
+A member cannot omit two steps on the same path.
+The [interval between the two steps](RailCutTest.lean) would have no exit.
+If `L > q`, there is a [step on each path](SharedRailStep.lean) that all members use.
+With `z` even counts on such a step, the budget gives `3q + z ≤ 4q`.
+Thus `z ≤ q`. Even degrees propagate the parity to the endpoint pair.
+
+The marks of the criterion give `3q` perfect matchings with multiplicity `q`.
+At `q = 1` and `L ≥ 2`, this contradicts the Petersen spoke count.
+The bound applies to a uniform list of walks with a common edge budget.
+Six fixed Hamiltonian tours give the metric bound on the same points.
+
+## Scope of the obstruction
 
 [Wang, Theorem 7.7](https://zenodo.org/records/24630526/files/Wang-Fixed-Terminal-Metric-TSP.pdf#page=21)
 reports a uniform three-walk theorem through `n + 11`.

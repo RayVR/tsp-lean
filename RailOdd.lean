@@ -174,29 +174,29 @@ theorem rail_card (r : City I n) (hn : 2 ≤ n) : 3 ≤ Fintype.card (City I n) 
   rw [Fintype.card_prod, Fintype.card_fin]
   exact (show 3 ≤ n + 1 by omega).trans (Nat.le_mul_of_pos_left _ hi)
 
-theorem rail_entries (hn : 2 ≤ n) (hx : SubtourFeasible y) (hv : Value r R y)
+theorem rail_entries (hsize : 3 ≤ Fintype.card (City I n)) (hx : SubtourFeasible y) (hv : Value r R y)
     (a b : City I n) :
     y a b = 0 ∨ y a b = 1 ∨
       y a b = 1 / 2 ∧ ∃ p, (a = tip n p ∧ b = tip n (R p)) ∨
         (a = tip n (R p) ∧ b = tip n p) := by
-  simpa only [portCity_rails] using cap_entries r (rails n) R (rail_card r hn) hx hv a b
+  simpa only [portCity_rails] using cap_entries r (rails n) R hsize hx hv a b
 
-theorem rail_extreme (hn : 2 ≤ n) (ho : ∀ p, ∃ m : ℕ, Odd m ∧ (R ^ m) p = p)
+theorem rail_extreme (hn : 1 ≤ n) (hsize : 3 ≤ Fintype.card (City I n))
+    (ho : ∀ p, ∃ m : ℕ, Odd m ∧ (R ^ m) p = p)
     (hx : SubtourFeasible y) (hv : Value r R y) :
     y ∈ Set.extremePoints ℝ {z | SubtourFeasible z} ∧
     ∀ a b, y a b = 0 ∨ y a b = 1 / 2 ∨ y a b = 1 := by
-  have hsize := rail_card r hn
   let s := fun _ : I => (⟨0, by omega⟩ : Fin n)
   have hi : Function.Injective (tip n : I × Bool → City I n) :=
     Function.LeftInverse.injective (endOf_tip s)
   refine ⟨extreme_of_odd_cycles hsize hx _ hi R ho ?_, ?_⟩
   · intro a b ha hb
-    rcases rail_entries hn hx hv a b with h | h | h
+    rcases rail_entries hsize hx hv a b with h | h | h
     · exact (ha.ne' h).elim
     · exact (hb.ne h).elim
     · exact h.2
   intro a b
-  rcases rail_entries hn hx hv a b with h | h | h
+  rcases rail_entries hsize hx hv a b with h | h | h
   · exact .inl h
   · exact .inr (.inr h)
   exact .inr (.inl h.1)

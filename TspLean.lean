@@ -23,6 +23,14 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import RailCutTest
+import RailCutWeight
+import RailEdgeCount
+import RailOmission
+import SharedRailStep
+import RailWalkBudget
+import PetersenShort
+import PetersenWalks
 import LineCore
 import PetersenSplits
 import TightCapDirection

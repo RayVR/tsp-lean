@@ -60,6 +60,7 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   This applies to all finite connected bridgeless simple cubic graphs.
   A [Petersen expansion](MetricBounds.md#a-test-on-the-petersen-graph) needs six fixed tours even with arbitrary weights.
   The same lower bound holds for [extreme points with squares](MetricBounds.md#extreme-points-from-intervals-of-squares) in place of triangles.
+  [Three walks with total edge use at most 4x](PetersenSplit.md#a-sharp-threshold-for-three-walks) work at 30 cities and fail from 45 cities on this family.
   On 75 cities, the same family gives a half-integral extreme point without three connected even complements.
 - [A joint test for disconnected even subgraphs](MetricBounds.md#a-joint-test-for-disconnected-even-subgraphs) is equivalent to the metric tour bound at a fixed subtour point.
   A single distribution must meet the edge budgets and the connection bounds for each partition.
