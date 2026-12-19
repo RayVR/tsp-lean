@@ -23,6 +23,16 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import PentagonExtreme
+import PortPathPrice
+import PortFloor
+import PortCompression
+import PortLift
+import LegPortReduction
+import PentagonCycles
+import PentagonPorts
+import PentagonMean
+import FivePairs
 import StrictCuts
 import SlotRank
 import HalfSlots

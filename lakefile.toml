@@ -539,5 +539,9 @@ roots = [
   "UnionRigid", "StrictBundles",
   "SlotRank", "HalfSlots", "ChainCore",
   "StrictCuts",
+  "PortPathPrice", "PortFloor", "PortCompression", "PortLift",
+  "LegPortReduction", "PentagonCycles", "PentagonPorts", "PentagonMean",
+  "FivePairs",
+  "PentagonExtreme",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

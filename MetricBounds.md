@@ -1121,6 +1121,69 @@ The strict case applies at the selected extreme point.
 Strict cuts at the initial point can become tight there.
 The reduction alone gives no tour for an arbitrary four-regular quotient.
 
+### Five chains with no tight pair at an extreme point
+
+Consider an extreme subtour point on five nonempty ordered blocks with tight suffix cuts.
+Suppose no two blocks have a tight union.
+The [five-block theorem](PentagonExtreme.lean) gives a tour from any root for each symmetric metric.
+Write `I` for the cost of all edges internal to blocks in `x`.
+The bound is
+
+```
+cost(tour) ≤ c·x + I/3.
+```
+
+One side of each proper group cut has two blocks.
+Thus the [four-regular case](#tight-unions-or-a-four-regular-quotient) applies.
+All five blocks have two or more cities.
+Each pair of blocks has one edge of weight one half.
+The proof also works directly at a half-integral point with these block sizes and pair totals.
+
+#### How the price at a port works
+
+Use two ports for a block. The first is its least city.
+The second represents all other cities of that block.
+Each port sends weight one to the other blocks.
+For each possible second endpoint, [choose a path](PortPathPrice.lean) to the least city.
+Its price is at most the conditional mean for that endpoint.
+The mean price is at most the internal cost of the block.
+
+Let `mᵢ` be the [least price](PortFloor.lean) in block `i` for the second port.
+For each edge between blocks, add the two endpoint prices to the cost.
+Use zero for the first port. Deduct `mᵢ` at each second port.
+For each positive pair of ports, [keep the least cost](PortCompression.lean) of this form.
+Denote the resulting cost table by `D` and the port weights by `b`.
+The [price inequalities](LegPortReduction.lean) are
+
+```
+D·b + Σᵢ mᵢ ≤ c·x,     Σᵢ mᵢ ≤ I.
+```
+
+A connected even graph on the blocks uses a port at each end of each edge.
+[Attach the paths](PortLift.lean) from the second ports to the least cities.
+If a block has no such incidence, use two copies of a cheapest path in that block.
+For `kᵢ` incidences at the second port, the charge above the graph cost at prices `D` is
+
+```
+Σᵢ mᵢ (kᵢ + 2 · 1[kᵢ = 0]).
+```
+
+This construction applies to all block counts when each block has two or more cities.
+
+#### Average on five blocks
+
+The two ports in each block have [two neighbors each](PentagonPorts.lean).
+Consider the [twelve undirected cycles](PentagonCycles.lean) on all five blocks.
+Each edge occurs six times.
+Each block has each of the six possible pairs of neighbors in two cycles.
+Thus the mean of `kᵢ` is one, and `kᵢ = 0` in two cycles.
+The [mean bound](PentagonMean.lean) is `D·b + (4/3)Σᵢ mᵢ ≤ c·x + I/3`.
+
+A strict failure at real weights would give an extreme point with a tight pair.
+For a tight pair, the three weights between the other three blocks sum to two.
+At half-integral weights, [one of these three weights must equal one](FivePairs.lean).
+This gives a second disjoint tight pair.
+
 ### A reduction by disjoint pairs
 
 Partition the cities into `n ≥ 2` pairs. Call the edge in pair `i` its rung.
