@@ -11,6 +11,8 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   The [Lean theorem](MixedFourThirds.lean) gives the same edge counts. The general four-thirds conjecture remains open.
 - [The boundary law for a degree cut on five vertices](DegreeCuts.md) gives an exact test for the parent distribution.
   One [connected construction](KFiveGlue.lean) gives the same law at all four children and mean use at most `7/12` on each internal edge.
+  [Repeated substitution](DegreeCuts.md#recursive-construction-and-metric-bound) preserves degree four and minimum cut four.
+  The [metric bound](ShoreTour.lean) saves one sixth of the total root cost relative to four thirds.
 - [Unequal squares with one common light weight](MetricBounds.md#a-common-light-weight-on-all-squares) suffice for the full metric conjecture.
   The light and unit edges give a Hamiltonian cycle. The heavy and unit edges give cycles of equal length.
 - [Exact tours and relaxation gaps](HierarchyResults.md) gives the limit of two for the balanced directed family in Watson's question.

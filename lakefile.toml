@@ -476,5 +476,9 @@ roots = [
   "CutParityLaw", "CutParityTriangle", "CutParityObstruction", "RootParityCoupling",
   "CycleParityRegion", "KFivePatterns", "KFiveCounts", "KFiveLift",
   "KFiveBoundary", "KFiveGlue",
+  "CornerAverages", "OpenShore", "ShoreJoin", "ShoreSubstitution",
+  "ShoreRoot", "ShoreTour", "PinIncidence", "ShoreCuts",
+  "PinCuts", "ShoreReplacement", "KFiveConnector", "KFiveShore",
+  "ParityRepairs", "ParityConnector",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

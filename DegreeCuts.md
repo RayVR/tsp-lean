@@ -99,6 +99,71 @@ The [Lean calculation](CycleParityRegion.lean) checks the two matrices of Figure
 For each input, the straight and twisted outputs stay in the triangle.
 This calculation checks only the transition probabilities.
 
+## Recursive construction and metric bound
+
+A [shore](OpenShore.lean) has four ports. More than one port can have the same vertex.
+A pattern gives one bit per port and has even parity.
+For each pattern, the response must connect the shore.
+At each vertex, the internal degree plus the sum of the incident bits must be even.
+
+Fix arbitrary nonnegative edge costs. The shore must have one response per pattern.
+For each of A, B and C, the mean internal cost must be at most two thirds of the sum of the edge costs.
+A [minimum cost choice](CornerAverages.lean) for each pattern works for the three laws together.
+
+The [substitution theorem](ShoreSubstitution.lean) permits a different shore at each child.
+The [local rule](OpenShore.lean) for a block must connect the children for each sample.
+It must send each of the three input laws to a law in the triangle at each child.
+It must also respect the parity at each port and the limit of two thirds on mean internal edge use.
+The children can have dependent patterns.
+
+The [parity equation](PinIncidence.lean) cancels the two ends of each internal edge.
+The [result on connectivity](ShoreJoin.lean) then gives a connected response on the union.
+The table of eight responses at a child suffices at all levels.
+This statement concerns existence. It gives no time bound to find the local rules.
+
+The [complete block](KFiveConnector.lean) satisfies this rule for all port orders.
+Start with [single vertices](ShoreCuts.lean). Replace the four children of a complete block with [arbitrary certified shores](KFiveShore.lean).
+This operation can repeat to arbitrary depth.
+
+The [cut proof](ShoreReplacement.lean) also preserves degree four and minimum cut four.
+For a nonempty set of vertices, mark each child that meets the set.
+The internal cut of a marked child has size at least the number of unmarked ports in that child.
+This follows from the child cut bound and the four ports.
+Thus the [change at the ports](PinCuts.lean) cannot reduce the total below the cut bound on the marked children.
+
+Add a root with an edge to each of the four ports.
+The [closed graph](ShoreCuts.lean) gives a feasible subtour point `x` with weight one half per edge copy.
+Law A gives a [connected even walk](ShoreRoot.lean) with mean coefficient one half on the four root edges.
+For a symmetric metric, the [tour theorem](ShoreTour.lean) gives
+
+```text
+cost(tour) ≤ (4/3) c·x − (1/6) Σ c(e),
+```
+
+where the sum uses the four root edges only.
+The theorem permits a surjection from the vertices to cities in the cost bound.
+The feasibility statement applies before this map.
+
+## Exact test for the cost of connectivity
+
+Fix a law on sets of odd internal edges. Each edge must be odd with probability one half.
+Assume the full internal graph is connected.
+For each set of edges `P`, keep all edges outside `P` and all odd edges.
+Let `N` be the number of components of this graph, with isolated vertices included.
+
+The [repair theorem](ParityRepairs.lean) gives an equivalence.
+A joint law can add double edges to connect each sample with mean edge use at most two thirds if and only if
+
+```text
+E[N − 1] ≤ |P| / 12    for each P.
+```
+
+In the Lean statement, each color is constant on a component.
+Distinct colors on the components give the strongest inequality.
+The budget follows from `1/2 + 2(1/12) = 2/3`.
+The [result for blocks](ParityConnector.lean) uses this test and the parity conditions to obtain a local rule.
+It does not supply the odd edge law for a general degree cut.
+
 ## Finite checks through seven vertices
 
 The [linear programs](experiments/degree_cuts.py) use the complete graph on five vertices and the octahedron on six.
