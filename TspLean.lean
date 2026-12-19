@@ -23,6 +23,12 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import RegularFactorPrice
+import CyclicPrice
+import FactorDouble
+import CyclicFactor
+import CyclicSquares
+import CyclicInterval
 import SwitchCut
 import SwitchCost
 import SwitchNetwork

@@ -968,6 +968,61 @@ Let two cycles meet at one vertex only and cover the quotient together.
 Use their union for `S` and two of their edges at the common vertex for `X`.
 Then `t = 1/4` works. This improves the lower endpoint from `(5 − 4/n)/16` to `(19/4 − 2/n)/16` when `n > 8`.
 
+### Cuts between cycles of a two-factor
+
+Let the quotient be `k`-regular and `k`-edge-connected, with `k ≥ 4` even and `n` vertices.
+The quotient can have parallel edges.
+Let `d ≥ 4` be a lower bound on cuts between cycles.
+For each spanning two-factor, select a nonempty proper union of its cycles.
+Use the cut between this union and its complement.
+
+The bound must hold for all such choices.
+A cut that splits a cycle of each two-factor needs only the initial bound `k`.
+
+Define
+
+```text
+p = (2 − 2/n)/k
+ε = 2(2 − 2/n)(k − 2)/d
+L = (k + 3ε)p + 2 + ε
+b = L / (4(k + ε)).
+```
+
+The [common weight theorem](CyclicInterval.lean) gives four thirds on `[b,1/2]`.
+The [independent weight theorem](CyclicSquares.lean) permits a different light weight in each square if
+
+```text
+L ≤ 4(k + ε)aᵢ ≤ L + k/2.
+```
+
+For example, at `k = 4` and `d = 12`, the lower endpoint tends to `17/56` as the order grows.
+The estimate from connectivity alone tends to `5/16`.
+The product `kb` tends to one as `n` and `d/k` tend to infinity.
+For general quotients, the bound at `1/k` remains open.
+
+**Construction.** Give each quotient edge its light pair price `lᵢ`. Write `W = ∑ᵢ lᵢ`.
+A [two-factor](RegularFactorPrice.lean) of price `U ≤ 2W/k` exists.
+Give its edges price zero for the connection step.
+
+Only cuts between its cycles need more edges.
+The [connection estimate](CyclicFactor.lean) gives edges of price at most `(2 − 2/n)(W − U)/d`.
+[Take two copies](FactorDouble.lean) of these edges.
+Since `d ≥ 4`, the total price satisfies
+
+```text
+U + 2(2 − 2/n)(W − U)/d ≤ (2 + ε)W/k.
+```
+
+**Square prices.** A connected even multiset with this price bound and at most three copies of each edge suffices.
+All cuts of complete circles are even.
+Thus the [lift](SquareOddLift.lean) works for all capacities `0 ≤ jᵢ ≤ 1/2`.
+Set `jᵢ = (4(k + ε)aᵢ − L)/k`.
+
+Give the tree tour weight `k + 3ε` and the second tour weight `2k`.
+The [weighted sum of the cost bounds](CyclicPrice.lean) is at most `4(k + ε)f(a) − εm`.
+The weights sum to `3(k + ε)`. Thus the cheaper tour meets the bound.
+For a common weight, interpolation with the half-weight result gives the rest of the interval.
+
 ## Unequal squares on six-cycles
 
 Let `D` be a loopless, 3-edge-connected cubic multigraph with two or more vertices.

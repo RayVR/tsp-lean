@@ -85,25 +85,27 @@ variable {I W F : Type} [Fintype I] [Fintype W] [DecidableEq W]
 
 include hs hM hH hL hMi hHi he hc hcomm hv hw
 
-/-- There is a tour that obeys the cost bound from the square table and odd cuts. -/
+/-- Each index in `T` supplies one copy of the corresponding quotient edge.
+Only the parity of the resulting outer cut counts matters for the correction. -/
 theorem square_odd_lift (k : ℕ) (hk : 0 < k)
     (hcut : ∀ g : F → Bool, (∃ i j, g i ≠ g j) →
       k ≤ (univ.filter fun i => g (squareEnds v pi i).1 ≠ g (squareEnds v pi i).2).card)
     (hsize : 2 * Fintype.card I = k * Fintype.card F)
-    (T : Finset I) (hT : RailBridge.Connected (squareEnds v pi) T)
+    {B : Type} (idx : B → I) (T : Finset B)
+    (hT : RailBridge.Connected (fun z => squareEnds v pi (idx z)) T)
     (j : I → ℝ) (hj : ∀ i, 0 ≤ j i) (hj' : ∀ i, j i ≤ 1/2)
     (hodd : ∀ g : F → Bool,
-      Odd (T.filter fun i => g (squareEnds v pi i).1 ≠ g (squareEnds v pi i).2).card →
+      Odd (T.filter fun z => g (squareEnds v pi (idx z)).1 ≠ g (squareEnds v pi (idx z)).2).card →
       1 ≤ ∑ i, if g (squareEnds v pi i).1 ≠ g (squareEnds v pi i).2 then j i else 0)
     [Nontrivial W] (r : W) (c : W → W → ℝ) (cs : ∀ p q, c p q = c q p)
     (cz : ∀ p, c p p = 0) (ct : ∀ p q u, c p u ≤ c p q + c q u) :
     ∃ l, IsTour r l ∧ pathCost c r l r ≤
       (∑ p, c p (M p)) / 2 + (1 - 1/(k : ℝ)) * (∑ i, ∑ b, c (v (i,b,false)) (v (i,b,true))) +
-      (∑ i ∈ T, ∑ a, c (v (i,false,a)) (v (i,true,a))) / 2 +
+      (∑ z ∈ T, ∑ a, c (v (idx z,false,a)) (v (idx z,true,a))) / 2 +
       objective c (squareTable v M H L j) / 2 := by
   obtain ⟨E, hE, d, hdpi, hdconn, hdcost⟩ :=
     square_forest hM hMi hHi hc hv k hk hcut hsize c cs
-  obtain ⟨b, hbpi, hbcost⟩ := square_light_edges hHi hv T c
+  obtain ⟨b, hbpi, hbcost⟩ := square_light_edges hHi hv idx T c
   obtain ⟨bh, bl⟩ := square_constants hv hw j
   have hconn : ∀ f : W → Bool,
       (∀ e, f (Sum.elim d b e).1 = f (Sum.elim d b e).2) → ∀ p q, f p = f q :=
@@ -130,9 +132,9 @@ theorem square_odd_lift (k : ℕ) (hk : 0 < k)
         simp [hfg p]
       have hcard :
           (univ.filter fun e => f (Sum.elim d b e).1 ≠ f (Sum.elim d b e).2).card =
-            (T.filter fun i => g (squareEnds v pi i).1 ≠ g (squareEnds v pi i).2).card := by
+            (T.filter fun z => g (squareEnds v pi (idx z)).1 ≠ g (squareEnds v pi (idx z)).2).card := by
         simp_rw [hfg]
-        exact tower_count d hdpi b hbpi g
+        exact tower_count (p := fun z => squareEnds v pi (idx z)) d hdpi b hbpi g
       have h1 := hodd g (hcard ▸ hf)
       rw [hset, square_outer_cut hMi hHi hv hw]
       have h2 :

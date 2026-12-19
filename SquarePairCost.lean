@@ -45,31 +45,31 @@ theorem square_pair_cost {I W : Type} [Fintype I] [Fintype W] [DecidableEq W]
   rw [hw_eq i]
   ring
 
-/-- One global choice gives one light edge for each quotient edge.
+/-- One global choice gives a light edge for each copy of a quotient edge.
 Its total cost is not more than one half of the light pair cost. -/
-theorem square_light_edges {I W F : Type}
+theorem square_light_edges {I W F B : Type}
     {v : (I × Bool × Bool) ≃ W} {H : W → W} {pi : W → F}
     (hHi : Internal pi H) (hv : ∀ i b d, H (v (i,b,d)) = v (i,b,!d))
-    (T : Finset I) (c : W → W → ℝ) :
+    (idx : B → I) (T : Finset B) (c : W → W → ℝ) :
     ∃ d : ↥T → W × W,
-      (∀ i, (pi (d i).1, pi (d i).2) = squareEnds v pi i.val) ∧
-      (∑ i, c (d i).1 (d i).2) ≤ (∑ i ∈ T, ∑ a, c (v (i,false,a)) (v (i,true,a))) / 2 := by
+      (∀ i, (pi (d i).1, pi (d i).2) = squareEnds v pi (idx i.val)) ∧
+      (∑ i, c (d i).1 (d i).2) ≤ (∑ i ∈ T, ∑ a, c (v (idx i,false,a)) (v (idx i,true,a))) / 2 := by
   have hpi (i : I) (b : Bool) : pi (v (i,b,true)) = pi (v (i,b,false)) := by
     simpa [hv i b false] using hHi (v (i,b,false))
-  have hsum : (∑ i ∈ T, ∑ a, c (v (i,false,a)) (v (i,true,a))) =
-      (∑ i ∈ T, c (v (i,false,true)) (v (i,true,true))) +
-        (∑ i ∈ T, c (v (i,false,false)) (v (i,true,false))) := by
+  have hsum : (∑ i ∈ T, ∑ a, c (v (idx i,false,a)) (v (idx i,true,a))) =
+      (∑ i ∈ T, c (v (idx i,false,true)) (v (idx i,true,true))) +
+        (∑ i ∈ T, c (v (idx i,false,false)) (v (idx i,true,false))) := by
     simp only [Fintype.sum_bool, sum_add_distrib]
   rcases le_total
-      (∑ i ∈ T, c (v (i,false,false)) (v (i,true,false)))
-      (∑ i ∈ T, c (v (i,false,true)) (v (i,true,true))) with hle | hle
-  · refine ⟨fun i => (v (i.val,false,false), v (i.val,true,false)), fun _ => rfl, ?_⟩
-    rw [Finset.sum_coe_sort T (fun i => c (v (i,false,false)) (v (i,true,false))), hsum]
+      (∑ i ∈ T, c (v (idx i,false,false)) (v (idx i,true,false)))
+      (∑ i ∈ T, c (v (idx i,false,true)) (v (idx i,true,true))) with hle | hle
+  · refine ⟨fun i => (v (idx i.val,false,false), v (idx i.val,true,false)), fun _ => rfl, ?_⟩
+    rw [Finset.sum_coe_sort T (fun i => c (v (idx i,false,false)) (v (idx i,true,false))), hsum]
     linarith
-  · refine ⟨fun i => (v (i.val,false,true), v (i.val,true,true)), ?_, ?_⟩
+  · refine ⟨fun i => (v (idx i.val,false,true), v (idx i.val,true,true)), ?_, ?_⟩
     · intro i
       simp [squareEnds, hpi]
-    · rw [Finset.sum_coe_sort T (fun i => c (v (i,false,true)) (v (i,true,true))), hsum]
+    · rw [Finset.sum_coe_sort T (fun i => c (v (idx i,false,true)) (v (idx i,true,true))), hsum]
       linarith
 
 #print axioms square_pair_cost

@@ -69,7 +69,7 @@ theorem square_join_law (k : ℕ) (hk : 3 ≤ k)
       1 ≤ ∑ i, if g (squareEnds v pi i).1 ≠ g (squareEnds v pi i).2 then q s i else 0 := by
     exact (hodd s g hg).trans (sum_le_sum fun i _ => by split; exact hq s i; exact le_rfl)
   obtain ⟨L₂,h₂,hcost₂⟩ := square_odd_lift hs hM hH hL hMi hHi he hc hcomm hv hw
-    k (by omega) hcut hsize (T s) (hT s) (q s) (fun i => (hu s i).trans (hq s i))
+    k (by omega) hcut hsize id (T s) (hT s) (q s) (fun i => (hu s i).trans (hq s i))
     (hq' s) ho r c cs cz ct
   rw [hx] at hcost₂
   have h2 : pathCost c r L₂ r ≤ price s := by
