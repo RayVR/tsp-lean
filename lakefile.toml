@@ -425,5 +425,6 @@ roots = [
   "VariableRails", "RailContraction", "RailMultiplicity", "RailMatchingWalk",
   "RailEndpoint", "RailSplitNecessary", "SplitExpansion",
   "CapSupport", "RailSlots", "RailPortCuts",
+  "WalkBudgetTours", "ListPortBudget", "PetersenRotation", "RailRepeat",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

@@ -203,20 +203,51 @@ The proof gives no polynomial bound on the search for the counts.
 
 ## A sharp threshold for three walks
 
-The [Lean theorem](PetersenWalks.lean) distinguishes two cases at the same support excess.
-The points are half-integral extreme points.
-The [Lean edge count](CapSupport.lean) gives two ordered pairs for each positive edge.
+The [Petersen theorem](PetersenWalks.lean) gives the full answer for `3q` walks on this family.
+Let `d` be the **shortest** of the 15 paths, in steps. Their lengths can differ.
 
-| Steps on each path | Cities | Positive edges | Three walks with total use at most `4x` |
-| --- | --- | --- | --- |
-| 1 | 30 | 45 | Yes |
-| 2 | 45 | 60 | No |
-| `L ≥ 2` | `15(L + 1)` | `15(L + 2)` | No |
+**For each positive integer `q`, the budget `4q x` permits `3q` walks if and only if `q` is even or `d ≤ q`.**
 
-At one step, the [three explicit walks](PetersenShort.lean) visit all cities.
-Lean checks the exact edge counts against the same point.
-Two rails have counts `(2,2,0)` and `(0,2,2)`.
-Thus the walks on the expansion need not satisfy the odd incidence condition after contraction.
+In particular, three walks suffice if and only if some path has one step.
+Six walks always suffice.
+The [shortcut proof](WalkBudgetTours.lean) gives a fixed list of equally weighted Hamiltonian tours from each feasible walk list.
+A failure for walks alone does not exclude fixed tours.
+
+### The same city set and the same number of positive edges
+
+For each `n ≥ 15(d + 1)` and each `d ≥ 1`, the proof constructs a point on a specified set of `n` cities.
+Give each path length `d` and put all extra steps on the first path.
+Each point is a half-integral extreme point outside the cycle-cut class.
+The [edge count](CapSupport.lean) is `n + 15`. Lean counts each undirected edge in two orders.
+
+| Cities | Path lengths in steps | Positive edges | Three walks | Six walks |
+| --- | --- | --- | --- | --- |
+| 30 | All 15 have length 1 | 45 | Yes | Yes |
+| 45 | Fourteen have length 1 and one has length 16 | 60 | Yes | Yes |
+| 45 | All 15 have length 2 | 60 | No | Yes |
+
+Thus each city set of size 45 or more admits the two answers with the same core and split.
+For odd `q`, this also proves sharpness of the general length condition `L > q`.
+A single path of length `q` suffices to change the answer on the Petersen core.
+
+### Construction for an odd multiplicity
+
+[Move label zero to a shortest path](PetersenRotation.lean) by a symmetry of the Petersen graph.
+Use the [two tables of port counts](PetersenShort.lean).
+A zero on a path permits a break. Each group satisfies the even degree and connectivity tests.
+
+| Group | Counts on the selected path | Full sum on it | Full sum on each other path | Cap sum per edge |
+| --- | --- | --- | --- | --- |
+| Three members | `2,0,2` | 6 | 4 | 2 |
+| Six members | `0,0,1,1,1,1` | 8 | 8 | 4 |
+
+Take one group of three and [add](RailRepeat.lean) `(q − 1)/2` groups of six.
+The selected path has `z = q` and `F = 4q + 2`.
+If `d ≤ q`, put one omission on each step. Use a distinct member for each omission.
+No other path needs an omission.
+The [port criterion for lists](ListPortBudget.lean) gives the walks.
+
+### Necessity when all paths are long
 
 The common step argument applies to the cap cycles of the general theorem.
 Suppose `3q` connected spanning even multigraphs have total use at most `4q x`.
@@ -236,7 +267,7 @@ With `z` even counts on such a step, the budget gives `3q + z ≤ 4q`.
 Thus `z ≤ q`. Even degrees propagate the parity to the endpoint pair.
 
 The marks of the criterion give `3q` perfect matchings with multiplicity `q`.
-At `q = 1` and `L ≥ 2`, this contradicts the Petersen spoke count.
+For odd `q`, the Petersen spoke count excludes this cover.
 The bound applies to a uniform list of walks with a common edge budget.
 Six support walks suffice at each positive length. Six fixed Hamiltonian tours give the metric bound on the same points.
 The [same Lean theorem](PetersenWalks.lean) excludes the cycle-cut condition by the simple quotient on 15 labels.

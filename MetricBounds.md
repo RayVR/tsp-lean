@@ -2231,12 +2231,13 @@ The [tour and walk bounds](PetersenTours.lean) have these consequences.
 
 | Constraint | Sufficient length | Result |
 | --- | --- | --- |
-| [Three connected spanning Eulerian walks](PetersenWalks.lean) with total multiplicity at most `4x` | All `L ≥ 1` | Possible at 30 cities and impossible for `L ≥ 2`, from 45 cities |
+| [`3k` connected spanning Eulerian walks](PetersenWalks.lean) with total use at most `4k x` | All positive lengths, possibly different | Possible if and only if `k` is even or the shortest rail has at most `k` steps |
 | Three connected spanning Eulerian walks on the support with at most four uses of each unit edge in total | `L ≥ 4` | No such walks, including at 75 cities |
 | `3k` fixed tours of equal weight for all metrics, odd `k` | `L ≥ 122k + 3` | No such tours, even with arbitrary shortcuts |
 | Fixed tours of arbitrary weights for all metrics | `L ≥ 978` | Six are necessary and sufficient |
 
-The first row gives the exact threshold on this family. The other lengths need not be minimal.
+The first row gives the [exact threshold](PetersenSplit.md#a-sharp-threshold-for-three-walks) on this family.
+The other rows use equal lengths. Those lengths need not be minimal.
 The last row gives an example on 14,685 cities.
 In that example, the six tours can have equal weights.
 

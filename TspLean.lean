@@ -23,6 +23,10 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import WalkBudgetTours
+import ListPortBudget
+import PetersenRotation
+import RailRepeat
 import CapSupport
 import RailSlots
 import RailPortCuts
