@@ -549,5 +549,7 @@ roots = [
   "StarRounding", "FiveUnique", "FiveChainHalf",
   "LegChange", "PortChange", "PortRigid", "PortRank",
   "ExternalCount", "BundleDenominator",
+  "DartMatching", "SplitDegrees", "SplitBridge", "SplitPatterns",
+  "SplitReadout", "DegreeParity",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

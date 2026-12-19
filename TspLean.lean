@@ -23,6 +23,12 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import DartMatching
+import SplitDegrees
+import SplitBridge
+import SplitPatterns
+import SplitReadout
+import DegreeParity
 import LegChange
 import PortChange
 import PortRigid

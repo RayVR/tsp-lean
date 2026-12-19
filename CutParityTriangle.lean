@@ -20,7 +20,7 @@ def corner (i : Fin 3) (s : Fin 4) (_b : Bool) : ℝ :=
     if s = 1 then 1 / 3 else if s = 3 then 1 / 6 else 0
   else if s = 0 then 1 / 3 else if s = 3 then 1 / 6 else 0
 
-private theorem xorMass_zero_three (w : Fin 4 → Bool → ℝ) :
+theorem xorMass_zero_three (w : Fin 4 → Bool → ℝ) :
     xorMass w 0 3 = stateMass w 1 + stateMass w 2 := by
   simp [xorMass,stateMass,stateBit,baseBit,Fin.sum_univ_four,Fintype.sum_bool]
 

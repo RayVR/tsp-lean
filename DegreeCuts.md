@@ -179,7 +179,80 @@ In the Lean statement, each color is constant on a component.
 Distinct colors on the components give the strongest inequality.
 The budget follows from `1/2 + 2(1/12) = 2/3`.
 The [result for blocks](ParityConnector.lean) gives a local rule from this test and the parity conditions.
-It does not supply the odd edge law for a general degree cut.
+The next construction supplies the odd edges. The cost of a connected repair remains open.
+
+## Parity on arbitrary degree blocks
+
+Use a loopless four-regular block with a root and four distinct neighbors of the root.
+Each nonempty set of children has four or more edges in its cut.
+Each proper set of two or more children has a cut of size greater than four.
+The counts include the edges to the root.
+
+For each order of the ports at the root and at each child, the [parity theorem](DegreeParity.lean) gives these results.
+
+- The root has the specified law A, B or C.
+- Each child has a law in the triangle. Different children can have different laws.
+- Each internal edge has odd multiplicity with probability one half.
+- The two ends of each edge agree. Each cut satisfies the parity equation.
+
+The number of children has no upper limit.
+The full graph on the children is connected. The theorem permits a disconnected set of odd edges in a sample.
+
+### A graph with two vertices per child
+
+[Split each child](SplitDegrees.lean) into the pairs of ports `01` and `23`.
+Add an edge between the two new vertices. Keep each internal edge of the block.
+At the root, keep ports `123` for A, `13` for B and `12` for C.
+Each vertex now has degree two or three.
+
+The [split graph has no bridge](SplitBridge.lean).
+A cut of size one can split only one child or none.
+If it splits no child, the cut bounds on the two sides require two or more internal edges between nonempty sides.
+If all children are on one side, two or more edges meet the root.
+
+Now let the cut split one child.
+Each half has an edge to another child on the same side.
+Delete the split child and the root. The two sets of other children are nonempty, with no edge between them.
+
+One set has two or more children. Thus the sum of their initial cut sizes exceeds eight.
+Only the root and the split child can supply these edges. Their total degree is eight.
+
+### A distribution on even edge sets
+
+Make one vertex for each end of each edge, also called a dart.
+The [matching proof](DartMatching.lean) gives opposite darts of one edge a matching weight of `1/3`.
+At a vertex of degree two, give its two darts a weight of `2/3` between them.
+At a vertex of degree three, give each local pair a weight of `1/3`.
+The Lean table uses twice these weights.
+
+Each dart has total weight one.
+Each odd set of darts separates an odd number of opposite pairs.
+If the set splits a local group, the local weight in the cut is `2/3` or more.
+If no group splits, the cut separates three or more opposite pairs because the graph has no bridge.
+Thus each odd cut has weight one or more.
+
+Use the [perfect matching decomposition](MatchingDecomposition.lean).
+Select an edge if the matching pairs its two darts locally with other darts.
+Each vertex has even selected degree. Each retained edge has probability `2/3` of selection.
+
+### Return to four ports
+
+[Read the selected edges](SplitReadout.lean) as bits. Give each absent root port bit zero.
+At each child the two added vertices have even selected degree.
+Thus the four port bits have even sum. Bits zero and one differ if and only if the sample contains the added edge.
+
+Use [one fair coin](SplitPatterns.lean) to complement all four bits at each vertex.
+The coin gives each bit mean one half and preserves all probabilities of unequal bits.
+If two initial bits differ, one must be zero.
+For two bits with mean `2/3`, the sum of the two zero probabilities is `2/3`.
+Thus the probability of unequal bits is `2/3` or less.
+The same bound holds if one bit always has value zero.
+
+At the root, bit zero starts at zero. The other three means and even parity give the specified law after the coin toss.
+
+The [partition test](#exact-test-for-the-cost-of-connectivity) still applies.
+For each [obstruction](DegreeParity.lean), one root law fails that test for each such distribution on the split graph.
+A failure for this construction alone does not exclude other distributions.
 
 ## A graph of triangles with arbitrary four-port subgraphs
 

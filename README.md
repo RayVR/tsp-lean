@@ -16,6 +16,9 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   [Repeated substitution](DegreeCuts.md#recursive-construction-and-metric-bound) preserves degree four and minimum cut four.
   The [metric bound](ShoreTour.lean) saves one sixth of the total root cost relative to four thirds.
   For half-integral points, [the reduction to degree cuts](DegreeCuts.md#reduction-from-a-half-integral-point) includes binary blocks and all choices of child port orders.
+- [Parity on arbitrary degree blocks](DegreeCuts.md#parity-on-arbitrary-degree-blocks) gives all three root laws for each order of the child ports.
+  Each internal edge has odd multiplicity with probability one half.
+  The [proof](DegreeParity.lean) leaves the cost of connectivity open.
 - [Four thirds on cubic line graphs with arbitrary certified shores](DegreeCuts.md#a-graph-of-triangles-with-arbitrary-four-port-subgraphs) permits a block of unbounded size.
   The [Lean theorem](TriangleSubstitution.lean) assumes a three-edge-connected cubic graph with more than three edges.
   The [repair proof](TriangleRepair.lean) preserves the six uniform odd pairs at each child.
