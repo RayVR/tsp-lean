@@ -598,5 +598,8 @@ roots = [
   "PentRigidity", "PentPath", "PentSums",
   "PentBase", "PentLinks", "PentConnected", "PentBudget",
   "PentDegree", "PentFourThirds",
+  "SwitchCut", "SwitchCost", "SwitchNetwork", "SwitchPrice",
+  "FivePorts", "SwitchSeparator", "FiveWalk", "FiveAverage",
+  "FiveExpansion", "FiveGraph", "SwitchRing", "FiveCirculant",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

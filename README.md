@@ -4,6 +4,9 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
 
 ## Main results
 
+- [Four thirds for families of pentagons](SquarePoints.md#a-circuit-through-many-pentagons) holds with arbitrary cyclic orders and rail lengths.
+  One sufficient condition is a simple graph with three disjoint perfect matchings. Removal of each matching must keep vertex connectivity three or more.
+  The [examples with four-cycles](FiveCirculant.lean) start with the complete bipartite graph with five vertices on each side.
 - [Four thirds for one pentagon with triangles and squares](SquarePoints.md#one-pentagon-with-triangles-and-squares) holds for disjoint fractional cycles of weight one half.
   The [proof](PentFourThirds.lean) permits arbitrary unit paths and requires no other cut condition.
 - [Three tours for cycles of arbitrary length](SquarePoints.md#omit-one-arc-in-each-cycle) follow from a connected set of unit edges and three side colors.

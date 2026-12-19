@@ -36,6 +36,95 @@ The [unequal case below](#unequal-squares) permits light weights from `4/9` to `
 The quotient graph must satisfy a girth condition and a separator condition.
 The general cases of unequal weights and fractional cycles of length five or more remain open.
 
+## A circuit through many pentagons
+
+**Theorem.** Use a simple graph of degree five. Use a pentagon at each vertex.
+The graph must have three edge-disjoint perfect matchings.
+After deletion of one matching at a time, the graph must have vertex connectivity three or more.
+
+At each vertex, put the five incident edges in arbitrary cyclic order around the pentagon.
+Replace each graph edge by a path of unit edges between its two ports.
+Use disjoint paths with one or more edges each. Give the pentagon sides weight one half.
+
+The [result](FiveGraph.lean) gives a feasible subtour point `x` and one list of tours.
+Its mean cost is at most `(4/3)c·x` for all symmetric metrics.
+Before shortcuts, `3t` walks have exact edge totals `4t·x` for some positive integer `t`.
+
+**Example with four-cycles.** Use two sets of `n ≥ 5` vertices with indices modulo `n`.
+Connect left vertex `i` to right vertices `i, i+1, i+2, i+3, i+4`.
+Shifts zero, one and four give the three matchings.
+The removal of one of them keeps three consecutive shifts.
+[Three shifts suffice](SwitchRing.lean) for vertex connectivity three.
+For example, left vertices zero and one have common neighbors one and two on the right.
+
+The [family](FiveCirculant.lean) starts with the complete bipartite graph with five vertices on each side.
+It has `2n` pentagons and `5n` unit paths. Each site can have a different cyclic order.
+
+### The cut condition
+
+The [general theorem](FiveExpansion.lean) uses a nonempty finite list of perfect matchings.
+Each rail occurs in at most one third of the list.
+For each matching, color the remaining rails with two colors.
+Test only cuts that use the two colors and have an even count of each color at each site.
+Each such cut must have three or more sites with two colors.
+
+[Vertex connectivity three](SwitchSeparator.lean) implies this condition for simple graphs.
+If each color has a monochromatic site, the set of mixed sites is a vertex cut.
+If a color has no monochromatic site, select a site with that color.
+It has two rails of that color to different neighbors. The three sites are mixed.
+
+### The price of one circuit
+
+Number the ports from zero to four. Give the matched port number zero.
+Use two copies of each matched rail. Each other rail has one copy.
+Side `i` joins ports `i` and `i+1` modulo five.
+Choose one of the two [passages](FiveWalk.lean) at each site.
+
+| Sides | Pairs of single rails | Local price |
+| --- | --- | --- |
+| `4,0,2` | `14,23` | `h = s₄+s₀+s₂` |
+| `1,3` | `12,34` | `t = s₁+s₃+min(s₄,s₀)` |
+
+Here `sᵢ` is the price of side `i`. The last term of `t` pays for connections to doubled rails.
+Give each rail a first end and a second end.
+The two choices use all first ends or all second ends.
+
+At a selected end with the second passage, add two copies of the cheaper side next to port zero.
+The cheaper of the two global choices costs at most the sum of the fees.
+It connects each doubled rail to the circuit.
+
+Start with the cheaper passage at each site.
+The pairs give a set of circuits on the single rails.
+In an auxiliary graph, each circuit is a vertex. Each site supplies a link between its two passages.
+Each proper cut has three or more links by the cut condition.
+
+A [connection](ThirdConnection.lean) costs at most two thirds of the sum of the link prices `|h−t|`.
+
+At a link between distinct circuits, change the pairs to merge the circuits.
+The [parity proof](SwitchCut.lean) uses the intersection of two cuts to justify this change.
+Thus [one circuit](SwitchCost.lean) costs at most the sum of the local charges
+`min(h,t) + (2/3)|h−t|`.
+
+### Why the charges fit the budget
+
+Write `S` for the total side price of a pentagon.
+Three times the charge at port zero equals `2S` minus
+
+```text
+min(|s₄−s₀| + s₂, s₁+s₃ − min(s₄,s₀)).
+```
+
+If this minimum is `−d < 0`, then `s₄` and `s₀` each have value `s₁+s₃+d` or more.
+The four other choices of matched port have minimum `d` or more.
+Thus [two distinct choices](SwitchPrice.lean) have total charge at most `4S/3`.
+The [mean charge](FiveAverage.lean) is at most `2S/3` if no port has more than half the mass.
+The rail bound requires the stronger one-third limit.
+Thus one matching pays for the rails and the sides together.
+
+The cut condition can fail. For example, take two pentagons with five rails between them.
+After deletion of a perfect matching, give two of the four remaining rails each color.
+Only two sites are mixed. This limits the circuit argument.
+
 ## One pentagon with triangles and squares
 
 **Theorem.** Let the fractional edges of a feasible subtour point be disjoint cycles of weight one half.
