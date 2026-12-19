@@ -25,6 +25,9 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   One valid decomposition at one root gives four thirds.
   [Two edges can replace the root](DegreeCuts.md#two-edges-in-place-of-the-root). The bound then decreases by one sixth of their total cost.
   If [each tight quotient passes the block test](CubicRatio.lean), the bound is `4/3 − 2/(3n)`.
+- [A limit for cycle covers](MetricBounds.md#an-exact-limit-for-cycle-covers) separates two bounds on the same odd prisms with `n` columns.
+  A cycle cover without fixed points and a doubled repair need factor `2 − 2/n` at unit rung weight.
+  The [metric tour bound](RingBound.lean) is `1 + 1/n` or less, even with unequal weights between adjacent columns.
 - [A cut test for real weights](DegreeCuts.md#a-cut-test-for-real-weights) gives four thirds for a class of subtour points with entries at most `2/3`.
   The [proof](ResidualBound.lean) chooses a two-factor with adjusted costs and connects its cycles.
   [Graphs of degree four](LongGraphTour.lean) with the cut condition below give `4/3 − 2/n` for `n ≥ 6`.

@@ -35,6 +35,29 @@ private theorem image_merge_bound {V : Type} [Fintype V] [DecidableEq V]
       · exact mem_insert_of_mem (mem_image.mpr ⟨v, mem_univ _, by simp [mergeLabel, h]⟩)
     _ ≤ (univ.image (mergeLabel a b g)).card + 1 := card_insert_le _ _
 
+/-- A map can identify each pair in `s` and keep `Fintype.card V - s.card` or more labels. -/
+theorem finite_label_merge {V E : Type} [Fintype V] [DecidableEq V] [DecidableEq E]
+    (s : Finset E) (f g : E → V) :
+    ∃ h : V → V, (∀ e ∈ s, h (f e) = h (g e)) ∧
+      Fintype.card V ≤ (Finset.univ.image h).card + s.card := by
+  induction s using Finset.induction with
+  | empty =>
+    refine ⟨id, by simp, ?_⟩
+    simp
+  | @insert e s he ih =>
+    obtain ⟨h, hconst, hcard⟩ := ih
+    let h' : V → V := fun v => if h v = h (f e) then h (g e) else h v
+    refine ⟨h', ?_, ?_⟩
+    · intro e' he'
+      rcases Finset.mem_insert.mp he' with heq | he'
+      · rw [heq]
+        simp [h']
+      · simp [h', hconst e' he']
+    · have himage : (Finset.univ.image h).card ≤ (Finset.univ.image h').card + 1 :=
+        image_merge_bound (h (g e)) (h (f e)) h
+      rw [Finset.card_insert_of_not_mem he]
+      omega
+
 private theorem label_rank {V E : Type} [Fintype V] [DecidableEq V] [DecidableEq E]
     (ends : E → V × V) (F : Finset E) (g : V → V)
     (hconn : LabelConnected ends F g) :
@@ -108,6 +131,7 @@ theorem connected_rank_on {V E : Type} [Fintype V] [DecidableEq V] [DecidableEq 
   · exact hg e (Or.inl he)
   · exact hg e (Or.inr (mem_sdiff.mp he).2)
 
+#print axioms finite_label_merge
 #print axioms connected_rank
 #print axioms connected_rank_on
 

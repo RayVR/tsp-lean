@@ -770,6 +770,72 @@ The total budget cost equals four thirds of the subtour cost.
 For a half-integral point, use the multigraph with multiplicities `2x` and budget `2/3` for each copy.
 The missing step is a distribution that satisfies the joint inequalities for each subtour point.
 
+### An exact limit for cycle covers
+
+A [restricted rule](PooledRounding.lean) starts with a random permutation of the cities.
+Each arc gives one undirected edge. A cycle of length two gives two copies of the same edge.
+Let `y(i,j)` be the mean number of copies between `i` and `j`.
+The price for a repair edge in one direction is
+
+```
+b(i,j) = (α x(i,j) − y(i,j)) / 4.
+```
+
+Both directions contribute to the budget. Each repair uses two copies.
+The joint test requires nonnegative prices, **including the diagonal**.
+Thus a permutation with positive probability cannot have a fixed point.
+The rule permits arbitrary edge averages. The choice `y = x` at `α = 4/3` gives `b = x/12`.
+
+Take [two rings of n columns](PrismBase.lean). Each column contains two cities and one rung between them.
+Each row has one edge across each gap between consecutive columns, with indices modulo `n`.
+Each rung has weight `a`. Each horizontal edge has weight `1 − a/2`.
+All other entries are zero. These weights give a [subtour point](PrismBarrierRows.lean) for `n ≥ 3` and `2/n ≤ a ≤ 1`.
+
+For **odd** `n`, the [exact threshold](PrismObstruction.lean) for the rule with free marginals is
+
+```
+α ≥ (2n − 2) / (n(2 − a)).
+```
+
+To see the lower bound, fix a permutation of positive probability.
+Let `dᵢ` be the difference between the two horizontal multiplicities across gap `i`.
+The two cities in each column have degree two and share the same rung.
+Thus `dᵢ + dᵢ₊₁ = 0`. The odd period forces [each difference to be zero](OddBalance.lean).
+
+If the cover uses `m` gaps, it pays for at least `2m` horizontal copies.
+Give each column one label and [identify labels across the used gaps](MergeLabels.lean).
+At least `n − m` labels remain. The joint test on all pairs between distinct columns requires two copies for each remaining merge.
+The [total horizontal budget](PrismBudget.lean) must be at least `2n − 2`, even with asymmetric repair prices.
+
+For equality, [omit a uniformly chosen gap](PrismTraverse.lean).
+Traverse each row along the other gaps. Use the rungs at both ends.
+Each horizontal edge occurs with probability `(n − 1)/n`. Each rung occurs with probability `2/n`.
+
+- Unit rungs give the threshold `2 − 2/n`. Both rules fail at four thirds for odd `n ≥ 5`.
+- At `a = 2/3`, each positive weight is `2/3`. The rule fails at four thirds for odd `n ≥ 11`.
+
+### A tour with one possible second rung
+
+The [tour bound](RingBound.lean) applies to a wider class.
+Use a subtour point with unit rungs on `n ≥ 3` columns. Edges between columns can join only adjacent columns.
+The four weights across a gap can differ. The number of columns can be even or odd.
+
+Each column has boundary weight two. Two adjacent columns together have boundary weight two or more.
+Thus the total weight across each gap is at most one. The two totals at a column sum to two.
+This [forces both totals to equal one](RingWeight.lean).
+
+Open the ring at a column with minimum rung cost. At each other column, enter one city and leave through its partner.
+The [degree equations](RingData.lean) give conservation of the flow between these states.
+An [open path](RingFlow.lean) through the states costs no more than the fractional edges between columns.
+Use one copy of each rung. If both ends meet the same city, use the first rung twice.
+This [connected even walk](RingParity.lean) gives a tour after metric shortcuts.
+
+The second copy costs at most one nth of the total rung cost.
+Thus the tour costs at most `(1 + 1/n)c·x`.
+On the same odd prisms with unit rungs, this upper bound tends to one, while the cycle cover threshold tends to two.
+The restriction on fixed points causes the obstruction. The general test for even subsets permits isolated vertices.
+The general four-thirds conjecture remains open.
+
 ### Integral repairs on a fixed list of states
 
 Give each copy of an even subset its own position in a list `S₁,…,Sₙ`.

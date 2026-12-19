@@ -515,5 +515,9 @@ roots = [
   "FactorTwo", "FactorSplit", "PartnerPairs", "PartnerLabels",
   "PartnerPatterns", "PartnerMaps", "PinsOrder", "PartnerOutlet",
   "SixRank", "PartnerRule", "BipartiteDepth",
+  "PooledRounding", "PrismBase", "PrismBarrierRows", "OddBalance",
+  "MergeLabels", "PrismBudget", "PrismTraverse", "PrismObstruction",
+  "RingWeight", "RingData", "RingFlow", "RingParity",
+  "RingBound",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
