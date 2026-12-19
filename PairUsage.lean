@@ -21,8 +21,8 @@ variable {V B : Type} [DecidableEq V] [DecidableEq B]
     (t : V × Bool → Bool) (D : Finset B) (q : B × Bool → Bool)
 
 def chainFee (h : B × Bool → Bool) (p : V × Bool) (r A b : ℝ) : ℝ :=
-  (r + if pairDouble a j t D q p then r else 0) +
-    ((if pairRow a j t D q p then A else 0) + (if q (j p) then b else 0) +
+  (r + if pairDouble a j t D (q ∘ j) p then r else 0) +
+    ((if pairRow a j t D (q ∘ j) p then A else 0) + (if q (j p) then b else 0) +
       2 * (if pairRepair a j h p then A else 0))
 
 private theorem signs_cost (y d q : Bool → Bool)
@@ -45,8 +45,8 @@ private theorem digon_usage (hd : ∀ p, a (a p) = p → j (a p) = twin (j p))
   · simp [chainFee, pairDouble, pairRepair, pairRow, crossBit, hp, hm, Fintype.sum_bool]
   rw [if_neg hm]
   simp only [chainFee, pairRepair, if_pos hp, Bool.false_eq_true, if_false, mul_zero, add_zero]
-  refine signs_cost (fun s => pairRow a j t D (crossBit D z s) p)
-    (fun s => pairDouble a j t D (crossBit D z s) p) (fun s => crossBit D z s (j p)) ?_ ?_ r A b ha
+  refine signs_cost (fun s => pairRow a j t D (crossBit D z s ∘ j) p)
+    (fun s => pairDouble a j t D (crossBit D z s ∘ j) p) (fun s => crossBit D z s (j p)) ?_ ?_ r A b ha
   · cases he : (j p).2 <;> simp [pairDouble, hp, hd p hp, hm, he, crossBit]
   · simp [crossBit, hm]
 
@@ -80,7 +80,8 @@ theorem chain_usage
         by_cases hm : (j p).1 ∈ D <;>
           simp [Fintype.sum_bool, F, squareFee, hp, hm] <;> ring
   · obtain ⟨e, rfl⟩ := show ∃ e, i e = p from ⟨_, hij p hp⟩
-    simp only [chainFee, pairDouble_end a j i t D _ hi hji,
+    have hh (f : B × Bool → Bool) : (f ∘ j) ∘ i = f := by funext z; simp [hji]
+    simp only [chainFee, hh, pairDouble_end a j i t D _ hi hji,
       pairRow_end a R j i t D _ hi hji ha, pairRepair, if_neg hp, hji, sum_add_distrib]
     have hu := square_usage R (t ∘ i) D htri hD u z e A b
     simp only [sum_add_distrib] at hu

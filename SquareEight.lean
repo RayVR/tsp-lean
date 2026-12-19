@@ -53,10 +53,10 @@ theorem square_eight [Nontrivial X]
     let y := innerBit R (t ∘ i) D q
     let g := fun p => u p ^^ d
     have hq := crossBit_spec D (z d) s (hz d)
-    square_walk r L hcover hL a t (pairMark j D) (pairDouble a j t D q)
-      (pairRow a j t D q) (q ∘ j) (pairRepair a j (repairBit R D g y k))
+    square_walk r L hcover hL a t (pairMark j D) (pairDouble a j t D (q ∘ j))
+      (pairRow a j t D (q ∘ j)) (q ∘ j) (pairRepair a j (repairBit R D g y k))
       (by simp [pairRow, pairMark_eq j D hj])
-      (pairDouble_count a R j i t D q hj hd hi hji hij ha hD) (pair_cross j D q hj hq)
+      (pairDouble_count a R j i t D (q ∘ j) hj hd hi hji hij ha hD) (pair_cross j D q hj hq)
       (chain_links a R j i t D q g k hj hd hi hji hij ha htri hD
         (fun p => by cases d <;> simp [g,hu p]) (hleg d s) hq hall)
   choose l hl he using hw

@@ -414,5 +414,8 @@ roots = [
   "PairCut", "PairEnds", "PairRotation", "PairTransport",
   "PairWalk", "PairUsage", "MixedSquares", "PairOrbits",
   "PairCompress",
+  "ChainProjection", "PairPriority", "PairShare", "SoloSquare",
+  "SoloMixture", "SquareChain", "SquareChainCut", "SquareChainPrice",
+  "ChainTours",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

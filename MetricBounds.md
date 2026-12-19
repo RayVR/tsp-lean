@@ -1646,6 +1646,53 @@ The other two walks omit that row edge. They use complementary choices of cross 
 The theorem has no upper limit on the chain lengths.
 It gives no bound for a graph with a vertex of degree four or more.
 
+#### One tour for each perfect matching
+
+Let each chain have two or more squares.
+Then a square has at most one end at a triangle.
+[Select that end](PairPriority.lean) if it exists. If the square has no triangle end, select one fixed end.
+
+The selected end determines three labels from a vertex of the compressed graph.
+One label is the edge of the chain. Give the cross edges the other two labels in port order.
+
+Use a cross edge if and only if the matching omits its label.
+A matched chain uses the two cross edges at each square. An unmatched chain uses one.
+At each triangle this choice [connects the three rail labels](SoloSquare.lean) without a repair.
+At each internal vertex of an unmatched chain, one of the two rails has two copies.
+
+For each rail, a [fixed label](PairShare.lean) specifies its multiplicity.
+A second copy occurs if and only if the matching contains that label.
+A row or cross edge has at most one copy. If the walk uses this edge, the matching omits its label.
+Thus the mean multiplicity is four thirds for a rail and at most two thirds for each row or cross edge.
+The [tour construction](SoloMixture.lean) keeps the weights of the perfect matchings.
+
+#### When the number of tours determines a cover
+
+Use a simple cubic graph with `m` edges and the cut condition above.
+Replace each edge by a [chain of n squares](SquareChain.lean), with `n ≥ 2`.
+The [cut condition persists](SquareChainCut.lean). The unit paths can have different lengths.
+
+[Map each unit path](ChainProjection.lean) to a single position on the subdivided edge.
+At a vertex, the three terminal positions have pairwise distance zero in the test costs.
+Each square has two cross edges of weight one half across one step.
+The [total step cost](SquareChainPrice.lean) satisfies the same bound as on the initial rails.
+
+[Map the tours](DirectedProjection.lean) to the same positions. Keep only one occurrence of each position in a fixed order.
+The triangle inequality gives the [matching probability bound](FixedMetrics.lean) for these tours.
+
+The [equivalences](ChainTours.lean) hold for one and the same point.
+Each tour distribution must work for all symmetric metrics. The list can include repetitions or zero weights.
+
+| Length of each chain | Tour distribution | Equivalent condition on perfect matchings |
+| --- | --- | --- |
+| `n ≥ (8m + 2)k + 3`, `k ≥ 1` | `3k` tours of equal weight | `3k` matchings cover each edge `k` times |
+| `n ≥ 64m + 18` | At most five tours | Three disjoint perfect matchings |
+| `n ≥ 64m + 18` | At most six tours | Six matchings cover each edge two times |
+| `n ≥ C(J)(m + 1)` | Tours with index set `J` | Matchings with index set `J` and each edge probability one third |
+
+The last line permits a change of weights in the converse.
+The proof gives no numerical value for the constant `C(J)`.
+
 ### Three tours for a bipartite system of squares
 
 Start with a finite nonempty directed multigraph. Use these conditions.
@@ -2058,9 +2105,19 @@ If each other matching meets it, their total weight with the first is at most `w
 Thus two matchings are disjoint. Their complement gives a third.
 If each edge occurs two or more times, [six matchings cover each edge two times](RailRigidity.lean).
 
-The [support theorem](TourSupportLimit.lean) applies to each fixed number of choices.
-This number suffices for arbitrarily long expansions if and only if it suffices for perfect matchings with edge probabilities one third.
-The [limit argument](MatchingLimit.lean) permits different weights for each length.
+The [support theorem](TourSupportLimit.lean) applies to each finite index set `J`.
+One length `L ≥ C(J)(m + 1)` suffices.
+For that length, the tours exist if and only if perfect matchings on the same index set give each edge probability one third.
+The weights can change.
+
+For a [uniform tolerance](MatchingLimit.lean), use one subset of indices for each edge.
+This subset contains the indices of all matchings that include the edge.
+Each subset gives an upper bound of one third on its total weight.
+Only finitely many systems of these inequalities occur for a fixed `J`.
+For each infeasible system the total positive excess has a positive minimum on the simplex.
+
+Thus a sufficiently small excess in each row implies feasibility after a change of weights.
+At each vertex the three probabilities sum to one. Thus all three equal one third.
 
 With [fixed counts on the unit steps](RailWalkCover.lean) the shorter length `L ≥ k + 3` suffices.
 If `3k` walks use each step at most `4k` times in total, [at most k walks](LongRail.lean) can have even parity on a rail.

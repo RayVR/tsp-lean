@@ -37,6 +37,8 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   A [construction on a connected graph](MetricBounds.md#one-square-for-each-edge-of-a-connected-graph) gives one square and four triangles for each edge.
   [Square caps from a cubic graph](MetricBounds.md#square-caps-from-a-cubic-graph) give a common tour mixture with eight tours for each matching.
   [Chains of squares](MetricBounds.md#chains-of-squares-between-triangles) permit subdivisions of arbitrary lengths and independent port orders.
+  With two or more squares on each chain, [one tour for each matching](MetricBounds.md#one-tour-for-each-perfect-matching) suffices.
+  For long chains, [the equivalences](MetricBounds.md#when-the-number-of-tours-determines-a-cover) give the same bounds on the number of tours and perfect matchings.
   Three fixed tours suffice for a cycle of pairs.
   [Examples on five and eleven paths](MetricBounds.md#other-cycles-at-the-ends-of-the-paths) give sharp factors for two specific orders.
 - [Bipartite systems of squares](MetricBounds.md#three-tours-for-a-bipartite-system-of-squares) give three fixed tours at four thirds.

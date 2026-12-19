@@ -93,7 +93,7 @@ theorem no_odd_tours {k n : ℕ} (hk : Odd k) (hn : 122 * k + 3 ≤ n)
     (hv : Value r rotor x) : ¬ EqualTours r x k := by
   intro h
   have hk' : 0 < k := by obtain ⟨a, ha⟩ := hk; omega
-  have he := EqualTours.cover rotor_ne rotor_four rotor_three rotor_simple h hv hk'
+  have he := EqualTours.cover rotor_ne rotor_four rotor_three rotor_simple h hv.projection hk'
     (by simpa [Edge] using hn)
   exact (Nat.not_even_iff_odd.mpr hk) (cover_even he)
 

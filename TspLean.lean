@@ -23,6 +23,15 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import ChainProjection
+import PairPriority
+import PairShare
+import SoloSquare
+import SoloMixture
+import SquareChain
+import SquareChainCut
+import SquareChainPrice
+import ChainTours
 import DigonBits
 import DigonTours
 import PairBits

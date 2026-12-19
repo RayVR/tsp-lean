@@ -52,7 +52,8 @@ private theorem count_cap (hk : 0 < k) (hn : (8 * Fintype.card I + 2) * k + 3 �
   nlinarith only [h, hc, mul_le_mul_of_nonneg_left hb ha.le]
 
 include hR h4 htri hs in
-theorem EqualTours.cover (ht : EqualTours r x k) (hv : Value r R x)
+theorem EqualTours.cover {V : Type} [Fintype V] {r : V} {x : V → V → ℝ}
+    (ht : EqualTours r x k) (hv : RailProjection n R x)
     (hk : 0 < k) (hn : (8 * Fintype.card I + 2) * k + 3 ≤ n) : Cover R k := by
   obtain ⟨l, hl⟩ := ht
   have hn' : 8 * Fintype.card I + 4 ≤ n := by
@@ -87,7 +88,7 @@ include hR h4 htri hs in
 theorem equal_tours_iff (hv : Value r R x) (hk : 0 < k)
     (hn : (8 * Fintype.card I + 2) * k + 3 ≤ n) :
     EqualTours r x k ↔ Cover R k :=
-  ⟨fun h => EqualTours.cover hR h4 htri hs h hv hk hn,
+  ⟨fun h => EqualTours.cover hR h4 htri hs h hv.projection hk hn,
     fun h => Cover.tours hR h4 htri h hv hk (by omega)⟩
 
 #print axioms equal_tours_iff

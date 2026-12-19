@@ -15,6 +15,18 @@ open Finset RailMixture TSPRealTours FractionalCuts
 
 variable {V X : Type} [Fintype V] [DecidableEq V] [Fintype X] [DecidableEq X]
 
+theorem squareCaps_connected
+    (a : Equiv.Perm (V × Bool)) (ha : ∀ p, p.1 ≠ (a p).1)
+    (h4 : ∀ g : V → Bool, PathSubtour.Nonconstant g →
+      4 ≤ (univ.filter fun p : V × Bool => g p.1 ≠ g (a p).1).card)
+    (hshape : ∀ p, a (a p) = p ∨ a (a (a p)) = p) (t : V × Bool → Bool) :
+    Connected (fun j : (V × Bool) × Bool => (j.1, (squareCaps a t j).1)) univ := by
+  intro g hg i j
+  by_contra h
+  have hb := squareCaps_four a ha h4 hshape t g ⟨i, j, h⟩
+  rw [filter_eq_empty_iff.mpr (fun j _ hj => hj (hg j (mem_univ j))), card_empty] at hb
+  omega
+
 theorem square_tours [Nontrivial X]
     (r : X) (L : V × Bool → List X) (hcover : ∀ x, ∃ p, x ∈ L p)
     (hL : ∀ p, 2 ≤ (L p).length)
@@ -29,12 +41,7 @@ theorem square_tours [Nontrivial X]
       (∀ i j k, c i k ≤ c i j + c j k) →
       (∑ u, w u * pathCost c r (l u) r) ≤
         4 / 3 * ((∑ p, line c (L p)) + portSum r L (squareCaps a t) c / 2) := by
-  have hall : Connected (fun j : (V × Bool) × Bool => (j.1, (squareCaps a t j).1)) univ := by
-    intro g hg i j
-    by_contra h
-    have hb := squareCaps_four a ha h4 hshape t g ⟨i, j, h⟩
-    rw [filter_eq_empty_iff.mpr (fun j _ hj => hj (hg j (mem_univ j))), card_empty] at hb
-    omega
+  have hall := squareCaps_connected a ha h4 hshape t
   by_cases ht : ∃ p, a (a p) ≠ p
   · obtain ⟨B, hB, R, j, i, hj, hd, hi, hji, hij, hr, hR, h4R, htri⟩ :=
       pair_compress a ha h4 hshape ht

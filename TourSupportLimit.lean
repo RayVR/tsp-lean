@@ -47,6 +47,44 @@ theorem Balanced.tours (h : Balanced R J) (hn : 1 ≤ n) {r : City I n}
   rw [hv c hc]
   exact he c hc hz ht
 
+/-- One sufficiently long expansion determines the support bound.
+The constant depends only on the index set of the tours. -/
+theorem support_threshold (J : Type) [Fintype J] :
+    ∃ C : ℕ, ∀ {I V : Type} [Fintype I] [DecidableEq I] [Fintype V] {n : ℕ}
+      (R : Equiv.Perm (I × Bool)),
+      (∀ p, p.1 ≠ (R p).1) →
+      (∀ g : I → Bool, PathSubtour.Nonconstant g →
+        4 ≤ (univ.filter fun p : I × Bool => g p.1 ≠ g (R p).1).card) →
+      (∀ p, R (R (R p)) = p) → Simple R →
+      ∀ {r : V} {x : V → V → ℝ} {l : J → List V} {w : J → ℝ},
+      RailProjection n R x → C * (Fintype.card I + 1) ≤ n → Fixed r x l w → Balanced R J := by
+  obtain ⟨ε, hε, hδ⟩ := uniform_matching_threshold J
+  obtain ⟨C, hC⟩ := exists_nat_gt (8 / (3 * ε) + 8)
+  refine ⟨C, ?_⟩
+  intro I V _ _ _ n R hR h4 htri hs r x l w hp hn hf
+  have hc : 8 ≤ C := by
+    exact_mod_cast (show (8 : ℝ) ≤ C by linarith [show (0 : ℝ) < 8 / (3 * ε) by positivity])
+  have hn' : 8 * Fintype.card I + 4 ≤ n := by
+    have := Nat.mul_le_mul_right (Fintype.card I + 1) hc
+    omega
+  obtain ⟨D, hd, hu⟩ := Fixed.matchings hR h4 htri hs hf hp hn'
+  refine ⟨D, ?_⟩
+  obtain ⟨w', hw', hsum, hb⟩ := hδ I R D w hd hf.2.1 hf.2.2.1 (by
+    intro i
+    have hnR : (C : ℝ) * (Fintype.card I + 1 : ℝ) ≤ n := by exact_mod_cast hn
+    have hsize : (2 : ℝ) < n := by exact_mod_cast (show 2 < n by omega)
+    have hdv : 8 / (3 * ε) < (C : ℝ) - 2 := by linarith
+    rw [div_lt_iff₀ (by positivity)] at hdv
+    have hbound : ((C : ℝ) - 2) * (Fintype.card I + 1 : ℝ) ≤ n - 2 := by
+      linarith only [hnR, Nat.cast_nonneg (α := ℝ) (Fintype.card I)]
+    have hmul := mul_le_mul_of_nonneg_right hbound (show 0 ≤ 3 * ε by positivity)
+    have hδ' := mul_lt_mul_of_pos_right hdv (show (0 : ℝ) < Fintype.card I + 1 by positivity)
+    apply le_of_mul_le_mul_left _ (show 0 < 3 * ((n : ℝ) - 2) by linarith)
+    linarith only [hu i, hmul, hδ'])
+  exact ⟨w', hd, hw', hsum, hb⟩
+
+#print axioms support_threshold
+
 include hR h4 htri hs in
 theorem bounded_support_iff [Nonempty I] (J : Type) [Fintype J] :
     (∀ N : ℕ, ∃ n ≥ N, ∃ (r : City I n) (x : City I n → City I n → ℝ)
@@ -54,20 +92,9 @@ theorem bounded_support_iff [Nonempty I] (J : Type) [Fintype J] :
       Balanced R J := by
   constructor
   · intro h
-    apply matching_limit
-    intro ε hε
-    obtain ⟨N, hN⟩ := exists_nat_gt ((8 * (Fintype.card I : ℝ) + 2) / (3 * ε) + 2)
-    obtain ⟨n, hn, r, x, l, w, _, hv, hf⟩ := h (max N (8 * Fintype.card I + 4))
-    obtain ⟨h1, h2⟩ := max_le_iff.mp hn
-    obtain ⟨D, hd, hu⟩ := Fixed.matchings hR h4 htri hs hf hv h2
-    refine ⟨D, w, hd, hf.2.1, hf.2.2.1, ?_⟩
-    intro i
-    have hl : (2 : ℝ) < n := by exact_mod_cast (show 2 < n by omega)
-    have hN' : (8 * (Fintype.card I : ℝ) + 2) / (3 * ε) < n - 2 := by
-      linarith only [hN, show (N : ℝ) ≤ n by exact_mod_cast h1]
-    rw [div_lt_iff₀ (by positivity)] at hN'
-    apply le_of_mul_le_mul_left _ (show 0 < 3 * ((n : ℝ) - 2) by linarith)
-    linarith only [hu i, hN']
+    obtain ⟨C, hC⟩ := support_threshold J
+    obtain ⟨n, hn, r, x, l, w, _, hv, hf⟩ := h (C * (Fintype.card I + 1))
+    exact hC R hR h4 htri hs hv.projection hn hf
   · intro h N
     let n := N + 2
     let r : City I n := (Classical.arbitrary I, 0)

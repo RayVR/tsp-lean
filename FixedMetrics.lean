@@ -1,3 +1,4 @@
+import DirectedProjection
 import MatchingMasses
 import SubdivisionPoint
 
@@ -73,6 +74,24 @@ theorem fixed_of_positive {V : Type} [Fintype V] [DecidableEq V]
   linarith only [hb, he, ht, mul_le_mul_of_nonneg_left (le_abs_self (objective d x)) ht.le,
     mul_nonneg ht.le (abs_nonneg (objective d x))]
 
+/-- A projection to the subdivided edges of a cubic graph.
+The test costs are zero on the three edges of each triangle. -/
+def RailProjection {V : Type} [Fintype V] (n : ℕ)
+    (R : Equiv.Perm (I × Bool)) (x : V → V → ℝ) : Prop :=
+  ∃ π : V → City I n, Function.Surjective π ∧
+    ∀ (b : I → ℝ) (c : City I n → City I n → ℝ),
+      (∀ v z, c v z = c z v) → (∀ v, c v v = 0) →
+      (∀ u v z, c u z ≤ c u v + c v z) →
+      (∀ p, c (tip n p) (tip n (R p)) = 0) →
+      (∀ i (s : Fin n), c (i, s.castSucc) (i, s.succ) ≤ b i) →
+      objective (fun u v => c (π u) (π v)) x ≤ ∑ i, (n : ℝ) * b i
+
+omit [DecidableEq I] in
+theorem Value.projection {R : Equiv.Perm (I × Bool)}
+    {r : City I n} {x : City I n → City I n → ℝ} (hv : Value r R x) :
+    RailProjection n R x :=
+  ⟨id, Function.surjective_id, fun b c hc _ _ => hv.le b c hc⟩
+
 variable {R : Equiv.Perm (I × Bool)}
     (hR : ∀ p, p.1 ≠ (R p).1)
     (h4 : ∀ g : I → Bool, PathSubtour.Nonconstant g →
@@ -80,15 +99,21 @@ variable {R : Equiv.Perm (I × Bool)}
     (htri : ∀ p, R (R (R p)) = p) (hs : Simple R)
 
 include hR h4 htri hs in
-theorem Fixed.matchings {r : City I n} {x : City I n → City I n → ℝ}
-    {l : J → List (City I n)} {w : J → ℝ} (hf : Fixed r x l w)
-    (hv : Value r R x) (hn : 8 * Fintype.card I + 4 ≤ n) :
+theorem Fixed.matchings {V : Type} [Fintype V] {r : V} {x : V → V → ℝ}
+    {l : J → List V} {w : J → ℝ} (hf : Fixed r x l w)
+    (hv : RailProjection n R x) (hn : 8 * Fintype.card I + 4 ≤ n) :
     ∃ D : J → Finset I, (∀ j, Matching R (D j)) ∧ ∀ i,
       3 * ((n : ℝ) - 2) * (∑ j, w j * if i ∈ D j then 1 else 0) ≤ n + 8 * Fintype.card I := by
-  refine matching_masses hR h4 htri hs hn l hf.1 w hf.2.1 hf.2.2.1 ?_
+  obtain ⟨π, hp, hv⟩ := hv
+  let m := fun j => DirectedProjection.projectedTour π r (l j)
+  have hm (j) : IsTour (π r) (m j) := DirectedProjection.projectedTour_isTour π hp (hf.1 j)
+  refine matching_masses hR h4 htri hs hn m hm w hf.2.1 hf.2.2.1 ?_
   intro i c hc hz ht ha hb
-  exact (hf.2.2.2 c hc hz ht).trans (mul_le_mul_of_nonneg_left
-    (hv.le _ _ hc ha hb) (by norm_num))
+  let d := fun u v => c (π u) (π v)
+  have h := hf.2.2.2 d (fun _ _ => hc _ _) (fun _ => hz _) (fun _ _ _ => ht _ _ _)
+  refine le_trans ?_ (h.trans (mul_le_mul_of_nonneg_left (hv _ _ hc hz ht ha hb) (by norm_num)))
+  exact sum_le_sum fun j _ => mul_le_mul_of_nonneg_left
+    (DirectedProjection.projectedTour_cost π c ht _ _) (hf.2.1 j)
 
 #print axioms Fixed.matchings
 #print axioms fixed_of_positive

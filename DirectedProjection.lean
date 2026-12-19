@@ -70,10 +70,10 @@ private lemma pathCost_le_of_sublist (c : V → V → ℝ)
       simp only [pathCost]
       exact add_le_add_left (ih y) _
 
-private def projectedTour [DecidableEq V] (p : W → V) (a : W) (z : List W) : List V :=
+def projectedTour [DecidableEq V] (p : W → V) (a : W) (z : List W) : List V :=
   ((z.map p).filter fun v => v ≠ p a).dedup
 
-private theorem projectedTour_isTour [DecidableEq V] (p : W → V) (hp : Function.Surjective p)
+theorem projectedTour_isTour [DecidableEq V] (p : W → V) (hp : Function.Surjective p)
     {a : W} {z : List W} (htour : IsTour a z) : IsTour (p a) (projectedTour p a z) := by
   refine ⟨List.nodup_dedup _, by simp [projectedTour], fun v => ?_⟩
   obtain ⟨u,rfl⟩ := hp v
@@ -95,19 +95,16 @@ theorem pathCost_map (p : W → V) (c : V → V → ℝ)
   | cons u z ih =>
       simp only [List.map_cons, pathCost, ih]
 
-private theorem projected_lower [DecidableEq V] (p : W → V) (hp : Function.Surjective p)
+/-- The same projected tour works with each cost that satisfies the triangle inequality. -/
+theorem projectedTour_cost [DecidableEq V] (p : W → V)
     (c : V → V → ℝ) (htriangle : ∀ u v w, c u w ≤ c u v + c v w)
-    (C : ℝ) (hlower : ∀ r l, IsTour r l → C ≤ pathCost c r l r)
-    {a : W} {z : List W} (htour : IsTour a z) :
-    C ≤ pathCost (fun u v => c (p u) (p v)) a z a := by
-  have hsub : projectedTour p a z |>.Sublist (z.map p) :=
+    (a : W) (z : List W) :
+    pathCost c (p a) (projectedTour p a z) (p a) ≤
+      pathCost (fun u v => c (p u) (p v)) a z a := by
+  have hsub : (projectedTour p a z).Sublist (z.map p) :=
     (List.dedup_sublist _).trans List.filter_sublist
-  calc
-    C ≤ pathCost c (p a) (projectedTour p a z) (p a) :=
-      hlower _ _ (projectedTour_isTour p hp htour)
-    _ ≤ pathCost c (p a) (z.map p) (p a) :=
-      pathCost_le_of_sublist c htriangle hsub _ _
-    _ = _ := pathCost_map p c a z a
+  rw [← pathCost_map p c a z a]
+  exact pathCost_le_of_sublist c htriangle hsub _ _
 
 /-- A shortcut of a projected tour is a tour with no more cost. -/
 theorem exists_shortcut_tour [DecidableEq V] (p : W → V) (hp : Function.Surjective p)
@@ -116,14 +113,7 @@ theorem exists_shortcut_tour [DecidableEq V] (p : W → V) (hp : Function.Surjec
     ∃ l : List V, IsTour (p a) l ∧
       pathCost c (p a) l (p a) ≤
         pathCost (fun u v ↦ c (p u) (p v)) a z a := by
-  let l := projectedTour p a z
-  refine ⟨l, projectedTour_isTour p hp htour, ?_⟩
-  have hsub : l.Sublist (z.map p) :=
-    (List.dedup_sublist _).trans List.filter_sublist
-  calc
-    pathCost c (p a) l (p a) ≤ pathCost c (p a) (z.map p) (p a) :=
-      pathCost_le_of_sublist c htriangle hsub _ _
-    _ = _ := pathCost_map p c a z a
+  exact ⟨_, projectedTour_isTour p hp htour, projectedTour_cost p c htriangle a z⟩
 
 private theorem sum_scaled_add_one (M : ℝ) (f : W × W → ℝ) (l : List (W × W)) :
     (l.map (fun e => M * f e + 1)).sum = M * (l.map f).sum + l.length := by
@@ -161,12 +151,14 @@ theorem tour_lower [Fintype W] [DecidableEq V] [DecidableEq W] [Nontrivial W]
     M*C + Fintype.card W ≤ pathCost (cost p c M) a z a := by
   rw [cost_formula p c M htour]
   exact add_le_add_right (mul_le_mul_of_nonneg_left
-    (projected_lower p hp c htriangle C hlower htour) hM.le) _
+    ((hlower _ _ (projectedTour_isTour p hp htour)).trans
+      (projectedTour_cost p c htriangle a z)) hM.le) _
 
 #print axioms cost_self
 #print axioms one_le_cost
 #print axioms cost_triangle
 #print axioms tour_lower
+#print axioms projectedTour_cost
 #print axioms exists_shortcut_tour
 
 end DirectedProjection

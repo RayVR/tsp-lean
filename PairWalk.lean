@@ -44,7 +44,7 @@ theorem chain_links [Fintype V] [Nonempty B]
     let y := innerBit R (t ∘ i) D q
     let h := repairBit R D u y k
     Connected (fun w : (V × Bool) × Bool => (w.1, (squareCaps a t w).1))
-      (squareEdges a t (pairRow a j t D q) (q ∘ j) ∪
+      (squareEdges a t (pairRow a j t D (q ∘ j)) (q ∘ j) ∪
         squareEdges a t (pairRepair a j h) (fun _ => false)) := by
   intro y h
   obtain ⟨b⟩ := ‹Nonempty B›
@@ -54,8 +54,9 @@ theorem chain_links [Fintype V] [Nonempty B]
   have hsel' (p : B × Bool) (hp : y p = true ∨ h p = true) :
       f (i (R p)) = f (i (R (R p))) := by
     have h₀ := hsel (i p) (by
-      rw [pairRow_end a R j i t D q hi hji ha]
-      simpa [pairRepair, hi, hji] using hp)
+      rw [pairRow_end a R j i t D (q ∘ j) hi hji ha]
+      have hh : (q ∘ j) ∘ i = q := by funext z; simp [hji]
+      simpa [pairRepair, hi, hji, hh] using hp)
     simpa [ha] using h₀
   have he' (p : B × Bool) (hp : p.1 ∈ D) :
       f (i (R p)) = f (i (R (R p))) ↔
@@ -69,7 +70,7 @@ theorem chain_links [Fintype V] [Nonempty B]
   intro p hp
   by_cases h₂ : a (a p) = p
   · have hm : (j p).1 ∉ D := by simpa [h₂, pairMark_eq j D hj] using hp
-    rcases pairRow_inside a j t D q hd p h₂ hm with h₀ | h₀
+    rcases pairRow_inside a j t D (q ∘ j) hd p h₂ hm with h₀ | h₀
     · simpa [h₂, eq_comm] using hsel p (Or.inl h₀)
     · simpa [h₂] using hsel (a p) (Or.inl h₀)
   · obtain ⟨z, rfl⟩ := show ∃ z, i z = p from ⟨_, hij p h₂⟩

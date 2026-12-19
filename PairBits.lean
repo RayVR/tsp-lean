@@ -15,18 +15,18 @@ open Finset
 variable {V B : Type} [DecidableEq V] [DecidableEq B]
     (a : Equiv.Perm (V × Bool)) (R : Equiv.Perm (B × Bool))
     (j : V × Bool → B × Bool) (i : B × Bool → V × Bool)
-    (t : V × Bool → Bool) (D : Finset B) (q : B × Bool → Bool)
+    (t : V × Bool → Bool) (D : Finset B) (q : V × Bool → Bool)
 
 def pairMark (v : V) : Bool := decide ((j (v, false)).1 ∈ D)
 
 def pairDouble (p : V × Bool) : Bool :=
   if a (a p) = p then
     decide ((j p).1 ∉ D) &&
-      (if (j p).2 then !(q (j (a p)) ^^ t (a p)) else q (j p) ^^ t p)
+      (if (j p).2 then !(q (a p) ^^ t (a p)) else q p ^^ t p)
   else decide ((j p).1 ∈ D)
 
 def pairRow (p : V × Bool) : Bool :=
-  decide ((j p).1 ∉ D) && (q (j p) == pairDouble a j t D q (sidePort a t p true).1)
+  decide ((j p).1 ∉ D) && (q p == pairDouble a j t D q (sidePort a t p true).1)
 
 def pairRepair (h : B × Bool → Bool) (p : V × Bool) : Bool :=
   if a (a p) = p then false else h (j p)
@@ -47,7 +47,7 @@ theorem pairDouble_end (hi : ∀ p, a (a (i p)) ≠ i p)
 
 theorem pairRow_end (hi : ∀ p, a (a (i p)) ≠ i p)
     (hji : ∀ p, j (i p) = p) (ha : ∀ p, a (i p) = i (R p)) (p : B × Bool) :
-    pairRow a j t D q (i p) = innerBit R (t ∘ i) D q p := by
+    pairRow a j t D q (i p) = innerBit R (t ∘ i) D (q ∘ i) p := by
   cases h : t (i p) <;>
     simp [pairRow, innerBit, rightDouble, sidePort, h, ha, hji, pairDouble_end a j i t D q hi hji]
 
