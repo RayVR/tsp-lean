@@ -1,4 +1,5 @@
 import Hexagon
+import CycleMatching
 
 /-!
 # Bit sums for `Wiring`
@@ -16,18 +17,7 @@ open scoped Classical
 variable {V E : Type} (w : Wiring V E)
 
 theorem Wiring.edge_injective (v : V) : Function.Injective (w.edge v) := by
-  intro i j h
-  rcases hpi : w.port.symm (v, i) with ⟨e, a⟩
-  rcases hpj : w.port.symm (v, j) with ⟨e', b⟩
-  have hee : e = e' := by simpa [Wiring.edge, hpi, hpj] using h
-  subst hee
-  have hi : w.port (e, a) = (v, i) := by rw [← hpi, Equiv.apply_symm_apply]
-  have hj : w.port (e, b) = (v, j) := by rw [← hpj, Equiv.apply_symm_apply]
-  cases a <;> cases b
-  · exact congrArg Prod.snd (hi.symm.trans hj)
-  · exact absurd (by rw [hi, hj]) (w.distinct e)
-  · exact absurd (by rw [hj, hi]) (w.distinct e)
-  · exact congrArg Prod.snd (hi.symm.trans hj)
+  exact CyclePorts.port_injective w.port w.distinct v
 
 theorem Wiring.view_sum [Fintype E] (v : V) (f : (Slot → Bool) → ℕ) :
     8 * (∑ r : E → Bool, f (w.view v r)) = Fintype.card (E → Bool) * ∑ t : Slot → Bool, f t := by

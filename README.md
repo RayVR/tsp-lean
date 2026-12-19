@@ -4,6 +4,11 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
 
 ## Main results
 
+- [Four thirds for cycles of any common length k ≥ 4](SquarePoints.md#expansions-by-longer-cycles) permits arbitrary cyclic orders and unit path lengths.
+  The quotient must be simple, have girth six or more, and satisfy a separator condition.
+  For odd k it must also be k-edge-connected.
+  The [Lean proof](CycleExpansion.lean) gives one list of tours for all metrics.
+  For pentagons, [eleven edges across each cut](CycleRegularCut.lean) with four or more vertices per shore suffice for both connectivity conditions.
 - [Four thirds on six-cycle expansions](SquarePoints.md#independent-weights-on-six-cycle-expansions) holds for all 3-edge-connected cubic multigraphs.
   Each square can have its own light weight in `[3/8,1/2]`. The orientations are arbitrary.
   The [Lean proof](HexagonVariable.lean) reaches `1/3` if the small cuts meet a charge condition.

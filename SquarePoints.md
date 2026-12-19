@@ -31,7 +31,118 @@ The [uniform reduction](MetricBounds.md#a-common-light-weight-on-all-squares) ex
 The [extension to triangles and squares](#triangles-and-squares) also uses weight one half.
 The [unequal case below](#unequal-squares) permits light weights from `4/9` to `1/2` on squares between different heavy circles.
 [Unit chords](#longer-cycles-from-unit-chords) allow cycles of unbounded length in the mixed theorem.
+
+[Cycle expansions](#expansions-by-longer-cycles) permit any common length of four or more, with a girth and separator condition on the quotient graph.
 The general cases of unequal weights and fractional cycles of length five or more remain open.
+
+## Expansions by longer cycles
+
+**[Four-thirds theorem](CycleExpansion.lean).** Start with a simple regular graph `D` of degree `k ≥ 4`.
+Replace each vertex by a cycle of `k` cities.
+Use an arbitrary bijection from its incident edges to these cities.
+
+Replace each edge of `D` by a path between the two assigned cities.
+These paths, called rails, have one or more edges and have no common cities.
+Give each rail edge weight one and each cycle side weight one half.
+
+The graph `D` must satisfy three conditions.
+
+- The girth is six or more.
+- Consider two disjoint sets of four or more vertices each with no edge between them.
+  Their union must omit six or more vertices.
+- For odd `k`, each nontrivial cut has `k` or more edges.
+
+The resulting table `x` is subtour-feasible.
+For some positive integer `t`, one list of `3t` tours works for all symmetric metrics `c`.
+Its mean cost is no more than `(4/3)c·x`.
+There is also a list of `3t` connected even spanning multigraphs with total edge counts exactly `4t·x`.
+The proof gives no fixed value of `t`.
+
+A [cut test](CycleRegularCut.lean) can replace the last two conditions.
+Each cut with four or more vertices on each side must have more than `5 floor(k/2)` edges.
+For pentagons this means eleven or more edges.
+
+For the separator condition, color each edge that touches the first set red and the other edges blue.
+Give each vertex the majority color of its edges, with blue for a tie.
+Each edge across this cut has one end of the other color.
+
+Only vertices in the complement of the union can supply those ends.
+Each supplies no more than `floor(k/2)`, so five such vertices cannot suffice.
+For a shore of size `1 ≤ s ≤ 3`, simplicity gives a cut size of `s(k+1−s) ≥ k` or more.
+
+### The cut around one pentagon
+
+Contract the rails to labels. The five labels at one pentagon have ten edges to the other labels.
+Each side has five or more labels.
+Thus the earlier [test for cuts between cycles](MetricBounds.md#four-thirds-from-cuts-between-cycles) cannot certify this instance.
+The new proof selects the doubled rails first.
+This choice excludes that cut from the set of cuts that need repair.
+
+### The construction
+
+For even `k`, use one copy of each rail.
+For odd `k`, use two copies of each rail in a [perfect matching](CycleMatching.lean) of `D`.
+The uniform matching law gives a choice with cost no more than `1/k` of the rail cost.
+
+Select the two incident cycle sides at one end of each doubled rail.
+Select no side at the other end.
+[Alternate the sides](CycleAlternation.lean) on the rest of each cycle.
+Each city has even degree. The complement of the selected sides also works.
+
+Consider a nontrivial cut that crosses no selected side and no rail.
+Color each rail by its side of the cut.
+A single rail means a rail with one copy.
+Each color occurs on a single rail, because one end of a doubled rail touches two selected sides.
+At each vertex with a single rail of one color, a second single rail has that color.
+
+Trace a selected side to the next port. At a doubled rail, continue on the second selected side.
+
+[Fix one color](CycleSpread.lean). The vertices of `D` with a single rail of this color have induced minimum degree two.
+Thus there are six or more such vertices.
+If five or fewer vertices have two colors, some vertex has only this color.
+It has four or more single rails.
+
+A [ball of radius two](CycleBall.lean) in the induced graph then has nine or more vertices.
+Girth six ensures that all the vertices in this count are distinct.
+
+Thus four or more vertices have only the chosen color.
+The same argument applies to the other color.
+No edge can connect these sets. The separator condition now gives six or more vertices with two colors.
+Each corresponding cycle contributes two or more [cut edges](CycleBoundary.lean).
+
+Let `m` count the rails, `R` be their total cost and `P` be the total cost of the cycle sides.
+Use the cheaper of the two complementary sets of sides, with cost `p ≤ P/2`.
+The [connection bound](ThirdConnection.lean) gives a repair set of cost no more than `(2−2/m)(P−p)/12`.
+Use [two copies of each repair edge](CycleRepair.lean) and apply metric shortcuts.
+The [tour cost](CycleMetric.lean) is no more than
+
+```text
+(1 + (k mod 2)/k) R + (2/3 − 1/(6m)) P.
+```
+
+For pentagons the coefficient on the rails is `6/5`.
+The coefficient on each part is below four thirds of its coefficient in `R + P/2`.
+Short cycles in `D`, small separators and different cycle lengths remain open in general.
+
+### A 210-city example
+
+This example has a separate proof on paper.
+Use two copies of the residues modulo 21.
+Connect `i` in the first copy to `i+d` in the second copy for `d ∈ {0,1,4,14,16}`.
+The twenty ordered differences of distinct offsets give all twenty nonzero residues.
+Thus each pair in one copy has one common neighbor.
+The graph is bipartite and has no four-cycle.
+
+Let `H` be the incidence matrix between the copies. Then `HHᵀ = 4I + J`, where each entry of `J` equals one.
+On vectors perpendicular to the constants, the operator norm of `H` is two.
+For the adjacency matrix `A` of the full graph, the difference of the two copy indicators has eigenvalue `−5`.
+Thus `zᵀAz ≤ 2‖z‖²` for each vector with total zero.
+
+For a shore of size `s`, subtract the mean from its indicator to obtain `z`.
+The cut has size `zᵀ(5I−A)z ≥ 3s(42−s)/42`.
+This is greater than ten for `4 ≤ s ≤ 38`.
+Thus the cut test applies to the 42 pentagons, in all cyclic orders.
+Longer unit paths give examples of unbounded size.
 
 ## Longer cycles from unit chords
 

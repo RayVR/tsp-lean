@@ -1,4 +1,5 @@
 import HexagonEdges
+import CycleMatching
 import HexagonReduction
 import HexagonPattern
 
@@ -18,32 +19,10 @@ theorem expensive_matching {E J : Type} [Fintype E] [DecidableEq E] [Fintype J] 
     (F : J → Finset E)
     (hf : ∀ e, 3 * (univ.filter fun j => e ∈ F j).card = Fintype.card J)
     (c : E → ℝ) : ∃ j, (∑ e, c e) ≤ 3 * ∑ e ∈ F j, c e := by
-  have hsum : (∑ j : J, (3 : ℝ) * ∑ e ∈ F j, c e) = ∑ j : J, ∑ e : E, c e := by
-    calc
-      (∑ j : J, (3 : ℝ) * ∑ e ∈ F j, c e)
-          = ∑ j : J, ∑ e : E, if e ∈ F j then 3 * c e else 0 := by
-            refine sum_congr rfl fun j _ => ?_
-            rw [mul_sum, sum_ite_mem, univ_inter]
-      _ = ∑ e : E, ∑ j : J, if e ∈ F j then 3 * c e else 0 := sum_comm
-      _ = ∑ e : E, ((univ.filter fun j => e ∈ F j).card : ℝ) * (3 * c e) := by
-            refine sum_congr rfl fun e _ => ?_
-            rw [← sum_filter, sum_const, nsmul_eq_mul]
-      _ = ∑ e : E, (Fintype.card J : ℝ) * c e := by
-            refine sum_congr rfl fun e _ => ?_
-            have hfe : (3 : ℝ) * ((univ.filter fun j => e ∈ F j).card : ℝ) =
-                (Fintype.card J : ℝ) := by
-              exact_mod_cast hf e
-            calc
-              ((univ.filter fun j => e ∈ F j).card : ℝ) * (3 * c e)
-                  = (3 * ((univ.filter fun j => e ∈ F j).card : ℝ)) * c e := by ring
-              _ = (Fintype.card J : ℝ) * c e := by rw [hfe]
-      _ = (Fintype.card J : ℝ) * ∑ e : E, c e := by rw [mul_sum]
-      _ = ∑ j : J, ∑ e : E, c e := by rw [sum_const, card_univ, nsmul_eq_mul]
-  by_contra h
-  push_neg at h
-  have hlt : (∑ j : J, (3 : ℝ) * ∑ e ∈ F j, c e) < ∑ j : J, ∑ e : E, c e :=
-    sum_lt_sum_of_nonempty univ_nonempty fun j _ => h j
-  exact lt_irrefl _ (hsum ▸ hlt)
+  obtain ⟨j,hj⟩ := CyclePorts.cheap_of_uniform F hf (fun e => - c e)
+  refine ⟨j,?_⟩
+  rw [sum_neg_distrib,sum_neg_distrib,mul_neg,neg_le_neg_iff] at hj
+  exact_mod_cast hj
 
 theorem repaired {V E : Type} [Fintype E] [DecidableEq E] (w : Wiring V E)
     (P T : Finset E) (hp : ∀ v, ∃! i, w.edge v i ∈ P)

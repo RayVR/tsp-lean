@@ -23,6 +23,15 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import CycleMatching
+import CycleAlternation
+import CycleBall
+import CycleSpread
+import CycleBoundary
+import CycleRepair
+import CycleMetric
+import CycleRegularCut
+import CycleExpansion
 import SquareSwitchTour
 import SquareLightTree
 import SquareConnectivity

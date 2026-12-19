@@ -570,5 +570,8 @@ roots = [
   "HexagonAxisLocal", "HexagonAxisWalk", "HexagonPrices", "HexagonSinglePrice",
   "HexagonMatchedPrice", "HexagonAverage", "HexagonChoose", "HexagonVariable",
   "SquareSwitchTour", "SquareLightTree", "SquareConnectivity",
+  "CycleMatching", "CycleAlternation", "CycleBall", "CycleSpread",
+  "CycleBoundary", "CycleRepair", "CycleMetric", "CycleRegularCut",
+  "CycleExpansion",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
