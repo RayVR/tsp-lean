@@ -492,5 +492,12 @@ roots = [
   "TriangleCoin", "TriangleMean", "TriangleThreeCut", "TriangleEightCut",
   "TriangleRepair", "TriangleUniformPorts", "TriangleDistinct", "TriangleWiring",
   "TriangleSubstitution",
+  "TriangleAway", "TriangleOutside", "TriangleRemote", "TriangleSpacing",
+  "RootChoice", "RootChildLaw", "RootLaw", "RootMeans",
+  "RootWiring", "RootRank", "RootIncidence", "RootRegular",
+  "TriangleSpacingGraph", "ShortCycles", "CubicBlockCuts", "RootConnector",
+  "TransferPorts", "CutTransport", "CubicConnector", "QuotientRatio",
+  "ChosenQuotient", "LineBlockRatio",
+  "CubicCutCount", "CubicRatio",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

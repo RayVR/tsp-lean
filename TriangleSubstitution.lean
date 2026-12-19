@@ -52,7 +52,7 @@ theorem triangle_substitution {U : Type} [Fintype U] [DecidableEq U] [Nontrivial
         (b (join g a (wire R ρ) d).1,b (join g a (wire R ρ) d).2))) := by
   letI : Nonempty I := Fintype.card_pos_iff.mp (by omega)
   obtain ⟨k,hk,D,hd,hfreq⟩ := exists_matching_cover R hR (four_of_three htri h3) htri
-  have hr := triangle_repairs hR htri h3 hk hd hfreq
+  have hr := triangle_repairs htri h3 hk hd hfreq
   have hdist := distinct_marks hR htri h3 hsize hd
   choose t ht hbits using uniform_ports hk htri hd hfreq hdist
   let v (x : Fin (3*k) × (I → Bool)) (i : I) := reorderPattern (ρ i) (t i x)

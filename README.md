@@ -19,6 +19,10 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
 - [Four thirds on cubic line graphs with arbitrary certified shores](DegreeCuts.md#a-graph-of-triangles-with-arbitrary-four-port-subgraphs) permits a block of unbounded size.
   The [Lean theorem](TriangleSubstitution.lean) assumes a three-edge-connected cubic graph with more than three edges.
   The [repair proof](TriangleRepair.lean) preserves the six uniform odd pairs at each child.
+- [Open cubic line graphs](DegreeCuts.md#open-cubic-line-graphs) can occur at any depth of a tight cut decomposition.
+  The [open construction](CubicConnector.lean) uses stronger cut and girth conditions than the closed construction.
+  [One valid decomposition at one root](ChosenQuotient.lean) gives four thirds.
+  If [each tight quotient passes the block test](CubicRatio.lean), the bound is `4/3 − 2/(3n)`.
 - [Unequal squares with one common light weight](MetricBounds.md#a-common-light-weight-on-all-squares) suffice for the full metric conjecture.
   The light and unit edges give a Hamiltonian cycle. The heavy and unit edges give cycles of equal length.
 - [Exact tours and relaxation gaps](HierarchyResults.md) gives the limit of two for the balanced directed family in Watson's question.

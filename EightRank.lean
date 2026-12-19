@@ -20,9 +20,11 @@ theorem eight_rank {X E V : Type} [Fintype X] [Fintype E] [Fintype V]
     (ends : E → V × V) (S A : X → Finset E) (w : X → ℝ)
     (hw : ∀ x, 0 ≤ w x)
     (hA : ∀ e, ∑ x, w x * (if e ∈ A x then (1 : ℝ) else 0) ≤ 1 / 3)
+    (a : V → ℕ) (hbudget : ∑ i, a i ≤ 8)
     (h8 : ∀ x (z : V → Bool), PathSubtour.Nonconstant z →
       (∀ e ∈ S x, z (ends e).1 = z (ends e).2) →
-      8 ≤ ((A x).filter fun e ↦ z (ends e).1 ≠ z (ends e).2).card) :
+      8 ≤ ((A x).filter fun e ↦ z (ends e).1 ≠ z (ends e).2).card +
+        ∑ i ∈ univ.filter (fun i => z i = true), a i) :
     RailBridge.PartitionBounds (fun _ : X ↦ ends) S w (fun _ ↦ 1 / 12) := by
   classical
   intro P g hg
@@ -41,7 +43,7 @@ theorem eight_rank {X E V : Type} [Fintype X] [Fintype E] [Fintype V]
     · have hz : (univ.image (g x)).card - 1 = 0 := Nat.sub_eq_zero_of_le hcard
       simp [hz]
     have hpart := RailBridge.partition_edges
-      (fun e : ↥(A x) ↦ ends e) (g x) 8 (fun _ ↦ 0) (by
+      (fun e : ↥(A x) ↦ ends e) (g x) 8 a (by
         intro j hj hother
         obtain ⟨v, _, hv⟩ := mem_image.mp hj
         let z : V → Bool := fun u ↦ decide (g x u = j)
@@ -53,10 +55,9 @@ theorem eight_rank {X E V : Type} [Fintype X] [Fintype E] [Fintype V]
           intro e he
           exact congrArg (fun q ↦ decide (q = j)) (hg x e (Or.inl he))
         have hh := h8 x z hn hs
-        simp only [sum_const_zero, add_zero]
         rw [subtype_filter_card x (fun e ↦ z (ends e).1 ≠ z (ends e).2)]
-        simpa only [z] using hh) (lt_of_not_ge hcard)
-    simp only [sum_const_zero, add_zero] at hpart
+        simpa only [z,decide_eq_true_eq] using hh) (lt_of_not_ge hcard)
+    dsimp only at hpart
     have hcross :
         ((univ : Finset ↥(A x)).filter fun e : ↥(A x) ↦
           g x (ends e.1).1 ≠ g x (ends e.1).2).card ≤

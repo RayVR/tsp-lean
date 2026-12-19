@@ -1,4 +1,4 @@
-# Four thirds for half-integral points with binary and complete blocks
+# Four thirds for half-integral points with binary, complete and cubic line graph blocks
 
 Let `x` be a half-integral subtour point on `n` cities. A tight set has cut weight two.
 Use a partition of a tight set into proper tight parts.
@@ -13,6 +13,7 @@ cost(tour) ≤ (4/3 − 2/(3n)) c·x.
 The number of cities has no upper limit.
 The same instance can contain binary blocks and complete blocks.
 The proof constructs the decomposition.
+[Open cubic line graphs](#open-cubic-line-graphs) extend this result to blocks of unbounded size.
 
 ## The complete block
 
@@ -246,6 +247,60 @@ The [repair law](TriangleRepair.lean) preserves the odd pairs.
 A [common choice](ClosedMean.lean) of the repairs and child responses gives a [connected even walk and a tour](ClosedWalk.lean).
 This proof uses a closed graph. It does not prescribe a law at one exterior vertex.
 
+## Open cubic line graphs
+
+Let `G` be a finite simple cubic graph with more than three edges and [no triangles or squares](ShortCycles.lean).
+Each nonconstant cut must contain three or more edges.
+A cut with two or more vertices on each side must contain four or more edges.
+Delete the vertex of the line graph that represents the root edge `r` of `G`.
+The two endpoints of `r` give port pairs 0, 1 and 2, 3.
+
+**Theorem.** The [open graph](CubicConnector.lean) accepts all three parent laws in this one port order.
+Each child can select its own port order.
+The [connector](RootConnector.lean) gives law A to each child and mean multiplicity at most `2/3` on each internal edge.
+The result after substitution can serve as a child.
+Neither block size nor depth has a fixed upper bound.
+
+### How to prescribe the parent law
+
+Use the matching and the fair bits from the closed construction for law A.
+For B and C, [change the choices at the root](RootLaw.lean).
+If the matching contains `r`, complement the three bits of one root triangle.
+This gives state 4 with total probability `1/3`.
+If the matching omits `r`, use one fair bit for the two root marks to obtain the required cross pair.
+Complement symmetry keeps the probability of each odd edge at `1/2`.
+
+[Local separation](TriangleSpacingGraph.lean) ensures that an unmarked child sees at most one of the two correlated marks.
+A [permutation of the fair bits](RootChildLaw.lean) then gives law A at each child.
+
+### How to pay for connectivity
+
+A remote triangle does not contain `r`.
+Let `S` be the set of odd internal edges. Let `A` be the set of available remote edges.
+Use a nonconstant binary coloring of the children. The ends of each edge in `S` must have the same color.
+Give each remote triangle its majority color and each root triangle color 0.
+[Two or more remote triangles](TriangleOutside.lean) have color 1.
+Thus [four or more labels](CubicBlockCuts.lean) cross the cut of triangles.
+
+Let `A_z` be the available edges across the child cut.
+Let `a(i)` be two times the number of incidences of child `i` in root triangles.
+The [cut estimate](TriangleRemote.lean) gives
+
+```text
+|A_z| + ∑_{z(i)=1} a(i) ≥ 8,     ∑ᵢ a(i) ≤ 8.
+```
+
+For a fixed set `P` of internal edges, delete the edges in `P ∖ S`.
+Let `N` be the number of components.
+If `N ≥ 2`, add the cut estimates for the components.
+Each available edge across components counts two times. Each child charge counts one time.
+Thus `8N ≤ 2|A ∩ P| + 8`. This also holds for `N = 1`.
+
+Each edge is available with probability at most `1/3`.
+The [partition bound](RootRank.lean) gives `E[N − 1] ≤ |P|/12`.
+The repair adds two copies of an edge with probability at most `1/12`.
+This gives the mean bound `1/2 + 2(1/12) = 2/3`.
+
 ## Reduction from a half-integral point
 
 Let `x` be a feasible subtour point on `n ≥ 3` cities with each `2 xᵢⱼ` integral.
@@ -262,7 +317,7 @@ A [local rule](OpenShore.lean) can select one order of the root edges after the 
 The same root order must work for all three input laws.
 This is a weaker request than extension for each specified order of the root edges.
 
-**Conditional theorem.** Assume a rule exists for each degree block of a size that occurs in a tight quotient of `x`.
+**Conditional theorem.** The hypothesis requires a rule for each degree block size that occurs in a tight quotient of `x`.
 For each symmetric metric `c`, [Lean proves the bound](DegreeRatio.lean)
 
 ```text
@@ -271,8 +326,37 @@ cost(tour) ≤ (4/3 − 2/(3n)) c·x.
 
 The proof gives a tour from an arbitrary start city.
 It uses the [mean cost at the root](RootedMetric.lean).
-The sum of the incident costs over the possible roots is `4 c·x`.
+The incident costs at all possible roots sum to `4 c·x`.
 The saving of one sixth of the incident cost at a root of maximum incident cost gives the term `2/(3n)`.
+
+### How to use the actual quotient graph
+
+The [cut identity](QuotientRatio.lean) retains the cut size of each union of parts in `2x`.
+In a loopless graph these sizes give the number of edges between each pair of parts.
+They also give the number of edges from each part to the exterior.
+The [transfer proof](CutTransport.lean) recovers the edge bijections and [port permutations](TransferPorts.lean).
+The test requires no specified correspondence between parallel edges.
+
+**Theorem.** The bound `4/3 − 2/(3n)` holds if each tight quotient passes one of two tests.
+It must have at most four children or satisfy the [open line graph condition](LineBlockRatio.lean).
+The condition permits a triangle rotation with local separation at the root.
+The four-edge bound applies to sets of two or more remote triangles.
+For the simple cubic graphs above, the following [test](CubicRatio.lean) suffices.
+
+Use a bijection from the children to the nonroot edges of `G`.
+For each subset of children, color the corresponding edges 1. Color all other edges 0, including `r`.
+Count the vertices of `G` incident to edges of the two colors.
+This count must equal the cut weight in `x` of the union of the selected children.
+Each such vertex contributes [two edges to the line graph cut](CubicCutCount.lean).
+The factor of two cancels the scale from `x` to `2x`.
+
+For the factor `4/3`, it suffices to give [one recursive decomposition](ChosenQuotient.lean) of the complement of one city.
+Choose one tight quotient at each nonsingleton in that decomposition.
+Each chosen quotient must have a rule for all port assignments with its cut sizes.
+The two block tests above supply such a rule. Other tight quotients can remain untested.
+If each city permits such a decomposition, the smaller factor follows.
+
+The problem for arbitrary degree blocks remains open.
 
 ### Why only degree blocks remain
 
@@ -302,7 +386,7 @@ For each child, order its two root edges to keep the [exceptional diagonal](Cycl
 The [choice of labels](CyclePairLabels.lean) and the [binary rule](TwoChildren.lean) work for arbitrary child orders.
 
 Thus the [first obstruction](DegreeObstruction.lean) has three or more children.
-No rule works for **any** order of its root edges.
+Each order of its root edges fails.
 The [reduction](HalfDegree.lean) uses no assumption that a decomposition is supplied with the point.
 It does not prove that a rule exists at arbitrary degree blocks.
 A block without a rule does not disprove the metric conjecture.
@@ -338,7 +422,7 @@ In a spanning two-factor, at most two vertices use the outgoing pair or the inco
 Law A at all seven vertices would give mean count `7/3`.
 Thus [no such law exists](SevenTurnObstruction.lean), even without a connectivity requirement.
 
-These examples do not exclude a local rule with different laws in the triangle.
+A local rule with other laws in the triangle remains possible.
 
 ## Finite checks through seven vertices
 

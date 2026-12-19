@@ -55,35 +55,41 @@ theorem odd_compl (R : Equiv.Perm (I × Bool)) (D : Finset I) (o : I → Bool) (
   cases o (mark R D p).1 <;> cases (mark R D p).2 <;>
     cases decide ((R (R p)).1 ∈ D) <;> rfl
 
-theorem edge_means (hk : 0 < k)
-    (hfreq : ∀ i, (univ.filter fun j => i ∈ D j).card = k)
-    (R : Equiv.Perm (I × Bool)) (p : I × Bool) :
-    (∑ x : Fin (3*k) × (I → Bool), law x *
-      (if oddBit R (D x.1) x.2 p then (1 : ℝ) else 0)) = 1/2 ∧
-    (∑ x : Fin (3*k) × (I → Bool), law x *
-      (if available R (D x.1) x.2 p then (1 : ℝ) else 0)) = 1/3 := by
-  have h₁ := total_law (I := I) hk
-  have h₂ := mark_mass hk hfreq (R (R p)).1
-  let f (x : Fin (3*k) × (I → Bool)) : ℝ := if oddBit R (D x.1) x.2 p then 1 else 0
-  let g (x : Fin (3*k) × (I → Bool)) : ℝ := if available R (D x.1) x.2 p then 1 else 0
+theorem balanced_mean (hk : 0 < k) (g : Fin (3*k) × (I → Bool) → Bool)
+    (hc : ∀ x, g (x.1,fun i => !x.2 i) = !g x) :
+    (∑ x, if g x then law x else 0) = 1/2 := by
+  let f (x) : ℝ := if g x then 1 else 0
   have hf (x) : f x + f (x.1,fun i => !x.2 i) = 1 := by
     dsimp only [f]
-    rw [odd_compl]
-    cases oddBit R (D x.1) x.2 p <;> norm_num
+    rw [hc]
+    cases g x <;> norm_num
+  have h := paired_mean f
+  simp_rw [hf,mul_one,total_law hk] at h
+  simpa [f,mul_ite] using (show ∑ x, law x * f x = 1/2 by linarith)
+
+theorem available_mean (hk : 0 < k)
+    (hfreq : ∀ i, (univ.filter fun j => i ∈ D j).card = k)
+    (R : Equiv.Perm (I × Bool)) (p : I × Bool)
+    (φ : Fin (3*k) × (I → Bool) → I → Bool)
+    (hc : ∀ x i, φ (x.1,fun j => !x.2 j) i = !φ x i) :
+    (∑ x, law x * (if available R (D x.1) (φ x) p then (1 : ℝ) else 0)) = 1/3 := by
+  have h₁ := total_law (I := I) hk
+  have h₂ := mark_mass hk hfreq (R (R p)).1
+  let g (x : Fin (3*k) × (I → Bool)) : ℝ := if available R (D x.1) (φ x) p then 1 else 0
   have hg (x) : g x + g (x.1,fun i => !x.2 i) =
       1 - (if (R (R p)).1 ∈ D x.1 then 1 else 0) := by
-    dsimp [g,available,active]
-    cases x.2 (mark R (D x.1) p).1 <;> cases (mark R (D x.1) p).2 <;>
+    dsimp only [g,available,active]
+    rw [hc]
+    cases φ x (mark R (D x.1) p).1 <;> cases (mark R (D x.1) p).2 <;>
       by_cases h : (R (R p)).1 ∈ D x.1 <;> norm_num [h]
-  have hf' := paired_mean f
   have hg' := paired_mean g
-  simp_rw [hf,mul_one] at hf'
   simp_rw [hg,mul_sub,mul_one,sum_sub_distrib] at hg'
-  change (∑ x, law x * f x) = 1/2 ∧ (∑ x, law x * g x) = 1/3
-  constructor <;> linarith
+  change (∑ x, law x * g x) = 1/3
+  linarith
 
 #print axioms total_law
-#print axioms edge_means
+#print axioms balanced_mean
+#print axioms available_mean
 
 end
 end CutParityLaw.Triangles
