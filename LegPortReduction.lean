@@ -27,7 +27,8 @@ def legPort {I : Type*} {W : I → Type*} [∀ i, Bot (W i)] [∀ i, DecidableEq
     (v : Σ i, W i) : I × Bool :=
   (v.1, decide (v.2 ≠ ⊥))
 
-private lemma externalMass_legPort_eq_exterior {I : Type} [Fintype I] [DecidableEq I]
+/-- The exterior weight of a city is its contribution to its port. -/
+lemma externalMass_legPort_eq_exterior {I : Type} [Fintype I] [DecidableEq I]
     {W : I → Type} [∀ i, Fintype (W i)] [∀ i, Bot (W i)] [∀ i, DecidableEq (W i)]
     (x : (Σ i, W i) → (Σ i, W i) → ℝ) (i : I) (w : W i) :
     externalMass legPort x ⟨i, w⟩ = exterior x (Sigma.mk i) w := by

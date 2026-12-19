@@ -1,4 +1,6 @@
 import FiveUnique
+import ExternalCount
+import BundleDenominator
 import FiveChainLabels
 import PentagonExtreme
 
@@ -7,6 +9,7 @@ import PentagonExtreme
 
 A strict failure for real weights gives an extreme point with one tight pair.
 The positive edges between those two blocks must use two or more vertices in each.
+The extreme point has at most eleven external edges and a common denominator of four or six.
 If the initial weights are half-integral, a tight pair gives the tour bound.
 Without a tight pair, half-integrality gives one edge of weight one half between each pair.
 This contradicts the restriction at the extreme point.
@@ -75,6 +78,9 @@ theorem five_failure_unique_pair (hx : SubtourFeasible x)
       (∀ T, cutWeight x T = 2 → cutWeight y T = 2) ∧
       (∀ l, TSPRealTours.IsTour r l →
         (4 / 3 : ℝ) * objective c y < TSPRealTours.pathCost c r l r) ∧
+      (((univ : Finset ((Σ i, W i) × (Σ i, W i))).filter
+        (fun e => e.1.1 ≠ e.2.1 ∧ y e.1 e.2 ≠ 0)).card ≤ 22) ∧
+      ((∀ u v, ∃ n : ℕ, 4 * y u v = n) ∨ (∀ u v, ∃ n : ℕ, 6 * y u v = n)) ∧
       ∃ i j : Fin 5, i ≠ j ∧ cutWeight y (armUnion W {i,j}) = 2 ∧
         (∀ S : Finset (Fin 5), 2 ≤ S.card → 2 ≤ Sᶜ.card →
           cutWeight y (armUnion W S) = 2 → S = {i, j} ∨ Sᶜ = {i, j}) ∧
@@ -96,8 +102,22 @@ theorem five_failure_unique_pair (hx : SubtourFeasible x)
     by_contra! h
     exact hno k l hkl hpair (star_forces_disjoint_pair hy ht' hkl hpair a
       (fun u hu v => le_antisymm (h u hu v) (hf.nonneg _ _)))
-  refine ⟨y,hy,hcost,hs,htight,hg,i,j,hij,hp,
-    unique_tight_union_five hf ht' hij hp (hno i j hij hp), hspread i j hij hp, ?_⟩
+  have hu := unique_tight_union_five hf ht' hij hp (hno i j hij hp)
+  refine ⟨y,hy,hcost,hs,htight,hg,?_,single_pair_denominator hy ht' hij hp hu,
+    i,j,hij,hp,hu,hspread i j hij hp,?_⟩
+  · letI : ∀ k, OrderBot (W k) := fun k =>
+      { bot := univ.min' (univ_nonempty : (univ : Finset (W k)).Nonempty)
+        bot_le := fun u => min'_le _ _ (mem_univ u) }
+    refine le_trans (external_card_le hy ht' (fun _ : Unit => {i,j}) ?_) ?_
+    · intro S hS hSc h2
+      refine ⟨(), ?_⟩
+      rcases hu S hS hSc h2 with hs' | hs'
+      · exact Or.inl hs'
+      · exact Or.inr (by rw [← hs', compl_compl])
+    · have hcard := Finset.card_le_univ (univ.image (legPort (W := W)))
+      simp only [Fintype.card_prod, Fintype.card_bool, Fintype.card_fin] at hcard
+      rw [Fintype.card_unit]
+      omega
   intro b
   obtain ⟨v,hv,u,hu⟩ := hspread j i hij.symm (by rwa [Finset.pair_comm]) b
   exact ⟨v,hv,u,by rwa [hf.symm]⟩
@@ -115,7 +135,7 @@ theorem five_chains_half (hx : SubtourFeasible x)
   have hstrict := five_strict_unions hx (W := W) (fun i j hij hp => by
     obtain ⟨l,hl,hle⟩ := five_chains_half_pair hx ht hh hij hp r hc h0 htri
     exact not_le_of_gt (hg l hl) hle)
-  obtain ⟨y,_,_,hs,_,_,i,j,hij,_,_,ha,_⟩ := five_failure_unique_pair hx ht r hc h0 htri hg
+  obtain ⟨y,_,_,hs,_,_,_,_,i,j,hij,_,_,ha,_⟩ := five_failure_unique_pair hx ht r hc h0 htri hg
   obtain ⟨a,hstar⟩ := half_mass_star hx hh
     (bundleMass_eq_half_of_card_five (by simp) hx ht hh hstrict hij)
   obtain ⟨u,hu,v,hv⟩ := ha a

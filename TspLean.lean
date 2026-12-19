@@ -23,6 +23,12 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import LegChange
+import PortChange
+import PortRigid
+import PortRank
+import ExternalCount
+import BundleDenominator
 import StarRounding
 import FiveUnique
 import FiveChainHalf

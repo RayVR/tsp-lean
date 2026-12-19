@@ -29,6 +29,8 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
 - [Five tight chains](MetricBounds.md#four-thirds-for-five-half-integral-chains) give four thirds for all half-integral points with these chains.
   Each block can have one or more cities.
   [At an extreme point without a tight pair](MetricBounds.md#five-chains-with-no-tight-pair-at-an-extreme-point), the tour costs at most the LP objective plus one third of the internal cost.
+- [Port compression](MetricBounds.md#port-compression-preserves-denominators) preserves the common denominators at extreme points on tight chains.
+  On five chains, a failure would persist with at most eleven external edges and a common denominator of four or six.
 - [Four or more tight chains](MetricBounds.md#tight-unions-or-a-four-regular-quotient) give two cases at an extreme point.
   A tight cut can separate two groups of two or more blocks each.
   Otherwise the point is half-integral with a simple four-regular quotient.

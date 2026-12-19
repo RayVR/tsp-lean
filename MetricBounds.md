@@ -1279,6 +1279,54 @@ Otherwise each pair of blocks has total weight one half by the [five-block count
 Half-integrality leaves exactly one positive edge between each pair.
 No extreme point on that support can meet the endpoint requirement.
 
+### Port compression preserves denominators
+
+Let `x` be an extreme subtour point on `k` nonempty chains with all suffix cuts tight.
+Give the first city of each chain one port and all remaining cities a second port.
+Let `p` count the occupied ports. A singleton contributes one, so `p ≤ 2k`.
+For each pair of ports in different chains, add the weights between them to obtain the port table `b`.
+Use zero inside each chain.
+
+Select `t` unions of blocks that cover all tight unions with two or more blocks on each side, up to complements.
+The following bounds hold for arbitrary chain lengths.
+
+- [Rigidity](PortRigid.lean) holds on the ports. The zero entries, row sums and tight union equations fix `b` among symmetric signed tables.
+- [Each occupied pair of ports](ExternalCount.lean) represents only one positive external edge. Its weight equals the port entry.
+- There are [at most `p + t` external edges](PortRank.lean). Each undirected edge contributes one variable. The row sums and selected cut sums give at most `p + t` independent equations.
+- For each positive integer `q`, the entries of `q·x` are integers if and only if the entries of `q·b` are integers. This includes all edges inside the chains.
+
+#### Why the compression is exact at an extreme point
+
+[Lift a signed port table](PortChange.lean) to external edges in proportion to their original weights.
+The row sum at the first city stays fixed. The exterior weights on the whole chain still sum to two.
+[Change the internal assignment](LegChange.lean) to match the new exterior weights.
+For each possible second end, select one permutation from the original support and give it the new weight.
+All the degree and suffix equations still hold.
+The resulting matrix also preserves all tight block unions.
+[Uniqueness on the support](UnionRigid.lean) gives the original matrix.
+
+A transfer between two distinct edges with the same ports would preserve the port table.
+The same argument excludes this transfer.
+Thus a common denominator of the port entries applies to all external edges.
+The permutation construction uses only sums of the new endpoint weights and integer constants.
+The same denominator therefore applies to the internal edges.
+
+#### A single tight pair and its complement
+
+Suppose one pair is tight and all tight unions with two or more blocks on each side are this pair or its complement.
+There is no bound on the number of blocks.
+[Two half-integral tables](BundleDenominator.lean) then give `x` as their mean or as a mixture with weights one third and two thirds.
+They preserve the zero entries, degrees and tight suffixes. They need not satisfy all subtour cuts.
+
+To obtain the tables, use opposite objectives on the edges of the pair.
+The two masses between the blocks bracket one and belong to `{0, 1/2, 1, 3/2, 2}`.
+Interpolation to one preserves the tight split, so it gives `x` by rigidity.
+The whole table has a common denominator of four or six.
+
+For [five tight chains](FiveChainHalf.lean), a strict failure at real weights would persist at such an extreme point.
+It would have at most eleven external edges, because `p ≤ 10` and `t = 1`.
+These restrictions do not supply the missing tour.
+
 ### A reduction by disjoint pairs
 
 Partition the cities into `n ≥ 2` pairs. Call the edge in pair `i` its rung.

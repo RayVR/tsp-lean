@@ -547,5 +547,7 @@ roots = [
   "TriangleCrossEdges", "TriangleGluing", "BlockTriangle", "FiveChainTriangle",
   "FiveChainLabels",
   "StarRounding", "FiveUnique", "FiveChainHalf",
+  "LegChange", "PortChange", "PortRigid", "PortRank",
+  "ExternalCount", "BundleDenominator",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
