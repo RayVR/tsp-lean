@@ -512,5 +512,8 @@ roots = [
   "LongGraphTour",
   "StableWeights",
   "PlaneWeights",
+  "FactorTwo", "FactorSplit", "PartnerPairs", "PartnerLabels",
+  "PartnerPatterns", "PartnerMaps", "PinsOrder", "PartnerOutlet",
+  "SixRank", "PartnerRule", "BipartiteDepth",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

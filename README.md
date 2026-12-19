@@ -30,7 +30,8 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   [Graphs of degree four](LongGraphTour.lean) with the cut condition below give `4/3 − 2/n` for `n ≥ 6`.
 - [Bipartite blocks at the top](DegreeCuts.md#bipartite-blocks-at-the-top) give a second construction with no fixed size limit.
   The [graph theorem](BipartiteRatio.lean) covers simple bipartite graphs of degree four with a cut condition.
-  Each cut of size `d < 12` must have a side with fewer than `d/2` vertices.
+  Each cut of size `d < 12` must have a side of size below `d/2`.
+  The [recursive theorem](DegreeCuts.md#bipartite-blocks-at-any-depth) combines these blocks with cubic line graphs at each depth.
 - [Unequal squares with one common light weight](MetricBounds.md#a-common-light-weight-on-all-squares) suffice for the full metric conjecture.
   The light and unit edges give a Hamiltonian cycle. The heavy and unit edges give cycles of equal length.
 - [Exact tours and relaxation gaps](HierarchyResults.md) gives the limit of two for the balanced directed family in Watson's question.

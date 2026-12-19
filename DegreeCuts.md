@@ -420,7 +420,73 @@ The vector with weight one half on each edge of `H` is feasible.
 The singleton partition at each root gives the smaller factor for this vector.
 The argument uses law A at the root.
 
-An internal block also needs laws B and C.
+## Bipartite blocks at any depth
+
+The [recursive theorem](BipartiteDepth.lean) uses the same two cut conditions at an internal block.
+Count the part of the graph external to the block as one root.
+If each tight quotient has one of these forms, the factor is `4/3 − 2/(3n)`.
+
+- A block with at most four children.
+- A cubic line graph block with a root edge in no triangle or square.
+- A bipartite block with the two cut conditions.
+
+The types can occur at different levels in one decomposition.
+The proof selects a single order of the four root ports for laws A, B and C.
+Each child can have its own port order.
+The [size proof](PinsOrder.lean) gives a minimum of 25 children for a bipartite block with two or more children.
+The [26-vertex graph](LongGraphTour.lean) attains this size after removal of one root.
+
+### How the root and its neighbor share a choice
+
+Use the previous construction for law A.
+For B and C, select a neighbor `v` of the root `r` as a partner.
+Write `e₀` for their common edge.
+The [pin graph](BipartitePins.lean) is bipartite and has degree four.
+Each nontrivial cut has size four or more.
+
+First [remove the two endpoints](FactorTwo.lean) and find a two-factor on the other vertices.
+For this purpose, assign each edge of the full graph to a slot at one of its endpoints.
+Give one endpoint of `e₀` zero slots, the other four, and each ordinary vertex two.
+For a proper nonempty vertex set `U`, the number of incident edges is `2|U| + |δ(U)|/2`.
+This is the number of slots in `U` or more.
+Hall's theorem gives the assignment.
+
+Use the edges assigned on the side of the endpoint with zero slots.
+They give the required two-factor.
+[Split this factor](FactorSplit.lean) into matchings of colors 0 and 1.
+
+The [remaining graph](PartnerPairs.lean) has degree four at `r` and `v`, and degree two elsewhere.
+Use colors 2 and 3 in equal counts at each vertex.
+Give `e₀` color 2.
+One more edge at each endpoint must have color 2.
+The child order at `v` excludes one of its three possible mates for `e₀`.
+
+The key result gives [two distinct choices at the root](PartnerLabels.lean) that avoid this exclusion.
+The mate at `v` can differ between the choices.
+[Order the root ports](PartnerMaps.lean) so that the two choices give the pairs `02` and `03`.
+Thus one order works for the two laws.
+
+### Six samples with one exceptional cut
+
+Use the [six color pairs](PartnerPatterns.lean) with equal probability.
+Each ordinary child receives law A.
+At the root and partner, four samples select two ports each.
+The pair `01` selects no port there. The pair `23` selects all four ports.
+These probabilities give law B or C at each of the two vertices.
+
+The [cut estimate](PartnerOutlet.lean) gives twelve or more outlet edges for each cut with no selected internal edge across it.
+The only exception occurs in sample `01` when the cut isolates the partner.
+This cut still has three or more internal edges.
+
+For each sample, delete the unselected edges of a fixed set `P`.
+Write `N` for the number of components and `m` for the number of deleted edges.
+A usual sample with `N ≥ 2` gives `12(N − 1) ≤ 2m − 8`.
+The exceptional sample gives `12(N − 1) ≤ 2m + 6`.
+
+One usual sample with two or more components pays the full deficit.
+If only the exceptional sample disconnects, then `|P| ≥ 3` and `2m + 6 ≤ 6|P|`.
+The [sum across the samples](SixRank.lean) gives the same bound `E[N − 1] ≤ |P|/12` as for law A.
+This proves the [two remaining rules](PartnerRule.lean).
 
 ## Reduction from a half-integral point
 

@@ -23,6 +23,17 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import FactorTwo
+import FactorSplit
+import PartnerPairs
+import PartnerLabels
+import PartnerPatterns
+import PartnerMaps
+import PinsOrder
+import PartnerOutlet
+import SixRank
+import PartnerRule
+import BipartiteDepth
 import PlaneWeights
 import StableWeights
 import LongGraphTour
