@@ -108,6 +108,8 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   The [graph theorem](BipartiteRatio.lean) covers simple bipartite graphs of degree four with a cut condition.
   Each cut of size `d < 12` must have a side of size below `d/2`.
   The [recursive theorem](DegreeCuts.md#bipartite-blocks-at-any-depth) combines these blocks with cubic line graphs at each depth.
+- [Two decompositions into paths](DegreeCuts.md#two-decompositions-into-paths) give the three boundary laws at a tight cut.
+  Four of the six samples connect all children. The two remaining samples share the full repair budget.
 - [Unequal squares with one common light weight](MetricBounds.md#a-common-light-weight-on-all-squares) suffice for the full metric conjecture.
   The light and unit edges give a Hamiltonian cycle. The heavy and unit edges give cycles of equal length.
 - [Exact tours and relaxation gaps](HierarchyResults.md) gives the limit of two for the balanced directed family in Watson's question.

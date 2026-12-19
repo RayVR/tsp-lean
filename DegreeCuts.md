@@ -409,6 +409,7 @@ For a fixed set `P` of internal edges, delete the edges in `P ∖ S`.
 Let `N` be the number of components.
 If `N ≥ 2`, add the cut estimates for the components.
 Each available edge across components counts two times. Each child charge counts one time.
+
 Thus `8N ≤ 2|A ∩ P| + 8`. This also holds for `N = 1`.
 
 Each edge is available with probability at most `1/3`.
@@ -502,6 +503,7 @@ If each tight quotient has one of these forms, the factor is `4/3 − 2/(3n)`.
 - A block with at most four children.
 - A cubic line graph block with a root edge in no triangle or square.
 - A bipartite block with the two cut conditions.
+- A block with the [path decompositions](#two-decompositions-into-paths) below.
 
 The types can occur at different levels in one decomposition.
 The proof selects a single order of the four root ports for laws A, B and C.
@@ -534,9 +536,9 @@ Give `e₀` color 2.
 One more edge at each endpoint must have color 2.
 The child order at `v` excludes one of its three possible mates for `e₀`.
 
-The key result gives [two distinct choices at the root](PartnerLabels.lean) that avoid this exclusion.
+There are [two distinct choices at the root](PartnerLabels.lean) with permitted mates at `v`.
 The mate at `v` can differ between the choices.
-[Order the root ports](PartnerMaps.lean) so that the two choices give the pairs `02` and `03`.
+Select a [root order](PartnerMaps.lean) with pairs `02` and `03` for the two choices.
 Thus one order works for the two laws.
 
 ### Six samples with one exceptional cut
@@ -560,6 +562,51 @@ One usual sample with two or more components pays the full deficit.
 If only the exceptional sample disconnects, then `|P| ≥ 3` and `2m + 6 ≤ 6|P|`.
 The [sum across the samples](SixRank.lean) gives the same bound `E[N − 1] ≤ |P|/12` as for law A.
 This proves the [two remaining rules](PartnerRule.lean).
+
+## Two decompositions into paths
+
+Remove the root. Split the internal edges into two paths. Each path has one visit to each child.
+The four root edges supply their ends.
+Each split gives a pair of ports and its complement at the root and at each child.
+Use states 1, 2 and 3 from the [boundary table](#parity-at-a-boundary).
+
+Choose one root order.
+For each row, choose two splits with the indicated root states.
+At each child, permit state 3 in a maximum of one split.
+
+| Root law | First split | Second split |
+|---|---|---|
+| A | 1 | 2 |
+| B | 2 | 2 |
+| C | 1 | 1 |
+
+Each row can have different splits.
+Two fixed splits suffice if they give states 1 and 2 at the root and avoid state 3 at each child.
+
+Select one path from each split.
+Use equal weights for [six samples](OpenPaths.lean).
+These are the two selected paths, their symmetric difference and the complements of those three sets.
+Each edge occurs in three samples.
+
+[Different states](XorCorners.lean) give law A.
+Two copies of state 2 give B, and two copies of state 1 give C.
+Only a child with two equal states can have an empty pattern.
+
+Four samples connect the children.
+To bound repairs for the last two, select a set `P` of internal edges.
+For a sample `Y`, use a partition into `p` parts.
+Assume that each edge between parts belongs to `P ∖ Y`.
+Each part has four or more incident cut edges. The root has four in total.
+
+Thus `4p ≤ 4 + 2|P ∖ Y|`.
+The [sum of the two ranks](TwoFreeRank.lean) for complementary samples is at most `|P|/2`.
+After multiplication by `1/6`, this gives the repair budget `|P|/12`.
+The mean edge load is at most `1/2 + 2/12 = 2/3`.
+
+The [recursive test](PathQuotient.lean) requires the splits for each child port order.
+This test permits short cycles and cuts of size four.
+Each split needs two connected paths.
+A Hamiltonian cycle alone does not supply this hypothesis.
 
 ## Reduction from a half-integral point
 
@@ -608,6 +655,7 @@ Use a bijection from the children to the nonroot edges of `G`.
 For each subset of children, color the corresponding edges 1. Color all other edges 0, including `r`.
 Count the vertices of `G` incident to edges of the two colors.
 This count must equal the cut weight in `x` of the union of the selected children.
+
 Each such vertex contributes [two edges to the line graph cut](CubicCutCount.lean).
 The factor of two cancels the scale from `x` to `2x`.
 

@@ -607,5 +607,6 @@ roots = [
   "GapOrder", "RailNecessaryCut", "GapTour", "GapExpansion",
   "MarkedCycles",
   "SixRing",
+  "XorCorners", "TwoFreeRank", "OpenPaths", "PathQuotient",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

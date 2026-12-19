@@ -3,6 +3,7 @@ import PartnerRule
 import PinsOrder
 import BipartiteRatio
 import CubicRatio
+import PathQuotient
 
 /-!
 # Depth connectors and metric bounds for bipartite blocks
@@ -12,8 +13,7 @@ permutation `σ` that gives `Connector (u ∘ σ) e`.
 The lemmas `bipartite_colors` and `color_rule` give corner `0`.
 The lemmas `exists_partner_maps` and `partner_rule` give corners `1` and `2`.
 Thus no `BipartiteQuotient` has an `Obstruction`.
-Each half-integral subtour point with only small blocks, cubic blocks, and
-bipartite quotients obeys the metric tour bound.
+The metric theorem also permits blocks with path decompositions.
 -/
 
 namespace CutParityLaw
@@ -23,34 +23,6 @@ open Finset FractionalCuts TSPRealTours
 noncomputable section
 
 section Connector
-
-private theorem pinList_perm {I B : Type} [Fintype I] [Fintype B]
-    {u : Fin 4 → I × Fin 4} {e : B → (I × Fin 4) × (I × Fin 4)}
-    (hu : Function.Bijective (pinList u e)) (σ : Equiv.Perm (Fin 4)) :
-    Function.Bijective (pinList (u ∘ σ) e) := by
-  have heq : pinList (u ∘ σ) e =
-      pinList u e ∘ Equiv.sumCongr σ (Equiv.refl (B × Bool)) := by
-    funext x
-    rcases x with j | ⟨b, s⟩
-    · rfl
-    · cases s <;> rfl
-  rw [heq]
-  exact hu.comp (Equiv.sumCongr σ (Equiv.refl (B × Bool))).bijective
-
-private theorem outlet_perm {I B : Type} [Fintype B]
-    (g : B → I × I) (a : Fin 4 → I) (σ : Equiv.Perm (Fin 4)) (z : I → Bool) :
-    outlet g (a ∘ σ) z = outlet g a z := by
-  unfold outlet
-  congr 1
-  exact Equiv.sum_comp σ fun j => (z (a j)).toNat
-
-private theorem regularShore_perm {I B : Type} [Fintype B]
-    {g : B → I × I} {a : Fin 4 → I}
-    (hreg : RegularShore g a) (σ : Equiv.Perm (Fin 4)) :
-    RegularShore g (a ∘ σ) :=
-  ⟨hreg.loopless,
-    fun v z hz => by rw [outlet_perm]; exact hreg.single v z hz,
-    fun z hz => by rw [outlet_perm]; exact hreg.cut z hz⟩
 
 private theorem longCuts_perm {I B : Type} [Fintype I] [Fintype B]
     {g : B → I × I} {a : Fin 4 → I}
@@ -129,12 +101,12 @@ theorem Chosen.split_of_bipartite {T : Finset V} (P : Finpartition T)
   Chosen.split P hP hchild fun u e hq =>
     bipartite_block_rule P hb u e hq
 
-/-- Small blocks, cubic blocks, and bipartite quotients give the metric tour
-bound for each finite order. -/
+/-- Small blocks, cubic blocks, bipartite blocks and path decompositions
+can occur at different levels of the same tight quotient tree. -/
 theorem mixed_block_ratio (hx : SubtourFeasible x)
     (hh : ∀ i j, ∃ m : ℕ, 2 * x i j = (m : ℝ))
     (hb : ∀ {T : Finset V} (P : Finpartition T), TightQuotient x P →
-      P.parts.card ≤ 4 ∨ IsCubicBlock x P ∨ BipartiteQuotient x P)
+      P.parts.card ≤ 4 ∨ IsCubicBlock x P ∨ BipartiteQuotient x P ∨ PathQuotient x P)
     (r : V) (c : V → V → ℝ) (hsym : ∀ i j, c i j = c j i) (hz : ∀ i, c i i = 0)
     (ht : ∀ i j k, c i k ≤ c i j + c j k) :
     ∃ l, IsTour r l ∧ pathCost c r l r ≤
@@ -149,10 +121,11 @@ theorem mixed_block_ratio (hx : SubtourFeasible x)
     simp [degree, cutWeight, crossWeight, hcompl] at hd
   refine quotient_ratio hx hh ?_ r c hsym hz ht
   intro T P hP B _ u e hq
-  rcases hb P hP with hsmall | hcub | hbip
+  rcases hb P hP with hsmall | hcub | hbip | hpath
   · exact line_block_rule P (Or.inl hsmall) u e hq
   · exact line_block_rule P (Or.inr hcub.isLineBlock) u e hq
   · exact bipartite_block_rule P hbip u e hq
+  · exact path_block_rule P hpath u e hq
 
 end Ratio
 

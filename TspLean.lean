@@ -23,6 +23,10 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import XorCorners
+import TwoFreeRank
+import OpenPaths
+import PathQuotient
 import SixRing
 import GapPorts
 import GapParity
