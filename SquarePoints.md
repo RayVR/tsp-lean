@@ -36,6 +36,61 @@ The [unequal case below](#unequal-squares) permits light weights from `4/9` to `
 The quotient graph must satisfy a girth condition and a separator condition.
 The general cases of unequal weights and fractional cycles of length five or more remain open.
 
+## One pentagon with triangles and squares
+
+**Theorem.** Let the fractional edges of a feasible subtour point be disjoint cycles of weight one half.
+Allow one pentagon and arbitrary numbers of triangles and squares.
+No other conditions apply to the support, unit paths or cuts.
+For each symmetric metric, there is a tour of cost at most `(4/3)c·x`.
+
+The [Lean proof](PentFourThirds.lean) gives two stronger conclusions.
+
+* `OnePentagon.exact_walks` splits `4k·x` into `3k` connected even spanning multigraphs for some positive integer `k`.
+* `OnePentagon.tours` gives a single list of tours. Its mean cost meets the bound for all symmetric metrics.
+
+### The cut in the pentagon
+
+The [reduction on squares](OnePentagon.lean) keeps the triangles and the pentagon fixed.
+Each pinned square requires a tight cut on which the alternating change of its edge weights has nonzero effect.
+The same change on each other square has zero effect.
+The pinned square contributes one to the cut. Thus the cut contains at most two pentagon sides.
+
+First try a cut that separates at most one pentagon city from the others.
+If no such cut exists, the square requires a pair of adjacent pentagon cities.
+Select one such pair for each of these squares.
+[Distinct pairs are disjoint](PentCompatible.lean).
+
+To see this, suppose two pairs share one city.
+The intersection and union of the two shores are tight by submodularity.
+No tight cut can split the two squares and the pentagon. That would cost three or more.
+Thus the intersection pins one square with only one pentagon city. This contradicts the need for a pair.
+
+A [rotation](PentRotate.lean) puts the selected pairs at `01` or `34`.
+Replace the pentagon by the [three triangles](PentTree.lean)
+`(0,1,a)`, `(b,2,c)` and `(d,3,4)`, with new unit edges `ab` and `cd`.
+The [expanded point](PentRigidity.lean) is feasible and keeps the necessary tight cuts.
+
+### The walk on the five cities
+
+Use the triangle and square construction with city `2` as the root.
+Each triangle has one port with a doubled unit edge. Each port has this role with probability one third.
+The [pentagon path](PentPath.lean) omits side `40`.
+It uses side `01` if and only if the unit edge at port `0` has one copy.
+The same rule applies to sides `12`, `23` and `34` with ports `a`, `d` and `4` in that order.
+
+The [degrees are even](PentDegree.lean) and the [edge counts meet the budget](PentBudget.lean).
+For [connectivity](PentConnected.lean), suppose a proper cut misses the walk.
+Give `a,b` the color of city `1` and `c,d` the color of city `3`.
+In each new triangle the two ports with single unit edges have the same color.
+All three new triangles are on the root side of each selected shore.
+
+The [square argument](MixedConnected.lean) then makes each square monochromatic.
+Only pentagon sides can be in the cut. Feasibility requires four or more, but the walk omits at most three.
+
+This proof uses one pentagon. Consider two pentagons with unit edges between cities of equal index.
+Suppose each pentagon omits side `40` and the unit edge between the two copies of `0` has two copies.
+The path rule omits side `01` on each pentagon. This isolates the two cities of index `0`.
+
 ## Omit one arc in each cycle
 
 Start with disjoint cycles. Each city has one unit edge to its partner.

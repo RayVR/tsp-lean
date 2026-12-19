@@ -593,5 +593,10 @@ roots = [
   "PentagonSides", "PentagonOrders", "PentagonFeasible",
   "PortArcs", "ArcSpanning", "ArcTours", "ArcLabels",
   "TightLabels", "BipartiteArcs", "BipartiteLabels",
+  "OnePentagon", "PentCost", "PentPrice", "PentCompatible",
+  "PentRotate", "PentTree", "PentTreeMixed", "PentTreePrice",
+  "PentRigidity", "PentPath", "PentSums",
+  "PentBase", "PentLinks", "PentConnected", "PentBudget",
+  "PentDegree", "PentFourThirds",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

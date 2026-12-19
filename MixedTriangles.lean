@@ -27,11 +27,11 @@ def triWalk [Fintype T] [DecidableEq V]
   ∑ i, ∑ p : Fin 3, bit (D (t (i,p))) *
     ∑ q : Fin 3, if q = p then 0 else edgeUse (t (i,p)) (t (i,q)) u w
 
-private theorem edgeUse_symm {W : Type} [DecidableEq W] (a b u w : W) :
+theorem edgeUse_symm {W : Type} [DecidableEq W] (a b u w : W) :
     edgeUse a b u w = edgeUse a b w u := by
   simp [edgeUse, and_comm, add_comm]
 
-private theorem sum_edgeUse {W : Type} [Fintype W] [DecidableEq W]
+theorem sum_edgeUse {W : Type} [Fintype W] [DecidableEq W]
     (a b u : W) :
     (∑ w, edgeUse a b u w) =
       (if u = a then 1 else 0) + if u = b then 1 else 0 := by
@@ -122,17 +122,16 @@ private theorem sum_selected_others [Fintype T] [DecidableEq V]
     simp [ht.eq_iff, hij]
   · simp
 
-theorem Mixed.triWalk_row {I : Type} [Fintype T] [Fintype V] [DecidableEq V]
-    {v : I × Bool × Bool → V} {t : T × Fin 3 → V} {x : V → V → ℝ}
-    (h : Mixed v t x) {D : V → Bool} (hs : TriState t D)
+theorem TriState.row [Fintype T] [Fintype V] [DecidableEq V]
+    {t : T × Fin 3 → V} {D : V → Bool} (hs : TriState t D) (hi : Function.Injective t)
     (i : T) (p : Fin 3) :
     (∑ w, triWalk t D (t (i,p)) w) = 1 + bit (D (t (i,p))) := by
   rw [triWalk_row_sum]
-  exact sum_selected_others h.unique hs i p
+  exact sum_selected_others hi hs i p
 
-theorem Mixed.triWalk_edge {I : Type} [Fintype T] [Fintype V] [DecidableEq V]
-    {v : I × Bool × Bool → V} {t : T × Fin 3 → V} {x : V → V → ℝ}
-    (h : Mixed v t x) (D : V → Bool) (i : T) {p q : Fin 3} (hpq : p ≠ q) :
+theorem triWalk_edge [Fintype T] [DecidableEq V]
+    {t : T × Fin 3 → V}
+    (hi : Function.Injective t) (D : V → Bool) (i : T) {p q : Fin 3} (hpq : p ≠ q) :
     triWalk t D (t (i,p)) (t (i,q)) =
       bit (D (t (i,p))) + bit (D (t (i,q))) := by
   unfold triWalk
@@ -140,7 +139,7 @@ theorem Mixed.triWalk_edge {I : Type} [Fintype T] [Fintype V] [DecidableEq V]
   · have heq (r s : Fin 3) : t (i,r) = t (i,s) ↔ r = s := by
       constructor
       · intro hrs
-        exact congrArg Prod.snd (h.unique hrs)
+        exact congrArg Prod.snd (hi hrs)
       · intro hrs
         rw [hrs]
     fin_cases p <;> fin_cases q <;>
@@ -156,16 +155,15 @@ theorem Mixed.triWalk_edge {I : Type} [Fintype T] [Fintype V] [DecidableEq V]
     split
     · rfl
     rename_i hsr
-    have hipr : t (i,p) ≠ t (j,r) := fun e => hij (congrArg Prod.fst (h.unique e))
-    have hips : t (i,p) ≠ t (j,s) := fun e => hij (congrArg Prod.fst (h.unique e))
-    have hiqr : t (i,q) ≠ t (j,r) := fun e => hij (congrArg Prod.fst (h.unique e))
-    have hiqs : t (i,q) ≠ t (j,s) := fun e => hij (congrArg Prod.fst (h.unique e))
+    have hipr : t (i,p) ≠ t (j,r) := fun e => hij (congrArg Prod.fst (hi e))
+    have hips : t (i,p) ≠ t (j,s) := fun e => hij (congrArg Prod.fst (hi e))
+    have hiqr : t (i,q) ≠ t (j,r) := fun e => hij (congrArg Prod.fst (hi e))
+    have hiqs : t (i,q) ≠ t (j,s) := fun e => hij (congrArg Prod.fst (hi e))
     simp [edgeUse, hipr, hips, hiqr, hiqs]
   · simp
 
-theorem Mixed.triWalk_outside {I : Type} [Fintype T] [Fintype V] [DecidableEq V]
-    {v : I × Bool × Bool → V} {t : T × Fin 3 → V} {x : V → V → ℝ}
-    (_h : Mixed v t x) (D : V → Bool) {u : V} (hu : u ∉ Set.range t) :
+theorem triWalk_outside [Fintype T] [Fintype V] [DecidableEq V]
+    {t : T × Fin 3 → V} (D : V → Bool) {u : V} (hu : u ∉ Set.range t) :
     (∑ w, triWalk t D u w) = 0 := by
   rw [triWalk_row_sum]
   apply sum_eq_zero
@@ -210,78 +208,26 @@ theorem Mixed.triWalk_zero_of_not_edge {I : Type}
     exact (he i p q hpq' (Or.inr huv)).elim
   rfl
 
-theorem Mixed.triWalk_constant {I : Type}
-    [Fintype T] [Fintype V] [DecidableEq V]
-    {v : I × Bool × Bool → V} {t : T × Fin 3 → V} {x : V → V → ℝ}
-    (h : Mixed v t x) {D : V → Bool} (hs : TriState t D)
-    (f : V → Bool)
-    (hf : ∀ u w, 0 < triWalk t D u w → f u = f w) :
+theorem TriState.constant [Fintype T] [DecidableEq V]
+    {t : T × Fin 3 → V} {D : V → Bool} (hs : TriState t D) (hi : Function.Injective t)
+    (f : V → Bool) (hf : ∀ u w, 0 < triWalk t D u w → f u = f w) :
     ∀ i p q, f (t (i,p)) = f (t (i,q)) := by
   intro i p q
-  have hstate := hs i
-  rw [Fin.sum_univ_three] at hstate
-  have hjoin {r s : Fin 3} (hr : D (t (i,r)) = true) (hrs : r ≠ s) :
-      f (t (i,r)) = f (t (i,s)) := by
+  obtain ⟨r,hr⟩ : ∃ r, D (t (i,r)) = true := by
+    by_contra! hn
+    have := hs i
+    simp [hn,bit] at this
+  have he (s : Fin 3) : f (t (i,r)) = f (t (i,s)) := by
+    by_cases hrs : r = s
+    · rw [hrs]
     apply hf
-    have hq : 1 ≤ ∑ q : Fin 3,
-        if q = r then 0 else edgeUse (t (i,r)) (t (i,q)) (t (i,r)) (t (i,s)) := by
-      have hsone : (if s = r then 0 else
-          edgeUse (t (i,r)) (t (i,s)) (t (i,r)) (t (i,s))) = 1 := by
-        have hsr : s ≠ r := Ne.symm hrs
-        simp [hrs, hsr, edgeUse, h.unique.eq_iff]
-      rw [← hsone]
-      exact single_le_sum
-        (s := univ)
-        (f := fun q : Fin 3 => if q = r then 0 else
-          edgeUse (t (i,r)) (t (i,q)) (t (i,r)) (t (i,s)))
-        (fun _ _ => Nat.zero_le _) (mem_univ s)
-    have hp : bit (D (t (i,r))) *
-        (∑ q : Fin 3, if q = r then 0 else
-          edgeUse (t (i,r)) (t (i,q)) (t (i,r)) (t (i,s))) ≤
-        ∑ p : Fin 3, bit (D (t (i,p))) *
-          ∑ q : Fin 3, if q = p then 0 else
-            edgeUse (t (i,p)) (t (i,q)) (t (i,r)) (t (i,s)) :=
-      single_le_sum
-        (s := univ)
-        (f := fun p : Fin 3 => bit (D (t (i,p))) *
-          ∑ q : Fin 3, if q = p then 0 else
-            edgeUse (t (i,p)) (t (i,q)) (t (i,r)) (t (i,s)))
-        (fun _ _ => Nat.zero_le _) (mem_univ r)
-    have hi : (∑ p : Fin 3, bit (D (t (i,p))) *
-          ∑ q : Fin 3, if q = p then 0 else
-            edgeUse (t (i,p)) (t (i,q)) (t (i,r)) (t (i,s))) ≤
-        triWalk t D (t (i,r)) (t (i,s)) := by
-      unfold triWalk
-      exact single_le_sum
-        (s := univ)
-        (f := fun j : T => ∑ p : Fin 3, bit (D (t (j,p))) *
-          ∑ q : Fin 3, if q = p then 0 else
-            edgeUse (t (j,p)) (t (j,q)) (t (i,r)) (t (i,s)))
-        (fun _ _ => Nat.zero_le _) (mem_univ i)
-    have hone : bit (D (t (i,r))) = 1 := by simp [bit,hr]
-    have hterm : 1 ≤ bit (D (t (i,r))) *
-        (∑ q : Fin 3, if q = r then 0 else
-          edgeUse (t (i,r)) (t (i,q)) (t (i,r)) (t (i,s))) := by
-      simpa [hone] using hq
-    exact Nat.zero_lt_of_lt (hterm.trans (hp.trans hi))
-  cases h0 : D (t (i,0)) <;>
-    cases h1 : D (t (i,1)) <;>
-    cases h2 : D (t (i,2)) <;>
-    simp_all [bit]
-  all_goals first
-    | have h20 := hjoin h2 (show (2 : Fin 3) ≠ 0 by decide)
-      have h21 := hjoin h2 (show (2 : Fin 3) ≠ 1 by decide)
-      fin_cases p <;> fin_cases q <;> simp_all
-    | have h10 := hjoin h1 (show (1 : Fin 3) ≠ 0 by decide)
-      have h12 := hjoin h1 (show (1 : Fin 3) ≠ 2 by decide)
-      fin_cases p <;> fin_cases q <;> simp_all
-    | have h01 := hjoin h0 (show (0 : Fin 3) ≠ 1 by decide)
-      have h02 := hjoin h0 (show (0 : Fin 3) ≠ 2 by decide)
-      fin_cases p <;> fin_cases q <;> simp_all
+    rw [triWalk_edge hi D i hrs]
+    simp [hr,bit]
+  exact (he p).symm.trans (he q)
 
-#print axioms Mixed.triWalk_row
-#print axioms Mixed.triWalk_outside
-#print axioms Mixed.triWalk_constant
+#print axioms TriState.row
+#print axioms triWalk_outside
+#print axioms TriState.constant
 
 end
 end SquareAxes

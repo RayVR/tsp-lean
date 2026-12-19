@@ -35,9 +35,9 @@ theorem Selection.coupling : L.Coupling := by
     (fun j => (hw.valid j).terminal_equal h hn ha hc htri hu hg honly)
 
 private theorem Selection.matched_score (st : State v x a D M) (z : Bool) (f : V → Bool)
-    (hf : ∀ u w, 0 < L.mixedWalk t D M z u w → f u = f w)
+    (hf : ∀ u w, 0 < L.walk D M z u w → f u = f w)
+    (hl : ∀ u w, Link v x u w → (1 ≤ x u w ∨ (D u = false ∧ D w = false)) → f u = f w)
     {i : I} (hi : M i = true) : Even (score v a D f i false) := by
-  have hl (u w) (he : Link v x u w) := L.mixed_link h z f hf st he
   have hr := L.score_eq h z f hf st
   have hstate (k) : M (L.r k) = M k := by
     by_cases he : L.r k = k
@@ -59,12 +59,15 @@ private theorem Selection.matched_score (st : State v x a D M) (z : Bool) (f : V
   have hmk := (hstate k).symm.trans hmi
   exact (hp k).mpr (L.matched_repair h z f hf st hmk hrep).1
 
-theorem Selection.mixed_connected (st : State v x a D M) (z : Bool)
+/-- The root can be in a group of triangles with different colors.
+The proof only needs equal colors at the two single ports of each such triangle. -/
+theorem Selection.constant_squares (st : State v x a D M) (z : Bool)
     (ha : ∀ i, L.r i = i → gap v a D i = false)
-    (f : V → Bool) (hnc : PathSubtour.Nonconstant f) :
-    ∃ u w, 0 < L.mixedWalk t D M z u w ∧ f u ≠ f w := by
-  by_contra! hf
-  apply L.constant_of_one_row h.toFrame (fun _ _ he => L.mixed_link h z f hf st he) _ hnc
+    (f : V → Bool) (hf : ∀ u w, 0 < L.walk D M z u w → f u = f w)
+    (hl : ∀ u w, Link v x u w → (1 ≤ x u w ∨ (D u = false ∧ D w = false)) → f u = f w)
+    (hs : ∀ i u w, L.shore i u = true → Link v x u w → f u = f w) :
+    ∀ i p q, view v f i p = view v f i q := by
+  apply L.constant_of_one_row h.toFrame hs
   intro i p q hpq
   have hnq {c : Bool} (he : ∀ s b, f (tip v a i s b) = c) : False := by
     have hv (r : Bool × Bool) : view v f i r = c := by
@@ -80,9 +83,25 @@ theorem Selection.mixed_connected (st : State v x a D M) (z : Bool)
     apply hd
     apply L.mixed_row h z f hf
     simp [Selection.rowUse,hm,ha i hri,bit]
-  have he := L.matched_score h hn ht st z f hf hm
+  have he := L.matched_score h hn ht st z f hf hl hm
   exact (hnq (L.matched_even h z f hf st hm he)).elim
 
+theorem Selection.mixed_connected (st : State v x a D M) (z : Bool)
+    (ha : ∀ i, L.r i = i → gap v a D i = false)
+    (f : V → Bool) (hnc : PathSubtour.Nonconstant f) :
+    ∃ u w, 0 < L.mixedWalk t D M z u w ∧ f u ≠ f w := by
+  by_contra! hf
+  have hl (u w) (he : Link v x u w) := L.mixed_link h z f hf st he
+  have hw (u w) (hp : 0 < L.walk D M z u w) : f u = f w := by
+    apply hf u w
+    unfold Selection.mixedWalk
+    omega
+  have he := L.constant_squares h hn ht st z ha f hw (fun u w he _ => hl u w he)
+    (fun _ u w _ he => hl u w he)
+  have hcut := h.min_row_cut (a := a) ⟨hl,fun i p q _ => he i p q⟩ hnc
+  simp [fun i => he i (false,false) (true,true)] at hcut
+
+#print axioms Selection.constant_squares
 #print axioms Selection.coupling
 #print axioms Selection.mixed_connected
 

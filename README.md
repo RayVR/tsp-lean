@@ -4,6 +4,8 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
 
 ## Main results
 
+- [Four thirds for one pentagon with triangles and squares](SquarePoints.md#one-pentagon-with-triangles-and-squares) holds for disjoint fractional cycles of weight one half.
+  The [proof](PentFourThirds.lean) permits arbitrary unit paths and requires no other cut condition.
 - [Three tours for cycles of arbitrary length](SquarePoints.md#omit-one-arc-in-each-cycle) follow from a connected set of unit edges and three side colors.
   The [complete bipartite construction](BipartiteLabels.lean) gives `2p` cycles of length `p` for each `p ≥ 3`, with a specified port order.
   [Three-edge cuts](TightLabels.lean) can replace the colors if more tours are available.

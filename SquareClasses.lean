@@ -69,7 +69,7 @@ theorem Frame.select (h : Frame v x) (u : V)
     (b c : I → I)
     (hb : ∀ i, b i ≠ c i → Series v x a i (b i))
     (hc : ∀ i, b i ≠ c i → Series v x a i (c i)) :
-    ∃ L : Selection v x a, (∀ i, P (L.r i)) ∧ L.b = b ∧ L.c = c := by
+    ∃ L : Selection v x a, L.root = u ∧ (∀ i, P (L.r i)) ∧ L.b = b ∧ L.c = c := by
   let S : I → Set I := fun i => {j | (j = i ∨ Partner v x j i) ∧ P j}
   have hn (i : I) : (S i).Nonempty := hp i
   let r (i) := (hn i).choose
@@ -104,7 +104,7 @@ theorem Frame.select (h : Frame v x) (u : V)
   choose g s hg hu he hi ho using hf
   exact ⟨⟨r,b,c,fun {i j} => hs i j,fun {i} => hr i,hb,hc,u,g,s,hg,hu,
     fun {i} => he i,fun {i} => hi i,fun {i} => ho i⟩,
-    fun i => ((hn i).choose_spec).2,rfl,rfl⟩
+    rfl,fun i => ((hn i).choose_spec).2,rfl,rfl⟩
 
 theorem Point.selection (h : Point v x) (ha : SeriesClasses v x a) (u : V) :
     ∃ L : Selection v x a, ∀ i, L.b i ≠ L.c i := by
@@ -119,7 +119,7 @@ theorem Point.selection (h : Point v x) (ha : SeriesClasses v x a) (u : V) :
     exact (hD _ _ _ _ (h.series_iff.mp hj)).1
   subst d
   choose b c hd hb hc using ha
-  obtain ⟨L,_,rfl,rfl⟩ := h.select u hD (fun _ => True)
+  obtain ⟨L,_,_,rfl,rfl⟩ := h.select u hD (fun _ => True)
     (fun i => ⟨i,.inl rfl,trivial⟩) b c (fun i _ => hb i) (fun i _ => hc i)
   exact ⟨L,hd⟩
 

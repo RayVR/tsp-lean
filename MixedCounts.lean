@@ -50,7 +50,7 @@ theorem Selection.mixed_degree_even (L : Selection v x a) (h : Mixed v t x)
     have ht : tip v a i s b ∉ Set.range t := by
       rintro ⟨q,hq⟩
       exact h.apart (i,corner (a i) s b) q hq.symm
-    simp only [mixedWalk,sum_add_distrib,h.triWalk_outside D ht,add_zero]
+    simp only [mixedWalk,sum_add_distrib,triWalk_outside D ht,add_zero]
     simp only [L.walk_tip h.toFrame,sum_add_distrib,hsum]
     simpa using L.tip_even st z i s b
   by_cases ht : u ∈ Set.range t
@@ -64,10 +64,10 @@ theorem Selection.mixed_degree_even (L : Selection v x a) (h : Mixed v t x)
           ∑ w, triWalk t D (t (i,p)) w by simp [mixedWalk,sum_add_distrib]]
     rw [show (∑ w, L.walk D M z (t (i,p)) w) = 1 + bit (D (t (i,p))) by
       simp only [L.walk_outside z D M (t (i,p)) hv',hsum]]
-    rw [h.triWalk_row (st.tri h) i p]
+    rw [(st.tri h).row h.unique i p]
     simp [two_mul,even_two_mul]
   rw [if_neg (not_or_intro hv ht)] at hsum
-  have hz := h.triWalk_outside D ht
+  have hz := triWalk_outside D ht
   simp only [mixedWalk,sum_add_distrib,hz,add_zero]
   simp only [L.walk_outside z D M u hv,hsum,even_two_mul]
 

@@ -89,7 +89,7 @@ private theorem Rows.tip_same {g : V → Bool} (hg : Rows v x a g) (i : I) (s : 
   cases ha : a i <;> cases s <;> simp [corner,axis,ha]
 
 omit [Fintype I] [DecidableEq I] [Fintype T] in
-private theorem Mixed.triangle_link (h : Mixed v t x) (i : T) {p q : Fin 3}
+theorem Mixed.triangle_link (h : Mixed v t x) (i : T) {p q : Fin 3}
     (hpq : p ≠ q) : Link v x (t (i,p)) (t (i,q)) := by
   right
   refine ⟨by rw [h.tri i p q hpq]; norm_num,?_⟩
@@ -101,32 +101,35 @@ private theorem Mixed.triangle_link (h : Mixed v t x) (i : T) {p q : Fin 3}
 omit [Fintype I] [DecidableEq I] in
 private theorem State.triangle_even (st : State v x a D M) (h : Mixed v t x)
     {f g : V → Bool}
-    (hf : ∀ u w, Link v x u w → f u = f w)
+    (hf : ∀ u w, Link v x u w → (1 ≤ x u w ∨ (D u = false ∧ D w = false)) → f u = f w)
     (hg : ∀ i p q, g (t (i,p)) = g (t (i,q))) (i : T) :
     Even (∑ p : Fin 3, bit (!D (t (i,p)) && f (t (i,p)) && g (t (i,p)))) := by
   have ht := st.tri h i
   rw [Fin.sum_univ_three] at ht ⊢
-  have hf01 := hf _ _ (h.triangle_link i (p := 0) (q := 1) (by decide))
-  have hf02 := hf _ _ (h.triangle_link i (p := 0) (q := 2) (by decide))
-  have hg01 := hg i 0 1
-  have hg02 := hg i 0 2
+  have ha {p q : Fin 3} (hne : p ≠ q) (hp : D (t (i,p)) = false)
+      (hq : D (t (i,q)) = false) : f (t (i,p)) = f (t (i,q)) :=
+    hf _ _ (h.triangle_link i hne) (.inr ⟨hp,hq⟩)
+  rw [hg i 1 0, hg i 2 0]
   cases hD0 : D (t (i,0)) <;> cases hD1 : D (t (i,1)) <;>
-    cases hD2 : D (t (i,2)) <;> cases hf0 : f (t (i,0)) <;>
-    cases hf1 : f (t (i,1)) <;> cases hf2 : f (t (i,2)) <;>
-    cases hg0 : g (t (i,0)) <;> cases hg1 : g (t (i,1)) <;>
-    cases hg2 : g (t (i,2)) <;> simp_all [bit]
+    cases hD2 : D (t (i,2)) <;> simp [hD0,hD1,hD2,bit] at ht
+  · rw [ha (by decide) hD0 hD1]
+    simp [bit]
+  · rw [ha (by decide) hD0 hD2]
+    simp [bit]
+  · rw [ha (by decide) hD1 hD2]
+    simp [bit]
 
 omit [DecidableEq I] in
 private theorem Mixed.square_total_even (h : Mixed v t x) (hn : 3 ≤ Fintype.card V)
     (st : State v x a D M) {f g : V → Bool}
-    (hf : ∀ u w, Link v x u w → f u = f w)
+    (hf : ∀ u w, Link v x u w → (1 ≤ x u w ∨ (D u = false ∧ D w = false)) → f u = f w)
     (hgunit : ∀ u w, 1 ≤ x u w → g u = g w)
     (hgtri : ∀ i p q, g (t (i,p)) = g (t (i,q))) :
     Even (∑ i, ∑ p : Bool × Bool, bit (!D (v (i,p)) && f (v (i,p)) && g (v (i,p)))) := by
   let q := fun u => !D u && f u && g u
   have hq (u w : V) (huw : 1 ≤ x u w) : q u = q w := by
     unfold q
-    rw [st.unit u w huw,hf u w (.inl huw),hgunit u w huw]
+    rw [st.unit u w huw,hf u w (.inl huw) (.inl huw),hgunit u w huw]
   have htotal := h.unit_incidence_even q hq
   have hsquare (p : I × Bool × Bool) :
       (univ.filter fun w => 1 ≤ x (v p) w).card = 1 := by
@@ -229,7 +232,7 @@ private theorem constant_square_even {g : V → Bool} (hr : Rows v x a g) (i : I
 
 theorem Mixed.series_score (h : Mixed v t x) (hn : 3 ≤ Fintype.card V)
     (st : State v x a D M)
-    (hf : ∀ u w, Link v x u w → f u = f w)
+    (hf : ∀ u w, Link v x u w → (1 ≤ x u w ∨ (D u = false ∧ D w = false)) → f u = f w)
     (he : ∀ i, score v a D f i false = score v a D f i true)
     {i j : I} (hs : Series v x a i j) :
     Even (score v a D f i false + score v a D f j false) := by
@@ -280,7 +283,7 @@ theorem Mixed.series_score (h : Mixed v t x) (hn : 3 ≤ Fintype.card V)
 omit [Fintype I] [DecidableEq I] [Fintype T] in
 private theorem Mixed.unit_incidence_cross (h : Mixed v t x)
     (st : State v x a D M)
-    (hf : ∀ z y, Link v x z y → f z = f y)
+    (hf : ∀ z y, Link v x z y → (1 ≤ x z y ∨ (D z = false ∧ D y = false)) → f z = f y)
     {g : V → Bool} {u w : V} (huw : 1 ≤ x u w) (hgw : g u ≠ g w)
     (hone : ∀ z y, 1 ≤ x z y → g z ≠ g y →
       (z = u ∧ y = w) ∨ (z = w ∧ y = u)) :
@@ -307,7 +310,7 @@ private theorem Mixed.unit_incidence_cross (h : Mixed v t x)
           have hgy : g u ≠ g y := by
             intro heq
             have hD := st.unit u y huy
-            have hF := hf u y (.inl huy)
+            have hF := hf u y (.inl huy) (.inl huy)
             apply hyS
             exact ⟨hD.symm.trans huS.1,hF.symm.trans huS.2.1,heq.symm⟩
           rcases hone u y huy hgy with hpair | hpair
@@ -330,7 +333,7 @@ private theorem Mixed.unit_incidence_cross (h : Mixed v t x)
         have hgy : g z ≠ g y := by
           intro heq
           have hD := st.unit z y hzy
-          have hF := hf z y (.inl hzy)
+          have hF := hf z y (.inl hzy) (.inl hzy)
           apply hyS
           exact ⟨hD.symm.trans hzS.1,hF.symm.trans hzS.2.1,heq.symm.trans hzS.2.2⟩
         rcases hone z y hzy hgy with hpair | hpair
@@ -367,7 +370,7 @@ private theorem Mixed.unit_incidence_cross (h : Mixed v t x)
 omit [DecidableEq I] in
 private theorem Mixed.square_total_cross (h : Mixed v t x) (hn : 3 ≤ Fintype.card V)
     (st : State v x a D M)
-    (hf : ∀ z y, Link v x z y → f z = f y)
+    (hf : ∀ z y, Link v x z y → (1 ≤ x z y ∨ (D z = false ∧ D y = false)) → f z = f y)
     {g : V → Bool} {u w : V} (huw : 1 ≤ x u w) (hgw : g u ≠ g w)
     (hone : ∀ z y, 1 ≤ x z y → g z ≠ g y →
       (z = u ∧ y = w) ∨ (z = w ∧ y = u))
@@ -467,7 +470,7 @@ private theorem constant_square_cross_even {g : V → Bool} (i : I)
 
 theorem Mixed.terminal_score (h : Mixed v t x) (hn : 3 ≤ Fintype.card V)
     (st : State v x a D M)
-    (hf : ∀ z y, Link v x z y → f z = f y)
+    (hf : ∀ z y, Link v x z y → (1 ≤ x z y ∨ (D z = false ∧ D y = false)) → f z = f y)
     (he : ∀ i, score v a D f i false = score v a D f i true)
     {i : I} {g : V → Bool} {u w : V}
     (hgi : Along (view v g i) (a i))
@@ -514,7 +517,7 @@ private theorem State.score_true (st : State v x a D M) (i : I) (s : Bool) :
 theorem State.mixed_series_equal (st : State v x a D M) (h : Mixed v t x)
     (hn : 3 ≤ Fintype.card V) {i j : I} (hs : Series v x a i j) : M i = M j := by
   have hp := h.series_score hn st
-    (f := fun _ => true) (fun _ _ _ => rfl)
+    (f := fun _ => true) (fun _ _ _ _ => rfl)
     (fun k => by rw [st.score_true k false,st.score_true k true]) hs
   rw [st.score_true i false,st.score_true j false] at hp
   cases hi : M i <;> cases hj : M j <;> norm_num [hi,hj,bit] at hp ⊢
@@ -530,7 +533,7 @@ theorem State.terminal_equal (st : State v x a D M) (h : Mixed v t x)
     (hone : ∀ z y, 1 ≤ x z y → g z ≠ g y →
       (z = u ∧ y = w) ∨ (z = w ∧ y = u)) : M i = D u := by
   have hp := h.terminal_score hn st
-    (f := fun _ => true) (fun _ _ _ => rfl)
+    (f := fun _ => true) (fun _ _ _ _ => rfl)
     (fun k => by rw [st.score_true k false,st.score_true k true])
     hgi hother hgtri huw hgw hone
   rw [st.score_true i false] at hp

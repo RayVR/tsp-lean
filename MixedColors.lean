@@ -39,28 +39,10 @@ include h hf
 private theorem Selection.mixed_tri_constant
     (st : State v x a D M) :
     ∀ i p q, f (t (i,p)) = f (t (i,q)) := by
-  apply h.triWalk_constant (st.tri h) f
+  apply (st.tri h).constant h.unique f
   intro u w hp
   apply hf u w
   unfold Selection.mixedWalk
-  omega
-
-theorem Selection.mixed_row {i : I} {s : Bool}
-    (hp : 0 < L.rowUse D M z i s) :
-    f (tip v a i s false) = f (tip v a i s true) := by
-  apply hf
-  rw [Selection.mixedWalk]
-  rw [show L.walk D M z (tip v a i s false) (tip v a i s true) =
-      L.rowUse D M z i s by simpa using L.walk_row h.toFrame z D M i s false]
-  omega
-
-private theorem Selection.mixed_cross {i : I} {b : Bool}
-    (hp : 0 < L.crossUse D M i b) :
-    f (tip v a i false b) = f (tip v a i true b) := by
-  apply hf
-  rw [Selection.mixedWalk]
-  rw [show L.walk D M z (tip v a i false b) (tip v a i true b) =
-      L.crossUse D M i b by simpa using L.walk_cross h.toFrame z D M i false b]
   omega
 
 /-- A cut that misses a mixed walk is constant on each link. -/
@@ -86,13 +68,35 @@ theorem Selection.mixed_link (st : State v x a D M) {u w : V}
   obtain ⟨i,p,q,hpq,rfl,rfl⟩ := ht
   exact L.mixed_tri_constant h z f hf st i p q
 
+omit hf [Fintype T]
+
+variable (hf' : ∀ u w, 0 < L.walk D M z u w → f u = f w)
+
+include hf'
+
+theorem Selection.mixed_row {i : I} {s : Bool}
+    (hp : 0 < L.rowUse D M z i s) :
+    f (tip v a i s false) = f (tip v a i s true) := by
+  apply hf'
+  rw [show L.walk D M z (tip v a i s false) (tip v a i s true) =
+      L.rowUse D M z i s by simpa using L.walk_row h.toFrame z D M i s false]
+  omega
+
+private theorem Selection.mixed_cross {i : I} {b : Bool}
+    (hp : 0 < L.crossUse D M i b) :
+    f (tip v a i false b) = f (tip v a i true b) := by
+  apply hf'
+  rw [show L.walk D M z (tip v a i false b) (tip v a i true b) =
+      L.crossUse D M i b by simpa using L.walk_cross h.toFrame z D M i false b]
+  omega
+
 /-- The two rows of a square have the same unselected color score. -/
 theorem Selection.score_eq (st : State v x a D M) (i : I) :
     score v a D f i false = score v a D f i true := by
   have hr (s : Bool) (hp : 0 < L.rowUse D M z i s) :=
-    L.mixed_row h z f hf hp
+    L.mixed_row h z f hf' hp
   have hc (b : Bool) (hp : 0 < L.crossUse D M i b) :=
-    L.mixed_cross h z f hf hp
+    L.mixed_cross h z f hf' hp
   cases hm : M i
   · have hu0 := st.unique_tip hm false
     have hu1 := st.unique_tip hm true
@@ -113,10 +117,10 @@ theorem Selection.score_eq (st : State v x a D M) (i : I) :
 theorem Selection.unmatched_score (st : State v x a D M) {i : I}
     (hm : M i = false) (s : Bool) :
     score v a D f i s = bit (f (tip v a i (!(L.opt i)) false)) := by
-  have hr := L.mixed_row h z f hf
+  have hr := L.mixed_row h z f hf'
     (i := i) (s := !(L.opt i)) (by simp [Selection.rowUse,hm])
   have hu := st.unique_tip hm (!(L.opt i))
-  have heq := L.score_eq h z f hf st i
+  have heq := L.score_eq h z f hf' st i
   have hmandatory : score v a D f i (!(L.opt i)) =
       bit (f (tip v a i (!(L.opt i)) false)) := by
     rw [score_eq_add]
@@ -130,11 +134,11 @@ theorem Selection.unmatched_tip (st : State v x a D M) {i : I}
     (hm : M i = false) {s b : Bool}
     (hs : s = !(L.opt i) ∨ D (tip v a i s b) = false) :
     f (tip v a i s b) = f (tip v a i (!(L.opt i)) false) := by
-  have hr := L.mixed_row h z f hf
+  have hr := L.mixed_row h z f hf'
     (i := i) (s := !(L.opt i)) (by simp [Selection.rowUse,hm])
   rcases hs with rfl | hs
   · cases b <;> simp_all
-  have he := L.unmatched_score h z f hf st hm s
+  have he := L.unmatched_score h z f hf' st hm s
   have hu := st.unique_tip hm s
   rw [score_eq_add] at he
   cases b <;> cases hd : D (tip v a i s false) <;>
@@ -149,19 +153,19 @@ theorem Selection.unmatched_row (st : State v x a D M) {i : I}
     (hr : f (tip v a i (L.opt i) false) = f (tip v a i (L.opt i) true)) (s b : Bool) :
     f (tip v a i s b) = f (tip v a i (!(L.opt i)) false) := by
   by_cases hs : s = !(L.opt i)
-  · exact L.unmatched_tip h z f hf st hm (.inl hs)
+  · exact L.unmatched_tip h z f hf' st hm (.inl hs)
   have hso : s = L.opt i := by
     cases ho : L.opt i <;> cases hs' : s <;> simp_all
   subst s
   have hu := st.unique_tip hm (L.opt i)
   cases hd : D (tip v a i (L.opt i) false)
-  · have hb := L.unmatched_tip h z f hf st hm
+  · have hb := L.unmatched_tip h z f hf' st hm
       (s := L.opt i) (b := false) (.inr hd)
     cases b
     · exact hb
     exact hr.symm.trans hb
   · have hd' : D (tip v a i (L.opt i) true) = false := by simpa [hd] using hu
-    have hb := L.unmatched_tip h z f hf st hm
+    have hb := L.unmatched_tip h z f hf' st hm
       (s := L.opt i) (b := true) (.inr hd')
     cases b
     · exact hr.trans hb
@@ -171,7 +175,7 @@ theorem Selection.unmatched_row (st : State v x a D M) {i : I}
 theorem Selection.matched_even (st : State v x a D M) {i : I}
     (hm : M i = true) (he : Even (score v a D f i false)) (s b : Bool) :
     f (tip v a i s b) = f (tip v a i false false) := by
-  have hc (b : Bool) := L.mixed_cross h z f hf (i := i) (b := b) (by
+  have hc (b : Bool) := L.mixed_cross h z f hf' (i := i) (b := b) (by
     simp [Selection.crossUse,hm,bit])
   have hd (s b : Bool) := st.off hm s b
   have hc0 := hc false
@@ -190,9 +194,9 @@ theorem Selection.matched_repair (st : State v x a D M) {i : I}
     (hm : M i = true) (hr : L.repair z i = true) :
     Even (score v a D f i false) ∧
       ∀ s b, f (tip v a i s b) = f (tip v a i false false) := by
-  have hc (b : Bool) := L.mixed_cross h z f hf (i := i) (b := b) (by
+  have hc (b : Bool) := L.mixed_cross h z f hf' (i := i) (b := b) (by
     simp [Selection.crossUse,hm,bit])
-  have hw := L.mixed_row h z f hf (i := i) (s := L.opt i) (by
+  have hw := L.mixed_row h z f hf' (i := i) (s := L.opt i) (by
     simp [Selection.rowUse,hm,hr,bit])
   have hd (s b : Bool) := st.off hm s b
   have hall : ∀ s b, f (tip v a i s b) = f (tip v a i false false) := by

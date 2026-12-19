@@ -38,14 +38,14 @@ theorem Law.triWalk_edge_bound (hw : Law v x a D M) (h : Mixed v t x)
       ((u = t (i,p) ∧ w = t (i,q)) ∨ (u = t (i,q) ∧ w = t (i,p)))
   · obtain ⟨i,p,q,hpq,huv⟩ := he
     rcases huv with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩
-    · simp_rw [h.triWalk_edge (D _) i hpq, Fintype.sum_prod_type,
+    · simp_rw [triWalk_edge h.unique (D _) i hpq, Fintype.sum_prod_type,
         Fintype.sum_bool, sum_add_distrib]
       have hp := hw.freq (t (i,p))
       have hq := hw.freq (t (i,q))
       rw [Fintype.card_prod, Fintype.card_bool]
       omega
     · simp_rw [triWalk_symm t (D _) (t (i,q)) (t (i,p)),
-        h.triWalk_edge (D _) i hpq, Fintype.sum_prod_type,
+        triWalk_edge h.unique (D _) i hpq, Fintype.sum_prod_type,
         Fintype.sum_bool, sum_add_distrib]
       have hp := hw.freq (t (i,p))
       have hq := hw.freq (t (i,q))

@@ -20,7 +20,7 @@ variable [Fintype I] [DecidableEq I]
 
 theorem Frame.mixed_selection (h : Frame v x) (u : V) (hr : Rigid v x)
     (ht : ∀ i, Pinned v x i → ∃ d, Terminal v t x i d) :
-    ∃ (a : I → Bool) (L : Selection v x a), ∀ i, L.r i = i → L.b i = L.c i →
+    ∃ (a : I → Bool) (L : Selection v x a), L.root = u ∧ ∀ i, L.r i = i → L.b i = L.c i →
       Terminal v t x i (a i) := by
   classical
   obtain ⟨a,ha,hpin⟩ := h.mixed_axes hr ht
@@ -40,8 +40,8 @@ theorem Frame.mixed_selection (h : Frame v x) (u : V) (hr : Rigid v x)
       exact ⟨j,k,fun _ => hs hj,fun _ => hs hk,fun _ => hjk⟩
     exact ⟨i,i,fun he => (he rfl).elim,fun he => (he rfl).elim,fun he => (hi he).elim⟩
   choose b c hb hc hd using hbc
-  obtain ⟨L,hl,rfl,rfl⟩ := h.select u ha (fun j => large j ∨ Pinned v x j) hp b c hb hc
-  refine ⟨a,L,?_⟩
+  obtain ⟨L,hroot,hl,rfl,rfl⟩ := h.select u ha (fun j => large j ∨ Pinned v x j) hp b c hb hc
+  refine ⟨a,L,hroot,?_⟩
   intro i hi he
   have hj := hl i
   rw [hi] at hj

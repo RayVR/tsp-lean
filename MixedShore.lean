@@ -28,21 +28,17 @@ private theorem share_of_row (c : Bool × Bool → Bool) (d s : Bool)
 
 variable [Fintype I] [DecidableEq I] {a : I → Bool}
 
-/-- If only optional rows of other squares can change, the cut is constant. -/
+/-- Only links on shores without the root need a check. -/
 theorem Selection.constant_of_one_row (L : Selection v x a) (h : Frame v x)
-    {f : V → Bool} (hf : ∀ u w, Link v x u w → f u = f w)
+    {f : V → Bool} (hf : ∀ i u w, L.shore i u = true → Link v x u w → f u = f w)
     (ho : ∀ i p q, view v f i p ≠ view v f i q → L.r i ≠ i ∧
-      f (tip v a i (L.opt i) false) ≠ f (tip v a i (L.opt i) true))
-    (hnc : PathSubtour.Nonconstant f) : False := by
+      f (tip v a i (L.opt i) false) ≠ f (tip v a i (L.opt i) true)) :
+    ∀ i p q, view v f i p = view v f i q := by
   classical
   let B := univ.filter fun i => ∃ p q, view v f i p ≠ view v f i q
-  have hB : B.Nonempty := by
-    by_contra h0
-    have he (i : I) (p q) : view v f i p = view v f i q := by
-      by_contra hn
-      exact h0 ⟨i,mem_filter.mpr ⟨mem_univ _,p,q,hn⟩⟩
-    have hcut := h.min_row_cut (a := a) ⟨hf,fun i p q _ => he i p q⟩ hnc
-    simp [fun i => he i (false,false) (true,true)] at hcut
+  intro k p q
+  by_contra hdiff
+  have hB : B.Nonempty := ⟨k,mem_filter.mpr ⟨mem_univ _,p,q,hdiff⟩⟩
   obtain ⟨i,hi,hmin⟩ := exists_min_image B (fun k => (shoreSet L k).card) hB
   obtain ⟨p,q,hpq⟩ := (mem_filter.mp hi).2
   obtain ⟨hir,hopt⟩ := ho i p q hpq
@@ -50,7 +46,10 @@ theorem Selection.constant_of_one_row (L : Selection v x a) (h : Frame v x)
   let g := fun u => if L.shore i u then f u else color
   have hgl (u w) (he : Link v x u w) : g u = g w := by
     unfold g
-    rw [(L.rows i).1 u w he,hf u w he]
+    rw [← (L.rows i).1 u w he]
+    split
+    · exact hf i u w (by assumption) he
+    · rfl
   have hgr (p : Bool × Bool) : view v g (L.r i) p = color := by
     have he : view v f (L.r i) p = color := by
       by_contra hn
