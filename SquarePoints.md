@@ -30,7 +30,69 @@ The proof uses the value one half.
 The [uniform reduction](MetricBounds.md#a-common-light-weight-on-all-squares) explains why unequal squares matter for the general problem.
 The [extension to triangles and squares](#triangles-and-squares) also uses weight one half.
 The [unequal case below](#unequal-squares) permits light weights from `4/9` to `1/2` on squares between different heavy circles.
+[Unit chords](#longer-cycles-from-unit-chords) allow cycles of unbounded length in the mixed theorem.
 The general cases of unequal weights and fractional cycles of length five or more remain open.
+
+## Longer cycles from unit chords
+
+**[Four-thirds theorem](ChordFourThirds.lean).** Start with a feasible point on three or more cities.
+Its fractional edges are disjoint triangles and squares of weight one half.
+Use these operations in a finite sequence.
+
+- Select consecutive cities `a,m,b` on a fractional cycle. The center `m` must have a unit edge.
+  Replace `a-m-b` with `a-p-m-q-b`, where `p,q` are new cities.
+  Give the four sides weight one half. Give the chord `p-q` weight one.
+- [Subdivide a unit edge](ChordSubdivision.lean) into two unit edges.
+- [Change the city labels](ChordRelabel.lean) by a bijection.
+
+Each new point is subtour-feasible and satisfies the four-thirds bound for all symmetric metrics.
+One positive integer `k` for the start point suffices for all these expansions.
+Each expansion has one list of `3k` tours. Its mean cost meets the bound for all symmetric metrics.
+
+Each chord insertion adds two sides to the cycle.
+One insertion turns a triangle into a pentagon or a square into a hexagon.
+The next insertion can use a new city as the center.
+The cycle lengths have no upper bound, but the [positions of the unit chords](ChordTable.lean) matter.
+The theorem does not cover arbitrary pentagons with all five unit paths to other cycles.
+
+### Why the list size stays fixed
+
+The [stronger base theorem](MixedFourThirds.lean) gives a list of `3k` connected even spanning multigraphs.
+Each edge has total multiplicity at most `4k` times its weight.
+Each member contains **all unit edges**.
+A [midpoint of two feasible points](ChordMidpoint.lean) preserves this last condition because each unit edge of the midpoint has weight one in the two points.
+
+For a chord insertion, let `A,B` be the counts of `a-m,m-b` in one member.
+Keep them on `a-p,q-b`.
+Let `l,r,t` be the new counts of `m-p,m-q,p-q`.
+
+| Parities of A and B | l | r | t |
+| --- | --- | --- | --- |
+| Even, even | 1 | 1 | 1 |
+| Odd, odd | 1 | 1 | 2 |
+| Even, odd | 1 | 0 | 1 |
+| Odd, even | 0 | 1 | 1 |
+
+For equal parities, the remaining edges at `m` have even total and include the unit edge.
+Thus their total is two or more.
+For different parities, their total is one or more.
+Their total over the list is at most `4k`.
+Thus [the number of members with different parities](ChordParity.lean) is `2k` or more.
+
+Use `c` for the count of the third row, `d` for the fourth and `p₁₁` for the second.
+Assume `c ≤ d` by symmetry.
+If `c ≥ k`, the table meets all three budgets.
+If `c < k`, change `(0,1,1)` to `(1,0,2)` in `k − c` members of the last row.
+The new counts of the two single-side choices are `k` and `d + c − k ≥ k`.
+Hence each inner side occurs at most `2k` times.
+Since `p₁₁ + d ≤ 2k ≤ c + d`, the chord has two copies in at most `p₁₁ + k − c ≤ k` members.
+
+The [schedule](ChordSchedule.lean) keeps the three degrees even.
+The chord and one or two inner sides [connect the three cities](ChordWalk.lean) in each member.
+Each member keeps all unit edges. This proves the [insertion rule](ChordInsert.lean) without replication.
+
+For [subtour feasibility](ChordFeasible.lean), each new path has cut weight equal to or greater than that of the initial side.
+A nontrivial cut with all initial cities on the same side has weight two.
 
 ## Unequal squares
 

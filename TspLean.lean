@@ -23,6 +23,17 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import ChordRelabel
+import ChordSubdivision
+import ChordFourThirds
+import ChordCover
+import ChordTable
+import ChordMidpoint
+import ChordParity
+import ChordSchedule
+import ChordWalk
+import ChordFeasible
+import ChordInsert
 import CubicTight
 import CubicThird
 import CubicPartition

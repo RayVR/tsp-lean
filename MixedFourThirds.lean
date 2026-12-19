@@ -26,10 +26,10 @@ open RailBridge.Subdivision TSPRealTours
 
 variable [Fintype I] [Fintype T]
 
-theorem Mixed.walk_budget (h : Mixed v t x) (hn : 3 ≤ Fintype.card V) :
-    ∃ k : ℕ, 0 < k ∧ WalkBudget x k := by
+theorem Mixed.covered (h : Mixed v t x) (hn : 3 ≤ Fintype.card V) :
+    ChordLift.Covered x := by
   classical
-  apply h.budget_of_rigid hn
+  apply h.covered_of_rigid hn
   intro K _ w y h' hr
   have hp (i) (hi : Pinned w y i) : ∃ d, Terminal w t y i d := by
     obtain ⟨f,hf,hi,hz⟩ := hi
@@ -39,8 +39,12 @@ theorem Mixed.walk_budget (h : Mixed v t x) (hn : 3 ≤ Fintype.card V) :
   obtain ⟨a,L,ht⟩ := h'.mixed_selection u hr hp
   obtain ⟨J,_,_,D,M,hw⟩ := h'.initial_law hn a
   obtain ⟨J',_,_,E,N,he,ha⟩ := hw.tune_all L h'.toFrame (L.coupling h' hn ht)
-  exact he.mixed_budget h' hn L ha (fun j z =>
+  exact he.mixed_cover h' hn L ha (fun j z =>
     L.mixed_connected h' hn ht (he.valid j) z (fun i hi => (ha i hi).aligned j))
+
+theorem Mixed.walk_budget (h : Mixed v t x) (hn : 3 ≤ Fintype.card V) :
+    ∃ k : ℕ, 0 < k ∧ WalkBudget x k :=
+  (h.covered hn).budget
 
 theorem Mixed.exact_walks (h : Mixed v t x) (hn : 3 ≤ Fintype.card V) :
     ∃ k : ℕ, 0 < k ∧ ∃ f : Fin (3*k) → V → V → ℕ,
@@ -70,6 +74,7 @@ theorem Mixed.four_thirds (h : Mixed v t x) (hn : 3 ≤ Fintype.card V) (r : V)
   obtain ⟨k,hk,hw⟩ := h.walk_budget hn
   exact hw.metric hn r hk c hc hz ht
 
+#print axioms Mixed.covered
 #print axioms Mixed.walk_budget
 #print axioms Mixed.exact_walks
 #print axioms Mixed.tours

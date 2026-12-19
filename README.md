@@ -15,6 +15,8 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   The [Lean proof](SquareFourThirds.lean) gives one finite list of tours with mean cost at most `(4/3)c·x` for each symmetric metric `c`.
   For some positive integer `k`, the `3k` walks before shortcuts use each edge `e` exactly `4k·x(e)` times in total.
   The [extension to triangles and squares](SquarePoints.md#triangles-and-squares) permits all mixtures of these disjoint cycles at weight one half.
+  [Insertion of unit chords](SquarePoints.md#longer-cycles-from-unit-chords) permits longer cycles without any increase in the number of tours.
+  Each insertion adds two cities on consecutive sides and joins the new cities by a unit edge.
   The [Lean theorem](MixedFourThirds.lean) gives the same edge counts. The general four-thirds conjecture remains open.
 - [Binary and complete blocks](DegreeCuts.md) give a ratio of `4/3 − 2/(3n)` for half-integral points on `n` cities.
   The [theorem](FourBlockRatio.lean) requires a maximum of four children in each tight quotient.

@@ -1,5 +1,5 @@
 import MixedFreedom
-import WalkBarycenter
+import ChordMidpoint
 
 /-!
 # Reduction to fixed squares with triangles unchanged
@@ -16,8 +16,6 @@ noncomputable section
 
 variable {I T V : Type} {v : I × Bool × Bool → V} {t : T × Fin 3 → V}
     {x : V → V → ℝ} [Fintype V] [DecidableEq V]
-
-open RailBridge.Subdivision
 
 variable [Fintype I]
 
@@ -58,12 +56,12 @@ theorem Mixed.halve (h : Mixed v t x) (hn : 3 ≤ Fintype.card V)
   norm_num at hf'
   exact hi (by linarith)
 
-theorem Mixed.budget_of_rigid (h : Mixed v t x) (hn : 3 ≤ Fintype.card V)
+theorem Mixed.covered_of_rigid (h : Mixed v t x) (hn : 3 ≤ Fintype.card V)
     (hc : ∀ {J : Type} [Fintype J] {w : J × Bool × Bool → V} {y : V → V → ℝ},
-      Mixed w t y → Rigid w y → ∃ k : ℕ, 0 < k ∧ WalkBudget y k) :
-    ∃ k : ℕ, 0 < k ∧ WalkBudget x k := by
+      Mixed w t y → Rigid w y → ChordLift.Covered y) :
+    ChordLift.Covered x := by
   classical
-  suffices hs : ∀ n, Fintype.card I ≤ n → ∃ k : ℕ, 0 < k ∧ WalkBudget x k from
+  suffices hs : ∀ n, Fintype.card I ≤ n → ChordLift.Covered x from
     hs _ le_rfl
   intro n
   induction n generalizing I v x with
@@ -79,19 +77,10 @@ theorem Mixed.budget_of_rigid (h : Mixed v t x) (hn : 3 ≤ Fintype.card V)
     · exact hc h hr
     obtain ⟨J,_,w,y,z,hj,hy,hz,he,_⟩ := h.halve hn hr
     have hj' : Fintype.card J ≤ n := by omega
-    refine walk_budget_of_average (M := fun b : Bool => if b then y else z) ?_ ?_
-    · intro u w'
-      have ht := congrFun (congrFun he u) w'
-      simp only [Pi.add_apply,Pi.smul_apply,smul_eq_mul] at ht
-      simp only [Fintype.sum_bool,Fintype.card_bool,↓reduceIte,Bool.false_eq_true,Nat.cast_ofNat]
-      linarith
-    intro b
-    cases b
-    · exact ih hz hj'
-    · exact ih hy hj'
+    exact ChordLift.covered_midpoint hy.feasible hz.feasible hn he (ih hy hj') (ih hz hj')
 
 #print axioms Mixed.halve
-#print axioms Mixed.budget_of_rigid
+#print axioms Mixed.covered_of_rigid
 
 end
 end SquareAxes
