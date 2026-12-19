@@ -23,6 +23,17 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import TightMerges
+import TightQuotient
+import RailQuotient
+import SimpleCaps
+import VariableRails
+import RailContraction
+import RailMultiplicity
+import RailMatchingWalk
+import RailEndpoint
+import RailSplitNecessary
+import SplitExpansion
 import RailCutTest
 import RailCutWeight
 import RailEdgeCount

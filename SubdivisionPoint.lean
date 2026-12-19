@@ -25,7 +25,7 @@ private theorem rails_nodup (n : ℕ) (i : I) : (rails n i).Nodup := by
   intro s t h
   exact Fin.ext (congrArg (fun v ↦ v.2.val) h)
 
-private theorem rails_disjoint (n : ℕ) {i j : I} (hij : i ≠ j) :
+theorem rails_disjoint (n : ℕ) {i j : I} (hij : i ≠ j) :
     (rails n i).Disjoint (rails n j) := by
   rw [List.disjoint_left]
   intro v hi hj

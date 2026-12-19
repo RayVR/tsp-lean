@@ -421,5 +421,8 @@ roots = [
   "LineCore", "PetersenSplits",
   "RailCutTest", "RailCutWeight", "RailEdgeCount", "RailOmission",
   "SharedRailStep", "RailWalkBudget", "PetersenShort", "PetersenWalks",
+  "TightMerges", "TightQuotient", "RailQuotient", "SimpleCaps",
+  "VariableRails", "RailContraction", "RailMultiplicity", "RailMatchingWalk",
+  "RailEndpoint", "RailSplitNecessary", "SplitExpansion",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

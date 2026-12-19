@@ -8,8 +8,7 @@ noncomputable section
 
 variable {I : Type} [Fintype I] [DecidableEq I] {n : ℕ}
 
-theorem rail_cuts_of_cut_test (R : Equiv.Perm (I × Bool))
-    (hR : ∀ p, p.1 ≠ (R p).1) (htri : ∀ p, R (R (R p)) = p)
+theorem interval_rail_cuts (R : Equiv.Perm (I × Bool))
     (a : I → Fin n → ℕ)
     (hcut : ∀ g : City I n → Bool, PathSubtour.Nonconstant g →
       (∀ p, g (tip n p) = g (tip n (R p))) →
@@ -17,9 +16,8 @@ theorem rail_cuts_of_cut_test (R : Equiv.Perm (I × Bool))
         if g (i, s.castSucc) ≠ g (i, s.succ) then a i s else 0) ∧
       Even (∑ i, ∑ s : Fin n,
         if g (i, s.castSucc) ≠ g (i, s.succ) then a i s else 0)) :
-    RailCuts R a := by
+    ∀ i s t, s ≠ t → 2 ≤ a i s + a i t ∧ Even (a i s + a i t) := by
   classical
-  constructor
   · intro i s t hst
     let g : City I n → Bool := fun x =>
       decide (x.1 = i ∧ ((s.val < x.2.val) ≠ (t.val < x.2.val)))
@@ -85,6 +83,22 @@ theorem rail_cuts_of_cut_test (R : Equiv.Perm (I × Bool))
         simp [g, hji]
     have hc := hcut g hg hcap
     rw [heq] at hc
+    exact hc
+
+theorem rail_cuts_of_cut_test (R : Equiv.Perm (I × Bool))
+    (hR : ∀ p, p.1 ≠ (R p).1) (htri : ∀ p, R (R (R p)) = p)
+    (a : I → Fin n → ℕ)
+    (hcut : ∀ g : City I n → Bool, PathSubtour.Nonconstant g →
+      (∀ p, g (tip n p) = g (tip n (R p))) →
+      2 ≤ (∑ i, ∑ s : Fin n,
+        if g (i, s.castSucc) ≠ g (i, s.succ) then a i s else 0) ∧
+      Even (∑ i, ∑ s : Fin n,
+        if g (i, s.castSucc) ≠ g (i, s.succ) then a i s else 0)) :
+    RailCuts R a := by
+  classical
+  constructor
+  · intro i s t hst
+    have hc := interval_rail_cuts R a hcut i s t hst
     refine ⟨hc.1, ?_⟩
     rcases hc.2 with ⟨k, hk⟩
     omega

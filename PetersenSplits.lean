@@ -30,7 +30,7 @@ theorem line_graph :
       side rotor (i, false) ∪ side rotor (i, true) = incident rotor i ∧
       (incident rotor i).card = 4 :=
   ⟨by simp [Edge], by simp [Port, Edge], rotor_ne, rotor_four,
-    LineCore.split rotor_ne rotor_three⟩
+    LineCore.split rotor_ne⟩
 
 /-- The split permits six members. Each odd multiple of three fails. -/
 theorem split_cover_iff_even (k : ℕ) : SplitCover rotor k ↔ Even k :=

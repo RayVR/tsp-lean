@@ -16,7 +16,7 @@ noncomputable section
 
 variable {k n : ℕ}
 
-private theorem common_step (hn : k < n) (a : Fin (3 * k) → Fin n → ℕ)
+theorem common_step (hn : k < n) (a : Fin (3 * k) → Fin n → ℕ)
     (hz : ∀ j s t, a j s = 0 → a j t = 0 → s = t)
     (hm : (univ.filter fun j => ∃ s, a j s = 0).card ≤ k) :
     ∃ s, ∀ j, 0 < a j s := by

@@ -4,7 +4,7 @@ import CubicMatching
 import SixTours
 import RailOdd
 import LineCore
-import RailWalkBudget
+import RailMatchingWalk
 
 /-!
 # The tour count for an expansion of a simple bridgeless cubic graph
@@ -39,7 +39,7 @@ theorem cubic_tours (hg : G.IsRegularOfDegree 3) (hc : G.Connected)
       ∀ n : ℕ, 2 ≤ n → ∃ (r : City ↥G.edgeSet n) (x : City ↥G.edgeSet n → City ↥G.edgeSet n → ℝ),
         x ∈ Set.extremePoints ℝ {y | SubtourFeasible y} ∧
         (∀ a b, x a b = 0 ∨ x a b = 1 / 2 ∨ x a b = 1) ∧ Value r R x ∧
-        (∀ k : ℕ, k < n → WalkBudget x k → PerfectCover G k) ∧
+        (∀ k : ℕ, k < n → (WalkBudget x k ↔ PerfectCover G k)) ∧
         (∀ k : ℕ, 0 < k → (8 * Fintype.card ↥G.edgeSet + 2) * k + 3 ≤ n →
           (EqualTours r x k ↔ PerfectCover G k)) ∧
         (64 * Fintype.card ↥G.edgeSet + 18 ≤ n →
@@ -62,7 +62,7 @@ theorem cubic_tours (hg : G.IsRegularOfDegree 3) (hc : G.Connected)
     exact ⟨3, by decide, htri p⟩
   obtain ⟨hext, hhalf⟩ := rail_extreme (by omega) (rail_card r hn) ho hx hv
   exact ⟨r, x, hext, hhalf, hv,
-    fun k hk hw => (hm k).mp (cover_of_walk_budget hn hk hR htri hx hv hw),
+    fun k hk => (walk_budget_iff hn hk hR h4 htri hx hv).trans (hm k),
     fun k hk hl => (equal_tours_iff hR h4 htri hs hv hk hl).trans (hm k),
     fun hl => ⟨(five_tours_iff hR h4 htri hs hv hl).trans (hm 1),
       (six_tours_iff hR h4 htri hs hv hl).trans (hm 2)⟩⟩

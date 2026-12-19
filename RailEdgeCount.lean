@@ -17,12 +17,12 @@ variable {I : Type} [Fintype I] [DecidableEq I] {n : ℕ}
   {R : Equiv.Perm (I × Bool)} {r : City I n} {x : City I n → City I n → ℝ}
 
 omit [Fintype I] [DecidableEq I] in
-private theorem tip_injective (hn : 1 ≤ n) : Function.Injective (tip n : I × Bool → City I n) := by
+theorem tip_injective (hn : 1 ≤ n) : Function.Injective (tip n : I × Bool → City I n) := by
   let s : I → Fin n := fun _ ↦ ⟨0, by omega⟩
   exact Function.LeftInverse.injective (endOf_tip s)
 
 omit [Fintype I] [DecidableEq I] in
-private theorem no_two_cycle (hR : ∀ p, p.1 ≠ (R p).1)
+theorem no_two_cycle (hR : ∀ p, p.1 ≠ (R p).1)
     (htri : ∀ p, R (R (R p)) = p) (p : I × Bool) : R (R p) ≠ p := by
   intro h
   have hp := congrArg R h
@@ -30,7 +30,7 @@ private theorem no_two_cycle (hR : ∀ p, p.1 ≠ (R p).1)
   exact hR p (congrArg Prod.fst hp)
 
 private theorem cap_sum_one (hn : 1 ≤ n) (hR : ∀ p, p.1 ≠ (R p).1)
-    (htri : ∀ p, R (R (R p)) = p) (p : I × Bool) :
+    (hsep : ∀ p, R (R p) ≠ p) (p : I × Bool) :
     portSum r (rails n) R (edgeInd (tip n p) (tip n (R p))) = 1 := by
   have hinj := tip_injective (I := I) hn
   have htip : tip n p ≠ tip n (R p) := by
@@ -49,16 +49,16 @@ private theorem cap_sum_one (hn : 1 ≤ n) (hR : ∀ p, p.1 ≠ (R p).1)
       have hq : q = R p := hinj h₁
       have hrq : R q = p := hinj h₂
       subst q
-      exact no_two_cycle hR htri p hrq
+      exact hsep p hrq
     simp [edgeInd, hfirst, hsecond]
   · intro h
     exact (h (mem_univ p)).elim
 
 theorem port_arc_half (hn : 1 ≤ n) (hx : SubtourFeasible x) (hv : Value r R x)
-    (hR : ∀ p, p.1 ≠ (R p).1) (htri : ∀ p, R (R (R p)) = p) (p : I × Bool) :
+    (hR : ∀ p, p.1 ≠ (R p).1) (hsep : ∀ p, R (R p) ≠ p) (p : I × Bool) :
     x (tip n p) (tip n (R p)) = 1 / 2 := by
   rw [← CutObjectives.objective_edge_value hx.symm, hv _ (edgeInd_symm _ _),
-    cap_sum_one hn hR htri p]
+    cap_sum_one hn hR hsep p]
   suffices (∑ i, line (edgeInd (tip n p) (tip n (R p))) (rails n i)) = 0 by
     rw [this, zero_add]
   apply sum_eq_zero
@@ -121,7 +121,7 @@ theorem rail_edge_count (hn : 1 ≤ n) (hs : 3 ≤ Fintype.card (City I n))
     rw [rails, line_ofFn]
     simp [hstep]
   have hp (p) : c (tip n p) (tip n (R p)) = 2 := by
-    simp [c, port_arc_half hn hx hv hR htri]
+    simp [c, port_arc_half hn hx hv hR (no_two_cycle hR htri)]
   have hw := hv c hc
   unfold objective at hw
   rw [← Fintype.sum_prod_type' (fun a b => c a b * x a b)] at hw

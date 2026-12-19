@@ -327,6 +327,10 @@ At four thirds it gives total weight one third to the unordered turns at each ce
 It can use arms that belong to none of the three matchings.
 The threshold `b` can be as large as required.
 
+[Haddadan and Newman](https://arxiv.org/pdf/1907.02120#page=3)
+study cubic supports with the same three positive weights, with `θ = a`.
+Here the table must also have two Hamiltonian cycles and an arbitrarily small reciprocal weight.
+
 #### Construction
 
 For a cost `c`, [select an extreme point](SupportExtreme.lean) that minimizes `t(c·x)` on the input face.
@@ -443,6 +447,20 @@ Let the total use of each edge `ij` be `2x(i,j)/3`.
 Each end of a unit edge must supply one third.
 Thus each turn contains the unit edge at its center. The second arms give a matrix on this segment.
 The free array equivalence imposes no such totals.
+
+#### Comparison with local tour patterns
+
+[Haddadan and Newman, Observation 3.1](https://arxiv.org/pdf/1907.02120#page=13)
+study eight patterns of incident edges at a vertex of a cubic graph.
+Their tours are connected spanning Eulerian multigraphs.
+Hold the mean edge counts and the probabilities of two copies constant.
+At each vertex, the probability of two copies of the unit edge alone then determines the other seven probabilities.
+
+One parameter gives the directed turns for the **full fractional cycle** here.
+Each point of the segment gives a turn array with the required edge totals.
+These totals specify how much use the shortcuts remove from an edge.
+They do not prescribe the probability of two copies in a walk.
+Membership of the residual in the tour hull remains open.
 
 #### Half-integral points
 
@@ -879,6 +897,15 @@ Two states give a connected spanning Eulerian multigraph if and only if they hav
 For example, `12|34` on the two shores leaves two components.
 The combination of `12|34` and `13|24` connects all four contacts.
 
+[Haddadan and Newman, Observation 3.3](https://arxiv.org/pdf/1907.02120#page=14)
+join compatible tour mixtures across a critical cut of three support edges.
+Their hypotheses include equal pattern profiles at the two contracted vertices.
+[Wang, Section 7.5](https://zenodo.org/records/24630526/files/Wang-Fixed-Terminal-Metric-TSP.pdf#page=21)
+uses a finite set of boundary patterns for three walks on recursively joined blocks.
+
+The test below uses four **occurrences** of cut edges. Some can be copies of the same edge.
+Both distributions must be available before the test.
+
 Give each shore a probability distribution on its states.
 For each partition `P`, let `p(P)` and `q(P)` be its probabilities on the left and right shores.
 These three tests are necessary and sufficient for a [joint distribution](JoinTours.lean) on connected walks with the specified marginals.
@@ -1135,6 +1162,10 @@ For `k ≥ 4`, give the first inequality weight `2k(k + 1)/((3k + 2)(k − 1))` 
 Use `2(k + 1)F ≤ (k − 1)C` to get [the stated factor](CapCost.lean).
 The [shortcut equivalence](MetricDetours.lean) then gives the single mixture.
 It does not prescribe the proportions of the turns.
+
+[Wang, Section 7.5](https://zenodo.org/records/24630526/files/Wang-Fixed-Terminal-Metric-TSP.pdf#page=20)
+gives odd rims for which the expected number of rails with even multiplicity must increase without bound at factor four thirds.
+The second construction above permits all rails to have even multiplicity in the same walk.
 
 ### Two Hamiltonian cycles after contraction
 
@@ -1545,6 +1576,15 @@ The [two-row theorem](ClusterTour.lean) also permits longer cycles for `P`.
 Two steps of `P` must keep each mark in the same orbit of `R`.
 The orders together must connect all marks.
 Each cycle of `R` needs two or more marks. Each cycle of `P` needs three or more.
+
+### Comparison with the cycle-cut condition
+
+The [cycle-cut test and examples](CycleCuts.md) distinguish the square families below.
+[Boyd and Sebő, Theorem 8](https://arxiv.org/pdf/1705.02385#page=11) give a bound of `10/7` for square points.
+[Jin, Klein and Williamson, Theorem 1](https://arxiv.org/pdf/2211.04639#page=4) give four thirds on half-integral cycle-cut instances.
+
+A simple base graph of minimum degree three gives a [simple quotient](SimpleCaps.lean) for each choice of twists.
+These points fail the cycle-cut test. Parallel edges in the base can change the answer.
 
 ### Square caps from a cubic graph
 
@@ -2033,6 +2073,8 @@ This gives no lower bound on the cost of tours.
 proves the matching criterion for walks on the support.
 This includes the Petersen example and the relation with Berge–Fulkerson.
 The [core proof](PetersenSplit.md) gives the criterion directly on the line graph.
+The [split criterion](PetersenSplit.md#the-split-criterion-for-arbitrary-cap-cycles) applies to paths of different lengths and cap cycles of length three or more.
+For `3k` walks, it suffices that each path has more than `k` steps.
 The results below also give necessary conditions for fixed Hamiltonian tours with unrestricted shortcuts.
 
 Use a simple cubic graph with `m` edges. Give its three edge ends at each vertex a cyclic order `R`.
@@ -2251,7 +2293,9 @@ give one representative for each class of extreme points.
 Two points share a class if their weighted support graphs are isomorphic.
 Each size includes one tour. The tests are invariant to permutations of the cities.
 Row numbers count data rows from one.
-The unrestricted maxima agree with [Cook, Hougardy and Petrich, Table 4](https://arxiv.org/pdf/2603.12995#page=5).
+The unrestricted maxima agree with [Cook, Hougardy and Petrich, Table 4](https://arxiv.org/pdf/2603.12995v5#page=5).
+Their fifth version reports the general maximum through 16 cities and the half-integral maximum through 18.
+Those computations give the unrestricted ratio. The four tests below compare restrictions on the turns.
 
 The [factor test](experiments/turn_factors.py) minimizes `t` with four conditions.
 The first permits all turns. The second uses only support arms.

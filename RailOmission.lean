@@ -17,7 +17,7 @@ variable {I : Type} [Fintype I] [DecidableEq I] {n : ℕ}
   {R : Equiv.Perm (I × Bool)} {r : City I n}
   {x : City I n → City I n → ℝ}
 
-def railCut (f : City I n → City I n → ℕ) (g : City I n → Bool) : ℕ :=
+def railCut {V : Type} [Fintype V] (f : V → V → ℕ) (g : V → Bool) : ℕ :=
   ∑ u ∈ univ.filter (fun u => g u = true),
     ∑ v ∈ univ.filter (fun v => g v = false), f u v
 

@@ -96,6 +96,64 @@ Replace each Petersen edge by a path of `L` unit edges.
 Use different endpoints on the ten triangles and give each triangle edge weight one half.
 There are `n = 15(L + 1)` cities and `15L + 30 = n + 15` positive edges.
 
+## The split criterion for arbitrary cap cycles
+
+The [general equivalence](SplitExpansion.lean) does not require triangles.
+Start with a finite nonempty set of labels.
+Give each label a path of positive length and each path step weight one.
+The two ends of each path are its ports.
+A permutation of the ports gives disjoint cap cycles, with weight one half on each edge.
+
+- Each cap cycle has three or more ports.
+- Each cap edge connects different labels.
+- Each proper nonempty cut of the labels crosses four or more cap edges.
+
+These data give a [subtour point](VariableRails.lean) `x`.
+Contract the paths. Keep the four incident edges at each label in two pairs, one pair for each port.
+
+**Theorem.** Let `q ≥ 1`. Let each path have more than `q` steps.
+The following conditions are equivalent.
+
+1. The specified split has a cover with `3q` members.
+2. On the cities, `3q` connected spanning even multigraphs have total multiplicity at most `4q x` on each edge.
+
+The paths can have different lengths.
+A walk here is a connected spanning even multigraph. It can repeat edges.
+The edge bound is the same for every metric.
+
+### From the core to the cities
+
+Use [the path expansion](RailMatchingWalk.lean).
+If the cap incidence of a member is odd at a port, use one copy of its path.
+Otherwise, use the path two times. The two ports have the same parity.
+
+The odd quota gives at most `4q` copies of each path step.
+Each member contains all paths. Thus connectivity follows from the core.
+
+[The multiplicity proof](RailMultiplicity.lean) checks each cut, the parity and each edge budget.
+This implication holds for all positive path lengths.
+The local parity rule also appears in [the third version of the bounded-excess preprint](https://zenodo.org/records/24971816/files/tsp43_bounded_excess_v3.pdf#page=5).
+
+### From the cities to the core
+
+[Contract each path](RailContraction.lean) to its first `q + 1` steps.
+Discard the loops. Each cut in the smaller graph has the same multiplicity as its preimage.
+The budget contracts to the exact subtour point for the shorter paths.
+
+In each member, a missing step forces four or more crossings of the cut around the path.
+The calculation below gives a step that all members use.
+Thus `2q` or more members have odd multiplicity at this step.
+
+Use the [cut of a prefix or suffix](RailEndpoint.lean).
+Its multiplicity is the step count plus the incidence count at the corresponding port.
+The two counts thus have the same parity.
+The [projection](RailSplitNecessary.lean) preserves connectivity by contraction and gives the odd quota.
+For cap counts above two, remove copies in pairs until one or two remain.
+This preserves connectivity and parity.
+
+Thus the minimum permitted length `q + 1` suffices for the reverse implication.
+This argument gives no necessity of that length for each split.
+
 ## A sharp threshold for three walks
 
 The [Lean theorem](PetersenWalks.lean) distinguishes two cases at the same support excess.
@@ -113,7 +171,7 @@ Lean checks the exact edge counts against the same point.
 Two rails have counts `(2,2,0)` and `(0,2,2)`.
 Thus the walks on the expansion need not satisfy the odd incidence condition after contraction.
 
-The lower bound applies to all cubic expansions of this type.
+The common step argument applies to the cap cycles of the general theorem.
 Suppose `3q` connected spanning even multigraphs have total use at most `4q x`.
 Use the [cut around a full path](RailOmission.lean).
 The four cap edges give it weight two and a total budget of `8q`.
@@ -133,7 +191,8 @@ Thus `z ≤ q`. Even degrees propagate the parity to the endpoint pair.
 The marks of the criterion give `3q` perfect matchings with multiplicity `q`.
 At `q = 1` and `L ≥ 2`, this contradicts the Petersen spoke count.
 The bound applies to a uniform list of walks with a common edge budget.
-Six fixed Hamiltonian tours give the metric bound on the same points.
+Six support walks suffice at each positive length. Six fixed Hamiltonian tours give the metric bound on the same points.
+The [same Lean theorem](PetersenWalks.lean) excludes the cycle-cut condition by the simple quotient on 15 labels.
 
 ## Scope of the obstruction
 
@@ -141,6 +200,11 @@ Six fixed Hamiltonian tours give the metric bound on the same points.
 reports a uniform three-walk theorem through `n + 11`.
 If that result holds, the first excess for failure lies between 12 and 15.
 This does not identify the minimum excess.
+
+[Villa, Vercesi, Barta and Mastrolilli](https://optimization-online.org/wp-content/uploads/2026/08/n_plus_8.pdf)
+give the metric bound when an optimal subtour solution has at most `n + 8` positive edges.
+Their result extends the [earlier bound of `n + 6`](https://arxiv.org/abs/2507.07003).
+It gives a tour cost bound without a specified number of walks.
 
 [Fixed Hamiltonian tours](MetricBounds.md#six-tours-and-perfect-matchings) give a different necessity question.
 All edges of the complete graph are available.

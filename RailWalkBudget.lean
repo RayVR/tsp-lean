@@ -23,13 +23,13 @@ variable {I : Type} [Fintype I] [DecidableEq I] {n k : ℕ}
 /-- A uniform list of 3k symmetric integer edge tables.
 Positive even cut counts express connectivity and even degree.
 The budget forces all diagonal entries and unsupported entries to zero. -/
-def WalkBudget (x : City I n → City I n → ℝ) (k : ℕ) : Prop :=
-  ∃ f : Fin (3 * k) → City I n → City I n → ℕ,
+def WalkBudget {V : Type} [Fintype V] (x : V → V → ℝ) (k : ℕ) : Prop :=
+  ∃ f : Fin (3 * k) → V → V → ℕ,
     (∀ j u v, f j u v = f j v u) ∧
     (∀ j g, PathSubtour.Nonconstant g → 2 ≤ railCut (f j) g ∧ Even (railCut (f j) g)) ∧
     (∀ u v, ((∑ j, f j u v : ℕ) : ℝ) ≤ 4 * k * x u v)
 
-private theorem shore_budget (hR : ∀ p, p.1 ≠ (R p).1)
+theorem shore_budget (hR : ∀ p, p.1 ≠ (R p).1)
     (hx : SubtourFeasible x) (hv : Value r R x)
     (f : Fin (3 * k) → City I n → City I n → ℕ)
     (hb : ∀ u v, ((∑ j, f j u v : ℕ) : ℝ) ≤ 4 * k * x u v) (i : I) :
@@ -55,6 +55,22 @@ private theorem shore_budget (hR : ∀ p, p.1 ≠ (R p).1)
   simp only [railCut, hs, hc]
   exact_mod_cast h
 
+theorem omission_count (hR : ∀ p, p.1 ≠ (R p).1)
+    (hx : SubtourFeasible x) (hv : Value r R x)
+    (f : Fin (3 * k) → City I n → City I n → ℕ)
+    (hf : ∀ j u v, f j u v = f j v u)
+    (hs : ∀ j u v, 0 < f j u v → 0 < x u v)
+    (hc : ∀ j g, PathSubtour.Nonconstant g →
+      2 ≤ railCut (f j) g ∧ Even (railCut (f j) g))
+    (hb : ∀ u v, ((∑ j, f j u v : ℕ) : ℝ) ≤ 4 * k * x u v) (i : I) :
+    (univ.filter fun j => ∃ s : Fin n, f j (i, s.castSucc) (i, s.succ) = 0).card ≤ k := by
+  have ho (j) := rail_omission hR hv hx (f j) (hf j) (hs j)
+    (fun g hg => (hc j g hg).1) i
+  have hh := (sum_le_sum (s := univ) fun j _ => ho j).trans (shore_budget hR hx hv f hb i)
+  rw [sum_add_distrib, ← mul_sum, ← card_filter, sum_const, card_univ,
+    Fintype.card_fin, smul_eq_mul] at hh
+  omega
+
 theorem cover_of_walk_budget (hn : 2 ≤ n) (hk : k < n) (hR : ∀ p, p.1 ≠ (R p).1)
     (htri : ∀ p, R (R (R p)) = p) (hx : SubtourFeasible x) (hv : Value r R x)
     (hw : WalkBudget x k) : Cover R k := by
@@ -79,14 +95,7 @@ theorem cover_of_walk_budget (hn : 2 ≤ n) (hk : k < n) (hR : ∀ p, p.1 ≠ (R
     have hu := (hb (i, s.castSucc) (i, s.succ)).trans
       (mul_le_of_le_one_right (by positivity) he)
     exact_mod_cast hu
-  · intro i
-    have ho (j) := rail_omission hR hv hx (f j) (hf j) (hs j)
-      (fun g hg => (hc j g hg).1) i
-    have hh := (sum_le_sum (s := univ) fun j _ => ho j).trans (shore_budget hR hx hv f hb i)
-    rw [sum_add_distrib, ← mul_sum, ← card_filter, sum_const, card_univ,
-      Fintype.card_fin, smul_eq_mul] at hh
-    unfold a
-    omega
+  · exact omission_count hR hx hv f hf hs hc hb
 
 #print axioms cover_of_walk_budget
 

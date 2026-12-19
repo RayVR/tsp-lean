@@ -17,45 +17,50 @@ noncomputable section
 variable {I : Type} [DecidableEq I] {R : Equiv.Perm (I × Bool)}
 
 def side (R : Equiv.Perm (I × Bool)) (p : I × Bool) : Finset (I × Bool) :=
-  {p, R (R p)}
+  {p, R.symm p}
 
 variable (hR : ∀ p, p.1 ≠ (R p).1) (htri : ∀ p, R (R (R p)) = p)
 
-include htri in
 theorem mem_side (p e : I × Bool) : e ∈ side R p ↔ e = p ∨ R e = p := by
-  have he : e = R (R p) ↔ R e = p := by
-    rw [← R.injective.eq_iff (a := e) (b := R (R p)), htri]
-  simp only [side, mem_insert, mem_singleton, he]
+  simp only [side, mem_insert, mem_singleton, Equiv.eq_symm_apply]
 
 omit [DecidableEq I] in
-include hR htri in
-private theorem first_ne_last (p : I × Bool) : p ≠ R (R p) := by
-  intro he
-  exact hR p (congrArg Prod.fst ((htri p).symm.trans (congrArg R he.symm)))
+include hR in
+private theorem first_ne_prev (p : I × Bool) : p ≠ R.symm p := by
+  rw [Ne, Equiv.eq_symm_apply]
+  exact fun he => hR p (congrArg Prod.fst he.symm)
+
+include hR in
+theorem side_sum_symm (f : I × Bool → ℕ) (p : I × Bool) :
+    (∑ e ∈ side R p, f e) = f p + f (R.symm p) := by
+  simp [side, first_ne_prev hR]
 
 include hR htri in
 theorem side_sum (f : I × Bool → ℕ) (p : I × Bool) :
     (∑ e ∈ side R p, f e) = f p + f (R (R p)) := by
-  simp [side, first_ne_last hR htri p]
+  have he : R.symm p = R (R p) := by
+    apply R.injective
+    rw [R.apply_symm_apply, htri]
+  rw [side_sum_symm hR, he]
 
 variable [Fintype I]
 
 def incident (R : Equiv.Perm (I × Bool)) (i : I) : Finset (I × Bool) :=
   univ.filter fun e => e.1 = i ∨ (R e).1 = i
 
-include hR htri in
+include hR in
 theorem split (i : I) :
     (side R (i, false)).card = 2 ∧ (side R (i, true)).card = 2 ∧
     Disjoint (side R (i, false)) (side R (i, true)) ∧
     side R (i, false) ∪ side R (i, true) = incident R i ∧
     (incident R i).card = 4 := by
   have hs (b : Bool) : (side R (i, b)).card = 2 := by
-    simp [side, first_ne_last hR htri]
+    simp [side, first_ne_prev hR]
   have hd : Disjoint (side R (i, false)) (side R (i, true)) := by
     apply disjoint_left.mpr
     intro e he hf
-    rcases (mem_side htri _ _).mp he with he | he <;>
-      rcases (mem_side htri _ _).mp hf with hf | hf
+    rcases (mem_side _ _).mp he with he | he <;>
+      rcases (mem_side _ _).mp hf with hf | hf
     · cases he.symm.trans hf
     · exact hR e ((congrArg Prod.fst he).trans (congrArg Prod.fst hf).symm)
     · exact hR e ((congrArg Prod.fst hf).trans (congrArg Prod.fst he).symm)
@@ -65,7 +70,7 @@ theorem split (i : I) :
     have ht (p : I × Bool) : p = (i, false) ∨ p = (i, true) ↔ p.1 = i := by
       obtain ⟨j, b⟩ := p
       cases b <;> simp
-    simp only [mem_union, mem_side htri, incident, mem_filter, mem_univ, true_and]
+    simp only [mem_union, mem_side, incident, mem_filter, mem_univ, true_and]
     rw [or_or_or_comm, ht, ht]
   refine ⟨hs _, hs _, hd, hu, ?_⟩
   rw [← hu, card_union_of_disjoint hd, hs, hs]
@@ -108,7 +113,7 @@ theorem cover_of_parities (f : Fin (3 * k) → I × Bool → ℕ)
     cases b
     · rfl
     have h := he j i
-    obtain ⟨_, _, hd, hu, _⟩ := split hR htri i
+    obtain ⟨_, _, hd, hu, _⟩ := split hR i
     rw [← hu, sum_union hd, Nat.even_iff] at h
     rw [Nat.even_iff, Nat.even_iff]
     omega
@@ -155,7 +160,7 @@ theorem split_cover_iff
     omega
   refine ⟨f, ?_, ?_, ?_, ?_, fun p => (hbudget (R (R p)).1).le⟩
   · intro j i
-    obtain ⟨_, _, hdis, hu, _⟩ := split hR htri i
+    obtain ⟨_, _, hdis, hu, _⟩ := split hR i
     rw [← hu, sum_union hdis, hd, hd]
     exact ⟨_, rfl⟩
   · intro i
