@@ -15,7 +15,7 @@ open Finset FractionalCuts TSPRealTours RailBridge
 
 noncomputable section
 
-private theorem table_tour {V : Type} [Fintype V] [DecidableEq V] [Nontrivial V]
+theorem table_tour {V : Type} [Fintype V] [DecidableEq V] [Nontrivial V]
     (r : V) (f : V → V → ℕ) (hf : ∀ u v, f u v = f v u)
     (hc : ∀ g, PathSubtour.Nonconstant g →
       2 ≤ railCut f g ∧ Even (railCut f g)) :

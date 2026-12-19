@@ -449,5 +449,8 @@ roots = [
   "TriangleBalancedSchedule", "TriangleExactCount", "TriangleRetain", "TriangleLowerLoad",
   "PetersenRestored", "PetersenMatchingSplit", "PetersenSeventeen", "PetersenMetricPacking",
   "TrianglePatterns", "TriangleProjection",
+  "TriangleDistance", "PetersenOptimal", "TrianglePatternPorts", "TrianglePatternSteps",
+  "TrianglePatternLift", "TriangleMetricOptimum",
+  "TriangleCoverCuts", "TrianglePatternMinimum", "TriangleGapSequence",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

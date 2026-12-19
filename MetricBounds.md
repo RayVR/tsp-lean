@@ -1612,6 +1612,71 @@ The [pattern](TrianglePatterns.lean) has no two adjacent inactive triangles.
 The odd rails and the rails in `F` connect the active triangles.
 The lower bound is `3d(ℓ + 2) + ℓ|D| + 2|F|`.
 
+#### An exact metric formula on a cubic base
+
+Give each rail step length one and each cap edge length two.
+Use the [shortest-path metric](TriangleDistance.lean) on the expansion.
+All distances between different cities are positive.
+
+The point `x` is optimal for the subtour LP on this metric.
+The degree equations give total edge weight `3d(ℓ + 1)` for each feasible point.
+Edges between different rails cost `≥ 2`.
+The subtour cuts for the `3d` rails give total weight `≥ 3d` on those edges.
+The result is the lower bound `3d(ℓ + 2)`. The point `x` gives equality.
+
+**Tour optimum.** Use the [patterns](TrianglePatterns.lean) on the cubic base.
+Each vertex has one or three incident edges in `D`.
+Select a set of active vertices. Each edge must have an active end.
+Each edge in the complement of `D` must have two active ends.
+
+Select a subset `F` of `D` with two active ends on each selected edge.
+The edges in `F` and those in the complement of `D` must connect the active vertices.
+
+The [exact formula](TriangleMetricOptimum.lean) is
+
+```text
+LP   = 3d(ℓ + 2)
+tour = LP + min { ℓ|D| + 2|F| over all patterns }.
+```
+
+For the lower bound, replace each tour edge by a shortest path.
+The [projection](TriangleProjection.lean) gives a pattern with price at most the cost of the walk.
+For the upper bound, [lift a pattern](TrianglePatternLift.lean) to a walk, then use metric shortcuts.
+
+- At active triangles, use the [cap edges](TrianglePatternPorts.lean) incident with edges of `D`.
+  At inactive triangles, use no cap edges.
+- For each rail in the complement of `D`, use one copy of each step.
+- For each rail of `F` or with one inactive end, use two copies of each step.
+- For each other rail of `D`, give the first step count zero and each other step count two.
+
+The [step counts](TrianglePatternSteps.lean) give the stated price.
+The connectivity condition permits the breaks. The port degrees are even.
+The [tour construction](RailMultiplicity.lean) applies to each metric with these edge lengths.
+The formula uses a minimum on the base graph. It gives no polynomial time bound for that minimum.
+
+**Dependence on length.** Define `t` as the [minimum number of connectors](TrianglePatternMinimum.lean) in a pattern where `D` is a perfect matching.
+All vertices are active in such a pattern.
+The complement of the matching is a union of cycles. Use `F` to connect the cycles.
+A bridgeless base permits all but one edge of the matching as connectors. Thus `t ≤ d − 1`.
+
+The [correction to the linear cost](TriangleGapSequence.lean) satisfies
+
+```text
+tour = d(4ℓ + 6) + e(ℓ)
+min(ℓ, 2t) ≤ e(ℓ) ≤ 2t.
+```
+
+The integer sequence `e` is concave, with `e(ℓ) ≤ e(ℓ + 1)`.
+It is the minimum of affine functions `(|D| − d)ℓ + 2|F|` with nonnegative integer slopes.
+A positive slope adds a minimum of `ℓ`. The minimum constant term for functions of slope zero is `2t`.
+Thus the correction is `2t` for all `ℓ ≥ 2t`.
+
+**Two different equality tests.** For this metric, equality at `d(4ℓ + 6)` holds if and only if the base has a Hamiltonian cycle.
+This is equivalent to `t = 0`.
+For the worst metric at `x`, equality in the factor bound is equivalent to a uniform cover with Hamiltonian complements.
+Such a cover [implies three-edge connectivity](TriangleCoverCuts.lean).
+At a cut of three edges, each complementary cycle uses two.
+
 #### The exact load on uniform Petersen expansions
 
 For the Petersen base, `d = 5`. Each edge occurs in two of the [six perfect matchings](PetersenRestored.lean).
@@ -1630,6 +1695,19 @@ Each rail has total load 34. Each cap edge has total load 17.
 By [saturation](TriangleLowerLoad.lean), each list at this factor gives each cap edge load `17m/30`.
 Thus a list of positive size `m` is possible if and only if `30` divides `m`.
 This concerns the sharp factor. The [four-thirds count](PetersenWalks.lean) has a different threshold.
+
+The [sharp Petersen metric](PetersenOptimal.lean) realizes the same factor as an LP gap.
+The specified point is a half-integral extreme point that fails the strict cycle-cut condition.
+For this positive metric, the point is optimal for the subtour LP.
+All tours from the walk list are optimal for this metric.
+The same list gives the upper bound for all symmetric metrics at this point.
+
+| Rail length | Cities | Subtour optimum | Tour optimum | Ratio |
+| --- | ---: | ---: | ---: | ---: |
+| 1 | 30 | 45 | 51 | 17/15 |
+| 2 | 45 | 60 | 72 | 6/5 |
+| 3 | 60 | 75 | 92 | 92/75 |
+| `ℓ ≥ 2` | `15(ℓ + 1)` | `15(ℓ + 2)` | `20ℓ + 32` | `4/3 − 8/(15(ℓ + 2))` |
 
 #### One double rail on each triangle
 

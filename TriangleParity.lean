@@ -1,5 +1,5 @@
 import TriangleWalkBound
-import TriangleMatching
+import RailBudget
 
 /-!
 # Rail parity on triangle expansions
@@ -65,25 +65,7 @@ theorem evenRails_hit (hR : ∀ p, p.1 ≠ (R p).1)
   simp_rw [evenRails_iff hl]
   split_ifs <;> first | decide | tauto
 
-/-- The minimum fraction of even rails is one third. Equality forces a matching. -/
-theorem evenRails_count (hR : ∀ p, p.1 ≠ (R p).1)
-    (htri : ∀ p, R (R (R p)) = p) (hl : ∀ i, LocalRailBound R f i) :
-    Fintype.card I ≤ 3 * (evenRails R f).card ∧
-    (3 * (evenRails R f).card = Fintype.card I → Matching R (evenRails R f)) := by
-  have hp : ∀ p ∈ univ, 1 ≤ Hits R (evenRails R f) p := fun p _ =>
-    evenRails_hit hR htri hl p
-  have he : ∑ _ : I × Bool, 1 = Fintype.card I * 2 := by simp
-  constructor
-  · have hs := sum_le_sum hp
-    rw [he,hits_sum] at hs
-    omega
-  · intro h p
-    have hs : ∑ _ : I × Bool, 1 = ∑ q, Hits R (evenRails R f) q := by
-      rw [he,hits_sum]
-      omega
-    exact ((sum_eq_sum_iff_of_le hp).mp hs p (mem_univ _)).symm
-
-#print axioms evenRails_count
+#print axioms evenRails_hit
 
 end
 

@@ -87,7 +87,7 @@ theorem triangle_equality (hn : 0 < n) (hsize : 3 ≤ Fintype.card (City I n))
     have ht : (3 * (d i : ℝ)) * n ≤ m * (n : ℝ) := by linarith
     apply Nat.le_of_mul_le_mul_right _ hn
     exact_mod_cast ht
-  have he := count_equal D (fun j => (evenRails_count hR htri (hl j)).1) hcol
+  have he := count_equal D (fun j => (matching_criterion (evenRails_hit hR htri (hl j))).1) hcol
   have hh (i : I) : B i = P i ∧ (P i : ℝ) = C * (n + 2) ∧
       3 * C * (n + 2) = m * (4 * n + 6) := by
     have h : (3 : ℝ) * (d i : ℝ) = m := by exact_mod_cast he.2 i
@@ -100,7 +100,7 @@ theorem triangle_equality (hn : 0 < n) (hsize : 3 ≤ Fintype.card (City I n))
     have hu' : (P i : ℝ) ≤ C * (n + 2) := (hu i).1
     have hh : (B i : ℝ) = P i := by linarith
     exact ⟨by exact_mod_cast hh, by linarith, by linarith⟩
-  exact ⟨fun j => (evenRails_count hR htri (hl j)).2 (he.1 j), he.2,
+  exact ⟨fun j => (matching_criterion (evenRails_hit hR htri (hl j))).2 (he.1 j).le, he.2,
     fun j i => (price_count F hl i).2 (hh i).1 j, (hu r.1).2 (hh r.1).2.1,
     (hh r.1).2.2⟩
 

@@ -75,7 +75,7 @@ theorem no_cycle_railPrice (hn : 0 < n) (hsize : 3 ≤ Fintype.card (City I n))
       2 ≤ railCut f z ∧ Even (railCut f z)) :
     d * (4 * n + 6) + min n 2 ≤ ∑ i, railPrice R f i := by
   have hl := localRailBound_of_walk hn hsize hR hsep hv hx f hf hsupp hcut
-  obtain ⟨hlo,he⟩ := evenRails_count hR htri hl
+  obtain ⟨hlo,he⟩ := matching_criterion (evenRails_hit hR htri hl)
   obtain ⟨hs,hc⟩ := total_railPrice hl
   rw [hd] at hlo hs hc
   have hb : d * (4 * n + 6) = 3 * d * (n + 2) + d * n := by ring

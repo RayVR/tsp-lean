@@ -15,7 +15,7 @@ noncomputable section
 
 variable {I : Type} [Fintype I] [DecidableEq I]
 
-private theorem matching_cut_parity {R : Equiv.Perm (I × Bool)}
+theorem matching_cut_parity {R : Equiv.Perm (I × Bool)}
     {D : Finset I} (hD : Matching R D)
     {f : I × Bool → Bool} (hf : ∀ p, f p = f (R p)) :
     ((univ.filter fun i => f (i, false) ≠ f (i, true)).card : ZMod 2) =

@@ -23,6 +23,15 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import TriangleCoverCuts
+import TrianglePatternMinimum
+import TriangleGapSequence
+import TriangleDistance
+import PetersenOptimal
+import TrianglePatternPorts
+import TrianglePatternSteps
+import TrianglePatternLift
+import TriangleMetricOptimum
 import TriangleLocalBound
 import TriangleWalkBound
 import TriangleParity

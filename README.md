@@ -38,6 +38,8 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   For equal lengths, a [matching cover with Hamiltonian complements](MetricBounds.md#the-sharp-factor-for-equal-rail-lengths) characterizes equality in the lower bound.
   For the [one-step Petersen expansion](MetricBounds.md#the-exact-load-on-uniform-petersen-expansions), the sharp walk factor is `17/15`.
   The minimum positive list size at that factor is 30.
+  The [metric formula](MetricBounds.md#an-exact-metric-formula-on-a-cubic-base) gives the exact tour cost as a minimum on the cubic base.
+  On [uniform Petersen expansions](PetersenOptimal.lean) it gives the sharp ratio with an optimal half-integral subtour point.
   [The partition bound](MetricBounds.md#two-partitions-with-different-repair-costs) includes one square or pentagon among the triangles.
   [Successive connections](MetricBounds.md#successive-connections-of-cap-cycles) allow an arbitrary number of cycles between triangle components.
   A [construction on a connected graph](MetricBounds.md#one-square-for-each-edge-of-a-connected-graph) gives one square and four triangles for each edge.

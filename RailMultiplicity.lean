@@ -1,4 +1,4 @@
-import RailWalkBudget
+import WalkBudgetTours
 import CycleSquare
 import FactorCuts
 
@@ -88,16 +88,22 @@ private theorem parity_counts (hL : ∀ i, 2 ≤ (L i).length)
     factor_parity R S D hp (fun p => z (portCity r L p))]
   exact twice _
 
-private theorem positive_counts (hcover : ∀ v, ∃ i, v ∈ L i)
+private theorem step_cuts (hcover : ∀ v, ∃ i, v ∈ L i)
     (hL : ∀ i, 2 ≤ (L i).length)
     (a : I → ℕ) (b : I × Bool → ℕ) (d : RailEdge L → ℕ)
+    (he : ∀ p, Even (a p.1 + b p + b (R.symm p)))
+    (hpar : ∀ e, (d e : ZMod 2) = (a e.1 : ZMod 2))
     (hstep : ∀ e, 0 < a e.1 → 0 < d e)
     (hmiss : ∀ e f : RailEdge L, e.1 = f.1 → d e = 0 → d f = 0 → e = f)
     (hconn : ∀ g : I × Bool → Bool,
       (∀ i, 0 < a i → g (i, false) = g (i, true)) →
       (∀ p, 0 < b p → g p = g (R p)) → ∀ p q, g p = g q)
     (g : V → Bool) (hg : PathSubtour.Nonconstant g) :
-    0 < railCut (counts L R r d b) g := by
+    2 ≤ railCut (counts L R r d b) g ∧ Even (railCut (counts L R r d b) g) := by
+  have hpa := parity_counts (r := r) hL a b d he hpar g
+  refine ⟨?_,hpa⟩
+  rw [Nat.even_iff] at hpa
+  suffices 0 < railCut (counts L R r d b) g by omega
   rw [cut_counts]
   by_contra! h
   obtain ⟨hr, hc⟩ := Nat.add_eq_zero_iff.mp (Nat.eq_zero_of_le_zero h)
@@ -226,16 +232,57 @@ theorem walk_budget_of_steps {x : V → V → ℝ}
   refine ⟨fun j => counts L R r (d j) (b j), ?_, ?_, counts_load hx hv d b ha hb⟩
   · intro j u v
     simp only [counts, edgeUse_comm u v]
-  intro j g hg
-  have hp := positive_counts (r := r) hcover hL (a j) (b j) (d j)
-    (hstep j) (hmiss j) (hconn j) g hg
-  have hparity := parity_counts (r := r) hL (a j) (b j) (d j) (he j) (hpar j) g
-  refine ⟨?_, hparity⟩
-  change 2 ≤ railCut (counts L R r (d j) (b j)) g
-  rw [Nat.even_iff] at hparity
-  omega
+  exact fun j => step_cuts (r := r) hcover hL (a j) (b j) (d j)
+    (he j) (hpar j) (hstep j) (hmiss j) (hconn j)
 
 #print axioms walk_budget_of_steps
+
+private theorem counts_price_aux {E : Type} [Fintype E]
+    (w : E → ℕ) (s t : E → V) (c : V → V → ℝ) (hs : ∀ u v, c u v = c v u) :
+    (1 / 2 : ℝ) * (∑ u, ∑ v, ((∑ e, w e * edgeUse u v (s e) (t e) : ℕ) : ℝ) * c u v) =
+      ∑ e, w e * c (s e) (t e) := by
+  have he (u v z y : V) : (edgeUse u v z y : ℝ) = edgeInd z y u v := by
+    simp [edgeUse, edgeInd, eq_comm, and_comm]
+  simp only [Nat.cast_sum, Nat.cast_mul, he, sum_mul]
+  simp_rw [sum_comm (s := (univ : Finset V)) (t := (univ : Finset E))]
+  rw [mul_sum]
+  refine sum_congr rfl fun e _ => ?_
+  conv_rhs => rw [← objective_edgeInd hs (s e) (t e)]
+  unfold objective
+  rw [mul_left_comm]
+  simp only [mul_sum]
+  refine sum_congr rfl fun u _ => sum_congr rfl fun v _ => ?_
+  ring
+
+/-- The port test gives a single tour for all symmetric metrics.
+The step and cap counts give an upper bound on the tour cost. -/
+theorem tour_of_steps [Nontrivial V] (r : V)
+    (hcover : ∀ v, ∃ i, v ∈ L i) (hL : ∀ i, 2 ≤ (L i).length)
+    (a : I → ℕ) (b : I × Bool → ℕ) (d : RailEdge L → ℕ)
+    (he : ∀ p, Even (a p.1 + b p + b (R.symm p)))
+    (hpar : ∀ e, (d e : ZMod 2) = (a e.1 : ZMod 2))
+    (hstep : ∀ e, 0 < a e.1 → 0 < d e)
+    (hmiss : ∀ e f : RailEdge L, e.1 = f.1 → d e = 0 → d f = 0 → e = f)
+    (hconn : ∀ g : I × Bool → Bool,
+      (∀ i, 0 < a i → g (i, false) = g (i, true)) →
+      (∀ p, 0 < b p → g p = g (R p)) → ∀ p q, g p = g q) :
+    ∃ l, TSPRealTours.IsTour r l ∧ ∀ c : V → V → ℝ, (∀ u v, c u v = c v u) →
+      (∀ u, c u u = 0) → (∀ u v z, c u z ≤ c u v + c v z) →
+      TSPRealTours.pathCost c r l r ≤
+        (∑ e, (d e : ℝ) * c (railEnds L e).1 (railEnds L e).2) +
+        ∑ p, (b p : ℝ) * c (portCity r L p) (portCity r L (R p)) := by
+  have hc := step_cuts (r := r) hcover hL a b d he hpar hstep hmiss hconn
+  obtain ⟨l,hl,hcst⟩ := table_tour r (counts L R r d b)
+    (fun u v => by simp only [counts,edgeUse_comm u v]) hc
+  refine ⟨l,hl,?_⟩
+  intro c hs hz ht
+  apply le_trans (hcst c hs hz ht)
+  simp only [counts,Nat.cast_add,add_mul,sum_add_distrib,mul_add]
+  exact le_of_eq (congrArg₂ (· + ·)
+    (counts_price_aux d (fun e => (railEnds L e).1) (fun e => (railEnds L e).2) c hs)
+    (counts_price_aux b (portCity r L) (fun p => portCity r L (R p)) c hs))
+
+#print axioms tour_of_steps
 
 end
 end RailBridge.Subdivision
