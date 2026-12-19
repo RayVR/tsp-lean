@@ -13,7 +13,7 @@ open Finset
 private def ringCount (p q : Option Slot) (r : Slot → Bool) (e : Corner) : ℕ :=
   if e.2 then unitCount p q r e.1 else baseCount p q r e.1
 
-private def nextCorner (c : Corner) : Corner :=
+def nextCorner (c : Corner) : Corner :=
   if c.2 then (c.1 + 1, false) else (c.1, true)
 
 private lemma ring_at_most_one_zero (p q : Option Slot) (r : Slot → Bool)
@@ -40,25 +40,20 @@ private lemma ring_at_most_one_zero (p q : Option Slot) (r : Slot → Bool)
         try split_ifs at h₁ h₂
         all_goals simp_all
 
-/-- All corners of a hexagon have equal values if positive ring edges keep equal values. -/
-theorem base_connected (p q : Option Slot) (r : Slot → Bool) (g : Corner → Bool)
-    (hm : ∀ i : Slot, 0 < unitCount p q r i → g (i,true) = g (i+1,false))
-    (hh : ∀ i : Slot, 0 < baseCount p q r i → g (i,false) = g (i,true)) :
+/-- A missing side of a six-cycle does not disconnect its corners. -/
+theorem ring_constant (d : Corner → ℕ)
+    (hz : ∀ {i j}, d i = 0 → d j = 0 → i = j)
+    (g : Corner → Bool) (hstep : ∀ c : Corner, 0 < d c → g c = g (nextCorner c)) :
     ∀ a b, g a = g b := by
-  have hstep : ∀ c : Corner, 0 < ringCount p q r c → g c = g (nextCorner c) := by
-    rintro ⟨i, b⟩ hc
-    cases b
-    · simpa [ringCount, nextCorner] using hh i hc
-    · simpa [ringCount, nextCorner] using hm i hc
   have hnext : ∀ c : Corner, g c = g (nextCorner c) := by
     intro c
-    by_cases hpos : 0 < ringCount p q r c
+    by_cases hpos : 0 < d c
     · exact hstep c hpos
-    · have hc0 : ringCount p q r c = 0 := Nat.eq_zero_of_not_pos hpos
+    · have hc0 : d c = 0 := Nat.eq_zero_of_not_pos hpos
       have hother : ∀ e : Corner, e ≠ c → g e = g (nextCorner e) := by
         intro e he
         apply hstep e
-        exact Nat.pos_of_ne_zero fun he0 => he (ring_at_most_one_zero p q r he0 hc0)
+        exact Nat.pos_of_ne_zero fun he0 => he (hz he0 hc0)
       rcases c with ⟨i, b⟩
       have h1 : i + 1 ≠ i := by fin_cases i <;> decide
       have h2 : i + 2 ≠ i := by fin_cases i <;> decide
@@ -96,6 +91,18 @@ theorem base_connected (p q : Option Slot) (r : Slot → Bool) (g : Corner → B
     · exact (h01.trans (h12.trans (h23.trans (h34.trans h45)))).symm
   intro a b
   rw [hall a, hall b]
+
+/-- All corners of a hexagon have equal values if positive ring edges keep equal values. -/
+theorem base_connected (p q : Option Slot) (r : Slot → Bool) (g : Corner → Bool)
+    (hm : ∀ i : Slot, 0 < unitCount p q r i → g (i,true) = g (i+1,false))
+    (hh : ∀ i : Slot, 0 < baseCount p q r i → g (i,false) = g (i,true)) :
+    ∀ a b, g a = g b := by
+  have hstep : ∀ c : Corner, 0 < ringCount p q r c → g c = g (nextCorner c) := by
+    rintro ⟨i, b⟩ hc
+    cases b
+    · simpa [ringCount, nextCorner] using hh i hc
+    · simpa [ringCount, nextCorner] using hm i hc
+  exact ring_constant _ (ring_at_most_one_zero p q r) g hstep
 
 theorem pair_spec (d : Slot → ℕ) (hd : ∀ i, d i ≤ 2) (he : Even (∑ i, d i)) :
     (pair d = none → ∀ i, d i ≠ 1) ∧

@@ -60,19 +60,20 @@ theorem Wiring.light_sum_ends [Fintype V] [Fintype E] (m : E → ℕ) (r : E →
   simp only [Fintype.sum_bool, hs, mul_add]
   ring
 
-theorem expanded_parity [Fintype V] [Fintype E] (m : E → ℕ) (q : V → Option Slot)
-    (r : E → Bool)
-    (hb : ∀ v i b, Even (unitCount (pair (m ∘ w.edge v)) (q v) (w.view v r)
-      (if b then i else i-1) + baseCount (pair (m ∘ w.edge v)) (q v) (w.view v r) i +
-      (if m (w.edge v i) = 1 ∧ b = w.view v r i then 1 else 0)))
+/-- Local even degrees imply the parity equation for all vertex weights. -/
+theorem Wiring.count_parity [Fintype V] [Fintype E] (N : Label V E → ℕ)
+    (m : E → ℕ) (r : E → Bool)
+    (hl : ∀ e b, N (.inr (.inr (e,b))) = lightCount (m e) (r e) b)
+    (hb : ∀ v i (b : Bool), (N (.inl (v,if b then i else i-1)) : ZMod 2) +
+      N (.inr (.inl (v,i))) + (lightCount (m (w.edge v i)) (w.view v r i) b : ZMod 2) = 0)
     (f : City V → ZMod 2) :
-    ∑ a, (w.count m q r a : ZMod 2) * (f (w.link a).1 + f (w.link a).2) = 0 := by
-  simp only [Fintype.sum_sum_type,Fintype.sum_prod_type, Wiring.count,Wiring.link]
+    ∑ a, (N a : ZMod 2) * (f (w.link a).1 + f (w.link a).2) = 0 := by
+  simp only [Fintype.sum_sum_type,Fintype.sum_prod_type,hl,Wiring.link]
   rw [w.light_sum_ends m r f, ← sum_add_distrib, ← sum_add_distrib]
   apply sum_eq_zero
   intro v _
-  let u := unitCount (pair (m ∘ w.edge v)) (q v) (w.view v r)
-  let h := heavyCount (m ∘ w.edge v) (q v) (w.view v r)
+  let u (i : Slot) := N (.inl (v,i))
+  let h (i : Slot) := N (.inr (.inl (v,i)))
   let l (i : Slot) := lightCount (m (w.edge v i)) (w.view v r i)
   have shift : (∑ i, (u i : ZMod 2) * f (v,i+1,false)) =
       ∑ i, (u (i-1) : ZMod 2) * f (v,i,false) := by
@@ -87,11 +88,21 @@ theorem expanded_parity [Fintype V] [Fintype E] (m : E → ℕ) (q : V → Optio
   apply sum_eq_zero
   intro i _
   have he (b : Bool) : (u (if b then i else i-1) : ZMod 2) + h i + l i b = 0 :=
-    incidence_even _ _ _ _ _ (hb v i b)
+    hb v i b
   have ht := he true
   have hf := he false
   simp only [Bool.false_eq_true, ↓reduceIte] at ht hf
   rw [Fintype.sum_bool]
   linear_combination f (v,i,true) * ht + f (v,i,false) * hf
+
+theorem expanded_parity [Fintype V] [Fintype E] (m : E → ℕ) (q : V → Option Slot)
+    (r : E → Bool)
+    (hb : ∀ v i b, Even (unitCount (pair (m ∘ w.edge v)) (q v) (w.view v r)
+      (if b then i else i-1) + baseCount (pair (m ∘ w.edge v)) (q v) (w.view v r) i +
+      (if m (w.edge v i) = 1 ∧ b = w.view v r i then 1 else 0)))
+    (f : City V → ZMod 2) :
+    ∑ a, (w.count m q r a : ZMod 2) * (f (w.link a).1 + f (w.link a).2) = 0 := by
+  exact w.count_parity (w.count m q r) m r (fun _ _ => rfl)
+    (fun v i b => incidence_even _ _ _ _ _ (hb v i b)) f
 
 end Hexagon

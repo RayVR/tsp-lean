@@ -110,30 +110,32 @@ variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E]
 
 /-- A 3-edge-connected wiring gives a subtour feasible point for each light
 weight from `1 / 3` to `1 / 2`. -/
+theorem Wiring.variable_feasible (w : Wiring V E)
+    (hc : ∀ f : V → Bool, PathSubtour.Nonconstant f → 3 ≤ boundary w.ends f)
+    (a : E → ℝ) (ha : ∀ e, 1/3 ≤ a e) (hu : ∀ e, a e ≤ 1/2) :
+    SubtourFeasible (squareTable w.square step heavy w.light a) := by
+  have hsurj : Function.Surjective (Prod.fst : City V → V) :=
+    fun u => ⟨(u, 0, false), rfl⟩
+  rw [square_subtour_iff hsurj step_matching heavy_matching (light_matching w)
+    step_internal heavy_internal (light_external w) fiber_connected
+    (heavy_comm_light w) w.heavy_tip w.light_tip a
+    (fun e => by linarith [ha e]) hu]
+  intro g hne
+  have hcut : (3 : ℝ) ≤ (boundary w.ends g : ℝ) := by exact_mod_cast hc g hne
+  apply le_trans (b := (boundary w.ends g : ℝ) * (2/3)) (by linarith)
+  rw [boundary, Nat.cast_sum, sum_mul]
+  refine sum_le_sum fun e _ => ?_
+  change (jump (g (w.ends e).1) (g (w.ends e).2) : ℝ) * (2/3) ≤
+    if g (w.ends e).1 ≠ g (w.ends e).2 then 2 * a e else 0
+  by_cases h : g (w.ends e).1 = g (w.ends e).2
+  · simp [jump,h]
+  simp [jump,h]
+  linarith [ha e]
+
 theorem Wiring.feasible (w : Wiring V E)
     (hc : ∀ f : V → Bool, PathSubtour.Nonconstant f → 3 ≤ boundary w.ends f)
     (a : ℝ) (ha : 1/3 ≤ a) (hu : a ≤ 1/2) : SubtourFeasible (w.point a) := by
-  have hsurj : Function.Surjective (Prod.fst : City V → V) :=
-    fun u => ⟨(u, 0, false), rfl⟩
-  change SubtourFeasible (squareTable w.square step heavy w.light (fun _ : E => a))
-  rw [square_subtour_iff hsurj step_matching heavy_matching (light_matching w)
-    step_internal heavy_internal (light_external w) fiber_connected
-    (heavy_comm_light w) w.heavy_tip w.light_tip (fun _ => a)
-    (fun _ => by linarith) (fun _ => hu)]
-  intro g hne
-  have hcut : 3 ≤ boundary w.ends g := hc g hne
-  have hcutR : (3 : ℝ) ≤ (boundary w.ends g : ℝ) := by exact_mod_cast hcut
-  have hsum :
-      (∑ e : E, if g (squareEnds w.square Prod.fst e).1 ≠
-          g (squareEnds w.square Prod.fst e).2 then 2 * a else 0) =
-        (boundary w.ends g : ℝ) * (2 * a) := by
-    rw [boundary, Nat.cast_sum, sum_mul]
-    refine sum_congr rfl fun e _ => ?_
-    change (if g (w.ends e).1 ≠ g (w.ends e).2 then 2 * a else 0) =
-      (jump (g (w.ends e).1) (g (w.ends e).2) : ℝ) * (2 * a)
-    by_cases h : g (w.ends e).1 = g (w.ends e).2 <;> simp [jump, h]
-  rw [hsum]
-  nlinarith
+  exact w.variable_feasible hc (fun _ => a) (fun _ => ha) (fun _ => hu)
 
 /-- At light weight `1 / 2`, the wiring squares contain all fractional edges. -/
 theorem Wiring.half [DecidableEq E] (w : Wiring V E)

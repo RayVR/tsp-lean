@@ -49,7 +49,7 @@ theorem repaired {V E : Type} [Fintype E] [DecidableEq E] (w : Wiring V E)
     (P T : Finset E) (hp : ∀ v, ∃! i, w.edge v i ∈ P)
     (ht : RailBridge.Connected w.ends (Pᶜ ∪ T))
     (c : E → ℝ) (hc : ∀ e, 0 ≤ c e) :
-    ∃ m : E → ℕ, Walk w m ∧ (∀ v, pair (m ∘ w.edge v) ≠ none) ∧
+    ∃ m : E → ℕ, Walk w m ∧ (∀ e, m e = 1 ↔ e ∉ P) ∧
       (∑ e, (m e : ℝ) * c e) ≤ (∑ e, c e) - (∑ e ∈ P, c e) + 2 * ∑ e ∈ T, c e := by
   let n : E → ℕ := fun e => (if e ∈ P then 0 else 1) + (if e ∈ T then 2 else 0)
   have hconn : ∀ g : V → Bool, (∀ e, 0 < n e → g (w.ends e).1 = g (w.ends e).2) →
@@ -107,20 +107,12 @@ theorem repaired {V E : Type} [Fintype E] [DecidableEq E] (w : Wiring V E)
     linarith
   obtain ⟨m, hm, hle, hpar⟩ := reduce_walk w n hconn heven
   refine ⟨m, hm, ?_, ?_⟩
-  · intro v hnone
-    obtain ⟨i₀, _, huniq⟩ := hp v
-    have hne : i₀ + 1 ≠ i₀ := by fin_cases i₀ <;> decide
-    have hnotP : w.edge v (i₀ + 1) ∉ P := fun hmem => hne (huniq (i₀ + 1) hmem)
-    have hmod : m (w.edge v (i₀ + 1)) % 2 = n (w.edge v (i₀ + 1)) % 2 := by
-      simpa only [ZMod.val_natCast] using congrArg ZMod.val (hpar (w.edge v (i₀ + 1)))
-    have hnodd : n (w.edge v (i₀ + 1)) % 2 = 1 := by
-      simp only [n, hnotP, ↓reduceIte]
-      split_ifs <;> omega
-    have hbound : m (w.edge v (i₀ + 1)) ≤ 2 := hm.bound (w.edge v (i₀ + 1))
-    have hm1 : m (w.edge v (i₀ + 1)) = 1 := by omega
-    have hne1 : (m ∘ w.edge v) (i₀ + 1) ≠ 1 :=
-      (pair_spec (m ∘ w.edge v) (fun i => hm.bound (w.edge v i)) (hm.even v)).1 hnone (i₀ + 1)
-    exact hne1 hm1
+  · intro e
+    have hmod : m e % 2 = n e % 2 := by
+      simpa only [ZMod.val_natCast] using congrArg ZMod.val (hpar e)
+    have hbound := hm.bound e
+    by_cases he : e ∈ P <;> by_cases ht' : e ∈ T <;>
+      simp [n, he, ht'] at hmod ⊢ <;> omega
   · calc
       (∑ e, (m e : ℝ) * c e) ≤ ∑ e, (n e : ℝ) * c e := by
         refine sum_le_sum fun e _ => ?_

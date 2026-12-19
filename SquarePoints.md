@@ -80,9 +80,10 @@ Their total over the list is at most `4k`.
 Thus [the number of members with different parities](ChordParity.lean) is `2k` or more.
 
 Use `c` for the count of the third row, `d` for the fourth and `p₁₁` for the second.
-Assume `c ≤ d` by symmetry.
+By symmetry, let `c ≤ d`.
 If `c ≥ k`, the table meets all three budgets.
 If `c < k`, change `(0,1,1)` to `(1,0,2)` in `k − c` members of the last row.
+
 The new counts of the two single-side choices are `k` and `d + c − k ≥ k`.
 Hence each inner side occurs at most `2k` times.
 Since `p₁₁ + d ≤ 2k ≤ c + d`, the chord has two copies in at most `p₁₁ + k − c ≤ k` members.
@@ -129,7 +130,7 @@ The table is feasible if and only if each nontrivial quotient cut has weight two
 A cut of whole circles gives this weight directly.
 
 For a cut that [splits two or more circles](SplitFiber.lean), each split circle contributes one or more from its internal edges.
-Now consider a cut that splits only one circle.
+A cut can also split only one circle.
 Each heavy side that crosses has a light side of the same square across the cut.
 The opposite heavy side lies in a different circle and has its ends on the same side of the cut.
 Thus each heavy crossing costs one with its light side.
@@ -173,7 +174,7 @@ This argument uses the order of links in [top-down tree augmentation](https://ar
 The [deletion proof](BridgeColors.lean) applies directly to the cuts of the connected set `T`.
 Delete the positive-price edges of the most expensive color.
 No cut has fewer than two edges after deletion.
-The saving is at least `(P − 2P/3)/3 = P/9`.
+This gives a saving of `P/9` or more.
 This covers `Σᵢ (1 − pᵢ) wᵢ`, even for signed prices.
 
 ### Return to the squares
@@ -219,11 +220,12 @@ This argument does not establish the cover for all cubic graphs.
 
 ### An interval that needs no cover hypothesis
 
-**[Four-thirds theorem](HexagonBound.lean).** For each graph `D` in this construction, the tour bound holds for `3/8 ≤ a ≤ 1/2`.
+**[Four-thirds theorem](HexagonVariable.lean).** For each graph `D` in this construction, the tour bound holds for independent light weights in `[3/8,1/2]`.
+The [common weight proof](HexagonBound.lean) and the [independent weight proof](#independent-weights-on-six-cycle-expansions) use different local choices.
 The hypothesis on `D` is 3-edge-connectivity. There is no restriction on the orientations of the squares.
 A test on smaller cuts improves the lower endpoint.
 
-| Parameter k | Sufficient cut condition | Mean load on D | Common light weights |
+| Parameter k | Sufficient cut condition | Mean load on D | Light weights per square |
 | --- | --- | --- | --- |
 | 4 | No additional condition | 1 | `[3/8, 1/2]` |
 | 5 | No cut of size four lies in a perfect matching | 14/15 | `[7/20, 1/2]` |
@@ -232,18 +234,19 @@ A test on smaller cuts improves the lower endpoint.
 The [charge condition](CubicCharges.lean) also permits some cuts that the table excludes.
 For each perfect matching `P`, assign nonnegative integer charges to the vertices with total at most `k`.
 Each matching can use different charges.
-Consider a shore with four or more cut edges, all in `P`.
+Select a shore with four or more cut edges, all in `P`.
 The cut size plus the charges on the shore must be `k` or more. The table uses zero charges.
 
-**Construction.** Take a [list of perfect matchings](CubicSlots.lean) that uses each edge in one third of its members.
+**Common weight construction.** Use a [list of perfect matchings](CubicSlots.lean) that uses each edge in one third of its members.
 Each matching uses one or more edges of a three-edge cut, by parity.
-The mean is one. Thus [each matching uses exactly one](CubicTight.lean).
-Thus each nontrivial cut between complementary cycles has size four or more.
+The mean is one. Thus [each matching uses one](CubicTight.lean).
+Each nontrivial cut between complementary cycles has size four or more.
 
 Give the edges of `D` nonnegative prices of total `S`.
 Select a [matching](CubicThird.lean) in the list with price `p ≥ S/3`.
 For a partition into `r` blocks of full complementary cycles, let `e` count the edges between blocks.
-If `r ≥ 2`, sum the cut tests on the blocks. Each such edge contributes two. Each vertex charge occurs once.
+
+If `r ≥ 2`, sum the cut tests on the blocks. Each such edge contributes two. The sum includes each vertex charge one time.
 Thus `k(r−1) ≤ 2e`.
 
 The [partition bound](CubicPartition.lean) gives a connection of the cycles with cost at most `2p/k`.
@@ -271,6 +274,64 @@ Comparison with the half-weight endpoint gives the rest of each interval.
 
 The result for `k = 4` does not give the uniform load `8/9` on all cubic graphs.
 The [odd-prism obstruction](PrismObstruction.lean) limits the use of a spanning two-factor with doubled repairs.
+
+### Independent weights on six-cycle expansions
+
+The [independent weight theorem](HexagonVariable.lean) gives each square its own light weight `aₑ`.
+The two light edges have weight `aₑ`. The two heavy edges have weight `1−aₑ`.
+The table gives the permitted interval for each square.
+For example, weights `3/8` and `1/2` can occur together on any of these cubic expansions.
+The [feasibility proof](HexagonFeasible.lean) uses only `1/3 ≤ aₑ ≤ 1/2` and 3-edge-connectivity.
+
+The proof with two common weights gives only the diagonal of this box.
+For independent weights, let `H` and `L` be the total costs of the two heavy sides and the two light sides of one square.
+The [objective](HexagonPrices.lean) contains `(1−aₑ)H + aₑL` for this square.
+The table gives bounds on the mean cost of one square for a fixed perfect matching.
+
+| Status of the quotient edge | Mean cost bound |
+| --- | --- |
+| [Outside the matching](HexagonSinglePrice.lean) | `Q = 3H/4 + L/2` |
+| [In the doubled connection](HexagonMatchedPrice.lean) | `L` |
+| In the matching, outside the connection | `H + min(L−H,0)/2` |
+
+Use `max(L−H,0)` as the connection price.
+The connection bound gives a total estimate for the matched edges by summation of
+
+```text
+R = H + min(L−H,0)/2 + (2/k) max(L−H,0).
+```
+
+Each edge belongs to one third of the matchings.
+The [price comparison](HexagonChoose.lean) uses the inequality
+
+```text
+(2Q + R)/3 ≤ (4/3)((1−aₑ)H + aₑL).
+```
+
+When `L ≥ H`, this uses the lower bound `aₑ ≥ (k+2)/(4k)`.
+When `L < H`, it uses the upper bound `aₑ ≤ 1/2`.
+
+At each vertex only the unit edge between the two single slots can have a second copy.
+Each unit edge has this role in one third of the matchings.
+The proof selects a matching with total estimate at most the mean, then [selects one walk](HexagonAverage.lean).
+
+**Why the replacements preserve connectivity.**
+Select one active endpoint on each matching edge.
+[Parity equations](CubicSolveBits.lean) and [cycle choices](CubicFairCycles.lean) make each vertex [active half the time](HexagonActive.lean).
+At the inactive vertices, the light choices in the two single slots have equal local bits.
+A common bit can invert all choices. A second bit selects a local pattern.
+
+If the light pair costs less, the [local rule](HexagonAxis.lean) can replace a heavy pair outside the connection.
+This occurs in two of the four bit states.
+In those states, the positive ring edges at the active end [connect all six cities](HexagonAxisLocal.lean).
+The two light edges then connect the two cities of the opposite slot by a path.
+Thus each missing heavy edge has connected ends.
+
+The [connectivity proof](HexagonAxisWalk.lean) can use the heavy edges again in the color test.
+The other doubled edges are bridges. The parity test below applies to them.
+
+This proof requires three slots at each vertex.
+It does not give the endpoint `1/3` on all cubic graphs.
 
 ### Local choices and bridges
 
@@ -314,11 +375,12 @@ At one vertex, let `z` count walks with two singles.
 Let `bᵢ` count walks without singles that double slot `i`.
 For each slot, the sum of its mean heavy loads in the `9k` walks is at most `9k − z/4 − bᵢ`.
 The limit is `8k`.
+
 For distinct slots `i,j`, the third slot is doubled in at most `4k` walks.
 Each walk without singles doubles some slot. Thus `bᵢ + bⱼ ≥ 5k − z`.
 
 If `4bᵢ + z < 4k`, then `z < 4k` and `4bⱼ + z ≥ 8k` for each other slot.
-[Select](HexagonCorrection.lean) exactly `k` walks without singles and with zero multiplicity at slot `i`.
+[Select](HexagonCorrection.lean) `k` walks without singles and with zero multiplicity at slot `i`.
 There are `9k − z − bᵢ ≥ k` such walks.
 
 In their bases, omit that heavy edge and double the other five edges.

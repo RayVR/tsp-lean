@@ -566,5 +566,8 @@ roots = [
   "ChordCover", "ChordTable", "ChordMidpoint", "ChordParity",
   "ChordSchedule", "ChordWalk", "ChordFeasible", "ChordInsert",
   "ChordRelabel", "ChordSubdivision", "ChordFourThirds",
+  "CubicSolveBits", "CubicFairCycles", "HexagonActive", "HexagonAxis",
+  "HexagonAxisLocal", "HexagonAxisWalk", "HexagonPrices", "HexagonSinglePrice",
+  "HexagonMatchedPrice", "HexagonAverage", "HexagonChoose", "HexagonVariable",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
