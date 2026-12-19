@@ -117,7 +117,7 @@ private theorem directCap_eq_compl (hR : ∀ p, p.1 ≠ (R p).1)
   · subst p
     simp [strictCap, matchingCap, Same, htri, hq, hq1, hq2, hrq, hqr]
 
-private theorem scheduledCap_eq (hR : ∀ p, p.1 ≠ (R p).1)
+theorem scheduledCap_eq (hR : ∀ p, p.1 ≠ (R p).1)
     (htri : ∀ p, R (R (R p)) = p) (hD : Matching R D)
     (w : Option (StrictEvent L)) (hv : ∀ z, w = some z → z.edge ∈ D) (p : I × Bool) :
     strictCap R D w p =

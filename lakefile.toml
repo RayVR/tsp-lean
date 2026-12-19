@@ -444,5 +444,10 @@ roots = [
   "StrictScheduledEvent", "StrictEventLoads", "StrictEventProperties", "MultiEvent",
   "TriangleSchedules", "StrictPacking", "TriangleLists", "StrictTriangles",
   "TriangleCuts",
+  "TriangleLocalBound", "TriangleWalkBound", "TriangleParity", "TriangleRailCost",
+  "TriangleIncidence", "TriangleFullConnector", "TriangleHamiltonian", "TriangleSharp",
+  "TriangleBalancedSchedule", "TriangleExactCount", "TriangleRetain", "TriangleLowerLoad",
+  "PetersenRestored", "PetersenMatchingSplit", "PetersenSeventeen", "PetersenMetricPacking",
+  "TrianglePatterns", "TriangleProjection",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

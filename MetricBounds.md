@@ -1538,6 +1538,99 @@ Start with the strict list. Add as many unmodified lists of length `3k` as possi
 Fill the remaining positions with the connected even multigraph `2x`.
 At most `3k − 1` positions remain. Their excess above four thirds is at most `2k − 2/3`.
 
+#### The sharp factor for equal rail lengths
+
+Let each rail have `ℓ ≥ 1` unit edges.
+Let `x` be the half-integral subtour point of this expansion.
+Define `ρ(x)` as the minimum factor that bounds the cheapest tour by `ρ(x)(c·x)` for each symmetric metric.
+
+The [sharp factor theorem](TriangleSharp.lean) gives
+
+```text
+ρ(x) ≥ (4ℓ + 6)/(3ℓ + 6) = 4/3 − 2/(3(ℓ + 2)).
+```
+
+Equality is equivalent to a [cover](TriangleHamiltonian.lean) of the cubic base.
+There are `3k` perfect matchings, with repetitions, for some positive integer `k`.
+Each edge belongs to `k` matchings. The complement of each matching is connected.
+
+Thus each complement is a Hamiltonian cycle. This includes a cycle of two parallel edges.
+A uniform choice from the complementary cycles uses each edge with probability `2/3`.
+The condition depends only on the cubic graph.
+Equality at one positive length implies equality at each positive length.
+
+The theorem supplies a metric with `c·x = 1` and a list of tours that all cost `ρ(x)` on this metric.
+For each symmetric metric, the same list has mean cost at most `ρ(x)(c·x)`.
+The comparison uses this `x`. Subtour optimality of `x` on the first metric is a different question.
+
+**The price of a walk.** Charge one for each rail step and two for each cap edge, with multiplicity.
+At each end of a rail, count the two incident cap edges with multiplicity.
+Add these two end counts to the `ℓ` step counts.
+Each cap edge contributes at its two ends.
+
+Each nonconstant cut has positive even weight.
+The [cuts along the path](TriangleWalkBound.lean) give all `ℓ + 2` counts the same parity.
+At most one count can vanish. Two zeros would isolate the intervening segment.
+The lower bounds are `ℓ + 2` for an odd rail and `2(ℓ + 1)` for an even rail.
+An even rail with all counts positive costs [two more](TriangleRailCost.lean).
+
+A triangle has one or three even rails, by [parity](TriangleParity.lean).
+For a base with `3d` edges, the number of even rails is `≥ d`.
+The lower bound on price is `d(4ℓ + 6)`, against `3d(ℓ + 2)` for `x`.
+
+At equality, the even rails give a perfect matching.
+All triangles then have odd rails.
+A [disconnected complement](TriangleFullConnector.lean) forces all counts to be positive on one even rail.
+
+**The exact count.** Consider `m` connected spanning even walks with total edge loads at most `m(4ℓ + 6)x/(3ℓ + 6)`.
+For each rail, the load permits at most `m/3` even occurrences.
+[Count the incidences](TriangleIncidence.lean) by walks and by rails.
+The two bounds must be equalities.
+
+Thus `m = 3k`, and each rail is even `k` times.
+Each cap edge has total load `2k − k/(ℓ + 2)`, an integer.
+Consequently `ℓ + 2` divides `k`.
+
+For sufficiency, use a cover at this `k` with `k` divisible by `ℓ + 2`.
+For each rail, [apply each change](TriangleBalancedSchedule.lean) to `k/(ℓ + 2)` of its matched occurrences.
+The complementary cycle remains connected for each choice.
+The [count equivalence](TriangleExactCount.lean) follows.
+The divisibility condition concerns walks on the support. The metric shortcuts can change the edge counts.
+
+**Without a Hamiltonian cycle.** The lower bound on each walk increases by `min(ℓ, 2)`.
+One more even rail adds `ℓ` to the lower bound. A full connector adds two.
+
+For `ℓ ≥ 2`, this bound is sharp if the base has a uniform matching cover with one more property.
+In each matching, each single matching edge must connect the complement.
+[Retain one edge](TriangleRetain.lean) in turn and change the other matched rails.
+
+The [projection](TriangleProjection.lean) retains more information when the even rails do not give a matching.
+Let `D` be the even rails. Let `F` be the even rails with all counts positive.
+A triangle is active if the walk uses a cap edge there.
+
+The [pattern](TrianglePatterns.lean) has no two adjacent inactive triangles.
+The odd rails and the rails in `F` connect the active triangles.
+The lower bound is `3d(ℓ + 2) + ℓ|D| + 2|F|`.
+
+#### The exact load on uniform Petersen expansions
+
+For the Petersen base, `d = 5`. Each edge occurs in two of the [six perfect matchings](PetersenRestored.lean).
+Each complement has [two cycles](PetersenMatchingSplit.lean). Each matching edge joins them.
+The [minimum mean load factor](PetersenMetricPacking.lean) for connected spanning even walks is
+
+```text
+(20ℓ + 30 + min(ℓ, 2)) / (15(ℓ + 2)).
+```
+
+For `ℓ ≥ 2`, the construction uses `30(ℓ + 2)` walks.
+For `ℓ = 1`, the factor is `17/15`.
+The [thirty walks](PetersenSeventeen.lean) each use 17 rail edges and 17 cap edges with multiplicity.
+Each rail has total load 34. Each cap edge has total load 17.
+
+By [saturation](TriangleLowerLoad.lean), each list at this factor gives each cap edge load `17m/30`.
+Thus a list of positive size `m` is possible if and only if `30` divides `m`.
+This concerns the sharp factor. The [four-thirds count](PetersenWalks.lean) has a different threshold.
+
 #### One double rail on each triangle
 
 Let `T` be the set of edges on the triangle caps.
