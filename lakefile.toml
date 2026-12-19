@@ -522,5 +522,9 @@ roots = [
   "MetricSplit", "TightPrice", "TightPooled", "TightDualPrices",
   "LaminarPrices", "LaminarRepair", "PrefixAssignment", "PrefixParity",
   "PrefixHull",
+  "RetargetPath", "RepairRing", "RingStates", "CycleStateLaw",
+  "LegCuts", "LegAssignment", "LegEnds", "EdgeExtension",
+  "LegStates", "LegTotals", "LegCost", "LegRing",
+  "LegBound", "LegBudget",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

@@ -890,6 +890,50 @@ A doubly stochastic matrix gives a distribution of permutations between the two 
 Each matched source precedes its destination. The two paths from the first to the last city cover all cities.
 The [cost proof](PrefixParity.lean) applies to all signed symmetric costs. Cost separation gives the hull result.
 
+### Four thirds on three tight chains
+
+Partition the cities into three nonempty ordered blocks.
+Each nonempty suffix of each block, including the full block, must have cut weight two.
+The [three-chain theorem](LegBound.lean) permits real subtour weights and arbitrary support.
+Let `I` be the fractional cost inside the blocks and `C` the fractional cost between blocks.
+For each symmetric metric and each root, a tour has cost at most
+
+```
+(4/3) I + C = (4/3)(I + C) − C/3.
+```
+
+The inequality against four thirds is strict if distinct cities have positive distance.
+For [a ring of n blocks](LegRing.lean) with `n ≥ 3`, require each positive edge between blocks to join neighbors on the ring.
+The [bound](LegCost.lean) then takes the form `(1 + 1/n) I + C`.
+For three blocks every pair is adjacent.
+
+#### How the construction connects the blocks
+
+Each block sends [one unit of weight](LegTotals.lean) to each neighbor.
+The [suffix equations](LegCuts.lean) give one unit from each city except the last to higher cities in its block.
+The [assignment matrix](LegAssignment.lean) uses two more rows for the two neighbors and two columns for the last city.
+Each permutation of positive weight gives [connected paths](LegEnds.lean) to the last city.
+The [local distribution](LegStates.lean) also selects an edge to the next block.
+It preserves the two endpoint distributions and the fractional costs.
+
+Choose a block with minimum expected internal cost.
+Open the ring at this block and charge its internal cost twice.
+A [flow on endpoint labels](RingStates.lean) selects compatible states along the open ring within this budget.
+The [cycle proof](CycleStateLaw.lean) permits one mismatch at the selected block.
+A [path inside this block](RetargetPath.lean) connects the two ends of the mismatch.
+An extra copy of its edges gives a [connected even graph](RepairRing.lean).
+A metric shortcut gives a tour.
+
+There is also [one finite distribution](LegBudget.lean) of connected even spanning multigraphs for all metrics.
+Before shortcuts, the expected use of each internal edge is at most `(1 + 1/n) x(e)`.
+The bound for every edge between blocks is `x(e)`.
+These bounds sum the two orientations. A shortcut can introduce an edge outside the support.
+
+[Jin, Klein and Williamson](https://arxiv.org/abs/2211.04639) prove four thirds for half-integral cycle-cut instances.
+The result here assumes tight suffixes and a ring of blocks.
+Four blocks can have positive weights between all six pairs, even when the union of two blocks is tight.
+The ring argument does not cover that case.
+
 ### Integral repairs on a fixed list of states
 
 Give each copy of an even subset its own position in a list `S₁,…,Sₙ`.

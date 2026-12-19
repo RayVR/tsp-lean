@@ -20,7 +20,7 @@ noncomputable def transition {n : ℕ} [NeZero n]
 
 variable {n : ℕ} [NeZero n]
 
-private lemma fin_sum_three_neighbors (hn : 3 ≤ n) (i : Fin n) (g : Fin n → ℝ)
+lemma fin_sum_three_neighbors (hn : 3 ≤ n) (i : Fin n) (g : Fin n → ℝ)
     (hg : ∀ j, i ≠ j → i + 1 ≠ j → j + 1 ≠ i → g j = 0) :
     ∑ j : Fin n, g j = g i + g (i + 1) + g (i - 1) := by
   let S : Finset (Fin n) := {i, i + 1, i - 1}

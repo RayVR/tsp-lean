@@ -58,8 +58,10 @@ private theorem vectorCost_add_le (w : E → ℝ) (hw : ∀ e, 0 ≤ w e)
   rw [← add_mul]
   exact mul_le_mul_of_nonneg_right (by exact_mod_cast ZMod.val_add_le (P e) (Q e)) (hw e)
 
-private theorem boundary_exists (g : E → V × V) (h : Connected g univ) (u v : V) :
-    ∃ P, HasBoundary g P u v := by
+theorem boundary_exists (g : E → V × V) (u v : V)
+    (h : ∀ f : V → Bool, (∀ e, f (g e).1 = f (g e).2) → f u = f v) :
+    ∃ P : E → ZMod 2, ∀ f : V → ZMod 2,
+      (∑ e, P e * (f (g e).1 + f (g e).2)) = f u + f v := by
   classical
   let reachable : V → Bool := fun z ↦ decide (∃ P, HasBoundary g P u z)
   have hedge (e : E) : reachable (g e).1 = reachable (g e).2 := by
@@ -73,7 +75,7 @@ private theorem boundary_exists (g : E → V × V) (h : Connected g univ) (u v :
         boundary_add hP (by
           intro f
           simpa only [add_comm] using boundary_edge g e f)⟩
-  have huv : reachable u = reachable v := h reachable (fun e _ ↦ hedge e) u v
+  have huv : reachable u = reachable v := h reachable hedge
   have hu : reachable u = true := by
     simp only [reachable, decide_eq_true_eq]
     exact ⟨0, boundary_zero g u⟩
@@ -96,7 +98,7 @@ theorem parity_metric {V E : Type} [Fintype E] [DecidableEq E]
   have hmin (u v : V) : ∃ P, HasBoundary g P u v ∧
       ∀ Q, HasBoundary g Q u v → vectorCost w P ≤ vectorCost w Q := by
     let A := univ.filter fun P ↦ HasBoundary g P u v
-    obtain ⟨P, hP⟩ := boundary_exists g h u v
+    obtain ⟨P, hP⟩ := boundary_exists g u v (fun f hf ↦ h f (fun e _ ↦ hf e) u v)
     obtain ⟨Q, hQ, hQmin⟩ := exists_min_image A (vectorCost w)
       ⟨P, mem_filter.mpr ⟨mem_univ _, hP⟩⟩
     exact ⟨Q, (mem_filter.mp hQ).2,
