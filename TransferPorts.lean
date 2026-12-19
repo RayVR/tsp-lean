@@ -12,7 +12,7 @@ namespace CutParityLaw.Triangles
 
 noncomputable section
 
-/-- A bijective wiring with the same child graph has the connector property. -/
+/-- The same child graph permits the same input law. -/
 theorem transfer_ports {I J B : Type} [Fintype I] [Fintype J] [Fintype B]
     [DecidableEq I] [DecidableEq J] [DecidableEq B]
     (R : Equiv.Perm (I × Bool)) (r : I)
@@ -25,8 +25,8 @@ theorem transfer_ports {I J B : Type} [Fintype I] [Fintype J] [Fintype B]
       let l := η (lower (openWire R r (fun _ => Equiv.refl (Fin 4))) b).1
       let q := η (lower (openWire R r (fun _ => Equiv.refl (Fin 4))) b).2
       lower e (β b) = (l, q) ∨ lower e (β b) = (q, l))
-    (hc : ∀ ρ, Connector (openPorts R r hR htri ρ) (openWire R r ρ)) :
-    Connector (u ∘ σ) e := by
+    {k : Fin 3} (hc : ∀ ρ, HasRule (openPorts R r hR htri ρ) (openWire R r ρ) k) :
+    HasRule (u ∘ σ) e k := by
   let ρ₀ : Child r → Equiv.Perm (Fin 4) := fun _ => Equiv.refl (Fin 4)
   have hdistinct (b : Inner R r) :
       η (openWire R r ρ₀ b).1.1 ≠ η (openWire R r ρ₀ b).2.1 := by

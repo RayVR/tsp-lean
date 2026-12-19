@@ -499,5 +499,8 @@ roots = [
   "TransferPorts", "CutTransport", "CubicConnector", "QuotientRatio",
   "ChosenQuotient", "LineBlockRatio",
   "CubicCutCount", "CubicRatio",
+  "ThreeRoot", "ClearRoot", "TerminalLine", "TerminalSubstitution",
+  "TerminalRatio",
+  "RootSize", "TriangleCut", "TruncatedTetrahedron",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

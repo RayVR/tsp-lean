@@ -1,15 +1,15 @@
 import RootWiring
-import TriangleRemote
 import TriangleOutside
-import TriangleSpacing
 import RootMeans
 import EightRank
+import ThreeRoot
 
 /-!
 # Partition bounds for the open graph
 
 Each remote internal dart is available with a probability of one third.
-The nonremote darts at child labels have a total charge of at most eight.
+Each nonremote internal dart uses the root matching with a probability of one third.
+A cut of three labels gives two nonremote internal darts that change color.
 -/
 
 namespace CutParityLaw.Triangles
@@ -23,11 +23,9 @@ theorem open_rank {I : Type} [Fintype I] [DecidableEq I] {k : ℕ} {D : Fin (3*k
     (R : Equiv.Perm (I × Bool)) (r : I)
     (hR : ∀ p, p.1 ≠ (R p).1)
     (htri : ∀ p, R (R (R p)) = p)
-    (hspace : Spaced R r)
-    (hstrict : ∀ f : I × Bool → Bool, (∀ p, f (R p) = f p) →
-      (∀ p, f p = true → remote R r p = true) →
-      (∃ p q, f p = true ∧ f q = true ∧ ¬ Same R p q) →
-      4 ≤ (univ.filter fun i => f (i,false) ≠ f (i,true)).card)
+    (h3 : ∀ f : I × Bool → Bool, (∀ p, f (R p) = f p) →
+      PathSubtour.Nonconstant f →
+      3 ≤ (univ.filter fun i => f (i,false) ≠ f (i,true)).card)
     (ρ : Child r → Equiv.Perm (Fin 4))
     (hsize : 3 < Fintype.card I) (hk : 0 < k) (hd : ∀ j, Matching R (D j))
     (hfreq : ∀ i, (univ.filter fun j => i ∈ D j).card = k) (s : Fin 3) :
@@ -55,7 +53,9 @@ theorem open_rank {I : Type} [Fintype I] [DecidableEq I] {k : ℕ} {D : Fin (3*k
     univ.filter fun p : Inner R r => rootBit R (D x.1) r s x.2 p.1 = true
   let A (x : Fin (3*k) × (I → Bool)) : Finset (Inner R r) :=
     univ.filter fun p : Inner R r =>
-      remote R r p.1 = true ∧ available R (D x.1) (shift R (D x.1) r s x.2) p.1 = true
+      if remote R r p.1 = true then
+        available R (D x.1) (shift R (D x.1) r s x.2) p.1 = true
+      else r ∈ D x.1
   let a (i : Child r) : ℕ :=
     2 * (univ.filter fun b : Bool => remote R r (i.1, b) = false).card
   have hn (x : Fin (3*k) × (I → Bool)) : 0 ≤ law x := by
@@ -63,20 +63,15 @@ theorem open_rank {I : Type} [Fintype I] [DecidableEq I] {k : ℕ} {D : Fin (3*k
     positivity
   have hA (e : Inner R r) :
       ∑ x, law x * (if e ∈ A x then (1 : ℝ) else 0) ≤ 1 / 3 := by
+    refine le_of_eq ?_
     by_cases hrem : remote R r e.1 = true
-    · have hmean := available_mean hk hfreq R e.1
-        (fun x => shift R (D x.1) r s x.2) (fun x i => shift_compl x.2 i)
-      refine le_of_eq ?_
-      rw [← hmean]
+    · rw [← available_mean hk hfreq R e.1
+        (fun x => shift R (D x.1) r s x.2) (fun x i => shift_compl x.2 i)]
       refine sum_congr rfl fun x _ => ?_
       simp [A, hrem]
-    · have hzero : ∑ x : Fin (3*k) × (I → Bool),
-          law x * (if e ∈ A x then (1 : ℝ) else 0) = 0 := by
-        apply sum_eq_zero
-        intro x _
-        simp [A, hrem]
-      rw [hzero]
-      norm_num
+    · rw [← mark_mass hk hfreq r]
+      refine sum_congr rfl fun x _ => ?_
+      simp [A, hrem]
   have hbudget : ∑ i : Child r, a i ≤ 8 := by
     let g (i : I) : ℕ :=
       if i = r then 0 else (univ.filter fun b : Bool => remote R r (i, b) = false).card
@@ -100,32 +95,22 @@ theorem open_rank {I : Type} [Fintype I] [DecidableEq I] {k : ℕ} {D : Fin (3*k
       intro p hp
       obtain ⟨hpr, hnr⟩ := (mem_filter.mp hp).2
       have hhit : (R p).1 = r ∨ (R (R p)).1 = r := by
-        by_cases h₁ : (R p).1 = r
-        · exact Or.inl h₁
-        · right
-          by_contra h₂
-          have hrem : remote R r p = true := by simp [remote, hpr, h₁, h₂]
-          simp [hrem] at hnr
+        by_contra h
+        push_neg at h
+        have hrem : remote R r p = true := by simp [remote, hpr, h.1, h.2]
+        simp [hrem] at hnr
       rcases hhit with h | h
       · have hRp : R p = (r, (R p).2) := Prod.ext h rfl
         have hp_eq : p = R (R (r, (R p).2)) := by rw [← hRp, htri]
-        cases hb : (R p).2
-        · rw [hb] at hp_eq; simp [T, hp_eq]
-        · rw [hb] at hp_eq; simp [T, hp_eq]
+        cases hb : (R p).2 <;> (rw [hb] at hp_eq; simp [T, hp_eq])
       · have hRRp : R (R p) = (r, (R (R p)).2) := Prod.ext h rfl
         have hp_eq : p = R (r, (R (R p)).2) := by rw [← hRRp, htri]
-        cases hb : (R (R p)).2
-        · rw [hb] at hp_eq; simp [T, hp_eq]
-        · rw [hb] at hp_eq; simp [T, hp_eq]
+        cases hb : (R (R p)).2 <;> (rw [hb] at hp_eq; simp [T, hp_eq])
     have hTcard : T.card ≤ 4 := by
-      have h1 := card_insert_le (R (r, false))
-        ({R (R (r, false)), R (r, true), R (R (r, true))} : Finset (I × Bool))
-      have h2 := card_insert_le (R (R (r, false)))
-        ({R (r, true), R (R (r, true))} : Finset (I × Bool))
-      have h3 := card_insert_le (R (r, true)) ({R (R (r, true))} : Finset (I × Bool))
-      have h4 : ({R (R (r, true))} : Finset (I × Bool)).card = 1 := card_singleton _
       dsimp only [T]
-      omega
+      exact (card_insert_le _ _).trans <| Nat.succ_le_succ <|
+        (card_insert_le _ _).trans <| Nat.succ_le_succ <|
+        (card_insert_le _ _).trans (by simp)
     have hle : ∑ i : I, g i ≤ 4 := by
       rw [hcnt]
       exact (card_le_card hsub).trans hTcard
@@ -150,47 +135,36 @@ theorem open_rank {I : Type} [Fintype I] [DecidableEq I] {k : ℕ} {D : Fin (3*k
     have heq := hs e he
     rw [hzc ⟨p.1, hp₁⟩, hzc ⟨(R p).1, hp₂⟩]
     simpa [lower, openWire, e] using heq
-  have htwo := two_outside hR htri (hd x.1) r s x.2 z
-    (hspace.far hR htri) (hspace.near hR htri) hzr hnz hz_root
-  have h4 : 4 ≤ (univ.filter fun i =>
+  let o : I → Bool := shift R (D x.1) r s x.2
+  have hz : ∀ p, remote R r p = true → oddBit R (D x.1) o p = true → z p.1 = z (R p).1 := by
+    intro p hrem hodd
+    have hparts : p.1 ≠ r ∧ (R p).1 ≠ r ∧ (R (R p)).1 ≠ r := by
+      simpa [remote] using hrem
+    apply hz_root p hparts.1 hparts.2.1
+    rw [rootBit_remote (hd x.1) r s x.2 hrem]
+    exact hodd
+  obtain ⟨p₁, hp₁⟩ := one_outside hR htri h3 hsize (hd x.1) r s x.2 z hzr hnz hz_root
+  have h3cut : 3 ≤ (univ.filter fun i =>
       (remote R r (i, false) && majority R z (i, false)) ≠
-        (remote R r (i, true) && majority R z (i, true))).card := by
-    exact hstrict (away R r z) (away_eq htri r z)
-      (fun p hp => (Bool.and_eq_true_iff.mp hp).1) htwo
-  have hcharge := available_charge htri (hd x.1) (remote R r) (remote_eq htri r)
-    (shift R (D x.1) r s x.2) z
-    (fun p hrem hodd => by
-      have hparts : p.1 ≠ r ∧ (R p).1 ≠ r ∧ (R (R p)).1 ≠ r := by
-        simpa [remote] using hrem
-      apply hz_root p hparts.1 hparts.2.1
-      rw [rootBit_remote (hd x.1) r s x.2 hrem]
-      exact hodd) h4
-  have hcross_eq :
-      (univ.filter fun p : I × Bool =>
-        remote R r p = true ∧ available R (D x.1) (shift R (D x.1) r s x.2) p = true ∧
-          z p.1 ≠ z (R p).1).card =
-      ((A x).filter fun e =>
-        z₀ (lower (openWire R r ρ) e).1 ≠ z₀ (lower (openWire R r ρ) e).2).card := by
-    let F := (A x).filter fun e =>
-      z₀ (lower (openWire R r ρ) e).1 ≠ z₀ (lower (openWire R r ρ) e).2
-    have himage : F.image Subtype.val =
-        univ.filter fun p : I × Bool =>
-          remote R r p = true ∧ available R (D x.1) (shift R (D x.1) r s x.2) p = true ∧
-            z p.1 ≠ z (R p).1 := by
-      ext p
-      simp only [mem_image, mem_filter, mem_univ, true_and, F, A, lower, openWire]
-      constructor
-      · rintro ⟨e, ⟨⟨hrem, hav⟩, hne⟩, rfl⟩
-        refine ⟨hrem, hav, ?_⟩
-        rw [hzc ⟨e.1.1, e.2.1⟩, hzc ⟨(R e.1).1, e.2.2⟩]
-        exact hne
-      · rintro ⟨hrem, hav, hne⟩
-        have hparts : p.1 ≠ r ∧ (R p).1 ≠ r ∧ (R (R p)).1 ≠ r := by
-          simpa [remote] using hrem
-        refine ⟨⟨p, hparts.1, hparts.2.1⟩, ⟨⟨hrem, hav⟩, ?_⟩, rfl⟩
-        rw [← hzc ⟨p.1, hparts.1⟩, ← hzc ⟨(R p).1, hparts.2.1⟩]
-        exact hne
-    rw [← himage, card_image_of_injective F Subtype.val_injective]
+        (remote R r (i, true) && majority R z (i, true))).card :=
+    h3 (away R r z) (away_eq htri r z)
+      ⟨p₁, (r, false), by rw [hp₁]; simp [away, remote]⟩
+  let F := (A x).filter fun e =>
+    z₀ (lower (openWire R r ρ) e).1 ≠ z₀ (lower (openWire R r ρ) e).2
+  let Rem := univ.filter fun p : I × Bool =>
+    remote R r p = true ∧ available R (D x.1) o p = true ∧ z p.1 ≠ z (R p).1
+  have hRem_sub : Rem ⊆ F.image Subtype.val := by
+    intro p hp
+    obtain ⟨hrem, hav, hne⟩ := (mem_filter.mp hp).2
+    have hparts : p.1 ≠ r ∧ (R p).1 ≠ r ∧ (R (R p)).1 ≠ r := by
+      simpa [remote] using hrem
+    refine mem_image.mpr ⟨⟨p, hparts.1, hparts.2.1⟩, ?_, rfl⟩
+    simp only [F, A, lower, openWire, mem_filter, mem_univ, true_and, hrem, ↓reduceIte]
+    refine ⟨hav, ?_⟩
+    rw [← hzc ⟨p.1, hparts.1⟩, ← hzc ⟨(R p).1, hparts.2.1⟩]
+    exact hne
+  have hFcard : (F.image Subtype.val).card = F.card :=
+    card_image_of_injective F Subtype.val_injective
   have hnonrem_eq :
       2 * (univ.filter fun p : I × Bool => remote R r p = false ∧ z p.1 = true).card =
       ∑ i ∈ univ.filter (fun i : Child r => z₀ i = true), a i := by
@@ -209,7 +183,55 @@ theorem open_rank {I : Type} [Fintype I] [DecidableEq I] {k : ℕ} {D : Fin (3*k
     rw [hlhs, hsum_child h (by simp [h, hzr]), sum_filter]
     refine sum_congr rfl fun i _ => ?_
     simp [h, hzc]
-  omega
+  rcases available_budget htri (hd x.1) (remote R r) (remote_eq htri r) o z hz h3cut with
+      h8 | ⟨hcard, hunsep, h6⟩
+  · have hle : Rem.card ≤ F.card := hFcard ▸ card_le_card hRem_sub
+    change 8 ≤ Rem.card + _ at h8
+    change 8 ≤ F.card + _
+    omega
+  · obtain ⟨hrD, hcross⟩ := three_root hR htri h3 hd hfreq hz hcard hunsep
+    have hroot_mem (b : Bool) : R (r, b) ∈ F.image Subtype.val := by
+      have h1 : (R (r, b)).1 ≠ r := (hR (r, b)).symm
+      have h2 : (R (R (r, b))).1 ≠ r := by
+        intro heq
+        exact hR (R (R (r, b))) (heq.trans (congrArg Prod.fst (htri (r, b))).symm)
+      have hnr : remote R r (R (r, b)) = false := by
+        rw [remote_eq htri]
+        simp [remote]
+      refine mem_image.mpr ⟨⟨R (r, b), h1, h2⟩, ?_, rfl⟩
+      simp only [F, A, lower, openWire, mem_filter, mem_univ, true_and, hnr,
+        Bool.false_eq_true, ↓reduceIte]
+      refine ⟨hrD, ?_⟩
+      rw [← hzc ⟨(R (r, b)).1, h1⟩, ← hzc ⟨(R (R (r, b))).1, h2⟩]
+      exact hcross b
+    have hnot_rem (b : Bool) : R (r, b) ∉ Rem := by
+      intro hp
+      have hrt : remote R r (R (r, b)) = true := (mem_filter.mp hp).2.1
+      rw [remote_eq htri] at hrt
+      simp [remote] at hrt
+    have hne01 : R (r, false) ≠ R (r, true) := by
+      intro heq
+      have := R.injective heq
+      simp at this
+    have hsub2 : insert (R (r, false)) (insert (R (r, true)) Rem) ⊆ F.image Subtype.val := by
+      intro p hp
+      rcases mem_insert.mp hp with rfl | hp'
+      · exact hroot_mem false
+      · rcases mem_insert.mp hp' with rfl | hp''
+        · exact hroot_mem true
+        · exact hRem_sub hp''
+    have hcard2 : (insert (R (r, false)) (insert (R (r, true)) Rem)).card = Rem.card + 2 := by
+      rw [card_insert_of_not_mem, card_insert_of_not_mem (hnot_rem true)]
+      intro hm
+      rcases mem_insert.mp hm with h | h
+      · exact hne01 h
+      · exact hnot_rem false h
+    have hle : Rem.card + 2 ≤ F.card := by
+      rw [← hcard2, ← hFcard]
+      exact card_le_card hsub2
+    change 6 ≤ Rem.card + _ at h6
+    change 8 ≤ F.card + _
+    omega
 
 #print axioms open_rank
 

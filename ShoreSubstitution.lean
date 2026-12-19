@@ -46,28 +46,39 @@ theorem Rule.expected_cost (h : Rule u e k μ r t m)
       exact sum_congr rfl fun _ _ => by ring
     _ ≤ _ := mul_le_mul_of_nonneg_right (h.bound b) (hb b)
 
+/-- Make one law on the joined graph from one rule and shore children. -/
+theorem Rule.substitute_law (h : Rule u e k μ r t m)
+    (hs : ∀ i, Shore (g i) (a i))
+    {c : ((Σ i, E i) ⊕ B) → ℝ} (hc : ∀ b, 0 ≤ c b) :
+    ∃ z : Ω → ((Σ i, E i) ⊕ B) → ℕ,
+      (∀ x, Fills (join g a e) (locate a ∘ u) (r x) (z x)) ∧
+      (∑ x, μ x * price c (z x)) ≤ 2 / 3 * ∑ b, c b := by
+  let d (i : I) (j : E i) := c (.inl ⟨i, j⟩)
+  let l (b : B) := c (.inr b)
+  choose y hy hcost using fun i => hs i (d i) (fun j => hc _)
+  refine ⟨fun x => copies (fun i => y i (t x i)) (m x),
+    fun x => h.fills x (fun i => hy i (t x i)), ?_⟩
+  have hprice (x) : price c (copies (fun i => y i (t x i)) (m x)) =
+      (∑ i, price (d i) (y i (t x i))) + price l (m x) := by
+    rw [price, Fintype.sum_sum_type, Fintype.sum_sigma]
+    rfl
+  simp_rw [hprice]
+  rw [Fintype.sum_sum_type c, Fintype.sum_sigma, mul_add, mul_sum]
+  exact h.expected_cost (fun i p => price (d i) (y i p))
+    (fun i => 2 / 3 * ∑ j, d i j) l hcost (fun b => hc _)
+
 /-- Replace each child of a connector with a shore. -/
 theorem Connector.substitute (h : Connector u e) (hs : ∀ i, Shore (g i) (a i)) :
     Shore (join g a e) (locate a ∘ u) := by
   classical
   intro c hc
-  let d (i : I) (j : E i) := c (.inl ⟨i,j⟩)
-  let l (b : B) := c (.inr b)
-  choose y hy hcost using fun i => hs i (d i) (fun j => hc _)
   apply select_by_parent (Fills (join g a e) (locate a ∘ u)) (price c)
   intro k
-  obtain ⟨Ω,_,μ,r,t,m,hr⟩ := h k
-  refine ⟨Ω,_,μ,r,fun x => copies (fun i => y i (t x i)) (m x),hr.nonneg,hr.root,
-    fun x => hr.fills x (fun i => hy i (t x i)),?_⟩
-  have hprice (x) : price c (copies (fun i => y i (t x i)) (m x)) =
-      (∑ i, price (d i) (y i (t x i))) + price l (m x) := by
-    rw [price,Fintype.sum_sum_type,Fintype.sum_sigma]
-    rfl
-  simp_rw [hprice]
-  rw [Fintype.sum_sum_type c,Fintype.sum_sigma, mul_add,mul_sum]
-  exact hr.expected_cost (fun i p => price (d i) (y i p))
-    (fun i => 2/3 * ∑ j, d i j) l hcost (fun b => hc _)
+  obtain ⟨Ω, _, μ, r, t, m, hr⟩ := h k
+  obtain ⟨z, hz, hcost⟩ := hr.substitute_law hs hc
+  exact ⟨Ω, _, μ, r, z, hr.nonneg, hr.root, hz, hcost⟩
 
+#print axioms Rule.substitute_law
 #print axioms Rule.expected_cost
 #print axioms Connector.substitute
 

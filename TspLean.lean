@@ -23,6 +23,14 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import RootSize
+import TriangleCut
+import TruncatedTetrahedron
+import TerminalRatio
+import ThreeRoot
+import ClearRoot
+import TerminalLine
+import TerminalSubstitution
 import CubicCutCount
 import CubicRatio
 import TriangleAway

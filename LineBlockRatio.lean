@@ -1,5 +1,5 @@
 import CutTransport
-import RootConnector
+import CubicConnector
 import QuotientRatio
 import FourBlockRatio
 
@@ -7,7 +7,7 @@ import FourBlockRatio
 # Metric bound for small and line-graph blocks
 
 A tight quotient with a maximum of four children has no obstruction.
-A tight quotient with the shore cuts of a spaced triangle graph also has no obstruction.
+A tight quotient also has no obstruction if its shore cuts are equal to the cuts of a triangle graph with a separated cover.
 Each half-integral subtour point with only these tight quotients obeys the metric tour bound.
 -/
 namespace CutParityLaw
@@ -21,7 +21,7 @@ section
 
 variable {V : Type} [Fintype V] [DecidableEq V] {x : V → V → ℝ}
 
-/-- The quotient cuts of `x` on `P` equal the cuts of a spaced triangle graph. -/
+/-- The quotient cuts of `x` on `P` are equal to the cuts of a triangle graph with a separated cover. -/
 def IsLineBlock (x : V → V → ℝ) {T : Finset V} (P : Finpartition T) : Prop :=
   ∃ (I : Type) (_ : Fintype I) (_ : DecidableEq I)
     (R : Equiv.Perm (I × Bool)) (r : I)
@@ -31,11 +31,7 @@ def IsLineBlock (x : V → V → ℝ) {T : Finset V} (P : Finpartition T) : Prop
       PathSubtour.Nonconstant f →
       3 ≤ (univ.filter fun i => f (i, false) ≠ f (i, true)).card) ∧
     3 < Fintype.card I ∧
-    Spaced R r ∧
-    (∀ f : I × Bool → Bool, (∀ p, f (R p) = f p) →
-      (∀ p, f p = true → remote R r p = true) →
-      (∃ p q, f p = true ∧ f q = true ∧ ¬ Same R p q) →
-      4 ≤ (univ.filter fun i => f (i, false) ≠ f (i, true)).card) ∧
+    SeparatedCover R r ∧
     ∃ η : Child r ≃ P.parts,
       ∀ f : P.parts → Bool,
         2 * FractionalCuts.cutWeight x ((selected P f).biUnion id) =
@@ -55,7 +51,8 @@ theorem line_block_rule {T : Finset V} (P : Finpartition T)
     rw [Fintype.card_coe] at h5
     omega
   · letI : DecidableEq B := Classical.decEq B
-    obtain ⟨I, _, _, R, r, hR, htri, h3, hsize, hspace, hstrict, η, hcut⟩ := hline
+    obtain ⟨I, _, _, R, r, hR, htri, h3, hsize, hcov, η, hcut⟩ := hline
+    obtain ⟨_, _, hk, hd, hfreq, hsep⟩ := hcov
     have hall : ∀ f : P.parts → Bool,
         outlet (lower e) (Prod.fst ∘ u) f =
           outlet (lower (openWire R r (fun _ => Equiv.refl (Fin 4))))
@@ -68,10 +65,10 @@ theorem line_block_rule {T : Finset V} (P : Finpartition T)
               (f ∘ η) : ℕ) : ℝ) :=
         (hq f).trans (hcut f)
       exact_mod_cast hreal
-    obtain ⟨σ, hconn⟩ := transfer_cuts R r hR htri h3 η u e
+    obtain ⟨σ, htr⟩ := transfer_cuts R r hR htri h3 η u e
       hobs.incidence hobs.regular hall
-      (fun ρ => root_connector R r hR htri h3 hsize hspace hstrict ρ)
-    exact hobs.failure σ hconn
+    exact hobs.failure σ fun k =>
+      htr k fun ρ => root_connector_of_cover R r hR htri h3 hsize hk hd hfreq hsep ρ k
 
 end
 

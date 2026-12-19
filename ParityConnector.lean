@@ -5,7 +5,8 @@ import ParityRepairs
 # Connected degree-cut rules
 
 A binary parity law uses each internal edge with probability one half.
-The partition inequalities give a joint repair with double edges for all states.
+The partition inequalities give a connected repair rule for one corner.
+Three corner rules then give a connector.
 -/
 
 namespace CutParityLaw
@@ -18,7 +19,7 @@ noncomputable section
 variable {I B : Type} [Fintype I] [DecidableEq I] [Nonempty I]
     [Fintype B] [DecidableEq B]
 
-/-- A binary parity law before the connected repairs are added. -/
+/-- A binary parity law for one corner before repairs. -/
 structure ParityRule (u : Fin 4 → I × Fin 4)
     (e : B → (I × Fin 4) × (I × Fin 4)) (k : Fin 3)
     {Ω : Type} [Fintype Ω] (μ : Ω → ℝ) (r : Ω → Pattern)
@@ -115,15 +116,14 @@ private theorem crossing_multiplicity {Ω J : Type} [Fintype Ω] [Fintype J]
           (if m j x b = 2 then 1 else 0) else 0 := by
       rw [sum_add_distrib,mul_sum]
 
-/-- Each binary parity rule with the joint rank bounds gives a connector. -/
-theorem connector_of_parity_rules
-    (u : Fin 4 → I × Fin 4) (e : B → (I × Fin 4) × (I × Fin 4))
-    (h : ∀ k, ∃ (Ω : Type) (_ : Fintype Ω) (μ : Ω → ℝ) (r : Ω → Pattern)
-      (t : Ω → I → Pattern) (S : Ω → Finset B), ParityRule u e k μ r t S) :
-    Connector u e := by
-  intro k
-  obtain ⟨Ω,hΩ,μ,r,t,S,hr⟩ := h k
-  letI : Fintype Ω := hΩ
+/-- A binary parity rule for one corner gives a connected rule. -/
+lemma ParityRule.rule
+    {u : Fin 4 → I × Fin 4} {e : B → (I × Fin 4) × (I × Fin 4)}
+    {k : Fin 3} {Ω : Type} [Fintype Ω] {μ : Ω → ℝ} {r : Ω → Pattern}
+    {t : Ω → I → Pattern} {S : Ω → Finset B}
+    (hr : ParityRule u e k μ r t S) :
+    ∃ (Ω : Type) (_ : Fintype Ω) (μ : Ω → ℝ) (r : Ω → Pattern)
+      (t : Ω → I → Pattern) (m : Ω → B → ℕ), Rule u e k μ r t m := by
   have hb := (parity_repairs_iff (ends := lower e) (S := S) (p := μ)
     hr.all_connected hr.half).mp ⟨hr.nonneg,hr.total,hr.partition⟩
   rcases hb with ⟨_,_,J,hJ,z,m,hz,hz1,hm,hpar,hconn,hmean⟩
@@ -159,6 +159,18 @@ theorem connector_of_parity_rules
         ring
       _ ≤ 2 / 3 := hmean b
 
+/-- Binary parity rules for all corners give a connector. -/
+theorem connector_of_parity_rules
+    (u : Fin 4 → I × Fin 4) (e : B → (I × Fin 4) × (I × Fin 4))
+    (h : ∀ k, ∃ (Ω : Type) (_ : Fintype Ω) (μ : Ω → ℝ) (r : Ω → Pattern)
+      (t : Ω → I → Pattern) (S : Ω → Finset B), ParityRule u e k μ r t S) :
+    Connector u e := by
+  intro k
+  obtain ⟨Ω,hΩ,μ,r,t,S,hr⟩ := h k
+  letI : Fintype Ω := hΩ
+  exact hr.rule
+
+#print axioms ParityRule.rule
 #print axioms connector_of_parity_rules
 
 end

@@ -1,6 +1,14 @@
 import RootChoice
 import TriangleUniformPorts
 
+/-!
+# Child law at a root choice
+
+Each child label keeps the uniform law on pairs.
+At law A, the root bits are the same as the base bits.
+The separation hypothesis applies only to laws B and C.
+-/
+
 namespace CutParityLaw.Triangles
 
 open Finset RailBridge RailBridge.Subdivision
@@ -10,9 +18,6 @@ noncomputable section
 private def moveBit {I : Type} [DecidableEq I] (a b : I)
     (F : (I → Bool) → Bool) (o : I → Bool) (z : I) : Bool :=
   if z = a then F o else if z = b then o a else o z
-
-private theorem bool_eq_not_of_ne {a b : Bool} (h : a ≠ b) : a = !b := by
-  cases a <;> cases b <;> simp_all
 
 private theorem moveBit_injective {I : Type} [Fintype I] [DecidableEq I]
     (a b : I) (F : (I → Bool) → Bool)
@@ -294,7 +299,7 @@ private theorem rootPorts_eq_ports {I : Type} [Fintype I] [DecidableEq I]
     (htri : ∀ p, R (R (R p)) = p) (hD : Matching R D) (hri : i ≠ r)
     (hdist : i ∉ D →
       (mark R D (i, false)).1 ≠ (mark R D (i, true)).1)
-    (hsep : r ∉ D → i ∉ D → separate R D r i)
+    (hsep : s ≠ 0 → r ∉ D → i ∉ D → separate R D r i)
     (o : I → Bool) :
     rootPorts R D r s o i = ports R D (rootEquiv R D r s i hD o) i := by
   funext q
@@ -320,8 +325,8 @@ private theorem rootPorts_eq_ports {I : Type} [Fintype I] [DecidableEq I]
         exact (rootBit_of_mark_eq R D r s (markedEquiv R D r i) o
           (R (R (i, true))) (i, true) (mark_rotate_two htri hD (i, true))
           htrue).symm
-    · have hfalse := unmarked_rootBit R D r i s hD hs hr (hsep hr) o false
-      have htrue := unmarked_rootBit R D r i s hD hs hr (hsep hr) o true
+    · have hfalse := unmarked_rootBit R D r i s hD hs hr (hsep hs hr) o false
+      have htrue := unmarked_rootBit R D r i s hD hs hr (hsep hs hr) o true
       fin_cases q
       · simpa [rootPorts, ports, rootEquiv, hs, hr] using hfalse.symm
       · simp only [rootPorts, ports]
@@ -336,6 +341,8 @@ private theorem rootPorts_eq_ports {I : Type} [Fintype I] [DecidableEq I]
           (R (R (i, true))) (i, true) (mark_rotate_two htri hD (i, true))
           htrue).symm
 
+/-- Each child label keeps the uniform law on pairs for a root choice.
+The separation hypothesis applies only when `s ≠ 0`. -/
 theorem root_child_law {I : Type} [Fintype I] [DecidableEq I]
     {R : Equiv.Perm (I × Bool)} {k : ℕ} {D : Fin (3 * k) → Finset I}
     (hk : 0 < k) (htri : ∀ p, R (R (R p)) = p)
@@ -344,7 +351,7 @@ theorem root_child_law {I : Type} [Fintype I] [DecidableEq I]
     (hdist : ∀ j i, i ∉ D j →
       (mark R (D j) (i, false)).1 ≠ (mark R (D j) (i, true)).1)
     (r : I) (s : Fin 3) (i : I) (hi : i ≠ r)
-    (hsep : ∀ j, r ∉ D j → i ∉ D j → separate R (D j) r i) :
+    (hsep : s ≠ 0 → ∀ j, r ∉ D j → i ∉ D j → separate R (D j) r i) :
     ∃ t : Fin (3 * k) × (I → Bool) → Pattern,
       Projects law t (corner 0) ∧
         ∀ x q, parity (t x) q = rootPorts R (D x.1) r s x.2 i q := by
@@ -378,7 +385,7 @@ theorem root_child_law {I : Type} [Fintype I] [DecidableEq I]
   change ports R (D j) (E j o) i q = rootPorts R (D j) r s o i q
   simpa [E] using congrFun
     (rootPorts_eq_ports R (D j) r s i htri (hd j) hi (hdist j i)
-      (hsep j) o).symm q
+      (fun hs => hsep hs j) o).symm q
 
 #print axioms root_child_law
 

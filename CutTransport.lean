@@ -60,7 +60,7 @@ private theorem equivOfFiberCard_apply {α β γ : Type} [Fintype α] [Fintype �
     Equiv.sigmaFiberEquiv_apply, Equiv.sigmaCongrRight_apply]
   exact (fiberEquiv p q hcard (p a) ⟨a, rfl⟩).2
 
-/-- A regular bijective wiring with the same shore cuts has a connector permutation. -/
+/-- One permutation preserves all input laws when the cuts agree. -/
 theorem transfer_cuts {I J B : Type} [Fintype I] [Fintype J] [Fintype B]
     [DecidableEq I] [DecidableEq J] [DecidableEq B]
     (R : Equiv.Perm (I × Bool)) (r : I)
@@ -75,9 +75,10 @@ theorem transfer_cuts {I J B : Type} [Fintype I] [Fintype J] [Fintype B]
     (hall : ∀ f : J → Bool,
       outlet (lower e) (Prod.fst ∘ u) f =
         outlet (lower (openWire R r (fun _ => Equiv.refl (Fin 4))))
-          (Prod.fst ∘ openPorts R r hR htri (fun _ => Equiv.refl (Fin 4))) (f ∘ η))
-    (hc : ∀ ρ, Connector (openPorts R r hR htri ρ) (openWire R r ρ)) :
-    ∃ σ : Equiv.Perm (Fin 4), Connector (u ∘ σ) e := by
+          (Prod.fst ∘ openPorts R r hR htri (fun _ => Equiv.refl (Fin 4))) (f ∘ η)) :
+    ∃ σ : Equiv.Perm (Fin 4), ∀ k : Fin 3,
+      (∀ ρ, HasRule (openPorts R r hR htri ρ) (openWire R r ρ) k) →
+      HasRule (u ∘ σ) e k := by
   let ρ₀ : Child r → Equiv.Perm (Fin 4) := fun _ => Equiv.refl (Fin 4)
   let u₀ : Fin 4 → Child r × Fin 4 := openPorts R r hR htri ρ₀
   let e₀ : Inner R r → (Child r × Fin 4) × (Child r × Fin 4) := openWire R r ρ₀
@@ -204,7 +205,7 @@ theorem transfer_cuts {I J B : Type} [Fintype I] [Fintype J] [Fintype B]
     equivOfFiberCard (fun j : Fin 4 => η (u₀ j).1) (fun j : Fin 4 => (u j).1) hrootCard
   have hv (j : Fin 4) : (u (σ j)).1 = η (u₀ j).1 :=
     equivOfFiberCard_apply (fun j : Fin 4 => η (u₀ j).1) (fun j : Fin 4 => (u j).1) hrootCard j
-  exact ⟨σ, transfer_ports R r hR htri u e hu η β σ hv he hc⟩
+  exact ⟨σ, fun _ hc => transfer_ports R r hR htri u e hu η β σ hv he hc⟩
 
 #print axioms transfer_cuts
 

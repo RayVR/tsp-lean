@@ -5,9 +5,10 @@ import ChosenQuotient
 /-!
 # Metric bound from simple cubic blocks
 
-A tight quotient with the cut counts of a simple cubic graph gives a line-graph block.
-Each half-integral subtour point with only small blocks and cubic blocks obeys the metric tour bound.
+A cubic quotient gives a dart rotation with the dart cut limit and equal open shore cuts.
+A cubic quotient with a clear root edge gives a line-graph block.
 Each split with a maximum of four children or a cubic block gives a `Chosen` set.
+Each half-integral subtour point with only small blocks and cubic blocks obeys the metric tour bound.
 -/
 
 namespace CutParityLaw
@@ -19,83 +20,66 @@ noncomputable section
 
 variable {V : Type} [Fintype V] [DecidableEq V] {x : V → V → ℝ}
 
-/-- The quotient cuts of `x` on `P` are equal to the mixed-vertex counts of a simple cubic graph. -/
+/-- Each quotient cut equals the number of vertices incident to edges of the two colors. -/
+def CubicQuotient (x : V → V → ℝ) {T : Finset V} (P : Finpartition T)
+    {W : Type} [Fintype W] [DecidableEq W]
+    (G : SimpleGraph W) [DecidableRel G.Adj] (r : ↥G.edgeSet) : Prop :=
+  G.IsRegularOfDegree 3 ∧
+  (∀ z : W → Bool, PathSubtour.Nonconstant z →
+    3 ≤ (univ.filter fun e : ↥G.edgeSet => ∃ u v : W, e.1 = s(u, v) ∧ z u ≠ z v).card) ∧
+  ∃ η : Child r ≃ P.parts,
+    ∀ f : P.parts → Bool,
+      FractionalCuts.cutWeight x ((selected P f).biUnion id) =
+        ((univ.filter fun v : W =>
+          (∃ e : ↥G.edgeSet, v ∈ e.1 ∧ edgeColor r (f ∘ η) e = false) ∧
+          (∃ e : ↥G.edgeSet, v ∈ e.1 ∧ edgeColor r (f ∘ η) e = true)).card : ℝ)
+
+/-- A cubic block is a cubic quotient with a clear root edge. -/
 def IsCubicBlock (x : V → V → ℝ) {T : Finset V} (P : Finpartition T) : Prop :=
   ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W)
-    (G : SimpleGraph W) (_ : DecidableRel G.Adj),
-    G.IsRegularOfDegree 3 ∧
-    (∀ z : W → Bool, PathSubtour.Nonconstant z →
-      3 ≤ (univ.filter fun e : ↥G.edgeSet => ∃ u v : W, e.1 = s(u, v) ∧ z u ≠ z v).card) ∧
-    (∀ z : W → Bool,
-      (∃ u v : W, z u = true ∧ z v = true ∧ u ≠ v) →
-      (∃ u v : W, z u = false ∧ z v = false ∧ u ≠ v) →
-      4 ≤ (univ.filter fun e : ↥G.edgeSet => ∃ u v : W, e.1 = s(u, v) ∧ z u ≠ z v).card) ∧
-    (∀ a b c : W, G.Adj a b → G.Adj b c → G.Adj c a → False) ∧
-    (∀ a b c d : W, G.Adj a b → G.Adj b c → G.Adj c d → G.Adj d a →
-      a ≠ c → b ≠ d → False) ∧
-    3 < Fintype.card ↥G.edgeSet ∧
-    ∃ (r : ↥G.edgeSet) (η : Child r ≃ P.parts),
-      ∀ f : P.parts → Bool,
-        FractionalCuts.cutWeight x ((selected P f).biUnion id) =
-          ((univ.filter fun v : W =>
-            (∃ e : ↥G.edgeSet, v ∈ e.1 ∧ edgeColor r (f ∘ η) e = false) ∧
-            (∃ e : ↥G.edgeSet, v ∈ e.1 ∧ edgeColor r (f ∘ η) e = true)).card : ℝ)
+    (G : SimpleGraph W) (_ : DecidableRel G.Adj) (r : ↥G.edgeSet),
+    CubicQuotient x P G r ∧ ClearRoot G r
 
-private theorem dart_cross_card {W : Type} [Fintype W] [DecidableEq W]
-    {G : SimpleGraph W} [DecidableRel G.Adj]
-    (d : (↥G.edgeSet × Bool) ≃ G.Dart)
-    (he : ∀ p, (d p).edge = p.1.val)
-    (ht : ∀ p, d (p.1, !p.2) = (d p).symm)
-    (z : W → Bool) :
-    (univ.filter fun i : ↥G.edgeSet => z (d (i, false)).fst ≠ z (d (i, true)).fst).card =
-      (univ.filter fun e : ↥G.edgeSet => ∃ u v : W, e.1 = s(u, v) ∧ z u ≠ z v).card := by
-  congr 1
-  ext e
-  simp only [mem_filter, mem_univ, true_and]
-  have hsym : d (e, true) = (d (e, false)).symm := by
-    simpa using ht (e, false)
-  have hfst : (d (e, true)).fst = (d (e, false)).snd := by
-    rw [hsym]
-    rfl
-  rw [hfst]
-  constructor
-  · intro hne
-    exact ⟨(d (e, false)).fst, (d (e, false)).snd, (he (e, false)).symm, hne⟩
-  · rintro ⟨u, v, huv, hne⟩
-    have hedge : s((d (e, false)).fst, (d (e, false)).snd) = s(u, v) := by
-      simpa [SimpleGraph.Dart.edge] using (he (e, false)).trans huv
-    rcases Sym2.eq_iff.mp hedge with ⟨h1, h2⟩ | ⟨h1, h2⟩
-    · rw [h1, h2]
-      exact hne
-    · rw [h1, h2]
-      exact hne.symm
-
-/-- A cubic block gives a line-graph block. -/
-theorem IsCubicBlock.isLineBlock {T : Finset V} {P : Finpartition T}
-    (h : IsCubicBlock x P) : IsLineBlock x P := by
-  obtain ⟨W, _, _, G, _, hg, h3g, h4g, htri, hfour, hsize, r, η, hcut⟩ := h
+/-- A cubic quotient gives a dart rotation with the dart cut limit and equal open shore cuts. -/
+theorem CubicQuotient.rotation {T : Finset V} {P : Finpartition T}
+    {W : Type} [Fintype W] [DecidableEq W]
+    {G : SimpleGraph W} [DecidableRel G.Adj] {r : ↥G.edgeSet}
+    (h : CubicQuotient x P G r) :
+    ∃ (d : (↥G.edgeSet × Bool) ≃ G.Dart)
+      (R : Equiv.Perm (↥G.edgeSet × Bool))
+      (hR : ∀ p, p.1 ≠ (R p).1)
+      (hR3 : ∀ p, R (R (R p)) = p),
+      (∀ p, (d p).edge = p.1.val) ∧
+      (∀ p, d (p.1, !p.2) = (d p).symm) ∧
+      (∀ p q, Same R p q ↔ (d p).fst = (d q).fst) ∧
+      (∀ f : ↥G.edgeSet × Bool → Bool, (∀ p, f (R p) = f p) →
+        PathSubtour.Nonconstant f →
+        3 ≤ (univ.filter fun i : ↥G.edgeSet => f (i, false) ≠ f (i, true)).card) ∧
+      3 < Fintype.card ↥G.edgeSet ∧
+      ∃ η : Child r ≃ P.parts,
+        ∀ f : P.parts → Bool,
+          2 * FractionalCuts.cutWeight x ((selected P f).biUnion id) =
+            ((outlet (lower (openWire R r (fun _ => Equiv.refl (Fin 4))))
+              (Prod.fst ∘ openPorts R r hR hR3 (fun _ => Equiv.refl (Fin 4)))
+              (f ∘ η) : ℕ) : ℝ) := by
+  obtain ⟨hg, h3g, η, hcut⟩ := h
+  have hsize : 3 < Fintype.card ↥G.edgeSet := by
+    have := five_le_edge_card_of_cut h3g r
+    omega
   obtain ⟨d, R, he, ht, hR, hR3, _, hsame⟩ := exists_cubic_darts hg
-  have h3d : ∀ z : W → Bool, PathSubtour.Nonconstant z →
-      3 ≤ (univ.filter fun i : ↥G.edgeSet => z (d (i, false)).fst ≠ z (d (i, true)).fst).card := by
-    intro z hz
-    rw [dart_cross_card d he ht z]
-    exact h3g z hz
-  have h4d : ∀ z : W → Bool,
-      (∃ u v : W, z u = true ∧ z v = true ∧ u ≠ v) →
-      (∃ u v : W, z u = false ∧ z v = false ∧ u ≠ v) →
-      4 ≤ (univ.filter fun i : ↥G.edgeSet => z (d (i, false)).fst ≠ z (d (i, true)).fst).card := by
-    intro z ht2 hf2
-    rw [dart_cross_card d he ht z]
-    exact h4g z ht2 hf2
-  obtain ⟨h3, hstrict⟩ := cubic_block_cuts d R ht hsame r h3d h4d
-  have hspace : Spaced R r :=
-    spaced_of_root_short_free d R he hsame r (root_short_free d he ht htri hfour r)
-  refine ⟨↥G.edgeSet, inferInstance, inferInstance, R, r, hR, hR3,
-    h3, hsize, hspace, hstrict, η, ?_⟩
+  refine ⟨d, R, hR, hR3, he, ht, hsame, cubic_block_cuts d R he ht hsame h3g, hsize, η, ?_⟩
   intro f
   rw [hcut f, cubic_outlet_eq d R he ht hR hR3 hsame r (f ∘ η)]
   push_cast
   rfl
+
+/-- A cubic block gives a line-graph block. -/
+theorem IsCubicBlock.isLineBlock {T : Finset V} {P : Finpartition T}
+    (h : IsCubicBlock x P) : IsLineBlock x P := by
+  obtain ⟨W, _, _, G, _, r, hq, hclear⟩ := h
+  obtain ⟨d, R, hR, hR3, he, ht, hsame, h3, hsize, η, hcut⟩ := hq.rotation
+  exact ⟨↥G.edgeSet, inferInstance, inferInstance, R, r, hR, hR3, h3, hsize,
+    clear_root_cover d R he ht hR hR3 hsame hq.2.1 r hclear, η, hcut⟩
 
 /-- A tight quotient with a maximum of four children or a cubic block gives `Chosen`. -/
 theorem Chosen.split_of_cubic {T : Finset V} (P : Finpartition T)
@@ -127,6 +111,7 @@ theorem cubic_block_ratio (hx : SubtourFeasible x)
     (fun P hP => (hb P hP).imp_right IsCubicBlock.isLineBlock)
     r c hsym hz ht
 
+#print axioms CubicQuotient.rotation
 #print axioms IsCubicBlock.isLineBlock
 #print axioms Chosen.split_of_cubic
 #print axioms cubic_block_ratio

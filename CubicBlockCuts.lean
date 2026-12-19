@@ -1,13 +1,10 @@
-import TriangleSpacing
 import CubicDarts
-import TriangleDistinct
 
 /-!
-# Cut bounds on cubic darts from vertex cuts
+# Cut limits on darts from a cubic graph
 
-A dart map that is constant on each rotation gives a vertex map.
-The cut size stays constant.
-A map on remote darts assigns `false` to each endpoint of the root edge.
+A dart map that is constant on each orbit gives a vertex map.
+The number of cut darts is equal to the number of cut edges of the vertex map.
 -/
 
 namespace CutParityLaw.Triangles
@@ -40,55 +37,65 @@ private theorem vertexColor_fst
     · rwa [hf, hf]
   · exact fun hfp => ⟨p, rfl, hfp⟩
 
-/-- Vertex cut bounds on `G` give the dart cut bounds for `R` and `r`. -/
+omit [Fintype V] [DecidableEq V] [DecidableRel G.Adj] in
+private theorem dart_cross_iff
+    (d : (↥G.edgeSet × Bool) ≃ G.Dart)
+    (he : ∀ p, (d p).edge = p.1.val)
+    (ht : ∀ p, d (p.1, !p.2) = (d p).symm)
+    (z : V → Bool) (e : ↥G.edgeSet) :
+    z (d (e, false)).fst ≠ z (d (e, true)).fst ↔
+      ∃ u v : V, e.1 = s(u, v) ∧ z u ≠ z v := by
+  have hsym : d (e, true) = (d (e, false)).symm := by
+    simpa using ht (e, false)
+  have hfst : (d (e, true)).fst = (d (e, false)).snd := by
+    rw [hsym]
+    rfl
+  rw [hfst]
+  constructor
+  · intro hne
+    exact ⟨(d (e, false)).fst, (d (e, false)).snd, (he (e, false)).symm, hne⟩
+  · rintro ⟨u, v, huv, hne⟩
+    have hedge : s((d (e, false)).fst, (d (e, false)).snd) = s(u, v) := by
+      simpa [SimpleGraph.Dart.edge] using (he (e, false)).trans huv
+    rcases Sym2.eq_iff.mp hedge with ⟨h1, h2⟩ | ⟨h1, h2⟩
+    · rw [h1, h2]
+      exact hne
+    · rw [h1, h2]
+      exact hne.symm
+
+private theorem dart_cross_card
+    (d : (↥G.edgeSet × Bool) ≃ G.Dart)
+    (he : ∀ p, (d p).edge = p.1.val)
+    (ht : ∀ p, d (p.1, !p.2) = (d p).symm)
+    (z : V → Bool) :
+    (univ.filter fun i : ↥G.edgeSet => z (d (i, false)).fst ≠ z (d (i, true)).fst).card =
+      (univ.filter fun e : ↥G.edgeSet => ∃ u v : V, e.1 = s(u, v) ∧ z u ≠ z v).card := by
+  congr 1
+  ext e
+  simp only [mem_filter, mem_univ, true_and]
+  exact dart_cross_iff d he ht z e
+
+/-- The vertex cut limit on `G` gives the dart cut limit for `R`. -/
 theorem cubic_block_cuts
     (d : (↥G.edgeSet × Bool) ≃ G.Dart)
     (R : Equiv.Perm (↥G.edgeSet × Bool))
+    (he : ∀ p, (d p).edge = p.1.val)
     (ht : ∀ p, d (p.1, !p.2) = (d p).symm)
     (hsame : ∀ p q, Same R p q ↔ (d p).fst = (d q).fst)
-    (r : ↥G.edgeSet)
     (h3g : ∀ z : V → Bool, PathSubtour.Nonconstant z →
-      3 ≤ (univ.filter fun i : ↥G.edgeSet => z (d (i,false)).fst ≠ z (d (i,true)).fst).card)
-    (h4g : ∀ z : V → Bool,
-      (∃ u v : V, z u = true ∧ z v = true ∧ u ≠ v) →
-      (∃ u v : V, z u = false ∧ z v = false ∧ u ≠ v) →
-      4 ≤ (univ.filter fun i : ↥G.edgeSet => z (d (i,false)).fst ≠ z (d (i,true)).fst).card) :
-    (∀ f : ↥G.edgeSet × Bool → Bool, (∀ p, f (R p) = f p) →
+      3 ≤ (univ.filter fun e : ↥G.edgeSet => ∃ u v : V, e.1 = s(u, v) ∧ z u ≠ z v).card) :
+    ∀ f : ↥G.edgeSet × Bool → Bool, (∀ p, f (R p) = f p) →
       PathSubtour.Nonconstant f →
-      3 ≤ (univ.filter fun i : ↥G.edgeSet => f (i,false) ≠ f (i,true)).card) ∧
-    (∀ f : ↥G.edgeSet × Bool → Bool, (∀ p, f (R p) = f p) →
-      (∀ p, f p = true → remote R r p = true) →
-      (∃ p q, f p = true ∧ f q = true ∧ ¬ Same R p q) →
-      4 ≤ (univ.filter fun i : ↥G.edgeSet => f (i,false) ≠ f (i,true)).card) := by
-  constructor
-  · intro f hf hne
-    have hz : ∀ p, vertexColor d f (d p).fst = f p :=
-      vertexColor_fst d R hsame hf
-    obtain ⟨p, q, hpq⟩ := hne
-    have hzn : PathSubtour.Nonconstant (vertexColor d f) :=
-      ⟨(d p).fst, (d q).fst, by rwa [hz p, hz q]⟩
-    simpa only [hz] using h3g (vertexColor d f) hzn
-  · intro f hf hrem htwo
-    have hz : ∀ p, vertexColor d f (d p).fst = f p :=
-      vertexColor_fst d R hsame hf
-    obtain ⟨p, q, hp, hq, hns⟩ := htwo
-    have htrue : ∃ u v : V, vertexColor d f u = true ∧ vertexColor d f v = true ∧ u ≠ v :=
-      ⟨(d p).fst, (d q).fst, by rw [hz]; exact hp, by rw [hz]; exact hq,
-        fun h => hns ((hsame p q).mpr h)⟩
-    have hfalse_end (b : Bool) : vertexColor d f (d (r, b)).fst = false := by
-      rw [hz]
-      cases hfb : f (r, b)
-      · rfl
-      · have hr := hrem (r, b) hfb
-        simp [remote] at hr
-    have hne_ends : (d (r, false)).fst ≠ (d (r, true)).fst := by
-      have hsym : d (r, true) = (d (r, false)).symm := by
-        simpa using ht (r, false)
-      rw [hsym]
-      exact (d (r, false)).fst_ne_snd
-    have hfalse : ∃ u v : V, vertexColor d f u = false ∧ vertexColor d f v = false ∧ u ≠ v :=
-      ⟨(d (r, false)).fst, (d (r, true)).fst, hfalse_end false, hfalse_end true, hne_ends⟩
-    simpa only [hz] using h4g (vertexColor d f) htrue hfalse
+      3 ≤ (univ.filter fun i : ↥G.edgeSet => f (i, false) ≠ f (i, true)).card := by
+  intro f hf hne
+  have hz : ∀ p, vertexColor d f (d p).fst = f p :=
+    vertexColor_fst d R hsame hf
+  obtain ⟨p, q, hpq⟩ := hne
+  have hzn : PathSubtour.Nonconstant (vertexColor d f) :=
+    ⟨(d p).fst, (d q).fst, by rwa [hz p, hz q]⟩
+  have h3d := h3g (vertexColor d f) hzn
+  rw [← dart_cross_card d he ht] at h3d
+  simpa only [hz] using h3d
 
 #print axioms cubic_block_cuts
 

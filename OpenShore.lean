@@ -73,10 +73,15 @@ structure Rule (u : Fin 4 → I × Fin 4) (e : B → (I × Fin 4) × (I × Fin 4
     Even ((∑ i, pins (t x i) (fun j => f (i,j))) + (crossing e (m x) f + pins (r x) (f ∘ u)))
   bound : ∀ b, ∑ x, μ x * (m x b : ℝ) ≤ 2 / 3
 
+/-- A distribution of responses realizes one specified input law. -/
+def HasRule (u : Fin 4 → I × Fin 4) (e : B → (I × Fin 4) × (I × Fin 4))
+    (k : Fin 3) : Prop :=
+  ∃ (Ω : Type) (_ : Fintype Ω) (μ : Ω → ℝ) (r : Ω → Pattern)
+    (t : Ω → I → Pattern) (m : Ω → B → ℕ), Rule u e k μ r t m
+
 /-- Each corner has a finite distribution of connected internal graphs. -/
 def Connector (u : Fin 4 → I × Fin 4) (e : B → (I × Fin 4) × (I × Fin 4)) : Prop :=
-  ∀ k, ∃ (Ω : Type) (_ : Fintype Ω) (μ : Ω → ℝ) (r : Ω → Pattern)
-    (t : Ω → I → Pattern) (m : Ω → B → ℕ), Rule u e k μ r t m
+  ∀ k, HasRule u e k
 
 #print axioms pins_constant
 #print axioms singleton

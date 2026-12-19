@@ -249,9 +249,9 @@ This proof uses a closed graph. It does not prescribe a law at one exterior vert
 
 ## Open cubic line graphs
 
-Let `G` be a finite simple cubic graph with more than three edges and [no triangles or squares](ShortCycles.lean).
-Each nonconstant cut must contain three or more edges.
-A cut with two or more vertices on each side must contain four or more edges.
+Let `G` be a finite simple three-edge-connected cubic graph.
+Select a root edge `r` that lies in [no triangle or square](ClearRoot.lean).
+Short cycles elsewhere in the graph are permitted.
 Delete the vertex of the line graph that represents the root edge `r` of `G`.
 The two endpoints of `r` give port pairs 0, 1 and 2, 3.
 
@@ -259,7 +259,7 @@ The two endpoints of `r` give port pairs 0, 1 and 2, 3.
 Each child can select its own port order.
 The [connector](RootConnector.lean) gives law A to each child and mean multiplicity at most `2/3` on each internal edge.
 The result after substitution can serve as a child.
-Neither block size nor depth has a fixed upper bound.
+Block size and depth have no fixed upper bound.
 
 ### How to prescribe the parent law
 
@@ -267,24 +267,66 @@ Use the matching and the fair bits from the closed construction for law A.
 For B and C, [change the choices at the root](RootLaw.lean).
 If the matching contains `r`, complement the three bits of one root triangle.
 This gives state 4 with total probability `1/3`.
-If the matching omits `r`, use one fair bit for the two root marks to obtain the required cross pair.
+If the matching omits `r`, one fair bit for the two root marks gives the required cross pair.
 Complement symmetry keeps the probability of each odd edge at `1/2`.
 
-[Local separation](TriangleSpacingGraph.lean) ensures that an unmarked child sees at most one of the two correlated marks.
+For B and C the [matching cover](CubicConnector.lean) must satisfy a separation condition.
+If `r` is unmarked, each unmarked child must have an end with a mark different from the two root marks.
+The condition on short cycles at `r` suffices.
 A [permutation of the fair bits](RootChildLaw.lean) then gives law A at each child.
+For input A alone, the proof permits short cycles at the root.
+
+### Which graph conditions suffice
+
+The local condition `RootShortFree` implies [the condition on the root edge](ClearRoot.lean).
+The converse fails.
+In the [truncated tetrahedron](TruncatedTetrahedron.lean), take an edge between two distinct triangles.
+Each endpoint lies in a triangle, but no triangle or square contains that edge.
+The graph has a minimum cut of three, and the connector exists at this edge.
+
+The [bound on the number of edges](RootSize.lean) follows from the cut bound at each endpoint of `r`.
+Each endpoint has three or more incident edges. Only `r` occurs in both sets.
+Thus the graph has five or more edges.
+
+For a result at each root, exclude squares.
+Require four or more edges across each cut with two or more vertices on each side.
+These conditions [exclude triangles](TriangleCut.lean) in a simple cubic graph.
+Each vertex of a triangle has one external neighbor.
+A common external neighbor would give a square.
+Thus the triangle would have a cut of size three with two or more vertices on each side.
 
 ### How to pay for connectivity
 
-A remote triangle does not contain `r`.
-Let `S` be the set of odd internal edges. Let `A` be the set of available remote edges.
-Use a nonconstant binary coloring of the children. The ends of each edge in `S` must have the same color.
-Give each remote triangle its majority color and each root triangle color 0.
-[Two or more remote triangles](TriangleOutside.lean) have color 1.
-Thus [four or more labels](CubicBlockCuts.lean) cross the cut of triangles.
+The [repair estimate](RootRank.lean) applies to all three laws without the separation condition.
+Let `S` be the set of odd internal edges.
+A triangle is remote if it does not contain `r`.
+Use the available edges of the closed construction in remote triangles.
+In each root triangle, make its one internal edge available if the matching contains `r`.
+Let `A` be this set of available edges.
 
-Let `A_z` be the available edges across the child cut.
+Use a nonconstant binary coloring `z` of the children that is constant along each edge of `S`.
+Give each remote triangle its majority color and each root triangle color 0.
+[One or more remote triangles](TriangleOutside.lean) have color 1.
+Thus three or more labels cross the cut of triangles.
+If none of these labels meets a root triangle, [four or more labels cross](ThreeRoot.lean).
+This argument applies to the induced colors of the triangles under the condition on `S`.
+
 Let `a(i)` be two times the number of incidences of child `i` in root triangles.
-The [cut estimate](TriangleRemote.lean) gives
+The [remote edges and child charges](TriangleRemote.lean) give eight units unless exactly three labels cross and all other labels agree with their triangles.
+In this case they give six or more units.
+
+The [three-edge cut proof](ThreeRoot.lean) supplies the two missing units.
+The matching contains exactly one of the three crossing labels. Call it `m`.
+The two other labels have color 1 and touch different root triangles.
+If they touched the same root triangle, a change of its color would give a two-edge cut.
+
+Each matching that contains `r` omits these two labels and must contain `m`.
+The labels `r` and `m` occur equally often in the cover.
+Thus the current matching contains `r`.
+The other nonroot label in each root triangle has color 0.
+The two internal edges of the root triangles are available and cross the child cut.
+
+With `A_z` the available edges across this cut, the bound is
 
 ```text
 |A_z| + ∑_{z(i)=1} a(i) ≥ 8,     ∑ᵢ a(i) ≤ 8.
@@ -317,7 +359,7 @@ A [local rule](OpenShore.lean) can select one order of the root edges after the 
 The same root order must work for all three input laws.
 This is a weaker request than extension for each specified order of the root edges.
 
-**Conditional theorem.** The hypothesis requires a rule for each degree block size that occurs in a tight quotient of `x`.
+**Conditional theorem.** The hypothesis is a rule for each degree block size that occurs in a tight quotient of `x`.
 For each symmetric metric `c`, [Lean proves the bound](DegreeRatio.lean)
 
 ```text
@@ -339,9 +381,10 @@ The test requires no specified correspondence between parallel edges.
 
 **Theorem.** The bound `4/3 − 2/(3n)` holds if each tight quotient passes one of two tests.
 It must have at most four children or satisfy the [open line graph condition](LineBlockRatio.lean).
-The condition permits a triangle rotation with local separation at the root.
-The four-edge bound applies to sets of two or more remote triangles.
-For the simple cubic graphs above, the following [test](CubicRatio.lean) suffices.
+The line graph condition uses a triangle rotation with a separated matching cover.
+A simple cubic graph `G` with minimum cut three has a direct [test](CubicRatio.lean).
+
+For an internal block, select a root edge `r` in no triangle or square.
 
 Use a bijection from the children to the nonroot edges of `G`.
 For each subset of children, color the corresponding edges 1. Color all other edges 0, including `r`.
@@ -356,6 +399,22 @@ Each chosen quotient must have a rule for all port assignments with its cut size
 The two block tests above supply such a rule. Other tight quotients can remain untested.
 If each city permits such a decomposition, the smaller factor follows.
 
+### A weaker requirement at the top
+
+A block inside the tree must accept all three input laws.
+At the top, only the [six pairs of law A](ShoreRoot.lean) have positive probability.
+One [rule for these pairs](TerminalSubstitution.lean) gives a connected even walk after the root returns.
+Each root edge then has mean multiplicity one half.
+
+**Theorem.** Select a city. Partition its complement into children with valid recursive decompositions.
+Use the cubic graph cut test above with no restriction on triangles or squares at the root edge.
+The [top block](TerminalLine.lean) then gives a [tour of cost at most `(4/3)c·x`](TerminalRatio.lean).
+This partition can contain proper unions of children that are tight.
+
+Only the chosen children need full recursive certificates.
+
+The bound decreases to `4/3 − 2/(3n)` if each city has a top block or a full recursive decomposition.
+Different cities can use different decompositions.
 The problem for arbitrary degree blocks remains open.
 
 ### Why only degree blocks remain
@@ -389,7 +448,7 @@ Thus the [first obstruction](DegreeObstruction.lean) has three or more children.
 Each order of its root edges fails.
 The [reduction](HalfDegree.lean) uses no assumption that a decomposition is supplied with the point.
 It does not prove that a rule exists at arbitrary degree blocks.
-A block without a rule does not disprove the metric conjecture.
+The metric conjecture can hold even if a block has no rule.
 
 ### Size and density of an obstruction
 

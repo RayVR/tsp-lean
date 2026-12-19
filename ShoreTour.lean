@@ -3,9 +3,9 @@ import ParityTour
 import RegularGraphPoint
 
 /-!
-# A metric tour from a shore and a root
+# A metric tour from a terminal graph and a root
 
-A surjective map labels the vertices by cities. All copies of one city can have distance zero.
+A surjective map gives one city to each vertex. All copies of one city can have distance zero.
 -/
 namespace CutParityLaw
 
@@ -17,6 +17,7 @@ open RailBridge TSPRealTours FractionalCuts
 
 variable {V E U : Type} [Fintype E] [Fintype U] [DecidableEq U] [Nontrivial U]
 
+/-- A connected even copy family gives a metric tour with maximum cost equal to the edge price. -/
 theorem copies_tour (d : E → V × V) (m : E → ℕ)
     (hc : Connected d (univ.filter fun e => 0 < m e))
     (he : ∀ f, Even (crossing d m f))
@@ -52,29 +53,30 @@ theorem copies_tour (d : E → V × V) (m : E → ℕ)
   rw [Fintype.sum_sigma]
   simp [t,price,mul_comm]
 
-/-- Each internal edge has coefficient two thirds. Each edge at the root has coefficient one half. -/
-theorem Shore.four_thirds {g : E → V × V} {a : Fin 4 → V} (hs : Shore g a)
+/-- A `Terminal` graph gives a metric tour. Each internal edge has coefficient `2 / 3` and each root edge has coefficient `1 / 2`. -/
+theorem Terminal.four_thirds {g : E → V × V} {a : Fin 4 → V} (ht : Terminal g a)
     (b : Option V → U) (hb : Function.Surjective b) (r : U)
     (c : U → U → ℝ) (hsym : ∀ i j, c i j = c j i)
-    (hz : ∀ i, c i i = 0) (ht : ∀ i j k, c i k ≤ c i j + c j k) :
+    (hz : ∀ i, c i i = 0) (htri : ∀ i j k, c i k ≤ c i j + c j k) :
     ∃ l, IsTour r l ∧ pathCost c r l r ≤ (4 / 3) *
       objective c (graphPoint 4 (fun e =>
         (b (close g a e).1,b (close g a e).2))) -
         (1 / 6) * ∑ j, c (b (some (a j))) (b none) := by
   have hn (i j) : 0 ≤ c i j := by
-    have h := ht i j i
+    have h := htri i j i
     rw [hz,hsym j i] at h
     linarith
-  obtain ⟨m,hc,he,hprice⟩ := hs.close_walk
+  obtain ⟨m,hc,he,hprice⟩ := ht.close_walk
     (fun e => c (b (close g a e).1) (b (close g a e).2)) (fun e => hn _ _)
   obtain ⟨l,hl,hcost⟩ := copies_tour (close g a) m hc he b hb r
-  refine ⟨l,hl,(hcost c hsym hz ht).trans (hprice.trans_eq ?_)⟩
+  refine ⟨l,hl,(hcost c hsym hz htri).trans (hprice.trans_eq ?_)⟩
   rw [graphPoint_cost _ _ c hsym]
   change _ - (1 / 6) * ∑ j, c (b (some (a j))) (b none) = _
   push_cast
   ring
 
-#print axioms Shore.four_thirds
+#print axioms copies_tour
+#print axioms Terminal.four_thirds
 
 end
 end CutParityLaw
