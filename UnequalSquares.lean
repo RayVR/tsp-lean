@@ -83,7 +83,7 @@ theorem round_squares_by_cut {I : Type} [Fintype I] [DecidableEq I]
       (fun i => by rcases hb i with h | h <;> norm_num [h])
       (fun i => by rcases hb i with h | h <;> norm_num [h])).mpr hbcut
   exact ⟨_,⟨⟨fun p => b (v.symm p).1,fun p => hb _,rfl⟩,
-    retained_squares hMH hML hHL hv hw hb hy⟩,hle⟩
+    retained_squares hMH hML hHL hv hw (fun i => (hb i).imp_right Or.inl) hy⟩,hle⟩
 
 variable {a : W → ℝ}
     (ha : ∀ p, 4/9 ≤ a p) (hu : ∀ p, a p ≤ 1/2)

@@ -94,6 +94,26 @@ theorem square_outer_min {I W F : Type} [Fintype I] [Fintype W] [DecidableEq W]
       simpa using h'
     exact hij ((ht p).trans (ht q).symm)
 
+/-- The degree and sign conditions hold on the full unit interval. -/
+theorem square_of_cuts {I W : Type} [Fintype W] [DecidableEq W]
+    {v : (I × Bool × Bool) ≃ W} {M H L : W → W}
+    (hM : IsMatching M) (hH : IsMatching H) (hL : IsMatching L)
+    {a : I → ℝ} (ha : ∀ i, 0 ≤ a i) (hu : ∀ i, a i ≤ 1)
+    (bh : ∀ p, a (v.symm (H p)).1 = a (v.symm p).1)
+    (bl : ∀ p, a (v.symm (L p)).1 = a (v.symm p).1)
+    (hcuts : ∀ S : Finset W, S.Nonempty → S ≠ univ →
+      2 ≤ cutWeight (squareTable v M H L a) S) :
+    SubtourFeasible (squareTable v M H L a) := by
+  have hd (p) : squareTable v M H L a p p = 0 := table_diag _ hM.2 hH.2 hL.2 p
+  refine ⟨var_table_symm hM hH hL bh bl,hd,fun p q => table_nonneg (ha _) (hu _) p q,?_,hcuts⟩
+  intro p
+  rw [degree, cutWeight, crossWeight, sum_singleton]
+  rw [← table_row_sum M H L (a (v.symm p).1) p]
+  refine sum_subset (subset_univ _) ?_
+  intro q _ h
+  simp only [mem_compl, mem_singleton, not_not] at h
+  exact h.symm ▸ hd p
+
 /-- It suffices to test cuts of complete circles when light edges connect different circles. -/
 theorem square_subtour_iff {I W F : Type} [Fintype I] [Fintype W] [DecidableEq W]
     [Fintype F] [DecidableEq F] {v : (I × Bool × Bool) ≃ W} {M H L : W → W}
@@ -117,22 +137,7 @@ theorem square_subtour_iff {I W F : Type} [Fintype I] [Fintype W] [DecidableEq W
   have bl (p) : b (L p) = b p := by
     obtain ⟨⟨i,r,d⟩,rfl⟩ := v.surjective p
     simp [b,hw]
-  have hd (p) : squareTable v M H L a p p = 0 := table_diag _ hM.2 hH.2 hL.2 p
-  refine ⟨var_table_symm hM hH hL bh bl,hd,?_,?_,?_⟩
-  · intro p q
-    unfold squareTable
-    rcases (ha (v.symm p).1).eq_or_lt with hz | hp
-    · rw [← hz]
-      simp only [table]
-      split_ifs <;> norm_num
-    exact table_nonneg hp (hu _) p q
-  · intro p
-    rw [degree, cutWeight, crossWeight, sum_singleton]
-    rw [← table_row_sum M H L (a (v.symm p).1) p]
-    refine sum_subset (subset_univ _) ?_
-    intro q _ h
-    simp only [mem_compl, mem_singleton, not_not] at h
-    exact h.symm ▸ hd p
+  apply square_of_cuts hM hH hL ha (fun i => by linarith [hu i]) bh bl
   intro S hne hproper
   by_cases hm : ∃ i j, pi i = pi j ∧ i ∈ S ∧ j ∉ S
   · exact split_fiber_bound hM hH hL hMi hHi he hc hcomm b (fun _ => ha _)

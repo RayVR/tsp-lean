@@ -579,5 +579,8 @@ roots = [
   "PortReserve", "ReserveWeight", "ReserveCut", "ReserveLaw",
   "MixedChanges", "MixedSpread", "MixedActive", "MixedNoBridge",
   "ReserveFactors", "MixedCapCut", "MixedMetric", "MixedExpansion",
+  "ForceSwitch", "SquareCutCenter", "SquareCutPrice", "BridgeSquarePoint",
+  "BridgeSquarePrice", "QuotientTwoEdges", "WeightedTourBudget", "HalfPriceHull",
+  "BridgeSquareHull", "BridgeSquareTour",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

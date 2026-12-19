@@ -49,7 +49,7 @@ theorem table_diag {M H L : W → W} (a : ℝ)
 
 omit [Fintype W] in
 theorem table_nonneg {M H L : W → W} {a : ℝ}
-    (ha : 0 < a) (ha' : a ≤ 1 / 2) (p q : W) : 0 ≤ table M H L a p q := by
+    (ha : 0 ≤ a) (ha' : a ≤ 1) (p q : W) : 0 ≤ table M H L a p q := by
   unfold table
   repeat' apply add_nonneg
   · split <;> norm_num
@@ -57,7 +57,7 @@ theorem table_nonneg {M H L : W → W} {a : ℝ}
     · linarith
     · norm_num
   · split
-    · exact ha.le
+    · exact ha
     · norm_num
 
 theorem table_row_sum (M H L : W → W) (a : ℝ) (p : W) :

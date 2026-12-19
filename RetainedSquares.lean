@@ -18,7 +18,7 @@ theorem retained_squares {I W : Type} [Fintype I] [Fintype W] [DecidableEq W]
     (hMH : ∀ p, M p ≠ H p) (hML : ∀ p, M p ≠ L p) (hHL : ∀ p, H p ≠ L p)
     (hv : ∀ i b d, H (v (i,b,d)) = v (i,b,!d))
     (hw : ∀ i b d, L (v (i,b,d)) = v (i,!b,d))
-    {a : I → ℝ} (ha : ∀ i, a i = 0 ∨ a i = 1/2)
+    {a : I → ℝ} (ha : ∀ i, a i = 0 ∨ a i = 1/2 ∨ a i = 1)
     (hx : SubtourFeasible (squareTable v M H L a)) :
     ∃ (K : Type) (_ : Fintype K) (u : K × Bool × Bool → W),
       SquareAxes.Point u (squareTable v M H L a) := by
@@ -52,9 +52,7 @@ theorem retained_squares {I W : Type} [Fintype I] [Fintype W] [DecidableEq W]
     by_cases hH : y = H (v (i, b, d))
     · rw [hH, table_H _ hMH hHL] at hpos hlt
       have hi : a i = 1 / 2 := by
-        rcases ha i with h0 | h1
-        · linarith
-        · exact h1
+        rcases ha i with h0 | h1 | h2 <;> linarith
       subst hH
       rw [hv]
       cases b <;> cases d
@@ -65,9 +63,7 @@ theorem retained_squares {I W : Type} [Fintype I] [Fintype W] [DecidableEq W]
     by_cases hL : y = L (v (i, b, d))
     · rw [hL, table_L _ hML hHL] at hpos hlt
       have hi : a i = 1 / 2 := by
-        rcases ha i with h0 | h1
-        · linarith
-        · exact h1
+        rcases ha i with h0 | h1 | h2 <;> linarith
       subst hL
       rw [hw]
       cases b <;> cases d

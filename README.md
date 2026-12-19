@@ -13,6 +13,8 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   The [Lean proof](HexagonVariable.lean) reaches `1/3` if the small cuts meet a charge condition.
   At light weight `1/3`, the [four-thirds walk budget](HexagonEquivalence.lean) is equivalent to a mean load bound of `8/9` on the cubic graph.
   A cover of the cubic graph gives the metric tour bound for each common light weight in `[1/3,1/2]`.
+- The [test for half-square choices](SquarePoints.md#two-edge-connectivity-and-half-square-choices) is exact in terms of two-edge-connected multigraphs on the quotient.
+  [Four thirds](BridgeSquareTour.lean) holds for independent light weights in `[0,1/2]` with cut sums of at least `3/2 − 1/n` on `n ≥ 3` circles.
 - [Bounds by connectivity](SquarePoints.md#bounds-by-connectivity) permit arbitrarily small light weights on squares.
   Contract the cycles of the heavy and unit edges to `n` vertices. Let `k` be the minimum cut size of this quotient.
   The [Lean proof](SquareConnectivity.lean) permits independent weights from `2(k−1)/k²` to `1/2` for `k ≥ 3`.

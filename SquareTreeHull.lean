@@ -43,7 +43,7 @@ theorem square_tree_hull {I W F : Type} [Fintype I] [DecidableEq I]
     var_table_symm hM hH hL (fun _ => rfl) (fun _ => rfl)
   apply TourHull.mem_convexHull hn r hsymm
   intro c cs
-  obtain ⟨w, hprice⟩ := square_objective v M H L c
+  obtain ⟨w, _, hprice⟩ := square_objective v M H L c
   let R : ℝ := ∑ i : I, |w i|
   have hR : 0 ≤ R := sum_nonneg fun i _ => abs_nonneg (w i)
   have hwR : ∀ i : I, 0 ≤ w i + R := fun i => by
@@ -54,19 +54,7 @@ theorem square_tree_hull {I W F : Type} [Fintype I] [DecidableEq I]
     (fun g hg _ => hcut g hg) (fun i => w i + R) hwR
   rw [empty_union] at hT
   obtain ⟨S, hST, hSp⟩ := square_switch_tour hs hM hH hL hc hv hw T hT hn r
-  have hconn : RailBridge.Connected (squareEnds v pi) S := by
-    intro g hg x y
-    by_contra hxy
-    have hsub := square_outer_min hs hMi hHi hv hw hSp.1 g ⟨x,y,hxy⟩
-    have hzero : (∑ i : I,
-        if g (squareEnds v pi i).1 ≠ g (squareEnds v pi i).2 then
-          2 * (if i ∈ S then (1 : ℝ) else 0)
-        else 0) = 0 := by
-      refine sum_eq_zero fun i _ => ?_
-      by_cases hi : i ∈ S
-      · simp [hg i hi]
-      · simp [hi]
-    linarith
+  have hconn := switch_connected hs hMi hHi hv hw S hSp.1
   have hrank := RailBridge.connected_rank (S := ∅) (F := S) (by simpa using hconn) id (by simp)
   rw [image_id, card_univ] at hrank
   have hFpos : 1 ≤ Fintype.card F := Fintype.card_pos

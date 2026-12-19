@@ -47,7 +47,7 @@ theorem square_parity_mix (a y : I → ℝ)
     linarith
   obtain ⟨l,hl,hm⟩ := quarter_tour_bound hx hn r c cs cz ct ht
   refine ⟨l,hl,hm.trans_eq ?_⟩
-  obtain ⟨w,h⟩ := square_objective v M H L c
+  obtain ⟨w,_,h⟩ := square_objective v M H L c
   have hprice : (∑ i, y i * w i) + 3 * (∑ i, b i * w i) = 4 * ∑ i, a i * w i := by
     rw [mul_sum, mul_sum, ← sum_add_distrib]
     exact sum_congr rfl fun i _ => by unfold b; ring
@@ -68,7 +68,7 @@ theorem square_split_bound (a z : I → ℝ)
     (c : W → W → ℝ) (cs : ∀ p q, c p q = c q p) (cz : ∀ p, c p p = 0)
     (ct : ∀ p q u, c p u ≤ c p q + c q u) :
     ∃ l, IsTour r l ∧ pathCost c r l r ≤ 4/3 * objective c (squareTable v M H L a) := by
-  obtain ⟨w,h⟩ := square_objective v M H L c
+  obtain ⟨w,_,h⟩ := square_objective v M H L c
   let y (i : I) := if w i < 0 then 0 else z i
   have hy (i : I) : 0 ≤ y i ∧ y i ≤ z i := by
     unfold y

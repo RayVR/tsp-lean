@@ -136,6 +136,29 @@ theorem square_switch_tour {I W F : Type} [Fintype I] [DecidableEq I] [Fintype W
   rw [htab]
   exact matching_tour_point M N hM hN hn hconnN r
 
+/-- A feasible binary choice of light pairs must connect the quotient. -/
+theorem switch_connected {I W F : Type} [Fintype I] [DecidableEq I] [Fintype W] [DecidableEq W]
+    {v : (I × Bool × Bool) ≃ W} {M H L : W → W} {pi : W → F}
+    (hs : Function.Surjective pi) (hMi : Internal pi M) (hHi : Internal pi H)
+    (hv : ∀ i b d, H (v (i,b,d)) = v (i,b,!d))
+    (hw : ∀ i b d, L (v (i,b,d)) = v (i,!b,d))
+    (S : Finset I) (hS : SubtourFeasible
+      (squareTable v M H L (fun i => if i ∈ S then 1 else 0))) :
+    RailBridge.Connected (squareEnds v pi) S := by
+  intro g hg x y
+  by_contra hxy
+  have hsub := square_outer_min hs hMi hHi hv hw hS g ⟨x,y,hxy⟩
+  have hzero : (∑ i : I,
+      if g (squareEnds v pi i).1 ≠ g (squareEnds v pi i).2 then
+        2 * (if i ∈ S then (1 : ℝ) else 0)
+      else 0) = 0 := by
+    refine sum_eq_zero fun i _ => ?_
+    by_cases hi : i ∈ S
+    · simp [hg i hi]
+    · simp [hi]
+  linarith
+
+#print axioms switch_connected
 #print axioms square_switch_tour
 
 end

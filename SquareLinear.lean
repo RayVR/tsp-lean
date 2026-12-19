@@ -15,11 +15,13 @@ open Finset FractionalCuts
 
 theorem square_objective {I W : Type} [Fintype I] [Fintype W] [DecidableEq W]
     (v : (I × Bool × Bool) ≃ W) (M H L : W → W) (c : W → W → ℝ) :
-    ∃ w : I → ℝ, ∀ a : I → ℝ,
+    ∃ w : I → ℝ, (∀ i, w i = ∑ u : Bool × Bool,
+        (c (v (i,u)) (L (v (i,u))) - c (v (i,u)) (H (v (i,u)))) / 2) ∧
+      ∀ a : I → ℝ,
       objective c (squareTable v M H L a) =
         objective c (table M H L 0) + ∑ i, a i * w i := by
   let f (p : W) := (c p (L p) - c p (H p)) / 2
-  refine ⟨fun i => ∑ u : Bool × Bool, f (v (i,u)),fun a => ?_⟩
+  refine ⟨fun i => ∑ u : Bool × Bool, f (v (i,u)),fun _ => rfl,fun a => ?_⟩
   have hrow (p) :
       (∑ q, c p q * squareTable v M H L a p q) -
         (∑ q, c p q * table M H L 0 p q) = 2 * (a (v.symm p).1 * f p) := by
@@ -49,7 +51,7 @@ theorem choose_squares {I W F : Type} [Fintype I] [DecidableEq I]
       (∀ g : F → Bool, (∃ i j, g i ≠ g j) →
         2 ≤ ∑ i, if g (squareEnds v pi i).1 ≠ g (squareEnds v pi i).2 then 2 * b i else 0) ∧
       objective c (squareTable v M H L b) ≤ objective c (squareTable v M H L a) := by
-  obtain ⟨w,hw⟩ := square_objective v M H L c
+  obtain ⟨w,_,hw⟩ := square_objective v M H L c
   have hpos : (0 : ℝ) < k := Nat.cast_pos.mpr (by omega)
   have hr : 1 - (1 - 2 / (k : ℝ)) ^ 2 = 2 * (2 * ((k : ℝ)-1) / (k : ℝ)^2) := by
     field_simp

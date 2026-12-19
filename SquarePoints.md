@@ -312,6 +312,80 @@ The opposite heavy side lies in a different circle and has its ends on the same 
 Thus each heavy crossing costs one with its light side.
 The split circle has two or more crossings of unit or heavy edges.
 
+### Two-edge connectivity and half-square choices
+
+Allow each light weight to change to zero, one half or one.
+Weight one interchanges the roles of the heavy and light pairs at that square.
+Write `a` for the initial vector of light weights, each in `[0,1/2]`.
+
+**[Exact criterion](BridgeSquareHull.lean).** These conditions are equivalent for three or more cities.
+
+- The vector `a` is a convex combination of these choices with feasible square tables.
+- The vector `2a` is a convex combination of spanning two-edge-connected multigraphs on the quotient.
+  Each quotient edge can have zero, one or two copies.
+
+The Lean statement uses half the multiplicity in the second condition.
+The first condition implies the second by the cut inequality for full circles.
+For the reverse direction, use a signed price `wᵢ` for each coordinate.
+First use only the positive parts of these prices to select a multigraph with cost at most `Σᵢ 2aᵢ max(wᵢ,0)`.
+
+[Add all edges with negative prices](BridgeSquarePrice.lean) to the support and ignore multiplicities.
+Give a bridge light weight one and each other edge of this support weight one half.
+Give all edges outside the support weight zero.
+
+A bridge with nonnegative price had two copies in the multigraph.
+Each edge with negative price receives weight one half or more.
+Thus the new vector has price at most `Σᵢ aᵢ wᵢ`.
+[Separation](HalfPriceHull.lean) gives the convex combination when the new table is feasible.
+
+**[Feasibility](BridgeSquarePoint.lean).** Each connected set of quotient edges contains a [binary choice](SquareSwitchTour.lean) that gives a tour.
+The switches in the tour connect the quotient. Thus they include all bridges.
+For each remaining edge, one such tour omits the edge and another uses it.
+
+To omit the edge, delete it before the choice.
+To [force its use](ForceSwitch.lean), select a minimum cut between its endpoints.
+Keep only that edge and all edges internal to the two shores.
+This set is connected. A component cut would permit a smaller cut between the endpoints by symmetric difference.
+
+Select a city cut. Its [price](SquareCutPrice.lean) is affine in the light weights.
+Each coefficient is zero or has absolute value two.
+Keep the coordinates at zero and one unchanged. Minimize the cut over the free binary choices.
+
+The minimum is nonnegative. At the center, each nonzero free coefficient adds one to this minimum.
+
+If two or more coefficients contribute, the cut has weight two or more.
+If only one contributes, use a tour with the cheaper choice there.
+If none contribute, use a tour with the prescribed switches.
+
+This [center argument](SquareCutCenter.lean) needs separate witnesses for each coordinate.
+It requires no joint law for the binary choices.
+
+**[Metric consequence](BridgeSquareTour.lean).** For `n ≥ 3` heavy circles, the four-thirds bound holds if
+
+```text
+0 ≤ aᵢ ≤ 1/2,    Σᵢ across each nontrivial quotient cut aᵢ ≥ 3/2 − 1/n.
+```
+
+Individual weights can be zero. The quotient need not be regular.
+
+[Scale the edge weights](WeightedTourBudget.lean) by `2/(3/2 − 1/n)`.
+Each cut then has weight two or more.
+The [metric reduction](MetricSplit.lean) and [tour bound](MetricThreeHalves.lean) give a quotient tour within the budget `2a` for each metric.
+
+Use [shortest paths](ParityCharacter.lean) for nonnegative edge prices.
+The [result](QuotientTwoEdges.lean) uses one copy of each selected edge of an even subgraph and two copies of each repair edge.
+Limit each multiplicity to two. Each cut retains two or more copies.
+The signed price argument and the half-weight theorem give the metric bound on the cities.
+
+**Limit at the target.** Use a regular quotient of degree `k` with `n ≥ 3` and common light weight `1/k`.
+The expected degree in the second condition is two at each vertex.
+Each multigraph has minimum degree two, so each with positive weight has degree two everywhere.
+Connectivity makes it a Hamiltonian cycle.
+
+Thus this particular decomposition requires a uniform tour cover of the quotient.
+The four-thirds bound itself allows larger loads.
+This last deduction is a direct degree count on paper.
+
 ### Bounds by connectivity
 
 Let `n` count the heavy circles. Require `k` or more edges on each nontrivial quotient cut.

@@ -33,7 +33,7 @@ theorem table_subtour
     SubtourFeasible (table M H L a) := by
   have hs := table_symm hM.1 hH.1 hL.1 a
   have hd := table_diag a hM.2 hH.2 hL.2
-  refine ⟨hs, hd, table_nonneg ha ha', ?_, ?_⟩
+  refine ⟨hs, hd, table_nonneg ha.le (by linarith), ?_, ?_⟩
   · intro v
     rw [degree, cutWeight, crossWeight, sum_singleton]
     rw [← table_row_sum M H L a v]

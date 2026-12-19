@@ -90,7 +90,7 @@ theorem light_tree_four_thirds
     (hn : 3 ≤ Fintype.card W) (r : W)
     (c : W → W → ℝ) (cs : ∀ p q, c p q = c q p) (hd : ∀ p q, 0 ≤ c p q) :
     ∃ l, IsTour r l ∧ pathCost c r l r ≤ 4/3 * objective c (squareTable v M H L a) := by
-  obtain ⟨w,hprice⟩ := square_objective v M H L c
+  obtain ⟨w,_,hprice⟩ := square_objective v M H L c
   have hcap (g : F → Bool) (hg : ∃ i j, g i ≠ g j) :
       2 - 2 / (Fintype.card F : ℝ) ≤ ∑ i, if g (squareEnds v pi i).1 ≠ g (squareEnds v pi i).2 then 4/3 * a i else 0 := by
     have h := hcut g hg
