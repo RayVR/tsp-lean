@@ -480,5 +480,11 @@ roots = [
   "ShoreRoot", "ShoreTour", "PinIncidence", "ShoreCuts",
   "PinCuts", "ShoreReplacement", "KFiveConnector", "KFiveShore",
   "ParityRepairs", "ParityConnector",
+  "CyclePairSamples", "CyclePairOrder", "CyclePairPins", "CyclePairLabels",
+  "ConnectorTransport", "CyclePairConnector", "TwoChildren", "ShoreTransport",
+  "TightPartition", "PartsOfShore", "TightEdges", "PartEdges",
+  "PartCutSize", "PartDegree", "PartEnds", "PartPins",
+  "PartSubstitution", "DegreeObstruction", "FirstDegreeFailure", "HalfDegree",
+  "RootedMetric", "DegreeRatio",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

@@ -102,11 +102,11 @@ This calculation checks only the transition probabilities.
 ## Recursive construction and metric bound
 
 A [shore](OpenShore.lean) has four ports. More than one port can have the same vertex.
-A pattern gives one bit per port and has even parity.
+A pattern gives one bit for each port and has even parity.
 For each pattern, the response must connect the shore.
 At each vertex, the internal degree plus the sum of the incident bits must be even.
 
-Fix arbitrary nonnegative edge costs. The shore must have one response per pattern.
+Use arbitrary nonnegative edge costs. The shore must have one response for each pattern.
 For each of A, B and C, the mean internal cost must be at most two thirds of the sum of the edge costs.
 A [minimum cost choice](CornerAverages.lean) for each pattern works for the three laws together.
 
@@ -119,20 +119,20 @@ The children can have dependent patterns.
 The [parity equation](PinIncidence.lean) cancels the two ends of each internal edge.
 The [result on connectivity](ShoreJoin.lean) then gives a connected response on the union.
 The table of eight responses at a child suffices at all levels.
-This statement concerns existence. It gives no time bound to find the local rules.
+This existence theorem gives no time bound to find the local rules.
 
 The [complete block](KFiveConnector.lean) satisfies this rule for all port orders.
 Start with [single vertices](ShoreCuts.lean). Replace the four children of a complete block with [arbitrary certified shores](KFiveShore.lean).
-This operation can repeat to arbitrary depth.
+There is no limit on the depth.
 
 The [cut proof](ShoreReplacement.lean) also preserves degree four and minimum cut four.
 For a nonempty set of vertices, mark each child that meets the set.
-The internal cut of a marked child has size at least the number of unmarked ports in that child.
+The internal cut size of a marked child bounds the number of unmarked ports in that child from above.
 This follows from the child cut bound and the four ports.
-Thus the [change at the ports](PinCuts.lean) cannot reduce the total below the cut bound on the marked children.
+Thus the [change at the ports](PinCuts.lean) cannot decrease the total below the cut bound on the marked children.
 
 Add a root with an edge to each of the four ports.
-The [closed graph](ShoreCuts.lean) gives a feasible subtour point `x` with weight one half per edge copy.
+The [closed graph](ShoreCuts.lean) gives a feasible subtour point `x` with weight one half for each edge copy.
 Law A gives a [connected even walk](ShoreRoot.lean) with mean coefficient one half on the four root edges.
 For a symmetric metric, the [tour theorem](ShoreTour.lean) gives
 
@@ -141,14 +141,14 @@ cost(tour) ≤ (4/3) c·x − (1/6) Σ c(e),
 ```
 
 where the sum uses the four root edges only.
-The theorem permits a surjection from the vertices to cities in the cost bound.
+In the cost bound, a surjection can map the vertices to cities.
 The feasibility statement applies before this map.
 
 ## Exact test for the cost of connectivity
 
-Fix a law on sets of odd internal edges. Each edge must be odd with probability one half.
-Assume the full internal graph is connected.
-For each set of edges `P`, keep all edges outside `P` and all odd edges.
+Use a law on sets of odd internal edges. Each edge must be odd with probability one half.
+The full internal graph must be connected.
+For each set of edges `P`, keep the complement of `P` and all odd edges.
 Let `N` be the number of components of this graph, with isolated vertices included.
 
 The [repair theorem](ParityRepairs.lean) gives an equivalence.
@@ -163,6 +163,67 @@ Distinct colors on the components give the strongest inequality.
 The budget follows from `1/2 + 2(1/12) = 2/3`.
 The [result for blocks](ParityConnector.lean) uses this test and the parity conditions to obtain a local rule.
 It does not supply the odd edge law for a general degree cut.
+
+## Reduction from a half-integral point
+
+Let `x` be a feasible subtour point on `n ≥ 3` cities with each `2 xᵢⱼ` integral.
+A tight set has cut weight two.
+Replace each edge by [the number of copies](GraphRepresentation.lean) in `2x`.
+The graph has degree four and minimum cut four.
+The [four edges of a tight cut](TightEdges.lean) give the four ports.
+
+Consider a partition of a tight set into proper tight parts.
+Require that no proper union of two or more parts is tight.
+Call the graph on these parts and the contracted exterior a **tight quotient**.
+
+A [local rule](OpenShore.lean) can select one order of the root edges after the children specify their own port orders.
+The same root order must work for all three input laws.
+This is a weaker request than extension for each specified order of the root edges.
+
+**Conditional theorem.** The hypothesis requires a rule for each degree block of a size that occurs in a tight quotient of `x`.
+For each symmetric metric `c`, [Lean proves the bound](DegreeRatio.lean)
+
+```text
+cost(tour) ≤ (4/3 − 2/(3n)) c·x.
+```
+
+The proof gives a tour from an arbitrary start city.
+It uses the [mean cost at the root](RootedMetric.lean).
+The sum of the incident costs over the possible roots is `4 c·x`.
+The saving of one sixth of the incident cost at a suitable root gives the term `2/(3n)`.
+
+### Why only degree blocks remain
+
+Delete one city. Its complement is tight.
+If this shore has no certificate, select a [smallest tight subset without a certificate](FirstDegreeFailure.lean).
+Each singleton has a certificate. Thus the subset has two or more cities.
+
+Select a [partition with the fewest proper tight parts](TightPartition.lean).
+The singletons give one candidate.
+A proper union of two or more parts cannot be tight.
+A merge of such a union would decrease the number of parts.
+This choice works with tight sets that overlap.
+
+Each part has a certificate by minimality.
+The [cut identity](PartCutSize.lean) equates each quotient cut size to the cut size of the union.
+Thus the quotient has [degree four and no proper minimum cut](PartDegree.lean).
+The [incidences](PartPins.lean) use each child port one time.
+The [assembly theorem](PartSubstitution.lean) sends a local rule back to the same vertices and edge copies.
+
+For two children, the quotient is a doubled triangle.
+Each child has two root edges and two edges to the other child.
+The [24 samples](CyclePairSamples.lean) for each input use one or two copies in the internal column.
+
+For input A the child law is `(A + C)/2`. For B and C the child law is A.
+The probabilities of unequal bits are `2/3` on the first two splits and at most `2/3` on the third.
+For each child, order its two root edges to keep the [exceptional diagonal](CyclePairOrder.lean) out of its specified pair.
+The [choice of labels](CyclePairLabels.lean) and the [binary rule](TwoChildren.lean) work for arbitrary child orders.
+
+Thus the [first obstruction](DegreeObstruction.lean) has three or more children.
+No rule works for **any** order of its root edges.
+The [reduction](HalfDegree.lean) uses no assumption that a decomposition is supplied with the point.
+It does not prove that a rule exists at arbitrary degree blocks.
+A block without a rule would leave the metric conjecture open.
 
 ## Finite checks through seven vertices
 
