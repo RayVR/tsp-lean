@@ -19,6 +19,9 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
 - [Parity on arbitrary degree blocks](DegreeCuts.md#parity-on-arbitrary-degree-blocks) gives all three root laws for each order of the child ports.
   Each internal edge has odd multiplicity with probability one half.
   The [proof](DegreeParity.lean) leaves the cost of connectivity open.
+- [Uniform trees with minimum parity correction](TreeJoins.md) need more than two thirds on average from 192 cities onward.
+  This result applies to rings with an even number of vertex pairs.
+  The limit before shortcuts is `27/40`. A square-free example needs more than `8/3` at one vertex.
 - [Four thirds on cubic line graphs with arbitrary certified shores](DegreeCuts.md#a-graph-of-triangles-with-arbitrary-four-port-subgraphs) permits a block of unbounded size.
   The [Lean theorem](TriangleSubstitution.lean) assumes a three-edge-connected cubic graph with more than three edges.
   The [repair proof](TriangleRepair.lean) preserves the six uniform odd pairs at each child.
