@@ -20,14 +20,22 @@ variable {I : Type} [Fintype I] [DecidableEq I] {n k : ℕ}
   {R : Equiv.Perm (I × Bool)} {r : City I n}
   {x : City I n → City I n → ℝ}
 
-/-- A uniform list of 3k symmetric integer edge tables.
-Positive even cut counts express connectivity and even degree.
-The budget forces all diagonal entries and unsupported entries to zero. -/
-def WalkBudget {V : Type} [Fintype V] (x : V → V → ℝ) (k : ℕ) : Prop :=
-  ∃ f : Fin (3 * k) → V → V → ℕ,
+/-- A list of m connected spanning even edge tables with total use at most C times x.
+Positive even cut counts express connectivity and even degree. -/
+def WalkPacking {V : Type} [Fintype V] (x : V → V → ℝ) (m : ℕ) (C : ℝ) : Prop :=
+  ∃ f : Fin m → V → V → ℕ,
     (∀ j u v, f j u v = f j v u) ∧
     (∀ j g, PathSubtour.Nonconstant g → 2 ≤ railCut (f j) g ∧ Even (railCut (f j) g)) ∧
-    (∀ u v, ((∑ j, f j u v : ℕ) : ℝ) ≤ 4 * k * x u v)
+    (∀ u v, ((∑ j, f j u v : ℕ) : ℝ) ≤ C * x u v)
+
+/-- The four-thirds budget for a list of 3k walks. -/
+def WalkBudget {V : Type} [Fintype V] (x : V → V → ℝ) (k : ℕ) : Prop :=
+  WalkPacking x (3 * k) (4 * k)
+
+theorem walk_budget_scale {V : Type} [Fintype V] (x : V → V → ℝ) (k : ℕ) :
+    WalkBudget x k ↔ WalkPacking x (3 * k) (2 * ((2 * k : ℕ) : ℝ)) := by
+  unfold WalkBudget
+  rw [show 2 * ((2 * k : ℕ) : ℝ) = 4 * k by push_cast; ring]
 
 theorem shore_budget (hR : ∀ p, p.1 ≠ (R p).1)
     (hx : SubtourFeasible x) (hv : Value r R x)

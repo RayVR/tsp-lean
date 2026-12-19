@@ -63,6 +63,19 @@ private theorem exists_mask_choice (i j k : Fin 8) :
   revert i j k
   decide +kernel
 
+/-- One connected subgraph suffices for each even terminal set. -/
+theorem compact_one_parity (S : Finset (Fin 4)) (hS : Even S.card) :
+    ∃ f : Fin 14 → ℕ,
+      (∀ v, Odd (loadDegree compactEdge f v) ↔ ∃ p ∈ S, compactPort p = v) ∧
+      Connected compactEdge (univ.filter fun e ↦ 0 < f e) ∧
+      ∀ e, f e ≤ 1 := by
+  obtain ⟨hp,hc⟩ := mask_valid (terminalCode S) 0
+  rw [terminalPattern_code S hS] at hp
+  refine ⟨maskLoad (terminalCode S) 0,hp,hc,?_⟩
+  intro e
+  unfold maskLoad
+  split <;> decide
+
 /-- Three even terminal sets have connected realizations with combined load at most two. -/
 theorem compact_three_parities (S : Fin 3 → Finset (Fin 4))
     (hS : ∀ j, Even (S j).card) :

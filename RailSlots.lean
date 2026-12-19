@@ -90,8 +90,10 @@ theorem PortBudget.expand {L : I → List V} {r : V} {x : V → V → ℝ}
     WalkBudget x k := by
   obtain ⟨a, b, ha, hb, he, hc⟩ := h
   choose d hd using fun i => fill_path (fun j => a j i) (ha i)
+  apply (walk_budget_scale x k).mpr
   refine walk_budget_of_steps hcover hL hx hv a b (fun j e => d e.1 j e.2)
-    (fun e => (hd e.1).1 e.2) hb he (fun j e => (hd e.1).2.1 j e.2)
+    (fun e => by rw [show 2 * (2 * k) = 4 * k by omega]; exact (hd e.1).1 e.2)
+    hb he (fun j e => (hd e.1).2.1 j e.2)
     (fun j e => (hd e.1).2.2.1 j e.2) ?_ hc
   rintro j ⟨i,s⟩ ⟨u,t⟩ hi hs ht
   change i = u at hi

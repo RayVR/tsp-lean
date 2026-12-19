@@ -95,18 +95,17 @@ theorem even_load_iff (g : E → V × V) (hg : ∀ e, (g e).1 ≠ (g e).2)
   omega
 
 /-- An exact test for edge copies with possible parallel edges. -/
-theorem half_edge_loads {k : ℕ} {x : V → V → ℝ} (hx : SubtourFeasible x)
+theorem half_edge_loads {m B : ℕ} {x : V → V → ℝ} (hx : SubtourFeasible x)
     (g : E → V × V) (hg : ∀ e, (g e).1 ≠ (g e).2)
     (hv : ∀ c : V → V → ℝ, (∀ i j, c i j = c j i) →
       objective c x = (∑ e, c (g e).1 (g e).2) / 2) :
-    WalkBudget x k ↔
-    ∃ a : Fin (3 * k) → E → ℕ, (∀ e, ∑ j, a j e ≤ 2 * k) ∧
+    WalkPacking x m (2 * B) ↔
+    ∃ a : Fin m → E → ℕ, (∀ e, ∑ j, a j e ≤ B) ∧
       ∀ j, (∀ v, Even (loadDegree g (a j) v)) ∧
         Connected g (univ.filter fun e => 0 < a j e) := by
-  rw [walk_budget_iff_edge_loads hx g hg (fun _ => 2 * k) (by
+  rw [walk_budget_iff_edge_loads hx g hg (fun _ => B) (by
     intro c hc
     rw [hv c hc, ← mul_sum]
-    push_cast
     ring)]
   simp_rw [← even_load_iff g hg]
 

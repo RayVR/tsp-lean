@@ -86,17 +86,17 @@ private theorem assign_pairs {J : Type} [Fintype J]
 
 /-- The merger of parallel edges preserves the feasible walk budgets.
 The individual capacities must be integral at the chosen scale. -/
-theorem walk_budget_iff_edge_loads {k : ℕ} {x : V → V → ℝ}
+theorem walk_budget_iff_edge_loads {m : ℕ} {C : ℝ} {x : V → V → ℝ}
     (hx : SubtourFeasible x) (g : E → V × V) (hg : ∀ e, (g e).1 ≠ (g e).2)
     (B : E → ℕ)
     (hcost : ∀ c : V → V → ℝ, (∀ u v, c u v = c v u) →
-      4 * k * objective c x = ∑ e, (B e : ℝ) * c (g e).1 (g e).2) :
-    WalkBudget x k ↔
-    ∃ a : Fin (3 * k) → E → ℕ, (∀ e, ∑ j, a j e ≤ B e) ∧
+      C * objective c x = ∑ e, (B e : ℝ) * c (g e).1 (g e).2) :
+    WalkPacking x m C ↔
+    ∃ a : Fin m → E → ℕ, (∀ e, ∑ j, a j e ≤ B e) ∧
       ∀ j z, PathSubtour.Nonconstant z →
         let n := ∑ e, if z (g e).1 ≠ z (g e).2 then a j e else 0
         2 ≤ n ∧ Even n := by
-  have heq (u v : V) : 4 * k * x u v =
+  have heq (u v : V) : C * x u v =
       ((∑ e, B e * edgeUse u v (g e).1 (g e).2 : ℕ) : ℝ) := by
     have h := hcost (edgeInd u v) (edgeInd_symm u v)
     rw [objective_edge_value hx.symm] at h

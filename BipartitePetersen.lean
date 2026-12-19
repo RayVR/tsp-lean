@@ -1,4 +1,5 @@
-import CoreCosts
+import CoreResidues
+import PetersenFour
 import SplitSuffices
 import PetersenWalks
 
@@ -14,7 +15,7 @@ namespace Petersen
 open Finset FractionalCuts RailBridge RailBridge.Subdivision
 
 /-- The edge threshold also holds on a simple bipartite graph.
-For even d the minimum total load is exact for all k below d. -/
+For even d the theorem gives the minimum maximum load up to 3d − 2 walks. -/
 theorem bipartite_threshold (n d : ℕ) (hd : 1 ≤ d) (hn : 15 * (d + 1) ≤ n) :
     ∃ (I : Type) (_ : Fintype I) (_ : DecidableEq I) (R : Equiv.Perm (I × Bool)),
       Fintype.card I = 8 * n ∧
@@ -32,23 +33,26 @@ theorem bipartite_threshold (n d : ℕ) (hd : 1 ≤ d) (hn : 15 * (d + 1) ≤ n)
           (∀ j, Connected (fun p : I × Bool ↦ (p.1,(R p).1))
             (univ.filter fun p ↦ 0 < f j p)) ∧
           ∀ p, (∑ j, f j p) = 2 * k) ↔ Even k ∨ d ≤ k)) ∧
-      (Even d → ∀ k, k < d → IsLeast (edgeLoads R (3 * k)) (2 * k + k % 2)) := by
+      (Even d → ∀ m, m + 2 ≤ 3 * d →
+        IsLeast (edgeLoads R m) ((2 * m + 2) / 3 + if m % 6 = 3 then 1 else 0)) := by
   let r : Fin n := ⟨0,by omega⟩
-  obtain ⟨x,hx,hu,_,_,_,hs,_⟩ := walk_threshold r d hd (by simpa using hn)
+  obtain ⟨x,hx,hu,_,_,⟨L,_,_,hc,hmin,_,hv⟩,hs,_⟩ := walk_threshold r d hd (by simpa using hn)
   have hden (i j : Fin n) : ∃ m : ℕ, (2 : ℝ) * x i j = m := by
     rcases hu i j with h | h | h
     · exact ⟨0,by norm_num [h]⟩
     · exact ⟨1,by norm_num [h]⟩
     exact ⟨2,by norm_num [h]⟩
-  obtain ⟨I,hI,dI,R,hcard,hR,hi,hz,hc,h4,hb⟩ :=
+  have hw := Four.four_packing hc (fun i => by have := hmin i; omega) hx.1 hv
+  obtain ⟨I,hI,dI,R,hcard,hR,hi,hz,hc,h4,hb,hk⟩ :=
     half_rotation_lift (x := x) (by simp; omega) hx.1 hden
   letI : Fintype I := hI
   letI : DecidableEq I := dI
-  have ht (k) := (hb k).trans (hs k)
+  have ht (k) := (hk k).trans (hs k)
+  have hfour := (hb 4 3 (by decide)).mpr hw
   exact ⟨I,hI,dI,R,by simpa using hcard,hR,hi,hz,hc,h4,
     fun i => (LineCore.split hR i).2.2.2.2,ht,
     fun k hk => (core_cover_iff_partition R hk).symm.trans (ht k),
-    fun he _ hk => sharp_edge_loads R hR h4 he ht hk⟩
+    fun he _ hm => sharp_all_counts R hR h4 he ht hfour hm⟩
 
 #print axioms bipartite_threshold
 

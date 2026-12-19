@@ -13,14 +13,6 @@ open Finset
 
 variable {I : Type} [Fintype I] [DecidableEq I] (R : Equiv.Perm (I × Bool))
 
-/-- Feasible upper bounds on the total load of each edge for a list of n walks. -/
-def edgeLoads (n : ℕ) : Set ℕ :=
-  {c | ∃ f : Fin n → I × Bool → ℕ,
-    (∀ j i, Even (∑ p ∈ LineCore.incident R i, f j p)) ∧
-    (∀ j, Connected (fun p : I × Bool ↦ (p.1,(R p).1))
-      (univ.filter fun p ↦ 0 < f j p)) ∧
-    ∀ p, (∑ j, f j p) ≤ c}
-
 theorem edgeLoads_mono {n b c : ℕ}
     (h : b ∈ edgeLoads R n) (hle : b ≤ c) : c ∈ edgeLoads R n := by
   obtain ⟨f,he,hc,hb⟩ := h

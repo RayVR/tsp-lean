@@ -180,7 +180,7 @@ theorem walk_budget_iff_ports (hL : ∀ i, 1 ≤ L i)
     simp only [B, ends, Sum.elim_inl, Sum.elim_inr, Nat.cast_mul, Nat.cast_ofNat,
       varRails, line_ofFn, portSum, portCity_varRails, ← mul_sum]
     ring
-  obtain ⟨a,hb,hc⟩ := (walk_budget_iff_edge_loads hx ends hne B hcost).mp hw
+  obtain ⟨a,hb,hc⟩ := (walk_budget_iff_edge_loads (m := 3 * k) hx ends hne B hcost).mp hw
   let w := fun j i (t : Fin (L i)) => a j (.inl ⟨i,t⟩)
   let b := fun j p => a j (.inr p)
   have cut (j) (g : VarCity L → Bool) (hg : PathSubtour.Nonconstant g) :

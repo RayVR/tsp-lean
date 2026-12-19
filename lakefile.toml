@@ -432,5 +432,6 @@ roots = [
   "CompactUniformLift", "CompactThreeParities", "RegionParity", "CompactExact",
   "CoreExact", "CoreCosts", "BipartitePetersen", "PortOrientation",
   "UnorderedSplit", "HamiltonianComplement",
+  "PetersenFour", "CoreResidues",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

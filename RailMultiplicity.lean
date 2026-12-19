@@ -15,7 +15,7 @@ open Finset FractionalCuts RailMixture TourCertificate
 noncomputable section
 
 variable {I V : Type} [Fintype I] [DecidableEq I] [Fintype V] [DecidableEq V]
-  {L : I → List V} {R : Equiv.Perm (I × Bool)} {r : V} {k : ℕ}
+  {L : I → List V} {R : Equiv.Perm (I × Bool)} {r : V} {m B : ℕ}
 
 private def counts (L : I → List V) (R : Equiv.Perm (I × Bool)) (r : V)
     (d : RailEdge L → ℕ) (b : I × Bool → ℕ) (u v : V) : ℕ :=
@@ -179,11 +179,11 @@ private theorem counts_load {x : V → V → ℝ}
     (hx : SubtourFeasible x)
     (hv : ∀ c : V → V → ℝ, (∀ u v, c u v = c v u) →
       objective c x = (∑ i, line c (L i)) + portSum r L R c / 2)
-    (d : Fin (3 * k) → RailEdge L → ℕ) (b : Fin (3 * k) → I × Bool → ℕ)
-    (ha : ∀ e, (∑ j, d j e) ≤ 4 * k) (hb : ∀ p, (∑ j, b j p) ≤ 2 * k)
+    (d : Fin m → RailEdge L → ℕ) (b : Fin m → I × Bool → ℕ)
+    (ha : ∀ e, (∑ j, d j e) ≤ 2 * B) (hb : ∀ p, (∑ j, b j p) ≤ B)
     (u v : V) :
-    ((∑ j, counts L R r (d j) (b j) u v : ℕ) : ℝ) ≤ 4 * k * x u v := by
-  have aux {E : Type} [Fintype E] (m : Fin (3 * k) → E → ℕ) (q : E → ℕ)
+    ((∑ j, counts L R r (d j) (b j) u v : ℕ) : ℝ) ≤ 2 * B * x u v := by
+  have aux {E : Type} [Fintype E] (m : Fin m → E → ℕ) (q : E → ℕ)
       (c : ℕ) (hm : ∀ e, (∑ j, m j e) ≤ c) :
       (∑ j, ∑ e, m j e * q e) ≤ c * ∑ e, q e := by
     rw [sum_comm, mul_sum]
@@ -211,9 +211,9 @@ theorem walk_budget_of_steps {x : V → V → ℝ}
     (hx : SubtourFeasible x)
     (hv : ∀ c : V → V → ℝ, (∀ u v, c u v = c v u) →
       objective c x = (∑ i, line c (L i)) + portSum r L R c / 2)
-    (a : Fin (3 * k) → I → ℕ) (b : Fin (3 * k) → I × Bool → ℕ)
-    (d : Fin (3 * k) → RailEdge L → ℕ)
-    (ha : ∀ e, (∑ j, d j e) ≤ 4 * k) (hb : ∀ p, (∑ j, b j p) ≤ 2 * k)
+    (a : Fin m → I → ℕ) (b : Fin m → I × Bool → ℕ)
+    (d : Fin m → RailEdge L → ℕ)
+    (ha : ∀ e, (∑ j, d j e) ≤ 2 * B) (hb : ∀ p, (∑ j, b j p) ≤ B)
     (he : ∀ j p, Even (a j p.1 + b j p + b j (R.symm p)))
     (hpar : ∀ j e, (d j e : ZMod 2) = (a j e.1 : ZMod 2))
     (hstep : ∀ j (e : RailEdge L), 0 < a j e.1 → 0 < d j e)
@@ -222,7 +222,7 @@ theorem walk_budget_of_steps {x : V → V → ℝ}
     (hconn : ∀ j (g : I × Bool → Bool),
       (∀ i, 0 < a j i → g (i, false) = g (i, true)) →
       (∀ p, 0 < b j p → g p = g (R p)) → ∀ p q, g p = g q) :
-    WalkBudget x k := by
+    WalkPacking x m (2 * B) := by
   refine ⟨fun j => counts L R r (d j) (b j), ?_, ?_, counts_load hx hv d b ha hb⟩
   · intro j u v
     simp only [counts, edgeUse_comm u v]

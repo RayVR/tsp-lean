@@ -14,7 +14,7 @@ theorem walk_contract_of_cost {V W : Type} [Fintype V] [DecidableEq V]
     (hp : Function.Surjective p)
     (hcost : ∀ c : V → V → ℝ, (∀ i j, c i j = c j i) → (∀ i, c i i = 0) →
       objective (fun i j => c (p i) (p j)) y = objective c x)
-    {k : ℕ} (hw : WalkBudget y k) : WalkBudget x k := by
+    {m : ℕ} {C : ℝ} (hw : WalkPacking y m C) : WalkPacking x m C := by
   have hpush : pushTable p y = x := by
     funext u v
     by_cases huv : u = v

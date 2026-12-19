@@ -164,10 +164,10 @@ theorem objective_pushTable (p : A → B) (c : B → B → ℝ)
 
 omit [DecidableEq A] in
 theorem walkBudget_push (p : A → B) (hp : Function.Surjective p)
-    {x : A → A → ℝ} {k : ℕ} (hw : WalkBudget x k) :
-    WalkBudget (pushTable p x) k := by
+    {x : A → A → ℝ} {m : ℕ} {C : ℝ} (hw : WalkPacking x m C) :
+    WalkPacking (pushTable p x) m C := by
   obtain ⟨f, hsymm, hcut, hbudget⟩ := hw
-  let h : Fin (3 * k) → B → B → ℕ := fun j => pushTable p (f j)
+  let h : Fin m → B → B → ℕ := fun j => pushTable p (f j)
   refine ⟨h, ?_, ?_, ?_⟩
   · intro j u v
     exact pushTable_symm p (f j) (hsymm j) u v
@@ -184,9 +184,9 @@ theorem walkBudget_push (p : A → B) (hp : Function.Surjective p)
     rw [pushTable_natCast]
     calc
       pushTable p (fun a b => ((∑ j, f j a b : ℕ) : ℝ)) u v ≤
-          pushTable p (fun a b => 4 * k * x a b) u v :=
+          pushTable p (fun a b => C * x a b) u v :=
         pushTable_mono p (fun a b => hbudget a b) u v
-      _ = 4 * k * pushTable p x u v := pushTable_smul p (4 * k) x u v
+      _ = C * pushTable p x u v := pushTable_smul p (C) x u v
 
 variable [Fintype I] [DecidableEq I] {L : I → ℕ} {n k : ℕ}
 

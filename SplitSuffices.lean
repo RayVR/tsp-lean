@@ -26,7 +26,8 @@ theorem half_rotation_lift {V : Type} [Fintype V] [DecidableEq V]
       (∀ g : I × Bool → Bool, (∀ p, g p = g (R p)) → ∀ p q, g p = g q) ∧
       (∀ g : I → Bool, PathSubtour.Nonconstant g →
         4 ≤ (univ.filter fun p : I × Bool ↦ g p.1 ≠ g (R p).1).card) ∧
-      ∀ k, CoreCover R k ↔ WalkBudget x k := by
+      (∀ m B : ℕ, 2 * m ≤ 3 * B → (B ∈ edgeLoads R m ↔ WalkPacking x m (2 * B))) ∧
+      (∀ k, CoreCover R k ↔ WalkBudget x k) := by
   obtain ⟨I,hI,dI,_,y,z,hcard,_,hy,hu,hz,_,hpush⟩ := Join.compact_walk_iff hn hx hd
   letI : Fintype I := hI
   letI : DecidableEq I := dI
@@ -37,8 +38,11 @@ theorem half_rotation_lift {V : Type} [Fintype V] [DecidableEq V]
     exact ⟨1,by norm_num [h]⟩
   obtain ⟨R,hR,hs,hv⟩ := half_support_single_rotation hy hden
   obtain ⟨hfour,hi,hc⟩ := rotation_support hy hu z hz R hR hv
-  exact ⟨I,hI,dI,R,by omega,hR,hi,⟨z,hc⟩,hs,hfour,
-    fun k => (walk_budget_iff_core hR hy hv).symm.trans (hpush k)⟩
+  have hload (m B : ℕ) (h : 2 * m ≤ 3 * B) :
+      B ∈ edgeLoads R m ↔ WalkPacking x m (2 * B) :=
+    (walk_budget_iff_core hR hy hv).symm.trans (hpush m B h)
+  exact ⟨I,hI,dI,R,by omega,hR,hi,⟨z,hc⟩,hs,hfour,hload,fun k =>
+    (hload (3 * k) (2 * k) (by omega)).trans (walk_budget_scale x k).symm⟩
 
 #print axioms half_rotation_lift
 
@@ -58,7 +62,7 @@ theorem budgets_of_single_cycles (P : ℕ → Prop)
       (∀ i j, ∃ m : ℕ, (2 : ℝ) * x i j = (m : ℝ)) →
       ∃ k, P k ∧ WalkBudget x k := by
   intro V _ _ hn x hx hd
-  obtain ⟨I,hI,dI,R,hcard,hR,hi,hz,hs,h4,hpush⟩ := half_rotation_lift hn hx hd
+  obtain ⟨I,hI,dI,R,hcard,hR,hi,hz,hs,h4,_,hpush⟩ := half_rotation_lift hn hx hd
   letI : Fintype I := hI
   letI : DecidableEq I := dI
   letI : Nonempty I := Fintype.card_pos_iff.mp (by omega)
@@ -88,7 +92,7 @@ theorem fixed_walks_iff_split {k : ℕ} (hk : 0 < k) :
     exact hp.split_of_long hR (fun i => by rw [rails_length]; omega)
   intro h
   intro V _ _ hn x hx hd
-  obtain ⟨I,hI,dI,R,hcard,hR,hi,hz,hs,h4,hpush⟩ := half_rotation_lift hn hx hd
+  obtain ⟨I,hI,dI,R,hcard,hR,hi,hz,hs,h4,_,hpush⟩ := half_rotation_lift hn hx hd
   letI : Fintype I := hI
   letI : DecidableEq I := dI
   letI : Nonempty I := Fintype.card_pos_iff.mp (by omega)

@@ -39,7 +39,44 @@ private theorem compact_groups {k : ℕ} (S : Fin (3 * k) → Finset (Fin 4))
   simp_rw [hf]
   exact (sum_le_sum (s := univ) (fun i _ => hb i e)).trans_eq (by simp [mul_comm])
 
-/-- The 8-vertex expansion preserves each feasible number of walks in both directions. -/
+private theorem compact_loads {m B : ℕ} (h : 2 * m ≤ 3 * B)
+    (S : Fin m → Finset (Fin 4)) (hS : ∀ j, Even (S j).card) :
+    ∃ f : Fin m → Fin 14 → ℕ,
+      (∀ j v, Odd (loadDegree compactEdge (f j) v) ↔
+        ∃ p ∈ S j, compactPort p = v) ∧
+      (∀ j, Connected compactEdge (univ.filter fun e ↦ 0 < f j e)) ∧
+      ∀ e, (∑ j, f j e) ≤ B := by
+  let σ : Fin (3 * (m / 3)) ⊕ Fin (m % 3) ≃ Fin m :=
+    Fintype.equivOfCardEq (by simp; omega)
+  obtain ⟨a,ha,hc,ht⟩ := compact_groups
+    (fun i => S (σ (.inl i))) (fun i => hS _)
+  choose b hb hd hu using fun i => compact_one_parity (S (σ (.inr i))) (hS _)
+  let f := fun j => Sum.elim a b (σ.symm j)
+  have hl (i) : f (σ (.inl i)) = a i := by simp [f]
+  have hr (i) : f (σ (.inr i)) = b i := by simp [f]
+  refine ⟨f,?_,?_,?_⟩
+  · intro j
+    obtain ⟨i | i,rfl⟩ := σ.surjective j
+    · rw [hl]
+      exact ha i
+    rw [hr]
+    exact hb i
+  · intro j
+    obtain ⟨i | i,rfl⟩ := σ.surjective j
+    · simp only [hl]
+      exact hc i
+    simp only [hr]
+    exact hd i
+  intro e
+  rw [← σ.sum_comp (fun i => f i e), Fintype.sum_sum_type]
+  simp only [hl,hr]
+  have hleft := ht e
+  have hright : (∑ i, b i e) ≤ m % 3 := calc
+    _ ≤ ∑ _i : Fin (m % 3), (1 : ℕ) := sum_le_sum fun i _ => hu i e
+    _ = _ := by simp
+  omega
+
+/-- The expansion preserves every count at or above the four-thirds budget. -/
 theorem compact_walk_iff {V : Type} [Fintype V] [DecidableEq V]
     (hn : 3 ≤ Fintype.card V) {x : V → V → ℝ}
     (hx : SubtourFeasible x)
@@ -52,7 +89,7 @@ theorem compact_walk_iff {V : Type} [Fintype V] [DecidableEq V]
       (∀ i j, z i = z j → y i j = 0) ∧
       (∀ c : V → V → ℝ, (∀ i j, c i j = c j i) → (∀ i, c i i = 0) →
         objective (fun i j => c (p i) (p j)) y = objective c x) ∧
-      ∀ k, WalkBudget y k ↔ WalkBudget x k := by
+      ∀ m B : ℕ, 2 * m ≤ 3 * B → (WalkPacking y m (2 * B) ↔ WalkPacking x m (2 * B)) := by
   letI : Nonempty V := Fintype.card_pos_iff.mp (by omega)
   obtain ⟨R,hR,_,hv⟩ := half_support_single_rotation hx hden
   obtain ⟨t,hG,hy,hu,hz⟩ := compact_rotation R hR (rotation_cut hx R hv)
@@ -75,14 +112,14 @@ theorem compact_walk_iff {V : Type} [Fintype V] [DecidableEq V]
       Sum.elim_inl,Sum.elim_inr,hz,sum_const_zero,add_zero]
   refine ⟨W, inferInstance, inferInstance, p, y, (fun w => w.2.2),
     by simp [W,CompactVertex]; ring, hp,hy,hu,hz,hcost,?_⟩
-  intro k
+  intro m B hbudget
   refine ⟨walk_contract_of_cost hx hy p hp hcost, ?_⟩
   intro hw
   obtain ⟨a,ha,he⟩ := (half_edge_loads hx d hR hv).mp hw
   choose S hS hglue using fun j =>
     region_parity d (a j) (he j).1 (he j).2 t compactEdge compactPort compact_port_injective
   choose b hb hc hlim using fun v =>
-    compact_groups (fun j => S j v) (fun j => hS j v)
+    compact_loads hbudget (fun j => S j v) (fun j => hS j v)
   apply (half_edge_loads (x := y) hy G hG hyg).mpr
   refine ⟨fun j => Sum.elim (a j) (fun e => b e.1 j e.2), ?_, ?_⟩
   · rintro (e | ⟨v,e⟩)

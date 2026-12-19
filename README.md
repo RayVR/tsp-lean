@@ -60,7 +60,8 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   The [port test](PetersenSplit.md#an-exact-test-for-every-path-length) characterizes the same walk budget for any positive path lengths.
 - [A simple bipartite graph on 360 vertices](BipartiteWalks.md) has degree and edge connectivity four.
   Two copies of each edge cannot give three connected spanning even multigraphs.
-  Four copies admit a partition into six. The same proof gives the exact threshold for an infinite family.
+  Four copies admit a partition into six.
+  For any finite range of walk counts, [one graph realizes the exact load formula](BipartiteWalks.md#counts-other-than-multiples-of-three) throughout that range.
 - The [half-integral conjecture](PetersenSplit.md#the-half-integral-conjecture-and-variable-multiplicity) is equivalent to split covers with variable multiplicity.
   A second equivalent test uses one cyclic word on a simple bipartite graph, with no odd incidence quota.
   The [walk criterion for rational points](MetricBounds.md#integral-walk-counts-and-a-common-denominator) gives exact edge counts before shortcuts.

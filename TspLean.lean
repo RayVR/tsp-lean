@@ -23,6 +23,8 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import PetersenFour
+import CoreResidues
 import CompactUniformLift
 import CompactThreeParities
 import RegionParity

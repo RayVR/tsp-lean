@@ -16,10 +16,10 @@ open Finset RailBridge.Subdivision
 
 noncomputable section
 
-private def atPort (v : Fin 30 → ℕ) (p : Port) : ℕ :=
+def atPort (v : Fin 30 → ℕ) (p : Port) : ℕ :=
   v ⟨2 * p.1.val + p.2.toNat, by have := p.1.isLt; cases h : p.2 <;> simp <;> omega⟩
 
-private theorem connected (a : Edge → ℕ) (b d : Port → ℕ)
+theorem connected (a : Edge → ℕ) (b d : Port → ℕ)
     (hd : ∀ p : Port, p = (0,false) ∨
       (0 < a p.1 ∧ d (p.1, !p.2) < d p) ∨
       (0 < b p ∧ d (rotor p) < d p) ∨
