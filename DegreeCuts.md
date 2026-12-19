@@ -177,8 +177,74 @@ E[N − 1] ≤ |P| / 12    for each P.
 In the Lean statement, each color is constant on a component.
 Distinct colors on the components give the strongest inequality.
 The budget follows from `1/2 + 2(1/12) = 2/3`.
-The [result for blocks](ParityConnector.lean) uses this test and the parity conditions to obtain a local rule.
+The [result for blocks](ParityConnector.lean) gives a local rule from this test and the parity conditions.
 It does not supply the odd edge law for a general degree cut.
+
+## A graph of triangles with arbitrary four-port subgraphs
+
+Start with a three-edge-connected cubic graph with more than three edges.
+Use its line graph. Each edge of the cubic graph gives one vertex of the line graph.
+Each vertex of the cubic graph gives a triangle on its three incident edges.
+Replace each line graph vertex by a certified shore. Use any order of its four ports.
+
+**Theorem.** For each symmetric metric `c`, the [substitution](TriangleSubstitution.lean) has a tour of cost at most `(4/3)c·x`.
+Here `x` gives weight one half to each edge copy of the resulting graph.
+The [cut theorem](ClosedRegular.lean) gives subtour feasibility if each shore has degree four and minimum cut four with its exterior.
+The tour inequality also holds after a surjection from the vertices to the cities.
+
+The Lean statements use the [rotation of incidences](CubicDarts.lean) around each triangle.
+The labels are the cubic graph edges. Each label has two incidences, one per end.
+A cut of the triangles must separate the two ends of three or more labels.
+This is the three-edge condition on the cubic graph.
+It implies the [four-edge condition](TriangleDistinct.lean) on cuts of the labels.
+
+### How to select the odd edges
+
+Use a [finite list of perfect matchings](RationalSplitCover.lean) with probability one third for each label.
+Select a member uniformly. Each triangle then contains one label of the matching.
+Call this label the mark. Each mark selects one of its two triangles by an independent fair bit.
+
+- In a selected triangle, use the two edges incident to the mark.
+- In the other triangle, use the edge opposite the mark. Its other two edges are available for a repair.
+
+Each edge is [odd with probability one half and available with probability one third](TriangleMean.lean).
+A mark has the pair of edges on the selected side.
+For a label outside the matching, the two triangles have distinct marks.
+Thus this label has one fair edge from each side, with independent choices.
+
+The [six pairs have equal probabilities](TriangleUniformPorts.lean).
+A pair on one side has probability `(1/3)(1/2)`.
+A pair across the sides has probability `(2/3)(1/4)`.
+Thus each child receives law A in [each port order](TriangleWiring.lean).
+
+### Why the repairs fit the budget
+
+Use a nonconstant cut with two colors on the labels. Assume no odd edge crosses it.
+Give each triangle its majority color.
+A label outside the matching has this color on each side.
+A mark has this color on its selected side.
+Thus the majority colors are nonconstant, and only marks can have different colors at their ends.
+
+Three or more labels have different colors at their ends.
+If the count is three, each perfect matching contains an odd number of these labels.
+Their mean count is one. Thus no member can contain all three.
+The selected member contains all of them. Thus [four or more labels](TriangleThreeCut.lean) have different colors at their ends.
+
+Each such label supplies two available edges across the cut in its other triangle.
+This gives [eight or more available edges](TriangleEightCut.lean).
+Apply this inequality to each component after removal of the edges of `P` outside the odd set.
+For `N ≥ 2` components, `4N` or more available edges of `P` cross between components.
+Each such edge counts two times in the sum.
+
+Thus the [partition bound](EightRank.lean) gives
+
+```text
+E[N − 1] ≤ E[number of available edges in P] / 4 = |P| / 12.
+```
+
+The [repair law](TriangleRepair.lean) preserves the odd pairs.
+A [common choice](ClosedMean.lean) of the repairs and child responses gives a [connected even walk and a tour](ClosedWalk.lean).
+This proof uses a closed graph. It does not prescribe a law at one exterior vertex.
 
 ## Reduction from a half-integral point
 
@@ -190,13 +256,13 @@ The [four edges of a tight cut](TightEdges.lean) give the four ports.
 
 Consider a partition of a tight set into proper tight parts.
 Require that no proper union of two or more parts is tight.
-Call the graph on these parts and the contracted exterior a **tight quotient**.
+The graph on these parts and the contracted exterior is a **tight quotient**.
 
 A [local rule](OpenShore.lean) can select one order of the root edges after the children specify their own port orders.
 The same root order must work for all three input laws.
 This is a weaker request than extension for each specified order of the root edges.
 
-**Conditional theorem.** Assume a rule exists for each degree block whose size occurs in a tight quotient of `x`.
+**Conditional theorem.** Assume a rule exists for each degree block of a size that occurs in a tight quotient of `x`.
 For each symmetric metric `c`, [Lean proves the bound](DegreeRatio.lean)
 
 ```text

@@ -16,6 +16,9 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   [Repeated substitution](DegreeCuts.md#recursive-construction-and-metric-bound) preserves degree four and minimum cut four.
   The [metric bound](ShoreTour.lean) saves one sixth of the total root cost relative to four thirds.
   For half-integral points, [the reduction to degree cuts](DegreeCuts.md#reduction-from-a-half-integral-point) includes binary blocks and all choices of child port orders.
+- [Four thirds on cubic line graphs with arbitrary certified shores](DegreeCuts.md#a-graph-of-triangles-with-arbitrary-four-port-subgraphs) permits a block of unbounded size.
+  The [Lean theorem](TriangleSubstitution.lean) assumes a three-edge-connected cubic graph with more than three edges.
+  The [repair proof](TriangleRepair.lean) preserves the six uniform odd pairs at each child.
 - [Unequal squares with one common light weight](MetricBounds.md#a-common-light-weight-on-all-squares) suffice for the full metric conjecture.
   The light and unit edges give a Hamiltonian cycle. The heavy and unit edges give cycles of equal length.
 - [Exact tours and relaxation gaps](HierarchyResults.md) gives the limit of two for the balanced directed family in Watson's question.

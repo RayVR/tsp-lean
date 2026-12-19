@@ -17,7 +17,7 @@ open RailBridge TSPRealTours FractionalCuts
 
 variable {V E U : Type} [Fintype E] [Fintype U] [DecidableEq U] [Nontrivial U]
 
-private theorem copies_tour (d : E → V × V) (m : E → ℕ)
+theorem copies_tour (d : E → V × V) (m : E → ℕ)
     (hc : Connected d (univ.filter fun e => 0 < m e))
     (he : ∀ f, Even (crossing d m f))
     (b : V → U) (hb : Function.Surjective b) (r : U) :

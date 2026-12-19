@@ -488,5 +488,9 @@ roots = [
   "RootedMetric", "DegreeRatio",
   "SmallDegreeConnector", "FourBlockRatio", "BlockDensity", "PoleBalance",
   "OctahedronTurns", "SevenTurnObstruction",
+  "ClosedMean", "ClosedWalk", "ClosedRegular", "EightRank",
+  "TriangleCoin", "TriangleMean", "TriangleThreeCut", "TriangleEightCut",
+  "TriangleRepair", "TriangleUniformPorts", "TriangleDistinct", "TriangleWiring",
+  "TriangleSubstitution",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

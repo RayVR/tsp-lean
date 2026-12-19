@@ -18,7 +18,7 @@ variable {I B : Type} [Fintype I] [Fintype B]
     {a : ∀ i, Fin 4 → V i} {g : ∀ i, E i → V i × V i}
     {u : Fin 4 → I × Fin 4} {e : B → (I × Fin 4) × (I × Fin 4)}
 
-private theorem child_pays {W D : Type} [Fintype D] {d : D → W × W} {l : Fin 4 → W}
+theorem child_pays {W D : Type} [Fintype D] {d : D → W × W} {l : Fin 4 → W}
     (h : RegularShore d l) (f : W → Bool) (b : Bool) (hb : b = true ↔ ∃ v, f v = true) :
     (∑ j, (b ^^ f (l j)).toNat) ≤ crossing d (fun _ => 1) f := by
   cases b
