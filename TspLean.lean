@@ -23,6 +23,14 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import FourLegCuts
+import PortSplitWeight
+import PortHalfRound
+import FourInterpolate
+import ArmOrder
+import FourFeasible
+import FourChainLabels
+import FourFree
 import ContractedHulls
 import ShoreGluing
 import HullShore

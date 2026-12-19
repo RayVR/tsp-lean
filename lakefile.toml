@@ -532,5 +532,7 @@ roots = [
   "PathLawGlue", "ShoreTriple", "ShoreAverage", "TwoLegShore",
   "ShoreGluing", "HullShore", "FourChains",
   "ContractedHulls",
+  "FourLegCuts", "PortSplitWeight", "PortHalfRound", "FourInterpolate",
+  "ArmOrder", "FourFeasible", "FourChainLabels", "FourFree",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

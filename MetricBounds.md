@@ -1006,6 +1006,47 @@ Each block supplies a path distribution with one endpoint for the other block an
 Couple the two paths by the edge weights between their blocks. The resulting graph has the required two ends.
 Its mean internal cost equals the fractional cost of the shore.
 
+### Four thirds on four tight chains
+
+Partition the cities into four nonempty ordered blocks of any sizes.
+Suppose each nonempty suffix of each block has cut weight two in the subtour point `x`.
+This includes each whole block. The weights can be real.
+No pair of blocks needs a tight union.
+
+Let `δ` be the least distance between distinct cities.
+For each symmetric metric and each root, [the tour theorem](FourFree.lean) gives a tour of cost at most
+
+```
+(4/3) c·x − (2/3) δ.
+```
+
+The bound is strict below four thirds if all distances between distinct cities are positive.
+The proof can change the point and the pair of blocks for each cost.
+
+For each city below the top of a block, the [suffix equations](ArmOrder.lean) give weight one to higher cities in that block.
+[Split each city into two ports](PortSplitWeight.lean) of weight one each.
+At a city below the top, reserve one port for the edges to higher cities in the block.
+At the top, divide each incident weight equally.
+The matrix on the ports is doubly stochastic.
+
+[Choose a permutation](PortHalfRound.lean) of cost at most the mean.
+Average it with its transpose and combine the ports at each city.
+The result `y` has half-integral weights and the same suffix equations.
+Other cut bounds can fail at `y`.
+
+The weights from the first block to the three others sum to two.
+At least one of these [three sums](FourLegCuts.lean) is at least one in `y`.
+In `x` each sum is at most one.
+[Interpolate](FourInterpolate.lean) until a sum equals one.
+The two blocks then have a tight union, and the cost has not increased.
+
+[All cuts](FourFeasible.lean) at this point have weight at least two for nonempty proper sets.
+Within one block, remove the least city of a set and use its weight to higher cities.
+Within a pair, the total weight between its two blocks is one.
+For a cut that splits both pairs, use cut submodularity with a tight pair.
+[Relabel the blocks](FourChainLabels.lean) and apply the result for two pairs above.
+The cut between the pairs costs at least `2δ`, which gives the stated deduction.
+
 ### A reduction by disjoint pairs
 
 Partition the cities into `n ≥ 2` pairs. Call the edge in pair `i` its rung.
