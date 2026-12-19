@@ -13,19 +13,7 @@ namespace RailBridge.Subdivision
 
 open Finset RailMixture TSPRealTours FractionalCuts
 
-variable {V B X : Type} [Fintype V] [Fintype B] [Fintype X]
-
-omit [Fintype V] [Fintype X] in
-private theorem line_of_constant (c : V → V → ℝ) (hz : ∀ x, c x x = 0) (P : X → V) (v : V)
-    (l : List X) (h : ∀ x ∈ l, P x = v) : line (fun x y => c (P x) (P y)) l = 0 := by
-  induction l with
-  | nil => rfl
-  | cons x l ih =>
-    cases l with
-    | nil => rfl
-    | cons y l =>
-      rw [line, h x (by simp), h y (by simp), hz, zero_add]
-      exact ih (fun z hz => h z (List.mem_cons_of_mem _ hz))
+variable {B X : Type} [Fintype B] [Fintype X]
 
 theorem chain_projection [DecidableEq B] {n : ℕ}
     (r : X) (L : (B × Fin n) × Bool → List X)
@@ -45,12 +33,9 @@ theorem chain_projection [DecidableEq B] {n : ℕ}
       objective c x = (∑ p, line c (L p)) + portSum r L (squareCaps a t) c / 2) :
     RailProjection n R x := by
   classical
-  choose j hj using hcover
-  let P := π ∘ j
-  have he (p u) (hu : u ∈ L p) : P u = π p := by
-    apply congrArg π
-    by_contra h
-    exact List.disjoint_left.mp (hd _ _ h) (hj u) hu
+  letI : Nonempty ((B × Fin n) × Bool) := ⟨(hcover r).choose⟩
+  let P := π ∘ RailMixture.component L
+  have he (p u) (hu : u ∈ L p) : P u = π p := congrArg π (component_eq hd hu)
   have he' (z) : P (portCity r L z) = π z.1 := he _ _ (portCity_mem r L hL z)
   refine ⟨P, ?_, ?_⟩
   · intro y

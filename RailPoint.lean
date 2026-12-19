@@ -57,7 +57,19 @@ private def point (r : V) (L : I → List V) (A B : Equiv.Perm I)
     (p q s t : I → Bool) : V → V → ℝ :=
   pathPart L + capPart r L A B p q s t
 
-private def component (L : I → List V) (v : V) : I :=
+omit [Fintype V] [DecidableEq V] in
+theorem line_of_constant {X : Type} (c : V → V → ℝ) (hz : ∀ x, c x x = 0) (P : X → V) (v : V)
+    (l : List X) (h : ∀ x ∈ l, P x = v) : line (fun x y => c (P x) (P y)) l = 0 := by
+  induction l with
+  | nil => rfl
+  | cons x l ih =>
+    cases l with
+    | nil => rfl
+    | cons y l =>
+      rw [line, h x (by simp), h y (by simp), hz, zero_add]
+      exact ih (fun z hz => h z (List.mem_cons_of_mem _ hz))
+
+def component (L : I → List V) (v : V) : I :=
   if h : ∃ i, v ∈ L i then Classical.choose h else Classical.choice inferInstance
 
 omit [Fintype V] [DecidableEq V] [Fintype I] [DecidableEq I] [Nonempty I] in
@@ -99,7 +111,7 @@ theorem tip_mem (r : V) (L : I → List V) (hL : ∀ i, 2 ≤ (L i).length)
   · exact H_mem r L hL i
 
 omit [Fintype V] [DecidableEq I] in
-private theorem component_eq {L : I → List V}
+theorem component_eq {L : I → List V}
     (hdisj : ∀ i j, i ≠ j → (L i).Disjoint (L j)) {i : I} {v : V} (hv : v ∈ L i) :
     component L v = i := by
   have hex : ∃ j, v ∈ L j := ⟨i, hv⟩
@@ -120,7 +132,7 @@ private theorem mem_iff_component {L : I → List V}
     rwa [hc.symm.trans h] at hj
 
 omit [Fintype V] [DecidableEq V] [Fintype I] [DecidableEq I] [Nonempty I] in
-private theorem H_ne_D (r : V) (L : I → List V) (hall : ∀ i, (L i).Nodup)
+theorem H_ne_D (r : V) (L : I → List V) (hall : ∀ i, (L i).Nodup)
     (hL : ∀ i, 2 ≤ (L i).length) (i : I) : H r L i ≠ D r L i := by
   rw [H_eq_head r L hL, D_eq_last r L hL]
   intro h

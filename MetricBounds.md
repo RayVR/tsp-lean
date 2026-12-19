@@ -1693,6 +1693,31 @@ Each tour distribution must work for all symmetric metrics. The list can include
 The last line permits a change of weights in the converse.
 The proof gives no numerical value for the constant `C(J)`.
 
+#### Extreme points from intervals of squares
+
+For three or more squares in each chain, the point is [half-integral and extreme](ChainExtreme.lean).
+The paths can have any positive number of unit edges. The port orders are arbitrary.
+
+In a strict convex decomposition into two subtour points, each term agrees on all zero and unit edges.
+By the degree equations, [changes on adjacent edges](RailOdd.lean) of each square sum to zero.
+Thus the changes on its two cross edges have the same value. Write `dᵢ` for that value on square `i`.
+
+Select all paths strictly between squares `i` and `j` on one chain.
+The cut has four cross edges, two at each end. Each has weight one half.
+Each term in the decomposition must give this [tight cut](TightCapDirection.lean) weight two.
+Thus `2dᵢ + 2dⱼ = 0`.
+
+The [interval equations](SquareChainIntervals.lean) hold for each pair.
+For three squares the only solution is zero on all three.
+Thus no change is possible on a cross edge or a row edge.
+
+Apply the result to the [Petersen graph](PetersenChains.lean).
+For `n ≥ 978` squares on each edge, six fixed tours suffice and five do not, even with arbitrary weights.
+For `k ≥ 1` and `n ≥ 122k + 3`, a list of `3k` equal weights works if and only if `k` is even.
+With one unit edge on each path there are `60n` cities.
+The same distribution must meet the bound for all metrics.
+The lower bound permits a different metric for each proposed distribution.
+
 ### Three tours for a bipartite system of squares
 
 Start with a finite nonempty directed multigraph. Use these conditions.

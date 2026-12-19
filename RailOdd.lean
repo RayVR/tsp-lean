@@ -1,14 +1,16 @@
 import SubdivisionPoint
 import EndCycle
+import TightCapDirection
 import TourCertificate
 import Mathlib.Analysis.Convex.KreinMilman
 
 /-!
-# Extreme subtour points from odd cycles
+# Extreme subtour points from cap equations
 
-The hypothesis puts the strictly fractional edges on vertex-disjoint odd cycles.
+The strictly fractional edges lie on disjoint cycles.
 In a strict mixture, the two points agree on each edge of value zero or one.
 The degree equations then force alternation on each cycle.
+Tight cuts can remove the remaining freedom on even cycles.
 -/
 
 namespace RailBridge.Subdivision
@@ -45,9 +47,13 @@ private theorem cap_row (d : V → ℝ) (a b : V) (hz : ∑ v, d v = 0)
     rw [h, add_zero]
   simpa [he] using h
 
-theorem extreme_of_odd_cycles {P : Type} (hn : 3 ≤ Fintype.card V) (hx : SubtourFeasible x)
+theorem extreme_of_cap_equations {P : Type} [Fintype P] (hn : 3 ≤ Fintype.card V) (hx : SubtourFeasible x)
     (v : P → V) (hv : Function.Injective v) (R : Equiv.Perm P)
-    (ho : ∀ p, ∃ m : ℕ, Odd m ∧ (R ^ m) p = p)
+    (hzero : ∀ d : P → ℝ, (∀ p, d (R p) = -d p) →
+      ((∀ p, R (R p) ≠ p) → ∀ f : V → Bool, PathSubtour.Nonconstant f →
+        objective (fun u v => if f u ≠ f v then 1 else 0) x = 2 →
+        ∑ p ∈ univ.filter (fun p => f (v p) ≠ f (v (R p))), d p = 0) →
+      ∀ p, d p = 0)
     (hc : ∀ a b, 0 < x a b → x a b < 1 →
       ∃ p, (a = v p ∧ b = v (R p)) ∨ (a = v (R p) ∧ b = v p)) :
     x ∈ Set.extremePoints ℝ {y | SubtourFeasible y} := by
@@ -87,19 +93,31 @@ theorem extreme_of_odd_cycles {P : Type} (hn : 3 ≤ Fintype.card V) (hx : Subto
       · exact hu (h₂.trans (congrArg (v ∘ R) (hv h₁).symm))
       · exact hvp (h₂.trans (congrArg v (R.injective (hv h₁)).symm))
     exact eq_neg_of_add_eq_zero_left heq
+  have hz' : ∀ p, d p = 0 := by
+    classical
+    exact hzero d halt fun hR => tight_cap_direction v hv R hR hx hy hz hs ht hst hm hsupp
   have hxy : y = x := by
     funext a b
     by_contra h
     obtain ⟨p, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩ := hsupp _ _ h
-    · exact h (sub_eq_zero.mp (odd_zero ho d halt p))
+    · exact h (sub_eq_zero.mp (hz' p))
     · rw [hy.symm, hx.symm] at h
-      exact h (sub_eq_zero.mp (odd_zero ho d halt p))
+      exact h (sub_eq_zero.mp (hz' p))
   refine ⟨hxy, ?_⟩
   funext a b
   apply mul_left_cancel₀ ht.ne'
   have heq := hm a b
   rw [hxy] at heq
   linarith only [heq, congrArg (fun u => u * x a b) hst]
+
+theorem extreme_of_odd_cycles {P : Type} (hn : 3 ≤ Fintype.card V) (hx : SubtourFeasible x)
+    (v : P → V) (hv : Function.Injective v) (R : Equiv.Perm P)
+    (ho : ∀ p, ∃ m : ℕ, Odd m ∧ (R ^ m) p = p)
+    (hc : ∀ a b, 0 < x a b → x a b < 1 →
+      ∃ p, (a = v p ∧ b = v (R p)) ∨ (a = v (R p) ∧ b = v p)) :
+    x ∈ Set.extremePoints ℝ {y | SubtourFeasible y} := by
+  letI := Fintype.ofInjective v hv
+  exact extreme_of_cap_equations hn hx v hv R (fun d hd _ => odd_zero ho d hd) hc
 
 #print axioms extreme_of_odd_cycles
 
@@ -113,6 +131,39 @@ private theorem line_integral (a b : V) : ∀ L : List V,
   | u :: v :: L => by
     obtain ⟨m, hm⟩ := line_integral a b (v :: L)
     exact ⟨edgeUse a b u v + m, by simp [line, hm, edgeInd, edgeUse]⟩
+
+theorem cap_entries {I : Type} [Fintype I] (r : V) (L : I → List V)
+    (R : Equiv.Perm (I × Bool)) (hsize : 3 ≤ Fintype.card V)
+    {y : V → V → ℝ} (hx : SubtourFeasible y)
+    (hv : ∀ c : V → V → ℝ, (∀ a b, c a b = c b a) →
+      objective c y = (∑ i, line c (L i)) + portSum r L R c / 2)
+    (a b : V) :
+    y a b = 0 ∨ y a b = 1 ∨
+      y a b = 1 / 2 ∧ ∃ p, (a = portCity r L p ∧ b = portCity r L (R p)) ∨
+        (a = portCity r L (R p) ∧ b = portCity r L p) := by
+  by_cases hab : a = b
+  · subst b
+    exact Or.inl (hx.diag_zero a)
+  have hup := HalfCuts.subtour_edge_le_one hsize hx hab
+  choose m hm using fun i => line_integral a b (L i)
+  let u := fun p => edgeUse a b (portCity r L p) (portCity r L (R p))
+  have heq : y a b = ((∑ i, m i : ℕ) : ℝ) + ((∑ p, u p : ℕ) : ℝ) / 2 := by
+    rw [← CutObjectives.objective_edge_value hx.symm a b, hv _ (edgeInd_symm _ _)]
+    simp only [portSum, hm, u, edgeUse, edgeInd, Nat.cast_sum, Nat.cast_add,
+      Nat.cast_ite, Nat.cast_one, Nat.cast_zero]
+  have bound : 2 * (∑ i, m i) + (∑ p, u p) ≤ 2 := by
+    exact_mod_cast (show 2 * ((∑ i, m i : ℕ) : ℝ) + ((∑ p, u p : ℕ) : ℝ) ≤ 2 by linarith)
+  by_cases h : ∑ p, u p = 1
+  · have hz : ∑ i, m i = 0 := by omega
+    refine Or.inr (Or.inr ⟨by rw [heq, h, hz]; norm_num, ?_⟩)
+    obtain ⟨p, _, hp⟩ := exists_ne_zero_of_sum_ne_zero
+      (s := univ) (f := u) (by rw [h]; decide)
+    refine ⟨p, ?_⟩
+    unfold u edgeUse at hp
+    split_ifs at hp with h₁ h₂ <;> first | omega | tauto
+  rcases (show (∑ p, u p) = 2 ∧ (∑ i, m i) = 0 ∨
+      (∑ p, u p) = 0 ∧ ((∑ i, m i) = 0 ∨ (∑ i, m i) = 1) by omega) with
+    ⟨hu, h₀⟩ | ⟨hu, h₀ | h₀⟩ <;> norm_num [heq, hu, h₀]
 
 variable {I : Type} [Fintype I] [DecidableEq I] {n : ℕ}
   {R : Equiv.Perm (I × Bool)} {r : City I n} {y : City I n → City I n → ℝ}
@@ -128,30 +179,7 @@ theorem rail_entries (hn : 2 ≤ n) (hx : SubtourFeasible y) (hv : Value r R y)
     y a b = 0 ∨ y a b = 1 ∨
       y a b = 1 / 2 ∧ ∃ p, (a = tip n p ∧ b = tip n (R p)) ∨
         (a = tip n (R p) ∧ b = tip n p) := by
-  by_cases hab : a = b
-  · subst b
-    exact Or.inl (hx.diag_zero a)
-  have hsize := rail_card r hn
-  have hup := HalfCuts.subtour_edge_le_one hsize hx hab
-  choose m hm using fun i => line_integral a b (rails n i)
-  let u := fun p => edgeUse a b (tip n p) (tip n (R p))
-  have heq : y a b = ((∑ i, m i : ℕ) : ℝ) + ((∑ p, u p : ℕ) : ℝ) / 2 := by
-    rw [← CutObjectives.objective_edge_value hx.symm a b, hv _ (edgeInd_symm _ _)]
-    simp only [portSum, portCity_rails, hm, u, edgeUse, edgeInd, Nat.cast_sum, Nat.cast_add,
-      Nat.cast_ite, Nat.cast_one, Nat.cast_zero]
-  have bound : 2 * (∑ i, m i) + (∑ p, u p) ≤ 2 := by
-    exact_mod_cast (show 2 * ((∑ i, m i : ℕ) : ℝ) + ((∑ p, u p : ℕ) : ℝ) ≤ 2 by linarith)
-  by_cases h : ∑ p, u p = 1
-  · have hz : ∑ i, m i = 0 := by omega
-    refine Or.inr (Or.inr ⟨by rw [heq, h, hz]; norm_num, ?_⟩)
-    obtain ⟨p, _, hp⟩ := exists_ne_zero_of_sum_ne_zero
-      (s := univ) (f := u) (by rw [h]; decide)
-    refine ⟨p, ?_⟩
-    unfold u edgeUse at hp
-    split_ifs at hp with h₁ h₂ <;> first | omega | tauto
-  rcases (show (∑ p, u p) = 2 ∧ (∑ i, m i) = 0 ∨
-      (∑ p, u p) = 0 ∧ ((∑ i, m i) = 0 ∨ (∑ i, m i) = 1) by omega) with
-    ⟨hu, h₀⟩ | ⟨hu, h₀ | h₀⟩ <;> norm_num [heq, hu, h₀]
+  simpa only [portCity_rails] using cap_entries r (rails n) R (rail_card r hn) hx hv a b
 
 theorem rail_extreme (hn : 2 ≤ n) (ho : ∀ p, ∃ m : ℕ, Odd m ∧ (R ^ m) p = p)
     (hx : SubtourFeasible y) (hv : Value r R y) :

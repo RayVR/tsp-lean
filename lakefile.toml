@@ -417,5 +417,6 @@ roots = [
   "ChainProjection", "PairPriority", "PairShare", "SoloSquare",
   "SoloMixture", "SquareChain", "SquareChainCut", "SquareChainPrice",
   "ChainTours",
+  "TightCapDirection", "SquareChainIntervals", "ChainExtreme", "PetersenChains",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
