@@ -36,6 +36,83 @@ The [unequal case below](#unequal-squares) permits light weights from `4/9` to `
 The quotient graph must satisfy a girth condition and a separator condition.
 The general cases of unequal weights and fractional cycles of length five or more remain open.
 
+## Four active ports on each cycle
+
+Use a simple graph. Each site has degree four, five or six.
+Replace each site by a cycle with one port for each incident rail.
+A rail is a path of one or more unit edges. Each end has its own port.
+The paths are disjoint and cover the cities. Give each cycle side weight one half.
+
+**Theorem.** Suppose that a finite probability law on sets of marked rails has these properties.
+
+- Each rail has probability at most `1/3` of a mark.
+- Each site has four unmarked ports. Two marked ports cannot be adjacent on the cycle.
+- After deletion of the marked rails, the graph remains connected after deletion of up to two sites.
+
+The [Lean proof](MarkedCycles.lean) gives a feasible subtour point `x`.
+One list of tours has mean cost at most `(4/3)c·x` for all symmetric metrics.
+Before shortcuts, the edge counts in `3t` walks sum to `4t·x` for some positive integer `t`.
+
+A square has no mark, a pentagon has one, and a hexagon has two.
+At a hexagon each of the six rails must have mark probability `1/3`.
+These conditions limit the result. The proof does not cover all half-integral points.
+
+### An infinite family of hexagons
+
+Use two sets of `n ≥ 6` sites with indices modulo `n`.
+Connect left site `i` to right sites `i+j` for `j = 0,1,2,3,4,5`.
+Use the three pairs of shifts `{0,5}`, `{1,2}` and `{3,4}`.
+At each site, put the two shifts of each pair at nonadjacent ports.
+For example, use the order `1,0,3,2,4,5`.
+
+[Select one pair](SixRing.lean) uniformly. Put a mark on all rails of its two shifts.
+This leaves three consecutive shifts, which suffice for [vertex connectivity three](SwitchRing.lean).
+The construction starts with the complete bipartite graph on six sites on each side.
+It has four-cycles for all `n`. No girth hypothesis is necessary.
+
+### The price of a mark
+
+For a port `z`, let `u(z)` be the lower of the two adjacent side prices.
+Give rail `e`, with ports `x,y`, the price
+
+```text
+t(e) = 2 · cost(e) + u(x) + u(y).
+```
+
+[Select a set](GapExpansion.lean) of marked rails with at most one third of the total price.
+Use two copies of each marked rail and one copy of each other rail.
+The four unmarked ports at a site are active.
+In cyclic order they give [four gaps](GapOrder.lean) of one or two sides each.
+
+At each site select two opposite gaps. Use one copy of each selected side.
+These passages give [even degrees](GapParity.lean) with the rail copies.
+For each gap let `S` be its side cost and let `A` be the fee `u(z)` at its marked port.
+A gap with one side has fee zero.
+The price of the choice is the sum of `S` on selected gaps and `A` on omitted gaps.
+
+The [connectivity hypothesis](GapGraph.lean) lets the [circuit argument](#the-cut-condition) connect the active rails.
+To [connect the doubled rails](GapAttach.lean), designate one end of each rail by the same end index.
+If that port lies in an omitted gap, add two copies of its cheaper adjacent side.
+The other port of that side is active.
+The cheaper of the two end indices costs at most the sum of the fees on omitted gaps.
+
+Let `h,t` be the two prices at one site and let `B = min(h,t) + (2/3)|h−t|`.
+For each gap, `S − A` is the larger side price or the only side price.
+Thus each active end has `u(z) ≤ S − A`.
+Each opposite pair covers all four active ends.
+The [local estimate](GapPorts.lean) is
+
+```text
+6B ≤ 4∑ S + 2∑ A − ∑_{active z} u(z).
+```
+
+Add the bounds for all sites. The [side cost bound](GapTour.lean) has a correction of `3∑_{marked z} u(z) − ∑_z u(z)` in units of one sixth.
+The choice of the marks pays for this correction and the second copies of the rails together.
+This gives four thirds.
+
+To check feasibility, apply the tour bound to [cut metrics](RailNecessaryCut.lean).
+Each nonconstant cut of the rails has three or more side crossings. The count is even. Thus the cut has four or more side crossings.
+
 ## A circuit through many pentagons
 
 **Theorem.** Use a simple graph of degree five. Use a pentagon at each vertex.

@@ -12,13 +12,13 @@ open Finset
 
 variable {n : ℕ} [NeZero n]
 
-def site (z : (Fin n × Fin 5) × Bool) : Bool × Fin n :=
+def site {d : ℕ} (z : (Fin n × Fin d) × Bool) : Bool × Fin n :=
   (z.2, if z.2 then z.1.1 + (z.1.2.val : Fin n) else z.1.1)
 
 def layer (n : ℕ) (k : Fin 5) : Finset (Fin n × Fin 5) :=
   univ.filter fun e => e.2 = k
 
-theorem simple (hn : 5 ≤ n) : Simple (site (n := n)) := by
+theorem simple {d : ℕ} (hn : d ≤ n) : Simple (site (n := n) (d := d)) := by
   rintro ⟨⟨i,k⟩,b⟩ ⟨⟨j,l⟩,c⟩ h
   have hbc : b = c := congrArg (fun x => x.1.1) h
   subst hbc
@@ -45,8 +45,8 @@ theorem perfect (k : Fin 5) : Perfect (site (n := n)) (layer n k) := by
     · subst hs; rfl
     · simp [eq_sub_of_add_eq hs]
 
-theorem order (o : Bool × Fin n → Equiv.Perm (Fin 5)) :
-    ∃ p : ((Fin n × Fin 5) × Bool) ≃ ((Bool × Fin n) × Fin 5), ∀ z, p z = (site z,o (site z) z.1.2) := by
+theorem order {d : ℕ} (o : Bool × Fin n → Equiv.Perm (Fin d)) :
+    ∃ p : ((Fin n × Fin d) × Bool) ≃ ((Bool × Fin n) × Fin d), ∀ z, p z = (site z,o (site z) z.1.2) := by
   refine ⟨{
     toFun := fun z => (site z, o (site z) z.1.2)
     invFun := fun ⟨s, m⟩ =>
@@ -61,7 +61,7 @@ theorem order (o : Bool × Fin n → Equiv.Perm (Fin 5)) :
     cases b <;> simp [site]
 
 /-- Remove shift zero, one or four. Three consecutive shifts remain. -/
-theorem three (hn : 5 ≤ n) : ThreeMatchings (site (n := n)) := by
+theorem three (hn : 5 ≤ n) : ThreeMatchings (site (n := n) (d := 5)) := by
   let k : Fin 3 → Fin 5 := ![0,1,4]
   have hk : ∀ i j, k i = k j → i = j := by unfold k; decide
   refine ⟨simple hn,fun i => layer n (k i),fun i => perfect _,?_,?_⟩

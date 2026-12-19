@@ -23,6 +23,16 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import SixRing
+import GapPorts
+import GapParity
+import GapGraph
+import GapAttach
+import GapOrder
+import RailNecessaryCut
+import GapTour
+import GapExpansion
+import MarkedCycles
 import RegularFactorPrice
 import CyclicPrice
 import FactorDouble

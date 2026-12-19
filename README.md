@@ -4,6 +4,8 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
 
 ## Main results
 
+- [Four active ports](SquarePoints.md#four-active-ports-on-each-cycle) give four thirds for mixtures of squares, pentagons and hexagons with a condition on marked rails.
+  The [family of hexagons](SixRing.lean) permits four-cycles in the graph of sites and unit paths of arbitrary length.
 - [Four thirds for families of pentagons](SquarePoints.md#a-circuit-through-many-pentagons) holds with arbitrary cyclic orders and rail lengths.
   One sufficient condition is a simple graph with three disjoint perfect matchings. Removal of each matching must keep vertex connectivity three or more.
   The [examples with four-cycles](FiveCirculant.lean) start with the complete bipartite graph with five vertices on each side.

@@ -1,4 +1,5 @@
 import FivePorts
+import GapAttach
 
 /-!
 # The two passages through a pentagon
@@ -105,19 +106,6 @@ open Finset RailBridge
 
 variable {I E : Type} [Fintype I]
 
-private theorem half (a : I → Bool) (w : I → ℝ) :
-    ∃ b, 2 * (∑ i, if a i = b then w i else 0) ≤ ∑ i, w i := by
-  let c := fun b => ∑ i, if a i = b then w i else 0
-  have h : c false + c true = ∑ i, w i := by
-    unfold c
-    rw [← sum_add_distrib]
-    apply sum_congr rfl
-    intro i _
-    cases a i <;> simp
-  rcases le_total (c false) (c true) with ha | ha
-  · exact ⟨false,show 2 * c false ≤ _ by linarith⟩
-  exact ⟨true,show 2 * c true ≤ _ by linarith⟩
-
 private theorem side_cost (d : I → Bool) (w : I × Fin 5 → ℝ) :
     (∑ z ∈ sides d, w z) + (∑ i, if d i then fee (fun k => w (i,k)) 0 else 0) =
       ∑ i, price (fun k => w (i,k)) 0 (d i) := by
@@ -136,7 +124,7 @@ theorem Marked.attach (hm : Marked q M) {d : I → Bool} (hd : Single (active q)
         ∑ i, price (fun k => w (i,k)) 0 (d i) := by
   let a := fun i => (q (i,0)).2
   let c := fun i => fee (fun k => w (i,k)) 0
-  obtain ⟨b,hb⟩ := half a (fun i => if d i then c i else 0)
+  obtain ⟨b,hb⟩ := Gaps.choose_end a (fun i => if d i then c i else 0)
   let t := fun i => if w (i,4) ≤ w (i,0) then (4 : Fin 5) else 0
   let f := fun i => (i,t i)
   let U := univ.filter fun i => a i = b ∧ d i = true

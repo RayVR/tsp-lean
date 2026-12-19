@@ -603,5 +603,9 @@ roots = [
   "FiveExpansion", "FiveGraph", "SwitchRing", "FiveCirculant",
   "RegularFactorPrice", "CyclicPrice", "FactorDouble", "CyclicFactor",
   "CyclicSquares", "CyclicInterval",
+  "GapPorts", "GapParity", "GapGraph", "GapAttach",
+  "GapOrder", "RailNecessaryCut", "GapTour", "GapExpansion",
+  "MarkedCycles",
+  "SixRing",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
