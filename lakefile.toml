@@ -456,5 +456,10 @@ roots = [
   "SquareInterior", "SquareMoves", "SquareFreedom", "SquareAdjust",
   "SquareHalves", "SquareTriangles", "SquareExtremes", "SquareQuotient",
   "SquareSeries", "SquareStates",
+  "SquareUnitDegree", "SquareInterfaces", "SquareLaminar", "SquareRowParity",
+  "SquareCouple", "SquareSplice", "SquareClasses", "SquareAlign",
+  "SquareTuning", "SquareCounts", "SquareMinimal", "SquareRowClass",
+  "SquareAverages", "SquareEntries", "SquareEdgeBound", "SquareConnected",
+  "SquareWalkLaw",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

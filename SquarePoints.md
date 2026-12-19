@@ -89,3 +89,101 @@ Each choice with this property gives the two required partners for each square.
 A series class need not be a path of consecutive squares.
 The [square-chain construction](MetricBounds.md#square-chains-with-no-degree-bound) assumes actual chains.
 The extremality test alone gives no tour bound.
+
+## From matchings to connected walks
+
+The [walk theorem](SquareWalkLaw.lean) starts with a square point, a choice of rows with the series property, and a finite uniform law.
+For some positive integer `k`, it gives `3k` connected even spanning multigraphs.
+Their total multiplicity on each edge is at most `4k` times its initial value.
+Each walk uses only the initial support. The same list works for all metric costs.
+
+### The required law
+
+A [state](SquareStates.lean) has one bit `D` at each city and one bit `M` at each square.
+The bit `D` indicates a second copy of each incident unit edge.
+It must agree at the ends of each unit edge. A square is matched if `M = 1`.
+
+On each row, the sum of `M` and the two endpoint bits is one.
+An unmatched square thus has one doubled end on each row.
+Each city bit must be one in one third of the states.
+The row equation gives the same frequency for each square bit.
+No independence assumption is necessary.
+
+### Row selection
+
+Each class has a [representative](SquareClasses.lean) `r` and two other selected squares `b,c`.
+Select a root city.
+For each `i ≠ r` in the class, use the cut with labels `r,i`.
+Select its shore without the root. The row of `i` in this shore is optional. The opposite row is mandatory.
+
+At the representative, select one row as mandatory.
+
+On each square, label the ends of each row by zero and one.
+The two cross edges connect ends of equal label.
+An unmatched square has a disagreement if its doubled ends have different labels.
+
+On a two-edge cut of the row graph, the two square bits agree by [parity](SquareRowParity.lean).
+A [permutation on one shore](SquareSplice.lean) can thus keep their common status.
+It preserves the city frequencies and the disagreement count at each other square.
+
+1. Use the cut for `r,b`. For unmatched states, the doubled end of each row has each label with equal frequency.
+   A permutation can make the labels agree at `r`.
+2. Use the cut for `b,c`. For unmatched states, compare the two labels in this shore.
+   The counts of `00` and `11` agree. The counts of `01` and `10` also agree.
+   A [second permutation](SquareCouple.lean) can change the two labels at the same time.
+   Use the initial and the permuted lists with equal weight.
+   At each of `b,c`, disagreement occurs on one third of the full list.
+
+The [induction on classes](SquareTuning.lean) preserves all previous conditions.
+
+### The walks and their edge budgets
+
+Use one copy of each unit edge. Add a second copy if its city bit is one.
+Apply the [square rule](SquareCounts.lean) to each state.
+
+- At an unmatched square, use the cross edge at the doubled end of the mandatory row.
+  Keep the mandatory row. Keep the optional row if the two labels agree.
+- At a matched square, use the two cross edges.
+  In each matched class, add two copies of the optional row at `b` or at `c`.
+  One fair bit for the complete walk selects between the two repairs.
+
+Each city has [even degree](SquareEntries.lean).
+The [mean edge counts](SquareEdgeBound.lean) follow from the frequencies.
+
+| Edge | Mean copies |
+| --- | ---: |
+| Unit edge | 1 + 1/3 |
+| Cross edge | 1/3 matched + 1/3 doubled at the mandatory row |
+| Mandatory row | 2/3 |
+| Optional row at b or c | 1/3 single + 1/3 from the repair |
+| Other optional row | At most 2/3 |
+
+### Why a walk cannot break into components
+
+The selected shores are [laminar](SquareLaminar.lean).
+If two shores overlap without containment, all four intersections of their sides are nonempty.
+Their cut sizes sum to eight or more. Each label in the union of the two boundaries contributes two.
+
+Thus the two boundaries are disjoint and the cut size of each intersection is two.
+The intersection incident to the two representative labels pairs the two representatives.
+They must be the same label, which contradicts disjointness.
+
+Let a cut use no edge of a walk. A row changes if its ends have different cut values.
+Each selected shore contains an even number of changed rows.
+Indeed, the square corners in the shore on one side of the cut occur in pairs along unit paths.
+
+At a matched square the rows change together. At an unmatched square only the optional row can change.
+At an unmatched representative the two rows stay constant.
+
+Select a [smallest shore](SquareMinimal.lean) of an unmatched square with a changed optional row.
+The two boundary squares are unmatched. The total contribution from matched squares is even.
+Thus a second unmatched square has a changed optional row in the shore.
+
+The shore contains the two rows of this square. Its own shore contains only one of those rows.
+Laminarity makes its shore strictly smaller, a contradiction.
+
+Thus rows can change only in pairs. Parity on each two-edge cut makes this choice [constant across the class](SquareRowClass.lean).
+The repair prevents a change in each matched class. Thus each square has constant cut value because it also has a cross edge.
+
+The initial support is connected. Thus the cut is trivial.
+This proves [connectivity of each walk](SquareConnected.lean).
