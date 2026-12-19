@@ -560,5 +560,8 @@ roots = [
   "HexagonBits", "HexagonMeans", "HexagonCorrection", "HexagonTotals",
   "HexagonReduction", "CubicSlots", "CubicWalks", "HexagonLift",
   "HexagonProjection", "HexagonEquivalence",
+  "CubicTight", "CubicThird", "CubicPartition", "CubicCharges",
+  "CubicUniform", "HexagonSelect", "HexagonTour", "HexagonPriced",
+  "HexagonBound",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

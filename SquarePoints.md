@@ -155,6 +155,61 @@ For each metric, the [cost](HexagonCost.lean) is affine in `a`.
 Use the cheaper endpoint and the tour theorem for that endpoint.
 This argument does not establish the cover for all cubic graphs.
 
+### An interval that needs no cover hypothesis
+
+**[Four-thirds theorem](HexagonBound.lean).** For each graph `D` in this construction, the tour bound holds for `3/8 ≤ a ≤ 1/2`.
+The hypothesis on `D` is 3-edge-connectivity. There is no restriction on the orientations of the squares.
+A test on smaller cuts improves the lower endpoint.
+
+| Parameter k | Sufficient cut condition | Mean load on D | Common light weights |
+| --- | --- | --- | --- |
+| 4 | No additional condition | 1 | `[3/8, 1/2]` |
+| 5 | No cut of size four lies in a perfect matching | 14/15 | `[7/20, 1/2]` |
+| 6 | No cut of size four or five lies in a perfect matching | 8/9 | `[1/3, 1/2]` |
+
+The [charge condition](CubicCharges.lean) also permits some cuts that the table excludes.
+For each perfect matching `P`, assign nonnegative integer charges to the vertices with total at most `k`.
+Each matching can use different charges.
+Consider a shore with four or more cut edges, all in `P`.
+The cut size plus the charges on the shore must be `k` or more. The table uses zero charges.
+
+**Construction.** Take a [list of perfect matchings](CubicSlots.lean) that uses each edge in one third of its members.
+Each matching uses one or more edges of a three-edge cut, by parity.
+The mean is one. Thus [each matching uses exactly one](CubicTight.lean).
+Thus each nontrivial cut between complementary cycles has size four or more.
+
+Give the edges of `D` nonnegative prices of total `S`.
+Select a [matching](CubicThird.lean) in the list with price `p ≥ S/3`.
+For a partition into `r` blocks of full complementary cycles, let `e` count the edges between blocks.
+If `r ≥ 2`, sum the cut tests on the blocks. Each such edge contributes two. Each vertex charge occurs once.
+Thus `k(r−1) ≤ 2e`.
+
+The [partition bound](CubicPartition.lean) gives a connection of the cycles with cost at most `2p/k`.
+Use two copies of the connection. Remove redundant pairs.
+Each vertex still has two single edges and the cost is at most
+
+```text
+S − p + 4p/k ≤ (2k + 4) S / (3k).
+```
+
+The [uniform list theorem](CubicUniform.lean) gives one list of walks with this ratio as the mean load limit on each edge.
+The proof for the expanded graph can use the prices directly.
+
+Use the sum of the costs of the two light sides as the price of the cubic edge.
+Set `a = (k+2)/(4k)`. The ratio on the cubic graph is `8a/3`.
+[Select the light sides](HexagonSelect.lean) with fair bits.
+Each light side has half the load of its cubic edge in the mean.
+The mean light cost is thus at most `4a/3` times the sum of the light costs.
+
+At each vertex, the two singles give unit and heavy means of at most `5/4` and `3/4`, respectively.
+These meet the limits `4/3` and `(4/3)(1−a)` for the three lower endpoints in the table.
+One choice of bits costs at most the mean.
+[Metric shortcuts](HexagonTour.lean) give the [tour bound](HexagonPriced.lean).
+Comparison with the half-weight endpoint gives the rest of each interval.
+
+The result for `k = 4` does not give the uniform load `8/9` on all cubic graphs.
+The [odd-prism obstruction](PrismObstruction.lean) limits the use of a spanning two-factor with doubled repairs.
+
 ### Local choices and bridges
 
 [Remove redundant pairs](HexagonReduction.lean) from each walk on `D` until all multiplicities are zero, one or two.
@@ -203,6 +258,7 @@ Each walk without singles doubles some slot. Thus `bᵢ + bⱼ ≥ 5k − z`.
 If `4bᵢ + z < 4k`, then `z < 4k` and `4bⱼ + z ≥ 8k` for each other slot.
 [Select](HexagonCorrection.lean) exactly `k` walks without singles and with zero multiplicity at slot `i`.
 There are `9k − z − bᵢ ≥ k` such walks.
+
 In their bases, omit that heavy edge and double the other five edges.
 Each base stays connected and even. Apply the same bridge rule.
 

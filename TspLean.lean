@@ -23,6 +23,15 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import CubicTight
+import CubicThird
+import CubicPartition
+import CubicCharges
+import CubicUniform
+import HexagonSelect
+import HexagonTour
+import HexagonPriced
+import HexagonBound
 import Hexagon
 import HexagonEdges
 import HexagonPattern
