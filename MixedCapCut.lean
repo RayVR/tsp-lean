@@ -21,7 +21,7 @@ variable {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
 
 include hc in
 theorem mixed_boundary
-    (hdeg : ∀ v, 4 ≤ (nearSite site v).card)
+    (hdeg : ∀ v, 3 ≤ (nearSite site v).card)
     (hi : ∀ p q, site p = site q → nearPort site p = nearPort site q → p = q)
     (hn : ∀ v, v ∉ nearSite site v)
     (hg : ∀ T : Finset V, T.Nonempty → T.card ≤ 5 →

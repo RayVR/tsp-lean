@@ -19,7 +19,7 @@ variable {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
     (site : E × Bool → V)
     (C : Equiv.Perm (E × Bool))
     (hc : ∀ i j, site i = site j ↔ C.SameCycle i j)
-    (hdeg : ∀ v, 4 ≤ (nearSite site v).card)
+    (hdeg : ∀ v, 3 ≤ (nearSite site v).card)
     (hi : ∀ p q, site p = site q → nearPort site p = nearPort site q → p = q)
     (hn : ∀ v, v ∉ nearSite site v)
     (hg : ∀ T : Finset V, T.Nonempty → T.card ≤ 5 →
@@ -38,13 +38,13 @@ theorem mixed_selection (w : E → ℝ) (hw : ∀ e, 0 ≤ w e) :
         ∀ g : E → Bool, (∃ i j, g i ≠ g j) → (∀ j ∈ P, g j.1 = g (C j).1) →
           12 ≤ (univ.filter fun j : E × Bool => g j.1 ≠ g (C j).1).card := by
   have h3 (v : V) : 3 ≤ reserveDegree site v :=
-    (le_trans (by decide) (hdeg v)).trans card_image_le
+    (hdeg v).trans card_image_le
   have hl (e : E) : site (e,false) ≠ site (e,true) := by
     intro he
     exact hn (site (e,true)) (mem_image.mpr
       ⟨(e,false),mem_filter.mpr ⟨mem_univ _,he⟩,rfl⟩)
   obtain ⟨D,S,hcost,hd,hS⟩ := reserve_factors site C hc h3 hl
-    (mixed_no_bridge site hdeg hn hsep) w hw
+    (mixed_no_bridge site hdeg hn hg hsep) w hw
   refine ⟨D,S,hcost,?_⟩
   intro P hp
   obtain ⟨hpair,hpar⟩ := hS P hp

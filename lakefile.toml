@@ -582,5 +582,6 @@ roots = [
   "ForceSwitch", "SquareCutCenter", "SquareCutPrice", "BridgeSquarePoint",
   "BridgeSquarePrice", "QuotientTwoEdges", "WeightedTourBudget", "HalfPriceHull",
   "BridgeSquareHull", "BridgeSquareTour",
+  "SmallCore", "CoreLeaves",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

@@ -13,7 +13,7 @@ namespace CyclePorts
 open Finset
 
 /-- The graph has no triangle. -/
-private theorem no_triangle {V : Type} [DecidableEq V] {N : V → Finset V}
+theorem no_triangle {V : Type} [DecidableEq V] {N : V → Finset V}
     (hs : ∀ v w, w ∈ N v ↔ v ∈ N w)
     (hn : ∀ v, v ∉ N v)
     (hg : ∀ T : Finset V, T.Nonempty → T.card ≤ 5 → ∃ v ∈ T, (T ∩ N v).card ≤ 1)

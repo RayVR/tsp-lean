@@ -32,13 +32,13 @@ The [extension to triangles and squares](#triangles-and-squares) also uses weigh
 The [unequal case below](#unequal-squares) permits light weights from `4/9` to `1/2` on squares between different heavy circles.
 [Unit chords](#longer-cycles-from-unit-chords) allow cycles of unbounded length in the mixed theorem.
 
-[Cycle expansions](#expansions-by-longer-cycles) permit different lengths of four or more in the same instance.
+[Cycle expansions](#expansions-by-longer-cycles) permit triangles, squares and all longer cycles in the same instance.
 The quotient graph must satisfy a girth condition and a separator condition.
 The general cases of unequal weights and fractional cycles of length five or more remain open.
 
 ## Expansions by longer cycles
 
-**[Four-thirds theorem](MixedExpansion.lean).** Start with a simple graph `D` of minimum degree four or more.
+**[Four-thirds theorem](MixedExpansion.lean).** Start with a simple graph `D` of minimum degree three or more.
 Replace each vertex of degree `d` by a cycle of `d` cities.
 Use an arbitrary bijection from its incident edges to these cities.
 
@@ -68,7 +68,7 @@ Give each vertex the majority color of its edges, with blue for a tie.
 Each edge across this cut has one end of the other color.
 
 Only vertices in the complement of the union can supply those ends.
-Each supplies no more than `floor(k/2)`, so five such vertices cannot suffice.
+Each supplies no more than `floor(k/2)`. Thus six or more vertices are necessary.
 For a shore of size `1 ≤ s ≤ 3`, simplicity gives a cut size of `s(k+1−s) ≥ k` or more.
 
 ### The cut around one pentagon
@@ -104,8 +104,13 @@ Select a rail if the matching pairs its two ports.
 The two auxiliary vertices reserve two distinct ports for single rails.
 The remaining single ports have local partners.
 
-[Select a set](ReserveFactors.lean) with cost no more than one third of the total rail cost.
-Reduce this set to a minimal subset with the same degree parities.
+The conditions on `D` exclude a [bridge](MixedNoBridge.lean).
+On each shore of a bridge, each vertex retains two or more neighbors.
+Girth six gives six or more vertices on each shore.
+Remove the two endpoints. The two remaining sets violate the separator condition.
+
+[Select rails](ReserveFactors.lean) of total cost at most one third of the rail cost.
+Use a minimal subset with the same degree parities.
 Use two copies of each rail in this subset. The parity equations give two complementary choices of cycle sides.
 Each single port touches one selected side.
 For a doubled rail, one end touches two selected sides and the other touches none.
@@ -116,15 +121,30 @@ For each color, let `U` contain the vertices with a single rail of that color.
 [Parity and the two reserved ports](MixedActive.lean) give a nonempty set with induced minimum degree two.
 Thus `|U| ≥ 6`.
 
-Assume that five or fewer vertices have two colors.
-Some `v ∈ U` has only the chosen color.
-Put `t = |N(v) ∩ U|`. The [girth bound](CycleBall.lean) gives `|U| ≥ 1 + 2t`.
-Thus `|U ∪ N(v)| ≥ max(6,1+2t) + 4 − t ≥ 8`.
-Thus three or more vertices have only this color.
+Assume that the set `X` of vertices with two colors has size five or less.
+Let `A` contain the vertices with only the chosen color. Set `T = A ∪ X`.
+This set contains `U` and all neighbors of each vertex in `A`.
+Thus each vertex in `A` has degree three or more in `T`.
 
-If only three do, two of them are nonadjacent because there is no triangle.
-Each closed neighborhood contains five or more vertices. The union contains eight or fewer.
-Two common neighbors give a four-cycle, a contradiction.
+**[Small sets](SmallCore.lean).** In a graph of girth six or more, let `T` have eight or fewer vertices and contain a cycle.
+Then six or more vertices of `T` have induced degree two or less.
+To see this, [remove vertices](CoreLeaves.lean) of degree zero or one until all degrees are two or more.
+Each removal decreases the number of vertices of degree three or more by one or less.
+The cycle remains.
+
+If the remaining degrees are all two, the result follows from girth.
+If a vertex has three or more neighbors, examine the first two layers of its [ball](CycleBall.lean).
+There are three or more neighbors and three or more distinct vertices at distance two.
+No two vertices in the second layer are adjacent, since this would give a cycle of length three or five.
+Each has one neighbor in the first layer. Each needs a neighbor in the third layer.
+
+This accounts for eight vertices.
+The two layers each have size three, with one edge from each first neighbor to a distinct second neighbor.
+Only one vertex remains in the third layer.
+Thus all six vertices in the layers have degree two.
+
+If `|A| ≤ 3`, then `|T| ≤ 8`.
+The six vertices of low degree must all lie in `X`, a contradiction.
 Thus [four or more vertices](MixedSpread.lean) have only this color.
 
 The two sets of vertices with only one color have no edge between them.
@@ -203,11 +223,16 @@ Longer unit paths give examples of unbounded size.
 
 For a mixed example on paper, remove one edge of `D` before the expansion.
 The result has two squares and forty pentagons, with 208 cities for rails of one edge.
-Each cut with a shore of size four had fourteen or more edges, since the four vertices induced a forest.
+Each four-vertex shore was a forest. Its cut had fourteen or more edges.
 For `5 ≤ s ≤ 37`, the spectral bound exceeds thirteen.
 Thus each cut with four or more vertices on each side retains thirteen or more edges.
 Five vertices can supply only ten minority ends, since the maximum degree is five.
 The same majority argument proves the separator condition.
+
+Remove a second edge at one endpoint of the first edge.
+This gives one triangle, two squares and 39 pentagons on 206 cities.
+Each large cut retains twelve or more edges.
+Thus the result also applies to this mixture, in all cyclic orders.
 
 ## Longer cycles from unit chords
 

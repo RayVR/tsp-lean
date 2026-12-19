@@ -2054,7 +2054,7 @@ Only the repairs with two copies must be disjoint.
 
 ### Four thirds from cuts between cycles
 
-The [cycle expansion theorem](SquarePoints.md#expansions-by-longer-cycles) permits mixtures of squares, pentagons and longer cycles under girth and separator conditions.
+The [cycle expansion theorem](SquarePoints.md#expansions-by-longer-cycles) permits mixtures of triangles, squares and longer cycles under girth and separator conditions.
 The [choice of doubled paths](ReserveFactors.lean) excludes the cut around one pentagon from the repair estimate.
 This cut would fail the test below.
 
