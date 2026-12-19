@@ -426,5 +426,8 @@ roots = [
   "RailEndpoint", "RailSplitNecessary", "SplitExpansion",
   "CapSupport", "RailSlots", "RailPortCuts",
   "WalkBudgetTours", "ListPortBudget", "PetersenRotation", "RailRepeat",
+  "ParallelLoads", "EvenLoads", "IntegralLoads", "WalkExact",
+  "MetricWalkBudget", "UniformWalkLift", "CoreWalkBudget", "SingleRotation",
+  "RotationSupport", "SplitLimit", "SplitMetric", "SplitSuffices",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

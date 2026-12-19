@@ -23,7 +23,7 @@ private def counts (L : I → List V) (R : Equiv.Perm (I × Bool)) (r : V)
     d e * edgeUse u v (railEnds L e).1 (railEnds L e).2) +
   ∑ p, b p * edgeUse u v (portCity r L p) (portCity r L (R p))
 
-private theorem cut_sum {E : Type} [Fintype E] (s t : E → V) (a : E → ℕ)
+theorem railCut_edge_sum {E : Type} [Fintype E] (s t : E → V) (a : E → ℕ)
     (g : V → Bool) :
     railCut (fun u v => ∑ e, a e * edgeUse u v (s e) (t e)) g =
       ∑ e, a e * (if (g (s e) != g (t e)) = true then 1 else 0) := by
@@ -42,8 +42,8 @@ private theorem cut_counts (d : RailEdge L → ℕ) (b : I × Bool → ℕ)
         (if (g (railEnds L e).1 != g (railEnds L e).2) = true then 1 else 0)) +
       ∑ p, b p * (if (g (portCity r L p) != g (portCity r L (R p))) = true
         then 1 else 0) := by
-  rw [← cut_sum (fun e => (railEnds L e).1) (fun e => (railEnds L e).2) d,
-    ← cut_sum (portCity r L) (fun p => portCity r L (R p))]
+  rw [← railCut_edge_sum (fun e => (railEnds L e).1) (fun e => (railEnds L e).2) d,
+    ← railCut_edge_sum (portCity r L) (fun p => portCity r L (R p))]
   simp only [railCut, counts, sum_add_distrib]
 
 private theorem parity_counts (hL : ∀ i, 2 ≤ (L i).length)

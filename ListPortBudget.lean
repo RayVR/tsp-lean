@@ -80,7 +80,7 @@ theorem walk_budget_iff_list_ports {R : Equiv.Perm (I × Bool)} {k : ℕ}
     (hd : ∀ i j, i ≠ j → (L i).Disjoint (L j))
     (hcover : ∀ v, ∃ i, v ∈ L i)
     (hL : ∀ i, 2 ≤ (L i).length)
-    (hR : ∀ p, p.1 ≠ (R p).1) (hsep : ∀ p, R (R p) ≠ p)
+    (hR : ∀ p, p.1 ≠ (R p).1)
     {x : V → V → ℝ} (hx : SubtourFeasible x)
     (hv : ∀ c : V → V → ℝ, (∀ u v, c u v = c v u) →
       objective c x = (∑ i, line c (L i)) + portSum r L R c / 2) :
@@ -148,7 +148,7 @@ theorem walk_budget_iff_list_ports {R : Equiv.Perm (I × Bool)} {k : ℕ}
   exact walk_budget_iff_ports (fun i ↦ by
     have hi := hL i
     dsimp only [N]
-    omega) hR hsep hy hyv
+    omega) hR hy hyv
 
 #print axioms walk_budget_iff_list_ports
 

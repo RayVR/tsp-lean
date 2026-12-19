@@ -55,9 +55,12 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
 - [The Petersen line graph](PetersenSplit.md) has a split with no uniform cover by three Eulerian multigraphs.
   This answers the half-integral core question in [Conjecture 13(i)](https://zenodo.org/records/24971816/files/tsp43_bounded_excess_v3.pdf#page=13).
   Even degrees and the required odd incidence counts alone are incompatible. Six members suffice.
-  The [general split criterion](PetersenSplit.md#the-split-criterion-for-arbitrary-cap-cycles) permits cap cycles of length three or more.
+  The [general split criterion](PetersenSplit.md#the-split-criterion-for-arbitrary-cap-cycles) permits cap cycles of length two or more.
   For `3q` walks it applies if each path has more than `q` steps.
   The [port test](PetersenSplit.md#an-exact-test-for-every-path-length) characterizes the same walk budget for any positive path lengths.
+- The [half-integral conjecture](PetersenSplit.md#the-half-integral-conjecture-and-variable-multiplicity) is equivalent to split covers with variable multiplicity.
+  A second equivalent test uses one cyclic word on a simple bipartite graph, with no odd incidence quota.
+  The [walk criterion for rational points](MetricBounds.md#integral-walk-counts-and-a-common-denominator) gives exact edge counts before shortcuts.
 - [Six fixed tours and perfect matchings](MetricBounds.md#six-tours-and-perfect-matchings) give equivalent conditions on long triangle expansions.
   Six tours with arbitrary weights suffice for all metrics if and only if six perfect matchings cover each edge two times.
   Five tours already imply a three-edge-coloring. The general cover problem remains open.

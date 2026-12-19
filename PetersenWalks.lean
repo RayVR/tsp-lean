@@ -20,8 +20,7 @@ theorem port_threshold (L : Edge → ℕ) (hL : ∀ i, 1 ≤ L i) (k : ℕ) :
     PortBudget L rotor k ↔ Even k ∨ ∃ i, L i ≤ k := by
   let r : VarCity L := ⟨0, 0⟩
   obtain ⟨x,hx,hv⟩ := variable_rail_point hL r rotor rotor_ne rotor_four
-  have hs := no_two_cycle rotor_ne rotor_three
-  have hp := walk_budget_iff_ports (k := k) hL rotor_ne hs hx hv
+  have hp := walk_budget_iff_ports (k := k) hL rotor_ne hx hv
   constructor
   · intro h
     by_cases he : Even k
@@ -29,7 +28,7 @@ theorem port_threshold (L : Edge → ℕ) (hL : ∀ i, 1 ≤ L i) (k : ℕ) :
     have hk : 0 < k := Nat.pos_of_ne_zero (fun h0 => he (by simp [h0]))
     right
     by_contra! hl
-    have hc := (walk_budget_iff_split hk hl rotor_ne hs rotor_four hx hv).mp (hp.mpr h)
+    have hc := (walk_budget_iff_split hl rotor_ne hx hv).mp (hp.mpr h)
     exact he ((split_cover_iff_even k).mp hc)
   intro h
   by_cases he : Even k
@@ -42,7 +41,7 @@ theorem port_threshold (L : Edge → ℕ) (hL : ∀ i, 1 ≤ L i) (k : ℕ) :
 theorem variable_walk_threshold {L : Edge → ℕ} (hL : ∀ i, 1 ≤ L i) {r : VarCity L}
     {x : VarCity L → VarCity L → ℝ} (hx : SubtourFeasible x) (hv : VarValue r rotor x)
     (k : ℕ) : WalkBudget x k ↔ Even k ∨ ∃ i, L i ≤ k :=
-  (walk_budget_iff_ports hL rotor_ne (no_two_cycle rotor_ne rotor_three) hx hv).trans
+  (walk_budget_iff_ports hL rotor_ne hx hv).trans
     (port_threshold L hL k)
 
 #print axioms variable_walk_threshold
@@ -110,7 +109,7 @@ theorem walk_threshold {V : Type} [Fintype V] [DecidableEq V] (r : V)
   suffices h : ∀ k, WalkBudget x k ↔ Even k ∨ d ≤ k from
     ⟨h, fun k hk he => ((h k).mpr he).equalTours hsize r hk⟩
   intro k
-  rw [walk_budget_iff_list_ports r L hall hdis hcover hL rotor_ne hsep hx hv,
+  rw [walk_budget_iff_list_ports r L hall hdis hcover hL rotor_ne hx hv,
     port_threshold _ (fun i => by have := hL i; omega)]
   apply or_congr_right
   constructor

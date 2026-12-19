@@ -104,7 +104,7 @@ Give each label a path of positive length and each path step weight one.
 The two ends of each path are its ports.
 A permutation of the ports gives disjoint cap cycles, with weight one half on each edge.
 
-- Each cap cycle has three or more ports.
+- Each cap cycle has two or more ports. A cycle of length two gives two parallel edges.
 - Each cap edge connects different labels.
 - Each proper nonempty cut of the labels crosses four or more cap edges.
 
@@ -136,23 +136,36 @@ The local parity rule also appears in [the third version of the bounded-excess p
 
 ### From the cities to the core
 
-[Contract each path](RailContraction.lean) to its first `q + 1` steps.
-Discard the loops. Each cut in the smaller graph has the same multiplicity as its preimage.
-The budget contracts to the exact subtour point for the shorter paths.
+[Keep the two ports](RailPortCuts.lean) and the minimum step count of each path in each member.
+Contract the paths to labels. The resulting support stays connected.
 
-In each member, a missing step forces four or more crossings of the cut around the path.
-The calculation below gives a step that all members use.
-Thus `2q` or more members have odd multiplicity at this step.
+Write `z` for the number of members with minimum count zero on a specified path.
+Each member has even degree at each port before contraction.
+Thus the two counts of incident cap edges have the same parity.
 
-Use the [cut of a prefix or suffix](RailEndpoint.lean).
-Its multiplicity is the step count plus the incidence count at the corresponding port.
-The two counts thus have the same parity.
-The [projection](RailSplitNecessary.lean) preserves connectivity by contraction and gives the odd quota.
-For cap counts above two, remove copies in pairs until one or two remain.
+Each member has two or more cap incidences at the label.
+A zero minimum disconnects the two ports along the path.
+Then each port needs two or more cap incidences.
+The total budget of the four cap edges gives `6q + 2z ≤ 8q`. Thus `z ≤ q`.
+
+Write `o` for the number of members with odd cap incidence at the first port.
+The sum in the port test below satisfies `F ≥ 6q − o`.
+The [quota bound](RailSplitNecessary.lean) follows directly.
+
+```text
+6q − o ≤ F ≤ 4q + 2⌊z/L⌋ ≤ 4q + 2⌊q/L⌋
+o ≥ 2q − 2⌊q/L⌋.
+```
+
+This holds at each label with its own path length `L`.
+For `L > q`, the full quota `2q` follows.
+Remove cap copies in pairs until each positive multiplicity is one or two.
 This preserves connectivity and parity.
 
-Thus the minimum permitted length `q + 1` suffices for the reverse implication.
-This argument gives no necessity of that length for each split.
+For a cap cycle of length two, the cost table has one edge of weight one.
+[Give each use](ParallelLoads.lean) to one of the two cap edges, each with capacity `2q`.
+The assignment preserves all cut counts of each member.
+Thus the same argument applies to parallel edges.
 
 ## An exact test for every path length
 
@@ -201,6 +214,75 @@ Thus the [expanded multigraph](RailMultiplicity.lean) is connected, even if two 
 The criterion removes internal cities from the feasibility test.
 The proof gives no polynomial bound on the search for the counts.
 
+## The half-integral conjecture and variable multiplicity
+
+The [Lean equivalences](SplitSuffices.lean) relate three universal statements.
+Each label has two ports. A rotation is a permutation of these ports.
+Each arc joins different labels. Each nonempty proper cut of the labels has four or more arcs across it.
+Each port supplies a pair of incidences at its label, one incoming and one outgoing.
+
+1. For each half-integral subtour point `x` and each symmetric metric `c`, some Hamiltonian tour costs at most `4(c·x)/3`.
+2. For each such rotation, some positive integer `q` gives a split cover with `3q` members.
+3. Test only rotations with one cycle and a simple bipartite graph on the labels.
+   For each rotation, some positive `q` gives `3q` connected spanning even multigraphs.
+   Each edge has total multiplicity at most `2q`. There is no odd incidence condition here.
+
+The second statement implies the third by omission of conditions.
+The proof from the third statement to the second changes the graph.
+It gives no such implication for one fixed graph.
+
+### From the metric bound to one cover
+
+Select a rotation. Give all paths a common length `L`.
+The resulting point is half-integral.
+The [walk criterion](MetricWalkBudget.lean) converts the metric bound to a list of `3q` walks.
+The list and `q` can change with `L`.
+Thus there is no guarantee that `L > q`.
+
+Use the [quota bound](RailSplitNecessary.lean).
+At each label, charge one for odd incidence and two for even incidence.
+The total charge is at most `4q + 2⌊q/L⌋`. Each cap edge has total multiplicity at most `2q`.
+
+After removal of redundant pairs, each member has zero, one or two copies of each cap edge.
+This gives a finite set of possible members for the fixed rotation.
+The [limit argument](SplitLimit.lean) gives one finite list that satisfies all quotas.
+
+If the exact bounds fail, a nonnegative price vector gives a strict gap for the cheapest member.
+For large `L`, the error in the average price is smaller than this gap.
+The cheapest member costs at most the average, a contradiction.
+[Finite separation and rational weights](IntegralLoads.lean) then give a common denominator.
+
+Thus [arbitrarily large common lengths](SplitMetric.lean) suffice.
+The resulting cover works for **all** positive path lengths, even if they differ.
+This argument uses the same principle of long subdivisions as
+[Wang, Theorem 4.2](https://zenodo.org/records/24630526/files/Wang-Fixed-Terminal-Metric-TSP.pdf#page=7).
+That theorem treats marked cores and a joint path and tour inequality.
+
+### From a single cycle to the metric bound
+
+Start with a half-integral point on three or more cities.
+The [bipartite expansion](UniformWalkLift.lean) gives a subtour point with all positive entries equal to one half.
+Contraction preserves the walk count and all edge budgets on the base graph.
+
+Each vertex has degree four.
+An [Euler circuit](SingleRotation.lean) gives one cyclic word in which each label occurs two times.
+The [objective identity](RotationSupport.lean) identifies the graph of the word with the simple bipartite support.
+A [cover on its edges](CoreWalkBudget.lean) gives a walk list for the expanded point.
+Contract the list. Take metric shortcuts and select a cheapest tour in the list.
+
+### Fixed counts
+
+Select a positive integer `q` in statements 2 and 3.
+Replace the metric bound in statement 1 with a condition on the walks.
+There must be `3q` connected spanning even multigraphs with total use at most `4q x` on each edge.
+The [fixed-count equivalences](SplitSuffices.lean) hold for this version.
+For the implication from walks to split covers, use the common length `q + 1`.
+
+The Petersen example rules out all fixed odd values of `q`.
+By the matching criterion, `q = 2` would imply the Berge–Fulkerson conjecture for connected bridgeless simple cubic graphs.
+
+The existence of covers with variable multiplicity remains open.
+
 ## A sharp threshold for three walks
 
 The [Petersen theorem](PetersenWalks.lean) gives the full answer for `3q` walks on this family.
@@ -210,7 +292,7 @@ Let `d` be the **shortest** of the 15 paths, in steps. Their lengths can differ.
 
 In particular, three walks suffice if and only if some path has one step.
 Six walks always suffice.
-The [shortcut proof](WalkBudgetTours.lean) gives a fixed list of equally weighted Hamiltonian tours from each feasible walk list.
+The [shortcut proof](WalkBudgetTours.lean) converts feasible walks to Hamiltonian tours of equal weight.
 A failure for walks alone does not exclude fixed tours.
 
 ### The same city set and the same number of positive edges

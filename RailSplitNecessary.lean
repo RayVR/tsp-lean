@@ -1,22 +1,20 @@
-import LineCore
-import RailWalkBudget
-import RailEndpoint
+import ListPortBudget
 
 /-!
-# Necessary split covers
+# The parity quota for each rail
 
-A walk budget on long uniform rails projects to a split cover on the cap graph.
+The port table gives a core cover with a weaker odd quota.
+For length L, the decrease is at most 2⌊k/L⌋.
 -/
 
 namespace RailBridge.Subdivision
 
-open Finset FractionalCuts RailMixture RailBridge
+open Finset FractionalCuts LineCore
 
 noncomputable section
 
-variable {I : Type} [Fintype I] [DecidableEq I] {n k : ℕ}
-  {R : Equiv.Perm (I × Bool)} {r : City I n}
-  {x : City I n → City I n → ℝ}
+variable {I : Type} [Fintype I] [DecidableEq I] {k : ℕ}
+  {R : Equiv.Perm (I × Bool)}
 
 private def reducedCount (m : ℕ) : ℕ :=
   if m = 0 then 0 else if Even m then 2 else 1
@@ -68,144 +66,161 @@ private theorem reduced_sum_even_iff {E : Type} [DecidableEq E]
     simp only [← Nat.not_even_iff_odd, reducedCount_even_iff]
   rw [hf]
 
-/-- Every long-rail walk budget projects to a split cover of the cap graph. -/
-theorem split_cover_of_walk_budget (hn : 2 ≤ n) (hk : k < n)
-    (hR : ∀ p, p.1 ≠ (R p).1) (hsep : ∀ p, R (R p) ≠ p)
-    (hx : SubtourFeasible x) (hv : Value r R x) (hw : WalkBudget x k) :
-    LineCore.SplitCover R k := by
-  obtain ⟨f, hf, hc, hb⟩ := hw
-  have hs (j u v) (h : 0 < f j u v) : 0 < x u v := by
-    have hp := h.trans_le (single_le_sum (f := fun t => f t u v)
-      (fun _ _ => Nat.zero_le _) (mem_univ j))
-    have hpos : 0 < ((∑ t, f t u v : ℕ) : ℝ) := by exact_mod_cast hp
-    exact pos_of_mul_pos_right (hpos.trans_le (hb u v)) (by positivity)
-  let raw := fun j (p : I × Bool) => f j (tip n p) (tip n (R p))
-  let cap := fun j p => reducedCount (raw j p)
-  refine ⟨cap, ?_, ?_, ?_, ?_, ?_⟩
-  · intro j i
-    obtain ⟨_, _, hd, hu, _⟩ := LineCore.split hR i
-    rw [← hu, sum_union hd]
-    let s : Fin n := ⟨0, by omega⟩
-    have side_even (p : I × Bool) :
-        Even ((∑ e ∈ LineCore.side R p, cap j e) +
-          f j (p.1, s.castSucc) (p.1, s.succ)) := by
-      have he := endpoint_side_even hn hR hsep hv hx (f j) (hf j) (hs j)
-        (fun g hg => (hc j g hg).2) p s
-      rw [Nat.even_add] at he ⊢
-      rw [reduced_sum_even_iff]
-      exact he
-    have hfalse := side_even (i, false)
-    have htrue := side_even (i, true)
-    rw [Nat.even_add] at hfalse htrue ⊢
-    exact hfalse.trans htrue.symm
-  · intro i
-    let a := fun j (s : Fin n) => f j (i, s.castSucc) (i, s.succ)
-    have hm := omission_count hR hx hv f hf hs hc hb i
-    have hrails (j) : ∀ s t, s ≠ t →
-        2 ≤ a j s + a j t ∧ Even (a j s + a j t) := by
-      have hall := interval_rail_cuts R
-        (fun u s => f j (u, s.castSucc) (u, s.succ)) (by
-          intro g hg hcap
-          have he := hc j g hg
-          unfold railCut at he
-          rw [rail_cut_weight hn hv hx (f j) (hf j) (hs j) g hcap] at he
-          exact he)
-      exact hall i
-    have hz (j s t) (hs0 : a j s = 0) (ht0 : a j t = 0) : s = t := by
-      by_cases hst : s = t
-      · exact hst
-      · have hle := (hrails j s t hst).1
-        omega
-    obtain ⟨s, hspos⟩ := common_step hk (fun j => a j) hz hm
-    have htotal : (∑ j, a j s) ≤ 4 * k := by
-      have he := HalfCuts.subtour_edge_le_one (rail_card r hn) hx
-        (show (i, s.castSucc) ≠ (i, s.succ) by simp [Fin.ext_iff])
-      have hu := (hb (i, s.castSucc) (i, s.succ)).trans
-        (mul_le_of_le_one_right (by positivity) he)
-      exact_mod_cast hu
-    have hlow (j) : 1 + (if Even (a j s) then 1 else 0) ≤ a j s := by
-      have hp := hspos j
-      split
-      next he =>
-        obtain ⟨t, ht⟩ := he
-        omega
-      next => omega
-    have heven : (univ.filter fun j => Even (a j s)).card ≤ k := by
-      have hh := (sum_le_sum (s := univ) fun j _ => hlow j).trans htotal
-      rw [sum_add_distrib, ← card_filter, sum_const, card_univ,
-        Fintype.card_fin, smul_eq_mul, mul_one] at hh
-      omega
-    have hodd : 2 * k ≤ (univ.filter fun j => Odd (a j s)).card := by
-      have hpart : (univ.filter fun j => Even (a j s)).card +
-          (univ.filter fun j => Odd (a j s)).card = 3 * k := by
-        rw [card_filter, card_filter, ← sum_add_distrib]
-        calc
-          _ = ∑ _j : Fin (3 * k), (1 : ℕ) := by
-            apply sum_congr rfl
-            intro j _
-            by_cases he : Even (a j s) <;>
-              simp [← Nat.not_even_iff_odd, he]
-          _ = _ := by simp
-      omega
-    have hfilter : (univ.filter fun j =>
-        Odd (∑ e ∈ LineCore.side R (i, false), cap j e)) =
-        univ.filter fun j => Odd (a j s) := by
-      ext j
-      simp only [mem_filter, mem_univ, true_and]
-      have he := endpoint_side_even hn hR hsep hv hx (f j) (hf j) (hs j)
-        (fun g hg => (hc j g hg).2) (i, false) s
-      rw [Nat.even_add] at he
-      have hp : Even (∑ e ∈ LineCore.side R (i, false), cap j e) ↔
-          Even (a j s) := by
-        rw [reduced_sum_even_iff]
-        exact he
-      simpa only [← Nat.not_even_iff_odd] using not_congr hp
-    rw [hfilter]
-    exact hodd
-  · intro j c hconst i q
-    apply Classical.byContradiction
-    intro hne
-    let g : City I n → Bool := fun u => c u.1
-    have hnc : PathSubtour.Nonconstant g := ⟨(i, 0), (q, 0), hne⟩
-    have hcut := (hc j g hnc).1
-    rw [raw_cut_weight hn hR hsep hv hx (f j) (hf j) (hs j)] at hcut
-    have hline : (∑ u, ∑ s : Fin n,
-        if g (u, s.castSucc) ≠ g (u, s.succ) then
-          f j (u, s.castSucc) (u, s.succ) else 0) = 0 := by simp [g]
-    have hcap : (∑ p, if g (tip n p) ≠ g (tip n (R p)) then
-        f j (tip n p) (tip n (R p)) else 0) = 0 := by
-      apply sum_eq_zero
-      intro p _
-      by_cases hcross : c p.1 ≠ c (R p).1
-      · have hz : cap j p = 0 := Nat.eq_zero_of_not_pos fun hp' =>
-          hcross (hconst p (mem_filter.mpr ⟨mem_univ _, hp'⟩))
-        have hzraw : raw j p = 0 := by
-          apply Nat.eq_zero_of_not_pos
-          intro hrp
-          exact (Nat.ne_of_gt ((reducedCount_pos_iff (raw j p)).2 hrp)) hz
-        have hcrossg : g (tip n p) ≠ g (tip n (R p)) := by
-          simpa [g] using hcross
-        simp [hcrossg, raw, hzraw]
-      · have hsameg : ¬ g (tip n p) ≠ g (tip n (R p)) := by
-          simpa [g] using hcross
-        simp [hsameg]
-    rw [hline, hcap] at hcut
-    omega
-  · exact fun j p => reducedCount_le_two (raw j p)
-  · intro p
-    calc
-      (∑ j, cap j p) ≤ ∑ j, raw j p :=
-        sum_le_sum fun j _ => reducedCount_le (raw j p)
-      _ ≤ 2 * k := by
-        have h := hb (tip n p) (tip n (R p))
-        rw [port_arc_half (show 1 ≤ n by omega) hx hv hR hsep p] at h
-        have h' : ((∑ j, raw j p : ℕ) : ℝ) ≤ ((2 * k : ℕ) : ℝ) := by
-          simp only [raw, Nat.cast_sum] at h ⊢
-          norm_num [Nat.cast_mul] at h ⊢
-          nlinarith
-        exact_mod_cast h'
+private theorem parity_price_le {a s : ℕ} (h : Even (a + s)) :
+    (if Odd s then 1 else 2) ≤ if a = 0 then 2 else a := by
+  by_cases hs : Odd s
+  · rw [if_pos hs]
+    split
+    next ha =>
+      subst a
+      have he : Even s := by simpa using h
+      exact False.elim ((Nat.not_even_iff_odd.mpr hs) he)
+    next ha => omega
+  rw [if_neg hs]
+  by_cases ha : a = 0
+  · simp [ha]
+  rw [if_neg ha]
+  have hse : Even s := Nat.not_odd_iff_even.mp hs
+  obtain ⟨q, hq⟩ := h
+  obtain ⟨w, hw⟩ := hse
+  omega
 
-#print axioms split_cover_of_walk_budget
+private theorem core_member (hR : ∀ p, p.1 ≠ (R p).1)
+    (a : I → ℕ) (b : I × Bool → ℕ)
+    (he : ∀ p, Even (a p.1 + b p + b (R.symm p)))
+    (hc : ∀ g : I × Bool → Bool, (∀ i, 0 < a i → g (i,false) = g (i,true)) →
+      (∀ p, 0 < b p → g p = g (R p)) → ∀ p q, g p = g q) :
+    Connected (fun p : I × Bool => (p.1,(R p).1)) (univ.filter fun p => 0 < b p) ∧
+    ∀ i, Even (∑ p ∈ incident R i, b p) ∧
+      2 + 2 * (if a i = 0 then 1 else 0) ≤ ∑ p ∈ incident R i, b p := by
+  have hcon : Connected (fun p : I × Bool => (p.1,(R p).1))
+      (univ.filter fun p => 0 < b p) := by
+    intro g hg p q
+    exact hc (fun z => g z.1) (fun _ _ => rfl)
+      (fun z hz => hg z (mem_filter.mpr ⟨mem_univ z,hz⟩)) (p,false) (q,false)
+  refine ⟨hcon,fun i => ?_⟩
+  obtain ⟨_,_,hd,hu,_⟩ := LineCore.split hR i
+  have hside (v : Bool) :
+      Even (a i + ∑ e ∈ side R (i,v), b e) := by
+    simpa [side_sum_symm hR, add_assoc] using he (i,v)
+  have heven : Even (∑ p ∈ incident R i, b p) := by
+    rw [← hu,sum_union hd,Nat.even_add]
+    exact (Nat.even_add.mp (hside false)).symm.trans (Nat.even_add.mp (hside true))
+  refine ⟨heven,?_⟩
+  split
+  next ha =>
+    rw [← hu,sum_union hd]
+    have hmin (v : Bool) : 2 ≤ ∑ e ∈ side R (i,v), b e := by
+      obtain ⟨w,hw⟩ := hside v
+      by_contra hlt
+      have hz : ∑ e ∈ side R (i,v), b e = 0 := by omega
+      let g : I × Bool → Bool := fun p => decide (p = (i,v))
+      have ha' (j : I) (hj : 0 < a j) : g (j,false) = g (j,true) := by
+        have hne : j ≠ i := by rintro rfl; omega
+        simp [g,hne]
+      have hb' (p : I × Bool) (hp : 0 < b p) : g p = g (R p) := by
+        have hne : p ∉ side R (i,v) := fun hm =>
+          (not_lt_of_ge ((single_le_sum (f := b) (fun _ _ => Nat.zero_le _) hm).trans
+            hz.le)) hp
+        rw [mem_side, not_or] at hne
+        simp [g,hne.1,hne.2]
+      have h := hc g ha' hb' (i,v) (R (i,v))
+      have hne : R (i,v) ≠ (i,v) := fun h => hR (i,v) (congrArg Prod.fst h.symm)
+      simp [g,hne] at h
+    have hf := hmin false
+    have ht := hmin true
+    omega
+  next =>
+    obtain ⟨m,hm⟩ := heven
+    by_contra hlt
+    have hz : ∑ p ∈ incident R i, b p = 0 := by omega
+    let g : I → Bool := fun j => decide (j = i)
+    have hconst (p : I × Bool) (hp : p ∈ univ.filter fun p => 0 < b p) :
+        g p.1 = g (R p).1 := by
+      have hne : p ∉ incident R i := fun h =>
+        (not_lt_of_ge ((single_le_sum (f := b) (fun _ _ => Nat.zero_le _) h).trans
+          hz.le)) (mem_filter.mp hp).2
+      simp only [incident, mem_filter, mem_univ, true_and, not_or] at hne
+      simp [g,hne.1,hne.2]
+    have h := hcon g hconst i (R (i,false)).1
+    simp [g, (hR (i,false)).symm] at h
+
+/-- For each path, at most k members omit a step.
+A decrease of two in the quota requires L or more omissions. -/
+theorem PortBudget.project {L : I → ℕ} (hR : ∀ p, p.1 ≠ (R p).1)
+    (h : PortBudget L R k) :
+    ∃ b : Fin (3 * k) → I × Bool → ℕ,
+      (∀ j i, Even (∑ p ∈ incident R i, b j p)) ∧
+      (∀ j, Connected (fun p : I × Bool => (p.1,(R p).1))
+        (univ.filter fun p => 0 < b j p)) ∧
+      (∀ j p, b j p ≤ 2) ∧ (∀ p, (∑ j, b j p) ≤ 2 * k) ∧
+      ∀ i, ∃ t, L i * t ≤ k ∧
+        (∑ j, if Odd (∑ p ∈ side R (i,false), b j p) then 1 else 2) ≤ 4 * k + 2 * t := by
+  obtain ⟨a,b,ha,hb,he,hc⟩ := h
+  have hm (j) := core_member hR (a j) (b j) (he j) (hc j)
+  refine ⟨fun j p => reducedCount (b j p),?_,?_,?_,?_,?_⟩
+  · exact fun j i => (reduced_sum_even_iff _ (b j)).mpr (((hm j).2 i).1)
+  · intro j
+    simpa only [reducedCount_pos_iff] using (hm j).1
+  · exact fun j p => reducedCount_le_two (b j p)
+  · exact fun p => (sum_le_sum fun j _ => reducedCount_le (b j p)).trans (hb p)
+  intro i
+  obtain ⟨t,ht,hf⟩ := ha i
+  refine ⟨t,ht.trans ?_,le_trans (sum_le_sum fun j _ => ?_) hf⟩
+  · have htot : (∑ j, ∑ p ∈ incident R i, b j p) ≤ 8 * k := by
+      rw [sum_comm]
+      have hcard := (LineCore.split hR i).2.2.2.2
+      calc
+        _ ≤ ∑ _p ∈ incident R i, 2 * k := sum_le_sum fun p _ => hb p
+        _ = _ := by rw [sum_const,hcard,smul_eq_mul]; ring
+    have hbnd := (sum_le_sum (s := univ) fun j _ => ((hm j).2 i).2).trans htot
+    rw [sum_add_distrib, ← mul_sum, ← card_filter, sum_const,
+      card_univ, Fintype.card_fin, smul_eq_mul] at hbnd
+    omega
+  · have hs : Even (a j i + ∑ p ∈ side R (i,false), b j p) := by
+      simpa [side_sum_symm hR,add_assoc] using he j (i,false)
+    have ho : Odd (∑ p ∈ side R (i,false), reducedCount (b j p)) ↔
+        Odd (∑ p ∈ side R (i,false), b j p) := by
+      simp only [← Nat.not_even_iff_odd, reduced_sum_even_iff]
+    rw [if_congr ho rfl rfl]
+    exact parity_price_le hs
+
+/-- An odd side needs one traversal. An even side needs two. -/
+theorem parity_load (f : Fin (3 * k) → ℕ) :
+    (∑ j, if Odd (f j) then 1 else 2) +
+      (univ.filter fun j => Odd (f j)).card = 6 * k := by
+  rw [card_filter, ← sum_add_distrib]
+  calc
+    _ = ∑ _j : Fin (3 * k), 2 := by
+      apply sum_congr rfl
+      intro j _
+      by_cases h : Odd (f j) <;> simp [h]
+    _ = 6 * k := by simp; omega
+
+/-- Each long path imposes its full quota. Short paths keep a weaker quota. -/
+theorem PortBudget.odd_quota {L : I → ℕ} (hR : ∀ p, p.1 ≠ (R p).1)
+    (hL : ∀ i, 1 ≤ L i) (h : PortBudget L R k) :
+    ∃ b : Fin (3 * k) → I × Bool → ℕ,
+      (∀ j i, Even (∑ p ∈ incident R i, b j p)) ∧
+      (∀ i, 2 * k ≤ (univ.filter fun j => Odd (∑ p ∈ side R (i,false), b j p)).card +
+        2 * (k / L i)) ∧
+      (∀ j, Connected (fun p : I × Bool => (p.1,(R p).1))
+        (univ.filter fun p => 0 < b j p)) ∧
+      (∀ j p, b j p ≤ 2) ∧ (∀ p, (∑ j, b j p) ≤ 2 * k) := by
+  obtain ⟨b,he,hc,hb,hs,ht⟩ := h.project hR
+  refine ⟨b,he,fun i => ?_,hc,hb,hs⟩
+  obtain ⟨t,hlim,hfull⟩ := ht i
+  have hle : t ≤ k / L i := (Nat.le_div_iff_mul_le (hL i)).mpr (by rwa [mul_comm])
+  have hp := parity_load (fun j => ∑ p ∈ side R (i,false), b j p)
+  omega
+
+theorem PortBudget.split_of_long {L : I → ℕ} (hR : ∀ p, p.1 ≠ (R p).1)
+    (hL : ∀ i, k < L i) (h : PortBudget L R k) : SplitCover R k := by
+  obtain ⟨b,he,ho,hc,hb,hs⟩ := h.odd_quota hR (fun i => by have := hL i; omega)
+  exact ⟨b,he,fun i => by simpa [Nat.div_eq_of_lt (hL i)] using ho i,hc,hb,hs⟩
+
+#print axioms PortBudget.odd_quota
+#print axioms PortBudget.split_of_long
 
 end
 

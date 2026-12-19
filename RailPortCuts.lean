@@ -1,4 +1,5 @@
-import RailEndpoint
+import ParallelLoads
+import LineCore
 import RailSlots
 import VariableRails
 
@@ -81,7 +82,7 @@ private theorem port_conditions (hR : ∀ p, p.1 ≠ (R p).1)
   simp only [hr, hc, sum_const_zero, add_zero] at hg
   omega
 
-/-- Select a position with the fewest omissions. The total number of omissions bounds this minimum. -/
+/-- Select a position with a minimum number of omissions. The total number of omissions bounds this minimum. -/
 private theorem path_budget {l m B : ℕ} (hl : 0 < l) (w : Fin m → Fin l → ℕ)
     (s : Fin m → Fin l)
     (hmin : ∀ j t, w j (s j) ≤ w j t)
@@ -148,9 +149,9 @@ private theorem path_budget {l m B : ℕ} (hl : 0 < l) (w : Fin m → Fin l → 
         split <;> simp
       _ ≤ B + 2 * r := Nat.add_le_add_right (hb t) _
 
-/-- The test does not need long paths, equal lengths or caps of odd order. -/
+/-- The test permits short paths, different lengths and caps of even order. -/
 theorem walk_budget_iff_ports (hL : ∀ i, 1 ≤ L i)
-    (hR : ∀ p, p.1 ≠ (R p).1) (hsep : ∀ p, R (R p) ≠ p)
+    (hR : ∀ p, p.1 ≠ (R p).1)
     {r : VarCity L} {x : VarCity L → VarCity L → ℝ} (hx : SubtourFeasible x)
     (hv : VarValue r R x) : WalkBudget x k ↔ PortBudget L R k := by
   have hlen (i) : 2 ≤ (varRails L i).length := by
@@ -161,30 +162,35 @@ theorem walk_budget_iff_ports (hL : ∀ i, 1 ≤ L i)
     intro h
     apply PortBudget.expand _ (varRails_cover L) hlen hx hv
     simpa only [varRails_length, Nat.add_sub_cancel] using h
-  rintro ⟨f, hf, hc, hb⟩
-  have hsize : 3 ≤ Fintype.card (VarCity L) := by
-    have htwo : 1 < Fintype.card I :=
-      Fintype.one_lt_card_iff_nontrivial.mpr ⟨⟨_, _, hR (r.1, false)⟩⟩
-    have hle := Fintype.card_le_of_injective _
-      (port_injective r _ (varRails_nodup L) (varRails_disjoint L) hlen)
-    rw [Fintype.card_prod, Fintype.card_bool] at hle
-    omega
-  have hs (j u v) (h : 0 < f j u v) : 0 < x u v := by
-    have hp := h.trans_le (single_le_sum (f := fun t => f t u v)
-      (fun _ _ => Nat.zero_le _) (mem_univ j))
-    have hpos : 0 < ((∑ t, f t u v : ℕ) : ℝ) := by exact_mod_cast hp
-    exact pos_of_mul_pos_right (hpos.trans_le (hb u v)) (by positivity)
-  let w := fun j i (t : Fin (L i)) => f j ⟨i,t.castSucc⟩ ⟨i,t.succ⟩
-  let b := fun j p => f j (varTip L p) (varTip L (R p))
+  intro hw
+  let E := (Σ i, Fin (L i)) ⊕ (I × Bool)
+  let ends : E → VarCity L × VarCity L := Sum.elim
+    (fun e => (⟨e.1,e.2.castSucc⟩, ⟨e.1,e.2.succ⟩))
+    (fun p => (varTip L p, varTip L (R p)))
+  let B : E → ℕ := Sum.elim (fun _ => 4 * k) (fun _ => 2 * k)
+  have hne (e : E) : (ends e).1 ≠ (ends e).2 := by
+    rcases e with ⟨i,t⟩ | p
+    · intro h
+      have he := congrArg (fun v : VarCity L => v.2.val) h
+      simp [ends] at he
+    exact fun h => hR p (congrArg Sigma.fst h)
+  have hcost (c : VarCity L → VarCity L → ℝ) (hs : ∀ u v, c u v = c v u) :
+      4 * k * objective c x = ∑ e, (B e : ℝ) * c (ends e).1 (ends e).2 := by
+    rw [hv c hs, Fintype.sum_sum_type, Fintype.sum_sigma]
+    simp only [B, ends, Sum.elim_inl, Sum.elim_inr, Nat.cast_mul, Nat.cast_ofNat,
+      varRails, line_ofFn, portSum, portCity_varRails, ← mul_sum]
+    ring
+  obtain ⟨a,hb,hc⟩ := (walk_budget_iff_edge_loads hx ends hne B hcost).mp hw
+  let w := fun j i (t : Fin (L i)) => a j (.inl ⟨i,t⟩)
+  let b := fun j p => a j (.inr p)
   have cut (j) (g : VarCity L → Bool) (hg : PathSubtour.Nonconstant g) :
       let m := (∑ i, ∑ t : Fin (L i), if g ⟨i,t.castSucc⟩ ≠ g ⟨i,t.succ⟩ then
         w j i t else 0) + ∑ p, if g (varTip L p) ≠ g (varTip L (R p)) then b j p else 0
       2 ≤ m ∧ Even m := by
     have h := hc j g hg
-    change 2 ≤ railCut (f j) g ∧ Even (railCut (f j) g) at h
-    rw [path_cut_weight r (varRails L) L (fun i t => ⟨i,t⟩) (fun _ => rfl)
-      (varRails_nodup L) (varRails_disjoint L) hlen hsize hx hv hR hsep (f j) (hf j) (hs j)] at h
-    simpa only [portCity_varRails] using h
+    simp only [E, Fintype.sum_sum_type, Fintype.sum_sigma, ends, Sum.elim_inl,
+      Sum.elim_inr] at h
+    exact h
   have hpair (j) : ∀ i s t, s ≠ t →
       2 ≤ w j i s + w j i t ∧ Even (w j i s + w j i t) := by
     apply path_intervals (w j)
@@ -215,19 +221,8 @@ theorem walk_budget_iff_ports (hL : ∀ i, 1 ≤ L i)
       have h := (hpair j i t u hne).1
       omega
     intro t
-    have hne : (⟨i,t.castSucc⟩ : VarCity L) ≠ ⟨i,t.succ⟩ := by
-      intro h
-      have he := congrArg (fun v : VarCity L => v.2.val) h
-      simp at he
-    have he := HalfCuts.subtour_edge_le_one hsize hx hne
-    have hu := (hb ⟨i,t.castSucc⟩ ⟨i,t.succ⟩).trans (mul_le_of_le_one_right (by positivity) he)
-    exact_mod_cast hu
-  intro p
-  have hh := cap_half r (varRails L) (varRails_nodup L) (varRails_disjoint L) hlen hx hv hR hsep p
-  rw [portCity_varRails, portCity_varRails] at hh
-  have h := hb (varTip L p) (varTip L (R p))
-  rw [hh, show 4 * (k : ℝ) * (1 / 2) = 2 * k by ring] at h
-  exact_mod_cast h
+    exact hb (.inl ⟨i,t⟩)
+  exact fun p => hb (.inr p)
 
 #print axioms walk_budget_iff_ports
 
