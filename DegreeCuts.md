@@ -1,4 +1,4 @@
-# Four thirds for half-integral points with binary, complete and cubic line graph blocks
+# Four thirds for half-integral points from a decomposition into blocks
 
 Let `x` be a half-integral subtour point on `n` cities. A tight set has cut weight two.
 Use a partition of a tight set into proper tight parts.
@@ -280,7 +280,7 @@ For input A alone, the proof permits short cycles at the root.
 
 The local condition `RootShortFree` implies [the condition on the root edge](ClearRoot.lean).
 The converse fails.
-In the [truncated tetrahedron](TruncatedTetrahedron.lean), take an edge between two distinct triangles.
+The [truncated tetrahedron](TruncatedTetrahedron.lean) has edges between distinct triangles. Select one such edge.
 Each endpoint lies in a triangle, but no triangle or square contains that edge.
 The graph has a minimum cut of three, and the connector exists at this edge.
 
@@ -369,6 +369,57 @@ The result holds for arbitrary child shores and each of the two pairs of new edg
 If the children are regular shores, each choice gives a feasible subtour point `x` with weight `1/2` for each edge copy.
 The tour then has cost at most `(4/3) c·x − c(F)/6`.
 
+## Bipartite blocks at the top
+
+The [test on a partition](BipartiteQuotient.lean) uses only cut weights of `x`.
+Remove one city as the root. Partition its complement into `p` children with recursive certificates.
+For a union `U` of `s` children, let `w(U)` be its cut weight, with the root on the other side.
+Use the following two conditions.
+
+- Some union has weight `p + 1`.
+- For each `0 < s < p`, each such union satisfies `w(U) ≥ 6` or `w(U) > min(s, p + 1 − s)`.
+
+Each edge copy has weight one half. The first cut uses all `2(p + 1)` edge copies, so the quotient is bipartite.
+The second condition gives a bound on cuts in this graph.
+For each cut of size below twelve, one side has more vertices than internal edges.
+
+### The six choices
+
+[Color the edges](RegularMatching.lean) with four colors by successive perfect matchings.
+Use [the root ports](BipartitePins.lean) as the color names.
+Select a [uniform pair of colors](ColorPairs.lean).
+Each vertex sees law A, irrespective of its port order.
+Each internal edge has probability `1/2` of selection.
+
+Take a nonconstant cut of the children with no selected internal edge across it.
+The two selected root ports must meet the same side by parity.
+Count the selected edges on each side, with the root on the side of those two ports.
+Each side has as many selected internal edges as vertices.
+The cut therefore has twelve or more edges.
+[The proof](LongCuts.lean) counts the root ports for each position of the root.
+
+For a set `P` of internal edges, delete the unselected edges in `P`. Let `N` count the components.
+If `N ≥ 2`, the sum over the components gives `12N ≤ 2|P ∖ S| + 4`, where `S` is the selected set.
+The last term counts the four root ports.
+The [mean bound](EightRank.lean) is `E[N − 1] ≤ |P|/12`.
+The [rule](ColorRule.lean) connects the children with mean multiplicity at most `2/3` on each internal edge.
+
+### The metric bound
+
+The [metric theorem](BipartiteRatio.lean) gives four thirds for one such partition at one root.
+For the factor `4/3 − 2/(3n)`, each root needs one certificate from this list.
+
+- A recursive certificate for its complement.
+- A partition into certified children with a cubic quotient as above.
+- A partition into certified children with the two cut properties in this section.
+
+Let `H` be a finite simple bipartite graph of degree four on `n` vertices.
+For each cut with two or more vertices on each side, write `d` for its size and `s` for the smaller side size.
+Require `d ≥ 12` or `d > 2s`.
+The vector with weight one half on each edge of `H` is feasible.
+The singleton partition at each root gives the smaller factor for this vector.
+The argument uses law A at the root. An internal block also needs laws B and C.
+
 ## Reduction from a half-integral point
 
 Let `x` be a feasible subtour point on `n ≥ 3` cities with each `2 xᵢⱼ` integral.
@@ -429,7 +480,7 @@ If each city permits such a decomposition, the smaller factor follows.
 
 A block inside the tree must accept all three input laws.
 At the top, only the [six pairs of law A](ShoreRoot.lean) have positive probability.
-One [rule for these pairs](TerminalSubstitution.lean) gives a connected even walk after the root returns.
+One [rule for these pairs](TerminalSubstitution.lean) gives a connected even walk with the root.
 Each root edge then has mean multiplicity one half.
 
 **Theorem.** Select a city. Partition its complement into children with valid recursive decompositions.

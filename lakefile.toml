@@ -503,5 +503,8 @@ roots = [
   "TerminalRatio",
   "RootSize", "TriangleCut", "TruncatedTetrahedron",
   "SmoothShore", "SmoothTour",
+  "LongCuts", "ColorPairs", "RegularMatching", "BipartitePins",
+  "BipartiteQuotient", "ColorRule",
+  "BipartiteRatio",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

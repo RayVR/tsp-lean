@@ -23,6 +23,13 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import BipartiteRatio
+import LongCuts
+import ColorPairs
+import RegularMatching
+import BipartitePins
+import BipartiteQuotient
+import ColorRule
 import SmoothShore
 import SmoothTour
 import RootSize
