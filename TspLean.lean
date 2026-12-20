@@ -23,6 +23,9 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import CoreRank
+import CoreColor
+import CoreWalk
 import LaminarOmission
 import FourComplements
 import SpareCover

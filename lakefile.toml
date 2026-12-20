@@ -694,5 +694,6 @@ roots = [
   "StarFrequency", "DiamondSwitch", "DiamondLaw", "DiamondTours",
   "SpareCover", "SpareWalk", "FirstTour",
   "LaminarOmission", "FourComplements",
+  "CoreRank", "CoreColor", "CoreWalk",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

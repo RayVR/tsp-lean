@@ -17,7 +17,7 @@ variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
     {g : E → V × V} {X D : Finset E} {U : Finset V}
 
 omit [Fintype V] [DecidableEq V] in
-private lemma sum_spare {M : Type} [AddCommMonoid M] (φ : V × V → M) :
+theorem sum_spare {M : Type} [AddCommMonoid M] (φ : V × V → M) :
     (∑ e, φ (Sum.elim g (fun e : ↥(Xᶜ : Finset E) => g e.val) e)) +
       ∑ e ∈ X, φ (g e) = (∑ e, φ (g e)) + ∑ e, φ (g e) := by
   rw [Fintype.sum_sum_type]
@@ -47,6 +47,7 @@ theorem spare_copies (heven : EvenState g X) :
     rw [hcard h, hinter, hcard g, two_mul]
     exact sum_spare (g := g) (X := X) ind
 
+#print axioms sum_spare
 #print axioms spare_copies
 
 end
@@ -66,6 +67,31 @@ noncomputable section
 
 variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
     {g : E → V × V} {X D : Finset E} {U : Finset V}
+
+/-- Add a first walk to two tours that use the residual budget. -/
+theorem complete_first_walk [Nontrivial V] (r : V) (hc : Connected g X) (he : EvenState g X)
+    (hpair : let h := Sum.elim g (fun e : ↥(Xᶜ : Finset E) => g e.val)
+      ∃ L : Bool → List V, (∀ i, IsTour r (L i)) ∧
+        ∀ c : V → V → ℝ, (∀ i j, c i j = c j i) → (∀ i, c i i = 0) →
+          (∀ i j k, c i k ≤ c i j + c j k) →
+          (∑ i, pathCost c r (L i) r) ≤ ∑ e, c (h e).1 (h e).2) :
+    ∃ L : Fin 3 → List V, (∀ i, IsTour r (L i)) ∧
+      ∀ c : V → V → ℝ, (∀ i j, c i j = c j i) → (∀ i, c i i = 0) →
+        (∀ i j k, c i k ≤ c i j + c j k) →
+        (∑ i, pathCost c r (L i) r) ≤ 2 * ∑ e, c (g e).1 (g e).2 := by
+  obtain ⟨l, hl, pl⟩ := even_connected_tour r he hc
+  obtain ⟨k, hk, pk⟩ := hpair
+  refine ⟨![l, k true, k false], ?_, fun c hs hz ht' => ?_⟩
+  · intro i
+    fin_cases i <;> simp [hl, hk]
+  · have hpair := pk c hs hz ht'
+    rw [Fintype.sum_bool] at hpair
+    have htotal := sum_spare (g := g) (X := X) (fun p => c p.1 p.2)
+    rw [Fin.sum_univ_three]
+    dsimp
+    linarith [pl c hs hz ht']
+
+#print axioms complete_first_walk
 
 /-- The first walk can use all four cut edges if three vertices meet all such shores. -/
 theorem charged_first_walk [Nontrivial V] (r : V)
@@ -97,18 +123,8 @@ theorem charged_first_walk [Nontrivial V] (r : V)
       hcard U
     exact hit U h4.symm (inter_eq_right.mp
       (eq_of_subset_of_card_le inter_subset_right (by omega)))
-  obtain ⟨l, hl, pl⟩ := even_connected_tour r he hc
-  obtain ⟨k, hk, pk⟩ := two_spare_tours r hpar
-    (fun U hn hp => (hcut U hn hp).trans (hle U)) T ht hh
-  refine ⟨![l, k true, k false], ?_, fun c hs hz ht' => ?_⟩
-  · intro i
-    fin_cases i <;> simp [hl, hk]
-  · have hpair := pk c hs hz ht'
-    rw [Fintype.sum_bool] at hpair
-    have htotal := sum_spare (g := g) (X := X) (fun p => c p.1 p.2)
-    rw [Fin.sum_univ_three]
-    dsimp
-    linarith [pl c hs hz ht']
+  exact complete_first_walk r hc he (two_spare_tours r hpar
+    (fun U hn hp => (hcut U hn hp).trans (hle U)) T ht hh)
 
 #print axioms charged_first_walk
 

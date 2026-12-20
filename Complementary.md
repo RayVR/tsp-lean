@@ -87,6 +87,80 @@ Mark those vertices. If there is only one, add a second mark elsewhere.
 Each other vertex has degree two in `X`.
 The proof does not supply such an `X` in general.
 
+## A first walk with no limit on the number of double visits
+
+Use a loopless quartic multigraph `G` and a connected even spanning edge set `X`.
+Let `I` be the set of vertices of degree four in `X`. Put `K = V ∖ I`.
+An Euler circuit of `X` visits each vertex of `I` two times.
+Let `H = 2G − X`. Count its edge copies with two ends in `K`.
+
+The [three-tour bound](CoreWalk.lean) uses these conditions.
+
+- The set `K` is nonempty.
+- No edge joins two vertices of `I`.
+- For each nonempty proper subset of `K`, five or more copies connect it to the rest of `K`.
+
+The three fixed tours have total cost at most the cost of two copies of `G` for each symmetric metric.
+At each vertex in `I`, select two incident edges of `H` for red and the other two for blue.
+Each selection is possible before shortcuts.
+
+The number of vertices in `I` has no fixed upper bound.
+In contrast, three disjoint spanning trees of `H` need `3|V| − 3` edges.
+The graph has only `3|V| − |I|` edges.
+Thus four double visits prevent that construction for the same first walk.
+
+### Why five free edges suffice
+
+Let `H` be even. Set the colors of two disjoint sets of edges to red and blue.
+All free edges have their two ends in `K`.
+Each color has even degree on `V ∖ K` and connects all vertices with the free edges.
+The free edges cross each cut of `K` five or more times.
+The [extension theorem](CoreColor.lean) divides all edges into two connected even spanning sets with the initial colors.
+
+The proof needs three disjoint sets of free edges.
+The first two complete the red and blue connections.
+The third connects `K` for a parity correction.
+For each set of available edges, the [rank proof](CoreRank.lean) uses the common refinement of the three component partitions on `K`.
+Write `m` for its size and `mᵢ` for the three component counts.
+
+Suppose that five free edges leave one part.
+One of the colors must connect this part to a different part.
+If neither color does, extend the part to a union of red components. Do the same for blue.
+The two extensions differ only on `V ∖ K`, where each color has even degree.
+Thus the common cut on `K` has even parity on the free edges, a contradiction.
+
+For each color, at most `2(m − mᵢ)` parts share a component with a different part.
+Indeed, a group of `j ≥ 2` such parts reduces the count by `j − 1 ≥ j/2`.
+Let `P` be the free edges that are unavailable.
+Each free edge between parts belongs to `P` and contributes two.
+For `m ≥ 2` this gives
+
+```text
+6m ≤ 2|P| + 2 Σᵢ (m − mᵢ).
+```
+
+Thus `Σᵢ (mᵢ − 1) ≤ |P|`. For `m = 1` this holds directly.
+This is the rank condition for the three disjoint sets.
+Use a subset of the third set to make red even. The complement is blue and even.
+
+### A family with unbounded repetitions
+
+Use a cycle of `4t` vertices and the matching of opposite vertices, for `t ≥ 3`.
+Add `t` new vertices.
+Each new vertex has four edges to the cycle. Each cycle vertex has one new edge.
+
+Use a cyclic order on the new vertices.
+Partition the matching edges into pairs. Give one pair to each consecutive pair of new vertices.
+Connect one end of each edge to the first vertex and the other end to the second vertex.
+Thus the matching and the new edges give a connected first walk `X`.
+
+In the residual graph on `K`, the cycle edges have two copies and the matching edges have one.
+Each cut with only two cycle edges separates two intervals.
+Each vertex of the smaller interval has its opposite partner in the other interval.
+Thus each cut has five or more copies.
+
+The proof does not give a first walk for all graphs. A smaller residual cut can prevent this construction.
+
 ## Four walks can share the cost of two more tours
 
 Start with four connected even spanning edge sets `Cᵢ` in the same graph `G`.
