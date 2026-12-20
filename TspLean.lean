@@ -23,6 +23,8 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import LaminarOmission
+import FourComplements
 import SpareCover
 import SpareWalk
 import FirstTour

@@ -693,5 +693,6 @@ roots = [
   "SingletonCuts", "SingletonParity",
   "StarFrequency", "DiamondSwitch", "DiamondLaw", "DiamondTours",
   "SpareCover", "SpareWalk", "FirstTour",
+  "LaminarOmission", "FourComplements",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

@@ -87,6 +87,103 @@ Mark those vertices. If there is only one, add a second mark elsewhere.
 Each other vertex has degree two in `X`.
 The proof does not supply such an `X` in general.
 
+## Four walks can share the cost of two more tours
+
+Start with four connected even spanning edge sets `Cᵢ` in the same graph `G`.
+Let `Bᵢ = E ∖ Cᵢ`.
+Collect the four sets `Bᵢ` in a multigraph `H`. Count each copy.
+
+If each nonempty proper cut has six or more edges in `H`, [six fixed tours](FourComplements.lean) suffice.
+Their total cost is at most the cost of four copies of `G` for each symmetric metric.
+This gives the four-thirds bound when the subtour point is half of `G`.
+
+Indeed, the four sets `Cᵢ` and `H` use each edge four times.
+Thus `H` is even.
+The [partition and parity argument](SpareCover.lean) gives two tours from `H`.
+The four initial walks supply the other tours.
+The proof permits cuts of size four in `H` if at most three marks meet each shore of each such cut.
+
+In an even graph, it suffices that `Bᵢ ∪ Bⱼ` is connected and spanning for each pair of distinct indices.
+Then at most one `Bᵢ` misses a cut.
+Each of the other three sets crosses it two or more times.
+In a quartic graph, the four initial walks can have different sets of vertices of degree four.
+No two of these walks can have degree four at the same vertex with this pair condition.
+
+## A test with lengths from a laminar family
+
+The [length test](LaminarOmission.lean) permits a different walk for each family of cuts.
+Use a loopless graph `G` on `n ≥ 3` vertices.
+Set `α = 3/2 − 1/n`.
+
+Select a root vertex. Give the cuts nonnegative integer weights of total `L`.
+For each cut, use the shore that excludes the root.
+The shores of positive weight must be disjoint or nested in pairs.
+
+Give each edge the sum of the weights of the cuts that it crosses.
+Write `d(A)` for the total of these lengths on an edge set `A`.
+A witness is necessary only if `d(E) < 3αL`.
+For each such family, find a set `B` with the two properties below.
+
+- The complement `E ∖ B` is even, connected and spanning.
+- The length satisfies `d(B) ≥ αL`.
+
+If the test succeeds, each symmetric metric has a tour of cost at most two thirds of the total graph cost.
+
+### Why the length test suffices
+
+Allow one row of weight `1/3` on all edges and one indicator row for each eligible `B`.
+The first row supplies the required length when `d(E) ≥ 3αL`.
+For integer prices, use one cut copy for each unit of weight.
+[Uncross the cuts](FreeUncross.lean) to get a laminar family with the same total weight.
+This step cannot increase a length.
+Thus one row reaches `αL` for the initial prices.
+
+Integer prices suffice by approximation.
+A strict failure for real prices would have a positive gap for the finite set of rows.
+Scale the prices and round down to keep that gap.
+[Finite duality](JointRankLaw.lean) gives one mixture of rows with mean edge vector `b` and minimum cut weight `α` or more.
+
+Let `W` be the total graph cost in a specified metric.
+If some eligible `B` costs one third of `W` or more, use its complement.
+If no such set exists, `b` costs at most one third of `W`.
+The [weighted cut bound](WeightedTourBudget.lean) gives a tour at a cost of at most two times the cost of `b`.
+
+### A restriction on the cut weights
+
+The minimum cut must have four or more edges.
+Cuts with two or more vertices on each shore must have six or more edges.
+Let `s` be the total weight of the cuts that isolate one vertex.
+Then `d(E) ≥ 4s + 6(L − s)`.
+Thus [each family that needs a witness](LaminarOmission.lean) satisfies
+
+```text
+s > (3/4 + 3/(2n)) L.
+```
+
+In a quartic graph, each eligible `B` is a set of vertex-disjoint cycles.
+For example, if the graph has a Hamiltonian cycle, use its complement as `B`.
+Then `d(B) ≥ 2s > αL`.
+The construction for all such quartic graphs without a Hamiltonian cycle remains open.
+
+### Why the restriction on the larger shores matters
+
+This direct count gives a limit of the length test.
+Join two triangles by three disjoint rails of thirteen double segments each.
+Use a different triangle vertex for each rail end.
+This is a [rail instance](RailHull.lean) with `n = 42` and a known four-thirds bound.
+Give each of the 36 internal vertices a singleton price of one. Use a triangle vertex as the root.
+
+Then `L = 36`, `d(E) = 144` and `α = 31/21`.
+Thus `d(E) < 3αL`.
+In each connected even complement, the segment counts have constant parity along each rail.
+The cut around one triangle implies that one or more rails have even counts.
+On that rail, two segments with count zero would disconnect the vertices between them.
+
+Thus `B` can touch at most two internal vertices on that rail and at most 24 on the other two.
+The degree of `B` at each vertex is at most two.
+Thus `d(B) ≤ 52 < αL`.
+This graph has four-edge cuts around internal rail intervals. The example does not apply to the six-edge condition on larger shores.
+
 ## One price test for all metrics
 
 Color each edge red or blue. Each vertex must have even degree in each color.
