@@ -1045,6 +1045,73 @@ Let two cycles meet at one vertex only and cover the quotient together.
 Use their union for `S` and two of their edges at the common vertex for `X`.
 Then `t = 1/4` works. This improves the lower endpoint from `(5 − 4/n)/16` to `(19/4 − 2/n)/16` when `n > 8`.
 
+### Cycles on a subset of the circles
+
+The [cycle and forest theorem](CoreCycle.lean) gives a different construction for unequal squares.
+The matching `M` and the heavy edges `H` give the circles.
+Each square gives one edge of the quotient between two circles.
+Write `aᵢ` for the light weight of square `i`.
+
+In each sample, select vertex-disjoint cycles `T` on a set `U` of quotient vertices.
+The cycles can omit vertices. The collection can be empty.
+Contract each cycle. Select edges `S` that give a tree on the contracted graph.
+The tree can connect different cycles.
+
+Use a finite distribution of samples. Define
+
+```text
+γᵥ = Pr(v ∈ U),     yᵢ = Pr(i ∈ S) + Pr(i ∈ T)/2.
+```
+
+Require `γᵥ ≤ 2/3`.
+For each end `v` of each quotient edge `i`, require
+
+```text
+4aᵢ/3 − 1/3 + γᵥ/2 ≤ yᵢ ≤ 4aᵢ/3.
+```
+
+Then each symmetric metric has a tour of cost at most `4f(a)/3`.
+For a regular quotient of degree `k`, the choice `yᵢ = 4/(3k)` suffices for `aᵢ = 1/k`.
+The theorem does not give such a distribution on all quotients.
+
+**Construction.** Start with `M` and `H`.
+For each edge in `S`, replace the two heavy sides with the two light sides.
+For each edge in `T`, add one light side. Select the cheaper of the two sets of light sides.
+
+On each circle in `U`, [delete one heavy side](DoubleSlots.lean) at a cycle incidence.
+Give its two incidences equal probability.
+
+Use a [parity correction](CircleCapacity.lean) with capacity one half on the initial circle edges in `U`.
+A cut that divides one of these circles has capacity one or more.
+Each other cut has [even edge count](LinkedParity.lean).
+The [internal correction](InternalJoin.lean) has no edge between circles.
+
+**Connectivity after the correction.** Let a cut `A` miss all the edges after the correction.
+A switch is bad if a heavy side crosses `A`.
+The two light sides imply that the other heavy side also crosses `A`.
+
+If a bad switch exists, cut the tree at that switch.
+Use the intersection of `A` with one side of this tree cut.
+A switch contributes an odd number to the new cut if and only if it is bad and crosses the tree cut.
+All other edges contribute zero.
+This [contradicts parity](SwitchedParity.lean).
+
+Thus `A` respects all switches.
+[At most one missing heavy side](RootedSwitch.lean) on each circle cannot divide that circle.
+The tree and the cycles connect the circles.
+This proves [connectivity](CircleTour.lean) even if the edges before the correction do not connect all cities.
+
+**Prices.** The [mean price bound](CircleMean.lean) uses three coefficients.
+
+| Edge | Coefficient | Maximum |
+|---|---|---|
+| Matching edge in circle `v` | `1 + γᵥ/2` | `4/3` |
+| Heavy side of `i` at `v` | `1 − yᵢ + γᵥ/2` | `4(1 − aᵢ)/3` |
+| Sum of the two light sides of `i` | `yᵢ` | `4aᵢ/3` |
+
+The [more general law](CircleLaw.lean) permits an even set of links and at most one deletion in each selected circle.
+Its three estimates use the actual deletion probabilities.
+
 ### Cuts between cycles of a two-factor
 
 Let the quotient be `k`-regular and `k`-edge-connected, with `k ≥ 4` even and `n` vertices.

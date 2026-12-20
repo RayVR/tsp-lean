@@ -112,6 +112,8 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   Four of the six samples connect all children. The two remaining samples share the full repair budget.
 - [Unequal squares with one common light weight](MetricBounds.md#a-common-light-weight-on-all-squares) suffice for the full metric conjecture.
   The light and unit edges give a Hamiltonian cycle. The heavy and unit edges give cycles of equal length.
+  [Cycles on a subset of the circles](SquarePoints.md#cycles-on-a-subset-of-the-circles) give a sufficient condition at the reciprocal degree.
+  A forest can connect different cycles. The proof establishes connectivity after the parity correction.
 - [Exact tours and relaxation gaps](HierarchyResults.md) gives the limit of two for the balanced directed family in Watson's question.
   It also compares an exact algorithm with Sherali–Adams and Sum-of-Squares on the same symmetric metrics.
 - [Metric bounds](MetricBounds.md) gives sharp ratios for stronger subtour relaxations with the degree equations.

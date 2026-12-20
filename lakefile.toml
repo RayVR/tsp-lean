@@ -608,5 +608,8 @@ roots = [
   "MarkedCycles",
   "SixRing",
   "XorCorners", "TwoFreeRank", "OpenPaths", "PathQuotient",
+  "CircleLinks", "CircleCapacity", "RootedSwitch", "InternalJoin",
+  "SwitchedParity", "LinkedParity", "LinkedPrice", "CircleMean",
+  "CircleTour", "CircleLaw", "DoubleSlots", "CoreCycle",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
