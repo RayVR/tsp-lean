@@ -47,7 +47,8 @@ private theorem endpoint_count_local {V E : Type} [Fintype V] [DecidableEq V]
       simp [hloop e]
     _ = 2 * S.card := by simp [mul_comm]
 
-private theorem two_matchings_color {V E F : Type} [Fintype V] [DecidableEq V]
+/-- Two matchings on the same vertex set have a common proper coloring. -/
+theorem two_matchings_color {V E F : Type} [Fintype V] [DecidableEq V]
     [Fintype E] [DecidableEq E] [Fintype F] [DecidableEq F]
     (A : E → V × V) (B : F → V × V)
     (hAloop : ∀ e, (A e).1 ≠ (A e).2) (hBloop : ∀ e, (B e).1 ≠ (B e).2)

@@ -699,5 +699,6 @@ roots = [
   "LocalVisits",
   "CoreReserve",
   "StarReserve",
+  "RemovableEdges", "BipartiteExits", "BipartiteFirstWalk",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

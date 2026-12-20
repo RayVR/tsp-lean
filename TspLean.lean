@@ -23,6 +23,9 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import RemovableEdges
+import BipartiteExits
+import BipartiteFirstWalk
 import StarReserve
 import CoreReserve
 import LocalVisits

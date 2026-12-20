@@ -10,6 +10,8 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   In a quartic graph, take a connected even spanning edge set whose vertices of degree four induce [a forest](Complementary.md#a-test-on-unions-of-cycles).
   Contract the cycles of omitted edges on the other vertices.
   Minimum cut five on the contracted graph suffices. A single cycle requires no cut test.
+  For a [minimal first walk](Complementary.md#a-minimal-first-walk-with-a-bipartite-graph-on-the-vertices-with-two-visits), the vertices with two visits can induce a bipartite graph.
+  Each color then connects them to the other vertices. A cut test on those vertices suffices for three tours.
   At [cut size four](Complementary.md#three-connections-at-core-cut-size-four), stronger cuts in the initial graph guarantee the three connections.
   The degree condition on two of these connections is open. The [choice of visits](Complementary.md#why-the-choice-of-visits-matters) can change the result.
   [Four initial walks](FourComplements.lean) give six fixed tours if the unused edges together have minimum cut six.

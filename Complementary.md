@@ -161,6 +161,171 @@ Thus each cut has five or more copies.
 
 The proof does not give a first walk for all graphs. A smaller residual cut can prevent this construction.
 
+## A minimal first walk with a bipartite graph on the vertices with two visits
+
+Let `X` be a connected even spanning edge set in a loopless quartic graph `G`.
+Use a minimal such set. No proper subset is a connected even spanning edge set.
+Successive deletions from a first walk give a minimal one.
+
+Let `I` contain the vertices of degree four in `X`. Put `K = V ∖ I`.
+The graph on `I` can have cycles. It must be bipartite.
+This condition holds if `G` is bipartite.
+
+**Exit theorem.** [Each color connects the vertices of `I` to the core](BipartiteFirstWalk.lean).
+There is a division of the edges incident to `I` into red and blue.
+Each vertex of `I` has two edges of each color.
+Each nonempty subset of `I` has an edge of each color to its complement.
+This conclusion uses no lower bound on core cuts.
+
+**Tour bound.** Put `H = 2G − X`. The exit theorem forces `K` to be nonempty.
+Give its vertices at most three marks in total.
+
+For each nonempty proper subset `U` of `K`, count the edges of its cut in `H[K]` with multiplicity.
+Let `d` be this count and let `a` be the number of marks in `U`. Use the test
+
+```
+d + 2a ≥ 5.
+```
+
+One side has at most one mark. Thus each core cut has size three or more.
+
+Then [three fixed tours](BipartiteFirstWalk.lean) have total cost at most the cost of two copies of `G` for each symmetric metric.
+This gives four thirds for the point with weight one half on each edge.
+The theorem also permits some vertices of degree four in `X` in the core.
+The same test must hold for this choice.
+
+The cut test includes cuts that divide an omitted cycle.
+The theorem for a forest in the next section avoids those tests.
+No proof gives a suitable first walk in general.
+
+### Why the order exists
+
+The [removal theorem](RemovableEdges.lean) applies to each finite connected loopless multigraph.
+Let a nonempty set `J` induce a graph of minimum degree three or more.
+Removal of some nonempty even edge set in `J` preserves connectivity.
+
+First, a graph with `m ≥ n > 0` edges and `n` vertices has a nonempty even edge set.
+Record degree parity for each edge subset at all but one vertex.
+Two different subsets give the same record. The degree sum is even, so the last parity also agrees.
+Their symmetric difference works.
+
+For all removals of nonempty even edge sets `F` in `J`, maximize the size of a component `S` of the remainder.
+If `S` misses a vertex, all edges of its cut belong to `F`. Select one such edge `e`.
+Add to `F` all edges in `J ∖ S`.
+
+In this union, each incident vertex in `S` has degree two or more.
+Each incident vertex in `J ∖ S` has degree three or more. The edge `e` has one end there.
+Thus the union has more edges than incident vertices.
+
+Discard `e` from the union. The count supplies a nonempty even subset.
+Its removal preserves the connections in `S` and restores `e`.
+This contradicts maximality.
+
+Apply the result to `X`. Removal of an even set preserves parity.
+Thus each nonempty induced subgraph of `X` has a vertex of degree at most two.
+
+### How the two colors connect to the core
+
+Select a [vertex of degree at most two](BipartiteExits.lean) in the current set of vertices of `I`.
+It has two or more edges to `K` or to vertices that precede it in the order.
+Make two such edges a pair. Make the other two edges a second pair.
+Remove the vertex from the current set. Continue until the set is empty.
+
+On each side of the bipartition, these pairs give a matching on the edge set.
+A [common coloring of two matchings](TwinOrientation.lean) gives opposite colors to the members of each pair.
+For each nonempty subset of `I`, the first vertex in the order has a pair of exit edges.
+Thus each color crosses the cut.
+
+This gives two linear forests on `I`.
+For a related result, see [Basavaraju, Bishnu, Francis and Pattanayak, Theorem 7](https://arxiv.org/pdf/2007.06066).
+Here the colors also prescribe the edges to `K`.
+The [rank bound](JointRank.lean) with the marks supplies the two connections and the parity correction on the core.
+
+### A bipartite family where the visits cannot give one circuit
+
+This example has a proof on paper.
+The graph is bipartite. The three-tour theorem applies to a specified first walk.
+But the pairs of edges of the same color give an unbounded number of circuits for that walk.
+
+**Construction.** Use an even number `q ≥ 2` of groups, with indices `i = 0,…,q−1` modulo `q`.
+Each group has two vertices `u,v` and three vertices `w₁,w₂,w₃`.
+Connect each of `u,v` to each of the three `w` vertices.
+The set `I` contains these five vertices from each group.
+
+In each group, add the three cycles `wⱼ aⱼ bⱼ cⱼ wⱼ`.
+Connect `v` of group `i` to `u` of the next group by the path `v P Q u`.
+The set `K` contains the eleven new vertices from each group. This gives the first walk `X`.
+
+Give `u,v,aⱼ,cⱼ,Q` the parity of the group index. Give the other vertices the opposite parity.
+Use one cycle `D` on `K` with this order of rows.
+
+```
+a₁ a₂ a₃ P b₁ b₂ b₃ Q c₁ c₂ c₃
+```
+
+In each row, use the applicable vertex from each group in cyclic order of the group index.
+Start at index zero or one to give the first vertex parity zero.
+Each row ends at parity one. Thus `G = X + D` is bipartite.
+Consecutive rows belong to different paths of `X[K]`, also at the return to the start.
+The graph is simple and quartic with `16q` vertices.
+
+**Hypotheses.** The first walk is connected and even.
+A smaller first walk could delete only edges in `I`. Each vertex of `K` needs its two edges.
+A nonempty even deletion in `I` removes the two edges at some `wⱼ` to `u,v`.
+This separates its four-cycle and proves minimality.
+
+The core has two copies of `D` and one copy of the paths of `X[K]`.
+A core cut below five would divide `D` at two edges and cross no path.
+The three `a` rows then have the same membership sequence as the three `c` rows.
+
+Two copies of a nonconstant sequence in cyclic order give four or more changes.
+Thus all the `a,b,c` vertices must be on one side.
+A path `P Q` on the other side would give two separated intervals.
+This proves the core bound without marks.
+
+**Cuts in the full graph.** Each cut with two or more vertices on each side has size six or more.
+If one side lies in `I`, count its cut edges in each group.
+For `s` vertices from `u,v` and `t` from the three `w` vertices, the contribution is `4(s+t) − 2st`.
+The sum is six or more for two or more vertices.
+
+If each side meets `K`, a cut of size below six must use two edges of `D` and two of `X`.
+In each group, `u,v` must be on the same side because three disjoint paths connect them.
+If different groups use different sides, two paths between groups use the two cut edges of `X`.
+Then the `a` and `c` rows give two copies of a nonconstant sequence.
+
+Let all groups have `u,v` on the same side.
+A `w` on the other side uses the two cut edges of `X` to `u,v`.
+Thus that side contains only the four-cycle at `w`.
+Its three core vertices are not consecutive on `D`.
+
+If no `w` is there, each path of `X[K]` that meets that side needs two cut edges of `X`.
+Thus the other side lies in a single path of `X[K]`.
+No two of its vertices are consecutive on `D`. Only a singleton is possible.
+
+This also gives four-vertex connectivity.
+After deletion of at most three vertices, each component of a disconnected remainder would have two or more vertices by simplicity.
+Each would need six cut edges. Thus there would be two components and three deleted vertices.
+
+Each deleted vertex would have two neighbors in each component.
+Three or more in one component would lower its cut below six on addition of that vertex.
+In a quartic bipartite graph, count the cut endpoints in a shore by bipartition side.
+The difference is divisible by four, since internal edges contribute equally to the two degree sums.
+Here the two counts would be even with sum six. Their difference cannot be divisible by four.
+
+**Circuits of the visits.** Give each edge incident to `I` one color.
+Use two red edges and two blue edges at each vertex of `I`.
+Pair edges of the same color at vertices of `I`. Pair the two edges at each vertex of `K`.
+If a four-cycle at a `w` closes on itself, it gives a circuit in its group.
+
+In a group without such a circuit, the two edges from each `w` to `u,v` have opposite colors.
+The trail from `u` to `v` through that `w` then includes its four-cycle.
+Of the three trails, two start with the same color at `u`.
+Those two also end with the same color at `v`.
+At each end the two edges of that color must be a pair. This gives a circuit in the group.
+
+Each group forces one or more circuits. Another circuit uses edges between groups.
+The theorem uses the colors to connect each vertex to the core. The core supplies the other connections.
+
 ## A test on unions of cycles
 
 Let `X` be a connected even spanning edge set in a loopless quartic multigraph `G`.
