@@ -146,26 +146,15 @@ Each vertex map has the same image on all vertices and on `K`.
 The sum of the cut limits on the label classes gives a limit on the image sizes.
 -/
 
-/-- Give a limit on the sum of the label image sizes from `P ∩ F`. -/
+omit [Fintype V] in
+/-- Bound the sum of the image sizes by the number of edges between classes. -/
 theorem core_labels (K : Finset V) (hne : K.Nonempty)
     (F : Finset E) (hs : ∀ e ∈ F, (g e).1 ∈ K ∧ (g e).2 ∈ K)
-    (d : Fin 3 → E → V × V) (S : Fin 3 → Finset E)
-    (hc : ∀ i, Connected (d i) (S i ∪ F)) (hd : ∀ i, ∀ e ∈ F, d i e = g e)
-    (a : V → ℕ) (ha : ∑ v ∈ K, a v ≤ 6)
-    (hcut : ∀ f : Fin 3 → V → V,
-      (∀ i, ∀ e ∈ S i, f i (d i e).1 = f i (d i e).2) →
-      ∀ U : Finset V, U.Nonempty → U ⊂ K →
-        6 ≤ (F ∩ border g U).card + (∑ v ∈ U, a v) +
-          (∑ i : Fin 3, if ∃ x ∈ U, ∃ y ∈ K, y ∉ U ∧ f i x = f i y then 1 else 0))
-    (P : Finset E) (f : Fin 3 → V → V)
-    (hf : ∀ i e, e ∈ S i ∨ e ∉ P → f i (d i e).1 = f i (d i e).2) :
-    (∑ i, ((univ.image (f i)).card - 1)) ≤ (P ∩ F).card := by
-  have hfS : ∀ i, ∀ e ∈ S i, f i (d i e).1 = f i (d i e).2 :=
-    fun i e he => hf i e (Or.inl he)
-  have himg : ∀ i, univ.image (f i) = K.image (f i) := fun i =>
-    forced_range (g := d i) K hne F (S i) (fun e he => hd i e he ▸ hs e he)
-      (hc i) (f i) (hfS i)
-  simp_rw [himg]
+    (f : Fin 3 → V → V)
+    (hcut : ∀ U : Finset V, U.Nonempty → U ⊂ K →
+      6 ≤ (F ∩ border g U).card + (∑ i : Fin 3, if ∃ x ∈ U, ∃ y ∈ K, y ∉ U ∧ f i x = f i y then 1 else 0)) :
+    (∑ i, ((K.image (f i)).card - 1)) ≤
+        (F.filter fun e => (fun i => f i (g e).1) ≠ fun i => f i (g e).2).card := by
   let t : V → Fin 3 → V := fun v j => f j v
   let Z : Finset (Fin 3 → V) := K.image t
   by_cases hZ : Z.card ≤ 1
@@ -178,7 +167,6 @@ theorem core_labels (K : Finset V) (hne : K.Nonempty)
   · have hZgt : 1 < Z.card := by omega
     have hsum : ∑ _z ∈ Z, 6 ≤ ∑ z ∈ Z,
         ((F ∩ border g (K.filter fun v => t v = z)).card +
-          (∑ v ∈ K.filter (fun v => t v = z), a v) +
           (∑ i : Fin 3, if ∃ x ∈ K.filter (fun v => t v = z), ∃ y ∈ K,
             y ∉ K.filter (fun v => t v = z) ∧ f i x = f i y then 1 else 0)) := by
       refine sum_le_sum fun z hz => ?_
@@ -191,17 +179,10 @@ theorem core_labels (K : Finset V) (hne : K.Nonempty)
         Finset.ssubset_iff_subset_ne.mpr ⟨filter_subset _ K, fun heq => by
           have hwU : w ∈ K.filter (fun v => t v = t u) := heq.symm ▸ hw
           exact hne' (mem_filter.mp hwU).2⟩
-      exact hcut f hfS _ hneU hssU
-    rw [sum_const, smul_eq_mul, mul_comm, sum_add_distrib, sum_add_distrib,
+      exact hcut _ hneU hssU
+    rw [sum_const, smul_eq_mul, mul_comm, sum_add_distrib,
       class_edges K F hs t,
-      sum_fiberwise_of_maps_to (g := t) (fun v hv => mem_image_of_mem t hv),
       sum_comm] at hsum
-    have hcross : (F.filter fun e => t (g e).1 ≠ t (g e).2).card ≤ (P ∩ F).card := by
-      refine card_le_card fun e he => ?_
-      obtain ⟨heF, hnet⟩ := mem_filter.mp he
-      refine mem_inter.mpr ⟨Classical.byContradiction fun heP => hnet ?_, heF⟩
-      funext i
-      simpa [t, hd i e heF] using hf i e (Or.inr heP)
     have hloss (i : Fin 3) :
         (∑ z ∈ Z, if ∃ x ∈ K.filter (fun v => t v = z), ∃ y ∈ K,
           y ∉ K.filter (fun v => t v = z) ∧ f i x = f i y then 1 else 0) +
@@ -213,6 +194,7 @@ theorem core_labels (K : Finset V) (hne : K.Nonempty)
     have hp0 := hpos 0
     have hp1 := hpos 1
     have hp2 := hpos 2
+    change (∑ i, ((K.image (f i)).card - 1)) ≤ (F.filter fun e => t (g e).1 ≠ t (g e).2).card
     simp only [Fin.sum_univ_three] at hsum ⊢
     omega
 
@@ -230,12 +212,10 @@ theorem core_pack (K : Finset V) (hne : K.Nonempty)
     (F : Finset E) (hs : ∀ e ∈ F, (g e).1 ∈ K ∧ (g e).2 ∈ K)
     (d : Fin 3 → E → V × V) (S : Fin 3 → Finset E)
     (hc : ∀ i, Connected (d i) (S i ∪ F)) (hd : ∀ i, ∀ e ∈ F, d i e = g e)
-    (a : V → ℕ) (ha : ∑ v ∈ K, a v ≤ 6)
-    (hcut : ∀ f : Fin 3 → V → V,
+    (hcost : ∀ f : Fin 3 → V → V,
       (∀ i, ∀ e ∈ S i, f i (d i e).1 = f i (d i e).2) →
-      ∀ U : Finset V, U.Nonempty → U ⊂ K →
-        6 ≤ (F ∩ border g U).card + (∑ v ∈ U, a v) +
-          (∑ i : Fin 3, if ∃ x ∈ U, ∃ y ∈ K, y ∉ U ∧ f i x = f i y then 1 else 0)) :
+      (∑ i, ((K.image (f i)).card - 1)) ≤
+        (F.filter fun e => (fun i => f i (g e).1) ≠ fun i => f i (g e).2).card) :
     ∃ W : Fin 3 → Finset E, (∀ i, W i ⊆ F) ∧ (∀ i, Connected (d i) (S i ∪ W i)) ∧
       (∀ e, (∑ i, if e ∈ W i then 1 else 0 : ℕ) ≤ 1) := by
   haveI : Nonempty V := ⟨hne.choose⟩
@@ -245,7 +225,17 @@ theorem core_pack (K : Finset V) (hne : K.Nonempty)
     choose f hf he using fun i => repair_rank_labels (hall i) (S i) P
     simp_rw [← he]
     rw [show (∑ e ∈ P, b e) = (P ∩ F).card from by rw [← filter_mem_eq_inter, card_filter]]
-    exact core_labels K hne F hs d S hc hd a ha hcut P f hf
+    have hfS : ∀ i, ∀ e ∈ S i, f i (d i e).1 = f i (d i e).2 :=
+      fun i e he => hf i e (Or.inl he)
+    have himg : ∀ i, univ.image (f i) = K.image (f i) := fun i =>
+      forced_range (g := d i) K hne F (S i) (fun e he => hd i e he ▸ hs e he)
+        (hc i) (f i) (hfS i)
+    simp_rw [himg]
+    refine (hcost f hfS).trans (card_le_card fun e he => ?_)
+    obtain ⟨heF, hne'⟩ := mem_filter.mp he
+    refine mem_inter.mpr ⟨Classical.byContradiction fun heP => hne' ?_, heF⟩
+    funext i
+    simpa [hd i e heF] using hf i e (Or.inr heP)
   obtain ⟨W, hW, hb⟩ := repair_pack hall hr
   refine ⟨W, ?_, hW, fun e => (hb e).trans ?_⟩
   · intro i e hi

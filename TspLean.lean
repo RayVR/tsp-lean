@@ -23,6 +23,9 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import PairedVisits
+import JointRank
+import OmittedCuts
 import CoreRank
 import CoreColor
 import CoreWalk

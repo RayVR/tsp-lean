@@ -102,7 +102,7 @@ variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
     {g : E → V × V} {X D : Finset E} {U : Finset V}
 
 omit [Fintype V] in
-private lemma even_inter_border {S : Finset E} (he : EvenState g S) (U : Finset V) :
+theorem even_inter_border {S : Finset E} (he : EvenState g S) (U : Finset V) :
     Even (S ∩ border g U).card := by
   have he' : EvenState (fun e : ↥S => g e.val) univ := fun f => by
     rw [sum_coe_sort S (fun e => f (g e).1 + f (g e).2)]
@@ -190,6 +190,7 @@ theorem pairwise_six [Nontrivial V] (r : V) (B : Fin 4 → Finset E)
   have := h6 U hn hp'
   omega
 
+#print axioms even_inter_border
 #print axioms pairwise_six
 
 end

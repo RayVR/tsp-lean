@@ -34,6 +34,60 @@ private lemma even_card_inter_border {K U : Finset V} {F : Finset E}
   exact even_iff_two_dvd.mpr ((ZMod.natCast_zmod_eq_zero_iff_dvd _ 2).mp hcast)
 
 omit [Fintype V] in
+theorem saturated_even (K : Finset V) (F R B : Finset E)
+    (hs : ∀ e ∈ F, (g e).1 ∈ K ∧ (g e).2 ∈ K)
+    (hRF : Disjoint R F) (hBF : Disjoint B F) (hRB : Disjoint R B)
+    (hE : R ∪ B ∪ F = univ) (he : EvenState g univ)
+    (hpar : ∀ f : V → ZMod 2, (∀ v ∈ K, f v = 0) →
+      (∑ e ∈ R, (f (g e).1 + f (g e).2)) = 0)
+    (f : Fin 3 → V → V)
+    (h0 : ∀ e ∈ R, f 0 (g e).1 = f 0 (g e).2)
+    (h1 : ∀ e ∈ B, f 1 (g e).1 = f 1 (g e).2)
+    (U : Finset V)
+    (hu0 : ∀ x ∈ U, ∀ y ∈ K, f 0 x = f 0 y → y ∈ U)
+    (hu1 : ∀ x ∈ U, ∀ y ∈ K, f 1 x = f 1 y → y ∈ U) :
+    Even (F ∩ border g U).card := by
+    let φ : Fin 3 → V → ZMod 2 := fun i v => if f i v ∈ U.image (f i) then 1 else 0
+    have hφK (i : Fin 3) (hu : ∀ x ∈ U, ∀ y ∈ K, f i x = f i y → y ∈ U) :
+        ∀ v ∈ K, φ i v = if v ∈ U then 1 else 0 := by
+      intro v hvK
+      by_cases hvU : v ∈ U
+      · simp only [φ, hvU, ↓reduceIte, mem_image]
+        exact if_pos ⟨v, hvU, rfl⟩
+      · simp only [φ, hvU, ↓reduceIte, mem_image]
+        exact if_neg fun ⟨x, hxU, hfx⟩ => hvU (hu x hxU v hvK hfx)
+    have hR0 : (∑ e ∈ R, (φ 0 (g e).1 + φ 0 (g e).2)) = 0 := by
+      refine sum_eq_zero fun e heR => ?_
+      have heq : φ 0 (g e).1 = φ 0 (g e).2 := by simp [φ, h0 e heR]
+      rw [heq]
+      exact zmod_two_double _
+    have hB1 : (∑ e ∈ B, (φ 1 (g e).1 + φ 1 (g e).2)) = 0 := by
+      refine sum_eq_zero fun e heB => ?_
+      have heq : φ 1 (g e).1 = φ 1 (g e).2 := by simp [φ, h1 e heB]
+      rw [heq]
+      exact zmod_two_double _
+    have hR01 : (∑ e ∈ R, ((φ 0 (g e).1 + φ 1 (g e).1) + (φ 0 (g e).2 + φ 1 (g e).2))) = 0 :=
+      hpar (fun v => φ 0 v + φ 1 v) fun v hvK => by
+        dsimp only
+        rw [hφK 0 hu0 v hvK, hφK 1 hu1 v hvK]
+        exact zmod_two_double _
+    have hR1 : (∑ e ∈ R, (φ 1 (g e).1 + φ 1 (g e).2)) = 0 := by
+      have hsplit : (∑ e ∈ R, ((φ 0 (g e).1 + φ 1 (g e).1) + (φ 0 (g e).2 + φ 1 (g e).2))) =
+          (∑ e ∈ R, (φ 0 (g e).1 + φ 0 (g e).2)) + (∑ e ∈ R, (φ 1 (g e).1 + φ 1 (g e).2)) := by
+        rw [← sum_add_distrib]
+        exact sum_congr rfl fun e _ => by ring
+      rw [hsplit, hR0, zero_add] at hR01
+      exact hR01
+    have hF1 : (∑ e ∈ F, (φ 1 (g e).1 + φ 1 (g e).2)) = 0 := by
+      have hall := he (φ 1)
+      rw [← hE, sum_union (disjoint_union_left.mpr ⟨hRF, hBF⟩), sum_union hRB,
+        hR1, hB1, zero_add, zero_add] at hall
+      exact hall
+    exact even_card_inter_border hs (hφK 1 hu1) hF1
+
+#print axioms saturated_even
+
+omit [Fintype V] in
 theorem forced_loss (K : Finset V) (F R B : Finset E)
     (hs : ∀ e ∈ F, (g e).1 ∈ K ∧ (g e).2 ∈ K)
     (hRF : Disjoint R F) (hBF : Disjoint B F) (hRB : Disjoint R B)
@@ -52,42 +106,9 @@ theorem forced_loss (K : Finset V) (F R B : Finset E)
       intro i hi
       have hterm := (sum_eq_zero_iff.mp hsum) i (mem_univ i)
       simp [hi] at hterm
-    let φ : Fin 3 → V → ZMod 2 := fun i v => if f i v ∈ U.image (f i) then 1 else 0
-    have hφK : ∀ i : Fin 3, ∀ v ∈ K, φ i v = if v ∈ U then 1 else 0 := by
-      intro i v hvK
-      by_cases hvU : v ∈ U
-      · simp only [φ, hvU, ↓reduceIte, mem_image]
-        exact if_pos ⟨v, hvU, rfl⟩
-      · simp only [φ, hvU, ↓reduceIte, mem_image]
-        exact if_neg fun ⟨x, hxU, hfx⟩ => hno i ⟨x, hxU, v, hvK, hvU, hfx⟩
-    have hR0 : (∑ e ∈ R, (φ 0 (g e).1 + φ 0 (g e).2)) = 0 := by
-      refine sum_eq_zero fun e heR => ?_
-      have heq : φ 0 (g e).1 = φ 0 (g e).2 := by simp [φ, h0 e heR]
-      rw [heq]
-      exact zmod_two_double _
-    have hB1 : (∑ e ∈ B, (φ 1 (g e).1 + φ 1 (g e).2)) = 0 := by
-      refine sum_eq_zero fun e heB => ?_
-      have heq : φ 1 (g e).1 = φ 1 (g e).2 := by simp [φ, h1 e heB]
-      rw [heq]
-      exact zmod_two_double _
-    have hR01 : (∑ e ∈ R, ((φ 0 (g e).1 + φ 1 (g e).1) + (φ 0 (g e).2 + φ 1 (g e).2))) = 0 :=
-      hpar (fun v => φ 0 v + φ 1 v) fun v hvK => by
-        dsimp only
-        rw [hφK 0 v hvK, hφK 1 v hvK]
-        exact zmod_two_double _
-    have hR1 : (∑ e ∈ R, (φ 1 (g e).1 + φ 1 (g e).2)) = 0 := by
-      have hsplit : (∑ e ∈ R, ((φ 0 (g e).1 + φ 1 (g e).1) + (φ 0 (g e).2 + φ 1 (g e).2))) =
-          (∑ e ∈ R, (φ 0 (g e).1 + φ 0 (g e).2)) + (∑ e ∈ R, (φ 1 (g e).1 + φ 1 (g e).2)) := by
-        rw [← sum_add_distrib]
-        exact sum_congr rfl fun e _ => by ring
-      rw [hsplit, hR0, zero_add] at hR01
-      exact hR01
-    have hF1 : (∑ e ∈ F, (φ 1 (g e).1 + φ 1 (g e).2)) = 0 := by
-      have hall := he (φ 1)
-      rw [← hE, sum_union (disjoint_union_left.mpr ⟨hRF, hBF⟩), sum_union hRB,
-        hR1, hB1, zero_add, zero_add] at hall
-      exact hall
-    obtain ⟨k, hk⟩ := even_card_inter_border hs (hφK 1) hF1
+    obtain ⟨k, hk⟩ := saturated_even K F R B hs hRF hBF hRB hE he hpar f h0 h1 U
+      (fun x hx y hy hxy => Classical.byContradiction fun hn => hno 0 ⟨x, hx, y, hy, hn, hxy⟩)
+      (fun x hx y hy hxy => Classical.byContradiction fun hn => hno 1 ⟨x, hx, y, hy, hn, hxy⟩)
     omega
   · omega
 
@@ -97,20 +118,20 @@ theorem forced_loss (K : Finset V) (F R B : Finset E)
 /-!
 # Connected cores and active edge sets
 
-Each smaller subset of a core that is not empty has a minimum of 5 edges in the cut.
+Each nonempty proper subset of the core has an edge to its complement in the core.
 A map that agrees on all edges of the core has the same value on all vertices of the core.
 If the core is the full vertex set, the edge set is connected.
 -/
 
 omit [Fintype V] in
-/-- Show that a map that agrees on all edges of a wide core is constant on the core. -/
+/-- Show that a map that agrees on all edges of a connected core is constant on the core. -/
 theorem core_constant (K : Finset V) (F : Finset E)
     (hs : ∀ e ∈ F, (g e).1 ∈ K ∧ (g e).2 ∈ K)
-    (h5 : ∀ U : Finset V, U.Nonempty → U ⊂ K → 5 ≤ (F ∩ border g U).card)
+    (hpos : ∀ U : Finset V, U.Nonempty → U ⊂ K → 0 < (F ∩ border g U).card)
     (f : V → Bool) (hf : ∀ e ∈ F, f (g e).1 = f (g e).2) :
     ∀ u ∈ K, ∀ v ∈ K, f u = f v := by
   have hJ : Joins g F K := joins_iff_cut.mpr fun A hAne hAK hdisj => by
-    obtain ⟨e, he⟩ := card_pos.mp (Nat.lt_of_lt_of_le (by decide : 0 < 5) (h5 A hAne hAK))
+    obtain ⟨e, he⟩ := card_pos.mp (hpos A hAne hAK)
     obtain ⟨heF, heB⟩ := mem_inter.mp he
     exact disjoint_left.mp hdisj heF (mem_inter.mpr ⟨mem_inside.mpr (hs e heF), heB⟩)
   exact fun u hu v hv => hJ u hu v hv f fun e he => hf e (mem_inter.mp he).1
@@ -121,7 +142,7 @@ theorem wide_active [Nontrivial V] (F : Finset E)
     Connected g F := by
   intro f hf u v
   exact core_constant univ F (fun _ _ => ⟨mem_univ _, mem_univ _⟩)
-    (fun U hU hsub => h5 U hU hsub.ne) f hf u (mem_univ u) v (mem_univ v)
+    (fun U hU hsub => lt_of_lt_of_le (by decide : 0 < 5) (h5 U hU hsub.ne)) f hf u (mem_univ u) v (mem_univ v)
 
 #print axioms core_constant
 #print axioms wide_active
@@ -299,6 +320,53 @@ Each color can reach all vertices with the free edges.
 At each vertex in `V ∖ K`, each color has even degree.
 -/
 
+/-- Extend the colors if the label counts satisfy the rank condition. -/
+theorem rank_extension (K : Finset V) (F R B : Finset E) (r : V) (hr : r ∈ K)
+    (hs : ∀ e ∈ F, (g e).1 ∈ K ∧ (g e).2 ∈ K)
+    (hR : Connected g (R ∪ F)) (hB : Connected g (B ∪ F))
+    (hRF : Disjoint R F) (hBF : Disjoint B F) (hRB : Disjoint R B)
+    (he : EvenState g univ)
+    (hpar : ∀ f : V → ZMod 2, (∀ v ∈ K, f v = 0) →
+      (∑ e ∈ R, (f (g e).1 + f (g e).2)) = 0)
+    (hfree : ∀ f : V → Bool, (∀ e ∈ F, f (g e).1 = f (g e).2) →
+      ∀ u ∈ K, ∀ v ∈ K, f u = f v)
+    (hcost : ∀ f : Fin 3 → V → V,
+      (∀ e ∈ R, f 0 (g e).1 = f 0 (g e).2) →
+      (∀ e ∈ B, f 1 (g e).1 = f 1 (g e).2) →
+      (∑ i, ((K.image (f i)).card - 1)) ≤
+        (F.filter fun e => (fun i => f i (g e).1) ≠ fun i => f i (g e).2).card) :
+    ∃ X : Finset E, R ⊆ X ∧ B ⊆ Xᶜ ∧ Connected g X ∧ EvenState g X ∧
+      Connected g Xᶜ ∧ EvenState g Xᶜ := by
+  let b := fun v => if v ∈ K then r else v
+  let d := fun e => if e ∈ F then g e else (b (g e).1, b (g e).2)
+  let D : Fin 3 → E → V × V := ![g, g, d]
+  let S : Fin 3 → Finset E := ![R, B, Fᶜ]
+  have hc : ∀ i, Connected (D i) (S i ∪ F) := by
+    intro i
+    fin_cases i
+    · exact hR
+    · exact hB
+    · exact core_attachments K F R r hr hR hfree
+  have hd : ∀ i, ∀ e ∈ F, D i e = g e := by
+    intro i e heF
+    fin_cases i
+    · rfl
+    · rfl
+    · exact if_pos heF
+  obtain ⟨W, hw, hconn, hu⟩ := core_pack K ⟨r, hr⟩ F hs D S hc hd
+    (fun f hf => hcost f (hf 0) (hf 1))
+  have hzero : ∀ f : V → ZMod 2, (∀ v ∈ K, f v = 0) →
+      (∑ e ∈ R ∪ W 0, (f (g e).1 + f (g e).2)) = 0 := by
+    intro f hf
+    rw [sum_union (hRF.mono_right (hw 0)), hpar f hf, zero_add]
+    refine sum_eq_zero fun e heW => ?_
+    obtain ⟨hx, hy⟩ := hs e (hw 0 heW)
+    rw [hf _ hx, hf _ hy, add_zero]
+  obtain ⟨T, ht, hp⟩ := core_parity K F (R ∪ W 0) (W 2) r hr hs hzero (hw 2) (hconn 2)
+  exact core_match R B F T hRF hBF hRB he W hw (hconn 0) (hconn 1) hu ht hp
+
+#print axioms rank_extension
+
 /-- Extend the colors if each cut of the core has five or more free edges. -/
 theorem core_extension (K : Finset V) (F R B : Finset E) (r : V) (hr : r ∈ K)
     (hs : ∀ e ∈ F, (g e).1 ∈ K ∧ (g e).2 ∈ K)
@@ -311,36 +379,10 @@ theorem core_extension (K : Finset V) (F R B : Finset E) (r : V) (hr : r ∈ K)
     (h5 : ∀ U : Finset V, U.Nonempty → U ⊂ K → 5 ≤ (F ∩ border g U).card) :
     ∃ X : Finset E, R ⊆ X ∧ B ⊆ Xᶜ ∧ Connected g X ∧ EvenState g X ∧
       Connected g Xᶜ ∧ EvenState g Xᶜ := by
-  let b := fun v => if v ∈ K then r else v
-  let d := fun e => if e ∈ F then g e else (b (g e).1, b (g e).2)
-  let D : Fin 3 → E → V × V := ![g, g, d]
-  let S : Fin 3 → Finset E := ![R, B, Fᶜ]
-  have hc : ∀ i, Connected (D i) (S i ∪ F) := by
-    intro i
-    fin_cases i
-    · exact hR
-    · exact hB
-    · exact core_attachments K F R r hr hR (core_constant K F hs h5)
-  have hd : ∀ i, ∀ e ∈ F, D i e = g e := by
-    intro i e heF
-    fin_cases i
-    · rfl
-    · rfl
-    · exact if_pos heF
-  obtain ⟨W, hw, hconn, hu⟩ := core_pack K ⟨r, hr⟩ F hs D S hc hd (fun _ => 0)
-    (by simp) (by
-      intro f hf U hn hU
-      simpa only [sum_const_zero, add_zero] using
-        forced_loss K F R B hs hRF hBF hRB hE he hpar h5 f (hf 0) (hf 1) U hn hU)
-  have hzero : ∀ f : V → ZMod 2, (∀ v ∈ K, f v = 0) →
-      (∑ e ∈ R ∪ W 0, (f (g e).1 + f (g e).2)) = 0 := by
-    intro f hf
-    rw [sum_union (hRF.mono_right (hw 0)), hpar f hf, zero_add]
-    refine sum_eq_zero fun e heW => ?_
-    obtain ⟨hx, hy⟩ := hs e (hw 0 heW)
-    rw [hf _ hx, hf _ hy, add_zero]
-  obtain ⟨T, ht, hp⟩ := core_parity K F (R ∪ W 0) (W 2) r hr hs hzero (hw 2) (hconn 2)
-  exact core_match R B F T hRF hBF hRB he W hw (hconn 0) (hconn 1) hu ht hp
+  refine rank_extension K F R B r hr hs hR hB hRF hBF hRB he hpar
+    (core_constant K F hs fun U hn hU => lt_of_lt_of_le (by decide : 0 < 5) (h5 U hn hU)) fun f h0 h1 => ?_
+  exact core_labels K ⟨r, hr⟩ F hs f
+    (forced_loss K F R B hs hRF hBF hRB hE he hpar h5 f h0 h1)
 
 /-- Two disjoint edge sets can keep their colors if each cut has five or more free edges. -/
 theorem extend_two_colors [Nontrivial V] (R B : Finset E) (hRB : Disjoint R B)

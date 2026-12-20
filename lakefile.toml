@@ -695,5 +695,6 @@ roots = [
   "SpareCover", "SpareWalk", "FirstTour",
   "LaminarOmission", "FourComplements",
   "CoreRank", "CoreColor", "CoreWalk",
+  "PairedVisits", "JointRank", "OmittedCuts",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

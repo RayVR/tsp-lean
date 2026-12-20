@@ -201,13 +201,14 @@ theorem split_independent (K : Finset V) (hne : K.Nonempty)
   let F := inside g K
   obtain ⟨R, B, hRF, hBF, hRB, hE, hR, hB⟩ := select_ports K F (fun _ => mem_inside) hi h4
   have hs : ∀ e ∈ F, (g e).1 ∈ K ∧ (g e).2 ∈ K := fun _ h => mem_inside.mp h
-  have hf := core_constant K F hs h5
+  have hf := core_constant K F hs fun U hn hu =>
+    lt_of_lt_of_le (by decide : 0 < 5) (h5 U hn hu)
   obtain ⟨X, -, -, hx⟩ := core_extension K F R B r hr hs (port_attachment K F R hi hR hf)
     (port_attachment K F B hi hB hf) hRF hBF hRB hE he (port_parity K R hi hR) h5
   exact ⟨X, hx⟩
 
 omit [Fintype V] in
-private theorem spare_inside (K U : Finset V) :
+theorem spare_inside (K U : Finset V) :
     let h := Sum.elim g (fun e : ↥(Xᶜ : Finset E) => g e.val)
     (inside h K ∩ border h U).card + (X ∩ (inside g K ∩ border g U)).card =
       2 * (inside g K ∩ border g U).card := by
@@ -223,14 +224,17 @@ private theorem spare_inside (K U : Finset V) :
   rw [hall, hcount, hall, two_mul]
   exact sum_spare q
 
-/-- The number of independent vertices with two visits has no fixed limit.
-Count two copies of each core edge. Subtract the copies that the first walk uses. -/
-theorem independent_first_walk [Nontrivial V] (r : V)
-    (hc : Connected g X) (he : EvenState g X) (K : Finset V) (hne : K.Nonempty)
+#print axioms spare_inside
+
+/-- After the first walk, use two connected even colors on the spare copies. -/
+theorem independent_completion [Nontrivial V] (r : V)
+    (hc : Connected g X) (he : EvenState g X) (K : Finset V)
     (hi : ∀ e, (g e).1 ∈ K ∨ (g e).2 ∈ K)
     (h4 : ∀ v ∉ K, (border g {v}).card = 4 ∧ border g {v} ⊆ X)
-    (h5 : ∀ U : Finset V, U.Nonempty → U ⊂ K →
-      5 + (X ∩ (inside g K ∩ border g U)).card ≤ 2 * (inside g K ∩ border g U).card) :
+    (hsplit : let h := Sum.elim g (fun e : ↥(Xᶜ : Finset E) => g e.val)
+      EvenState h univ → (∀ e, (h e).1 ∈ K ∨ (h e).2 ∈ K) →
+      (∀ v ∉ K, (border h {v}).card = 4) →
+      ∃ Y, Connected h Y ∧ EvenState h Y ∧ Connected h Yᶜ ∧ EvenState h Yᶜ) :
     ∃ L : Fin 3 → List V, (∀ i, IsTour r (L i)) ∧
       ∀ c : V → V → ℝ, (∀ i j, c i j = c j i) → (∀ i, c i i = 0) →
         (∀ i j k, c i k ≤ c i j + c j k) →
@@ -247,12 +251,7 @@ theorem independent_first_walk [Nontrivial V] (r : V)
     rw [inter_eq_right.mpr hx, hdeg] at hcard
     change (border h {v}).card + 4 = 2 * 4 at hcard
     omega
-  have hw (U : Finset V) (hn : U.Nonempty) (hu : U ⊂ K) :
-      5 ≤ (inside h K ∩ border h U).card := by
-    have hsum : (inside h K ∩ border h U).card + (X ∩ (inside g K ∩ border g U)).card =
-        2 * (inside g K ∩ border g U).card := spare_inside K U
-    exact Nat.le_of_add_le_add_right ((h5 U hn hu).trans_eq hsum.symm)
-  obtain ⟨Y, hy, py, hz, pz⟩ := split_independent K hne hp hI hd hw
+  obtain ⟨Y, hy, py, hz, pz⟩ := hsplit hp hI hd
   obtain ⟨l, hl, pl⟩ := even_connected_tour r py hy
   obtain ⟨k, hk, pk⟩ := even_connected_tour r pz hz
   refine complete_first_walk r hc he ⟨fun b => if b then l else k, ?_, fun c cs cz ct => ?_⟩
@@ -261,6 +260,26 @@ theorem independent_first_walk [Nontrivial V] (r : V)
   · rw [Fintype.sum_bool, ← sum_add_sum_compl Y (fun e => c (h e).1 (h e).2)]
     exact add_le_add (pl c cs cz ct) (pk c cs cz ct)
 
+/-- The number of independent vertices with two visits has no fixed limit.
+Count two copies of each core edge. Subtract the copies that the first walk uses. -/
+theorem independent_first_walk [Nontrivial V] (r : V)
+    (hc : Connected g X) (he : EvenState g X) (K : Finset V) (hne : K.Nonempty)
+    (hi : ∀ e, (g e).1 ∈ K ∨ (g e).2 ∈ K)
+    (h4 : ∀ v ∉ K, (border g {v}).card = 4 ∧ border g {v} ⊆ X)
+    (h5 : ∀ U : Finset V, U.Nonempty → U ⊂ K →
+      5 + (X ∩ (inside g K ∩ border g U)).card ≤ 2 * (inside g K ∩ border g U).card) :
+    ∃ L : Fin 3 → List V, (∀ i, IsTour r (L i)) ∧
+      ∀ c : V → V → ℝ, (∀ i j, c i j = c j i) → (∀ i, c i i = 0) →
+        (∀ i j k, c i k ≤ c i j + c j k) →
+        (∑ i, pathCost c r (L i) r) ≤ 2 * ∑ e, c (g e).1 (g e).2 := by
+  refine independent_completion r hc he K hi h4 ?_
+  intro h hp hI hd
+  refine split_independent K hne hp hI hd fun U hn hu => ?_
+  have hs : (inside h K ∩ border h U).card + (X ∩ (inside g K ∩ border g U)).card =
+      2 * (inside g K ∩ border g U).card := spare_inside K U
+  exact Nat.le_of_add_le_add_right ((h5 U hn hu).trans_eq hs.symm)
+
+#print axioms independent_completion
 #print axioms split_independent
 #print axioms independent_first_walk
 

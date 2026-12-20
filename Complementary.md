@@ -161,6 +161,84 @@ Thus each cut has five or more copies.
 
 The proof does not give a first walk for all graphs. A smaller residual cut can prevent this construction.
 
+## A test on unions of cycles
+
+Let `X` be a connected even spanning edge set in a loopless quartic multigraph `G`.
+Let `I` be the set of vertices of degree four in `X`.
+As before, `I` must be independent and `K = V ∖ I` must be nonempty.
+The unused edges `D = E ∖ X` give disjoint cycles on `K`.
+
+The [stronger theorem](OmittedCuts.lean) permits these cycles to supply the necessary connections.
+Contract each cycle in `G[K]`.
+If the resulting graph has minimum cut five or more, three fixed tours suffice for the four-thirds bound.
+No condition applies to cuts that divide a cycle.
+
+There is also a version with marks.
+Put at most three marks on vertices of the contracted graph. A vertex can have more than one mark.
+For each nonempty proper shore of the contracted graph, let `d` be its cut size and `a` its number of marks.
+The conditions are `d > 0` and `d + 2a ≥ 5`.
+The same mark can count for different shores.
+
+If `D` is a single cycle, there are no cuts to test.
+Thus a dominating cycle suffices if the graph stays connected after removal of the cycle edges.
+A dominating cycle contains an endpoint of each edge.
+The first walk uses the other edges. The proof gives the two other walks.
+
+### How to select the two colors
+
+Write `A` for the edges of `X` with two ends in `K`.
+At each vertex of `I`, pair the four edges of `X` in two visits.
+Give one pair each color. Replace a pair by a link between its two ends in `K`.
+The links and `A` must connect `K`.
+An Euler circuit gives these pairs.
+
+The [formal proof](PairedVisits.lean) uses an exchange.
+A binary map on each color must be constant along the edges of that color and along `A`.
+The maps must agree on `K`.
+Select the colors to minimize the number of admissible pairs of maps.
+If a pair of maps differs at a vertex of `I`, exchange one red edge and one blue edge there.
+
+Parity implies that each new pair of maps agrees at that vertex and also works for the initial colors.
+To see this, multiply the initial maps by the new maps in the field with two elements.
+For each edge of `X`, add the two endpoint values. Use the product for the initial color.
+The total is zero because each color has even degree in `I` and the maps agree on `K`.
+
+Only the two exchanged edges can contribute.
+Their sum is the product of the two differences at the vertex.
+Thus the new difference is zero. This excludes the initial pair and contradicts minimality.
+The two maps must agree everywhere. Connectivity of `X` makes them constant.
+
+### Why a cut of size four can suffice
+
+The free edges in `K` are `A` and two copies of `D`.
+Use the common refinement of the three partitions in the rank proof.
+Each of its `m ≥ 2` parts has a red label, a blue label and a third label.
+
+For each part, add two for each mark to its free cut size.
+The result is four or more. Equality requires four free edges, no mark and no edge of `A` in the cut.
+A cut that divides a cycle has four or more copies from `D` alone.
+
+Group parts by common red or blue labels, with transitive closure.
+The [joint rank estimate](JointRank.lean) uses two facts about a group of `t` parts.
+
+- The number of red labels plus the number of blue labels is at most `t + 1`.
+  Add one part at a time. After the first part, each new part shares a label with a previous part.
+- A proper group has a total of `4t + 2` or more after the marks.
+  No link leaves its union. Thus its cut must contain an edge of `A`.
+  This excludes equality at `4t`. The sum is even by parity on the union.
+
+Let `q` be the number of groups. Let `p` count free edges between parts.
+With two or more groups, the sum gives `2p + 6 ≥ 4m + 2q`.
+The three label counts total at most `2m + q`.
+Thus their sum minus three is at most `p`, as necessary for the three connections.
+
+With one group, the label sum is at most `2m + 1`.
+If there is a mark, the total exceeds `4m` and is even. If there are no marks, `2p ≥ 4m`.
+Each case gives the same rank condition.
+
+The theorem does not prove that each graph has a suitable first walk.
+Small cuts between unions of cycles and edges between vertices with double visits remain possible.
+
 ## Four walks can share the cost of two more tours
 
 Start with four connected even spanning edge sets `Cᵢ` in the same graph `G`.
