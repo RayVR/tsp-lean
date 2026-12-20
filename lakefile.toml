@@ -684,5 +684,9 @@ roots = [
   "FlowRank", "ChordRows", "ChordGrowth", "ChordFlows",
   "CircuitOffsets", "MarkedCircuits",
   "OffsetPencil", "CircuitTests", "OffsetRank", "CircuitElimination",
+  "EvenComponents", "ComponentBorders", "BinaryAvoidance", "ComponentContraction",
+  "InternalAvoidance", "PercolationRates", "PivotalEdges", "PercolationBound",
+  "RateComparison", "SmallCutScores", "InternalCutLoss", "SmallShoreWidth",
+  "ComponentProbability", "UniformCycleBound", "FreeComponents", "CoveredParity",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

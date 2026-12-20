@@ -618,6 +618,129 @@ The two incoming values at each unmarked vertex then give constant labels everyw
 The sequence must give constant labels at the marks.
 The existence of such a sequence for all simple four-regular graphs with nontrivial cut size six or more remains open.
 
+## A uniform even edge set at minimum cut six
+
+Let `H` be a finite multigraph on `n ≥ 1` vertices.
+Each nonempty proper cut has an even size of six or more.
+Select `X` with the uniform distribution on the edge sets with even degree at each vertex.
+Count each isolated vertex as a component of `(V,X)`.
+The [component theorem](UniformCycleBound.lean) gives
+
+```text
+E[c(X) − 1] ≤ (n − 1)/6.
+```
+
+The graph can have parallel edges, loops and cuts of size six.
+The proof uses the same distribution for all cuts.
+
+### Consequence for the quartic partition test
+
+Let `G` be connected with even degrees. Each cut with two or more vertices on each side must have six or more edges.
+Let `P` be the priced edges and `D = E ∖ P` the free edges.
+Each vertex must have a free edge to a different vertex.
+
+Contract the `m` components of `D`. On each side of a proper cut in the quotient there are two or more vertices of `G`.
+The [contraction proof](FreeComponents.lean) gives the probability that a specified edge set in the quotient contains no active edges.
+Complementation preserves the uniform distribution.
+Thus the [two colors](CoveredParity.lean) satisfy
+
+```text
+E[c(X ∪ D) + c((E ∖ X) ∪ D) − 2] ≤ (m − 1)/3.
+```
+
+For `m ≥ 2`, the cuts of the parts use `6m` or more edge ends. Thus `3(m − 1) ≤ |P|`, also for `m = 1`.
+Each edge has probability one half in `X`.
+The [parity test](ParityBudget.lean) permits a different label map for each state. Its left side is at most
+
+```text
+|P|/2 + 2(m − 1)/6 ≤ 11|P|/18 < 2|P|/3    for |P| > 0.
+```
+
+The condition on the free edges matters. A singleton in a quartic graph can give a cut of size four in the quotient.
+Those tests remain open. It does not give the four-thirds bound for all quartic graphs.
+
+### Contraction and small shores
+
+Write `c_X(U)` for the number of components of the induced graph on `U`.
+The [binary flow count](BinaryAvoidance.lean) gives an exact probability for each set `D` of nonloop edges.
+
+```text
+Pr[X ∩ D = ∅] = 2^(c(E ∖ D) − 1 − |D|).
+```
+
+The proof needs only this identity and a probability distribution.
+[Contraction of a connected set](ComponentContraction.lean) preserves the two conditions.
+The decrease in the component count is at most `c_X(U) − 1`.
+Thus a smallest violation must satisfy `E[c_X(U) − 1] > (|U| − 1)/6` on each connected set of size two or more.
+For three parallel edges, the probability of no active edge is at most one eighth.
+This [excludes the pair](InternalAvoidance.lean) and gives the lower bound of eight on cuts of pairs.
+
+For a proper shore of size `k ≤ 8`, the [lower bound on cut size](SmallShoreWidth.lean) is `b(k)`.
+
+| k | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| b(k) | 6 | 8 | 10 | 10 | 10 | 10 | 10 | 8 |
+
+For the induction, let the cut have size `d < b(k)` at `U`.
+Each shore is connected. Two components would give twelve or more cut edges.
+Let `A ⊂ U` be a candidate component of size `j ≤ k/2`. Let `a` of the exterior edges end in `A`.
+The cut between the two parts of `U` has size `L = max(b(j) − a, b(k−j) − (d−a))` or more.
+
+[Deletion of these edges](InternalCutLoss.lean) can give components on the second side with no edge to the exterior.
+Each such component uses six or more deleted edges.
+If there is only one and `a < d`, a move to the first side decreases each cut size by six or more.
+The probability that `A` is a component is at most `2^([a = 0 or a = d] − L)`.
+For a pair, multiply by `3/4`, since the pair must have an active edge.
+
+Give weight one to a component smaller than half the shore. Give weight one half to a component of half the size.
+The sum bounds `c_X(U) − 1` from above.
+The [integer calculation](SmallCutScores.lean) tests each sorted list of exterior edge counts with sum `d`.
+For each list the mean is at most `(k − 1)/6`, a contradiction.
+
+### Comparison with independent edges
+
+Select a second edge set `Y` with independent retention probability `3/13`.
+Use `p_X(U)` and `p_Y(U)` for the probabilities that `U` is a component.
+For each nonempty proper set of size `k`, the [comparison](ComponentProbability.lean) gives
+
+```text
+(1 − k/9) p_X(U) ≤ (k/30) p_Y(U) + [k = 1]/45.
+```
+
+For `k ≥ 9`, the left side is nonpositive.
+For `k = 1`, use the cut size and the formula for empty edge sets.
+For `2 ≤ k ≤ 8`, use the smaller of six and the minimum internal cut size as `m`.
+If `m < 2`, then `p_X(U) = 0`. For `m ≥ 2`, the bound is
+
+```text
+p_X(U) ≤ 2^(⌊d/6⌋ − d) h(m),
+h(m) = 1 − 2^(1−m) for m < 6,    h(6) = 1.
+```
+
+The first factor bounds the probability of no exterior edges.
+Deletion of an internal cut increases the number of components by one or more. This gives the factor `h(m)`.
+
+For the lower bound on `p_Y(U)`, let `q` be the absence probability.
+With `i` parts in the shore, `rᵢ` or more edges can merge two parts, where
+
+```text
+rᵢ = max(⌈im/2⌉, 3i + min(2,k−i) − d/2).
+```
+
+Let `Fᵢ(q)` be the probability of at most `i` components on the shore.
+The [derivative formula](PivotalEdges.lean) gives `−q Fᵢ₋₁′ ≥ rᵢ(Fᵢ − Fᵢ₋₁)`.
+Start at `Fₖ = 1`. The [scalar comparison](PercolationRates.lean) uses equality at each stage to give a polynomial lower bound.
+For one component, multiply the [result](PercolationBound.lean) by `q^d` for the absence of the exterior edges.
+
+At `q = 10/13`, the [exact rational test](RateComparison.lean) covers each even `d` from `b(k)` through `4k`.
+Above `4k` the rates stay constant. Each increase of two in `d` reduces the upper bound by half or more.
+The lower bound retains a factor of `(10/13)² > 1/2`.
+
+Add the comparisons for all proper nonempty sets. The sizes of the components of each sample sum to `n`.
+For each vertex the three terms total `1/9 + 1/30 + 1/45 = 1/6`.
+For `n ≥ 2`, the full vertex set contributes at most `max(0, 1 − n/9) ≤ 5/6`.
+This gives the component theorem. For `n = 1`, the excess is zero.
+
 ## Independent choices of an endpoint
 
 Start with a set of free edges `X` on a nonempty finite vertex set.

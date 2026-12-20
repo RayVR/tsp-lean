@@ -23,6 +23,8 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   A [vertex price test](Complementary.md#prices-on-vertices) uses one component of each color. The components can change with the prices.
   For [real subtour points](MetricBounds.md#a-component-with-a-price-for-each-omitted-city), one component can omit each city with probability at most one sixth if the mean edge counts stay within budget.
   The [dual test](Complementary.md#the-dual-test-with-prices-on-partitions) needs one even division for each set of prices on partitions.
+  At [minimum cut six](Complementary.md#a-uniform-even-edge-set-at-minimum-cut-six), a uniform even edge set has at most `1 + (n − 1)/6` components on average.
+  In the [quartic partition test](Complementary.md#consequence-for-the-quartic-partition-test), this gives `11|P|/18` when free edges cover all vertices and nontrivial cuts have size six or more.
   For [independent choices of an endpoint](Complementary.md#independent-choices-of-an-endpoint), cut sizes control the mean number of components.
   An [edge cover](Complementary.md#a-factor-of-eight-from-an-edge-cover) and six edges on each nontrivial cut give a factor of eight in this estimate.
   A [vertex separator](Complementary.md#rank-bounds-across-a-vertex-separator) gives a rank test on smaller graphs.
