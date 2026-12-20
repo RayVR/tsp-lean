@@ -4,7 +4,7 @@ import Mathlib.LinearAlgebra.Vandermonde
 /-!
 # Separation of component labels
 
-Each column represents one graph with a real label on each component.
+Each column gives one graph with a label in a field on each component.
 Each row gives a linear combination of the label functions.
 -/
 
@@ -15,8 +15,8 @@ variable {V E I J : Type} [Fintype I]
     {g : E → V × V} {S : I → Finset E} {A : J → I → ℝ}
 
 /-- If all linear combinations are constant, each initial label is constant. -/
-def Separates (g : E → V × V) (S : I → Finset E) (A : J → I → ℝ) : Prop :=
-  ∀ f : I → V → ℝ, (∀ i, ∀ e ∈ S i, f i (g e).1 = f i (g e).2) →
+def Separates {K : Type} [Field K] (g : E → V × V) (S : I → Finset E) (A : J → I → K) : Prop :=
+  ∀ f : I → V → K, (∀ i, ∀ e ∈ S i, f i (g e).1 = f i (g e).2) →
     (∀ j u v, (∑ i, A j i * f i u) = ∑ i, A j i * f i v) →
     ∀ i u v, f i u = f i v
 

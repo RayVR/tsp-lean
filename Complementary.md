@@ -333,8 +333,90 @@ Each other component with edges has all its vertices in the opposite specified c
 Give its edges to that color. The degrees stay even and the common vertices of the specified components stay the same.
 Thus more components cannot remove this obstruction to the two-component test.
 
-The rank bound and the four-thirds conjecture remain open.
+The general rank bound and the four-thirds conjecture remain open.
 The example does not apply to simple four-vertex-connected graphs with six or more edges in each nontrivial cut.
+
+## Three even divisions from one Euler circuit
+
+Let `G` be a connected four-regular multigraph on `n ≥ 2` vertices.
+Use the chord graph `Q` of an Euler circuit as above.
+If `Q` is connected and has maximum degree at most four, one distribution of tours satisfies
+
+```
+mean cost ≤ (4/3 − 1/(3n)) × (half the sum of all edge costs in G).
+```
+
+The distribution works for all symmetric metrics. Count each parallel edge.
+The degree hypothesis applies to `Q`. The conclusion has no hypothesis on a shortest cycle, a matching or the prices.
+For a half-integral subtour point, use the graph with `2x(e)` copies of each edge.
+
+**More general hypothesis.** The [construction](ChordGrowth.lean) can start with one vertex.
+Add a vertex with a neighbor that has at most three neighbors in the current graph.
+The other neighbors of the new vertex can have high degree.
+Local complementation is also permitted. This operation changes adjacency between each pair of distinct neighbors of a selected vertex.
+
+The theorem applies if these operations give `Q`.
+For a connected graph of maximum degree four, select an edge from the current set to its complement.
+The endpoint in the set has at most three neighbors in the set. This gives the next addition.
+
+### The rank test in a field with four elements
+
+Let `A` be the adjacency matrix of `Q`. Use the field with four elements.
+Find coefficients `b(u)`, possibly zero, such that only constant labels `f` satisfy the [equations](ChordRows.lean)
+
+```
+B_b f(v) = ∑_u A(v,u) b(u) (f(u) − f(v)) = 0    for all v.
+```
+
+**Addition.** Keep one or more coefficients nonzero. Give a new vertex `v` coefficient zero.
+The previous rows stay the same. If `∑_u A(v,u)b(u) ≠ 0`, the new label must equal the common label.
+If the sum is zero, change the coefficient of a neighbor `u` with at most three previous neighbors.
+
+If the sum is zero, some vertex other than `u` has nonzero coefficient.
+The identity `∑_i b(i) B_b f(i) = 0` shows that each row with nonzero coefficient is redundant.
+After removal of such a row, the remaining rows are independent.
+Thus the row at `u` cannot be zero. Some neighbor `r` of `u` has nonzero coefficient.
+
+Replace row `r` by the label at `r`. This gives an invertible matrix `D`.
+A change of size `a` at `u` gives `D + a H`, where `H` has at most two nonzero rows.
+For a nonzero `a` that gives a singular matrix, `−1/a` is an eigenvalue of `H D⁻¹`.
+
+The image of `H D⁻¹` has dimension at most two. Thus one or more of the three nonzero choices keep the matrix invertible.
+This choice also gives a nonzero sum for the new vertex.
+
+**Local complementation.** Let `s` be the adjacency column at `v`, with entry zero at `v`.
+Add `s sᵀ` to `A`. Ignore the diagonal.
+
+Subtract `sᵀ b` from `b(v)`.
+The new row at `i` is the previous row plus `s(i)` times the row at `v`. The kernel stays the same.
+
+### From the coefficients to tours
+
+Change an edge label `p` by `b(v)` at each of the two visits to vertex `v` on the Euler circuit.
+Write `p = x + ω y` with `ω² = 1 + ω` and binary coordinates.
+Each of `x, y, x + y` divides the edges into two even subgraphs.
+
+The [edge equations](ChordFlows.lean) `Δh = p Δf` force constant vertex labels `f,h`.
+In fact, on the circuit the change in `p f − h` at a visit to `v` is `b(v)f(v)`.
+Compare the two visits to each vertex. The differences give the equations `B_b f = 0`.
+
+For each bit `sᵢ` of the three divisions, give each component of each color a binary label.
+Let `fᵢ` be the sum of the two labels at each vertex. Let `dᵢ` be its label in color zero.
+Then `Δdᵢ = sᵢ Δfᵢ`.
+If `f₀ + f₁ + f₂` is constant, set
+
+```
+f = f₀ + ω f₁,      h = (d₀ + d₁) + ω (d₀ + d₂).
+```
+
+These labels satisfy `Δh = p Δf`. Thus all six initial labels are constant.
+For a partition into `m` parts, use labels constant on each part.
+The [dimension bound](LabelRank.lean) gives a sum of at most `m − 1` for the six component counts minus one each.
+The [three divisions](FlowRank.lean) with equal probabilities give the required mean bound `(m − 1)/3`.
+Each color can have more than one component.
+
+The Lean theorem is [`Buildable.tours`](ChordFlows.lean).
+The proof does not supply this construction for arbitrary four-regular graphs of minimum cut four.
 
 ## Independent choices of an endpoint
 

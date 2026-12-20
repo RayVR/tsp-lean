@@ -23,6 +23,10 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import FlowRank
+import ChordRows
+import ChordGrowth
+import ChordFlows
 import EulerColumns
 import EulerParts
 import EulerTours

@@ -13,8 +13,8 @@ This inequality gives a limit on the sum of partition ranks.
 namespace RailBridge
 open Finset
 
-variable {V E I J : Type} [Fintype I]
-    {g : E → V × V} {S : I → Finset E} {A : J → I → ℝ}
+variable {V E I J K : Type} [Field K] [Fintype I]
+    {g : E → V × V} {S : I → Finset E} {A : J → I → K}
 
 /-- Label separation gives a limit on the sum of partition ranks from `J` and `h`. -/
 theorem Separates.rank [Fintype V] [Nonempty V] [DecidableEq V] [Fintype J]
@@ -25,23 +25,23 @@ theorem Separates.rank [Fintype V] [Nonempty V] [DecidableEq V] [Fintype J]
   obtain ⟨v0⟩ := ‹Nonempty V›
   let Q : I → Finset V := fun i => (univ.image (f i)).erase (f i v0)
   let R : Finset V := (univ.image h).erase (h v0)
-  let val (x : ∀ i, ↥(Q i) → ℝ) (i : I) (w : V) : ℝ :=
+  let val (x : ∀ i, ↥(Q i) → K) (i : I) (w : V) : K :=
     if hw : w ∈ Q i then x i ⟨w, hw⟩ else 0
-  let ext (x : ∀ i, ↥(Q i) → ℝ) (i : I) (v : V) : ℝ := val x i (f i v)
-  have hval_add (x y : ∀ i, ↥(Q i) → ℝ) (i : I) (w : V) :
+  let ext (x : ∀ i, ↥(Q i) → K) (i : I) (v : V) : K := val x i (f i v)
+  have hval_add (x y : ∀ i, ↥(Q i) → K) (i : I) (w : V) :
       val (x + y) i w = val x i w + val y i w := by
     by_cases hw : w ∈ Q i <;> simp [val, hw]
-  have hval_smul (c : ℝ) (x : ∀ i, ↥(Q i) → ℝ) (i : I) (w : V) :
+  have hval_smul (c : K) (x : ∀ i, ↥(Q i) → K) (i : I) (w : V) :
       val (c • x) i w = c * val x i w := by
     by_cases hw : w ∈ Q i <;> simp [val, hw]
-  have hext_v0 (x : ∀ i, ↥(Q i) → ℝ) (i : I) : ext x i v0 = 0 := by
+  have hext_v0 (x : ∀ i, ↥(Q i) → K) (i : I) : ext x i v0 = 0 := by
     simp [ext, val, Q]
   have hrep_ex (r : ↥R) : ∃ v : V, h v = r.1 := by
     rcases mem_image.mp (mem_of_mem_erase r.2) with ⟨v, _, hv⟩
     exact ⟨v, hv⟩
   let rep (r : ↥R) : V := Classical.choose (hrep_ex r)
   have hrep (r : ↥R) : h (rep r) = r.1 := Classical.choose_spec (hrep_ex r)
-  let T : (∀ i, ↥(Q i) → ℝ) →ₗ[ℝ] (J → ↥R → ℝ) :=
+  let T : (∀ i, ↥(Q i) → K) →ₗ[K] (J → ↥R → K) :=
     { toFun := fun x j r => ∑ i, A j i * ext x i (rep r)
       map_add' := fun x y => by
         ext j r
@@ -79,14 +79,14 @@ theorem Separates.rank [Fintype V] [Nonempty V] [DecidableEq V] [Fintype J]
     rw [← hxq, hconst i v v0, hext_v0 x i]
     rfl
   have hle := LinearMap.finrank_le_finrank_of_injective hinj
-  have hdom : Module.finrank ℝ (∀ i, ↥(Q i) → ℝ) = ∑ i, ((univ.image (f i)).card - 1) := by
-    rw [Module.finrank_pi_fintype ℝ]
+  have hdom : Module.finrank K (∀ i, ↥(Q i) → K) = ∑ i, ((univ.image (f i)).card - 1) := by
+    rw [Module.finrank_pi_fintype K]
     refine sum_congr rfl fun i _ => ?_
-    rw [Module.finrank_pi ℝ, Fintype.card_coe]
+    rw [Module.finrank_pi K, Fintype.card_coe]
     exact card_erase_of_mem (mem_image_of_mem (f i) (mem_univ v0))
-  have hcod : Module.finrank ℝ (J → ↥R → ℝ) = Fintype.card J * ((univ.image h).card - 1) := by
-    rw [Module.finrank_pi_fintype ℝ]
-    simp only [Module.finrank_pi ℝ, Fintype.card_coe, sum_const, card_univ, smul_eq_mul]
+  have hcod : Module.finrank K (J → ↥R → K) = Fintype.card J * ((univ.image h).card - 1) := by
+    rw [Module.finrank_pi_fintype K]
+    simp only [Module.finrank_pi K, Fintype.card_coe, sum_const, card_univ, smul_eq_mul]
     rw [card_erase_of_mem (mem_image_of_mem h (mem_univ v0))]
   rw [hdom, hcod] at hle
   exact hle
@@ -102,8 +102,8 @@ end RailBridge
 namespace RailBridge
 open Finset
 
-variable {V E I J : Type} [Fintype I] [Fintype J] [Fintype V] [Nonempty V] [DecidableEq V]
-    {g : E → V × V} {S : I → Finset E} {A : J → I → ℝ}
+variable {V E I J K : Type} [Field K] [Fintype I] [Fintype J] [Fintype V] [Nonempty V] [DecidableEq V]
+    {g : E → V × V} {S : I → Finset E} {A : J → I → K}
 
 /-- A bound on the weight of each column gives one charge for all edge subsets. -/
 theorem Separates.bound (ha : Separates g S A)

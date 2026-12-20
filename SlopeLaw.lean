@@ -153,7 +153,7 @@ open scoped Classical
 variable {p : ℕ} [Fact p.Prime]
 
 theorem independent (hp : 7 ≤ p) :
-    Separates (graph p) (color p) (fun (_ : Unit) (_ : Row) => 1) := by
+    Separates (graph p) (color p) (fun (_ : Unit) (_ : Row) => (1 : ℝ)) := by
   intro f hf hsum
   let a : Row → ZMod p := fun i => slope i
   let F : Row → ZMod p → ℝ := fun i y => f i (false, 0, y)

@@ -681,5 +681,6 @@ roots = [
   "DefectPrice", "CoverDensity", "AnchorClasses", "AnchorLaw",
   "ExceptRank", "VertexPrice", "PrizeTours",
   "EulerColumns", "EulerParts", "EulerTours",
+  "FlowRank", "ChordRows", "ChordGrowth", "ChordFlows",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
