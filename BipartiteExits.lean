@@ -1,13 +1,14 @@
-import EvenComponents
+import PortSigns
 import TwinOrientation
 
 /-!
-# Exit edge pairs
+# Edge colors for pairs with binary labels
 
-Each vertex in `I` has four edges in its cut.
-Each subset `J` of `I` that is not empty has a vertex with a maximum of two cut edges in `inside g J`.
-This module divides the cut at each vertex of `I` into two pairs of two edges.
-For each subset `J` of `I` that is not empty, one vertex in `J` has its `false` pair in `border g J`.
+Each vertex in `I` has two disjoint pairs of edges in its cut.
+A label `p v b` identifies each pair at `v ∈ I`.
+If an edge is in pairs at two different vertices in `I`, these pairs have opposite labels.
+The pairs with each label are a matching on the edge set.
+Two colors then give one edge of each color in each pair.
 -/
 
 namespace RailBridge.Uniform
@@ -18,105 +19,11 @@ noncomputable section
 variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
     {g : E → V × V}
 
-omit [Fintype V] [DecidableEq E] in
-private lemma mem_border_of_sdiff_inside {I J : Finset V} {v : V} {e : E}
-    (hJI : J ⊆ I) (hvJ : v ∈ J) (hev : e ∈ border g {v}) (heI : e ∉ inside g I) :
-    e ∈ border g J := by
-  rw [mem_border] at hev ⊢
-  rw [mem_inside] at heI
-  simp only [mem_singleton] at hev
-  intro hiff
-  by_cases h1 : (g e).1 = v
-  · have h1J : (g e).1 ∈ J := h1 ▸ hvJ
-    exact heI ⟨hJI h1J, hJI (hiff.mp h1J)⟩
-  · have h2 : (g e).2 = v := by_contra fun h2 => hev (iff_of_false h1 h2)
-    have h2J : (g e).2 ∈ J := h2 ▸ hvJ
-    exact heI ⟨hJI (hiff.mpr h2J), hJI h2J⟩
-
-omit [Fintype V] in
-/-- Divide each vertex cut in `I` into two pairs.
-For each subset `J` of `I` that is not empty, one vertex in `J` has its `false` pair in `border g J`. -/
-theorem pairs_out (I : Finset V)
-    (h4 : ∀ v ∈ I, (border g {v}).card = 4)
-    (hd : ∀ J : Finset V, J.Nonempty → J ⊆ I →
-      ∃ v ∈ J, (inside g J ∩ border g {v}).card ≤ 2) :
-    ∃ P : V → Bool → Finset E,
-      (∀ v ∈ I, (∀ b, (P v b).card = 2) ∧
-        Disjoint (P v false) (P v true) ∧ P v false ∪ P v true = border g {v}) ∧
-      (∀ J : Finset V, J.Nonempty → J ⊆ I →
-        ∃ v ∈ J, P v false ⊆ border g J) := by
-  induction I using Finset.strongInduction with
-  | H I ih =>
-    by_cases hI : I.Nonempty
-    · obtain ⟨v, hvI, hvdeg⟩ := hd I hI Subset.rfl
-      have hcard : 2 ≤ (border g {v} \ inside g I).card := by
-        have hsum := card_sdiff_add_card_inter (border g {v}) (inside g I)
-        rw [inter_comm] at hsum
-        have h4v := h4 v hvI
-        omega
-      obtain ⟨A, hAsub, hAcard⟩ := exists_subset_card_eq hcard
-      have hAb : A ⊆ border g {v} := hAsub.trans sdiff_subset
-      obtain ⟨P', hP'part, hP'out⟩ := ih (I.erase v) (erase_ssubset hvI)
-        (fun u hu => h4 u (mem_of_mem_erase hu))
-        (fun J hJ hJI => hd J hJ (hJI.trans (erase_subset v I)))
-      refine ⟨fun u b => if u = v then (if b then border g {v} \ A else A) else P' u b, ?_, ?_⟩
-      · intro u huI
-        by_cases huv : u = v
-        · subst huv
-          refine ⟨fun b => ?_, ?_, ?_⟩
-          · cases b
-            · simpa using hAcard
-            · simp only [↓reduceIte]
-              rw [card_sdiff hAb, h4 u huI, hAcard]
-          · simpa using disjoint_sdiff_self_right
-          · simpa using union_sdiff_of_subset hAb
-        · simpa [huv] using hP'part u (mem_erase.mpr ⟨huv, huI⟩)
-      · intro J hJ hJI
-        by_cases hvJ : v ∈ J
-        · refine ⟨v, hvJ, fun e he => ?_⟩
-          simp only [↓reduceIte] at he
-          obtain ⟨hev, heI⟩ := mem_sdiff.mp (hAsub he)
-          exact mem_border_of_sdiff_inside hJI hvJ hev heI
-        · obtain ⟨u, huJ, huout⟩ := hP'out J hJ (subset_erase.mpr ⟨hJI, hvJ⟩)
-          have huv : u ≠ v := fun h => hvJ (h ▸ huJ)
-          exact ⟨u, huJ, by simpa [huv] using huout⟩
-    · refine ⟨fun _ _ => ∅, ?_, ?_⟩
-      · intro v hv
-        exact (hI ⟨v, hv⟩).elim
-      · intro J ⟨v, hv⟩ hJI
-        exact (hI ⟨v, hJI hv⟩).elim
-
-#print axioms pairs_out
-
-/-!
-## Colors for pairs on a bipartite set
-
-Each vertex in `I` has two disjoint pairs of edges in its cut.
-No edge in `inside g I` connects two vertices with the same label `p`.
-The pairs on each label form a matching on the edge set.
-Two colors then separate the two edges of each pair.
--/
-
-omit [Fintype V] [DecidableEq E] in
-private lemma eq_of_mem_border_fiber {I : Finset V} {p : V → Bool}
-    (hb : ∀ e ∈ inside g I, p (g e).1 ≠ p (g e).2)
-    {u v : V} (hu : u ∈ I) (hv : v ∈ I) (hpuv : p u = p v)
-    {e : E} (heu : e ∈ border g {u}) (hev : e ∈ border g {v}) :
-    u = v := by
-  by_contra hne
-  simp only [mem_border, mem_singleton] at heu hev
-  by_cases h1 : (g e).1 = u
-  · have h1v : (g e).1 ≠ v := by rwa [h1]
-    have h2v : (g e).2 = v := by_contra fun h => hev (iff_of_false h1v h)
-    exact hb e (mem_inside.mpr ⟨h1.symm ▸ hu, h2v.symm ▸ hv⟩) (by rw [h1, h2v, hpuv])
-  · have h2u : (g e).2 = u := by_contra fun h => heu (iff_of_false h1 h)
-    have h2v : (g e).2 ≠ v := by rwa [h2u]
-    have h1v : (g e).1 = v := by_contra fun h => hev (iff_of_false h h2v)
-    exact hb e (mem_inside.mpr ⟨h1v.symm ▸ hv, h2u.symm ▸ hu⟩) (by rw [h1v, h2u, hpuv])
-
-/-- Color each pair with two different colors. -/
-theorem color_exit_pairs (I : Finset V) (P : V → Bool → Finset E)
-    (p : V → Bool) (hb : ∀ e ∈ inside g I, p (g e).1 ≠ p (g e).2)
+/-- Binary labels on the pairs are sufficient.
+If an edge is in pairs at two different vertices, these pairs have opposite labels. -/
+theorem labeled_exit_pairs (I : Finset V) (P : V → Bool → Finset E)
+    (p : V → Bool → Bool)
+    (hb : ∀ u ∈ I, ∀ v ∈ I, u ≠ v → ∀ b c : Bool, ∀ e ∈ P u b, e ∈ P v c → p u b ≠ p v c)
     (hp : ∀ v ∈ I, (∀ b, (P v b).card = 2) ∧
       Disjoint (P v false) (P v true) ∧ P v false ∪ P v true = border g {v}) :
     ∃ t : E → Bool, ∀ v ∈ I, ∀ b c : Bool,
@@ -127,42 +34,38 @@ theorem color_exit_pairs (I : Finset V) (P : V → Bool → Finset E)
     obtain ⟨x, y, hxy, heq⟩ := card_eq_two.mp ((hp v.1 v.2).1 b)
     exact ⟨(x, y), hxy, heq⟩
   choose pair hne heq using hpair
-  let Idx (s : Bool) := {v : V // v ∈ I ∧ p v = s} × Bool
-  let M (s : Bool) : Idx s → E × E := fun q => pair ⟨q.1.1, q.1.2.1⟩ q.2
+  let Idx (s : Bool) := {q : V × Bool // q.1 ∈ I ∧ p q.1 q.2 = s}
+  let M (s : Bool) : Idx s → E × E := fun q => pair ⟨q.1.1, q.2.1⟩ q.1.2
   have hmem (s : Bool) (q : Idx s) (x : E) (hx : EvenComplements.Incident (M s) q x) :
-      x ∈ P q.1.1 q.2 := by
-    rw [heq ⟨q.1.1, q.1.2.1⟩ q.2]
+      x ∈ P q.1.1 q.1.2 := by
+    rw [heq ⟨q.1.1, q.2.1⟩ q.1.2]
     simpa [M, EvenComplements.Incident] using hx
-  have hsub (v : V) (hv : v ∈ I) (b : Bool) : P v b ⊆ border g {v} := by
-    rw [← (hp v hv).2.2]
-    cases b
-    · exact subset_union_left
-    · exact subset_union_right
   have hone (s : Bool) (x : E) (q r : Idx s)
       (hq : EvenComplements.Incident (M s) q x) (hr : EvenComplements.Incident (M s) r x) :
       q = r := by
-    have hxq : x ∈ P q.1.1 q.2 := hmem s q x hq
-    have hxr : x ∈ P r.1.1 r.2 := hmem s r x hr
-    have hv : q.1.1 = r.1.1 := eq_of_mem_border_fiber hb q.1.2.1 r.1.2.1
-      (q.1.2.2.trans r.1.2.2.symm)
-      (hsub q.1.1 q.1.2.1 q.2 hxq) (hsub r.1.1 r.1.2.1 r.2 hxr)
-    have hxr' : x ∈ P q.1.1 r.2 := hv ▸ hxr
-    have hdisj : Disjoint (P q.1.1 false) (P q.1.1 true) := (hp q.1.1 q.1.2.1).2.1
-    have hbool : q.2 = r.2 := by
-      cases hq2 : q.2 <;> cases hr2 : r.2
+    have hxq : x ∈ P q.1.1 q.1.2 := hmem s q x hq
+    have hxr : x ∈ P r.1.1 r.1.2 := hmem s r x hr
+    have hv : q.1.1 = r.1.1 := by
+      by_contra hne_v
+      exact hb q.1.1 q.2.1 r.1.1 r.2.1 hne_v q.1.2 r.1.2 x hxq hxr
+        (q.2.2.trans r.2.2.symm)
+    have hxr' : x ∈ P q.1.1 r.1.2 := hv ▸ hxr
+    have hdisj : Disjoint (P q.1.1 false) (P q.1.1 true) := (hp q.1.1 q.2.1).2.1
+    have hbool : q.1.2 = r.1.2 := by
+      cases hq2 : q.1.2 <;> cases hr2 : r.1.2
       · rfl
       · exact (disjoint_left.mp hdisj (hq2 ▸ hxq) (hr2 ▸ hxr')).elim
       · exact (disjoint_left.mp hdisj (hr2 ▸ hxr') (hq2 ▸ hxq)).elim
       · rfl
-    exact Prod.ext (Subtype.ext hv) hbool
+    exact Subtype.ext (Prod.ext hv hbool)
   obtain ⟨t, htFalse, htTrue⟩ := RailBridge.two_matchings_color (M false) (M true)
-    (fun q => hne ⟨q.1.1, q.1.2.1⟩ q.2) (fun q => hne ⟨q.1.1, q.1.2.1⟩ q.2)
+    (fun q => hne ⟨q.1.1, q.2.1⟩ q.1.2) (fun q => hne ⟨q.1.1, q.2.1⟩ q.1.2)
     (hone false) (hone true)
   refine ⟨t, fun v hv b c => ?_⟩
   have hdiff : t (pair ⟨v, hv⟩ b).1 ≠ t (pair ⟨v, hv⟩ b).2 := by
-    cases hs : p v
-    · exact htFalse (⟨v, hv, hs⟩, b)
-    · exact htTrue (⟨v, hv, hs⟩, b)
+    cases hs : p v b
+    · exact htFalse ⟨(v, b), hv, hs⟩
+    · exact htTrue ⟨(v, b), hv, hs⟩
   have heq' := heq ⟨v, hv⟩ b
   by_cases h1 : t (pair ⟨v, hv⟩ b).1 = c
   · exact ⟨(pair ⟨v, hv⟩ b).1, by simp [heq'], h1⟩
@@ -170,7 +73,55 @@ theorem color_exit_pairs (I : Finset V) (P : V → Bool → Finset E)
     cases h1' : t (pair ⟨v, hv⟩ b).1 <;> cases h2' : t (pair ⟨v, hv⟩ b).2 <;>
       cases c <;> simp_all
 
-#print axioms color_exit_pairs
+#print axioms labeled_exit_pairs
+
+/-- Signs on edges to predecessors give two pairs at each vertex.
+Each pair has opposite edge colors. The first pair gives exits. -/
+theorem signed_exit_pairs (I : Finset V) (h4 : ∀ v ∈ I, (border g {v}).card = 4)
+    (D : V → Finset E)
+    (hd : ∀ v ∈ I, D v ⊆ inside g I ∩ border g {v} ∧ (D v).card ≤ 2)
+    (ho : ∀ e ∈ inside g I, (g e).1 ≠ (g e).2 →
+      (e ∈ D (g e).1 ↔ e ∉ D (g e).2))
+    (hx : ∀ J : Finset V, J.Nonempty → J ⊆ I →
+      ∃ v ∈ J, inside g J ∩ border g {v} ⊆ D v)
+    (z : V → Bool)
+    (hz : ∀ v ∈ I, border g {v} ⊆ inside g I →
+      Even ((border g {v}).filter fun e => portSign g D z v e = true).card) :
+    ∃ P : V → Bool → Finset E, ∃ t : E → Bool,
+      (∀ v ∈ I, (∀ b, (P v b).card = 2) ∧
+        Disjoint (P v false) (P v true) ∧ P v false ∪ P v true = border g {v}) ∧
+      (∀ J : Finset V, J.Nonempty → J ⊆ I → ∃ v ∈ J, P v false ⊆ border g J) ∧
+      ∀ v ∈ I, ∀ b c : Bool, ∃ e ∈ P v b, t e = c := by
+  have hav (v : V) (hv : v ∈ I) := paired_bits (border g {v}) _ (D v)
+    (portSign g D z v) (h4 v hv) inter_subset_right (hd v hv).1 (hd v hv).2
+    (fun e he f hf => by simp [portSign, he, hf])
+    (fun h => hz v hv (inter_eq_right.mp h))
+  choose! P q hp hpq hcov hne hbit using hav
+  have hpair (v : V) (hv : v ∈ I) := And.intro (hp v hv) (And.intro (hpq v hv) (hcov v hv))
+  have hsub (v : V) (hv : v ∈ I) (b : Bool) : P v b ⊆ border g {v} := by
+    rw [← hcov v hv]
+    cases b
+    · exact subset_union_left
+    · exact subset_union_right
+  obtain ⟨t, ht⟩ := labeled_exit_pairs I P q (fun u hu v hv huv b c e he hf => by
+    have he' := hsub u hu b he
+    have hf' := hsub v hv c hf
+    obtain ⟨hI, hdiff⟩ := portSign_opposite ho z hu hv huv he' hf'
+    rw [hbit u hu b e he (mem_inter.mpr ⟨hI, he'⟩), hbit v hv c e hf (mem_inter.mpr ⟨hI, hf'⟩)]
+    exact hdiff) hpair
+  refine ⟨P, t, hpair, ?_, ht⟩
+  intro J hn hJ
+  obtain ⟨v, hv, hs⟩ := hx J hn hJ
+  refine ⟨v, hv, fun e he => ?_⟩
+  have h := hsub v (hJ hv) false he
+  have hnJ : e ∉ inside g J :=
+    fun hi => disjoint_left.mp (hne v (hJ hv)) he (hs (mem_inter.mpr ⟨hi, h⟩))
+  rw [mem_inside] at hnJ
+  simp only [mem_border, mem_singleton] at h ⊢
+  exact fun hi => h ⟨fun he => by subst v; exact (hnJ ⟨hv, hi.mp hv⟩).elim,
+    fun he => by subst v; exact (hnJ ⟨hi.mpr hv, hv⟩).elim⟩
+
+#print axioms signed_exit_pairs
 
 /-!
 ## Color load at paired ports

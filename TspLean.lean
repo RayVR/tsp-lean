@@ -23,6 +23,7 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import PortSigns
 import FreeSpan
 import SpanAverage
 import PriceSparsity

@@ -6,8 +6,8 @@ import RemovableEdges
 /-!
 # Three fixed tours from a minimal first walk
 
-The graph on the complement of the core is bipartite.
-An order from the first walk gives each color an exit from each nonempty subset of that complement.
+Use a bipartition on edges incident to vertices in `Kᶜ` with no neighbor in the core `K`.
+The first walk supplies an order. Each nonempty subset of `Kᶜ` has an exit of each color.
 The cut bound on the core permits three marks.
 
 ## Degree limit for added copies
@@ -51,19 +51,24 @@ theorem spare_degree_order (K : Finset V)
 
 #print axioms spare_degree_order
 
-/-- Each color crosses the cut of each nonempty subset of `Kᶜ`. -/
-theorem colored_exits (K : Finset V) (p : V → Bool)
-    (hb : ∀ e ∈ inside g Kᶜ, p (g e).1 ≠ p (g e).2)
-    (h4 : ∀ v ∉ K, (border g {v}).card = 4)
-    (hd : ∀ J : Finset V, J.Nonempty → J ⊆ Kᶜ →
-      ∃ v ∈ J, (inside g J ∩ border g {v}).card ≤ 2) :
+/-- Each nonempty subset of `Kᶜ` has an edge of each color in its cut. -/
+theorem colored_exits (K : Finset V) (h4 : ∀ v ∉ K, (border g {v}).card = 4)
+    (D : V → Finset E)
+    (hd : ∀ v ∈ Kᶜ, D v ⊆ inside g Kᶜ ∩ border g {v} ∧ (D v).card ≤ 2)
+    (ho : ∀ e ∈ inside g Kᶜ, (g e).1 ≠ (g e).2 →
+      (e ∈ D (g e).1 ↔ e ∉ D (g e).2))
+    (hx : ∀ J : Finset V, J.Nonempty → J ⊆ Kᶜ →
+      ∃ v ∈ J, inside g J ∩ border g {v} ⊆ D v)
+    (p : V → Bool)
+    (hz : ∀ v ∈ Kᶜ, border g {v} ⊆ inside g Kᶜ →
+      Even ((border g {v}).filter fun e => portSign g D p v e = true).card) :
     ∃ R B : Finset E, Disjoint R (inside g K) ∧ Disjoint B (inside g K) ∧
       Disjoint R B ∧ R ∪ B ∪ inside g K = univ ∧
       (∀ v ∉ K, (R ∩ border g {v}).card = 2 ∧ (B ∩ border g {v}).card = 2) ∧
       (∀ J : Finset V, J.Nonempty → J ⊆ Kᶜ →
         (R ∩ border g J).Nonempty ∧ (B ∩ border g J).Nonempty) := by
-  obtain ⟨P, hp, hex⟩ := pairs_out Kᶜ (fun v hv => h4 v (mem_compl.mp hv)) hd
-  obtain ⟨t, ht⟩ := color_exit_pairs Kᶜ P p hb hp
+  obtain ⟨P, t, hp, hex, ht⟩ := signed_exit_pairs Kᶜ
+    (fun v hv => h4 v (mem_compl.mp hv)) D hd ho hx p hz
   let S := fun c => ((inside g K)ᶜ : Finset E).filter fun e => t e = c
   have hdj (c : Bool) : Disjoint (S c) (inside g K) :=
     disjoint_compl_left.mono_left (filter_subset _ _)
@@ -78,18 +83,23 @@ theorem colored_exits (K : Finset V) (p : V → Bool)
 
 #print axioms colored_exits
 
-/-- The cut bounds and a bipartite graph on `Kᶜ` suffice for a split with this vertex order. -/
-theorem split_bipartite [Nonempty V] (K : Finset V)
-    (he : EvenState g univ) (p : V → Bool)
-    (hb : ∀ e ∈ inside g Kᶜ, p (g e).1 ≠ p (g e).2)
-    (h4 : ∀ v ∉ K, (border g {v}).card = 4)
-    (hd : ∀ J : Finset V, J.Nonempty → J ⊆ Kᶜ →
-      ∃ v ∈ J, (inside g J ∩ border g {v}).card ≤ 2)
+/-- The core cut bounds and the sign parity test give two connected even sets. -/
+theorem split_signed [Nonempty V] (K : Finset V)
+    (he : EvenState g univ) (h4 : ∀ v ∉ K, (border g {v}).card = 4)
+    (D : V → Finset E)
+    (hd : ∀ v ∈ Kᶜ, D v ⊆ inside g Kᶜ ∩ border g {v} ∧ (D v).card ≤ 2)
+    (ho : ∀ e ∈ inside g Kᶜ, (g e).1 ≠ (g e).2 →
+      (e ∈ D (g e).1 ↔ e ∉ D (g e).2))
+    (hx : ∀ J : Finset V, J.Nonempty → J ⊆ Kᶜ →
+      ∃ v ∈ J, inside g J ∩ border g {v} ⊆ D v)
+    (p : V → Bool)
+    (hz : ∀ v ∈ Kᶜ, border g {v} ⊆ inside g Kᶜ →
+      Even ((border g {v}).filter fun e => portSign g D p v e = true).card)
     (a : V → ℕ) (ha : ∑ v ∈ K, a v ≤ 3)
     (h5 : ∀ U : Finset V, U.Nonempty → U ⊂ K →
       5 ≤ (inside g K ∩ border g U).card + 2 * ∑ v ∈ U, a v) :
     ∃ Y : Finset E, Connected g Y ∧ EvenState g Y ∧ Connected g Yᶜ ∧ EvenState g Yᶜ := by
-  obtain ⟨R, B, hRF, hBF, hRB, hall, hdeg, hj⟩ := colored_exits K p hb h4 hd
+  obtain ⟨R, B, hRF, hBF, hRB, hall, hdeg, hj⟩ := colored_exits K h4 D hd ho hx p hz
   let F := inside g K
   have hs : ∀ e ∈ F, (g e).1 ∈ K ∧ (g e).2 ∈ K := fun _ h => mem_inside.mp h
   have hne : K.Nonempty := by
@@ -134,7 +144,7 @@ theorem split_bipartite [Nonempty V] (K : Finset V)
   obtain ⟨Y, -, -, hy⟩ := rank_extension K F R B r hr hs hR hB hRF hBF hRB he hpar hfree hrank
   exact ⟨Y, hy⟩
 
-#print axioms split_bipartite
+#print axioms split_signed
 
 /-- Minimality supplies the vertex order. The cut condition uses the spare edge copies. -/
 theorem bipartite_first_walk [Nontrivial V] (r : V)
@@ -142,7 +152,9 @@ theorem bipartite_first_walk [Nontrivial V] (r : V)
     (hl : ∀ e ∈ X, (g e).1 ≠ (g e).2)
     (hm : ∀ Y : Finset E, Y ⊆ X → Connected g Y → EvenState g Y → X.card ≤ Y.card)
     (K : Finset V)
-    (p : V → Bool) (hb : ∀ e ∈ inside g Kᶜ, p (g e).1 ≠ p (g e).2)
+    (p : V → Bool)
+    (hb : ∀ v ∈ Kᶜ, border g {v} ⊆ inside g Kᶜ →
+      ∀ e ∈ border g {v}, p (g e).1 ≠ p (g e).2)
     (h4 : ∀ v ∉ K, (border g {v}).card = 4 ∧ border g {v} ⊆ X)
     (a : V → ℕ) (ha : ∑ v ∈ K, a v ≤ 3)
     (h5 : ∀ U : Finset V, U.Nonempty → U ⊂ K →
@@ -155,14 +167,20 @@ theorem bipartite_first_walk [Nontrivial V] (r : V)
         (∑ i, pathCost c r (L i) r) ≤ 2 * ∑ e, c (g e).1 (g e).2 := by
   refine spare_completion r hc he K h4 ?_
   intro h hp hd
-  have hbi (e) (he' : e ∈ inside h Kᶜ) : p (h e).1 ≠ p (h e).2 := by
-    rw [mem_inside] at he'
+  have hbi (v) (hv : v ∈ Kᶜ) (hf : border h {v} ⊆ inside h Kᶜ)
+      (e) (he' : e ∈ border h {v}) : p (h e).1 ≠ p (h e).2 := by
+    have hf' : border g {v} ⊆ inside g Kᶜ := by
+      intro a ha
+      have h' := hf (show Sum.inl a ∈ border h {v} by simpa [h] using ha)
+      simpa [h] using h'
     cases e with
-    | inl e => exact hb e (mem_inside.mpr he')
-    | inr e => exact hb e.val (mem_inside.mpr he')
+    | inl e => exact hb v hv hf' e (by simpa [h] using he')
+    | inr e => exact hb v hv hf' e.val (by simpa [h] using he')
   have ho := spare_degree_order (g := g) (X := X) K (fun v hv => (h4 v hv).2)
     (fun J hj _ => sparse_first_walk hc he hl hm J hj)
-  refine split_bipartite K hp p hbi hd ho a ha fun U hn hu => ?_
+  obtain ⟨D, hD, heD, hxD⟩ := earlier_ports Kᶜ ho
+  have hz := portSign_local (g := h) p hbi (fun v hv => hd v (mem_compl.mp hv)) D
+  refine split_signed K hp hd D hD heD hxD p hz a ha fun U hn hu => ?_
   have hs : (inside h K ∩ border h U).card + (X ∩ (inside g K ∩ border g U)).card =
       2 * (inside g K ∩ border g U).card := spare_inside K U
   have hcost := h5 U hn hu

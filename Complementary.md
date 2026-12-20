@@ -161,15 +161,18 @@ Thus each cut has five or more copies.
 
 The proof does not give a first walk for all graphs. A smaller residual cut can prevent this construction.
 
-## A minimal first walk with a bipartite graph on the vertices with two visits
+## A local bipartition for a minimal first walk
 
 Let `X` be a connected even spanning edge set in a loopless quartic graph `G`.
 Use a minimal such set. No proper subset is a connected even spanning edge set.
 Successive deletions from a first walk give a minimal one.
 
 Let `I` contain the vertices of degree four in `X`. Put `K = V ∖ I`.
-The graph on `I` can have cycles. It must be bipartite.
-This condition holds if `G` is bipartite.
+A full vertex is a vertex of `I` with no neighbor in the core `K`.
+Assume the graph of edges incident to full vertices is bipartite.
+
+The test holds if `G[I]` is bipartite. It also holds if the full vertices are an independent set.
+If each vertex of `I` has a neighbor in `K`, the test puts no restriction on odd cycles in `G[I]`.
 
 **Exit theorem.** [Each color connects the vertices of `I` to the core](BipartiteFirstWalk.lean).
 There is a division of the edges incident to `I` into red and blue.
@@ -226,20 +229,96 @@ Thus each nonempty induced subgraph of `X` has a vertex of degree at most two.
 
 ### How the two colors connect to the core
 
-Select a [vertex of degree at most two](BipartiteExits.lean) in the current set of vertices of `I`.
-It has two or more edges to `K` or to vertices that precede it in the order.
-Make two such edges a pair. Make the other two edges a second pair.
-Remove the vertex from the current set. Continue until the set is empty.
+Remove a [vertex of degree at most two](PortSigns.lean) from the current graph on `I`.
+Continue until the graph is empty. Use the order from the last removal to the first.
+Each vertex `v` has at most two edges to predecessors. Let `D(v)` be this set.
 
-On each side of the bipartition, these pairs give a matching on the edge set.
+Give each vertex a bit `p(v)`. For an internal edge with ends `u` before `v`, use these signs on the two ends.
+
+* The sign at `v` is `p(v)`.
+* The sign at `u` is `1 − p(v)`.
+
+The [parity test](BipartiteFirstWalk.lean) specifies an even number of positive signs at each full vertex.
+The stated bipartition suffices. Use its two sides as the bits.
+Then all four signs at each full vertex equal its bit.
+At each other vertex of `I`, select signs on edges to the core to make the count even.
+
+At each vertex, [pair the four edges](PortSigns.lean) by equal signs.
+Keep the edges of `D(v)` in one pair. This is possible because they have the same sign.
+Each sign gives [a matching on the edge set](BipartiteExits.lean).
+The two ends of an internal edge have opposite signs.
 A [common coloring of two matchings](TwinOrientation.lean) gives opposite colors to the members of each pair.
-For each nonempty subset of `I`, the first vertex in the order has a pair of exit edges.
-Thus each color crosses the cut.
+
+For a nonempty subset of `I`, let `v` be its last vertex. Each edge from `v` into the subset belongs to `D(v)`.
+The other pair supplies an exit of each color.
 
 This gives two linear forests on `I`.
 For a related result, see [Basavaraju, Bishnu, Francis and Pattanayak, Theorem 7](https://arxiv.org/pdf/2007.06066).
 Here the colors also prescribe the edges to `K`.
 The [rank bound](JointRank.lean) with the marks supplies the two connections and the parity correction on the core.
+
+### An unbounded number of triangles on the vertices with two visits
+
+This example on paper shows the difference for a specified first walk.
+Start with `r ≥ 4` disjoint triangles on `m = 3r` vertices. Number the vertices in consecutive triples from zero.
+Add three rows of new vertices `aᵢ, bᵢ, cᵢ`, one column for each triangle vertex `i`.
+Let the permutation `s` cycle the first vertices of all the triangles. Set `s(i) = i` on all other vertices.
+
+* Use the triangle edges and the paths `i — aᵢ — bᵢ — cᵢ — s(i)` for `X`.
+* Add a cycle `D` through the three rows in order, from left to right in each row.
+
+The graph is simple and quartic. The walk `X` connects the triangles through their first vertices.
+Each edge on an added path is necessary because it touches a vertex of degree two in `X`.
+Parity then permits deletion only of complete triangles. Each such deletion disconnects a path. Thus `X` is minimal.
+
+Use the three rows as `K`. There are no full vertices.
+The graph `(2G − X)[K]` has two copies of `D` and the paths `aᵢ — bᵢ — cᵢ`.
+
+A cut with only two edges of `D` gives two intervals.
+Neither interval is a union of complete columns, because the column order repeats three times.
+Thus a split column adds a path edge. Thus the core cut bound holds with no marks.
+
+If the graph on the complement of the core is bipartite, the core must meet each triangle.
+Each such vertex has degree four in `2G − X`. Its singleton cut needs a mark.
+Three marks cannot cover all the triangles. This argument applies to the specified walk only.
+
+**Cut sizes.** Each cut with two or more vertices on each side has size six or more.
+If all rows are on one side, count two edges for each triangle vertex on the other side.
+Two such vertices also have two or more triangle edges to the complement.
+
+If the cut divides the rows, `D` and `X` each cross two or more times.
+A cut of size four must give two intervals of `D`.
+For intervals of length three or more, three or more columns split.
+The shorter interval meets three distinct columns and cannot contain a complete column.
+Their three paths each contribute an edge of `X`, which contradicts the size of the cut.
+
+Let `h ≤ 2` be the size of the shorter interval. Let `j` count the triangle vertices on that side.
+The interval alone gives a cut of size `2h + 2`.
+The triangle vertices alone give a cut of size `b ≥ 2j`, with `b = 4` for `j = 1`.
+
+Each row vertex has at most one triangle neighbor. Thus the combined cut has size `≥ 2h + 2 + b − 2h`.
+For `j > 0`, this gives six or more. Only a singleton can give a cut of size four.
+
+**Vertex connectivity.** Remove three vertices. With at most one removal in the rows, the cycle connects all remaining row vertices.
+Each remaining triangle vertex has a row neighbor.
+
+Suppose two or three removals occur in the rows. A complete column retains all three row vertices.
+All complete columns belong to one component.
+For two complete columns, a row segment joins them unless all three rows have a removal between them.
+Then all removals are between them. A link from one row end to the next row start joins the two sides.
+
+An interval of the remaining cycle that misses this component uses only damaged columns.
+For an interval of length two or more, count the first four consecutive positions from the removed left endpoint.
+These give four distinct damaged columns, a contradiction.
+A singleton also needs three damaged columns. Thus the remaining row vertices stay connected after two row removals.
+Each remaining triangle has two or more vertices and a connection to the rows.
+
+With three row removals, at most two singleton intervals are possible.
+Each triangle has six distinct row neighbors. Thus it connects to the component.
+This also connects each remaining vertex of rows `a` and `c`.
+
+A singleton interval in row `b` has two removed neighbors on `D`. One or more of its column neighbors remain.
+Thus the graph stays connected.
 
 ### A bipartite family where the visits cannot give one circuit
 

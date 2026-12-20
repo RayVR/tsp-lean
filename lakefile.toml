@@ -703,5 +703,6 @@ roots = [
   "IdlePrice", "FreeMaximum", "ComponentDebt", "LongDebt",
   "DensePriceTours",
   "FreeSpan", "SpanAverage", "PriceSparsity",
+  "PortSigns",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
