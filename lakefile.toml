@@ -658,5 +658,8 @@ roots = [
   "JunctionTour", "PortSigned", "OpenPairCore", "OpenPairPick",
   "OpenPairJoin", "OpenPairAvoid", "OpenPairPrice", "TrianglePorts",
   "PortAssembly", "AssemblyParity", "AssemblyJoin", "AssemblyPiece",
+  "PortSplitMass", "PortTrace", "TracePair", "TraceConnect",
+  "TraceChoice", "TracePrice", "TraceExact", "MarkedColor",
+  "TraceTour", "PairedReserve",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

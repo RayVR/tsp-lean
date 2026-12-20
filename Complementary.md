@@ -123,6 +123,46 @@ The two new edges have different colors in the two odd assignments. In the even 
 This pays at most one sixth of their total price on average.
 A [series of pieces](PortSeries.lean) starts with one vertex and can have any finite length.
 
+### The repair allowance for red degree zero or four
+
+A fourth mode gives all four cut edges to one color. Call that color red.
+An exchange of colors gives red degree zero at the contracted root.
+Let `t` be the probability of this mode.
+Let `x₁,x₂,x₃` be the probabilities of the three assignments with red degree two.
+The two shores must agree on these four probabilities. Their sum is one.
+
+The [price condition](PortTrace.lean) permits the following states in the fourth mode.
+
+- Blue connects each shore internally after repairs.
+- Red can connect a shore internally. It can also have two components with two ports each.
+  In the second case the components specify a partition of the four ports.
+
+Use the conditional probabilities of the three red partitions in this mode.
+For each partition, the sum of its two probabilities must be at most one.
+The [mass test](PortSplitMass.lean) then supplies pairs with no common partition.
+All four red edges [connect the two shores](TraceConnect.lean).
+One cut edge suffices for the blue repair.
+
+For each vector of nonnegative prices, each shore must meet its internal budget.
+The mean price uses the probabilities of the modes and conditional probabilities of the partitions.
+States of zero probability require no witness.
+The [selection proof](TraceChoice.lean) and the [joint price bound](TracePrice.lean) use the cheapest cut edge for the blue repair.
+
+Select four nonnegative allowances `κᵢ` with sum `t`.
+A [signed fee](MarkedColor.lean) fixes the probability of the fourth mode in a [single distribution](TraceTour.lean).
+The [reserve inequality](RootBudget.lean) gives [equality on each cut edge](TraceExact.lean).
+Its repair probability is exactly `κᵢ`.
+The tour bound above has the additional term `Σᵢ κᵢ c(eᵢ)` on the right.
+
+With equal allowances each cut edge uses `t/4`. Thus `t ≤ 2/3` suffices for the cut budget.
+This condition alone does not supply the internal price bounds.
+
+For two parallel pairs, [each piece](TracePair.lean) can give part or all of its even probability to the fourth mode.
+Thus [each value](PairedReserve.lean) from zero through one third is possible.
+For example, at one third each cut edge can use one twelfth. Its remaining allowance is one twelfth.
+The bound is sharp for the total repair use at a prescribed probability.
+No maximum over all possible distributions is asserted.
+
 ### Recursive substitution
 
 Use a connected bridgeless cubic multigraph without loops. Replace each vertex by a triangle.
@@ -141,7 +181,7 @@ The [parity proof](AssemblyParity.lean) cancels the internal ports.
 The [connection proof](AssemblyJoin.lean) uses the internal paths of each color.
 
 The construction of such responses on an arbitrary shore remains open.
-The cut theorem assumes the price bounds on both sides. It does not derive them from edge connectivity alone.
+The cut theorem assumes the price bounds on each side. It does not derive them from edge connectivity alone.
 
 ## A fixed pair and twelve tours
 

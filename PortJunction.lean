@@ -21,13 +21,13 @@ def junction (g : E → V × V) (a : Port → V) (h : F → W × W) (b : Port �
   | .inr (.inl e) => (.inr (h e).1, .inr (h e).2)
   | .inr (.inr p) => (.inl (a p), .inr (b p))
 
-private def combine (S : Finset E) (T : Finset F) (K : Finset Port) : Finset (E ⊕ F ⊕ Port) :=
+def combine (S : Finset E) (T : Finset F) (K : Finset Port) : Finset (E ⊕ F ⊕ Port) :=
   S.disjSum (T.disjSum K)
 
-private def cutSet (i : Fin 3) : Finset Port := {(false, false), mate i}
+def cutSet (i : Fin 3) : Finset Port := {(false, false), mate i}
 
 omit [Fintype E] [DecidableEq E] [Fintype F] [DecidableEq F] in
-private theorem sum_combine {M : Type} [AddCommMonoid M]
+theorem sum_combine {M : Type} [AddCommMonoid M]
     (S : Finset E) (T : Finset F) (K : Finset Port) (φ : E ⊕ F ⊕ Port → M) :
     ∑ e ∈ combine S T K, φ e =
       (∑ e ∈ S, φ (.inl e)) + (∑ e ∈ T, φ (.inr (.inl e))) + ∑ p ∈ K, φ (.inr (.inr p)) := by
@@ -39,16 +39,16 @@ private theorem combine_univ :
   ext (e | e | p) <;> simp [combine]
 
 omit [Fintype E] [Fintype F] in
-private theorem combine_union (S₁ S₂ : Finset E) (T₁ T₂ : Finset F)
+theorem combine_union (S₁ S₂ : Finset E) (T₁ T₂ : Finset F)
     (K₁ K₂ : Finset Port) :
     combine S₁ T₁ K₁ ∪ combine S₂ T₂ K₂ = combine (S₁ ∪ S₂) (T₁ ∪ T₂) (K₁ ∪ K₂) := by
   ext (e | e | p) <;> simp [combine]
 
-private theorem combine_compl (S : Finset E) (T : Finset F) (K : Finset Port) :
+theorem combine_compl (S : Finset E) (T : Finset F) (K : Finset Port) :
     (combine S T K)ᶜ = combine Sᶜ Tᶜ Kᶜ := by
   ext (e | e | p) <;> simp [combine]
 
-private theorem combine_even {i : Fin 3} {S H₁ : Finset E} {T H₂ : Finset F}
+theorem combine_even {i : Fin 3} {S H₁ : Finset E} {T H₂ : Finset F}
     (hl : Response g (ends a i) false S H₁) (hr : Response h (ends b i) false T H₂) :
     EvenState (junction g a h b) (combine S T (cutSet i)) := by
   intro f
@@ -62,7 +62,7 @@ private theorem combine_even {i : Fin 3} {S H₁ : Finset E} {T H₂ : Finset F}
   exact aux _ _ _ _
 
 omit [Fintype E] [DecidableEq E] [Fintype F] [DecidableEq F] in
-private theorem combine_connected {X : Finset E} {Y : Finset F} {K : Finset Port}
+theorem combine_connected {X : Finset E} {Y : Finset F} {K : Finset Port}
     (hX : Connected g X) (hY : Connected h Y) (hK : K.Nonempty) :
     Connected (junction g a h b) (combine X Y K) := by
   intro f hf
@@ -79,12 +79,15 @@ private theorem combine_connected {X : Finset E} {Y : Finset F} {K : Finset Port
   · exact (hR u (b p)).trans (hbridge.symm.trans (hL (a p) v))
   · exact hR u v
 
-theorem junction_even (hl : FourPort g a B) (hr : FourPort h b C) :
+omit [DecidableEq E] [DecidableEq F] in
+theorem junction_even
+    (hl : ∀ f : V → ZMod 2, (∑ e, (f (g e).1 + f (g e).2)) = ∑ j, f (a j))
+    (hr : ∀ f : W → ZMod 2, (∑ e, (f (h e).1 + f (h e).2)) = ∑ j, f (b j)) :
     EvenState (junction g a h b) univ := by
   intro f
   rw [← combine_univ, sum_combine]
   simp only [junction]
-  rw [hl.total (fun v => f (.inl v)), hr.total (fun w => f (.inr w)), sum_add_distrib]
+  rw [hl (fun v => f (.inl v)), hr (fun w => f (.inr w)), sum_add_distrib]
   exact CharTwo.add_self_eq_zero _
 
 theorem junction_price (hl : FourPort g a B) (hr : FourPort h b C)
