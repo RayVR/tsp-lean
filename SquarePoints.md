@@ -1112,6 +1112,67 @@ This proves [connectivity](CircleTour.lean) even if the edges before the correct
 The [more general law](CircleLaw.lean) permits an even set of links and at most one deletion in each selected circle.
 Its three estimates use the actual deletion probabilities.
 
+### Long cycles and the full interval of light weights
+
+The [long cycle theorem](LongCycleInterval.lean) needs only a distribution of single cycles on the quotient.
+The proof constructs the forest distribution.
+Let the quotient have `n ≥ 4` vertices, degree `k ≥ 3` and edge connectivity `k`.
+Let `m` be the mean length of the cycles. Use these conditions.
+
+- Each cycle is nonempty and `m ≥ 2n/3`.
+- Each vertex belongs to the cycle with probability `m/n`.
+- Each edge belongs to the cycle with probability at most `5m/(6n)` for `k = 3`, or `2m/(kn)` for `k ≥ 4`.
+
+Then four thirds holds for **each common light weight `1/k ≤ a ≤ 1/2`**.
+The cyclic order at each vertex is arbitrary.
+For `k ≥ 4`, the edge bound equals the average. Cubic graphs permit unequal edge probabilities.
+
+**The forest construction.** The [more general result](CycleLift.lean) permits different light weights `aᵢ`.
+Their sum must be `n/2` and each nontrivial cut must have weight `≥ 1`.
+Let the sample be a cycle on `U` with edges `T`, or the empty set. Put
+
+```text
+p₀ = Pr(U = ∅),       γᵥ = Pr(v ∈ U),       hᵢ = Pr(i ∈ T),
+dᵥ = 1/3 − γᵥ/2,      bᵢ = 4aᵢ/3 − hᵢ/2.
+```
+
+Require `dᵥ ≥ 0`, `bᵢ ≥ 0`, and `E|U| + 2p₀ = 2n/3`.
+For each nonempty proper set `A`, use one or more of these conditions.
+
+- Each sample uses at most two edges of the cut of `A`.
+- The set has `|A| ≥ 2` and `b(δA) ≥ 2/3`.
+
+The [cut estimate](CycleCutBudget.lean) is
+
+```text
+Pr(U misses A) ≤ b(δA)/2 + ∑ᵥ∈A dᵥ.
+```
+
+For each `v ∈ A`, the probability of a miss is at most `1/3 + 2dᵥ`.
+Under the second condition, take the mean for two vertices.
+
+Under the first condition, `h(δA)/2 ≤ Pr(U meets A)`.
+Thus `b(δA) ≥ 1/3 + Pr(U misses A)`. Use this inequality with one vertex bound.
+
+A single cycle joins all parts of a partition that it meets.
+The [rank bound](MissedRank.lean) counts the missed parts and subtracts one for an empty sample.
+The sum of the vertex terms is `p₀`. Each edge between parts occurs in two cuts.
+The [common refinement argument](MissedBudget.lean) gives all the partition inequalities for the capacities `b`.
+
+The [forest distribution](CycleReserve.lean) attains each capacity.
+A tree after contraction needs `n − |U|` edges for a cycle, or `n − 1` edges for the empty sample.
+The expected size is `n − E|U| − p₀ = ∑ᵢ bᵢ`.
+Thus [each upper bound is an equality](SaturatedForest.lean). This gives `yᵢ = bᵢ + hᵢ/2 = 4aᵢ/3` in the price table above.
+
+**The common weight.** [Scale the cycle probabilities](CycleScale.lean) by `(2n/3 − 2)/(m − 2)`.
+Give the remaining probability to the empty sample.
+This gives the required balance. Set `D = max(k, 4)`.
+Each edge has probability at most `8/(3k) − 4/(3D)`.
+Thus `bᵢ ≥ 2/(3D)` at `aᵢ = 1/k`.
+
+Cuts of size less than `D` have at most three edges. [Parity](SlotCut.lean) limits each cycle to two of them.
+The [interval theorem](CycleInterval.lean) extends the endpoint bound to `1/2`.
+
 ### Cuts between cycles of a two-factor
 
 Let the quotient be `k`-regular and `k`-edge-connected, with `k ≥ 4` even and `n` vertices.

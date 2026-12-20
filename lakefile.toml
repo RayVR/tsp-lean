@@ -611,5 +611,9 @@ roots = [
   "CircleLinks", "CircleCapacity", "RootedSwitch", "InternalJoin",
   "SwitchedParity", "LinkedParity", "LinkedPrice", "CircleMean",
   "CircleTour", "CircleLaw", "DoubleSlots", "CoreCycle",
+  "MissedParts", "MissedRank", "MissedBudget", "CircleAbsence",
+  "CycleCutBudget", "SaturatedForest", "CycleBalance", "CycleReserve",
+  "CycleLift", "SlotCut", "CycleInterval", "CycleScale",
+  "LongCycleInterval",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
