@@ -23,6 +23,9 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import AnchorAverage
+import AnchorRank
+import SubsetLayers
 import TriangleCap
 import RemoveCaps
 import ActivePorts

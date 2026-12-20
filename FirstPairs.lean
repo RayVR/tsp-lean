@@ -22,6 +22,39 @@ def FirstMiss {E : Type} (g : E → V × V) (S : Finset E)
     (F : Finset (V × V)) (r : V × V → ℕ) (e : V × V) : Prop :=
   ∃ z : V → Bool, (∀ b ∈ S, z (g b).1 = z (g b).2) ∧ FirstAcross F r z e
 
+/-- A pair across a cut can replace one pair of a connected completion across the same cut. -/
+theorem cut_swap [Fintype V] [DecidableEq V] {Z K : Finset (V × V)}
+    (hkc : Connected id (Z ∪ K)) (z : V → Bool)
+    (hz : ∀ p ∈ Z, z p.1 = z p.2) (e : V × V) (hez : z e.1 ≠ z e.2) :
+    ∃ p ∈ K, z p.1 ≠ z p.2 ∧ Connected id (insert e Z ∪ K.erase p) := by
+  let C : Finset (V × V) := univ.filter fun p => z p.1 = z p.2
+  have hx : Connected id ((insert e Z) ∪ C) := by
+    intro y hy u v
+    have hyz (a b : V) (hab : z a = z b) : y a = y b :=
+      hy (a,b) (mem_union_right _ (mem_filter.mpr ⟨mem_univ _, hab⟩))
+    have heq : y e.1 = y e.2 := hy e (mem_union_left _ (mem_insert_self e Z))
+    have hb (a : V) : y a = y e.1 := by
+      by_cases h : z a = z e.1
+      · exact hyz _ _ h
+      have hh' : z a = z e.2 := by
+        revert h hez
+        cases z a <;> cases z e.1 <;> cases z e.2 <;> decide
+      exact (hyz _ _ hh').trans heq.symm
+    exact (hb u).trans (hb v).symm
+  have hn : ¬ Connected id (Z ∪ C) := by
+    intro h'
+    apply hez
+    apply h' z _ e.1 e.2
+    intro p hp
+    rcases mem_union.mp hp with hp | hp
+    · exact hz p hp
+    · exact (mem_filter.mp hp).2
+  obtain ⟨p, hp, hpC, hnew, _⟩ := transfer_edge (Subset.refl Z) hkc hx hn
+  have hpz : z p.1 ≠ z p.2 := fun heq => hpC (mem_filter.mpr ⟨mem_univ _, heq⟩)
+  exact ⟨p, hp, hpz, hnew⟩
+
+#print axioms cut_swap
+
 variable [Fintype V] [DecidableEq V] [Nonempty V]
 
 /-- One small set of pairs contains a first pair for each cut that has no edge in `Z`. -/
@@ -41,7 +74,6 @@ theorem first_forest (Z F : Finset (V × V)) (r : V × V → ℕ)
   have hsub := mem_powerset.mp hKF
   refine ⟨K, hsub, ⟨h, hh, by omega⟩, ?_⟩
   rintro z hz ⟨i, j, hij⟩
-  let C : Finset (V × V) := univ.filter fun p => z p.1 = z p.2
   let A := F.filter fun p => z p.1 ≠ z p.2
   have ha : A.Nonempty := by
     by_contra hn
@@ -52,29 +84,7 @@ theorem first_forest (Z F : Finset (V × V)) (r : V × V → ℕ)
   obtain ⟨heF, hez⟩ := mem_filter.mp he
   by_cases heK : e ∈ K
   · exact ⟨e, heK, hez, fun d hF hdz => hemin d (mem_filter.mpr ⟨hF, hdz⟩)⟩
-  have hx : Connected id ((insert e Z) ∪ C) := by
-    intro y hy u v
-    have hyz (a b : V) (hab : z a = z b) : y a = y b :=
-      hy (a,b) (mem_union_right _ (mem_filter.mpr ⟨mem_univ _, hab⟩))
-    have heq : y e.1 = y e.2 := hy e (mem_union_left _ (mem_insert_self e Z))
-    have hb (a : V) : y a = y e.1 := by
-      by_cases h : z a = z e.1
-      · exact hyz _ _ h
-      have hh' : z a = z e.2 := by
-        revert h hez
-        cases z a <;> cases z e.1 <;> cases z e.2 <;> decide
-      exact (hyz _ _ hh').trans heq.symm
-    exact (hb u).trans (hb v).symm
-  have hn : ¬ Connected id (Z ∪ C) := by
-    intro h'
-    apply hij
-    apply h' z _ i j
-    intro p hp
-    rcases mem_union.mp hp with hp | hp
-    · exact hz p hp
-    · exact (mem_filter.mp hp).2
-  obtain ⟨p, hp, hpC, hnew, _⟩ := transfer_edge (Subset.refl Z) hkc hx hn
-  have hpz : z p.1 ≠ z p.2 := fun heq => hpC (mem_filter.mpr ⟨mem_univ _, heq⟩)
+  obtain ⟨p, hp, hpz, hnew⟩ := cut_swap hkc z hz e hez
   have hf : insert e (K.erase p) ∈ Q := by
     refine mem_filter.mpr ⟨mem_powerset.mpr (insert_subset heF (erase_subset _ _ |>.trans hsub)), ?_, ?_⟩
     · simpa only [insert_union, union_insert] using hnew

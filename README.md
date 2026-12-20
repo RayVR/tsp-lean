@@ -17,6 +17,7 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   A [rank bound for every partition](Complementary.md#a-rank-bound-without-an-order) gives a conditional tour bound for real subtour points.
   A [matrix test](Complementary.md#a-matrix-test-for-the-rank-bound) includes all uniform ordered tests.
   On [two finite planes](Complementary.md#six-colors-on-two-finite-planes), one matrix row works where all orders fail for the same three partitions.
+  For [independent choices of an endpoint](Complementary.md#independent-choices-of-an-endpoint), cut sizes control the mean number of components.
   A [vertex separator](Complementary.md#rank-bounds-across-a-vertex-separator) gives a rank test on smaller graphs.
   For [three common vertices](Complementary.md#three-common-vertices), the test uses parity and two limits on the probability of a missed connection.
   With [triangles on the common vertices](Complementary.md#complete-each-piece-with-a-triangle), one piece can supply the necessary connections.

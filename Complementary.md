@@ -203,6 +203,39 @@ The ordered test permits at most one. This excludes all orders for these three d
 
 The argument applies only to the specified distribution on this graph.
 
+## Independent choices of an endpoint
+
+Start with a set of free edges `X` on a nonempty finite vertex set.
+For each index `i`, specify three vertices `aᵢ, xᵢ, yᵢ`.
+Choose one of the edges `aᵢxᵢ, aᵢyᵢ` with equal probabilities. Make the choices independently.
+
+Let `r₀` be the number of components of `X` minus one.
+Let `r` count the components after the choices, again minus one.
+Use an integer `d` between zero and the number of indices and a real number `b`.
+
+**Partition test.** Use a partition into `m` parts that keeps the ends of each edge of `X` together.
+Count the indices where `xᵢ` and `yᵢ` belong to different parts.
+If this count is `≥ d(m − 1 − b)` for each partition, the [mean bound](AnchorRank.lean) gives
+
+```
+E r ≤ b + (r₀ − b) / 2ᵈ.
+```
+
+For example, suppose each nontrivial cut that avoids `X` separates four or more pairs `xᵢ,yᵢ`.
+For `m > 1` each part contributes four or more incidences. Each separated pair contributes two.
+For two or more indices, set `d = 2` and `b = 0`. The mean is at most `r₀ / 4`.
+
+**Proof.** The [price comparison](AnchorAverage.lean) permits arbitrary real prices on the edges for a completion.
+Replace each choice by a fair decision to add `xᵢyᵢ` or to add no edge.
+This can only increase the mean minimum price of a connected completion.
+At unit prices, this price equals the number of components minus one.
+
+For a fixed subset of pairs, each new pair between components reduces this number by one.
+Thus the sum of the possible decreases is `≥ d(r − b)`.
+The [subset inequality](SubsetLayers.lean) gives the result by a count at each subset size.
+
+The test controls the number of components. A tour application also needs an even edge set.
+
 ## Rank bounds across a vertex separator
 
 Suppose two pieces cover all vertices and have a common vertex.

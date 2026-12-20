@@ -676,5 +676,7 @@ roots = [
   "MatchedClasses",
   "ActivePorts", "FourSplice",
   "TriangleCap", "RemoveCaps",
+  "SubsetLayers",
+  "AnchorAverage", "AnchorRank",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

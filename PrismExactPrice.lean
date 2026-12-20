@@ -1,4 +1,5 @@
 import PrismUnpriced
+import SubsetLayers
 import Mathlib.Order.Interval.Finset.Nat
 import Mathlib.Data.Nat.Choose.Sum
 
@@ -7,6 +8,8 @@ Exact-budget bounds for odd two-layer prisms from simultaneous vertical gaps and
 -/
 
 namespace PrismExactPrice
+
+open SubsetLayers
 
 open LiteralLifting LiftedSubtour PrismSigned PrismDefect PrismPrice PrismSharpPrice PrismUnpriced
 
@@ -215,70 +218,6 @@ private theorem powersetCard_one_eq_image (R : Finset I) :
     exact ⟨i, hsub (Finset.mem_singleton_self i), rfl⟩
   · rintro ⟨i, hi, rfl⟩
     exact ⟨Finset.singleton_subset_iff.mpr hi, Finset.card_singleton i⟩
-
-omit [Fintype I] in
-private theorem sum_erase_powersetCard (R : Finset I) (r : ℕ) (f : Finset I → ℝ) :
-    ∑ u ∈ R, ∑ T ∈ (R.erase u).powersetCard r, f T =
-      ((R.card - r : ℕ) : ℝ) * ∑ T ∈ R.powersetCard r, f T := by
-  have hinner : ∀ u ∈ R,
-      ∑ T ∈ (R.erase u).powersetCard r, f T =
-        ∑ T ∈ R.powersetCard r, if u ∉ T then f T else 0 := by
-    intro u _
-    rw [← Finset.sum_filter]
-    refine Finset.sum_congr ?_ fun _ _ => rfl
-    ext T
-    simp only [Finset.mem_powersetCard, Finset.mem_filter, Finset.subset_erase]
-    tauto
-  rw [Finset.sum_congr rfl hinner, Finset.sum_comm, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun T hT => ?_
-  have hsub : T ⊆ R := (Finset.mem_powersetCard.mp hT).1
-  have hcardT : T.card = r := (Finset.mem_powersetCard.mp hT).2
-  rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul]
-  have hfilt : R.filter (fun u => u ∉ T) = R \ T := by
-    ext u
-    simp [Finset.mem_sdiff]
-  rw [hfilt, Finset.card_sdiff hsub, hcardT]
-
-omit [Fintype I] in
-private theorem sum_insert_powersetCard (R : Finset I) (r : ℕ) (f : Finset I → ℝ) :
-    ∑ u ∈ R, ∑ T ∈ (R.erase u).powersetCard r, f (insert u T) =
-      ((r + 1 : ℕ) : ℝ) * ∑ U ∈ R.powersetCard (r + 1), f U := by
-  have hinner : ∀ u ∈ R,
-      ∑ T ∈ (R.erase u).powersetCard r, f (insert u T) =
-        ∑ U ∈ R.powersetCard (r + 1), if u ∈ U then f U else 0 := by
-    intro u hu
-    have hinj : Set.InjOn (insert u) (((R.erase u).powersetCard r : Finset (Finset I)) : Set (Finset I)) := by
-      intro A hA B hB hab
-      have huA : u ∉ A := (Finset.subset_erase.mp (Finset.mem_powersetCard.mp hA).1).2
-      have huB : u ∉ B := (Finset.subset_erase.mp (Finset.mem_powersetCard.mp hB).1).2
-      have h1 := congrArg (fun X => X.erase u) hab
-      simpa [Finset.erase_insert huA, Finset.erase_insert huB] using h1
-    rw [← Finset.sum_image hinj, ← Finset.sum_filter]
-    refine Finset.sum_congr ?_ fun _ _ => rfl
-    ext U
-    simp only [Finset.mem_image, Finset.mem_powersetCard, Finset.mem_filter]
-    constructor
-    · rintro ⟨T, ⟨hTsub, hTcard⟩, rfl⟩
-      have huT : u ∉ T := (Finset.subset_erase.mp hTsub).2
-      refine ⟨⟨Finset.insert_subset_iff.mpr ⟨hu, Finset.Subset.trans hTsub (Finset.erase_subset u R)⟩, ?_⟩,
-        Finset.mem_insert_self u T⟩
-      rw [Finset.card_insert_of_not_mem huT, hTcard]
-    · rintro ⟨⟨hUsub, hUcard⟩, huU⟩
-      refine ⟨U.erase u, ⟨?_, ?_⟩, Finset.insert_erase huU⟩
-      · exact Finset.subset_erase.mpr ⟨Finset.Subset.trans (Finset.erase_subset u U) hUsub,
-          Finset.not_mem_erase u U⟩
-      · rw [Finset.card_erase_of_mem huU, hUcard]
-        omega
-  rw [Finset.sum_congr rfl hinner, Finset.sum_comm, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun U hU => ?_
-  have hsub : U ⊆ R := (Finset.mem_powersetCard.mp hU).1
-  have hcardU : U.card = r + 1 := (Finset.mem_powersetCard.mp hU).2
-  rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul]
-  have hfilt : R.filter (fun u => u ∈ U) = U := by
-    ext u
-    simp only [Finset.mem_filter]
-    exact ⟨fun h => h.2, fun hu => ⟨hsub hu, hu⟩⟩
-  rw [hfilt, hcardU]
 
 omit [Fintype I] in
 private theorem elemVertGap_one (m : Finset (P I × P I) → ℝ) (b : Bool)
@@ -1042,26 +981,6 @@ private theorem sum_offdiag_swap_local (R : Finset I) (F : I → I → ℝ) :
   rw [Finset.sum_congr rfl h1, Finset.sum_congr rfl h2, Finset.sum_comm]
   refine Finset.sum_congr rfl fun u _ => Finset.sum_congr rfl fun i _ => ?_
   by_cases h : u = i <;> simp [h, eq_comm]
-
-omit [Fintype I] in
-private theorem sum_erase_powersetCard_swap (A : Finset I) (r : ℕ) (F : I → Finset I → ℝ) :
-    ∑ v ∈ A, ∑ T ∈ (A.erase v).powersetCard r, F v T =
-      ∑ T ∈ A.powersetCard r, ∑ v ∈ A \ T, F v T := by
-  have h1 : ∀ v ∈ A,
-      ∑ T ∈ (A.erase v).powersetCard r, F v T =
-        ∑ T ∈ A.powersetCard r, if v ∉ T then F v T else 0 := by
-    intro v _
-    rw [← Finset.sum_filter]
-    refine Finset.sum_congr ?_ fun _ _ => rfl
-    ext T
-    simp only [Finset.mem_powersetCard, Finset.mem_filter, Finset.subset_erase]
-    tauto
-  rw [Finset.sum_congr rfl h1, Finset.sum_comm]
-  refine Finset.sum_congr rfl fun T _ => ?_
-  rw [← Finset.sum_filter]
-  refine Finset.sum_congr ?_ fun _ _ => rfl
-  ext v
-  simp [Finset.mem_sdiff]
 
 private theorem sum_horizChild_elemVertGap_le
     (m : Finset (P I × P I) → ℝ) (L : ℕ) (b : Bool)
