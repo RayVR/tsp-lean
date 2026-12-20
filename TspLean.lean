@@ -23,6 +23,11 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import IdlePrice
+import FreeMaximum
+import ComponentDebt
+import LongDebt
+import DensePriceTours
 import RemovableEdges
 import BipartiteExits
 import BipartiteFirstWalk

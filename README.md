@@ -39,6 +39,8 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   In the [quartic partition test](Complementary.md#consequence-for-the-quartic-partition-test), this gives `7|P|/12` when free edges cover all vertices and nontrivial cuts have size six or more.
   The [same law](Complementary.md#a-test-that-permits-singleton-parts) passes at `2|P|/3` if no edge joins singleton parts or if `2s ≤ 3(b + 1)`.
   Here `s` counts singleton parts and `b` counts larger parts. The uniform law fails on [squares of cycles](Complementary.md#the-square-of-a-cycle) of order 24 or more.
+  At a [maximum price violation](Complementary.md#dense-free-components-at-a-maximum), each larger free part has three or more internal edges for each two vertices.
+  At most two edges connect two parts. A [test on small components](Complementary.md#a-test-on-small-components) counts at most seven large parts in each term.
   A [triangle switch](Complementary.md#a-triangle-switch-for-all-price-sets) saves one sixteenth in the mean total excess for each selected singleton.
   This law passes [all price tests on the squares of cycles](Complementary.md#all-price-sets-on-the-square-of-a-cycle) of order seven or more.
   For [independent choices of an endpoint](Complementary.md#independent-choices-of-an-endpoint), cut sizes control the mean number of components.

@@ -1389,6 +1389,89 @@ The proof examines one and two parts first because the complement of a larger pa
 A violation of the price test for this distribution thus requires many singleton parts and an edge between two of them.
 This includes `D = ∅`. These bounds do not give a distribution for all price sets.
 
+### Dense free components at a maximum
+
+Use a connected quartic graph on four or more vertices. Each cut with two or more vertices on each side has size six or more.
+Let `X` be a uniform even edge set. For free edges `D`, put `p = |E ∖ D|`.
+Write `c` for the number of components, with isolated vertices.
+
+Maximize `12 E[c(X ∪ D) − 1] − p`. Select a maximizer with a minimum number of free edges.
+A positive maximum [requires all these conditions](DensePriceTours.lean).
+
+- Each free component contains all the edges between its vertices.
+- At most two edges connect any two free components.
+- A free component on `a ≥ 2` vertices has `3a/2` or more internal edges.
+  Each proper nonempty subset of `u` vertices touches strictly more than `3u/2` of those edges.
+- For `s` singleton components and `b` larger components, `2p + 3 < 3(2s + b)` and `2s > 3(b + 1)`.
+  Some edge connects two singletons.
+
+The partition test uses these constraints for each metric.
+
+**The two-edge limit.** An edge in a free component has no effect on the component count.
+If three edges join the same two components, make all three free.
+The count can decrease by at most one. It can decrease only if `X` contains none of the three edges.
+
+Removal of three edges preserves connectivity. Thus the probability of this event is one eighth.
+The [increase at the maximum](FreeMaximum.lean) would be `3 − 12/8 > 0` or more.
+
+**Internal density.** Each vertex is isolated in `X` with probability one eighth.
+In one free component, remove all free edges that touch a specified subset.
+Each vertex in the subset that is isolated in `X` becomes a singleton component.
+
+If the subset is proper, one other vertex remains in the initial component.
+Thus the mean count increases by `u/8` or more. Minimality of the free set gives the strict bound.
+
+For the full component, subtract one if each vertex in it is isolated in `X`.
+This event has probability at most `1/32`. Two stars contain seven or more distinct edges.
+Require one empty star. Exclude two edges of the second star outside the first.
+
+The [star deletion lemma](StarFrequency.lean) and the binary flow count give the probability.
+The [loss in price units](IdlePrice.lean) is at most `12/32 < 1/2`. Thus the integer bound is `≥ 3a/2`.
+
+### A test on small components
+
+Select a free set `D` that meets the preceding conditions. Select a positive integer `k`.
+For a component `A` of `X ∪ D`, let `u` and `v` count the singleton and larger free parts in it.
+A component with only one vertex has zero deficit.
+For other components, the [deficit](ComponentDebt.lean) is
+
+```
+max(0, 8k − 8u − kv).
+```
+
+Thus only components with `u < k` and `v ≤ 7` can contribute. A large free part can have arbitrarily many vertices.
+Let `F` be the mean sum of the deficits.
+It equals the sum of the deficits times the individual component probabilities.
+The [tour theorem](DensePriceTours.lean) needs one choice of `k` for each free set with
+
+```
+3 ((k + 7)s + kb + F) ≤ 2kp + 24k.
+```
+
+**Proof.** Charge `8k` for each component.
+Each singleton free part supplies eight units, or `8k` units if it is isolated in `X`.
+
+The mean is `k + 7`. Each larger free part supplies `k` units.
+The test includes the remaining deficit. The inequality gives `12 E[c(X ∪ D) − 1] ≤ p`.
+Thus no positive maximum exists.
+
+Complementation gives the same mean for the second color.
+The connector theorem supplies one mixture of tours at four thirds for all symmetric metrics.
+
+**A consequence for girth 21 or more.** Use a loopless graph in which each set of two to twenty vertices induces fewer edges than vertices.
+Take `k = 21`. If a component contains only singleton free parts, it is a component of `X`.
+If the component has an edge, its degree sum forces 21 or more vertices.
+
+Thus it has zero deficit. Each component that contains a large part has a deficit of at most `147` units.
+The [total deficit](LongDebt.lean) is at most `147b` in each sample.
+
+For each free set in the test, add the cut sizes of its larger parts.
+If each sum is `24(b − 1)` or more, the tour bound holds.
+Each sum plus `4s` is at most `2p`. This gives `2s + 12b ≤ p + 12`, as required.
+
+A violation at this girth needs two or more large free parts.
+The cut sum is a sufficient condition. The general small component estimate remains open.
+
 ### The square of a cycle
 
 This calculation has no Lean proof here.

@@ -700,5 +700,7 @@ roots = [
   "CoreReserve",
   "StarReserve",
   "RemovableEdges", "BipartiteExits", "BipartiteFirstWalk",
+  "IdlePrice", "FreeMaximum", "ComponentDebt", "LongDebt",
+  "DensePriceTours",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
