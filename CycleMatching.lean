@@ -1,9 +1,9 @@
-import MatchingLabels
+import OddCutPoint
 
 /-!
 # Low-weight matchings on cycle ports
 
-For odd `k`, a `k`-edge-connected `k`-regular multigraph has a finite list of
+For odd `k`, a `(k − 1)`-edge-connected `k`-regular multigraph has a finite list of
 perfect matchings. Each edge occurs in `1 / k` of these matchings. Thus, one
 matching has weight at most `1 / k` of the total weight. For even `k`, the
 empty set gives the degree and weight bounds.
@@ -37,31 +37,12 @@ theorem port_injective {V E : Type} {k : ℕ} (p : (E × Bool) ≃ (V × Fin k))
   · exact (hloop e₁ (by rw [congrArg Prod.fst hp₂, congrArg Prod.fst hp₁])).elim
   · exact congrArg Prod.snd (hp₁.symm.trans hp₂)
 
-theorem odd_matching_law {V E : Type} {k : ℕ}
-    [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
-    (hk : Odd k) (p : (E × Bool) ≃ (V × Fin k))
-    (hloop : ∀ e, (p (e, false)).1 ≠ (p (e, true)).1)
-    (hcut : ∀ f : V → Bool, PathSubtour.Nonconstant f →
-      k ≤ boundary (fun e => ((p (e, false)).1, (p (e, true)).1)) f) :
-    ∃ (J : Type) (_ : Fintype J) (_ : Nonempty J) (F : J → Finset E),
-      (∀ j v, ∃! i : Fin k, (p.symm (v, i)).1 ∈ F j) ∧
-      ∀ e, k * (univ.filter fun j => e ∈ F j).card = Fintype.card J := by
-  let d : E → V × V := fun e => ((p (e, false)).1, (p (e, true)).1)
-  have hreg : ∀ F : V → ℕ, (∑ e, (F (d e).1 + F (d e).2)) = k * ∑ v, F v :=
-    port_regular p
-  have hsub : FractionalCuts.SubtourFeasible (graphPoint k d) :=
-    graphPoint_feasible k hk.pos d hloop hreg hcut
-  have heven : Even (Fintype.card V) := by
-    have hcard := hreg (fun _ => 1)
-    simp only [sum_const, card_univ, smul_eq_mul, mul_one] at hcard
-    have hmul : Even (k * Fintype.card V) := ⟨Fintype.card E, by omega⟩
-    exact (Nat.even_mul.mp hmul).resolve_left (Nat.not_even_iff_odd.mpr hk)
-  have hpt : OddMatching.Point (graphPoint k d) :=
-    OddMatching.of_subtour hsub heven
-  obtain ⟨J, _, _, F, hcov, hfreq⟩ := hpt.label_cover d hk.pos hloop hreg
-  refine ⟨J, inferInstance, inferInstance, F, ?_, hfreq⟩
-  intro j v
-  obtain ⟨e, ⟨heF, hev⟩, huniq⟩ := hcov j v
+theorem port_match {V E : Type} {k : ℕ} (p : (E × Bool) ≃ (V × Fin k))
+    (hloop : ∀ e, (p (e,false)).1 ≠ (p (e,true)).1) (F : Finset E) (v : V)
+    (hcov : ∃! e, e ∈ F ∧ ((p (e,false)).1 = v ∨ (p (e,true)).1 = v)) :
+    ∃! i : Fin k, (p.symm (v,i)).1 ∈ F := by
+  let d : E → V × V := fun e => ((p (e,false)).1,(p (e,true)).1)
+  obtain ⟨e, ⟨heF, hev⟩, huniq⟩ := hcov
   have hex : ∃ i : Fin k, (p.symm (v, i)).1 = e := by
     rcases hev with h1 | h2
     · refine ⟨(p (e, false)).2, ?_⟩
@@ -82,6 +63,28 @@ theorem odd_matching_law {V E : Type} {k : ℕ}
       simpa [d] using congrArg Prod.fst hport
   have heq : (p.symm (v, i')).1 = e := huniq (p.symm (v, i')).1 ⟨hi', hinc⟩
   exact port_injective p hloop v (heq.trans hi.symm)
+
+theorem odd_matching_law {V E : Type} {k : ℕ}
+    [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
+    (hk : Odd k) (p : (E × Bool) ≃ (V × Fin k))
+    (hloop : ∀ e, (p (e, false)).1 ≠ (p (e, true)).1)
+    (hcut : ∀ f : V → Bool, PathSubtour.Nonconstant f →
+      k - 1 ≤ boundary (fun e => ((p (e, false)).1, (p (e, true)).1)) f) :
+    ∃ (J : Type) (_ : Fintype J) (_ : Nonempty J) (F : J → Finset E),
+      (∀ j v, ∃! i : Fin k, (p.symm (v, i)).1 ∈ F j) ∧
+      ∀ e, k * (univ.filter fun j => e ∈ F j).card = Fintype.card J := by
+  let d : E → V × V := fun e => ((p (e, false)).1, (p (e, true)).1)
+  have hreg : ∀ F : V → ℕ, (∑ e, (F (d e).1 + F (d e).2)) = k * ∑ v, F v :=
+    port_regular p
+  have heven : Even (Fintype.card V) := by
+    have hcard := hreg (fun _ => 1)
+    simp only [sum_const, card_univ, smul_eq_mul, mul_one] at hcard
+    have hmul : Even (k * Fintype.card V) := ⟨Fintype.card E, by omega⟩
+    exact (Nat.even_mul.mp hmul).resolve_left (Nat.not_even_iff_odd.mpr hk)
+  have hpt : OddMatching.Point (graphPoint k d) :=
+    odd_cut_point d hk.pos hloop hreg (odd_width d hk heven hreg hcut)
+  obtain ⟨J, _, _, F, hcov, hfreq⟩ := hpt.label_cover d hk.pos hloop hreg
+  exact ⟨J, inferInstance, inferInstance, F, fun j v => port_match p hloop (F j) v (hcov j v), hfreq⟩
 
 theorem cheap_of_uniform {E J : Type} {k : ℕ} [Fintype E] [DecidableEq E]
     [Fintype J] [Nonempty J]
@@ -125,7 +128,8 @@ theorem cheap_cycle_matching {V E : Type} {k : ℕ}
     · intro v
       simp [Nat.even_iff.mp heven]
     · simp [Nat.even_iff.mp heven]
-  · obtain ⟨J, _, _, F, hcov, hfreq⟩ := odd_matching_law hodd p hloop (hcut hodd)
+  · obtain ⟨J, _, _, F, hcov, hfreq⟩ := odd_matching_law hodd p hloop
+      (fun f hf => (Nat.sub_le k 1).trans (hcut hodd f hf))
     obtain ⟨j, hj⟩ := cheap_of_uniform F hfreq w
     refine ⟨F j, ?_, by simpa only [Nat.odd_iff.mp hodd,Nat.cast_one,one_mul] using hj⟩
     intro v

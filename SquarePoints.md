@@ -113,29 +113,66 @@ This gives four thirds.
 To check feasibility, apply the tour bound to [cut metrics](RailNecessaryCut.lean).
 Each nonconstant cut of the rails has three or more side crossings. The count is even. Thus the cut has four or more side crossings.
 
-## Pentagons with five rails across each cut
+## Pentagons with three or more rails across each cut
 
-**Theorem.** Let the graph of sites be simple, five-regular and five-edge-connected.
-At each site, use a pentagon with the five incident rails in arbitrary cyclic order.
+Let the site graph be simple, five-regular and three-vertex-connected.
+Replace each site by a pentagon. The cyclic order of the five incident rails is arbitrary.
+
 Replace each rail by a path of one or more unit edges.
 The paths have no common vertices and cover all cities.
 Give each pentagon side weight one half.
 
-Let `R` be the total cost of the rails and `P` the total cost of the pentagon sides.
-The [metric bound](FiveRegular.lean) gives a tour of cost at most
+Write `R` for the total rail cost and `P` for the total cost of the pentagon sides.
+The [expansion theorem](FiveRegular.lean) gives a feasible subtour point `x` of cost `R + P/2`.
+**One fixed list of tours** satisfies the mean cost bound for each symmetric metric.
 
-```text
-(6/5)R + (2/3)P = (4/3)(R + P/2) − (2/15)R.
-```
+| Hypothesis on the site graph | Mean tour cost, at most |
+| --- | --- |
+| Each nontrivial cut has four or more rails | `(6/5)R + (2/3)P` |
+| A perfect matching `A` contains all the rails of each three-edge cut | `(4/3)R_A + (7/6)(R − R_A) + (2/3)P` |
 
-This needs no condition on the graph after deletion of a perfect matching.
-It includes nontrivial cuts of size five and arbitrary orders of the ports.
-The theorem excludes parallel rails and cuts of size less than five in the graph of sites.
+Here `R_A` is the rail cost in `A`. Each bound is at most `(4/3)(R + P/2)`.
+For five-edge connectivity, [three-vertex connectivity follows](WideSeparation.lean) from odd regularity.
+For three-edge cuts, use **one** matching for all the cuts.
+The graph can have a separator of size two after deletion of a matching.
 
-The [second theorem](FiveRegular.lean) gives a feasible subtour point `x` with objective `R + P/2`.
-It gives one list of tours at the four-thirds bound for all symmetric metrics.
+A second list gives the exact counts at four thirds.
 For some positive integer `t`, the `3t` walks before shortcuts have total edge counts `4t·x`.
-The stronger metric estimate can use a different tour for each cost.
+The counts on individual tours can change at shortcuts.
+
+### An example with many three-edge cuts
+
+Start with a loopless cubic graph of edge connectivity three.
+Replace each vertex by `K₃,₄` with a four-cycle on the side of size four.
+Connect the three vertices on the other side to the three incident edges, one for each edge.
+
+The result is simple and five-regular.
+Each copy stays connected after two vertex deletions. These deletions remove at most two external edges.
+Thus the site graph stays connected.
+
+A cut that splits a copy has four or more edges in that copy.
+Indeed, the smaller part has size `s ≤ 3`, and the internal minimum degree is four.
+The lower bound on the cut size is `s(5 − s) ≥ 4`.
+
+Select all external edges and two opposite edges of each four-cycle for `A`.
+It contains each three-edge cut.
+The cut around each copy has size three. Each perfect matching meets it because the copy has seven vertices.
+
+Remove a perfect matching. The cut has at most two edges left.
+Thus three-vertex connectivity after deletion fails.
+
+### Why the matching law exists
+
+With four-edge connectivity, a cut of an odd number of sites has odd size, hence size five or more.
+The [odd cut test](OddCutPoint.lean) gives a [matching list](CycleMatching.lean) with frequency `1/5` on each rail.
+
+For a graph with three-edge cuts, [duplicate each rail of A](AugmentedMatching.lean).
+The new graph has degree six.
+A three-edge cut now has size six.
+Each other odd cut had five or more edges. The perfect matching adds one or more.
+
+The odd cut test applies again. [Add the frequencies of the two copies](MatchingProjection.lean) of each rail of `A`.
+This gives [frequency one third](PinnedMatching.lean) on `A` and one sixth elsewhere.
 
 ### Two links from each triple
 
@@ -168,7 +205,6 @@ The integral minimizer gives the required links.
 
 ### From matched rails to triples
 
-The [matching law](CycleMatching.lean) gives a list of perfect matchings with frequency `1/5` on each rail.
 Fix one matching. Use two copies of each matched rail.
 The other rails are active. Each has one copy.
 At each site, number the doubled port zero and the active ports one to four in cyclic order.
@@ -200,14 +236,18 @@ Use a cut that avoids the free links.
 Let `a` count sites with two active ports on each side. Let `b` count bridges across the cut.
 Each mixed site contributes one switch.
 
-If `a ≤ 2`, each color has a [pure site](FivePure.lean).
-Indeed, a site with one port of that color has two or more.
+If `a ≤ 2`, each color has [three or more pure sites](FivePure.lean).
+A site with one port of that color has two or more.
 Simplicity gives two distinct neighbors of that color.
+One or more of these three sites are pure.
+Its four distinct neighbors and the pure site give five sites with that color.
+At most two are mixed.
 
 Give each site the color of its active port next to the cheaper side.
-Each mixed site has two mismatches.
-The [site cut](FiveBridgeCut.lean) has at most `2a + b` rails and five or more by hypothesis.
-Thus `a + b ≥ 3`. The same bound holds for `a ≥ 3`.
+Remove the mixed sites and one endpoint of each bridge across the cut.
+No rail connects pure sites of different colors that remain.
+If `a + b ≤ 2`, a site of each color remains.
+This contradicts [three-vertex connectivity](FiveBridgeCut.lean). Thus `a + b ≥ 3`.
 
 ### The three possible omissions
 
@@ -240,9 +280,50 @@ The sum `fⱼ + fⱼ₊₂ + fⱼ₊₄` is a lower bound for `hⱼ` and `tⱼ`.
 For `hⱼ`, use `sⱼ₊₄ + sⱼ ≥ fⱼ + fⱼ₊₄` and `sⱼ₊₂ ≥ fⱼ₊₂`.
 For `tⱼ`, use `sⱼ₊₁ ≥ fⱼ₊₂` and `sⱼ₊₃ ≥ fⱼ₊₄`.
 
-The fee terms cancel in the sum on `j`.
-The [choice of one matching](FiveBridgeMean.lean) costs at most `R/5 + 2P/3` in addition to the initial rails.
-The [connected walk](FiveBridges.lean) has even degrees. Metric shortcuts give the stated tour.
+The fee terms cancel for equal port frequencies. The [connected walk](FiveBridges.lean) has even degrees.
+
+### The exact local price test
+
+Let `pⱼ` be the probability that port `j` has the doubled rail at one site.
+The [local theorem](BridgeCriterion.lean) gives a necessary and sufficient test for the indicated price bound.
+
+```text
+∑ⱼ pⱼ · bridgeCharge(s,j) ≤ (2/3)∑ⱼ sⱼ    for all real side prices s
+                     ⇔
+pⱼ ≤ 1/3   and   1/3 ≤ pⱼ + pⱼ₊₁ ≤ 1/2   for each j.
+```
+
+This is a criterion for the charge of this construction. Other tours can have different conditions.
+Three binary price vectors give necessity. Give price one to the specified sides and zero to the others.
+
+| Sides of price one | Required inequality |
+| --- | --- |
+| `j−1, j` | `pⱼ ≤ 1/3` |
+| `j−1, j, j+1` | `pⱼ + pⱼ₊₁ ≤ 1/2` |
+| All except `j` | `pⱼ + pⱼ₊₁ ≥ 1/3` |
+
+For sufficiency, a [finite check](BinaryFees.lean) covers the 32 binary vectors.
+A [decomposition by price](OrderedFees.lean) extends the bound to all real vectors.
+Subtract the minimum price. This changes the two sides of the inequality by the same amount.
+
+Write the remainder as a sum of positive multiples of indicators of nested sets.
+On this sum, the minimum of the two adjacent prices is additive.
+Thus the two passage prices are additive, and their charge is subadditive.
+
+### From signed prices to one list
+
+Use a specified list of matchings. For each signed side price vector, select one connected walk for each matching.
+The [mean price](FiveBridgeMean.lean) of the sides is at most two thirds of their total price.
+The result holds in each row of the table.
+
+[Signed prices](SignedLoads.lean) give exact counts. For a count `L ≤ K`, constrain `L` and `K − L`.
+The two upper bounds force equality.
+A [common schedule](FiveSchedule.lean) uses each matching the same number of times.
+Each side has mean multiplicity two thirds across the schedule.
+
+Select one set of [shortcuts](ScheduledTours.lean) for each walk.
+The [tour bound](PentagonTours.lean) charges each rail with coefficient one plus its frequency in the matching list.
+The same tours suffice for all metrics.
 
 ## A circuit through many pentagons
 

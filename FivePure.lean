@@ -5,7 +5,7 @@ import GapGraph
 # Pure sites on a five-port network
 
 An active cut with even port counts and a maximum of two mixed sites has
-two or more pure sites of each color.
+three or more pure sites of each color.
 -/
 
 namespace CircuitSwitch
@@ -92,14 +92,14 @@ private theorem two_ports_of_even {x : Fin 4 → Bool} {b : Bool}
     omega
   · omega
 
-/-- Two or more sites have all four active ports of color `b`. -/
-theorem Marked.two_pure {I E : Type} [Fintype I] [DecidableEq I] [DecidableEq E] [Fintype E]
+/-- Three or more sites have all four active ports of color `b`. -/
+theorem Marked.three_pure {I E : Type} [Fintype I] [DecidableEq I] [DecidableEq E] [Fintype E]
     {q : (I × Fin 5) ≃ (E × Bool)} {M : Finset E}
     (hm : Marked q M) (hs : Simple (fun z => (q.symm z).1))
     (g : E → Bool) (hg : ActiveCut (active q) g)
     (he : ∀ i, Even (ones (g ∘ active q i)))
     (hx : (univ.filter fun i => ¬Flat (g ∘ active q i)).card ≤ 2)
-    (b : Bool) : 2 ≤ (univ.filter fun i => ∀ k, g (active q i k) = b).card := by
+    (b : Bool) : 3 ≤ (univ.filter fun i => ∀ k, g (active q i k) = b).card := by
   let S := univ.filter fun i : I => ∃ k : Fin 4, g (active q i k) = b
   let X := univ.filter fun i : I => ¬Flat (g ∘ active q i)
   let P := univ.filter fun i : I => ∀ k : Fin 4, g (active q i k) = b
@@ -152,9 +152,9 @@ theorem Marked.two_pure {I E : Type} [Fintype I] [DecidableEq I] [DecidableEq E]
     have h5 := hgrow p hpS univ (fun k _ => hp_all k)
     simpa using h5
   change X.card ≤ 2 at hx
-  change 2 ≤ P.card
+  change 3 ≤ P.card
   omega
 
-#print axioms Marked.two_pure
+#print axioms Marked.three_pure
 
 end CircuitSwitch

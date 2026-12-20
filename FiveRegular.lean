@@ -1,14 +1,15 @@
-import FiveBridges
-import FiveBridgeMean
-import FiveExpansion
+import PentagonTours
+import PinnedMatching
 import ConnectedSides
+import WideSeparation
 
 /-!
-# Pentagon expansions of simple five-regular graphs
+# Fixed tour lists on pentagon expansions
 
-Each nontrivial site cut needs five or more rails.
-The proof uses a perfect matching and two links in each triple.
-The bound charges six fifths of the rail cost and two thirds of the side cost.
+The simple site graph must stay connected after the removal of any two sites.
+For edge connectivity four, each rail has mean multiplicity six fifths.
+For edge connectivity three, a perfect matching must contain the rails of all three-edge cuts.
+Its rails have mean multiplicity four thirds. The other rails have mean multiplicity seven sixths.
 -/
 
 namespace CircuitSwitch
@@ -20,42 +21,57 @@ variable {I E W : Type} [Fintype I] [DecidableEq I] [Fintype E] [DecidableEq E]
     (p : (E × Bool) ≃ (I × Fin 5))
     (C : Equiv.Perm (E × Bool)) (hc : ∀ z, p (C z) = ((p z).1,(p z).2 + 1))
     (hs : Simple (fun z => (p z).1))
-    (h5 : ∀ f : I → Bool, PathSubtour.Nonconstant f →
-      5 ≤ boundary (fun e => ((p (e,false)).1,(p (e,true)).1)) f)
+    (ha : After (fun z => (p z).1) ∅)
 
-include hc hs h5
+include hc hs
 
-/-- Each metric has a tour at this cost for each cyclic order of the ports. -/
-theorem regular_pentagon_metric [Nontrivial W] (r : W) (L : E → List W)
-    (hcover : ∀ v, ∃ e, v ∈ L e) (hL : ∀ e, 2 ≤ (L e).length)
-    (c : W → W → ℝ) (cs : ∀ u v, c u v = c v u) (cz : ∀ u, c u u = 0)
-    (ct : ∀ u v z, c u z ≤ c u v + c v z) :
-    ∃ l, IsTour r l ∧ pathCost c r l r ≤
-      6/5 * (∑ e, line c (L e)) + 2/3 * portSum r L C c := by
-  obtain ⟨e,_⟩ := hcover r
-  letI : Nonempty I := ⟨(p (e,false)).1⟩
-  obtain ⟨J,_,_,M,hm,hf⟩ :=
-    CyclePorts.odd_matching_law (by decide : Odd 5) p hs.no_loop h5
-  have hh (j i) : ∃ a, ∀ k, (p.symm (i,k)).1 ∈ M j ↔ k = a := by
-    obtain ⟨a,ha,hu⟩ := hm j i
-    exact ⟨a,fun k => ⟨hu k,fun h => h ▸ ha⟩⟩
-  choose a ha using hh
-  obtain ⟨j,hj⟩ := bridge_matching p M a ha hf (fun e => line c (L e)) (sidePrice p r L c)
-  rw [sum_sidePrice p C hc] at hj
-  have hmark := rotate_marked p (a j) (ha j)
-  obtain ⟨l,hl,hcost⟩ := hmark.tour r L hcover hL c cs cz ct
-    (∑ i, bridgeCharge (sidePrice p r L c i) (a j i)) (fun w hw => by
-      have hq : (fun z => ((rotate p (a j)).symm z).1) = fun z => (p z).1 := rfl
-      have hs' : Simple (fun z => ((rotate p (a j)).symm z).1) := hq.symm ▸ hs
-      simpa only [bridgeCharge, price, fee, hw, zero_add, add_zero] using
-        hmark.bridges hs' h5 w)
-  exact ⟨l,hl,by linarith only [hcost,hj]⟩
+/-- A five-edge cut bound suffices. A four-edge bound suffices with three-vertex connectivity. -/
+theorem uniform_pentagon_tours [Nontrivial W]
+    (h : (∀ f : I → Bool, PathSubtour.Nonconstant f →
+      5 ≤ boundary (fun e => ((p (e,false)).1,(p (e,true)).1)) f) ∨
+      (After (fun z => (p z).1) ∅ ∧ ∀ f : I → Bool, PathSubtour.Nonconstant f →
+        4 ≤ boundary (fun e => ((p (e,false)).1,(p (e,true)).1)) f))
+    (r : W) (L : E → List W) (hcover : ∀ v, ∃ e, v ∈ L e) (hL : ∀ e, 2 ≤ (L e).length) :
+    (∃ (K : Type) (_ : Fintype K) (_ : Nonempty K) (l : K → List W), (∀ b, IsTour r (l b)) ∧
+      ∀ c : W → W → ℝ, (∀ u v, c u v = c v u) → (∀ u, c u u = 0) →
+      (∀ u v z, c u z ≤ c u v + c v z) →
+      (∑ b, pathCost c r (l b) r) ≤ (Fintype.card K : ℝ) *
+        ((∑ e, (1 + 1/5) * line c (L e)) + 2/3 * portSum r L C c)) := by
+  have ha' : After (fun z => (p z).1) ∅ :=
+    h.elim (after_of_wide (by decide : Odd 5) p) And.left
+  have h4 (f : I → Bool) (hf : PathSubtour.Nonconstant f) :
+      4 ≤ boundary (fun e => ((p (e,false)).1,(p (e,true)).1)) f :=
+    h.elim (fun h5 => (by decide : 4 ≤ 5).trans (h5 f hf)) (fun hh => hh.2 f hf)
+  obtain ⟨J,_,_,M,hm,hf⟩ := CyclePorts.odd_matching_law (by decide : Odd 5) p hs.no_loop h4
+  refine pentagon_tours p C hc hs ha' M hm (fun _ => 1/5) ?_ (by intros; norm_num)
+    (by intros; norm_num) r L hcover hL
+  intro e
+  have h' : 5 * ((univ.filter fun j => e ∈ M j).card : ℝ) = Fintype.card J := by
+    exact_mod_cast hf e
+  linarith
 
-/-- One list of tours works for all metrics. The walks before shortcuts have exact edge counts. -/
-theorem regular_pentagon_expansion (r : W) (L : E → List W) (hall : ∀ e, (L e).Nodup)
+include ha
+
+/-- The first list gives the sharper cost bound. The second gives the exact counts at four thirds. -/
+theorem regular_pentagon_expansion
+    (u : E → ℝ)
+    (hu : (u = (fun _ => 1/5) ∧ ∀ f : I → Bool, PathSubtour.Nonconstant f →
+      4 ≤ boundary (fun e => ((p (e,false)).1,(p (e,true)).1)) f) ∨
+      (∃ A : Finset E, u = (fun e => if e ∈ A then 1/3 else 1/6) ∧
+        Perfect (fun z => (p z).1) A ∧
+        (∀ f : I → Bool, PathSubtour.Nonconstant f →
+          3 ≤ boundary (fun e => ((p (e,false)).1,(p (e,true)).1)) f) ∧
+        ∀ f : I → Bool, boundary (fun e => ((p (e,false)).1,(p (e,true)).1)) f = 3 →
+          ∀ e, f (p (e,false)).1 ≠ f (p (e,true)).1 → e ∈ A))
+    (r : W) (L : E → List W) (hall : ∀ e, (L e).Nodup)
     (hdisj : ∀ e f, e ≠ f → (L e).Disjoint (L f))
     (hcover : ∀ v, ∃ e, v ∈ L e) (hL : ∀ e, 2 ≤ (L e).length)
     (hcard : 3 ≤ Fintype.card W) :
+    (∃ (K : Type) (_ : Fintype K) (_ : Nonempty K) (l : K → List W), (∀ b, IsTour r (l b)) ∧
+      ∀ c : W → W → ℝ, (∀ u v, c u v = c v u) → (∀ u, c u u = 0) →
+      (∀ u v z, c u z ≤ c u v + c v z) →
+      (∑ b, pathCost c r (l b) r) ≤ (Fintype.card K : ℝ) *
+        ((∑ e, (1 + u e) * line c (L e)) + 2/3 * portSum r L C c)) ∧
     ∃ x : W → W → ℝ, SubtourFeasible x ∧
       (∀ c : W → W → ℝ, (∀ a b, c a b = c b a) →
         objective c x = (∑ e, line c (L e)) + portSum r L C c / 2) ∧
@@ -64,19 +80,42 @@ theorem regular_pentagon_expansion (r : W) (L : E → List W) (hall : ∀ e, (L 
         (∀ j g, PathSubtour.Nonconstant g → 2 ≤ railCut (F j) g ∧ Even (railCut (F j) g)) ∧
         ∀ u v, ((∑ j, F j u v : ℕ) : ℝ) = 4 * t * x u v := by
   letI : Nontrivial W := Fintype.one_lt_card_iff_nontrivial.mp (by omega)
-  have h4 := CyclePorts.four_sides_of_cut p C hc hs.no_loop h5
+  have hcap (e) : u e ≤ 1/3 := by
+    rcases hu with ⟨rfl,_⟩ | ⟨A,rfl,_⟩
+    · norm_num
+    · by_cases he : e ∈ A <;> norm_num [he]
+  have hlist :
+    (∃ (K : Type) (_ : Fintype K) (_ : Nonempty K) (l : K → List W), (∀ b, IsTour r (l b)) ∧
+      ∀ c : W → W → ℝ, (∀ u v, c u v = c v u) → (∀ u, c u u = 0) →
+      (∀ u v z, c u z ≤ c u v + c v z) →
+      (∑ b, pathCost c r (l b) r) ≤ (Fintype.card K : ℝ) *
+        ((∑ e, (1 + u e) * line c (L e)) + 2/3 * portSum r L C c)) := by
+    rcases hu with ⟨rfl,h4⟩ | ⟨A,rfl,hA,h3,hcut⟩
+    · exact uniform_pentagon_tours p C hc hs (.inr ⟨ha,h4⟩) r L hcover hL
+    · obtain ⟨J,_,_,M,hm,hf,hpair⟩ := pinned_law p hs A hA h3 hcut
+      exact pentagon_tours p C hc hs ha M hm _ hf hcap hpair r L hcover hL
+  refine ⟨hlist,?_⟩
+  obtain ⟨K,_,_,l,hl,hcost⟩ := hlist
+  have h4 := CyclePorts.four_sides_of_cut p C hc hs.no_loop ha
   apply CyclePorts.expansion_of_bound C (distinct_rails p C hc hs.no_loop) h4
     r L hall hdisj hcover hL hcard
   intro c cs cz ct
-  obtain ⟨l,hl,hcost⟩ := regular_pentagon_metric p C hc hs h5 r L hcover hL c cs cz ct
-  have hn (u v) : 0 ≤ c u v := by
-    have h := ct u v u
-    rw [cz,cs v u] at h
+  let B := (∑ e, (1 + u e) * line c (L e)) + 2/3 * portSum r L C c
+  have hmean : (∑ b, pathCost c r (l b) r) ≤ ∑ _b : K, B := by
+    rw [sum_const,card_univ,nsmul_eq_mul]
+    exact hcost c cs cz ct
+  obtain ⟨b,_,hb⟩ := exists_le_of_sum_le univ_nonempty hmean
+  have hn (v w) : 0 ≤ c v w := by
+    have h := ct v w v
+    rw [cz,cs w v] at h
     linarith
-  have hR : 0 ≤ ∑ e, line c (L e) := sum_nonneg fun e _ => line_nonneg c hn (L e)
-  exact ⟨l,hl,by linarith only [hcost,hR]⟩
+  have hR : (∑ e, (1 + u e) * line c (L e)) ≤ 4/3 * ∑ e, line c (L e) := by
+    rw [mul_sum]
+    exact sum_le_sum fun e _ => mul_le_mul_of_nonneg_right (by linarith [hcap e])
+      (line_nonneg c hn (L e))
+  exact ⟨l b,hl b,hb.trans (by unfold B; linarith only [hR])⟩
 
-#print axioms regular_pentagon_metric
+#print axioms uniform_pentagon_tours
 #print axioms regular_pentagon_expansion
 
 end CircuitSwitch

@@ -24,7 +24,8 @@ theorem matching_law {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [Decid
     ∃ (J : Type) (_ : Fintype J) (_ : Nonempty J) (F : J → Finset E),
       (∀ j v, ∃! i, w.edge v i ∈ F j) ∧
       ∀ e, 3 * (univ.filter fun j => e ∈ F j).card = Fintype.card J := by
-  exact CyclePorts.odd_matching_law (by decide : Odd 3) w.port w.distinct hc
+  exact CyclePorts.odd_matching_law (by decide : Odd 3) w.port w.distinct
+    (fun f hf => (Nat.sub_le 3 1).trans (hc f hf))
 
 #print axioms Wiring.regular
 #print axioms matching_law

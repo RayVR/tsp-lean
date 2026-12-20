@@ -17,8 +17,7 @@ variable {I E : Type} [Fintype I] [Nonempty I] [DecidableEq I] [Fintype E] [Deci
 
 theorem Marked.bridges (hm : Marked q M)
     (hs : Simple (fun z => (q.symm z).1))
-    (h5 : ∀ f : I → Bool, PathSubtour.Nonconstant f →
-      5 ≤ boundary (fun e => ((q.symm (e,false)).1,(q.symm (e,true)).1)) f)
+    (ha : After (fun z => (q.symm z).1) ∅)
     (w : I × Fin 5 → ℝ) :
     ∃ d F, Connected (tags q) (sides d ∪ F) ∧
       (∑ z ∈ sides d, w z) + 2 * (∑ z ∈ F, w z) ≤
@@ -49,7 +48,7 @@ theorem Marked.bridges (hm : Marked q M)
   let u := fun i => adjacent_port (fun k => w (i,k))
   obtain ⟨B,d,hd,hprice⟩ := active_bridge (active q) u
     (fun e : ↥M => (site e false,site e true)) m hcard hm.parity
-    (fun g hg he => hm.bridge_cut hs h5 g hg he u)
+    (fun g hg he => hm.bridge_cut hs ha g hg he u)
     (fun i => price (fun k => w (i,k)) 0) (fun i => fee (fun k => w (i,k)) 0)
   let T := univ.filter fun i => m i ∈ B
   have hconn (g : E → Bool) (hp : ∀ i, Pairs (d i) (g ∘ active q i))

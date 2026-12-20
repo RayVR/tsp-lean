@@ -627,5 +627,10 @@ roots = [
   "TripleLinks", "BridgePrice", "BridgeSwitch", "ActiveBridge",
   "FivePure", "FiveBridgeCut", "FiveBridgeMean", "FiveBridges",
   "ConnectedSides", "FiveRegular",
+  "OddCutPoint", "MatchingProjection", "AugmentedMatching", "WideSeparation",
+  "SignedLoads", "FiveSchedule", "ScheduledTours", "BinaryFees",
+  "OrderedFees",
+  "BridgeCriterion",
+  "PinnedMatching", "PentagonTours",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

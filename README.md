@@ -4,8 +4,10 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
 
 ## Main results
 
-- [Pentagons on simple five-regular, five-edge-connected graphs](SquarePoints.md#pentagons-with-five-rails-across-each-cut) satisfy four thirds for arbitrary cyclic orders and rail lengths.
-  The tour bound is `(6/5)R + (2/3)P` for rail cost `R` and side cost `P`.
+- [Pentagon expansions](SquarePoints.md#pentagons-with-three-or-more-rails-across-each-cut) satisfy four thirds on simple five-regular, three-vertex-connected graphs with edge connectivity four or five.
+  One list of tours gives mean cost at most `(6/5)R + (2/3)P` for rail cost `R` and side cost `P`.
+  With three-edge cuts, four thirds follows if one perfect matching contains all their edges.
+  In each result the same tours suffice for all symmetric metrics.
   The [selection theorem](GroupedRepair.lean) keeps two links from each triple.
 - [Four active ports](SquarePoints.md#four-active-ports-on-each-cycle) give four thirds for mixtures of squares, pentagons and hexagons with a condition on marked rails.
   The [family of hexagons](SixRing.lean) permits four-cycles in the graph of sites and unit paths of arbitrary length.
