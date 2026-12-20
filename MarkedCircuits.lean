@@ -258,7 +258,8 @@ theorem marked_tours [Nontrivial V] [Fintype K] [Algebra (ZMod 2) K]
         objective c (graphPoint 4 (edge R)) := by
   obtain ⟨c, hc, hm⟩ := marked_choice ht hp hopt
   have he : ∀ f h, Fits R tag p c f h → ∀ u v, f u = f v ∧ h u = h v :=
-    fun f h hf => hf.constants ht hp hr hl hn (hd c hc) (hm f h hf)
+    fun f h hf => hf.constants ht hp hr (fun _ h => hl.labels fun i _ => h i) hn
+      (hd c hc) (hl.labels (hm f h hf))
   obtain ⟨q, hq, hx, hy⟩ := colors_of_steps hk (label_step ht hp c) he
   apply hq.pencil.independent.tours hq.connected _ (Binary.triple_flow hx hy) o
   intro g

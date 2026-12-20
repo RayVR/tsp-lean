@@ -683,5 +683,6 @@ roots = [
   "EulerColumns", "EulerParts", "EulerTours",
   "FlowRank", "ChordRows", "ChordGrowth", "ChordFlows",
   "CircuitOffsets", "MarkedCircuits",
+  "OffsetPencil", "CircuitTests", "OffsetRank", "CircuitElimination",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

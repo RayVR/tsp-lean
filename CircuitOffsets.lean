@@ -174,7 +174,7 @@ theorem portSum_marks (tag : V × Bool → I) (s f : V → K) (i : I) :
   rw [this, zero_mul]
 
 omit [DecidableEq V] [Fintype I] [CharP K 2] in
-private theorem Linked.labels (hl : Linked tag s)
+theorem Linked.labels (hl : Linked tag s)
     (hf : ∀ i, (marks tag s i).card ≤ 3 → ∀ e ∈ marks tag s i, ∀ d ∈ marks tag s i, f e.1 = f d.1) :
     ∀ v, s v ≠ 0 → ∀ u, s u ≠ 0 → f v = f u := by
   classical
@@ -185,17 +185,19 @@ private theorem Linked.labels (hl : Linked tag s)
 
 omit [DecidableEq V] [Fintype I] [CharP K 2] in
 theorem Fits.constants (ht : ∀ e, tag (R e) = tag e) (hp : ∀ e, p (R e) - p e = s e.1)
-    (hr : ByCircuit R tag) (hl : Linked tag s)
+    (hr : ByCircuit R tag)
+    (hl : ∀ k : V → K, (∀ i, ∀ e ∈ marks tag s i, ∀ d ∈ marks tag s i, k e.1 = k d.1) →
+      ∀ v, s v ≠ 0 → ∀ u, s u ≠ 0 → k v = k u)
     (hn : ∀ i, (marks tag s i).Nonempty)
     (hd : ∀ v, s v = 0 → Label tag p a (v, false) ≠ Label tag p a (v, true))
     (ha : Fits R tag p a f h)
-    (hf : ∀ i, (marks tag s i).card ≤ 3 → ∀ e ∈ marks tag s i, ∀ d ∈ marks tag s i, f e.1 = f d.1) :
+    (hf : ∀ v, s v ≠ 0 → ∀ u, s u ≠ 0 → f v = f u) :
     ∀ v u, f v = f u ∧ h v = h u := by
   classical
   intro v u
   obtain ⟨r, hrm⟩ := hn (tag (v,false))
   have hrs := (mem_marks.mp hrm).2
-  have hconst (w : V) (hw : s w ≠ 0) : f w = f r.1 := hl.labels hf w hw r.1 hrs
+  have hconst (w : V) (hw : s w ≠ 0) : f w = f r.1 := hf w hw r.1 hrs
   let y (e : V × Bool) := Label tag p a e * (f e.1 - f r.1) - h e.1
   have hy (e : V × Bool) : y (R e) = y e := by
     have hz : s e.1 * (f e.1 - f r.1) = 0 := by
@@ -209,14 +211,14 @@ theorem Fits.constants (ht : ∀ e, tag (R e) = tag e) (hp : ∀ e, p (R e) - p 
     simpa using hc
   have hmarks (i : I) (e : V × Bool) (he : e ∈ marks tag s i) :
       y e = - h e.1 := by simp [y, hconst e.1 (mem_marks.mp he).2]
-  have hh : ∀ i, (marks tag s i).card ≤ 3 → ∀ e ∈ marks tag s i, ∀ d ∈ marks tag s i, h e.1 = h d.1 := by
-    intro i _ e he d hd
+  have hh : ∀ i, ∀ e ∈ marks tag s i, ∀ d ∈ marks tag s i, h e.1 = h d.1 := by
+    intro i e he d hd
     have hec := heq e d ((mem_marks.mp he).1.trans (mem_marks.mp hd).1.symm)
     simpa only [hmarks i e he, hmarks i d hd, neg_inj] using hec
   have hall (e : V × Bool) : y e = - h r.1 := by
     obtain ⟨d, hm⟩ := hn (tag e)
     rw [heq e d (mem_marks.mp hm).1.symm, hmarks _ _ hm,
-      hl.labels hh d.1 (mem_marks.mp hm).2 r.1 hrs]
+      hl h hh d.1 (mem_marks.mp hm).2 r.1 hrs]
   have hc (w : V) : f w = f r.1 ∧ h w = h r.1 := by
     have h0 := hall (w, false)
     have h1 := hall (w, true)

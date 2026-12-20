@@ -521,6 +521,103 @@ A nonzero solution contradicts the hypothesis.
 This example has nontrivial cuts of size four.
 The obstruction applies to the field equations. The general rank bound remains open.
 
+## Successive choices of circuit offsets
+
+[Successive restriction of linear forms](CircuitElimination.lean) gives the same tour bound `4/3 − 1/(3n)`.
+One scalar can change the values on two or more circuits.
+A circuit with four or more marks can give equal labels.
+Each choice can change the set of permitted values for the next choice.
+
+### How to check a sequence
+
+Use the circuit partition, changes `s`, and initial values `p` from the preceding section.
+Each circuit must have one or more marks.
+Start with all legal offsets `a`. At an unmarked vertex, the two incoming values after the offsets must differ.
+
+Use the [space](CircuitTests.lean) of pairs `x = (f,u)`.
+Here `f` gives labels to vertices and `u` gives labels to visits.
+If `R` gives the next visit and `e` is a visit at vertex `v`, require
+
+```
+u(R e) − u(e) = s(v) f(v).
+```
+
+Use `P` for this space. Select a vector `z` with one field value for each circuit.
+At each vertex let `i,j` be the circuits of its two visits. For `x = (f,u)` and `y = (g,w)`, use
+
+```
+d(v) = s(v) (z(i) + z(j)),
+B(x,y) = ∑ᵥ d(v) f(v) g(v).
+```
+
+1. Calculate the radical `Q` of `B` on `P`. It is the set of vectors `x` in `P` with `B(x,y) = 0` for all `y` in `P`.
+2. Set `r = dim P − dim Q`. Keep an offset `a` if more than `r` scalars `t` give legal offsets `a + tz`.
+   For an alternating form `B` on `P`, more than `r/2` scalars suffice.
+3. Use `Q` as the new space and the offsets that remain as the new legal set. Repeat with a different direction.
+
+Stop when each vector in the space has constant `f` on the marked vertices.
+The legal set must stay nonempty. The proof selects actual offsets from the last restriction to the first.
+The condition has no tour or cost variable.
+
+### How many choices suffice
+
+Let `m` count the vertices with `d(v) ≠ 0`. For example, a shift of one group of circuits counts only marks across its boundary.
+The [rank estimate](OffsetRank.lean) is `r ≤ max(0, m − 2)`.
+The sum of `d(v)` is zero. Each `f` satisfies `∑ᵥ d(v) f(v) = 0` by the equation for `u`.
+Thus one can subtract a common label and recover one more label by the equation.
+
+If all nonzero values of `d` agree, the square of the equation gives `B(x,x) = 0`.
+
+| Number of legal scalars | Maximum sufficient count of affected marks for arbitrary changes | With equal nonzero changes |
+| --- | ---: | ---: |
+| 1 | 2 | 2 |
+| 2 | 3 | 4 |
+| 3 | 4 | 6 |
+| 4 | 5 | 8 |
+
+These are sufficient counts. The rank test can accept larger sets.
+
+### Proof of the choice rule
+
+Write `L(e)` for the incoming value at visit `e` after the offsets.
+Use the form
+
+```
+A(x,y) = ∑ₑ (L(e) f(v) − u(e)) s(v) g(v).
+```
+
+The form is symmetric on the initial space. Sum the changes of `u w` around each circuit.
+The remaining product of the two changes occurs two times at each vertex and vanishes in characteristic two.
+A change by `tz` replaces `A` by `A + tB`.
+
+If `f` is constant on the marks, then `A(x,y) = 0` for all `y`.
+In the formula for `A`, replace `f` by its common value.
+The first factor is then constant on each circuit. The second factor sums to zero there.
+
+Use induction. On `Q`, each vector in the kernel of the restricted form has constant labels on the marks.
+
+For each scalar that fails on `P`, select a vector `xₜ` in the kernel of `A + tB` that violates the conclusion.
+The functionals `B(xₜ,·)` on `P` are nonzero and [linearly independent](OffsetPencil.lean).
+
+To see this, restrict `x` to the space with `A(x,Q) = 0`.
+On this space the map `B(x,·) ↦ −A(x,·)` gives a unique output for each input.
+In fact, zero input gives `x ∈ Q`, then constant labels on the marks, then zero output.
+Extend the map linearly. The functionals for distinct bad scalars are eigenvectors for distinct eigenvalues.
+There are at most `r` of them.
+
+Symmetry gives `B(xₜ,xᵤ) = 0` for distinct scalars.
+For alternating `B`, this holds also at equal scalars.
+The vectors are independent modulo the radical and orthogonal to their span. Thus the span has dimension at most `r/2` modulo the radical.
+
+A solution of the edge equations gives `u(e) = L(e) f(v) − h(v)`.
+This gives a vector in the kernel of `A` because each vertex occurs two times.
+The label `f` is constant on the marks.
+A label constant on each circuit's marks also survives each restriction. Thus the circuits agree at the marks.
+The two incoming values at each unmarked vertex then give constant labels everywhere.
+
+The sequence must give constant labels at the marks.
+The existence of such a sequence for all simple four-regular graphs with nontrivial cut size six or more remains open.
+
 ## Independent choices of an endpoint
 
 Start with a set of free edges `X` on a nonempty finite vertex set.
