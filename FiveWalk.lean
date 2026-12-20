@@ -60,14 +60,17 @@ theorem pairs_of_sides {d : I → Bool} {g : E → Bool}
   · exact ⟨h 1 (by simp [hb,passage]),h 3 (by simp [hb,passage])⟩
 
 /-- A doubled rail has one designated end.
-The walk must use a side next to port zero at this end. -/
+The walk must use a side at port zero at this end. -/
 theorem Marked.connected [DecidableEq I] (hm : Marked q M) {d : I → Bool}
-    (hd : Single (active q) d) (b : Bool) (F : Finset (I × Fin 5))
+    (b : Bool) (F : Finset (I × Fin 5))
+    (hd : ∀ g : E → Bool, (∀ i, Pairs (d i) (g ∘ active q i)) →
+      (∀ z ∈ sides d ∪ F, g (tags q z).1 = g (tags q z).2) →
+      ∀ i j k l, g (active q i k) = g (active q j l))
     (hf : ∀ i, (q (i,0)).2 = b → d i = true → (i,0) ∈ F ∨ (i,4) ∈ F) :
     Connected (tags q) (sides d ∪ F) := by
   intro g hg u v
   have hs := fun z hz => hg z (mem_union_left F (show z ∈ sides d from hz))
-  have hc := hd g (pairs_of_sides hs)
+  have hc := hd g (pairs_of_sides hs) hg
   have hr (e : E) : ∃ i k, g e = g (active q i k) := by
     by_cases he : e ∈ M
     · obtain ⟨i,hi⟩ := hm.site e b he
@@ -95,9 +98,8 @@ end CircuitSwitch
 /-!
 ## The cost to connect doubled rails
 
-Select the same end index for all rails.
-If the passage misses that end, add two copies of the cheaper adjacent side.
-Each fee occurs in only one of the two sums.
+Use a common end index for the doubled rails. A bridge connects at each end.
+If a passage omits a required end, add two copies of the cheaper adjacent side.
 -/
 
 namespace CircuitSwitch
@@ -117,31 +119,71 @@ private theorem side_cost (d : I → Bool) (w : I × Fin 5 → ℝ) :
 
 variable {q : (I × Fin 5) ≃ (E × Bool)} {M : Finset E} [DecidableEq I]
 
-theorem Marked.attach (hm : Marked q M) {d : I → Bool} (hd : Single (active q) d)
-    (w : I × Fin 5 → ℝ) :
+/-- The active port on the cheaper side of port zero. -/
+noncomputable def adjacent_port (s : Fin 5 → ℝ) : Fin 4 :=
+  if s 4 ≤ s 0 then 3 else 0
+
+/-- Sites in T connect to the doubled rail for each choice of the common end. -/
+theorem Marked.attach (hm : Marked q M) {d : I → Bool}
+    (w : I × Fin 5 → ℝ) (T : Finset I)
+    (hd : ∀ g : E → Bool, (∀ i, Pairs (d i) (g ∘ active q i)) →
+      (∀ i ∈ T, g (q (i,0)).1 = g (active q i (adjacent_port (fun k => w (i,k))))) →
+      ∀ i j k l, g (active q i k) = g (active q j l)) :
     ∃ F, Connected (tags q) (sides d ∪ F) ∧
       (∑ z ∈ sides d, w z) + 2 * (∑ z ∈ F, w z) ≤
-        ∑ i, price (fun k => w (i,k)) 0 (d i) := by
+        (∑ i, price (fun k => w (i,k)) 0 (d i)) +
+          ∑ i ∈ T, if d i then fee (fun k => w (i,k)) 0 else 0 := by
   let a := fun i => (q (i,0)).2
   let c := fun i => fee (fun k => w (i,k)) 0
-  obtain ⟨b,hb⟩ := Gaps.choose_end a (fun i => if d i then c i else 0)
+  let cost i := if d i then c i else 0
+  obtain ⟨b,hb⟩ := Gaps.choose_end a (fun i => if i ∈ T then 0 else cost i)
   let t := fun i => if w (i,4) ≤ w (i,0) then (4 : Fin 5) else 0
   let f := fun i => (i,t i)
-  let U := univ.filter fun i => a i = b ∧ d i = true
-  refine ⟨U.image f,hm.connected hd b _ ?_,?_⟩
+  let U := univ.filter fun i => (a i = b ∨ i ∈ T) ∧ d i = true
+  refine ⟨U.image f,hm.connected b _ ?_ ?_,?_⟩
+  · intro g hp hg
+    apply hd g hp
+    intro i hi
+    have hx : f i ∈ sides d ∪ U.image f := by
+      cases e : d i with
+      | true => exact mem_union_right _ (mem_image_of_mem f (mem_filter.mpr
+          ⟨mem_univ i, Or.inr hi, e⟩))
+      | false =>
+        refine mem_union_left _ ?_
+        unfold f t
+        split <;> simp [sides, passage, e]
+    have h := hg (f i) hx
+    by_cases hh : w (i,4) ≤ w (i,0)
+    · simp only [f,t,hh,↓reduceIte,tags,show (4 + 1 : Fin 5) = 0 by decide] at h
+      rw [adjacent_port, if_pos hh]
+      exact h.symm
+    · simp only [f,t,hh,↓reduceIte,tags] at h
+      rw [adjacent_port, if_neg hh]
+      exact h
   · intro i hi he
-    have hi' : f i ∈ U.image f := mem_image_of_mem f (mem_filter.mpr ⟨mem_univ _,hi,he⟩)
+    have hi' : f i ∈ U.image f := mem_image_of_mem f
+      (mem_filter.mpr ⟨mem_univ _,Or.inl hi,he⟩)
     unfold f t at hi'
     split at hi'
     · exact .inr hi'
     · exact .inl hi'
   have hw (i) : w (f i) = c i := by
     simp [f,t,c,fee,min_def,apply_ite (fun k => w (i,k))]
-  have heq : (∑ z ∈ U.image f, w z) = ∑ i, if a i = b then (if d i then c i else 0) else 0 := by
+  have heq : (∑ z ∈ U.image f, w z) = (∑ i ∈ T, cost i) +
+      ∑ i, if a i = b then (if i ∈ T then 0 else cost i) else 0 := by
     rw [sum_image (show Set.InjOn f U from fun _ _ _ _ h => congrArg Prod.fst h)]
-    simp only [U,sum_filter,hw,ite_and]
-  rw [heq,← side_cost]
-  exact add_le_add le_rfl hb
+    simp only [U, sum_filter, hw]
+    rw [show (∑ i ∈ T, cost i) = ∑ i, if i ∈ T then cost i else 0 by
+      rw [sum_ite_mem, univ_inter], ← sum_add_distrib]
+    refine sum_congr rfl fun i _ => ?_
+    by_cases hi : i ∈ T <;> by_cases ha : a i = b <;> simp [hi,ha,cost]
+  have hsplit : (∑ i, if i ∈ T then 0 else cost i) + ∑ i ∈ T, cost i = ∑ i, cost i := by
+    rw [show (∑ i ∈ T, cost i) = ∑ i, if i ∈ T then cost i else 0 by
+      rw [sum_ite_mem, univ_inter], ← sum_add_distrib]
+    exact sum_congr rfl fun i _ => by split <;> simp
+  rw [heq, ← side_cost]
+  change _ ≤ (∑ z ∈ sides d, w z) + (∑ i, cost i) + ∑ i ∈ T, cost i
+  linarith only [hb, hsplit]
 
 theorem Marked.switches [Nonempty I] [Fintype E] (hm : Marked q M)
     (hs : Protected (active q)) (w : I × Fin 5 → ℝ) :
@@ -149,7 +191,8 @@ theorem Marked.switches [Nonempty I] [Fintype E] (hm : Marked q M)
       (∑ z ∈ sides d, w z) + 2 * (∑ z ∈ F, w z) ≤
         ∑ i, charge (price (fun k => w (i,k)) 0 false) (price (fun k => w (i,k)) 0 true) := by
   obtain ⟨d,hd,hc⟩ := hs.connect hm.parity (fun i => price (fun k => w (i,k)) 0)
-  obtain ⟨F,hF,hp⟩ := hm.attach hd w
+  obtain ⟨F,hF,hp⟩ := hm.attach (d := d) w ∅ (fun g hg _ => hd g hg)
+  rw [sum_empty,add_zero] at hp
   exact ⟨d,F,hF,hp.trans hc⟩
 
 #print axioms Marked.attach

@@ -113,6 +113,137 @@ This gives four thirds.
 To check feasibility, apply the tour bound to [cut metrics](RailNecessaryCut.lean).
 Each nonconstant cut of the rails has three or more side crossings. The count is even. Thus the cut has four or more side crossings.
 
+## Pentagons with five rails across each cut
+
+**Theorem.** Let the graph of sites be simple, five-regular and five-edge-connected.
+At each site, use a pentagon with the five incident rails in arbitrary cyclic order.
+Replace each rail by a path of one or more unit edges.
+The paths have no common vertices and cover all cities.
+Give each pentagon side weight one half.
+
+Let `R` be the total cost of the rails and `P` the total cost of the pentagon sides.
+The [metric bound](FiveRegular.lean) gives a tour of cost at most
+
+```text
+(6/5)R + (2/3)P = (4/3)(R + P/2) − (2/15)R.
+```
+
+This needs no condition on the graph after deletion of a perfect matching.
+It includes nontrivial cuts of size five and arbitrary orders of the ports.
+The theorem excludes parallel rails and cuts of size less than five in the graph of sites.
+
+The [second theorem](FiveRegular.lean) gives a feasible subtour point `x` with objective `R + P/2`.
+It gives one list of tours at the four-thirds bound for all symmetric metrics.
+For some positive integer `t`, the `3t` walks before shortcuts have total edge counts `4t·x`.
+The stronger metric estimate can use a different tour for each cost.
+
+### Two links from each triple
+
+Use a graph with free edges. Divide the paid edges into triples.
+Each nontrivial cut with no free edge must have three or more other edges.
+For **arbitrary signed prices**, the [selection theorem](GroupedRepair.lean) gives a set with these properties.
+
+- The set contains two paid edges from each triple.
+- The set and the free edges connect the graph.
+- The cost is at most two thirds of the total price of the edges in the triples.
+
+For an edge set `A`, make the edges in its complement free.
+Let `r(A)` be the minimum number of paid edges necessary for connectivity.
+The [rank function](RepairRank.lean) is integer-valued and supermodular.
+The [cut bound](ThreeLinkRank.lean) gives `r(A) ≤ x(A)` for the point with value `2/3` on paid edges and zero on free edges.
+
+The [rounding theorem](RankRounding.lean) applies to each integer supermodular lower bound with fixed integer sums on a partition.
+Minimize the linear cost on this section of the unit box.
+An [extreme minimizer](RankSection.lean) exists.
+Unions and intersections of tight sets stay tight.
+They give [classes with integer sums](TightClasses.lean).
+
+Suppose some coordinates are fractional. Each group or class with one such coordinate has a second one.
+On the fractional coordinates, the [two partitions](PartitionDirection.lean) give a nonzero direction with all group and class sums zero.
+
+The number of nonempty rows is at most the number of fractional coordinates.
+One row is redundant because each partition has the same total.
+Small steps of [each sign](RankDirection.lean) preserve feasibility, contrary to extremality.
+The integral minimizer gives the required links.
+
+### From matched rails to triples
+
+The [matching law](CycleMatching.lean) gives a list of perfect matchings with frequency `1/5` on each rail.
+Fix one matching. Use two copies of each matched rail.
+The other rails are active. Each has one copy.
+At each site, number the doubled port zero and the active ports one to four in cyclic order.
+
+Let `sⱼ` be the price of the side from port `j` to port `j + 1` modulo five.
+
+Use the cheaper side at port zero to attach the doubled rail. Its price is `f = min(s₄,s₀)`.
+The two local choices have these prices.
+
+| Active pairs | Single sides | Price |
+| --- | --- | --- |
+| `(1,4), (2,3)` | `4,0,2` | `h = s₄ + s₀ + s₂` |
+| `(1,2), (3,4)` | `1,3` | `t = s₁ + s₃ + f` |
+
+For the first choice, the doubled rail has an attachment.
+For the second, two copies of the cheaper side cost `2f` at a required end.
+For an ordinary doubled rail, choose one end by a common fair bit.
+A selected bridge has an attachment at each end.
+Thus the [mean attachment cost](FiveWalk.lean) in the second choice is `f` without the bridge and `2f` with it.
+
+**The auxiliary graph.** Its vertices are the active rails.
+Start with the cheaper of `h` and `t + f` at each site. Its two pairs are free links.
+A switch connects ports one and three.
+A bridge connects the active ports next to the cheaper sides at the two ends of a doubled rail.
+
+Use one triple for each bridge and its two switches.
+
+Use a cut that avoids the free links.
+Let `a` count sites with two active ports on each side. Let `b` count bridges across the cut.
+Each mixed site contributes one switch.
+
+If `a ≤ 2`, each color has a [pure site](FivePure.lean).
+Indeed, a site with one port of that color has two or more.
+Simplicity gives two distinct neighbors of that color.
+
+Give each site the color of its active port next to the cheaper side.
+Each mixed site has two mismatches.
+The [site cut](FiveBridgeCut.lean) has at most `2a + b` rails and five or more by hypothesis.
+Thus `a + b ≥ 3`. The same bound holds for `a ≥ 3`.
+
+### The three possible omissions
+
+[Keep two links](TripleLinks.lean) in each triple.
+The [switch lemma](BridgeSwitch.lean) can change the local pairs at a subset of the selected switches to give connectivity with the selected bridges.
+The [price bounds](BridgePrice.lean) at one site depend on the omitted link.
+
+| Omitted link | Upper bound | Reason |
+| --- | --- | --- |
+| Switch at this site | `min(h,t+f)` | The initial choice stays fixed. |
+| Bridge | `max(h,t)` | One attachment suffices. |
+| Switch at the other site | `max(h,t+f)` | The bridge uses the two ends. |
+
+The bounds sum to `h + t + f + max(h,t)`.
+Their mean is `charge(h,t) + f/3`, where `charge(h,t) = min(h,t) + (2/3)|h − t|`.
+The selection omits one link in each triple.
+Thus these three costs are affine in the indicators of the selected links.
+The selection theorem gives a total cost no higher than the sum of the means.
+
+For a marked port `j`, put `fⱼ = min(sⱼ₋₁,sⱼ)`.
+Write `S` for the sum of the five side prices.
+The [local inequality](SwitchPrice.lean) is
+
+```text
+3 charge(hⱼ,tⱼ) + fⱼ ≤ 2S + 2fⱼ − fⱼ₊₂ − fⱼ₊₄.
+```
+
+To see this, use `3 charge(h,t) = 2(h + t) − min(h,t)` and `hⱼ + tⱼ = S + fⱼ`.
+The sum `fⱼ + fⱼ₊₂ + fⱼ₊₄` is a lower bound for `hⱼ` and `tⱼ`.
+For `hⱼ`, use `sⱼ₊₄ + sⱼ ≥ fⱼ + fⱼ₊₄` and `sⱼ₊₂ ≥ fⱼ₊₂`.
+For `tⱼ`, use `sⱼ₊₁ ≥ fⱼ₊₂` and `sⱼ₊₃ ≥ fⱼ₊₄`.
+
+The fee terms cancel in the sum on `j`.
+The [choice of one matching](FiveBridgeMean.lean) costs at most `R/5 + 2P/3` in addition to the initial rails.
+The [connected walk](FiveBridges.lean) has even degrees. Metric shortcuts give the stated tour.
+
 ## A circuit through many pentagons
 
 **Theorem.** Use a simple graph of degree five. Use a pentagon at each vertex.

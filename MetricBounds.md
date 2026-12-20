@@ -898,6 +898,19 @@ The distribution can depend on the laminar family.
 If the resulting table has support in `x` and weight at most `8/3` on each cut in that family, a tour costs at most `(4/3)c·x`.
 This implication does not give the distributions for arbitrary families.
 
+### Integer group sums for connected repairs
+
+The [rounding theorem](RankRounding.lean) uses an integer supermodular lower bound `r` on sets of edges.
+Suppose `0 ≤ x ≤ 1` and `x(A) ≥ r(A)` for each edge set `A`.
+Fix a partition into groups with integer sums of `x`. Give the edges arbitrary signed prices.
+
+There is a zero-one vector with the same group sums and all the lower bounds.
+Its cost is no higher than the cost of `x`.
+For [connected repairs](GroupedRepair.lean), each cut with no free edge must have three or more paid edges.
+Group the paid edges in arbitrary triples.
+A connected choice with two edges from each triple costs at most two thirds of the total paid edge price.
+This gives the [joint choice of switches and bridges](SquarePoints.md#the-three-possible-omissions) on pentagon expansions.
+
 ### Forests for cycles that omit cities
 
 Let `x` be a feasible real subtour point on `n ≥ 2` cities.

@@ -140,5 +140,41 @@ theorem price_pair (s : Fin 5 → ℝ) (hs : ∀ i, 0 ≤ s i) {j k : Fin 5} (hn
 
 #print axioms price_pair
 
+/-- A bridge has capacity one third. The two other fees pay for this capacity on average. -/
+private theorem credit_fee (s : Fin 5 → ℝ) (j : Fin 5) :
+    fee s (j + 2) + fee s (j + 4) ≤ credit s j + fee s j := by
+  have he : fee s (j + 2) = min (s (j + 1)) (s (j + 2)) := by
+    unfold fee
+    rw [add_assoc, show (2 + 4 : Fin 5) = 1 by decide]
+  have hd : fee s (j + 4) = min (s (j + 3)) (s (j + 4)) := by
+    unfold fee
+    rw [add_assoc, show (4 + 4 : Fin 5) = 3 by decide]
+  rw [he, hd, credit, ← sub_le_iff_le_add]
+  refine le_min ?_ ?_
+  · have h : s (j + 4) ≤ |s (j + 4) - s j| + fee s j := by
+      rw [fee, add_min]
+      exact le_min (le_add_of_nonneg_left (abs_nonneg _)) (by linarith [le_abs_self (s (j+4) - s j)])
+    linarith [min_le_right (s (j+1)) (s (j+2)), min_le_right (s (j+3)) (s (j+4))]
+  · exact sub_le_sub (add_le_add (min_le_left _ _) (min_le_left _ _)) le_rfl
+
+/-- The price includes one third of the cost of a bridge at the marked port. -/
+def bridgeCharge (s : Fin 5 → ℝ) (j : Fin 5) : ℝ :=
+  charge (price s j false) (price s j true) + 1 / 3 * fee s j
+
+theorem bridgeCharge_sum (s : Fin 5 → ℝ) :
+    3 * (∑ j, bridgeCharge s j) ≤ 10 * ∑ j, s j := by
+  have h := sum_le_sum (s := univ) fun j _ => credit_fee s j
+  have shift (a : Fin 5) : (∑ j, fee s (j + a)) = ∑ j, fee s j :=
+    Equiv.sum_comp (Equiv.addRight a) (fee s)
+  rw [sum_add_distrib, sum_add_distrib, shift, shift] at h
+  have hp := sum_congr (s₁ := univ) rfl fun j _ => three_charge_price s j
+  rw [← mul_sum, sum_sub_distrib, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul] at hp
+  norm_num at hp
+  unfold bridgeCharge
+  rw [sum_add_distrib, ← mul_sum]
+  linarith
+
+#print axioms bridgeCharge_sum
+
 end
 end CircuitSwitch

@@ -622,5 +622,10 @@ roots = [
   "TurnState", "TurnTour", "SlotMatching", "SlotDistance",
   "SlotFee", "CircleFee", "PaletteMean", "PaletteBound",
   "PairTurn", "PaletteSelection", "PaletteEndpoint", "PaletteInterval",
+  "PartitionDirection", "TightClasses", "RankSection", "RankDirection",
+  "RankClasses", "RankRounding", "ThreeLinkRank", "GroupedRepair",
+  "TripleLinks", "BridgePrice", "BridgeSwitch", "ActiveBridge",
+  "FivePure", "FiveBridgeCut", "FiveBridgeMean", "FiveBridges",
+  "ConnectedSides", "FiveRegular",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
