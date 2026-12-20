@@ -4,7 +4,7 @@ import LinkConnected
 import ParityTour
 
 /-!
-# One chord at each circle
+# One chord at each active circle
 
 The chord connects two selected ports after the removal of one heavy edge.
 The end sums modulo two give parity, and the switches give connectivity.
@@ -15,7 +15,7 @@ namespace FundamentalMatch
 open Finset TSPRealTours
 
 variable {I W F : Type} [Fintype I] [DecidableEq I] [Fintype W] [DecidableEq W]
-    [Fintype F] [DecidableEq F] {v : (I × Bool × Bool) ≃ W}
+    {v : (I × Bool × Bool) ≃ W}
     {M H : W → W} {pi : W → F} (hs : Function.Surjective pi)
     (hM : IsMatching M) (hMi : Internal pi M) (hHi : Internal pi H)
     (hc : FiberConnected pi M H)
@@ -23,14 +23,15 @@ variable {I W F : Type} [Fintype I] [DecidableEq I] [Fintype W] [DecidableEq W]
 
 include hs hM hMi hHi hc hv
 
-theorem turn_tour (S T : Finset I) (hst : Disjoint S T)
+theorem turn_tour {Z : Type} [Fintype Z] (S T : Finset I) (hst : Disjoint S T)
     (hforest : ∀ R ⊆ S, R.Nonempty → ∃ g : F → Bool,
       (∀ i ∈ T, g (squareEnds v pi i).1 = g (squareEnds v pi i).2) ∧
       Odd (R.filter fun i => g (squareEnds v pi i).1 ≠ g (squareEnds v pi i).2).card)
     (hconn : RailBridge.Connected (squareEnds v pi) (S ∪ T))
-    (A B : F → I × Bool)
-    (hA : ∀ z, (A z).1 ∈ T ∧ pi (v ((A z).1,(A z).2,false)) = z)
-    (hB : ∀ z, (B z).1 ∈ T ∧ pi (v ((B z).1,(B z).2,false)) = z)
+    (ρ : Z → F)
+    (hρ : Function.Injective ρ) (A B : Z → I × Bool)
+    (hA : ∀ z, (A z).1 ∈ T ∧ pi (v ((A z).1,(A z).2,false)) = ρ z)
+    (hB : ∀ z, (B z).1 ∈ T ∧ pi (v ((B z).1,(B z).2,false)) = ρ z)
     (hr : ∀ f : I × Bool → ZMod 2, (∑ i : ↥T, (f (i.val,false) + f (i.val,true))) =
       ∑ z, (f (A z) + f (B z)))
     (q : I → Bool) (r : W) (c : W → W → ℝ)
@@ -48,7 +49,7 @@ theorem turn_tour (S T : Finset I) (hst : Disjoint S T)
   obtain ⟨E, _, m, hmi, hinv, hm⟩ := fiber_match_edges hM hMi
   have hpi : ∀ i t, pi (v (i,t,false)) = pi (v (i,t,true)) :=
     fun i t => by simpa [hv] using (hHi (v (i,t,false))).symm
-  obtain ⟨D, u, hdt, hone, hu, hzero, hfee⟩ := turn_state v pi T A B hpi hA hB hr q c cs ct
+  obtain ⟨D, u, hdt, hone, hu, hzero, hfee⟩ := turn_state v pi T ρ hρ A B hpi hA hB hr q c cs ct
   have hds : ∀ x ∈ D, x.1 ∉ S :=
     fun x hx hs' => disjoint_left.mp hst hs' (hdt x hx)
   let b : ↥T → W × W := fun i => (v (i.val,false,q i.val), v (i.val,true,q i.val))

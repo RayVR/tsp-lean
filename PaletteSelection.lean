@@ -1,5 +1,5 @@
 import PaletteMean
-import SaturatedForest
+import ConnectorPrice
 
 /-!
 # Selection of one color pair
@@ -33,10 +33,6 @@ theorem palette_select (hk : 4 ≤ Fintype.card K)
   have hk' : (4 : ℝ) ≤ Fintype.card K := by exact_mod_cast hk
   have hk0 : (Fintype.card K : ℝ) ≠ 0 := by linarith
   have hk1 : (Fintype.card K : ℝ) - 1 ≠ 0 := by linarith
-  obtain ⟨F, hFconn, hFcost⟩ :=
-    joint_fee (fun _ : K × K => hg) (paletteWeight_nonneg hk) hpart w hw
-  have hFsum : (∑ p : K × K, paletteWeight p * ∑ e ∈ F p, w e) ≤ (1 / 12 : ℝ) * ∑ e, w e := by
-    simpa only [← mul_sum] using hFcost
   have hPsum : (∑ p : K × K, paletteWeight p * ((∑ e ∈ palette χ p, w e) / 2)) =
       (1 / 4 : ℝ) * ∑ e, w e := by
     have h1 : (∑ p : K × K, paletteWeight p * ∑ e ∈ palette χ p, w e) =
@@ -80,62 +76,21 @@ theorem palette_select (hk : 4 ≤ Fintype.card K)
       _ = (Fintype.card K : ℝ) / 4 * u := by
         field_simp [hk1]
         ring
-  let score : K × K → ℝ := fun p =>
-    (∑ e ∈ F p, w e) + (∑ e ∈ palette χ p, w e) / 2 + Q p.1 p.2
-  let bound : ℝ := 4 / (3 * (Fintype.card K : ℝ)) * (∑ e, w e) + u
-  have htot : (∑ p : K × K, paletteWeight p * score p) ≤
-      ∑ p : K × K, paletteWeight p * bound := by
-    calc
-      (∑ p : K × K, paletteWeight p * score p)
-        = (∑ p : K × K, paletteWeight p * ∑ e ∈ F p, w e) +
-          (∑ p : K × K, paletteWeight p * ((∑ e ∈ palette χ p, w e) / 2)) +
-          (∑ p : K × K, paletteWeight p * Q p.1 p.2) := by
-          simp only [score, mul_add, sum_add_distrib]
-      _ ≤ (1 / 12 : ℝ) * (∑ e, w e) + (1 / 4 : ℝ) * (∑ e, w e) +
-          (Fintype.card K : ℝ) / 4 * u := by
-          linarith [hFsum, hPsum, hQsum]
-      _ = ((Fintype.card K : ℝ) / 4) * bound := by
-          simp only [bound]
-          field_simp [hk0]
-          ring
-      _ = (∑ p : K × K, paletteWeight p) * bound := by
-          rw [palette_sum hk]
-      _ = ∑ p : K × K, paletteWeight p * bound := sum_mul _ _ _
-  have hex : ∃ p : K × K, p.1 ≠ p.2 ∧ score p ≤ bound := by
-    by_contra! hall
-    have h1lt : 1 < Fintype.card K := by omega
-    obtain ⟨a₀, b₀, hab₀⟩ := Fintype.exists_pair_of_one_lt_card h1lt
-    have hlt : (∑ p : K × K, paletteWeight p * bound) <
-        ∑ p : K × K, paletteWeight p * score p := by
-      refine sum_lt_sum (fun p _ => ?_) ⟨(a₀, b₀), mem_univ _, ?_⟩
-      · by_cases h : p.1 = p.2
-        · simp [paletteWeight, h]
-        · exact (mul_lt_mul_of_pos_left (hall p h) (paletteWeight_pos hk p h)).le
-      · exact mul_lt_mul_of_pos_left (hall (a₀, b₀) hab₀) (paletteWeight_pos hk (a₀, b₀) hab₀)
-    exact not_lt_of_ge htot hlt
-  obtain ⟨⟨a, b⟩, hab, hscore⟩ := hex
-  obtain ⟨S, hSsub, hSconn, hSmin⟩ := exists_minimal_connecting (hFconn (a, b))
-  have hdisj : Disjoint S (palette χ (a, b)) := by
-    refine disjoint_left.mpr fun e heS heP => hSmin e heS ?_
-    have heq : S.erase e ∪ palette χ (a, b) = S ∪ palette χ (a, b) := by
-      ext x
-      simp only [mem_union, mem_erase]
-      constructor
-      · rintro (⟨_, hxS⟩ | hxP)
-        · exact Or.inl hxS
-        · exact Or.inr hxP
-      · rintro (hxS | hxP)
-        · by_cases hxe : x = e
-          · exact Or.inr (hxe ▸ heP)
-          · exact Or.inl ⟨hxe, hxS⟩
-        · exact Or.inr hxP
-    rwa [heq]
-  have hSw : (∑ e ∈ S, w e) ≤ ∑ e ∈ F (a, b), w e :=
-    sum_le_sum_of_subset_of_nonneg hSsub fun e _ _ => hw e
-  dsimp only [score, bound] at hscore
-  exact ⟨a, b, S, hab, hdisj,
-    fun R hR hne => minimal_odd_cut hSconn hSmin hR hne,
-    hSconn, by linarith [hSw, hscore]⟩
+  let B := 4 / (3 * (Fintype.card K : ℝ)) * (∑ e, w e) + u
+  have ht : 0 < ∑ p : K × K, paletteWeight p := by
+    rw [palette_sum hk]
+    positivity
+  obtain ⟨⟨a, b⟩, S, hp, hst, hf, hc, hprice⟩ := select_connector g hg (palette χ)
+    paletteWeight (paletteWeight_nonneg hk) ht _ hpart w hw (fun p => Q p.1 p.2) B (by
+      rw [palette_sum hk, hPsum, ← mul_sum]
+      refine (add_le_add_left hQsum _).trans (le_of_eq ?_)
+      dsimp only [B]
+      field_simp [hk0]
+      ring)
+  have hab : a ≠ b := by
+    intro h
+    simp [paletteWeight, h] at hp
+  exact ⟨a, b, S, hab, hst, hf, hc, hprice⟩
 
 #print axioms palette_select
 

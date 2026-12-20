@@ -632,5 +632,9 @@ roots = [
   "OrderedFees",
   "BridgeCriterion",
   "PinnedMatching", "PentagonTours",
+  "ConnectorPrice", "DenseSide", "IncidenceRank", "SlotAverage",
+  "MatchingMeans", "DifferenceMass", "EvenSlots",
+  "DifferenceSelect", "DifferencePartition",
+  "MatchingEndpoint", "MatchingInterval",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

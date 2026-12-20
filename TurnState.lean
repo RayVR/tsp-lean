@@ -4,7 +4,7 @@ import CircleLinks
 /-!
 # Local turn choices
 
-Each fiber has two active slots, and each slot has one selected end.
+Each active fiber has two active slots. Each slot has one selected end.
 This construction deletes one slot and connects its other end to the selected end of the second slot.
 The lower-cost choice gives the turn bound and keeps the endpoint sum in `ZMod 2` equal to zero.
 -/
@@ -14,17 +14,18 @@ namespace FundamentalMatch
 open Finset
 
 /-- Deleted slots and fiber links give a zero endpoint sum in `ZMod 2` and obey the `turnFee` bound. -/
-theorem turn_state {I W F : Type} [Fintype I] [DecidableEq I] [Fintype W] [DecidableEq W]
-    [Fintype F] [DecidableEq F]
-    (v : (I × Bool × Bool) ≃ W) (pi : W → F) (T : Finset I) (A B : F → I × Bool)
+theorem turn_state {I W F Z : Type} [Fintype I] [DecidableEq I] [Fintype W] [DecidableEq W]
+    [Fintype Z]
+    (v : (I × Bool × Bool) ≃ W) (pi : W → F) (T : Finset I) (ρ : Z → F)
+    (hρ : Function.Injective ρ) (A B : Z → I × Bool)
     (hpi : ∀ i t, pi (v (i,t,false)) = pi (v (i,t,true)))
-    (hA : ∀ z, (A z).1 ∈ T ∧ pi (v ((A z).1,(A z).2,false)) = z)
-    (hB : ∀ z, (B z).1 ∈ T ∧ pi (v ((B z).1,(B z).2,false)) = z)
+    (hA : ∀ z, (A z).1 ∈ T ∧ pi (v ((A z).1,(A z).2,false)) = ρ z)
+    (hB : ∀ z, (B z).1 ∈ T ∧ pi (v ((B z).1,(B z).2,false)) = ρ z)
     (hr : ∀ f : I × Bool → ZMod 2, (∑ i : ↥T, (f (i.val,false) + f (i.val,true))) =
       ∑ z, (f (A z) + f (B z)))
     (q : I → Bool) (c : W → W → ℝ)
     (cs : ∀ x y, c x y = c y x) (ct : ∀ x y z, c x z ≤ c x y + c y z) :
-    ∃ (D : Finset (I × Bool)) (u : F → W × W),
+    ∃ (D : Finset (I × Bool)) (u : Z → W × W),
       (∀ x ∈ D, x.1 ∈ T) ∧
       (∀ x ∈ D, ∀ y ∈ D, pi (v (x.1,x.2,false)) = pi (v (y.1,y.2,false)) → x = y) ∧
       (∀ z, pi (u z).1 = pi (u z).2) ∧
@@ -56,10 +57,10 @@ theorem turn_state {I W F : Type} [Fintype I] [DecidableEq I] [Fintype W] [Decid
   have hz2' (x y w : ZMod 2) : (x + y) + (w + x) + (w + y) = 0 := by
     calc (x + y) + (w + x) + (w + y) = (2 : ZMod 2) * (x + y + w) := by ring
       _ = 0 := by rw [show (2 : ZMod 2) = 0 from rfl, zero_mul]
-  have hlocal (z : F) :
+  have hlocal (z : Z) :
       ∃ (d : I × Bool) (p : W × W),
         d.1 ∈ T ∧
-        pi (vv d false) = z ∧
+        pi (vv d false) = ρ z ∧
         pi p.1 = pi p.2 ∧
         (∀ f : W → ZMod 2,
           (f (vv d false) + f (vv d true)) +
@@ -100,6 +101,7 @@ theorem turn_state {I W F : Type} [Fintype I] [DecidableEq I] [Fintype W] [Decid
   choose d u h1 h2 h3 h4 h5 using hlocal
   have hd_inj : Function.Injective d := by
     intro z₁ z₂ heq
+    apply hρ
     rw [← h2 z₁, ← h2 z₂, heq]
   refine ⟨univ.image d, u, ?_, ?_, h3, ?_, ?_⟩
   · intro x hx
@@ -109,6 +111,7 @@ theorem turn_state {I W F : Type} [Fintype I] [DecidableEq I] [Fintype W] [Decid
     rcases mem_image.mp hx with ⟨z₁, -, rfl⟩
     rcases mem_image.mp hy with ⟨z₂, -, rfl⟩
     have hz : z₁ = z₂ := by
+      apply hρ
       rw [← h2 z₁, ← h2 z₂]
       exact heq
     rw [hz]

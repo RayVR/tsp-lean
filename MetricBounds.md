@@ -413,6 +413,11 @@ Let the quotient have degree and edge connectivity `k ≥ 4`, with a proper edge
 Each cut of size less than `6(k − 2)` between nonempty sides must use `k − 1` or `k` colors.
 A pair of colors can give arbitrarily many disjoint cycles.
 
+[Two independent perfect matchings](SquarePoints.md#two-independent-perfect-matchings) also give `[1/k,1/2]` for a quotient of even order.
+Let its degree and edge connectivity equal `k ≥ 4`.
+Each cut with a cycle on each side must have size `6k + 12/(k − 3)` or more.
+No edge coloring is necessary. The same section gives a ring of parallel edges where the independent partition bound fails.
+
 **Theorem.** Let `ρ` be a real factor and `b` a natural number.
 The metric bound with factor `ρ` holds for all subtour points if and only if it holds for all feasible tables of this type.
 

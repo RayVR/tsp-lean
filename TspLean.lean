@@ -23,6 +23,17 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import MatchingEndpoint
+import MatchingInterval
+import DifferenceSelect
+import DifferencePartition
+import ConnectorPrice
+import DenseSide
+import IncidenceRank
+import SlotAverage
+import MatchingMeans
+import DifferenceMass
+import EvenSlots
 import PinnedMatching
 import PentagonTours
 import BridgeCriterion

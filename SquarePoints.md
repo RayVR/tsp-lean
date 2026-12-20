@@ -1470,6 +1470,75 @@ A proper nonempty union has `s` vertices on each side, with `5 ≤ s ≤ k − 5
 Its cut has size `2s(k − s) ≥ 10(k − 5) ≥ 6(k − 2)`.
 Thus the number of cycles for each pair has no upper bound, even when each cycle has length ten.
 
+### Two independent perfect matchings
+
+Let the quotient have even order, degree `k ≥ 4` and edge connectivity `k`.
+Each cut with a cycle on each side has size `D` or more, where
+
+```text
+D ≥ 6(k − 1)(k − 2)/(k − 3) = 6k + 12/(k − 3).
+```
+
+The [interval theorem](MatchingInterval.lean) gives subtour feasibility and the metric four-thirds bound for each common light weight in **`[1/k,1/2]`**.
+There is no edge coloring hypothesis.
+The [cut test](DenseSide.lean) looks for a nonempty subset on each side.
+The minimum number of internal edges in the subset is its size.
+Count each parallel edge.
+
+**The probability law.** The [odd cut inequalities](EvenSlots.lean) give a finite list of perfect matchings.
+Each edge occurs in a fraction `1/k` of the list.
+Select two independent entries with uniform probabilities. Let `T` be their symmetric difference.
+Each vertex has two distinct slots in `T` or no slot in `T`.
+The probability of no slot is `1/k`.
+
+Use a fair bit for each matching to select a light side on the edges in `T`.
+The two bits are independent. The [tour construction](PairTurn.lean) uses a chord only at a vertex with two distinct slots.
+
+At each vertex, the two slot choices are independent and uniform.
+Conditional on distinct slots, the [net chord price](CircleFee.lean) has the same bound as for two colors.
+The [unconditional mean](MatchingMeans.lean) has a factor `(k − 1)/k`. The upper bound on the total net price is nonnegative.
+
+Each edge belongs to `T` with probability `2(k − 1)/k²`.
+The [mean light cost](DifferenceMass.lean) is `(k − 1)L/k²` before the switches.
+The [endpoint theorem](MatchingEndpoint.lean) uses the rest of the light budget for connectivity.
+For each set `P` of quotient edges it suffices that
+
+```text
+E[components(T ∪ (E ∖ P)) − 1] ≤ (k + 3)|P|/(3k²).
+```
+
+**Proof of the [partition bound](DifferencePartition.lean).** A vertex is active if it has two slots in `T`.
+If an active vertex exists, select one as the root. If none exists, select any root.
+For each edge between components, charge `1/D` per active endpoint and `1/k` per inactive endpoint.
+
+A component without active vertices receives one unit or more by edge connectivity.
+Each active component that excludes the root contains a cycle of `T`. Its complement contains the root cycle.
+Thus its cut has size `D` or more and it also receives one unit or more.
+
+Only edges of `P ∖ T` pay. For one endpoint of a fixed edge in `P`, the [mean charge](SlotAverage.lean) is at most
+
+```text
+1/k² + (k − 1)(k − 2)/(k²D) ≤ (k + 3)/(6k²).
+```
+
+Sum the charges at the two endpoints. The [forest and slot selection](DifferenceSelect.lean) then gives a tour that satisfies the cost bound.
+
+**Why independence alone does not suffice.** This calculation is by hand.
+Use an even cycle of length `n ≥ 8` and replace each edge with `k/2` parallel edges for even `k ≥ 4`.
+Each perfect matching uses one of the two alternating sets of bundles.
+Uniform edge marginals give each set probability one half.
+
+Set `P = E`. Different sets give one cycle in `T`.
+Equal sets give `n/2` pairs, plus one component for each common edge.
+The expected number of common edges is `|E|/k² = n/(2k)`. Only equal sets can have a common edge.
+
+Thus the left side is `n/4 + n/(2k) − 1/2`. The right side is `n/6 + n/(2k)`.
+The excess is `n/12 − 1/2 > 0`.
+
+A dependent choice solves this example.
+Use opposite sets and select a uniform edge in each bundle.
+Then `T` is always Hamiltonian. The partition bound fails for independent choices even here. The metric conjecture remains open.
+
 ### Cuts between cycles of a two-factor
 
 Let the quotient be `k`-regular and `k`-edge-connected, with `k ≥ 4` even and `n` vertices.
