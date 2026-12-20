@@ -53,8 +53,8 @@ end RailBridge.TwoPort
 /-!
 # Tours from a constant star budget
 
-A constant connector budget of less than `1 / 6` gives one tour mixture for all symmetric metrics.
-Its cost ratio is less than `4 / 3`.
+A constant connector budget gives one tour mixture for all symmetric metrics.
+A positive saving gives a cost ratio less than `4 / 3`.
 -/
 
 namespace RailBridge.TwoPort
@@ -64,23 +64,23 @@ open Finset TSPRealTours FractionalCuts
 variable {V E : Type} [Fintype V] [DecidableEq V] [Nontrivial V] [Fintype E] [DecidableEq E]
     {g : E → V × V}
 
-/-- A constant connector budget gives one tour mixture with a cost ratio of less than `4 / 3`. -/
-theorem star_tours (r : V) (he : EvenState g univ)
+/-- The uniform budget has a saving of `saving/(6n)` for each edge. -/
+theorem star_tours (saving : ℝ) (r : V) (he : EvenState g univ)
     (hp : ∀ w : E → ℝ, (∀ e, 0 ≤ w e) →
       ∃ s H : Finset E, EvenState g s ∧ Connected g (s ∪ H) ∧ Connected g (sᶜ ∪ H) ∧
         6 * (Fintype.card V : ℝ) * (∑ e ∈ H, w e) ≤
-          ((Fintype.card V : ℝ) - 2) * ∑ e, w e) :
+          ((Fintype.card V : ℝ) - saving) * ∑ e, w e) :
     ∃ (A : Type) (_ : Fintype A) (q : A → ℝ) (l : A → List V),
       (∀ i, 0 ≤ q i) ∧ (∑ i, q i = 1) ∧ (∀ i, IsTour r (l i)) ∧
       ∀ c : V → V → ℝ, (∀ i j, c i j = c j i) → (∀ i, c i i = 0) →
       (∀ i j, 0 ≤ c i j) → (∀ i j k, c i k ≤ c i j + c j k) →
       (∑ i, q i * pathCost c r (l i) r) ≤
-        (4 / 3 - 2 / (3 * (Fintype.card V : ℝ))) * objective c (graphPoint 4 g) := by
+        (4 / 3 - saving / (3 * (Fintype.card V : ℝ))) * objective c (graphPoint 4 g) := by
   have hn : (0 : ℝ) < (Fintype.card V : ℝ) := by exact_mod_cast Fintype.card_pos
   have hall : Connected g univ := by
     obtain ⟨s, H, _, hc, _, _⟩ := hp (fun _ => 0) (fun _ => le_rfl)
     exact connected_mono hc (subset_univ _)
-  let b : E → ℝ := fun _ => ((Fintype.card V : ℝ) - 2) / (6 * (Fintype.card V : ℝ))
+  let b : E → ℝ := fun _ => ((Fintype.card V : ℝ) - saving) / (6 * (Fintype.card V : ℝ))
   have hprice : ∀ w : E → ℝ, (∀ e, 0 ≤ w e) →
       ∃ s H : Finset E, EvenState g s ∧ Connected g (s ∪ H) ∧ Connected g (sᶜ ∪ H) ∧
         (∑ e ∈ H, w e) ≤ ∑ e, b e * w e := by
@@ -120,6 +120,18 @@ open Finset TSPRealTours FractionalCuts
 
 variable {V : Type} [Fintype V] [DecidableEq V] [Nontrivial V]
 
+omit [Nontrivial V] in
+theorem half_graph {x : V → V → ℝ} (hx : SubtourFeasible x)
+    (hh : ∀ i j, ∃ m : ℕ, 2 * x i j = (m : ℝ)) :
+    ∃ (E : Type) (_ : Fintype E) (g : E → V × V),
+      (∀ e, (g e).1 ≠ (g e).2) ∧
+      (∀ q : V → ℕ, (∑ e, (q (g e).1 + q (g e).2)) = 4 * ∑ v, q v) ∧
+      (∀ f, PathSubtour.Nonconstant f → 4 ≤ boundary g f) ∧ x = graphPoint 4 g := by
+  apply graph_representation hx 4 (by decide)
+  intro i j
+  obtain ⟨m, hm⟩ := hh i j
+  exact ⟨m, by push_cast; linarith⟩
+
 /-- It suffices to check the two inequalities on smaller shores with distinct ports and minimum internal cut three. -/
 theorem half_integral_tours (hb : UnsplitRules (Fintype.card V)) {x : V → V → ℝ}
     (hx : SubtourFeasible x) (hh : ∀ i j, ∃ m : ℕ, 2 * x i j = (m : ℝ)) (r : V) :
@@ -130,13 +142,10 @@ theorem half_integral_tours (hb : UnsplitRules (Fintype.card V)) {x : V → V �
       (∑ i, q i * pathCost c r (l i) r) ≤
         (4 / 3 - 2 / (3 * (Fintype.card V : ℝ))) * objective c x := by
   classical
-  have hscale (i j) : ∃ m : ℕ, ((4 : ℕ) : ℝ) * x i j = 2 * (m : ℝ) := by
-    obtain ⟨m, hm⟩ := hh i j
-    exact ⟨m, by push_cast; linarith⟩
-  obtain ⟨E, _, g, hl, hr, hc, rfl⟩ := graph_representation hx 4 (by decide) hscale
+  obtain ⟨E, _, g, hl, hr, hc, rfl⟩ := half_graph hx hh
   have hs := single_boundary hl hr
   have hcut (v : V) := cut_price hb hl hs hc (hs v (fun u => decide (u = v)) (by simp))
-  apply star_tours r (hcut r).1
+  apply star_tours 2 r (hcut r).1
   intro w hw
   obtain ⟨v, hv⟩ := select_star hl w
   obtain ⟨s, H, he, hred, hblue, hp⟩ := (hcut v).2 w hw

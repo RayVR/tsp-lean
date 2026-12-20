@@ -236,6 +236,46 @@ The tour bound follows from the two complementary colors.
 The two inequalities remain open for general shores with minimum internal cut three.
 The theorem does not establish four thirds for all half-integral points.
 
+### One inequality on a larger shore
+
+The [second reduction](CapHalf.lean) uses only the first price inequality.
+It suffices to prove this inequality on regular shores with these properties.
+
+- The shore has at most `n + 2` vertices.
+- All four port endpoints are distinct.
+- Each nonconstant internal cut has three or more edges.
+
+In fact, only [shores with a specified triangle](CapTest.lean) are necessary.
+Start with the multigraph for `2x`. Select an edge `e` and remove one endpoint.
+Keep `e` as the first port of the remaining shore.
+Add a triangle. Join each of the three other ports to a different triangle vertex.
+Give each triangle vertex one new port.
+The [cut proof](CapGraph.lean) gives the three properties above.
+For example, a cut that keeps the triangle together can lose only the first port from its initial outlet.
+
+Set the three triangle prices to zero. Each new spoke has the price of the edge that it replaces.
+Of the three assignments with two ports of each color, select one of minimum repair price.
+[Contract the triangle](CapProject.lean) to the removed vertex and put `e` in the red set.
+The two odd red endpoints cancel. Each color stays connected after repairs.
+
+For each nonnegative edge price function `w`, let `W` be its total.
+The [price bound](CapMarked.lean) for the repair set `H` is
+
+```
+6 w(H) + w(e) ≤ W.
+```
+
+The graph has `2n` edges. An edge of maximum price saves a fraction `1/(2n)` or more of the repair allowance.
+One tour distribution then satisfies
+
+```
+mean tour cost ≤ (4/3 − 1/(6n)) c·x
+```
+
+for all symmetric metrics `c`.
+The saving is smaller than in the two-inequality theorem.
+The first inequality remains open even with the specified triangle.
+
 ### Recursive substitution
 
 Use a connected bridgeless cubic multigraph without loops. Replace each vertex by a triangle.

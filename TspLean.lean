@@ -23,6 +23,11 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import CapGraph
+import CapProject
+import CapTest
+import CapMarked
+import CapHalf
 import LinkCore
 import LinkRelabel
 import LinkColors

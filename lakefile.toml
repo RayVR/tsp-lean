@@ -665,5 +665,7 @@ roots = [
   "LinkCut", "LinkSides", "SideEdges", "LinkRegular",
   "LinkChildren", "LinkCarries", "LinkInduction", "JoinPrice",
   "StarHalf",
+  "CapGraph", "CapProject", "CapTest", "CapMarked",
+  "CapHalf",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
