@@ -94,7 +94,7 @@ end RailBridge
 
 Identify all common vertices in the second set only.
 A path in the full graph can supply a connection in the first set.
-The proof permits dependence between the two sets of states.
+The proof does not need independent states.
 -/
 
 namespace RailBridge
@@ -224,4 +224,27 @@ theorem RankBound.reindex (hb : RankBound g S p t) (ht : 0 ≤ t)
     _ ≤ (((univ.image h).card - 1 : ℕ) : ℝ) * t := mul_le_mul_of_nonneg_right (hmono hH) ht
 
 #print axioms RankBound.reindex
+end RailBridge
+
+namespace RailBridge
+open Finset
+
+variable {L E I W : Type} [Fintype L] [Fintype I] [Fintype W]
+
+/-- A joint distribution can have a different index set for each piece.
+Keep the two colors of each sample together. -/
+theorem RankBound.samples {a : E → L × L} {X : I × Bool → Finset E} {p : I → ℝ}
+    (ha : RankBound a X (fun i => p i.1) (1/3)) {q : W → ℝ} (hq : ∀ w, 0 ≤ q w) (s : W → I)
+    (h : ∀ c : I → ℝ, (∑ w, q w * c (s w)) = ∑ i, p i * c i) :
+    RankBound a (fun i : W × Bool => X (s i.1, i.2)) (fun i => q i.1) (1/3) := by
+  intro α _ l f hc hf
+  refine ha.reindex (by norm_num) (q := fun i : W × Bool => q i.1)
+    (fun i => hq i.1) (fun i => (s i.1, i.2)) ?_ l f hc hf
+  intro c
+  rw [Fintype.sum_prod_type, Fintype.sum_prod_type]
+  simp_rw [← mul_sum]
+  exact h (fun i => ∑ b, c (i,b))
+
+#print axioms RankBound.samples
+
 end RailBridge

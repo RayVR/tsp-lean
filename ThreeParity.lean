@@ -86,26 +86,3 @@ theorem join_even (l : L → V) (r : R → V) {a : E → L × L} {b : D → R ×
 #print axioms join_even
 
 end RailBridge.Seam
-
-namespace RailBridge.Seam
-open Finset Paired
-
-variable {L E I W : Type} [Fintype L] [Fintype E] [Fintype I] [Fintype W]
-
-/-- A joint distribution can use a different index set for each piece. -/
-theorem PortRank.pull {a : E → L × L} {u : Fin 3 → L} {X : I → E → Bool} {p : I → ℝ}
-    (ha : PortRank a u p X) {q : W → ℝ} (hq : ∀ w, 0 ≤ q w) (s : W → I)
-    (h : ∀ c : I → ℝ, (∑ w, q w * c (s w)) = ∑ i, p i * c i) :
-    PortRank a u q (X ∘ s) := by
-  unfold PortRank at ha
-  intro α _ l f hc hf
-  refine ha.reindex (by norm_num) (q := fun i : W × Bool => q i.1)
-    (fun i => hq i.1) (fun i => (s i.1, i.2)) ?_ l f hc hf
-  intro c
-  rw [Fintype.sum_prod_type, Fintype.sum_prod_type]
-  simp_rw [← mul_sum]
-  exact h (fun i => ∑ b, c (i,b))
-
-#print axioms PortRank.pull
-
-end RailBridge.Seam

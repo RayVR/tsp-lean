@@ -673,5 +673,7 @@ roots = [
   "OrderedBlock",
   "LabelMatrix", "LabelRank", "SlopeGraph", "SlopeLaw",
   "RankSplice", "RankIsolate", "ThreeParity", "ThreeGlue",
+  "MatchedClasses",
+  "ActivePorts", "FourSplice",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

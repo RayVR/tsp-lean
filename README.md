@@ -19,6 +19,7 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   On [two finite planes](Complementary.md#six-colors-on-two-finite-planes), one matrix row works where all orders fail for the same three partitions.
   A [vertex separator](Complementary.md#rank-bounds-across-a-vertex-separator) gives a rank test on smaller graphs.
   For [three common vertices](Complementary.md#three-common-vertices), the test uses parity and two limits on the probability of a missed connection.
+  On a [cut with four edges](Complementary.md#rank-bounds-across-a-cut-with-four-edges), the probability of an isolated root can pay for its removal.
   [Splits with two parallel edges](Complementary.md#a-vertex-split-with-two-parallel-edges) reduce a sufficient condition for half-integral points to simple four-regular graphs.
 
   [One inequality on a larger shore](Complementary.md#one-inequality-on-a-larger-shore) suffices for the bound `4/3 − 1/(6n)`.

@@ -15,13 +15,13 @@ variable {V W E F : Type} [Fintype E] [DecidableEq E] [Fintype F] [DecidableEq F
     {g : E → V × V} {a : Port → V} {h : F → W × W} {b : Port → W}
     {B : Finset E} {C : Finset F}
 
-def junction (g : E → V × V) (a : Port → V) (h : F → W × W) (b : Port → W) :
-    E ⊕ F ⊕ Port → (V ⊕ W) × (V ⊕ W)
+def junction {P : Type} (g : E → V × V) (a : P → V) (h : F → W × W) (b : P → W) :
+    E ⊕ F ⊕ P → (V ⊕ W) × (V ⊕ W)
   | .inl e => (.inl (g e).1, .inl (g e).2)
   | .inr (.inl e) => (.inr (h e).1, .inr (h e).2)
   | .inr (.inr p) => (.inl (a p), .inr (b p))
 
-def combine (S : Finset E) (T : Finset F) (K : Finset Port) : Finset (E ⊕ F ⊕ Port) :=
+def combine {P : Type} (S : Finset E) (T : Finset F) (K : Finset P) : Finset (E ⊕ F ⊕ P) :=
   S.disjSum (T.disjSum K)
 
 def cutSet (i : Fin 3) : Finset Port := {(false, false), mate i}

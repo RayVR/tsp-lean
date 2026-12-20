@@ -16,8 +16,8 @@ open RailBridge
 
 variable {V E : Type} [Fintype E] {g : E → V × V} {a : Fin 4 → V}
 
-/-- Add the root and its four edges to a shore. -/
-def close (g : E → V × V) (a : Fin 4 → V) : E ⊕ Fin 4 → Option V × Option V
+/-- Add the root and its incident edges to a shore. -/
+def close {P : Type} (g : E → V × V) (a : P → V) : E ⊕ P → Option V × Option V
   | .inl e => (some (g e).1, some (g e).2)
   | .inr j => (some (a j), none)
 

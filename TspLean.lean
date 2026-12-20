@@ -23,6 +23,9 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import ActivePorts
+import FourSplice
+import MatchedClasses
 import RankSplice
 import RankIsolate
 import ThreeParity

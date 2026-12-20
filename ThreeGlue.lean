@@ -1,6 +1,6 @@
 import ThreeParity
 import RankIsolate
-import MatchingCoupling
+import MatchedClasses
 
 /-!
 # A joint distribution with equal marks
@@ -20,45 +20,10 @@ theorem same_mark {I J K : Type} [Fintype I] [Fintype J] [Fintype K] [DecidableE
       (∀ w, 0 ≤ ρ w) ∧ (∀ w, m (i w) = n (j w)) ∧
       (∀ f : I → ℝ, (∑ w, ρ w * f (i w)) = ∑ a, p a * f a) ∧
       (∀ f : J → ℝ, (∑ w, ρ w * f (j w)) = ∑ b, q b * f b) := by
-  classical
-  let D : K → K → ℝ := fun a b => if a = b then ∑ i, if m i = a then p i else 0 else 0
-  have hD (a b : K) : 0 ≤ D a b := by
-    simp only [D]
-    split
-    · exact sum_nonneg fun i _ => by split <;> [exact hp i; exact le_rfl]
-    · exact le_rfl
-  have hrow (a : K) : ∑ b, D a b = ∑ i, if m i = a then p i else 0 := by
-    simp [D]
-  have hcol (b : K) : ∑ a, D a b = ∑ j, if n j = b then q j else 0 := by
-    simp [D, hm]
-  obtain ⟨w, hw, hwi, hwj, hblock⟩ := OddMatching.coupling p q m n D hp hq hD hrow hcol
-  have hzero {a : I} {b : J} (hab : m a ≠ n b) : w a b = 0 := by
-    have h0 : (∑ x : I × J, if m x.1 = m a ∧ n x.2 = n b then w x.1 x.2 else 0) = 0 := by
-      rw [Fintype.sum_prod_type, hblock]
-      simp [D, hab]
-    have hnn : ∀ x ∈ (univ : Finset (I × J)),
-        0 ≤ if m x.1 = m a ∧ n x.2 = n b then w x.1 x.2 else 0 := fun x _ => by
-      split <;> [exact hw x.1 x.2; exact le_rfl]
-    simpa using (sum_eq_zero_iff_of_nonneg hnn).mp h0 (a, b) (mem_univ _)
-  have hsub (g : I → J → ℝ) (hg : ∀ a b, m a ≠ n b → g a b = 0) :
-      (∑ x : {x : I × J // m x.1 = n x.2}, g x.1.1 x.1.2) = ∑ a, ∑ b, g a b := by
-    rw [← Fintype.sum_prod_type (f := fun x : I × J => g x.1 x.2),
-      ← sum_subtype (univ.filter fun x : I × J => m x.1 = n x.2) (fun _ => by simp)
-        (fun x : I × J => g x.1 x.2),
-      sum_filter]
-    apply sum_congr rfl
-    intro x _
-    by_cases hx : m x.1 = n x.2
-    · simp [hx]
-    · simp [hx, hg x.1 x.2 hx]
-  refine ⟨{x : I × J // m x.1 = n x.2}, inferInstance, fun x => w x.1.1 x.1.2,
-    fun x => x.1.1, fun x => x.1.2, fun x => hw x.1.1 x.1.2, fun x => x.2, ?_, ?_⟩
-  · intro f
-    rw [hsub (fun a b => w a b * f a) fun a b hab => by simp [hzero hab]]
-    exact sum_congr rfl fun a _ => by rw [← sum_mul, hwi a]
-  · intro f
-    rw [hsub (fun a b => w a b * f b) fun a b hab => by simp [hzero hab], sum_comm]
-    exact sum_congr rfl fun b _ => by rw [← sum_mul, hwj b]
+  obtain ⟨W, _, ρ, i, j, hρ, hm', h₁, h₂⟩ :=
+    Join.matched_samples p q hp hq m n hm (fun _ (_ : Empty) => False)
+      (fun _ _ => False) (by simp) (by simp) (fun _ a => a.elim)
+  exact ⟨W, inferInstance, ρ, i, j, hρ, fun w => (hm' w).1, h₁, h₂⟩
 
 #print axioms same_mark
 end RailBridge.Seam
@@ -178,7 +143,9 @@ theorem three_glue (l : L → V) (r : R → V) (hport : ∀ j, l (u j) = r (v j)
   · intro w c
     exact join_even l r hport (hx (i w) c) (by rw [hmark]; exact hy (j w) c)
   · intro α _ H f hc hf
-    refine three_rank l r hport cover hρ (ha.pull hρ i h₁) (hb.pull hρ j h₂)
+    unfold PortRank at ha hb
+    refine three_rank (X := X ∘ i) (Y := Y ∘ j) (u := u) (v := v) (a := a) (b := b)
+      l r hport cover hρ (ha.samples hρ i h₁) (hb.samples hρ j h₂)
       (m ∘ i) (fun w => hx (i w)) ok (fun w => hl (i w)) (fun w => hr (j w))
       ?_ ?_ H f hc hf
     · intro k

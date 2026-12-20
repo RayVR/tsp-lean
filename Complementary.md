@@ -245,6 +245,45 @@ The [tour theorem](PairBase.lean) then gives the factor `4/3 − 1/(3n)` against
 
 The result assumes these local distributions. A proof for all quartic graphs with minimum cut four needs more work.
 
+## Rank bounds across a cut with four edges
+
+Contract each shore to a root on the other shore.
+Give each of the two smaller graphs a distribution on pairs of even colors.
+Use the rank bound `(m−1)/3` for all partitions of each smaller graph, **with the root**.
+Three more conditions suffice for the [joint distribution](FourSplice.lean).
+
+- The four cut edges have the same joint distribution of colors on the two sides.
+- The four edges have one common color with probability `1/3`.
+- For each common color, there are three possible splits into two pairs.
+  For each split, add the probabilities that the two shores have this split in the specified color.
+  The sum must be at most the probability that all four edges have this color. Use unconditional probabilities.
+
+A split occurs when the two pairs are in different components after removal of the root.
+The proof permits other components with no port.
+A connected shore is not necessary in each sample.
+
+**The root contribution.** Each color has active ports at its cut edges.
+Temporarily connect all active ports of a color on the first shore.
+The [rank bound](ActivePorts.lean) on this shore follows from the bound with the root.
+Give the root its own part. This increases the rank limit by `1/3`.
+
+If a color has an active port, give the root the label of that port.
+If the color has no active port, the root is isolated and contributes one to the rank of that color.
+The mean contribution from isolation is `1/3`. It cancels the increase in the limit.
+
+**Actual connections.** Parity connects the active ports of a color that uses two cut edges.
+For four active ports, parity permits at most one split on each shore.
+The [mass inequalities](MatchedClasses.lean) give a joint distribution with no common split.
+Thus paths in the union supply all the temporary connections.
+
+Use the [separator theorem](RankSplice.lean) on the first shore and the graph after its contraction.
+The full graph has the same rank bound as the two smaller graphs.
+Each shore keeps its distribution, with the colors on all incident cut edges.
+The [tour bound](PairBase.lean) is `4/3 − 1/(3n)` against half the edge vector.
+
+The proof also gives a rank test on cuts of arbitrary size if the active ports have the necessary connections.
+The stated probability of isolation is necessary for the cancellation. It does not apply if each color always uses two cut edges.
+
 ## A vertex split with two parallel edges
 
 Start with a four-regular graph with a minimum cut of four.
