@@ -661,5 +661,9 @@ roots = [
   "PortSplitMass", "PortTrace", "TracePair", "TraceConnect",
   "TraceChoice", "TracePrice", "TraceExact", "MarkedColor",
   "TraceTour", "PairedReserve",
+  "LinkCore", "LinkRelabel", "LinkColors", "LinkPrice",
+  "LinkCut", "LinkSides", "SideEdges", "LinkRegular",
+  "LinkChildren", "LinkCarries", "LinkInduction", "JoinPrice",
+  "StarHalf",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

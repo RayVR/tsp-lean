@@ -12,6 +12,8 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   [One sixth is sharp](InflationSharp.lean) for this family. The general case remains open.
   A [four-edge cut](Complementary.md#a-cut-with-four-edges) needs zero repair budget if each shore meets the common price bound.
   For [two parallel pairs](PairedReserve.lean), a cut of one color with probability `t ≤ 1/3` can use exactly `t/4` on each cut edge.
+  [Induction on two-edge cuts](Complementary.md#induction-on-two-edge-cuts) reduces two price inequalities to shores with four distinct port endpoints.
+  If these inequalities hold there, the [half-integral bound](StarHalf.lean) is `4/3 − 2/(3n)`. The inequalities remain open.
   [Recursive substitution](TrianglePorts.lean) permits a different two-terminal piece at each remaining edge of a cubic core.
   On a [bipartite ring with 48 cities](Complementary.md#a-bipartite-ring-with-48-cities), complementary 2-factors need a connector budget of `2/11`.
   General even subgraphs need only `35/244`. A [positive metric](GateObstruction.lean) separates the two methods before shortcuts.

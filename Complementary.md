@@ -163,6 +163,79 @@ For example, at one third each cut edge can use one twelfth. Its remaining allow
 The bound is sharp for the total repair use at a prescribed probability.
 No maximum over all possible distributions is asserted.
 
+### Induction on two-edge cuts
+
+A [regular shore](ShoreCuts.lean) has four ports and no loops.
+Count the ports in the degrees and in cuts to the exterior.
+Each vertex has degree four. Each nonempty vertex set has a cut of size four or more.
+
+All internal edges can supply repairs. Their total price is `W`.
+Let `N` be the minimum repair price when all ports are blue.
+Each color must connect the shore internally after repairs.
+The minimum prices with two ports of each color are `f₁,f₂,f₃`.
+
+The [induction](LinkInduction.lean) uses two inequalities for each nonnegative price function.
+
+```
+2(f₁ + f₂ + f₃)                  ≤ W
+2(N + 2 median(f₁,f₂,f₃))       ≤ W
+```
+
+The [second condition](LinkCore.lean) uses a choice of modes.
+For each choice of two modes, one of them must satisfy `2(N + 2 fᵢ) ≤ W`.
+The maximum of the three pair minima is the median.
+The conditions include the degree parity of the full edge set.
+
+A [cut with two internal edges](LinkCut.lean) separates the four ports into two pairs.
+The two new ends of the cut on each side supply the other two ports of a [smaller regular shore](LinkChildren.lean).
+The [same price conditions](LinkCarries.lean) hold for each [port order](LinkRelabel.lean) and [edge order](SideEdges.lean).
+
+The [composition proof](LinkPrice.lean) has two parts.
+
+- For the first inequality, use the second condition on the left and the first on the right.
+  A transverse mode gives the two new ports different colors.
+  Select one transverse mode on the left. Use it with each transverse mode on the right.
+  The two combinations give the transverse modes of the full shore.
+  In the third response, use the one-color case on the left.
+- For the second inequality, use the first condition on each side.
+  Select a transverse output from the allowed pair of modes.
+  Two pairs of transverse modes give this output. Together they use each transverse mode of each side.
+  The minimum price of these two pairs is at most half their total.
+
+A [transverse response](LinkColors.lean) uses no repair on the cut.
+Each sum contains one response with a single color on the cut.
+Its repair costs at most half the sum of the two edge prices.
+
+The induction applies to all internal cuts of size two, with or without parallel edges.
+A shore with one vertex satisfies the two conditions.
+In each larger shore with no such cut the four port endpoints are distinct.
+
+### Conditional bound for half-integral points
+
+Let `n ≥ 2`. Suppose the two conditions hold on each regular shore with these properties.
+
+- The number of vertices is less than `n`.
+- The four port endpoints are distinct.
+- Each nonconstant internal cut has three or more edges.
+
+For each half-integral subtour point `x` on `n` vertices, [one distribution of tours](StarHalf.lean) then satisfies
+
+```
+mean tour cost ≤ (4/3 − 2/(3n)) c·x
+```
+
+for all symmetric metrics `c`. The point `x` can determine the distribution.
+
+Represent `2x` by a loopless four-regular multigraph of minimum cut four.
+Select a minimum cut. The [repair price](JoinPrice.lean) is at most one sixth of the total price of the other edges.
+Each edge has two endpoints. Thus the mean incident price at a vertex is `2/n` of the total.
+For each price function, select a vertex of maximum incident price and use its cut.
+The price theorem gives a common repair budget of `(n−2)/(6n)` for each edge.
+The tour bound follows from the two complementary colors.
+
+The two inequalities remain open for general shores with minimum internal cut three.
+The theorem does not establish four thirds for all half-integral points.
+
 ### Recursive substitution
 
 Use a connected bridgeless cubic multigraph without loops. Replace each vertex by a triangle.
