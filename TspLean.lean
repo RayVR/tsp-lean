@@ -23,6 +23,8 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import TriangleCap
+import RemoveCaps
 import ActivePorts
 import FourSplice
 import MatchedClasses

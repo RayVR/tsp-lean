@@ -675,5 +675,6 @@ roots = [
   "RankSplice", "RankIsolate", "ThreeParity", "ThreeGlue",
   "MatchedClasses",
   "ActivePorts", "FourSplice",
+  "TriangleCap", "RemoveCaps",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

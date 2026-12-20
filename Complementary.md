@@ -245,6 +245,28 @@ The [tour theorem](PairBase.lean) then gives the factor `4/3 − 1/(3n)` against
 
 The result assumes these local distributions. A proof for all quartic graphs with minimum cut four needs more work.
 
+### Complete each piece with a triangle
+
+Add a triangle on the ports of each piece.
+Give each completed piece a distribution on two even colors with the rank bound.
+At each port the two triangle edges must have different colors with probability `2/3`.
+For a marked law, select these two edges as the preferred pair.
+
+The [triangle lemma](TriangleCap.lean) gives two different colors in each sample of positive weight.
+The expected number of different pairs is two. No triangle can have more than two.
+The edge with the minority color is opposite the third port. Each port has probability `1/3`.
+
+Delete the two triangles. The temporary connections between ports preserve the local rank bounds.
+The remaining colors have odd degree at the two ports on the minority edge.
+Use opposite names for the two minority colors. The [first theorem](RemoveCaps.lean) then uses the two failure limits above.
+
+**One side suffices.** In this variant, the minority color on the right always connects the three ports after removal of its triangle.
+The [second theorem](RemoveCaps.lean) has no failure limits on the left.
+
+Use the left rank bound with its triangle. Parity supplies a path for the minority edge on the left.
+The right piece supplies paths for the two other edges.
+Thus the full graph supplies all three paths in the necessary colors.
+
 ## Rank bounds across a cut with four edges
 
 Contract each shore to a root on the other shore.
