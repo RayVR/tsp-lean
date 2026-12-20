@@ -23,6 +23,9 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import SpareCover
+import SpareWalk
+import FirstTour
 import StarFrequency
 import DiamondSwitch
 import DiamondLaw

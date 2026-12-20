@@ -312,17 +312,6 @@ theorem diamond_four_thirds
   push_cast
   ring
 
-omit [Fintype V] [DecidableEq E] [Nontrivial V] hj h4 h6 hn hwit hsep in
-private theorem even_border (A : Finset V) : Even (border g A).card := by
-  have h : ((border g A).card : ZMod 2) = 0 := by
-    have h' := hEv (fun i => if i ∈ A then 1 else 0)
-    rw [← h', border, ← sum_boole]
-    apply sum_congr rfl
-    intro i _
-    by_cases h1 : (g i).1 ∈ A <;> by_cases h2 : (g i).2 ∈ A <;> simp [h1,h2]
-    decide
-  exact even_iff_two_dvd.mpr ((ZMod.natCast_zmod_eq_zero_iff_dvd _ _).mp h)
-
 /-- Each selected endpoint decreases the cost coefficient by one sixty-fourth. -/
 theorem diamond_coefficients :
     ∃ (A : Type) (_ : Fintype A) (q : A → ℝ) (l : A → List V),

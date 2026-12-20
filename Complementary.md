@@ -22,6 +22,71 @@ The general connector bound and the half-integral conjecture remain open.
 The [finite calculations](#exact-checks) use integer checks and independent lower bounds. They are external to Lean.
 The product of two cycles below is also a direct count.
 
+## Three tours with a prescribed first tour
+
+Let `x` be a half-integral subtour point.
+Select a Hamiltonian cycle `y` in its support.
+Mark at most three vertices.
+Each shore of a tight cut that `y` crosses four times must contain a mark.
+The number of such cuts can be arbitrary.
+For example, two marks suffice if one can select one shore per such cut to obtain a nested family.
+
+If these marks exist, [three fixed tours](FirstTour.lean) have total cost at most `4(c·x)` for each symmetric metric `c`.
+The first tour has incidence vector `y`.
+No optimality assumption on `x` is necessary.
+If each tight cut isolates one vertex, each support tour qualifies.
+
+### The remaining edge copies
+
+Remove `y` from `4x` to get the multigraph `H = 4x − y`.
+The [half-integral support bound](FirstTour.lean) gives `y ≤ 2x`.
+Thus `H` has integer multiplicities and a minimum cut of four or more.
+A cut has size four if and only if its weight in `x` is two and its weight in `y` is four.
+Each vertex has degree six in `H`.
+Thus the other cuts have six or more edges.
+
+Give each mark a charge of two.
+For a partition into `m ≥ 2` parts, add the charge of each part to its cut size.
+Each sum is six or more.
+The charges total at most six, and each edge between parts contributes two.
+Thus `3(m − 1)` or more edges join different parts.
+
+The [partition bound](SpareCover.lean) supplies three disjoint connected spanning edge sets `A, B, C`.
+Select a subset of `C` with the same odd vertices as `A`.
+Its union with `A` is even and connected.
+The complement is even and contains `B`.
+A shortcut of each Euler walk gives the two other tours.
+The proof also applies when `4x − y` has nonnegative integer entries, minimum cut four or more, and the same marks on four-edge cuts.
+
+With no four-edge cuts in `H`, the table `H/3` is a subtour point.
+Then `x = (y + 3(H/3))/4`.
+Thus if `x` is extreme, `x = y`.
+The marks allow fractional extreme points.
+
+For example, take two triangles `a₀a₁a₂` and `b₀b₁b₂` of weight one half and three unit edges `aᵢbᵢ`.
+Each triangle that a cut divides contributes one.
+Apart from singletons and their complements, the only tight shores are unit pairs and their complements.
+The cycle `a₀a₁a₂b₂b₁b₀a₀` omits only the middle unit edge.
+One mark in that pair and one in the complement suffice.
+
+The point is extreme because the zero and unit entries are at their bounds.
+The degree equations then determine each triangle entry.
+
+### A first walk that can visit a vertex again
+
+Let `G` be a multigraph with minimum cut four or more.
+Select a connected even spanning edge set `X`.
+Mark at most three vertices.
+Each shore of a four-edge cut contained in `X` must have a mark.
+The [walk version](SpareWalk.lean) applies the same proof to `2G − X`.
+The total cost of three fixed tours is at most the cost of two copies of `G`.
+
+Suppose that `G` is loopless and quartic and each four-edge cut isolates a vertex.
+It suffices that at most three vertices have degree four in `X`.
+Mark those vertices. If there is only one, add a second mark elsewhere.
+Each other vertex has degree two in `X`.
+The proof does not supply such an `X` in general.
+
 ## One price test for all metrics
 
 Color each edge red or blue. Each vertex must have even degree in each color.

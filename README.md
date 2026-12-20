@@ -4,6 +4,9 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
 
 ## Main results
 
+- [Three fixed tours](Complementary.md#three-tours-with-a-prescribed-first-tour) give the four-thirds bound with a specified first tour on a half-integral support.
+  Mark at most three vertices. Each shore of each tight cut that the tour crosses four times must contain a mark.
+  If all tight cuts isolate single vertices, each support tour qualifies.
 - [Complementary even subgraphs](Complementary.md) give a common connector test for the half-integral four-thirds bound.
   [Twelve tours of equal weight](QuarticWide.lean) suffice for a quartic graph with minimum cut four and width twelve between cycles.
   The [connector bound](CubicInflation.lean) holds for all connected bridgeless cubic cores without loops.

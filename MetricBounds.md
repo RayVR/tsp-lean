@@ -761,6 +761,11 @@ For a quartic graph, [complementary even subgraphs](Complementary.md) give mean 
 A [common connector price](ComplementaryPrice.lean) of one sixth suffices for the remaining cost.
 This gives [twelve tours](QuarticWide.lean) under the cut width condition and a [sharp bound on cubic inflations](InflationSharp.lean).
 
+A separate [construction with three tours](Complementary.md#three-tours-with-a-prescribed-first-tour) can retain a specified first tour `y`.
+For a half-integral point `x`, take `y` in the support of `x`.
+At most three marked vertices must meet each shore of each tight cut that `y` crosses four times.
+The [integer version](FirstTour.lean) uses the cuts of `4x − y` directly.
+
 It suffices to check the [individual edge budgets and vertex partitions](ParityQuotient.lean).
 For a partition, take `P` to be all edges between blocks. In each state, join blocks along the selected edges.
 The number of remaining blocks gives `k(S,P)`.

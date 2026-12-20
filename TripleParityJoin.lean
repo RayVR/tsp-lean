@@ -19,7 +19,8 @@ open scoped BigOperators
 
 noncomputable section
 
-private theorem subset_parity_exists {V E : Type} [Fintype V] [Fintype E]
+/-- Select edges in a connected graph to match a given parity on the vertices. -/
+theorem subset_parity_exists {V E : Type} [Fintype V] [Fintype E]
     (g : E → V × V)
     (hconn : ∀ f : V → Bool, (∀ e, f (g e).1 = f (g e).2) → ∀ u v, f u = f v)
     (L : (V → ZMod 2) → ZMod 2)
@@ -81,6 +82,8 @@ private theorem subset_parity_exists {V E : Type} [Fintype V] [Fintype E]
   · refine ⟨∅, fun f => ?_⟩
     have hf : f = fun _ => 1 := funext fun v => (hV ⟨v⟩).elim
     simp [hf, hconst]
+
+#print axioms subset_parity_exists
 
 private theorem three_graph_partition_zero {V E F : Type} [Fintype V] [Fintype E] [Fintype F]
     (A : E → V × V) (B : F → V × V)

@@ -21,6 +21,20 @@ def inside (g : E → V × V) (U : Finset V) : Finset E :=
 def border (g : E → V × V) (U : Finset V) : Finset E :=
   univ.filter fun e => ¬ ((g e).1 ∈ U ↔ (g e).2 ∈ U)
 
+omit [Fintype V] [DecidableEq E] in
+/-- Every cut in an even graph has even size. -/
+theorem even_border (hEv : EvenState g univ) (A : Finset V) : Even (border g A).card := by
+  have h : ((border g A).card : ZMod 2) = 0 := by
+    have h' := hEv (fun i => if i ∈ A then 1 else 0)
+    rw [← h', border, ← sum_boole]
+    apply sum_congr rfl
+    intro i _
+    by_cases h1 : (g i).1 ∈ A <;> by_cases h2 : (g i).2 ∈ A <;> simp [h1, h2]
+    decide
+  exact even_iff_two_dvd.mpr ((ZMod.natCast_zmod_eq_zero_iff_dvd _ _).mp h)
+
+#print axioms even_border
+
 def across (g : E → V × V) (U A : Finset V) : Finset E :=
   inside g U ∩ border g A
 

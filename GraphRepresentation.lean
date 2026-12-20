@@ -13,27 +13,28 @@ open Finset FractionalCuts
 
 noncomputable section
 
-theorem graph_representation {V : Type} [Fintype V] [DecidableEq V]
-    {x : V → V → ℝ} (hx : SubtourFeasible x)
+/-- The degree equations and the scale give a regular multigraph before any cut test. -/
+theorem regular_representation {V : Type} [Fintype V] [DecidableEq V]
+    {x : V → V → ℝ} (hs : ∀ i j, x i j = x j i) (hz : ∀ i, x i i = 0)
+    (hr : ∀ i, ∑ j, x i j = 2)
     (k : ℕ) (hk : 0 < k)
     (hscale : ∀ i j, ∃ m : ℕ, (k : ℝ) * x i j = 2 * (m : ℝ)) :
     ∃ (E : Type) (_ : Fintype E) (g : E → V × V),
       (∀ e, (g e).1 ≠ (g e).2) ∧
       (∀ q : V → ℕ,
         (∑ e, (q (g e).1 + q (g e).2)) = k * ∑ v, q v) ∧
-      (∀ f : V → Bool, PathSubtour.Nonconstant f → k ≤ boundary g f) ∧
       x = graphPoint k g := by
   choose m hm using hscale
   have hsym (i j : V) : m i j = m j i := by
     apply Nat.cast_injective (R := ℝ)
-    linarith [hm i j, hm j i, congrArg ((k : ℝ) * ·) (hx.symm i j)]
+    linarith [hm i j, hm j i, congrArg ((k : ℝ) * ·) (hs i j)]
   have hdiag (i : V) : m i i = 0 := by
     have hi := hm i i
-    simpa [hx.diag_zero, eq_comm] using hi
+    simpa [hz, eq_comm] using hi
   have hk' : 0 < (k : ℝ) := by exact_mod_cast hk
   have hrow (i : V) : ∑ j, m i j = k := by
     have he := congrArg (fun f : V → ℝ => ∑ j, f j) (funext (hm i))
-    simp only [← mul_sum, hx.row_sum, ← Nat.cast_sum] at he
+    simp only [← mul_sum, hr, ← Nat.cast_sum] at he
     exact Nat.cast_injective (R := ℝ) (by linarith)
   let r := Fintype.equivFin V
   let a := fun i j => if r i < r j then m i j else 0
@@ -61,7 +62,7 @@ theorem graph_representation {V : Type} [Fintype V] [DecidableEq V]
     unfold graphPoint
     rw [hedges, div_mul_eq_mul_div, eq_div_iff hk'.ne', mul_comm]
     exact hm i j
-  refine ⟨E, inferInstance, g, ?_, ?_, ?_, heq⟩
+  refine ⟨E, inferInstance, g, ?_, ?_, heq⟩
   · rintro ⟨i,j,t⟩ (h : i = j)
     subst j
     have he : a i i = 0 := by simp [a]
@@ -76,21 +77,38 @@ theorem graph_representation {V : Type} [Fintype V] [DecidableEq V]
     intro i _
     rw [← sum_add_distrib]
     simp_rw [← add_mul, ha, ← sum_mul, hrow]
-  · intro f hf
-    let S := univ.filter fun i => f i = true
-    obtain ⟨u,v,huv⟩ := hf
-    have hS (i : V) : decide (i ∈ S) = f i := by simp [S]
-    have hn : S.Nonempty := by
-      by_cases hu : f u = true
-      · exact ⟨u, by simp [S, hu]⟩
-      · exact ⟨v, by cases h : f v <;> simp_all [S]⟩
-    have hp : S ≠ univ := by
-      intro he
-      simp [he] at hS
-      exact huv ((hS u).trans (hS v).symm)
-    have ht := hx.subtour S hn hp
-    rw [heq, graphPoint_cut, funext hS, div_mul_eq_mul_div, le_div_iff₀ hk'] at ht
-    exact_mod_cast (show (k : ℝ) ≤ boundary g f by linarith)
+
+#print axioms regular_representation
+
+theorem graph_representation {V : Type} [Fintype V] [DecidableEq V]
+    {x : V → V → ℝ} (hx : SubtourFeasible x)
+    (k : ℕ) (hk : 0 < k)
+    (hscale : ∀ i j, ∃ m : ℕ, (k : ℝ) * x i j = 2 * (m : ℝ)) :
+    ∃ (E : Type) (_ : Fintype E) (g : E → V × V),
+      (∀ e, (g e).1 ≠ (g e).2) ∧
+      (∀ q : V → ℕ,
+        (∑ e, (q (g e).1 + q (g e).2)) = k * ∑ v, q v) ∧
+      (∀ f : V → Bool, PathSubtour.Nonconstant f → k ≤ boundary g f) ∧
+      x = graphPoint k g := by
+  obtain ⟨E, hE, g, hl, hd, heq⟩ :=
+    regular_representation hx.symm hx.diag_zero hx.row_sum k hk hscale
+  refine ⟨E, hE, g, hl, hd, ?_, heq⟩
+  intro f hf
+  have hk' : 0 < (k : ℝ) := by exact_mod_cast hk
+  let S := univ.filter fun i => f i = true
+  obtain ⟨u,v,huv⟩ := hf
+  have hS (i : V) : decide (i ∈ S) = f i := by simp [S]
+  have hn : S.Nonempty := by
+    by_cases hu : f u = true
+    · exact ⟨u, by simp [S, hu]⟩
+    · exact ⟨v, by cases h : f v <;> simp_all [S]⟩
+  have hp : S ≠ univ := by
+    intro he
+    simp [he] at hS
+    exact huv ((hS u).trans (hS v).symm)
+  have ht := hx.subtour S hn hp
+  rw [heq, graphPoint_cut, funext hS, div_mul_eq_mul_div, le_div_iff₀ hk'] at ht
+  exact_mod_cast (show (k : ℝ) ≤ boundary g f by linarith)
 
 #print axioms graph_representation
 
