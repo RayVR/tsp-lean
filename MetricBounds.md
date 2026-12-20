@@ -1004,6 +1004,43 @@ For two-factors with mean `x`, four thirds follows if each selected pair lies on
 For an optimum, support inclusion and `M(δA) ≤ 2u` on tight cuts give the [factor](ProportionalRepair.lean) `u + 2t`.
 These conditions do not give a construction for arbitrary subtour points.
 
+### A component with a price for each omitted city
+
+Let `x` be a real subtour point. Select a random even subgraph `S` and a set of cities `M`.
+One component of `S` must contain each city in the complement of `M`.
+This component can change with the sample. A common root is not necessary.
+
+The edges of `S` are ordered pairs. Each direction gives one possible copy of an undirected edge.
+
+The [tour theorem](PrizeTours.lean) gives a distribution of tours with mean cost at most
+
+```
+c · E[S] + 2t (c · x)
+```
+
+for each symmetric metric `c` if each city is in `M` with probability at most `t ≥ 0`.
+Here `E[S]` counts copies in the two directions.
+Thus `E[S] ≤ x` on each edge and `t = 1/6` give four thirds.
+
+**Proof.** Identify the cities of each part of a partition into `k` parts.
+The [component count](ExceptRank.lean) minus one is at most the number of parts contained in `M`.
+Select one city in each part. The mean of the count minus one is at most `kt`.
+
+For `k ≥ 2`, the [subtour cuts](FirstReal.lean) give weight `≥ k` across the partition.
+Thus the connection budget `tx` suffices. Each repair edge costs two copies.
+
+**Price test.** Give each city a nonnegative penalty `w(v)`.
+Give each edge a nonnegative symmetric price `c(u,v)`. No triangle inequality is necessary for these prices.
+For each choice of prices, it suffices to find one pair `S,M` as above with
+
+```
+c(S) + w(M) ≤ c · x + w(V)/6.
+```
+
+The [finite alternative](JointRankLaw.lean) gives a distribution with the two required mean bounds.
+The same tour distribution then works for all symmetric metrics.
+The proof does not supply these pairs for arbitrary `x`.
+
 ### Walks at a fixed subtour optimum
 
 Fix any real subtour point `x` on two or more cities.

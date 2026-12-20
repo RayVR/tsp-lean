@@ -17,6 +17,8 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   A [rank bound for every partition](Complementary.md#a-rank-bound-without-an-order) gives a conditional tour bound for real subtour points.
   A [matrix test](Complementary.md#a-matrix-test-for-the-rank-bound) includes all uniform ordered tests.
   On [two finite planes](Complementary.md#six-colors-on-two-finite-planes), one matrix row works where all orders fail for the same three partitions.
+  A [vertex price test](Complementary.md#prices-on-vertices) uses one component of each color. The components can change with the prices.
+  For [real subtour points](MetricBounds.md#a-component-with-a-price-for-each-omitted-city), one component can omit each city with probability at most one sixth if the mean edge counts stay within budget.
   The [dual test](Complementary.md#the-dual-test-with-prices-on-partitions) needs one even division for each set of prices on partitions.
   For [independent choices of an endpoint](Complementary.md#independent-choices-of-an-endpoint), cut sizes control the mean number of components.
   An [edge cover](Complementary.md#a-factor-of-eight-from-an-edge-cover) and six edges on each nontrivial cut give a factor of eight in this estimate.

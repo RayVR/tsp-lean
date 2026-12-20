@@ -679,5 +679,6 @@ roots = [
   "SubsetLayers",
   "AnchorAverage", "AnchorRank",
   "DefectPrice", "CoverDensity", "AnchorClasses", "AnchorLaw",
+  "ExceptRank", "VertexPrice", "PrizeTours",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

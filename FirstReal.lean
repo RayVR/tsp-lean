@@ -32,6 +32,55 @@ private lemma parts_sub_one_le_scale {m n : ℝ} (hn : 0 < n) (hmn : m ≤ n) :
 
 variable {V : Type} [Fintype V] [DecidableEq V] [Nonempty V]
 
+omit [Nonempty V] in
+/-- Each part of a nontrivial partition contributes one unit of edge weight. -/
+theorem subtour_class_weight {x : V → V → ℝ} (hx : SubtourFeasible x)
+    (P : Finset (V × V)) (f : V → V) (h : ∀ e ∉ P, f e.1 = f e.2)
+    (hQ : 1 < (univ.image f).card) :
+    ((univ.image f).card : ℝ) ≤ ∑ e ∈ P, x e.1 e.2 / 2 := by
+  let Q := univ.image f
+  change 2 ≤ Q.card at hQ
+  have hcut (q : V) (hq : q ∈ Q) :
+      2 ≤ cutWeight x (univ.filter fun v => f v = q) := by
+    let A : Finset V := univ.filter fun v => f v = q
+    have hAne : A.Nonempty := by
+      obtain ⟨u, _, rfl⟩ := mem_image.mp hq
+      exact ⟨u, by simp [A]⟩
+    have hAuniv : A ≠ univ := by
+      obtain ⟨q₁, hq₁, q₂, hq₂, hq₁₂⟩ := one_lt_card.mp (by omega : 1 < Q.card)
+      have hother : ∃ q' ∈ Q, q' ≠ q := by
+        by_cases h1 : q₁ = q
+        · exact ⟨q₂, hq₂, fun hEq => hq₁₂ (h1.trans hEq.symm)⟩
+        · exact ⟨q₁, hq₁, h1⟩
+      obtain ⟨q', hq', hne⟩ := hother
+      obtain ⟨v, _, rfl⟩ := mem_image.mp hq'
+      intro hEq
+      have hv : v ∈ A := hEq ▸ mem_univ v
+      exact hne (mem_filter.mp hv).2
+    exact hx.subtour A hAne hAuniv
+  have hsum_cut :
+      2 * (Q.card : ℝ) ≤
+        ∑ e ∈ univ.filter (fun e : V × V => f e.1 ≠ f e.2), x e.1 e.2 := by
+    rw [← PricedForest.sum_cutWeight_fibers x f]
+    calc
+      2 * (Q.card : ℝ) = ∑ _q ∈ Q, (2 : ℝ) := by
+        rw [sum_const, nsmul_eq_mul, mul_comm]
+      _ ≤ ∑ q ∈ Q, cutWeight x (univ.filter fun v => f v = q) :=
+        sum_le_sum fun q hq => hcut q hq
+  have hsub : (univ.filter fun e : V × V => f e.1 ≠ f e.2) ⊆ P := by
+    intro e he
+    have hne : f e.1 ≠ f e.2 := (mem_filter.mp he).2
+    by_contra heP
+    exact hne (h e heP)
+  have hle :
+      (∑ e ∈ univ.filter (fun e : V × V => f e.1 ≠ f e.2), x e.1 e.2) ≤
+        ∑ e ∈ P, x e.1 e.2 :=
+    sum_le_sum_of_subset_of_nonneg hsub fun e _ _ => hx.nonneg e.1 e.2
+  rw [← sum_div]
+  linarith
+
+#print axioms subtour_class_weight
+
 /-- A subtour-feasible point obeys the partition density inequality with factor `1 - 1 / n`. -/
 theorem subtour_partition_density {x : V → V → ℝ} (hx : SubtourFeasible x)
     (P : Finset (V × V)) (f : V → V) (h : ∀ e ∉ P, f e.1 = f e.2) :
@@ -40,45 +89,8 @@ theorem subtour_partition_density {x : V → V → ℝ} (hx : SubtourFeasible x)
   let Q : Finset V := univ.image f
   have hscale : (0 : ℝ) ≤ 1 - 1 / (Fintype.card V : ℝ) := one_sub_inv_card_nonneg
   by_cases hQ : 2 ≤ Q.card
-  · have hcut (q : V) (hq : q ∈ Q) :
-        2 ≤ cutWeight x (univ.filter fun v => f v = q) := by
-      let A : Finset V := univ.filter fun v => f v = q
-      have hAne : A.Nonempty := by
-        obtain ⟨u, _, rfl⟩ := mem_image.mp hq
-        exact ⟨u, by simp [A]⟩
-      have hAuniv : A ≠ univ := by
-        obtain ⟨q₁, hq₁, q₂, hq₂, hq₁₂⟩ := one_lt_card.mp (by omega : 1 < Q.card)
-        have hother : ∃ q' ∈ Q, q' ≠ q := by
-          by_cases h1 : q₁ = q
-          · exact ⟨q₂, hq₂, fun hEq => hq₁₂ (h1.trans hEq.symm)⟩
-          · exact ⟨q₁, hq₁, h1⟩
-        obtain ⟨q', hq', hne⟩ := hother
-        obtain ⟨v, _, rfl⟩ := mem_image.mp hq'
-        intro hEq
-        have hv : v ∈ A := hEq ▸ mem_univ v
-        exact hne (mem_filter.mp hv).2
-      exact hx.subtour A hAne hAuniv
-    have hsum_cut :
-        2 * (Q.card : ℝ) ≤
-          ∑ e ∈ univ.filter (fun e : V × V => f e.1 ≠ f e.2), x e.1 e.2 := by
-      rw [← PricedForest.sum_cutWeight_fibers x f]
-      calc
-        2 * (Q.card : ℝ) = ∑ _q ∈ Q, (2 : ℝ) := by
-          rw [sum_const, nsmul_eq_mul, mul_comm]
-        _ ≤ ∑ q ∈ Q, cutWeight x (univ.filter fun v => f v = q) :=
-          sum_le_sum fun q hq => hcut q hq
-    have hsub : (univ.filter fun e : V × V => f e.1 ≠ f e.2) ⊆ P := by
-      intro e he
-      have hne : f e.1 ≠ f e.2 := (mem_filter.mp he).2
-      by_contra heP
-      exact hne (h e heP)
-    have hsum_P : (Q.card : ℝ) ≤ ∑ e ∈ P, x e.1 e.2 / 2 := by
-      have hle :
-          (∑ e ∈ univ.filter (fun e : V × V => f e.1 ≠ f e.2), x e.1 e.2) ≤
-            ∑ e ∈ P, x e.1 e.2 :=
-        sum_le_sum_of_subset_of_nonneg hsub fun e _ _ => hx.nonneg e.1 e.2
-      rw [← sum_div]
-      linarith
+  · have hsum_P : (Q.card : ℝ) ≤ ∑ e ∈ P, x e.1 e.2 / 2 :=
+      subtour_class_weight hx P f h hQ
     have hcard_le : (Q.card : ℝ) ≤ (Fintype.card V : ℝ) := by
       exact_mod_cast (card_le_univ Q)
     have hn_pos : (0 : ℝ) < (Fintype.card V : ℝ) := by
@@ -130,25 +142,18 @@ private theorem initial_price (p : Ω → ℝ) (S : Ω → Finset (V × V))
     sum_congr rfl fun i _ => sum_congr rfl fun j _ => mul_comm _ _]
   ring
 
-/-- The mean price includes at most two copies of the repair charge.
-The same distribution of tours works for all symmetric metrics. -/
-theorem rank_tours (r : V) {x : V → V → ℝ} (hx : SubtourFeasible x)
+/-- Double the cost of the repairs and add the cost of the initial edges. -/
+theorem pair_partition_tours (r : V) {x : V → V → ℝ}
     (p : Ω → ℝ) (S : Ω → Finset (V × V)) (hp : ∀ i, 0 ≤ p i)
     (hp1 : ∑ i, p i = 1) (he : ∀ i, EvenState id (S i))
-    {t : ℝ} (ht : 0 ≤ t) (hr : RankBound id S p t) :
+    {t : ℝ} (hpart : PartitionBounds (fun _ => id) S p (fun e => x e.1 e.2 / 2 * t)) :
     ∃ (A : Type) (_ : Fintype A) (q : A → ℝ) (l : A → List V),
       (∀ i, 0 ≤ q i) ∧ (∑ i, q i = 1) ∧ (∀ i, IsTour r (l i)) ∧
       ∀ c : V → V → ℝ, (∀ i j, c i j = c j i) → (∀ i, c i i = 0) →
       (∀ i j, 0 ≤ c i j) → (∀ i j k, c i k ≤ c i j + c j k) →
       (∑ i, q i * pathCost c r (l i) r) ≤
-        objective c (pairLoad p S) + 2 * t * (1 - 1 / (Fintype.card V : ℝ)) * objective c x := by
-  let d := 1 - 1 / (Fintype.card V : ℝ)
-  let b := fun e : V × V => d * (x e.1 e.2 / 2) * t
-  have hpart : PartitionBounds (fun _ => id) S p b := by
-    apply hr.partition
-    intro P f hf
-    simpa only [b, d, sum_mul] using
-      mul_le_mul_of_nonneg_right (subtour_partition_density hx P f hf) ht
+        objective c (pairLoad p S) + 2 * t * objective c x := by
+  let b := fun e : V × V => x e.1 e.2 / 2 * t
   have hb : ParityBounds id S p (fun e => Use p S e + 2 * b e) := by
     rw [parity_bounds_iff]
     convert hpart using 1
@@ -165,7 +170,30 @@ theorem rank_tours (r : V) {x : V → V → ℝ} (hx : SubtourFeasible x)
   rw [objective, Fintype.sum_prod_type, ← mul_assoc, mul_sum]
   refine sum_congr rfl fun i _ => ?_
   rw [mul_sum]
-  exact sum_congr rfl fun j _ => by dsimp [b, d]; ring
+  exact sum_congr rfl fun j _ => by dsimp [b]; ring
+
+#print axioms pair_partition_tours
+
+/-- The mean price includes at most two copies of the repair charge.
+The same distribution of tours works for all symmetric metrics. -/
+theorem rank_tours (r : V) {x : V → V → ℝ} (hx : SubtourFeasible x)
+    (p : Ω → ℝ) (S : Ω → Finset (V × V)) (hp : ∀ i, 0 ≤ p i)
+    (hp1 : ∑ i, p i = 1) (he : ∀ i, EvenState id (S i))
+    {t : ℝ} (ht : 0 ≤ t) (hr : RankBound id S p t) :
+    ∃ (A : Type) (_ : Fintype A) (q : A → ℝ) (l : A → List V),
+      (∀ i, 0 ≤ q i) ∧ (∑ i, q i = 1) ∧ (∀ i, IsTour r (l i)) ∧
+      ∀ c : V → V → ℝ, (∀ i j, c i j = c j i) → (∀ i, c i i = 0) →
+      (∀ i j, 0 ≤ c i j) → (∀ i j k, c i k ≤ c i j + c j k) →
+      (∑ i, q i * pathCost c r (l i) r) ≤
+        objective c (pairLoad p S) + 2 * t * (1 - 1 / (Fintype.card V : ℝ)) * objective c x := by
+  rw [show (2:ℝ) * t * (1 - 1 / (Fintype.card V : ℝ)) =
+    2 * (t * (1 - 1 / (Fintype.card V : ℝ))) by ring]
+  apply pair_partition_tours r p S hp hp1 he
+  apply hr.partition
+  intro P f hf
+  refine (mul_le_mul_of_nonneg_right (subtour_partition_density hx P f hf) ht).trans_eq ?_
+  rw [sum_mul]
+  exact sum_congr rfl fun _ _ => by ring
 
 #print axioms rank_tours
 

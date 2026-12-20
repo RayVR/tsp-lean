@@ -22,6 +22,27 @@ private theorem boundary_eq_card (z : V → Bool) :
   refine sum_congr rfl fun e _ => ?_
   by_cases h : z (g e).1 = z (g e).2 <;> simp [jump, h]
 
+omit [Nonempty V] in
+/-- Count each edge of the partition at its two ends. -/
+theorem count_crossing_edges {k : ℕ}
+    (hc : ∀ z, PathSubtour.Nonconstant z → k ≤ boundary g z)
+    (P : Finset E) (f : V → V) (h : ∀ e ∉ P, f (g e).1 = f (g e).2)
+    (ht : 1 < (univ.image f).card) :
+    k * (univ.image f).card ≤ 2 * P.card := by
+  have hpe := partition_edges g f k (fun _ => 0) (fun j hj hother => by
+    obtain ⟨v, _, hv⟩ := mem_image.mp hj
+    obtain ⟨u, hu⟩ := hother
+    let z : V → Bool := fun x => decide (f x = j)
+    have hbd := hc z ⟨u, v, by simp [z, hu, hv]⟩
+    rw [boundary_eq_card] at hbd
+    simpa [z] using hbd) ht
+  have hcross : (univ.filter fun e => f (g e).1 ≠ f (g e).2).card ≤ P.card :=
+    card_le_card fun e he => if hP : e ∈ P then hP else absurd (h e hP) (mem_filter.mp he).2
+  simp only [sum_const_zero, add_zero] at hpe
+  exact hpe.trans (Nat.mul_le_mul_left 2 hcross)
+
+#print axioms count_crossing_edges
+
 /-- A minimum cut limit gives a maximum value for the partition density. -/
 theorem regular_partition_density {k : ℕ} (hk : 0 < k)
     (hc : ∀ z, PathSubtour.Nonconstant z → k ≤ boundary g z)
@@ -36,17 +57,8 @@ theorem regular_partition_density {k : ℕ} (hk : 0 < k)
     · simp [Nat.sub_eq_zero_of_le ht]
     · have htle : t ≤ n := by
         simpa [t, n] using (card_image_le : (univ.image f).card ≤ (univ : Finset V).card)
-      have hpe := partition_edges g f k (fun _ => 0) (fun j hj hother => by
-        obtain ⟨v, _, hv⟩ := mem_image.mp hj
-        obtain ⟨u, hu⟩ := hother
-        let z : V → Bool := fun x => decide (f x = j)
-        have hbd := hc z ⟨u, v, by simp [z, hu, hv]⟩
-        rw [boundary_eq_card] at hbd
-        simpa [z] using hbd) (lt_of_not_ge ht)
-      have hcross : (univ.filter fun e => f (g e).1 ≠ f (g e).2).card ≤ P.card :=
-        card_le_card fun e he => if hP : e ∈ P then hP else absurd (h e hP) (mem_filter.mp he).2
-      simp only [sum_const_zero, add_zero] at hpe
-      have hkt : k * t ≤ 2 * P.card := hpe.trans (Nat.mul_le_mul_left 2 hcross)
+      have hkt : k * t ≤ 2 * P.card :=
+        count_crossing_edges hc P f h (lt_of_not_ge ht)
       have hnt : n * (t - 1) ≤ (n - 1) * t := by
         rw [Nat.mul_sub, Nat.sub_mul, mul_one, one_mul]
         exact Nat.sub_le_sub_left htle (n * t)

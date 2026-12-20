@@ -223,6 +223,30 @@ The [finite alternative](JointRankLaw.lean) permits a different division for eac
 The theorem uses vertex maps to specify partitions. Maps with the same fibers have the same defect.
 The test includes mixtures of prices on different partitions.
 
+## Prices on vertices
+
+Let the minimum cut of a graph have `2d` or more edges. This includes cuts with a singleton side.
+For each set of nonnegative vertex prices, divide the edges into `d` even subgraphs.
+Specify one component of each subgraph. Charge the price of a vertex for each specified component that does not contain it.
+
+If the total charge is at most `d/6` times the total vertex price, the [price test](VertexPrice.lean) gives four thirds.
+The reference vector gives weight `1/d` to each edge copy.
+The division can change with the prices. The resulting distribution of tours works for all symmetric metrics.
+
+**Two colors.** For `d = 2`, it suffices to find a red component and a blue component that together cover all vertices.
+Their intersection must have two thirds or more of the total vertex price.
+For example, two closed trails that divide the edge set can supply these components.
+The price of each vertex on only one trail contributes one time to the charge.
+
+**No common root is necessary.** The [finite alternative](JointRankLaw.lean) gives one distribution with mean charge count at most `d/6` at each vertex.
+For a partition into `k ≥ 2` parts, the [mean total defect](ExceptRank.lean) is at most `kd/6`.
+The [cut count](FirstGraph.lean) gives `kd` or more edges across the partition.
+The budget of one sixth on each edge thus suffices for the [tour theorem](ColorTour.lean).
+
+For two colors this argument uses `k/3`, with no claim of the stronger rank limit `(k − 1)/3`.
+The proof does not give a division for all prices on all four-regular graphs of minimum cut four.
+A [test for real subtour points](MetricBounds.md#a-component-with-a-price-for-each-omitted-city) also uses edge prices.
+
 ## Independent choices of an endpoint
 
 Start with a set of free edges `X` on a nonempty finite vertex set.

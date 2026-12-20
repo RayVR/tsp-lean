@@ -204,10 +204,12 @@ theorem RankBound.of_vertex
     (fun i e he => (heq _ _ _).mpr (hc i e he))
     (fun i u v he => (heq _ _ _).mpr (hf i u v ((heq _ _ _).mp he)))
 
-/-- The common refinement gives one partition for all states. -/
-theorem RankBound.partition (ha : RankBound g S p t) {b : E → ℝ}
-    (hb : ∀ P : Finset E, ∀ f : V → V, (∀ e ∉ P, f (g e).1 = f (g e).2) →
-      (((univ.image f).card - 1 : ℕ) : ℝ) * t ≤ ∑ e ∈ P, b e) :
+/-- A common partition controls all the state labels. -/
+theorem partition_of_map {b : E → ℝ}
+    (ha : ∀ (P : Finset E) (f : V → V), (∀ e ∉ P, f (g e).1 = f (g e).2) →
+      ∀ h : I → V → V, (∀ i, ∀ e ∈ S i, h i (g e).1 = h i (g e).2) →
+      (∀ i u v, f u = f v → h i u = h i v) →
+      (∑ i, p i * (((univ.image (h i)).card - 1 : ℕ) : ℝ)) ≤ ∑ e ∈ P, b e) :
     PartitionBounds (fun _ : I => g) S p b := by
   classical
   intro P h hh
@@ -217,8 +219,17 @@ theorem RankBound.partition (ha : RankBound g S p t) {b : E → ℝ}
   have hf (e : E) (he : e ∉ P) : f (g e).1 = f (g e).2 :=
     congrArg (Function.invFun q) (funext fun i => hh i e (Or.inr he) :
       q (g e).1 = q (g e).2)
-  refine le_trans (ha f h (fun i e he => hh i e (Or.inl he)) ?_) (hb P f hf)
+  refine ha P f hf h (fun i e he => hh i e (Or.inl he)) ?_
   exact fun i u v huv => congrFun ((hq u).symm.trans ((congrArg q huv).trans (hq v))) i
+
+#print axioms partition_of_map
+
+/-- The common refinement gives one partition for all states. -/
+theorem RankBound.partition (ha : RankBound g S p t) {b : E → ℝ}
+    (hb : ∀ P : Finset E, ∀ f : V → V, (∀ e ∉ P, f (g e).1 = f (g e).2) →
+      (((univ.image f).card - 1 : ℕ) : ℝ) * t ≤ ∑ e ∈ P, b e) :
+    PartitionBounds (fun _ : I => g) S p b := by
+  exact partition_of_map fun P f hf h hs hc => (ha f h hs hc).trans (hb P f hf)
 
 #print axioms RankBound.of_vertex
 #print axioms RankBound.partition

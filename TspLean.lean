@@ -23,6 +23,9 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import ExceptRank
+import VertexPrice
+import PrizeTours
 import DefectPrice
 import CoverDensity
 import AnchorClasses
