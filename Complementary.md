@@ -63,6 +63,70 @@ With `h` colors, the [same argument](ColorPartitionBudget.lean) gives mean load 
 Each vertex must have even degree in each color. The connector budget counts all colors together.
 At degree `2h` the target budget is one sixth.
 
+## Ordered tests of vertex pairs
+
+A pair test can use the connections from all tests of lower rank.
+The order is fixed before the sample is known. Each graph can have a different order.
+
+Start with a connected set of vertex pairs. The graph need not have an edge between the two vertices of a pair.
+Give each pair a natural number as its rank. Select a random set of edges.
+
+- For each pair, use the sampled edges and all pairs of lower rank.
+- Count one miss if the two vertices are in different components.
+- Include all pairs of that rank in subsequent tests, also after a miss.
+
+A miss is equivalent to a cut with two properties.
+The cut contains no sampled edge. The pair has minimum rank across that cut.
+Equal ranks are possible. One rank for all pairs gives the [test without contractions](ReliableRank.lean).
+
+### From the tests to every partition
+
+Let `t` be an upper bound on the miss probability of each pair.
+[One bound](FirstPairs.lean) applies to every partition into `m` parts.
+Contract the parts and keep the sampled edges. The mean number of components minus one is at most `(m−1)t`.
+
+**Proof.** Connect the parts with a tree of pairs of minimum total rank.
+Each cut of the parts has a pair of minimum rank in this tree.
+If a tree has no such pair, one exchange decreases the total rank.
+
+If no sampled edge crosses that cut, this tree pair counts as a miss.
+Thus the missed pairs of the tree connect the components of the sample after contraction.
+There are at most `m−1` tests in the tree. An expectation gives the result.
+
+This proof uses one order for all samples. The tree in the proof can change with the partition.
+No independence between tests is necessary.
+
+### Cost for real subtour points
+
+Let `x` be a real subtour point on `n ≥ 2` cities.
+Use a distribution of even edge sets with mean undirected multiplicities `M`.
+The two orders of a pair can supply two copies.
+The isolated vertices count as components.
+
+For each partition into `m ≥ 2` parts, the subtour constraints give a total weight of `m` or more between parts.
+As `m−1 ≤ (1−1/n)m`, the connection budget `t(1−1/n)x` suffices.
+Use each repair edge two times. The [tour theorem](FirstReal.lean) gives one distribution of tours for all symmetric metrics, with
+
+```
+mean cost ≤ c·M + 2t(1−1/n)c·x.
+```
+
+At `t = 1/6` and `M = x`, the factor is `4/3 − 1/(3n)`.
+At a metric optimum, it suffices that `M` uses the support of `x` and has weight at most two on each tight cut.
+The [price theorem](TightPooled.lean) then gives `c·M ≤ c·x`.
+The same tour distribution works for all symmetric metrics that have this optimum.
+
+### Partitions into even colors
+
+Use a multigraph with a minimum cut size of `2d` or more, where `d ≥ 1`.
+In each sample, partition the edges into `d` even sets.
+Use the same ranked pairs for each color. For each pair, the mean number of colors with a miss must be at most `d/6`.
+
+Select a uniform color. Its mean multiplicity is `1/d` on each edge.
+The [graph theorem](FirstGraph.lean) gives the factor `4/3 − 1/(3n)` against this vector for all symmetric metrics.
+For two colors, the limit is one third of a miss for the two colors together.
+A construction of such laws on all quartic graphs of minimum cut four remains open.
+
 ## A cut with four edges
 
 A port is the end of a cut edge on one shore. Different ports can have the same endpoint.

@@ -14,6 +14,8 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   For [two parallel pairs](PairedReserve.lean), a cut of one color with probability `t ≤ 1/3` can use exactly `t/4` on each cut edge.
   [Induction on two-edge cuts](Complementary.md#induction-on-two-edge-cuts) reduces two price inequalities to shores with four distinct port endpoints.
   If these inequalities hold there, the [half-integral bound](StarHalf.lean) is `4/3 − 2/(3n)`. The inequalities remain open.
+  [Ordered pair tests](Complementary.md#ordered-tests-of-vertex-pairs) allow connections from previous tests. They give a conditional bound for real subtour points.
+
   [One inequality on a larger shore](Complementary.md#one-inequality-on-a-larger-shore) suffices for the bound `4/3 − 1/(6n)`.
   [Recursive substitution](TrianglePorts.lean) permits a different two-terminal piece at each remaining edge of a cubic core.
   On a [bipartite ring with 48 cities](Complementary.md#a-bipartite-ring-with-48-cities), complementary 2-factors need a connector budget of `2/11`.

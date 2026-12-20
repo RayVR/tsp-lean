@@ -667,5 +667,6 @@ roots = [
   "StarHalf",
   "CapGraph", "CapProject", "CapTest", "CapMarked",
   "CapHalf",
+  "FirstPairs", "FirstGraph", "FirstReal",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

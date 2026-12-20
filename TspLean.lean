@@ -23,6 +23,9 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import FirstPairs
+import FirstGraph
+import FirstReal
 import CapGraph
 import CapProject
 import CapTest
