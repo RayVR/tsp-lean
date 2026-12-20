@@ -147,6 +147,62 @@ The other color has rank one on the partition into two shores. This exceeds the 
 
 A construction of such laws on all quartic graphs of minimum cut four remains open.
 
+## A matrix test for the rank bound
+
+Use `i` for the sample index. Use a real matrix `A` with `d` rows and one column for each set.
+Give each vertex a real label `fᵢ` for each sample. Each edge of sample `i` must have equal labels in `fᵢ` at its ends.
+The [matrix test](LabelMatrix.lean) is the implication
+
+```text
+If each sum ∑ᵢ Aⱼᵢ fᵢ is constant on the vertices, each fᵢ is constant.
+```
+
+This is a linear system. Set one label in each sample to zero at the same vertex.
+The test asks if the kernel is zero.
+
+**Rank bound.** Contract a partition into `m` parts. Use equal labels in each part.
+In each sample, the component of the specified vertex has label zero. Each other component has one free label.
+
+The matrix sends these labels to `d` functions on the parts. Each function vanishes on the specified part.
+The [dimension inequality](LabelRank.lean) gives
+
+```text
+∑ᵢ (number of components in sample i after contraction − 1) ≤ d(m − 1).
+```
+
+If each sample has weight at most `w`, the rank limit is `t = dw`.
+The same matrix works for all partitions.
+
+**Comparison with an order.** Let `d` be a limit on the number of misses in each ordered pair test.
+Use a Vandermonde matrix with `d` rows. At a pair of minimum rank, only the missed samples can have different labels at the ends.
+The columns for these samples are linearly independent. Thus all differences vanish.
+
+Induction on the pair rank gives the matrix test. Equal ranks are possible.
+
+### Six colors on two finite planes
+
+For each prime `p ≥ 7`, use two copies of the plane `𝔽ₚ²`.
+Connect each point in the first copy to its four translates in the second copy.
+Use translations by `(a,a²)` for `a = 0,1,2,4`.
+The [graph](SlopeGraph.lean) has `2p²` vertices.
+
+Use the three divisions of the four translations into pairs, with equal probabilities.
+Each division gives two complementary colors. Each color has degree two at each vertex.
+Two different edges at a vertex have different colors with probability `2/3`.
+
+For translations `a,b`, components on the first plane are lines of slope `a+b`.
+The six slopes are distinct. A sum of six component labels can be constant only if all six labels are constant.
+To see this, sum along each line of one slope. Each other slope contributes the same total on all these lines.
+
+Thus the one-row matrix of ones passes. Each column has weight `1/3` before the fair choice of a color.
+
+**Strict difference.** The [proof](SlopeLaw.lean) gives the rank bound and all the marks for the same distribution.
+For each pair of different vertices, three or more colors put the vertices in different components.
+Thus the first test of such a pair misses three or more colors.
+The ordered test permits at most one. This excludes all orders for these three divisions.
+
+The argument applies only to the specified distribution on this graph.
+
 ## A vertex split with two parallel edges
 
 Start with a four-regular graph with a minimum cut of four.

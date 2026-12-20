@@ -23,6 +23,10 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import LabelMatrix
+import LabelRank
+import SlopeGraph
+import SlopeLaw
 import OrderedBlock
 import PairFold
 import PairRates
