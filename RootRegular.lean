@@ -143,7 +143,7 @@ theorem open_regular {I : Type} [Fintype I] [DecidableEq I]
       omega
     · intro f ⟨v,hv⟩
       rw [outlet_eq_full_cut R r hR htri ρ f]
-      apply four_of_three htri h3 (extZero r f)
+      apply four_of_min_cut htri h3 (by decide) (extZero r f)
       refine ⟨v.1,r,?_⟩
       simp [extZero,v.2,hv]
   refine ⟨hreg,?_⟩

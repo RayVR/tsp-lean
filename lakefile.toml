@@ -646,5 +646,9 @@ roots = [
   "InflatedParity", "InflatedConnected", "TriangleColorPrice", "InflatedPrice",
   "CubicInflation",
   "InflationSharp",
+  "PortCuts", "PortWide", "PortSplice", "PortBonus",
+  "PortCost", "PortPaste", "PortInduction", "PortCharges",
+  "HalfCharges", "PortTrees", "TriangleFrame", "TriangleEnds",
+  "TrianglePriceSum", "TriangleReserve", "TriangleTreePrice",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

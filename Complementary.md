@@ -9,7 +9,8 @@ Two results use the same connector budget.
 - [Twelve tours of equal weight](QuarticWide.lean) suffice if each cut between cycles has size twelve or more.
   For a specified pair of 2-factors, only the cuts that miss a factor matter.
 - [One sixth is sharp](InflationSharp.lean) for [cubic graphs with triangles and doubled paths](CubicInflation.lean).
-  The core can be a 3-edge-connected cubic multigraph. Each path can have a different positive length.
+  The result holds for all connected, bridgeless, loopless cubic multigraphs. Each path can have a different positive length.
+  Select a core edge. The two triangles at its ends need zero connector budget.
 
 The general connector bound and the half-integral conjecture remain open.
 The [finite calculations](#exact-checks) use integer checks and independent lower bounds. They are external to Lean.
@@ -101,7 +102,7 @@ This count applies only to the specified pair. Even cut sizes make twelve the ne
 
 ## Cubic graphs with doubled paths
 
-Replace each vertex of a loopless 3-edge-connected cubic graph by a triangle.
+Replace each vertex of a connected, bridgeless, loopless cubic multigraph by a triangle.
 Use a different triangle vertex for each incidence.
 Replace each core edge by a path with two copies of each segment.
 Use disjoint path interiors. These graphs can have many cuts of size four.
@@ -117,16 +118,80 @@ For each inactive path put the two copies in blue. Include a cheaper copy of eac
 At a triangle, there is one inactive port.
 One color connects the two active ports directly. The other color connects them through the inactive port.
 
-The [triangle price proof](TriangleColorPrice.lean) pairs a state in the [triangle repair law](TriangleRepair.lean) with its complement.
-The repairs for the two states cost at most one sixth of the triangle prices in expectation.
+### Two-edge cuts and a specified core edge
+
+Select one core edge `i` as the root. For each symmetric metric, let `Cᵢ` be the sum of six costs.
+These are the three edge costs on each triangle at the ends of `i`.
+There is one distribution of tours for this choice of `i`. The bound for each such metric is
+
+```
+mean tour cost + Cᵢ / 6 ≤ (4/3) · subtour cost.
+```
+
+Thus even the [zero budget](TriangleReserve.lean) on these six edges is possible.
+The other edges keep their budgets of one sixth.
+The choice of root can change the distribution.
+
+**Charges at the ports.** A port is one end of a core edge.
+Use a [matching cover](TriangleFrame.lean).
+The [induction](PortInduction.lean) assigns one integer `a(p)` to each port, before the choice of a matching.
+
+- Each charge is zero, one or two. The sum at each core vertex is at most three.
+- The two vertices of the root edge have charge zero.
+- Select a matching in the cover. Keep the ends of each unmarked edge in one class of a partition.
+  For `c` nonempty classes, `4(c − 1)` is a lower bound on the total charge between classes.
+
+If the minimum cut is three, give one unit to each port away from the two root vertices.
+Each cut between classes uses only marked edges.
+Each matching meets a [three-edge cut](TriangleThreeCut.lean) in an odd number of edges.
+The mean is one. Thus each matching has only one edge in the cut.
+
+Each class of a nontrivial partition has four or more outgoing ports.
+The [two root vertices](PortWide.lean) remove at most two units in total.
+
+At a two-edge cut, [splice](PortSplice.lean) the two ports on each shore to give an edge of that shore.
+The two cut edges have the same status in each matching.
+The cut conditions and the constraints on the partition persist on the two shores.
+
+- If the root stays on one shore, use the splice as the root on the other shore.
+  Give two units to each of its boundary ports there.
+- If the root crosses the cut, use the splice as the root on each shore.
+  Give two units to each end of the other cut edge.
+
+The [cost comparison](PortCost.lean) counts the classes that meet the two shores.
+If the two links cross between classes, the new charges pay four units.
+If a link stays in one class, the two shores share that class.
+If no link crosses, a loss on a splice requires two or more shared classes.
+Thus the [combined charges](PortPaste.lean) satisfy the partition bound.
+
+**Two connections.** Contract the unmarked edges.
+Use the two ports of each marked edge as different copies of that edge.
+With capacities `a(p)/2`, each partition has `2(c − 1)` or more units between classes.
+
+The [rank inequality](PortCharges.lean), [rounding](HalfCharges.lean) and [packing](PortTrees.lean) give two disjoint sets of ports.
+Each set connects the classes. Each selected port costs the smaller of its two incident triangle prices.
+The total cost is at most the sum of these prices times the capacities on marked ports.
+
+[Select](TriangleEnds.lean) which color goes through each inactive port.
+At the two ends of each marked edge, opposite colors go through.
+For each selected port, add the cheaper triangle edge to its color.
+At the opposite end, that color goes through the port or has a selected port there.
+Thus the [same repair set](TriangleTreePrice.lean) connects the two colors.
+
+For triangle prices `x ≤ y ≤ z`, the three port prices are `x, x, y`.
+The sum of charges times port prices is at most `3x + 2(y − x) ≤ x + y + z`.
+Each port is marked in one third of the cover.
+The factor one half in the capacities gives [one sixth](TrianglePriceSum.lean) for the mean cost.
+The two triangles at the root have zero charge.
+
 For arbitrary fees `u(i)` on inactive paths, the mean fee is `Σ_i u(i)/3`.
-Some pair meets the sum of the two bounds.
+[Some pair](TriangleColorPrice.lean) meets the sum of the two bounds.
 
 Set `u(i)` equal to the sum of the cheaper copies on path `i`.
 This is at most half the price of all copies on that path.
-The [price bound](InflatedPrice.lean) is one sixth on the full graph.
+The [price bound](InflatedPrice.lean) keeps zero budget on the two triangles at the root.
 [Parity](InflatedParity.lean) and [connectivity](InflatedConnected.lean) give the [tour result](CubicInflation.lean).
-The price and tour bounds also permit a vertex to occur more than one time.
+The price and tour bounds also apply if a vertex occurs more than one time.
 The quartic interpretation uses disjoint simple paths.
 
 **Sharpness.** Use a core of two vertices with three parallel edges.

@@ -20,16 +20,18 @@ variable {I V : Type} [Fintype I] [DecidableEq I] {r : V} {L : I → List V}
 /-- Lift a price bound on the ports and inactive paths to all inflated edges. -/
 theorem inflated_price
     (r : V) (hL : ∀ i, 2 ≤ (L i).length) (hc : ∀ v, ∃ i, v ∈ L i)
+    (P : Finset (I × Bool))
     (hcore : ∀ w : I × Bool → ℝ, (∀ e, 0 ≤ w e) → ∀ u : I → ℝ, (∀ i, 0 ≤ u i) →
       ∃ (B : Finset I) (S H : Finset (I × Bool)),
       (∀ p, (portDegree R S p : ZMod 2) = if p.1 ∈ B then 0 else 1) ∧
       Connected (fun p : I × Bool => (p.1, (R p).1)) (S ∪ H) ∧
       Connected (fun p : I × Bool => (p.1, (R p).1)) (Sᶜ ∪ H) ∧
-      (∑ e ∈ H, w e) + (∑ i ∈ B, u i) ≤ (∑ e, w e) / 6 + (∑ i, u i) / 3)
+      (∑ e ∈ H, w e) + (∑ i ∈ B, u i) ≤ (∑ e ∈ P, w e) / 6 + (∑ i, u i) / 3)
     (w : (I × Bool) ⊕ (RailEdge L × Bool) → ℝ) (hw : ∀ e, 0 ≤ w e) :
     ∃ s h, EvenState (inflated r L R) s ∧ Connected (inflated r L R) (s ∪ h) ∧
       Connected (inflated r L R) (sᶜ ∪ h) ∧
-      (∑ e ∈ h, w e) ≤ ∑ e, (1 : ℝ) / 6 * w e := by
+      (∑ e ∈ h, w e) ≤
+        ∑ e, Sum.elim (fun p => if p ∈ P then (1 : ℝ) / 6 else 0) (fun _ => 1 / 6) e * w e := by
   let c : RailEdge L → Bool := fun e =>
     if w (.inr (e, false)) ≤ w (.inr (e, true)) then false else true
   let u : I → ℝ := fun i =>
@@ -71,10 +73,8 @@ theorem inflated_price
       _ = ∑ e : RailEdge L × Bool, w (.inr e) := by
             rw [Fintype.sum_prod_type]
             simp only [Fintype.sum_bool]
-  have htot : (∑ e, (1 : ℝ) / 6 * w e) =
-      (∑ e : I × Bool, w (.inl e)) / 6 + (∑ e : RailEdge L × Bool, w (.inr e)) / 6 := by
-    rw [← mul_sum, Fintype.sum_sum_type]
-    ring
+  rw [Fintype.sum_sum_type]
+  simp only [Sum.elim_inl, Sum.elim_inr, ite_mul, zero_mul, sum_ite_mem, univ_inter, ← mul_sum]
   linarith
 
 #print axioms inflated_price

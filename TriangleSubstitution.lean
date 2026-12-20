@@ -34,7 +34,7 @@ theorem triangle_feasible [∀ i, Fintype (V i)] [∀ i, DecidableEq (V i)]
     SubtourFeasible (graphPoint 4 (join g a (wire R ρ))) := by
   apply closed_regular (wire_total R ρ) hR _ hs
   intro z hn
-  simpa only [crossing,lower,wire,card_filter] using four_of_three htri h3 z hn
+  simpa only [crossing,lower,wire,card_filter] using four_of_min_cut htri h3 (by decide) z hn
 
 theorem triangle_substitution {U : Type} [Fintype U] [DecidableEq U] [Nontrivial U]
     (hR : ∀ p, p.1 ≠ (R p).1)
@@ -51,7 +51,7 @@ theorem triangle_substitution {U : Type} [Fintype U] [DecidableEq U] [Nontrivial
       objective c (graphPoint 4 (fun d =>
         (b (join g a (wire R ρ) d).1,b (join g a (wire R ρ) d).2))) := by
   letI : Nonempty I := Fintype.card_pos_iff.mp (by omega)
-  obtain ⟨k,hk,D,hd,hfreq⟩ := exists_matching_cover R hR (four_of_three htri h3) htri
+  obtain ⟨k,hk,D,hd,hfreq⟩ := exists_matching_cover R hR (four_of_min_cut htri h3 (by decide)) htri
   have hr := triangle_repairs htri h3 hk hd hfreq
   have hdist := distinct_marks hR htri h3 hsize hd
   choose t ht hbits using uniform_ports hk htri hd hfreq hdist

@@ -4,8 +4,8 @@ import TriangleUniformPorts
 /-!
 # Distinct marked labels
 
-Only one label is common to its two triangles.
-The minimum cut of the triangles is three. A cut of the labels has four or more edges.
+At minimum cut three, only one label is common to its two triangles.
+At minimum cut two, a cut of the labels has four or more edges.
 -/
 namespace CutParityLaw.Triangles
 
@@ -109,11 +109,11 @@ theorem distinct_marks {R : Equiv.Perm (I × Bool)} {k : ℕ}
   exact fun h => hi (h.symm ▸ mark_mem (hd j) (i,false))
 
 omit [DecidableEq I] in
-theorem four_of_three {R : Equiv.Perm (I × Bool)}
+theorem four_of_min_cut {R : Equiv.Perm (I × Bool)} {d : ℕ}
     (htri : ∀ p, R (R (R p)) = p)
-    (h3 : ∀ f : I × Bool → Bool, (∀ p, f (R p) = f p) →
+    (hcut : ∀ f : I × Bool → Bool, (∀ p, f (R p) = f p) →
       PathSubtour.Nonconstant f →
-      3 ≤ (univ.filter fun i => f (i,false) ≠ f (i,true)).card) :
+      d ≤ (univ.filter fun i => f (i,false) ≠ f (i,true)).card) (hd : 2 ≤ d) :
     ∀ z : I → Bool, PathSubtour.Nonconstant z →
       4 ≤ (univ.filter fun p : I × Bool => z p.1 ≠ z (R p).1).card := by
   classical
@@ -130,7 +130,7 @@ theorem four_of_three {R : Equiv.Perm (I × Bool)}
     by_contra hnconst
     push_neg at hnconst
     obtain ⟨p,q,hpq⟩ := hnconst
-    have hsep := h3 g hg ⟨p,q,hpq⟩
+    have hsep := hcut g hg ⟨p,q,hpq⟩
     let S := univ.filter fun i => g (i,false) ≠ g (i,true)
     let side (i : I) : Bool := if z i ≠ g (i,false) then false else true
     have hside (i : ↑S) : z i.1 ≠ g (i.1,side i.1) := by
@@ -154,7 +154,7 @@ theorem four_of_three {R : Equiv.Perm (I × Bool)}
       exact Subtype.ext (congrArg (fun p => p.1.1) hij)
     have hc := Fintype.card_le_of_injective φ hφ
     rw [Fintype.card_coe, Fintype.card_coe] at hc
-    change 3 ≤ S.card at hsep
+    change d ≤ S.card at hsep
     omega
   obtain ⟨a,b,hab⟩ := hn
   have ha : z a ≠ g (a,false) ∨ z b ≠ g (b,false) := by
@@ -179,7 +179,7 @@ theorem four_of_three {R : Equiv.Perm (I × Bool)}
     simp at this
 
 #print axioms distinct_marks
-#print axioms four_of_three
+#print axioms four_of_min_cut
 
 end
 end CutParityLaw.Triangles

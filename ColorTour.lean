@@ -44,21 +44,27 @@ theorem complementary_unique {I : Type} (T : I × Bool → Finset E)
   · exact ⟨false, h, fun d hd => by cases d <;> simp_all⟩
   · exact ⟨true, by simp [hc,h], fun d hd => by cases d <;> simp_all⟩
 
-/-- The complementary price bound gives a tour mixture at the uniform half weight. -/
-theorem complementary_tours [Nontrivial V] (r : V) (hall : Connected g univ)
+/-- The mean load is at most one half plus the connector budget of each edge. -/
+theorem complementary_tours [Nontrivial V] (r : V) {b : E → ℝ} (hall : Connected g univ)
     (he : EvenState g univ)
     (hprice : ∀ w : E → ℝ, (∀ e, 0 ≤ w e) →
       ∃ s h : Finset E, EvenState g s ∧ Connected g (s ∪ h) ∧ Connected g (sᶜ ∪ h) ∧
-        (∑ e ∈ h, w e) ≤ ∑ e, 1 / 6 * w e) :
+        (∑ e ∈ h, w e) ≤ ∑ e, b e * w e) :
     ∃ (A : Type) (_ : Fintype A) (q : A → ℝ) (l : A → List V),
       (∀ a, 0 ≤ q a) ∧ (∑ a, q a = 1) ∧ (∀ a, IsTour r (l a)) ∧
       ∀ c : V → V → ℝ, (∀ i j, c i j = c j i) → (∀ i, c i i = 0) →
       (∀ i j, 0 ≤ c i j) → (∀ i j k, c i k ≤ c i j + c j k) →
-      (∑ a, q a * pathCost c r (l a) r) ≤ 4 / 3 * objective c (graphPoint 4 g) := by
+      (∑ a, q a * pathCost c r (l a) r) ≤ ∑ e, (1 / 2 + b e) * c (g e).1 (g e).2 := by
   obtain ⟨I, _, p, T, hp, hp1, hT, hc, hb⟩ :=
-    (complementary_price_iff (b := fun _ => 1 / 6) hall he).mp hprice
-  simpa only [Fintype.card_bool, show 2 * 2 = (4 : ℕ) by rfl] using
-    even_partition_tours r hall hp hp1 (complementary_unique T hc) hT hb
+    (complementary_price_iff hall he).mp hprice
+  obtain ⟨A, _, q, l, hq, ht, hl, hcost⟩ :=
+    color_partition_mixture r hall hp hp1 (complementary_unique T hc) hT hb
+  refine ⟨A, inferInstance, q, l, hq, ht, hl, ?_⟩
+  intro c cs cz cn ct
+  refine (hcost c cs cz cn ct).trans_eq (sum_congr rfl fun e _ => ?_)
+  rw [Fintype.card_bool]
+  push_cast
+  ring
 
 #print axioms even_partition_tours
 #print axioms complementary_tours

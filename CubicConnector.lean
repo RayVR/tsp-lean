@@ -49,7 +49,7 @@ theorem clear_root_cover
     have h5 := five_le_edge_card_of_cut h3g r
     omega
   obtain ⟨k, hk, D, hd, hfreq⟩ :=
-    exists_matching_cover R hR (four_of_three hR3 h3) hR3
+    exists_matching_cover R hR (four_of_min_cut hR3 h3 (by decide)) hR3
   have hdist := distinct_marks hR hR3 h3 hsize hd
   refine ⟨k, D, hk, hd, hfreq, fun i hi j hrD hiD => ?_⟩
   exact clear_root_separate d R he ht hsame hclear (hd j) hi hrD hiD (hdist j i hiD)

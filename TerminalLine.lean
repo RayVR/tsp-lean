@@ -40,7 +40,7 @@ theorem root_uniform {I : Type} [Fintype I] [DecidableEq I]
     simp only [card_univ, card_singleton] at hcard
     omega
   obtain ⟨k, hk, D, hd, hfreq⟩ :=
-    exists_matching_cover R hR (four_of_three htri h3) htri
+    exists_matching_cover R hR (four_of_min_cut htri h3 (by decide)) htri
   obtain ⟨Ω, hΩ, μ, a, t, S, hr⟩ :=
     root_parity_rule R r hR htri h3 hsize hk hd hfreq 0 (fun h => (h rfl).elim) ρ
   letI : Fintype Ω := hΩ

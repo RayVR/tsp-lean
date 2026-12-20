@@ -112,7 +112,7 @@ theorem root_connector {I : Type} [Fintype I] [DecidableEq I]
     (ρ : Child r → Equiv.Perm (Fin 4)) :
     Connector (openPorts R r hR htri ρ) (openWire R r ρ) := by
   obtain ⟨k, hk, D, hd, hfreq⟩ :=
-    exists_matching_cover R hR (four_of_three htri h3) htri
+    exists_matching_cover R hR (four_of_min_cut htri h3 (by decide)) htri
   exact root_connector_of_cover R r hR htri h3 hsize hk hd hfreq
     (fun i hi j hr hiD => hspace.sep (hd j) hi hr hiD) ρ
 
