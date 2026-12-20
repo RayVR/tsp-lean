@@ -23,6 +23,10 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import DefectPrice
+import CoverDensity
+import AnchorClasses
+import AnchorLaw
 import AnchorAverage
 import AnchorRank
 import SubsetLayers

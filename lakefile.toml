@@ -678,5 +678,6 @@ roots = [
   "TriangleCap", "RemoveCaps",
   "SubsetLayers",
   "AnchorAverage", "AnchorRank",
+  "DefectPrice", "CoverDensity", "AnchorClasses", "AnchorLaw",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

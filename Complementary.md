@@ -203,6 +203,26 @@ The ordered test permits at most one. This excludes all orders for these three d
 
 The argument applies only to the specified distribution on this graph.
 
+## The dual test with prices on partitions
+
+For a partition `P` into `k(P)` parts, identify the vertices in each part.
+For one color, the [defect](DefectPrice.lean) is the number of components after this identification minus one.
+Include isolated parts in the count. Write `D(x,P)` for the sum of the two defects in a division `x` into colors.
+
+These statements are equivalent for a finite graph with a nonempty vertex set.
+
+- A distribution on divisions with red degree even at each vertex has `E D(x,P) ≤ (k(P) − 1)/3` for each partition.
+- For each nonnegative price function `w` on partitions, one division with red degree even at each vertex satisfies
+
+```
+∑ P, w(P) D(x,P) ≤ ∑ P, w(P) (k(P) − 1)/3.
+```
+
+On a four-regular graph the two colors then have even degrees.
+The [finite alternative](JointRankLaw.lean) permits a different division for each price function.
+The theorem uses vertex maps to specify partitions. Maps with the same fibers have the same defect.
+The test includes mixtures of prices on different partitions.
+
 ## Independent choices of an endpoint
 
 Start with a set of free edges `X` on a nonempty finite vertex set.
@@ -235,6 +255,53 @@ Thus the sum of the possible decreases is `≥ d(r − b)`.
 The [subset inequality](SubsetLayers.lean) gives the result by a count at each subset size.
 
 The test controls the number of components. A tour application also needs an even edge set.
+
+### A factor of eight from an edge cover
+
+Each cut with two or more vertices on each side has six or more edges.
+Let `D` be an edge cover with no loops. Include `D` in `X` and use all edges in the complement of `D` as candidate pairs.
+Three or more candidate pairs remain.
+
+Each part of a partition that respects `X` contains the two ends of a cover edge.
+For two or more parts, each part gives six or more incidences of candidate pairs across the partition.
+The [edge cover theorem](CoverDensity.lean) gives `E r ≤ r₀/8` with `d = 3` and `b = 0`.
+The edges of the cover can have common ends.
+
+### Classes with no vertex in the base graph
+
+Let a random set of free pairs `X` satisfy the rank bound `t`.
+For each sample, let `M` be a set of vertices that no free pair touches.
+Each vertex is in `M` with probability at most `δ`.
+The base graph has the vertices in the complement of `M`, with two or more vertices.
+
+For each vertex `v`, specify a candidate pair and use `v` as its anchor.
+For `v ∈ M`, the two ends of its pair must be in the base graph.
+Four or more candidate pairs must cross each cut that respects `X` and divides the base vertices.
+
+Use a fixed partition into `k` classes. Make the independent choices after the sample.
+The [mean bound](AnchorLaw.lean) on the defect is
+
+```
+t (k − 1) / 4 + δ max(k − 6, 0) / 8.
+```
+
+For `t = 1/2` and `δ = 1/3`, this gives at most `(k − 1)/6`.
+If the two colors satisfy this test, their sum meets the rank limit.
+The choices in one color must be independent for this proof. The choices for the two colors can be correlated.
+
+**Reason for the six.** Let `K` count the classes contained in `M`.
+First use [one choice for each such class](AnchorClasses.lean). This decreases the initial defect by `K` or more.
+
+For each partition into `m > 1` parts that respects the new set of free pairs, count the remaining pairs across parts.
+The count is `≥ 2m − K`.
+Use `d = 2` and `b = max(K − 2, 0)/2`.
+The correction to one quarter of the initial defect is at most
+
+```
+−K/4 + 3 max(K − 2, 0)/8 ≤ max(K − 6, 0)/8.
+```
+
+Remove six fixed classes, or all classes if `k < 6`, from the count. Each other class contributes with probability at most `δ` by the bound on one fixed vertex.
 
 ## Rank bounds across a vertex separator
 
