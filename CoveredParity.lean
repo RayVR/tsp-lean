@@ -98,7 +98,7 @@ variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
 
 variable [Nonempty V] {P : Finset E}
 
-/-- With `m` free components, the mean total defect is at most `(m − 1)/3`. -/
+/-- With `m` free components, the mean total defect is at most `(m − 1)/4`. -/
 theorem covered_colors (hj : Joins g univ univ) (he : EvenState g univ)
     (hc : ∀ A : Finset V, 2 ≤ A.card → 2 ≤ (univ \ A).card →
       6 ≤ (border g A).card ∧ Even (border g A).card)
@@ -106,14 +106,14 @@ theorem covered_colors (hj : Joins g univ univ) (he : EvenState g univ)
     ∑ X : Finset E, cycleWeight g X *
       ((((clusters g (X ∪ D) univ).parts.card : ℝ) - 1) +
        (((clusters g ((univ \ X) ∪ D) univ).parts.card : ℝ) - 1)) ≤
-      (((clusters g D univ).parts.card : ℝ) - 1) / 3 := by
+      (((clusters g D univ).parts.card : ℝ) - 1) / 4 := by
   let F := fun X : Finset E => ((clusters g (X ∪ D) univ).parts.card : ℝ) - 1
   simp_rw [mul_add, sum_add_distrib]
   rw [opposite_mass he F]
   have h := free_rank (cycle_law hj) hc hx
   linarith
 
-/-- If the free edges cover each vertex, the parity test costs at most `11|P|/18`. -/
+/-- If the free edges cover each vertex, the parity test costs at most `7|P|/12`. -/
 theorem covered_parity (hj : Joins g univ univ) (he : EvenState g univ)
     (hc : ∀ A : Finset V, 2 ≤ A.card → 2 ≤ (univ \ A).card →
       6 ≤ (border g A).card ∧ Even (border g A).card)
@@ -121,7 +121,7 @@ theorem covered_parity (hj : Joins g univ univ) (he : EvenState g univ)
     (f : Finset E → V → V)
     (hf : ∀ X e, e ∈ X ∨ e ∉ P → f X (g e).1 = f X (g e).2) :
     ∑ X : Finset E, cycleWeight g X * (((X ∩ P).card : ℝ) +
-      2 * (((univ.image (f X)).card - 1 : ℕ) : ℝ)) ≤ ∑ _e ∈ P, (11 : ℝ) / 18 := by
+      2 * (((univ.image (f X)).card - 1 : ℕ) : ℝ)) ≤ ∑ _e ∈ P, (7 : ℝ) / 12 := by
   have hw := cycle_law hj
   have h := free_labels hw hc hx f hf
   simp_rw [mul_add, sum_add_distrib, mul_left_comm (cycleWeight g _) (2:ℝ)]

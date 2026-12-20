@@ -245,11 +245,8 @@ noncomputable section
 variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
     {g : E → V × V} {X D : Finset E} {U A : Finset V} {w : Finset E → ℝ}
 
-private lemma cut_cap (hg : Wide g) (D : Finset E) {T : Finset (Finset V)}
-    (hT : T ⊆ (clusters g (univ \ D) univ).parts)
-    (hnu : univ ∉ (clusters g (univ \ D) univ).parts) :
-    6 * ((clusters g (univ \ D) univ).parts.card - T.card) +
-      ∑ A ∈ T, (border g A).card ≤ 2 * D.card := by
+theorem border_sum_le (D : Finset E) :
+    ∑ A ∈ (clusters g (univ \ D) univ).parts, (border g A).card ≤ 2 * D.card := by
   let P := clusters g (univ \ D) univ
   have hsub : ((inside g univ).filter fun e => P.part (g e).1 ≠ P.part (g e).2) ⊆ D := by
     intro e he
@@ -259,9 +256,16 @@ private lemma cut_cap (hg : Wide g) (D : Finset E) {T : Finset (Finset V)}
     intro hiff
     have h2 : (g e).2 ∈ P.part (g e).1 := hiff.mp (P.mem_part_self.mpr (mem_univ _))
     exact hne (P.part_eq_of_mem hmem h2).symm
-  have hsum : ∑ A ∈ P.parts, (border g A).card ≤ 2 * D.card := by
-    rw [border_sum univ P, univ_border, card_empty, zero_add]
-    exact Nat.mul_le_mul_left 2 (card_le_card hsub)
+  rw [border_sum univ P, univ_border, card_empty, zero_add]
+  exact Nat.mul_le_mul_left 2 (card_le_card hsub)
+
+private lemma cut_cap (hg : Wide g) (D : Finset E) {T : Finset (Finset V)}
+    (hT : T ⊆ (clusters g (univ \ D) univ).parts)
+    (hnu : univ ∉ (clusters g (univ \ D) univ).parts) :
+    6 * ((clusters g (univ \ D) univ).parts.card - T.card) +
+      ∑ A ∈ T, (border g A).card ≤ 2 * D.card := by
+  let P := clusters g (univ \ D) univ
+  have hsum : ∑ A ∈ P.parts, (border g A).card ≤ 2 * D.card := border_sum_le D
   have hlow : 6 * (P.parts \ T).card ≤ ∑ A ∈ P.parts \ T, (border g A).card := by
     calc
       6 * (P.parts \ T).card = ∑ _ ∈ P.parts \ T, 6 := by simp [mul_comm]

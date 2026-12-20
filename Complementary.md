@@ -618,13 +618,76 @@ The two incoming values at each unmarked vertex then give constant labels everyw
 The sequence must give constant labels at the marks.
 The existence of such a sequence for all simple four-regular graphs with nontrivial cut size six or more remains open.
 
+## Expected components from cuts to a root
+
+Let `H` be a finite multigraph with even degrees. Loops and parallel edges are permitted.
+Let `X` have the uniform distribution on the edge sets with even degree at each vertex.
+The component count `c(X)` includes isolated vertices.
+
+Select a root `r` and a nonnegative integer `k(v)` for each vertex.
+Each cut between `v` and `r` must have `2k(v)` or more edges.
+The [root theorem](RootCycleBound.lean) gives
+
+```text
+E[c(X) − 1] ≤ ∑_{v ≠ r} 2^(−k(v)).
+```
+
+At minimum cut `2k` the upper bound is `(n − 1)/2ᵏ`.
+The levels can differ between vertices.
+
+### Removal of a vertex
+
+Select an active vertex `v ≠ r` of minimum level `m`. An active vertex has a nonloop edge.
+Set the level at `v` to zero. Its degree without loops is `2d`.
+[Replace a pair of edges](EvenPairing.lean) at `v` by one edge between the other ends and one loop at `v`.
+Give the new edge between the other ends a mark.
+
+Continue until the vertex is isolated.
+
+At each step, [some pair](RootCutLevels.lean) preserves the other cut requirements.
+For a first edge, use the tight sets that contain its other end and exclude `v`.
+The union of two such sets is tight. The edge from their intersection to the exterior gives a strict inequality for the two differences.
+
+A maximal such set cannot contain all other ends. If it did, the set with `v` would have the same demand and a smaller cut.
+Thus some second edge has its other end in none of these sets.
+
+### The component count
+
+At each step count only components that avoid `v` and all active marked edges.
+[The new uniform flow](EqualFlow.lean) induces the initial uniform flow conditional on equality of the two values.
+The new loop supplies one free bit.
+
+Select a component that qualifies for the count.
+If some flow with this component has unequal values, set its values on the component to zero.
+Add this fixed flow to each such unequal flow. This gives a distinct flow with equal values.
+
+The component and its eligibility stay the same. Thus the equality condition cannot decrease its probability.
+The [mean count](CleanComponents.lean) cannot decrease after the replacement.
+
+The initial count is `c(X) − 1`. The end count omits the isolated vertex and each component with an active mark.
+Thus it is at most `c(X') − 2` for the new graph unless all marks are inactive.
+
+### Cost of the exceptional event
+
+Suppose `m ≥ 1`. Each nonempty cut has `2m` or more edges.
+Delete the nonloop edges at `v`. Each fragment of its initial component other than `{v}` uses `2m` or more of the deleted edges.
+There are at most `d/m ≤ d − m + 1` such fragments.
+Thus the [binary flow count](BinaryAvoidance.lean) bounds the initial probability of no active nonloop edge at `v` by `2^(1−d−m)`.
+
+Let the event require inactive marks and inactive nonloop edges at `v`.
+Its probability can increase by a factor of at most two per pair.
+Parity forces the last two values to agree. The resulting probability is at most `2^(−m)`.
+For `m = 0` the same bound follows from probability at most one.
+Induction gives the sum for all nonroot vertices.
+
 ## A uniform even edge set at minimum cut six
 
 Let `H` be a finite multigraph on `n ≥ 1` vertices.
 Each nonempty proper cut has an even size of six or more.
 Select `X` with the uniform distribution on the edge sets with even degree at each vertex.
 Count each isolated vertex as a component of `(V,X)`.
-The [component theorem](UniformCycleBound.lean) gives
+The [root bound](RootCycleBound.lean) gives `(n − 1)/8` for the mean excess.
+An independent [proof by contraction and edge probabilities](UniformCycleBound.lean) gives the weaker estimate
 
 ```text
 E[c(X) − 1] ≤ (n − 1)/6.
@@ -640,12 +703,13 @@ Let `P` be the priced edges and `D = E ∖ P` the free edges.
 Each vertex must have a free edge to a different vertex.
 
 Contract the `m` components of `D`. On each side of a proper cut in the quotient there are two or more vertices of `G`.
-The [contraction proof](FreeComponents.lean) gives the probability that a specified edge set in the quotient contains no active edges.
+The [contraction proof](FreeComponents.lean) gives the probability that a specified set of nonloop edges in the quotient has no active edge.
+These probabilities determine the distribution on nonloop edges. Thus the root bound applies to the quotient.
 Complementation preserves the uniform distribution.
 Thus the [two colors](CoveredParity.lean) satisfy
 
 ```text
-E[c(X ∪ D) + c((E ∖ X) ∪ D) − 2] ≤ (m − 1)/3.
+E[c(X ∪ D) + c((E ∖ X) ∪ D) − 2] ≤ (m − 1)/4.
 ```
 
 For `m ≥ 2`, the cuts of the parts use `6m` or more edge ends. Thus `3(m − 1) ≤ |P|`, also for `m = 1`.
@@ -653,11 +717,11 @@ Each edge has probability one half in `X`.
 The [parity test](ParityBudget.lean) permits a different label map for each state. Its left side is at most
 
 ```text
-|P|/2 + 2(m − 1)/6 ≤ 11|P|/18 < 2|P|/3    for |P| > 0.
+|P|/2 + 2(m − 1)/8 ≤ 7|P|/12 < 2|P|/3    for |P| > 0.
 ```
 
 The condition on the free edges matters. A singleton in a quartic graph can give a cut of size four in the quotient.
-Those tests remain open. It does not give the four-thirds bound for all quartic graphs.
+This estimate alone does not give the four-thirds bound for all quartic graphs.
 
 ### Contraction and small shores
 
@@ -668,7 +732,7 @@ The [binary flow count](BinaryAvoidance.lean) gives an exact probability for eac
 Pr[X ∩ D = ∅] = 2^(c(E ∖ D) − 1 − |D|).
 ```
 
-The proof needs only this identity and a probability distribution.
+The independent proof of the estimate `(n − 1)/6` needs only this identity and a probability distribution.
 [Contraction of a connected set](ComponentContraction.lean) preserves the two conditions.
 The decrease in the component count is at most `c_X(U) − 1`.
 Thus a smallest violation must satisfy `E[c_X(U) − 1] > (|U| − 1)/6` on each connected set of size two or more.

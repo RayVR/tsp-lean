@@ -216,11 +216,11 @@ theorem sum_cycleWeight_mul (g : E → V × V) (F : Finset E → ℝ) :
           Finset.sum_fiberwise (allCycles g) selected (fun x => F (selected x))
 
 omit [Fintype V] [DecidableEq V] in
-private lemma card_allCycles_pos (g : E → V × V) : 0 < (allCycles g).card := by
+theorem card_allCycles_pos (g : E → V × V) : 0 < (allCycles g).card := by
   refine Finset.card_pos.mpr ⟨0, ?_⟩
   simp [allCycles, Binary.Flow]
 
-private lemma filter_disjoint_card (g : E → V × V) (D : Finset E) :
+theorem filter_disjoint_card (g : E → V × V) (D : Finset E) :
     ((allCycles g).filter fun x => Disjoint (selected x) D).card =
       (univ.filter fun x : E → ZMod 2 =>
         (∀ f : V → ZMod 2, ∑ e, x e * Binary.diff g f e = 0) ∧ ∀ e ∈ D, x e = 0).card := by
