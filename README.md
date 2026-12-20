@@ -10,6 +10,8 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   Replace vertices with triangles and edges with doubled paths of different lengths.
   At a specified core edge, the [two endpoint triangles](Complementary.md#two-edge-cuts-and-a-specified-core-edge) have zero connector budget.
   [One sixth is sharp](InflationSharp.lean) for this family. The general case remains open.
+  On a [bipartite ring with 48 cities](Complementary.md#a-bipartite-ring-with-48-cities), complementary 2-factors need a connector budget of `2/11`.
+  General even subgraphs need only `35/244`. A [positive metric](GateObstruction.lean) separates the two methods before shortcuts.
 - [Pentagon expansions](SquarePoints.md#pentagons-with-three-or-more-rails-across-each-cut) satisfy four thirds on simple five-regular, three-vertex-connected graphs with edge connectivity four or five.
   One list of tours gives mean cost at most `(6/5)R + (2/3)P` for rail cost `R` and side cost `P`.
   With three-edge cuts, four thirds follows if one perfect matching contains all their edges.

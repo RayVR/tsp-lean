@@ -4,7 +4,11 @@ In a 4-regular, 4-edge-connected loopless multigraph, give each edge copy weight
 These weights give a [subtour point](RegularGraphPoint.lean).
 The [uniform reduction](UniformLift.lean) relates this class to the half-integral four-thirds problem.
 
-Two results use the same connector budget.
+The [bipartite ring](#a-bipartite-ring-with-48-cities) shows why degree zero and degree four matter.
+At the same prices, each complementary pair of 2-factors costs more than the repair budget.
+A distribution of even subgraphs satisfies the budget for all prices.
+
+Two general results use the same connector budget.
 
 - [Twelve tours of equal weight](QuarticWide.lean) suffice if each cut between cycles has size twelve or more.
   For a specified pair of 2-factors, only the cuts that miss a factor matter.
@@ -213,6 +217,8 @@ These are bounds before shortcuts. They need not equal the metric integrality ga
 | Line graph of Petersen | 15 | 30 | 1/30 |
 | Meredith | 70 | 20 | 1/20 |
 | Two regions | 50 | 139 | 21/139 |
+| Bipartite ring, 2-factors | 48 | 264 | 2/11 |
+| Bipartite ring, even subgraphs | 48 | 29,280 | 35/244 |
 | Petersen, length 7 | 120 | 480 | 37/240 |
 | Petersen, length 13 | 210 | 840 | 67/420 |
 | Cube with four Petersen blocks, length 7 | 480 | 480 | 37/240 |
@@ -278,6 +284,107 @@ The edge load bound is `181/278`, with cost factor `181/139`.
 On the positive metric of the obstruction, one pair has charge 20,466 in each color.
 Each walk uses 66 edges with total edge price 102.
 The two short repairs have zero edge price but add one unit for each copy in the metric.
+
+### A bipartite ring with 48 cities
+
+The [48-city graph](GateRing.lean) separates complementary 2-factors from complementary even subgraphs.
+Its [positive metric](GateCharge.lean) also separates the former from the four-thirds budget before shortcuts.
+The [subtour optimum and the tour optimum](GateObstruction.lean) are each 1,290.
+
+| Allowed red degrees | Minimum joint repair price at total 276 | Minimum at metric total 2,580 | Best maximum mean repair use |
+| --- | ---: | ---: | ---: |
+| 2 | 48 | 439 | 2/11 |
+| 0, 2, 4 | 15 | 151 | 35/244 |
+
+The first budget is 46. The metric budget for repairs is 430.
+The mean walk cost is half the total metric price plus the joint repair price.
+For 2-factors the minimum is 1,729, above 1,720. For even subgraphs the minimum is 1,441.
+These are means of two walks with equal weights. One pair costs 1,512 and 1,946. Its cheaper walk costs less than the budget.
+
+**Graph.** The ring has three cells. Each cell has two squares.
+In each square, call one side the center, its opposite side the rung, and the other two sides the arms.
+Use two copies of each rung.
+
+Connect the two centers by two paths of length five, one at each end.
+Use two copies of each path segment. Two single gate edges connect the second rung to the first rung of the next cell.
+
+The graph is [bipartite and 4-regular](GateFacts.lean) with [minimum cut four](GateWidth.lean).
+It has 36 pairs of parallel edges. The two ends of one such pair give a nontrivial cut of size four.
+The numbers of nontrivial cuts of sizes 4, 6, 8 and 10 are 126, 1,359, 21,279 and 153,402.
+The count identifies a shore with its complement.
+The 2-factor test remains open when each nontrivial cut has six or more edges.
+
+**Edge prices.** Number the path segments one to five from the first square.
+Only the price for the 2-factor lower bound distinguishes even and odd positions.
+
+| Vector | Centers | Arms | Rungs | Gates | Odd segments | Even segments | Total |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Base | 12 | 12 | 0 | 0 | 1 | 1 | 276 |
+| 2-factor lower bound | 6 | 6 | 0 | 0 | 0 | 1 | 132 |
+| Even lower bound | 7 | 15 | 0 | 15 | 7 | 7 | 732 |
+
+**Lower bounds.** The [parity proof](GateParity.lean) uses the cuts of the cells, rungs and path vertices.
+Each pair of gate edges has the same red parity as each arm pair.
+After contraction, two edges with the same ends make one link.
+
+- For even parity, keep the arms and contract all other edges. The result is a ring of six single-color links.
+  Each connected color needs five links. Thus four or more links need repairs.
+  With the gates, the minimum is seven repairs on nine links.
+  These [two counts](GateMono.lean) give the three lower bounds 48, 24 and 105.
+- For odd parity, one and only one arm at each square has the color of its center.
+  In each cell the path at that arm has two edges of one color on each segment.
+  Keep the six vertices of this path. Contract all other vertices to one vertex.
+  Each end link has a center and an arm.
+  The [seven links](GateRank.lean) need five or more repairs.
+
+  The three paths together need repairs of price 15 or more at base prices and 105 or more at even prices.
+
+**Extra cost for 2-factors.** In the odd case, consecutive links have different colors. The two end links and segments two and four have the same color.
+  The other color must repair three or more of these four links.
+  Thus [each cell](GateOdd.lean) needs one or two end repairs.
+  The minimum at base prices is 12 plus four.
+  The minimum at 2-factor prices is eight. A single end repair requires the two even segments.
+
+The [price bounds](GatePrice.lean) apply to each pair and each joint repair.
+The two price ratios are `24/132 = 2/11` and `105/732 = 35/244`.
+They bound the maximum mean repair use from below for all distributions.
+
+**Metric.** The base prices include zeros. For a positive metric, use six paths with their ends and three blocks of four gate vertices.
+Each gate block contains the two rungs that the gate edges connect.
+Use path distance for `d` on each path. Use zero in each gate block and 12 between different blocks.
+
+For distinct cities set `c = 1 + 9d`. Set `c = 0` on the diagonal.
+On each graph edge this gives one plus nine times the base price.
+
+The [sum of 117 cut prices](GateMetric.lean) gives two times this metric.
+The coefficients are one on singletons, 108 on gate blocks, 63 on full paths and nine on each proper nonempty path prefix and suffix.
+Each cut has four edge copies. The [tour](GateRoute.lean) visits each block in one interval and each path in order.
+
+**Exact external checks.** The [script](experiments/bipartite_ring.py) checks the upper bounds with integer weights.
+It checks the two colors and connectivity for each outcome. For 2-factors it checks 72 outcomes with total weight 264.
+The maximum repair count is 48. For general even subgraphs it checks 480 outcomes with total weight 29,280.
+The maximum is 4,200.
+
+These ratios equal the two price bounds on the full LP.
+The general law gives a mean edge load of `157/244` or less before shortcuts.
+
+The script also computes minimum prices for 872 factor patterns and 46,656 reduced even patterns.
+It sets the first gate color and orders the parallel copies.
+A split path has one edge of each color on each segment. The two centers have independent choices subject to the degree constraints.
+For 2-factors the colors on consecutive segments of an unsplit path must differ.
+
+For general even subgraphs the three tested price vectors have constant prices along each path.
+After repairs, each color must cover four or five segments. Two missing segments isolate the vertices between them.
+Each segment has a color.
+On an unsplit path, put the segment without red first, if it exists. Use a different position for a segment without blue.
+
+Use two blue edges on the first segment and two red edges on all others.
+Repair each segment that needs two colors. This preserves parity, connectivity and the minimum price.
+The reduction applies only to the price checks. The upper bounds use each edge copy independently.
+
+To count cuts, the script lists all subsets of a cell for each pair of gate bits in the next cell.
+The trace of the cube of this four-state matrix counts the subsets of the full ring by boundary size.
+The calculations of the two distributions, the counts and the minimum metric price of 151 for even pairs are external to Lean.
 
 ### Lower bounds for the four cubic tests
 
@@ -355,4 +462,5 @@ Use these commands at the repository root with assertions active.
 uv run --no-project --python 3.12 --with networkx --with numpy --with scipy python experiments/complementary.py
 uv run --no-project --python 3.12 --with networkx --with numpy --with scipy python experiments/cubic_pairs.py
 uv run --no-project --python 3.12 --with networkx --with numpy --with scipy python experiments/quartic_prices.py
+uv run --no-project --python 3.12 --with networkx --with numpy --with scipy python experiments/bipartite_ring.py
 ```

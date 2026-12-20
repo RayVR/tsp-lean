@@ -16,7 +16,7 @@ variable {V E : Type} [Fintype V] [DecidableEq V] [Nonempty V]
     [Fintype E] [DecidableEq E] {g : E → V × V}
 
 omit [DecidableEq V] [Nonempty V] [Fintype E] [DecidableEq E] in
-private theorem evenState_of_deg_two {s : Finset E}
+theorem evenState_of_deg_two {s : Finset E}
     (h2 : ∀ q : V → ℕ, (∑ e ∈ s, (q (g e).1 + q (g e).2)) = 2 * ∑ v, q v) :
     EvenState g s := by
   intro f

@@ -650,5 +650,8 @@ roots = [
   "PortCost", "PortPaste", "PortInduction", "PortCharges",
   "HalfCharges", "PortTrees", "TriangleFrame", "TriangleEnds",
   "TrianglePriceSum", "TriangleReserve", "TriangleTreePrice",
+  "GateRing", "GateFacts", "GateWidth", "GateParity",
+  "GateRank", "GateMono", "GateOdd", "GatePrice",
+  "GateMetric", "GateCharge", "GateRoute", "GateObstruction",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
