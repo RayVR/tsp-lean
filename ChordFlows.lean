@@ -124,12 +124,12 @@ private lemma pack_scale {t : K} (ht : t * t = 1 + t) (a u : Binary.Tint) :
   simp only [pack, Binary.scale, map_add, map_mul]
   linear_combination -(algebraMap (ZMod 2) K a.2 * algebraMap (ZMod 2) K u.2) * ht
 
-omit [DecidableEq V] in
-theorem align_pack {t : K} (ht : t*t = 1+t) {c : V → K}
-    {p : V × Bool → Binary.Tint} (hp : ∀ e, pack t (p e) = values U c (R e))
+omit [Fintype V] [DecidableEq V] in
+theorem align_pack {t : K} (ht : t*t = 1+t) {w : V × Bool → K}
+    {p : V × Bool → Binary.Tint} (hp : ∀ e, pack t (p e) = w (R e))
     {f h : V → Binary.Tint} (hh : Binary.Aligned (edge R) p f h) :
     ∀ e, pack t (h (R e).1) - pack t (h e.1) =
-      values U c (R e) * (pack t (f (R e).1) - pack t (f e.1)) := by
+      w (R e) * (pack t (f (R e).1) - pack t (f e.1)) := by
   intro e
   have he := congrArg (pack t) (hh e)
   simp only [edge, pack_sub, pack_scale ht, hp e] at he
@@ -142,7 +142,7 @@ end RailBridge.Chords
 /-!
 # Conservation of chord values
 
-In characteristic 2, the values from `Columns R U` obey a zero-sum condition for each vertex label.
+At each visit the change in value depends only on the vertex.
 If `pack t` is injective, the two bits of each edge color give two binary flows.
 -/
 
@@ -152,24 +152,26 @@ variable {V : Type} [Fintype V] [DecidableEq V] {R : Equiv.Perm (V × Bool)}
   {U : V → V × Bool → ZMod 2}
   {K : Type} [Field K] [Algebra (ZMod 2) K]
 
-/-- For each vertex label `f`, the chord values from `Columns R U` give a zero sum. -/
-theorem values_flow [CharP K 2] (hu : Columns R U) (c : V → K) (f : V → ZMod 2) :
-    (∑ e, values U c (R e) * algebraMap (ZMod 2) K (Binary.diff (edge R) f e)) = 0 := by
+omit [DecidableEq V] in
+/-- For each vertex label `f`, the two visits give a zero sum. -/
+theorem values_flow [CharP K 2] {w : V × Bool → K} {c : V → K}
+    (hw : ∀ e, w (R e) - w e = c e.1) (f : V → ZMod 2) :
+    (∑ e, w (R e) * algebraMap (ZMod 2) K (Binary.diff (edge R) f e)) = 0 := by
   let g : V → K := fun v => algebraMap (ZMod 2) K (f v)
   calc
-    (∑ e, values U c (R e) * algebraMap (ZMod 2) K (Binary.diff (edge R) f e))
-        = ∑ e, (values U c (R e) * g e.1 - values U c (R e) * g (R e).1) := by
+    (∑ e, w (R e) * algebraMap (ZMod 2) K (Binary.diff (edge R) f e))
+        = ∑ e, (w (R e) * g e.1 - w (R e) * g (R e).1) := by
           refine sum_congr rfl fun e _ => ?_
           simp only [Binary.diff, edge, map_sub, mul_sub, g]
-    _ = (∑ e, values U c (R e) * g e.1) - (∑ e, values U c (R e) * g (R e).1) :=
+    _ = (∑ e, w (R e) * g e.1) - (∑ e, w (R e) * g (R e).1) :=
           sum_sub_distrib
-    _ = (∑ e, values U c (R e) * g e.1) - (∑ e, values U c e * g e.1) := by
-          rw [Equiv.sum_comp R fun e => values U c e * g e.1]
-    _ = ∑ e, (values U c (R e) - values U c e) * g e.1 := by
+    _ = (∑ e, w (R e) * g e.1) - (∑ e, w e * g e.1) := by
+          rw [Equiv.sum_comp R fun e => w e * g e.1]
+    _ = ∑ e, (w (R e) - w e) * g e.1 := by
           rw [← sum_sub_distrib]
           exact sum_congr rfl fun e _ => (sub_mul _ _ _).symm
     _ = ∑ e, c e.1 * g e.1 :=
-          sum_congr rfl fun e _ => by rw [values_step hu c e]
+          sum_congr rfl fun e _ => by rw [hw e]
     _ = 0 := by
           rw [Fintype.sum_prod_type]
           exact sum_eq_zero fun v _ => by
@@ -184,10 +186,12 @@ private lemma pack_sum_mul {ι : Type*} (t : K) (s : Finset ι)
       ∑ i ∈ s, pack t (q i) * algebraMap (ZMod 2) K (d i) := by
   simp only [pack, map_sum, map_mul, mul_sum, ← sum_add_distrib, ← mul_assoc, ← add_mul]
 
+omit [DecidableEq V] in
 /-- An injective `pack t` map separates the two coordinates into two binary flows. -/
 theorem packed_flows [CharP K 2] {t : K} (ht : Function.Injective (pack t))
-    (hu : Columns R U) {c : V → K} {p : V × Bool → Binary.Tint}
-    (hp : ∀ e, pack t (p e) = values U c (R e)) :
+    {w : V × Bool → K} {c : V → K} (hw : ∀ e, w (R e) - w e = c e.1)
+    {p : V × Bool → Binary.Tint}
+    (hp : ∀ e, pack t (p e) = w (R e)) :
     Binary.Flow (edge R) (fun e => (p e).1) ∧ Binary.Flow (edge R) (fun e => (p e).2) := by
   have hpair : ∀ f : V → ZMod 2,
       (∑ e, (p e).1 * Binary.diff (edge R) f e, ∑ e, (p e).2 * Binary.diff (edge R) f e) =
@@ -195,7 +199,7 @@ theorem packed_flows [CharP K 2] {t : K} (ht : Function.Injective (pack t))
     intro f
     apply ht
     rw [pack_sum_mul, pack_zero]
-    simpa only [hp] using values_flow hu c f
+    simpa only [hp] using values_flow hw f
   exact ⟨fun f => congrArg Prod.fst (hpair f), fun f => congrArg Prod.snd (hpair f)⟩
 
 #print axioms values_flow
@@ -259,6 +263,22 @@ theorem four_bit_basis [Fintype K] [CharP K 2] [Algebra (ZMod 2) K] (hk : Fintyp
 variable {V : Type} [Fintype V] [DecidableEq V] {R : Equiv.Perm (V × Bool)}
     {U : V → V × Bool → ZMod 2}
 
+omit [DecidableEq V] in
+theorem colors_of_steps {L : Type} [Field L] [CharP L 2] [Algebra (ZMod 2) L] [Fintype L]
+    (hk : Fintype.card L = 4) {w : V × Bool → L} {s : V → L}
+    (hw : ∀ e, w (R e) - w e = s e.1)
+    (heq : ∀ f h : V → L, (∀ e, h (R e).1 - h e.1 = w (R e) * (f (R e).1 - f e.1)) →
+      ∀ u v, f u = f v ∧ h u = h v) :
+    ∃ p, Binary.Rigid (edge R) p ∧ Binary.Flow (edge R) (fun e => (p e).1) ∧
+      Binary.Flow (edge R) (fun e => (p e).2) := by
+  obtain ⟨t, ht, hb⟩ := four_bit_basis hk
+  change Function.Bijective (pack t) at hb
+  choose p hp using fun e => hb.surjective (w (R e))
+  refine ⟨p, ?_, packed_flows hb.injective hw hp⟩
+  intro f z hz u v
+  have he := heq (fun i => pack t (f i)) (fun i => pack t (z i)) (align_pack ht hp hz) u v
+  exact ⟨hb.injective he.1, hb.injective he.2⟩
+
 theorem Buildable.colors (hr : Single R) (hu : Columns R U)
     (h : Buildable (entry U) univ) :
     ∃ p, Binary.Rigid (edge R) p ∧ Binary.Flow (edge R) (fun e => (p e).1) ∧
@@ -271,14 +291,7 @@ theorem Buildable.colors (hr : Single R) (hu : Columns R U)
     decide
   have hA : Buildable (lifted L U) univ := h.map (algebraMap (ZMod 2) L)
   obtain ⟨c, hc, -⟩ := hA.resolves hk (fun i j => by simp only [lifted, entry_symm hu i j])
-  obtain ⟨t, ht, hb⟩ := four_bit_basis hk
-  change Function.Bijective (pack t) at hb
-  choose p hp using fun e => hb.surjective (values U c (R e))
-  refine ⟨p, ?_, packed_flows hb.injective hu hp⟩
-  intro f z hz u v
-  have he := hc.gradients (f := fun i => pack t (f i)) (z := fun i => pack t (z i))
-    hr hu (align_pack ht hp hz) u v
-  exact ⟨hb.injective he.1, hb.injective he.2⟩
+  exact colors_of_steps hk (values_step hu c) (fun _ _ he => hc.gradients hr hu he)
 
 open TSPRealTours FractionalCuts
 

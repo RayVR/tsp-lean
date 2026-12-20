@@ -418,6 +418,109 @@ Each color can have more than one component.
 The Lean theorem is [`Buildable.tours`](ChordFlows.lean).
 The proof does not supply this construction for arbitrary four-regular graphs of minimum cut four.
 
+## Edge partitions into circuits with marked visits
+
+The [circuit theorem](MarkedCircuits.lean) gives the same tour bound `4/3 − 1/(3n)` with a different input.
+Use a partition of the edges of a four-regular multigraph into closed trails.
+The circuits have no length limit. A vertex has two visits, possibly in the same circuit.
+
+### Input
+
+Give each vertex a value `s(v)` in the field with four elements.
+A nonzero value marks each of its two visits.
+Use the following conditions.
+
+* Each circuit has a mark. The sum of the values at its visits is zero.
+* Connect the marked vertices on each circuit that has at most three marked visits.
+  These connections must connect all marked vertices.
+* Give the edges initial values `p` with change `s(v)` at each visit to `v`.
+  Use two distinct possible offsets on each circuit with three marked visits. Use one fixed offset on each other circuit.
+  An offset adds the same value to all edges of the circuit.
+* At each unmarked vertex, the two visits must have different incoming values for all permitted choices of offsets.
+
+The zero sum permits the initial edge values by addition along each circuit.
+A circuit with two marks has two equal nonzero values at the marks.
+A circuit with three marks uses the three distinct nonzero values.
+A circuit with more marks can supply edges of the graph, but it supplies no connections in the second condition.
+
+### Why the offset choices work together
+
+Let `aᵢ` be the offset on circuit `i`. Use the edge equation `Δh = (p + aᵢ) Δf`.
+Write `Sᵢ(f)` for the sum of `s(v) f(v)` at all visits on this circuit.
+For a second choice `b` and solution `g,k`, the [two identities](CircuitOffsets.lean) are
+
+```
+Sᵢ(f) = 0,      ∑ᵢ (aᵢ − bᵢ) Sᵢ(fg) = 0.
+```
+
+At a visit with incoming edge value `p`, the quantity `(p + aᵢ) f − h` changes by `s(v) f(v)`.
+Its total change gives the first identity.
+For the second identity, sum the changes of the product of the two quantities.
+All terms that depend only on the vertex occur two times and cancel in characteristic two.
+
+On a circuit with two marked visits, the first identity gives equal labels there.
+On a circuit with three marked visits, write their weights as `u,v,w` and their labels as `f₁,f₂,f₃`.
+Elimination of the third label gives
+
+```
+Sᵢ(fg) = −(uv/w) (f₁ − f₂) (g₁ − g₂).
+```
+
+This product is nonzero if and only if each solution has unequal labels at the first two marks.
+
+**Selection.** Consider one circuit with two permitted offsets.
+Consider solutions with equal labels on the marks of each other circuit with two available choices.
+At most one of the two offsets can give unequal labels on the selected circuit.
+Two such solutions would give one nonzero term in the second identity. All fixed offsets have difference zero.
+
+Select a value that excludes this event. Apply induction to the other circuits.
+Their equal labels force equal labels on the selected circuit.
+This argument selects one vector for all solutions of the edge equations.
+
+**Conclusion.** All marked vertices have one common label `f₀`.
+Thus `(p + aᵢ)(f − f₀) − h` is constant on each circuit.
+The connections at the marks give the same constant for all circuits.
+
+The two distinct incoming values at each unmarked vertex force `f = f₀` there.
+Thus `h` is also constant. The [binary flows](ChordFlows.lean) give the tour distribution.
+
+### An example with long circuits
+
+Use two spanning 2-factors that partition the edges.
+Make a bipartite multigraph with their cycles as vertices.
+Each city connects the two cycles at that city.
+Let this multigraph have a Hamiltonian cycle. Give a mark to the cities that correspond to its edges.
+
+Use change one at each mark. On each cycle of the first factor, use the two values `0,1` on the arcs between marks.
+Use `ω,1 + ω` on the second factor. The two sets are disjoint.
+Each circuit has two marked visits, and the Hamiltonian cycle connects the marks.
+This verifies the input conditions by hand.
+
+### Limit of the field equations
+
+This argument is on this page only.
+Use a connected simple cubic graph with no proper edge coloring in three colors. The graph must stay connected after deletion of each single vertex.
+Replace each vertex by a triangle, with one corner for each incident edge.
+Replace each edge by a path of three double segments between its two corners.
+
+The new graph is four-regular. All cuts have even size.
+A cut of size two would split one triangle or one double segment.
+The first option contradicts connectivity after vertex deletion. The second requires a bridge in the cubic graph.
+
+Suppose the field equations give only constant solutions.
+The four incident edge labels at each vertex sum to zero.
+Thus the sum on a double segment stays constant along the path.
+At each triangle the three path sums add to zero.
+
+If all path sums are nonzero, they give a proper edge coloring in three colors.
+Thus one path has sum zero, with equal labels on the two copies of each segment.
+Use labels `f,h` that vanish outside its two internal vertices.
+The three segments give only three homogeneous equations in four unknowns.
+A nonzero solution contradicts the hypothesis.
+
+This example has nontrivial cuts of size four.
+The obstruction applies to the field equations. The general rank bound remains open.
+
 ## Independent choices of an endpoint
 
 Start with a set of free edges `X` on a nonempty finite vertex set.

@@ -23,6 +23,8 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import CircuitOffsets
+import MarkedCircuits
 import FlowRank
 import ChordRows
 import ChordGrowth

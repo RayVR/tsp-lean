@@ -682,5 +682,6 @@ roots = [
   "ExceptRank", "VertexPrice", "PrizeTours",
   "EulerColumns", "EulerParts", "EulerTours",
   "FlowRank", "ChordRows", "ChordGrowth", "ChordFlows",
+  "CircuitOffsets", "MarkedCircuits",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
