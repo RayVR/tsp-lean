@@ -71,7 +71,7 @@ end RailBridge.Paired
 All stars exclude loops.
 This module gives the value `false` to each loop edge.
 This extension keeps the parity and the separation rates of all non-loop edges.
-A `FirstMiss` on the full graph gives a `FirstMiss` on the graph with no loops.
+Each loop has equal labels at both ends.
 -/
 
 namespace RailBridge.Paired
@@ -115,34 +115,12 @@ private lemma parity_ext {y : {e : E // (g e).1 ≠ (g e).2} → Bool}
   rw [hsum]
   exact h v
 
-private lemma firstMiss_drop {y : {e : E // (g e).1 ≠ (g e).2} → Bool} {b : Bool}
-    {F : Finset (V × V)} {k : V × V → ℕ} {e : V × V}
-    (h : FirstMiss g (color (ext g y) b) F k e) :
-    FirstMiss (fun a : {a : E // (g a).1 ≠ (g a).2} => g a.1) (color y b) F k e := by
-  obtain ⟨z, hz, hfirst⟩ := h
-  refine ⟨z, ?_, hfirst⟩
-  intro a ha
-  apply hz a.1
-  simp only [color, mem_filter, mem_univ, true_and] at ha ⊢
-  simpa [ext, a.2] using ha
-
-open scoped Classical in
-private lemma loss_drop {y : {e : E // (g e).1 ≠ (g e).2} → Bool}
-    {F : Finset (V × V)} {k : V × V → ℕ} {e : V × V} :
-    loss g (ext g y) F k e ≤
-      loss (fun a : {a : E // (g a).1 ≠ (g a).2} => g a.1) y F k e := by
-  refine sum_le_sum fun b _ => ?_
-  by_cases h : FirstMiss g (color (ext g y) b) F k e
-  · rw [if_pos h, if_pos (firstMiss_drop h)]
-  · rw [if_neg h]
-    split_ifs <;> norm_num
-
 end
 
 variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
     {g : E → V × V} {u v : V} {r s : E}
 
-omit [Fintype V] [DecidableEq E] in
+omit [DecidableEq E] in
 theorem mark_drop (hm : Marked (fun e : {e : E // (g e).1 ≠ (g e).2} => g e.1)) :
     Marked g := by
   intro A B hAB
@@ -155,11 +133,14 @@ theorem mark_drop (hm : Marked (fun e : {e : E // (g e).1 ≠ (g e).2} => g e.1)
     refine ⟨by simpa [star, A'] using (hAB v).1, by simpa [star, B'] using (hAB v).2.1, ?_⟩
     intro heq
     exact (hAB v).2.2 (congrArg Subtype.val heq)
-  obtain ⟨Ω, inst, p, x, hp0, hp1, hpar, ⟨F, k, hconn, hord⟩, hsep, hbound⟩ := hm A' B' hA'B'
+  obtain ⟨Ω, inst, p, x, hp0, hp1, hpar, hr, hsep, hbound⟩ := hm A' B' hA'B'
   refine ⟨Ω, inst, p, fun i => ext g (x i), hp0, hp1, fun i => parity_ext (hpar i),
-    ⟨F, k, hconn, ?_⟩, ?_, ?_⟩
-  · intro e he
-    refine (sum_le_sum fun i _ => mul_le_mul_of_nonneg_left loss_drop (hp0 i)).trans (hord e he)
+    ?_, ?_, ?_⟩
+  · intro α _ a f hc hf
+    refine hr a f ?_ hf
+    intro i e he
+    apply hc i e.1
+    simpa [color, ext, e.2] using he
   · intro v
     exact (sep_ext p x (A' v) (B' v)).trans (hsep v)
   · intro v e he f hf

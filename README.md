@@ -14,8 +14,8 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   For [two parallel pairs](PairedReserve.lean), a cut of one color with probability `t ≤ 1/3` can use exactly `t/4` on each cut edge.
   [Induction on two-edge cuts](Complementary.md#induction-on-two-edge-cuts) reduces two price inequalities to shores with four distinct port endpoints.
   If these inequalities hold there, the [half-integral bound](StarHalf.lean) is `4/3 − 2/(3n)`. The inequalities remain open.
-  [Ordered pair tests](Complementary.md#ordered-tests-of-vertex-pairs) allow connections from previous tests. They give a conditional bound for real subtour points.
-
+  A [rank bound for every partition](Complementary.md#a-rank-bound-without-an-order) gives a conditional tour bound for real subtour points.
+  [Ordered pair tests](Complementary.md#ordered-tests-of-vertex-pairs) suffice for the rank bound.
   [Splits with two parallel edges](Complementary.md#a-vertex-split-with-two-parallel-edges) reduce a sufficient condition for half-integral points to simple four-regular graphs.
 
   [One inequality on a larger shore](Complementary.md#one-inequality-on-a-larger-shore) suffices for the bound `4/3 − 1/(6n)`.

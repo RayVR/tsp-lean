@@ -2,31 +2,28 @@ import PairSides
 import PairRates
 
 /-!
-# Ordered pair bound after a merge
+# Labels after a vertex merge
 
-Put the merged pair first at rank zero.
-Lift each initial pair and add one to its rank.
-The separation rate limits the loss on the first pair.
-A witness cut for a lifted pair puts the two merged vertices on the same side.
-Thus each lifted pair keeps its initial loss bound.
+The map `joinLabel` replaces the label of `v` with the label of `u`.
+- The count of labels decreases by one when `a u ≠ a v`.
+- If `f` agrees on each fiber of `a`, then `joinLabel h f` agrees on each fiber of `joinLabel h a`.
+- Each edge in `color x b` keeps equal labels at its endpoints after the merge.
 -/
 
 namespace RailBridge.Paired
 open Finset
 
-variable {V E : Type} [DecidableEq V] [Fintype E] [DecidableEq E]
+variable {V E Ω : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E] [Fintype Ω]
     {g : E → V × V} {u v : V} {r s : E}
 
-private def lift (e : Rest v × Rest v) : V × V :=
-  (e.1.1, e.2.1)
+variable {α : Type} [DecidableEq α]
 
-private def rank (h : u ≠ v) (k : Rest v × Rest v → ℕ) (e : V × V) : ℕ :=
-  if e = (u, v) then 0 else k (fold h e.1, fold h e.2) + 1
+/-- Identify the labels of the two vertices before the merge. -/
+def joinLabel {α : Type} [DecidableEq α] {u v : V} (_h : u ≠ v)
+    (a : V → α) (w : Rest v) : α :=
+  if a w.val = a v then a u else a w.val
 
-private theorem rank_lift (h : u ≠ v) (k : Rest v × Rest v → ℕ) (e : Rest v × Rest v) :
-    rank h k (lift e) = k e + 1 := by
-  simp [rank, lift, fold, e.1.2, e.2.2]
-
+omit [Fintype V] in
 private theorem star_inter_ends (h : u ≠ v) {a : E} (ha : a ∈ star g u ∩ star g v) :
     ((g a).1 = u ∧ (g a).2 = v) ∨ ((g a).1 = v ∧ (g a).2 = u) := by
   simp only [mem_inter, star, mem_filter, mem_univ, true_and] at ha
@@ -46,133 +43,243 @@ private theorem star_inter_ends (h : u ≠ v) {a : E} (ha : a ∈ star g u ∩ s
     simp only [h2v, decide_false, ne_eq, decide_eq_false_iff_not, not_not] at hv
     exact hv
 
-private theorem connected_lift (h : u ≠ v) {F : Finset (Rest v × Rest v)} (hc : Connected id F) :
-    Connected id (insert (u, v) (F.image lift)) := by
-  intro z hz a b
-  have huv : z u = z v := hz (u, v) (mem_insert_self _ _)
-  have hfold (w : V) : z (fold h w).1 = z w := by
-    by_cases hw : w = v
-    · subst hw; simp [fold, huv]
-    · simp [fold, hw]
-  have hc' := hc (fun w => z w.1) fun e he =>
-    hz (lift e) (mem_insert_of_mem (mem_image_of_mem lift he))
-  rw [← hfold a, ← hfold b]
-  exact hc' (fold h a) (fold h b)
+omit [Fintype V] in
+private theorem joinLabel_fold (h : u ≠ v) (f : V → α) (w : V) :
+    joinLabel h f (fold h w) = if f w = f v then f u else f w := by
+  by_cases hw : w = v
+  · subst hw
+    simp [joinLabel, fold]
+  · simp [joinLabel, fold, hw]
 
-private theorem loss_first_le (h : u ≠ v)
+private theorem joinLabel_image (h : u ≠ v) (a : V → α) :
+    univ.image (joinLabel h a) =
+      if a u = a v then univ.image a else (univ.image a).erase (a v) := by
+  split_ifs with huv
+  · ext c
+    simp only [mem_image, mem_univ, true_and]
+    constructor
+    · rintro ⟨w, rfl⟩
+      exact ⟨w.val, by unfold joinLabel; split_ifs <;> simp_all⟩
+    · rintro ⟨w, rfl⟩
+      exact ⟨fold h w, by rw [joinLabel_fold]; split_ifs <;> simp_all⟩
+  · ext c
+    simp only [mem_erase, mem_image, mem_univ, true_and]
+    constructor
+    · rintro ⟨w, rfl⟩
+      simp only [joinLabel]
+      split_ifs with hw
+      · exact ⟨huv, u, rfl⟩
+      · exact ⟨hw, w.val, rfl⟩
+    · rintro ⟨hc, w, rfl⟩
+      exact ⟨fold h w, by rw [joinLabel_fold, if_neg hc]⟩
+
+/-- The count of labels decreases by one when `a u ≠ a v`, and stays equal when `a u = a v`. -/
+theorem joinLabel_card (h : u ≠ v) (a : V → α) :
+    (((univ.image a).card - 1 : ℕ) : ℝ) =
+      (((univ.image (joinLabel h a)).card - 1 : ℕ) : ℝ) +
+        (if a u = a v then 0 else 1) := by
+  have him := joinLabel_image h a
+  by_cases huv : a u = a v
+  · rw [if_pos huv] at him
+    simp [him, huv]
+  · rw [if_neg huv] at him
+    have hpos : 0 < (univ.image (joinLabel h a)).card :=
+      card_pos.mpr ⟨_, mem_image_of_mem _ (mem_univ ⟨u, h⟩)⟩
+    have herase : (univ.image (joinLabel h a)).card + 1 = (univ.image a).card := by
+      rw [him, card_erase_add_one (mem_image_of_mem a (mem_univ v))]
+    rw [if_neg huv]
+    exact_mod_cast (by omega : (univ.image a).card - 1 = (univ.image (joinLabel h a)).card - 1 + 1)
+
+omit [Fintype V] [DecidableEq V] in
+/-- If `f` is constant on each fiber of `a`, then `joinLabel h f` is constant on each fiber of `joinLabel h a`. -/
+theorem joinLabel_coarse (h : u ≠ v) {a f : V → α}
+    (hf : ∀ i j, a i = a j → f i = f j) (i j : Rest v)
+    (he : joinLabel h a i = joinLabel h a j) :
+    joinLabel h f i = joinLabel h f j := by
+  let p : Rest v → V := fun w => if a w.val = a v then u else w.val
+  have ha (w : Rest v) : joinLabel h a w = a (p w) := by
+    simp only [joinLabel, p]
+    split_ifs <;> rfl
+  have hfq (w : Rest v) :
+      joinLabel h f w = if f (p w) = f v then f u else f (p w) := by
+    by_cases hw : a w.val = a v
+    · simp [joinLabel, p, hw, hf _ _ hw]
+    · simp [joinLabel, p, hw]
+  rw [hfq i, hfq j, hf (p i) (p j) (by rw [← ha i, ← ha j]; exact he)]
+
+omit [Fintype V] in
+private theorem merge_loop (h : u ≠ v) {e : E} (he : e ∈ star g u ∩ star g v) :
+    (merge g h e).1 = (merge g h e).2 := by
+  rcases star_inter_ends h he with ⟨ha,hb⟩ | ⟨ha,hb⟩ <;> simp [merge, fold, ha, hb, h]
+
+omit [Fintype V] in
+/-- Each edge of `color x b` gets equal labels at its merged endpoints. -/
+theorem joinLabel_free (h : u ≠ v) (hr : r ∈ star g u ∩ star g v) (hs : s ∈ star g u ∩ star g v)
+    {x y : E → Bool} (hy : ∀ e, e ≠ r → e ≠ s → y e = x e) (b : Bool)
+    (f : V → α) (hf : ∀ e ∈ color y b, f (g e).1 = f (g e).2) :
+    ∀ e ∈ color x b, joinLabel h f (merge g h e).1 = joinLabel h f (merge g h e).2 := by
+  intro e he
+  by_cases her : e = r
+  · subst her
+    exact congrArg (joinLabel h f) (merge_loop h hr)
+  by_cases hes : e = s
+  · subst hes
+    exact congrArg (joinLabel h f) (merge_loop h hs)
+  have hey : e ∈ color y b := by
+    simp only [color, mem_filter, mem_univ, true_and] at he ⊢
+    rw [hy e her hes, he]
+  simp only [merge, joinLabel_fold, hf e hey]
+
+#print axioms joinLabel_card
+#print axioms joinLabel_coarse
+#print axioms joinLabel_free
+
+end RailBridge.Paired
+
+/-!
+# Charge on two edges between two vertices
+
+Two edges between two vertices have separation probability two thirds.
+The total charge on the two vertices is a maximum of one third.
+-/
+
+namespace RailBridge.Paired
+open Finset
+
+variable {V E Ω : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E] [Fintype Ω]
+    {g : E → V × V} {u v : V} {r s : E}
+
+omit [Fintype V] [Fintype Ω] in
+private theorem eq_of_shared {α : Type} {e : E} (h : u ≠ v)
+    (he : e ∈ star g u ∩ star g v) {F : V → α}
+    (hF : F (g e).1 = F (g e).2) : F u = F v := by
+  rcases star_inter_ends h he with ⟨ha,hb⟩ | ⟨ha,hb⟩ <;>
+    simp only [ha, hb] at hF <;> first | exact hF | exact hF.symm
+
+omit [Fintype V] [Fintype Ω] in
+private theorem pair_sum_le {α : Type} [DecidableEq α] (h : u ≠ v)
     (hr : r ∈ star g u ∩ star g v) (hs : s ∈ star g u ∩ star g v)
-    (F' : Finset (V × V)) (k' : V × V → ℕ) (z : E → Bool) :
-    loss g z F' k' (u, v) ≤ 1 - diff (z r) (z s) := by
-  have hno : ∀ a ∈ star g u ∩ star g v, ∀ b : Bool, z a = b →
-      ¬ FirstMiss g (color z b) F' k' (u, v) := by
-    rintro a ha b hab ⟨f, hfS, hne, _⟩
-    have hfa : f (g a).1 = f (g a).2 := hfS a (mem_filter.mpr ⟨mem_univ _, hab⟩)
-    rcases star_inter_ends h ha with ⟨h1, h2⟩ | ⟨h1, h2⟩
-    · exact hne (by simpa [h1, h2] using hfa)
-    · exact hne (by simpa [h1, h2] using hfa.symm)
-  classical
-  unfold loss diff
-  rw [Fintype.sum_bool]
-  cases htr : z r <;> cases hts : z s
-  · have hf := hno r hr false htr
-    simp only [hf, ↓reduceIte, add_zero, sub_zero]
+    (x : E → Bool) (F : Bool → V → α)
+    (hc : ∀ b, ∀ e ∈ color x b, F b (g e).1 = F b (g e).2) :
+    (∑ b : Bool, if F b u = F b v then (0:ℝ) else 1) ≤ 1 - diff (x r) (x s) := by
+  have hfr : F (x r) u = F (x r) v :=
+    eq_of_shared h hr (hc (x r) r (by simp [color]))
+  have hfs : F (x s) u = F (x s) v :=
+    eq_of_shared h hs (hc (x s) s (by simp [color]))
+  cases hxr : x r <;> cases hxs : x s <;>
+    simp_all [diff, Fintype.sum_bool] <;>
     split_ifs <;> norm_num
-  · have hf := hno r hr false htr
-    have ht := hno s hs true hts
-    simp [hf, ht]
-  · have ht := hno r hr true htr
-    have hf := hno s hs false hts
-    simp [hf, ht]
-  · have ht := hno r hr true htr
-    simp only [ht, ↓reduceIte, zero_add, sub_zero]
-    split_ifs <;> norm_num
 
-private theorem firstMiss_lift (h : u ≠ v)
-    (hr : r ∈ star g u ∩ star g v) (hs : s ∈ star g u ∩ star g v)
-    {F : Finset (Rest v × Rest v)} {k : Rest v × Rest v → ℕ}
-    {x' y' : E → Bool} (hy : ∀ a, a ≠ r → a ≠ s → y' a = x' a)
-    {b : Bool} {e : Rest v × Rest v}
-    (hm : FirstMiss g (color y' b) (insert (u, v) (F.image lift)) (rank h k) (lift e)) :
-    FirstMiss (merge g h) (color x' b) F k e := by
-  obtain ⟨z, hzS, hsep_e, hmin⟩ := hm
-  have huv : z u = z v := by
-    by_contra hne
-    have hle := hmin (u, v) (mem_insert_self _ _) hne
-    rw [rank_lift, rank, if_pos rfl] at hle
+omit [Fintype V] in
+/-- Two edges between `u` and `v` have separation probability two thirds.
+The total charge on `u` and `v` is a maximum of one third. -/
+theorem two_rank_charge (h : u ≠ v) (hr : r ∈ star g u ∩ star g v) (hs : s ∈ star g u ∩ star g v)
+    {p : Ω → ℝ} (h0 : ∀ i, 0 ≤ p i) (h1 : ∑ i, p i = 1) (y : Ω → E → Bool)
+    (hsep : sep p y r s = 2/3)
+    {α : Type} [DecidableEq α] (a : V → α) (f : Ω × Bool → V → α)
+    (hc : ∀ i : Ω × Bool, ∀ e ∈ color (y i.1) i.2, f i (g e).1 = f i (g e).2)
+    (hf : ∀ i z w, a z = a w → f i z = f i w) :
+    (∑ i, p i.1 * (if f i u = f i v then (0:ℝ) else 1)) ≤
+      (if a u = a v then 0 else 1) * (1/3) := by
+  by_cases ha : a u = a v
+  · simp [ha, hf _ u v ha]
+  · simp only [ha, ↓reduceIte, one_mul]
+    rw [Fintype.sum_prod_type]
+    have hle : ∀ w : Ω,
+        (∑ b : Bool, p w * (if f (w, b) u = f (w, b) v then (0:ℝ) else 1)) ≤
+          p w * (1 - diff (y w r) (y w s)) := fun w => by
+      rw [← mul_sum]
+      exact mul_le_mul_of_nonneg_left
+        (pair_sum_le h hr hs (y w) (fun b => f (w, b)) (fun b e he => hc (w, b) e he))
+        (h0 w)
+    calc
+      ∑ w : Ω, ∑ b : Bool, p w * (if f (w, b) u = f (w, b) v then (0:ℝ) else 1)
+        ≤ ∑ w : Ω, p w * (1 - diff (y w r) (y w s)) := sum_le_sum fun w _ => hle w
+      _ = (∑ w : Ω, p w) - sep p y r s := by
+          simp only [sep, rate, mul_sub, mul_one, sum_sub_distrib]
+      _ = 1/3 := by linarith
+
+#print axioms two_rank_charge
+
+end RailBridge.Paired
+
+namespace RailBridge.Paired
+open Finset
+
+variable {V E Ω : Type} [Fintype V] [DecidableEq V] [Fintype E] [Fintype Ω]
+    {g : E → V × V} {u v : V} {r s : E}
+
+omit [DecidableEq V] in
+/-- Two copies of each outcome keep the rank bound. -/
+theorem ColorRank.coin {p : Ω → ℝ} {x : Ω → E → Bool} (ho : ColorRank g p x)
+    {q : Ω × Bool → ℝ} (h0 : ∀ i, 0 ≤ q i) (h1 : ∀ i, q (i,false) + q (i,true) = p i) :
+    ColorRank g q (fun i => x i.1) := by
+  intro α _ h f hc hf
+  let pick : Ω × Bool → Bool := fun ic =>
+    decide ((univ.image (f ((ic.1, false), ic.2))).card ≤
+      (univ.image (f ((ic.1, true), ic.2))).card)
+  let f' : Ω × Bool → V → α := fun ic => f ((ic.1, pick ic), ic.2)
+  have hle (i : Ω) (b c : Bool) :
+      (((univ.image (f ((i, b), c))).card - 1 : ℕ) : ℝ) ≤
+        (((univ.image (f' (i, c))).card - 1 : ℕ) : ℝ) := by
+    apply Nat.cast_le.mpr
+    apply Nat.sub_le_sub_right
+    dsimp only [f', pick]
+    cases b <;> by_cases hle' : (univ.image (f ((i, false), c))).card ≤
+        (univ.image (f ((i, true), c))).card <;> simp [hle']
     omega
-  have hfold (w : V) : z (fold h w).1 = z w := by
-    by_cases hw : w = v
-    · subst hw; simp [fold, huv]
-    · simp [fold, hw]
-  refine ⟨fun w => z w.1, ?_, hsep_e, ?_⟩
-  · intro a ha
-    change z (fold h (g a).1).1 = z (fold h (g a).2).1
-    rw [hfold (g a).1, hfold (g a).2]
-    by_cases har : a = r
-    · subst har
-      rcases star_inter_ends h hr with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> simp [h1, h2, huv]
-    · by_cases has : a = s
-      · subst has
-        rcases star_inter_ends h hs with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> simp [h1, h2, huv]
-      · apply hzS a
-        simp only [color, mem_filter, mem_univ, true_and] at ha ⊢
-        rw [hy a har has, ha]
-  · intro d hd hzd
-    have hle := hmin (lift d) (mem_insert_of_mem (mem_image_of_mem lift hd)) hzd
-    rw [rank_lift, rank_lift] at hle
-    omega
+  have hsum :
+      (∑ j : (Ω × Bool) × Bool, q j.1 * (((univ.image (f j)).card - 1 : ℕ) : ℝ)) ≤
+        ∑ ic : Ω × Bool, p ic.1 * (((univ.image (f' ic)).card - 1 : ℕ) : ℝ) := by
+    rw [Fintype.sum_prod_type, Fintype.sum_prod_type, Fintype.sum_prod_type]
+    refine sum_le_sum fun i _ => ?_
+    rw [sum_comm]
+    refine sum_le_sum fun c _ => ?_
+    calc
+      ∑ b : Bool, q (i, b) * (((univ.image (f ((i, b), c))).card - 1 : ℕ) : ℝ)
+        ≤ ∑ b : Bool, q (i, b) * (((univ.image (f' (i, c))).card - 1 : ℕ) : ℝ) :=
+          sum_le_sum fun b _ => mul_le_mul_of_nonneg_left (hle i b c) (h0 (i, b))
+      _ = (∑ b : Bool, q (i, b)) * (((univ.image (f' (i, c))).card - 1 : ℕ) : ℝ) := by
+          rw [sum_mul]
+      _ = p i * (((univ.image (f' (i, c))).card - 1 : ℕ) : ℝ) := by
+          rw [Fintype.sum_bool, add_comm, h1 i]
+  exact hsum.trans (ho h f' (fun ic e he => hc ((ic.1, pick ic), ic.2) e he)
+    (fun ic a b hab => hf ((ic.1, pick ic), ic.2) a b hab))
 
-private theorem loss_lift_le (h : u ≠ v)
-    (hr : r ∈ star g u ∩ star g v) (hs : s ∈ star g u ∩ star g v)
-    {F : Finset (Rest v × Rest v)} {k : Rest v × Rest v → ℕ}
-    {x' y' : E → Bool} (hy : ∀ a, a ≠ r → a ≠ s → y' a = x' a)
-    (e : Rest v × Rest v) :
-    loss g y' (insert (u, v) (F.image lift)) (rank h k) (lift e) ≤
-      loss (merge g h) x' F k e := by
-  classical
-  unfold loss
-  apply sum_le_sum
-  intro b _
-  split_ifs with h1 h2
-  · exact le_rfl
-  · exact absurd (firstMiss_lift h hr hs hy h1) h2
-  · norm_num
-  · exact le_rfl
+#print axioms ColorRank.coin
 
-/-- A merge of two vertices keeps `Ordered` when two parallel edges have separation rate two thirds. -/
-theorem ordered_merge {Ω : Type} [Fintype Ω]
-    (h : u ≠ v) (hr : r ∈ star g u ∩ star g v) (hs : s ∈ star g u ∩ star g v)
-    {p : Ω → ℝ} {x : Ω → E → Bool} (ho : Ordered (merge g h) p x)
+end RailBridge.Paired
+
+/-!
+# A split with two parallel edges preserves the rank bound
+
+If the two vertices have different parts, the partition rank increases by one.
+Only a color that misses both edges can require one more connection.
+-/
+
+namespace RailBridge.Paired
+open Finset
+
+variable {V E Ω : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E] [Fintype Ω]
+    {g : E → V × V} {u v : V} {r s : E}
+
+/-- The rate on the two parallel edges pays for the increase in rank in each partition. -/
+theorem rank_merge (h : u ≠ v) (hr : r ∈ star g u ∩ star g v) (hs : s ∈ star g u ∩ star g v)
+    {p : Ω → ℝ} {x : Ω → E → Bool} (ho : ColorRank (merge g h) p x)
     {q : Ω × Bool → ℝ} (h0 : ∀ i, 0 ≤ q i) (h1 : ∀ i, q (i,false) + q (i,true) = p i)
     (h2 : ∑ i, q i = 1) (y : Ω × Bool → E → Bool)
     (hy : ∀ i e, e ≠ r → e ≠ s → y i e = x i.1 e)
     (hsep : sep q y r s = 2/3) :
-    Ordered g q y := by
-  obtain ⟨F, k, hc, hb⟩ := ho
-  refine ⟨insert (u, v) (F.image lift), rank h k, connected_lift h hc, ?_⟩
-  intro e' he'
-  rcases mem_insert.mp he' with rfl | he'
-  · calc ∑ i, q i * loss g (y i) (insert (u, v) (F.image lift)) (rank h k) (u, v)
-      _ ≤ ∑ i, q i * (1 - diff (y i r) (y i s)) :=
-          sum_le_sum fun i _ =>
-            mul_le_mul_of_nonneg_left (loss_first_le h hr hs _ _ (y i)) (h0 i)
-      _ = ∑ i, q i - sep q y r s := by
-          simp only [sep, rate, mul_sub, mul_one, sum_sub_distrib]
-      _ ≤ 1/3 := by linarith
-  · obtain ⟨e, he, rfl⟩ := mem_image.mp he'
-    calc ∑ i, q i * loss g (y i) (insert (u, v) (F.image lift)) (rank h k) (lift e)
-      _ ≤ ∑ i, q i * loss (merge g h) (x i.1) F k e :=
-          sum_le_sum fun i _ =>
-            mul_le_mul_of_nonneg_left (loss_lift_le h hr hs (hy i) e) (h0 i)
-      _ = ∑ a, (q (a, false) + q (a, true)) * loss (merge g h) (x a) F k e := by
-          rw [Fintype.sum_prod_type]
-          refine sum_congr rfl fun a _ => ?_
-          rw [Fintype.sum_bool, add_comm, ← add_mul]
-      _ = ∑ a, p a * loss (merge g h) (x a) F k e := by
-          simp only [h1]
-      _ ≤ 1/3 := hb e he
+    ColorRank g q y := by
+  intro α _ a f hc hf
+  have hold := ho.coin h0 h1 (joinLabel h a) (fun i => joinLabel h (f i))
+    (fun i => joinLabel_free h hr hs (hy i.1) i.2 _ (hc i))
+    (fun i => joinLabel_coarse h (hf i))
+  have hadd := two_rank_charge h hr hs h0 h2 y hsep a f hc hf
+  simp only [joinLabel_card h, mul_add, sum_add_distrib, add_mul]
+  exact add_le_add hold hadd
 
-#print axioms ordered_merge
+#print axioms rank_merge
 
 end RailBridge.Paired
 
@@ -180,13 +287,13 @@ end RailBridge.Paired
 # Split a vertex and insert two parallel edges
 
 The merged vertex has one marked pair.
-Its separation probability pays for the first pair test after the split.
+Its separation probability pays for the change in rank.
 The distribution keeps all other edge colors.
 -/
 
 namespace RailBridge.Paired
 open Finset
-variable {V E : Type} [DecidableEq V] [Fintype E] [DecidableEq E]
+variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
     {g : E → V × V} {u v : V} {r s : E}
 
 
@@ -230,7 +337,7 @@ theorem marked_lift (hq : Quartic g) (h : u ≠ v) (hrs : r ≠ s)
     · rintro rfl
       exact outside_pair g h ⟨w,hwv⟩ hwu hs he'
   refine ⟨Ω × Bool, inferInstance, q, y, hq0, hq1, ?_,
-    ordered_merge h hr hs ho hq0 hqm hq1 y hold hrsrate, ?_, ?_⟩
+    rank_merge h hr hs ho hq0 hqm hq1 y hold hrsrate, ?_, ?_⟩
   · intro i w
     by_cases hwu : w = u
     · subst w

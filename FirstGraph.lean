@@ -71,10 +71,10 @@ theorem regular_partition_density {k : ℕ} (hk : 0 < k)
 end RailBridge
 
 /-!
-# Even partitions with a fixed order of pairs
+# Tour bounds for even partitions
 
 Select one of the colors with equal probability.
-The expected number of colors that miss a first pair sets the price of the repairs.
+The rank bound sets the price of the repairs.
 -/
 
 namespace RailBridge
@@ -85,15 +85,13 @@ variable {V E Ω D : Type} [Fintype V] [DecidableEq V] [Nontrivial V]
     [Fintype E] [DecidableEq E] [Fintype Ω] [Fintype D] [Nonempty D]
     {g : E → V × V}
 
-/-- At minimum cut size `2d`, use `d` colors. The mean loss limit is `d / 6` for each pair. -/
-theorem first_graph_tours (r : V)
+/-- At minimum cut size `2d`, use `d` colors. The rank limit is `d / 6`. -/
+theorem rank_graph_tours (r : V)
     (hcut : ∀ z, PathSubtour.Nonconstant z → 2 * Fintype.card D ≤ boundary g z)
     (p : Ω → ℝ) (S : Ω × D → Finset E)
     (hp : ∀ i, 0 ≤ p i) (hp1 : ∑ i, p i = 1)
     (hu : ∀ i e, ∃! j, e ∈ S (i,j)) (he : ∀ a, EvenState g (S a))
-    (F : Finset (V × V)) (k : V × V → ℕ) (hc : Connected id F)
-    (hmiss : ∀ e ∈ F, (∑ a : Ω × D, if FirstMiss g (S a) F k e then p a.1 else 0)
-      ≤ (Fintype.card D : ℝ) / 6) :
+    (hr : RankBound g S (fun a => p a.1) ((Fintype.card D : ℝ) / 6)) :
     ∃ (A : Type) (_ : Fintype A) (q : A → ℝ) (l : A → List V),
       (∀ i, 0 ≤ q i) ∧ (∑ i, q i = 1) ∧ (∀ i, IsTour r (l i)) ∧
       ∀ c : V → V → ℝ, (∀ i j, c i j = c j i) → (∀ i, c i i = 0) →
@@ -110,7 +108,7 @@ theorem first_graph_tours (r : V)
   let b := (1 - 1 / (Fintype.card V : ℝ)) / 6
   have hd' : (Fintype.card D : ℝ) ≠ 0 := by positivity
   have hb : PartitionBounds (fun _ => g) S (fun a => p a.1) (fun _ => b) := by
-    apply first_partition S (fun a => p a.1) (fun a => hp _) F k hc (by positivity) hmiss
+    apply hr.partition
     intro P f hf
     refine (mul_le_mul_of_nonneg_right (regular_partition_density hk hcut P f hf)
       (by positivity : 0 ≤ (Fintype.card D : ℝ) / 6)).trans_eq ?_
@@ -130,6 +128,97 @@ theorem first_graph_tours (r : V)
   push_cast
   ring
 
-#print axioms first_graph_tours
+#print axioms rank_graph_tours
+
+end RailBridge
+
+/-!
+# A minimum cut of 4 from a rank limit
+
+A rank limit of `1 / 3` on pairs of `EvenState` sets gives a minimum cut of 4.
+-/
+
+namespace RailBridge
+open Finset
+
+private theorem even_cross {V E : Type} {g : E → V × V} {s : Finset E}
+    (he : EvenState g s) (z : V → Bool) :
+    Even (∑ e ∈ s, jump (z (g e).1) (z (g e).2)) := by
+  have hj (x y : Bool) : (jump x y : ZMod 2) =
+      (if x then 1 else 0) + (if y then 1 else 0) := by
+    cases x <;> cases y <;> decide
+  apply ZMod.eq_zero_iff_even.mp
+  simpa only [Nat.cast_sum, hj] using he (fun v => if z v then 1 else 0)
+
+private theorem pair_cross_sum {V E : Type} [Fintype E] (g : E → V × V)
+    {s : Bool → Finset E} (hu : ∀ e, ∃! b, e ∈ s b) (z : V → Bool) :
+    (∑ e ∈ s true, jump (z (g e).1) (z (g e).2)) +
+      (∑ e ∈ s false, jump (z (g e).1) (z (g e).2)) = boundary g z := by
+  have hd : Disjoint (s true) (s false) := by
+    rw [disjoint_left]
+    intro e ht hf
+    exact Bool.noConfusion ((hu e).unique ht hf)
+  have hu' : (s true).disjUnion (s false) hd = univ := by
+    ext e
+    simp only [mem_disjUnion, mem_univ, iff_true]
+    obtain ⟨b, hb, _⟩ := hu e
+    cases b
+    · exact Or.inr hb
+    · exact Or.inl hb
+  rw [← sum_disjUnion hd, hu']
+  rfl
+
+variable {V E I : Type} [Fintype V] [Fintype E] [Fintype I]
+    {g : E → V × V} {S : I × Bool → Finset E} {p : I → ℝ}
+
+/-- A rank limit of `1 / 3` on pairs of `EvenState` sets gives `4 ≤ boundary g z`. -/
+theorem four_cut_of_rank (hp : ∑ i, p i = 1)
+    (hu : ∀ i e, ∃! b, e ∈ S (i,b)) (he : ∀ a, EvenState g (S a))
+    (hr : RankBound g S (fun i => p i.1) (1/3))
+    (z : V → Bool) (hz : PathSubtour.Nonconstant z) : 4 ≤ boundary g z := by
+  by_contra hlt
+  let c (a : I × Bool) : ℕ := ∑ e ∈ S a, jump (z (g e).1) (z (g e).2)
+  let b : I → Bool := fun i => decide (c (i, true) = 0)
+  have hb (i : I) : c (i, b i) = 0 := by
+    by_cases h0 : c (i, true) = 0
+    · simp [b, h0]
+    · simp only [b, h0, decide_false]
+      obtain ⟨k₁, hk₁⟩ := even_cross (he (i, true)) z
+      obtain ⟨k₂, hk₂⟩ := even_cross (he (i, false)) z
+      have hsum := pair_cross_sum g (hu i) z
+      dsimp only [c] at h0 ⊢
+      omega
+  have hconst (i : I) (e : E) (hmem : e ∈ S (i, b i)) : z (g e).1 = z (g e).2 := by
+    simpa [jump] using (sum_eq_zero_iff.mp (hb i)) e hmem
+  let f : I × Bool → V → Bool := fun a v => if a.2 = b a.1 then z v else false
+  have hbd := hr z f
+    (fun ⟨i, d⟩ e hmem => by
+      dsimp only [f]
+      split_ifs with h
+      · exact hconst i e (h ▸ hmem)
+      · rfl)
+    (fun a u v huv => by simp [f, huv])
+  obtain ⟨u, v, huv⟩ := hz
+  have hz_card : (univ.image z).card = 2 := by
+    have himg : univ.image z = univ := by
+      ext x
+      simp only [mem_image, mem_univ, true_and, iff_true]
+      by_cases hx : z u = x
+      · exact ⟨u, hx⟩
+      · refine ⟨v, ?_⟩
+        cases hzu : z u <;> cases hzv : z v <;> cases x <;> simp_all
+    rw [himg]
+    rfl
+  have hfalse_card : (univ.image (fun _ : V => false)).card = 1 := by
+    rw [image_const ⟨u, mem_univ u⟩, card_singleton]
+  have hlhs : (∑ a : I × Bool, p a.1 * (((univ.image (f a)).card - 1 : ℕ) : ℝ)) = 1 := by
+    rw [Fintype.sum_prod_type, ← hp]
+    refine sum_congr rfl fun i _ => ?_
+    rw [Fintype.sum_bool]
+    cases hbi : b i <;> simp [f, hbi, hz_card, hfalse_card]
+  rw [hlhs, hz_card] at hbd
+  norm_num at hbd
+
+#print axioms four_cut_of_rank
 
 end RailBridge

@@ -256,7 +256,7 @@ A failure for this construction alone does not exclude other distributions.
 
 ### Ordered tests in a degree block
 
-The [ordered tests](OrderedBlock.lean) suffice for a local rule.
+The [rank bound](OrderedBlock.lean) suffices for a local rule.
 They apply to arbitrary even color distributions with the port conditions below.
 No initial probability is specified for an internal edge.
 
@@ -277,24 +277,26 @@ The [pattern proof](SplitPatterns.lean) uses only these three probabilities and 
 A [common fair coin](SplitReadout.lean) gives the specified root law and a valid law at each child.
 
 Remove the root and its four edges. Use the two bit values as colors on the internal edges.
-Select a connected set of [ordered pairs](Complementary.md#ordered-tests-of-vertex-pairs) of children.
-For each pair, the mean number of colors that miss the connection must be at most `1/3`.
-The order can change with the root input. Select the order before the sample.
+Contract any partition of the children into `m` parts.
+For each color, count the components minus one. Include isolated parts.
+The [rank bound](Complementary.md#a-rank-bound-without-an-order) requires a mean sum of at most `(m − 1)/3` for the two colors.
 
-**Repair bound.** A fair choice of one color gives a mean loss of at most `1/6` for each pair.
+The [ordered tests](Complementary.md#ordered-tests-of-vertex-pairs) suffice if each pair has at most `1/3` of a miss on average.
+
+**Repair bound.** A fair choice of one color divides the mean rank by two.
 For a partition into `m` parts, the outlets have a sum of `4m` or more.
 The root supplies four units. Each internal edge between parts supplies two units.
 Thus there are `2(m − 1)` or more internal edges between parts.
 
-The ordered pair bound gives a mean rank deficit of at most `(m − 1)/6`.
+The selected color has a mean rank of at most `(m − 1)/6`.
 This fits the repair limit of `1/12` on each internal edge.
 
-**Metric consequence.** The theorem `half_of_ordered_blocks` uses the tests only on tight quotients with five or more children.
+**Metric consequence.** The theorem `half_of_rank_blocks` uses the tests only on tight quotients with five or more children.
 The root meets four different children. A proper set of two or more children has an outlet of six or more.
 If each required block passes for each input, the tour cost is at most `(4/3 − 2/(3n)) c·x`.
 Here `x` is a half-integral subtour point on `n ≥ 2` cities and `c` is a symmetric metric.
 
-The general construction of the color distributions and the orders remains open.
+The general construction of the color distributions remains open.
 
 ## A graph of triangles with arbitrary four-port subgraphs
 

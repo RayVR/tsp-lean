@@ -96,6 +96,21 @@ There are at most `m−1` tests in the tree. An expectation gives the result.
 This proof uses one order for all samples. The tree in the proof can change with the partition.
 No independence between tests is necessary.
 
+## A rank bound without an order
+
+Use a partition of the vertices into `m` parts. Contract each part.
+For a sample `S`, let `r(S)` be the number of components after contraction minus one.
+Include isolated parts. The [rank condition](FirstPairs.lean) is
+
+```text
+E[r(S)] ≤ t(m − 1)    for every partition.
+```
+
+The ordered tests imply this condition. The cost proofs below use only the condition.
+In Lean, a label map specifies the parts. In each state, a second map has equal values on each part and on both ends of each sampled edge.
+A different label for each component gives the maximum possible count.
+The common refinement of all second maps gives the partition for the [repair theorem](JointRankLaw.lean).
+
 ### Cost for real subtour points
 
 Let `x` be a real subtour point on `n ≥ 2` cities.
@@ -120,11 +135,16 @@ The same tour distribution works for all symmetric metrics that have this optimu
 
 Use a multigraph with a minimum cut size of `2d` or more, where `d ≥ 1`.
 In each sample, partition the edges into `d` even sets.
-Use the same ranked pairs for each color. For each pair, the mean number of colors with a miss must be at most `d/6`.
+For each partition, sum the ranks of all colors. The mean of the sum must be at most `d(m−1)/6`.
 
 Select a uniform color. Its mean multiplicity is `1/d` on each edge.
 The [graph theorem](FirstGraph.lean) gives the factor `4/3 − 1/(3n)` against this vector for all symmetric metrics.
-For two colors, the limit is one third of a miss for the two colors together.
+For two colors, the limit on their mean total rank is `(m−1)/3`.
+
+For two colors, the [rank bound requires a minimum cut of four](FirstGraph.lean).
+On a smaller cut, at most one color can cross in each sample because both counts are even.
+The other color has rank one on the partition into two shores. This exceeds the limit of one third.
+
 A construction of such laws on all quartic graphs of minimum cut four remains open.
 
 ## A vertex split with two parallel edges
@@ -137,7 +157,7 @@ Different choices can use different distributions.
 - Each edge has one of two colors. Each color has even degree at each vertex.
 - The two marked edges have different colors with probability `2/3`.
 - For each pair at the same vertex, this probability is at most `2/3`.
-- The ordered tests above have a mean of at most `1/3` misses for each pair across the two colors.
+- For each partition into `m` parts, the mean total rank of the two colors is at most `(m−1)/3`.
 
 A vertex can have all four edges of the same color.
 The marks limit the probability of this event to `1/3`.
@@ -170,12 +190,17 @@ Thus each of `b,r` and `d,r` has difference probability at most `2/3`.
 Opposite pairs in an even star have equal differences.
 The [choice of names](PairSides.lean) on each side gives the required rates for the two new marks.
 
-### Choice of order
+### Cost of the split
 
-Use the two new vertices for the first test. One or two colors connect them directly.
-The two colors connect them when `r` and `s` differ. Thus the mean loss is at most `1/3`.
-For each subsequent test, a cut that gives a miss must put the two new vertices on the same side.
-The cut gives a miss in the initial graph. Thus no subsequent test needs a larger allowance.
+Use any partition of the new graph. If the two vertices are in one part, the rank stays constant.
+If the vertices have different parts, merge these parts. This decreases the partition rank by one.
+Apply the initial bound to the smaller partition.
+
+After the split, each color has at most one more component.
+A color that contains `r` or `s` gains none.
+With probability `2/3`, the two colors each contain one of the edges.
+In all other outcomes, the increase is at most one.
+Thus the mean increase in total rank is at most `1/3`.
 
 ### Consequence for half-integral points
 

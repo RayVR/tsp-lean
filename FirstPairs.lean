@@ -146,50 +146,114 @@ theorem first_rank (S : Finset E) (Z F K : Finset (V × V)) (r : V × V → ℕ)
 end RailBridge
 
 /-!
-# Probability of the first pair on a cut
+# A rank bound for all partitions
 
-The test includes all pairs of lower rank as free edges.
-One fixed choice of the ranks works for all partitions.
+The map `h` defines a partition. In each state, `f` respects the parts and the free edges.
+Give each component a different label. The label count minus one gives the number of necessary connections.
 -/
+
+namespace RailBridge
+open Finset
+
+variable {I V E : Type} [Fintype I] [Fintype V]
+    {g : E → V × V} {S : I → Finset E} {p : I → ℝ} {t : ℝ}
+
+/-- The total weighted rank is at most `t` times the rank of the partition. -/
+def RankBound (g : E → V × V) (S : I → Finset E) (p : I → ℝ) (t : ℝ) : Prop :=
+  ∀ {α : Type} [DecidableEq α] (h : V → α) (f : I → V → α),
+    (∀ i, ∀ e ∈ S i, f i (g e).1 = f i (g e).2) →
+    (∀ i u v, h u = h v → f i u = f i v) →
+    (∑ i, p i * (((univ.image (f i)).card - 1 : ℕ) : ℝ)) ≤
+      (((univ.image h).card - 1 : ℕ) : ℝ) * t
+
+variable [Nonempty V] [DecidableEq V]
+
+/-- Each fiber has a vertex that can replace its label. -/
+theorem RankBound.of_vertex
+    (ha : ∀ (h : V → V) (f : I → V → V),
+      (∀ i, ∀ e ∈ S i, f i (g e).1 = f i (g e).2) →
+      (∀ i u v, h u = h v → f i u = f i v) →
+      (∑ i, p i * (((univ.image (f i)).card - 1 : ℕ) : ℝ)) ≤
+        (((univ.image h).card - 1 : ℕ) : ℝ) * t) :
+    RankBound g S p t := by
+  intro α _ h f hc hf
+  let rep (a : V → α) := Function.invFun a ∘ a
+  have hrep (a : V → α) (u : V) : a (rep a u) = a u := Function.apply_invFun_apply
+  have heq (a : V → α) (u v : V) : rep a u = rep a v ↔ a u = a v :=
+    ⟨fun e => (hrep a u).symm.trans ((congrArg a e).trans (hrep a v)),
+      congrArg (Function.invFun a)⟩
+  have hcard (a : V → α) : (univ.image (rep a)).card = (univ.image a).card := by
+    unfold rep
+    rw [← image_image]
+    apply card_image_of_injOn
+    rintro _ hx _ hy e
+    obtain ⟨u, _, rfl⟩ := mem_image.mp hx
+    obtain ⟨v, _, rfl⟩ := mem_image.mp hy
+    exact (heq a u v).mp e
+  simpa only [hcard] using ha (rep h) (fun i => rep (f i))
+    (fun i e he => (heq _ _ _).mpr (hc i e he))
+    (fun i u v he => (heq _ _ _).mpr (hf i u v ((heq _ _ _).mp he)))
+
+/-- The common refinement gives one partition for all states. -/
+theorem RankBound.partition (ha : RankBound g S p t) {b : E → ℝ}
+    (hb : ∀ P : Finset E, ∀ f : V → V, (∀ e ∉ P, f (g e).1 = f (g e).2) →
+      (((univ.image f).card - 1 : ℕ) : ℝ) * t ≤ ∑ e ∈ P, b e) :
+    PartitionBounds (fun _ : I => g) S p b := by
+  classical
+  intro P h hh
+  let q : V → I → V := fun v i => h i v
+  let f : V → V := fun v => Function.invFun q (q v)
+  have hq (v : V) : q (f v) = q v := Function.apply_invFun_apply
+  have hf (e : E) (he : e ∉ P) : f (g e).1 = f (g e).2 :=
+    congrArg (Function.invFun q) (funext fun i => hh i e (Or.inr he) :
+      q (g e).1 = q (g e).2)
+  refine le_trans (ha f h (fun i e he => hh i e (Or.inl he)) ?_) (hb P f hf)
+  exact fun i u v huv => congrFun ((hq u).symm.trans ((congrArg q huv).trans (hq v))) i
+
+#print axioms RankBound.of_vertex
+#print axioms RankBound.partition
+
+end RailBridge
 
 namespace RailBridge
 open Finset
 open scoped Classical
 
-variable {V E Ω : Type} [Fintype V] [Fintype E] [Fintype Ω]
-    [DecidableEq V] [DecidableEq E] [Nonempty V] {g : E → V × V}
+variable {V E I : Type} [Fintype V] [Fintype I] [DecidableEq V] [Nonempty V]
+    {g : E → V × V}
 
-/-- The bound holds for arbitrary edge sets and nonnegative weights. -/
-theorem first_partition (S : Ω → Finset E) (p : Ω → ℝ) (hp : ∀ a, 0 ≤ p a)
+/-- The same order controls the rank for each partition. -/
+theorem first_bound (S : I → Finset E) (p : I → ℝ) (hp : ∀ i, 0 ≤ p i)
     (F : Finset (V × V)) (r : V × V → ℕ) (hc : Connected id F)
     {t : ℝ} (ht : 0 ≤ t)
-    (hmiss : ∀ e ∈ F, (∑ a, if FirstMiss g (S a) F r e then p a else 0) ≤ t)
-    {b : E → ℝ}
-    (hb : ∀ P : Finset E, ∀ f : V → V, (∀ e ∉ P, f (g e).1 = f (g e).2) →
-      (((univ.image f).card - 1 : ℕ) : ℝ) * t ≤ ∑ e ∈ P, b e) :
-    PartitionBounds (fun _ : Ω => g) S p b := by
-  intro P f hf
-  let Z := (univ \ P).image g
+    (hmiss : ∀ e ∈ F, (∑ a, if FirstMiss g (S a) F r e then p a else 0) ≤ t) :
+    RankBound g S p t := by
+  apply RankBound.of_vertex
+  intro h f hS hf
+  let Z := univ.filter fun e : V × V => h e.1 = h e.2
   obtain ⟨K, hKF, ⟨q, hq, hsize⟩, hfirst⟩ := first_forest Z F r hc
-  have hz (a : Ω) (e : V × V) (he : e ∈ Z) : f a e.1 = f a e.2 := by
-    obtain ⟨e, heP, rfl⟩ := mem_image.mp he
-    exact hf a e (Or.inr (mem_sdiff.mp heP).2)
-  have hbound (a : Ω) :
+  have hz (a : I) (e : V × V) (he : e ∈ Z) : f a e.1 = f a e.2 :=
+    hf a _ _ (mem_filter.mp he).2
+  have hbound (a : I) :
       p a * (((univ.image (f a)).card - 1 : ℕ) : ℝ) ≤
         ∑ e ∈ K, if FirstMiss g (S a) F r e then p a else 0 := by
-    have hcard := first_rank (g := g) (S a) Z F K r hfirst (f a)
-      (fun e he => hf a e (Or.inl he)) (hz a)
+    have hcard := first_rank (g := g) (S a) Z F K r hfirst (f a) (hS a) (hz a)
     rw [← sum_filter, sum_const, nsmul_eq_mul, mul_comm]
     exact mul_le_mul_of_nonneg_right (by exact_mod_cast hcard) (hp a)
   refine (sum_le_sum fun i _ => hbound i).trans ?_
   rw [sum_comm]
   refine (sum_le_sum fun e he => hmiss e (hKF he)).trans ?_
   rw [sum_const, nsmul_eq_mul]
-  have hzq (e : E) (he : e ∉ P) : q (g e).1 = q (g e).2 :=
-    hq _ (mem_image.mpr ⟨e, mem_sdiff.mpr ⟨mem_univ e, he⟩, rfl⟩)
-  refine le_trans (mul_le_mul_of_nonneg_right ?_ ht) (hb P q hzq)
-  exact_mod_cast (show K.card ≤ (univ.image q).card - 1 by omega)
+  have hcard : (univ.image q).card ≤ (univ.image h).card := by
+    have heq : q = (q ∘ Function.invFun h) ∘ h := by
+      funext u
+      exact hq (u, Function.invFun h (h u)) (mem_filter.mpr
+        ⟨mem_univ _, Function.apply_invFun_apply.symm⟩)
+    exact (congrArg (fun a => (univ.image a).card) heq).le.trans
+      (by rw [← image_image]; exact card_image_le)
+  exact mul_le_mul_of_nonneg_right
+    (by exact_mod_cast (show K.card ≤ (univ.image h).card - 1 by omega)) ht
 
-#print axioms first_partition
+#print axioms first_bound
 
 end RailBridge

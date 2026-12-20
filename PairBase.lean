@@ -92,30 +92,17 @@ theorem marked_tours [Nontrivial V] (hq : Quartic g) (hm : Marked g) (o : V) :
     obtain ⟨a, ha, b, hb, hab⟩ := Finset.one_lt_card.mp hgt
     exact ⟨a, b, ha, hb, hab⟩
   choose A B hAB using hpair
-  obtain ⟨Ω, hΩ, p, x, hp, hp1, hpar, ⟨F, k, hc, hloss⟩, _, _⟩ := hm A B hAB
+  obtain ⟨Ω, hΩ, p, x, hp, hp1, hpar, hr, _, _⟩ := hm A B hAB
   have hcut : ∀ z, PathSubtour.Nonconstant z → 2 * Fintype.card Bool ≤ boundary g z := by
     simpa using hq.cuts
   have hu : ∀ i e, ∃! b : Bool, e ∈ color (x i) b := fun i e =>
     ⟨x i e, by simp [color], fun b hb => by simpa [color, eq_comm] using hb⟩
   have he : ∀ a : Ω × Bool, EvenState g (color (x a.1) a.2) := fun a =>
     even_color (hpar a.1) hq a.2
-  have hmiss : ∀ e ∈ F,
-      (∑ a : Ω × Bool, if FirstMiss g (color (x a.1) a.2) F k e then p a.1 else 0)
-        ≤ (Fintype.card Bool : ℝ) / 6 := by
-    intro e heF
-    have hsum : (∑ a : Ω × Bool, if FirstMiss g (color (x a.1) a.2) F k e then p a.1 else 0) =
-        ∑ i : Ω, p i * loss g (x i) F k e := by
-      rw [Fintype.sum_prod_type]
-      refine sum_congr rfl fun i _ => ?_
-      rw [loss, mul_sum]
-      refine sum_congr rfl fun b _ => ?_
-      split_ifs <;> simp
-    rw [hsum]
-    refine (hloss e heF).trans_eq ?_
-    simp
-    norm_num
-  simpa using first_graph_tours o hcut p (fun a : Ω × Bool => color (x a.1) a.2)
-    hp hp1 hu he F k hc hmiss
+  simpa using rank_graph_tours o hcut p (fun a : Ω × Bool => color (x a.1) a.2)
+    hp hp1 hu he (by
+      rw [show (Fintype.card Bool : ℝ) / 6 = 1 / 3 by norm_num]
+      exact hr)
 
 #print axioms even_color
 #print axioms marked_tours
@@ -213,7 +200,11 @@ theorem marked_two (hq : Quartic g) (hn : Fintype.card V = 2) : Marked g := by
   · intro i v
     rw [hstar v, heq, pairColor_sum h01 h02 h03 h12 h13 h23 i]
     exact ⟨1, rfl⟩
-  · refine ⟨univ, fun _ => 0, fun z hz i j => hz (i, j) (mem_univ _), ?_⟩
+  · letI : Nonempty V := ⟨a⟩
+    intro α _ labels f hc hf
+    refine Ordered.colorRank (g := g) (x := pairColor e0 e1 e2 e3)
+      (p := fun _ : Fin 3 => (1 : ℝ)/3) ?_ (by intro _; norm_num) labels f hc hf
+    refine ⟨univ, fun _ => 0, fun z hz i j => hz (i, j) (mem_univ _), ?_⟩
     intro e _
     have hloss : ∀ i : Fin 3,
         loss g (pairColor e0 e1 e2 e3 i) univ (fun _ => 0) e = 0 := by

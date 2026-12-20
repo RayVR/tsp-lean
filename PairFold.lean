@@ -52,12 +52,16 @@ def Ordered [Fintype Ω] (g : E → V × V) (p : Ω → ℝ) (x : Ω → E → B
   ∃ (F : Finset (V × V)) (k : V × V → ℕ), Connected id F ∧
     ∀ e ∈ F, (∑ i, p i * loss g (x i) F k e) ≤ 1/3
 
+/-- Both colors have the same weight. The total limit is one third. -/
+def ColorRank [Fintype V] [Fintype Ω] (g : E → V × V) (p : Ω → ℝ) (x : Ω → E → Bool) : Prop :=
+  RankBound g (fun i : Ω × Bool => color (x i.1) i.2) (fun i => p i.1) (1/3)
+
 /-- One pair at each vertex has separation probability two thirds.
 No pair of incident edges has a higher probability. -/
-def Marked (g : E → V × V) : Prop :=
+def Marked [Fintype V] (g : E → V × V) : Prop :=
   ∀ A B : V → E, (∀ v, A v ∈ star g v ∧ B v ∈ star g v ∧ A v ≠ B v) →
     ∃ (Ω : Type) (_ : Fintype Ω) (p : Ω → ℝ) (x : Ω → E → Bool),
-      (∀ i, 0 ≤ p i) ∧ (∑ i, p i = 1) ∧ (∀ i, Parity g (x i)) ∧ Ordered g p x ∧
+      (∀ i, 0 ≤ p i) ∧ (∑ i, p i = 1) ∧ (∀ i, Parity g (x i)) ∧ ColorRank g p x ∧
       (∀ v, sep p x (A v) (B v) = 2/3) ∧
       ∀ v, ∀ e ∈ star g v, ∀ f ∈ star g v, sep p x e f ≤ 2/3
 
@@ -179,5 +183,29 @@ theorem merge_quartic (hq : Quartic g) (h : u ≠ v) (hrs : r ≠ s)
 #print axioms merge_star
 #print axioms merge_other
 #print axioms merge_quartic
+
+end RailBridge.Paired
+
+namespace RailBridge.Paired
+open Finset
+open scoped Classical
+
+variable {V E Ω : Type} [Fintype V] [Nonempty V] [DecidableEq V] [Fintype E] [Fintype Ω]
+    {g : E → V × V} {p : Ω → ℝ} {x : Ω → E → Bool}
+
+/-- One order of pairs gives the rank bound on all partitions. -/
+theorem Ordered.colorRank (ho : Ordered g p x) (hp : ∀ i, 0 ≤ p i) : ColorRank g p x := by
+  obtain ⟨F, k, hc, hl⟩ := ho
+  apply first_bound (g := g) (fun i : Ω × Bool => color (x i.1) i.2) (fun i => p i.1)
+    (fun i => hp i.1) F k hc (by norm_num : (0:ℝ) ≤ 1/3)
+  intro e he
+  refine le_trans ?_ (hl e he)
+  rw [Fintype.sum_prod_type]
+  refine sum_le_sum fun i _ => ?_
+  rw [loss, mul_sum]
+  refine sum_le_sum fun b _ => ?_
+  split_ifs <;> simp
+
+#print axioms Ordered.colorRank
 
 end RailBridge.Paired

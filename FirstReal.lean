@@ -101,7 +101,7 @@ theorem subtour_partition_density {x : V → V → ℝ} (hx : SubtourFeasible x)
 end RailBridge
 
 /-!
-# Ordered tests for a real subtour point
+# Rank bounds for a real subtour point
 
 Two ordered pairs give two possible copies of one undirected edge.
 The test uses the mean number of copies before repairs.
@@ -132,12 +132,10 @@ private theorem initial_price (p : Ω → ℝ) (S : Ω → Finset (V × V))
 
 /-- The mean price includes at most two copies of the repair charge.
 The same distribution of tours works for all symmetric metrics. -/
-theorem first_tours (r : V) {x : V → V → ℝ} (hx : SubtourFeasible x)
+theorem rank_tours (r : V) {x : V → V → ℝ} (hx : SubtourFeasible x)
     (p : Ω → ℝ) (S : Ω → Finset (V × V)) (hp : ∀ i, 0 ≤ p i)
     (hp1 : ∑ i, p i = 1) (he : ∀ i, EvenState id (S i))
-    (F : Finset (V × V)) (k : V × V → ℕ) (hc : Connected id F)
-    {t : ℝ} (ht : 0 ≤ t)
-    (hmiss : ∀ e ∈ F, (∑ a, if FirstMiss id (S a) F k e then p a else 0) ≤ t) :
+    {t : ℝ} (ht : 0 ≤ t) (hr : RankBound id S p t) :
     ∃ (A : Type) (_ : Fintype A) (q : A → ℝ) (l : A → List V),
       (∀ i, 0 ≤ q i) ∧ (∑ i, q i = 1) ∧ (∀ i, IsTour r (l i)) ∧
       ∀ c : V → V → ℝ, (∀ i j, c i j = c j i) → (∀ i, c i i = 0) →
@@ -147,7 +145,7 @@ theorem first_tours (r : V) {x : V → V → ℝ} (hx : SubtourFeasible x)
   let d := 1 - 1 / (Fintype.card V : ℝ)
   let b := fun e : V × V => d * (x e.1 e.2 / 2) * t
   have hpart : PartitionBounds (fun _ => id) S p b := by
-    apply first_partition S p hp F k hc ht hmiss
+    apply hr.partition
     intro P f hf
     simpa only [b, d, sum_mul] using
       mul_le_mul_of_nonneg_right (subtour_partition_density hx P f hf) ht
@@ -169,7 +167,7 @@ theorem first_tours (r : V) {x : V → V → ℝ} (hx : SubtourFeasible x)
   rw [mul_sum]
   exact sum_congr rfl fun j _ => by dsimp [b, d]; ring
 
-#print axioms first_tours
+#print axioms rank_tours
 
 end RailBridge
 
@@ -177,7 +175,7 @@ end RailBridge
 # Tests at a metric optimum
 
 Only the support and the tight cuts of the optimum limit the initial edge counts.
-Each subtour point can use a different order of pairs.
+Each subtour point can use a different set of samples.
 -/
 
 namespace RailBridge
@@ -187,12 +185,11 @@ open scoped Classical
 variable {V Ω : Type} [Fintype V] [DecidableEq V] [Nontrivial V] [Fintype Ω]
 
 /-- Each tight cut has initial mean weight at most two.
-The probability limit for a first miss is one sixth. -/
-theorem first_optimum (r : V) {x : V → V → ℝ} (hx : SubtourFeasible x)
+The rank limit is one sixth. -/
+theorem rank_optimum (r : V) {x : V → V → ℝ} (hx : SubtourFeasible x)
     (p : Ω → ℝ) (S : Ω → Finset (V × V)) (hp : ∀ i, 0 ≤ p i)
     (hp1 : ∑ i, p i = 1) (he : ∀ i, EvenState id (S i))
-    (F : Finset (V × V)) (k : V × V → ℕ) (hc : Connected id F)
-    (hmiss : ∀ e ∈ F, (∑ a, if FirstMiss id (S a) F k e then p a else 0) ≤ 1/6)
+    (hr : RankBound id S p (1/6))
     (hsupp : ∀ i j, x i j = 0 → pairLoad p S i j = 0)
     (htight : ∀ A : Finset V, A.Nonempty → A ≠ univ →
       cutWeight x A = 2 → cutWeight (pairLoad p S) A ≤ 2) :
@@ -204,7 +201,7 @@ theorem first_optimum (r : V) {x : V → V → ℝ} (hx : SubtourFeasible x)
       (∑ i, q i * pathCost c r (l i) r) ≤
         (4 / 3 - 1 / (3 * (Fintype.card V : ℝ))) * objective c x := by
   obtain ⟨A, hA, q, l, hq, hq1, hl, hcost⟩ :=
-    first_tours r hx p S hp hp1 he F k hc (by norm_num : (0:ℝ) ≤ 1/6) hmiss
+    rank_tours r hx p S hp hp1 he (by norm_num : (0:ℝ) ≤ 1/6) hr
   refine ⟨A, hA, q, l, hq, hq1, hl, ?_⟩
   intro c hs hz hn htri hmin
   have hpairs := PooledRounding.objective_le_metric_of_tight_cuts (α := 1)
@@ -214,6 +211,6 @@ theorem first_optimum (r : V) {x : V → V → ℝ} (hx : SubtourFeasible x)
   rw [show (4 / 3 - 1 / (3 * (Fintype.card V : ℝ))) = 1 + 2 * (1/6) * (1 - 1 / (Fintype.card V : ℝ)) by ring]
   ring
 
-#print axioms first_optimum
+#print axioms rank_optimum
 
 end RailBridge
