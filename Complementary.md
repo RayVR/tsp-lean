@@ -794,7 +794,8 @@ If a nontrivial component does not cross a gap, start the cyclic order at that g
 By parity, the first vertex `i` of this component must have the two edges to `i+1,i+2`.
 The bit table then gives `zᵢ₋₁ = 1`. This connects `i−1` to `i+1`, a contradiction.
 
-Some gap has only one selected edge. Three edges at all gaps would imply all edges are active, which gives `t = 0`.
+If a gap has only one selected edge, that edge belongs to each nontrivial component.
+If each gap has three selected edges, all edges are active and the graph is connected.
 Thus `t = 1` gives a single nontrivial component.
 
 Let `a(n)` count binary words of length `n` with no cyclic occurrence of `00`, with positions fixed.
@@ -889,6 +890,105 @@ Add the comparisons for all proper nonempty sets. The sizes of the components of
 For each vertex the three terms total `1/9 + 1/30 + 1/45 = 1/6`.
 For `n ≥ 2`, the full vertex set contributes at most `max(0, 1 − n/9) ≤ 5/6`.
 This gives the component theorem. For `n = 1`, the excess is zero.
+
+## A triangle switch for all price sets
+
+Use a connected quartic graph with four or more vertices.
+Require six or more edges on each cut with two or more vertices on each side.
+Start with a uniform even edge set `X`. The two colors are `X` and its complement.
+
+Select a set `S` of vertices.
+For each `v ∈ S`, use four distinct vertices `v,u,z,t` and the five edges
+`vu,vz,uz,vt,ut`. The triangle to change is `vuz`.
+
+**Test.** All four edges at `v` have one color. Edge `ut` has that color. Edge `uz` has the other color.
+
+**Change.** Exchange the colors on the three edges of `vuz`.
+In the color of `uz`, the path `uvz` replaces that edge and attaches the isolated vertex `v`.
+In the other color, the path `vtu` replaces `vu`. The path `vtuz` replaces `vz`.
+
+Thus the [change](DiamondSwitch.lean) preserves all previous connections of each color and all degree parities.
+The change is independent of the set `D` of free edges.
+If `D` has no edge across the cut of `v`, the total component count decreases by one or more units.
+
+The [test probability](StarFrequency.lean) is `1/16`.
+After removal of `v`, the other vertices stay connected even after removal of two more edges.
+In fact, for a partition of these vertices into two nonempty sets, their cut sizes sum to ten or more.
+The four edges at `v` contribute four to this sum. Three or more edges connect the two sets.
+
+Thus a specified color misses the four edges at `v` with probability `1/8`.
+If it must also miss `ut`, the probability is `1/16`. If it must also miss `uz`, the probability is `1/32`.
+The difference gives `1/32` for one choice of color. The two choices are disjoint.
+
+### Simultaneous tests
+
+For each ordered pair of distinct selected vertices `v,w`, require one of these conditions.
+
+- One edge connects them and the edge opposite `v` in its triangle meets `w`.
+  Their tests cannot hold together.
+- The three edges to change at `v` are disjoint from the test edges at `w`.
+
+For example, use vertex-disjoint triangles. Two or three vertices of one triangle can use that same triangle.
+Apply the change at each vertex that passed its initial test. Each change preserves the other tests that held.
+
+Let `a(D)` count the selected vertices with no edge of `D` across their singleton cuts.
+Write `F(X,D) = c(X ∪ D) + c((E ∖ X) ∪ D) − 2`.
+The [result](DiamondLaw.lean) gives one map `X ↦ Y` such that for all `D`,
+
+```
+E[F(Y,D)] ≤ E[F(X,D)] − a(D)/16.
+```
+
+**Four-thirds test.** Write `P = E ∖ D`.
+It suffices to show `E[F(X,D)] ≤ |P|/6 + a(D)/16` for each `D`.
+Then [one distribution of tours](DiamondTours.lean) works for all symmetric metrics.
+Its mean cost is at most four thirds of the objective with weight one half on each edge.
+
+**Cost without the four-thirds test.** For each edge, count its selected endpoints as `j`.
+The theorem `diamond_coefficients` gives a distribution of tours with coefficient `3/4 − j/64` on the edge cost.
+If all vertices qualify together, the factor is `23/16`.
+
+To see the count, let `s,b` count the singleton and larger components of `D`.
+The mean excess after the changes is at most `(2s + b − 1)/4 − a(D)/16`.
+
+Each unselected singleton supplies four unselected endpoints in `P`.
+For two or more components, `4s + 6b ≤ 2|P| + 2`.
+Thus the sum of `1/4 − j/64` over `P` covers the excess.
+One component has excess zero.
+
+### All price sets on the square of a cycle
+
+This argument uses the [binary word calculation](#the-square-of-a-cycle). It is a written proof.
+Use consecutive groups of three vertices as disjoint triangles. Leave at most two vertices unselected.
+
+For the first two vertices of each triple, use the preceding vertex as the fourth vertex.
+For the last, use the next vertex. Each choice gives the five required edges.
+
+Fix `D` and write `m = s + b`. If `m = 1`, the excess is zero.
+For `m ≥ 2`, condition on the bit `t` of the binary word.
+
+- For `t = 0`, order the components of `D` by their minimum vertex.
+  For each component after the first, its minimum vertex `i` has predecessor `i−1` in a previous component.
+  If `zᵢ₋₂` or `zᵢ₋₁` is one, the run connects these vertices in `X`.
+  The only possible exception is the word of all ones.
+  Thus the conditional mean of `c(X ∪ D) − 1` is at most `(m−1)(1/4 + 2⁻ⁿ)`.
+- For `t = 1`, one component of `X` contains all its nonisolated vertices.
+  Each other component of `X ∪ D` contains a part of `D` with an isolated minimum vertex in `X`.
+  Thus the conditional mean is at most `m/8`.
+
+Complement symmetry doubles the average of these two bounds.
+Use `a(D) ≥ s−2` and `(m−1)2⁻ⁿ ≤ 3/64` for `n ≥ 7`. This gives
+
+```
+E[F(Y,D)] ≤ 5s/16 + 3b/8 − 1/8 + 3/64.
+```
+
+For `m ≥ 3`, the budget `|P|/6` is `s/3 + b/2` or more.
+For `m = 2`, this lower bound can decrease by `1/6`, but `b ≥ 1`. The estimate still suffices.
+
+Thus the new law passes each price test on this family.
+The graph has a Hamiltonian cycle. The calculation tests the change of law.
+It gives no general bound on the residual excess. A graph without triangles has no such change.
 
 ## Independent choices of an endpoint
 

@@ -23,6 +23,10 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import StarFrequency
+import DiamondSwitch
+import DiamondLaw
+import DiamondTours
 import SingletonCuts
 import SingletonParity
 import EvenPairing
