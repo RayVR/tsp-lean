@@ -670,5 +670,6 @@ roots = [
   "FirstPairs", "FirstGraph", "FirstReal",
   "PairFold", "PairRates", "PairSides", "PairLift",
   "PairBase", "PairCore",
+  "OrderedBlock",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

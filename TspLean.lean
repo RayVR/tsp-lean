@@ -23,6 +23,7 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import OrderedBlock
 import PairFold
 import PairRates
 import PairSides

@@ -5,7 +5,8 @@ import SplitDegrees
 # Root and child laws from a common coin
 
 Change all four bits of an even parity vector with one independent fair coin.
-Each raw bit has mean zero or two-thirds, and the first two bits differ with probability two-thirds.
+The first two bits differ with probability two thirds.
+The first bit differs from each other bit with probability at most two thirds.
 The output gives a complementary distribution in the triangular region.
 -/
 
@@ -38,7 +39,7 @@ private theorem encode_parity (v : Fin 4 → Bool)
   rw [hv]
   exact encode_parity_four (v 0) (v 1) (v 2) (v 3) he
 
-private theorem raw_pair_le {Ω : Type} [Fintype Ω] (μ : Ω → ℝ)
+theorem raw_pair_le {Ω : Type} [Fintype Ω] (μ : Ω → ℝ)
     (hμ : ∀ a, 0 ≤ μ a) (hs : ∑ a, μ a = 1)
     (p : Ω → Fin 4 → Bool)
     (hbit : ∀ j, (∑ a, if p a j then μ a else 0) = 0 ∨
@@ -70,9 +71,9 @@ private theorem raw_pair_le {Ω : Type} [Fintype Ω] (μ : Ω → ℝ)
 theorem half_pattern {Ω : Type} [Fintype Ω] (μ : Ω → ℝ)
     (hμ : ∀ a, 0 ≤ μ a) (hs : ∑ a, μ a = 1)
     (p : Ω → Fin 4 → Bool) (he : ∀ a, Even (∑ j, (p a j).toNat))
-    (hbit : ∀ j, (∑ a, if p a j then μ a else 0) = 0 ∨
-      (∑ a, if p a j then μ a else 0) = 2 / 3)
-    (hd : (∑ a, if p a 0 ≠ p a 1 then μ a else 0) = 2 / 3) :
+    (hd : (∑ a, if p a 0 ≠ p a 1 then μ a else 0) = 2 / 3)
+    (h2 : (∑ a, if p a 0 ≠ p a 2 then μ a else 0) ≤ 2 / 3)
+    (h3 : (∑ a, if p a 0 ≠ p a 3 then μ a else 0) ≤ 2 / 3) :
     ∃ (t : Ω × Bool → Pattern) (w : Fin 4 → Bool → ℝ),
       (∀ a j, parity (t a) j = (p a.1 j ^^ a.2)) ∧
       Projects (fun a : Ω × Bool => μ a.1 / 2) t w ∧
@@ -122,10 +123,10 @@ theorem half_pattern {Ω : Type} [Fintype Ω] (μ : Ω → ℝ)
     exact hd
   have h02 : xorMass w 0 2 ≤ 2 / 3 := by
     rw [hxor 0 2]
-    exact raw_pair_le μ hμ hs p hbit 0 2
+    exact h2
   have h03 : xorMass w 0 3 ≤ 2 / 3 := by
     rw [hxor 0 3]
-    exact raw_pair_le μ hμ hs p hbit 0 3
+    exact h3
   have hfeas : FeasibleRegion w := by
     refine ⟨⟨hnn, htot⟩, ?_, ?_⟩
     · rwa [← xorMass_zero_one]
@@ -150,9 +151,13 @@ theorem anchored_pattern {Ω : Type} [Fintype Ω] (k : Fin 3) (μ : Ω → ℝ)
     split_ifs with hj
     · exact hbit j hj
     · simp [hzero _ j hj]
+  have hle (j : Fin 4) : (∑ a, if p a 0 ≠ p a j then μ a else 0) ≤ 2 / 3 := by
+    have hh : (∑ a, if p a j then μ a else 0) ≤ 2 / 3 := by
+      rw [hb]
+      split <;> norm_num
+    simpa [h0] using hh
   obtain ⟨r, w, hr, hp, hc, hf, _, hx⟩ := half_pattern μ hμ hs p he
-    (fun j => by rw [hb]; split <;> simp)
-    (by simpa [h0] using hbit 1 (by fin_cases k <;> decide))
+    (by simpa [h0] using hbit 1 (by fin_cases k <;> decide)) (hle 2) (hle 3)
   refine ⟨r, hr, ?_⟩
   have hm (j : Fin 4) : xorMass w 0 j = if j ∈ activeRoot k then 2/3 else 0 := by
     rw [hx]
@@ -170,6 +175,7 @@ theorem anchored_pattern {Ω : Type} [Fintype Ω] (k : Fin 3) (μ : Ω → ℝ)
     cases b <;> simp [stateMass, Fintype.sum_bool, hc s] <;> ring
   fin_cases k <;> fin_cases s <;> simp [activeRoot, corner] at h2 h3 hs' ⊢ <;> linarith
 
+#print axioms raw_pair_le
 #print axioms half_pattern
 #print axioms anchored_pattern
 

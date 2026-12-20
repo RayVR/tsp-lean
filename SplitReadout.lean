@@ -156,6 +156,78 @@ theorem split_readout {I B : Type} [Fintype I] [DecidableEq I] [Fintype B] [Deci
 
 #print axioms split_readout
 
+/-- The three pair differences at each child suffice for the output law.
+There is no condition on the mean of an internal edge before the coin flip. -/
+theorem port_samples {I B Ω : Type} [Fintype B] [DecidableEq B] [Fintype Ω]
+    {u : Fin 4 → I × Fin 4} {e : B → (I × Fin 4) × (I × Fin 4)}
+    (k : Fin 3) (μ : Ω → ℝ) (Y : Ω → B → Bool)
+    (hμ : ∀ w, 0 ≤ μ w) (hsum : ∑ w, μ w = 1)
+    (p : Ω → Fin 4 → Bool) (q : Ω → I → Fin 4 → Bool)
+    (hp_even : ∀ w, Even (∑ j, (p w j).toNat))
+    (hp_off : ∀ w j, j ∉ activeRoot k → p w j = false)
+    (hp_bit : ∀ j ∈ activeRoot k, (∑ w, if p w j then μ w else 0) = 2 / 3)
+    (hq_u : ∀ w j, q w (u j).1 (u j).2 = p w j)
+    (hq_e : ∀ w b, q w (e b).1.1 (e b).1.2 = Y w b ∧ q w (e b).2.1 (e b).2.2 = Y w b)
+    (hq_even : ∀ w i, Even (∑ j, (q w i j).toNat))
+    (h1 : ∀ i, (∑ w, if q w i 0 ≠ q w i 1 then μ w else 0) = 2 / 3)
+    (h2 : ∀ i, (∑ w, if q w i 0 ≠ q w i 2 then μ w else 0) ≤ 2 / 3)
+    (h3 : ∀ i, (∑ w, if q w i 0 ≠ q w i 3 then μ w else 0) ≤ 2 / 3) :
+    let ν := fun x : Ω × Bool => μ x.1 / 2
+    let S := fun x : Ω × Bool => univ.filter fun b => (Y x.1 b ^^ x.2) = true
+    ∃ (r : Ω × Bool → Pattern) (t : Ω × Bool → I → Pattern),
+      (∀ x, 0 ≤ ν x) ∧ (∑ x, ν x = 1) ∧ Projects ν r (corner k) ∧
+      (∀ i, ∃ w, Projects ν (fun x => t x i) w ∧
+        Complementary w ∧ FeasibleRegion w ∧ xorMass w 0 3 ≤ 2 / 3) ∧
+      (∀ b, (∑ x, if b ∈ S x then ν x else 0) = 1 / 2) ∧
+      (∀ x, (∀ j, parity (t x (u j).1) (u j).2 = parity (r x) j) ∧
+        (∀ b, (parity (t x (e b).1.1) (e b).1.2 = true ↔ b ∈ S x) ∧
+          (parity (t x (e b).2.1) (e b).2.2 = true ↔ b ∈ S x))) := by
+  obtain ⟨r, hr_par, hr_proj⟩ :=
+    anchored_pattern k μ hμ hsum p hp_even hp_off hp_bit
+  have hchild : ∀ i : I, ∃ (ti : Ω × Bool → Pattern) (wi : Fin 4 → Bool → ℝ),
+      (∀ x j, parity (ti x) j = (q x.1 i j ^^ x.2)) ∧
+      Projects (fun x : Ω × Bool => μ x.1 / 2) ti wi ∧
+      Complementary wi ∧ FeasibleRegion wi ∧ xorMass wi 0 3 ≤ 2 / 3 :=
+    fun i => by
+      obtain ⟨ti, wi, ht, hw, hc, hf, hx, _⟩ :=
+        half_pattern μ hμ hsum (fun w => q w i) (fun w => hq_even w i) (h1 i) (h2 i) (h3 i)
+      exact ⟨ti, wi, ht, hw, hc, hf, hx⟩
+  choose t_i w_i ht_par ht_proj ht_comp ht_feas ht_xor using hchild
+  let t : Ω × Bool → I → Pattern := fun x i => t_i i x
+  refine ⟨r, t, ?_, ?_, hr_proj, ?_, ?_, ?_⟩
+  · intro x
+    dsimp only
+    linarith [hμ x.1]
+  · dsimp only
+    rw [Fintype.sum_prod_type]
+    simp only [Fintype.sum_bool, add_halves]
+    exact hsum
+  · intro i
+    exact ⟨w_i i, ht_proj i, ht_comp i, ht_feas i, ht_xor i⟩
+  · intro b
+    dsimp only
+    rw [Fintype.sum_prod_type]
+    have hinner (w : Ω) :
+        (∑ c : Bool,
+            if b ∈ univ.filter (fun b' => (Y w b' ^^ c) = true) then μ w / 2 else 0) =
+          μ w / 2 := by
+      simp only [mem_filter, mem_univ, true_and, Fintype.sum_bool]
+      cases Y w b <;> simp
+    simp_rw [hinner]
+    rw [← sum_div, hsum]
+  · intro x
+    refine ⟨?_, ?_⟩
+    · intro j
+      dsimp only [t]
+      rw [ht_par (u j).1 x (u j).2, hq_u x.1 j, hr_par x j]
+    · intro b
+      dsimp only [t]
+      constructor
+      · rw [ht_par (e b).1.1 x (e b).1.2, (hq_e x.1 b).1]
+        simp
+      · rw [ht_par (e b).2.1 x (e b).2.2, (hq_e x.1 b).2]
+        simp
+
 /-- Make pattern samples for the root and each child from even edge sets on the split graph. -/
 theorem split_samples {I B Ω : Type} [Fintype I] [DecidableEq I] [Fintype B] [DecidableEq B] [Fintype Ω]
     {u : Fin 4 → I × Fin 4} {e : B → (I × Fin 4) × (I × Fin 4)}
@@ -188,8 +260,6 @@ theorem split_samples {I B Ω : Type} [Fintype I] [DecidableEq I] [Fintype B] [D
     intro j hj
     have h1 : ∀ w, p w j = Y w (.inr (.inr ⟨j, hj⟩)) := fun w => hp_on w ⟨j, hj⟩
     simpa [h1] using hmean (.inr (.inr ⟨j, hj⟩))
-  obtain ⟨r, hr_par, hr_proj⟩ :=
-    anchored_pattern k μ hμ hsum p hp_even hp_off hp_bit
   have hq_bit (i : I) (j : Fin 4) :
       (∑ w, if q w i j then μ w else 0) = 0 ∨
       (∑ w, if q w i j then μ w else 0) = 2 / 3 := by
@@ -223,50 +293,12 @@ theorem split_samples {I B Ω : Type} [Fintype I] [DecidableEq I] [Fintype B] [D
   have hq_diff (i : I) : (∑ w, if q w i 0 ≠ q w i 1 then μ w else 0) = 2 / 3 := by
     have h1 : ∀ w, (q w i 0 ≠ q w i 1) ↔ Y w (.inr (.inl i)) = true := fun w => hq_split w i
     simpa [h1] using hmean (.inr (.inl i))
-  have hchild : ∀ i : I, ∃ (ti : Ω × Bool → Pattern) (wi : Fin 4 → Bool → ℝ),
-      (∀ x j, parity (ti x) j = (q x.1 i j ^^ x.2)) ∧
-      Projects (fun x : Ω × Bool => μ x.1 / 2) ti wi ∧
-      Complementary wi ∧ FeasibleRegion wi ∧ xorMass wi 0 3 ≤ 2 / 3 :=
-    fun i => by
-      obtain ⟨ti, wi, ht, hw, hc, hf, hx, _⟩ :=
-        half_pattern μ hμ hsum (fun w => q w i) (fun w => hq_even w i) (hq_bit i) (hq_diff i)
-      exact ⟨ti, wi, ht, hw, hc, hf, hx⟩
-  choose t_i w_i ht_par ht_proj ht_comp ht_feas ht_xor using hchild
-  let t : Ω × Bool → I → Pattern := fun x i => t_i i x
-  refine ⟨r, t, ?_, ?_, hr_proj, ?_, ?_, ?_⟩
-  · intro x
-    dsimp only
-    linarith [hμ x.1]
-  · dsimp only
-    rw [Fintype.sum_prod_type]
-    simp only [Fintype.sum_bool, add_halves]
-    exact hsum
-  · intro i
-    exact ⟨w_i i, ht_proj i, ht_comp i, ht_feas i, ht_xor i⟩
-  · intro b
-    dsimp only
-    rw [Fintype.sum_prod_type]
-    have hinner (w : Ω) :
-        (∑ c : Bool,
-            if b ∈ univ.filter (fun b' => (Y w (.inl b') ^^ c) = true) then μ w / 2 else 0) =
-          μ w / 2 := by
-      simp only [mem_filter, mem_univ, true_and, Fintype.sum_bool]
-      cases Y w (.inl b) <;> simp
-    simp_rw [hinner]
-    rw [← sum_div, hsum]
-  · intro x
-    refine ⟨?_, ?_⟩
-    · intro j
-      dsimp only [t]
-      rw [ht_par (u j).1 x (u j).2, hq_u x.1 j, hr_par x j]
-    · intro b
-      dsimp only [t]
-      constructor
-      · rw [ht_par (e b).1.1 x (e b).1.2, (hq_e x.1 b).1]
-        simp
-      · rw [ht_par (e b).2.1 x (e b).2.2, (hq_e x.1 b).2]
-        simp
+  exact port_samples k μ (fun w b => Y w (.inl b)) hμ hsum p q hp_even hp_off hp_bit
+    hq_u hq_e hq_even hq_diff
+    (fun i => raw_pair_le μ hμ hsum (fun w => q w i) (hq_bit i) 0 2)
+    (fun i => raw_pair_le μ hμ hsum (fun w => q w i) (hq_bit i) 0 3)
 
+#print axioms port_samples
 #print axioms split_samples
 
 end

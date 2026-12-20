@@ -254,6 +254,48 @@ The [partition test](#exact-test-for-the-cost-of-connectivity) still applies.
 For each [obstruction](DegreeParity.lean), one root law fails that test for each such distribution on the split graph.
 A failure for this construction alone does not exclude other distributions.
 
+### Ordered tests in a degree block
+
+The [ordered tests](OrderedBlock.lean) suffice for a local rule.
+They apply to arbitrary even color distributions with the port conditions below.
+No initial probability is specified for an internal edge.
+
+Start with a block with one root and a set of children. Give each edge one bit.
+Each vertex has an even sum of its four bits. Number the ports from zero to three.
+For each requested input, set the inactive bits to zero.
+Each active bit must have mean `2/3`.
+
+| Input | Active root ports |
+|---|---|
+| A | 1, 2, 3 |
+| B | 1, 3 |
+| C | 1, 2 |
+
+At each child, ports 0 and 1 have different bits with probability `2/3`.
+The pairs 0,2 and 0,3 each have different bits with probability at most `2/3`.
+The [pattern proof](SplitPatterns.lean) uses only these three probabilities and parity at the child.
+A [common fair coin](SplitReadout.lean) gives the specified root law and a valid law at each child.
+
+Remove the root and its four edges. Use the two bit values as colors on the internal edges.
+Select a connected set of [ordered pairs](Complementary.md#ordered-tests-of-vertex-pairs) of children.
+For each pair, the mean number of colors that miss the connection must be at most `1/3`.
+The order can change with the root input. Select the order before the sample.
+
+**Repair bound.** A fair choice of one color gives a mean loss of at most `1/6` for each pair.
+For a partition into `m` parts, the outlets have a sum of `4m` or more.
+The root supplies four units. Each internal edge between parts supplies two units.
+Thus there are `2(m − 1)` or more internal edges between parts.
+
+The ordered pair bound gives a mean rank deficit of at most `(m − 1)/6`.
+This fits the repair limit of `1/12` on each internal edge.
+
+**Metric consequence.** The theorem `half_of_ordered_blocks` uses the tests only on tight quotients with five or more children.
+The root meets four different children. A proper set of two or more children has an outlet of six or more.
+If each required block passes for each input, the tour cost is at most `(4/3 − 2/(3n)) c·x`.
+Here `x` is a half-integral subtour point on `n ≥ 2` cities and `c` is a symmetric metric.
+
+The general construction of the color distributions and the orders remains open.
+
 ## A graph of triangles with arbitrary four-port subgraphs
 
 Start with a three-edge-connected cubic graph with more than three edges.
