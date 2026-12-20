@@ -203,6 +203,48 @@ The ordered test permits at most one. This excludes all orders for these three d
 
 The argument applies only to the specified distribution on this graph.
 
+## Rank bounds across a vertex separator
+
+Suppose two pieces cover all vertices and have a common vertex.
+The [rank theorem](RankSplice.lean) uses three tests with the same coefficient.
+
+- For each piece, use free connections between all separator vertices.
+- For the separator, use only the connections that the full graph supplies in each sample.
+
+The same coefficient then holds for the full graph.
+A part of the partition can meet the two pieces away from the separator.
+
+First count the labels on the separator.
+Identify these labels and count the new labels on the first piece.
+Identify all labels on that piece before the last count.
+Each identification preserves the equalities that the test needs. No label counts two times.
+
+### Three common vertices
+
+The three common vertices are the ports. The two pieces have disjoint edge sets.
+Give each piece a distribution on pairs of complementary colors.
+Each piece must have the rank bound with coefficient `1/3` and [free connections between ports](ThreeParity.lean).
+In each sample, the two colors have odd degree at the same two ports and even degree at all other vertices.
+The third port has the same distribution on the two pieces.
+
+Select one color on the first piece and the other color on the second.
+Record a failure if the specified color does not connect all three ports in its piece.
+Add the two failure probabilities, with these limits.
+
+- For each port, the sum for failures with that third port is at most `1/3`. Use unconditional probabilities.
+- The sum for all failures is at most `2/3`.
+
+The [joint distribution](ThreeGlue.lean) matches the two choices of the third port.
+Each degree in the union is even in each color.
+Parity connects the two odd ports in each color on each piece.
+Thus only the third port can stay isolated on the separator.
+
+For two parts on the separator, only a failure at the singleton part can give rank one.
+For three parts, all failures count. The [exception bound](RankIsolate.lean) gives the necessary coefficient for each partition.
+The [tour theorem](PairBase.lean) then gives the factor `4/3 − 1/(3n)` against half the edge vector for all symmetric metrics.
+
+The result assumes these local distributions. A proof for all quartic graphs with minimum cut four needs more work.
+
 ## A vertex split with two parallel edges
 
 Start with a four-regular graph with a minimum cut of four.

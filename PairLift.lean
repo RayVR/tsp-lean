@@ -1,5 +1,6 @@
 import PairSides
 import PairRates
+import RankSplice
 
 /-!
 # Labels after a vertex merge
@@ -215,36 +216,16 @@ theorem ColorRank.coin {p : Ω → ℝ} {x : Ω → E → Bool} (ho : ColorRank 
     {q : Ω × Bool → ℝ} (h0 : ∀ i, 0 ≤ q i) (h1 : ∀ i, q (i,false) + q (i,true) = p i) :
     ColorRank g q (fun i => x i.1) := by
   intro α _ h f hc hf
-  let pick : Ω × Bool → Bool := fun ic =>
-    decide ((univ.image (f ((ic.1, false), ic.2))).card ≤
-      (univ.image (f ((ic.1, true), ic.2))).card)
-  let f' : Ω × Bool → V → α := fun ic => f ((ic.1, pick ic), ic.2)
-  have hle (i : Ω) (b c : Bool) :
-      (((univ.image (f ((i, b), c))).card - 1 : ℕ) : ℝ) ≤
-        (((univ.image (f' (i, c))).card - 1 : ℕ) : ℝ) := by
-    apply Nat.cast_le.mpr
-    apply Nat.sub_le_sub_right
-    dsimp only [f', pick]
-    cases b <;> by_cases hle' : (univ.image (f ((i, false), c))).card ≤
-        (univ.image (f ((i, true), c))).card <;> simp [hle']
-    omega
-  have hsum :
-      (∑ j : (Ω × Bool) × Bool, q j.1 * (((univ.image (f j)).card - 1 : ℕ) : ℝ)) ≤
-        ∑ ic : Ω × Bool, p ic.1 * (((univ.image (f' ic)).card - 1 : ℕ) : ℝ) := by
-    rw [Fintype.sum_prod_type, Fintype.sum_prod_type, Fintype.sum_prod_type]
-    refine sum_le_sum fun i _ => ?_
-    rw [sum_comm]
-    refine sum_le_sum fun c _ => ?_
-    calc
-      ∑ b : Bool, q (i, b) * (((univ.image (f ((i, b), c))).card - 1 : ℕ) : ℝ)
-        ≤ ∑ b : Bool, q (i, b) * (((univ.image (f' (i, c))).card - 1 : ℕ) : ℝ) :=
-          sum_le_sum fun b _ => mul_le_mul_of_nonneg_left (hle i b c) (h0 (i, b))
-      _ = (∑ b : Bool, q (i, b)) * (((univ.image (f' (i, c))).card - 1 : ℕ) : ℝ) := by
-          rw [sum_mul]
-      _ = p i * (((univ.image (f' (i, c))).card - 1 : ℕ) : ℝ) := by
-          rw [Fintype.sum_bool, add_comm, h1 i]
-  exact hsum.trans (ho h f' (fun ic e he => hc ((ic.1, pick ic), ic.2) e he)
-    (fun ic a b hab => hf ((ic.1, pick ic), ic.2) a b hab))
+  unfold ColorRank at ho
+  refine ho.reindex (by norm_num) (q := fun i : (Ω × Bool) × Bool => q i.1)
+    (fun i => h0 i.1) (fun i => (i.1.1, i.2)) ?_ h f hc hf
+  intro c
+  rw [Fintype.sum_prod_type, Fintype.sum_prod_type, Fintype.sum_prod_type]
+  refine sum_congr rfl fun i _ => ?_
+  rw [sum_comm]
+  refine sum_congr rfl fun b _ => ?_
+  simp only [Fintype.sum_bool]
+  rw [← add_mul, add_comm (q (i,true)), h1]
 
 #print axioms ColorRank.coin
 

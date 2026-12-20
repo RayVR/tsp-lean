@@ -79,6 +79,28 @@ theorem even_color {x : E → Bool} (hx : Parity g x) (hq : Quartic g) (b : Bool
       simp [h1, h2]
   rw [hswap, star_color_zero hx hq b v, zero_mul]
 
+/-- The rank test for two even colors gives one tour distribution for all metrics. -/
+theorem ColorRank.tours [Nontrivial V] {Ω : Type} [Fintype Ω] {p : Ω → ℝ} {x : Ω → E → Bool}
+    (hr : ColorRank g p x) (hp : ∀ i, 0 ≤ p i) (hp1 : ∑ i, p i = 1)
+    (he : ∀ i b, EvenState g (color (x i) b)) (o : V) :
+    ∃ (A : Type) (_ : Fintype A) (q : A → ℝ) (l : A → List V),
+      (∀ i, 0 ≤ q i) ∧ (∑ i, q i = 1) ∧ (∀ i, TSPRealTours.IsTour o (l i)) ∧
+      ∀ c : V → V → ℝ, (∀ i j, c i j = c j i) → (∀ i, c i i = 0) →
+      (∀ i j, 0 ≤ c i j) → (∀ i j k, c i k ≤ c i j + c j k) →
+      (∑ i, q i * TSPRealTours.pathCost c o (l i) o) ≤ (4 / 3 - 1 / (3 * (Fintype.card V : ℝ))) *
+        FractionalCuts.objective c (graphPoint 4 g) := by
+  let S (a : Ω × Bool) := color (x a.1) a.2
+  have hu : ∀ i e, ∃! b : Bool, e ∈ S (i,b) := fun i e =>
+    ⟨x i e, by simp [S, color], fun b hb => by simpa [S, color, eq_comm] using hb⟩
+  have hs : ∀ a, EvenState g (S a) := fun a => he a.1 a.2
+  have hcut : ∀ z, PathSubtour.Nonconstant z → 2 * Fintype.card Bool ≤ boundary g z := by
+    simpa using four_cut_of_rank hp1 hu hs hr
+  simpa using rank_graph_tours o hcut p S hp hp1 hu hs (by
+    rw [show (Fintype.card Bool : ℝ) / 6 = 1 / 3 by norm_num]
+    exact hr)
+
+#print axioms ColorRank.tours
+
 theorem marked_tours [Nontrivial V] (hq : Quartic g) (hm : Marked g) (o : V) :
     ∃ (A : Type) (_ : Fintype A) (q : A → ℝ) (l : A → List V),
       (∀ i, 0 ≤ q i) ∧ (∑ i, q i = 1) ∧ (∀ i, TSPRealTours.IsTour o (l i)) ∧
@@ -93,16 +115,7 @@ theorem marked_tours [Nontrivial V] (hq : Quartic g) (hm : Marked g) (o : V) :
     exact ⟨a, b, ha, hb, hab⟩
   choose A B hAB using hpair
   obtain ⟨Ω, hΩ, p, x, hp, hp1, hpar, hr, _, _⟩ := hm A B hAB
-  have hcut : ∀ z, PathSubtour.Nonconstant z → 2 * Fintype.card Bool ≤ boundary g z := by
-    simpa using hq.cuts
-  have hu : ∀ i e, ∃! b : Bool, e ∈ color (x i) b := fun i e =>
-    ⟨x i e, by simp [color], fun b hb => by simpa [color, eq_comm] using hb⟩
-  have he : ∀ a : Ω × Bool, EvenState g (color (x a.1) a.2) := fun a =>
-    even_color (hpar a.1) hq a.2
-  simpa using rank_graph_tours o hcut p (fun a : Ω × Bool => color (x a.1) a.2)
-    hp hp1 hu he (by
-      rw [show (Fintype.card Bool : ℝ) / 6 = 1 / 3 by norm_num]
-      exact hr)
+  exact hr.tours hp hp1 (fun i => even_color (hpar i) hq) o
 
 #print axioms even_color
 #print axioms marked_tours

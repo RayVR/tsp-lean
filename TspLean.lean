@@ -23,6 +23,10 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import RankSplice
+import RankIsolate
+import ThreeParity
+import ThreeGlue
 import LabelMatrix
 import LabelRank
 import SlopeGraph

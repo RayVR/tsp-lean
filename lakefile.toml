@@ -672,5 +672,6 @@ roots = [
   "PairBase", "PairCore",
   "OrderedBlock",
   "LabelMatrix", "LabelRank", "SlopeGraph", "SlopeLaw",
+  "RankSplice", "RankIsolate", "ThreeParity", "ThreeGlue",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
