@@ -127,6 +127,72 @@ The [graph theorem](FirstGraph.lean) gives the factor `4/3 − 1/(3n)` against t
 For two colors, the limit is one third of a miss for the two colors together.
 A construction of such laws on all quartic graphs of minimum cut four remains open.
 
+## A vertex split with two parallel edges
+
+Start with a four-regular graph with a minimum cut of four.
+At each vertex, mark two different edges of its star.
+The [marked condition](PairFold.lean) requires a distribution for each choice of marks.
+Different choices can use different distributions.
+
+- Each edge has one of two colors. Each color has even degree at each vertex.
+- The two marked edges have different colors with probability `2/3`.
+- For each pair at the same vertex, this probability is at most `2/3`.
+- The ordered tests above have a mean of at most `1/3` misses for each pair across the two colors.
+
+A vertex can have all four edges of the same color.
+The marks limit the probability of this event to `1/3`.
+
+**Split theorem.** Replace a vertex by two vertices. Give each new vertex two of the initial edges.
+Add two parallel edges between the new vertices.
+
+The [split theorem](PairLift.lean) gives a marked distribution for the new graph if the initial graph has this property.
+Each choice of new marks is possible. The initial edges keep their joint distribution.
+
+### Choice of colors
+
+Write `a,b` and `c,d` for the initial edges at the two ends. Write `r,s` for the new edges.
+Mark `a,b` before the split. Even parity gives `a XOR b = c XOR d` for the colors.
+Set `s = r XOR a XOR b`. This gives even parity at the two new vertices.
+
+Let `p` be the probability that `a` and `c` differ. Use a fair bit for `r` when they differ.
+When they agree, give `r` the opposite color with probability
+
+```text
+(2/3 − p/2) / (1 − p).
+```
+
+The [probability calculation](PairRates.lean) uses `p ≤ 2/3`.
+The pairs `a,r` and `c,r` each differ with probability `2/3`.
+The same holds for `a,b`, `c,d` and `r,s`.
+
+For three bits, the sum of the three pair differences is at most two.
+Thus each of `b,r` and `d,r` has difference probability at most `2/3`.
+Opposite pairs in an even star have equal differences.
+The [choice of names](PairSides.lean) on each side gives the required rates for the two new marks.
+
+### Choice of order
+
+Use the two new vertices for the first test. One or two colors connect them directly.
+The two colors connect them when `r` and `s` differ. Thus the mean loss is at most `1/3`.
+For each subsequent test, a cut that gives a miss must put the two new vertices on the same side.
+The cut gives a miss in the initial graph. Thus no subsequent test needs a larger allowance.
+
+### Consequence for half-integral points
+
+Two vertices with four parallel edges give a [base case](PairBase.lean).
+Use the three divisions into pairs with equal probabilities.
+Each sequence of these splits gives a graph with a marked distribution.
+
+For the reverse direction, start with a quartic graph of minimum cut four and more than two vertices.
+Merge the ends of a parallel pair.
+The cut of these two vertices gives a limit of two edges between them.
+The merge preserves degree four and the minimum cut bound after the removal of loops.
+
+The [reduction to simple graphs](PairCore.lean) applies to each half-integral subtour point on `n ≥ 2` vertices.
+It suffices to construct marked distributions on simple four-regular graphs with minimum cut four and at most `n` vertices.
+This hypothesis gives one tour distribution with factor `4/3 − 1/(3n)` for all symmetric metrics.
+The construction on all simple graphs remains open. The marked condition is sufficient. Its necessity for four thirds is unknown.
+
 ## A cut with four edges
 
 A port is the end of a cut edge on one shore. Different ports can have the same endpoint.

@@ -23,6 +23,12 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import PairFold
+import PairRates
+import PairSides
+import PairLift
+import PairBase
+import PairCore
 import FirstPairs
 import FirstGraph
 import FirstReal
