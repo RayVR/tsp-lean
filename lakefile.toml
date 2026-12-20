@@ -636,5 +636,10 @@ roots = [
   "MatchingMeans", "DifferenceMass", "EvenSlots",
   "DifferenceSelect", "DifferencePartition",
   "MatchingEndpoint", "MatchingInterval",
+  "RailJunction", "JunctionRegular", "JunctionCuts", "JunctionRail",
+  "JunctionPattern", "JunctionTriangles", "JunctionEstimate", "CrossJunction",
+  "CrossDegree", "CrossWidth", "CrossCoverage", "CrossCount",
+  "CrossMetric", "CrossPrice", "CrossCharge", "CrossBound",
+  "CrossTour", "ParallelProjection",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

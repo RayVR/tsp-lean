@@ -418,6 +418,11 @@ Let its degree and edge connectivity equal `k ≥ 4`.
 Each cut with a cycle on each side must have size `6k + 12/(k − 3)` or more.
 No edge coloring is necessary. The same section gives a ring of parallel edges where the independent partition bound fails.
 
+The [two matching obstruction](SquarePoints.md#a-limit-of-the-two-matching-construction) permits arbitrary edge frequencies and dependence.
+On a positive metric with 50 cities, the tour and subtour optima equal 17,650.
+Each symmetric difference with a double connector costs 23,600 or more before shortcuts.
+The four-thirds budget is 23,533⅓.
+
 **Theorem.** Let `ρ` be a real factor and `b` a natural number.
 The metric bound with factor `ρ` holds for all subtour points if and only if it holds for all feasible tables of this type.
 

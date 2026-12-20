@@ -1539,6 +1539,95 @@ A dependent choice solves this example.
 Use opposite sets and select a uniform edge in each bundle.
 Then `T` is always Hamiltonian. The partition bound fails for independent choices even here. The metric conjecture remains open.
 
+### A limit of the two matching construction
+
+The [obstruction theorem](CrossBound.lean) gives a strictly positive metric on 50 cities.
+For each positive integer `t`, the support has a multigraph representation of degree and edge connectivity `k = 4t`.
+The uniform point gives weight `2/k` to each copy of an edge.
+It is half-integral after the sum on parallel edges.
+
+Let `A` and `B` be arbitrary perfect matchings. Put `T = A △ B`.
+Select an edge set `S` such that `T ∪ S` is connected.
+The table gives the costs on this metric.
+
+| Quantity | Cost |
+|---|---:|
+| Subtour optimum at the uniform point | 17,650 |
+| [Explicit optimal tour](CrossTour.lean) | 17,650 |
+| Four thirds of the subtour optimum | 23,533⅓ |
+| One copy of `T` and two copies of `S` | ≥ 23,600 |
+
+The lower bound applies to each choice before metric shortcuts. It permits arbitrary dependence and unequal edge frequencies.
+Thus the bound on the raw walk cost fails, even when the subtour optimum equals the tour optimum.
+The theorem leaves open other choices of the even subgraph and estimates that use shortcut savings.
+
+**One region.** Start with [four disjoint triangles](RailJunction.lean) in a ring.
+Connect the first and second triangles by two paths of seven segments each.
+Connect the third and fourth triangles by two paths of one segment each.
+
+A single segment connects the second and third triangles.
+A gate segment connects the fourth and first triangles.
+Use one path end at each triangle vertex. Each segment has two parallel copies.
+
+This gives 24 vertices, [degree four](JunctionRegular.lean) and [edge connectivity four](JunctionCuts.lean).
+Each triangle edge costs five. Each copy of a long path segment costs one. All other edges cost zero.
+The sum of the prices is `12 · 5 + 2 · 7 · 2 = 88`.
+
+A [perfect matching](JunctionPattern.lean) uses alternating segments of each long path.
+At a triangle it uses one or three external edges.
+Three bits specify the triangle edges and the presence of each segment in the matching.
+
+The first bit records gate use. The other two bits select the first segment of one path in each pair.
+
+Let `u` be the sum of the gate bits of the two matchings.
+Use one copy of each edge of `T` and two copies of each edge of `S`.
+
+- On a [long path](JunctionRail.lean), different choices at the first segment give one edge in each segment.
+  Equal bits give an even count on each segment. A connection needs six or more segments, for a count of 12 or more.
+  If `u = 1`, the two matchings agree on the first segment of one long path and disagree on the other.
+- On the [triangles](JunctionTriangles.lean), the count is eight or more. If `u = 2`, the count is ten or more.
+  Contract the six paths. For each of the 64 pattern pairs, the proof gives labels constant on the triangle edges of `T`.
+  With `p` distinct labels the connector must use `p − 1` triangle edges or more.
+
+| Gate count `u` | Minimum count from the triangle bound | Lower bound on the two long paths | Lower bound on price |
+|---:|---:|---:|---:|
+| 0 | 8 | 14 | 54 |
+| 1 | 8 | 19 | 59 |
+| 2 | 10 | 14 | 64 |
+
+The [regional price](JunctionEstimate.lean) is `54 + 5u` or more.
+Uniform frequencies in each matching give a mean gate count of one and a mean price of 59 or more.
+The edge budget of two thirds gives only `58⅔`.
+
+**Removal of the frequency condition.** Use [two regions](CrossJunction.lean).
+Remove the gates. Connect their first ends to one new vertex and their second ends to a second new vertex.
+Use two parallel edges for each connection. The new graph has [degree four](CrossDegree.lean) and [edge connectivity four](CrossWidth.lean).
+
+A [perfect matching](CrossCoverage.lean) uses zero or two external edges in each region by parity.
+Thus it uses two in one region and zero in the other. Use the gate in the first region.
+This gives a perfect matching in each region.
+The connector can always use the gate at zero price.
+
+For two matchings, the regional gate counts sum to two.
+The [sum of the two bounds](CrossCount.lean) is `2 · 54 + 5 · 2 = 118`.
+The [total edge price](CrossPrice.lean) is 176.
+[Parallel replication](ParallelProjection.lean) preserves the lower bound.
+If the matchings use different copies of the same edge, those copies can pay for a double connector edge after projection.
+
+**Metric and optimality.** With each path as one group, the graph has 12 groups.
+Each new vertex and its two neighbors constitute one group.
+Use [cut weights](CrossMetric.lean) of five for each group and one for the interior of each long path.
+Also use weight one for each singleton in those interiors.
+The sum is `5 · 12 + 4 + 24 = 88`.
+
+Let `d` be the sum of these weighted cut metrics.
+On each graph edge, `d` equals two times its price.
+The [positive metric](CrossCharge.lean) has cost `1 + 100 d(i,j)` for distinct cities and zero on the diagonal.
+Each subtour point pays `50 + 200 · 88 = 17,650` or more by the degree and cut constraints.
+
+The uniform point and the explicit tour give this value. Each group and each path interior occur in one interval of the tour.
+The two matching construction pays `200 · 118 = 23,600` or more.
+
 ### Cuts between cycles of a two-factor
 
 Let the quotient be `k`-regular and `k`-edge-connected, with `k ≥ 4` even and `n` vertices.
