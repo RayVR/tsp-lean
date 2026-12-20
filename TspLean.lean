@@ -23,6 +23,9 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import FreeSpan
+import SpanAverage
+import PriceSparsity
 import IdlePrice
 import FreeMaximum
 import ComponentDebt

@@ -31,6 +31,45 @@ private lemma mass_insert_add (w : Finset E → ℝ) (e : E) (S T : Finset E) :
   refine sum_congr rfl fun X _ => ?_
   by_cases he : e ∈ X <;> simp [insert_subset_iff, disjoint_insert_right, he]
 
+/-- Each pattern on the specified edges has the same probability if their removal preserves connectivity. -/
+theorem mass_free_pattern [Nonempty V] (hw : VoidLaw g w)
+    (hc : Joins g (univ \ D) univ) (hl : ∀ e ∈ D, (g e).1 ≠ (g e).2)
+    {S : Finset E} (hs : S ⊆ D) :
+    mass w (fun X => X ∩ D = S) = 1 / 2 ^ D.card := by
+  have hm (U T : Finset E) (hd : Disjoint U T) (h : U ∪ T ⊆ D) :
+      mass w (fun X => U ⊆ X ∧ Disjoint X T) = 1 / 2 ^ (U.card + T.card) := by
+    induction U using Finset.induction_on generalizing T with
+    | empty =>
+      rw [empty_union] at h
+      simp only [empty_subset, true_and, card_empty, zero_add]
+      rw [hw.2.2 T (fun e he => hl e (h he)),
+        (joins_iff univ_nonempty).mp (joins_mono hc (sdiff_subset_sdiff Subset.rfl h)), pow_add]
+      ring
+    | @insert e U he ih =>
+      obtain ⟨heT, hd⟩ := disjoint_insert_left.mp hd
+      have ht : U ∪ insert e T ⊆ D := by rwa [union_insert, ← insert_union]
+      have h₁ := ih T hd ((union_subset_union_right (subset_insert e T)).trans ht)
+      have h₂ := ih _ (disjoint_insert_right.mpr ⟨he, hd⟩) ht
+      have hadd := mass_insert_add w e U T
+      rw [card_insert_of_not_mem heT, ← add_assoc, pow_succ, ← div_div] at h₂
+      rw [card_insert_of_not_mem he, Nat.add_right_comm, pow_succ, ← div_div]
+      linarith only [h₁, h₂, hadd]
+  have hh : (fun X : Finset E => X ∩ D = S) =
+      (fun X => S ⊆ X ∧ Disjoint X (D \ S)) := by
+    ext X
+    constructor
+    · rintro rfl
+      exact ⟨inter_subset_left, disjoint_left.mpr fun e he hd =>
+        (mem_sdiff.mp hd).2 (mem_inter.mpr ⟨he, (mem_sdiff.mp hd).1⟩)⟩
+    · rintro ⟨hu,hd⟩
+      refine Subset.antisymm (fun e he => ?_) (subset_inter hu hs)
+      exact by_contra fun h => disjoint_left.mp hd (mem_inter.mp he).1
+        (mem_sdiff.mpr ⟨(mem_inter.mp he).2,h⟩)
+  rw [hh, hm _ _ disjoint_sdiff_self_right (union_subset hs sdiff_subset),
+    card_sdiff hs, Nat.add_sub_of_le (card_le_card hs)]
+
+#print axioms mass_free_pattern
+
 private lemma mass_sub_disj_eq {w' : Finset E → ℝ}
     (hw : VoidLaw g w) (hw' : VoidLaw g w')
     {S T : Finset E} (hS : S ⊆ nonloops g) (hT : T ⊆ nonloops g) :

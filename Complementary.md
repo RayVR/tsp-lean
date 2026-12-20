@@ -1399,7 +1399,7 @@ Maximize `12 E[c(X ∪ D) − 1] − p`. Select a maximizer with a minimum numbe
 A positive maximum [requires all these conditions](DensePriceTours.lean).
 
 - Each free component contains all the edges between its vertices.
-- At most two edges connect any two free components.
+- At most `3t − 4` edges connect different parts in each group of `t ≥ 2` free parts.
 - A free component on `a ≥ 2` vertices has `3a/2` or more internal edges.
   Each proper nonempty subset of `u` vertices touches strictly more than `3u/2` of those edges.
 - For `s` singleton components and `b` larger components, `2p + 3 < 3(2s + b)` and `2s > 3(b + 1)`.
@@ -1427,6 +1427,54 @@ Require one empty star. Exclude two edges of the second star outside the first.
 
 The [star deletion lemma](StarFrequency.lean) and the binary flow count give the probability.
 The [loss in price units](IdlePrice.lean) is at most `12/32 < 1/2`. Thus the integer bound is `≥ 3a/2`.
+
+### A density bound for each group of free parts
+
+Select `t ≥ 2` free parts at a maximum. Let `U` be their union.
+The [group bound](PriceSparsity.lean) is
+
+```
+Σ |δ(A)| + 8 ≤ |δ(U)| + 6t,
+```
+
+The sum includes each selected part once.
+Each edge between the parts contributes two to the sum and zero to the cut of the union.
+Thus at most `3t − 4` edges connect different parts. If each part has a cut of six or more edges, the union has a cut of eight or more.
+
+**Rank bound.** Let `F` be a nonempty set of priced edges.
+Let `r(F)` be the decrease in the number of free components when all edges of `F` become free.
+The proof gives `|F| < 3r(F)`. Edges between the selected parts can decrease the count by at most `t − 1`.
+This gives the group bound.
+
+Suppose `|F| ≥ 3r(F)`. Select such a set of minimum size.
+For each `T ⊆ F`, the complement in `F` has `3(r(F) − r(T))` edges or more.
+The [integral repair theorem](FreeSpan.lean) gives three disjoint subsets of `F`.
+Each subset makes all the connections of `F` with the free edges.
+
+Let `A, B, C` denote the three sets. The removal of `A ∪ B` preserves connectivity because `C` supplies the same connections.
+Thus the [binary flow count](FreeComponents.lean) gives equal probability to each pattern on `A ∪ B`.
+
+**Strict inequality.** Write `m(S) = c(D ∪ S)`.
+The component count satisfies `m(S) + m(T) ≤ m(S ∩ T) + m(S ∪ T)`.
+For a fixed subset of `A`, pair each subset of `B` with its complement in `B`.
+The mean excess above `m(F)` is at most half the initial excess.
+The same bound on the first set gives at most `r(F)/4` in total.
+
+Select one edge `e` of `A`. At most one other edge connects the same two free parts.
+If `B` contains such an edge, exchange `B` and `C`.
+Split `B` into the edges that touch the first part and the other edges.
+The first subset misses the second part. The other subset misses the first part.
+
+Thus `e` decreases each count. The sum decreases by two or more.
+The upper bound on that sum decreases by only one when the fixed subset of `A` changes from empty to `{e}`.
+This gives a [strict mean bound](SpanAverage.lean).
+
+The other active edges can only decrease the number of merges that `F` makes.
+Thus the mean loss in components is strictly less than `r(F)/4`.
+The price score increases by more than `|F| − 3r(F) ≥ 0`. This contradicts maximality.
+
+The bound applies at each maximum, even if the score is zero.
+The probability estimate for the uniform law remains open.
 
 ### A test on small components
 

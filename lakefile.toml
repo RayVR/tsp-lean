@@ -702,5 +702,6 @@ roots = [
   "RemovableEdges", "BipartiteExits", "BipartiteFirstWalk",
   "IdlePrice", "FreeMaximum", "ComponentDebt", "LongDebt",
   "DensePriceTours",
+  "FreeSpan", "SpanAverage", "PriceSparsity",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

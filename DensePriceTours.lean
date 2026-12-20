@@ -1,12 +1,12 @@
 import LongDebt
-import FreeMaximum
+import PriceSparsity
 
 /-!
 # Necessary conditions for a price violation
 
 Select a maximizer of minimum size.
 Its parts contain all their internal edges.
-Two parts have at most two edges between them.
+Each group of `t ≥ 2` parts has at most `3t − 4` edges between its parts.
 Each larger part satisfies a lower bound on the number of edges that touch each subset.
 -/
 
@@ -23,7 +23,8 @@ def CriticalFree (g : E → V × V) (D : Finset E) : Prop :=
   let C := (clusters g D univ).parts
   let L := C.filter fun A => A.card = 1
   (∀ A ∈ C, inside g A ⊆ D) ∧
-  (∀ A ∈ C, ∀ B ∈ C, A ≠ B → (border g A ∩ border g B).card ≤ 2) ∧
+  (∀ U : Finset V, ∀ P : Finpartition U, P.parts ⊆ C → 2 ≤ P.parts.card →
+    (∑ A ∈ P.parts, (border g A).card) + 8 ≤ (border g U).card + 6 * P.parts.card) ∧
   (∀ A ∈ largeFree g D, 3 * A.card ≤ 2 * (inside g A).card ∧
     ∀ U ⊂ A, U.Nonempty → 3 * U.card < 2 * (inside g A \ inside g (A \ U)).card) ∧
   2 * (univ \ D).card + 3 < 3 * (C.card + L.card) ∧
@@ -72,8 +73,9 @@ theorem critical_free [Nonempty V] (hj : Joins g univ univ) (he : EvenState g un
     unfold priceExcess at hpos
     linarith only [hh,hmix,hpos]
   have hc := not_or.mp (fun h => (not_le.mpr hv) (volume_mix D h4 h6e h))
-  refine ⟨fun _ h => peak_full hmax h, fun _ ha _ hb hab =>
-    peak_parallel hw hmax ha hb hab (cut_from_stars h4 h6),
+  have hpair : ∀ A ∈ C, ∀ B ∈ C, A ≠ B → (border g A ∩ border g B).card ≤ 2 :=
+    fun _ ha _ hb hab => peak_parallel hw hmax ha hb hab (cut_from_stars h4 h6)
+  refine ⟨fun _ h => peak_full hmax h, fun _ => peak_family hw hmax hpair,
     ?_, hv, lt_of_not_ge hc.1, ?_⟩
   · intro A ha
     obtain ⟨hA,h2⟩ := mem_filter.mp ha
