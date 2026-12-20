@@ -757,6 +757,10 @@ Give each vertex a label. The ends of each free edge must have the same label.
 The maximum number of distinct labels is the number of components.
 Different states can use different labels. The set `P` is common to all states.
 
+For a quartic graph, [complementary even subgraphs](Complementary.md) give mean initial use one half for each edge.
+A [common connector price](ComplementaryPrice.lean) of one sixth suffices for the remaining cost.
+This gives [twelve tours](QuarticWide.lean) under the cut width condition and a [sharp bound on cubic inflations](InflationSharp.lean).
+
 It suffices to check the [individual edge budgets and vertex partitions](ParityQuotient.lean).
 For a partition, take `P` to be all edges between blocks. In each state, join blocks along the selected edges.
 The number of remaining blocks gives `k(S,P)`.

@@ -641,5 +641,10 @@ roots = [
   "CrossDegree", "CrossWidth", "CrossCoverage", "CrossCount",
   "CrossMetric", "CrossPrice", "CrossCharge", "CrossBound",
   "CrossTour", "ParallelProjection",
+  "ComplementaryPrice", "ColorPartitionBudget", "ColorTour", "AvoidedRank",
+  "AvoidedConnectors", "QuarticFactors", "QuarticWide", "InflatedEdges",
+  "InflatedParity", "InflatedConnected", "TriangleColorPrice", "InflatedPrice",
+  "CubicInflation",
+  "InflationSharp",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

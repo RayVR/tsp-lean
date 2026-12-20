@@ -1628,6 +1628,10 @@ Each subtour point pays `50 + 200 · 88 = 17,650` or more by the degree and cut 
 The uniform point and the explicit tour give this value. Each group and each path interior occur in one interval of the tour.
 The two matching construction pays `200 · 118 = 23,600` or more.
 
+The [complementary even subgraph test](Complementary.md#two-nested-price-levels-on-the-50-city-graph) permits degrees zero and four.
+On this graph the exact connector optimum is `21/139`. Two nested price levels give the lower bound.
+This test applies directly to the half-integral point on the quotient. The cost of turns in a square expansion is a different condition.
+
 ### Cuts between cycles of a two-factor
 
 Let the quotient be `k`-regular and `k`-edge-connected, with `k ≥ 4` even and `n` vertices.
