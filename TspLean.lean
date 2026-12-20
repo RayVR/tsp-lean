@@ -23,6 +23,9 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import EulerColumns
+import EulerParts
+import EulerTours
 import ExceptRank
 import VertexPrice
 import PrizeTours

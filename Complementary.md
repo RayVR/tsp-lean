@@ -247,6 +247,95 @@ For two colors this argument uses `k/3`, with no claim of the stronger rank limi
 The proof does not give a division for all prices on all four-regular graphs of minimum cut four.
 A [test for real subtour points](MetricBounds.md#a-component-with-a-price-for-each-omitted-city) also uses edge prices.
 
+## Two colors from an Euler circuit
+
+Use one Euler circuit of a loopless four-regular multigraph.
+Each vertex has two positions in the cyclic word.
+The graph `Q` has an edge `uv` if the four positions have cyclic order `uvuv`.
+
+Select a nonempty vertex set `D`.
+Change color at each position of a vertex in `D` only.
+The [color rule](EulerColumns.lean) gives an even degree in each color at each vertex.
+An even division has zero or two changes at each vertex.
+The rule and color interchange thus give all even divisions.
+
+**Common vertices.** A vertex of `D` has edges of the two colors.
+For `v ∉ D`, the colors at the two positions differ if and only if `|N_Q(v) ∩ D|` is odd.
+Thus the common set is `reach(D) = D ∪ {v | |N_Q(v) ∩ D| is odd}`.
+
+**Connectivity.** Give each vertex a bit `f(v)`. Use the [binary equations](EulerParts.lean)
+
+```
+∑_{u ∈ D ∩ N_Q(v)} (f(u) − f(v)) = 0     for each v, modulo two.
+```
+
+Each color connects all its vertices if and only if these equations force a constant value on `D`.
+The rows in `D` give the binary Laplacian of the induced graph.
+For `v ∉ D`, a row with an odd number of terms gives the value of `f(v)`.
+A row with an even number of terms can give one more constraint on the bits in `D`.
+
+**Proof.** Use the color `x(p)` of the edge into position `p`.
+Let `y` change by `f(v)` at each position of `v ∈ D` and by zero at all other positions.
+For color `b`, the equations give equal values of `y − (x − b) f(v)` at the two positions of `v`.
+
+These values also agree across each edge of color `b`.
+The difference of the two vertex labels is `f(v)`. Thus connectivity gives a constant value on `D`.
+
+For the other direction, use a bit label `f` constant across each edge of color `b`.
+Then `y = (1 + x − b) f` has the specified changes.
+The differences between positions of each vertex give the equations above.
+Subtract the constant on `D` from the label. Then `y` has zero changes and is zero at each vertex of `D`.
+Thus the label is zero at each vertex of color `b`.
+
+**Tour bound.** Let the minimum cut have four or more edges.
+For each nonnegative vertex price function, select a set `D` that passes the connectivity test.
+
+If `reach(D)` has two thirds or more of the total price, the [two components](EulerTours.lean) give the vertex price test.
+
+The theorem `half_tours` gives the conditional result for half-integral subtour points with [one Euler circuit](SingleRotation.lean).
+
+### A limit of the two-component test
+
+The proof of this example is only on this page.
+Use three blocks. Each block has one vertex `x`, a list `Y` of three vertices and a list `Z` of four vertices.
+Use one more vertex `r` and the cyclic word
+
+```
+r Y₁ Y₂ Y₃ r B₃ B₂ B₁
+Bᵢ = xᵢ reverse(Yᵢ) Zᵢ xᵢ reverse(Zᵢ).
+```
+
+Consecutive letters give the edges. The graph has parallel edges and proper cuts of size four.
+In `Q` each vertex of `Yᵢ` has neighbors `r,xᵢ`, and each vertex of `Zᵢ` has only neighbor `xᵢ`.
+There are no other edges of `Q`.
+
+A cut of size two would put the two shores on disjoint intervals of the word.
+That would disconnect `Q`. All cuts have even size. Thus the minimum cut is four.
+
+Give `r` price one. In each block give `x` price zero, each member of `Y` price three and each member of `Z` price two.
+The total price is 52. The maximum common price for two connected colors is 34, below the target of 34⅔.
+
+* If `r ∉ D`, a bit constant on each block satisfies all equations for `v ≠ r`.
+  The row at `r` gives at most one constraint. Thus at most two blocks can meet `D`.
+  If two blocks meet `D`, this row must give a constraint on their bits.
+  Its sum of coefficients on `D` must then be even. Thus `r ∉ reach(D)`.
+  The common price is at most `2 × 17`.
+* If `r ∈ D`, each block loses six or more units of price.
+  For `x ∈ D`, at most one member of `Y` can be in `D`.
+  The indicator of two such members would solve the equations with different values on `D`.
+  The other members have two neighbors in `D` and give no common price.
+  For `x ∉ D`, the same argument applies to two members of `Z`. The other members have no neighbors in `D`.
+* Equality holds for `D` with `r`, all three vertices `x` and one member of each list `Y`.
+  The equations at each `x` and its selected neighbor force equal values on `D`.
+
+Let two specified components cover all vertices.
+Each other component with edges has all its vertices in the opposite specified component.
+Give its edges to that color. The degrees stay even and the common vertices of the specified components stay the same.
+Thus more components cannot remove this obstruction to the two-component test.
+
+The rank bound and the four-thirds conjecture remain open.
+The example does not apply to simple four-vertex-connected graphs with six or more edges in each nontrivial cut.
+
 ## Independent choices of an endpoint
 
 Start with a set of free edges `X` on a nonempty finite vertex set.

@@ -1041,6 +1041,72 @@ The [finite alternative](JointRankLaw.lean) gives a distribution with the two re
 The same tour distribution then works for all symmetric metrics.
 The proof does not supply these pairs for arbitrary `x`.
 
+#### The limit of a uniform bound on omissions
+
+The proof below uses a family of half-integral points. It does not use Lean.
+For each integer `m ≥ 3`, use a ring of `m` blocks. Each block has two triangles.
+Two disjoint paths of length `m + 2` join the two triangles.
+These paths are the rails.
+
+A link of length two joins the third vertex of the second triangle to the third vertex of the first triangle in the next block.
+All paths have disjoint interiors.
+
+Give each triangle edge weight one half and all path edges weight one in `x`.
+The degree is two. A split triangle gives one unit of cut weight, as does each path edge across the cut.
+
+The ring of triangles with two rails in each block stays connected after deletion of one path or one triangle.
+Thus one path cannot cross alone. If only one triangle splits, all its vertices must have the side of the other triangles.
+This proves the subtour inequalities.
+
+Use these edge prices and city penalties.
+
+| Item | Edge price | Interior city penalty |
+| --- | ---: | ---: |
+| Rail | 1 | 2 |
+| Link | `(m + 2)/2` | 4 |
+| Triangle | 0 | 0 for each vertex |
+
+Other edges cost more than the total penalty. Then `c · x = 3m(m + 2)` and `w(V) = 4m(m + 2)`.
+
+**Score bound.** The score of a connected even subgraph is its total penalty on visited cities minus its edge cost.
+The maximum score is `2m`.
+If a sample has more components, use only the specified component. Other components cannot decrease its cost.
+A component in one path has score at most four. Each of its edges has even multiplicity.
+A rail section with `d` distinct edges thus has score at most `2(d + 1) − 2d`.
+
+For a component that meets a triangle, the multiplicities on each path have the same parity.
+Each used section of the path must contain an end of the path.
+An odd rail gives score at most `2(m + 1) − (m + 2) = m`.
+On an even rail the number of visited interior cities is at most the number of distinct used edges.
+Thus an even rail gives score at most zero.
+
+An odd link gives score at most `2 − m`.
+An even link gives score at most zero, and at most `−2m` if the component uses the full link.
+
+* Each triangle has an even number of incident odd paths. If one link is odd, all links are odd with one odd rail in each block.
+  The total score is at most `m(m + 2 − m) = 2m`.
+* If all links are even, let `a` count the blocks with two odd rails and `b` count the full links.
+  Connectivity gives `a ≤ b + 1`. The score is at most `2m(a − b) ≤ 2m`.
+  The cycle on the two rails of one block and the two triangle edges between their ends gives equality.
+
+Thus a distribution with edge means at most `x` and visit probability `p` or more at each city satisfies
+
+```
+4m(m + 2)p − 3m(m + 2) ≤ 2m,     p ≤ 3/4 + 1/(2(m + 2)).
+```
+
+For `m ≥ 5` this excludes `p = 5/6`. No constant above `3/4` works for all these points.
+
+**The value `3/4` is possible.** Give the two rails and the link three different indices at each triangle.
+Use the same index at the two ends of a path.
+For each index, use two copies of each path with that index. Use one copy of each other path.
+At each triangle use the two edges incident to the port of that index.
+
+Each of the three graphs is connected, even and spans all cities.
+Their sum is `4x`. Thus they give the four-thirds bound on this family.
+Give each graph probability one quarter. Give the empty graph the last quarter and specify one city as its component.
+The mean is `x`, and each city has visit probability `3/4` or more.
+
 ### Walks at a fixed subtour optimum
 
 Fix any real subtour point `x` on two or more cities.
