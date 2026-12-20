@@ -165,8 +165,9 @@ The proof does not give a first walk for all graphs. A smaller residual cut can 
 
 Let `X` be a connected even spanning edge set in a loopless quartic multigraph `G`.
 Let `I` be the set of vertices of degree four in `X`.
-As before, `I` must be independent and `K = V ∖ I` must be nonempty.
-The unused edges `D = E ∖ X` give disjoint cycles on `K`.
+The hypothesis is that `G[I]` is a forest. The set `K = V ∖ I` must be nonempty.
+Thus the vertices with two visits can be adjacent.
+The omitted edges `D = E ∖ X` give disjoint cycles on `K`.
 
 The [stronger theorem](OmittedCuts.lean) permits these cycles to supply the necessary connections.
 Contract each cycle in `G[K]`.
@@ -179,34 +180,45 @@ For each nonempty proper shore of the contracted graph, let `d` be its cut size 
 The conditions are `d > 0` and `d + 2a ≥ 5`.
 The same mark can count for different shores.
 
-If `D` is a single cycle, there are no cuts to test.
-Thus a dominating cycle suffices if the graph stays connected after removal of the cycle edges.
-A dominating cycle contains an endpoint of each edge.
+For a single cycle `D` there are no cuts to test.
+
+It suffices that `D` meets each cycle of `G` and the graph stays connected after removal of the edges of `D`.
 The first walk uses the other edges. The proof gives the two other walks.
 
 ### How to select the two colors
 
 Write `A` for the edges of `X` with two ends in `K`.
-At each vertex of `I`, pair the four edges of `X` in two visits.
-Give one pair each color. Replace a pair by a link between its two ends in `K`.
-The links and `A` must connect `K`.
-An Euler circuit gives these pairs.
+At each vertex of `I`, divide the four incident edges into two pairs.
+Each pair represents one visit. An edge can connect two visits in `I`.
 
-The [formal proof](PairedVisits.lean) uses an exchange.
-A binary map on each color must be constant along the edges of that color and along `A`.
-The maps must agree on `K`.
-Select the colors to minimize the number of admissible pairs of maps.
-If a pair of maps differs at a vertex of `I`, exchange one red edge and one blue edge there.
+The [first exchange](LocalVisits.lean) selects the pairs before they have colors.
+Give each visit a binary label. The two labels at a vertex of `K` must agree.
+The labels at the ends of each edge of `X` must also agree.
+Select the pairs to minimize the number of such label assignments.
 
-Parity implies that each new pair of maps agrees at that vertex and also works for the initial colors.
-To see this, multiply the initial maps by the new maps in the field with two elements.
-For each edge of `X`, add the two endpoint values. Use the product for the initial color.
-The total is zero because each color has even degree in `I` and the maps agree on `K`.
+If the two labels at a vertex of `I` differ, exchange one edge from each visit there.
+Each new assignment must give the same label to the two visits there.
 
-Only the two exchanged edges can contribute.
-Their sum is the product of the two differences at the vertex.
-Thus the new difference is zero. This excludes the initial pair and contradicts minimality.
-The two maps must agree everywhere. Connectivity of `X` makes them constant.
+To see this, multiply the initial and new labels in the field with two elements.
+Use the initial pair at each end to select the two factors.
+The sum of products at all edge ends is zero.
+Each pair gives two equal terms. At a vertex of `K` the degree is even. Its two labels agree.
+
+Only the two exchanged edges can give a nonzero term.
+Their sum equals the product of the two label differences at the vertex.
+Thus the new difference is zero. Each new assignment also works for the initial pairs.
+The initial assignment fails after the exchange. This contradicts minimality.
+
+All labels agree by connectivity of `X`.
+
+The [color selection](PairedVisits.lean) gives each vertex of `I` one red and one blue visit.
+An edge in `G[I]` can have different colors at its two ends.
+Each such edge is a bridge of the forest.
+Exchange the colors on one side of that bridge.
+This corrects the edge and preserves agreement on all other edges of the forest.
+
+Each path of one color through `I` gives a link between vertices of `K`.
+The links and `A` connect `K`. Two components would give a nonconstant label assignment.
 
 ### Why a cut of size four can suffice
 
@@ -224,8 +236,8 @@ The [joint rank estimate](JointRank.lean) uses two facts about a group of `t` pa
 - The number of red labels plus the number of blue labels is at most `t + 1`.
   Add one part at a time. After the first part, each new part shares a label with a previous part.
 - A proper group has a total of `4t + 2` or more after the marks.
-  No link leaves its union. Thus its cut must contain an edge of `A`.
-  This excludes equality at `4t`. The sum is even by parity on the union.
+  No link crosses the cut of its union. Thus its cut must contain an edge of `A`.
+  Thus the sum exceeds `4t`. The sum is even by parity on the union.
 
 Let `q` be the number of groups. Let `p` count free edges between parts.
 With two or more groups, the sum gives `2p + 6 ≥ 4m + 2q`.
@@ -237,7 +249,7 @@ If there is a mark, the total exceeds `4m` and is even. If there are no marks, `
 Each case gives the same rank condition.
 
 The theorem does not prove that each graph has a suitable first walk.
-Small cuts between unions of cycles and edges between vertices with double visits remain possible.
+Possible obstacles include small cuts between unions of cycles and cycles of vertices with double visits.
 
 ## Four walks can share the cost of two more tours
 

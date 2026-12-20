@@ -7,8 +7,8 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
 - [Three fixed tours](Complementary.md#three-tours-with-a-prescribed-first-tour) give the four-thirds bound with a specified first tour on a half-integral support.
   Mark at most three vertices. Each shore of each tight cut that the tour crosses four times must contain a mark.
   If all tight cuts isolate single vertices, each support tour qualifies.
-  A [first walk](Complementary.md#a-first-walk-with-no-limit-on-the-number-of-double-visits) can visit an independent set of arbitrary size two times.
-  For a quartic graph, contract the [cycles of unused edges](Complementary.md#a-test-on-unions-of-cycles) on the other vertices.
+  In a quartic graph, take a connected even spanning edge set whose vertices of degree four induce [a forest](Complementary.md#a-test-on-unions-of-cycles).
+  Contract the cycles of omitted edges on the other vertices.
   Minimum cut five on the contracted graph suffices. A single cycle requires no cut test.
   [Four initial walks](FourComplements.lean) give six fixed tours if the unused edges together have minimum cut six.
   A [length test](Complementary.md#a-test-with-lengths-from-a-laminar-family) permits a different walk for each laminar family of cuts.

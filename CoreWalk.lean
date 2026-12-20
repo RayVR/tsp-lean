@@ -141,45 +141,43 @@ theorem port_attachment (K : Finset V) (F R : Finset E)
   obtain ⟨kv, hkv, hfv⟩ := hcore v
   exact hfu.trans ((hfree f (fun e he => hf e (mem_union_right R he)) ku hku kv hkv).trans hfv.symm)
 
-omit [Fintype V] in
-/-- Show that the edge sum on `R` is zero for each function that is zero on `K`. -/
+theorem incidence_sum (g : E → V × V) (X : Finset E) (f : E → V → ZMod 2) :
+    (∑ e ∈ X, (f e (g e).1 + f e (g e).2)) =
+      ∑ v, ∑ e ∈ X ∩ border g {v}, f e v := by
+  simp_rw [← filter_mem_eq_inter, sum_filter]
+  rw [sum_comm (s := univ)]
+  refine sum_congr rfl fun e _ => ?_
+  by_cases hx : (g e).1 = (g e).2
+  · simp [mem_border, hx, zmod_two_double]
+  have ht (v : V) : (if e ∈ border g {v} then f e v else 0) =
+      (if (g e).1 = v then f e (g e).1 else 0) +
+      (if (g e).2 = v then f e (g e).2 else 0) := by
+    by_cases hu : (g e).1 = v
+    · subst v
+      simp [mem_border, Ne.symm hx]
+    by_cases hv : (g e).2 = v
+    · subst v
+      simp [mem_border, hx]
+    simp [mem_border, hu, hv]
+  simp_rw [ht]
+  rw [sum_add_distrib]
+  simp
+
+/-- Each function that is zero on the core gives zero edge sum on `R`. -/
 theorem port_parity (K : Finset V) (R : Finset E)
-    (hi : ∀ e, (g e).1 ∈ K ∨ (g e).2 ∈ K)
     (hr : ∀ v ∉ K, (R ∩ border g {v}).card = 2) :
     ∀ f : V → ZMod 2, (∀ v ∈ K, f v = 0) →
       (∑ e ∈ R, (f (g e).1 + f (g e).2)) = 0 := by
   intro f hf
-  let S : Finset V := (R.biUnion fun e => {(g e).1, (g e).2}) \ K
-  have hterm : ∀ e ∈ R,
-      f (g e).1 + f (g e).2 = ∑ v ∈ S, if e ∈ border g {v} then f v else 0 := by
-    intro e heR
-    rcases hi e with h1 | h2
-    · rw [hf _ h1, zero_add]
-      have hiff : ∀ v ∈ S, e ∈ border g {v} ↔ (g e).2 = v := fun v hv => by
-        have hne : (g e).1 ≠ v := fun h => (mem_sdiff.mp hv).2 (h ▸ h1)
-        simp [hne]
-      rw [sum_congr rfl fun v hv => if_congr (hiff v hv) rfl rfl, sum_ite_eq]
-      by_cases h2 : (g e).2 ∈ K
-      · rw [if_neg fun h => (mem_sdiff.mp h).2 h2, hf _ h2]
-      · rw [if_pos (mem_sdiff.mpr ⟨mem_biUnion.mpr ⟨e, heR, by simp⟩, h2⟩)]
-    · rw [hf _ h2, add_zero]
-      have hiff : ∀ v ∈ S, e ∈ border g {v} ↔ (g e).1 = v := fun v hv => by
-        have hne : (g e).2 ≠ v := fun h => (mem_sdiff.mp hv).2 (h ▸ h2)
-        simp [hne]
-      rw [sum_congr rfl fun v hv => if_congr (hiff v hv) rfl rfl, sum_ite_eq]
-      by_cases h1 : (g e).1 ∈ K
-      · rw [if_neg fun h => (mem_sdiff.mp h).2 h1, hf _ h1]
-      · rw [if_pos (mem_sdiff.mpr ⟨mem_biUnion.mpr ⟨e, heR, by simp⟩, h1⟩)]
-  calc
-    (∑ e ∈ R, (f (g e).1 + f (g e).2))
-      = ∑ e ∈ R, ∑ v ∈ S, if e ∈ border g {v} then f v else 0 := sum_congr rfl hterm
-    _ = ∑ v ∈ S, ∑ e ∈ R, if e ∈ border g {v} then f v else 0 := sum_comm
-    _ = 0 := sum_eq_zero fun v hv => by
-      have hvK : v ∉ K := (mem_sdiff.mp hv).2
-      rw [← sum_filter, filter_mem_eq_inter, sum_const, hr v hvK, two_smul, zmod_two_double]
+  rw [incidence_sum g R (fun _ v => f v)]
+  refine sum_eq_zero fun v _ => ?_
+  by_cases hv : v ∈ K
+  · simp [hf v hv]
+  · rw [sum_const, hr v hv, two_smul, zmod_two_double]
 
 #print axioms port_attachment
 #print axioms port_parity
+#print axioms incidence_sum
 
 
 /-!
@@ -204,7 +202,7 @@ theorem split_independent (K : Finset V) (hne : K.Nonempty)
   have hf := core_constant K F hs fun U hn hu =>
     lt_of_lt_of_le (by decide : 0 < 5) (h5 U hn hu)
   obtain ⟨X, -, -, hx⟩ := core_extension K F R B r hr hs (port_attachment K F R hi hR hf)
-    (port_attachment K F B hi hB hf) hRF hBF hRB hE he (port_parity K R hi hR) h5
+    (port_attachment K F B hi hB hf) hRF hBF hRB hE he (port_parity K R hR) h5
   exact ⟨X, hx⟩
 
 omit [Fintype V] in
@@ -227,12 +225,11 @@ theorem spare_inside (K U : Finset V) :
 #print axioms spare_inside
 
 /-- After the first walk, use two connected even colors on the spare copies. -/
-theorem independent_completion [Nontrivial V] (r : V)
+theorem spare_completion [Nontrivial V] (r : V)
     (hc : Connected g X) (he : EvenState g X) (K : Finset V)
-    (hi : ∀ e, (g e).1 ∈ K ∨ (g e).2 ∈ K)
     (h4 : ∀ v ∉ K, (border g {v}).card = 4 ∧ border g {v} ⊆ X)
     (hsplit : let h := Sum.elim g (fun e : ↥(Xᶜ : Finset E) => g e.val)
-      EvenState h univ → (∀ e, (h e).1 ∈ K ∨ (h e).2 ∈ K) →
+      EvenState h univ →
       (∀ v ∉ K, (border h {v}).card = 4) →
       ∃ Y, Connected h Y ∧ EvenState h Y ∧ Connected h Yᶜ ∧ EvenState h Yᶜ) :
     ∃ L : Fin 3 → List V, (∀ i, IsTour r (L i)) ∧
@@ -241,17 +238,13 @@ theorem independent_completion [Nontrivial V] (r : V)
         (∑ i, pathCost c r (L i) r) ≤ 2 * ∑ e, c (g e).1 (g e).2 := by
   let h := Sum.elim g (fun e : ↥(Xᶜ : Finset E) => g e.val)
   obtain ⟨hp, hs⟩ := spare_copies he
-  have hI (e) : (h e).1 ∈ K ∨ (h e).2 ∈ K := by
-    cases e with
-    | inl e => exact hi e
-    | inr e => exact hi e.val
   have hd (v : V) (hv : v ∉ K) : (border h {v}).card = 4 := by
     obtain ⟨hdeg, hx⟩ := h4 v hv
     have hcard := hs {v}
     rw [inter_eq_right.mpr hx, hdeg] at hcard
     change (border h {v}).card + 4 = 2 * 4 at hcard
     omega
-  obtain ⟨Y, hy, py, hz, pz⟩ := hsplit hp hI hd
+  obtain ⟨Y, hy, py, hz, pz⟩ := hsplit hp hd
   obtain ⟨l, hl, pl⟩ := even_connected_tour r py hy
   obtain ⟨k, hk, pk⟩ := even_connected_tour r pz hz
   refine complete_first_walk r hc he ⟨fun b => if b then l else k, ?_, fun c cs cz ct => ?_⟩
@@ -272,14 +265,18 @@ theorem independent_first_walk [Nontrivial V] (r : V)
       ∀ c : V → V → ℝ, (∀ i j, c i j = c j i) → (∀ i, c i i = 0) →
         (∀ i j k, c i k ≤ c i j + c j k) →
         (∑ i, pathCost c r (L i) r) ≤ 2 * ∑ e, c (g e).1 (g e).2 := by
-  refine independent_completion r hc he K hi h4 ?_
-  intro h hp hI hd
+  refine spare_completion r hc he K h4 ?_
+  intro h hp hd
+  have hI (e) : (h e).1 ∈ K ∨ (h e).2 ∈ K := by
+    cases e with
+    | inl e => exact hi e
+    | inr e => exact hi e.val
   refine split_independent K hne hp hI hd fun U hn hu => ?_
   have hs : (inside h K ∩ border h U).card + (X ∩ (inside g K ∩ border g U)).card =
       2 * (inside g K ∩ border g U).card := spare_inside K U
   exact Nat.le_of_add_le_add_right ((h5 U hn hu).trans_eq hs.symm)
 
-#print axioms independent_completion
+#print axioms spare_completion
 #print axioms split_independent
 #print axioms independent_first_walk
 

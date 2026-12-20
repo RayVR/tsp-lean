@@ -21,7 +21,7 @@ variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
 /-- Use the rank of three maps to divide the spare edges into two connected even sets. -/
 theorem paired_extension (K : Finset V) (hne : K.Nonempty) (A : Finset E)
     (hA : A ⊆ inside g K)
-    (hi : ∀ e, (g e).1 ∈ K ∨ (g e).2 ∈ K)
+    (hforest : ∀ e ∈ inside g Kᶜ, ∃ U : Finset V, inside g Kᶜ ∩ border g U = {e})
     (h4 : ∀ v ∉ K, (border g {v}).card = 4)
     (he : EvenState g univ)
     (heX : EvenState g ((inside g K)ᶜ ∪ A))
@@ -32,11 +32,11 @@ theorem paired_extension (K : Finset V) (hne : K.Nonempty) (A : Finset E)
       ((inside g K ∩ border g U).card = 4 ∧ Disjoint A (border g U)) ∨
       5 ≤ (inside g K ∩ border g U).card + 2 * ∑ v ∈ U, a v) :
     ∃ Y : Finset E, Connected g Y ∧ EvenState g Y ∧ Connected g Yᶜ ∧ EvenState g Yᶜ := by
-  obtain ⟨R, B, hRF, hBF, hRB, hE, hr, hb, hj⟩ := choose_pairs K A hA hi h4 heX hcX
+  obtain ⟨R, B, hRF, hBF, hRB, hE, hr, -, hj⟩ := paired_visits K A hA h4 hforest heX hcX
   let F := inside g K
   have hs : ∀ e ∈ F, (g e).1 ∈ K ∧ (g e).2 ∈ K := fun _ h => mem_inside.mp h
   have hfree := core_constant K F hs hf
-  have hpar := port_parity K R hi hr
+  have hpar := port_parity K R hr
   have hall : R ∪ B ∪ F = univ := by rw [hE, union_comm]; exact union_compl F
   have hrank : ∀ f : Fin 3 → V → V,
       (∀ e ∈ R, f 0 (g e).1 = f 0 (g e).2) →
@@ -48,9 +48,9 @@ theorem paired_extension (K : Finset V) (hne : K.Nonempty) (A : Finset E)
     intro U hn hu hu0 hu1
     exact ⟨saturated_even K F R B hs hRF hBF hRB hall he hpar f h0 h1 U hu0 hu1,
       saturated_ports K R B A hA hj f h0 h1 U hn hu hu0 hu1⟩
+  obtain ⟨hR, hB⟩ := follows_connected K hne R B A F hA hfree hj
   obtain ⟨r, hrK⟩ := hne
-  obtain ⟨Y, -, -, hy⟩ := rank_extension K F R B r hrK hs (port_attachment K F R hi hr hfree)
-    (port_attachment K F B hi hb hfree) hRF hBF hRB he hpar hfree hrank
+  obtain ⟨Y, -, -, hy⟩ := rank_extension K F R B r hrK hs hR hB hRF hBF hRB he hpar hfree hrank
   exact ⟨Y, hy⟩
 
 #print axioms paired_extension
@@ -150,11 +150,35 @@ theorem lifted_cuts (K : Finset V) (hcov : Xᶜ ⊆ inside g K)
 #print axioms lifted_cuts
 
 
+/-- Show that each edge of `inside h Kᶜ` has a cut with one edge when `Xᶜ ⊆ inside g K`. -/
+theorem spare_forest (K : Finset V) (hcov : Xᶜ ⊆ inside g K)
+    (hforest : ∀ e ∈ inside g Kᶜ, ∃ U : Finset V, inside g Kᶜ ∩ border g U = {e}) :
+    let h := Sum.elim g (fun e : ↥(Xᶜ : Finset E) => g e.val)
+    ∀ e ∈ inside h Kᶜ, ∃ U : Finset V, inside h Kᶜ ∩ border h U = {e} := by
+  intro h e he
+  have hnr : ∀ z : ↥(Xᶜ : Finset E), Sum.inr z ∉ inside h Kᶜ := fun z hz =>
+    (mem_compl.mp (mem_inside.mp hz).1) (mem_inside.mp (hcov z.2)).1
+  cases e with
+  | inr z => exact (hnr z he).elim
+  | inl e =>
+    obtain ⟨U, hU⟩ := hforest e (by simpa only [mem_inside, h, Sum.elim_inl] using he)
+    refine ⟨U, ?_⟩
+    ext z
+    cases z with
+    | inl z =>
+      have hz := Finset.ext_iff.mp hU z
+      simpa only [mem_inter, mem_inside, mem_border, mem_singleton, h, Sum.elim_inl,
+        Sum.inl.injEq] using hz
+    | inr z =>
+      simp only [mem_inter, mem_singleton, reduceCtorEq, iff_false, not_and]
+      exact fun hz _ => hnr z hz
+
+#print axioms spare_forest
 /-- Test only cuts with no edge of `Xᶜ`. -/
 theorem omit_cut_walk [Nontrivial V] (r : V)
     (hc : Connected g X) (he : EvenState g X) (ho : EvenState g Xᶜ)
     (K : Finset V)
-    (hi : ∀ e, (g e).1 ∈ K ∨ (g e).2 ∈ K)
+    (hforest : ∀ e ∈ inside g Kᶜ, ∃ U : Finset V, inside g Kᶜ ∩ border g U = {e})
     (h4 : ∀ v ∉ K, (border g {v}).card = 4 ∧ border g {v} ⊆ X) (hne : K.Nonempty)
     (a : V → ℕ) (ha : ∑ v ∈ K, a v ≤ 3)
     (hcut : ∀ U : Finset V, U.Nonempty → U ⊂ K → Disjoint Xᶜ (border g U) →
@@ -167,15 +191,17 @@ theorem omit_cut_walk [Nontrivial V] (r : V)
   have hcov : Xᶜ ⊆ inside g K := by
     intro e hec
     have hn := mem_compl.mp hec
+    have hne' := outside_distinct K hforest e
     refine mem_inside.mpr ⟨?_, ?_⟩
     · by_contra h
-      have hne' : (g e).1 ≠ (g e).2 := fun h' => h (h' ▸ (hi e).resolve_left h)
+      specialize hne' (mem_compl.mpr fun hi => h (mem_inside.mp hi).1)
       exact hn ((h4 _ h).2 (by simp [mem_border, Ne.symm hne']))
     · by_contra h
-      have hne' : (g e).1 ≠ (g e).2 := fun h' => h (h' ▸ (hi e).resolve_right h)
+      specialize hne' (mem_compl.mpr fun hi => h (mem_inside.mp hi).2)
       exact hn ((h4 _ h).2 (by simp [mem_border, hne']))
-  refine independent_completion r hc he K hi h4 ?_
-  intro h hp hI hd
+  refine spare_completion r hc he K h4 ?_
+  intro h hp hd
+  have hI := spare_forest K hcov hforest
   let Y : Finset (E ⊕ ↥(Xᶜ : Finset E)) := X.image Sum.inl
   have hf (U : Finset V) (hn : U.Nonempty) (hu : U ⊂ K) :
       0 < (inside h K ∩ border h U).card := by
@@ -197,23 +223,22 @@ theorem omit_cut_walk [Nontrivial V] (r : V)
     hf a ha (lifted_cuts K hcov ho a fun U hn hu hd' => (hcut U hn hu hd').2)
 
 /-- If `Xᶜ` connects the core, there are no cuts to test. -/
-theorem dominating_omission [Nontrivial V] (r : V)
+theorem feedback_cycle [Nontrivial V] (r : V)
     (hc : Connected g X) (he : EvenState g X) (ho : EvenState g Xᶜ)
     (K : Finset V)
-    (hi : ∀ e, (g e).1 ∈ K ∨ (g e).2 ∈ K)
+    (hforest : ∀ e ∈ inside g Kᶜ, ∃ U : Finset V, inside g Kᶜ ∩ border g U = {e})
     (h4 : ∀ v ∉ K, (border g {v}).card = 4 ∧ border g {v} ⊆ X) (hne : K.Nonempty)
     (hjoin : Joins g Xᶜ K) :
     ∃ L : Fin 3 → List V, (∀ i, IsTour r (L i)) ∧
       ∀ c : V → V → ℝ, (∀ i j, c i j = c j i) → (∀ i, c i i = 0) →
         (∀ i j k, c i k ≤ c i j + c j k) →
         (∑ i, pathCost c r (L i) r) ≤ 2 * ∑ e, c (g e).1 (g e).2 := by
-  refine omit_cut_walk r hc he ho K hi h4 hne (fun _ => 0) (by simp) ?_
+  refine omit_cut_walk r hc he ho K hforest h4 hne (fun _ => 0) (by simp) ?_
   intro U hn hu hd
   exact (joins_iff_cut.mp hjoin U hn hu (hd.mono_right inter_subset_right)).elim
 
-#print axioms dominating_omission
+#print axioms feedback_cycle
 #print axioms omit_cut_walk
-
 
 end
 end RailBridge.Uniform
