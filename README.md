@@ -25,6 +25,8 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   The [dual test](Complementary.md#the-dual-test-with-prices-on-partitions) needs one even division for each set of prices on partitions.
   A [bound from cuts to a root](Complementary.md#expected-components-from-cuts-to-a-root) gives at most `1 + (n − 1)/2ᵏ` components on average at minimum cut `2k` in an even graph.
   In the [quartic partition test](Complementary.md#consequence-for-the-quartic-partition-test), this gives `7|P|/12` when free edges cover all vertices and nontrivial cuts have size six or more.
+  The [same law](Complementary.md#a-test-that-permits-singleton-parts) passes at `2|P|/3` if no edge joins singleton parts or if `2s ≤ 3(b + 1)`.
+  Here `s` counts singleton parts and `b` counts larger parts. The uniform law fails on [squares of cycles](Complementary.md#the-square-of-a-cycle) of order 24 or more.
   For [independent choices of an endpoint](Complementary.md#independent-choices-of-an-endpoint), cut sizes control the mean number of components.
   An [edge cover](Complementary.md#a-factor-of-eight-from-an-edge-cover) and six edges on each nontrivial cut give a factor of eight in this estimate.
   A [vertex separator](Complementary.md#rank-bounds-across-a-vertex-separator) gives a rank test on smaller graphs.

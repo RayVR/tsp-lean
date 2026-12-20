@@ -690,5 +690,6 @@ roots = [
   "ComponentProbability", "UniformCycleBound", "FreeComponents", "CoveredParity",
   "EvenPairing", "RootCutLevels", "EqualFlow", "CleanComponents",
   "RootCycleBound",
+  "SingletonCuts", "SingletonParity",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

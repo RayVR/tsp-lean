@@ -723,6 +723,91 @@ The [parity test](ParityBudget.lean) permits a different label map for each stat
 The condition on the free edges matters. A singleton in a quartic graph can give a cut of size four in the quotient.
 This estimate alone does not give the four-thirds bound for all quartic graphs.
 
+### A test that permits singleton parts
+
+Let `G` be a connected quartic graph. Each cut with two or more vertices on each side has size six or more.
+Let `D = E ∖ P` have `s` singleton components and `b` larger components.
+In the quotient, [use a larger part as the root](SingletonCuts.lean) if one exists.
+A singleton has level two. A larger part has level three because each cut between two larger parts has size six or more.
+
+The [mean excess and parity bounds](SingletonParity.lean) use the same uniform distribution for each price set.
+
+```text
+E[c(X ∪ D) − 1] ≤ (2s + b − 1)/8
+E[c(X ∪ D) + c((E ∖ X) ∪ D) − 2] ≤ (2s + b − 1)/4
+```
+
+The root removes a term of size one eighth or more.
+Thus the parity test at `2|P|/3` holds if `3(2s + b − 1) ≤ 2|P|`.
+Each of these two conditions suffices.
+
+- The part counts satisfy `2s ≤ 3(b + 1)`.
+- No edge joins two distinct singleton parts.
+
+For three or more parts, the sum of the cut sizes gives `4s + 6b ≤ 2|P|`.
+This proves the bound on the counts. For independent singletons, the disjoint singleton cuts also give `4s ≤ |P|`.
+This covers the range `2s > 3(b + 1)`.
+The proof examines one and two parts first because the complement of a larger part can have size one.
+
+A violation of the price test for this distribution thus requires many singleton parts and an edge between two of them.
+This includes `D = ∅`. These bounds do not give a distribution for all price sets.
+
+### The square of a cycle
+
+This calculation has no Lean proof here.
+Use the graph on `n ≥ 7` vertices with steps one and two modulo `n`.
+Each cut with two or more vertices on each side has size six or more.
+To see this, set `aᵢ = 1` for a change of side from `i` to `i + 1`. Use zero for no change.
+The cut size is the sum of the number of ones in `a` and the number of changes in `a`.
+
+If `a` has two ones, they are nonconsecutive and give four changes.
+If it has four or more ones and a zero, there are two or more changes.
+If all bits are one, the cut size is `n`.
+
+Use independent fair bits `t,z₀,…,zₙ₋₁`. The selected edges have bit one in this table.
+
+| Edge | Bit modulo two |
+| --- | --- |
+| `i, i + 2` | `zᵢ` |
+| `i, i + 1` | `t + zᵢ₋₁ + zᵢ` |
+
+The parity equations give a common `t` on the edges of step one.
+Each even edge set has a unique representation. Thus the law is uniform.
+For each value of `t`, vertex `i` is isolated if and only if `zᵢ₋₂ = zᵢ = 0` and `zᵢ₋₁ = t`.
+This event has probability `1/8`.
+
+For `t = 0`, use the symmetric difference of the triangles on `i,i+1,i+2` with `zᵢ = 1`.
+A run of ones with a zero at each end gives a connected subgraph.
+On the integer interval before reduction modulo `n`, the edges of step two give two paths.
+The two end edges of step one connect the paths.
+
+Runs with one zero between them share a vertex. Two consecutive zeros give disjoint groups.
+Thus, if `z` contains `00`, the number of nontrivial components equals the number of cyclic occurrences of `001`.
+Without `00` there is one nontrivial component, with one exception.
+For all ones and even `n`, the edges of step two give two cycles.
+
+For `t = 1`, each gap between consecutive vertices has one or three selected edges across it.
+Count a step of length two at each of its two gaps.
+Each nontrivial component must cross each gap.
+
+If a nontrivial component does not cross a gap, start the cyclic order at that gap.
+By parity, the first vertex `i` of this component must have the two edges to `i+1,i+2`.
+The bit table then gives `zᵢ₋₁ = 1`. This connects `i−1` to `i+1`, a contradiction.
+
+Some gap has only one selected edge. Three edges at all gaps would imply all edges are active, which gives `t = 0`.
+Thus `t = 1` gives a single nontrivial component.
+
+Let `a(n)` count binary words of length `n` with no cyclic occurrence of `00`, with positions fixed.
+The mean number of occurrences of `001` is `n/8`.
+The exact mean excess is
+
+```text
+E[c(X) − 1] = 3n/16 − 1/2 + (a(n) + 1[n even])/2^(n+1).
+```
+
+For `n ≥ 24` this exceeds the budget `|E|/12 = n/6` at `P = E`.
+Thus the uniform law fails. The edges of step one give a Hamiltonian cycle.
+
 ### Contraction and small shores
 
 Write `c_X(U)` for the number of components of the induced graph on `U`.

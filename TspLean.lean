@@ -23,6 +23,8 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import SingletonCuts
+import SingletonParity
 import EvenPairing
 import RootCutLevels
 import EqualFlow
