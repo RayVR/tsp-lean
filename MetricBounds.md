@@ -893,6 +893,85 @@ The distribution can depend on the laminar family.
 If the resulting table has support in `x` and weight at most `8/3` on each cut in that family, a tour costs at most `(4/3)c·x`.
 This implication does not give the distributions for arbitrary families.
 
+### Forests for cycles that omit cities
+
+Let `x` be a feasible real subtour point on `n ≥ 2` cities.
+Use a finite distribution of single nonempty cycles. Each cycle can omit cities.
+Each omitted city is a fixed point of the permutation. A cycle of length two gives two copies of one edge.
+Write `M` for the mean edge counts off the diagonal.
+
+**Exact forest theorem.** Suppose that each city belongs to the cycle with probability `a`.
+Then the [forest theorem](CycleForest.lean) gives a distribution of completions with these properties.
+
+- The distribution of the initial cycles stays the same.
+- After contraction of the cycle, each completion is a tree.
+- For each undirected edge `ij`, the mean forest count is `(1 − a)xᵢⱼ`.
+
+The choice of forest can change with the cycle. The result permits independent choices of the cycle distribution and `x`.
+A cycle can use an edge of zero subtour weight.
+
+**Proof.** For each nonempty proper set `A`, the probability of a miss is at most `1 − a`.
+Half the forest budget on the cut is `(1 − a)x(δA)/2 ≥ 1 − a`.
+
+The cycle connects all parts of a partition that it meets.
+Thus the number of missed parts is the number of necessary connections.
+The [partition argument](MissedBudget.lean) sums the cut bounds. Each edge between parts occurs in two cuts.
+
+The [completion theorem](PartialCycles.lean) first gives upper bounds.
+The mean tree size is `n(1 − a)`, the sum of all the edge budgets.
+Thus [all the upper bounds hold with equality](SaturatedForest.lean).
+The Lean statement gives each direction half the undirected budget.
+
+**Tour bound.** Use two copies of each forest edge. The result has mean edge counts
+
+```text
+M + 2(1 − a)x.
+```
+
+If `M = ax`, the [metric tour](PartialCycles.lean) has cost at most `(2 − a)c·x`.
+Thus `a ≥ 2/3` suffices for four thirds.
+The requirement implies a cycle of length `2n/3` or more in the support.
+
+**Only a lower bound on visits.** If each city has visit probability `≥ a`, the same forest budgets suffice as upper bounds.
+Suppose that `x` minimizes the subtour LP for the metric and that the cycles use only support edges.
+If `M(δA) ≤ 2t` on each tight cut, the [bound](PartialCycles.lean) is `(t + 2(1 − a))c·x`.
+
+For an [atomic optimum](AtomicCycles.lean), each tight cut has a side of size one.
+Equal visit probabilities `a` give `t = a`, even if the edge counts differ from `ax`.
+If the support graph is vertex-transitive, one cycle of length `L` gives the factor `2 − L/n`.
+The proof gives equal weight to each element of a transitive group and applies it to the cycle.
+The group must preserve the support. The weights can change.
+
+**A test with variable budgets.** For a target factor `ρ`, put `R = ρx − M` off the diagonal.
+The [residual test](CycleResidual.lean) requires `R ≥ 0` and
+
+```text
+4 Pr(the cycle misses A) ≤ R(δA)
+```
+
+for each nonempty proper set `A`.
+Use `R/2` for the undirected forest budgets. The visit probabilities can differ.
+
+### Pairs on the same cycle
+
+A [second theorem](PairFactors.lean) permits many cycles in each permutation.
+Use a connected graph on the cities. A pair can have zero subtour weight.
+For each such pair, the probability of two different permutation cycles must be at most `t`.
+A fixed city gives a singleton component.
+
+Then the undirected forest budgets `tx` suffice.
+For each partition into `k ≥ 2` parts, select `k − 1` pairs that give a tree between parts.
+The expected number of pairs on different cycles is at most `t(k − 1)`.
+This bounds the expected number of necessary connections after contraction.
+
+The total budget between parts is `≥ kt` by the subtour inequalities.
+The [rank proof](ReliableRank.lean) applies this argument to the partition from the edges that are not in the test set.
+
+For `M = ax`, the factor is `a + 2t`.
+For two-factors with mean `x`, four thirds follows if each selected pair lies on one cycle with probability `≥ 5/6`.
+For an optimum, support inclusion and `M(δA) ≤ 2u` on tight cuts give the [factor](ProportionalRepair.lean) `u + 2t`.
+These conditions do not give a construction for arbitrary subtour points.
+
 ### Walks at a fixed subtour optimum
 
 Fix any real subtour point `x` on two or more cities.

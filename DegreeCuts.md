@@ -608,6 +608,31 @@ This test permits short cycles and cuts of size four.
 Each split needs two connected paths.
 A Hamiltonian cycle alone does not supply this hypothesis.
 
+## Five connections in six samples
+
+Use a connected graph of pairs of children.
+Give the edges of the shore and its four root ports four colors.
+Each child and the root must have four different colors.
+Give each of the six pairs of colors the same probability.
+
+**Theorem.** In five or more samples, the internal edges of the selected colors must connect the ends of each chosen pair.
+The five samples can differ from pair to pair.
+The [result](PairShore.lean) gives the boundary law A at the root and at each child.
+Each internal edge has mean multiplicity at most `2/3` after repair.
+This result alone does not give the other two root laws.
+
+**Proof.** Each internal edge occurs in three samples. For a test set of edges `P`, contract all edges not in `P`.
+If there are `k` parts, select `k − 1` of the pairs to connect them.
+Each pair fails in at most one sample.
+
+The [mean rank](ReliableRank.lean) is at most `(k − 1)/6`.
+Regularity gives `|P| ≥ 2(k − 1)`. Thus `|P|/12` suffices.
+
+The [general theorem](PairShore.lean) also permits other laws on the samples.
+Use one of the three boundary laws at each child and at the root.
+The bits must agree at the ends of each edge. Each internal edge must have probability `1/2`.
+For each chosen pair the probability of different components must be at most `1/6`.
+
 ## Reduction from a half-integral point
 
 Let `x` be a feasible subtour point on `n ≥ 3` cities with each `2 xᵢⱼ` integral.

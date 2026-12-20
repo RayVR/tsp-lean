@@ -615,5 +615,8 @@ roots = [
   "CycleCutBudget", "SaturatedForest", "CycleBalance", "CycleReserve",
   "CycleLift", "SlotCut", "CycleInterval", "CycleScale",
   "LongCycleInterval",
+  "CycleIncidence", "ProportionalRepair", "PartialCycles", "AtomicCycles",
+  "CycleForest", "ReliableRank", "PairFactors", "PairShore",
+  "CycleResidual",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

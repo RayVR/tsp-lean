@@ -101,6 +101,10 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
 - [Walks at a fixed subtour optimum](MetricBounds.md#walks-at-a-fixed-subtour-optimum) give an exact test for any real point.
   One list on its support must have mean at most `8/3` on every tight cut.
   If each tight cut has a side of size one, only vertex degrees matter.
+- [Exact forests for partial cycles](MetricBounds.md#forests-for-cycles-that-omit-cities) permit any real subtour point as the repair distribution after a scale change.
+  Equal visit probabilities `a` give the factor `2 − a` on atomic optima for cycles in the support.
+  [Pairs on the same cycle](MetricBounds.md#pairs-on-the-same-cycle) give a second bound for many cycles.
+  The [four-port rule](DegreeCuts.md#five-connections-in-six-samples) uses the same argument at a tight cut.
 - [A cut test for real weights](DegreeCuts.md#a-cut-test-for-real-weights) gives four thirds for a class of subtour points with entries at most `2/3`.
   The [proof](ResidualBound.lean) chooses a two-factor with adjusted costs and connects its cycles.
   [Graphs of degree four](LongGraphTour.lean) with the cut condition below give `4/3 − 2/n` for `n ≥ 6`.
