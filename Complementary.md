@@ -251,6 +251,152 @@ Each case gives the same rank condition.
 The theorem does not prove that each graph has a suitable first walk.
 Possible obstacles include small cuts between unions of cycles and cycles of vertices with double visits.
 
+## Three connections at core cut size four
+
+The [connection theorem](CoreReserve.lean) applies to a graph `H` and a nonempty set `K` of vertices.
+Use three cut bounds.
+
+- Each nonempty proper shore has four or more edges in its cut.
+- If each side contains a vertex of `K`, the cut size is six or more.
+- In the induced graph `H[K]`, each nonempty proper shore has four or more edges in its cut.
+
+Then two disjoint edge sets connect all vertices.
+A third edge set in `H[K]` connects `K` and has no edge in the first two sets.
+The proof does not prescribe pairs of edges at a vertex.
+
+### Proof by two partitions
+
+Delete a set `P` of edges. Let the components of the remaining graph give `m` parts.
+The two connections on all vertices use `2(m − 1)` or more edges from `P`.
+Delete the same edges in `H[K]`. The core connection needs `k − 1` edges if this gives `k` parts.
+The [packing theorem](RepairPack.lean) needs only `2(m − 1) + k − 1 ≤ |P|` for each `P`.
+
+For each part `U` of the first partition, let `t` count its parts of the second partition.
+Count the edges of its cut that are not in the core.
+Add the sizes of the `t` core cuts in `H[K]`.
+
+- If `t ≥ 2`, the core cuts give `4t ≥ 4 + 2t` or more.
+- If `t = 1` and a core vertex is not in `U`, the full cut of `U` gives six or more.
+- If `t = 0`, the full cut size is four or more.
+
+Only the part that contains a fixed core vertex can have a deficit. That deficit is at most six.
+Each edge in the count belongs to `P` and counts at most two times.
+Thus `4m + 2k ≤ 2|P| + 6`, as necessary.
+
+### Application to the first walk
+
+Use the loopless quartic graph `G`, first walk `X` and omitted cycles `D` from the preceding section.
+Keep the sets `I,K` and require `K` to be nonempty.
+The graph `G` must have minimum cut four or more.
+Each cut with two or more vertices on each side must have size six or more.
+In `G[K]`, contract the cycles of `D`. Require cut size four or more on each nonempty proper shore of this graph.
+
+Take `H = G + D`. Each vertex of `K` has degree six in `H`.
+This gives the required cut bound when one side has only one vertex of `K` and no other vertex.
+Each cut of the core that divides a cycle of `D` has four or more copies from that cycle.
+The other core cuts satisfy the hypothesis on the contracted graph.
+Thus the [three connections exist](StarReserve.lean), even if vertices of `I` are adjacent.
+
+For independent `I`, one more condition on the two spanning sets suffices for the four-thirds bound.
+Each of these sets must have degree at most two at each vertex of `I`.
+[Complete the red set](CoreWalk.lean) to degree two at these vertices without use of blue edges or core edges.
+Use a subset of the third connection to make red even on `K`.
+Give all other unused edges to blue.
+This gives two connected even spanning sets that partition `H`. Together with `X` they use each edge of `G` two times.
+
+The connection theorem alone gives no degree bound.
+The [tour theorem](StarReserve.lean) assumes the existence of a choice with the required degrees.
+
+### Why the choice of visits matters
+
+This example has a proof on paper. The general Lean theorems above apply to its three connections.
+For each integer `q ≥ 4`, the example has `14q` vertices.
+For one choice of visits, all assignments of colors prevent the three connections.
+A change of visits permits the three connections and the tour bound on the same graph.
+
+**Construction.** Put `h = 2q`. Use `4q` columns with indices modulo `4q`.
+Column `j` is a triangle on `xⱼ, yⱼ, zⱼ`. Let `D` contain the triangle edges only.
+
+Between column `j` and column `j+1`, put two edges in `A`.
+The first letter of a pair is in column `j`. The second is in column `j+1`.
+
+| Index | Pairs |
+| --- | --- |
+| `j < h` even | `yz, zz` |
+| `j < h` odd | `yx, xz` |
+| `j ≥ h` | `yx, zz` |
+
+For each even `a < h`, use a group of four columns `a,b,c,d`, where `b = a+1`, `c = a+h` and `d = b+h`.
+Add one vertex with edges to the four `x` vertices of this group.
+Add one more with edges to the four `y` vertices.
+Let `I` be the set of these new vertices. Each vertex of the graph has degree four.
+Take `X = E ∖ D`.
+
+First use visits `ac, bd` at the vertex for `x` and `cb, da` at the vertex for `y`.
+For example, `ac` connects the two edges from the new vertex to `x[a]` and `x[c]`.
+These visits give one circuit of `X`.
+To check this, replace the visits by links. For each group the circuit has the segment
+
+```
+z[a] z[b] y[a] y[d] x[d+1] x[b+1] y[b] y[c] x[d] x[b] z[b+1].
+```
+
+Read these segments in order of `a`. The path from `z[h]` through the remaining `z` vertices ends at `z[0]`.
+Each core vertex occurs one time before the return to the start.
+
+**Cut sizes.** In `G[K]`, contraction of the triangles gives a cycle with two copies of each edge.
+Thus the minimum cut after contraction is four.
+In `G`, examine the cuts with core vertices on each side.
+
+- If the cut divides two or more triangles, four or more triangle edges cross. The circuit adds two or more.
+- If the cut divides no triangle and has size below six, there are two transitions between columns.
+  They use four edges of `A`. Thus no edge at `I` can cross, because each cut size is even.
+  Each group must stay on one side. A nonconstant sequence with period `h` has four or more transitions in `4q` columns.
+- If the cut divides one triangle and has size four, only two edges of `X` cross.
+  If two full columns differ in side, there is exactly one transition between full columns.
+  It uses two edges of `A`.
+  Thus no edge at `I` crosses. Each group has a common side on its full columns.
+  The first and last full columns in the path of `4q−1` full columns would be on different sides.
+  Each has a copy on its own side at distance `h` along the path.
+  This needs two or more transitions, a contradiction.
+  Thus all full columns are on one side.
+  Each core vertex on the other side gives two edges of `X` before inclusion of vertices of `I`.
+  Each vertex of `I` has at most one neighbor there. Its inclusion adds two or more edges to that cut.
+  Hence that shore is a singleton.
+
+For a shore in `I`, each vertex has four cut edges. This proves the cut bounds for the application.
+
+**Failure for the initial visits.** Give one visit each color at each vertex of `I`.
+The four links of a group form a cycle `a,c,b,d,a` with opposite edges of different colors.
+If `ac` and `cb` have the same color, merge columns `a,b` into one part. If their colors differ, merge `c,d`.
+In each case, each color gives two parallel links between parts of the group.
+
+This partition has `3q` parts. There are `6q` edges of `A` between parts.
+All copies of `D` in the spare graph are internal to the parts.
+The links of each color can reduce the component count by only `q`.
+Thus a necessary inequality for three disjoint connections is
+
+```
+6q + q + q ≥ 3(3q − 1).
+```
+
+The deficit is `q − 3 > 0`.
+The argument applies only to the three connections for these visits. An even partition is possible.
+
+**A choice that works.** Use red `ac` and blue `bd` at the vertex for `x`.
+Change the visits at the vertex for `y` to red `ab` and blue `cd`.
+This reverses `y[d] x[d+1] x[b+1] y[b]` in the displayed segment. The circuit still visits each core vertex once.
+Use one of the two edges at each column boundary for the third connection.
+Give the other edge at boundary `a,b` to blue and the one at `c,d` to red.
+Red and blue each connect the four columns of the group.
+
+Give the other edge after `b` to red and the one after `d` to blue.
+Each color thus connects the groups in cyclic order.
+
+In each triangle, divide the six edge copies into three paths of length two.
+Use a different omitted side for each path. This completes the three disjoint connections.
+Each color has degree two on `I`, as necessary for [the parity correction](StarReserve.lean).
+
 ## Four walks can share the cost of two more tours
 
 Start with four connected even spanning edge sets `Cᵢ` in the same graph `G`.

@@ -105,14 +105,14 @@ Thus each cut in `h` has 4 edges with no edge in `Y`, or its number of edges plu
 omit [Fintype V] in
 /-- Give the cut limit in the spare graph `h` for each subset `U ⊂ K` that is not empty. -/
 theorem lifted_cuts (K : Finset V) (hcov : Xᶜ ⊆ inside g K)
-    (he : EvenState g Xᶜ) (a : V → ℕ)
+    (he : EvenState g Xᶜ) (b : ℕ) (hb : b ≤ 5) (a : V → ℕ)
     (hcut : ∀ U : Finset V, U.Nonempty → U ⊂ K → Disjoint Xᶜ (border g U) →
-      5 ≤ (inside g K ∩ border g U).card + 2 * ∑ v ∈ U, a v) :
+      b ≤ (inside g K ∩ border g U).card + 2 * ∑ v ∈ U, a v) :
     let h := Sum.elim g (fun e : ↥(Xᶜ : Finset E) => g e.val)
     let Y : Finset (E ⊕ ↥(Xᶜ : Finset E)) := X.image Sum.inl
     ∀ U : Finset V, U.Nonempty → U ⊂ K →
       ((inside h K ∩ border h U).card = 4 ∧ Disjoint (inside h K ∩ Y) (border h U)) ∨
-      5 ≤ (inside h K ∩ border h U).card + 2 * ∑ v ∈ U, a v := by
+      b ≤ (inside h K ∩ border h U).card + 2 * ∑ v ∈ U, a v := by
   intro h Y U hn hU
   set d := (inside g K ∩ border g U).card
   set p := (X ∩ (inside g K ∩ border g U)).card
@@ -132,7 +132,7 @@ theorem lifted_cuts (K : Finset V) (hcov : Xᶜ ⊆ inside g K)
       disjoint_iff_inter_eq_empty.mpr (card_eq_zero.mp hq)
     have h5 := hcut U hn hU hdisj
     omega
-  · by_cases h5 : 5 ≤ c + 2 * ∑ v ∈ U, a v
+  · by_cases h5 : b ≤ c + 2 * ∑ v ∈ U, a v
     · exact Or.inr h5
     · left
       refine ⟨by omega, ?_⟩
@@ -220,7 +220,7 @@ theorem omit_cut_walk [Nontrivial V] (r : V)
   exact paired_extension K hne (inside h K ∩ Y) inter_subset_left hI hd hp
     (heq.symm ▸ (show EvenState h Y from hEY))
     (heq.symm ▸ (show Connected h Y from hCY))
-    hf a ha (lifted_cuts K hcov ho a fun U hn hu hd' => (hcut U hn hu hd').2)
+    hf a ha (lifted_cuts K hcov ho 5 le_rfl a fun U hn hu hd' => (hcut U hn hu hd').2)
 
 /-- If `Xᶜ` connects the core, there are no cuts to test. -/
 theorem feedback_cycle [Nontrivial V] (r : V)

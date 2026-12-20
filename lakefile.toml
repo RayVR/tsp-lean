@@ -697,5 +697,7 @@ roots = [
   "CoreRank", "CoreColor", "CoreWalk",
   "PairedVisits", "JointRank", "OmittedCuts",
   "LocalVisits",
+  "CoreReserve",
+  "StarReserve",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

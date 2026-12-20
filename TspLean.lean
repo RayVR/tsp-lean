@@ -23,6 +23,8 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import StarReserve
+import CoreReserve
 import LocalVisits
 import PairedVisits
 import JointRank

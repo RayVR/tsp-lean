@@ -49,6 +49,62 @@ private lemma eq_of_mem_border_outside {K : Finset V}
     have h1v : (g e).1 = v := by_contra fun h => hev (iff_of_false h h2v)
     exact h1u.symm.trans h1v
 
+/-- Add edges from `(inside g K)ᶜ` to `R` until each vertex in `V ∖ K` has two cut edges in `R'`. -/
+theorem star_load (K : Finset V) (R B : Finset E) (hdis : Disjoint R B)
+    (hs : ∀ e, (g e).1 ∈ K ∨ (g e).2 ∈ K)
+    (h4 : ∀ v ∉ K, (border g {v}).card = 4)
+    (hr : ∀ v ∉ K, (R ∩ border g {v}).card ≤ 2)
+    (hb : ∀ v ∉ K, (B ∩ border g {v}).card ≤ 2) :
+    ∃ R' : Finset E, R ⊆ R' ∧ R' ⊆ R ∪ (inside g K)ᶜ ∧ Disjoint R' B ∧
+       ∀ v ∉ K, (R' ∩ border g {v}).card = 2 := by
+  have hex : ∀ v : V, ∃ S : Finset E,
+      v ∉ K → S ⊆ border g {v} \ (R ∪ B) ∧ S.card = 2 - (R ∩ border g {v}).card := by
+    intro v
+    by_cases hv : v ∉ K
+    · have hcard : 2 - (R ∩ border g {v}).card ≤ (border g {v} \ (R ∪ B)).card := by
+        have hsum := card_sdiff_add_card_inter (border g {v}) (R ∪ B)
+        have hunion : (border g {v} ∩ (R ∪ B)).card ≤
+            (R ∩ border g {v}).card + (B ∩ border g {v}).card := by
+          rw [inter_union_distrib_left, inter_comm (border g {v}) R, inter_comm (border g {v}) B]
+          exact card_union_le _ _
+        have := h4 v hv
+        have := hr v hv
+        have := hb v hv
+        omega
+      obtain ⟨S, hS, hc⟩ := exists_subset_card_eq hcard
+      exact ⟨S, fun _ => ⟨hS, hc⟩⟩
+    · exact ⟨∅, fun h => (hv h).elim⟩
+  choose T hT using hex
+  let R' : Finset E := R ∪ Kᶜ.biUnion T
+  refine ⟨R', subset_union_left, ?_, ?_, ?_⟩
+  · refine union_subset subset_union_left ?_
+    refine (biUnion_subset.mpr fun v hv => ?_).trans subset_union_right
+    exact (hT v (mem_compl.mp hv)).1.trans
+      (sdiff_subset.trans fun _ he => mem_compl.mpr (disjoint_left.mp
+        (disjoint_border_core (fun _ => mem_inside) (mem_compl.mp hv)) he))
+  · refine disjoint_union_left.mpr ⟨hdis, (disjoint_biUnion_left Kᶜ T B).mpr fun v hv => ?_⟩
+    exact (disjoint_sdiff_self_left.mono_left (hT v (mem_compl.mp hv)).1).mono_right
+      subset_union_right
+  · intro v hv
+    have hTint : Kᶜ.biUnion T ∩ border g {v} = T v := by
+      ext e
+      simp only [mem_inter, mem_biUnion, mem_compl]
+      constructor
+      · rintro ⟨⟨u, hu, heu⟩, hev⟩
+        have huv : u = v :=
+          eq_of_mem_border_outside hs hu hv (sdiff_subset ((hT u hu).1 heu)) hev
+        exact huv ▸ heu
+      · intro hev
+        exact ⟨⟨v, hv, hev⟩, sdiff_subset ((hT v hv).1 hev)⟩
+    have hdisRT : Disjoint (R ∩ border g {v}) (T v) :=
+      ((disjoint_sdiff_self_left.mono_left (hT v hv).1).mono_right
+        subset_union_left).symm.mono_left inter_subset_left
+    rw [union_inter_distrib_right, hTint, card_union_of_disjoint hdisRT, (hT v hv).2]
+    have := hr v hv
+    omega
+
+#print axioms star_load
+
 /-- Give each vertex in `V ∖ K` two edges of each color. -/
 theorem select_ports (K : Finset V) (F : Finset E)
     (hF : ∀ e, e ∈ F ↔ (g e).1 ∈ K ∧ (g e).2 ∈ K)
@@ -57,50 +113,28 @@ theorem select_ports (K : Finset V) (F : Finset E)
     ∃ R B : Finset E, Disjoint R F ∧ Disjoint B F ∧ Disjoint R B ∧
       R ∪ B ∪ F = univ ∧ (∀ v ∉ K, (R ∩ border g {v}).card = 2) ∧
       (∀ v ∉ K, (B ∩ border g {v}).card = 2) := by
-  have hex : ∀ v : V, ∃ S : Finset E, v ∉ K → S ⊆ border g {v} ∧ S.card = 2 := by
-    intro v
-    by_cases hv : v ∉ K
-    · obtain ⟨S, hS, hc⟩ := exists_subset_card_eq
-        (show 2 ≤ (border g {v}).card by rw [h4 v hv]; decide)
-      exact ⟨S, fun _ => ⟨hS, hc⟩⟩
-    · exact ⟨∅, fun h => (hv h).elim⟩
-  choose P hP using hex
-  let R : Finset E := Kᶜ.biUnion P
-  let B : Finset E := (R ∪ F)ᶜ
-  have hRF : Disjoint R F :=
-    (disjoint_biUnion_left Kᶜ P F).mpr fun v hv =>
-      (disjoint_border_core hF (mem_compl.mp hv)).mono_left (hP v (mem_compl.mp hv)).1
+  obtain ⟨R, -, h, -, hr⟩ :=
+    star_load K ∅ ∅ (by simp) hi h4 (by simp) (by simp)
+  have hF' : F = inside g K := by ext e; exact (hF e).trans mem_inside.symm
+  have hRF : Disjoint R F := by
+    rw [hF']
+    exact disjoint_compl_left.mono_left (by simpa only [empty_union] using h)
+  let B := (R ∪ F)ᶜ
   have hBF : Disjoint B F := disjoint_compl_left.mono_right subset_union_right
   have hRB : Disjoint R B := disjoint_compl_right.mono_left subset_union_left
   have huniv : R ∪ B ∪ F = univ := by
     rw [union_right_comm]
     exact sup_compl_eq_top
-  have hRint : ∀ v ∉ K, R ∩ border g {v} = P v := by
-    intro v hv
-    ext e
-    simp only [R, mem_inter, mem_biUnion, mem_compl]
-    constructor
-    · rintro ⟨⟨u, hu, heu⟩, hev⟩
-      have huv : u = v := eq_of_mem_border_outside hi hu hv ((hP u hu).1 heu) hev
-      exact huv ▸ heu
-    · intro hev
-      exact ⟨⟨v, hv, hev⟩, (hP v hv).1 hev⟩
-  have hBint : ∀ v ∉ K, B ∩ border g {v} = border g {v} \ P v := by
-    intro v hv
+  refine ⟨R, B, hRF, hBF, hRB, huniv, hr, fun v hv => ?_⟩
+  have hdis := disjoint_border_core hF hv
+  have heq : B ∩ border g {v} = border g {v} \ R := by
     ext e
     simp only [B, mem_inter, mem_compl, mem_union, mem_sdiff, not_or]
-    constructor
-    · rintro ⟨⟨heR, _⟩, heb⟩
-      exact ⟨heb, fun heP => heR (mem_inter.mp (hRint v hv ▸ heP)).1⟩
-    · rintro ⟨heb, heP⟩
-      refine ⟨⟨fun heR => heP (hRint v hv ▸ mem_inter.mpr ⟨heR, heb⟩), ?_⟩, heb⟩
-      exact disjoint_left.mp (disjoint_border_core hF hv) heb
-  refine ⟨R, B, hRF, hBF, hRB, huniv, ?_, ?_⟩
-  · intro v hv
-    rw [hRint v hv]
-    exact (hP v hv).2
-  · intro v hv
-    rw [hBint v hv, card_sdiff (hP v hv).1, h4 v hv, (hP v hv).2]
+    exact ⟨fun he => ⟨he.2, he.1.1⟩, fun he => ⟨⟨he.2, disjoint_left.mp hdis he.1⟩, he.1⟩⟩
+  rw [heq]
+  have hsum := card_sdiff_add_card_inter (border g {v}) R
+  rw [inter_comm, hr v hv, h4 v hv] at hsum
+  omega
 
 #print axioms select_ports
 

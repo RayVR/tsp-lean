@@ -10,6 +10,8 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   In a quartic graph, take a connected even spanning edge set whose vertices of degree four induce [a forest](Complementary.md#a-test-on-unions-of-cycles).
   Contract the cycles of omitted edges on the other vertices.
   Minimum cut five on the contracted graph suffices. A single cycle requires no cut test.
+  At [cut size four](Complementary.md#three-connections-at-core-cut-size-four), stronger cuts in the initial graph guarantee the three connections.
+  The degree condition on two of these connections is open. The [choice of visits](Complementary.md#why-the-choice-of-visits-matters) can change the result.
   [Four initial walks](FourComplements.lean) give six fixed tours if the unused edges together have minimum cut six.
   A [length test](Complementary.md#a-test-with-lengths-from-a-laminar-family) permits a different walk for each laminar family of cuts.
 - [Complementary even subgraphs](Complementary.md) give a common connector test for the half-integral four-thirds bound.
