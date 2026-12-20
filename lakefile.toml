@@ -653,5 +653,10 @@ roots = [
   "GateRing", "GateFacts", "GateWidth", "GateParity",
   "GateRank", "GateMono", "GateOdd", "GatePrice",
   "GateMetric", "GateCharge", "GateRoute", "GateObstruction",
+  "TwoPort", "RootBudget", "FourPort", "FourDistribution",
+  "PortPair", "PortExtend", "PortSeries", "PortJunction",
+  "JunctionTour", "PortSigned", "OpenPairCore", "OpenPairPick",
+  "OpenPairJoin", "OpenPairAvoid", "OpenPairPrice", "TrianglePorts",
+  "PortAssembly", "AssemblyParity", "AssemblyJoin", "AssemblyPiece",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

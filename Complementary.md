@@ -8,13 +8,15 @@ The [bipartite ring](#a-bipartite-ring-with-48-cities) shows why degree zero and
 At the same prices, each complementary pair of 2-factors costs more than the repair budget.
 A distribution of even subgraphs satisfies the budget for all prices.
 
-Two general results use the same connector budget.
+These results use the same connector budget.
 
 - [Twelve tours of equal weight](QuarticWide.lean) suffice if each cut between cycles has size twelve or more.
   For a specified pair of 2-factors, only the cuts that miss a factor matter.
 - [One sixth is sharp](InflationSharp.lean) for [cubic graphs with triangles and doubled paths](CubicInflation.lean).
   The result holds for all connected, bridgeless, loopless cubic multigraphs. Each path can have a different positive length.
   Select a core edge. The two triangles at its ends need zero connector budget.
+- [Four-edge cuts](#a-cut-with-four-edges) have a common test for the two shores.
+  The test permits [recursive substitution](#recursive-substitution) into cubic graphs with triangles.
 
 The general connector bound and the half-integral conjecture remain open.
 The [finite calculations](#exact-checks) use integer checks and independent lower bounds. They are external to Lean.
@@ -60,6 +62,86 @@ The [tour theorem](ColorTour.lean) gives one distribution of Hamiltonian tours f
 With `h` colors, the [same argument](ColorPartitionBudget.lean) gives mean load at most `(1 + 2 b(e))/h`.
 Each vertex must have even degree in each color. The connector budget counts all colors together.
 At degree `2h` the target budget is one sixth.
+
+## A cut with four edges
+
+A port is the end of a cut edge on one shore. Different ports can have the same endpoint.
+Label the four edges in the same order on the two shores. Keep the first edge red.
+Choose one of the other three edges as its red partner. The two remaining edges are blue.
+
+For choice `i`, the internal red degree is odd at the two red ports, counted with multiplicity.
+The same condition holds for blue at the two blue ports.
+After repair, each color must connect all vertices of the shore.
+
+Let `B` be the internal edges that can pay for repairs.
+For nonnegative internal prices `w`, let `fᵢ(w)` be the minimum repair price for choice `i`.
+The [shore condition](FourPort.lean) requires the correct parity on all edges together and
+
+```
+2(f₁(w) + f₂(w) + f₃(w)) ≤ w(B)    for every w ≥ 0.
+```
+
+The [distribution theorem](FourDistribution.lean) gives a single mixture of response triples.
+Select a triple and then select one of its three entries uniformly.
+Each edge in `B` has repair probability at most one sixth. All other edges have zero repair probability.
+
+### Join the shores
+
+Suppose that the two shores satisfy this condition. Use the same partner on both sides.
+The [four-edge construction](PortJunction.lean) gives even degrees and connects each color.
+All four cut edges keep their full repair allowance.
+The proof permits internal vertices of red degree zero or four.
+
+Let `U` contain the four cut edges and all internal edges outside the two sets of allowed repairs.
+One [distribution of tours](JunctionTour.lean) satisfies
+
+```
+mean tour cost + c(U)/6 ≤ (4/3) c·x,    x(e) = 1/2 per edge copy.
+```
+
+The bound holds for all symmetric metrics on the same graph.
+On a loopless 4-regular graph with minimum cut four, the point `x` is subtour feasible.
+
+The [reserve bound](RootBudget.lean) also applies to arbitrary distributions of complementary colors.
+The probability that a cut has just one color is at most the sum of its repair probabilities.
+For a root of degree four, these are the cases of red degree zero and four.
+If all incident edges have zero repair probability, every row of positive mass has red degree two there.
+
+### Two parallel pairs
+
+Suppose the ports on one shore occur in two pairs at terminals `a` and `b`.
+In one assignment both red ports are at `a`. In the other two, each terminal has one red port.
+The [equivalent test](PortPair.lean) for a [piece with two terminals](TwoPort.lean) is
+
+```
+2(f_even(w) + 2 f_odd(w)) ≤ w(B).
+```
+
+Only one parity bit must agree for two such shores.
+An [extension](PortExtend.lean) can attach a piece to two ports of a general shore.
+The two new edges have different colors in the two odd assignments. In the even assignment one repair uses the cheaper edge.
+This pays at most one sixth of their total price on average.
+A [series of pieces](PortSeries.lean) starts with one vertex and can have any finite length.
+
+### Recursive substitution
+
+Use a connected bridgeless cubic multigraph without loops. Replace each vertex by a triangle.
+Select one core edge and leave its two ports open.
+Each other core edge can carry a different piece with two terminals.
+Connect its terminals to the two corresponding triangle ports.
+
+The [result is another piece](TrianglePorts.lean). The construction permits arbitrary finite depth.
+It preserves the unused repair edges of each child.
+On each triangle at the selected edge, the side opposite its port also needs no repair.
+
+The proof uses the difference between the two response prices as a [signed fee](PortSigned.lean).
+The fee can be negative. The [core bound](OpenPairPrice.lean) charges the root for separate access to its ports only in the even mode.
+The [substitution proof](AssemblyPiece.lean) adds each child's odd price and pays the difference only in its even mode.
+The [parity proof](AssemblyParity.lean) cancels the internal ports.
+The [connection proof](AssemblyJoin.lean) uses the internal paths of each color.
+
+The construction of such responses on an arbitrary shore remains open.
+The cut theorem assumes the price bounds on both sides. It does not derive them from edge connectivity alone.
 
 ## A fixed pair and twelve tours
 
