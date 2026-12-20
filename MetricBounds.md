@@ -408,6 +408,11 @@ The [tree marginal](SquareTreeHull.lean) at `(2 − 2/n)/k` gives exact membersh
 Each edge must have probability at most `2/k`. All degrees must be even with probability at least `1 − 2/n`.
 A Hamiltonian decomposition suffices. This condition cannot hold for a non-Hamiltonian quotient with more than four vertices.
 
+[Pairs of colors](SquarePoints.md#a-pair-of-colors-at-the-reciprocal-degree) give the full interval `[1/k,1/2]` under a different cut condition.
+Let the quotient have degree and edge connectivity `k ≥ 4`, with a proper edge coloring in `k` colors.
+Each cut of size less than `6(k − 2)` between nonempty sides must use `k − 1` or `k` colors.
+A pair of colors can give arbitrarily many disjoint cycles.
+
 **Theorem.** Let `ρ` be a real factor and `b` a natural number.
 The metric bound with factor `ρ` holds for all subtour points if and only if it holds for all feasible tables of this type.
 

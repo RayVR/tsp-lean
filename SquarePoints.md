@@ -1173,6 +1173,91 @@ Thus `bᵢ ≥ 2/(3D)` at `aᵢ = 1/k`.
 Cuts of size less than `D` have at most three edges. [Parity](SlotCut.lean) limits each cycle to two of them.
 The [interval theorem](CycleInterval.lean) extends the endpoint bound to `1/2`.
 
+### A pair of colors at the reciprocal degree
+
+Let the quotient have degree `k ≥ 4`, edge connectivity `k` and a proper edge coloring with `k` colors.
+Each nontrivial cut of size `< 6(k − 2)` must contain edges of `k − 1` or `k` colors.
+At degree four, each cut of size less than twelve must use three or four colors.
+
+The [interval theorem](PaletteInterval.lean) proves subtour feasibility and the metric four-thirds bound for each common light weight in **`[1/k,1/2]`**.
+The degree can be even or odd. The cyclic order of the slots is arbitrary.
+
+**The cost of connectivity.** Use a uniform ordered pair of distinct colors. Let `T` be their union.
+For a set `P` of quotient edges, let `r` be the number of components of `T ∪ (E ∖ P)` minus one.
+The [endpoint theorem](PaletteEndpoint.lean) needs a connected quotient with this coloring and one condition for each `P`.
+
+```text
+E[r] ≤ |P|/(3k).
+```
+
+If `r > 0`, each component cut avoids the two colors.
+The sum of the cut sizes is at most `2|P ∖ T|`.
+Thus `3(k − 2)r ≤ |P ∖ T|`, and each edge belongs to the complement of `T` with probability `(k − 2)/k`.
+This proves the [partition bound](PaletteBound.lean).
+
+Write `R` for the total unit cost.
+Let `H` and `L` be the total heavy and light costs.
+[Select a forest](PaletteSelection.lean) to connect the cycles of `T` at mean cost at most `L/(3k)`.
+Each forest edge replaces the two heavy sides of its square with the two light sides.
+The estimate includes no credit for the removed sides.
+
+**A local chord.** For each selected color, choose one of the two light sides with a fair bit.
+Use the same bit for all squares of that color. Use independent bits for the two colors.
+These sides cost `L/k` on average.
+
+Each circle has two selected ends, one on each of two distinct heavy sides `A,B`.
+[Delete one of these heavy sides](TurnState.lean).
+Connect its opposite end to the other selected end.
+Use the cheaper of the two choices.
+
+This gives even degrees. [Connectivity](LinkConnected.lean) follows from parity on the cut of each forest edge.
+A cut with no walk edge also avoids the two removed heavy sides of each forest square.
+Only one other heavy side on each circle can belong to the cut.
+The remaining path on the circle connects its ends.
+The [tour construction](TurnTour.lean) applies.
+
+**The mean price of a chord.** Write `h_A,h_B` for the costs of the heavy sides.
+Let `m` be the minimum distance between their ends.
+The [midpoint distance](MidpointCost.lean) is `d(A,B) = m + (h_A + h_B)/2` for distinct sides, with diagonal zero.
+
+Fix two ends that attain `m`.
+If one selected end differs and the other agrees, delete that side and pay at most `m` minus its cost.
+If the two ends differ from this choice, delete the more expensive side. The triangle inequality gives a net cost at most `m`.
+The same bound holds when the two ends agree with this choice.
+Thus the mean net cost is at most `d(A,B) − 3(h_A + h_B)/4`.
+
+On one circle, let `Rᵥ,Hᵥ` be the local totals.
+The [midpoints have a tour](SlotDistance.lean) of length at most `Rᵥ + Hᵥ`.
+On a tour of length `B` through `k` points, the [sum of all ordered distances](TourPairBound.lean) is at most `k²B/4`.
+For a shift of `j` positions, the sum is at most `min(j,k − j)B`.
+
+The two colors select a uniform ordered pair of distinct slots.
+The [mean net cost](SlotFee.lean) satisfies
+
+```text
+E[net cost at v] ≤ k(Rᵥ + Hᵥ)/(4(k − 1)) − 3Hᵥ/(2k)
+                 ≤ Rᵥ/3 + (1/3 − 4/(3k))Hᵥ.
+```
+
+Add the initial cost `R + H` and the light charges `L/k + L/(3k)`.
+The result is `(4/3)(R + (1 − 1/k)H + L/k)`.
+The other endpoint follows from the theorem for equal squares.
+The objective is affine in the common light weight.
+
+**Example by hand.** Let `k = 5ᵐ`, with `m ≥ 2`.
+Use the vectors in `𝔽₅ᵐ` on each side of the complete bipartite graph `K_{k,k}`.
+Give color `a` to the edge from `x` to `x + a`.
+Two steps with distinct colors translate a vector by a nonzero difference of order five.
+Each pair gives `k/5` cycles of length ten.
+
+The quotient has edge connectivity `k`.
+A shore of size `2 ≤ t ≤ k` contains at most `t²/4` edges.
+Thus its cut has size `≥ kt − t²/2 ≥ k`. A singleton cut has size `k`.
+
+A proper nonempty union has `s` vertices on each side, with `5 ≤ s ≤ k − 5`.
+Its cut has size `2s(k − s) ≥ 10(k − 5) ≥ 6(k − 2)`.
+Thus the number of cycles for each pair has no upper bound, even when each cycle has length ten.
+
 ### Cuts between cycles of a two-factor
 
 Let the quotient be `k`-regular and `k`-edge-connected, with `k ≥ 4` even and `n` vertices.

@@ -119,6 +119,7 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   [Cycles on a subset of the circles](SquarePoints.md#cycles-on-a-subset-of-the-circles) give a sufficient condition at the reciprocal degree.
   A forest can connect different cycles. The proof establishes connectivity after the parity correction.
   [Long cycles on the quotient](SquarePoints.md#long-cycles-and-the-full-interval-of-light-weights) suffice for the full interval from `1/k` to `1/2` under vertex and edge probability bounds.
+  [Pairs of colors](SquarePoints.md#a-pair-of-colors-at-the-reciprocal-degree) give the same interval for certain quotients with many short cycles.
 - [Exact tours and relaxation gaps](HierarchyResults.md) gives the limit of two for the balanced directed family in Watson's question.
   It also compares an exact algorithm with Sherali–Adams and Sum-of-Squares on the same symmetric metrics.
 - [Metric bounds](MetricBounds.md) gives sharp ratios for stronger subtour relaxations with the degree equations.

@@ -1,6 +1,5 @@
 import InternalJoin
-import SwitchedParity
-import RootedSwitch
+import LinkConnected
 import CircleCapacity
 import LinkedPrice
 import LinkedParity
@@ -72,14 +71,7 @@ theorem circle_tour (U : Finset F) (S T : Finset I) (D : Finset (I × Bool))
     exact ⟨l, hl, hcl.trans (linked_price m U S T D b c (hm c cs) hcost)⟩
   apply ht
   intro J _ a ha hpar f hf
-  have hs' := switched_constant m hmi S T D b hb hpi hforest a ha hpar f hf
-  refine rooted_switch_connected hs hM hMi hHi hc hv S T D hone hconn b hb f
-    (hinv f fun e => hf (.inl (.inl e))) ?_ ?_ ?_ hs'
-  · intro x hxs hxd
-    exact hf (.inl (.inr (.inl ⟨x, mem_filter.mpr ⟨mem_univ _, hxs, hxd⟩⟩)))
-  · intro i hsi d
-    exact hf (.inl (.inr (.inr (.inl (⟨i,hsi⟩,d)))))
-  · exact fun i => hf (.inl (.inr (.inr (.inr i))))
+  exact linked_connected hs hM hMi hHi hc hv m hmi hinv S T D hone hforest hconn b hb a ha hpar f hf
 
 #print axioms circle_tour
 

@@ -12,7 +12,8 @@ namespace RailBridge
 
 open Finset
 
-private theorem exists_minimal_connecting {V E : Type} [DecidableEq E]
+/-- Discard edges until each remaining edge is necessary for connectivity. -/
+theorem exists_minimal_connecting {V E : Type} [DecidableEq E]
     {g : E → V × V} {T F : Finset E} (hconn : Connected g (T ∪ F)) :
     ∃ S : Finset E, S ⊆ F ∧ Connected g (S ∪ T) ∧
       ∀ e ∈ S, ¬ Connected g (S.erase e ∪ T) := by
@@ -29,7 +30,8 @@ private theorem exists_minimal_connecting {V E : Type} [DecidableEq E]
     mem_filter.mpr ⟨mem_powerset.mpr ((erase_subset e S).trans hSsub), hconne⟩
   exact not_lt_of_ge (hSmin _ hmem) (card_erase_lt_of_mem he)
 
-private theorem minimal_odd_cut {V E : Type} [DecidableEq E]
+/-- A cut separates one edge of the specified subset and no fixed edge. -/
+theorem minimal_odd_cut {V E : Type} [DecidableEq E]
     {g : E → V × V} {T S : Finset E}
     (hconn : Connected g (S ∪ T))
     (hmin : ∀ e ∈ S, ¬ Connected g (S.erase e ∪ T))

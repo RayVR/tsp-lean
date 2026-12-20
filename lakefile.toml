@@ -618,5 +618,9 @@ roots = [
   "CycleIncidence", "ProportionalRepair", "PartialCycles", "AtomicCycles",
   "CycleForest", "ReliableRank", "PairFactors", "PairShore",
   "CycleResidual",
+  "TourPairBound", "MidpointCost", "LinkBoundary", "LinkConnected",
+  "TurnState", "TurnTour", "SlotMatching", "SlotDistance",
+  "SlotFee", "CircleFee", "PaletteMean", "PaletteBound",
+  "PairTurn", "PaletteSelection", "PaletteEndpoint", "PaletteInterval",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
