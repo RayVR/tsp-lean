@@ -15,8 +15,12 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   Each color then connects the vertices with two visits to the core.
   The [vertices with two visits](Complementary.md#an-unbounded-number-of-triangles-on-the-vertices-with-two-visits) can induce an unbounded number of triangles.
   A cut test on the core suffices for three tours.
-  At [cut size four](Complementary.md#three-connections-at-core-cut-size-four), stronger cuts in the initial graph guarantee the three connections.
-  The degree condition on two of these connections is open. The [choice of visits](Complementary.md#why-the-choice-of-visits-matters) can change the result.
+  At [core cut size four](Complementary.md#choose-the-visits-at-core-cut-size-four), assume the initial graph has minimum cut four.
+  Each four-edge cut must isolate a vertex.
+  If the vertices with two visits are independent, the proof chooses the visits and gives three fixed tours.
+  The number of these vertices has no fixed limit.
+  The [choice of visits](Complementary.md#why-the-choice-of-visits-matters) can change the result.
+  The existence of the required first walk remains open in general.
   [Three-edge stars](Complementary.md#a-choice-at-each-three-edge-star) allow any number of three-to-one splits at independent vertices.
   Order the stars. Connect each triple on free edges.
   Two of its outer vertices need a path that uses no edge of a subsequent connection.

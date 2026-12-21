@@ -549,7 +549,156 @@ Give all other unused edges to blue.
 This gives two connected even spanning sets that partition `H`. Together with `X` they use each edge of `G` two times.
 
 The connection theorem alone gives no degree bound.
-The [tour theorem](StarReserve.lean) assumes the existence of a choice with the required degrees.
+The [conditional theorem](StarReserve.lean) uses such a bound.
+The construction below selects the pairs when the vertices of `I` are independent.
+
+## Choose the visits at core cut size four
+
+**Tour theorem.** Let `G` be a loopless quartic multigraph with minimum cut four.
+Let each cut with two or more vertices on each side have six or more edges.
+Let `X` be a connected even spanning edge set.
+Let `I` be the set of the vertices of degree four in `X`. Put `K = V ∖ I` and `D = E ∖ X`.
+
+Let `I` be independent and `K` nonempty.
+Contract each cycle of `D` in `G[K]`.
+Each nonempty proper shore in the contracted graph must have four or more edges in its cut.
+
+Then [three fixed tours](FourCutWalk.lean) have total cost `≤ 2c(G)` for each symmetric metric `c`.
+Thus, for edge weights one half, their mean cost is at most four thirds of the fractional cost.
+The first walk uses `X`. The proof selects the other two walks without the costs.
+No order on `I` is necessary.
+
+There is no fixed limit on the number of double visits.
+The existence of a suitable first walk in general remains open.
+The theorem does not apply to arbitrary nontrivial four-edge cuts.
+
+### Two colors on the remaining copies
+
+The [partition theorem](CoreFour.lean) applies to an even multigraph `H`.
+Let `I` be the complement of a nonempty core `K`. Its vertices are independent. Each has degree four.
+
+Each cut between vertices of `K` has six or more edges in `H`.
+Its restriction to `H[K]` has four or more.
+Then the edges of `H` partition into two connected even spanning sets.
+
+For the tour theorem, take `H = G + D`.
+The [cut estimate](StarReserve.lean) gives the six edges in `H`.
+A core cut that divides a cycle of `D` has four or more edges from the two copies of this cycle.
+The other core cuts satisfy the hypothesis on the contracted graph.
+Thus the two walks and `X` use two copies of each edge in `G`.
+Shortcuts give the three tours.
+
+### How to select the pairs
+
+Write `F` for the edge set of `H[K]`. Select a root in `K`.
+A nonempty shore in `K` is tight if it does not contain the root and its cut in `F` has size four.
+[Submodularity](MarkedShores.lean) gives a tight union and intersection for two tight shores that intersect.
+
+Each vertex in `I` has four spokes. The four endpoints in `K` can repeat.
+A tight shore [separates endpoints of some star](CoreShore.lean).
+If it does not, put each star on the side of its endpoints. The resulting cut in `H` has only four edges.
+
+Group core vertices into atoms by membership in the tight shores.
+The number of endpoints in a tight shore is even by parity in `H`.
+The [parity lemma](ShoreParity.lean) gives an even number in each atom, with multiplicities.
+The four spokes connect each star to the atoms of its endpoints.
+
+At each star, [pair the endpoints](PortOrder.lean) into a red link and a blue link.
+Select pairs that preserve each component on the atoms.
+For existence, [minimize the number of Boolean functions](PortSwitch.lean) that agree on each link.
+If one such function separates the two links of a star, exchange two endpoints there.
+The function ceases to agree on each link.
+Parity applied to pairs of Boolean values shows that no new function qualifies.
+
+### A shore that prevents a sum of labels
+
+Initially all components are available.
+Select an inclusion-maximal tight shore `S` disjoint from the excluded components.
+Select a component `Q` in which `S` separates endpoints of a star.
+
+Preserve the components and [minimize the number of stars](PortExchange.lean) with a link across `S`.
+Some link in `Q` crosses `S`. Write `e` for this link and `f` for its partner.
+The claim is that one choice of colors at this star prevents this representation on `Q`.
+
+```text
+1_S = a + b
+a has equal integer values at both ends of each red link.
+b has equal integer values at both ends of each blue link.
+```
+
+Suppose that the two choices give representations. Subtract the two red functions to get `d`.
+This function agrees along each other link.
+Its values differ by one across `e`.
+
+Each value of `d` has even multiplicity on the four endpoints.
+Thus `f` also crosses `S`. The changes of `d` on the two links from `S` to its complement have opposite signs.
+
+Replace the links by one link on each side of `S`.
+Let `h` be a Boolean function that agrees on the new links and all unchanged links.
+Each value pair `(h,d)` has even multiplicity on the four endpoints.
+The two endpoints of each `d` value are on opposite sides.
+Thus the Boolean function agrees on all four endpoints.
+
+The new links preserve connectivity and one fewer star crosses `S`.
+This contradicts minimality and proves the [claim](PortSwitch.lean).
+
+Exclude all atoms of `Q` and repeat.
+Each step fixes only the pairs and colors in the selected component.
+The [selection theorem](ShoreChoice.lean) combines these choices.
+
+### The rank estimate
+
+Each color must connect the core with its links and some edges of `F`.
+A third set of edges of `F` must connect the core for a parity correction.
+These three sets of core edges must be disjoint.
+
+Use the common refinement of the three component partitions in the [rank test](CoreColor.lean).
+Let `p` be the number of parts. For `p = 1` all three label counts are one.
+Let `p ≥ 2`.
+
+Group parts by common red or blue labels, with transitive closure.
+For a group of `t` parts, the two label counts sum to at most `t + 1`.
+At equality, [each integer function](LinkedValues.lean) on the parts is a sum of a red and a blue label function.
+
+Suppose that all parts of the group are tight.
+Each part is a union of atoms. No link crosses the boundary of the group.
+Thus the group includes each component on the atoms that it meets.
+Use the first such component selected in the construction.
+If no such component exists, the tight parts remain available at termination, a contradiction.
+
+At that step each part of the group was disjoint from the excluded components.
+Each part that intersects `S` lies in `S`, by maximality and the union rule.
+
+Thus `1_S` is constant on each part of the group.
+Equality gives the representation that the choice on `Q` prevents.
+Thus the [two label counts](ShoreClasses.lean) sum to at most `t` in this group.
+
+For each other group, the sum of the core cut sizes is even.
+Indeed, no link crosses its boundary, and `H` is even.
+If one part has five or more core cut edges, the sum is `4t + 2` or more.
+This supplies one unit of rank.
+
+The root accounts for at most one exceptional group.
+The third label count is at most `p`.
+
+Let `b` count the groups that contain a part with core cut size five or more.
+The sum of cut sizes gives `2p+b` or more core edges between parts.
+The first two label counts sum to at most `p+b+1`.
+The three label counts, each decreased by one, sum to at most `2p+b−2`.
+
+The [rank bound](ShoreRanks.lean) gives all three connections.
+A subset of the third set corrects red parity. The complement is blue and even.
+
+### Marks on the core
+
+The more general theorem `core_four_marked` puts one to three marks on the core, with repetitions permitted.
+Write `d` for the core cut size and `a` for the number of marks in a nonempty proper core shore.
+
+* Require `d ≥ 4` or `d + 2a ≥ 5`.
+* If `a = 0`, require five or more edges in each cut of `H` that extends this core cut.
+
+The tight shores have `d = 4` and no marks.
+The [marked tour bound](FourCutWalk.lean) uses these tests on `2G − X`.
 
 ### Why the choice of visits matters
 

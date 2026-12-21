@@ -19,7 +19,7 @@ variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
     {g : E → V × V} {X : Finset E}
 
 omit [Fintype V] [DecidableEq E] in
-private lemma disjoint_border_core {K : Finset V} {F : Finset E}
+lemma disjoint_border_core {K : Finset V} {F : Finset E}
     (hF : ∀ e, e ∈ F ↔ (g e).1 ∈ K ∧ (g e).2 ∈ K) {v : V} (hv : v ∉ K) :
     Disjoint (border g {v}) F := by
   rw [disjoint_left]
@@ -31,7 +31,7 @@ private lemma disjoint_border_core {K : Finset V} {F : Finset E}
   exact heb (iff_of_false h1 h2)
 
 omit [Fintype V] [DecidableEq E] in
-private lemma eq_of_mem_border_outside {K : Finset V}
+lemma eq_of_mem_border_outside {K : Finset V}
     (hi : ∀ e, (g e).1 ∈ K ∨ (g e).2 ∈ K)
     {u v : V} (hu : u ∉ K) (hv : v ∉ K) {e : E}
     (heu : e ∈ border g {u}) (hev : e ∈ border g {v}) :

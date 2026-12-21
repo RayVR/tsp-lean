@@ -714,5 +714,9 @@ roots = [
   "ColorLegs", "DisjointLegs", "ThreePaths", "ClawPair",
   "ClawWalks",
   "PriorityLegs",
+  "LinkedValues",
+  "PortOrder", "PortExchange", "PortSwitch", "ShoreChoice",
+  "ShoreParity", "ShoreClasses", "CoreShore", "TipPairing",
+  "MarkedShores", "ShoreRanks", "CoreFour", "FourCutWalk",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

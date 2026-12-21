@@ -1,11 +1,5 @@
 import CoreWalk
-
-/-!
-# Label values on a connected set
-
-Two label functions `a` and `b` connect a finite set `Z`.
-The sum of `(Z.image a).card` and `(Z.image b).card` is equal to or less than `Z.card + 1`.
--/
+import LinkedValues
 
 namespace RailBridge.Uniform
 open Finset TSPRealTours
@@ -15,61 +9,12 @@ noncomputable section
 variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
     {g : E → V × V}
 
-omit [Fintype V] in
-private lemma card_image_insert_eq {J : Type} [DecidableEq J] {W : Finset J} {f : J → V}
-    {x y : J} (hx : x ∈ W) (hxy : f x = f y) :
-    ((insert y W).image f).card = (W.image f).card := by
-  rw [image_insert, insert_eq_of_mem (hxy ▸ mem_image_of_mem f hx)]
-
-omit [Fintype V] in
-/-- Show that `(Z.image a).card + (Z.image b).card` is equal to or less than `Z.card + 1`. -/
-theorem linked_count {J : Type} [DecidableEq J] (Z : Finset J) (a b : J → V)
-    (hc : ∀ W : Finset J, W.Nonempty → W ⊂ Z →
-      ∃ x ∈ W, ∃ y ∈ Z, y ∉ W ∧ (a x = a y ∨ b x = b y)) :
-    (Z.image a).card + (Z.image b).card ≤ Z.card + 1 := by
-  by_cases hZ : Z.Nonempty
-  · obtain ⟨z₀, hz₀⟩ := hZ
-    let S : Finset (Finset J) :=
-      Z.powerset.filter fun W =>
-        W.Nonempty ∧ (W.image a).card + (W.image b).card ≤ W.card + 1
-    have hS : S.Nonempty := by
-      refine ⟨{z₀}, mem_filter.mpr ⟨mem_powerset.mpr (singleton_subset_iff.mpr hz₀),
-        singleton_nonempty z₀, ?_⟩⟩
-      simp
-    obtain ⟨W, hWS, hmax⟩ := exists_max_image S card hS
-    obtain ⟨hWZ, hWne, hWbd⟩ := mem_filter.mp hWS
-    rw [mem_powerset] at hWZ
-    by_cases hEq : W = Z
-    · exact hEq ▸ hWbd
-    · obtain ⟨x, hxW, y, hyZ, hyW, hxy⟩ := hc W hWne (hWZ.ssubset_of_ne hEq)
-      have hcard : (insert y W).card = W.card + 1 := card_insert_of_not_mem hyW
-      have hstep : ((insert y W).image a).card + ((insert y W).image b).card ≤
-          (insert y W).card + 1 := by
-        have himg (f : J → V) : ((insert y W).image f).card ≤ (W.image f).card + 1 := by
-          rw [image_insert]
-          exact card_insert_le (f y) (W.image f)
-        rcases hxy with ha | hb
-        · rw [card_image_insert_eq hxW ha, hcard]
-          have := himg b
-          omega
-        · rw [card_image_insert_eq hxW hb, hcard]
-          have := himg a
-          omega
-      have hins : insert y W ∈ S :=
-        mem_filter.mpr ⟨mem_powerset.mpr (insert_subset hyZ hWZ), insert_nonempty y W, hstep⟩
-      have hle : (insert y W).card ≤ W.card := hmax (insert y W) hins
-      omega
-  · rw [not_nonempty_iff_eq_empty.mp hZ]
-    simp
-
-#print axioms linked_count
-
-
 /-!
 # Label values on a finite set with weights
 
 Two label functions `a` and `b` and a weight function `w` give values on a finite set `Z`.
-Each nonempty subset `W ⊂ Z` with no same `a` or `b` value in `Z \ W` has `2 ≤ ∑ z ∈ W, w z`.
+Consider nonempty `W ⊂ Z` with no common label with `Z ∖ W`.
+If all integer functions on `W` separate by label, require `2 ≤ ∑ z ∈ W, w z`.
 Then `2 * ((Z.image a).card + (Z.image b).card)` is equal to or less than
 `2 * Z.card + max 2 (∑ z ∈ Z, w z)`.
 -/
@@ -79,6 +24,7 @@ private lemma linked_cost_closed {J : Type} [DecidableEq J] {Z : Finset J} {a b 
     {w : J → ℕ}
     (hc : ∀ W : Finset J, W.Nonempty → W ⊂ Z →
       (∀ x ∈ W, ∀ y ∈ Z, a x = a y ∨ b x = b y → y ∈ W) →
+      (∀ p : J → ℤ, ∃ u v : V → ℤ, ∀ z ∈ W, p z = u (a z) + v (b z)) →
       2 ≤ ∑ z ∈ W, w z) :
     ∀ n : ℕ, ∀ X : Finset J, X.card = n → X.Nonempty → X ⊆ Z →
       (∀ x ∈ X, ∀ y ∈ Z, a x = a y ∨ b x = b y → y ∈ X) →
@@ -94,9 +40,12 @@ private lemma linked_cost_closed {J : Type} [DecidableEq J] {Z : Finset J} {a b 
       by_cases hEq : X = Z
       · rw [if_pos hEq]
         omega
-      · have hwt : 2 ≤ ∑ z ∈ X, w z := hc X hXne (hXZ.ssubset_of_ne hEq) hXcl
-        rw [if_neg hEq]
-        omega
+      · rw [if_neg hEq]
+        by_cases ht : (X.image a).card + (X.image b).card = X.card + 1
+        · have hwt := hc X hXne (hXZ.ssubset_of_ne hEq) hXcl fun p =>
+            (linked_values X a b hconn p).2 ht
+          omega
+        · omega
     · push_neg at hconn
       obtain ⟨W, hWne, hWX, hsep⟩ := hconn
       let Y : Finset J := X \ W
@@ -160,6 +109,7 @@ omit [Fintype V] in
 theorem linked_cost {J : Type} [DecidableEq J] (Z : Finset J) (a b : J → V) (w : J → ℕ)
     (hc : ∀ W : Finset J, W.Nonempty → W ⊂ Z →
       (∀ x ∈ W, ∀ y ∈ Z, a x = a y ∨ b x = b y → y ∈ W) →
+      (∀ p : J → ℤ, ∃ u v : V → ℤ, ∀ z ∈ W, p z = u (a z) + v (b z)) →
       2 ≤ ∑ z ∈ W, w z) :
     2 * ((Z.image a).card + (Z.image b).card) ≤ 2 * Z.card + max 2 (∑ z ∈ Z, w z) := by
   by_cases hZ : Z.Nonempty
@@ -224,7 +174,7 @@ As a result, the payment sum is a minimum of two.
 -/
 
 omit [Fintype V] [DecidableEq V] in
-private lemma preimage_nonempty_ssubset {J : Type} [DecidableEq J]
+lemma preimage_nonempty_ssubset {J : Type} [DecidableEq J]
     (K : Finset V) (t : V → J) (W : Finset J)
     (hWne : W.Nonempty) (hWss : W ⊂ K.image t) :
     (K.filter fun v => t v ∈ W).Nonempty ∧ (K.filter fun v => t v ∈ W) ⊂ K := by
@@ -238,7 +188,7 @@ private lemma preimage_nonempty_ssubset {J : Type} [DecidableEq J]
     exact hzW (mem_filter.mp hvK).2
 
 omit [Fintype V] [DecidableEq V] in
-private lemma cell_nonempty_ssubset {J : Type} [DecidableEq J]
+lemma cell_nonempty_ssubset {J : Type} [DecidableEq J]
     (K : Finset V) (t : V → J) (W : Finset J)
     (hWss : W ⊂ K.image t) (hUss : (K.filter fun v => t v ∈ W) ⊂ K)
     {z : J} (hz : z ∈ W) :
@@ -355,17 +305,21 @@ private theorem weight_count {J : Type} [DecidableEq J] (Z : Finset J) (d a : J 
   · omega
 
 omit [Fintype V] in
-theorem covered_classes (K : Finset V) (hne : K.Nonempty) (F A : Finset E)
-    (hs : ∀ e ∈ F, (g e).1 ∈ K ∧ (g e).2 ∈ K) (hA : A ⊆ F)
+/-- A closed set needs the two units only when all its integer values separate by color. -/
+theorem class_bound (K : Finset V) (hne : K.Nonempty) (F : Finset E)
+    (hs : ∀ e ∈ F, (g e).1 ∈ K ∧ (g e).2 ∈ K)
     (f : Fin 3 → V → V)
     (a : V → ℕ) (ha : ∑ v ∈ K, a v ≤ 3)
     (hcut : ∀ U : Finset V, U.Nonempty → U ⊂ K →
-      ((F ∩ border g U).card = 4 ∧ Disjoint A (border g U)) ∨
-      5 ≤ (F ∩ border g U).card + 2 * ∑ v ∈ U, a v)
-    (hsat : ∀ U : Finset V, U.Nonempty → U ⊂ K →
-      (∀ x ∈ U, ∀ y ∈ K, f 0 x = f 0 y → y ∈ U) →
-      (∀ x ∈ U, ∀ y ∈ K, f 1 x = f 1 y → y ∈ U) →
-      Even (F ∩ border g U).card ∧ ¬ Disjoint A (border g U)) :
+      (F ∩ border g U).card = 4 ∨ 5 ≤ (F ∩ border g U).card + 2 * ∑ v ∈ U, a v)
+    (hpay :
+    let t := fun v (i : Fin 3) => f i v
+    let cell := fun z => K.filter fun v => t v = z
+    let w := fun z => (F ∩ border g (cell z)).card + 2 * ∑ v ∈ cell z, a v - 4
+    ∀ W : Finset (Fin 3 → V), W.Nonempty → W ⊂ K.image t →
+      (∀ x ∈ W, ∀ y ∈ K.image t, x 0 = y 0 ∨ x 1 = y 1 → y ∈ W) →
+      (∀ p : (Fin 3 → V) → ℤ, ∃ u v : V → ℤ, ∀ z ∈ W, p z = u (z 0) + v (z 1)) →
+      2 ≤ ∑ z ∈ W, w z) :
     (∑ i, ((K.image (f i)).card - 1)) ≤
         (F.filter fun e => (fun i => f i (g e).1) ≠ fun i => f i (g e).2).card := by
   let t := fun v (i : Fin 3) => f i v
@@ -386,8 +340,7 @@ theorem covered_classes (K : Finset V) (hne : K.Nonempty) (F A : Finset E)
     obtain ⟨u, hu, rfl⟩ := mem_image.mp hy
     exact ⟨⟨v, mem_filter.mpr ⟨hv, rfl⟩⟩, filter_subset _ K,
       fun h => hne' (mem_filter.mp (h hu)).2⟩
-  have hbound := linked_cost Z (fun z => z 0) (fun z => z 1) w
-    (closed_payment K F A hs hA f a hcut hsat)
+  have hbound := linked_cost Z (fun z => z 0) (fun z => z 1) w hpay
   rw [hmap 0, hmap 1] at hbound
   let d := fun z => (F ∩ border g (cell z)).card
   let charge := fun z => ∑ v ∈ cell z, a v
@@ -396,7 +349,7 @@ theorem covered_classes (K : Finset V) (hne : K.Nonempty) (F A : Finset E)
     rw [sum_fiberwise_of_maps_to (g := t) (fun v hv => mem_image_of_mem t hv)]
     exact ha
   have hd (z) (hz : z ∈ Z) : d z = 4 ∨ 5 ≤ d z + 2 * charge z :=
-    (hcut _ (hc z hz).1 (hc z hz).2).imp_left And.left
+    hcut _ (hc z hz).1 (hc z hz).2
   have hcst : 4 * Z.card + max 2 (∑ z ∈ Z, w z) ≤
       2 * (F.filter fun e => t (g e).1 ≠ t (g e).2).card + 6 :=
     weight_count Z d charge hcharge hd _ (class_edges K F hs t)
@@ -408,6 +361,26 @@ theorem covered_classes (K : Finset V) (hne : K.Nonempty) (F A : Finset E)
   have hp1 := hpos 1
   have hp2 := hpos 2
   omega
+
+#print axioms class_bound
+
+omit [Fintype V] in
+theorem covered_classes (K : Finset V) (hne : K.Nonempty) (F A : Finset E)
+    (hs : ∀ e ∈ F, (g e).1 ∈ K ∧ (g e).2 ∈ K) (hA : A ⊆ F)
+    (f : Fin 3 → V → V)
+    (a : V → ℕ) (ha : ∑ v ∈ K, a v ≤ 3)
+    (hcut : ∀ U : Finset V, U.Nonempty → U ⊂ K →
+      ((F ∩ border g U).card = 4 ∧ Disjoint A (border g U)) ∨
+      5 ≤ (F ∩ border g U).card + 2 * ∑ v ∈ U, a v)
+    (hsat : ∀ U : Finset V, U.Nonempty → U ⊂ K →
+      (∀ x ∈ U, ∀ y ∈ K, f 0 x = f 0 y → y ∈ U) →
+      (∀ x ∈ U, ∀ y ∈ K, f 1 x = f 1 y → y ∈ U) →
+      Even (F ∩ border g U).card ∧ ¬ Disjoint A (border g U)) :
+    (∑ i, ((K.image (f i)).card - 1)) ≤
+        (F.filter fun e => (fun i => f i (g e).1) ≠ fun i => f i (g e).2).card := by
+  apply class_bound K hne F hs f a ha
+  · exact fun U hn hu => (hcut U hn hu).imp_left And.left
+  · exact fun W hn hw hc _ => closed_payment K F A hs hA f a hcut hsat W hn hw hc
 
 #print axioms covered_classes
 
