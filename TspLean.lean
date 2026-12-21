@@ -23,6 +23,9 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import MarkedSplitCover
+import MarkedMatchings
+import PetersenMarked
 import MarkedSwitches
 import MarkedChanges
 import MarkedExchange

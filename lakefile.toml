@@ -722,5 +722,6 @@ roots = [
   "RootRankLoss",
   "MarkedSwitches", "MarkedChanges", "MarkedExchange", "MarkedTriples",
   "MarkedInitial", "MarkedIsolation",
+  "MarkedSplitCover", "MarkedMatchings", "PetersenMarked",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

@@ -2802,6 +2802,75 @@ It rules out the direct replacement of the internal rank bound by the two full r
 A rule with separate bounds on components away from the contacts remains possible.
 The [finite test](#finite-test-of-the-root-distributions) finds other laws on the same two copies.
 
+### A marked law gives a split cover on the same graph
+
+Give each of `n` vertices two ports. Fix a permutation `R` of all `2n` ports.
+Each port gives an edge from its vertex to the vertex of its image under `R`.
+Assume that there are no loops and that each nonempty proper set has at least four edges in its cut.
+Mark the two edges at the first port of each vertex.
+
+The [split theorem](MarkedSplitCover.lean) uses one distribution of even colorings for these marks.
+Apply the rank bound `(m−1)/3` on each partition into `m` parts.
+Each mark must have separation `2/3` or more. No upper bounds on other pairs are necessary.
+
+For some positive integer `k`, the theorem gives `3k` connected even spanning multigraphs on these edges.
+Each edge has multiplicity zero, one or two in each multigraph.
+
+* At each mark, at least `2k` multigraphs have odd multiplicity on exactly one of its two edges.
+* Each edge has mean multiplicity at most `2/3 − 1/(6n)`.
+* The multigraphs occur in pairs. Each edge has odd multiplicity in exactly one member of each pair.
+
+In particular, `Marked.split_cover` gives a [split cover](SplitSuffices.lean) for this same permutation.
+The proof does not need a marked law on any other graph.
+
+To see the saving, remove a set `P` of edges. Put the ends of each remaining edge in the same part.
+For `m ≥ 2` parts, the cut bound gives `2m ≤ |P|`. Also `m ≤ n`. Thus
+
+```text
+(m−1)/3 ≤ (n−1)|P|/(6n).
+```
+
+The [joint rank criterion](JointRankLaw.lean) bounds the mean number of repairs per edge across both colors by `(n−1)/(6n)`.
+Use one table for the repairs and the indicators of equal colors at the marks.
+The [integer bound](IntegralLoads.lean) permits `6nq` rows of equal weight for some positive integer `q`.
+Each edge then has at most `(n−1)q` repairs. Each mark has equal colors in at most `2nq` rows.
+
+Each row gives two multigraphs. Use one copy of each edge in its own color.
+For each necessary repair in the other color, use two copies. This preserves parity.
+The total use of each edge is at most `6nq + 2(n−1)q`. Take `k = 4nq`.
+
+### Three even colorings can fail on a simple graph
+
+Consider the line graph of the Petersen graph. Its 15 vertices are the Petersen edges.
+Each Petersen vertex gives a triangle. At each label, mark the pair of edges from one of its two triangles.
+
+This [simple quartic graph](PetersenSplits.lean) has six or more edges across each cut with two or more vertices on each side.
+The [cut proof](MarkedMatchings.lean) applies to the line graph of each simple cubic graph with edge connectivity of three or more.
+
+Give each triangle the majority side of its labels. Each split triangle contributes two cut edges.
+If the majorities differ, three or more edges of the cubic graph join opposite majorities.
+Each such edge gives a minority label at one end.
+
+If the majority is constant, two or more labels have the other side.
+Each of those labels gives two minority incidences. Each split triangle has only one minority incidence.
+
+In each even coloring, the agreement of the two edges at a label is the same in its two triangles.
+Each triangle has one or more agreements. Each mark has agreement probability at most `1/3`.
+Thus each triangle has just one agreement in each sample of positive weight.
+The labels of agreement give a perfect matching of the cubic graph. Each label has probability exactly `1/3`.
+
+On Petersen, [each of the six perfect matchings](PetersenMarked.lean) must have mass `1/6`.
+Indeed, fix one matching. It has five edges and meets every other matching in one edge.
+Its mean intersection size is `5/3 = 1 + 4p`, where `p` is its mass.
+Thus even arbitrary weights require six or more samples of positive weight.
+For a list of `3k` equal samples, `k` must be even.
+
+Thus the three colorings from two bits and their exclusive or fail even before the rank test.
+An exchange of colors leaves each agreement unchanged.
+The obstruction also applies to the root law that omits the monochromatic state.
+The three other states give separation `2/3` at each prescribed root pair.
+It leaves open a law with more samples and the rank test without marks.
+
 ### Limits of direct transfers
 
 **A fixed split at the root.** Take the complete graph on `0,a,b,c,d`.
