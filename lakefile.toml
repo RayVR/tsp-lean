@@ -718,5 +718,6 @@ roots = [
   "PortOrder", "PortExchange", "PortSwitch", "ShoreChoice",
   "ShoreParity", "ShoreClasses", "CoreShore", "TipPairing",
   "MarkedShores", "ShoreRanks", "CoreFour", "FourCutWalk",
+  "MarkedProfiles", "MarkedSplice", "MarkedAtoms",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

@@ -69,6 +69,8 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   With [triangles on the common vertices](Complementary.md#complete-each-piece-with-a-triangle), one piece can supply the necessary connections.
   On a [cut with four edges](Complementary.md#rank-bounds-across-a-cut-with-four-edges), the probability of an isolated root can pay for its removal.
   [Splits with two parallel edges](Complementary.md#a-vertex-split-with-two-parallel-edges) reduce a sufficient condition for half-integral points to simple four-regular graphs.
+  [Four root distributions](Complementary.md#four-root-distributions-suffice) extend the marked condition across all four-edge cuts.
+  The open statement concerns only simple graphs with six or more edges in each proper cut.
 
   [One inequality on a larger shore](Complementary.md#one-inequality-on-a-larger-shore) suffices for the bound `4/3 − 1/(6n)`.
   [Recursive substitution](TrianglePorts.lean) permits a different two-terminal piece at each remaining edge of a cubic core.

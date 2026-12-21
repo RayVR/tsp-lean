@@ -116,6 +116,16 @@ private theorem fold_eq_other {u v : V} (h : u ≠ v) (w : Rest v) (hw : w.val �
   · simp [hx, Subtype.ext_iff, hw.symm, w.property.symm]
   · simp [hx, Subtype.ext_iff]
 
+omit [Fintype V] in
+/-- The cut of a pair counts each common edge zero times. The two stars count it two times. -/
+theorem pair_boundary (hq : Quartic g) (h : u ≠ v) :
+    boundary g (fun x => decide (x = u ∨ x = v)) + 2 * (star g u ∩ star g v).card = 8 := by
+  have hsum := symm_card (star g u) (star g v)
+  rw [hq.degree u, hq.degree v, pair_symm g h, card_filter] at hsum
+  simpa [boundary, jump] using hsum
+
+#print axioms pair_boundary
+
 theorem no_extra (hq : Quartic g) (h : u ≠ v) (hn : 2 < Fintype.card V)
     (hrs : r ≠ s) (hr : r ∈ star g u ∩ star g v) (hs : s ∈ star g u ∩ star g v) :
     star g u ∩ star g v = {r,s} := by
@@ -128,12 +138,7 @@ theorem no_extra (hq : Quartic g) (h : u ≠ v) (hn : 2 < Fintype.card V)
   let f : V → Bool := fun x => decide (x = u ∨ x = v)
   have hf : PathSubtour.Nonconstant f := ⟨u, w, by simp [f, hwu, hwv]⟩
   have hcut : 4 ≤ boundary g f := hq.cuts f hf
-  have hbd : boundary g f = ((star g u \ star g v) ∪ (star g v \ star g u)).card := by
-    rw [pair_symm g h, card_filter, boundary]
-    refine sum_congr rfl fun e _ => ?_
-    simp [f, jump]
-  have hsum := symm_card (star g u) (star g v)
-  rw [hq.degree u, hq.degree v, ← hbd] at hsum
+  have hsum : boundary g f + 2 * (star g u ∩ star g v).card = 8 := pair_boundary hq h
   have hsub : ({r, s} : Finset E) ⊆ star g u ∩ star g v := by
     intro e he
     rcases mem_insert.mp he with rfl | he

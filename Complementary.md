@@ -2584,6 +2584,101 @@ It suffices to construct marked distributions on simple four-regular graphs with
 This hypothesis gives one tour distribution with factor `4/3 − 1/(3n)` for all symmetric metrics.
 The construction on all simple graphs remains open. The marked condition is sufficient. Its necessity for four thirds is unknown.
 
+## Four root distributions suffice
+
+The [conditional theorem](MarkedAtoms.lean) reduces the half-integral bound to one open statement.
+Use a simple four-regular graph with a minimum cut of four.
+Each cut with two or more vertices on each side must have six or more edges.
+Select a root. Mark two different incident edges at each other vertex.
+
+**Open statement.** For each choice of root and marks, construct four distributions of even color pairs.
+
+Identify two patterns at the root if an exchange of colors takes one to the other.
+There are four states. State zero has one color on all four edges.
+In state `j`, the edge at port zero has the same color as the edge at port `j` and no other.
+Each distribution omits one state and gives mass `1/3` to each other state.
+
+- At each other vertex, the two marked edges must have different colors with probability `2/3`.
+  Each other pair at that vertex has separation probability at most `2/3`.
+- Delete the root and its incident edges for the rank test only.
+- For each partition of the other vertices into `m` parts, contract each part.
+  Count the components of each color, with isolated parts in the count.
+  The sum of the two counts minus two must have mean at most `(m−1)/3`.
+
+Compare the root conditions with the [degree block tests](DegreeCuts.md#ordered-tests-in-a-degree-block).
+Record the probabilities that port zero differs from ports one, two and three.
+The new vectors are `(2,2,2)/3` and the three permutations of `(2,1,1)/3`.
+Each of the last three is the midpoint of two permutations of `(2,2,0)/3`.
+The new theorem uses the midpoint only.
+
+### Why the distributions fit across the cut
+
+Contract the selected shore to a root on the exterior side. Keep all exterior marks.
+Use the three possible root marks in the [marked condition](PairFold.lean) on the contraction.
+
+Let `p₀,p₁,p₂,p₃` be the state probabilities.
+For root mark `0,j`, the sum `p₀+pⱼ` equals `1/3`.
+All three such sums have lower bound `1/3`.
+Thus `p₀ ≤ 1/3`, and each pair of nonzero states has total mass at most `2/3`.
+
+If one state `i` has mass above `1/3`, select a second law with root mark `0,i`.
+[Mix the two laws](MarkedProfiles.lean) until state `i` has mass `1/3`.
+The pair limits give `pⱼ ≤ 1/3` for all four states.
+All exterior marks remain exact. The root disappears after the splice.
+
+On the selected shore, give the distribution that omits state `j` the coefficient `1−3pⱼ`.
+These four coefficients are nonnegative and sum to one. Each state has the necessary mass.
+[Match the samples](MarkedSplice.lean) by state and exchange colors on one side if necessary.
+All four edges agree. The exchange preserves the sum of the two ranks and each separation rate.
+
+Start with a partition of the full graph. Take its restriction to the selected shore.
+Then identify all parts that meet this shore.
+The [two partition sizes minus one add](RankSplice.lean) to the full partition size minus one.
+The interior rank test uses no path through the deleted root.
+Thus no agreement about connections between four ports is necessary.
+
+### The remaining graphs
+
+First remove loops and apply the [parallel pair reduction](PairCore.lean).
+In a simple graph select a smallest shore with two or more vertices and four edges to its complement.
+The complement can be a singleton. The selected shore has three or more vertices by simplicity.
+
+Contract the complement. A proper four-edge cut would give a smaller shore.
+Parity excludes a cut of size five. A parallel pair would give a proper cut of size four.
+
+The open statement supplies the interior distributions on this simple graph.
+The exterior contraction decreases the number of vertices. Induction supplies the marked distribution there.
+
+The hypothesis of `half_tours_of_atoms` applies only to graphs of order at most the initial number of cities `n`.
+It gives one tour distribution for all symmetric metrics, with factor `4/3 − 1/(3n)` against the half-integral point.
+This is a sufficient condition. Its failure would give no conclusion about the metric conjecture.
+
+### Finite test of the root distributions
+
+The [enumeration](experiments/marked_roots.py) uses one graph, root and omission from each isomorphism class.
+Opposite pairs give the same condition. Thus each other vertex has three choices of mark.
+The program tests all choices together when one distribution satisfies more than one choice of marks.
+It uses the stronger [ordered test](PairFold.lean) on internal edges.
+
+A numerical linear program selects the weights. Integer arithmetic checks each certificate after a common scale change.
+
+| Vertices | Graphs | Root and omission cases | Choices with marks | Certificates |
+|---:|---:|---:|---:|---:|
+| 5 | 1 | 2 | 162 | 2 |
+| 6 | 1 | 3 | 729 | 12 |
+| 7 | 2 | 9 | 6,561 | 10 |
+| 8 | 5 | 33 | 72,171 | 124 |
+| 9 | 14 | 158 | 1,036,638 | 271 |
+| 10 | 49 | 919 | 18,088,677 | 2,777 |
+
+All 19,204,938 choices had certificates in this run.
+Lean checks the reduction only. The program checks the finite cases.
+The number of certificates can change with the solutions of the linear programs.
+
+```sh
+uv run --no-project --with networkx --with scipy python experiments/marked_roots.py
+```
+
 ## A cut with four edges
 
 A port is the end of a cut edge on one shore. Different ports can have the same endpoint.

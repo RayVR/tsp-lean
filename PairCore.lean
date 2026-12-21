@@ -31,7 +31,7 @@ private theorem star_trim_image (v : V) :
     exact ⟨⟨e, hne⟩, h, rfl⟩
 
 omit [Fintype V] in
-private theorem boundary_trim (f : V → Bool) :
+theorem boundary_trim (f : V → Bool) :
     boundary (fun e : {e : E // (g e).1 ≠ (g e).2} => g e.1) f = boundary g f := by
   unfold boundary
   rw [← sum_image (f := fun e => jump (f (g e).1) (f (g e).2))
@@ -80,28 +80,28 @@ open Finset
 section
 variable {V E : Type} [DecidableEq V] {g : E → V × V}
 
-private def ext (g : E → V × V) (y : {e : E // (g e).1 ≠ (g e).2} → Bool) (e : E) : Bool :=
+def extendEdges (g : E → V × V) (y : {e : E // (g e).1 ≠ (g e).2} → Bool) (e : E) : Bool :=
   if h : (g e).1 ≠ (g e).2 then y ⟨e, h⟩ else false
 
-private lemma sep_ext {Ω : Type} [Fintype Ω] (p : Ω → ℝ)
+lemma sep_ext {Ω : Type} [Fintype Ω] (p : Ω → ℝ)
     (x : Ω → {e : E // (g e).1 ≠ (g e).2} → Bool)
     (e f : {e : E // (g e).1 ≠ (g e).2}) :
-    sep p (fun i => ext g (x i)) e.1 f.1 = sep p x e f := by
-  simp only [sep, rate, ext, dif_pos e.2, dif_pos f.2]
+    sep p (fun i => extendEdges g (x i)) e.1 f.1 = sep p x e f := by
+  simp only [sep, rate, extendEdges, dif_pos e.2, dif_pos f.2]
 
 variable [Fintype E]
 
-private lemma nonloop_of_mem_star {e : E} {v : V} (he : e ∈ star g v) :
+lemma nonloop_of_mem_star {e : E} {v : V} (he : e ∈ star g v) :
     (g e).1 ≠ (g e).2 := by
   intro h
   simp [star, h] at he
 
-private lemma parity_ext {y : {e : E // (g e).1 ≠ (g e).2} → Bool}
+lemma parity_ext {y : {e : E // (g e).1 ≠ (g e).2} → Bool}
     (h : Parity (fun e : {e : E // (g e).1 ≠ (g e).2} => g e.1) y) :
-    Parity g (ext g y) := by
+    Parity g (extendEdges g y) := by
   intro v
   have hsum :
-      ∑ e ∈ star g v, (ext g y e).toNat =
+      ∑ e ∈ star g v, (extendEdges g y e).toNat =
         ∑ e ∈ star (fun e : {e : E // (g e).1 ≠ (g e).2} => g e.1) v, (y e).toNat := by
     refine (sum_bij (fun (e : {e : E // (g e).1 ≠ (g e).2}) _ => e.1) ?_ ?_ ?_ ?_).symm
     · intro e he
@@ -111,7 +111,7 @@ private lemma parity_ext {y : {e : E // (g e).1 ≠ (g e).2} → Bool}
     · intro e he
       exact ⟨⟨e, nonloop_of_mem_star he⟩, by simpa [star] using he, rfl⟩
     · intro e _
-      simp [ext, e.2]
+      simp [extendEdges, e.2]
   rw [hsum]
   exact h v
 
@@ -134,13 +134,13 @@ theorem mark_drop (hm : Marked (fun e : {e : E // (g e).1 ≠ (g e).2} => g e.1)
     intro heq
     exact (hAB v).2.2 (congrArg Subtype.val heq)
   obtain ⟨Ω, inst, p, x, hp0, hp1, hpar, hr, hsep, hbound⟩ := hm A' B' hA'B'
-  refine ⟨Ω, inst, p, fun i => ext g (x i), hp0, hp1, fun i => parity_ext (hpar i),
+  refine ⟨Ω, inst, p, fun i => extendEdges g (x i), hp0, hp1, fun i => parity_ext (hpar i),
     ?_, ?_, ?_⟩
   · intro α _ a f hc hf
     refine hr a f ?_ hf
     intro i e he
     apply hc i e.1
-    simpa [color, ext, e.2] using he
+    simpa [color, extendEdges, e.2] using he
   · intro v
     exact (sep_ext p x (A' v) (B' v)).trans (hsep v)
   · intro v e he f hf
