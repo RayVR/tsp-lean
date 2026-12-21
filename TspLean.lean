@@ -23,6 +23,8 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import PriceEnvelope
+import SevenPair
 import PriceRays
 import InteriorEdgeRank
 import EdgePrices

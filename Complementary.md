@@ -3068,6 +3068,65 @@ At a proper partition of an atom, each nonsingleton part adds one sixth or more.
 Singletons give no additional budget. The [local theorem](MarkedIsolation.lean) supplies all the probability conditions.
 It remains to construct laws that also satisfy the rank test on each partition.
 
+### Each sign of the pair price is necessary
+
+Write `Bᵢ = 2 − 3δᵢ`. A [price vector](PriceEnvelope.lean) passes the two tests if and only if it has this upper bound.
+
+```text
+z ≤ a Bᵢ − b Bₖ,    a,b ≥ 0,    i,k distinct in {1,2,3}.
+```
+
+The local operation on two parallel edges gives the exact expression on the right.
+Put exterior ports zero and `i` at one vertex. Put port `k` and the remaining port at the other vertex.
+Give each internal edge price `a/2`. The net repair price is `a Bᵢ`.
+
+Use the first internal edge at the two vertices. Compare its color with port zero at one end and port `k` at the other.
+The price is `2b` for equal colors and `−b` for different colors.
+
+If the exterior colors agree, the minimum sum is `−2b`. For different colors it is `b`.
+Thus the minimum gives the term `−b Bₖ`.
+This calculation uses internal connectivity on the shore.
+
+**A single positive term fails on a simple graph.** Use the complete graph with five vertices and zero edge prices.
+Pair the neighbors of the root in the order `01 | 23`.
+At each neighbor, compare the edge to the root with the edge to its partner.
+Use the comparison price above with `b = 1`.
+
+In root states two and three, each pair has different root colors.
+One endpoint costs two and the other costs minus one.
+Thus the total cost is two in each of these states.
+A nonnegative multiple of one `Bᵢ` can be positive in only one split state.
+
+### A pair bound that needs degree zero or four
+
+Use the square of a cycle of order seven.
+This simple four-regular graph has six or more edges on each proper cut.
+In fact the smaller side has two or three vertices, with at most one or three internal edges.
+The edges of step one give a Hamiltonian cycle.
+
+At vertex `i`, compare the edge one step back with the edge two steps forward.
+Let `L` count the unequal pairs. Let `M` count vertices with four equal colors.
+For each even coloring, the [seven-vertex inequality](SevenPair.lean) gives
+
+```text
+L + 3M ≥ 5.
+```
+
+The proof writes the colors on edges of step two as seven bits.
+Parity leaves one common bit for the other colors.
+A simultaneous color reversal absorbs this bit. Lean checks the inequality for all 128 words.
+
+If each separation probability is at most `2/3`, the mean of `L` is at most `14/3`.
+Thus the mean of `M` is `1/9` or more. Two complementary 2-factors always have `M = 0`.
+
+The same example applies directly to the price test.
+Use zero edge prices and give each nonroot vertex the price `3δ − 2` for its selected pair.
+Without monochrome stars the total price on all vertices, with the root included, is `3L − 14 ≥ 1`.
+Select one response for each split at the root. The three root prices sum to zero.
+The sum of the nonroot prices is three or more.
+
+Thus the first test fails for 2-factors even without repair costs.
+
 ## A cut with four edges
 
 A port is the end of a cut edge on one shore. Different ports can have the same endpoint.

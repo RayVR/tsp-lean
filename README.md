@@ -83,6 +83,8 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   Two price inequalities on simple graphs remain open.
   [A weaker partition test](Complementary.md#a-weaker-partition-test) permits one sixth for each edge between parts after root deletion.
   Only two pair constraints remain at each other vertex.
+  [Two parallel edges](Complementary.md#each-sign-of-the-pair-price-is-necessary) give the full range of local price bounds.
+  On [seven vertices](Complementary.md#a-pair-bound-that-needs-degree-zero-or-four), the pair bounds fail for complementary 2-factors alone.
   [One inequality on a larger shore](Complementary.md#one-inequality-on-a-larger-shore) suffices for the bound `4/3 − 1/(6n)`.
   [Recursive substitution](TrianglePorts.lean) permits a different two-terminal piece at each remaining edge of a cubic core.
   On a [bipartite ring with 48 cities](Complementary.md#a-bipartite-ring-with-48-cities), complementary 2-factors need a connector budget of `2/11`.

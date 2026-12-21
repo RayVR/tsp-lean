@@ -733,5 +733,6 @@ roots = [
   "CapRepair", "CapTriangleCuts", "CapTriangleShores",
   "StarPrices", "PairPriceLaw", "PriceSplice", "PriceAtoms",
   "PriceRays", "InteriorEdgeRank", "EdgePrices",
+  "PriceEnvelope", "SevenPair",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
