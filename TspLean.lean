@@ -23,6 +23,10 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import SplitAnchor
+import SplitPaths
+import ThreeMarks
+import ThreePrices
 import CornerRank
 import CornerPrices
 import LineEdgeRank

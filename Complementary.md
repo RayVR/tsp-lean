@@ -3528,6 +3528,63 @@ do
 done | uv run --no-project --with networkx --with scipy --with sympy python experiments/anchor_laws.py
 ```
 
+### Three samples from two even sets
+
+Select two even edge sets `X,Y`. Use `X`, `Y` and their symmetric difference with equal weights.
+Give each edge the two bits of its membership in `X,Y`.
+The [pair calculation](ThreeMarks.lean) gives two facts.
+
+* A pair of edges with equal bits always has the same color.
+* A pair of edges with different bits has different colors in two of the three samples.
+
+Thus it suffices to give different bit pairs to the two edges of each mark.
+The two bounds on local pairs then hold for each choice of the third edge.
+Use new sets for each choice of marks and each root test.
+
+**Split sum.** Use root splits one and two for `X,Y`. The third sample uses split three.
+Before root deletion, each color in each sample must have one component with edges.
+
+There is [a second vertex](SplitAnchor.lean) with the two colors in all three samples.
+At the root, the intersection of `X` and `Y` has degree one.
+The number of vertices of odd degree in the intersection is even. Select a second such vertex.
+If a sample has only one color there, the intersection degree is even. This gives a contradiction.
+
+Each color has degree two at the root. [Root deletion](PartRoot.lean) preserves the paths between the remaining vertices of that color.
+Thus [one vertex suffices](SplitPaths.lean) for the split sum.
+
+**Median.** Omit each of the three splits in turn.
+Give all four root edges the same color in `X`. Use a permitted split in `Y`.
+The third sample uses the same split as `Y`.
+
+Use the [paths to two vertices](#paths-to-two-vertices) after root deletion.
+One color in the first sample can have no path between the selected vertices.
+This costs at most one third in the mean.
+
+These conditions imply [the two price inequalities](ThreePrices.lean).
+This is a sufficient test. The [Petersen line graph](#three-even-colorings-can-fail-on-a-simple-graph) has a lower bound of six samples for its triangle marks.
+
+**Finite check.** The [integer search](experiments/three_laws.py) found these sets on all 1,653 atoms through order twelve.
+After symmetry reduction, the search included all marks in 58,375 root tests.
+This calculation has no Lean proof here.
+
+The search uses the first neighbor of the root for the split sum.
+For the median, add its partner in the omitted split.
+Each selected vertex must see the two colors in all three samples.
+The program checks the components after root deletion for each sample.
+The only permitted missing path has the color of the four root edges in the first sample.
+
+Each candidate gives a list of marks where the two edges have equal bit pairs.
+Fix marks on a subset of vertices. Select a candidate that passes for these marks.
+Each extension where this candidate fails must use a mark from its list at a free vertex.
+Apply the procedure to each of these marks. If the list has no such mark, the candidate covers all extensions.
+
+```sh
+for n in 5 6 7 8 9 10 11 12
+do
+  geng -cq -d4 -D4 "$n"
+done | uv run --no-project --with networkx --with scipy python experiments/three_laws.py
+```
+
 ### Why one vertex can fail
 
 On the complete graph with vertices `0,1,2,3,4`, take root zero.

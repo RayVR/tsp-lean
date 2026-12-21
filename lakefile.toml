@@ -744,5 +744,7 @@ roots = [
   "PartWidths",
   "PairAnchors",
   "CornerRank", "CornerPrices", "LineEdgeRank", "LinePrices",
+  "ThreeMarks", "ThreePrices",
+  "SplitAnchor", "SplitPaths",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
