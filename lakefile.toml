@@ -746,5 +746,6 @@ roots = [
   "CornerRank", "CornerPrices", "LineEdgeRank", "LinePrices",
   "ThreeMarks", "ThreePrices",
   "SplitAnchor", "SplitPaths",
+  "TerminalRank", "TerminalPaths", "TerminalProjection", "TerminalColors",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

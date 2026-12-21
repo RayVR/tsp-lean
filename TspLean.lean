@@ -23,6 +23,10 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import TerminalRank
+import TerminalPaths
+import TerminalProjection
+import TerminalColors
 import SplitAnchor
 import SplitPaths
 import ThreeMarks

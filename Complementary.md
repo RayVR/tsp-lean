@@ -3528,6 +3528,42 @@ do
 done | uv run --no-project --with networkx --with scipy --with sympy python experiments/anchor_laws.py
 ```
 
+### The exact rank test on terminals
+
+Use a finite distribution of colorings. Select a nonempty set of vertices as terminals.
+At each nonterminal, the probability of a monochromatic star must equal `1/3`.
+Count all the initial edges. Include the edges at the root.
+
+Delete the root for the path test.
+
+For each color and sample, join two terminals if a path of this color connects them.
+The path can use nonterminals.
+
+The [full color rank bound](TerminalColors.lean) holds if and only if these two conditions hold.
+
+* In each sample of positive weight, each nonterminal has a path to a terminal in each color on its initial star.
+* On the graphs of terminal pairs, each partition into `m` parts has mean total deficit at most `(m−1)/3`.
+
+For one terminal the second test is automatic.
+For two terminals, it counts only the colors without a path between them.
+The case of monochromatic probability `1/3` at all nonroot vertices has a stronger conclusion.
+In each sample of positive weight, each color must connect all nonroot vertices or have no edges except loops.
+
+**Proof.** The [general result](TerminalProjection.lean) permits arbitrary nonnegative state weights and a common isolation allowance `t`.
+For the [upper bound](TerminalRank.lean), select one vertex from each part without a terminal.
+Only a vertex without a path to a terminal can add a new component label.
+Its mean contribution is at most `t`.
+
+For necessity, put each nonterminal in a singleton part.
+Each isolated nonterminal keeps a distinct label. In the mean, those labels use the full allowance for the new parts.
+Thus the same rank bound applies to the partition of the terminals.
+
+[Add one vertex](TerminalPaths.lean) to the terminals. Use the partition that puts this vertex alone.
+A missed path in a different state of positive weight would put the mean above the allowance.
+
+This result applies to `ColorRank`. The weaker price test `EdgeRank` has a different budget for each partition.
+The theorem tests a distribution. Existence for arbitrary atoms remains open.
+
 ### Three samples from two even sets
 
 Select two even edge sets `X,Y`. Use `X`, `Y` and their symmetric difference with equal weights.
