@@ -55,7 +55,7 @@ theorem terminal_join (S : Finset V) (z : V → V → ℝ)
       (∀ i, ∀ f : V → ZMod 2, (∑ e, (f (d i e).1 + f (d i e).2)) = ∑ v ∈ S, f v) ∧
       ∀ c : V → V → ℝ, (∀ i j, c i j = c j i) → (∀ i, c i i = 0) →
         (∑ i, p i * ∑ e, c (d i e).1 (d i e).2) = objective c z / 2 := by
-  obtain ⟨m,hm,hrow,hpar,hodd⟩ := terminal_copies z S
+  obtain ⟨m,hm,hrow,_,hpar,hodd⟩ := terminal_copies z S
   obtain ⟨Y,hY,hc⟩ := copy_matching z hs hd hp m hm hrow (fun U h => hcut U ((hodd U).mp h))
   obtain ⟨I,_,p,A,hp',h1,hA,hmix⟩ := hY.mixture
   choose E hE d hn ho hprice using fun i => projected_edges (hA i)

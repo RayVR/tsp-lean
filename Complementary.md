@@ -641,6 +641,104 @@ In each triangle, divide the six edge copies into three paths of length two.
 Use a different omitted side for each path. This completes the three disjoint connections.
 Each color has degree two on `I`, as necessary for [the parity correction](StarReserve.lean).
 
+## Connections and parity on different vertex sets
+
+The parity correction can connect vertices that the first edge set omits.
+[PartitionJoin](PartitionJoin.lean) proves the cost bound for two lists of edges.
+[FractionalShore](FractionalShore.lean) gives the result below on one list without loops.
+
+Select vertex sets `K ⊆ W ⊆ V` with `W` nonempty. Give each edge two weights, `x` and `z`.
+
+* The first weight is in `[0,1]` and has support in `W`.
+  For each partition of `W` into `p` parts, the weight between parts must be `≥ p − 1`.
+  Each vertex of `W ∖ K` has weight two on its incident edges.
+  No positive edge of `x` joins two such vertices.
+* The second weight is nonnegative. Each cut that splits `K` must have weight `≥ 2` for `z`.
+  Each vertex in `V ∖ W` has weight four on its incident edges.
+  No positive edge of `z` joins two vertices in `V ∖ W`.
+
+For each symmetric metric, a tour costs at most the price of `x + z/2`.
+First [round the connection](SlotRound.lean) on `W` with no increase in cost.
+Keep degree two on `W ∖ K`. Thus all odd vertices lie in `K`.
+
+The [parity correction](CoverJoin.lean) costs at most half the price of `z`.
+Each vertex in `V ∖ W` has [two copies](CopyMatching.lean).
+The copies have no internal weight. The matching pairs each copy with a copy of a vertex in `W`.
+Thus the correction also connects those vertices to the walk.
+
+### Two links between two cycles
+
+Let the graph be quartic with minimum cut four. Select a connected even set `X` that spans the graph.
+The vertices of degree four in `X` must be independent.
+Let `K` be the set of other vertices.
+Let the omitted edges `D = E ∖ X` be two cycles on `K`.
+The graph must have two or more direct links between the cycles.
+
+[CyclePairTour](CyclePairTour.lean) gives the four-thirds bound for the half-integral point.
+
+Reserve two links `R`. Use edge sets as indicator vectors.
+Set `W = V`, `x = (E − R)/2` and `z = D + R`.
+For each partition with `p ≥ 2`, the cuts of the parts count `≥ 4p` incidences.
+After removal of the links, the number of edges between parts is `≥ 2p − 2`.
+
+A cut that splits `K` crosses a cycle in two or more edges or separates the two cycles and crosses the two links.
+[TwoLinkReserve](TwoLinkReserve.lean) applies the cost bound.
+One walk on `X` and two copies of the new budget give `X + 2x + z = 2E`.
+The cheaper tour costs at most two thirds of the total edge price.
+
+### A mean on many sets of omitted edges
+
+Use a distribution on connected even sets `Xᵢ` that span the graph.
+Let `y` be their mean edge use.
+Select a nonempty set `W` that contains the ends of all omitted edges.
+The vertices in `V ∖ W` must be independent and have degree four.
+
+Set `K = W` and `z = y`.
+Each nontrivial cut has mean use `≥ 2`. Vertices in `V ∖ W` have mean degree four.
+For target weights `b`, select a connection budget `x` on `W` as above with `x + y ≤ 2b`.
+[MeanOmissions](MeanOmissions.lean) gives a tour at cost at most `4/3` times the price of `b`.
+
+One walk costs at most the price of `y`.
+The other bound uses `x + y/2`. The [weighted mean](WalkAverage.lean) with weights one and two proves the claim.
+
+For `b = 1/2` on each edge, set `x = E − y`.
+For each partition of `W` into `p` parts, test that the mean number of omitted edges between parts is `≥ p − 1`.
+No individual set of omitted edges needs to connect `W`.
+
+[OmissionCuts](OmissionCuts.lean) gives a sufficient test with one cut at a time.
+Give each vertex of `W` an allowance, with total at most two.
+On each shore that splits `W`, add its allowance to the mean number of omitted edges across the cut.
+The sum must be `≥ 2` on each side.
+[ShoreDensity](ShoreDensity.lean) sums these inequalities for the parts.
+
+The proof uses a distribution that satisfies the test. It gives no rule to find one for all quartic graphs of minimum cut four.
+
+### Example with unbounded numbers of cycles
+
+The example below is a direct calculation. The Lean theorem is the general cut test above.
+
+Let `m ≥ 3` be odd. Use a ring with `2m` positions. Put two vertices at each position.
+A matching `M` joins the two vertices at each position.
+
+On each row of the ring, use two more matchings.
+The matching `A` joins positions `2j` and `2j + 1`. The matching `B` joins `2j` and `2j − 1`.
+All positions are modulo `2m`.
+
+For each `j` modulo `m`, add a vertex with edges to the four vertices at `2j` and `2j + 3`.
+Let `S` be all these edges. The graph `M + A + B + S` is simple and quartic.
+Use `W` for the original two rows.
+
+Give `S + A` and `S + B` equal probability. Each set is even.
+On the added vertices, the first connects indices at distance one. The second connects indices at distance two.
+Since `m` is odd, each walk connects the graph.
+
+Each set omits `m` disjoint squares. The mean of the omissions is `M + (A + B)/2`.
+
+For a cut of `W` that splits two or more pairs of `M`, the pairs supply weight `≥ 2`.
+If the cut splits one pair, each shore has odd size. Thus a row cycle crosses the cut and supplies the other unit.
+If the cut splits no pair, each row cycle supplies weight one or more.
+Thus the test holds with zero allowance.
+
 ## Four walks can share the cost of two more tours
 
 Start with four connected even spanning edge sets `Cᵢ` in the same graph `G`.

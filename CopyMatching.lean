@@ -83,22 +83,27 @@ theorem copy_matching (z : V → V → ℝ) (hs : ∀ i j, z i j = z j i)
 
 #print axioms copy_matching
 
-/-- Only terminals have an odd number of copies. -/
+/-- Only terminals have an odd number of copies.
+A nonterminal of weight four has exactly two copies. -/
 theorem terminal_copies (z : V → V → ℝ) (S : Finset V) :
     ∃ m : V → ℕ, (∀ i, 2 ≤ m i) ∧ (∀ i, (∑ j, z i j) ≤ 2 * m i) ∧
+      (∀ i ∉ S, (∑ j, z i j) = 4 → m i = 2) ∧
       (∀ f : V → ZMod 2, (∑ p : Σ v, Fin (m v), f p.1) = ∑ v ∈ S, f v) ∧
       ∀ U : Finset V, Odd (∑ v ∈ U, m v) ↔ Odd (U ∩ S).card := by
-  let a := fun v => ⌈∑ j, z v j⌉₊ + 1
+  let a := fun v => max 1 ⌈(∑ j, z v j) / 4⌉₊
   let m (v) := 2 * a v + if v ∈ S then 1 else 0
-  refine ⟨m, ?_, ?_, ?_, ?_⟩
+  refine ⟨m, ?_, ?_, ?_, ?_, ?_⟩
   · intro i
     unfold m a
     omega
   · intro i
-    have he : ⌈∑ j, z i j⌉₊ ≤ 2 * m i := by
+    have he : 2 * ⌈(∑ j, z i j) / 4⌉₊ ≤ m i := by
       unfold m a
       omega
-    exact (Nat.le_ceil _).trans (by exact_mod_cast he)
+    have hr : (2 : ℝ) * ⌈(∑ j, z i j) / 4⌉₊ ≤ m i := by exact_mod_cast he
+    linarith [Nat.le_ceil ((∑ j, z i j) / 4)]
+  · intro i hi h
+    norm_num [m, a, hi, h]
   · intro f
     rw [Fintype.sum_sigma, ← sum_filter_of_ne (s := univ) (p := fun v => v ∈ S)]
     · simp only [filter_mem_eq_inter, univ_inter]

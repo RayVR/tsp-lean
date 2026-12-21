@@ -30,7 +30,8 @@ private theorem connected_univ_of_weighted_cut {V E : Type} [Fintype V] [Fintype
   have h : 2 / (Fintype.card V : ℝ) < 2 := (div_lt_iff₀ (by linarith)).mpr (by linarith)
   linarith
 
-private theorem sum_fiber_cuts_weighted {V E : Type} [Fintype V] [DecidableEq V] [Fintype E]
+/-- Each edge with different endpoint labels contributes to two class cuts. -/
+theorem sum_fiber_cuts_weighted {V E : Type} [Fintype V] [DecidableEq V] [Fintype E]
     (ends : E → V × V) (b : E → ℝ) (f : V → V) :
     (∑ q ∈ univ.image f,
       ∑ e : E, if decide (f (ends e).1 = q) ≠ decide (f (ends e).2 = q) then b e else 0) =
@@ -72,6 +73,8 @@ private theorem sum_fiber_cuts_weighted {V E : Type} [Fintype V] [DecidableEq V]
         rw [mul_sum]
         refine sum_congr rfl fun e _ => ?_
         split_ifs <;> ring
+
+#print axioms sum_fiber_cuts_weighted
 
 private theorem partition_bound_weighted {V E : Type} [Fintype V] [DecidableEq V] [Fintype E]
     (ends : E → V × V) (S : Finset E) (b : E → ℝ) (hb : ∀ e, 0 ≤ b e)

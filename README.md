@@ -19,6 +19,12 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   The degree condition on two of these connections is open. The [choice of visits](Complementary.md#why-the-choice-of-visits-matters) can change the result.
   [Four initial walks](FourComplements.lean) give six fixed tours if the unused edges together have minimum cut six.
   A [length test](Complementary.md#a-test-with-lengths-from-a-laminar-family) permits a different walk for each laminar family of cuts.
+- [A connection on a subset of the vertices](Complementary.md#connections-and-parity-on-different-vertex-sets) can use the parity correction to connect other vertices.
+  In a quartic graph, use a distribution on connected even sets that span the graph.
+  All omitted edges must stay in the subset. The other vertices must be independent.
+  For each partition of the subset into `p` parts, the mean number of omitted edges between parts must be `≥ p − 1`.
+  This gives four thirds [with no limit on the number of omitted cycles](Complementary.md#example-with-unbounded-numbers-of-cycles).
+  The [two-cycle test](Complementary.md#two-links-between-two-cycles) uses two direct links and one initial walk at minimum cut four.
 - [Complementary even subgraphs](Complementary.md) give a common connector test for the half-integral four-thirds bound.
   [Twelve tours of equal weight](QuarticWide.lean) suffice for a quartic graph with minimum cut four and width twelve between cycles.
   The [connector bound](CubicInflation.lean) holds for all connected bridgeless cubic cores without loops.

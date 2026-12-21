@@ -705,5 +705,10 @@ roots = [
   "FreeSpan", "SpanAverage", "PriceSparsity",
   "PortSigns",
   "TwoTransfers", "MarkedTransfers",
+  "CopyShore", "ThroughAtom", "CoverJoin", "SlotRound",
+  "ShoreRank", "ShoreSlots", "ShoreSigns", "ShoreWeight",
+  "PartitionJoin", "FractionalShore", "WalkAverage", "ReservePartition",
+  "TwoLinkReserve", "TwoCycleCut", "CyclePairTour", "CorrectionMass",
+  "OmissionAverage", "MeanOmissions", "ShoreDensity", "OmissionCuts",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
