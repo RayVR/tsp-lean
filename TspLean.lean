@@ -23,6 +23,12 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import MarkedSwitches
+import MarkedChanges
+import MarkedExchange
+import MarkedTriples
+import MarkedInitial
+import MarkedIsolation
 import RootRankLoss
 import MarkedProfiles
 import MarkedSplice

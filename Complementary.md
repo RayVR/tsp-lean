@@ -2653,6 +2653,93 @@ The hypothesis of `half_tours_of_atoms` applies only to graphs of order at most 
 It gives one tour distribution for all symmetric metrics, with factor `4/3 − 1/(3n)` against the half-integral point.
 This is a sufficient condition. Its failure would give no conclusion about the metric conjecture.
 
+### The local probabilities and the cost of isolation
+
+The [local theorem](MarkedIsolation.lean) proves all the root, parity and pair conditions above at the same time.
+It applies to every choice of the marks and the omitted state.
+The probability of four equal colors is at most `2/9` at all but two nonroot vertices.
+At each exception the bound is `1/3`.
+
+Let `s` be the number of nonroot vertices.
+Deletion of the root removes at most one edge at each other vertex.
+Two edges of each color therefore leave at least one of each color.
+A monochrome star gives exactly one isolated vertex across the two color graphs.
+The expected number of these isolates is at most `(2s+2)/9`.
+For the partition into singletons this leaves `(s−5)/9` of the rank limit before the count of other components minus two.
+
+**Construction.** At each vertex, put the two marked edges first.
+Represent the colors by bits. Use two coordinates, the sums modulo two from the first edge to the second and third edges.
+Parity determines the last sum. A monochrome star has coordinates `(0,0)`.
+
+The [split graph](MarkedInitial.lean) gives the prescribed root law and the mean `2/3` of the first coordinate.
+Use this result also after any change of marks. The construction then controls the second coordinate.
+
+A [switch](MarkedSwitches.lean) adds a binary edge vector that vanishes at the root.
+At a selected vertex it changes the first coordinate. At every other vertex it preserves that coordinate.
+A test vector has equal bits on the marked pair and equal bits on the other pair at each nonroot vertex.
+Call the vertex locked if every test vector that vanishes at the root has four equal bits there.
+
+- If a locked vertex permits a switch at that vertex alone, [change its mark](MarkedChanges.lean).
+  Select the other pair test that this switch preserves.
+  The set of test vectors that vanish at the root grows strictly, so the recursion terminates.
+  To restore the old mark, use the switch to set its first coordinate to one with probability `2/3`.
+  This gives monochrome probability `1/9` at that vertex.
+  At any other vertex where the switch changes the second coordinate, the bound is `2/9`.
+- At termination any two locked vertices permit a joint switch.
+  If there are at least three, [reset triples](MarkedTriples.lean) with the same sum modulo two.
+  Four of six choices set each selected bit to one for every input.
+  This keeps the mean `2/3` even conditional on the root state.
+- A test vector can change the second coordinate at all the remaining locked vertices at once.
+  To preserve the root law, [exchange colors](MarkedExchange.lean) with probability one half on two allowed states.
+  Keep the third state fixed. With the triple reset, the fixed state and equal marked colors have joint probability `1/9`.
+  The monochrome probability is at most `(1/3 + 1/9)/2 = 2/9`.
+  Without the reset, at most two vertices need the weaker bound.
+- At each unlocked vertex, a test vector that vanishes at the root permits a fair change of the second coordinate.
+  This gives monochrome probability `1/6` there. It preserves every mark.
+
+**Why the local bounds alone do not imply the rank bound.**
+Take two copies of `K₃,₃`. Join corresponding vertices by a perfect matching.
+Every proper cut has size at least six.
+If it splits both copies, each copy supplies at least three edges.
+Otherwise take the side contained in one copy. For sizes two to six, the minimum cut sizes are `6,8,8,8,6`.
+Every singleton has cut size four.
+
+In both copies label the two classes by the residues modulo three.
+Give each internal edge the difference of its endpoint labels, from the first class to the second.
+Choose a uniform residue. Color all edges of that difference and all edges between the copies red.
+Color all remaining edges blue.
+
+Each vertex has two edges of each color. Each split has probability `1/3` and every pair has separation `2/3`.
+This realizes the local conditions for any root and any marks when the omitted state is zero.
+After deletion of the root, contract each copy to one part.
+Red connects the two parts and blue never connects them.
+The mean deficit is one, above the limit `1/3`.
+This refutes the implication for a given distribution.
+
+**The same graph and the same local probabilities can pass.**
+Here is a direct calculation. Use two classes of six vertices, each numbered zero to five.
+Join indices in the same group of three or with equal residues modulo three.
+The following perfect matchings partition the edges. Each row gives the six image indices.
+
+| Matching | Images |
+|---|---|
+| A | 0 1 2 3 5 4 |
+| B | 1 2 0 4 3 5 |
+| C | 2 4 5 0 1 3 |
+| D | 3 0 1 5 4 2 |
+
+Choose uniformly between `AB, AC, AD` as the red edges. Use the other two matchings for blue.
+Each vertex sees each split once. The unions `AC, AD, BC, BD` are Hamiltonian cycles.
+The union `AB` has two cycles of length six. The union `CD` has cycles of lengths four and eight.
+
+Deletion of any root preserves the component count in each union.
+Only `AB` and `CD` can contribute to the deficit. Each contributes at most one.
+For three or more parts, the sum of two is within the limit before division by three.
+For two parts, a contribution requires the partition of that union into its two components.
+Their smaller sizes after deletion are five for `AB` and three or four for `CD`.
+The partitions differ. Thus at most one union contributes, as required.
+The two calculations on this graph are separate from the Lean proof of the local theorem.
+
 ### Finite test of the root distributions
 
 The [enumeration](experiments/marked_roots.py) uses one graph, root and omission from each isomorphism class.
