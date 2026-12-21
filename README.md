@@ -165,6 +165,7 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   A tight cut can separate two groups of two or more blocks each.
   Otherwise the point is half-integral with a simple four-regular quotient.
   Each cut between two such groups has six or more quotient edges.
+  In a [20-city example](MetricBounds.md#a-tight-suffix-can-have-one-external-edge), a tight suffix has only one edge to a different block.
 - [Four ordered blocks](MetricBounds.md#four-thirds-on-four-tight-chains) give four thirds when the cut weight of each nonempty suffix is two.
   The bound decreases by two thirds of the least distance between distinct cities.
   The result permits all block sizes and real subtour weights.

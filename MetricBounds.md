@@ -1392,6 +1392,42 @@ The strict case applies at the selected extreme point.
 Strict cuts at the initial point can become tight there.
 The reduction alone gives no tour for an arbitrary four-regular quotient.
 
+#### A tight suffix can have one external edge
+
+In the strict case a block has four external edges of weight one half.
+The [exterior weights](PortPathPrice.lean) sum to one at the bottom city and one on the other cities together.
+Thus two of the four edges meet the bottom city. The four edges can meet at most three cities.
+A proper suffix excludes the bottom city. It can have zero, one or two external edges.
+
+The [example on 20 cities](OddChainSuffix.lean) has one such edge.
+Use five blocks with indices modulo five. Order the four cities of block `i` as `aᵢ,bᵢ,cᵢ,dᵢ`.
+Use the weights in the table and zero on all other pairs.
+
+| Undirected edges | Weight |
+| --- | ---: |
+| `aᵢ bᵢ`, `aᵢ dᵢ` | 1/2 |
+| `bᵢ cᵢ`, `cᵢ dᵢ` | 1 |
+| `aᵢ aᵢ₊₂`, `bᵢ dᵢ₊₁` | 1/2 |
+
+Each suffix cut has weight two. Each group cut with two or more blocks on each side has weight three.
+The quotient is the complete graph on five labels.
+The suffix `{cᵢ,dᵢ}` has just one external edge, `bᵢ₋₁ dᵢ`.
+The two internal edges of its cut have weights one and one half.
+
+**Extremality.** Keep the zeros and the suffix equations.
+The two edges from `aᵢ` to higher cities have total weight one.
+The higher neighbor equations at `bᵢ,cᵢ` fix the two unit edges.
+The degree equations give total weight one on the two external contacts at `aᵢ`.
+They also give total weight one on the other two external contacts.
+
+Each of these two systems is a cycle of length five.
+Successive weights sum to one, so all external weights equal one half.
+The degree equations now fix the other weights.
+Thus the [extreme point on the same face](SupportExtreme.lean) equals this point.
+
+This refutes the assertion that each proper suffix has an even number of external contacts.
+The example alone gives no obstruction to a split cover or to its extension through a block.
+
 ### Five chains with no tight pair at an extreme point
 
 Consider an extreme subtour point on five nonempty ordered blocks with tight suffix cuts.
