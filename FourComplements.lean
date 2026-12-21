@@ -119,7 +119,8 @@ theorem even_inter_border {S : Finset E} (he : EvenState g S) (U : Finset V) :
   rw [← hcard]
   exact even_border he' U
 
-private lemma connected_border_pos {S : Finset E} (hc : Connected g S)
+/-- A connected set crosses each nonempty proper cut. -/
+theorem connected_border_pos {S : Finset E} (hc : Connected g S)
     (U : Finset V) (hn : U.Nonempty) (hu : U ≠ univ) :
     0 < (S ∩ border g U).card := by
   by_contra h
@@ -190,6 +191,7 @@ theorem pairwise_six [Nontrivial V] (r : V) (B : Fin 4 → Finset E)
   have := h6 U hn hp'
   omega
 
+#print axioms connected_border_pos
 #print axioms even_inter_border
 #print axioms pairwise_six
 

@@ -23,6 +23,15 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import FreeCorrection
+import ForcedBorder
+import TripleOddWalk
+import ArmChoice
+import ColorLegs
+import DisjointLegs
+import ThreePaths
+import ClawPair
+import ClawWalks
 import CopyShore
 import ThroughAtom
 import CoverJoin

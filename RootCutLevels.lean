@@ -154,10 +154,12 @@ private def blocker (g : E → V × V) (v r : V) (k : V → ℕ) (a : E) (A : Fi
   v ∉ A ∧ tip g v a ∈ A ∧ (border g A).card = 2 * demand r k A
 
 omit [DecidableEq E] in
-private lemma border_compl (g : E → V × V) (A : Finset V) :
+theorem border_compl (g : E → V × V) (A : Finset V) :
     border g Aᶜ = border g A := by
   ext e
   simp only [mem_border, mem_compl, not_iff_not]
+
+#print axioms border_compl
 
 omit [DecidableEq E] in
 private lemma blocker_union {B : Finset V} (hg : supports g r k) (ha : a ∈ border g {v})

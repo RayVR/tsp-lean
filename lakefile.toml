@@ -710,5 +710,8 @@ roots = [
   "PartitionJoin", "FractionalShore", "WalkAverage", "ReservePartition",
   "TwoLinkReserve", "TwoCycleCut", "CyclePairTour", "CorrectionMass",
   "OmissionAverage", "MeanOmissions", "ShoreDensity", "OmissionCuts",
+  "FreeCorrection", "ForcedBorder", "TripleOddWalk", "ArmChoice",
+  "ColorLegs", "DisjointLegs", "ThreePaths", "ClawPair",
+  "ClawWalks",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

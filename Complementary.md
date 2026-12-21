@@ -641,6 +641,108 @@ In each triangle, divide the six edge copies into three paths of length two.
 Use a different omitted side for each path. This completes the three disjoint connections.
 Each color has degree two on `I`, as necessary for [the parity correction](StarReserve.lean).
 
+## A choice at each three-edge star
+
+Let `X` be a connected even edge set that spans a graph `G` with two or more vertices.
+Use one copy of each edge of `G` and a second copy of each edge of `E(G) ∖ X`.
+Call this graph `H`. Its edge set is even.
+
+The [three-tour theorem](ClawWalks.lean) uses the data below on `H`.
+There is no limit on the number of stars per color.
+
+* Select disjoint fixed red and blue edge sets.
+  Give each star three other edges from its center to outer vertices.
+  The stars have distinct centers and disjoint edges. No outer vertex is a center.
+
+* Each star has one initial color. No fixed edge of that color crosses the cut of its center.
+  The fixed edges and the stars of each color must connect all vertices.
+
+* All other edges are free.
+  For each star, select a set of free edges that connects its three outer vertices.
+  The sets can have common vertices. They must have disjoint edges.
+  No selected edge can cross the cut of a center.
+
+* Temporarily change the color of all three edges at each star.
+  All vertices of odd red degree must then be in one component of the graph of free edges.
+  This test can use the same free edges as the previous test.
+
+The [partition](ClawPair.lean) gives two connected even edge sets that partition `H`.
+With `X`, they use two copies of each edge of `G`.
+After shortcuts, the same three tours have total cost bounded by `2c(G)` for each symmetric metric.
+For a quartic graph with edge weight one half, the mean cost is at most four thirds of the fractional cost.
+
+For example, suppose that two disjoint spanning trees use all four edges of each vertex off a core.
+Suppose also that no edge connects two vertices off the core.
+At each vertex with a three-to-one split, use the three edges of the same color as a star.
+Keep all other tree edges fixed.
+
+A two-to-two split stays even. A three-to-one split becomes zero-to-four in the temporary colors.
+Thus a free connection on the core suffices for the odd vertices.
+The theorem also requires disjoint sets of free edges for the stars.
+
+### Why the two colors can choose independently
+
+First [correct parity](FreeCorrection.lean) with the free edges in the temporary colors.
+The free edges connect all vertices of odd red degree.
+Thus each cut without a free edge has an even number of red edges.
+The blue complement is also even.
+
+For each star, [three disjoint edge sets](ThreePaths.lean) connect the three outer vertices to a common vertex.
+Add the star edge at each outer vertex to its set.
+This gives three legs from the center to the common vertex.
+Each leg has odd boundary at its two ends and even boundary elsewhere.
+
+One leg retains its colors. The other two change colors.
+This preserves parity and restores two star edges to their initial color.
+
+Fix one color. Start with its fixed edges and its initial stars.
+Replace one star at a time.
+Use only the edges of that color from the three legs at this star.
+The [local argument](ArmChoice.lean) guarantees a choice that keeps the graph connected.
+
+Suppose that all three choices give a disconnected graph.
+For each omitted arm `j`, select a nonempty shore `Uⱼ` away from the center.
+The new color must miss its cut.
+Only arm `j` can cross this cut in the previous graph.
+It must cross because that graph was connected.
+
+The three shores partition the vertices other than the center.
+Each component after removal of the three arms contains an outer vertex and has the same shore labels as that vertex.
+
+Select an edge of leg `j` other than its arm.
+If choice `j` uses it, its endpoints agree on label `j`.
+Otherwise, the two other choices use it. Its endpoints agree on the two other shore labels.
+The edge cannot cross the cut of the center.
+Thus its endpoints also agree on label `j`.
+
+Thus only the arm crosses shore `j` on its leg.
+Parity puts the common vertex in shore `j` for all three choices. This contradicts disjointness.
+
+The [induction for one color](ColorLegs.lean) uses no edge from the legs of the other color.
+Thus the [two selections](DisjointLegs.lean) give one valid partition.
+For given legs, the proof also applies to each odd number of legs from three up.
+The existence of disjoint sets for arbitrary stars does not follow from this proof.
+
+### When all parity corrections connect the graph
+
+Let `R` be the fixed edges of one color and `T` the free edges.
+Use all even sets `Y` with `R ⊆ Y ⊆ R ∪ T`.
+The [cut test](ForcedBorder.lean) is necessary and sufficient for all such sets to be connected.
+
+For each nontrivial cut `δ(U)` with no edge of `R`, there must be a cut `δ(W)` with
+
+* an odd number of edges of `R` and
+* `T ∩ δ(W) ⊆ δ(U)`.
+
+Parity then forces a free edge of `δ(U)` into `Y`.
+Conversely, if there is no such witness, remove the free edges of `δ(U)`.
+Each cut with no free edge left has even red size.
+A parity correction now gives a disconnected even set.
+This argument concerns all corrections. Existence of a correction also needs the parity test on cuts with no free edges.
+
+The [single-vertex test](TripleOddWalk.lean) uses only witnesses `W` of size one.
+The star theorem above selects a correction that keeps the graph connected.
+
 ## Connections and parity on different vertex sets
 
 The parity correction can connect vertices that the first edge set omits.

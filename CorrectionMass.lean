@@ -25,27 +25,16 @@ private lemma border_singleton_subset {V E : Type} [DecidableEq V] [Fintype E] [
   · have he2 : (g e).2 = v := by tauto
     exact hv (he2 ▸ h2)
 
-private lemma two_le_inter_border {V E : Type} [DecidableEq V] [Fintype E] [DecidableEq E]
+private lemma two_le_inter_border {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
     {g : E → V × V} {S : Finset E} (hc : Connected g S) (he : EvenState g S)
     {W U : Finset V} (hne : (W ∩ U).Nonempty) (hnsub : ¬ W ⊆ U) :
     2 ≤ (S ∩ border g U).card := by
   obtain ⟨k, hk⟩ := even_inter_border he U
-  have hpos : 0 < (S ∩ border g U).card := by
-    by_contra h0
-    have hempty : S ∩ border g U = ∅ := card_eq_zero.mp (by omega)
-    have hf : ∀ e ∈ S, decide ((g e).1 ∈ U) = decide ((g e).2 ∈ U) := by
-      intro e heS
-      have hb : e ∉ border g U := fun hb => by
-        have : e ∈ S ∩ border g U := mem_inter.mpr ⟨heS, hb⟩
-        simp [hempty] at this
-      simpa [mem_border] using hb
-    obtain ⟨u, hu⟩ := hne
-    obtain ⟨w, _, hwU⟩ := not_subset.mp hnsub
-    have heq := hc (fun x => decide (x ∈ U)) hf u w
-    simp [(mem_inter.mp hu).2, hwU] at heq
+  have hpos := connected_border_pos hc U (hne.mono inter_subset_right)
+    (fun h => hnsub (h.symm ▸ subset_univ W))
   omega
 
-/-- Give the three results for `Use p X` on edges, cuts of vertices not in `W`, and cuts that divide `W`. -/
+/-- The bounds on `Use p X` cover edges, cuts of single vertices outside `W`, and cuts that divide `W`. -/
 theorem correction_mass {V E I : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E] [Fintype I]
     (g : E → V × V) (X : I → Finset E) (hc : ∀ i, Connected g (X i))
     (he : ∀ i, EvenState g (X i)) (p : I → ℝ) (hp : ∀ i, 0 ≤ p i)
