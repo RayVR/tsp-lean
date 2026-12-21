@@ -154,32 +154,26 @@ namespace RailBridge.Binary
 open Finset
 variable {V E : Type} {g : E → V × V} {x y : E → ZMod 2} {s : Fin 3 → E → ZMod 2}
 
-private lemma diff_add (p q : V → ZMod 2) (e : E) :
+lemma diff_add (p q : V → ZMod 2) (e : E) :
     diff g (p + q) e = diff g p e + diff g q e := by
   simp only [diff, Pi.add_apply]
   ring
+
+lemma diff_two_of_sum {f : Fin 3 → V → ZMod 2}
+    (hsum : ∀ v u, ∑ i, f i v = ∑ i, f i u) (e : E) :
+    diff g (f 2) e = diff g (f 0) e + diff g (f 1) e := by
+  have hz : (∑ i, diff g (f i) e) = 0 := by
+    simp only [diff, sum_sub_distrib, hsum (g e).1 (g e).2, sub_self]
+  rw [Fin.sum_univ_three] at hz
+  exact (by decide : ∀ a b : ZMod 2, a + b = 0 → b = a) _ _ hz
 
 theorem Pencil.independent (hp : Pencil g x y) : Independent g (triple x y) := by
   intro f d hd hsum
   have hsum' : ∀ v u, f 0 v + f 1 v + f 2 v = f 0 u + f 1 u + f 2 u := by
     intro v u
     simpa [Fin.sum_univ_three] using hsum v u
-  have hf2 : ∀ e, diff g (f 2) e = diff g (f 0) e + diff g (f 1) e := by
-    intro e
-    have h0 := hsum' (g e).1 (g e).2
-    have h1 : diff g (f 0) e + diff g (f 1) e + diff g (f 2) e = 0 := by
-      simp only [diff, CharTwo.sub_eq_add]
-      calc
-        f 0 (g e).1 + f 0 (g e).2 + (f 1 (g e).1 + f 1 (g e).2) +
-            (f 2 (g e).1 + f 2 (g e).2)
-            = (f 0 (g e).1 + f 1 (g e).1 + f 2 (g e).1) +
-              (f 0 (g e).2 + f 1 (g e).2 + f 2 (g e).2) := by ring
-        _ = (f 0 (g e).2 + f 1 (g e).2 + f 2 (g e).2) +
-              (f 0 (g e).2 + f 1 (g e).2 + f 2 (g e).2) := by rw [h0]
-        _ = 0 := CharTwo.add_self_eq_zero _
-    rw [← zero_add (diff g (f 2) e),
-      ← CharTwo.add_self_eq_zero (diff g (f 0) e + diff g (f 1) e),
-      add_assoc, h1, add_zero]
+  have hf2 : ∀ e, diff g (f 2) e = diff g (f 0) e + diff g (f 1) e :=
+    diff_two_of_sum hsum
   have hr : ∀ e, diff g (d 0 + d 1) e = x e * diff g (f 0) e + y e * diff g (f 1) e := by
     intro e
     rw [diff_add, hd 0 e, hd 1 e]

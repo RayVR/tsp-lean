@@ -23,6 +23,8 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import TwoTransfers
+import MarkedTransfers
 import PortSigns
 import FreeSpan
 import SpanAverage

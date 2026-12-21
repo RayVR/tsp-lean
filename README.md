@@ -33,6 +33,7 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   A [matrix test](Complementary.md#a-matrix-test-for-the-rank-bound) includes all uniform ordered tests.
   On [two finite planes](Complementary.md#six-colors-on-two-finite-planes), one matrix row works where all orders fail for the same three partitions.
   [Three even divisions](Complementary.md#three-even-divisions-from-one-euler-circuit) give `4/3 − 1/(3n)` if a connected Euler interlacement graph has maximum degree four or less.
+  [Two linear systems on the components](Complementary.md#two-tests-on-the-components-of-one-division) give this bound with unequal numbers of cycles in the two colors.
   [Circuits with marked visits](Complementary.md#edge-partitions-into-circuits-with-marked-visits) give the same bound with no limit on circuit length.
   [Successive choices of offsets](Complementary.md#successive-choices-of-circuit-offsets) can use up to eight affected marks in one direction with equal nonzero changes.
   A [vertex price test](Complementary.md#prices-on-vertices) uses one component of each color. The components can change with the prices.

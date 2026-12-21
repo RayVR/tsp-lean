@@ -115,6 +115,30 @@ private lemma dual_apply_eq (D : Finset E) (φ : Module.Dual (ZMod 2) (↥(univ 
     by_cases h : e' = e <;> simp [Pi.single_apply, h]
   rw [hsingle, map_smul, smul_eq_mul, mul_comm, ofDual, dif_pos e.2]
 
+omit [DecidableEq V] in
+/-- An even number of marks on each component gives an edge subset with those marks as its boundary. -/
+theorem marked_boundary (D : Finset E) (z : V → ZMod 2)
+    (hz : ∀ u, (∀ e ∈ univ \ D, Binary.diff g u e = 0) → ∑ v, z v * u v = 0) :
+    ∃ y : E → ZMod 2, (∀ e ∈ D, y e = 0) ∧
+      ∀ u, (∑ e, y e * Binary.diff g u e) = ∑ v, z v * u v := by
+  let L : Module.Dual (ZMod 2) (V → ZMod 2) :=
+    { toFun := dotProduct z
+      map_add' := dotProduct_add z
+      map_smul' := fun c u => dotProduct_smul c z u }
+  have hL : L ∈ LinearMap.range (incMap g D).dualMap := by
+    rw [LinearMap.range_dualMap_eq_dualAnnihilator_ker, Submodule.mem_dualAnnihilator]
+    intro u hu
+    exact hz u fun e he => congrFun (LinearMap.mem_ker.mp hu) ⟨e, he⟩
+  obtain ⟨φ, hφ⟩ := hL
+  have hD : ∀ e ∈ D, ofDual D φ e = 0 := by
+    intro e he
+    simp [ofDual, he]
+  refine ⟨ofDual D φ, hD, fun u => ?_⟩
+  rw [sum_eq_sum_sdiff D hD]
+  exact (dual_apply_eq D φ (incMap g D u)).symm.trans (DFunLike.congr_fun hφ u)
+
+#print axioms marked_boundary
+
 private def annEquiv (g : E → V × V) (D : Finset E) :
     {x : E → ZMod 2 // x ∈ univ.filter fun x : E → ZMod 2 =>
       (∀ f : V → ZMod 2, ∑ e, x e * Binary.diff g f e = 0) ∧ ∀ e ∈ D, x e = 0} ≃

@@ -1134,6 +1134,127 @@ Each color can have more than one component.
 The Lean theorem is [`Buildable.tours`](ChordFlows.lean).
 The proof does not supply this construction for arbitrary four-regular graphs of minimum cut four.
 
+## Two tests on the components of one division
+
+Use a finite even graph with `n ≥ 2` vertices.
+Use binary arithmetic. A flow is a set of edges with even degree at each vertex.
+Let `x,y` be the bits of two flows. Color each edge by `x`.
+Write `Δf` for the difference of the vertex labels at the ends of an edge.
+
+For each color `a`, test this system of linear equations in three vertex labels.
+
+```
+Δu = 0          on color a
+Δt = y Δu       on color 1 + a
+Δd = y Δt       on color a
+```
+
+The condition is that **only constant initial labels** `u` satisfy the system for each choice of `a`.
+Each color can have many components.
+The [tour theorem](TwoTransfers.lean) give one tour distribution for all symmetric metrics.
+Its expected cost is at most `4/3 − 1/(3n)` times the cost of half a copy of each edge.
+In a four-regular graph with minimum cut four, these half weights are a subtour point.
+
+### Why two transfers suffice
+
+Use the [independence test](FlowRank.lean) with the three flows `x, y, x+y`.
+Let `f₀,f₁,f₂` have constant sum and take labels with
+
+```
+Δd₀ = x Δf₀,    Δd₁ = y Δf₁,    Δd₂ = (x+y) Δf₂.
+```
+
+Put `f=f₀, r=d₀, q=f₂, h=d₁+d₂, d=d₁`. Then
+
+```
+Δr = x Δf,    Δh = x Δq + y Δf,    Δd = y (Δf + Δq).
+```
+
+For each color use `u=r+a f` and `t=h+(1+a)q`. These labels satisfy the system because `y²=y`.
+Thus `r` and `r+f` are constant. This gives constant `f₀` and `Δf₁=Δf₂`.
+
+Use the same three equations with `f=f₁, r=d₁+d₂, q=0, h=d=d₁`.
+This gives constant `f₁` and then constant `f₂`.
+Thus the three flows have independent label spaces modulo constants.
+The test also implies connectivity. A label constant along each edge satisfies the system with `t=d=0`.
+
+### The second flow from marks
+
+Select a subset of vertices as marks. Each component of each color must contain an even number of marks.
+The [boundary lemma](BinaryAvoidance.lean) gives an edge set in each color with the marks as its set of odd vertices.
+Their union gives a flow `y`.
+
+For each component of the opposite color, sum `Δt=y Δu` on its edges.
+The left side is zero. The right side is the sum of `u` at the marks of that component.
+The same argument for `Δd=y Δt` gives zero sum of `t` on the marks of each initial component.
+The [mark tests](MarkedTransfers.lean) can use the first constraint alone or the two constraints together.
+
+In a matrix `M`, use one row for each component of color zero.
+Use one column for each component of color one.
+Each entry is the parity of the marks in the intersection.
+If `M` and its transpose have only constants in their kernels, the first constraint suffices for the two colors.
+
+All row and column sums vanish. Thus the equivalent test is a square matrix of order `r` and rank `r−1`.
+
+The theorem `DetectsMarks.tours` needs only the first flow and these marks.
+For unequal component counts, the last equation can imply constant labels.
+
+### An example with unequal numbers of cycles
+
+This family and the checks of its hypotheses are on this page only.
+Let `r ≥ 13` and `k ≥ 0`. Make a bipartite multigraph with `r` rows and `r+k` columns. Start the indices at zero.
+
+* Use one copy of each cell in the first four rows or first four columns.
+* Use one copy of each cell `(i,i)` for `4 ≤ i < r`.
+* Add a second copy of `(0,j)` for each column `j ≥ r`.
+
+Each cell copy is a city. Connect the cities in each row in a cycle of color zero.
+Connect those in each column in a cycle of color one.
+For `1 ≤ i < r`, mark `(i,0), (i,i), (0,i)`. Mark `(0,0)` if `r−1` is odd.
+
+Give a mark to each copy in row zero of a column `j ≥ r`.
+Each of these cycles has an even number of marks.
+
+In row zero, put the columns with index `j ≥ r` in increasing order immediately before cell `(0,1)`.
+Put their other copies in decreasing order immediately after that cell. Keep all other orders arbitrary.
+Copies of one cell are not consecutive in the row. Thus the quartic graph is simple.
+
+**The tests.** For `k=0`, rows one to `r−1` force all column labels to agree with the label of column zero.
+Columns one to `r−1` force the same equalities for the row labels. This proves the matrix test.
+
+The incidence graph has no Hamiltonian cycle.
+Removal of the first four rows and first four columns leaves `r−4 > 8` disjoint pairs. For a Hamiltonian cycle, eight deletions would give at most eight components.
+
+For `k>0`, the first `r` columns force constant row labels as before.
+Start with labels on the columns. The rows other than row zero force all initial `r` column labels to agree.
+
+On row zero, the changes of `y` occur only at the marks, one change at each mark.
+The value `t + y u` with the incoming bit changes by `u` at a mark and stays fixed elsewhere.
+This follows from the first transfer across each edge.
+
+For a column `j ≥ r`, write `uⱼ` for its label.
+The sum of the two values of `t` at its marks equals the sum of `u+uⱼ` on the marks strictly between them.
+Indeed, each change of the bit adds one copy of `uⱼ` to the difference between the two incoming terms.
+Each other column of index `≥ r` has two or zero marks in this interval.
+Only column one contributes. The sum is `u₁+uⱼ`.
+
+The last equation gives zero sum, since each of these columns has only those two marks. Thus all column labels agree, with no bound on `k`.
+
+**Connectivity.** Delete at most three cities. At most one row or column loses two or more cities.
+If there is such a cycle, omit it. The other cycles remain connected after the deletions.
+
+The incidence graph then lacks at most three edges, or one node and one edge.
+The complete bipartite core on four rows and four columns stays connected in the two cases.
+Each other node retains a core neighbor. Each remaining city lies on a retained cycle. This gives four-vertex connectivity.
+
+A cut of size at most four can split at most two cycles.
+All unsplit cycles lie on one side because their incidence graph remains connected after removal of at most two nodes.
+The other side lies in one cell at the intersection of a split row and a split column.
+Two copies there would give four or more row edges and two column edges in the cut.
+Thus each nontrivial cut has six or more edges.
+
+The examples use a specified division. A construction for all four-regular graphs with these two connectivity properties remains open.
+
 ## Edge partitions into circuits with marked visits
 
 The [circuit theorem](MarkedCircuits.lean) gives the same tour bound `4/3 − 1/(3n)` with a different input.

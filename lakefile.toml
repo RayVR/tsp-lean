@@ -704,5 +704,6 @@ roots = [
   "DensePriceTours",
   "FreeSpan", "SpanAverage", "PriceSparsity",
   "PortSigns",
+  "TwoTransfers", "MarkedTransfers",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
