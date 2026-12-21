@@ -177,8 +177,8 @@ theorem EdgeRank.repair {I : Type} [Fintype I] {p : I → ℝ} {x : I → E → 
 
 /-- The cheapest extension exists at each of the four states. -/
 theorem EdgeLaw.minimum {A B C : V → E} {e : Fin 4 → E}
-    (hg : Quartic g) (h : RootTests (EdgeLaw g A B C e))
-    (cost : (E → Bool) → Finset E → ℝ) (s : Fin 4) :
+    (hg : Quartic g) (cost : (E → Bool) → Finset E → ℝ) (s : Fin 4)
+    (h : s ≠ 0 → ∃ u, EdgeLaw g A B C e u ∧ 0 < u s) :
     ∃ x H, Parity g x ∧ cutState (x ∘ e) = s ∧
       (∀ v b, Connected (interior g v) (color x b ∪ H)) ∧
       ∀ y F, Parity g y → cutState (y ∘ e) = s →
@@ -188,7 +188,13 @@ theorem EdgeLaw.minimum {A B C : V → E} {e : Fin 4 → E}
     Parity g t.1 ∧ cutState (t.1 ∘ e) = s ∧
       ∀ v b, Connected (interior g v) (color t.1 b ∪ t.2)
   have hn : rows.Nonempty := by
-    obtain ⟨u,⟨r,I,hI,p,x,_,_,hx,_,_,_,hu⟩,hp⟩ := h.positive s
+    by_cases hs : s = 0
+    · refine ⟨(fun _ => false,univ),mem_filter.mpr ⟨mem_univ _,?_,?_,fun v b =>
+        connected_mono (interior_connected hg v) subset_union_right⟩⟩
+      · intro v
+        simp
+      · simp [hs,cutState]
+    obtain ⟨u,⟨r,I,hI,p,x,_,_,hx,_,_,_,hu⟩,hp⟩ := h hs
     rw [← hu] at hp
     obtain ⟨i,_,hi⟩ := exists_ne_zero_of_sum_ne_zero hp.ne'
     have he : cutState (x i ∘ e) = s := by by_contra hne; simp [hne] at hi

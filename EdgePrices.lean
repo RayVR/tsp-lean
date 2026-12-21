@@ -37,24 +37,50 @@ private theorem average_bound {I : Type} [Fintype I] {p : I → ℝ}
     exact sum_nonpos fun v _ => hc v
   linarith only [hv,hH]
 
-theorem EdgeResponses.prices (hg : Quartic g) (hr : EdgeResponses g) : OpenPrices g := by
-  intro w hw C hC
+/-- A split distribution supplies rows for all four states.
+The same rows minimize the cost for each distribution on the root. -/
+theorem price_rows (hg : Quartic g) {e : Fin 4 → E} {w : E → ℝ} (hw : ∀ d, 0 ≤ w d)
+    {C : V → (E → Bool) → ℝ} (hC : ∀ v, StarPrice (star g (some v)) (C v))
+    (hr : ∀ A B D : V → E, (∀ v, A v ∈ star g (some v) ∧ B v ∈ star g (some v) ∧
+      D v ∈ star g (some v) ∧ A v ≠ B v ∧ A v ≠ D v ∧ B v ≠ D v) →
+      EdgeLaw g A B D e (omitState 0)) :
+    ∃ (A B D : V → E) (X : Fin 4 → E → Bool) (F : Fin 4 → Finset E),
+      (∀ v, A v ∈ star g (some v) ∧ B v ∈ star g (some v) ∧ D v ∈ star g (some v) ∧
+        A v ≠ B v ∧ A v ≠ D v ∧ B v ≠ D v) ∧
+      (∀ k, Parity g (X k)) ∧ (∀ k, cutState (X k ∘ e) = k) ∧
+      (∀ k v b, Connected (interior g v) (color (X k) b ∪ F k)) ∧
+      ∀ u, EdgeLaw g A B D e u →
+        ∑ k, u k * (6 * (∑ d ∈ F k, w d) + (∑ v, C v (X k)) - ∑ d, w d) ≤ 0 := by
   choose A B D ha hb hd hab had hbd hcost using fun v => (hC v).pairs
-  obtain ⟨e,he,hm⟩ := number_star _ (hg.degree none)
-  have hport : Ports g e := ⟨he,hm⟩
-  have h := hr A B D (fun v => ⟨ha v,hb v,hd v,hab v,had v,hbd v⟩) e hport
+  have h := hr A B D (fun v => ⟨ha v,hb v,hd v,hab v,had v,hbd v⟩)
   let cost := fun (x : E → Bool) (H : Finset E) =>
     6 * (∑ d ∈ H, w d) + (∑ v, C v x) - ∑ d, w d
-  choose X F hX hstate hconn hmin using EdgeLaw.minimum hg h cost
+  choose X F hX hstate hconn hmin using fun s => EdgeLaw.minimum hg cost s
+    (fun hs => ⟨_,h,by norm_num [omitState,Ne.symm hs]⟩)
+  refine ⟨A,B,D,X,F,fun v => ⟨ha v,hb v,hd v,hab v,had v,hbd v⟩,hX,hstate,hconn,?_⟩
+  rintro u ⟨r,I,t,p,x,hp,ht,hx,hb',hl,hu,hroot⟩
+  obtain ⟨H,hH,hprice⟩ := EdgeRank.repair hg hb' hp hw
+  rw [state_average hroot (fun k => cost (X k) (F k))]
+  apply average_bound hp ht hprice (C := C) (x := x)
+  · exact fun v => hcost v p x hp ht (fun i => hx i _) (hl v) (hu v)
+  · exact fun i => hmin _ _ _ (hx i) rfl (hH i)
+
+#print axioms price_rows
+
+/-- One order of the four root edges suffices for all prices. -/
+theorem prices_at_ports (hg : Quartic g) {e : Fin 4 → E} (hport : Ports g e)
+    (hr : ∀ A B C : V → E, (∀ v, A v ∈ star g (some v) ∧ B v ∈ star g (some v) ∧
+      C v ∈ star g (some v) ∧ A v ≠ B v ∧ A v ≠ C v ∧ B v ≠ C v) →
+      RootTests (EdgeLaw g A B C e)) : OpenPrices g := by
+  intro w hw C hC
+  obtain ⟨A,B,D,X,F,hmark,hX,hstate,hconn,ha⟩ :=
+    price_rows hg hw hC (e := e) (fun A B D h => (hr A B D h).1)
+  have he := hport.1
+  have hm := hport.2
+  let cost := fun (x : E → Bool) (H : Finset E) =>
+    6 * (∑ d ∈ H, w d) + (∑ v, C v x) - ∑ d, w d
   let z := fun k => cost (X k) (F k)
-  have hz : PriceBound z := by
-    apply h.bound
-    rintro u ⟨r,I,t,p,x,hp,ht,hx,hb',hl,hu,hroot⟩
-    obtain ⟨H,hH,hprice⟩ := EdgeRank.repair hg hb' hp hw
-    rw [state_average hroot z]
-    apply average_bound hp ht hprice (C := C) (x := x)
-    · exact fun v => hcost v p x hp ht (fun i => hx i _) (hl v) (hu v)
-    · exact fun i => hmin _ _ _ (hx i) rfl (hH i)
+  have hz : PriceBound z := (hr A B D hmark).bound z ha
   refine ⟨fun y => z (cutState (y ∘ e)),⟨e,he,hm,z,hz,fun _ => rfl⟩,?_⟩
   intro y hy
   let s := cutState (y ∘ e)
@@ -82,6 +108,12 @@ theorem EdgeResponses.prices (hg : Quartic g) (hr : EdgeResponses g) : OpenPrice
     unfold cost
     exact le_of_eq (by ring)
 
+theorem EdgeResponses.prices (hg : Quartic g) (hr : EdgeResponses g) : OpenPrices g := by
+  obtain ⟨e,he,hm⟩ := number_star _ (hg.degree none)
+  have hport : Ports g e := ⟨he,hm⟩
+  exact prices_at_ports hg hport fun A B C h => hr A B C h e hport
+
+#print axioms prices_at_ports
 #print axioms EdgeResponses.prices
 
 /-- Only edges between parts pay for the rank loss.

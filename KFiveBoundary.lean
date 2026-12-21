@@ -107,11 +107,13 @@ theorem necessary (h : AllSplits w) :
     rw [hg x 3 0]
   simpa only [he] using hd 3
 
-private theorem corner_xor {i j : Fin 4} (h : i ≠ j) :
+theorem corner_xor {i j : Fin 4} (h : i ≠ j) :
     xorMass (corner 0) i j = 2 / 3 := by
   fin_cases i <;> fin_cases j <;>
     simp +decide [xorMass,corner,stateBit,baseBit,Fintype.sum_bool,Fin.sum_univ_four] at h ⊢ <;>
     norm_num
+
+#print axioms corner_xor
 
 /-- A uniform child law gives the bound for each split. -/
 theorem UniformChildren.demand (h : UniformChildren μ r m)

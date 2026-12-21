@@ -23,6 +23,10 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import CornerRank
+import CornerPrices
+import LineEdgeRank
+import LinePrices
 import PairAnchors
 import PartWidths
 import PartOrthogonal

@@ -3606,6 +3606,36 @@ Order  Test     Masks
 
 The sample checks and the finite path searches have no Lean proof here.
 
+### Prices on cubic line graphs
+
+Let `G` be a simple cubic graph with edge connectivity three. Its line graph is an [atom](MarkedMatchings.lean).
+Select an edge of `G` as the root of the line graph.
+The [two price inequalities](#the-two-price-inequalities) concern repairs **after** root deletion.
+All nonroot vertices can have arbitrary admissible prices.
+
+* The [split sum](LinePrices.lean) `D₁ + D₂ + D₃ ≤ 0` holds without a condition on short cycles.
+* If the matching cover satisfies the [separation condition](DegreeCuts.md#how-to-prescribe-the-parent-law), the two inequalities hold.
+  It suffices that the root edge lies on no triangle or square of `G`.
+
+The Lean statements use the rotation on the two ends of each edge.
+Use `none` for the root label. Each rotation cycle gives a triangle of the line graph.
+The [cubic graph construction](CubicConnector.lean) gives a cover if the root satisfies this condition.
+
+Each law gives uniform splits at each nonroot vertex. Thus each pair of distinct incident edges has different colors with probability `2/3`.
+The [one-color estimate](RootRank.lean) bounds the mean rank loss by `|P|/12` for each set `P` of internal edges.
+Exchange the colors of all edges in the sample. This operation preserves its probability.
+[Add the two estimates](CornerRank.lean) to get `|P|/6`.
+
+The [price test](LineEdgeRank.lean) replaces deleted root edges with loops. They cannot change the rank.
+
+The [first root law](CornerPrices.lean) gives one third to each split.
+The [minimum for each state](EdgePrices.lean) then gives the split sum.
+For each of two different splits, a law gives mass `2/3` to that split and `1/3` to the monochromatic state.
+Thus two splits satisfy `D₀ + 2Dᵢ ≤ 0`. This gives the median inequality.
+
+The proof applies to arbitrary admissible prices from other shores in the cut induction.
+At roots without a separated cover, the median inequality remains open in general.
+
 ### Composition across a cut
 
 On a four-edge cut, [contract each shore](PriceSplice.lean) to get two graphs.
