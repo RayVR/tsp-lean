@@ -84,6 +84,8 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   Two open price inequalities on simple graphs would give the tour factor `4/3 − 2/(3n)`.
   The [maximum repair allowance](Complementary.md#exact-allowance-on-small-atoms) for the 1,653 atoms through twelve vertices is `1/12`. The target is `1/6`.
   [Two spanning trees](Complementary.md#two-trees-after-root-deletion) suffice for repair. A fixed pair can cost more than the budget.
+  On each [square of a cycle](Complementary.md#one-twelfth-on-the-square-of-a-cycle) with at least eight vertices, twelve samples give an allowance of `1/12`.
+  A [lower bound](Complementary.md#a-lower-bound-on-the-square-of-a-cycle) tends to this value. A law [independent of the marks](Complementary.md#why-one-law-for-all-marks-can-fail) fails on `K₄,₄`.
   A [local price test](Complementary.md#remove-a-neighbor-of-the-root) permits vertex removal even without a proper four-edge cut.
   It suffices to test [sparse price levels](Complementary.md#sparse-price-levels) with at most `n−2` different positive edge prices.
   [A weaker partition test](Complementary.md#a-weaker-partition-test) permits one sixth for each edge between parts after root deletion.

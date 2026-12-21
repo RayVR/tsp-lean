@@ -736,5 +736,8 @@ roots = [
   "PriceEnvelope", "SevenPair",
   "ForkGraph", "ForkRepair", "ForkPrices",
   "LevelRepair", "LevelPrices",
+  "BandWords", "BandGraph", "BandBits", "BandLocal",
+  "BandPay", "BandLinks", "BandAverage", "BandLaw",
+  "BandPrices",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

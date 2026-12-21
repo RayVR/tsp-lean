@@ -3129,6 +3129,187 @@ This is more than the unrestricted maximum `1/12` for this graph.
 With independent trees for the two colors the minima are `(5,−22,−10,2)`.
 The restriction increases the necessary allowance. The `1/6` question stays open for variable pairs.
 
+### One twelfth on the square of a cycle
+
+For each `n ≥ 8`, the square of the cycle has `λ*(G) ≤ 1/12`.
+The constant is sharp over this family by the [lower bound](#a-lower-bound-on-the-square-of-a-cycle) below.
+This is a bound on the root test. It does not give a new minimum tour cost on a Hamiltonian graph.
+
+The [Lean theorem](BandPrices.lean) `twelve_prices` permits the coefficient twelve for the two price inequalities.
+It uses root zero. Rotation puts the selected root at zero.
+For nonnegative edge prices, `rooted_prices` gives the hypothesis of the [splice theorem](PriceSplice.lean).
+The same repair set works for the two colors after root deletion.
+
+**Four laws.** Number the vertices from `0` to `m = n−1`.
+Order the [ports](BandGraph.lean) by the steps `+1,+2,−1,−2`.
+For each omitted root state `k`, use [twelve samples](BandLaw.lean) with equal mass.
+Each other root state occurs four times.
+
+At each nonroot vertex, each split occurs four times. State zero has mass zero.
+Each edge belongs to one repair set. The sets partition the edges.
+
+For each state, select the [cheapest sample](BandAverage.lean) with that state from the four laws.
+Deduct `W` from each selected cost. The sum for each triple of states is nonpositive.
+Indeed, the law for this triple has nonpositive total vertex price.
+The twelve repairs have total price `W` before multiplication by twelve.
+
+The sum for the three splits proves the first inequality.
+The sum for state zero and each pair of splits proves the second inequality.
+A color exchange then gives the specified root colors.
+
+**Construction.** Select a [word](BandWords.lean) of length `n` on the six labels `0,…,5`.
+It uses each label. Each four consecutive positions in the linear order have distinct labels.
+The end conditions are as follows.
+
+| Omitted state | First three | Last three | Labels for a blue chord at zero |
+|---:|:---:|:---:|:---|
+| 0 | 023 | 451 | 0, 1 |
+| 1 | 023 | 250 | 0, 1 |
+| 2 | 042 | 351 | 0, 1, 2, 3 |
+| 3 | 042 | 341 | 0, 1, 2, 3 |
+
+The proof supplies words of lengths eight to eleven. A second copy of the first four positions extends a word by four.
+
+Use two copies of each label `h`.
+The [bit](BandBits.lean) `tᵢ` of the chord `(i−1,i+1)` is zero for blue and one for red.
+
+At zero use the table. Elsewhere set `tᵢ = 0` if and only if `h` occurs in position `i−1` or `i`.
+Give the short edge `(i,i+1)` bit `tᵢ xor tᵢ₊₁`, with cyclic indices.
+Parity follows at each vertex. Four consecutive labels give the [interior split counts](BandLocal.lean).
+
+**Repairs.** If `2 ≤ i ≤ m−2` and `tᵢ = tᵢ₊₁ = 0`, then position `i` has label `h`.
+[Give](BandPay.lean) edge `(i,i+1)` to its first copy and edge `(i,i+2)` to its second.
+The short edge `(i+1,i+2)` is red. Thus each copy connects the two sides in red.
+
+Give the short edges at positions `1` and `m−1` to different copies of the endpoint label.
+This label is four for `k = 3` and zero for `k < 3`.
+Put each remaining edge in one set to complete the partition.
+
+The [connectivity proof](BandLinks.lean) tests cuts on vertices `1,…,m`.
+In red, a cut change between two consecutive ones implies that each bit on `1,…,m` is one.
+But each label occurs. Thus one of those bits is zero.
+
+In blue, every interior zero has two neighbors with different bits.
+The blue chord and one blue short edge connect all three vertices.
+Thus each cut that avoids its repaired color is constant on `2,…,m−1`.
+
+A change at an end requires the closing chord `(m,1)` to have the tested color.
+The two end repairs prevent simultaneous changes. This proves connectivity.
+
+### A lower bound on the square of a cycle
+
+The [square of a cycle](#the-square-of-a-cycle) is an atom for each `n ≥ 7`.
+Its allowance satisfies
+
+```text
+n even    λ*(G) ≥ (n − 4) / (6(2n − 4))
+n odd     λ*(G) ≥ (n − 5) / (6(2n − 5)).
+```
+
+The two bounds tend to `1/12`. Thus no smaller constant suffices for all large atoms.
+The finite calculation gives equality for `8 ≤ n ≤ 16`.
+The proof below gives only the lower bound in general. It is a written proof.
+
+**Colors and prices.** Use the root `0`. Set `N = n − 2`.
+The short edge `(i,i+1)` has bit `aᵢ`. The chord `(i,i+2)` has bit `bᵢ`. Use indices modulo `n`.
+Color reversal preserves each state and each repair.
+Thus the [parity formula](#the-square-of-a-cycle) permits the choice
+
+```text
+aᵢ = bᵢ₋₁ xor bᵢ.
+```
+
+Use red for one and blue for zero. The bit `bᵢ` indicates different colors on the two forward edges at vertex `i+1`.
+In the median test omit the root split that pairs the two short edges.
+Give each internal edge price one. For odd `n`, change the price of the short edge `(N−1,N)` to zero.
+
+Select the even indices `I = {2,4,…,2⌊(n−4)/2⌋}`.
+At vertex `i+1` for `i ∈ I`, use the state price `bᵢ − 2/3`. All other prices at vertices are zero.
+This price has value `−2/3` on state zero and one split, and `1/3` on the other splits.
+It satisfies the two inequalities.
+
+**Claim.** For each of the three permitted root states, the repair price is `|{i ∈ I : bᵢ = 0}|` or more.
+
+Delete the root. For odd `n`, contract the free edge and retain parallel edges.
+Let `v,e` count the vertices and edges of the result.
+Let `h` count the components of the red graph plus the components of the blue graph. Include isolated vertices.
+
+A repair edge joins components of at most one color. It decreases `h` by at most one.
+Thus the cost is `h − 2` or more.
+
+The sum of the two cycle space dimensions is `e − 2v + h`.
+For even `n`, this equals `h − 2`. For odd `n`, it equals `h − 1`.
+Thus an independent set of monochrome cycles gives a lower bound on the repair cost, with a deduction of one for odd `n`.
+
+**Intervals.** Select all indices in `I` with bit zero. Include index zero if `b₀ = 0`.
+For even `n`, also include `N` if `b_N = 0`.
+Consecutive selected indices `j < k` have distance two or more.
+Use short edges with indices `j+1,…,k` and chords with indices `j+1,…,k−1`.
+
+The red edges in this interval have even degree at each vertex.
+Indeed, the short edge bits are the differences of consecutive chord bits, with zero at each end of the chord word.
+If a red edge occurs, there is a red cycle. If there are no red edges, there is a blue triangle.
+Different intervals use disjoint edge sets.
+
+**Odd order.** If there is a last selected index `j`, then `j ≤ N−3`.
+Use the short edges and chords with indices `j+1,…,N−2`.
+After contraction, each unmerged vertex has even red degree. The degree sum gives even red degree at the merged vertex.
+
+This gives one more cycle. In blue alone, the last short edge and the last chord give a parallel pair.
+
+If `b_N = 0`, the chord with index `N−1` and the short edge with index `N` have the same color.
+They give a further parallel pair. These edges are disjoint from all previous cycles.
+
+**Count.** Let `k` count the zeros in `I`, and let `u` count the zeros at indices `0,N`.
+For even order, the intervals give `k + u − 1` or more cycles.
+For odd order, the intervals and the terminal cycles give `k + u` or more.
+After the deduction, the cost is `k + u − 1` or more in each case.
+
+If `u = 0`, the two boundary chords are red.
+The omitted split is the only possible root split with these two red chords and two blue short edges.
+Thus the closing chord `(n−1,1)` has bit `b_{n−1} = 0`.
+It gives one more independent blue cycle, since the preceding cycles omit it.
+
+To check this last cycle, select consecutive ones at positions `p < q` in `b₀,…,b_N`.
+Blue edges connect `p+1` to `q+1`.
+For distance one use a short edge. For distance two use a chord.
+At larger distances use the chords at `p+1` and `q−1` and the blue short path on vertices `p+2,…,q`.
+
+These connections give a blue path from `1` to `n−1` before contraction. Contraction preserves the connection.
+
+This proves the claim. Addition of the state prices gives `Fₛ ≥ |I|/3` for state zero and the two allowed splits.
+Thus the median test needs `λW ≥ |I|/3`.
+The bounds follow from `W = 2n−4` for even order and `W = 2n−5` for odd order.
+
+### Why one law for all marks can fail
+
+The construction above uses the same law for all choices of nonroot marks.
+That restriction fails on some atoms, even with free repairs.
+
+In such a law, each of the three pairs at each nonroot vertex must have separation probability `2/3`.
+The three indicators sum to two at a split and zero at a monochrome vertex.
+Thus each nonroot vertex must split in each sample of positive mass. Its three splits have equal probability.
+
+On a quartic bipartite graph the two sides have equal size.
+The red degrees sum to the same value on the two sides.
+If each nonroot red degree is two, the root red degree must also be two.
+This excludes each root test that requires monochrome mass `1/3`.
+
+The graph `K₄,₄` is an atom. A smaller shore of size `s = 2,3,4` has at most `⌊s²/4⌋` internal edges.
+
+The octahedral graph gives a second obstruction.
+Write its three independent pairs as `{r,h}, A, B`, with root `r`.
+Omit the root split that pairs the two vertices of `A` together.
+At `h` this same split must occur with probability `1/3`.
+
+After a possible color exchange, the two red edges at `h` go to `A`.
+Each of `A` and `B` has total red degree four.
+The red edges between them contribute equally to these sums.
+Thus the root must send two red edges to `B` and none to `A`.
+It has the omitted split, a contradiction.
+
+These obstructions concern only independence from the marks. The exact calculation permits the law to depend on them.
+
 ### Composition across a cut
 
 On a four-edge cut, [contract each shore](PriceSplice.lean) to get two graphs.

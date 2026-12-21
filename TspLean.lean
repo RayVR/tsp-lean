@@ -23,6 +23,15 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import BandWords
+import BandGraph
+import BandBits
+import BandLocal
+import BandPay
+import BandLinks
+import BandAverage
+import BandLaw
+import BandPrices
 import LevelRepair
 import LevelPrices
 import ForkGraph
