@@ -726,5 +726,8 @@ roots = [
   "FirstWalkPrices",
   "OddChainSuffix",
   "TwoLegPaths", "PathSlots", "TightWalkLoads",
+  "ChainRotation", "ChainWalks", "ChainSplitLift", "OddChainCore",
+  "ChainGap",
+  "OddSuffixWalks",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

@@ -1474,6 +1474,89 @@ This applies to each tight suffix and each singleton. The rows can differ from c
 A tight set of `s` cities has at most `8q(s − 1)` internal incidences.
 In the four-city example, the six internal copies allow at most `12q` undirected uses in total.
 
+#### Lift a split cover through all blocks
+
+Let `x` be half-integral and subtour feasible. Each block has two or more cities and tight suffix cuts.
+Use one port for the bottom city and one for the other cities of each block.
+The [external copies](ChainRotation.lean) give degree two at each port.
+Orient the cycles. The successor permutation `R` satisfies
+
+```
+2 portWeight(p,s) = [R(p) = s] + [R(s) = p].
+```
+
+**Theorem.** Each [split cover](LineCore.lean) of `R` with `3q` members gives
+[a list of 3q walks](ChainSplitLift.lean) on the cities of the blocks.
+Their total use of each edge `e` is at most `4q x(e)` before shortcuts.
+The result holds for each orientation, including blocks of two cities.
+For positive `q`, the same list gives [equal weights on 3q tours](WalkBudgetTours.lean) for all symmetric metrics.
+
+**Proof.** Keep the quotient edges of each row at their actual cities.
+Even quotient degree gives the same parity on the lower and upper pairs.
+Thus the split cover gives the odd quota for the upper pair.
+Use the two paths in each block as above.
+
+The [degree proof](ChainWalks.lean) adds the endpoints of the internal paths modulo two.
+Each odd upper contact cancels at its city and adds one at the bottom.
+The parity at the bottom equals the parity of the quotient degree.
+Each row connects each block, and the quotient connects the blocks.
+
+Add the edge bounds for all copies of the same edge.
+Each copy has at most `2q` uses, and the number of copies of `e` is `2x(e)`.
+This uses no lower bound on the number of external contacts on a suffix.
+
+**Triangle ports.** If all cycles of `R` have length three, the [perfect matching construction](RationalSplitCover.lean)
+supplies a cover at some positive scale.
+Thus [the tour bound](ChainGap.lean) holds for these chains.
+The upper contacts can occur at different cities.
+
+**Check on the 20-city point.** Three quotient cycles give a [split cover and three tours](OddSuffixWalks.lean).
+Close each sequence at its first label.
+The cycles are `0 1 3 4 2`, `0 1 4 2 3` and `0 2 1 4 3`.
+
+In each block write `P = a b c d` and `Q = a d c b`.
+An odd contact at `d` alone uses `P`. An odd contact at `b` alone uses `Q`.
+There are three rows across the five blocks with no upper contact.
+The table gives one valid allocation for these rows.
+
+| Block | Row, from one | Internal edges in this row | Crossings of the cut of `{c,d}` |
+| ---: | ---: | --- | ---: |
+| 0 | 3 | Two copies of `P` | 2 |
+| 2 | 1 | `P` and `ad` | 2 |
+| 4 | 2 | Two copies of `Q` | 4 |
+
+The [local counts](OddSuffixWalks.lean) give two crossings in all other rows for this suffix.
+The three walks use `12, 9, 10, 9, 12` internal edges in blocks zero to four.
+In each block the counts on `ab, ad, bc, cd` are at most `2, 2, 4, 4`.
+This allocation shows that an even total on the upper pair does not force four crossings of the suffix.
+
+#### Odd cycles at a strict extreme point
+
+Use four or more blocks. Consider an extreme point where each cut between groups of two or more blocks has weight above two.
+The [simple quotient](ChainCore.lean) has four edges at each label and six or more across each such cut.
+The [new restriction](OddChainCore.lean) is that each cycle on the ports has odd length.
+
+**Proof.** Two opposite arcs on the same two ports would give parallel edges in the quotient.
+On a longer even cycle, change consecutive edge weights by +1, −1, +1, −1 and repeat.
+This signed change preserves symmetry, all zero entries and the port sums.
+No tight cut separates two groups of two or more blocks each.
+Thus the change contradicts [uniqueness of the signed port table](PortRigid.lean).
+
+**Consequence for real points.** Consider a metric that gives a strict gap above four thirds on the initial point.
+Select a minimum extreme point on its face.
+The [gap theorem](ChainGap.lean) gives the alternatives below.
+
+- The selected point has a tight union with two or more blocks on each side.
+- Its port permutation has only odd cycles and has no split cover of positive size.
+
+In the second alternative, keep the same permutation.
+Replace each block with a rail of the same length `n`.
+For all sufficiently large `n`, the [rail test](SplitMetric.lean) gives a metric with a strict gap.
+Each [rail point](RailOdd.lean) is half-integral and extreme. The metric can change with `n`.
+
+The first alternative and the existence of split covers for general odd port cycles remain open.
+The lift is independent of the marked law and its rank bound.
+
 ### Five chains with no tight pair at an extreme point
 
 Consider an extreme subtour point on five nonempty ordered blocks with tight suffix cuts.

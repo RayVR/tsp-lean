@@ -23,6 +23,12 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import OddSuffixWalks
+import ChainRotation
+import ChainWalks
+import ChainSplitLift
+import OddChainCore
+import ChainGap
 import TwoLegPaths
 import PathSlots
 import TightWalkLoads

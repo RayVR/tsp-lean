@@ -48,7 +48,7 @@ lemma externalMass_legPort_eq_exterior {I : Type} [Fintype I] [DecidableEq I]
       subst heq
       exact hnot ⟨v, rfl⟩
 
-private lemma objective_split_blocks {I : Type} [Fintype I] [DecidableEq I]
+lemma objective_split_blocks {I : Type} [Fintype I] [DecidableEq I]
     {W : I → Type} [∀ i, Fintype (W i)] [∀ i, Bot (W i)] [∀ i, DecidableEq (W i)]
     (c x : (Σ i, W i) → (Σ i, W i) → ℝ) :
     (∑ u : Σ i, W i, ∑ v : Σ i, W i, externalWeight legPort x u v * c u v / 2) +

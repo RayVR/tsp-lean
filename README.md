@@ -166,6 +166,9 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   Otherwise the point is half-integral with a simple four-regular quotient.
   Each cut between two such groups has six or more quotient edges.
   In a [20-city example](MetricBounds.md#a-tight-suffix-can-have-one-external-edge), a tight suffix has only one edge to a different block.
+  The [port cycles have odd length](MetricBounds.md#odd-cycles-at-a-strict-extreme-point) in the strict alternative.
+- A [split cover lifts through half-integral chains](MetricBounds.md#lift-a-split-cover-through-all-blocks) with the same number of walks.
+  Each block needs two or more cities. The lift keeps the edge budgets before shortcuts.
 - [Four ordered blocks](MetricBounds.md#four-thirds-on-four-tight-chains) give four thirds when the cut weight of each nonempty suffix is two.
   The bound decreases by two thirds of the least distance between distinct cities.
   The result permits all block sizes and real subtour weights.
