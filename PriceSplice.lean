@@ -18,16 +18,19 @@ def Away (g : E → V × V) (u : V) (Y : Finset E) : Prop :=
   ∀ f : V → Bool, (∀ e ∈ Y, (g e).1 ≠ u → (g e).2 ≠ u → f (g e).1 = f (g e).2) →
     ∀ i j, i ≠ u → j ≠ u → f i = f j
 
+/-- One price at the root pays for each even choice of colors there. -/
+def PriceReply (g : E → V × V) (u : V) (w : E → ℝ) (C : V → (E → Bool) → ℝ) : Prop :=
+  ∃ P, StarPrice (star g u) P ∧ ∀ y : E → Bool,
+    Even (∑ e ∈ star g u, (y e).toNat) →
+    ∃ x H, Parity g x ∧ (∀ d ∈ star g u, x d = y d) ∧
+      (∀ b, Away g u (color x b ∪ H)) ∧
+      6 * (∑ d ∈ H, w d) + ∑ v, C v x ≤ (∑ d, w d) + P y
+
 /-- Keep the specified root after contraction of a smaller shore. -/
 def RootedPrices (g : E → V × V) (u : V) : Prop :=
   ∀ w : E → ℝ, (∀ d, 0 ≤ w d) →
     ∀ C : V → (E → Bool) → ℝ, (∀ v, StarPrice (star g v) (C v)) →
-      C u = (fun _ => 0) →
-      ∃ P, StarPrice (star g u) P ∧ ∀ y : E → Bool,
-        Even (∑ e ∈ star g u, (y e).toNat) →
-        ∃ x H, Parity g x ∧ (∀ d ∈ star g u, x d = y d) ∧
-          (∀ b, Away g u (color x b ∪ H)) ∧
-          6 * (∑ d ∈ H, w d) + ∑ v, C v x ≤ (∑ d, w d) + P y
+      C u = (fun _ => 0) → PriceReply g u w C
 
 private theorem side_root (u : ↥(Sᶜ)) (i : V) :
     sideVertex Sᶜ i = some u ↔ i = u.val := by

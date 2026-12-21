@@ -23,6 +23,9 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import ForkGraph
+import ForkRepair
+import ForkPrices
 import PriceEnvelope
 import SevenPair
 import PriceRays

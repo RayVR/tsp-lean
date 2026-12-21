@@ -3046,6 +3046,54 @@ This conclusion assumes the two price inequalities on simple graphs.
 The proof also gives all four responses at a specified root on smaller multigraphs.
 Thus the induction also applies if vertex removal gives parallel edges or new tight cuts.
 
+### Remove a neighbor of the root
+
+The [vertex removal theorem](ForkPrices.lean) also applies on a simple graph with no proper four-edge cut.
+At a neighbor `v` of the root, give the root edge index zero.
+Select one of the other edges as edge one. Use indices two and three for the last pair.
+Use the same order for the state prices at `v`.
+
+Let `wᵢ` be the price on edge `i`. Calculate
+
+```text
+μ = min(w₁,w₂,w₃),   L = w₁+w₂+w₃,
+M = max(z₁,z₀+6μ),   N = max(z₁,z₀).
+```
+
+If `5M + N ≤ 6w₁`, [remove the vertex](ForkGraph.lean).
+Connect the other ends of zero and one. Connect the other ends of two and three.
+This operation preserves degree four.
+
+To compare cuts, put `v` on the side that gives the smaller cut in the initial graph.
+The new cut can be smaller only if one side contains the first pair and the other contains the second pair.
+The initial cut then had six or more edges.
+The decrease is two. Thus the smaller graph has minimum cut four.
+
+Give the new root edge price zero. Give the other new edge price `L−M`.
+This is nonnegative because `M−N ≤ 6μ` and the test gives `M ≤ w₁+μ`.
+
+Use a reply on the smaller graph.
+Give each initial pair of edges the color of its new edge.
+This preserves the four colors at each other vertex and gives even red degree at `v`.
+
+The [repair rule](ForkRepair.lean) bounds the change in the objective that defines `D`.
+The table omits the decrease of `w₀` from the root edge.
+
+| New interior edge in H | State at v | Repair at v | Upper bound on the change |
+| --- | --- | --- | --- |
+| No | Split one | None | `z₁−M` |
+| No | One color | One edge of price `μ` | `z₀+6μ−M` |
+| Yes | Zero or one | Edges two and three | `N+5M−6w₁` |
+
+All three bounds are nonpositive. The same output price works for each root input.
+For zero state prices at `v`, the test reduces to `w₁ ≥ 5μ`.
+Thus a zero interior edge price at this vertex suffices in that case.
+
+The [induction on the number of vertices](ForkPrices.lean) uses the previous cut theorem on the smaller graph.
+Only cases with a strict price excess for all splits at all root neighbors need proof.
+
+These include equal positive interior prices with zero state prices. The general case is open.
+
 ### A weaker partition test
 
 [Two pair constraints](PriceRays.lean) suffice at each nonroot vertex.
