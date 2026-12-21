@@ -3310,6 +3310,180 @@ It has the omitted split, a contradiction.
 
 These obstructions concern only independence from the marks. The exact calculation permits the law to depend on them.
 
+### A parity bound for the three split prices
+
+The [split price theorem](PartPrices.lean) applies to a quartic graph with a proper edge coloring by four colors.
+Each triple of colors must connect the graph.
+Use the three divisions of the colors into complementary pairs.
+Each vertex has three different splits. Thus the sum of its [three state prices](PartColors.lean) is nonpositive.
+
+Delete the root. For a level `t ≥ 0`, let `P` contain the edges with price above `t`.
+Give the edges at the root price zero. The edges at or below the level give the connected parts.
+Include isolated vertices. Let `m` count the parts and `q` count the parts of even size.
+
+The theorem proves `D₁ + D₂ + D₃ ≤ 0` if each level satisfies
+
+```text
+2(m + q − 1) ≤ |P|.
+```
+
+The [cut count](PartWidths.lean) gives a necessary condition for failure of this test on an atom.
+Some level has an even part with six edges in its cut before root deletion.
+Indeed, the sum of the cut sizes is at most `2|P| + 4`.
+Each odd part contributes four or more. Each even part contributes eight or more unless its cut has size six.
+
+Each part excludes the root. A perfect matching implies that the number of vertices is even.
+
+A common price on all interior edges passes the test.
+The [level theorem](JointFee.lean) permits arbitrary nonnegative prices and ties.
+The median inequality remains open.
+
+**Proof of the count.** First include the root as a singleton. Write `M = m + 1`.
+For one triple of colors, label the components of each pair after contraction of the parts.
+Let `a,b,c` be the three label counts. The [three-set bound](PartTriple.lean) gives
+
+```text
+2(a + b + c) ≤ M + q + 4.
+```
+
+The three edge sets require only a connected union and components of even size in each set.
+
+On the three label sets use functions with values in the field of two elements.
+Add their values at each part. The [kernel](PartDimension.lean) has dimension two.
+In a relation, each function is constant along the third edge set because the other two functions are constant there.
+Connectivity makes all three functions constant, and their sum is zero.
+
+Use the diagonal bilinear form on the parts with each part size modulo two as its coefficient.
+The product of two label functions has sum zero on the vertices.
+Their two color pairs share a color. On each component of this color the product is constant.
+
+Thus the form vanishes on the image of the addition map.
+The [radical](PartOrthogonal.lean) has dimension `q`. Thus the image dimension is at most `(M + q)/2`.
+
+Subtract one from each pair count to get its connection deficit.
+Each pair occurs in two triples. The [sum of the six deficits](PartCounts.lean) is at most `M + q − 2`.
+
+Each pair has degree two at the root.
+[Removal of the root](PartRoot.lean) preserves the count because its two neighbors stay connected in the pair.
+Thus the [interior sum](PartSix.lean) is at most `m + q − 1`.
+
+At each level this sum bounds the necessary repairs across the three divisions.
+The [joint repair theorem](InteriorEdgeRank.lean) gives total repair cost at most `W/2` if the level test holds.
+The three budgets total `3W`, and each repair has coefficient six.
+
+### Why the choice of four colors matters
+
+The example and the change of colors have direct proofs here. These proofs have no Lean formalization.
+
+Use an even number `b ≥ 6` of disjoint squares, with positions `0,1,2,3` in cyclic order.
+On each square give edges `01,23` color A and edges `12,30` color B.
+Exchange A and B on one square.
+From each square to the next, add an edge of color C from position zero to one.
+Add an edge of color D from position two to three. Use cyclic indices for the squares.
+
+This cubic graph is bipartite by position parity. Its minimum cut has size three.
+Two split squares contribute four cut edges.
+One split square needs a cut edge between squares, since the other squares give a chain.
+Without a split square, two or more changes of side contribute two edges each.
+
+Use two copies. Join each vertex to its copy by a vertical edge of the missing color C or D.
+The graph is simple, bipartite and quartic. For the two layer sets `U,V`, the cut size is
+
+```text
+|δ(U)| + |δ(V)| + |U △ V|.
+```
+
+If the two layer sets are nonempty and proper, the first two terms give six or more.
+For the other cuts, exchange the shores and layers as necessary to get one empty layer set.
+A set of two vertices in the other layer has four cut edges or more there.
+Larger sets give six or more in total, even for a full layer.
+Thus the graph is an atom.
+
+Each triple connects each layer. Omission of C or D leaves the squares and a ring of links.
+With C and D, each choice of A or B gives one cycle through the layer.
+The two paths exchange positions an odd number of times, `1` or `b−1`.
+Each triple retains vertical edges.
+
+Select a root. Give price one to each horizontal edge that does not touch the root. All other prices are zero.
+Then `W = 12b − 3`. Contract the free vertical edges after root deletion.
+
+The layer without the root supplies each base edge. The other layer adds no new connections.
+
+The pair AB has `b` components. Each of AC, AD, BC, BD is a forest of `3b` edges on `4b` vertices.
+Each forest is a proper subset of a cycle through the layer. The pair CD has `2b` components.
+
+The six deficits sum to `7b − 6`, which exceeds `W/2`.
+An edge can help only the opposite color. A common repair cannot decrease this sum.
+Each division has probability `1/3`.
+
+The fixed law has a lower bound on the allowance of `(7b − 6)/(3(12b − 3))`, with limit `7/36`.
+
+**A different coloring on the same graph.** Give all verticals color D and all links between squares color C.
+Use A on edges `01,23` and B on edges `12,30` in each square. Exchange A and B in the second layer.
+
+After contraction, AB, AD and BD each have `b` components, one for each square.
+In AD and BD the square at the root loses one edge and remains connected.
+CD has `2b` components.
+
+AC and BC each connect the graph. They contain the links and omit only one square edge at the root.
+The six deficits sum to `5b − 4`. This meets the budget for the same prices.
+
+The first coloring exceeds the budget. The second satisfies it.
+
+### Three matchings and vertex prices
+
+A related repair bound fails even for three fixed perfect matchings with a connected union.
+Use vertices `u,v` and three disjoint complete graphs on four vertices.
+Color each complete graph by its three perfect matchings.
+In block `i`, remove an edge of color `i`. Join one end to `u` and the other to `v` with edges of color `i`.
+
+Give `u,v` price one and all other vertices price zero. The edge price is the sum of the two endpoint prices.
+
+The pair that omits color `i` isolates block `i`.
+Each of the other two blocks gives a path from `u` to `v`.
+Thus each pair needs a repair of price one. The three repairs cost three against total vertex price two.
+
+In a contraction argument the cheaper edge at a restored vertex can have its two ends in the same component.
+It cannot replace a necessary connection. This is an obstruction for the fixed triple on a cubic graph.
+
+### A test before contraction
+
+The [ordered test](FirstPairs.lean) uses previous connections.
+A stronger requirement tests each interior edge before contraction.
+The probability of different components for the two ends in the opposite color must be at most `1/3`.
+Delete the root before this test.
+
+Use the square of the cycle of order twelve, with root zero. Order each star by increasing neighbor number.
+Give chords `(i,i+2)`, for `i = 1,…,9`, the prices `8,4,8,2,8,2,8,4,8`.
+Give chord `(1,11)` price ten.
+All other edges have price zero. Thus `W = 62`.
+
+Let `Q` be the total price of edges with ends in different components of the opposite color. Use these admissible state prices.
+
+```text
+vertex       state 0    1    2    3
+1                 14  −10   −7   17
+2,4,6,8            8   −4  −10   14
+3,5,7,9            2   −1   −1    2
+10                 8   14  −10   −4
+11                14   17   −7  −10
+```
+
+Omit root split three. At each other vertex, mark the split with the highest price.
+The mark constraints make the expected sum of the selected prices nonpositive.
+
+The integer enumeration has no Lean proof here.
+Assign arbitrary bits `bᵢ` to the chords `(i,i+2)`. Give edge `(i,i+1)` the bit `bᵢ₋₁ + bᵢ` modulo two.
+The parity equations give these short-edge bits up to a common flip.
+A reversal of all colors exchanges the two choices as the chord bits range through all words.
+
+For each of the 4,096 words, count `Q` by a component search in each color.
+Add the selected state prices to `3Q`. The four minima in root state order are `64,64,64,10`.
+Only the first three states are allowed. Thus `3 E[Q] ≥ 64`.
+
+Some edge has failure probability `≥ 64/(3·62) = 32/93 > 1/3`.
+This excludes the simultaneous test before contraction. The ordered test can use previous connections.
+
 ### Composition across a cut
 
 On a four-edge cut, [contract each shore](PriceSplice.lean) to get two graphs.

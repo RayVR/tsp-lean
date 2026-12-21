@@ -23,6 +23,15 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import PartWidths
+import PartOrthogonal
+import PartDimension
+import PartTriple
+import PartCounts
+import PartRoot
+import PartColors
+import PartSix
+import PartPrices
 import BandWords
 import BandGraph
 import BandBits

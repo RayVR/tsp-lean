@@ -24,9 +24,12 @@ def PartitionBounds (ends : I → E → V × V) (S : I → Finset E)
     (∀ i e, e ∈ S i ∨ e ∉ P → g i (ends i e).1 = g i (ends i e).2) →
     (∑ i, p i * (((univ.image (g i)).card - 1 : ℕ) : ℝ)) ≤ ∑ e ∈ P, b e
 
-theorem joint_fee (hall : ∀ i, Connected (ends i) univ)
-    (hp : ∀ i, 0 ≤ p i) (h : PartitionBounds ends S p b)
-    (w : E → ℝ) (hw : ∀ e, 0 ≤ w e) :
+/-- For a fixed cost, test only the sets above its price levels. -/
+theorem joint_fee_levels (hall : ∀ i, Connected (ends i) univ)
+    (hp : ∀ i, 0 ≤ p i) (w : E → ℝ) (hw : ∀ e, 0 ≤ w e)
+    (h : ∀ t : ℝ, 0 ≤ t → ∀ P : Finset E, P = univ.filter (fun e => t < w e) →
+      ∀ g : I → V → V, (∀ i e, e ∈ S i ∨ e ∉ P → g i (ends i e).1 = g i (ends i e).2) →
+        (∑ i, p i * (((univ.image (g i)).card - 1 : ℕ) : ℝ)) ≤ ∑ e ∈ P, b e) :
     ∃ F : I → Finset E, (∀ i, Connected (ends i) (S i ∪ F i)) ∧
       (∑ i, p i * ∑ e ∈ F i, w e) ≤ ∑ e, b e * w e := by
   classical
@@ -60,7 +63,15 @@ theorem joint_fee (hall : ∀ i, Connected (ends i) univ)
         · intro he
           have hm : x ∈ univ.filter fun e => 0 < v e := he.symm ▸ hx
           simp [v, hx] at hm
-      obtain ⟨F, hF, hFcost⟩ := ih _ hlt v hv rfl
+      obtain ⟨F, hF, hFcost⟩ := ih _ hlt v hv (by
+        intro t ht Q hQ
+        apply h (t + w x) (add_nonneg ht hx₀.le) Q
+        rw [hQ]
+        ext e
+        by_cases he : e ∈ P
+        · simp [v,he,lt_sub_iff_add_lt]
+        · have hzero := hZ e (mem_compl.mpr he)
+          simp [v,he,hzero,not_lt.mpr ht,not_lt.mpr (add_nonneg ht hx₀.le)]) rfl
       have hconn (i) : Connected (ends i) ((S i ∪ Z) ∪ F i) := by
         apply connected_mono (hF i)
         intro e he
@@ -69,7 +80,7 @@ theorem joint_fee (hall : ∀ i, Connected (ends i) univ)
         · exact mem_union_right _ h₀
       choose K hsub hK g hg hcard using fun i => cutFee_small_completion
         (S i ∪ Z) (F i) (hconn i)
-      have hpart := h P g (fun i e he => hg i e (mem_union.mpr
+      have hpart := h 0 le_rfl P rfl g (fun i e he => hg i e (mem_union.mpr
         (he.imp_right fun h₀ => mem_compl.mpr h₀)))
       have hbound (i) : (∑ e ∈ Z ∪ K i, w e) ≤
           (∑ e ∈ F i, v e) + (((univ.image (g i)).card - 1 : ℕ) : ℝ) * w x := by
@@ -110,6 +121,15 @@ theorem joint_fee (hall : ∀ i, Connected (ends i) univ)
       exact hu.trans (add_le_add hFcost (mul_le_mul_of_nonneg_right hpart hx₀.le))
     · have hz (e) : w e = 0 := hZ e (by simp [Z, not_nonempty_iff_eq_empty.mp hP])
       exact ⟨fun _ => univ, fun i => connected_mono (hall i) (subset_union_right), by simp [hz]⟩
+
+#print axioms joint_fee_levels
+
+theorem joint_fee (hall : ∀ i, Connected (ends i) univ)
+    (hp : ∀ i, 0 ≤ p i) (h : PartitionBounds ends S p b)
+    (w : E → ℝ) (hw : ∀ e, 0 ≤ w e) :
+    ∃ F : I → Finset E, (∀ i, Connected (ends i) (S i ∪ F i)) ∧
+      (∑ i, p i * ∑ e ∈ F i, w e) ≤ ∑ e, b e * w e :=
+  joint_fee_levels hall hp w hw fun _ _ P _ => h P
 
 #print axioms joint_fee
 

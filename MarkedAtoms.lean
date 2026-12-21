@@ -18,7 +18,7 @@ def SixCuts (g : E → V × V) : Prop :=
   ∀ T : Finset V, 2 ≤ T.card → 2 ≤ Tᶜ.card → 6 ≤ boundary g (fun v => decide (v ∈ T))
 
 omit [DecidableEq E] in
-private theorem cut_even (hg : Quartic g) (T : Finset V) :
+theorem cut_even (hg : Quartic g) (T : Finset V) :
     Even (boundary g (fun v => decide (v ∈ T))) := by
   have h : EvenState g univ := by
     have hp : Parity g (fun _ => false) := by intro v; simp

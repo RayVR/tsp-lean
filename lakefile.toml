@@ -739,5 +739,8 @@ roots = [
   "BandWords", "BandGraph", "BandBits", "BandLocal",
   "BandPay", "BandLinks", "BandAverage", "BandLaw",
   "BandPrices",
+  "PartOrthogonal", "PartDimension", "PartTriple", "PartCounts",
+  "PartRoot", "PartColors", "PartSix", "PartPrices",
+  "PartWidths",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

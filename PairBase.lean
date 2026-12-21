@@ -14,7 +14,7 @@ variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
     {g : E → V × V} {u v : V} {r s : E}
 
 omit [Fintype E] [DecidableEq E] in
-private lemma edge_sum_star {f : V → ZMod 2} (e : E) :
+theorem edge_sum_star {f : V → ZMod 2} (e : E) :
     f (g e).1 + f (g e).2 =
       ∑ v : V, if decide ((g e).1 = v) ≠ decide ((g e).2 = v) then f v else 0 := by
   by_cases h : (g e).1 = (g e).2

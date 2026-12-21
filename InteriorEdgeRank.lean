@@ -132,14 +132,19 @@ theorem Responds.edge (hg : Quartic g) (hr : Responds g) : EdgeResponses g := by
   exact ⟨r,I,t,p,x,hp,ht,hx,ColorRank.edge hg r hb,fun v => (hd v).ge,
     fun v => hu v _ (h v).1 _ (h v).2.2.1,hs⟩
 
-theorem EdgeRank.repair {I : Type} [Fintype I] {p : I → ℝ} {x : I → E → Bool}
-    (hg : Quartic g) {r : V} (hr : EdgeRank (interior g r) p x) (hp : ∀ i, 0 ≤ p i)
-    {w : E → ℝ} (hw : ∀ d, 0 ≤ w d) :
+theorem repair_levels {I : Type} [Fintype I] {p : I → ℝ} {x : I → E → Bool}
+    (hg : Quartic g) (r : V) (hp : ∀ i, 0 ≤ p i) {w : E → ℝ} (hw : ∀ d, 0 ≤ w d)
+    (hr : ∀ t : ℝ, 0 ≤ t → ∀ P : Finset E, P = univ.filter (fun e => t < w e) →
+      ∀ f : I × Bool → V → V,
+      (∀ i e, e ∈ color (x i.1) i.2 ∨ e ∉ P →
+        f i (interior g r e).1 = f i (interior g r e).2) →
+      (∑ i, p i.1 * (((univ.image (f i)).card - 1 : ℕ) : ℝ)) ≤ ∑ _ ∈ P, (1:ℝ)/6) :
     ∃ H : I → Finset E, (∀ i v b, Connected (interior g v) (color (x i) b ∪ H i)) ∧
       6 * (∑ i, p i * ∑ e ∈ H i, w e) ≤ ∑ e, w e := by
   letI : Nonempty V := ⟨r⟩
-  obtain ⟨F,hF,hcost⟩ := joint_fee (fun _ => interior_connected hg r)
-    (fun i : I × Bool => hp i.1) hr w hw
+  obtain ⟨F,hF,hcost⟩ := joint_fee_levels (S := fun i : I × Bool => color (x i.1) i.2)
+    (b := fun _ => 1/6) (fun _ => interior_connected hg r)
+    (fun i : I × Bool => hp i.1) w hw hr
   let H := fun i => F (i,true) ∪ F (i,false)
   refine ⟨H,?_,?_⟩
   · intro i v b
@@ -159,6 +164,14 @@ theorem EdgeRank.repair {I : Type} [Fintype I] {p : I → ℝ} {x : I → E → 
     rw [← mul_sum] at hle
     linarith only [hle]
 
+theorem EdgeRank.repair {I : Type} [Fintype I] {p : I → ℝ} {x : I → E → Bool}
+    (hg : Quartic g) {r : V} (hr : EdgeRank (interior g r) p x) (hp : ∀ i, 0 ≤ p i)
+    {w : E → ℝ} (hw : ∀ d, 0 ≤ w d) :
+    ∃ H : I → Finset E, (∀ i v b, Connected (interior g v) (color (x i) b ∪ H i)) ∧
+      6 * (∑ i, p i * ∑ e ∈ H i, w e) ≤ ∑ e, w e :=
+  repair_levels hg r hp hw fun _ _ P _ => hr P
+
+#print axioms repair_levels
 #print axioms Responds.edge
 #print axioms EdgeRank.repair
 
