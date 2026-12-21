@@ -3011,9 +3011,40 @@ For zero vertex prices and two edge prices of one, the exact vector is `(4,4,−
 Thus a uniform weight on states zero, one and two has positive mean cost.
 The uniform law fails for this parallel pair. The question for simple graphs stays open.
 
-Induction starts with two vertices and four parallel edges.
-With zero initial vertex prices, it gives one even division and a common repair of cost at most `W/6` for each price vector.
-The [tour theorem](PriceAtoms.lean) then gives one distribution that works for all symmetric metrics on the given half-integral point.
+### Reserve the edges at a specified vertex
+
+The [induction](PriceAtoms.lean) keeps a specified vertex as the exterior root.
+Select a [smallest shore](MarkedAtoms.lean) that excludes this vertex and contains two or more vertices.
+The complement can contain only the root.
+After contraction, the same root receives a new output price.
+The base graph has two vertices. Its single nonroot vertex gives the output price directly.
+
+For closure, set all edge prices at the root to zero.
+Add the initial state prices at the root to the output prices.
+The nonpositive sum of the three split entries gives a split with nonpositive total price.
+That split supplies two edges of each color at the root.
+The remaining graph is connected in each color after repair.
+Thus the repair can omit all root edges.
+
+Let `w(u)` be the sum of the initial edge prices at the specified vertex `u`.
+With zero initial vertex prices, the [reserve inequality](PriceAtoms.lean) gives
+
+```text
+6 w(H) ≤ W − w(u).
+```
+
+In the loopless graph for a half-integral point on `n` cities, the mean star price is `2W/n`.
+Select a maximum star for each price vector.
+The uniform repair allowance is then `(n−2)/(6n)` on each edge.
+The [tour theorem](PriceAtoms.lean) gives one distribution for all symmetric metrics, with factor
+
+```text
+4/3 − 2/(3n).
+```
+
+This conclusion assumes the two price inequalities on simple graphs.
+The proof also gives all four responses at a specified root on smaller multigraphs.
+Thus the induction also applies if vertex removal gives parallel edges or new tight cuts.
 
 ### A weaker partition test
 

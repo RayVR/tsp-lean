@@ -293,9 +293,10 @@ open FractionalCuts in
 /-- Each half-integral subtour point is the graph point of a quartic multigraph. -/
 theorem half_quartic [Nontrivial V] {x : V → V → ℝ} (hx : SubtourFeasible x)
     (hh : ∀ i j, ∃ m : ℕ, 2 * x i j = (m : ℝ)) :
-    ∃ (B : Type) (_ : Fintype B) (G : B → V × V), Quartic G ∧ x = graphPoint 4 G := by
+    ∃ (B : Type) (_ : Fintype B) (G : B → V × V), Quartic G ∧
+      (∀ e, (G e).1 ≠ (G e).2) ∧ x = graphPoint 4 G := by
   obtain ⟨B, _, G, hl, hd, hc, hxG⟩ := RailBridge.TwoPort.half_graph hx hh
-  exact ⟨B, inferInstance, G, ⟨star_card_of_degree hl hd, hc⟩, hxG⟩
+  exact ⟨B, inferInstance, G, ⟨star_card_of_degree hl hd, hc⟩, hl, hxG⟩
 
 #print axioms half_quartic
 

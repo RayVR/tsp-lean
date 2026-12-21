@@ -220,7 +220,7 @@ theorem half_tours_of_simple [Nontrivial V] {x : V → V → ℝ} (hx : SubtourF
       (∑ i, q i * TSPRealTours.pathCost c o (l i) o) ≤ (4 / 3 - 1 / (3 * (Fintype.card V : ℝ))) *
         FractionalCuts.objective c x := by
   classical
-  obtain ⟨B, _, G, hq, hG⟩ := half_quartic hx hh
+  obtain ⟨B, _, G, hq, _, hG⟩ := half_quartic hx hh
   rw [hG]
   apply marked_tours hq _ o
   by_contra hm

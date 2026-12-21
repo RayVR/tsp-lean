@@ -30,9 +30,9 @@ private theorem cut_even (hg : Quartic g) (T : Finset V) :
   exact Uniform.even_border h T
 
 omit [DecidableEq E] [Fintype V] in
-private theorem six_of_min {S : Finset V}
+private theorem six_of_smallest {S : Finset V}
     (hq : Quartic (sideGraph g S))
-    (hm : ∀ T : Finset V, 2 ≤ T.card → T.card < S.card →
+    (hm : ∀ T : Finset V, T ⊆ S → 2 ≤ T.card → T.card < S.card →
       (star (sideGraph g T) none).card ≠ 4) : SixCuts (sideGraph g S) := by
   have aux (H : Finset (Option ↥S)) (hn : none ∉ H) (hu : 2 ≤ H.card)
       (hv : 2 ≤ Hᶜ.card) :
@@ -60,7 +60,7 @@ private theorem six_of_min {S : Finset V}
       rw [root_size]
       simp only [boundary, sideGraph, hiff]
     obtain ⟨v,hv'⟩ := card_pos.mp (show 0 < H.card by omega)
-    have hne := hm T (by omega) hlt
+    have hne := hm T (filter_subset _ _) (by omega) hlt
     rw [he] at hne
     have hl := hq.cuts (fun v => decide (v ∈ H)) ⟨v,none,by simp [hv',hn]⟩
     obtain ⟨k,hk⟩ := cut_even hq H
@@ -80,32 +80,30 @@ theorem SixCuts.simple (hg : Quartic g) (h : SixCuts g) (hn : 4 ≤ Fintype.card
   omega
 
 omit [DecidableEq E] in
-/-- A smallest shore with two or more vertices in a quartic multigraph.
+/-- A smallest shore with two or more vertices outside a selected root.
 The exterior contraction decreases the number of vertices. -/
-theorem smallest_quartic_side (hg : Quartic g) (hn : 2 < Fintype.card V) :
-    ∃ S : Finset V, Quartic (sideGraph g S) ∧ SixCuts (sideGraph g S) ∧
+theorem root_smallest (hg : Quartic g) (hn : 2 < Fintype.card V) (u : V) :
+    ∃ S : Finset V, u ∉ S ∧ Quartic (sideGraph g S) ∧ SixCuts (sideGraph g S) ∧
       3 ≤ Fintype.card (Option ↥S) ∧ Fintype.card (Option ↥S) ≤ Fintype.card V ∧
       Quartic (sideGraph g Sᶜ) ∧ Fintype.card (Option ↥(Sᶜ)) < Fintype.card V := by
   classical
   let F := univ.filter fun T : Finset V =>
-    2 ≤ T.card ∧ T ≠ univ ∧ (star (sideGraph g T) none).card = 4
+    2 ≤ T.card ∧ u ∉ T ∧ (star (sideGraph g T) none).card = 4
   have hf : F.Nonempty := by
-    obtain ⟨u⟩ := Fintype.card_pos_iff.mp (show 0 < Fintype.card V by omega)
     have hcard : ({u}ᶜ : Finset V).card = Fintype.card V - 1 := by simp [card_compl]
     refine ⟨{u}ᶜ, mem_filter.mpr ⟨mem_univ _, by omega, ?_, ?_⟩⟩
-    · intro he
-      rw [he, card_univ] at hcard
-      omega
+    · simp
     · rw [other_root, root_star]
       simpa [star] using hg.degree u
   obtain ⟨S,hS,hm⟩ := exists_min_image F Finset.card hf
-  obtain ⟨h2,ho,he⟩ := (mem_filter.mp hS).2
+  obtain ⟨h2,hu,he⟩ := (mem_filter.mp hS).2
+  have ho : S ≠ univ := by rintro rfl; exact hu (mem_univ u)
   have hlt : S.card < Fintype.card V := by
     simpa using card_lt_card (ssubset_univ_iff.mpr ho)
   have hq := side_quartic hg ho he
-  refine ⟨S,hq,six_of_min hq ?_,?_,?_,side_quartic hg ?_ ?_,?_⟩
-  · intro T ht hs' hk
-    have hne : T ≠ univ := by intro ht; rw [ht, card_univ] at hs'; omega
+  refine ⟨S,hu,hq,six_of_smallest hq ?_,?_,?_,side_quartic hg ?_ ?_,?_⟩
+  · intro T hsub ht hs' hk
+    have hne : u ∉ T := fun h => hu (hsub h)
     exact not_le_of_gt hs' (hm T (mem_filter.mpr ⟨mem_univ _,ht,hne,hk⟩))
   · rw [Fintype.card_option, Fintype.card_coe]; omega
   · rw [Fintype.card_option, Fintype.card_coe]; omega
@@ -123,7 +121,8 @@ theorem smallest_side (hg : Quartic g) (hn : 2 < Fintype.card V)
     ∃ S : Finset V, Quartic (sideGraph g S) ∧ SixCuts (sideGraph g S) ∧
       4 ≤ Fintype.card (Option ↥S) ∧ Fintype.card (Option ↥S) ≤ Fintype.card V ∧
       Quartic (sideGraph g Sᶜ) ∧ Fintype.card (Option ↥(Sᶜ)) < Fintype.card V := by
-  obtain ⟨S,hq,hc,h2,hsize,ho,hlt⟩ := smallest_quartic_side hg hn
+  obtain ⟨u⟩ := Fintype.card_pos_iff.mp (show 0 < Fintype.card V by omega)
+  obtain ⟨S,_,hq,hc,h2,hsize,ho,hlt⟩ := root_smallest hg hn u
   have he := hq.degree none
   rw [Fintype.card_option,Fintype.card_coe] at h2
   have h3 : 3 ≤ S.card := by
@@ -136,6 +135,7 @@ theorem smallest_side (hg : Quartic g) (hn : 2 < Fintype.card V)
     omega
   exact ⟨S,hq,hc,by rw [Fintype.card_option,Fintype.card_coe]; omega,hsize,ho,hlt⟩
 
+#print axioms root_smallest
 #print axioms smallest_side
 #print axioms SixCuts.simple
 

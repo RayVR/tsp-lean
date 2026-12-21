@@ -103,13 +103,6 @@ theorem StarPrice.read (h : StarPrice S C) {a : Fin 4 → E} (ha : Function.Inje
 
 variable {V : Type} [Fintype V] [DecidableEq V] [Fintype E]
 
-/-- A price test on a closed graph. Use the same repair set for the two colors. -/
-def ClosedPrices (g : E → V × V) : Prop :=
-  ∀ w : E → ℝ, (∀ d, 0 ≤ w d) →
-    ∀ C : V → (E → Bool) → ℝ, (∀ v, StarPrice (star g v) (C v)) →
-      ∃ x H, Parity g x ∧ (∀ b, Connected g (color x b ∪ H)) ∧
-        6 * (∑ d ∈ H, w d) + ∑ v, C v x ≤ ∑ d, w d
-
 /-- The price at the root replaces all costs on a shore.
 The repair must connect each color after removal of the root. -/
 def OpenPrices (g : E → Option V × Option V) : Prop :=

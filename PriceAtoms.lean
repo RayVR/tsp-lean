@@ -2,64 +2,6 @@ import PriceSplice
 import PairPriceLaw
 
 /-!
-# Prices on two vertices
-
-Each split has an edge of each color between the two vertices.
-One of the splits has a nonpositive total price.
--/
-
-namespace RailBridge.Paired
-open Finset
-noncomputable section
-variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
-    {g : E → V × V}
-
-theorem closed_prices_two (hn : Fintype.card V = 2) : ClosedPrices g := by
-  obtain ⟨u,v,hu,hv⟩ := card_eq_two.mp (show (univ : Finset V).card = 2 from hn)
-  have hV : ∀ i, i = u ∨ i = v := fun i => by
-    have h := mem_univ i
-    rw [hv,mem_insert,mem_singleton] at h
-    exact h
-  have hs (a) : star g a = star g u := by
-    ext d
-    rw [star_mem_two hu hV a,star_mem_two hu hV u]
-  intro w hw C hC
-  obtain ⟨e,he,he',A,hA,ha⟩ := hC u
-  obtain ⟨B,hB,hb⟩ := (hC v).read he (he'.trans (hs v).symm)
-  obtain ⟨i,hi,hi'⟩ : ∃ i : Fin 4, i ≠ 0 ∧ A i + B i ≤ 0 := by
-    by_contra! h
-    linarith only [hA.1,hB.1,h 1 (by decide),h 2 (by decide),h 3 (by decide)]
-  let x := Function.extend e (pattern i) (fun _ => false)
-  have eq : x ∘ e = pattern i := funext fun j =>
-    he.extend_apply (pattern i) (fun _ => false) j
-  have hx : Parity g x := by
-    intro a
-    rw [hs a,← he',sum_image he.injOn]
-    change Even (∑ j, ((x ∘ e) j).toNat)
-    rw [eq]
-    exact pattern_even _
-  refine ⟨x,∅,hx,?_,?_⟩
-  · intro b f hf p q
-    have hi'' : ∀ s : Fin 4, s ≠ 0 → ∀ c, ∃ j, pattern s j = c := by decide
-    obtain ⟨j,hj⟩ := hi'' i hi b
-    have hm : x (e j) = b := (congrFun eq j).trans hj
-    have h := hf (e j) (by simp [color,hm])
-    have hmem (a) : e j ∈ star g a := by
-      rw [hs a,← he']
-      exact mem_image_of_mem e (mem_univ j)
-    have hh : f u = f v := by
-      rcases star_inter_ends hu (mem_inter.mpr ⟨hmem u,hmem v⟩) with ⟨h1,h2⟩|⟨h1,h2⟩
-      · simpa [h1,h2] using h
-      · simpa [h1,h2] using h.symm
-    rcases hV p with rfl|rfl <;> rcases hV q with rfl|rfl <;> simp [hh]
-  · rw [sum_empty,mul_zero,zero_add,hv,sum_pair hu,ha,hb x (hx v),eq,pattern_state]
-    exact hi'.trans (sum_nonneg (fun d _ => hw d))
-
-#print axioms closed_prices_two
-end
-end RailBridge.Paired
-
-/-!
 # Prices when a contraction creates loops
 
 The star excludes loops. A repair can omit them.
@@ -124,9 +66,101 @@ end
 end RailBridge.Paired
 
 /-!
+# The price of a specified root is available as a reserve
+
+Select a split with nonpositive total price at the root.
+Each color has a root edge. The repair uses no edge at the root.
+-/
+
+namespace RailBridge.Paired
+open Finset
+noncomputable section
+variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
+    {g : E → V × V} {u : V}
+
+omit [Fintype V] in
+private theorem attach_star {X H : Finset E} (h : Away g u (X ∪ H))
+    {d : E} (hd : d ∈ star g u) (hx : d ∈ X) :
+    Connected g (X ∪ (H \ star g u)) := by
+  intro f hf i j
+  have hc : ∀ p q, p ≠ u → q ≠ u → f p = f q := by
+    apply h f
+    intro e he h₁ h₂
+    have hn : e ∉ star g u := by simp [star,h₁,h₂]
+    exact hf e (by simpa [hn] using he)
+  have ht := hf d (mem_union_left _ hx)
+  obtain ⟨v,hv,he⟩ : ∃ v, v ≠ u ∧ f v = f u := by
+    have he := (mem_filter.mp hd).2
+    by_cases h1 : (g d).1 = u
+    · exact ⟨_,(show (g d).2 ≠ u by intro h2; simp [h1,h2] at he),by rw [h1] at ht; exact ht.symm⟩
+    · have h2 : (g d).2 = u := by by_contra h2; simp [h1,h2] at he
+      exact ⟨_,h1,by rwa [h2] at ht⟩
+  have ha (a : V) : f a = f u := by
+    rcases eq_or_ne a u with rfl|hn
+    · rfl
+    exact (hc a v hn hv).trans he
+  exact (ha i).trans (ha j).symm
+
+/-- The estimate excludes the full star price from its right side. -/
+theorem RootedPrices.reserve (hr : RootedPrices g u) (w : E → ℝ) (hw : ∀ d, 0 ≤ w d)
+    (C : V → (E → Bool) → ℝ) (hC : ∀ v, StarPrice (star g v) (C v)) :
+    ∃ x H, Parity g x ∧ (∀ b, Connected g (color x b ∪ H)) ∧
+      Disjoint H (star g u) ∧
+      6 * (∑ d ∈ H, w d) + (∑ v, C v x) + ∑ d ∈ star g u, w d ≤ ∑ d, w d := by
+  let wo := fun e => if e ∈ star g u then 0 else w e
+  let D := fun v => if v = u then (fun _ : E → Bool => (0:ℝ)) else C v
+  have hD (v) : StarPrice (star g v) (D v) := by
+    unfold D
+    split
+    · obtain ⟨e,he,hstar,_⟩ := hC v
+      exact StarPrice.zero (by rw [← hstar,card_image_of_injective _ he]; simp)
+    · exact hC v
+  obtain ⟨P,⟨e,he,he',A,hA,ha⟩,hp⟩ := hr wo (fun d => by unfold wo; split <;> simp [hw]) D hD (by simp [D])
+  obtain ⟨B,hB,hb⟩ := (hC u).read he he'
+  obtain ⟨i,hi,hi'⟩ : ∃ i : Fin 4, i ≠ 0 ∧ A i + B i ≤ 0 := by
+    by_contra hbad
+    push_neg at hbad
+    linarith only [hA.1,hB.1,hbad 1 (by decide),hbad 2 (by decide),hbad 3 (by decide)]
+  let y := Function.extend e (pattern i) (fun _ => false)
+  have eq : y ∘ e = pattern i := funext fun j => he.extend_apply (pattern i) (fun _ => false) j
+  obtain ⟨x,H,hx,heq,hcon,hcost⟩ := hp y (by
+    rw [← he',sum_image he.injOn]
+    change Even (∑ j, ((y ∘ e) j).toNat)
+    rw [eq]
+    exact pattern_even _)
+  have mem (j) : e j ∈ star g u := he' ▸ mem_image_of_mem e (mem_univ j)
+  have ex : x ∘ e = pattern i := by
+    funext j
+    exact (heq _ (mem j)).trans (congrFun eq j)
+  refine ⟨x,H \ star g u,hx,?_,sdiff_disjoint,?_⟩
+  · intro b
+    have hboth : ∀ s : Fin 4, s ≠ 0 → ∀ c, ∃ j, pattern s j = c := by decide
+    obtain ⟨j,hj⟩ := hboth i hi b
+    exact attach_star (hcon b) (mem j) (mem_filter.mpr
+      ⟨mem_univ _,(congrFun ex j).trans hj⟩)
+  have hW : (∑ d, wo d) + ∑ d ∈ star g u, w d = ∑ d, w d := by
+    rw [star,sum_filter,← sum_add_distrib]
+    refine sum_congr rfl fun e _ => ?_
+    simp only [wo,star,mem_filter,mem_univ,true_and]
+    split <;> simp
+  have hH : ∑ d ∈ H \ star g u, w d = ∑ d ∈ H, wo d := by
+    rw [sdiff_eq_filter,sum_filter]
+    exact sum_congr rfl fun e _ => by by_cases hs : e ∈ star g u <;> simp [wo,hs]
+  have hV : (∑ v, D v x) + C u x = ∑ v, C v x := by
+    rw [← sum_ite_eq' univ u (fun v => C v x) |>.trans (if_pos (mem_univ u)),← sum_add_distrib]
+    exact sum_congr rfl fun v _ => by by_cases hv : v = u <;> simp [D,hv]
+  rw [ha,eq,pattern_state] at hcost
+  rw [hH,← hV,hb x (hx _),ex,pattern_state]
+  linarith only [hW,hcost,hi']
+
+#print axioms RootedPrices.reserve
+end
+end RailBridge.Paired
+
+/-!
 # A price test on simple atoms for the half-integral bound
 
-A smallest shore needs a price bound for the four states at its root.
+The interior uses a price bound for the four states at its root.
 The complementary graph uses these prices at the contracted vertex.
 -/
 
@@ -139,17 +173,17 @@ variable {V E : Type} [Fintype V] [DecidableEq V] [Nontrivial V]
 
 /-- The hypothesis applies only to simple graphs without a proper cut of size four. -/
 theorem prices_of_atoms {n : ℕ} (h : AtomicPrices n)
-    (hn : Fintype.card V ≤ n) (hg : Quartic g) : ClosedPrices g := by
+    (hn : Fintype.card V ≤ n) (hg : Quartic g) (u : V) : RootedPrices g u := by
   induction n generalizing V with
   | zero => have := Fintype.card_pos (α := V); omega
   | succ n ih =>
     by_cases h2 : Fintype.card V = 2
-    · exact closed_prices_two h2
+    · exact rooted_pair u h2
     have := Fintype.one_lt_card (α := V)
-    obtain ⟨S,hq,h6,hs,hle,ho,hlt⟩ := smallest_quartic_side hg (by omega)
+    obtain ⟨S,hu,hq,h6,hs,hle,ho,hlt⟩ := root_smallest hg (by omega) u
     rw [Fintype.card_option,Fintype.card_coe] at hs
     obtain ⟨r,hr⟩ := card_pos.mp (show 0 < S.card by omega)
-    apply ClosedPrices.splice ⟨r,hr⟩
+    apply RootedPrices.splice (S := S) ⟨r,hr⟩ ⟨u,mem_compl.mpr hu⟩
     · by_cases ht : S.card = 2
       · exact open_prices_two hq (by simpa using ht)
       have h4 : 4 ≤ Fintype.card (Option ↥S) := by
@@ -164,7 +198,7 @@ theorem prices_of_atoms {n : ℕ} (h : AtomicPrices n)
         rw [← Fintype.one_lt_card_iff_nontrivial,Fintype.card_option,Fintype.card_coe,card_compl]
         rw [Fintype.card_option,Fintype.card_coe] at hle
         omega
-      exact ih (fun G h4 hle => h G h4 (Nat.le_succ_of_le hle)) (by omega) ho
+      exact ih (fun G h4 hle => h G h4 (Nat.le_succ_of_le hle)) (by omega) ho _
 
 open FractionalCuts TSPRealTours in
 /-- One tour distribution works for each symmetric metric on the same point. -/
@@ -175,24 +209,21 @@ theorem half_tours_of_prices {x : V → V → ℝ} (hx : SubtourFeasible x)
       (∀ i, 0 ≤ q i) ∧ (∑ i, q i = 1) ∧ (∀ i, IsTour r (l i)) ∧
       ∀ c : V → V → ℝ, (∀ i j, c i j = c j i) → (∀ i, c i i = 0) →
       (∀ i j, 0 ≤ c i j) → (∀ i j k, c i k ≤ c i j + c j k) →
-      (∑ i, q i * pathCost c r (l i) r) ≤ 4/3 * objective c x := by
+      (∑ i, q i * pathCost c r (l i) r) ≤
+        (4 / 3 - 2 / (3 * (Fintype.card V : ℝ))) * objective c x := by
   classical
-  obtain ⟨B,_,G,hg,rfl⟩ := half_quartic hx hh
+  obtain ⟨B,_,G,hg,hl,rfl⟩ := half_quartic hx hh
   have h0 : Parity G (fun _ => false) := fun v => by simp
   have hall : EvenState G univ := by simpa [color] using even_color h0 hg false
-  suffices ht : ∀ w : B → ℝ, (∀ e, 0 ≤ w e) →
-      ∃ s H : Finset B, EvenState G s ∧ Connected G (s ∪ H) ∧ Connected G (sᶜ ∪ H) ∧
-        6 * (Fintype.card V : ℝ) * (∑ e ∈ H, w e) ≤
-          ((Fintype.card V : ℝ) - 0) * ∑ e, w e by
-    simpa using TwoPort.star_tours 0 r hall ht
+  apply TwoPort.star_tours 2 r hall
   intro w hw
-  obtain ⟨y,H,hy,hH,hc⟩ := prices_of_atoms h le_rfl hg w hw (fun _ _ => 0)
+  obtain ⟨u,hu⟩ := TwoPort.select_star hl w
+  obtain ⟨y,H,hy,hH,_,hc⟩ := (prices_of_atoms h le_rfl hg u).reserve w hw (fun _ _ => 0)
     (fun v => StarPrice.zero (hg.degree v))
   have heq : (color y true)ᶜ = color y false := by ext; simp [color]
   refine ⟨color y true,H,even_color hy hg true,hH _,by rw [heq]; exact hH _,?_⟩
-  simp only [sum_const_zero,add_zero] at hc
-  rw [sub_zero,mul_comm 6,mul_assoc]
-  exact mul_le_mul_of_nonneg_left hc (Nat.cast_nonneg _)
+  simp only [sum_const_zero,add_zero,star,sum_filter] at hc
+  linarith only [mul_le_mul_of_nonneg_left hc (Nat.cast_nonneg (α := ℝ) (Fintype.card V)),hu]
 
 #print axioms prices_of_atoms
 #print axioms half_tours_of_prices
