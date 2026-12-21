@@ -3067,13 +3067,16 @@ The [price test](experiments/quartic_prices.py) supplies cheaper columns.
 A distribution covers a product of mark sets if it gives equality at each of the listed marks.
 If a distribution fails this check, the program can divide a mark set into two disjoint sets. It tests each set.
 It checks upper certificates with integer numerators and a common denominator.
+If this check fails, it calculates a rational solution of the active equations on the positive support.
+The numerical solution selects the equations. The program checks the result against all the required bounds.
+
 It accepts a new maximum only if an integer price certificate gives the same lower bound.
 
 ```sh
 for n in 5 6 7 8 9 10 11 12
 do
   geng -cq -d4 -D4 "$n"
-done | uv run --no-project --with networkx --with scipy python experiments/atom_prices.py
+done | uv run --no-project --with networkx --with scipy --with sympy python experiments/atom_prices.py
 ```
 
 ### Two trees after root deletion

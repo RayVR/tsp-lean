@@ -1,10 +1,12 @@
 """Compute the least repair allowance for the two root price inequalities."""
 
 from fractions import Fraction
+from math import lcm
 import sys
 
 import networkx as nx
 import numpy as np
+from scipy.linalg import qr
 from scipy.optimize import linprog
 
 from degree_cuts import root_cases
@@ -19,6 +21,25 @@ def numerators(values):
     if d + sum(abs(x) for x in a) < 2**56:
         a = a.astype(np.int64)
     return a, d
+
+
+def exact_weights(matrix, rhs, solution, size):
+    """Solve the active constraints on the positive support over the rationals."""
+    # Only this expensive calculation needs the symbolic library.
+    from sympy import Matrix
+
+    support = np.flatnonzero(solution > 1e-9)
+    rows = np.flatnonzero(np.abs(matrix @ solution - rhs) < 1e-8)
+    active = matrix[rows][:, support]
+    _, _, pivots = qr(active.T, pivoting=True, mode="economic")
+    chosen = pivots[:len(support)]
+    vector = Matrix(active[chosen].tolist()).inv() * Matrix(rhs[rows[chosen]].tolist())
+    scale = lcm(*(int(t.q) for t in vector))
+    x = np.zeros(size, dtype=object)
+    for j, t in zip(support, vector, strict=True):
+        if j < size:
+            x[j] = int(t * scale)
+    return x, scale
 
 
 def root_load(edges, target, best):
@@ -64,11 +85,17 @@ def root_load(edges, target, best):
                     continue
                 raise ArithmeticError(fit.message)
 
-            x, d = numerators(fit.x[:len(pool)])
-            totals = x @ pool
-            local = totals[:len(b)]
-            demand = d * b.astype(x.dtype)
-            if min(x) < 0 or (local > demand).any() or (local[equal] != demand[equal]).any():
+            for exact in (False, True):
+                if exact:
+                    x, d = exact_weights(matrix, np.r_[b, np.zeros(m, int)], fit.x, len(pool))
+                else:
+                    x, d = numerators(fit.x[:len(pool)])
+                totals = x @ pool
+                local = totals[:len(b)]
+                demand = d * b.astype(x.dtype)
+                if min(x) >= 0 and (local <= demand).all() and (local[equal] == demand[equal]).all():
+                    break
+            else:
                 raise ArithmeticError("Incorrect local distribution")
             complete = (local[prefer] == 2 * d).all()
             load = Fraction(int(max(totals[len(b):])), 3 * d)
