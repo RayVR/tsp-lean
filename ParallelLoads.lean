@@ -12,7 +12,8 @@ namespace RailBridge.Subdivision
 
 open Finset TourCertificate FractionalCuts CutObjectives
 
-private theorem slots {J E : Type} [Fintype J] [Fintype E]
+/-- Assign integer demands to slots when total capacity is sufficient. -/
+theorem slots {J E : Type} [Fintype J] [Fintype E]
     (d : J → ℕ) (c : E → ℕ) (h : ∑ j, d j ≤ ∑ e, c e) :
     ∃ a : J → E → ℕ, (∀ j, ∑ e, a j e = d j) ∧ ∀ e, ∑ j, a j e ≤ c e := by
   classical

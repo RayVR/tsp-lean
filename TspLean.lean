@@ -23,6 +23,9 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import TwoLegPaths
+import PathSlots
+import TightWalkLoads
 import OddChainSuffix
 import FirstWalkPrices
 import MarkedSplitCover

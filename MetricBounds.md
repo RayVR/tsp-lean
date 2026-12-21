@@ -1428,6 +1428,52 @@ Thus the [extreme point on the same face](SupportExtreme.lean) equals this point
 This refutes the assertion that each proper suffix has an even number of external contacts.
 The example alone gives no obstruction to a split cover or to its extension through a block.
 
+#### Two paths for each block
+
+Each block has two or more cities. All suffix cuts are tight.
+Write each edge of weight one as two copies of weight one half.
+
+The bottom city has two external contacts.
+The other cities have two in total. These form the upper pair.
+They can occur at the same city.
+
+**Internal copies.** The [two paths](TwoLegPaths.lean) start at the bottom.
+Each path ends at the city of one upper contact.
+The two paths partition the internal copies.
+
+The leg assignment gives a permutation with the first endpoint.
+Subtract its steps from the copies.
+The residual rows have sum one below the top.
+Their column sums give the second endpoint.
+The second assignment uses all the residual copies.
+
+**Allocation.** A list of `3q` rows uses each upper contact at most `2q` times.
+In `2q` or more rows, the total on this pair is odd.
+The [allocation](PathSlots.lean) preserves the parity of the contacts at their cities, with the bottom as the common start.
+
+| Odd contacts in a row | Internal edges |
+| --- | --- |
+| One | Use the path to that contact. |
+| Two | Use the two paths. |
+| Zero | Use one path and a subset of a second path to make each internal degree even. |
+
+First, assign a path to each odd contact.
+The last row type can use two free slots, even two slots on the same path.
+At most `q` rows have an even total. Thus the demand is at most `3q + q` slots.
+
+Each path has `2q` slots.
+A parity correction uses only edges of its own slot.
+If the two slots use the same edge, count two uses.
+
+**Cuts and degrees.** For a connected even list with edge loads at most `4q x`,
+[each tight cut](TightWalkLoads.lean) has at most `8q` crossings.
+Each row has two or more. Only `q` more pairs are available.
+At most `q` rows can have four or more crossings.
+
+This applies to each tight suffix and each singleton. The rows can differ from cut to cut.
+A tight set of `s` cities has at most `8q(s − 1)` internal incidences.
+In the four-city example, the six internal copies allow at most `12q` undirected uses in total.
+
 ### Five chains with no tight pair at an extreme point
 
 Consider an extreme subtour point on five nonempty ordered blocks with tight suffix cuts.

@@ -725,5 +725,6 @@ roots = [
   "MarkedSplitCover", "MarkedMatchings", "PetersenMarked",
   "FirstWalkPrices",
   "OddChainSuffix",
+  "TwoLegPaths", "PathSlots", "TightWalkLoads",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
