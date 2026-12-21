@@ -40,7 +40,7 @@ private theorem alternating_arc {U : Type} [Fintype U]
 variable {I : Type} [Fintype I] [DecidableEq I]
   {R : Equiv.Perm (I × Bool)}
 
-private theorem rotation_no_two (hn : 4 ≤ Fintype.card I) (hR : ∀ p, p.1 ≠ (R p).1)
+theorem rotation_no_two (hn : 4 ≤ Fintype.card I) (hR : ∀ p, p.1 ≠ (R p).1)
     (h4 : ∀ f : I → Bool, PathSubtour.Nonconstant f →
       4 ≤ (univ.filter fun p : I × Bool => f p.1 ≠ f (R p).1).card)
     (hs : SixCuts (fun p => (p.1,(R p).1))) (p) : R (R p) ≠ p := by

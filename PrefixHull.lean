@@ -1,4 +1,5 @@
 import PrefixAssignment
+import PortHalfRound
 import PrefixParity
 import TourHull
 
@@ -20,31 +21,6 @@ open scoped BigOperators
 section PrefixHull
 
 variable {V : Type} [Fintype V] [DecidableEq V] [LinearOrder V] [OrderBot V] [OrderTop V]
-
-private lemma exists_pos_le_weighted_mean {ι : Type*} [Fintype ι]
-    {w f : ι → ℝ} (hw0 : ∀ i, 0 ≤ w i) (hw1 : ∑ i, w i = 1) :
-    ∃ i, 0 < w i ∧ f i ≤ ∑ j, w j * f j := by
-  by_contra h
-  push_neg at h
-  set m : ℝ := ∑ j, w j * f j
-  have hex : ∃ i : ι, 0 < w i := by
-    by_contra hzero
-    push_neg at hzero
-    have hall : ∀ i : ι, w i = 0 := fun i => le_antisymm (hzero i) (hw0 i)
-    rw [sum_eq_zero fun i _ => hall i] at hw1
-    norm_num at hw1
-  obtain ⟨i₀, hi₀⟩ := hex
-  have hle : ∀ i ∈ univ, w i * m ≤ w i * f i := by
-    intro i _
-    rcases lt_or_eq_of_le (hw0 i) with hpos | heq
-    · exact mul_le_mul_of_nonneg_left (h i hpos).le (hw0 i)
-    · rw [← heq, zero_mul, zero_mul]
-  have hlt : ∑ i : ι, w i * m < ∑ i : ι, w i * f i :=
-    sum_lt_sum hle ⟨i₀, mem_univ i₀, mul_lt_mul_of_pos_left (h i₀ hi₀) hi₀⟩
-  have hleft : (∑ i : ι, w i * m) = m := by
-    rw [← sum_mul, hw1, one_mul]
-  rw [hleft] at hlt
-  exact lt_irrefl m hlt
 
 /-- For each symmetric real cost, a tight-prefix subtour point gives a tour at `r`
 with a cost not more than the objective value. -/

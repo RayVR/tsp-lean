@@ -1,4 +1,4 @@
-import OddChainCore
+import CapSeparation
 import RationalSplitCover
 
 /-!
@@ -61,14 +61,21 @@ theorem chain_gap (hn : 4 ≤ Fintype.card I) (hx : SubtourFeasible x)
             4 ≤ (univ.filter fun p : I × Bool => f p.1 ≠ f (Q p).1).card) ∧
           SixCuts (fun p => (p.1,(Q p).1)) ∧
           (∀ p, ∃ n : ℕ, Odd n ∧ (Q ^ n) p = p) ∧
-          ¬ ∃ k, 0 < k ∧ SplitCover Q k) := by
+          (¬ ∃ k, 0 < k ∧ SplitCover Q k) ∧
+          ∃ f : I → Bool,
+            6 ≤ (univ.filter fun p : I × Bool => f p.1 ≠ f (Q p).1).card ∧
+            (∀ p, f p.1 = f (Q p).1 ∨ f (Q.symm p).1 = f p.1) ∧
+            ∀ p, ∃ q, Q.SameCycle p q ∧ ∀ b : Bool,
+              f q.1 = f (Q (q.1,b)).1 ∧ f q.1 = f (Q.symm (q.1,b)).1) := by
   obtain ⟨y,hy,hc',hsup,hcut,hu⟩ := tight_union_or_four_regular hn hx ht c
   refine ⟨y,hy,hc',hsup,hcut,?_⟩
   rcases hu with h | ⟨hs,_⟩
   · exact Or.inl h
   obtain ⟨Q,hQ,hw,h4,h6,ho,hl⟩ := strict_chain_split hn hy
     (fun i w => hcut _ (ht i w)) hs
-  refine Or.inr ⟨Q,hQ,hw,h4,h6,ho,?_⟩
+  suffices hb : ¬ ∃ k, 0 < k ∧ SplitCover Q k by
+    obtain ⟨f,hf,he,ha⟩ := cut_of_no_cover hQ h4 (rotation_no_two hn hQ h4 h6) hb
+    exact Or.inr ⟨Q,hQ,hw,h4,h6,ho,hb,f,six_changes hQ h6 hf he,he,fun p => ha p (ho p)⟩
   rintro ⟨k,hk,h⟩
   have hcard : 3 ≤ Fintype.card (Σ i, W i) := by
     have hh := Fintype.card_le_of_injective (fun i => (⟨i,⊥⟩ : Σ i, W i))
@@ -93,6 +100,29 @@ theorem triangle_chain_tours (hn : 3 ≤ Fintype.card (Σ i, W i)) (hx : Subtour
   have hb := walk_budget_of_chain_split hx hi ht hw hs
   exact ⟨k,hk,hb,hb.equalTours hn r hk⟩
 
+/-- A cycle of length L can contain at most floor(L/4) pairs of cut edges.
+If the sum of these bounds is at most two, the quotient stays connected. -/
+theorem short_cycle_chain_tours (hn : 4 ≤ Fintype.card I) (hx : SubtourFeasible x)
+    (hi : ∀ u v, ∃ n : ℕ, 2 * x u v = n)
+    (ht : ∀ i (w : W i), cutWeight x
+      ((univ.filter fun t : W i => w ≤ t).image (Sigma.mk i : W i → Σ k, W k)) = 2)
+    (r : Σ i, W i) (hR : ∀ p, p.1 ≠ (R p).1)
+    (hw : ∀ p q, 2 * portWeight legPort x p q =
+      (if R p = q then 1 else 0) + (if R q = p then 1 else 0))
+    (h6 : SixCuts (fun p => (p.1,(R p).1)))
+    {V : Type} [Fintype V] [DecidableEq V]
+    (site : I × Bool → V) (hs : ∀ i j, site i = site j ↔ R.SameCycle i j)
+    (hl : (∑ v, (univ.filter fun p => site p = v).card / 4) ≤ 2) :
+    ∃ k, 0 < k ∧ WalkBudget x k ∧ EqualTours r x k := by
+  obtain ⟨k,hk,h⟩ := cover_of_cycle_lengths hR (rotation_four hx hw) h6 hn site hs hl
+  have hb := walk_budget_of_chain_split hx hi ht hw h
+  have hc : 3 ≤ Fintype.card (Σ i, W i) := by
+    have hh := Fintype.card_le_of_injective (fun i => (⟨i,⊥⟩ : Σ i, W i))
+      (fun _ _ h => congrArg Sigma.fst h)
+    omega
+  exact ⟨k,hk,hb,hb.equalTours hc r hk⟩
+
+#print axioms short_cycle_chain_tours
 #print axioms triangle_chain_tours
 #print axioms chain_gap
 #print axioms gaps_on_long_rails

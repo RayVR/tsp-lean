@@ -729,5 +729,6 @@ roots = [
   "ChainRotation", "ChainWalks", "ChainSplitLift", "OddChainCore",
   "ChainGap",
   "OddSuffixWalks",
+  "CapDeletion", "CapSeparation", "CapChoice",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

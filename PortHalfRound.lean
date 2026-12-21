@@ -19,7 +19,7 @@ open scoped BigOperators
 
 noncomputable section
 
-private lemma exists_pos_le_weighted_mean {ι : Type*} [Fintype ι]
+lemma exists_pos_le_weighted_mean {ι : Type*} [Fintype ι]
     {w f : ι → ℝ} (hw0 : ∀ i, 0 ≤ w i) (hw1 : ∑ i, w i = 1) :
     ∃ i, 0 < w i ∧ f i ≤ ∑ j, w j * f j := by
   by_contra h

@@ -23,6 +23,9 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import CapDeletion
+import CapSeparation
+import CapChoice
 import OddSuffixWalks
 import ChainRotation
 import ChainWalks

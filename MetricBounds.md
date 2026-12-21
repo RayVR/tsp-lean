@@ -1557,6 +1557,66 @@ Each [rail point](RailOdd.lean) is half-integral and extreme. The metric can cha
 The first alternative and the existence of split covers for general odd port cycles remain open.
 The lift is independent of the marked law and its rank bound.
 
+#### Matchings on the port cycles
+
+The [matching construction](CapDeletion.lean) applies to all cycles of length three or more.
+Each cycle edge must join different labels.
+Each nonempty proper label cut must have four or more edges.
+
+Make a cubic graph on the ports. Add a rail between the two ports of each label.
+Select a perfect matching. Delete only its cycle edges.
+Put the remaining cycle edges in a set `F`. Contract the rails.
+
+- A matched rail leaves two edges at each of its ports.
+- Each other rail leaves one edge at each port.
+- Thus `F` has degree two or four at each label.
+  The two port counts of the label are equal.
+
+For signed prices on the cycle edges, the [fractional matching at one third](ThirdsPoint.lean) gives a useful mean.
+Some matching leaves at most two thirds of the total price.
+The set `F` can have more than one component.
+
+**Price test.** For each nonnegative price vector, require a connected choice of `F` that meets this price bound.
+Then one list of `3q` connected choices uses each edge at most `2q` times.
+
+At one port, the sum of the two edge counts is at most `4q`.
+Each row uses one or two of these edges.
+Thus at most `q` rows use the two edges.
+This gives the odd quota and hence a split cover.
+The test uses only the prices of cycle edges.
+
+**A cut restriction.** If a retained set is disconnected, color one component differently from the others.
+The [cut calculation](CapSeparation.lean) gives three restrictions.
+
+- No two consecutive cycle edges cross the cut. Each port keeps one or two edges.
+- Each odd cycle contains a label with all four neighbors on the same side of the cut as that label.
+  If no rail on this cycle were in the matching, the matched pairs would cover an odd number of ports.
+- A cycle of length `L` contributes at most `2 floor(L/4)` cut edges.
+  The number of changes is even, and each change needs two distinct ports.
+
+In the strict alternative of [the gap theorem](ChainGap.lean), six or more edges must cross this cut.
+Each side has two or more labels because each label has a retained neighbor.
+Thus a strict gap needs one cut with all three properties and six or more edges.
+
+**A sufficient bound.** Use four or more blocks, each with two or more cities.
+Let the half-integral point have tight suffix cuts.
+Require six or more edges across each quotient cut with two or more labels on each side.
+If the cycle lengths satisfy `Σ floor(L/4) ≤ 2`, all the retained sets are connected.
+
+The [tour theorem](ChainGap.lean) gives one list of walks with load at most `4q x` before shortcuts.
+It gives a tour mixture for all metrics.
+For example, the test permits two cycles of length five or seven, or one cycle of length eleven.
+The number of triangles has no limit.
+
+**Limit of arbitrary matching choice.** The [eight-label example](CapChoice.lean) has port cycles of lengths five and eleven.
+Their label sequences are `(4,7,0,3,1)` and `(3,6,5,0,2,1,7,6,4,5,2)`.
+It has six or more edges across each cut with two or more labels on each side.
+One matching deletes all six edges of the cut at `{0,2,3}`.
+
+Thus the length bound above is sharp for connectivity of all choices.
+On the same graph, three other choices are connected and use each edge two times in total.
+The example refutes automatic connectivity and has a split cover.
+
 ### Five chains with no tight pair at an extreme point
 
 Consider an extreme subtour point on five nonempty ordered blocks with tight suffix cuts.

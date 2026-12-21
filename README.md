@@ -169,6 +169,8 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   The [port cycles have odd length](MetricBounds.md#odd-cycles-at-a-strict-extreme-point) in the strict alternative.
 - A [split cover lifts through half-integral chains](MetricBounds.md#lift-a-split-cover-through-all-blocks) with the same number of walks.
   Each block needs two or more cities. The lift keeps the edge budgets before shortcuts.
+  A [matching on the ports](MetricBounds.md#matchings-on-the-port-cycles) gives the cover in the strict alternative if the cycle lengths satisfy `Σ floor(L/4) ≤ 2`.
+  An example at sum three needs a choice of matchings.
 - [Four ordered blocks](MetricBounds.md#four-thirds-on-four-tight-chains) give four thirds when the cut weight of each nonempty suffix is two.
   The bound decreases by two thirds of the least distance between distinct cities.
   The result permits all block sizes and real subtour weights.
