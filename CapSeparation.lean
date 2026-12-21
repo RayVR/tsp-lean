@@ -174,7 +174,7 @@ theorem cut_of_no_cover (hR : ∀ p, p.1 ≠ (R p).1)
   apply hb
   apply split_of_cap_price hR
   intro w _
-  obtain ⟨F,hF,hcost⟩ := cap_price hR h4 h2 w
+  obtain ⟨F,hF,_,hcost⟩ := cap_price hR h4 h2 w
   refine ⟨F,hF,?_,hcost⟩
   by_contra hd
   obtain ⟨f,hf,he,hs⟩ := hF.cut hd

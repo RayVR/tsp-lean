@@ -23,6 +23,9 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import CapRepair
+import CapTriangleCuts
+import CapTriangleShores
 import CapDeletion
 import CapSeparation
 import CapChoice

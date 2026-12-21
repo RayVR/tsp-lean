@@ -1617,6 +1617,94 @@ Thus the length bound above is sharp for connectivity of all choices.
 On the same graph, three other choices are connected and use each edge two times in total.
 The example refutes automatic connectivity and has a split cover.
 
+#### Repair a matching by cycle changes
+
+The [repair](CapRepair.lean) puts no upper bound on the number or length of the cycles.
+Use the same cubic graph on ports. Select a union `K` of full port cycles.
+For each retained set `F`, use `X = F △ K`.
+At a port on a selected cycle, the new degree is two minus the initial degree.
+
+This change keeps the parity at each port.
+Two copies of a connector edge also keep these parities.
+Each matching of positive mass in the fractional decomposition removes one edge from each triangle.
+The maximum loss is one edge, and the mean loss is one edge.
+
+**Partition test.** Use each set `F` from a matching that removes one edge from each triangle.
+Put the ends of each edge of `X` in the same part.
+For each such partition with `m` parts, require `4(m − 1)` or more edges of `K ∩ F` between parts.
+Then a list of connected rows gives a split cover.
+
+Give the initial rows prices `u` and the new rows nonnegative prices `w`.
+Use the [matching price theorem](CapDeletion.lean) with the price `u − w/2` on `K` and `u + w` elsewhere.
+The [partition bound](JointFee.lean) gives a connector of price at most `w(K ∩ F)/4`.
+Use two copies of its edges. The total price of the two rows is at most
+
+```text
+u(F) + w(F ∖ K) + w(K ∖ F) + w(K ∩ F)/2
+= w(K) + (u − w/2)(F ∩ K) + (u + w)(F ∖ K)
+≤ (2/3) (u(E) + w(E)).
+```
+
+Here `E` is the set of all cycle edges.
+The [integer load theorem](IntegralLoads.lean) controls the two lists at the same time.
+The initial list gives the odd quotas. The new list gives connectivity and the edge bounds.
+
+**Cut test.** Keep the triangles and change all other cycles.
+A label is exposed if the two neighbors of one port are on the other side of the cut.
+[Assign nonnegative integer charges](CapTriangleCuts.lean) to the labels with total at most eight.
+Test each nonempty proper side of a cut with these two properties.
+
+- No triangle crosses the cut.
+- Each triangle has at most one exposed label.
+
+The cut size plus the sum of the charges on that side must be eight or more.
+
+A cut with no edge in `X` keeps the two remaining edges of each triangle on one side.
+Each edge across the cut belongs to `K ∩ F`.
+An exposed label thus had two edges of `F` at each port.
+Two such labels on one triangle would keep all three edges.
+Thus the test applies to the cut.
+
+Add the inequalities for the parts of a partition with `m ≥ 2`.
+The [count](PartitionCharge.lean) gives `8m ≤ 2e + 8` for the number `e` of edges between parts.
+
+**When each label belongs to a triangle.** Let each cut with two or more labels on each side have size six or more.
+It suffices to [test triangle unions](CapTriangleShores.lean) with four or more labels on each side.
+
+A smaller side that keeps the triangles together has three labels.
+Its six or more cut edges must use the two other edges at each of the three labels.
+All three labels are exposed. Thus the cut has an edge of `X`.
+
+**Example with unbounded lengths and counts.** Let `s = ab`, with odd integers `a, b ≥ 5`.
+Use a ring of `s` triangles. Number the three labels at each position from one to three.
+
+Connect labels of the same number by steps around the ring.
+Use step one for the first number, two for the second and `a` for the third.
+This gives two cycles of length `s` and `a` cycles of length `b` in addition to the triangles.
+
+A cut of size below six can divide at most two cycles, with triangles included in this count.
+If it divides one triangle, one cycle of length `s` is constant.
+This fixes the value on all other triangles.
+Only one label can have a different value. Changes in two numbers would divide two more cycles.
+
+If the cut divides two triangles, the two cycles of length `s` must each be constant.
+They agree at all other triangles.
+A difference on the third number then divides `b` or more triangles, a contradiction.
+
+For a union of triangles, each of the two cycles of length `s` contributes two or more cut edges.
+One triangle has a cut of size six.
+
+Let each side contain two or more triangles.
+If step one contributes only two, the union is an interval and step two contributes four.
+Thus the two cycles together contribute six or more.
+
+If step `a` contributes zero, the values repeat with period `a`. Thus step one contributes `2b` or more.
+Thus a cut between these larger sides has eight or more edges. Zero charges suffice.
+
+The [lift to tight chains](ChainGap.lean) gives the edge bounds before shortcuts and a tour mixture for all symmetric metrics.
+A strict counterexample from the reduction above cannot satisfy the cut test.
+The existence of a split cover for general port cycles remains open.
+
 ### Five chains with no tight pair at an extreme point
 
 Consider an extreme subtour point on five nonempty ordered blocks with tight suffix cuts.

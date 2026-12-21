@@ -171,6 +171,8 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   Each block needs two or more cities. The lift keeps the edge budgets before shortcuts.
   A [matching on the ports](MetricBounds.md#matchings-on-the-port-cycles) gives the cover in the strict alternative if the cycle lengths satisfy `Σ floor(L/4) ≤ 2`.
   An example at sum three needs a choice of matchings.
+  A [repair by cycle changes](MetricBounds.md#repair-a-matching-by-cycle-changes) uses a cut test with a total charge of eight.
+  The number and length of the cycles can increase without limit.
 - [Four ordered blocks](MetricBounds.md#four-thirds-on-four-tight-chains) give four thirds when the cut weight of each nonempty suffix is two.
   The bound decreases by two thirds of the least distance between distinct cities.
   The result permits all block sizes and real subtour weights.

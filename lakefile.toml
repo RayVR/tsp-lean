@@ -730,5 +730,6 @@ roots = [
   "ChainGap",
   "OddSuffixWalks",
   "CapDeletion", "CapSeparation", "CapChoice",
+  "CapRepair", "CapTriangleCuts", "CapTriangleShores",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
