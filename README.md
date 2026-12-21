@@ -82,6 +82,8 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   [Four prices at a root](Complementary.md#four-prices-at-a-root) suffice for induction across each four-edge cut.
   The repair can [omit all edges at one vertex](Complementary.md#reserve-the-edges-at-a-specified-vertex).
   Two open price inequalities on simple graphs would give the tour factor `4/3 − 2/(3n)`.
+  The [maximum repair allowance](Complementary.md#exact-allowance-on-small-atoms) for the 1,653 atoms through twelve vertices is `1/12`. The target is `1/6`.
+  [Two spanning trees](Complementary.md#two-trees-after-root-deletion) suffice for repair. A fixed pair can cost more than the budget.
   A [local price test](Complementary.md#remove-a-neighbor-of-the-root) permits vertex removal even without a proper four-edge cut.
   It suffices to test [sparse price levels](Complementary.md#sparse-price-levels) with at most `n−2` different positive edge prices.
   [A weaker partition test](Complementary.md#a-weaker-partition-test) permits one sixth for each edge between parts after root deletion.

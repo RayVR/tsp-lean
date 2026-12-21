@@ -2978,6 +2978,154 @@ The test needs a feasible extension for each state.
 The vector `D` must satisfy the same two inequalities.
 Upper bounds for the four costs suffice because the two tests are monotone.
 
+### Exact allowance on small atoms
+
+An atom here is a simple quartic graph. Each cut with two or more vertices on each side has six or more edges.
+
+Divide the state prices by six to use units of repair cost. The new prices `z` satisfy the same two inequalities.
+Set the root edge prices to zero. These edges cannot help a repair after root deletion.
+A positive price on a root edge only increases the budget.
+
+Let `Fₛ` be the minimum of `w(H) + Σ zᵥ(sᵥ)` in root state `s`.
+The allowance `λ*(G)` is the minimum `λ` such that `Fₛ − λW` passes the two tests for all roots and prices.
+The target is `1/6`.
+
+The [finite calculation](experiments/atom_prices.py) gives these exact maxima for each order.
+
+| Vertices | Connected quartic graphs | Atoms | Root tests up to symmetry | Maximum allowance |
+|---:|---:|---:|---:|---:|
+| 5 | 1 | 1 | 2 | 1/18 |
+| 6 | 1 | 1 | 3 | 1/12 |
+| 7 | 2 | 2 | 9 | 1/21 |
+| 8 | 6 | 5 | 33 | 1/18 |
+| 9 | 16 | 14 | 158 | 1/18 |
+| 10 | 59 | 49 | 919 | 1/16 |
+| 11 | 265 | 227 | 6,427 | 1/17 |
+| 12 | 1,544 | 1,354 | 50,824 | 1/15 |
+
+The octahedral graph gives the maximum of `1/12`. It uses half the target budget.
+The square of the cycle gives the maximum at orders ten, eleven and twelve.
+At order twelve it is the only graph with that value.
+The calculation gives no upper bound for larger orders. A Python program checks the certificates with integers. These numbers have no Lean proof here.
+
+**Upper certificate.** At a nonroot vertex, select a mark `k` from the three splits.
+Use `z₀ + 2zᵢ ≤ 0` for each split `i ≠ k`.
+Keep the split sum inequality.
+The union of the three cones is the allowed price set.
+
+Use total mass three on pairs of an even coloring and a repair.
+Let `qᵢ` indicate different colors on ports zero and `i`.
+Set the total of `qₖ` to two. The other two totals must be at most two each.
+If `xₛ` is the mass of state `s`, then `x₀ + xₖ = 1` and `xᵢ ≥ xₖ` for each other split.
+Thus the state masses are a convex combination of these vectors.
+
+- Give mass one to each split.
+- Give mass one to state zero and two to one split other than `k`.
+
+The total state price is nonpositive. Use one law for each choice of marks and each root test.
+
+- For the split sum, give mass one to each root split.
+- For each omission, give mass one to state zero and distribute mass two between the two remaining splits.
+  The two masses can differ.
+
+The maximum permitted repair mass on each edge is `3λ`.
+The first root law bounds the split sum. Each other law gives `F₀ + 2 min(Fᵢ,Fⱼ) ≤ 3λW` for its two splits.
+Together these bounds give the median inequality.
+
+**Lower certificate.** The program prints the root graph with root zero, edge prices and one triple `a` for each nonroot vertex.
+Use lexicographic edge order. Omit the four root edges from the price list. Order each star by its neighbor labels.
+Write `s = a₁ + a₂ + a₃`. Set
+
+```text
+z₀ = 2s/3,    zᵢ = aᵢ − s/3.
+```
+
+At most one entry of `a` is positive. Thus the split sum is zero and `z₀ + 2zᵢ = 2aᵢ` is nonpositive for two or more splits.
+For each coloring the selected price is `2s/3 − Σ aᵢ qᵢ`.
+
+The program checks `w(H) ≥ c + Σ aᵢ qᵢ` for all colorings in the root test.
+This sum includes the selected root rates with their own coefficients.
+Each has total two in that test.
+
+The sum of the three minimum costs has lower bound `3c + 2Σ aᵢ`.
+For an omission use the cost in state zero plus two times the smaller allowed split cost.
+A bound of `3λW` proves necessity. The four minima from the program output give
+
+```text
+max(F₁ + F₂ + F₃, F₀ + 2 median(F₁,F₂,F₃)) / (3W) = λ*(G).
+```
+
+**Calculation.** The graph list comes from [nauty](https://pallini.di.uniroma1.it/) 2.9.3.
+It tests all proper cuts and uses [orbits of roots and omissions](experiments/degree_cuts.py).
+It uses each [even coloring up to color reversal](experiments/complementary.py).
+For each color, Kruskal's algorithm connects the components after root deletion.
+The two choices use edges of opposite colors. Thus the minimum costs add.
+
+A linear program selects columns. Each column specifies one coloring and its repair.
+The [price test](experiments/quartic_prices.py) supplies cheaper columns.
+
+A distribution covers a product of mark sets if it gives equality at each of the listed marks.
+If a distribution fails this check, the program can divide a mark set into two disjoint sets. It tests each set.
+It checks upper certificates with integer numerators and a common denominator.
+It accepts a new maximum only if an integer price certificate gives the same lower bound.
+
+```sh
+for n in 5 6 7 8 9 10 11 12
+do
+  geng -cq -d4 -D4 "$n"
+done | uv run --no-project --with networkx --with scipy python experiments/atom_prices.py
+```
+
+### Two trees after root deletion
+
+For a partition of the other vertices into `p ≥ 2` parts, the sum of the initial cut sizes is `4p` or more.
+The four root edges contribute four. Thus `2p − 2` or more internal edges join different parts.
+By the [Nash-Williams–Tutte theorem](https://academic.oup.com/jlms/article-abstract/s1-36/1/445/828412), two disjoint spanning trees exist.
+They use all `2n − 4` internal edges.
+
+If one tree is `T` and the internal red set is `R`, the repair `H = R △ T` suffices.
+The red graph receives all of `T`. The blue graph receives the other tree.
+
+**A fixed tree pair fails.** Use the complete graph on five vertices.
+In a triangle away from the root, mark the two triangle edges at each vertex.
+Two triangle edges have the same tree color for each fixed pair.
+
+If these edges have different colors in a sample, `H` contains one or more of them.
+The separation probability must be `2/3`. Thus one of the two edges has repair probability `1/3` or more.
+A simultaneous color reversal preserves this bound.
+
+**Octahedral graph.** Use the edges below in the stated order.
+The two-digit label `uv` means the edge with ends `u,v`.
+The first four are the root edges. Each price vector below has integer entries.
+
+```text
+edges   02 03 04 05   12 13 14 15 24 25 34 35
+w        0  0  0  0    6  6  6  6  6  6  6  6
+z₁ = (−2,−2,1,1)     z₂ = z₃ = z₄ = z₅ = (2,2,−1,−1)
+```
+
+There are 64 even colorings up to reversal and 45 spanning trees after root deletion.
+For each coloring, minimize the price of the blue edges in a spanning tree.
+Add the minimum price of the red edges in a second tree and the state prices.
+The four minima are `(6,−6,3,3)`. The median test gives `(6 + 2 · 3)/(3 · 48) = 1/12`.
+
+**A variable pair can cost more.** Keep the same edge order. Change the prices to
+
+```text
+w        0  0  0  0   21 21 21 21 21  9  9 21
+z₁ = (2,−4,−1,5)     z₂ = z₅ = (8,8,−4,−4)
+z₃ = (4,10,−8,−2)    z₄ = (4,10,−2,−8)
+```
+
+Of the 45 trees, 28 have a tree as complement.
+For each coloring, minimize `w(R △ T)` for these 28 choices.
+The four minima with state prices are `(20,−22,11,11)`.
+The median test needs `42/(3 · 144) = 7/72` or more.
+This is more than the unrestricted maximum `1/12` for this graph.
+
+With independent trees for the two colors the minima are `(5,−22,−10,2)`.
+The restriction increases the necessary allowance. The `1/6` question stays open for variable pairs.
+
 ### Composition across a cut
 
 On a four-edge cut, [contract each shore](PriceSplice.lean) to get two graphs.
