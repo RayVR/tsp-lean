@@ -42,9 +42,14 @@ def exact_weights(matrix, rhs, solution, size):
     return x, scale
 
 
-def root_load(edges, target, best):
-    """Raise the graph maximum if this root test requires a larger allowance."""
-    rates, labels, inner = columns(edges, target)
+def root_load(edges, target, best, rates, labels, inner):
+    """Test all marks with the supplied color classes and repair edges.
+
+    The graph edges give the vertex count and the order for the certificate.
+    The target selects the root test. The rows of rates give the pair differences.
+    The labels give the components that the edges in inner can connect.
+    Return a new maximum with its certificate only if the allowance exceeds best.
+    """
     # With mass three, two rates of two force the third for a split root.
     # For the other test, only the rate of the omitted split must equal two.
     root = (0, 1) if target == (2, 2, 2) else (target.index(2),)
@@ -153,7 +158,7 @@ def allowance(graph):
         edges = sorted(tuple(sorted(e)) for e in h.edges())
         for choice in choices:
             target = (2, 2, 2) if min(choice) else tuple(2 if v == 0 else 1 for v in choice)
-            best, record = root_load(edges, target, best)
+            best, record = root_load(edges, target, best, *columns(edges, target))
             if record:
                 witness = record
             cases += 1

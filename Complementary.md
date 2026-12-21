@@ -3484,6 +3484,128 @@ Only the first three states are allowed. Thus `3 E[Q] ≥ 64`.
 Some edge has failure probability `≥ 64/(3·62) = 32/93 > 1/3`.
 This excludes the simultaneous test before contraction. The ordered test can use previous connections.
 
+### Paths to two vertices
+
+Delete the root. Select two vertices `a,b` in the remaining graph. They can coincide.
+Keep them fixed for each distribution. Each choice of marks and each root test can use a different pair.
+
+At each vertex `v`, mark two incident edges. Read the colors before root deletion.
+The probability of different colors on the two edges must be `2/3` or more.
+
+* In each sample, each color on the marked pair at `v` must give a path from `v` to `a` or `b`.
+  A path of length zero is permitted. The path cannot contain the root.
+* Count the colors with no path from `a` to `b` after root deletion. The mean count must be at most `1/3`.
+
+The [rank theorem](PairAnchors.lean) gives the bound `(m−1)/3` on the mean total deficit for each partition into `m` parts.
+For the proof, put the pair `ab` first. Then use the other pairs `av`.
+The first pair costs at most `1/3` in the mean.
+
+For each other pair, a unit cost for a color implies no path in that color from `v` to `a` or `b`.
+Then the two marks at `v` have the other color. This has probability at most `1/3`.
+The [ordered pair theorem](FirstPairs.lean) gives the result.
+
+Keep the parity, root and [two local pair conditions](#a-weaker-partition-test).
+The theorem `prices_of_two_vertices` then proves the two price inequalities.
+For a general atom the existence of the distributions remains open.
+
+The [integer checks](experiments/anchor_laws.py) cover all 299 atoms through order eleven.
+They use one vertex for the split sum and two distinct vertices for the median.
+Each selected vertex has the two colors in each sample.
+Each component with an edge contains a selected vertex.
+One color or the two colors connect the selected vertices in each sample.
+
+The program uses the same mark sets and rational checks as the [price calculation](#exact-allowance-on-small-atoms).
+The only repair edge in this calculation measures a missing connection between the selected vertices.
+
+```sh
+for n in 5 6 7 8 9 10 11
+do
+  geng -cq -d4 -D4 "$n"
+done | uv run --no-project --with networkx --with scipy --with sympy python experiments/anchor_laws.py
+```
+
+### Why one vertex can fail
+
+On the complete graph with vertices `0,1,2,3,4`, take root zero.
+Omit split `12 | 34`.
+
+Mark the edge to zero and the incident edge of `12,34` at each other vertex.
+
+The marks at vertices 1 and 2 have edge 12 in common.
+In a split sample the two root edges have different colors.
+Thus edge 12 agrees with one root edge and differs from the other.
+These samples have total mass `2/3`.
+The sum of the two separation probabilities must be `4/3` or more.
+
+Thus in each sample of positive mass with a monochrome root, edge 12 must have the opposite color.
+The same argument applies to edge 34.
+
+In such a sample, each vertex has odd internal degree in the root color.
+Only the four edges between the pairs can have that color. Thus its internal edges give a perfect matching.
+All four vertices must have a path in this color.
+
+The two selected vertices must be on different edges of the matching.
+Hence one vertex cannot suffice. The mean cost of the first pair is `1/3` or more.
+The three samples below attain equality.
+
+### Why four simple paths can fail
+
+One possible construction selects four simple paths with common ends `s,t`.
+Each edge must occur on one path only.
+At each other vertex, the two path visits must give a pairing different from the marked pairing.
+Divide the four paths into two pairs in each of the three ways. Give the two pairs different colors.
+
+The three samples have equal weights. Each marked pair has different colors in two samples.
+
+If `s` is the root, each root split has mass `1/3`. Use `a = b = t`.
+If the root is internal, exclude the omitted pairing there. Use `a = s`, `b = t`.
+
+Only the pair of paths through the root can fail to connect the two ends.
+These are sufficient constructions for the two tests.
+
+Here are two failures with the root as a required endpoint.
+Use graph6, root zero and the order of increasing neighbor labels at each vertex.
+Each digit marks the pair of port zero and the indicated port. Ports start at zero.
+Ignore the root digit for the endpoint test.
+
+```text
+Graph                    Marks             Choices
+H_qtjpw                  113213321           1,024
+OIP????@|BOke_e_Ck@s?    1213333321311211  245,760
+```
+
+Each graph is simple and quartic. Each cut with two or more vertices on each side has six or more edges.
+The second graph is bipartite.
+
+For each of the `n−1` other endpoints, try the two permitted pairings at each of the `n−2` internal vertices.
+Follow each edge from the root through the assigned pairs.
+Reject a second visit to a vertex or an incorrect endpoint. Check that the paths cover all edges.
+This finite check rejects all `(n−1) 2^(n−2)` choices on each graph.
+
+The more general test with two selected vertices passes on these same marks.
+The table also gives six samples on the [Petersen line graph](#three-even-colorings-can-fail-on-a-simple-graph) with triangle marks.
+Its graph6 code is `N{cOiGDOPCCDAHAC_RG`. Its marks are `111111131122322`.
+
+The hexadecimal masks give samples of equal weight.
+Order edges by the smaller endpoint and then the larger endpoint. Bit zero gives the color of the first edge.
+The split test uses vertex 1.
+
+The median test omits the split given by the root digit and uses vertices 1 and 2.
+The row for order five gives the median test on the complete graph above.
+
+```text
+Order  Test     Masks
+ 5     median   cf 166 1a9
+ 9     split    4e25 107bc 14999
+ 9     median   e519 134af 1d1b6
+16     split    366b8f33 5a35aa99 6c5e25aa
+16     median   35ff8295 5a5d8c35 6fa20ea0
+15     split    16d1d6a 4d5f699 7f97a49 10aa9fc5 1347695c 19d5995c
+15     median   bae1a9 5a3e730 aaa7566 f28d94f 1572af15 15e905a5
+```
+
+The sample checks and the finite path searches have no Lean proof here.
+
 ### Composition across a cut
 
 On a four-edge cut, [contract each shore](PriceSplice.lean) to get two graphs.

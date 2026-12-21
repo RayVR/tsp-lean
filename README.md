@@ -89,6 +89,7 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   A [parity bound](Complementary.md#a-parity-bound-for-the-three-split-prices) gives the split sum for four perfect matchings if each triple connects the graph and the price levels pass.
   On an atom, failure requires an even part with a cut of size six.
   The [choice of colors](Complementary.md#why-the-choice-of-four-colors-matters) can change the result on the same graph with the same prices.
+  [Paths to two vertices](Complementary.md#paths-to-two-vertices) suffice for the rank bound. One vertex can fail on the complete graph of order five.
   A [local price test](Complementary.md#remove-a-neighbor-of-the-root) permits vertex removal even without a proper four-edge cut.
   It suffices to test [sparse price levels](Complementary.md#sparse-price-levels) with at most `n−2` different positive edge prices.
   [A weaker partition test](Complementary.md#a-weaker-partition-test) permits one sixth for each edge between parts after root deletion.

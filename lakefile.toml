@@ -742,5 +742,6 @@ roots = [
   "PartOrthogonal", "PartDimension", "PartTriple", "PartCounts",
   "PartRoot", "PartColors", "PartSix", "PartPrices",
   "PartWidths",
+  "PairAnchors",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

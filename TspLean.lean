@@ -23,6 +23,7 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import PairAnchors
 import PartWidths
 import PartOrthogonal
 import PartDimension
