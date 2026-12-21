@@ -87,6 +87,41 @@ Mark those vertices. If there is only one, add a second mark elsewhere.
 Each other vertex has degree two in `X`.
 The proof does not supply such an `X` in general.
 
+### First walks at atomic optima
+
+Fix a loopless graph `G` on the cities and a start city.
+An atomic optimum here is a real subtour point that minimizes the given symmetric metric.
+Each tight cut must have a side of size one. The support of the point must contain `G`.
+
+The [vertex price test](FirstWalkPrices.lean) is a condition on `G` alone.
+For each nonnegative price vector `p`, find a connected even spanning edge set `X` of maximum degree four.
+Write `I(X)` for the vertices of degree four. The test is
+
+```text
+3 p(I(X)) ≤ p(V).
+```
+
+The set `X` can depend on the prices. Its complement has no cut condition.
+Two vertices of `I(X)` can be adjacent.
+
+In a quartic graph the omitted edges are disjoint cycles.
+In that case the cycles must cover two thirds or more of the vertex price and leave a connected complement.
+
+**Conclusion.** A single list of `3k` tours for some `k > 0` has mean cost at most `4/3` times the optimum.
+The same list works for all of the atomic optima above, even if the point and metric change together.
+
+The [integer load theorem](IntegralLoads.lean) gives a list of `3k` first walks.
+Each city has degree four in at most `k` walks. This also implies the price test by an average.
+The [price formula](AtomicPrices.lean) gives cost `p(u)+p(v)` on each edge of `G` and objective `2p(V)`.
+Each walk costs `2p(V)+2p(I(X))`. Its shortcut is a tour for all metrics.
+Thus the sum of tour costs is at most `8k p(V)`.
+
+The price test remains open for general simple quartic graphs with six or more edges across each nontrivial cut.
+It gives no bound here for metrics at which the point is suboptimal.
+Under the [independence and core cut conditions](FourCutWalk.lean), `independent_equal_tours` gives the [equal tour condition](MatchedTours.lean) with `k=1`.
+That conclusion holds for all symmetric metrics against the point with weight one half per edge copy.
+It prescribes no odd incidence quotas at the ports.
+
 ## A first walk with no limit on the number of double visits
 
 Use a loopless quartic multigraph `G` and a connected even spanning edge set `X`.

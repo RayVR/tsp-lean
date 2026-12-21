@@ -21,6 +21,8 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   The number of these vertices has no fixed limit.
   The [choice of visits](Complementary.md#why-the-choice-of-visits-matters) can change the result.
   The existence of the required first walk remains open in general.
+  For [atomic optima](Complementary.md#first-walks-at-atomic-optima), the vertices with two visits can be adjacent.
+  A price bound on these vertices gives a common list of tours.
   [Three-edge stars](Complementary.md#a-choice-at-each-three-edge-star) allow any number of three-to-one splits at independent vertices.
   Order the stars. Connect each triple on free edges.
   Two of its outer vertices need a path that uses no edge of a subsequent connection.

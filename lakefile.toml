@@ -723,5 +723,6 @@ roots = [
   "MarkedSwitches", "MarkedChanges", "MarkedExchange", "MarkedTriples",
   "MarkedInitial", "MarkedIsolation",
   "MarkedSplitCover", "MarkedMatchings", "PetersenMarked",
+  "FirstWalkPrices",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

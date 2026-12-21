@@ -23,6 +23,7 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import FirstWalkPrices
 import MarkedSplitCover
 import MarkedMatchings
 import PetersenMarked
