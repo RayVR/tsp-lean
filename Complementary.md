@@ -3002,10 +3002,12 @@ The [finite calculation](experiments/atom_prices.py) gives these exact maxima fo
 | 10 | 59 | 49 | 919 | 1/16 |
 | 11 | 265 | 227 | 6,427 | 1/17 |
 | 12 | 1,544 | 1,354 | 50,824 | 1/15 |
+| 13 | 10,778 | 9,722 | 447,153 | 4/63 |
 
 The octahedral graph gives the maximum of `1/12`. It uses half the target budget.
-The square of the cycle gives the maximum at orders ten, eleven and twelve.
-At order twelve it is the only graph with that value.
+The square of the cycle gives the maximum at each order from ten through thirteen.
+At orders twelve and thirteen it is the only graph with that value.
+At order thirteen, the graph6 code of the maximum is `L?bB@aWrBKEWEW`.
 The calculation gives no upper bound for larger orders. A Python program checks the certificates with integers. These numbers have no Lean proof here.
 
 **Upper certificate.** At a nonroot vertex, select a mark `k` from the three splits.
@@ -3073,7 +3075,7 @@ The numerical solution selects the equations. The program checks the result agai
 It accepts a new maximum only if an integer price certificate gives the same lower bound.
 
 ```sh
-for n in 5 6 7 8 9 10 11 12
+for n in 5 6 7 8 9 10 11 12 13
 do
   geng -cq -d4 -D4 "$n"
 done | uv run --no-project --with networkx --with scipy --with sympy python experiments/atom_prices.py
@@ -3508,8 +3510,10 @@ Keep the parity, root and [two local pair conditions](#a-weaker-partition-test).
 The theorem `prices_of_two_vertices` then proves the two price inequalities.
 For a general atom the existence of the distributions remains open.
 
-The [integer checks](experiments/anchor_laws.py) cover all 299 atoms through order eleven.
-They use one vertex for the split sum and two distinct vertices for the median.
+The [integer checks](experiments/anchor_laws.py) cover all 1,653 atoms through order twelve.
+Symmetry reduces the count to 58,375 root tests.
+
+The tests use one vertex for the split sum and two distinct vertices for the median.
 Each selected vertex has the two colors in each sample.
 Each component with an edge contains a selected vertex.
 One color or the two colors connect the selected vertices in each sample.
@@ -3518,7 +3522,7 @@ The program uses the same mark sets and rational checks as the [price calculatio
 The only repair edge in this calculation measures a missing connection between the selected vertices.
 
 ```sh
-for n in 5 6 7 8 9 10 11
+for n in 5 6 7 8 9 10 11 12
 do
   geng -cq -d4 -D4 "$n"
 done | uv run --no-project --with networkx --with scipy --with sympy python experiments/anchor_laws.py

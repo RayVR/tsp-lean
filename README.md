@@ -82,7 +82,7 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   [Four prices at a root](Complementary.md#four-prices-at-a-root) suffice for induction across each four-edge cut.
   The repair can [omit all edges at one vertex](Complementary.md#reserve-the-edges-at-a-specified-vertex).
   Two open price inequalities on simple graphs would give the tour factor `4/3 − 2/(3n)`.
-  The [maximum repair allowance](Complementary.md#exact-allowance-on-small-atoms) for the 1,653 atoms through twelve vertices is `1/12`. The target is `1/6`.
+  The [maximum repair allowance](Complementary.md#exact-allowance-on-small-atoms) for the 11,375 atoms through thirteen vertices is `1/12`. The target is `1/6`.
   [Two spanning trees](Complementary.md#two-trees-after-root-deletion) suffice for repair. A fixed pair can cost more than the budget.
   On each [square of a cycle](Complementary.md#one-twelfth-on-the-square-of-a-cycle) with at least eight vertices, twelve samples give an allowance of `1/12`.
   A [lower bound](Complementary.md#a-lower-bound-on-the-square-of-a-cycle) tends to this value. A law [independent of the marks](Complementary.md#why-one-law-for-all-marks-can-fail) fails on `K₄,₄`.
