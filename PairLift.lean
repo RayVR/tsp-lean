@@ -25,7 +25,7 @@ def joinLabel {α : Type} [DecidableEq α] {u v : V} (_h : u ≠ v)
   if a w.val = a v then a u else a w.val
 
 omit [Fintype V] in
-private theorem star_inter_ends (h : u ≠ v) {a : E} (ha : a ∈ star g u ∩ star g v) :
+theorem star_inter_ends (h : u ≠ v) {a : E} (ha : a ∈ star g u ∩ star g v) :
     ((g a).1 = u ∧ (g a).2 = v) ∨ ((g a).1 = v ∧ (g a).2 = u) := by
   simp only [mem_inter, star, mem_filter, mem_univ, true_and] at ha
   obtain ⟨hu, hv⟩ := ha

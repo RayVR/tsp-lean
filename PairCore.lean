@@ -15,7 +15,7 @@ variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
     {g : E → V × V} {u v : V} {r s : E}
 
 omit [Fintype V] in
-private theorem star_trim_image (v : V) :
+theorem star_trim_image (v : V) :
     (star (fun e : {e : E // (g e).1 ≠ (g e).2} => g e.1) v).image Subtype.val =
       star g v := by
   ext e

@@ -731,5 +731,7 @@ roots = [
   "OddSuffixWalks",
   "CapDeletion", "CapSeparation", "CapChoice",
   "CapRepair", "CapTriangleCuts", "CapTriangleShores",
+  "StarPrices", "PairPriceLaw", "PriceSplice", "PriceAtoms",
+  "PriceRays", "InteriorEdgeRank", "EdgePrices",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

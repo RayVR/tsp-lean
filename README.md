@@ -79,6 +79,10 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   The rank bound for all partitions remains open. Two copies of `K₃,₃` show why this bound needs more than the local probabilities.
   [Two copies of the complete graph on five vertices](Complementary.md#why-the-rank-test-deletes-the-root) show why a rank test with both roots present can fail.
 
+  [Four prices at a root](Complementary.md#four-prices-at-a-root) suffice for induction across each four-edge cut.
+  Two price inequalities on simple graphs remain open.
+  [A weaker partition test](Complementary.md#a-weaker-partition-test) permits one sixth for each edge between parts after root deletion.
+  Only two pair constraints remain at each other vertex.
   [One inequality on a larger shore](Complementary.md#one-inequality-on-a-larger-shore) suffices for the bound `4/3 − 1/(6n)`.
   [Recursive substitution](TrianglePorts.lean) permits a different two-terminal piece at each remaining edge of a cubic core.
   On a [bipartite ring with 48 cities](Complementary.md#a-bipartite-ring-with-48-cities), complementary 2-factors need a connector budget of `2/11`.

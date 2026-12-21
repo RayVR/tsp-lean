@@ -92,7 +92,7 @@ private theorem symm_card (A B : Finset E) :
   omega
 
 omit [Fintype V] in
-private theorem pair_symm (g : E → V × V) {u v : V} (h : u ≠ v) :
+theorem pair_symm (g : E → V × V) {u v : V} (h : u ≠ v) :
     (star g u \ star g v) ∪ (star g v \ star g u) =
       univ.filter fun e =>
         decide ((g e).1 = u ∨ (g e).1 = v) ≠ decide ((g e).2 = u ∨ (g e).2 = v) := by

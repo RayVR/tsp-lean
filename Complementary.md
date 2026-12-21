@@ -2943,6 +2943,131 @@ This violates the upper bound of `2/3`.
 
 The example rules out that conversion of a given list. A different distribution can work.
 
+## Four prices at a root
+
+[One price test](PriceAtoms.lean) suffices for the half-integral four-thirds bound.
+It applies to simple four-regular graphs with six or more edges in each proper cut.
+The test remains open on these graphs.
+
+### The two price inequalities
+
+Select a root. Number the four incident edges at each vertex from zero to three.
+Color each edge red or blue. Each red degree must be even.
+
+State zero means that all four colors agree.
+In state `i = 1, 2, 3`, edges zero and `i` have one color. The remaining two have the other color.
+
+Give each edge a nonnegative price `w`. Write `W` for their sum.
+At each nonroot vertex, give the four states [signed prices](StarPrices.lean) `z` with
+
+```text
+z₁ + z₂ + z₃ ≤ 0,
+z₀ + 2 median(z₁,z₂,z₃) ≤ 0.
+```
+
+For each root state `s`, minimize
+
+```text
+Dₛ = min (6 w(H) + sum of selected vertex prices − W).
+```
+
+The minimum uses all even colorings with that root state.
+After removal of the root, the red edges with `H` must connect all other vertices.
+The blue edges with the same `H` must also connect them.
+The test needs a feasible extension for each state.
+The vector `D` must satisfy the same two inequalities.
+Upper bounds for the four costs suffice because the two tests are monotone.
+
+### Composition across a cut
+
+On a four-edge cut, [contract each shore](PriceSplice.lean) to get two graphs.
+The first graph has the cut as its root star.
+Put the internal edge prices on this graph and the other edge prices on the second graph.
+Use the four output prices of the first graph at the contracted vertex of the second.
+
+A color reversal on the first graph gives exact agreement on all four cut edges.
+Each color connects the first shore after repair even without the root.
+Thus each connection through the contracted vertex lifts to a connection on the initial graph.
+The two repair sets cost at most the sum of their prices.
+
+**Parallel edges.** Select a smallest shore with two or more vertices on a cut of size four.
+If the shore has three or more vertices, its graph is simple after loop removal.
+
+In a [shore with two vertices](PairPriceLaw.lean), each vertex has two ports and the vertices share two parallel edges.
+Number the two ports first at each vertex. Group the root ports by vertex.
+For input prices `a,b` and total internal edge price `W`, these upper bounds suffice.
+
+```text
+D₀ ≤ a₁ + b₁ + 2W
+D₁ ≤ a₀ + b₁ + 2W
+D₂ ≤ min(a₂+b₂, a₃+b₃) − W
+D₃ ≤ min(a₂+b₃, a₃+b₂) − W
+```
+
+The first two rows use the cheaper parallel edge for repair.
+The last two rows use one edge of each color.
+The bounds satisfy the two inequalities.
+For zero vertex prices and two edge prices of one, the exact vector is `(4,4,−2,−2)`.
+Thus a uniform weight on states zero, one and two has positive mean cost.
+The uniform law fails for this parallel pair. The question for simple graphs stays open.
+
+Induction starts with two vertices and four parallel edges.
+With zero initial vertex prices, it gives one even division and a common repair of cost at most `W/6` for each price vector.
+The [tour theorem](PriceAtoms.lean) then gives one distribution that works for all symmetric metrics on the given half-integral point.
+
+### A weaker partition test
+
+[Two pair constraints](PriceRays.lean) suffice at each nonroot vertex.
+To see why, order the three split prices as `zᵢ ≥ zⱼ ≥ zₖ`.
+Write `δᵢ` for the indicator that edge zero and edge `i` differ in color.
+The price in each state is at most
+
+```text
+a (2 − 3δᵢ) + b (3δₖ − 2),
+a = (−2zⱼ − zₖ)/3 ≥ 0,    b = (zⱼ − zₖ)/3 ≥ 0.
+```
+
+Thus one specified pair needs separation probability `≥ 2/3`.
+A second pair with one common edge needs separation probability at most `2/3`.
+The pairs can change with the vertex.
+
+For each choice of pairs, test these root distributions.
+
+- Give each split state one third.
+- For each two distinct split states, give state zero one third.
+  Give the two selected states a total of two thirds. The two weights can be unequal.
+
+Each distribution needs a law of even colorings with the pair bounds above.
+After root deletion, test each partition of the remaining vertices.
+Contract each part. Let `e` count the edges between parts with multiplicity.
+The [rank test](InteriorEdgeRank.lean) requires
+
+```text
+mean(number of red components + number of blue components − 2) ≤ e/6.
+```
+
+The formal test sets a subset of the edges to zero cost.
+Only the other edges count for the budget.
+The components of the free edges give the partition.
+For a given partition, make all edges inside parts free.
+Contraction within parts cannot increase the component count.
+
+The [joint repair theorem](JointFee.lean) bounds the mean cost of repair by `W/6`.
+The [state averages](EdgePrices.lean) give the two price inequalities.
+For the second inequality, each pair has a split with `D₀ + 2Dᵢ ≤ 0`.
+
+The [marked test](MarkedSplice.lean) implies this test.
+For `m` parts, the sum of the part cut sizes before root deletion is `2e + 4`.
+Consequently,
+
+```text
+e/6 = (m − 1)/3 + sum over parts X of (|δ(X)| − 4)/12.
+```
+
+At a proper partition of an atom, each nonsingleton part adds one sixth or more.
+Singletons give no additional budget. The [local theorem](MarkedIsolation.lean) supplies all the probability conditions.
+It remains to construct laws that also satisfy the rank test on each partition.
+
 ## A cut with four edges
 
 A port is the end of a cut edge on one shore. Different ports can have the same endpoint.

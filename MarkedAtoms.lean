@@ -79,12 +79,12 @@ theorem SixCuts.simple (hg : Quartic g) (h : SixCuts g) (hn : 4 ≤ Fintype.card
   have := pair_boundary hg huv
   omega
 
-/-- A smallest shore with two or more vertices in a simple quartic graph.
+omit [DecidableEq E] in
+/-- A smallest shore with two or more vertices in a quartic multigraph.
 The exterior contraction decreases the number of vertices. -/
-theorem smallest_side (hg : Quartic g) (hn : 2 < Fintype.card V)
-    (hs : ∀ u v : V, u ≠ v → (star g u ∩ star g v).card ≤ 1) :
+theorem smallest_quartic_side (hg : Quartic g) (hn : 2 < Fintype.card V) :
     ∃ S : Finset V, Quartic (sideGraph g S) ∧ SixCuts (sideGraph g S) ∧
-      4 ≤ Fintype.card (Option ↥S) ∧ Fintype.card (Option ↥S) ≤ Fintype.card V ∧
+      3 ≤ Fintype.card (Option ↥S) ∧ Fintype.card (Option ↥S) ≤ Fintype.card V ∧
       Quartic (sideGraph g Sᶜ) ∧ Fintype.card (Option ↥(Sᶜ)) < Fintype.card V := by
   classical
   let F := univ.filter fun T : Finset V =>
@@ -102,14 +102,6 @@ theorem smallest_side (hg : Quartic g) (hn : 2 < Fintype.card V)
   obtain ⟨h2,ho,he⟩ := (mem_filter.mp hS).2
   have hlt : S.card < Fintype.card V := by
     simpa using card_lt_card (ssubset_univ_iff.mpr ho)
-  have h3 : 3 ≤ S.card := by
-    by_contra! h
-    obtain ⟨u,v,huv,ht⟩ := card_eq_two.mp (show S.card = 2 by omega)
-    rw [root_size, ht] at he
-    simp only [mem_insert,mem_singleton] at he
-    have := pair_boundary hg huv
-    have := hs u v huv
-    omega
   have hq := side_quartic hg ho he
   refine ⟨S,hq,six_of_min hq ?_,?_,?_,side_quartic hg ?_ ?_,?_⟩
   · intro T ht hs' hk
@@ -123,6 +115,26 @@ theorem smallest_side (hg : Quartic g) (hn : 2 < Fintype.card V)
     omega
   · rwa [other_root]
   · rw [Fintype.card_option, Fintype.card_coe,card_compl]; omega
+
+/-- A smallest shore with two or more vertices in a simple quartic graph.
+The exterior contraction decreases the number of vertices. -/
+theorem smallest_side (hg : Quartic g) (hn : 2 < Fintype.card V)
+    (hs : ∀ u v : V, u ≠ v → (star g u ∩ star g v).card ≤ 1) :
+    ∃ S : Finset V, Quartic (sideGraph g S) ∧ SixCuts (sideGraph g S) ∧
+      4 ≤ Fintype.card (Option ↥S) ∧ Fintype.card (Option ↥S) ≤ Fintype.card V ∧
+      Quartic (sideGraph g Sᶜ) ∧ Fintype.card (Option ↥(Sᶜ)) < Fintype.card V := by
+  obtain ⟨S,hq,hc,h2,hsize,ho,hlt⟩ := smallest_quartic_side hg hn
+  have he := hq.degree none
+  rw [Fintype.card_option,Fintype.card_coe] at h2
+  have h3 : 3 ≤ S.card := by
+    by_contra! h
+    obtain ⟨u,v,huv,ht⟩ := card_eq_two.mp (show S.card = 2 by omega)
+    rw [root_size, ht] at he
+    simp only [mem_insert,mem_singleton] at he
+    have := pair_boundary hg huv
+    have := hs u v huv
+    omega
+  exact ⟨S,hq,hc,by rw [Fintype.card_option,Fintype.card_coe]; omega,hsize,ho,hlt⟩
 
 #print axioms smallest_side
 #print axioms SixCuts.simple

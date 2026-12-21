@@ -23,6 +23,13 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import PriceRays
+import InteriorEdgeRank
+import EdgePrices
+import StarPrices
+import PairPriceLaw
+import PriceSplice
+import PriceAtoms
 import CapRepair
 import CapTriangleCuts
 import CapTriangleShores

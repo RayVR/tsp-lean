@@ -136,7 +136,7 @@ variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
     {g : E → V × V} {u v : V} {r s : E}
 
 omit [Fintype V] [DecidableEq E] in
-private lemma star_mem_two {a b : V} (hab : a ≠ b) (hV : ∀ w : V, w = a ∨ w = b)
+lemma star_mem_two {a b : V} (hab : a ≠ b) (hV : ∀ w : V, w = a ∨ w = b)
     (v : V) (e : E) :
     e ∈ star g v ↔ (g e).1 ≠ (g e).2 := by
   simp only [star, mem_filter, mem_univ, true_and]
