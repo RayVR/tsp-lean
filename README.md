@@ -91,6 +91,7 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   The [choice of colors](Complementary.md#why-the-choice-of-four-colors-matters) can change the result on the same graph with the same prices.
   [Paths to two vertices](Complementary.md#paths-to-two-vertices) suffice for the rank bound. One vertex can fail on the complete graph of order five.
   An [exact rank test](Complementary.md#the-exact-rank-test-on-terminals) removes vertices that use their full isolation allowance.
+  With [one terminal](Complementary.md#the-minimum-allowance-at-a-split-root), the singleton partition suffices. On the octahedron, only a nonadjacent terminal can work for some marks.
   [Two even sets and their symmetric difference](Complementary.md#three-samples-from-two-even-sets) suffice on all 1,653 atoms through order twelve in the finite search.
   The split sum holds on the [line graph](Complementary.md#prices-on-cubic-line-graphs) of each simple cubic graph with edge connectivity three.
   The two price inequalities hold if the root edge lies on no triangle or square of the cubic graph.

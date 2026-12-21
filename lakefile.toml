@@ -747,5 +747,6 @@ roots = [
   "ThreeMarks", "ThreePrices",
   "SplitAnchor", "SplitPaths",
   "TerminalRank", "TerminalPaths", "TerminalProjection", "TerminalColors",
+  "EdgeIsolation", "StarAllowance", "OneTerminal",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

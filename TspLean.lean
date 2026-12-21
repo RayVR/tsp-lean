@@ -23,6 +23,9 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import EdgeIsolation
+import StarAllowance
+import OneTerminal
 import TerminalRank
 import TerminalPaths
 import TerminalProjection

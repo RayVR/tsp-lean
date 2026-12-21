@@ -3564,6 +3564,84 @@ A missed path in a different state of positive weight would put the mean above t
 This result applies to `ColorRank`. The weaker price test `EdgeRank` has a different budget for each partition.
 The theorem tests a distribution. Existence for arbitrary atoms remains open.
 
+### The minimum allowance at a split root
+
+Write `N` for the number of nonroot vertices. Let `q(v)` be the probability that all edges at `v` have one color.
+Use the stars before root deletion and the [edge test](#a-weaker-partition-test) after deletion.
+The [limit on the sum](StarAllowance.lean) is
+
+```
+Σ_{v ≠ r} q(v) ≤ (N−1)/3 + q(r).
+```
+
+For a proof, test the partition into singletons.
+The graph after root deletion has [2N−2 edges](EdgeIsolation.lean) between distinct vertices.
+Each missing color at a vertex gives a singleton component.
+If the color is missing at all nonroot vertices, subtract one from this count.
+This can occur for at most one color and only at a monochromatic root.
+
+Select a pair at each nonroot vertex with separation probability at most `2/3`.
+Agreement occurs on a monochromatic star or at the split of this pair.
+Thus the sum of the probabilities of the selected splits is `1/3 − q(r)` or more.
+Thus a law with three uniform splits at the root must use a selected split at some nonroot vertex.
+
+**One terminal.** Select one nonroot vertex `a`. Set `q(v) = 1/3` for each other nonroot vertex.
+The [edge and color rank tests](OneTerminal.lean) are equivalent.
+The singleton partition suffices for the edge test.
+If `q(r) = 0`, each sample of positive weight must have the two colors at `a`.
+
+In fact each nonterminal uses its full allowance in the singleton partition.
+If a color at this vertex has no path to `a`, this sample needs one more component label.
+This contradicts the total bound. These paths suffice by the [terminal theorem](#the-exact-rank-test-on-terminals).
+
+### The terminal can depend on the marks
+
+The octahedron `K₂,₂,₂` gives a sharp example.
+Its parts are `{0,3}, {1,4}, {2,5}`. The root is 0.
+At each nonroot vertex, the mark pairs the edges to the same part.
+Require separation of each marked pair with probability `2/3` and give each root split probability `1/3`.
+Use the one-terminal condition above.
+
+Only vertex 3 can be the terminal.
+The following three samples have equal weights. Use blue on all edges without red.
+
+| Red edges | Vertices with one color |
+| --- | --- |
+| 01, 02, 12, 23, 24, 34 | 2, 5 |
+| 02, 05, 13, 15, 24, 34 | None |
+| 01, 05, 12, 13, 15, 23 | 1, 4 |
+
+Each color connects its incident vertices after root deletion. Each color has vertex 3 on a path.
+The root and vertex 3 have all three splits. At the other vertices the marked split does not occur. Each has one color in one sample.
+This gives equality in the limit on the sum.
+
+**Obstruction at a neighbor.** Orient the edges from each part to the next in cyclic order.
+Let the terminal be a neighbor of the root.
+
+At each of the four nonterminals, the probability of agreement on the mark is `1/3`.
+The monochromatic event uses that full probability. Thus the marked split does not occur in a sample of positive weight.
+Red indegree equals red outdegree at each nonterminal.
+
+With probability `2/3` the red degrees also balance at the root, hence at the terminal.
+The red count between consecutive parts has a constant value `d`.
+The terminal and the root have two colors. Thus `d` is one, two or three.
+
+* For one or three, each part has one monochromatic vertex.
+* For two, a part with a monochromatic vertex has two such vertices.
+  With none, each color gives a perfect matching between each two consecutive parts.
+  The composition of the three matchings gives the identity for one color and a swap for the other.
+  Thus one color has two triangles. After root deletion one component has no path to the terminal.
+
+Thus each sample with balance at the root has two or more monochromatic vertices.
+In each other sample the root has red indegree two and red outdegree zero, or the converse.
+If all stars had two colors, the two red counts at the root part would be one and three.
+The part without the root or terminal would have count two on each side, a contradiction.
+
+This gives a lower bound of `(2/3)·2 + 1/3 = 5/3` on the mean count. The limit is `4/3`.
+
+The argument for the octahedron is a direct calculation. The general inequalities have Lean proofs.
+The terminal cannot always be a neighbor. Existence with a free choice on arbitrary atoms remains open.
+
 ### Three samples from two even sets
 
 Select two even edge sets `X,Y`. Use `X`, `Y` and their symmetric difference with equal weights.
