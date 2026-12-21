@@ -83,6 +83,7 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   The repair can [omit all edges at one vertex](Complementary.md#reserve-the-edges-at-a-specified-vertex).
   Two open price inequalities on simple graphs would give the tour factor `4/3 − 2/(3n)`.
   A [local price test](Complementary.md#remove-a-neighbor-of-the-root) permits vertex removal even without a proper four-edge cut.
+  It suffices to test [sparse price levels](Complementary.md#sparse-price-levels) with at most `n−2` different positive edge prices.
   [A weaker partition test](Complementary.md#a-weaker-partition-test) permits one sixth for each edge between parts after root deletion.
   Only two pair constraints remain at each other vertex.
   [Two parallel edges](Complementary.md#each-sign-of-the-pair-price-is-necessary) give the full range of local price bounds.

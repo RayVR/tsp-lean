@@ -3094,6 +3094,45 @@ Only cases with a strict price excess for all splits at all root neighbors need 
 
 These include equal positive interior prices with zero state prices. The general case is open.
 
+### Sparse price levels
+
+The [induction](ForkPrices.lean) restricts the edge prices and the splits.
+Suppose that some edge prices prevent a reply at the root.
+Keep the state prices fixed.
+Use only the initial edge prices and zero. Select an obstruction of minimum total edge price.
+
+Delete the root. For a threshold `t` equal to zero or an edge price, contract all edges of price at most `t`.
+Let `K` be a nonempty set of edges of price above `t`.
+Let `F ⊆ K` connect the ends of each edge of `K` after contraction.
+Then the [strict inequality](LevelPrices.lean) is
+
+```text
+Σ_{e ∈ K} (w(e) − t) < 6 Σ_{e ∈ F} (w(e) − t).
+```
+
+**Proof.** Decrease the prices on `K` to `t`. The new prices have a reply by minimality.
+For each root input, [exchange](LevelRepair.lean) all repair edges of `K ∖ F`.
+
+Each such edge has a color. Its removal can disconnect only the other color.
+If this occurs, a path through `F` and edges of price at most `t` crosses the new cut.
+One edge of the path connects the parts with no increase in the new price.
+
+At the initial prices, the increase in the repair term is at most six times the price decrease on `F`.
+Without the strict inequality, the total price decrease covers this increase for each root input.
+The same reply then works at the initial prices, a contradiction.
+
+**Consequences.** At one positive price, contract all cheaper edges.
+The [density bound](LevelRepair.lean) gives `|K| < 6|F|` for each nonempty set at this price.
+Thus at most five parallel edges can occur at that level.
+
+With a single edge for `K`, its ends must differ after contraction.
+Each positive edge has a cut on which it has minimum price.
+Thus no cycle has a unique positive maximum and all root edges have price zero.
+
+At each positive level, two or more components become one.
+The [count](LevelRepair.lean) gives at most `n−2` distinct positive prices for an initial graph of order `n`.
+The price inequalities are open for equal positive prices on all interior edges.
+
 ### A weaker partition test
 
 [Two pair constraints](PriceRays.lean) suffice at each nonroot vertex.

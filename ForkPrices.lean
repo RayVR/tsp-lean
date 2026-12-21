@@ -1,4 +1,5 @@
 import ForkRepair
+import LevelPrices
 import PriceAtoms
 
 /-!
@@ -199,29 +200,17 @@ theorem no_split_of_failure {n : ℕ} (ih : AtomicPrices n)
     (harms.quartic hl hg h6) (a 0)
   exact h (eq ▸ harms.reply hl hs hw hC (eq.symm ▸ hu) hz ha)
 
-omit [Fintype E] [Fintype V] [DecidableEq V] [DecidableEq E] in
-theorem Away.interior {G : E → Option V × Option V} {Y : Finset E} (h : Away G none Y)
-    (r : V) : Connected (interior G r) Y := by
-  intro f hf i j
-  refine h (Option.elim' false f) ?_ (some i) (some j) (by simp) (by simp)
-  intro e he h1 h2
-  have hh := hf e he
-  cases hg : G e with
-  | mk a b =>
-    cases a <;> cases b <;>
-      simp [RailBridge.Paired.interior,hg] at h1 h2 hh ⊢
-    exact hh
-
 #print axioms no_split_of_failure
 
-/-- All root neighbors have a strict price excess for each split. -/
+/-- The edge prices have sparse levels. All root neighbors have a strict price excess for each split. -/
 def ResidualPrices (n : ℕ) : Prop :=
   ∀ {W B : Type} [Fintype W] [DecidableEq W] [Fintype B] [DecidableEq B]
     (G : B → Option W × Option W), 4 ≤ Fintype.card (Option W) →
     Fintype.card (Option W) ≤ n → Quartic G → (∀ e, (G e).1 ≠ (G e).2) →
     SixCuts G → ∀ w : B → ℝ, (∀ e, 0 ≤ w e) →
     ∀ C : Option W → (B → Bool) → ℝ, (∀ v, StarPrice (star G v) (C v)) →
-    C none = (fun _ => 0) → NoSplit G none w C → PriceReply G none w C
+    C none = (fun _ => 0) → ∀ r : W, SparseLevels (interior G r) w →
+    NoSplit G none w C → PriceReply G none w C
 
 theorem atomic_prices_of_residual {n : ℕ} (h : ResidualPrices n) : AtomicPrices n := by
   induction n with
@@ -239,8 +228,12 @@ theorem atomic_prices_of_residual {n : ℕ} (h : ResidualPrices n) : AtomicPrice
     have hr : PriceReply G none w D := by
       apply Classical.byContradiction
       intro hf
-      have ns := no_split_of_failure ih' h4 hn hg hl h6 hw hD rfl hf
-      exact hf (h G h4 hn hg hl h6 w hw D hD rfl ns)
+      obtain ⟨r⟩ : Nonempty W := Fintype.card_pos_iff.mp (by
+        rw [Fintype.card_option] at h4
+        omega)
+      obtain ⟨q,hq,hs,hf'⟩ := sparse_failure r hw hf
+      have ns := no_split_of_failure ih' h4 hn hg hl h6 hq hD rfl hf'
+      exact hf' (h G h4 hn hg hl h6 q hq D hD rfl r hs ns)
     obtain ⟨P,hP,hext⟩ := hr
     refine ⟨P,hP,?_⟩
     intro y hy
