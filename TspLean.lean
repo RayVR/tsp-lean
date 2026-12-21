@@ -23,6 +23,7 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import RootRankLoss
 import MarkedProfiles
 import MarkedSplice
 import MarkedAtoms

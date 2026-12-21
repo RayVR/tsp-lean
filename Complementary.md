@@ -2679,6 +2679,79 @@ The number of certificates can change with the solutions of the linear programs.
 uv run --no-project --with networkx --with scipy python experiments/marked_roots.py
 ```
 
+### Why the rank test deletes the root
+
+The rank tests **with the two roots present** do not suffice for the splice.
+The [counterexample](RootRankLoss.lean) uses two copies of the complete graph on `0,a,b,c,d`.
+Use vertex zero as the root. Give each of the three rows probability `1/3`.
+The edges outside the red cycle are blue.
+
+| Red cycle | Red neighbors of the root | Isolated red vertices |
+|---|---|---|
+| `0 a b 0` | `a,b` | `c,d` |
+| `0 b d c 0` | `b,c` | `a` |
+| `0 a d c 0` | `a,c` | `b` |
+
+Mark the edges to zero and to `c` at each of `a,b,d`.
+At `c`, mark the edges to zero and to `a`.
+The marks have separation `2/3`. All pairs have separation at most `2/3`.
+The three root splits occur once each. Each color has two contacts in every row.
+
+Blue connects each copy. Red connects all vertices except the isolates in the table.
+In each partition, a part adds to the deficit only if each vertex in it has no red edge.
+This can occur in at most one row and never for the part with the root.
+Thus the sum of the three deficits is at most `m−1` for `m` parts.
+
+Delete the roots. Join the corresponding vertices of the two copies by four edges.
+Agreement at the contacts forces the same row on each side, even if either side can exchange colors.
+For the eight singleton parts the isolates alone give deficits of four, two and two.
+Their mean is `8/3`. The limit is `7/3`.
+
+The theorem `no_coupling` also lets each row split its mass.
+
+The [exact join test](JoinPacking.lean) requires each component to reach a contact.
+An isolated red vertex has no red contact. Thus the example violates that hypothesis.
+It rules out the direct replacement of the internal rank bound by the two full rank bounds.
+A rule with separate bounds on components away from the contacts remains possible.
+The [finite test](#finite-test-of-the-root-distributions) finds other laws on the same two copies.
+
+### Limits of direct transfers
+
+**A fixed split at the root.** Take the complete graph on `0,a,b,c,d`.
+Join `0a,0b` into one edge and `0c,0d` into another.
+Keep the original edge `bc`. At `b` and `c`, mark this edge and the new edge at that vertex.
+
+The [shared edge bound](CutParityObstruction.lean) applies.
+If each mark has separation `2/3`, the two new edges have separation at most `2/3`.
+In fact, three bits have at most two unequal pairs.
+A construction that always gives the new edges opposite colors fails on this input.
+The unconditional marks can still hold for a mixture of different splits.
+
+**Port rules.** Consider the regular shore with one vertex, four ports and no internal edges.
+The [two price tests](LinkCut.lean) hold with zero cost.
+A [connector](OpenShore.lean) also exists if each port has the same number at the root and the child.
+Copy each root pattern to the child. The parity sum counts each term twice.
+Each [corner](CutParityTriangle.lean) meets the output conditions.
+
+Close the four ports with a common root. This gives two vertices and four parallel edges.
+Mark edges zero and one at the child. Omit state two in the [root test](MarkedSplice.lean).
+States zero and one keep these edges equal. Only state three separates them.
+The separation is `1/3`, below the required `2/3`.
+
+These examples disprove each unrestricted implication to the four marked responses.
+The ports have a common endpoint. The question on simple graphs remains open.
+
+**Odd edges of a split cover.** Use the same graph with parallel edges `a,b,c,d`.
+Prescribe the split `ab | cd` at both vertices.
+
+Use three walks with edge sets `cd`, `ad` and `bc`.
+Each walk is connected and even. The edge totals are `1,1,2,2`.
+The pair `ab` has odd incidence in two walks, as [required](LineCore.lean).
+If the odd edges are red, `a` and `c` have different colors in all three walks.
+This violates the upper bound of `2/3`.
+
+The example rules out that conversion of a given list. A different distribution can work.
+
 ## A cut with four edges
 
 A port is the end of a cut edge on one shore. Different ports can have the same endpoint.

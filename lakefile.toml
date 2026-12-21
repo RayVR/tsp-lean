@@ -719,5 +719,6 @@ roots = [
   "ShoreParity", "ShoreClasses", "CoreShore", "TipPairing",
   "MarkedShores", "ShoreRanks", "CoreFour", "FourCutWalk",
   "MarkedProfiles", "MarkedSplice", "MarkedAtoms",
+  "RootRankLoss",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
