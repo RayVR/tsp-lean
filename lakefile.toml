@@ -713,5 +713,6 @@ roots = [
   "FreeCorrection", "ForcedBorder", "TripleOddWalk", "ArmChoice",
   "ColorLegs", "DisjointLegs", "ThreePaths", "ClawPair",
   "ClawWalks",
+  "PriorityLegs",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

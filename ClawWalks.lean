@@ -5,8 +5,10 @@ import CoreWalk
 # Three tours with arbitrary numbers of stars
 
 Use one connected even spanning edge set. In the remaining graph, the fixed edges
-and the stars of each color must connect all vertices. The other edges have two tasks.
-Disjoint sets of these edges must connect the three outer vertices of each star.
+and the stars of each color must connect all vertices. The other edges are free.
+
+For each star, connect the outer vertices with free edges.
+The path between the first two must use no edge of a subsequent connection.
 After the stars change color, these edges must also connect all odd vertices.
 The two operations can use the same edges.
 -/
@@ -24,7 +26,7 @@ theorem claw_tours [Nontrivial V] {X : Finset E} (r : V)
     (hw : let h := Sum.elim g (fun e : ↥(Xᶜ : Finset E) => g e.val)
       ∃ (s : Finset I) (R B : Finset (E ⊕ ↥(Xᶜ : Finset E))) (o : I → V)
           (a : I → Fin 3 → E ⊕ ↥(Xᶜ : Finset E)) (x : I → Fin 3 → V)
-          (D : I → Finset (E ⊕ ↥(Xᶜ : Finset E))),
+          (D Q : I → Finset (E ⊕ ↥(Xᶜ : Finset E))),
       Function.Injective o ∧ (∀ i, Function.Injective (a i)) ∧
       (∀ i j, h (a i j) = (o i, x i j) ∨ h (a i j) = (x i j, o i)) ∧
       (∀ i j k, x i j ≠ o k) ∧ (∀ i k, D i ∩ border h {o k} = ∅) ∧
@@ -32,7 +34,9 @@ theorem claw_tours [Nontrivial V] {X : Finset E} (r : V)
         ∀ j k, f (x i j) = f (x i k)) ∧
       Disjoint R B ∧ (∀ i, Disjoint R (univ.image (a i) ∪ D i)) ∧
       (∀ i, Disjoint B (univ.image (a i) ∪ D i)) ∧
-      (∀ i k, i ≠ k → Disjoint (univ.image (a i) ∪ D i) (univ.image (a k) ∪ D k)) ∧
+      (∀ i, Q i ⊆ D i) ∧
+      (∀ i, ∀ f : V → Bool, (∀ e ∈ Q i, f (h e).1 = f (h e).2) → f (x i 0) = f (x i 1)) ∧
+      (∀ t : Finset I, t.Nonempty → ∃ i ∈ t, ∀ k ∈ t, k ≠ i → Disjoint (Q i) (D k)) ∧
       (∀ i ∈ s, R ∩ border h {o i} = ∅) ∧ (∀ i ∈ sᶜ, B ∩ border h {o i} = ∅) ∧
       Connected h (R ∪ s.biUnion fun i => univ.image (a i)) ∧
       Connected h (B ∪ sᶜ.biUnion fun i => univ.image (a i)) ∧
@@ -46,8 +50,9 @@ theorem claw_tours [Nontrivial V] {X : Finset E} (r : V)
         (∑ i, pathCost c r (L i) r) ≤ 2 * ∑ e, c (g e).1 (g e).2 := by
   refine spare_completion r hc he univ (by simp) ?_
   intro h hp _
-  obtain ⟨s, R, B, o, a, x, D, ho, ha, hg, hn, hd, hj, hrb, hx, hy, hdis, hxo, hbo, hr, hb, hf⟩ := hw
-  exact claw_pair hp s R B o a x D ho ha hg hn hd hj hrb hx hy hdis hxo hbo hr hb
+  obtain ⟨s, R, B, o, a, x, D, Q, ho, ha, hg, hn, hd, hj, hrb, hx, hy,
+    hq, h01, hnxt, hxo, hbo, hr, hb, hf⟩ := hw
+  exact claw_pair hp s R B o a x D Q ho ha hg hn hd hj hrb hx hy hq h01 hnxt hxo hbo hr hb
     (odd_connection _ _ hf)
 
 #print axioms claw_tours

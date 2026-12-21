@@ -648,7 +648,7 @@ Use one copy of each edge of `G` and a second copy of each edge of `E(G) ∖ X`.
 Call this graph `H`. Its edge set is even.
 
 The [three-tour theorem](ClawWalks.lean) uses the data below on `H`.
-There is no limit on the number of stars per color.
+There is no limit on the number of stars of each color.
 
 * Select disjoint fixed red and blue edge sets.
   Give each star three other edges from its center to outer vertices.
@@ -658,15 +658,19 @@ There is no limit on the number of stars per color.
   The fixed edges and the stars of each color must connect all vertices.
 
 * All other edges are free.
-  For each star, select a set of free edges that connects its three outer vertices.
-  The sets can have common vertices. They must have disjoint edges.
+  For each star `i`, select free edges `Dᵢ` that connect its three outer vertices.
   No selected edge can cross the cut of a center.
+  Select a subset `Qᵢ ⊆ Dᵢ` that connects two of these vertices.
+
+* Order the stars. If `i` precedes `j`, then `Qᵢ` and `Dⱼ` must be disjoint.
+  Lean tests each nonempty subset of stars.
+  Some index `i` in that subset must have `Qᵢ` disjoint from each other `Dⱼ` in it.
 
 * Temporarily change the color of all three edges at each star.
   All vertices of odd red degree must then be in one component of the graph of free edges.
   This test can use the same free edges as the previous test.
 
-The [partition](ClawPair.lean) gives two connected even edge sets that partition `H`.
+The [partition theorem](ClawPair.lean) divides `H` into two connected even edge sets.
 With `X`, they use two copies of each edge of `G`.
 After shortcuts, the same three tours have total cost bounded by `2c(G)` for each symmetric metric.
 For a quartic graph with edge weight one half, the mean cost is at most four thirds of the fractional cost.
@@ -678,9 +682,23 @@ Keep all other tree edges fixed.
 
 A two-to-two split stays even. A three-to-one split becomes zero-to-four in the temporary colors.
 Thus a free connection on the core suffices for the odd vertices.
-The theorem also requires disjoint sets of free edges for the stars.
+The theorem also requires the specified order of the stars.
 
-### Why the two colors can choose independently
+### How the stars can use common edges
+
+The sets `Dᵢ` can overlap.
+For example, put two outer vertices of each star on the left of a bridge in the free graph and one on the right.
+Use disjoint paths on the left for the sets `Qᵢ`.
+Connect each third vertex across the bridge. Use no edge of the other paths.
+Each set `Dᵢ` needs the bridge, and each order satisfies the test.
+
+A tree with three outer vertices `a, b, c` and two stars on those same three vertices shows the limit.
+Each set `Dᵢ` must contain the subtree that connects `a, b, c`.
+There is no first star.
+The failure applies only to this choice of free edges.
+The example does not exclude other choices of trees or other proofs of connectivity.
+
+### Why two legs suffice
 
 First [correct parity](FreeCorrection.lean) with the free edges in the temporary colors.
 The free edges connect all vertices of odd red degree.
@@ -688,6 +706,7 @@ Thus each cut without a free edge has an even number of red edges.
 The blue complement is also even.
 
 For each star, [three disjoint edge sets](ThreePaths.lean) connect the three outer vertices to a common vertex.
+The first two sets use only edges of `Qᵢ`.
 Add the star edge at each outer vertex to its set.
 This gives three legs from the center to the common vertex.
 Each leg has odd boundary at its two ends and even boundary elsewhere.
@@ -695,10 +714,11 @@ Each leg has odd boundary at its two ends and even boundary elsewhere.
 One leg retains its colors. The other two change colors.
 This preserves parity and restores two star edges to their initial color.
 
-Fix one color. Start with its fixed edges and its initial stars.
-Replace one star at a time.
-Use only the edges of that color from the three legs at this star.
-The [local argument](ArmChoice.lean) guarantees a choice that keeps the graph connected.
+For each color, start with a connected set of fixed edges and initial stars.
+Process the stars in the specified order.
+Remove the three arms from the connected set for the initial color of the star.
+Use only edges of this color from the three arms and the first two legs to restore connectivity.
+The [local argument](ArmChoice.lean) guarantees such a choice.
 
 Suppose that all three choices give a disconnected graph.
 For each omitted arm `j`, select a nonempty shore `Uⱼ` away from the center.
@@ -709,19 +729,22 @@ It must cross because that graph was connected.
 The three shores partition the vertices other than the center.
 Each component after removal of the three arms contains an outer vertex and has the same shore labels as that vertex.
 
-Select an edge of leg `j` other than its arm.
+For each of the first two legs `j`, select an edge other than its arm.
 If choice `j` uses it, its endpoints agree on label `j`.
 Otherwise, the two other choices use it. Its endpoints agree on the two other shore labels.
 The edge cannot cross the cut of the center.
 Thus its endpoints also agree on label `j`.
 
-Thus only the arm crosses shore `j` on its leg.
-Parity puts the common vertex in shore `j` for all three choices. This contradicts disjointness.
+Only the arm crosses shore `j` on that leg.
+Parity puts the common vertex in the first two shores. This contradicts disjointness.
 
-The [induction for one color](ColorLegs.lean) uses no edge from the legs of the other color.
-Thus the [two selections](DisjointLegs.lean) give one valid partition.
-For given legs, the proof also applies to each odd number of legs from three up.
-The existence of disjoint sets for arbitrary stars does not follow from this proof.
+The [induction](PriorityLegs.lean) keeps a connected set for each color.
+These connections use no free edge from a star that remains in the list.
+Free edges of the third leg can change color again.
+
+With disjoint sets `Dᵢ`, each color can [select its legs independently](ColorLegs.lean).
+For disjoint sets, the [two selections](DisjointLegs.lean) also work for each odd number of legs from three up.
+The legs must have the specified common ends.
 
 ### When all parity corrections connect the graph
 

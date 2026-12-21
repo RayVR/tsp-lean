@@ -221,7 +221,9 @@ theorem color_legs (s : Finset I) (X C : Finset E) (o m : I → V) (a : I → J 
   obtain ⟨τ, ht⟩ := arm_selection s X o (fun i => univ.image (a i)) Y hxo hn hc
     (fun i hi D hfree hconn => by
       obtain ⟨ha', hu'⟩ := leg_switch C (L i) (a i) (hd i) (ha i) (hA i hi)
-      exact arm_choice D (o i) (m i) (a i) (L i) (Y i) hfree hconn (hroot i) (hp i) ha' hu')
+      obtain ⟨j, k, hjk⟩ := exists_pair_ne J
+      exact arm_choice D (o i) (m i) (a i) (L i) (Y i) hfree hconn (hroot i) (hp i) ha'
+        ⟨j, k, hjk, fun l _ => hu' l⟩)
   exact ⟨τ, fun σ h => connected_mono ht (leg_transfer s X C L hXC hx hpack τ σ h)⟩
 
 #print axioms color_legs

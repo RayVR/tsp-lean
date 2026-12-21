@@ -23,6 +23,7 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import PriorityLegs
 import FreeCorrection
 import ForcedBorder
 import TripleOddWalk

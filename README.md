@@ -18,7 +18,8 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   At [cut size four](Complementary.md#three-connections-at-core-cut-size-four), stronger cuts in the initial graph guarantee the three connections.
   The degree condition on two of these connections is open. The [choice of visits](Complementary.md#why-the-choice-of-visits-matters) can change the result.
   [Three-edge stars](Complementary.md#a-choice-at-each-three-edge-star) allow any number of three-to-one splits at independent vertices.
-  The three outer vertices of each star must have a connection on free edges. These connections must use disjoint edges.
+  Order the stars. Connect each triple on free edges.
+  Two of its outer vertices need a path that uses no edge of a subsequent connection.
   The [cut test](ForcedBorder.lean) characterizes when all even completions of a color are connected.
   [Four initial walks](FourComplements.lean) give six fixed tours if the unused edges together have minimum cut six.
   A [length test](Complementary.md#a-test-with-lengths-from-a-laminar-family) permits a different walk for each laminar family of cuts.

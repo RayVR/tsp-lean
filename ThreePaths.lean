@@ -4,8 +4,9 @@ import FourComplements
 /-!
 # Three disjoint parity paths to a common vertex
 
-An edge set connects three vertices.
-Three disjoint subsets of that set join the vertices to a common vertex.
+An edge set connects three vertices. A subset connects the first two vertices.
+Three disjoint edge sets join the vertices to a common vertex.
+The first two sets use only edges of the specified subset.
 -/
 
 namespace RailBridge.Uniform
@@ -45,12 +46,16 @@ private lemma conn_of_boundary {S : Finset E} {a b : V}
   · rfl
 
 /-- Find a common vertex and three disjoint subsets of `D` with parity boundaries `x i` and `m`. -/
-theorem three_paths (D : Finset E) (x : Fin 3 → V)
+theorem three_paths (D Q : Finset E) (x : Fin 3 → V)
+    (hq : Q ⊆ D)
+    (hq01 : ∀ f : V → Bool, (∀ e ∈ Q, f (g e).1 = f (g e).2) → f (x 0) = f (x 1))
     (hc : ∀ f : V → Bool, (∀ e ∈ D, f (g e).1 = f (g e).2) → ∀ i j, f (x i) = f (x j)) :
     ∃ m : V, ∃ P : Fin 3 → Finset E, (∀ i, P i ⊆ D) ∧
+      (∀ j, j = 0 ∨ j = 1 → P j ⊆ Q) ∧
       (∀ i j, i ≠ j → Disjoint (P i) (P j)) ∧
       (∀ i, ∀ f : V → ZMod 2, (∑ e ∈ P i, (f (g e).1 + f (g e).2)) = f (x i) + f m) := by
-  obtain ⟨S, hSD, hS⟩ := retarget_sub (g := g) D (x 0) (x 1) fun f hf => hc f hf 0 1
+  obtain ⟨S, hSQ, hS⟩ := retarget_sub (g := g) Q (x 0) (x 1) hq01
+  have hSD := hSQ.trans hq
   let C : Finset V := (clusters g S univ).part (x 0)
   have hCpart : C ∈ (clusters g S univ).parts :=
     ((clusters g S univ).part_mem).mpr (mem_univ _)
@@ -131,12 +136,15 @@ theorem three_paths (D : Finset E) (x : Fin 3 → V)
     | ⟨0, _⟩ => P₀
     | ⟨1, _⟩ => P₁
     | ⟨2, _⟩ => P₂
-  refine ⟨m, P, ?_, ?_, ?_⟩
+  refine ⟨m, P, ?_, ?_, ?_, ?_⟩
   · intro i
     fin_cases i
     · exact hP₀S₀.trans hS₀D
     · exact sdiff_subset.trans hS₀D
     · exact hP₂Rest.trans sdiff_subset
+  · rintro j (rfl | rfl)
+    · exact hP₀S₀.trans (hS₀S.trans hSQ)
+    · exact sdiff_subset.trans (hS₀S.trans hSQ)
   · intro i j hij
     fin_cases i <;> fin_cases j <;> simp_all [P, h01, h01.symm, h02, h02.symm, h12, h12.symm]
   · intro i f
@@ -164,29 +172,36 @@ variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
     {g : E → V × V}
 
 /-- Give a vertex `m` and three disjoint subsets of `univ.image a ∪ D` with parity boundary `o` and `m`. -/
-theorem arm_paths (o : V) (a : Fin 3 → E) (x : Fin 3 → V) (D : Finset E)
+theorem arm_paths (o : V) (a : Fin 3 → E) (x : Fin 3 → V) (D Q : Finset E)
+    (hq : Q ⊆ D)
+    (hq01 : ∀ f : V → Bool, (∀ e ∈ Q, f (g e).1 = f (g e).2) → f (x 0) = f (x 1))
     (ha : Function.Injective a)
     (hg : ∀ j, g (a j) = (o, x j) ∨ g (a j) = (x j, o))
     (hn : ∀ j, x j ≠ o)
     (hd : D ∩ border g {o} = ∅)
     (hc : ∀ f : V → Bool, (∀ e ∈ D, f (g e).1 = f (g e).2) → ∀ i j, f (x i) = f (x j)) :
     ∃ m : V, ∃ L : Fin 3 → Finset E, (univ.biUnion L ⊆ univ.image a ∪ D) ∧
+      (∀ j, j = 0 ∨ j = 1 → L j ⊆ univ.image a ∪ Q) ∧
       (∀ j, L j ∩ border g {o} = {a j}) ∧
       (∀ j k, j ≠ k → Disjoint (L j) (L k)) ∧
       (∀ j, ∀ f : V → ZMod 2, (∑ e ∈ L j, (f (g e).1 + f (g e).2)) = f o + f m) := by
-  obtain ⟨m, P, hPD, hPdisj, hPsum⟩ := three_paths (g := g) D x hc
+  obtain ⟨m, P, hPD, hPQ, hPdisj, hPsum⟩ := three_paths (g := g) D Q x hq hq01 hc
   have hab : ∀ j, a j ∈ border g {o} := fun j => by
     rcases hg j with h | h <;> simp [mem_border, h, hn j]
   have haD : ∀ j, a j ∉ D := fun j hmem => by
     have : a j ∈ D ∩ border g {o} := mem_inter.mpr ⟨hmem, hab j⟩
     simp [hd] at this
   let L : Fin 3 → Finset E := fun j => insert (a j) (P j)
-  refine ⟨m, L, ?_, ?_, ?_, ?_⟩
+  refine ⟨m, L, ?_, ?_, ?_, ?_, ?_⟩
   · intro e he
     obtain ⟨j, _, hj⟩ := mem_biUnion.mp he
     rcases mem_insert.mp hj with rfl | heP
     · exact mem_union_left _ (mem_image.mpr ⟨j, mem_univ j, rfl⟩)
     · exact mem_union_right _ (hPD j heP)
+  · intro j hj e he
+    rcases mem_insert.mp he with rfl | heP
+    · exact mem_union_left _ (mem_image.mpr ⟨j, mem_univ j, rfl⟩)
+    · exact mem_union_right _ (hPQ j hj heP)
   · intro j
     ext e
     simp only [L, mem_inter, mem_insert, mem_singleton]

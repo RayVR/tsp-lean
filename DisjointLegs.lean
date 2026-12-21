@@ -55,6 +55,47 @@ theorem even_legs (L : I → J → Finset E) (o m : I → V)
 end RailBridge.Uniform
 
 /-!
+## Parity at one star
+
+A change on two of three disjoint legs preserves parity.
+-/
+
+namespace RailBridge.Uniform
+open Finset
+variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
+    {g : E → V × V}
+
+omit [Fintype V] [DecidableEq V] in
+theorem step_even (C : Finset E) (o m : V) (L : Fin 3 → Finset E)
+    (he : EvenState g C)
+    (hp : ∀ j, ∀ f : V → ZMod 2,
+      (∑ e ∈ L j, (f (g e).1 + f (g e).2)) = f o + f m)
+    (hd : ∀ j k, j ≠ k → Disjoint (L j) (L k))
+    (j : Fin 3) :
+    EvenState g (symmDiff C ((univ.erase j).biUnion L)) := by
+  simpa using even_legs (I := Unit) (fun _ => L) (fun _ => o) (fun _ => m)
+    ⟨1, by simp⟩ (fun _ => hp) (fun _ => hd) (fun _ _ h => (h rfl).elim) C he (fun _ => j)
+
+lemma step_compl (C S : Finset E) : (symmDiff C S)ᶜ = symmDiff Cᶜ S := by
+  ext e
+  simp only [mem_compl, mem_symmDiff]
+  tauto
+
+omit [Fintype V] [DecidableEq V] in
+lemma step_even_compl (C : Finset E) (he : EvenState g univ) (hc : EvenState g C) :
+    EvenState g Cᶜ := by
+  intro f
+  have h := sum_add_sum_compl C (fun e => f (g e).1 + f (g e).2)
+  rw [hc f, zero_add] at h
+  exact h.trans (he f)
+
+#print axioms step_even
+#print axioms step_compl
+#print axioms step_even_compl
+
+end RailBridge.Uniform
+
+/-!
 ## Two connected even colors
 
 Each center has an odd number of legs. The legs join the same two vertices for that center.
@@ -94,17 +135,10 @@ theorem disjoint_legs (s : Finset I) (X B Y : Finset E) (o m : I → V) (a : I �
   let σ := fun i => if i ∈ s then τ i else ρ i
   let Z := symmDiff Y (univ.biUnion fun i => (univ.erase (σ i)).biUnion (L i))
   have hz : EvenState g Z := even_legs L o m ho hp hd hpack Y hy σ
-  refine ⟨Z, ht σ (fun i hi => if_pos hi), hz, ?_, ?_⟩
-  · have hc' : Zᶜ = symmDiff Yᶜ (univ.biUnion fun i => (univ.erase (σ i)).biUnion (L i)) := by
-      ext e
-      simp only [Z, mem_compl, mem_symmDiff]
-      tauto
-    rw [hc']
-    exact hu σ (fun i hi => if_neg (mem_compl.mp hi))
-  · intro f
-    have h := sum_add_sum_compl Z (fun e => f (g e).1 + f (g e).2)
-    rw [hz f, zero_add] at h
-    exact h.trans (he f)
+  refine ⟨Z, ht σ (fun i hi => if_pos hi), hz, ?_, step_even_compl Z he hz⟩
+  unfold Z
+  rw [step_compl]
+  exact hu σ (fun i hi => if_neg (mem_compl.mp hi))
 
 #print axioms disjoint_legs
 

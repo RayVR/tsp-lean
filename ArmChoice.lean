@@ -128,14 +128,14 @@ theorem arm_leg_use (o : V) (a : J → E) (U : J → Finset V) (L Y : J → Fins
     (hu : ∀ v, v ≠ o → ∃! i, v ∈ U i)
     (hroot : ∀ i, L i ∩ border g {o} = {a i})
     (hc : ∀ i, Y i ∩ border g (U i) = ∅)
-    (huse : ∀ i e, e ∈ L i → e ≠ a i → (e ∈ Y i ∨ ∀ j, j ≠ i → e ∈ Y j)) :
-    ∀ i e, e ∈ L i → e ≠ a i → e ∉ border g (U i) := by
-  intro i e heL hne
+    (i : J) (huse : ∀ e, e ∈ L i → e ≠ a i → (e ∈ Y i ∨ ∀ j, j ≠ i → e ∈ Y j)) :
+    ∀ e, e ∈ L i → e ≠ a i → e ∉ border g (U i) := by
+  intro e heL hne
   have hnotB : ∀ j, e ∈ Y j → e ∉ border g (U j) := fun j hY hB => by
     have hmem : e ∈ Y j ∩ border g (U j) := mem_inter.mpr ⟨hY, hB⟩
     rw [hc j] at hmem
     exact not_mem_empty e hmem
-  rcases huse i e heL hne with hYi | hother
+  rcases huse e heL hne with hYi | hother
   · exact hnotB i hYi
   · have hnoo : e ∉ border g {o} := fun hBo => by
       have hmem : e ∈ L i ∩ border g {o} := mem_inter.mpr ⟨heL, hBo⟩
@@ -203,6 +203,7 @@ end RailBridge.Uniform
 
 Two or more legs have a common pair of ends.
 Each choice can omit one edge at the first end.
+Only two legs need the edge conditions for the other end.
 If no choice gives a connection, the cuts put the common second end in different classes.
 -/
 
@@ -210,7 +211,7 @@ namespace RailBridge.Uniform
 open Finset
 variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
     {g : E → V × V}
-variable {J : Type} [Fintype J] [DecidableEq J] [Nontrivial J]
+variable {J : Type} [Fintype J] [DecidableEq J]
 
 /-- The second end cannot be in two distinct classes. -/
 theorem arm_choice (X : Finset E) (o m : V) (a : J → E) (L Y : J → Finset E)
@@ -220,7 +221,8 @@ theorem arm_choice (X : Finset E) (o m : V) (a : J → E) (L Y : J → Finset E)
     (hp : ∀ i, ∀ f : V → ZMod 2,
       (∑ e ∈ L i, (f (g e).1 + f (g e).2)) = f o + f m)
     (ha : ∀ i j, i ≠ j → a j ∈ Y i)
-    (hu : ∀ i e, e ∈ L i → e ≠ a i → (e ∈ Y i ∨ ∀ j, j ≠ i → e ∈ Y j)) :
+    (hu : ∃ i j : J, i ≠ j ∧ ∀ k : J, k = i ∨ k = j →
+      ∀ e ∈ L k, e ≠ a k → e ∈ Y k ∨ ∀ l, l ≠ k → e ∈ Y l) :
     ∃ i, Connected g (X ∪ Y i) := by
   classical
   have hs (i) : a i ∈ L i ∧ a i ∈ border g {o} := by
@@ -250,12 +252,13 @@ theorem arm_choice (X : Finset E) (o m : V) (a : J → E) (L Y : J → Finset E)
     (fun i j hne hcross => by
       have ht : a j ∈ Y i ∩ border g (U i) := mem_inter.mpr ⟨ha i j hne, hcross⟩
       simp [hY] at ht)
-  have hz := arm_leg_use o a U L Y hclass hl hY hu
-  have hall (i) : m ∈ U i :=
-    arm_parity_end o m (U i) (L i) (a i) (ho i) (hs i).1 (hm i) (hz i) (hp i)
-  obtain ⟨i, j, hij⟩ := exists_pair_ne J
-  have hmo : m ≠ o := fun h => ho i (h ▸ hall i)
-  exact hij ((hclass m hmo).unique (hall i) (hall j))
+  obtain ⟨i, j, hij, huse⟩ := hu
+  have hall (k) (hk : k = i ∨ k = j) : m ∈ U k :=
+    arm_parity_end o m (U k) (L k) (a k) (ho k) (hs k).1 (hm k)
+      (arm_leg_use o a U L Y hclass hl hY k (huse k hk)) (hp k)
+  have hmi := hall i (.inl rfl)
+  have hmo : m ≠ o := fun h => ho i (h ▸ hmi)
+  exact hij ((hclass m hmo).unique hmi (hall j (.inr rfl)))
 
 #print axioms arm_choice
 
