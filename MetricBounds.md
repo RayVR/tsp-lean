@@ -1178,6 +1178,10 @@ The equivalence leaves the construction of the list open.
 
 ## Tight chains and quotients
 
+A [change to unit paths](UnitPaths.md) preserves a strict violation at any factor on the same cities.
+It also preserves tour hull membership in both directions.
+For a [ring of chains](UnitPaths.md#sharp-bounds-for-chains-on-a-ring) of two or more cities each, the written proof gives a sharp bound for each port table.
+
 ### Exact tour mixtures on a chain
 
 Order the cities. Suppose each nonempty proper prefix of this order has cut weight two.

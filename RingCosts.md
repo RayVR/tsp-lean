@@ -20,6 +20,7 @@ The slot weights can be nonnegative real numbers subject to the subtour constrai
 The [exact factor for one point](#the-exact-factor-for-one-point) also depends on the slot weights.
 For a fixed list of lengths, one metric attains the stated ratio at a subtour optimum. It has positive distances between distinct cities.
 The upper bound uses a distribution on tours that is independent of the metric.
+The sharp bound for each port table also applies to [tight chains](UnitPaths.md#sharp-bounds-for-chains-on-a-ring) of the same sizes.
 
 The sharp metric formula and the probabilities for edge deletion have written proofs.
 Lean checks these results for disjoint paths of arbitrary positive lengths.

@@ -19,6 +19,7 @@ A rule can limit the number of walks, the allowed edges or the stage at which co
 | [Can one transition table give many deletions?](#fixed-transitions-and-excess-deletions) | One table can force a three-edge coloring. A lower bound of six tables fails if excess deletions are possible. | Four tables suffice on the Petersen expansions even when three fail. |
 | [Which choices fail on rings?](#prices-and-repairs-on-a-ring) | A single inactive rail, a fixed matching and equal deletion rates. | One slot can have zero use. Edge bounds permit extra deletions. |
 | [Does greedy removal find all laps?](#why-greedy-removal-can-lose-a-factor-of-n) | One choice can use all arcs of one type and force an odd number of flips. | A maximum packing uses the original denominator. |
+| [Can a unit path absorb another path?](#three-failures-at-a-unit-path) | A fixed link can violate parity or disconnect a tip. Two paths can lose an odd cut. | A [single city](UnitPaths.md) can always be absorbed at total contact weight one. |
 | [Does the projection give the bound?](#projection-and-tour-assembly) | Fixed proportions at the best factor and some integral decompositions. | The four-thirds factor permits more choices. |
 
 **Checks.** A Lean reference identifies a checked statement. A written proof gives the argument on this page or at the link.
@@ -871,6 +872,47 @@ Thus its mass is a fraction `1/n` or more of the maximum.
 The missing operation is an exchange of previous choices.
 The [maximum packing proof](RingCosts.md#the-exact-packing-proof-in-lean) uses the fact that all maximum packings have the same residual weight at each state.
 That fact does not hold for maximal packings.
+
+## Three failures at a unit path
+
+Use five cities `u,a,t,b,v`. Put weight one on `at,tb,uv` and weight one half on `ua,ub,av,bv`.
+The point is the mean of two tours. The [path change](UnitPaths.md#the-change-at-one-city) gives the unit cycle `u,a,t,b,v,u`.
+
+**Assign the two links independently of the outer edges.** Take two copies of that cycle.
+All original counts must equal twice the original weights.
+Suppose one copy puts its `v` contact at `a`. If its `u` link also goes to `a`, then `a` and `b` have odd degree.
+There is no spare step to double. The link must go to `b`.
+Thus the total link capacities alone do not permit an arbitrary assignment.
+
+**Choose a fixed tip at a gap.** Omit `tb` from the unit cycle and double all remaining edges.
+This connected even walk uses at most four times the new weights.
+Restore both copies of the `v` contact at `a`. The original bound on `av` is two.
+If both links from `u` still go to `a`, then `b` is isolated.
+All degrees are even, including zero at `b`.
+The [repair](UnitPaths.md#repair-one-row) doubles `ub` and pays for it with the two contacts at `a`.
+It tests connectivity before the choice of link.
+
+### Two paths can lose a parity constraint
+
+**Replace the new city by another unit path.** Use the two triangles `acv,bdw` with half weights.
+Give `ab,cd,vw` unit weight. This is the six-city prism.
+The two unit paths `a,b` and `c,d` have one unit between them, split equally between `ac` and `bd`.
+
+Replace these two contacts by a unit edge `ac`. Put all exterior contacts of the first path at `b` and of the second at `d`.
+The new table is the mean of two tours.
+
+```
+b,a,c,d,v,w,b
+b,a,c,d,w,v,b
+```
+
+The original table cannot be a tour mixture.
+Each tour would contain the three unit edges. The cut between the triangles would have odd size three in that tour.
+The [sharp metric](RailSharp.lean) has ratio `10/9` on the prism, whereas the new table has ratio one.
+
+At a single new city the proof can charge each forced link to the opposite tip.
+With two paths it must also respect the joint table between the two pairs of tips.
+The change discards precisely the two missing pairs `ad,bc`. The separate totals cannot recover that constraint.
 
 ## Projection and tour assembly
 

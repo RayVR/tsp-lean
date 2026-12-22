@@ -319,6 +319,10 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
 
 ### Tight chains
 
+- [A unit path can absorb a city](UnitPaths.md) with total contact weight one.
+  The written proof replaces disjoint tight chains by paths on the same cities at any denominator or real weights.
+  The [sharp factor on a ring](UnitPaths.md#sharp-bounds-for-chains-on-a-ring) depends on block sizes and the port table.
+  The [prism](ProofAttempts.md#two-paths-can-lose-a-parity-constraint) excludes the same change for two paths.
 - [Exact tour mixtures on a chain](MetricBounds.md#exact-tour-mixtures-on-a-chain) preserve all edge weights when each proper prefix cut is tight.
   For a metric optimum, [one laminar family of prices](MetricBounds.md#a-laminar-family-of-prices-at-a-metric-optimum) suffices to test the cost of a supported repair.
 - [Three ordered blocks](MetricBounds.md#four-thirds-on-three-tight-chains) suffice for four thirds with one cut condition.
