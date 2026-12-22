@@ -3685,7 +3685,7 @@ The terminal cannot always be a neighbor.
 
 ### A free choice of one terminal can fail
 
-Use the line graph of the triangular prism. Number the prism edges in the order
+Use the [line graph of the triangular prism](PrismStars.lean). Number the prism edges in the order
 `aa′, bc, b′c′, ab, cc′, a′b′, ca, bb′, c′a′` from 0 to 8.
 Take root 0. Order the four neighbors of each vertex by number.
 At vertices 1 through 8, pair the first neighbor with the neighbor in position
@@ -3696,7 +3696,7 @@ In each positive sample, at most one nonroot vertex can have the split of its ma
 In fact agreement at a nonterminal uses all its probability on monochromatic stars.
 Each color connects its incident vertices through the terminal.
 
-A finite check on the 1,024 even edge sets gives the next lower bounds.
+[Ten free bits](PrismStates.lean) suffice to check the 1,024 even edge sets.
 For each root split, count the monochromatic nonroot stars.
 Keep only samples with the connections and the limit of one marked split.
 
@@ -3708,6 +3708,27 @@ Keep only samples with the connections and the limit of one marked split.
 
 The lower bound on the mean is `8/3`. The seven nonterminals use `7/3`, and the terminal always has the two colors.
 This rules out one terminal even with a free choice. The seven equalities are essential to this test.
+The [ten cuts](PrismMasks.lean) detect a missing connection in each sample below its lower bound.
+The [terminal theorem](PrismShoreTest.lean) excludes these samples. The [contradiction](PrismTerminal.lean) applies to arbitrary nonnegative sample weights.
+
+**With more terminals.** Use root 0 and the same marks for the [test before deletion](#two-connected-colors-before-deletion).
+Number the 18 edges from zero in lexicographic order of their endpoint pairs.
+Use the three red sets `X,Y,X △ Y` with equal probabilities.
+
+```
+X  = {2,3,5,7,8,10,14,15}
+Y₆ = {0,2,5,6,8,9,13,16}
+Y₈ = {1,3,4,5,8,11,13,16}
+```
+
+Take `Y = Y₆` or `Y₈`. Each color has one component on its incident vertices before and after root deletion.
+Each marked pair has different colors in two samples. Each root split occurs in one sample.
+With `Y₆`, the vertices with two colors in all three samples are `0,1,2,6`. With `Y₈`, they are `0,1,2,8`.
+
+For neighbor `t = 6`, select `Y₈`. For each other neighbor, select `Y₆`.
+Then `t` has one color in one sample. This accounts for all agreement on its mark.
+Use vertex 1 as the second fixed vertex with two colors.
+This positive check uses direct enumeration of the edge lists.
 
 ### Two connected colors before deletion
 

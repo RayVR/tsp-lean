@@ -23,6 +23,11 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import PrismStars
+import PrismStates
+import PrismMasks
+import PrismShoreTest
+import PrismTerminal
 import PortLabels
 import ActiveDeficit
 import PortCount

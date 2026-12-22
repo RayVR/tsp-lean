@@ -753,5 +753,7 @@ roots = [
   "PortLabels", "ActiveDeficit", "PortCount", "PortAverage",
   "PortMixture", "TwoLive", "LiveSplit", "LiveMedian",
   "LivePrices",
+  "PrismStars", "PrismStates", "PrismMasks", "PrismShoreTest",
+  "PrismTerminal",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
