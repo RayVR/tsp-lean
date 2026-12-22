@@ -22,6 +22,7 @@ A rule can limit the number of walks, the allowed edges or the stage at which co
 | [Can a unit path absorb another path?](#three-failures-at-a-unit-path) | A fixed link can violate parity or disconnect a tip. Two paths can lose an odd cut. | A [single city](UnitPaths.md) can always be absorbed at total contact weight one. |
 | [Which data must a second choice keep?](#what-the-three-walks-must-share) | Independent choices can miss a port. A fixed outer cycle can cost too much. | [Two correlated lists](Spine.md) give four thirds for a sequence of tight chains. |
 | [Can each sample pay for its own walks?](#the-cost-of-a-separate-law-for-each-graph) | A graph on 134 vertices has minimum cost 18,478 on a budget of 18,477⅓. | The original point has larger cuts than some samples. Correlation across samples remains possible. |
+| [Does the local label test survive a split?](#why-the-inherited-labels-can-block-the-next-split) | On eight cities the next split needs a contact in every outcome. Its mean allowance is only `4/5`. | A change to the initial labels gives 15 walks at exact counts. [Two separate orders](Spine.md#two-orders-across-a-tight-cut) avoid the local test. |
 | [Does the projection give the bound?](#projection-and-tour-assembly) | Fixed proportions at the best factor and some integral decompositions. | The four-thirds factor permits more choices. |
 
 **Checks.** A Lean reference identifies a checked statement. A written proof gives the argument on this page or at the link.
@@ -1178,6 +1179,154 @@ Even with repetitions, the minimum walk cost is above the budget.
 This graph has a three-edge cut. The initial point has minimum cut weight two.
 A valid assignment for a point with all weights positive can include this graph.
 A more selective assignment or a joint mean bound could avoid the obstruction.
+
+### When two orders are necessary
+
+Take three groups of four cities. Divide each group into two pairs.
+Give a pair edge weight one. Between pairs in a group use `1/4`.
+Between groups use `1/16`. Each city has degree two.
+
+The only tight sets, up to complements, are singletons, pairs in the division and whole groups.
+Here is a direct check. A split group with `k` cities on the selected side has internal cut weight `≥ k(4−k)/4`. A split pair adds `3/4` above that bound.
+For `k=1,3` the contribution is `3/2`. For `k=2` the minimum is one.
+
+Two split groups thus give more than two after edges between the groups.
+With one split group, the other groups are whole or empty.
+If one group is whole and the other empty, the edges between groups have cut weight two.
+
+If they agree, take complements to make them empty.
+The cut for `k=1,2,3` then has minimum `2,2,3` respectively.
+At `k=2` equality requires a pair. With no split group a proper nonempty cut has weight two.
+
+There is no tight set of size three. A block with tight suffixes therefore has at most two cities.
+A tight prefix with four or fewer cities must increase to eight or more in one step.
+This excludes **every** single order, even after a new choice of blocks.
+
+[Two orders](Spine.md#two-orders-across-a-tight-cut) suffice.
+Put one group on the red side and one pair in each of its arms.
+Use each other group as an arm of two pairs on the blue side.
+An integer check of all 4,094 nonempty proper sets gave the same list of tight cuts.
+
+### Why the inherited labels can block the next split
+
+**The rule.** At a node of a [binary tree](BinaryCuts.md), the contacts between its two children have total weight one.
+Use the three pairs of branches at the center in the same way.
+Select two contacts for each group, with repetitions possible and mean counts `2x`.
+Give each selection a label from `0,1,2,3`.
+
+The sum of labels uses bitwise exclusive-or, written `⊕`.
+Use distinct labels in each group and total label zero at each city.
+
+For a nonzero label `i`, put that contact in the two rows other than `i`.
+For a zero label, put two copies in the row omitted by the other contact of its group.
+Each row meets each group, so it connects all cities.
+Zero total label at each city gives even degree in each row.
+The total over the rows has mean `4x`.
+
+At a branch with children `A,B`, each child has one unit of inherited mass from the exterior of the branch.
+Each of these lists is a packet. Its entries are the contact ends, with their masses.
+Use label zero for an absent entry. Add labels on repeated entries.
+Write `z(T)` for the sum of the labels in a subset and `μ(T)` for its mass.
+
+The two packets have a common nonzero total label `h`.
+The two new contacts between `A,B` must have label sum `h` to cancel this value.
+The next split needs a common nonzero total in each new pair of packets.
+Each entry `i` must also satisfy `Pr(z(i)≠0) ≤ 2μ(i)`.
+
+**First attempt.** For each subset require `Pr(z(T)=h) ≤ μ(T)`.
+By complementation this is equivalent to `Pr(z(T)≠0) ≥ μ(T)`.
+The two packets can pass the test before a split. After the split all choices can fail.
+
+Use three entries in each packet with masses `(4,8,4)/16` and `(7,5,4)/16`.
+Put the first two entries of each packet in cell zero and the last in cell one.
+The total label is `h=1`. The first three columns specify the old law.
+
+| Labels in `A` | Labels in `B` | Probability | Possible `t` | Maximum score |
+| --- | --- | ---: | --- | ---: |
+| `010` | `230` | `2/8` | `0,2,3` | 1 |
+| `023` | `302` | `2/8` | `0,1` | 0 |
+| `320` | `001` | `1/8` | `2,3` | 0 |
+| `320` | `111` | `1/8` | `2,3` | 0 |
+| `331` | `320` | `2/8` | `2,3` | −1 |
+
+All eight subsets in each packet pass the test. The six individual upper bounds hold.
+Give the two new contact types `00,11` masses `1/4,3/4`.
+Use a separate new entry at each end. Let `t` be the total label on `00`.
+It cannot equal the sum on the first two entries of an old packet.
+Also `Pr(t≠0) ≤ 1/2`.
+
+Let `a` be the first old label in `A` and `b` the second in `B`.
+The new tests on each of these entries together with its new `00` entry require
+
+```
+Pr(t≠a) ≥ 8/16,     Pr(t≠b) ≥ 9/16.
+```
+
+Thus the mean of `[t≠a] + [t≠b] − 2[t≠0]` is `1/16` or more.
+The last two columns give the allowed values and the largest score for each outcome.
+Their weighted upper bound is zero.
+This example tests the local hypothesis. Reachability from a root is a separate question.
+
+**Second attempt.** Use a joint test for each `S ⊆ A` and `T ⊆ B`.
+
+```
+Pr(z(S)=h or z(T)=h) ≤ 2 max(μ(S), μ(T)).
+```
+
+A failure occurs on an actual eight-city point.
+Use cities `U,V,a,b,c,d,e,f`. Use the contact weights below.
+The tree has three central branches `U,V,A ∪ B`, with `A={a,b,c,d}` and `B={e,f}`.
+Split `A` into `ab` and `cd`.
+
+| Group | Edges | Weights in fifths |
+| --- | --- | --- |
+| Center | `UV` | `5` |
+| Center | `Ub,Ud` | `3,2` |
+| Center | `Ve,Vf` | `3,2` |
+| Between `A,B` | `af,de,cf` | `2,2,1` |
+| Between `ab,cd` | `ac,bc,bd` | `3,1,1` |
+| Final pairs | `ab,cd,ef` | `5,5,5` |
+
+All other weights are zero.
+Each degree is two. The minimum over the 254 nonempty proper cuts is two by direct integer enumeration.
+Each tree cut has weight two.
+
+Use five equally likely outcomes. In the first four select `Ub,Ud` with labels `0,1`.
+Select `Ve,Vf` with the same labels. In the fifth use two copies of each of `Ub,Ve`, with labels `2,3`.
+In all five use two copies of `UV` with labels `2,3`.
+
+The means are correct. The two packets have labels `(0,1)` together or `(1,0)` together.
+The only nonempty set of mass below one half on either side has mass `2/5`.
+The two events occur together with probability `4/5`. Thus every joint test passes.
+
+In the first four outcomes the old sum on `ab` is zero. The new contacts must include `af`.
+The old sum at `e` is zero, so `de` is necessary too.
+These outcomes use the full allowance for the two contacts. The fifth must use two copies of `cf`.
+
+Now `b` has sum zero in the first four outcomes and needs a contact from `bc,bd`.
+In the fifth outcome `d` has sum zero and needs `bd`.
+Thus each outcome needs one or more contacts from `bc,bd`.
+Their combined mean count is only `4/5`.
+This excludes any continuation, even without the joint tests on the next packets.
+
+**What repairs the example.** Keep the central contacts and change only the labels in the first four outcomes.
+Give `Ub,Ud` labels `3,2` and `Ve,Vf` labels `2,3`.
+The table gives the next choices. Subscripts denote labels.
+The last column gives the sums at `a,b,c,d,e,f` before the final pairs.
+
+| Outcome | Between `A,B` | Between `ab,cd` | Sums |
+| --- | --- | --- | --- |
+| 1 | `af₂,de₃` | `ac₂,ac₃` | `331111` |
+| 2 and 3 | `af₂,de₃` | `ac₃,bc₂` | `111111` |
+| 4 | `af₂,de₃` | `ac₃,bd₂` | `113311` |
+| 5 | `cf₂,cf₃` | `ac₂,bd₃` | `223311` |
+
+At each final pair use two copies of the edge.
+Give it the two nonzero labels different from the common sum at its ends.
+This cancels that sum. The 15 walks have total counts exactly `20x`.
+
+The joint tests accept an inherited law with no extension.
+The choice of labels above a split matters even when all contact frequencies are fixed.
 
 ## Projection and tour assembly
 

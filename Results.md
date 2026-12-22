@@ -327,6 +327,13 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
   Each nonempty suffix within a block must be tight. Edges can skip blocks.
   [Lean checks](Spine/Theorem.lean) a list of `3q` walks at denominator `q`.
   For real weights, the total undirected slack in the common law is at least `2/3`.
+- [Two orders across a tight cut](Spine.md#two-orders-across-a-tight-cut) give four thirds for real weights.
+  The list length on each grid stays the same. The proof uses the full budget.
+  The two sides can select different contacts at the cut.
+  A [12-city point](ProofAttempts.md#when-two-orders-are-necessary) excludes every single order.
+- [Three walks on a binary tree](BinaryCuts.md#three-walks-on-the-half-integral-point-itself) use exactly four times the half-integral point.
+  This written proof uses two-bit labels.
+  [Tests on the inherited labels](ProofAttempts.md#why-the-inherited-labels-can-block-the-next-split) can fail for real weights.
 - [A unit path can absorb a city](UnitPaths.md) with total contact weight one.
   [Lean checks](RailFold/Chain.lean) the change on any tight chain with real weights and the integer list bound.
   It [preserves LP optimality and value](UnitPaths.md#the-change-preserves-an-lp-optimum) under a change of metric.

@@ -197,3 +197,119 @@ The construction here also uses real weights and gives a list size on each grid.
 On a general [binary tree of tight cuts](BinaryCuts.md) the first assignment can fail.
 The point can lie outside the tour hull on the contracted blocks.
 The [prism example](ProofAttempts.md#what-the-three-walks-must-share) shows why this matters.
+
+## Two orders across a tight cut
+
+[An example without a common order](ProofAttempts.md#when-two-orders-are-necessary) · [A failed local rule](ProofAttempts.md#why-the-inherited-labels-can-block-the-next-split)
+
+The four-thirds bound extends to **two** orders.
+The two sides can select different contacts on their common cut.
+The new construction uses the full budget. The proof gives no separate credit for `2δ/3` here.
+
+### Hypotheses and bounds
+
+Use four nonempty ordered arms of blocks. Each side, red or blue, consists of two arms.
+Order each arm from the cut to the tip.
+Use these tight sets.
+
+- Each nonempty suffix of cities in each block.
+- Each nonempty suffix of complete blocks in each arm.
+- The red side and its complement, the blue side.
+
+Each side has a single order after contraction of the opposite side to one symbol.
+Read the first arm in reverse order, then that symbol and then the second arm.
+Each proper nonempty prefix is tight.
+
+For `qx` integral with `q` a positive integer, **`3q` connected even spanning walks** have total counts at most `4qx`.
+For arbitrary real weights a common finite law of walks has mean counts at most `(4/3)x`.
+Thus for each symmetric metric there is a tour of cost at most `(4/3)c·x`.
+
+### Separate choices
+
+Replace the blocks by paths and use the ports as [above](#replace-each-block-by-a-path).
+Use the resulting point `y`.
+A contact is an edge between blocks. Keep the two port names even for contacts that cross the cut.
+
+Each side selects its list `Q` by the first assignment in its order.
+Give the first block a source slot for each port.
+Give the last block a target slot for each port.
+Each interior block has one slot in each direction.
+The symbol for the opposite side has one slot for each arm.
+
+All slot masses are one.
+In particular each arm has weight one to the other arm of its side and one to the opposite side.
+These weights follow from the two tight arm cuts and the tight side cut.
+
+Each choice on a side contains two contacts across the cut.
+It contains one internal contact in each of the following groups.
+
+- At each block before the tip, group its edges to subsequent blocks on the same arm.
+- The edges between the arms of a side form one more group.
+
+The outward slots give one per group of the first type.
+An arm of `b` blocks has `2b` incidences, of which `2(b−1)` stay in the arm.
+One incidence goes to the opposite side. Thus one goes to the other arm of this side.
+
+**Each** selection of one edge from each internal group connects the blocks on that side.
+The outward steps lead from each block to its tip. The edge between the arms connects the two components.
+
+Each side selects an internal list `P`, with one entry for each group.
+The means are the same as for the internal part of `Q`.
+Keep the edge between the arms.
+At a block before the tip, the `Q` contact in the inward slot is its arrival.
+Select the outward `P` contact at the port opposite that arrival.
+The port weights give the required means by the [same count](#a-second-choice-at-each-source).
+
+For integer `qy`, do this with `q` assignments on each side.
+All pairings of the red and blue lists work.
+For real weights use the finite distributions from the assignments, for example independently.
+
+### Three rows with different contacts
+
+Give each crossing contact chosen by the red side to rows red and green.
+Give each crossing contact chosen by the blue side to rows blue and green.
+If the two sides select the same contact, count it for each side.
+The three crossing counts are `2,2,4`.
+
+Complete each side independently. Its row is the first row. The opposite side gives the second row.
+Green is the third row on the two sides.
+
+1. Give all internal `Q` contacts to the first row.
+2. Start `F` empty. Process each arm in outward order.
+   At a port missed by `Q`, make the count in `F` plus the second row's crossing contacts odd.
+   If necessary, add the outward `P` contact at that port.
+   No later change affects that port. Neither tip has a missed port.
+3. Put `F` in both the second and third rows.
+   Select `J` from the internal `Q` contacts to make the second row even on the blocks.
+   This is possible because it has two crossing contacts and the internal `Q` contacts connect the side.
+   Pair the odd blocks. Use the symmetric difference of paths between partners.
+4. Put `J` in the second row and the remaining internal `Q` contacts in the third.
+   For a group without a selection in `F`, put two `P` copies in the row without its `Q` contact.
+
+Each row has a contact in each internal group and crosses the cut.
+Thus it connects all blocks.
+The first row has degree two on its own side. The second has even degrees by construction.
+The total count for each selection is two. Thus green also has even degrees.
+
+If the first row has no contact at a port, `J` has none there.
+The second row has odd count at that port by the choice of `F`.
+If the first row uses the two ports, it has one contact at each.
+At each block the two port counts have the same parity in each row.
+Their totals over the three rows are even. Hence exactly two rows have odd counts there.
+
+Use one copy of each path step in those two rows and two copies in the third.
+This gives even degrees and connectivity on the cities.
+Across the three rows each path step has four uses.
+Each internal contact has two uses for each selection in `Q` or `P`.
+Each crossing contact has two uses for each selection in a side's `Q`.
+
+Thus the exact total for `q` assignments is `4qy`. The expected total on the real table is `4y`.
+[Lift the walks](UnitPaths.md#add-the-rows) to obtain the upper bounds for `x`.
+Use metric shortcuts on a walk of at most the mean cost.
+
+### What remains open
+
+The proof needs one degree-two assignment for each side, with the opposite side contracted.
+An arbitrary binary tree can give a [prism on the contracted blocks](ProofAttempts.md#what-the-three-walks-must-share).
+Such a prism has no tour law with the given means.
+The ability to use different contacts at one cut does not supply these assignments deeper in a tree.

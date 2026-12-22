@@ -249,3 +249,95 @@ Check parity at each vertex and connectivity after deletion of each of the three
 The counterexamples rule out the two choices of local data.
 The [ladder proof](LadderPrices.md) excludes both a law and three rows on the full class.
 The question for real subtour points with a binary tree of tight cuts remains open.
+
+## Three walks on the half-integral point itself
+
+Use a trivalent tree as [above](#from-a-real-point-to-a-graph) with a **half-integral** point `x`.
+Use the contacts of the point directly.
+
+The total edge counts of three connected even spanning walks are **exactly** `4x`.
+They can use two copies of the same edge in a walk.
+Each walk connects the leaves below each node by edges below that node.
+The root is the selected center.
+The [cycle cut result of Jin, Klein and Williamson](https://arxiv.org/abs/2211.04639) also gives the metric bound.
+
+### Label the contacts
+
+Use the copies of `2x` as individual contacts. At the center take one group for each pair of branches.
+At each other internal node use one group between its two children.
+Each group has two contacts.
+
+Use two-bit labels `0,1,2,3`. Addition means exclusive-or, written `⊕`.
+The labels in a group must differ. The sum of labels at a city must be zero.
+
+At the center give the three groups pairs of labels `d,d⊕1`.
+Each `d` is a separate choice.
+The four contacts of each branch have sum zero.
+If the branch has two children, its contacts divide into two at each child.
+Indeed, each child has four contacts on its cut, two of them to its sibling.
+
+The two inherited contacts at a child must have a nonzero sum.
+Their sums agree because the sum on all four is zero.
+If the two contacts come from one group, their sum is one.
+For contacts from different groups, fix the labels in the first group.
+The rule then excludes one value of `d` in the second group.
+
+Process the three groups in order. Each group meets two branches and excludes at most two of the four choices.
+
+Move away from the center.
+At a split let `h` be the common nonzero sum on the two inherited contacts of each child.
+Give the group between the children labels `d,d⊕h`.
+This makes the total at each child zero.
+
+If a child has two children, examine the two contacts that one grandchild inherits.
+
+- Two old contacts have sum `h`. The same holds for two new contacts.
+- For one old and one new contact, exactly one value of `d` gives sum zero.
+
+The two grandchildren have the same sum.
+Thus each of the two children excludes at most one value. Select one of the permitted values and continue.
+At the leaves the label sums are zero.
+
+### Read the walks
+
+For a label `i≠0`, put the contact in the two rows other than `i`.
+If a contact has label zero, put two copies of it in the row omitted by its partner.
+Each row then meets each group.
+Induction from the leaves gives a connection within each branch.
+The three central groups connect the branches.
+
+At a city let `nᵢ` count the contacts of nonzero label `i`.
+Zero label sum gives the same parity for `n₁,n₂,n₃`.
+A row has degree equal to the sum of two of these counts plus an even number.
+Thus all degrees are even. Each contact has two uses across the rows.
+
+The proof needs the two contacts at each child.
+An integer check covered 216 possible divisions at the center and 1,728 local split cases.
+Each case had a permitted choice.
+
+### A limit of convexity
+
+Use the four pairs `12,34,56,78`. Put the first two pairs on one side of the middle cut.
+Put the other two on the other side.
+Between these sides use the tree edge that joins the two branch nodes.
+Use these positive weights.
+
+| Edges | Weight |
+| --- | ---: |
+| `12,34,56,78` | 1 |
+| `13,47,68` | `2/3` |
+| `15,35,57,24,26,28` | `1/3` |
+
+The degrees and tree cut weights are two.
+The 254 nonempty proper sets have minimum cut weight two by direct enumeration.
+
+In a convex decomposition into subtour points each positive term must keep all zeros and tight cuts.
+Each pair edge then has weight one.
+Put `s=x(15)=x(35)` by the degrees at 1 and 3.
+The degree equations give `x(13)=1−s`, `x(57)=1−2s`, `x(47)=2s` and `x(24)=1−2s`.
+The middle cut gives `x(13)+x(24)=1`, so `s=1/3`.
+
+No half-integral term is possible.
+The [ordered-chain construction](Spine.md) applies to the four pairs in the given order.
+The obstruction applies to a convex decomposition of the point.
+For real weights even two proposed [tests on the inherited labels](ProofAttempts.md#why-the-inherited-labels-can-block-the-next-split) fail.
