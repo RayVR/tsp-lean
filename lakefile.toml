@@ -801,5 +801,8 @@ roots = [
   "FixedLift.Perturb", "FixedLift.Violation", "FixedLift.Strict",
   "FixedLift.Contract", "FixedLift.Pull", "FixedLift.Separation",
   "FixedLift.Ratio", "FixedLift.Exact", "HalfFace14",
+  "RailRing.Flow", "RailRing.Packing", "RailRing.Formula", "RailRing.Greedy",
+  "RailRing.Face", "RailRing.Rails", "RailRing.Tables", "RailRing.Contract",
+  "RailRing.Integral", "RailRing.Feasible", "RailRing.Optimum",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

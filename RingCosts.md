@@ -21,7 +21,20 @@ The [exact factor for one point](#the-exact-factor-for-one-point) also depends o
 For a fixed list of lengths, one metric attains the stated ratio at a subtour optimum. It has positive distances between distinct cities.
 The upper bound uses a distribution on tours that is independent of the metric.
 
-The proof below is a written proof.
+The sharp metric formula and the probabilities for edge deletion have written proofs.
+Lean checks these results for disjoint paths of arbitrary positive lengths.
+
+| Result | Proof |
+| --- | --- |
+| Each nonnegative flow of mass one on the slots gives a feasible subtour point. | [Feasibility](RailRing/Feasible.lean) |
+| The maximum mass of single laps is `δ`, for real weights and on the same integer grid. | [Packing formula](RailRing/Formula.lean) |
+| The point is in the tour hull if and only if `δ=1`. | [Contraction and parity](RailRing/Contract.lean) |
+| At denominator `q`, membership gives `q` tours with the specified edge counts. | [Integral tours](RailRing/Integral.lean) |
+| A strict gap at an LP optimum forces a single two-lap point. Each slot also bounds the gap for signed costs. | [Cost bounds](RailRing/Optimum.lean) |
+| A greedy packing can use only `1/n` of the best mass. | [Sharp example](RailRing/Greedy.lean) |
+
+The input to these theorems is the flow in the slots. For one-edge rails the [hull test](RailRing/Contract.lean) also takes the city table directly.
+
 The [unit edge theorem](RingBound.lean) gives `1 + 1/n` when each rail has one edge.
 The [three-path theorem](RailSharp.lean) gives the sharp value for `n = 3`.
 See also [Zhong, Lemma 6.2 and Remark 6.3](https://arxiv.org/pdf/2102.04765#page=20) for three paths.
@@ -374,8 +387,8 @@ A separate [limit on edge multiplicity](#one-copy-of-each-edge) also changes the
 ## The exact factor for one point
 
 The same prices give a stronger statement. Select a real table `x` on this ring.
-Let `F` range over the possible two-lap points, whether or not their edges have positive weight in `x`.
-Write `d(F)` for the total slot weight of `x` on edges that do not belong to `F`.
+Consider each two-lap point `F`. Include patterns with edges of zero weight in `x`.
+Write `d(F)` for the total slot weight of `x` on edges that are absent from `F`.
 Count each undirected edge one time. Put
 
 ```text
@@ -391,10 +404,10 @@ The smallest `ρ` with `m(c) ≤ ρ c·x` for all such `c` is
 
 Thus `x` belongs to the tour hull if and only if `δ=1`.
 If `δ<1`, the unique violating pattern and the weights of the tours with one change have explicit formulas.
-This statement concerns the specified point. It does not assume that `x` is an LP optimum.
+The formula holds for the specified point, even if `x` is not optimal.
 
 The binary part is related to the cycle inequalities for [binary marginal polytopes](https://www.cs.columbia.edu/~blei/fogm/2023F/readings/WainwrightJordan2008.pdf#page=233).
-The states of one lap assign a bit to each column. The slot weights give distributions on adjacent pairs of bits.
+A single lap specifies a bit at each column. The slot weights give distributions on adjacent pairs of bits.
 For the relation to the contextual fraction, see [Cervantes, Theorem 1](https://arxiv.org/pdf/2110.07113#page=11).
 The proof below includes an integer decomposition and the metric calculation.
 
@@ -410,7 +423,7 @@ x = (1−d(F)) F + Σ_{a outside F} xₐ Tₐ.
 
 Subtract the sum from `x`. The difference is a circulation supported on the single directed cycle of `F`.
 Conservation makes it constant there. The total in each slot is `1−d(F)`.
-The rail entries agree as well. Thus the identity holds even if `d(F)>1`.
+The rail entries also agree. Thus the identity holds even if `d(F)>1`.
 
 Two different patterns differ in two or more slots by parity.
 On each such slot their matchings partition the four edges.
@@ -419,7 +432,7 @@ Thus the sum of their two values of `d` is two or more. At most one pattern can 
 ### How to remove two laps
 
 The minimum total mass of two-lap points in a decomposition is `1−δ`.
-A one-lap tour uses one or more arcs that do not belong to `F`. This proves the lower bound.
+A one-lap tour uses one or more arcs that are absent from `F`. This proves the lower bound.
 For `δ<1` the signed identity attains it with nonnegative coefficients.
 
 Select a decomposition with minimum two-lap mass. The finite set of cycles gives a compact set of coefficients.
@@ -429,25 +442,88 @@ Suppose that some two-lap point `F` remains.
   Exchange the two matchings of one slot where the two points differ.
   The two new sets of transitions close after one lap.
   Each splits into two one-lap tours with equal mass. This replaces equal amounts of the original two points.
-- Each one-lap tour `T` uses an odd number of arcs that do not belong to `F`.
+- Each one-lap tour `T` uses an odd number of arcs that are absent from `F`.
   If there are three or more, cut the circular list of slots into three intervals.
   Give the first two intervals one such arc each and the third interval all the others.
   Each interval has an odd number of changes.
-  Form three tours. Each follows `T` on its interval of slots and uses `F` to complete the lap.
+  Construct three tours. Each follows `T` on its interval of slots and uses `F` to complete the lap.
   The composition closes the lap because the interval has an odd number of changes.
   Together they use the same arcs as `T` off `F` and have the same slot totals as `T+2F`.
-  The signed identity gives equality on all edges. A positive amount of this exchange reduces the two-lap mass.
+  The signed identity gives equality on all edges. The exchange decreases the two-lap mass.
 
 Thus each remaining one-lap tour has one change from `F`.
 Their total mass is `d(F)<1`. This excludes two-lap mass when `δ=1`.
 
 Let `q` be a positive integer with `q x` integral. The same proof works with integer counts.
 Subtract unit directed cycles from the integer circulation. A two-lap cycle represents `2F`, with two units in each slot.
-Minimize the number of such cycles. The first exchange uses `2F+2F'` and the second uses `T+2F`.
-Neither requires a fraction of a cycle.
+Minimize the number of such cycles.
 
-The result consists of `qδ` one-lap tours and `q(1−δ)/2` two-lap cycles.
+The first exchange uses `2F+2F'` and the second uses `T+2F`.
+Each exchange uses complete cycles.
+
+The result has `qδ` one-lap tours and `q(1−δ)/2` two-lap cycles.
 Thus `δ=1` gives a decomposition of `q x` into `q` tours without a change in denominator.
+
+### The exact packing proof in Lean
+
+A packing gives each one-lap tour a nonnegative coefficient. The total use of each arc is at most its weight.
+The residual is the initial flow minus the load of the packing.
+
+Select a [maximum packing](RailRing/Packing.lean). The same argument works with real coefficients or integer counts.
+If a single lap remains in the support of the residual, add the smallest residual weight on that lap.
+This contradicts maximality.
+
+A positive residual thus has a [single two-lap cycle](RailRing/Flow.lean).
+Select a simple cycle in the residual. It makes two laps and thus includes each state.
+Each other positive arc changes the successor at its state. This arc and the unmodified steps complete a single lap.
+
+Let `R` be the residual mass in one slot. Each state has outgoing mass `R/2`.
+This number is the same for all maximum packings. It is an integer in the integer problem.
+
+Select a tour `T` with a positive coefficient in the packing. Select an arc of `T` absent from the residual cycle.
+The arc and the residual pattern in all other slots give a tour `T'`.
+Move the smaller of the coefficient of `T` and `R/2` from `T` to `T'`.
+
+- The common arc needs no new capacity. Each other arc of `T'` has sufficient residual mass.
+- The total stays at its maximum. If the tours differ at one state, the outgoing residual mass there changes.
+- This would contradict the fixed value `R/2`. Thus `T=T'`.
+
+Thus each tour in the packing uses one arc absent from the residual pattern.
+The total weight on the absent arcs equals the packed mass. Each tour needs one or more such arcs for each two-lap pattern.
+This proves the [minimum formula](RailRing/Formula.lean) and the integer assertion.
+
+In a tour decomposition each tour with positive coefficient must keep all unit edges.
+It can use no edge with zero weight. The [slot totals](#why-two-contacts-in-each-slot-suffice) are one for each such tour.
+Thus it uses the rails in one of the two cyclic directions. It gives a single lap.
+In the opposite direction, each [single lap](RailRing/Rails.lean) gives a Hamiltonian tour of all the cities.
+The [Lean proof](RailRing/Contract.lean) uses two cities per rail and the [unit edge test](RailRing/Face.lean).
+
+A [maximal packing can be far from maximum](ProofAttempts.md#why-greedy-removal-can-lose-a-factor-of-n).
+The exchange above needs equality of the total mass across all maximum packings.
+
+### A bound from each slot
+
+Allow signed symmetric costs. Let `z` be the minimum tour cost. Suppose `z > c·x`.
+The [gap theorem](RailRing/Optimum.lean) gives a two-lap pattern `F` with `d(F)=δ<1` and
+
+```
+δ z + (1−δ) c·F ≤ c·x.
+```
+
+At an LP optimum `c·F ≥ c·x`, since `F` is feasible. Thus `δ=0` and `x=F`.
+
+For an arbitrary point, give slot `i` the price difference `Δᵢ`.
+Subtract the cost of the matching in `F` from the cost of the other matching.
+Change the matching in that slot. The new pattern gives two single laps with total cost `2c·F + Δᵢ ≥ 2z`.
+The two inequalities give the [switch bound](RailRing/Optimum.lean)
+
+```
+2(z−c·x) ≤ (1−δ) Δᵢ     for each slot i.
+```
+
+Thus the matching of `F` must be strictly cheaper in each slot.
+A tie in one slot guarantees a tour of cost at most `c·x`.
+The test also applies when the linear program has a cheaper point.
 
 ### Metric upper and lower bounds
 

@@ -83,7 +83,8 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
   The [metric tour bound](RingBound.lean) is `1 + 1/n` or less, even with unequal weights between adjacent columns.
 - [A ring of unit paths](RingCosts.md) has a sharp metric bound for each order and list of lengths.
   The [factor at a fixed real point](RingCosts.md#the-exact-factor-for-one-point) also decides tour hull membership.
-  This written proof separates [equal and lower deletion probabilities](RingCosts.md#one-copy-of-each-edge) when each edge can occur only once.
+  Lean verifies the [hull test](RailRing/Contract.lean), [exact counts on the original grid](RailRing/Integral.lean) and a [sharp limit on greedy removal](RailRing/Greedy.lean).
+  The written proof separates [equal and lower deletion probabilities](RingCosts.md#one-copy-of-each-edge) when each edge can occur only once.
 - [Walks at a fixed subtour optimum](MetricBounds.md#walks-at-a-fixed-subtour-optimum) give an exact test for each real subtour point.
   One list on its support must have mean at most `8/3` on each tight cut.
   If each tight cut has a side of size one, only vertex degrees matter.

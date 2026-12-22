@@ -10,6 +10,11 @@ import FixedLift.Exact
 -- One 14-city metric has minimum tour cost 22 and minimum cost 21 on each finer grid.
 import HalfFace14
 
+-- Tour hull membership and exact integral decompositions for a ring of paths.
+import RailRing.Integral
+import RailRing.Optimum
+import RailRing.Greedy
+
 -- Four thirds on quartic graphs. Start with the two price inequalities in PriceAtoms.
 import ChargePrices
 import SpanningMarks

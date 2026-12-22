@@ -898,6 +898,8 @@ The second copy costs at most one nth of the total rung cost.
 Thus the tour costs at most `(1 + 1/n)c·x`.
 For unit rungs, the [sharp ring bound](RingCosts.md) is `1+(n−2)/(n(2n−3))` by a written proof.
 For a specified point, the [exact formula](RingCosts.md#the-exact-factor-for-one-point) uses the total weight outside one set of slot matchings.
+The [hull test](RailRing/Contract.lean) and [integer decomposition](RailRing/Integral.lean) hold for paths of arbitrary positive lengths.
+One tie between the two slot matchings suffices for a [tour at the point value or less](RingCosts.md#a-bound-from-each-slot).
 On the same odd prisms with unit rungs, this upper bound tends to one, while the cycle cover threshold tends to two.
 The restriction on fixed points causes the obstruction. The general test for even subsets permits isolated vertices.
 The general four-thirds conjecture remains open.

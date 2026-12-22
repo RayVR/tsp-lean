@@ -63,7 +63,7 @@ theorem ring_tour_bound {n : ℕ} [NeZero n] (hn : 3 ≤ n)
       FractionalCuts.objective c z =
         (∑ i : Fin n, ∑ a : Bool, ∑ t : Bool, transition z i a t * c (i, a) (i + 1, !t)) +
           ∑ i : Fin n, c (i, false) (i, true) := by
-    rw [ring_objective hn hz hs hc]
+    rw [ring_objective hn hz.symm hz.diag_zero hs hc]
     congr 1
     refine sum_congr rfl fun i _ => ?_
     rw [hr i, one_mul]

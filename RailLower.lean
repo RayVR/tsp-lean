@@ -61,12 +61,20 @@ private def railEquiv (L : I → List V) (hall : ∀ i, (L i).Nodup)
     ⟨vertex_injective hall hdisj, vertex_surjective hcover⟩
 
 omit [DecidableEq V] [DecidableEq I] in
+theorem card_eq_rail_lengths (L : I → List V) (hall : ∀ i, (L i).Nodup)
+    (hdisj : ∀ i j, i ≠ j → (L i).Disjoint (L j))
+    (hcover : ∀ v, ∃ i, v ∈ L i) :
+    Fintype.card V = ∑ i, (L i).length := by
+  rw [← Fintype.card_congr (railEquiv L hall hdisj hcover), Fintype.card_sigma]
+  simp
+
+omit [DecidableEq V] [DecidableEq I] in
 /-- Each rail has two different endpoints. -/
 theorem card_ge_rails (L : I → List V) (hall : ∀ i, (L i).Nodup)
     (hdisj : ∀ i j, i ≠ j → (L i).Disjoint (L j))
     (hcover : ∀ v, ∃ i, v ∈ L i)
     (hL : ∀ i, 2 ≤ (L i).length) : 2 * Fintype.card I ≤ Fintype.card V := by
-  rw [← Fintype.card_congr (railEquiv L hall hdisj hcover), Fintype.card_sigma]
+  rw [card_eq_rail_lengths L hall hdisj hcover]
   simpa [mul_comm] using
     (sum_le_sum (s := (univ : Finset I)) (f := fun _ => 2) fun i _ => hL i)
 

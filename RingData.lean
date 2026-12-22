@@ -101,7 +101,7 @@ theorem ring_flow_balance (hn : 3 ≤ n) {z : City n → City n → ℝ}
 
 /-- Objective formula in terms of transition weights and rung weights. -/
 theorem ring_objective (hn : 3 ≤ n) {z c : City n → City n → ℝ}
-    (hz : FractionalCuts.SubtourFeasible z)
+    (hz : ∀ u v, z u v = z v u) (hd : ∀ u, z u u = 0)
     (hs : ∀ i j a t, i ≠ j → i + 1 ≠ j → j + 1 ≠ i → z (i, a) (j, t) = 0)
     (hc : ∀ u v, c u v = c v u) :
     FractionalCuts.objective c z =
@@ -132,8 +132,8 @@ theorem ring_objective (hn : 3 ≤ n) {z c : City n → City n → ℝ}
         2 * ∑ i : Fin n, z (i, false) (i, true) * c (i, false) (i, true) := by
     rw [Finset.mul_sum]
     refine Finset.sum_congr rfl fun i _ => ?_
-    simp only [Fintype.sum_bool, hz.diag_zero, mul_zero, add_zero, zero_add]
-    rw [hc (i, true) (i, false), hz.symm (i, true) (i, false)]
+    simp only [Fintype.sum_bool, hd, mul_zero, add_zero, zero_add]
+    rw [hc (i, true) (i, false), hz (i, true) (i, false)]
     ring
   have hfwd :
       (∑ i : Fin n, ∑ a : Bool, ∑ b : Bool, c (i, a) (i + 1, b) * z (i, a) (i + 1, b)) =
@@ -152,7 +152,7 @@ theorem ring_objective (hn : 3 ≤ n) {z c : City n → City n → ℝ}
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [Finset.sum_comm]
     refine Finset.sum_congr rfl fun b _ => Finset.sum_congr rfl fun a _ => ?_
-    rw [hc (i + 1, a) (i, b), hz.symm (i + 1, a) (i, b)]
+    rw [hc (i + 1, a) (i, b), hz (i + 1, a) (i, b)]
   rw [hsplit, hsame, hfwd, hbwd]
   ring
 

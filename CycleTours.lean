@@ -143,6 +143,21 @@ private theorem pathCost_neg (c : V → V → ℝ) (a z : V) (l : List V) :
   | nil => simp [pathCost]
   | cons b l ih => simp only [pathCost,ih]; ring
 
+/-- A connected even graph with as many edges as vertices gives an exact signed tour. -/
+theorem tour_of_edge_count {g : E → V × V}
+    (hloop : ∀ e, (g e).1 ≠ (g e).2)
+    (hcard : Fintype.card E = Fintype.card V) (r : V)
+    (heven : ∀ f : V → ZMod 2, (∑ e, (f (g e).1 + f (g e).2)) = 0)
+    (hconn : ∀ f : V → Bool, (∀ e, f (g e).1 = f (g e).2) →
+      ∀ i j, f i = f j) :
+    ∃ l, IsTour r l ∧ ∀ c : V → V → ℝ, (∀ i j, c i j = c j i) →
+      pathCost c r l r = ∑ e, c (g e).1 (g e).2 := by
+  obtain ⟨l,hl,hle⟩ := signed_parity_bound hloop hcard r heven hconn
+  refine ⟨l,hl,fun c hc => le_antisymm (hle c hc) ?_⟩
+  have hn := hle (fun i j => -c i j) (fun i j => congrArg Neg.neg (hc i j))
+  rw [pathCost_neg, sum_neg_distrib] at hn
+  exact neg_le_neg_iff.mp hn
+
 /-- A connected loopless degree-two edge set gives one fixed Hamiltonian tour. -/
 theorem cycle_tour {g : E → V × V} (hloop : ∀ e, (g e).1 ≠ (g e).2)
     (T : Finset E) (hT : Connected g T)
@@ -160,16 +175,9 @@ theorem cycle_tour {g : E → V × V} (hloop : ∀ e, (g e).1 ≠ (g e).2)
     exact hT f (fun e he => hf ⟨e,he⟩)
   have hcard : Fintype.card ↑T = Fintype.card V := by
     rw [Fintype.card_coe,cycle_edge_card hloop T hdeg]
-  obtain ⟨l,hl,hle⟩ := signed_parity_bound (g := h) (fun e => hloop e.1) hcard r heven hconn
-  refine ⟨l,hl,fun c hc _ => le_antisymm ?_ ?_⟩
-  · have hp := hle c hc
-    rw [sum_coe_sort T (fun e => c (g e).1 (g e).2)] at hp
-    exact hp
-  · have hn := hle (fun i j => -c i j) (fun i j => congrArg Neg.neg (hc i j))
-    rw [pathCost_neg] at hn
-    rw [sum_coe_sort T (fun e => -c (g e).1 (g e).2)] at hn
-    rw [sum_neg_distrib] at hn
-    exact neg_le_neg_iff.mp hn
+  obtain ⟨l,hl,heq⟩ := tour_of_edge_count (g := h) (fun e => hloop e.1) hcard r heven hconn
+  refine ⟨l,hl,fun c hc _ => ?_⟩
+  rw [heq c hc, sum_coe_sort T (fun e => c (g e).1 (g e).2)]
 
 /-- Two complementary degree-two cycles give the exact half mixture of two tours. -/
 theorem cycle_pair_tours {g : E → V × V} (hloop : ∀ e, (g e).1 ≠ (g e).2)
@@ -191,6 +199,7 @@ theorem cycle_pair_tours {g : E → V × V} (hloop : ∀ e, (g e).1 ≠ (g e).2)
   ring
 
 #print axioms even_of_degree_two
+#print axioms tour_of_edge_count
 #print axioms cycle_tour
 #print axioms cycle_pair_tours
 

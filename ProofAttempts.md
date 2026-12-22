@@ -18,6 +18,7 @@ A rule can limit the number of walks, the allowed edges or the stage at which co
 | [Can a standard construction give the right price?](#cost-before-shortcuts) | Some tree, matching and two-factor laws before shortcuts. | Other distributions and metric shortcuts can cost less. |
 | [Can one transition table give many deletions?](#fixed-transitions-and-excess-deletions) | One table can force a three-edge coloring. A lower bound of six tables fails if excess deletions are possible. | Four tables suffice on the Petersen expansions even when three fail. |
 | [Which choices fail on rings?](#prices-and-repairs-on-a-ring) | A single inactive rail, a fixed matching and equal deletion rates. | One slot can have zero use. Edge bounds permit extra deletions. |
+| [Does greedy removal find all laps?](#why-greedy-removal-can-lose-a-factor-of-n) | One choice can use all arcs of one type and force an odd number of flips. | A maximum packing uses the original denominator. |
 | [Does the projection give the bound?](#projection-and-tour-assembly) | Fixed proportions at the best factor and some integral decompositions. | The four-thirds factor permits more choices. |
 
 **Checks.** A Lean reference identifies a checked statement. A written proof gives the argument on this page or at the link.
@@ -843,6 +844,33 @@ That rail pays `4/5` or more above its initial price.
 **A mistake in the substitution.** A rail with no deleted steps can have a tip with two deleted rim edges.
 With the full replacement graph at that end, the ports of these edges have odd degree.
 The path rule must use the actual external pair at each vertex.
+
+### Why greedy removal can lose a factor of n
+
+**Attempt.** Remove a single lap with positive weight on all its arcs. Subtract the largest possible amount. Repeat until no lap remains.
+
+**Sharp failure.** Take odd `n ≥ 3` and use [two states in each slot](RingCosts.md#a-circulation-with-two-states).
+The entries below count transitions between departure states. Each slot has mass `n`.
+
+| Arc | `00` | `01` | `10` | `11` |
+| --- | --- | --- | --- | --- |
+| Count | `1` | `(n−1)/2` | `(n−1)/2` | `0` |
+
+Remove the all-zero lap. Only flips remain. An odd number of flips changes the initial bit.
+The algorithm stops at one lap.
+
+For a full packing, use one lap per slot. Use `00` at that slot and flip in all other slots.
+The even number of flips closes each lap. In each slot the `n` tours use one copy of `00` and `(n−1)/2` copies of each flip.
+
+**Limit of the loss.** The [Lean proof](RailRing/Greedy.lean) compares a maximal packing with all other packings.
+If the residual is positive, its support is one two-lap pattern.
+Each tour of a different packing needs an arc absent from this pattern.
+The maximal packing used the full weight on these arcs. Each of its tours used at most `n` such arcs.
+Thus its mass is a fraction `1/n` or more of the maximum.
+
+The missing operation is an exchange of previous choices.
+The [maximum packing proof](RingCosts.md#the-exact-packing-proof-in-lean) uses the fact that all maximum packings have the same residual weight at each state.
+That fact does not hold for maximal packings.
 
 ## Projection and tour assembly
 
