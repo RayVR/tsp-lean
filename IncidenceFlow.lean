@@ -19,7 +19,7 @@ variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
     {h : E → V × V}
 
 omit [Fintype V] [DecidableEq V] [DecidableEq E] in
-private theorem connected_of_four_cuts
+theorem connected_of_four_cuts
     (h4 : ∀ b : V → Bool, PathSubtour.Nonconstant b → 4 ≤ boundary h b) :
     Connected h univ := by
   intro b hb u v

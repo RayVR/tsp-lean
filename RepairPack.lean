@@ -4,7 +4,7 @@ import RepairSpend
 /-!
 # Integral completions with a common edge budget
 
-Give each state its own free graph. Each edge has a capacity for repairs.
+Each state has its own vertex set and free graph. Each edge has a capacity for repairs.
 The joint rank test gives a direct assignment.
 -/
 
@@ -14,8 +14,8 @@ open Finset
 
 noncomputable section
 
-variable {I V E : Type} [Fintype I] [Fintype E] [DecidableEq E]
-    {g : I → E → V × V} {S : I → Finset E} {b : E → ℕ}
+variable {I E : Type} {V : I → Type} [Fintype I] [Fintype E] [DecidableEq E]
+    {g : (i : I) → E → V i × V i} {S : I → Finset E} {b : E → ℕ}
 
 omit [Fintype E] in
 theorem sum_replace {X : Type} [Fintype X] [DecidableEq X]

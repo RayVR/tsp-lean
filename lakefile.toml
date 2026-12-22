@@ -776,5 +776,7 @@ roots = [
   "FlowOverlap",
   "OverlapCuts", "RainbowTest", "RainbowReach", "RainbowLabels",
   "SpanningMarks",
+  "FreeColors", "ProperRank", "FactorRank", "SplitFlow",
+  "MixedOverlap", "PairCuts", "ThreeSymbols",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

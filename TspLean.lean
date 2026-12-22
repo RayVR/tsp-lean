@@ -23,6 +23,13 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import FreeColors
+import ProperRank
+import FactorRank
+import SplitFlow
+import MixedOverlap
+import PairCuts
+import ThreeSymbols
 import OverlapCuts
 import RainbowTest
 import RainbowReach

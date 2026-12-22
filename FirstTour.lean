@@ -36,7 +36,7 @@ private lemma evenState_of_deg_six
   rw [hsix, zero_mul]
 
 omit [Fintype V] [DecidableEq E] in
-private lemma card_border_eq_boundary (U : Finset V) :
+lemma card_border_eq_boundary (U : Finset V) :
     (border g U).card = boundary g (fun i => decide (i ∈ U)) := by
   rw [border, boundary, card_filter]
   apply sum_congr rfl

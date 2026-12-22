@@ -28,7 +28,8 @@ theorem spanning_overlap (hg : Quartic g) (h6 : SixCuts g)
       Connected (incidence g x) (univ.filter fun v => z v = 1) := by
   classical
   haveI : Fintype (CycleNode g x) := Fintype.ofFinite _
-  have hcut := incidence_four (x := x) hg fun _ _ hu hw =>
+  have hcut := incidence_four (x := x) hg (incidence g x) incidence_cover
+    incidence_parts fun _ _ hu hw =>
     hu.disagreement_four hg h6 hn hb hdeg hw
   obtain ⟨z,hz,hs,ht,hc⟩ := incidence_flow hcut hst
   obtain ⟨y,hy⟩ := (incidence_flow_iff.mp hz).realize

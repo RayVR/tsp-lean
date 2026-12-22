@@ -101,6 +101,8 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   [Two connected colors before deletion](Complementary.md#two-connected-colors-before-deletion) with local pair conditions suffice for the two price inequalities.
   [Independence of six binary labels](Complementary.md#independent-component-labels-before-deletion) also suffices. A class can contain two disjoint cycles.
   [Each bipartite atom](Complementary.md#connected-overlap-on-every-bipartite-atom) has local rows with a connected overlap. Independence on that overlap is open.
+  [Five disjoint edge sets](Complementary.md#four-connections-and-a-parity-correction) give rows that pass all two-part tests before root deletion.
+  [A 64-vertex example](Complementary.md#limits-of-the-two-connectivity-tests) shows that the two connectivity conditions together can miss the full bound.
   [Cubic cores with subdivided K₄,₄ pieces](Complementary.md#connected-colors-on-cubic-networks) satisfy this law for all marks. The 95-vertex example belongs to this family.
   [Two even sets and their symmetric difference](Complementary.md#three-samples-from-two-even-sets) suffice on all 11,375 atoms through order thirteen in the finite search.
   The split sum holds on the [line graph](Complementary.md#prices-on-cubic-line-graphs) of each simple cubic graph with edge connectivity three.

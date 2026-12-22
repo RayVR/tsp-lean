@@ -4047,6 +4047,140 @@ The open problem is to select `R,Y` with the second condition as well.
 For bipartite atoms, a construction for each first factor and adjacent `s,t` suffices for the two root price inequalities.
 The assertion about local rows only covers bipartite atoms.
 
+### Four connections and a parity correction
+
+Use the four symbols `A,B,C,D` for the bit pairs `00,01,10,11` of two even edge sets `X,Y`.
+The six classes from the three rows are the six pairs of symbols.
+
+**Result.** For each first two-factor `X` of a bipartite atom, select two distinct vertices `s,t`.
+There is [a second even set](ThreeSymbols.lean) with `s∈R` and `t∉R` such that each union of three symbols connects the graph.
+The same result holds in a simple triangle-free atom with vertex connectivity four. This second family includes nonbipartite graphs.
+
+On a bipartite atom, the two marked edges at each vertex can have different first bits.
+This gives the local rows and the full rank bound for partitions into two parts before root deletion.
+The two constructions for `Y` have different conclusions. This proof gives no guarantee that `R` connects the graph of cycles.
+
+**Necessity.** Two different symbols on a cut meet five or more classes.
+If a cut has a single symbol, three classes have no edge across the cut.
+Thus the property is [equivalent](PairCuts.lean) to connectivity of the union of each two distinct classes.
+For two parts, the sum of the six component deficits is the number of classes without a cut edge.
+This number must be at most one.
+
+The same property follows from independence.
+If two classes have no edge across a cut, give each the same nonconstant bit on the two sides. Give the other classes zero.
+The sum vanishes, in contradiction to independence.
+
+**Construction.** Give each cycle of the first factor and its complement one node in `H`, as above.
+The proof needs four or more edges on each cut of `H`.
+For a triangle-free graph with vertex connectivity four, give the two sides of a cut of `H` different colors. Give each edge of `G` the color of its cycle.
+This is an even coloring. The [vertices with two colors](MixedOverlap.lean) give the cut of `H`.
+The [mixed vertex bound](FourMixed.lean) gives the required four vertices.
+
+Use the [integral repair theorem](RepairPack.lean) with five graphs on the same edge indices.
+The graphs can have different vertex sets. Each edge has capacity one.
+
+* For each value `a` of the first bit, use the edges with this value free of charge.
+  Select two more sets of edges. Each set must connect the graph with the free edges.
+  Give one set second bit zero and the other set second bit one.
+* [Split](SplitFlow.lean) each of `s,t` into its two pairs for the first bit. Select a connected set in this graph.
+
+The [five sets](FreeColors.lean) are disjoint. Each first-bit class and each second-bit class give a connected union.
+These four unions are the four triples of symbols.
+Use the fifth set to correct the second bit.
+On the split graph the two copies of `s` must have odd degree. All other vertices must have even degree.
+After identification, the second set is even and the two specified overlap bits are correct.
+
+**Proof of the capacity bound.** For a set of edges `P`, charge only the edges of `P`.
+Let `m` count the components off `P` and let `u` count those of size one.
+Let `d₀,d₁` be the repair ranks when the edges of the indicated first bit are also free.
+Let `d′` be the repair rank in the split graph. The necessary sum is `2(d₀+d₁) + d′`.
+
+For each bit, give each component of its free graph one label.
+Use different labels for the two bits. There are `d₀+d₁+2` labels.
+Each component off `P` has one pair of labels.
+Identify the pair on each component of size two or more. This removes at most `m−u` labels.
+
+If more than one label remains, each has four or more edges to other labels in the quotient of `H`.
+Only the `u` singletons can supply these edges. Thus at most `u/2` labels remain.
+The bound `1+u/2` covers one label as well. This gives the [joint rank bound](FactorRank.lean)
+
+```
+2(d₀+d₁) + u ≤ 2(m−1).
+```
+
+The two vertex splits give `d′ ≤ m+1`.
+For `m≥2`, [the cut count](ProperRank.lean) gives `|P| ≥ 3m−1−u`.
+The subtraction of one covers a partition into a singleton and its complement.
+Thus `2(d₀+d₁)+d′ ≤ |P|`.
+For `m=1`, the first two ranks vanish and `P` itself suffices in the connected split graph.
+
+### Limits of the two connectivity tests
+
+The next two examples have direct proofs here. They have no Lean proof.
+
+**An overlap can prevent a connection.** Use six vertices on each side of a bipartite graph.
+With indices from zero to five, the right neighbors of the left vertices in order are
+
+```
+0235   0235   0134   1245   1234   0145
+```
+
+The graph is quartic. A set of `k` vertices has at most `⌊k²/4⌋` internal edges.
+For `2 ≤ k ≤ 6` the cut has six or more edges.
+
+Use the following two cycles for `X`. The third line is the complementary cycle.
+
+```
+L0 R0 L1 R3 L4 R2
+L2 R1 L3 R5 L5 R4
+R0 L2 R3 L0 R5 L1 R2 L3 R4 L4 R1 L5
+```
+
+Take `s=L1`, `t=R0` and `R={L1,R2,R1,L5}`.
+This set gives two parallel edges from each node of `X` to the complementary node. It is even and connected in `H`.
+
+On each cycle, the second bit changes at the vertices of `R` and nowhere else.
+On the complementary cycle, one of its two symbols occurs only on `L1–R2` and `L5–R1`.
+Each of these edges has its two ends on the same cycle of `X`.
+The union of this symbol with the two symbols of `X` is disconnected for all eight choices of initial bits.
+
+**Even the two conditions together can miss the rank bound.**
+Use the [two layers of squares](#why-the-choice-of-four-colors-matters) with `b=8`. Exchange A and B on square zero.
+On square two, change the first bit on edge `01` in each layer and on the two vertical edges at positions zero and one.
+The change on this cycle keeps the first set even. The horizontal edges change from A to C and the vertical edges from D to B.
+
+The four affected vertices have two edges of B and two of C. All other vertices have all four symbols.
+In the first layer of square two, put `s` at position three and `t` at position zero.
+
+Each triple connects the graph after the change.
+Omission of A or D only adds edges to the previous triple.
+Omission of B keeps the cycle in each layer and some vertical edges.
+Without C, each affected square has a path of three edges.
+
+The set `R` excludes only the four affected vertices.
+The graph on these remaining vertices is connected. The other squares give a chain in each layer.
+The D links connect the remaining positions of square two to this chain. Vertical edges connect the layers.
+Each affected vertex has an edge of each first bit to the remaining vertices.
+Consequently each cycle of each factor meets `R`, and the edges of `R` connect `H`.
+
+Contract the vertical pairs. The six component counts are
+
+| Pair | AB | AC | AD | BC | BD | CD |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Before the change | 8 | 8 | 8 | 8 | 8 | 16 |
+| After the change | 8 | 8 | 9 | 7 | 8 | 15 |
+
+In AB each square stays connected. AC and BD keep their edges after contraction.
+AD has one fewer forest edge.
+In BC the new edge joins two components. The B edges pair positions `03,12` on square two, and BC has no D links.
+In CD the new edge joins two distinct links.
+Deletion of `s` or `t` before contraction gives the same counts because the other layer supplies all horizontal edges.
+
+The six deficits total `49`. This exceeds the bound `31` for the partition into 32 parts.
+It also exceeds half the horizontal price after root deletion, `(12·8−3)/2 = 46.5`.
+
+This refutes sufficiency for a fixed choice of flows. Other flows or a distribution can give a different result on this graph.
+
 ### Two rules for the overlap that fail
 
 These are finite checks with binary arithmetic. They have no Lean proof.
