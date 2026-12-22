@@ -16,6 +16,7 @@ A rule can limit the number of walks, the allowed edges or the stage at which co
 | [Can a local law pay for connectivity?](#parity-and-connectivity) | A single terminal or a limit of two exceptional vertices. | The joint partition test permits correlated repairs. |
 | [Do a few samples or a binary basis suffice?](#colors-and-euler-circuits) | Three or five samples in the tests below. A basis change that removes only two obstructions. | The Euler equations on actual bipartite atoms remain open. |
 | [Can a standard construction give the right price?](#cost-before-shortcuts) | Some tree, matching and two-factor laws before shortcuts. | Other distributions and metric shortcuts can cost less. |
+| [Can one transition table give many deletions?](#fixed-transitions-and-excess-deletions) | One table can force a three-edge coloring. A lower bound of six tables fails if excess deletions are possible. | Four tables suffice on the Petersen expansions even when three fail. |
 | [Does the projection give the bound?](#projection-and-tour-assembly) | Fixed proportions at the best factor and some integral decompositions. | The four-thirds factor permits more choices. |
 
 **Checks.** A Lean reference identifies a checked statement. A written proof gives the argument on this page or at the link.
@@ -714,6 +715,41 @@ At most `s` such ports escape this count. Each other port supplies a distinct br
 
 Thus each tree complement has `k/2 − 1 ≥ 2` or more bridges.
 The contradiction concerns the conditional cap. A law can use a higher deletion probability for some trees.
+
+## Fixed transitions and excess deletions
+
+**Question.** Can a few fixed pairings at the vertices supply all the walks?
+In the [deletion rule](TransitionTables.md) each outcome deletes complete circuits of one table.
+The complement must stay connected. Each edge must have deletion probability one third or more.
+The written proofs apply only to these rules.
+
+**One table with many outcomes.** Arbitrary probabilities do not suffice.
+Replace each vertex of a bridgeless simple cubic graph by a triangle.
+Replace each base edge by a path of four or more doubled steps.
+
+A single table forces a [proper three-edge coloring](TransitionTables.md#one-table).
+The Petersen graph has no such coloring. A change to the probabilities cannot remove the obstruction.
+
+**False step in a lower bound of six.** Two perfect matchings with a common edge can use the same table.
+The [agreement proof](TransitionTables.md#how-a-choice-propagates) applies only to direct paths in the triangles.
+A detour can change the pair of edges that the deletion uses.
+
+In the [four-table construction](TransitionTables.md#a-construction-with-four-tables), two matchings share a spoke.
+One deletion takes a detour at the outer end. The other takes a detour at the inner end.
+The deleted edge sets are disjoint. The same table works for the two choices.
+
+**Why three pairs fail.** A third pair must also meet the lower bounds on the triangle edges.
+In the [Petersen example](TransitionTables.md#lower-bound), some triangle has only one pair with a common matching choice.
+That pair can delete the opposite edge in at most one of its two matching choices.
+The other pairs omit it from each full deletion.
+For paths of more than 82 steps the deficit exceeds the total probability of all outcomes without a full matching.
+
+**What works.** Use two pairs and two individual tables.
+On three triangle edges the construction deletes four times in six outcomes. On each other edge it deletes two times.
+
+This construction fails the equality test.
+For 133 or more steps, the [minimum for equality is six](TransitionTables.md#why-exact-loads-need-six-tables).
+The minimum for the lower bounds is four.
 
 ## Projection and tour assembly
 

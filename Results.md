@@ -126,6 +126,9 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
   Six tours with arbitrary weights suffice for all metrics if and only if six perfect matchings cover each edge two times.
   Five tours imply a three-edge-coloring. The general cover problem remains open.
   The equivalence applies to all finite connected bridgeless simple cubic graphs.
+- [Fixed transitions](TransitionTables.md) can give many outcomes per table.
+  A Petersen expansion with 133 or more doubled steps on each rail needs four tables under lower bounds on deletions.
+  It needs six tables under equality. The [failed arguments](ProofAttempts.md#fixed-transitions-and-excess-deletions) explain why detours matter.
 - A [Petersen expansion](MetricBounds.md#a-test-on-the-petersen-graph) needs six fixed tours even with arbitrary weights.
   The same lower bound holds for [extreme points with squares](MetricBounds.md#extreme-points-from-intervals-of-squares) instead of triangles.
 - [A walk budget of 4q x](PetersenSplit.md#a-sharp-threshold-for-three-walks) permits 3q walks if and only if q is even or the shortest path has at most q steps.
