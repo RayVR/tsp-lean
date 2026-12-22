@@ -13,6 +13,7 @@ The general and half-integral conjectures remain open.
 | Can the costs vary while the tour distribution stays fixed? | [Shortcut weights](#shortcut-weights-and-support) give an exact test at fixed `x`. | The test needs a feasible array. |
 | Can all weights be equal on the support? | [Uniform bipartite points](#which-bipartite-result-applies) suffice at each denominator. | The denominator is unbounded in the general problem. |
 | Which half-integral points have a construction? | [Triangles and squares](#squares-and-longer-cycles), [blocks](#tight-blocks) and [tight chains](#tight-chains) have direct results. | Each theorem has its own hypotheses. |
+| Must a half-integral optimum have a half-integral optimal vertex? | [No, even on 13 cities](HalfFaces.md). The restriction persists at ratios near four thirds. | This excludes a fixed-order convexity argument. |
 | Can the number of half-edges decrease? | A [midpoint argument](CycleMidpoint.md) covers a nonsingleton tight shore with no unit edge inside. | The full Lean proof is in progress. The argument leaves points with unit edges. |
 | What must hold on a general quartic atom? | [Root prices](#price-tests-on-atoms) give a sufficient condition. | The two inequalities remain open. |
 | How many tours are necessary? | [Split covers and walk counts](#split-covers-and-walk-counts) include lower bounds for fixed counts. | Six walks can suffice when three do not. |

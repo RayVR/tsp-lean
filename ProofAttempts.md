@@ -8,6 +8,7 @@ A rule can limit the number of walks, the allowed edges or the stage at which co
 
 | Question | Restriction that fails | What remains possible |
 | --- | --- | --- |
+| [Do half-integral vertices suffice by convexity?](#a-half-integral-point-can-be-alone-on-an-edge) | The optimal face can have no half-integral vertex. | The ratio on these faces can approach four thirds. |
 | [What limits a midpoint proof?](#midpoints-of-half-integral-points) | A count on the changed cycles can miss entire components. | A second choice of the cycles excludes these components. Three unit edges still permit large extreme points. |
 | [Can a walk absorb a missing vertex?](#one-missing-vertex) | Two exact exchanges, a common cycle choice and the four-walk rule. | [Eight walks](#four-walks-fail-on-the-petersen-graph-with-long-rails) meet the same mean limits on the obstruction. |
 | [Do bounded exchanges suffice?](#some-exchanges-must-change-a-whole-path) | A path of length `L` can require `L−1` deletions in one exchange. | Changes to a complete path meet the edge bounds. |
@@ -18,6 +19,18 @@ A rule can limit the number of walks, the allowed edges or the stage at which co
 
 **Checks.** A Lean reference identifies a checked statement. A written proof gives the argument on this page or at the link.
 An exact check uses finite enumeration or integer arithmetic. A sample can identify a counterexample but cannot prove a universal claim.
+
+## A half-integral point can be alone on an edge
+
+**Question.** Can each half-integral optimum be replaced by a convex combination of half-integral subtour vertices?
+
+**Failure.** On [14 cities](HalfFaces.md#two-cuts-prevent-the-changes-on-14-cities), each alternating change has a cut of weight zero at the next half-integral value.
+On [13 cities](HalfFaces.md#a-tight-cut-forces-a-double-change-on-13-cities), the degree and tight cut equations force changes of two different magnitudes.
+The two midpoints have three short walks. The tour bound holds in each example.
+
+**Consequence.** A [unit-edge splice](HalfFaces.md#the-restriction-persists-near-the-worst-ratio) preserves each strict ratio violation at a half-integral point beyond this convex hull.
+It can preserve optimality with no half-integral vertex on the optimal face.
+Thus the distinction persists even for positive metrics with ratios arbitrarily close to four thirds.
 
 ## Midpoints of half-integral points
 
