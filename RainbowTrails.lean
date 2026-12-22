@@ -144,6 +144,65 @@ theorem RealizesMarks.rainbow_of_trails [Fintype V] [Fintype E]
 
 #print axioms RealizesMarks.rainbow_of_trails
 
+/-- Each bit pair occurs at a mark. -/
+private theorem RealizesMarks.has_pair [Fintype V] [DecidableEq V] [Fintype E]
+    (hr : RealizesMarks g x y z) (hx : Flow g x) (he : EvenState g univ)
+    {v : V} (hv : z v = 1) (a b : ZMod 2) :
+    ∃ e ∈ Paired.star g v, x e = a ∧ y e = b := by
+  by_contra! hn
+  have h := hr.symbol_sum hx he a b (fun u => if u = v then 1 else 0) (by
+    intro e ha hb
+    have hnot : e ∉ Paired.star g v := fun he' => hn e he' ha hb
+    simp [Paired.star] at hnot
+    simp [diff, hnot])
+  simp [hv] at h
+
+/-- The two trails meet each mark. The first bit can be constant at some other vertices. -/
+theorem RealizesMarks.independent_on_trails
+    [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
+    {s t : V} {A B : V → E}
+    (hr : RealizesMarks g x y z) (hg : Quartic g) (hx : Flow g x)
+    (hm : ∀ v, A v ∈ Paired.star g v ∧ B v ∈ Paired.star g v ∧
+      (x (A v) ≠ x (B v) ∨ y (A v) ≠ y (B v)))
+    (hs : z s = 1) (ht : z t = 0)
+    (htr : ∀ b u, OnTrail g x y z b u → ∀ a v,
+      (∃ e ∈ Paired.star g v, x e = a ∧ y e = b) → u a v = u 0 s) :
+    IndependentTriple g s t A B (fun i e => decide (triple x y i e = 1)) := by
+  have he : EvenState g univ := by
+    have hp : Parity g (fun _ => false) := by intro v; simp
+    simpa [color] using even_color hp hg false
+  have hl := (hr.local_rows (A := A) (B := B) hg hx (fun v => (hm v).2.2) hs ht).1
+  have test := hr.rainbow_of_trails hx he hs
+    (fun b u hu _ v hv => htr b u hu 0 v (hr.has_pair hx he hv 0 b))
+  refine ⟨hl,?_⟩
+  intro L hL hsum
+  have heq (v w) : (∑ i, L i v) = ∑ i, L i w := by simpa using hsum () v w
+  have hmark := test L hL (fun v w _ _ => heq v w)
+  refine constant_of_present (g := g) (x := fun i e => decide (triple x y i e = 1))
+    (s := s) hl.xor_eq
+    (fun v => ⟨A v,(hm v).1,B v,(hm v).2.1,hl.mark v⟩) heq ?_
+  rintro ⟨i,c⟩ v ⟨e,hv,hec⟩
+  let row (a b : ZMod 2) : ZMod 2 := ![a,b,a+b] i
+  have hrow (f : E) : triple x y i f = row (x f) (y f) := by fin_cases i <;> rfl
+  let u (a : ZMod 2) (w : V) :=
+    if decide (row a (y e) = 1) = c then L (i,c) w - L (i,c) s else 0
+  have hu : OnTrail g x y z (y e) u := by
+    constructor
+    · intro a f ha hb
+      by_cases h : decide (row a (y e) = 1) = c
+      · have hf : decide (triple x y i f = 1) = c := by rw [hrow,ha,hb,h]
+        have hg' := hL (i,c) f (mem_filter.mpr ⟨mem_univ _,hf⟩)
+        simp [diff,u,h,hg']
+      simp [diff,u,h]
+    intro w hw
+    simp [u,hmark (i,c) w s hw hs]
+  have h := htr (y e) u hu (x e) v ⟨e,hv,rfl,rfl⟩
+  change decide (triple x y i e = 1) = c at hec
+  rw [hrow] at hec
+  simpa [u,hec,sub_eq_zero] using h
+
+#print axioms RealizesMarks.independent_on_trails
+
 /-- If each second color gives one trail, the overlap connects the first cycles.
 The two trails also give the label test on that overlap. -/
 theorem RealizesMarks.two_trails [Fintype V] [DecidableEq V] [Fintype E]
@@ -185,22 +244,8 @@ theorem RealizesMarks.two_trails [Fintype V] [DecidableEq V] [Fintype E]
       intro i j
       cases i <;> cases j <;> simp [encode]
     exact fun i j => hinj ((hf' i).trans (hf' j).symm)
-  apply hr.rainbow_of_trails hx he hs
-  intro b u hu _ v hv
-  apply ht b u hu 0 v
-  by_contra! hn
-  have h := hr.star 0 v
-  have hzero : (∑ e ∈ Paired.star g v, if x e = 0 then y e else 0) = 0 := by
-    calc
-      _ = ∑ e ∈ (Paired.star g v).filter (fun e => x e = 0), (1+b) := by
-        rw [sum_filter]
-        refine sum_congr rfl fun e hmem => ?_
-        by_cases hxe : x e = 0
-        · rw [if_pos hxe, if_pos hxe]
-          exact (show ∀ p q : ZMod 2, p ≠ q → p = 1+q by decide) _ _ (hn e hmem hxe)
-        simp [hxe]
-      _ = 0 := by rw [sum_const,hdeg,two_smul,CharTwo.add_self_eq_zero]
-  exact zero_ne_one (hzero.symm.trans (h.trans hv))
+  exact hr.rainbow_of_trails hx he hs
+    (fun b u hu _ v hv => ht b u hu 0 v (hr.has_pair hx he hv 0 b))
 
 #print axioms RealizesMarks.two_trails
 

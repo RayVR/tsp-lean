@@ -4,6 +4,7 @@
 -- Four thirds on quartic graphs. Start with the two price inequalities in PriceAtoms.
 import ChargePrices
 import SpanningMarks
+import EulerSwitches
 import ThreeSymbols
 import IndependentExample
 import CoreGap

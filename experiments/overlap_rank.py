@@ -1,5 +1,6 @@
-"""Check parity intersections and limits on overlaps in bipartite quartic graphs."""
+"""Check parity intersections and Euler circuits in quartic graphs."""
 
+from collections import Counter
 from itertools import combinations, pairwise, product
 
 import networkx as nx
@@ -268,7 +269,145 @@ def three_paths():
     )
 
 
+def trail_limits():
+    """Test two restrictions on trails with a fixed first factor."""
+    graph = nx.from_graph6_bytes(b"K??FeZor@wF_")
+    order = sorted((tuple(sorted(e)) for e in graph.edges), key=lambda e: e[::-1])
+    ground = set(map(frozenset, order))
+    x, y, other, same, mixed = [
+        {frozenset(e) for j, e in enumerate(order) if (mask >> j) & 1}
+        for mask in (11101545, 13289132, 11101785, 9815301, 12821850)
+    ]
+    # Direct the first color from left to right. Reverse the other edges.
+    assert all(u < 6 <= v for u, v in order)
+    directed = nx.DiGraph(
+        (u, v) if frozenset((u, v)) in x else (v, u) for u, v in order
+    )
+    assert all(directed.in_degree(v) == directed.out_degree(v) == 2 for v in graph)
+    directed.remove_node(0)
+    counts = Counter(
+        trails(graph, x, set(edges(c)), set(c))
+        for c in nx.simple_cycles(directed)
+        if 6 in c
+    )
+    assert counts == {(1, 2): 8, (1, 3): 1, (1, 4): 1}
+
+    # On two first cycles, two omissions leave only the choices of the two initial bits.
+    cycles = [
+        nx.cycle_basis(graph.edge_subgraph(map(tuple, row)))[0]
+        for row in (other, ground - other)
+    ]
+    assert all(len(c) == len(graph) for c in cycles)
+    total = Counter()
+    for v in set(graph) - {0, 7}:
+        r = set(graph) - {7, v}
+        for phases in product(range(2), repeat=2):
+            chosen = realize(cycles, r, phases)
+            if all(sum(w in e for e in chosen) != 2 for w in (7, v)):
+                total[sum(trails(graph, other, chosen, r))] += 1
+    assert total == {3: 10, 4: 10}
+
+    for first, second, omitted, mono in [
+        (x, y, {0, 5}, True),
+        (other, same, {1, 2, 3, 7}, True),
+        (other, mixed, {2, 7}, False),
+    ]:
+        r = set(graph) - omitted
+        assert r == {v for v in graph if sum(v in e for e in first & second) % 2}
+        assert all(sum(v in e for e in second) != 2 for v in omitted) == mono
+        assert trails(graph, first, second, r) == (1, 1)
+        assert deficiency(graph, first, second) == 0
+    print("12 vertices, two restrictions fail and three alternatives pass")
+
+
+def euler_switches():
+    """Verify the two circuits and the three independent rows on each graph."""
+    for code, digits, word, switches, lengths in [
+        (
+            b"H_qtjpw",
+            "113213321",
+            [0, 1, 7, 2, 8, 3, 5, 0, 4, 8, 1, 4, 7, 3, 6, 5, 2, 6],
+            {2, 3, 8},
+            [3, 3, 6, 6],
+        ),
+        (
+            b"OIP????@|BOke_e_Ck@s?",
+            "1213333321311211",
+            [
+                0,
+                10,
+                2,
+                14,
+                7,
+                10,
+                8,
+                9,
+                5,
+                1,
+                2,
+                15,
+                4,
+                12,
+                3,
+                15,
+                6,
+                12,
+                0,
+                11,
+                8,
+                14,
+                5,
+                11,
+                7,
+                9,
+                6,
+                13,
+                4,
+                1,
+                3,
+                13,
+            ],
+            {4, 6, 14},
+            [6, 8, 18],
+        ),
+    ]:
+        graph = nx.from_graph6_bytes(code)
+        order = edges(word)
+        assert len(order) == len(set(order)) == graph.number_of_edges()
+        assert set(order) == set(map(frozenset, graph.edges))
+        assert word[0] == 0 and all(word.count(v) == 2 for v in graph)
+        j = word.index(0, 1)
+        assert switches <= set(word[:j]) & set(word[j:])
+        assert switches.isdisjoint(graph[0]) and len(switches) % 2 == 1
+        x = set()
+        bit = 0
+        for v, e in zip(word, order, strict=True):
+            bit ^= v in switches
+            if bit:
+                x.add(e)
+        y = set(order[:j])
+        pairs = {}
+        for v in graph:
+            ns = sorted(graph[v])
+            pairs[v] = {ns[0], ns[int(digits[v])]}
+            assert (
+                len({(e in x, e in y) for e in [frozenset((v, w)) for w in pairs[v]]})
+                == 2
+            )
+        split = nx.Graph()
+        for u, v in graph.edges:
+            split.add_edge((u, v in pairs[u]), (v, u in pairs[v]))
+        assert sorted(map(len, nx.connected_components(split))) == lengths
+        marks = {0} | switches
+        assert marks == {v for v in graph if sum(v in e for e in x & y) % 2}
+        assert trails(graph, x, y, marks) == (1, 1)
+        assert deficiency(graph, x, y) == 0
+        print(len(graph), "vertices, one circuit covers all four neighbors of the root")
+
+
 if __name__ == "__main__":
     intersection_tests()
+    trail_limits()
+    euler_switches()
     minimum_size()
     three_paths()

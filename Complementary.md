@@ -4597,6 +4597,82 @@ The two marks of each short cycle occur in each walk. Thus each walk contains al
 A trail without a mark would be an entire first cycle. Each first cycle has marks.
 This argument for the family is a hand proof for the specified pair `s,t`.
 
+**One color at an unmarked vertex.** The two visits at an unmarked vertex can have different second colors.
+A stronger test requires all four edges there to have the same second color.
+All 24,889,248 cases pass with this condition. The search covers the bipartite atoms through order sixteen.
+
+The [two limits below](experiments/overlap_rank.py) use the twelve-vertex graph `K??FeZor@wF_` in graph6.
+Order the edges by larger endpoint, then by smaller endpoint. Bit zero refers to the first edge.
+Each limit uses a fixed first factor and the stronger condition at unmarked vertices.
+
+**A simple cycle can fail.** Use first mask `11101545`. Include vertex 6 and omit vertex 0.
+The first-factor edges go from left to right. The other edges go from right to left.
+
+On a simple cycle of one second color, each vertex must be a mark.
+Thus the first color changes at each vertex. One of the two orientations gives a directed cycle.
+
+Ten directed cycles contain 6 and omit 0.
+After the split, their complements have two trails in eight cases, three in one and four in one.
+Thus no trail in a solution can be a simple cycle.
+Mask `13289132` works. The first trail has two visits to vertex 0 and the second has two visits to vertex 5.
+
+**Two omissions can fail.** Use first mask `11101785`. Include vertex 0 and omit vertex 7.
+The two first cycles are Hamiltonian. Suppose only two vertices are unmarked.
+There are ten choices for the second omission and four initial color choices for each pair.
+
+Twenty choices give one second color at each omitted vertex. Ten give three trails and ten give four.
+Mask `9815301` works with four omissions. Mask `12821850` works with two if the two visits can have different second colors.
+
+### A binary system on one Euler circuit
+
+[The construction](EulerSwitches.lean) applies to each quartic graph with the stated circuit and solution.
+The graph need not be bipartite. The first bit need not give a two-factor.
+
+Select an Euler circuit and a root `s`. The two visits to `s` divide the circuit into two closed trails.
+Let `Y` distinguish the trails. A shared vertex other than `s` occurs one time on each trail.
+Select an odd subset `D` of the shared vertices other than `s,t`.
+Start with bit zero and change the first bit `X` only at the two visits to each vertex of `D`.
+
+**Equations.** Use one variable in the field of two elements for each shared vertex other than `s,t`.
+Their sum must be one.
+
+For a specified pair of edges with equal second bits, impose one more equation.
+The sum of the variables at the visits between those edges must be one. Count each visit.
+Pairs with different second bits impose no equation.
+
+Thus `X` is the sum of the [Euler columns](EulerColumns.lean) for the selected vertices.
+The column at a vertex changes at its two visits. Its initial bit has no effect on a difference.
+Each equation uses the difference of two row vectors.
+In the interlacement matrix the root row has entry one at each variable. Its equation gives odd cardinality.
+
+**Proof.** The two bits give even edge sets. At each selected vertex the first bit changes on each trail.
+At the root it takes opposite values on the two visits because each trail contains an odd number of changes.
+Thus the overlap `D ∪ {s}` omits `t`. The equations separate each specified pair.
+
+A [trail label](RainbowTrails.lean) follows the Euler circuit on the part of its second color.
+At each change of first bit the two label values agree. At the root they equal the reference value.
+Thus each color has one label value on all its edges. The parity argument gives independence on the overlap.
+
+For each of the six classes, subtract the label at the root. Set the result to zero on the other bit pairs.
+This gives a trail label because the difference is zero on the overlap.
+It is zero on each edge of the class. At a vertex at most one class is missing.
+The constant total determines the last value.
+
+**Two obstructions to four paths.** Use the [two labeled graphs](#why-four-simple-paths-can-fail) with root zero.
+On each graph one solution covers all four choices of `t` adjacent to zero.
+
+| Order | Euler circuit, with return to zero implicit | Selected vertices |
+| --- | --- | --- |
+| 9 | `0 1 7 2 8 3 5 0 4 8 1 4 7 3 6 5 2 6` | 2, 3, 8 |
+| 16 | `0 10 2 14 7 10 8 9 5 1 2 15 4 12 3 15 6 12 0 11 8 14 5 11 7 9 6 13 4 1 3 13` | 4, 6, 14 |
+
+On nine vertices the split into the specified pair and the remaining pair gives cycles of lengths 3, 3, 6 and 6.
+A first factor that separates the specified pairs must change color at each vertex of each cycle. The odd cycles prevent that choice.
+The [finite check](experiments/overlap_rank.py) verifies each circuit, all pairs, the two trails and the rank of all six classes.
+
+These are examples for fixed pairs. Existence for all specified pairs on all bipartite atoms remains open.
+The [Petersen line graph](#three-even-colorings-can-fail-on-a-simple-graph) prevents a general three-sample theorem on all atoms.
+
 ### Three samples from two even sets
 
 Select two even edge sets `X,Y`. Use `X`, `Y` and their symmetric difference with equal weights.
