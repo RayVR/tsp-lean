@@ -7,6 +7,7 @@ import SpanningMarks
 import EulerSwitches
 import TurnSamples
 import GraphicCut
+import PetersenEight
 import PetersenAgreement
 import ThreeSymbols
 import IndependentExample

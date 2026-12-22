@@ -778,6 +778,7 @@ roots = [
   "RainbowTrails", "SpanningMarks", "EulerSwitches",
   "EulerBasis", "EulerReach", "TurnAlternative", "TurnEscape", "TurnSamples",
   "GraphicRankLimit", "GraphicCut",
+  "PetersenRails", "PetersenRepair", "PetersenEight",
   "ProjectColors", "RankRails", "RailDemand", "BipartiteDemand", "PetersenAgreement",
   "FreeColors", "ProperRank", "FactorRank", "SplitFlow",
   "MixedOverlap", "PairCuts", "ThreeSymbols",

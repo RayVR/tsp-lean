@@ -8,7 +8,7 @@ A rule can limit the number of walks, the allowed edges or the stage at which co
 
 | Question | Restriction that fails | What remains possible |
 | --- | --- | --- |
-| [Can a walk absorb a missing vertex?](#one-missing-vertex) | Two exact exchanges and a common choice of cycle edges for each pair of walks. | More walks can divide the cost differently. |
+| [Can a walk absorb a missing vertex?](#one-missing-vertex) | Two exact exchanges, a common cycle choice and the four-walk rule. | [Eight walks](#four-walks-fail-on-the-petersen-graph-with-long-rails) meet the same mean limits on the obstruction. |
 | [Can a local law pay for connectivity?](#parity-and-connectivity) | A single terminal or a limit of two exceptional vertices. | The joint partition test permits correlated repairs. |
 | [Do a few samples or a binary basis suffice?](#colors-and-euler-circuits) | Three or five samples in the tests below. A basis change that removes only two obstructions. | The Euler equations on actual bipartite atoms remain open. |
 | [Can a standard construction give the right price?](#cost-before-shortcuts) | Some tree, matching and two-factor laws before shortcuts. | Other distributions and metric shortcuts can cost less. |
@@ -38,7 +38,7 @@ A possible repair would give a full set `H` with
 If `3 w(J) ≤ 2 W`, then `3 w(H) ≤ 2 W`.
 This is the required budget against the point with half a unit on each edge.
 The graph can then supply a metric tour by an [Euler walk and shortcuts](ParityTour.lean).
-**The repair inequality is open.** The three rules below impose stronger conditions.
+**The repair inequality is open.** The rules below impose stronger conditions.
 
 ### A pair of walks with insufficient total price
 
@@ -149,7 +149,7 @@ The search found such sets in 12,632 tests on graphs with 4 to 14 vertices. Some
 Each test uses a graph, a missing vertex, an excluded edge and a set `J`. The same graph can occur many times.
 
 A second check reconstructed each set from its edge list and verified degrees, connectivity and multiplicities.
-This sample gives no proof at arbitrary order. The test does not require two sets to coincide on `J`.
+The [Petersen family below](#four-walks-fail-on-the-petersen-graph-with-long-rails) disproves the rule despite this sample.
 
 Use this command at the repository root for the [sample](experiments/vertex_exchange.py).
 The program enumerates even sets, pairs omission masks and checks the selected edge sets as multigraphs.
@@ -157,6 +157,67 @@ The program enumerates even sets, pairs omission masks and checks the selected e
 ```sh
 uv run --no-project --python 3.12.12 --with networkx==3.7 --with numpy==2.5.5 --with scipy==1.18.1 python experiments/vertex_exchange.py
 ```
+
+### Four walks fail on the Petersen graph with long rails
+
+**Result.** [Eight is the minimum](PetersenEight.lean) with equal weights on this family.
+The lower bound permits multiple uses of each edge and access to the excluded copy.
+Eight sets meet the exact counts without the excluded copy.
+
+**Construction.** Start with the Petersen graph. It has two five-cycles and five spokes.
+Replace each vertex with a triangle. Replace each edge with a rail of length `n ≥ 3`.
+
+A rail is a path with two copies of each step.
+Attach the three rails at each original vertex to distinct vertices of its triangle.
+The [graph](PetersenRails.lean) has `15(n+1)` vertices, degree four and four or more edges across each nontrivial cut.
+
+Use two copies of each spoke step and one copy of each other step.
+In each triangle use the two edges at the spoke. Delete both copies of each of the first two steps on one spoke.
+This gives `J`. Only the vertex `t` between those steps is isolated. The rest is connected and even.
+
+The stronger test forbids the copy absent from `J` at the first step of one outer rail. This edge has no end at `t`.
+
+**Lower bound.** Limit the mean load to `3/4` on each copy in `J` and `1/2` on all other copies.
+Take `m` walks of equal weight.
+
+The four edges at `t` have `2m` or more crossings in total.
+Each permits at most `⌊m/2⌋`. Thus `m` is even. Put `r = ⌊m/4⌋`.
+
+1. A walk can omit at most one step on each rail. With two gaps the vertices between the gaps have no exit.
+   A gap gives four or more crossings at the ends of the rail. A walk without a gap needs two or more.
+2. At a spoke, the four triangle edges at its ends allow `2m + 4r` crossings in total.
+   At each other rail the limit is `2m + 2r`.
+   Thus at most `2r` walks have a gap on a given spoke. The limit on each other rail is `r`.
+3. If `n > 2r`, each rail has a step that all walks use. The parity of a walk is constant along a rail.
+   Each even use of the common step costs two or more copies.
+   The step permits at most `m + 2r` copies on a spoke and `m + r` elsewhere.
+4. Each triangle has one or three even rails in each walk.
+   The three limits on even uses sum to `2r + r + r = 4r ≤ m`.
+   Equality follows. The even rails give a perfect matching in each walk.
+5. Across these matchings the spokes occur `10r` times.
+   Each Petersen matching has one spoke or five. If `a` matchings have five, then `10r = 4r + 4a`.
+   Thus `r` is even and `8` divides `m`.
+
+[The denominator proof](PetersenRepair.lean) applies if `n > 2⌊m/4⌋`. This includes all positive `m < 8` for `n ≥ 3`.
+
+**Upper bound.** Use three copies of the matching with all five spokes.
+Use one copy of each of the five matchings with one spoke.
+In each row, use two copies on matched rails and a single copy on all other rails.
+Use the two triangle edges at each matched port.
+
+- Four matchings contain the spoke at `t`. Two omit its first step and two omit its second step.
+- Two matchings contain the rail with the excluded copy. These two rows omit its first step. All other rows use the permitted copy there.
+- At each other step, assign the single uses to the two copies to meet the counts.
+
+The gaps affect at most two rails. No two edges disconnect the Petersen graph.
+Each triangle stays connected, and each rail vertex reaches an end.
+
+[Lean checks](PetersenEight.lean) the counts on each copy, parity and connectivity for all lengths.
+Each member of `J` occurs six times. Each other permitted edge occurs four times.
+
+**What survives.** For all real prices, one row satisfies `4 w(H) + 2 w(e) ≤ 2 W + w(J)` for the excluded edge `e`.
+The proposed repair inequality holds on this family for nonnegative prices.
+Its validity on all quartic graphs remains open. The minimum above concerns equal weights.
 
 ## Exchanges on a spanning cycle
 
@@ -226,6 +287,26 @@ All six Hamiltonian cycles cost `3 > 8/3`.
 **A full set of price zero exists.** Use the cycle `0,1,2,3,10,9,8,7,0`.
 Add two copies each of `26,49,58`. This covers the three missing vertices and preserves parity.
 This example concerns edge prices on the support. Its shortest-path distances are all zero.
+
+### Two fixed omission colors can disconnect a row
+
+**Method.** Use each edge of `C` in three of four rows and each edge of `K` in two rows.
+Omit the odd edges of `C` in one row and its even edges in a second row.
+
+**Counterexample.** Use the cycles `C = 0,1,2,3,4,5,0` and `K = 4,5,1,3,2,0,4`.
+Each cycle contributes two or more edges to each nontrivial cut. Keep distinct copies of common edges.
+
+One row must keep exactly `01,23,45` from `C`. Parity requires a perfect matching from `K`.
+Each of its two perfect matchings contains `23` or `45`. The two copies of that edge give an isolated component.
+
+**What survives.** With flexible omissions, these four connected even sets meet the counts.
+
+| Edges from `C` | Edges from `K` |
+| --- | --- |
+| `01,12,23,34,45` | `51,13,32,20` |
+| `01,23,45,50` | `13,20,04` |
+| `12,34,45,50` | `45,51,32,04` |
+| `01,12,23,34,50` | `45` |
 
 ## Parity and connectivity
 
