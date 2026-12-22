@@ -755,5 +755,12 @@ roots = [
   "LivePrices",
   "PrismStars", "PrismStates", "PrismMasks", "PrismShoreTest",
   "PrismTerminal",
+  "CubicFrame", "FrameCover", "FrameBits", "FramePorts",
+  "FramePatch", "JoinFrame", "FramePaint", "FramePaths",
+  "FrameAverage", "PortAverageBits", "FrameInside", "FrameNetwork",
+  "LiveMarked", "MenuTrace", "MenuAngles", "MenuColors",
+  "MenuChoice", "BlockFlexible",
+  "LiveRoot",
+  "BlockLaw",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

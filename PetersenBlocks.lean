@@ -1,4 +1,6 @@
 import PetersenMarked
+import JoinFrame
+import FrameCover
 
 /-!
 # A triangle-free graph with a Petersen interface
@@ -25,9 +27,27 @@ def piece : Link → Point × Point
       (.inr 2, .inr 4), (.inr 2, .inr 5), (.inr 2, .inr 7),
       (.inr 3, .inr 4), (.inr 3, .inr 5), (.inr 3, .inr 6), (.inr 3, .inr 7)] e
 
-def attach (v : City) : Point → Site
-  | .inl j => .inl (incidence (v,j)).1
-  | .inr i => .inr (v,i)
+/-- The six terminal links are the three ports of the piece. -/
+theorem piece_ports : RailBridge.Branch.Piece piece (fun j b => .inl (j,b)) := by
+  constructor
+  · intro j
+    ext l
+    rcases l with ⟨k,b⟩|e
+    · by_cases h : k = j
+      · subst k
+        cases b <;> simp [RailBridge.Paired.star,piece]
+      · simp [RailBridge.Paired.star,piece,h]
+    · fin_cases e <;> simp [RailBridge.Paired.star,piece]
+  · intro j b c h
+    exact congrArg Prod.snd (Sum.inl.inj h)
+  · rintro (⟨j,b⟩|e)
+    · exact ⟨if b then ⟨j.val + 4,by omega⟩ else ⟨j.val,by omega⟩,rfl⟩
+    · fin_cases e <;> simp [piece]
+
+/-- Each internal vertex has degree four in the piece. -/
+theorem piece_degree : ∀ i, (star piece (.inr i)).card = 4 := by decide +kernel
+
+def attach (v : City) : Point → Site := RailBridge.Branch.place incidence v
 
 def graph (e : Wire) : Site × Site :=
   (attach e.1 (piece e.2).1, attach e.1 (piece e.2).2)
@@ -41,20 +61,20 @@ theorem rotate : ∀ v j, rotor (incidence (v,j)) = incidence (v,j+1) := by deci
 theorem attach_inj (v : City) : Function.Injective (attach v) := by
   have hi : ∀ v j k, (incidence (v,j)).1 = (incidence (v,k)).1 → j = k := by decide +kernel
   rintro (j|i) (k|l) h
-  · exact congrArg Sum.inl (hi v j k (Sum.inl.inj h))
-  · contradiction
-  · contradiction
-  · simpa [attach] using h
+  · exact congrArg Sum.inl (hi v j k (by simpa [attach,RailBridge.Branch.place] using h))
+  · simp [attach,RailBridge.Branch.place] at h
+  · simp [attach,RailBridge.Branch.place] at h
+  · simpa [attach,RailBridge.Branch.place] using h
 
 theorem anchor (e : Wire) : ∃ i, (graph e).2 = .inr (e.1,i) := by
   have h : ∀ l, ∃ i, (piece l).2 = .inr i := by decide +kernel
   obtain ⟨i,hi⟩ := h e.2
-  exact ⟨i,by simp [graph,hi,attach]⟩
+  exact ⟨i,by simp [graph,hi,attach,RailBridge.Branch.place]⟩
 
 private theorem same_block (e : Wire) (v : City) (i : Fin 8)
     (h : (graph e).1 = .inr (v,i) ∨ (graph e).2 = .inr (v,i)) : e.1 = v := by
   have aux (a : Point) (ha : attach e.1 a = .inr (v,i)) : e.1 = v := by
-    cases a <;> simp [attach] at ha
+    cases a <;> simp [attach,RailBridge.Branch.place] at ha
     exact ha.1
   exact h.elim (aux _) (aux _)
 
@@ -82,7 +102,7 @@ theorem outer_star (e : Edge) :
   simp only [Paired.star,mem_filter,mem_univ,true_and,hi,reduceCtorEq,decide_false,
     ne_eq,Bool.not_eq_false,decide_eq_true_eq,mem_image]
   rcases l with ⟨j,b⟩|d
-  · simp only [graph,piece,attach,Sum.inl.injEq]
+  · simp only [graph,piece,attach,RailBridge.Branch.place,Sum.elim_inl,Sum.inl.injEq]
     constructor
     · intro h
       refine ⟨((incidence (v,j)).2,b),?_⟩
@@ -94,7 +114,7 @@ theorem outer_star (e : Edge) :
     exact congrArg Prod.fst (incidence.symm_apply_eq.mp ht).symm
   · have ha : ∀ d, ∃ i, (piece (.inr d)).1 = .inr i := by decide +kernel
     obtain ⟨j,hj⟩ := ha d
-    simp [graph,hj,attach,arm]
+    simp [graph,hj,attach,RailBridge.Branch.place,arm]
 
 theorem outer_sum (f : Wire → ℕ) (e : Edge) :
     ∑ a ∈ star graph (.inl e), f a =
@@ -112,7 +132,7 @@ theorem degree (a : Site) : (star graph a).card = 4 := by
   rcases a with e|⟨v,i⟩
   · simpa using outer_sum (fun _ => 1) e
   rw [inner_star,card_image_of_injective _ (Prod.mk_right_injective v)]
-  exact (show ∀ i, (star piece (.inr i)).card = 4 by decide +kernel) i
+  exact piece_degree i
 
 theorem loopless (e : Wire) : (graph e).1 ≠ (graph e).2 :=
   fun h => (show ∀ l, (piece l).1 ≠ (piece l).2 by decide +kernel) _ (attach_inj _ h)

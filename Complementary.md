@@ -2943,6 +2943,7 @@ Each vertex of a simple cubic graph gives a triangle in its line graph.
 Thus a triangle-free atom can fail the three-sample test without a representation as a cubic line graph.
 The obstruction comes from the parity equations at the three shared vertices of each block.
 Removal of these vertices disconnects the block from the rest of the graph.
+[A law with connected colors](#connected-colors-on-cubic-networks) exists on the same graph for all marks.
 The question for graphs with vertex connectivity four remains open.
 
 The obstruction limits the number of samples. The four-thirds tour bound remains open in general.
@@ -3775,6 +3776,67 @@ Thus its cut has six or more edges. The two extra edges pay for one or two selec
 
 [Sum the cut sizes](PortCount.lean) to obtain `4m + D ≤ 2|P| + 4`.
 The [uniform mixture](PortMixture.lean) has mean excess at most `(m−1)/3 + D/12 ≤ |P|/6`, as required.
+
+### Connected colors on cubic networks
+
+The [connected-color law and the six-sample lower bound](BlockLaw.lean) hold on the same 95-vertex graph.
+The lower bound rules out three samples even if the weights can vary.
+The connected-color law permits more samples.
+
+**Family.** Start with a nonempty loopless cubic graph with edge connectivity three.
+At each core vertex, use a copy of `K₄,₄` with three disjoint edges subdivided.
+Assign one subdivision point (port) to each incident core edge.
+Identify the two ports of each core edge.
+
+A core with `b` vertices gives `n = 8b + 3b/2` vertices and `19b` edges.
+The [cut theorem](BlockCuts.lean) gives degree four and six or more edges on each cut with two or more vertices on each side.
+
+For **each** assignment of marks and **each** ordered adjacent pair `s,t`, the network satisfies the connected-color law.
+This gives the [marked rank bound](LiveMarked.lean) and [the prices at each root](LiveRoot.lean).
+For the point with weight one half on each edge, one tour distribution works for all symmetric metrics.
+Its mean cost is at most `(4/3 − 2/(3n))` times the cost of the point.
+The conclusion also applies to metrics where this point is suboptimal.
+
+**Connections.** Select a [perfect matching](FrameCover.lean) from a uniform list of `3k` matchings.
+Each edge occurs `k` times. The other edges give a union of disjoint cycles.
+By parity and the mean, each matching contains one edge of each three-edge cut.
+Thus each cut between unions of cycles has four or more edges.
+
+Use two disjoint sets of matching edges to connect the cycles, one set for each color.
+If `s` is a shared vertex, keep its core edge out of the two sets.
+Each part of a partition into `m ≥ 2` groups of cycles has four or more edges on its boundary.
+Thus `2m − 1` or more edges between groups remain after the reservation.
+The [repair theorem](RepairLaw.lean) gives the two connections.
+
+**Colors at the ports.** A matched port has two arms of one color.
+Select the same color at the two ends of a matching edge to give each connection its color.
+Only a matched edge for `s` has opposite colors at its two ends.
+
+Each unmatched port has an arm of each color.
+Use one independent fair bit for each unmatched edge.
+At a shared vertex other than `s`, [the rule at the two ends](FramePorts.lean) gives the marked edges different colors.
+At `s`, use a second fair bit to select their relative order.
+The [pair count](PortAverageBits.lean) gives separation `2/3` for each mark and at most `2/3` for each other pair.
+
+**Local proof.** In each piece, each port has probability `1/3` to be in the matching.
+The [two other port bits](FrameAverage.lean) are independent and uniform, also after a color reversal.
+This gives twelve rows of equal probability. The global law can have more samples.
+
+[The local condition](FramePatch.lean) has three parts.
+
+* Each color connects all vertices where it occurs in the piece. Each internal vertex has even degree in each color.
+* The marked pair at each internal vertex differs in eight rows. No pair differs in more than eight rows.
+* At an internal `t`, agreement requires one color on the star.
+  The two colors occur at an internal `s` and at one fixed internal vertex distinct from `s,t` in each row.
+
+For the [bipartite piece](BlockFlexible.lean), the [table](MenuChoice.lean) selects a [coloring](MenuColors.lean) for each row.
+Each color has a [path certificate](MenuTrace.lean).
+The distance decreases along adjacent edges of that color to the first unmatched port.
+Lean checks the finite tables and the paths.
+
+The [network theorem](FrameNetwork.lean) works for each piece with the specified ports, even internal degrees and the local condition.
+[Paths through the core](FramePaths.lean) connect the local paths of each color.
+Existence of this law on general quartic atoms remains open.
 
 ### Three samples from two even sets
 

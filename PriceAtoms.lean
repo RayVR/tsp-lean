@@ -201,6 +201,31 @@ theorem prices_of_atoms {n : ℕ} (h : AtomicPrices n)
       exact ih (fun G h4 hle => h G h4 (Nat.le_succ_of_le hle)) (by omega) ho _
 
 open FractionalCuts TSPRealTours in
+/-- Root prices give one tour distribution for each symmetric metric. -/
+theorem half_tours_of_rooted_prices (hg : Quartic g)
+    (hl : ∀ e, (g e).1 ≠ (g e).2) (hp : ∀ u, RootedPrices g u) (r : V) :
+    ∃ (A : Type) (_ : Fintype A) (q : A → ℝ) (l : A → List V),
+      (∀ i, 0 ≤ q i) ∧ (∑ i, q i = 1) ∧ (∀ i, IsTour r (l i)) ∧
+      ∀ c : V → V → ℝ, (∀ i j, c i j = c j i) → (∀ i, c i i = 0) →
+      (∀ i j, 0 ≤ c i j) → (∀ i j k, c i k ≤ c i j + c j k) →
+      (∑ i, q i * pathCost c r (l i) r) ≤
+        (4 / 3 - 2 / (3 * (Fintype.card V : ℝ))) *
+          objective c (graphPoint 4 g) := by
+  classical
+  have h0 : Parity g (fun _ => false) := fun v => by simp
+  have hall : EvenState g univ := by simpa [color] using even_color h0 hg false
+  apply TwoPort.star_tours 2 r hall
+  intro w hw
+  obtain ⟨u,hu⟩ := TwoPort.select_star hl w
+  obtain ⟨y,H,hy,hH,_,hc⟩ := (hp u).reserve w hw (fun _ _ => 0)
+    (fun v => StarPrice.zero (hg.degree v))
+  have heq : (color y true)ᶜ = color y false := by ext; simp [color]
+  refine ⟨color y true,H,even_color hy hg true,hH _,by rw [heq]; exact hH _,?_⟩
+  simp only [sum_const_zero,add_zero,star,sum_filter] at hc
+  linarith only [mul_le_mul_of_nonneg_left hc
+    (Nat.cast_nonneg (α := ℝ) (Fintype.card V)),hu]
+
+open FractionalCuts TSPRealTours in
 /-- One tour distribution works for each symmetric metric on the same point. -/
 theorem half_tours_of_prices {x : V → V → ℝ} (hx : SubtourFeasible x)
     (hh : ∀ i j, ∃ m : ℕ, 2 * x i j = (m : ℝ))
@@ -213,19 +238,10 @@ theorem half_tours_of_prices {x : V → V → ℝ} (hx : SubtourFeasible x)
         (4 / 3 - 2 / (3 * (Fintype.card V : ℝ))) * objective c x := by
   classical
   obtain ⟨B,_,G,hg,hl,rfl⟩ := half_quartic hx hh
-  have h0 : Parity G (fun _ => false) := fun v => by simp
-  have hall : EvenState G univ := by simpa [color] using even_color h0 hg false
-  apply TwoPort.star_tours 2 r hall
-  intro w hw
-  obtain ⟨u,hu⟩ := TwoPort.select_star hl w
-  obtain ⟨y,H,hy,hH,_,hc⟩ := (prices_of_atoms h le_rfl hg u).reserve w hw (fun _ _ => 0)
-    (fun v => StarPrice.zero (hg.degree v))
-  have heq : (color y true)ᶜ = color y false := by ext; simp [color]
-  refine ⟨color y true,H,even_color hy hg true,hH _,by rw [heq]; exact hH _,?_⟩
-  simp only [sum_const_zero,add_zero,star,sum_filter] at hc
-  linarith only [mul_le_mul_of_nonneg_left hc (Nat.cast_nonneg (α := ℝ) (Fintype.card V)),hu]
+  exact half_tours_of_rooted_prices hg hl (fun u => prices_of_atoms h le_rfl hg u) r
 
 #print axioms prices_of_atoms
+#print axioms half_tours_of_rooted_prices
 #print axioms half_tours_of_prices
 end
 end RailBridge.Paired

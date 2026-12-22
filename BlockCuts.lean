@@ -3,12 +3,11 @@ import PetersenBlocks
 /-!
 # Six edges on each proper cut
 
-A cut through the three terminals of a block uses two or more edges.
-If only one terminal changes sides, each block with an internal change adds two or more edges.
-If all terminals agree, two internal changes cost six or more.
+The local computation supplies all bounds for one complete bipartite piece.
+The incidence map then joins the local terminal cuts into a cubic rotation.
 -/
 namespace Petersen.Blocks
-open Finset RailBridge RailBridge.Paired
+open Finset RailBridge RailBridge.Paired RailBridge.Branch
 
 noncomputable section
 
@@ -40,57 +39,68 @@ private theorem piece_cut (z : Point → Bool) : localBounds z := by
   rw [he]
   apply h
 
-private theorem block_sum (z : Site → Bool) :
-    boundary graph z = ∑ v, boundary piece (z ∘ attach v) := by
+variable {B E : Type} [Fintype B] [DecidableEq B] [Nonempty B]
+    [Fintype E] [DecidableEq E]
+
+omit [DecidableEq B] [Nonempty B] [Fintype E] [DecidableEq E] in
+private theorem network_block_sum (d : B × Fin 3 ≃ E × Bool)
+    (z : E ⊕ (B × Fin 8) → Bool) :
+    boundary (network d piece) z = ∑ b, boundary piece (z ∘ place d b) := by
   rw [boundary,Fintype.sum_prod_type]
   rfl
 
-private theorem boundary_terminal (z : Site → Bool) :
-    boundary (fun p : Port => (p.1,(rotor p).1)) (z ∘ Sum.inl) ≤ boundary graph z := by
-  rw [block_sum,boundary,← Equiv.sum_comp incidence,Fintype.sum_prod_type]
-  refine sum_le_sum fun v _ => ?_
-  simp only [rotate,Function.comp_apply]
-  exact (piece_cut (z ∘ attach v)).1
+omit [DecidableEq B] [Nonempty B] [DecidableEq E] in
+private theorem network_boundary_terminal (d : B × Fin 3 ≃ E × Bool)
+    (z : E ⊕ (B × Fin 8) → Bool) :
+    boundary (fun p : E × Bool => (p.1,(rotation d p).1)) (z ∘ Sum.inl) ≤
+      boundary (network d piece) z := by
+  rw [network_block_sum,boundary,← Equiv.sum_comp d,Fintype.sum_prod_type]
+  refine sum_le_sum fun b _ => ?_
+  simpa [turns,place,RailBridge.Branch.rotation_apply] using
+    (piece_cut (z ∘ place d b)).1
 
-private theorem count_terminal (z : Site → Bool) :
-    (∑ v, outside (z ∘ attach v)) = 2 * ∑ e : Edge, (z (.inl e)).toNat := by
-  have h := Equiv.sum_comp incidence (fun p => (z (.inl p.1)).toNat)
+omit [DecidableEq B] [Nonempty B] [DecidableEq E] in
+private theorem network_count_terminal (d : B × Fin 3 ≃ E × Bool)
+    (z : E ⊕ (B × Fin 8) → Bool) :
+    (∑ b, outside (z ∘ place d b)) = 2 * ∑ e : E, (z (.inl e)).toNat := by
+  have h := Equiv.sum_comp d (fun p => (z (.inl p.1)).toNat)
   rw [Fintype.sum_prod_type,Fintype.sum_prod_type] at h
   simp only [Fintype.sum_bool,← two_mul,← mul_sum] at h
   exact h
 
-private theorem outer_inj (v : City) : Function.Injective (fun j : Fin 3 => (incidence (v,j)).1) :=
-  fun _ _ h => Sum.inl.inj (attach_inj v (congrArg Sum.inl h))
-
-private theorem few (z : Site → Bool) (ht : (∑ e : Edge, (z (.inl e)).toNat) ≤ 1)
-    (hz : boundary graph z < 6) : (∑ a, (z a).toNat) ≤ 1 := by
-  have hb (v : City) : outside (z ∘ attach v) ≤ ∑ e : Edge, (z (.inl e)).toNat := by
+omit [DecidableEq B] [Nonempty B] in
+private theorem network_few (d : B × Fin 3 ≃ E × Bool) (hd : Distinct d)
+    (z : E ⊕ (B × Fin 8) → Bool) (ht : (∑ e : E, (z (.inl e)).toNat) ≤ 1)
+    (hz : boundary (network d piece) z < 6) : (∑ a, (z a).toNat) ≤ 1 := by
+  have hb (b : B) : outside (z ∘ place d b) ≤ ∑ e : E, (z (.inl e)).toNat := by
     have h := sum_le_univ_sum_of_nonneg
-      (s := univ.image (fun j : Fin 3 => (incidence (v,j)).1))
+      (s := univ.image (fun j : Fin 3 => (d (b,j)).1))
       (f := fun e => (z (.inl e)).toNat) (fun _ => Nat.zero_le _)
-    rw [sum_image (outer_inj v).injOn] at h
+    rw [sum_image (hd b).injOn] at h
     exact h
-  rw [block_sum] at hz
+  rw [network_block_sum] at hz
   rw [Fintype.sum_sum_type,Fintype.sum_prod_type]
-  change (∑ e : Edge, (z (.inl e)).toNat) + (∑ v, inside (z ∘ attach v)) ≤ 1
+  change (∑ e : E, (z (.inl e)).toNat) + (∑ b, inside (z ∘ place d b)) ≤ 1
   rcases ht.eq_or_lt with ht|ht
   · have h := sum_le_sum (s := univ)
-      (fun v _ => (piece_cut (z ∘ attach v)).2.1 ((hb v).trans ht.le))
-    rw [sum_add_distrib,← mul_sum,← mul_sum,count_terminal,ht] at h
-    have hf : ∀ v, inside (z ∘ attach v) = 0 := by
-      intro v
-      have hh : min 1 (inside (z ∘ attach v)) ≤ ∑ w, min 1 (inside (z ∘ attach w)) :=
-        single_le_sum (f := fun w => min 1 (inside (z ∘ attach w))) (fun _ _ => Nat.zero_le _)
-          (mem_univ v)
+      (fun b _ => (piece_cut (z ∘ place d b)).2.1 ((hb b).trans ht.le))
+    rw [sum_add_distrib,← mul_sum,← mul_sum,network_count_terminal,ht] at h
+    have hf : ∀ b, inside (z ∘ place d b) = 0 := by
+      intro b
+      have hh : min 1 (inside (z ∘ place d b)) ≤
+          ∑ a, min 1 (inside (z ∘ place d a)) :=
+        single_le_sum (f := fun a => min 1 (inside (z ∘ place d a)))
+          (fun _ _ => Nat.zero_le _) (mem_univ b)
       omega
     simp [hf,ht]
-  · have ha (v) : 4 * inside (z ∘ attach v) ≤ boundary piece (z ∘ attach v) := by
-      have hf := (piece_cut (z ∘ attach v)).2.2 (by have := hb v; omega)
-      have hj : boundary piece (z ∘ attach v) ≤ ∑ w, boundary piece (z ∘ attach w) :=
-        single_le_sum (f := fun w => boundary piece (z ∘ attach w)) (fun _ _ => Nat.zero_le _)
-          (mem_univ v)
+  · have ha (b) : 4 * inside (z ∘ place d b) ≤ boundary piece (z ∘ place d b) := by
+      have hf := (piece_cut (z ∘ place d b)).2.2 (by have := hb b; omega)
+      have hj : boundary piece (z ∘ place d b) ≤
+          ∑ a, boundary piece (z ∘ place d a) :=
+        single_le_sum (f := fun a => boundary piece (z ∘ place d a))
+          (fun _ _ => Nat.zero_le _) (mem_univ b)
       omega
-    have h := sum_le_sum (s := univ) (fun v _ => ha v)
+    have h := sum_le_sum (s := univ) (fun b _ => ha b)
     rw [← mul_sum] at h
     omega
 
@@ -99,31 +109,37 @@ private theorem count_true {V : Type} [Fintype V] (f : V → Bool) :
   rw [card_filter]
   exact sum_congr rfl fun v _ => by cases f v <;> rfl
 
-private theorem few_or_few (z : Site → Bool) (hz : boundary graph z < 6) :
+omit [DecidableEq B] [Nonempty B] in
+private theorem network_few_or_few (d : B × Fin 3 ≃ E × Bool) (hd : Distinct d)
+    (hc : ThreeCuts d) (z : E ⊕ (B × Fin 8) → Bool)
+    (hz : boundary (network d piece) z < 6) :
     (∑ a, (z a).toNat) ≤ 1 ∨ (∑ a, (!z a).toNat) ≤ 1 := by
-  let S := univ.filter fun e : Edge => z (.inl e) = true
-  have hc : Sᶜ = univ.filter fun e : Edge => (!z (.inl e)) = true := by
+  let S := univ.filter fun e : E => z (.inl e) = true
+  have hcomp : Sᶜ = univ.filter fun e : E => (!z (.inl e)) = true := by
     ext e
     simp [S]
   by_cases h : 2 ≤ S.card
   · right
-    apply few
-    · rw [count_true,← hc]
+    apply network_few d hd
+    · rw [count_true,← hcomp]
       by_contra! ht
-      have hr := rotor_six S h ht
+      have hr := six_of_triangles (rotation_three d) (rotation_cut_three d hc) S h ht
       have he : (fun e => decide (e ∈ S)) = z ∘ Sum.inl := by ext; simp [S]
       rw [he] at hr
-      exact (not_lt.mpr (hr.trans (boundary_terminal z))) hz
+      exact (not_lt.mpr (hr.trans (network_boundary_terminal d z))) hz
     · simpa [boundary,jump] using hz
   · left
-    apply few _ _ hz
+    apply network_few d hd _ _ hz
     rw [count_true]
     exact Nat.le_of_lt_succ (lt_of_not_ge h)
 
-theorem six : SixCuts graph := by
-  intro T ht hc
+omit [Nonempty B] in
+/-- Each cut with two or more vertices on each side has six or more edges. -/
+theorem network_six (d : B × Fin 3 ≃ E × Bool) (hd : Distinct d) (hc : ThreeCuts d) :
+    SixCuts (network d piece) := by
+  intro T ht hcomp
   by_contra! h
-  obtain h' | h' := few_or_few _ h
+  obtain h' | h' := network_few_or_few d hd hc _ h
   · rw [count_true] at h'
     simp at h'
     omega
@@ -132,8 +148,21 @@ theorem six : SixCuts graph := by
   rw [he] at h'
   omega
 
-private theorem small (z : Site → Bool) (hn : PathSubtour.Nonconstant z)
-    (hs : (∑ a, (z a).toNat) ≤ 1) : 4 ≤ boundary graph z := by
+omit [Nonempty B] [Fintype E] in
+/-- Each vertex of the incidence network has degree four. -/
+theorem network_degree (d : B × Fin 3 ≃ E × Bool) :
+    ∀ a, (star (network d piece) a).card = 4 := by
+  rintro (e|⟨b,i⟩)
+  · rw [piece_ports.star_outside]
+    rw [card_image_of_injective _ (piece_ports.lead_inj d e)]
+    simp
+  · rw [star_inside,card_image_of_injective _ (Prod.mk_right_injective b)]
+    exact piece_degree i
+
+omit [Nonempty B] in
+private theorem network_small (d : B × Fin 3 ≃ E × Bool)
+    (z : E ⊕ (B × Fin 8) → Bool) (hn : PathSubtour.Nonconstant z)
+    (hs : (∑ a, (z a).toNat) ≤ 1) : 4 ≤ boundary (network d piece) z := by
   obtain ⟨u,v,h⟩ := hn
   rw [count_true] at hs
   have ht : (univ.filter fun a => z a = true).Nonempty := by
@@ -145,20 +174,86 @@ private theorem small (z : Site → Bool) (hn : PathSubtour.Nonconstant z)
     ext a
     have hf : z a = true ↔ a = w := by simpa using Finset.ext_iff.mp hw a
     cases ha : z a <;> simp [← hf,ha]
-  rw [hz,← degree w,Paired.star,card_filter,boundary]
+  rw [hz,← network_degree d w,Paired.star,card_filter,boundary]
   simp [jump,ite_not]
 
-theorem quartic : Quartic graph := by
-  refine ⟨degree,?_⟩
+omit [Nonempty B] in
+/-- The incidence network is quartic. -/
+theorem network_quartic (d : B × Fin 3 ≃ E × Bool) (hd : Distinct d) (hc : ThreeCuts d) :
+    Quartic (network d piece) := by
+  refine ⟨network_degree d,?_⟩
   intro z hn
   by_contra! h
-  rcases few_or_few z (by omega) with hs|hs
-  · exact not_lt.mpr (small z hn hs) h
+  rcases network_few_or_few d hd hc z (by omega) with hs|hs
+  · exact not_lt.mpr (network_small d z hn hs) h
   have hn' : PathSubtour.Nonconstant (fun a => !z a) := by
     obtain ⟨u,v,hv⟩ := hn
     exact ⟨u,v,by simpa using hv⟩
-  exact not_lt.mpr (show 4 ≤ boundary graph z by simpa [boundary,jump] using small _ hn' hs) h
+  exact not_lt.mpr (show 4 ≤ boundary (network d piece) z by
+    simpa [boundary,jump] using network_small d (fun a => !z a) hn' hs) h
 
+omit [Fintype B] [DecidableEq B] [Nonempty B] [Fintype E] [DecidableEq E] in
+private theorem place_injective (d : B × Fin 3 ≃ E × Bool) (hd : Distinct d) (b : B) :
+    Function.Injective (place d b : Point → E ⊕ (B × Fin 8)) := by
+  rintro (j|i) (k|l) h
+  · exact congrArg Sum.inl ((hd b) (Sum.inl.inj h))
+  · contradiction
+  · contradiction
+  · simpa [place] using h
+
+omit [Fintype B] [DecidableEq B] [Nonempty B] [Fintype E] [DecidableEq E] in
+/-- The incidence network has no loops. -/
+theorem network_loopless (d : B × Fin 3 ≃ E × Bool) (hd : Distinct d) :
+    ∀ e, (network d piece e).1 ≠ (network d piece e).2 := by
+  rintro ⟨b,l⟩ h
+  have hp : (piece l).1 = (piece l).2 := place_injective d hd b h
+  exact (show ∀ l, (piece l).1 ≠ (piece l).2 by decide +kernel) l hp
+
+/-- The complete bipartite piece gives a quartic atom for each cubic incidence system. -/
+theorem network_atom {B E : Type} [Fintype B] [DecidableEq B] [Nonempty B]
+    [Fintype E] [DecidableEq E] {d : B × Fin 3 ≃ E × Bool}
+    (hd : Distinct d) (hc : ThreeCuts d) :
+    Quartic (network d piece) ∧
+      (∀ e, (network d piece e).1 ≠ (network d piece e).2) ∧
+      SixCuts (network d piece) :=
+  ⟨network_quartic d hd hc,network_loopless d hd,network_six d hd hc⟩
+
+theorem incidence_distinct : Distinct incidence := by
+  intro v j k h
+  exact Sum.inl.inj (attach_inj v (congrArg Sum.inl h))
+
+theorem incidence_three : ThreeCuts incidence := by
+  intro z hn
+  have hmark : ∀ v, edgeEnd (incidence (v,0)) = v := by decide +kernel
+  have hinc : ∀ v j, edgeEnd (incidence (v,j)) = v := by
+    intro v j
+    fin_cases j
+    · exact hmark v
+    · change edgeEnd (incidence (v,1)) = v
+      rw [show incidence (v,1) = rotor (incidence (v,0)) by rfl,edgeEnd_rotor,hmark]
+    · change edgeEnd (incidence (v,2)) = v
+      rw [show incidence (v,2) = rotor (rotor (incidence (v,0))) by rfl,
+        edgeEnd_rotor,edgeEnd_rotor,hmark]
+  have he : ∀ e b, (incidence.symm (e,b)).1 = edgeEnd (e,b) := by
+    intro e b
+    calc
+      _ = edgeEnd (incidence (incidence.symm (e,b))) := (hinc _ _).symm
+      _ = edgeEnd (e,b) := congrArg edgeEnd (incidence.apply_symm_apply (e,b))
+  simpa only [cable,he] using Petersen.end_cut z hn
+
+/-- The Petersen core gives the graph with 95 vertices. -/
+theorem graph_eq_network : graph = network incidence piece := by
+  rfl
+
+theorem six : SixCuts graph := by
+  rw [graph_eq_network]
+  exact network_six incidence incidence_distinct incidence_three
+
+theorem quartic : Quartic graph := by
+  rw [graph_eq_network]
+  exact network_quartic incidence incidence_distinct incidence_three
+
+#print axioms network_atom
 #print axioms six
 #print axioms quartic
 

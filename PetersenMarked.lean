@@ -14,7 +14,8 @@ namespace Petersen
 
 open Finset FractionalCuts RailBridge RailBridge.Paired RailBridge.Subdivision
 
-private theorem end_cut (z : City → Bool) (hn : PathSubtour.Nonconstant z) :
+/-- Each nontrivial partition of the Petersen vertices into two sets cuts three or more edges. -/
+theorem end_cut (z : City → Bool) (hn : PathSubtour.Nonconstant z) :
     3 ≤ (univ.filter fun i : Edge => z (edgeEnd (i,false)) ≠ z (edgeEnd (i,true))).card := by
   let S := univ.filter fun i => z i = true
   have hs (i) : i ∈ S ↔ z i = true := by simp [S]
