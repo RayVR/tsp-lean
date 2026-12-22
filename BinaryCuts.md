@@ -54,9 +54,10 @@ Thus it has two incoming arcs from the exterior.
 At each split, each child receives one arc from its sibling and one from the exterior of the parent.
 This proves the claim.
 
-**The open question.** Does each auxiliary graph have a distribution of walks with mean use at most `2/3` on each arc?
+**Failed step.** Some auxiliary graphs have no distribution of walks with mean use at most `2/3` on each arc.
+The [price obstruction](LadderPrices.md) has 134 vertices. Its minimum walk cost exceeds the proposed budget.
 
-A positive answer would give a common mean bound `(4/3)x` on this class of real subtour points.
+Such a distribution on every graph would give a common mean bound `(4/3)x` on this class of real subtour points.
 If three walks suffice with equal weights, `3q` walks suffice on grid `q`.
 The graph question can be stronger. The auxiliary graph can have a cut of size three.
 In that case half of its edge table violates the subtour constraint.
@@ -246,4 +247,5 @@ Without the extra restriction, `1312321232322323` has even connected complements
 Check parity at each vertex and connectivity after deletion of each of the three labels.
 
 The counterexamples rule out the two choices of local data.
-The questions of a law and of three rows on all graphs of the class remain open.
+The [ladder proof](LadderPrices.md) excludes both a law and three rows on the full class.
+The question for real subtour points with a binary tree of tight cuts remains open.

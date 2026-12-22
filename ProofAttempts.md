@@ -21,6 +21,7 @@ A rule can limit the number of walks, the allowed edges or the stage at which co
 | [Does greedy removal find all laps?](#why-greedy-removal-can-lose-a-factor-of-n) | One choice can use all arcs of one type and force an odd number of flips. | A maximum packing uses the original denominator. |
 | [Can a unit path absorb another path?](#three-failures-at-a-unit-path) | A fixed link can violate parity or disconnect a tip. Two paths can lose an odd cut. | A [single city](UnitPaths.md) can always be absorbed at total contact weight one. |
 | [Which data must a second choice keep?](#what-the-three-walks-must-share) | Independent choices can miss a port. A fixed outer cycle can cost too much. | [Two correlated lists](Spine.md) give four thirds for a sequence of tight chains. |
+| [Can each sample pay for its own walks?](#the-cost-of-a-separate-law-for-each-graph) | A graph on 134 vertices has minimum cost 18,478 on a budget of 18,477⅓. | The original point has larger cuts than some samples. Correlation across samples remains possible. |
 | [Does the projection give the bound?](#projection-and-tour-assembly) | Fixed proportions at the best factor and some integral decompositions. | The four-thirds factor permits more choices. |
 
 **Checks.** A Lean reference identifies a checked statement. A written proof gives the argument on this page or at the link.
@@ -1156,6 +1157,27 @@ All three rows are connected, even and spanning, as direct degree and reachabili
 Row 3 omits the whole pair `10→6,4→3`.
 Thus the requirement of internal connection at each branch caused the failure.
 The graph here is an auxiliary graph. Half its arc counts need not give a subtour point.
+
+### The cost of a separate law for each graph
+
+The [assignment on a binary tree](BinaryCuts.md#from-a-real-point-to-a-graph) gives mean edge counts `2x`.
+The proposed rule limited each arc of each possible graph to a mean of `2/3` uses.
+This would give the bound `(4/3)x` before shortcuts.
+
+The [ladder example](LadderPrices.md) excludes that step.
+With exact use and no repetitions, each long chain limits the probability of a missing end pair.
+On the ladder two chains limit two types of contact.
+A third type requires a change of side in a cell, which consumes the allowance of a long bar.
+Their total probability falls below the necessary value.
+This excludes three exact subgraphs on 21 vertices and all exact distributions on 106 vertices.
+
+A decrease in the mean counts could invalidate a test with negative prices.
+The proof replaces 14 contacts by paths with positive prices.
+Even with repetitions, the minimum walk cost is above the budget.
+
+This graph has a three-edge cut. The initial point has minimum cut weight two.
+A valid assignment for a point with all weights positive can include this graph.
+A more selective assignment or a joint mean bound could avoid the obstruction.
 
 ## Projection and tour assembly
 
