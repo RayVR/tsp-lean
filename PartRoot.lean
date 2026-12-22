@@ -16,7 +16,7 @@ variable {V E I : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
     {g : E → Option V × Option V} {S : Finset E} {r : V}
 
 omit [Fintype V] [DecidableEq E] [Fintype E] [DecidableEq V] in
-private theorem last_edge (hS : EvenState g S) (f : Option V → I) (e : E) (he : e ∈ S)
+theorem last_edge (hS : EvenState g S) (f : Option V → I) (e : E) (he : e ∈ S)
     (hf : ∀ a ∈ S, a ≠ e → f (g a).1 = f (g a).2) : Flat g S f := by
   classical
   intro a ha

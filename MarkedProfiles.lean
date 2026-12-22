@@ -241,7 +241,7 @@ theorem Ports.even (he : Ports g e) {x : E → Bool} (h : Parity g x) :
 
 variable {I : Type} [Fintype I]
 
-private theorem state_mass (w : I → ℝ) (x : I → E → Bool) (hw : ∑ i, w i = 1)
+theorem state_mass (w : I → ℝ) (x : I → E → Bool) (hw : ∑ i, w i = 1)
     (he : Ports g e) (hx : ∀ i, Parity g (x i)) (j : Fin 3) :
     (∑ i, if cutState (x i ∘ e) = 0 then w i else 0) +
       (∑ i, if cutState (x i ∘ e) = j.succ then w i else 0) +

@@ -750,5 +750,8 @@ roots = [
   "EdgeIsolation", "StarAllowance", "OneTerminal",
   "PetersenBlocks", "BlockCuts", "BlockProjection",
   "TwoFreeCovers", "PairChanges", "FourMixed", "MixedLocal",
+  "PortLabels", "ActiveDeficit", "PortCount", "PortAverage",
+  "PortMixture", "TwoLive", "LiveSplit", "LiveMedian",
+  "LivePrices",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

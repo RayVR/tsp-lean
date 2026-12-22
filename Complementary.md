@@ -3681,7 +3681,79 @@ The part without the root or terminal would have count two on each side, a contr
 This gives a lower bound of `(2/3)·2 + 1/3 = 5/3` on the mean count. The limit is `4/3`.
 
 The argument for the octahedron is a direct calculation. The general inequalities have Lean proofs.
-The terminal cannot always be a neighbor. Existence with a free choice on arbitrary atoms remains open.
+The terminal cannot always be a neighbor.
+
+### A free choice of one terminal can fail
+
+Use the line graph of the triangular prism. Number the prism edges in the order
+`aa′, bc, b′c′, ab, cc′, a′b′, ca, bb′, c′a′` from 0 to 8.
+Take root 0. Order the four neighbors of each vertex by number.
+At vertices 1 through 8, pair the first neighbor with the neighbor in position
+`2,2,2,4,2,2,4,2` in vertex order. Positions start at one.
+
+Use the one-terminal condition with uniform root splits and marked separation `2/3`.
+In each positive sample, at most one nonroot vertex can have the split of its marked pair.
+In fact agreement at a nonterminal uses all its probability on monochromatic stars.
+Each color connects its incident vertices through the terminal.
+
+A finite check on the 1,024 even edge sets gives the next lower bounds.
+For each root split, count the monochromatic nonroot stars.
+Keep only samples with the connections and the limit of one marked split.
+
+| Partner of neighbor 3 at the root | Lower bound |
+| --- | ---: |
+| 5 | 3 |
+| 6 | 4 |
+| 8 | 1 |
+
+The lower bound on the mean is `8/3`. The seven nonterminals use `7/3`, and the terminal always has the two colors.
+This rules out one terminal even with a free choice. The seven equalities are essential to this test.
+
+### Two connected colors before deletion
+
+Use the [hypothesis](TwoLive.lean) on the full graph. Select adjacent vertices `s,t` in this order.
+Mark two distinct incident edges at each vertex. Select a third vertex `a` and a probability law on even red and blue edge sets.
+The choice of `a` can change with the marks and with `s,t`. It must stay fixed across the samples.
+
+* In each sample, each color connects all vertices where it occurs. The two colors occur at `s` and `a`.
+* At each vertex, the marked edges have different colors with probability `2/3`. Each incident pair has probability `2/3` or less.
+* At `t`, agreement on the marked pair requires agreement on all four edges.
+
+[The conditional tour theorem](LivePrices.lean) uses this one hypothesis for simple quartic atoms of order at most `n`.
+It gives a tour distribution for each half-integral point with factor `4/3 − 2/(3n)` for all metrics.
+Existence of these laws on arbitrary atoms remains open.
+
+**Sum of the split prices.** Use the root for `s`. Select one neighbor for `t`.
+The upper bound on pair separation gives a minimum probability of `1/3` for each split.
+Thus each has probability `1/3`.
+
+[Deletion of the root](LiveSplit.lean) preserves the connections in each color.
+Each vertex with a given color has a path of that color to `a`.
+
+**Median inequality.** Use the root for `t`. Mark its pair for the split to omit.
+The star has one color with probability `1/3`. The [two other splits](LiveMedian.lean) share the mass `2/3`.
+Give each root edge probability `1/4`. Its other end is `s`.
+
+Select a set `P` of edges. Delete the root. The edges that remain free of charge, those off `P`, give `m` components.
+Use these components as parts. For each color, add all its edges between nonroot vertices.
+Count the components in excess of one. Add the two counts.
+
+For a fixed choice of `s`, each part without `s` or `a` lacks a color with probability at most `1/3`.
+[Two active groups](PortLabels.lean) of one color can occur only when all four root edges have that color.
+Each group then has two ports. Three ports in a single part prevent this separation.
+
+[The bound on the mean excess](PortAverage.lean) starts at `(m−1)/3`.
+Add `1/3` only if the next two conditions hold.
+
+* The part of `s` contains `a`.
+* That part has at most two root ports.
+
+Let `D` count the root edges for which the two conditions hold.
+Each such part has two or more vertices. Its complement contains the root and a neighbor of the root.
+Thus its cut has six or more edges. The two extra edges pay for one or two selected ports.
+
+[Sum the cut sizes](PortCount.lean) to obtain `4m + D ≤ 2|P| + 4`.
+The [uniform mixture](PortMixture.lean) has mean excess at most `(m−1)/3 + D/12 ≤ |P|/6`, as required.
 
 ### Three samples from two even sets
 

@@ -21,7 +21,7 @@ def charge (a : E → V × V) (P : Finset E) : ℕ :=
   let L := clusters a Pᶜ univ
   L.parts.card + evenCount (HalfCuts.label L)
 
-private theorem respects_free {a : E → V × V} {P S : Finset E} {f : V → V}
+theorem respects_free {a : E → V × V} {P S : Finset E} {f : V → V}
     (hf : ∀ e, e ∈ S ∨ e ∉ P → f (a e).1 = f (a e).2) :
     Respects a (HalfCuts.label (clusters a Pᶜ univ)) S f := by
   refine ⟨fun e he => hf e (Or.inl he),?_⟩

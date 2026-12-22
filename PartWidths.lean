@@ -26,7 +26,7 @@ private theorem two_ends (p q : Option I) :
       rw [sum_add_distrib]
       cases p <;> cases q <;> simp
 
-private theorem cut_sum (hg : Quartic g) {l : V → I}
+theorem cut_sum (hg : Quartic g) {l : V → I}
     (hl : Flat (interior g r) Pᶜ l) :
     (∑ i, boundary g (fun v => decide (Option.map l v = some i))) ≤ 2 * P.card + 4 := by
   have step (e : E) :
