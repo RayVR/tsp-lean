@@ -1,5 +1,15 @@
 # Four thirds for half-integral points from a decomposition into blocks
 
+[Proof guide](README.md) · [Results by question](Results.md) · [Quartic graphs](Complementary.md)
+
+| Input | Result |
+| --- | --- |
+| Up to four children per tight quotient | [Recursive construction and metric bound](#recursive-construction-and-metric-bound) |
+| A cubic line graph | [Root and cut conditions](#open-cubic-line-graphs) |
+| A bipartite block with a condition on small cuts | [Top block](#bipartite-blocks-at-the-top) or [internal block](#bipartite-blocks-at-any-depth) |
+| An arbitrary degree block | [Parity at the ports](#parity-on-arbitrary-degree-blocks) leaves the cost of connectivity open. |
+| Real weights with additional cut conditions | [A test for the cost of a cycle repair](#a-cut-test-for-real-weights) |
+
 Let `x` be a half-integral subtour point on `n` cities. A tight set has cut weight two.
 Use a partition of a tight set into proper tight parts.
 If no proper union of two or more parts is tight, the parts are the children of a tight quotient.

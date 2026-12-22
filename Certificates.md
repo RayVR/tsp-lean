@@ -1,0 +1,192 @@
+# Cut certificates, exact solvers and example gaps
+
+[Proof guide](README.md) · [Tour bounds](Results.md) · [Relaxation hierarchies](HierarchyResults.md)
+
+| Question | Result |
+| --- | --- |
+| What can a model propose? | [The filter](#certificates-from-a-neural-network) checks a proposed cut against the original costs. |
+| How do outliers affect all optimal tours? | [The crossing bound](#cut-bounds-with-dirty-vertices) is [sharp](#why-the-bound-is-sharp). |
+| What does the linear relaxation see? | [Fractional optima](#fractional-optima-and-tours) obey a related bound. [Prisms](#a-gap-of-one-for-each-prism) still give a gap. |
+| How large is the exact solver? | [The table bound](#exact-solver-and-table-size) assumes a binary hierarchy. |
+
+## Certificates from a neural network
+
+The input table gives the costs. A proposal gives a cut, an outlier mask and a potential for each vertex.
+[`ModelCut.verify`](CutInput.lean) checks symmetry and compares each clean pair of different vertices with the sum of its potentials.
+The cost must exceed this sum if and only if the vertices are on different sides.
+
+[`ModelCut.preserves`](ModelCut.lean) proves that the filter keeps each optimal tour for all proposals.
+For `m` outliers, it permits at most `2m + 2` crossings. It ignores each rejected proposal.
+If all cities are outliers, the test checks only symmetry.
+
+The costs and potentials use `w` bits. A bias `b` represents a potential as `p − b` and a cost as `c − 2b`.
+The bias cancels in each comparison. The sum uses a carry bit.
+[`ModelCut.circuit_correct`](CutBits.lean) proves that the Boolean formula gives the same result as the test.
+
+For one proposal on `n` cities, `ModelCut.circuit_size` bounds the total count of bit reads, constants and gates.
+
+```text
+n² (15w² + 30w + 22) + 2n + 1
+```
+
+The count includes each use of a bit or gate. Each gate has at most three inputs.
+The count omits the network, the rational tests for hierarchies and edges, and the search for a tour.
+
+[The small network](NeuralCut.lean) uses three ReLU units at each vertex. It uses vertex zero as a reference.
+The loss penalizes small sides, outliers and cost margins below six.
+The test selects the best of 108 weight combinations on two synthetic tables.
+It also uses 22 other tables from the same family.
+
+[The hierarchy test](CutHierarchy.lean) checks the tree and each side with two row minima.
+Each accepted hierarchy gives a bound for all optimal tours. The solver gives one optimal tour.
+[The edge test](CutEdges.lean) permits different exceptions for edges across the cut and edges on the same side.
+
+Use this command for the proofs and tests.
+
+```sh
+lake build NeuralCutTest CutHierarchy CutEdges
+```
+
+[The road experiment](experiments/README.md) uses a separate graph network and 15 test tables.
+Lean accepted 146 of 480 proposed cuts on 12 tables, no potential proposals and two of 1,369 star proposals.
+The cut search with direct fallback took less time in this trial. The trial does not establish a general speed improvement.
+Lean checks the restrictions. The numerical solver supplies the lower bounds in the experiment.
+
+## Cut bounds with dirty vertices
+
+Lean proves `SelectedCutTours.crossing_bound` for symmetric costs. Let `D` contain the `m` dirty vertices. All other vertices are clean.
+
+The cut divides the vertices into sides `S` and `T`. This inequality must hold for each choice of four different clean vertices with `a,x ∈ S` and `b,y ∈ T`.
+
+```text
+c(a,x) + c(b,y) < c(a,b) + c(x,y).
+```
+
+Then each optimal tour crosses the cut at most `2m + 2` times. The anchor can be dirty. A closed tour has as many entries into `T` as exits. Each dirty vertex touches at most one entry. With `m + 2` entries, two entries have four clean endpoints. A 2-opt exchange then decreases the cost.
+
+### Compatible cuts with ties
+
+`WeakHierarchy.lean` permits equality in the exchange inequality for a finite family of compatible cuts. Two cuts are compatible if one of their four intersections is empty. Each cut can have its own set of dirty vertices.
+
+`SelectedCutTours.simultaneous_weak_cuts` gives **one optimum for all cuts**. At each cut it has at most one clean entry and one clean exit. The total bound at that cut is `2m + 2`.
+
+The proof adds a small cost for each cut that an edge crosses. A repair at one cut cannot increase the count at a compatible cut. It decreases the count at its own cut. A finite minimum permits a positive perturbation that keeps the initial optimality.
+
+The conclusion about one optimum is necessary. If all costs are zero, an optimal tour can have more than two crossings.
+
+### Strict ultrametric margins
+
+`UltrametricOutsideCut.every_optimum_crossing_bound` proves the same bound with the margin `A + B < h`. The symmetric function `U` must satisfy the strong triangle inequality on all vertices. The bounds below apply only to clean pairs.
+
+| Pair of different clean vertices | Required bounds |
+| --- | --- |
+| Two in T | `U ≤ h` and `c ≤ A` |
+| One on each side | `h ≤ U ≤ c` |
+| Two in S | `c − U ≤ B` |
+
+## Fractional optima and tours
+
+The symmetric Held–Karp LP gives each edge a nonnegative weight. Each city has total weight two. Each cut with two nonempty sides has weight two or more.
+
+`FractionalCuts.dirty_vertex_cut_bounds` uses the strict exchange inequality above. Each optimum has clean cut weight at most two. Its total cut weight is at most `2m + 2`. With no dirty cities, `strict_twoOpt_cut_eq_two` gives equality. The proof finds a single tight cut that contains all positive clean edges in the forward direction.
+
+### Six cities with a gap
+
+Use two rows and three columns. A row change costs one. A column change costs three. An edge that changes row and column costs four.
+
+Each column passes the strict exchange test. The three columns give all the internal cuts of a binary tree. Each optimum of the LP gives each column cut weight two.
+
+| Solution | Vertical edges | Horizontal edges | Diagonal edges | Cost |
+| --- | --- | --- | --- | --- |
+| Fractional optimum | Three of weight 1 | Six of weight ½ | None | 12 |
+| Optimal tour | Three | Two | One | 13 |
+
+The three vertical edges change rows three times. A closed tour must change rows an even number of times. The fractional point cannot come from a mixture of tours.
+
+`CombGap.six_city_gap` proves the two optimal values. For an odd number `p ≥ 3` of columns, `CombGap.odd_gap` proves an LP optimum of `4p` and a tour lower bound of `4p + 1`. For `p ≥ 5`, the column cuts alone leave the order of the columns open.
+
+The proof uses a [comb inequality](https://math.mit.edu/~goemans/18453S17/TSP-CookCPS.pdf#page=13). One row is the handle. Each column is a tooth.
+
+### A certified cyclic order
+
+For three or more columns, test the cut of each column and the union of each two adjacent columns in the specified order.
+If each cut has two crossings, the column order is unique apart from rotation and reversal.
+`PairCycle.isCompatibleTour_of_pair_and_union_crossings` proves this statement.
+
+`PairCycle.dpSolve` tries each start orientation. It keeps two states at each subsequent column, one for each orientation.
+It adds the last edge back to the first column. The number of cost comparisons and additions is linear in the number of columns.
+`PairCycle.dpSolve_global_optimal_of_crossings` proves global optimality if one optimum satisfies the cut tests.
+The rational example gives a tour of cost `9 / 2` for its order.
+
+### A gap of one for each prism
+
+`PrismGap.binary_gap` applies to each binary tree with `k ≥ 1` distinct leaves.
+Replace each leaf with a six-city prism. Each of its three columns is a pair.
+Connect the first two pairs. Then connect the third pair to their union.
+
+Each tree edge has length three. Extend the terminal edges to put all cities at the same depth.
+Let `U` be the distance in this tree. Each prism has one handle, the set of its three blue cities.
+The cost of an edge is `U` plus one for each handle that the edge crosses.
+
+Between prisms, an edge between two red cities has zero surcharge. A mixed edge adds one.
+An edge between two blue cities adds two. Thus the residual is in `[0,2]`.
+
+For each proper subtree at height `H`, the internal distance is at most `H`.
+The distance across the cut is `H + 6` or more.
+`LaminarHeights.certified` uses `A = H + 2`, `B = 2`, and `h = H + 6`.
+The strict margin is two for each anchor.
+
+Let `C` be two times the total length of all tree edges after the extensions.
+The same metric gives these exact values.
+
+| Solution | Tree cost | Handle cost | Total |
+| --- | --- | --- | --- |
+| Held–Karp optimum | C | 3k | C + 3k |
+| Tour optimum | C | 4k | C + 4k |
+
+All optimal tours and all optimal LP points give each proper subtree cut weight two.
+The LP point uses blue triangles in each prism and red triangles that connect adjacent prisms.
+Each vertical edge has weight one. Each triangle edge has weight one half.
+
+The tour uses red endpoints for entry and exit at each prism.
+The proof uses the comb bound in each prism for all tours, also for tours with different endpoints.
+The additive gap is `k`. The ratio also depends on `C`.
+
+## Consequence for bad edges
+
+`SelectedCutTours.crossing_bound_of_bad_edges` uses a set of `k` bad edges. The exchange inequality must hold if no bad edge connects two of the four vertices.
+
+Select one endpoint of each bad edge for `D`. No bad edge can connect two clean vertices. This excludes bad edges from the two new edges and the two removed edges. Thus `|D| ≤ k` gives at most `2k + 2` crossings. A smaller vertex cover gives a tighter bound with `SelectedCutTours.crossing_bound`.
+
+## Exact solver and table size
+
+The binary tree has `n` cities. The same set of at most `k` dirty cities applies at each cut.
+The [rank reduction](RankRetain.lean) records the symmetric difference of the entry and exit sets.
+The [weighted count](WeightedPorts.lean) gives at most `M = 4 · 6^k · (n+1)²` states in each table.
+The solver examines at most `n(n+1)² + (n−1)M²` candidates.
+
+The [edge solver](EdgePorts.lean) permits different edge exceptions at each cut.
+One common set of at most `k` cities must cover all exceptional cross edges.
+
+At each cut, let `b` count the exceptional internal edges. Choose `s` such that `2b < s(s+1)` at all cuts.
+If the other exchanges give strict improvements, the solver returns an optimal tour.
+The [table bound](EdgeWeights.lean) is `6^k · (2(n+1))^(2s)`.
+These counts omit the work to process each candidate.
+
+## Why the bound is sharp
+
+[The proof in Lean](SharpDirty.lean) covers each `m ≥ 0`. For each `m ≥ 1`, let `S` contain two clean vertices `X` and `m` dirty vertices `D`. Let `T` contain `m + 1` clean vertices `Y`. Use the symmetric costs below.
+
+| Edge | Cost |
+| --- | --- |
+| Between X and Y | 1 |
+| Between X and D, or between two vertices in D | 2 |
+| All other edges | 0 |
+
+On clean vertices, each exchange replaces two edges of cost 1 with two edges of cost 0. Each tour must enter and leave `X`. Thus 2 is a lower bound on its cost. The tour below attains that bound.
+
+```text
+x₁ → x₂ → (yᵢ → dᵢ for i = 1, …, m) → yₘ₊₁ → x₁
+```
+
+Each optimum must use two edges between `X` and `Y`. No optimum can use an edge of cost 2. Thus the two neighbors of each dirty vertex belong to `Y`. These edges add `2m` crossings.

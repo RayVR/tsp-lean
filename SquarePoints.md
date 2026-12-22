@@ -1,5 +1,15 @@
 # The four-thirds bound for square points
 
+[Proof guide](README.md) · [Results by question](Results.md) · [General metric bounds](MetricBounds.md)
+
+| Fractional edges | Result and scope |
+| --- | --- |
+| Disjoint half-weight squares | The theorem below permits arbitrary unit paths. |
+| Half-weight triangles and squares | [Mixed cycles](#triangles-and-squares) also permit [one pentagon](#one-pentagon-with-triangles-and-squares). |
+| Longer cycles | [Expansions](#expansions-by-longer-cycles) use additional hypotheses. |
+| Unequal squares | [Special classes](#unequal-squares) have constructions. The [common light weight reduction](MetricBounds.md#a-common-light-weight-on-all-squares) leaves the general bound open. |
+| Two perfect matchings as a construction | [A 50-city example](#a-limit-of-the-two-matching-construction) exceeds the budget before shortcuts. |
+
 **Theorem.** Let `x` be a feasible point of the symmetric subtour relaxation on three or more cities.
 Suppose the fractional edges are vertex-disjoint four-cycles with weight one half on each edge.
 The list of squares can be empty. The other edges have weight zero or one.

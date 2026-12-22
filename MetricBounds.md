@@ -1,5 +1,18 @@
 # Metric bounds for stronger subtour relaxations
 
+[Proof guide](README.md) · [Results by question](Results.md) · [Quartic graphs](Complementary.md)
+
+| Question | Result and scope |
+| --- | --- |
+| Does the same projection work for stronger relaxations? | [Sharp factors](#which-worst-case-factors-survive-the-degree-equations) concern the listed inequalities. They do not imply a tour. |
+| What is equivalent to a metric tour bound at fixed `x`? | [Shortcut weights](#a-tour-bound-equivalent-to-the-existence-of-shortcut-weights) can depend on the point. |
+| What changes if `x` minimizes the metric cost? | [Walks at an optimum](#walks-at-a-fixed-subtour-optimum) need a bound only on the tight cuts. |
+| How far can the input class shrink? | [Uniform bipartite points](#a-single-positive-edge-weight-on-a-bipartite-graph) and [unequal squares](#a-common-light-weight-on-all-squares) give two reductions. |
+| Where does the projection proof stop? | [Rank-three reassembly](#reassembly-across-a-boundary-of-rank-three) uses conditions on boundary shares and a tour decomposition on two markers. |
+
+For direct constructions, see [tight chains](#tight-chains-and-quotients), [cycles](#cycles-and-expansions) and [squares](#squares-and-matching-covers).
+The [finite tests](#finite-checks-on-shortcut-weights) compare four conditions on shortcut weights.
+
 Let `x` be a nonnegative symmetric edge table with a zero diagonal.
 Each vertex has degree two. Each nonempty proper cut has a minimum weight of two.
 These are the [subtour constraints](FractionalCuts.lean).
@@ -196,6 +209,8 @@ The projection belongs to the tour hull if and only if each symmetric real cost 
 The two ratios give the required mean cut weight.
 The tours can change with the cost. The test does not require equality of individual edge weights.
 The existence of such pairs for arbitrary sizes remains open.
+
+## Metric costs and shortcut weights
 
 ### Positive tight triangular metrics
 
@@ -653,6 +668,8 @@ t = 1 − (ℓ + 2)s/ℓ.
 This uniqueness applies to the contributions by position in the zigzag rule.
 Other tour mixtures can have the same edge totals.
 The local tests leave the existence of compatible paths open.
+
+## Walk budgets and optimal costs
 
 ### Integral walk counts and a common denominator
 
@@ -1147,6 +1164,8 @@ p(u) ≥ 0,    c(u,v) = p(u) + p(v) on the support,    c·x = 2 Σ p(u).
 Here each tight cut counts the degree of one vertex.
 A mean degree of at most `8/3` at each vertex suffices.
 The equivalence leaves the construction of the list open.
+
+## Tight chains and quotients
 
 ### Exact tour mixtures on a chain
 
@@ -2044,6 +2063,8 @@ The upper limit theorem gives repairs with capacities `x`.
 At equality, each state uses a minimum number of repairs.
 The states use the full capacity of each edge. Thus the repairs meet the lower limits.
 
+## Bipartite graphs and boundary laws
+
 ### Substitution at all vertices
 
 A region can have more than four ports. The [substitution theorem](JoinClosure.lean) uses the same number `k ≥ 1` of port labels at each vertex.
@@ -2397,6 +2418,8 @@ The [sum of the cap costs](ElevenAverage.lean) and the [connector bound](RailTou
 `(1 − 1/B)x + joined(T)/B` for each full pairing `T`.
 The [sharpness theorem](ElevenSharp.lean) proves tour membership and the exact factor `1 + 1/B`.
 No smaller coefficient on this line gives a point in the tour hull.
+
+## Cycles and expansions
 
 ### Four thirds for two cycles in arbitrary orders
 
@@ -3133,6 +3156,8 @@ The [two-row theorem](ClusterTour.lean) also permits longer cycles for `P`.
 Two steps of `P` must keep each mark in the same orbit of `R`.
 The orders together must connect all marks.
 Each cycle of `R` needs two or more marks. Each cycle of `P` needs three or more.
+
+## Squares and matching covers
 
 ### Four thirds for all square points
 
@@ -3925,6 +3950,8 @@ The first uses eleven tours with multiplicity and one pair of neighbors at each 
 The second uses 63 tours with multiplicity and satisfies all the subset bounds.
 The difference is `1/231`. The two factors are below four thirds.
 
+## Finite checks on shortcut weights
+
 ### Minimum shortcut factors on six to eleven cities
 
 The [Bonn tables, version 3](https://bonndata.uni-bonn.de/dataset.xhtml?persistentId=doi:10.60507/FK2/JK95PC)
@@ -4113,6 +4140,8 @@ Let `F` contain the edges with `2c(i,j) > p(i) + p(j)`.
 - If some prices are even and others are odd, `y(F) ≥ 1`.
   If `y(F) < 1`, a [subtour point](SupportCycles.lean) uses no edges in `F`.
   Each edge across the parity cut saves a minimum of one half. The cut has weight two or more.
+
+## Triple projections and tour mixtures
 
 ### Two edges of a positive triple
 

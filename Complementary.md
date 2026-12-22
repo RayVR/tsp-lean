@@ -1,5 +1,17 @@
 # Complementary even subgraphs
 
+[Proof guide](README.md) · [Results by question](Results.md) · [Bipartite graphs](Results.md#which-bipartite-result-applies)
+
+| Question | Entry point | Status |
+| --- | --- | --- |
+| What would prove the half-integral bound? | [Two price inequalities](#the-two-price-inequalities) | Open on arbitrary atoms. [Four root distributions](#four-root-distributions-suffice) handle the four-edge cuts. |
+| How can the prices be bounded? | [Connected colors](#two-connected-colors-before-deletion) or [independent labels](#independent-component-labels-before-deletion) | Either condition suffices on each atom. |
+| Where does the bipartite construction stop? | [Connected overlap](#connected-overlap-on-every-bipartite-atom) | [A larger partition](#limits-of-the-two-connectivity-tests) can fail even when all two-part tests pass. |
+| Which graphs have direct price bounds? | [Cubic line graphs](#prices-on-cubic-line-graphs) and [cubic networks](#connected-colors-on-cubic-networks) | Check the conditions on the root and the core. |
+| How does rank control repair costs? | [Partition ranks](#a-rank-bound-without-an-order) | The bound controls both colors at once. |
+| Can three walks suffice? | [A prescribed first tour](#three-tours-with-a-prescribed-first-tour) | A construction under extra hypotheses. [Three can fail](BipartiteWalks.md) in general. |
+| Which calculations are separate from Lean? | [Exact checks](#exact-checks) | These results concern specific inputs. |
+
 In a 4-regular, 4-edge-connected loopless multigraph, give each edge copy weight one half.
 These weights give a [subtour point](RegularGraphPoint.lean).
 The [uniform reduction](UniformLift.lean) relates this class to the half-integral four-thirds problem.
@@ -3528,6 +3540,8 @@ Only the first three states are allowed. Thus `3 E[Q] ≥ 64`.
 Some edge has failure probability `≥ 64/(3·62) = 32/93 > 1/3`.
 This excludes the simultaneous test before contraction. The ordered test can use previous connections.
 
+## Local constructions for a root
+
 ### Paths to two vertices
 
 Delete the root. Select two vertices `a,b` in the remaining graph. They can coincide.
@@ -3730,6 +3744,8 @@ For neighbor `t = 6`, select `Y₈`. For each other neighbor, select `Y₆`.
 Then `t` has one color in one sample. This accounts for all agreement on its mark.
 Use vertex 1 as the second fixed vertex with two colors.
 This positive check uses direct enumeration of the edge lists.
+
+## Connected colors and three samples
 
 ### Two connected colors before deletion
 
@@ -3936,6 +3952,8 @@ On the 95-vertex network, `16/15` is the minimum uniform factor even if all dist
 With zero distances permitted, unit prices on shared vertices and zero prices elsewhere give a [subtour optimum of 30 and a tour optimum of 32](CoreGap.lean).
 For positive distances, [the internal edges make the inequality strict](BlockRatio.lean).
 Thus the supremum is `16/15`, and no positive metric attains it at this point.
+
+## Component labels and bipartite atoms
 
 ### Independent component labels before deletion
 
@@ -4416,6 +4434,8 @@ Order  Test     Masks
 ```
 
 The sample checks and the finite path searches have no Lean proof here.
+
+## Line graphs and root prices
 
 ### Prices on cubic line graphs
 
