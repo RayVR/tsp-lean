@@ -4806,6 +4806,90 @@ There are ten choices for the second omission and four initial color choices for
 Twenty choices give one second color at each omitted vertex. Ten give three trails and ten give four.
 Mask `9815301` works with four omissions. Mask `12821850` works with two if the two visits can have different second colors.
 
+### The rank loss on half the stars can grow with the graph
+
+**Limit on the rank argument.** In a connected quartic graph on `n` vertices, consider even edge sets modulo complementation.
+This binary space has dimension `2n − n + 1 − 1 = n`.
+The signature at a vertex is the four incident bits modulo simultaneous reversal.
+Parity gives two coordinates. The signatures together specify the class, since a constant bit on each star is constant across the graph.
+
+In the [turn basis](EulerBasis.lean), use the turn and the marked difference as the two coordinates.
+For stars in `S`, the turn coordinates give the entries indexed by `S` directly.
+The remaining rank is the binary rank of the contact matrix between `S` and its complement.
+Thus full rank across a balanced division would let `n/2` stars specify the class.
+
+In the bipartite family below, the rank loss for each such selection is `n/14 − 1` or more.
+This hand proof concerns full rank on a balanced set of stars. The existence of two trails or a law with connected colors is a separate question.
+
+**Family.** Use a simple cubic graph on `b` vertices with minimum cut three.
+Also divide the vertices into pairs. These pairs need not be edges.
+
+For example, use an even cycle of length four or more. Connect opposite vertices in pairs.
+A cut with only two cycle edges separates a proper interval from its complement. The shorter interval loses an opposite edge.
+
+* Replace each vertex with a copy of the complete bipartite graph on two and three vertices.
+  The side of size two contains the twins. The other side contains the ports.
+* For each cubic edge, add one vertex adjacent to two ports in each of its two copies.
+  At each copy omit a different port for each of its three incident edges.
+* For each pair, add one vertex adjacent to all four twins of the two copies.
+
+The graph is simple, bipartite and quartic. It has `5b + 2b = 7b` vertices.
+
+**Cuts.** A cut that separates twins uses four edges at their common neighbors.
+The graph stays connected after deletion of the twins.
+Indeed, each component after deletion of a cubic vertex needs three edges to that vertex. Thus there is only one component.
+Thus a cut of size at most four that separates twins has a singleton side.
+
+Between the twin sets of adjacent copies there are two paths through the vertex for their cubic edge.
+Use the two available ports at each end. Each port occurs on two paths. Use a different twin on each path.
+All these paths are edge-disjoint. A separation of twin sets thus costs six or more edges.
+
+With all twins on one side, a vertex for a pair on the other side costs four edges.
+Each larger set on that side costs more.
+
+Without a vertex for a pair on that side, each port on that side costs two edges. With at most four cut edges, there can be at most two such ports.
+One or two ports alone cost four or eight. For `q` ports, each vertex for a cubic edge on that side costs `4 − q` or more.
+With no ports, two such vertices cost eight.
+
+For `q > 0` and one or more such vertices, the cut has `2q + (4 − q) = 4 + q` edges or more.
+Since all cuts are even, this excludes each nonsingleton cut below six.
+
+**Dimension loss.** Split each added vertex into two vertices of degree two, one for each copy.
+The even edge sets of this graph give a subspace of the initial space.
+Each component has nine vertices and fourteen edges, hence dimension six before the common complementation.
+The subspace has dimension `6b − 1`.
+
+An added vertex contributes at most one coordinate on this subspace.
+In one copy the signatures ignore complementation of that full component. Thus `j` stars contribute rank at most `min(2j,5) ≤ j+2`.
+Each selection of `7b/2` stars has rank at most `7b/2 + 2b` on the subspace. The loss is `b/2 − 1` or more.
+The complete cubic graph on four vertices gives 28 vertices, with rank at most 22 on a space of dimension 23.
+
+**A second graph with 40 vertices.** Use four copies indexed cyclically.
+In each copy put edges from `Lᵢ` to `Rⱼ` when `0 ≤ i < 5`, `0 ≤ j < 4` and `i mod 4 ≠ j`.
+Connect `L₄` of each copy to `R₀` of the opposite copy.
+For each copy add a vertex adjacent to its `L₂,L₃` and to `L₀,L₁` of the next copy.
+
+The graph is simple, bipartite and quartic. A split copy costs three or more internal edges.
+Indeed, for a smaller side of size one to four, minimum internal degree three and bipartiteness give this bound.
+Thus a cut of size at most four splits at most one copy.
+
+Without a split, copies on different sides cost six or more by the two connections between each pair.
+With all copies on one side, each added vertex on the other side costs four edges.
+With one split, the three other copies must agree. Each added vertex must be on their side, since two more cut edges exceed four.
+
+A subset of two to eight vertices in one copy costs six or more.
+For sizes two through six use at most `⌊size²/4⌋` internal edges.
+Seven vertices cannot induce a complete bipartite graph on three and four vertices. Eight induce at most twelve edges.
+
+Split the four added vertices as before.
+The new graph has 44 vertices, 80 edges and two components. This gives dimension 37 after complementation.
+The two links between opposite copies have equal bits by parity.
+Replace these links locally with one edge from `L₄` to `R₀` and suppress the two degree-two vertices in each copy.
+
+Each local graph has nine vertices and eighteen edges. Its signatures have rank at most nine after complementation.
+Thus `j` stars in a copy give rank at most `min(2j,9) ≤ j+4`.
+Each set of twenty stars has rank at most `20 + 4·4 = 36` on the subspace.
+
 ### A binary system on one Euler circuit
 
 [The construction](EulerSwitches.lean) applies to each quartic graph with the stated circuit and solution.
