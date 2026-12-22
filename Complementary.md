@@ -4733,9 +4733,6 @@ The [three_live theorem](TurnEscape.lean) gives a red and blue edge partition wi
 * The two colors occur at `s,a,b`. The marked edges at `a` and at `b` have different colors.
 * At each nonroot vertex, the marked edges have different colors or all four edges have one color.
 
-This gives one sample. The [connected color law](TwoLive.lean) also requires specified separation probabilities.
-For example, each marked pair must have different colors with probability `2/3`.
-
 **Allowed turns.** Number the four incident edges at each vertex from 0 to 3, with the marked pair first.
 Pair each marked edge with an unmarked edge. Select one of the two possible pairings by a bit `dᵥ`.
 For an even edge set `F`, let `Fᵢ` be the bit at position `i` of this star.
@@ -4778,6 +4775,42 @@ First make `a,b` neighbors of each other. Then approach them from `s`.
 While `s` touches no target, a change that breaks their contact puts the two targets next to `s`.
 When one target touches `s`, a change there gives the two contacts.
 The root column `Uₛ` gives the colors. The [trail label proof](TurnAlternative.lean) gives their connectivity.
+
+**A probability law at three specified vertices.** Select distinct vertices `s,a,t` and arbitrary marks.
+The [three_samples theorem](TurnSamples.lean) gives three samples of equal mass.
+
+* In each sample the two colors are even. Each color connects the vertices where it occurs.
+* The two colors occur at `s,a` in each sample. At each other mixed star the marked edges have different colors.
+* Each marked pair at `s,a,t` has separation probability `2/3`.
+* Each pair of edges, even at different vertices, has separation probability at most `2/3`.
+* At each other vertex the marked pair has separation probability `2/3` or the star has one color in each sample.
+
+The last alternative is the gap to [the full law](TwoLive.lean).
+No triple can give separation more than `2/3`.
+Thus a mixture can attain `2/3` everywhere only if each triple of positive mass attains it everywhere.
+
+**Proof.** Select the turns with contacts `sa` and `st`.
+Use the two columns `Uₛ,Uₐ` and their sum. Each edge pair differs in zero or two samples.
+
+At `s`, the first column has turn one. The second has turn zero and separates the marks.
+These two local patterns are independent. The same argument applies at `a`.
+The first column separates the marks at `t`.
+
+At each vertex other than `s,a` the three turns are zero.
+Agreement on the marks then implies agreement on the full star.
+
+For connectivity, take one color component away from `s`. Its edge indicator `F` is even.
+Its turn can be nonzero only at `a`. Reciprocity gives `0 = mₛ(F) = mₐ(Uₛ) λₐ(F) = λₐ(F)`.
+With all turns zero the indicator is constant. Its value at `s` is zero. Thus the component is empty.
+
+**The exception at a second vertex is necessary.** A hand argument excludes the stronger rule with only one exception at `s`.
+In `K₄,₄`, take `s,t` on opposite sides. Orient their common edge and three internally disjoint paths of length three from `s` to `t`.
+Orient the remaining six edges as a directed cycle.
+
+At each vertex other than `s,t`, mark the two incoming edges.
+If each mixed star there separates the marks, each color has equal indegree and outdegree there.
+Thus two colors at `s` force two colors at `t`. The full law requires a single color at `t` with probability `1/3`.
+The theorem permits a second exception at `a`.
 
 **Exact obstruction for a fixed basis.** Select a vertex `t ≠ s`.
 The usable contacts are the neighbors of `s` other than `t`.

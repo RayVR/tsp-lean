@@ -34,8 +34,8 @@ An **atom** is a simple graph of degree four with six or more edges across each 
 4. [A binary system on an Euler circuit](Complementary.md#a-binary-system-on-one-euler-circuit) works without a fixed first factor.
    Fix two adjacent vertices of the atom and two arbitrary edge sets.
    [One choice of turns](Complementary.md#three-common-vertices-and-the-obstruction-to-switches) has no obstruction in their span modulo constants.
-5. [Two connected colors](TurnEscape.lean) can occur together at three specified vertices, even on nonbipartite graphs.
-   This gives one sample. The required probabilities across samples are a separate constraint.
+5. [Three samples with connected colors](TurnSamples.lean) give the required separation probabilities at three arbitrary distinct vertices.
+   At some other vertices the marked edges can have the same color in all three samples.
 
 The conditional conclusion is a single tour distribution for all symmetric metrics.
 Its mean cost is at most `(4/3 − 2/(3n))c·x` on `n` cities.

@@ -5,7 +5,7 @@
 import ChargePrices
 import SpanningMarks
 import EulerSwitches
-import TurnEscape
+import TurnSamples
 import PetersenAgreement
 import ThreeSymbols
 import IndependentExample
