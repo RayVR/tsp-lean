@@ -397,6 +397,12 @@ For each such choice, set `M = BA⁻¹`. Take `N` to be the nonzero positions of
 Test each odd subset of `N ∖ {2}`. Its indicator `s` must satisfy `(Ms)ᵢ = 1` at each `i` outside `N`.
 All 104 choices fail.
 
+**Lean proof.** [The cube certificate](EulerCube.lean) gives a collision or an inverse with an obstruction for each of the 256 masks.
+For a permitted change, injectivity identifies each inverse column with the checked column.
+
+The obstruction selects an odd number of equations. Their sum is zero on each permitted variable.
+The right sides sum to one. Thus no choice of inverse columns and switch variables solves the system.
+
 **Scope.** The off-diagonal graph of `B` is the cube.
 It cannot be the interlacement graph of chords in a circle.
 Chord 0 would cross the three mutually disjoint chords 1, 3 and 4.
@@ -405,6 +411,11 @@ Their orders on the two arcs of chord 0 would have to be reverses.
 A chord that avoids 0 can meet only a consecutive interval of the three in this order.
 Chords 5, 6 and 7 avoid 0 but require the three different pairs `13,14,34`.
 Only two pairs are consecutive. The matrix test discards this geometric information.
+
+**Correction to a search on `K₄,₄`.** An initial search reversed the order of the two exits at each changed vertex.
+For a mixed marked pair, this can select a transition that is not permitted.
+The search also missed a permitted transition that reverses a segment of the circuit.
+The corrected test rejected that proposed counterexample. The existence question on bipartite atoms remains open.
 
 ## Cost before shortcuts
 

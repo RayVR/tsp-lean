@@ -776,7 +776,7 @@ roots = [
   "FlowOverlap",
   "OverlapCuts", "RainbowTest", "RainbowReach", "RainbowLabels",
   "RainbowTrails", "SpanningMarks", "EulerSwitches",
-  "EulerBasis", "EulerReach", "TurnAlternative", "TurnEscape", "TurnSamples",
+  "EulerBasis", "EulerReach", "TurnAlternative", "TurnEscape", "TurnSamples", "EulerCube",
   "GraphicRankLimit", "GraphicCut",
   "PetersenRails", "PetersenRepair", "PetersenEight",
   "ProjectColors", "RankRails", "RailDemand", "BipartiteDemand", "PetersenAgreement",

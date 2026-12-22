@@ -5217,6 +5217,11 @@ A direction that is constant on each star away from `s,t` cannot give an obstruc
 Thus a failure of independent labels for fixed marks needs at least three independent obstructions modulo constant edge labels, across different bases.
 The theorem permits a different obstruction at each basis.
 
+The [eight-coordinate example](ProofAttempts.md#a-binary-matrix-that-does-not-come-from-a-chord-diagram) has no switch after a permitted diagonal change.
+[The Lean proof](EulerCube.lean) checks the inverse columns and the obstruction for each permitted change.
+The example satisfies the support and parity tests. Its cube graph has no representation by chords.
+The question on atoms remains open.
+
 **Classical context.** [Kotzig, Theorem 1](https://www.dml.cz/bitstream/handle/10338.dmlcz/136066/MathSlov_18-1968-1_8.pdf) gives an admissible Euler circuit for these local classes.
 [Traldi, Theorem 4](https://arxiv.org/pdf/0903.4405) relates circuit counts to binary nullity for a given transition choice.
 The proofs here use the common-edge identity and explicit changes of basis.
