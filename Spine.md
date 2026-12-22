@@ -194,6 +194,6 @@ Intersection and difference then give two smaller tight sets by uncrossing.
 For half-integral points the [cycle cut theorem of Jin, Klein and Williamson](https://arxiv.org/abs/2211.04639) applies.
 The construction here also uses real weights and gives a list size on each grid.
 
-On a general tree of tight cuts the first assignment can fail.
+On a general [binary tree of tight cuts](BinaryCuts.md) the first assignment can fail.
 The point can lie outside the tour hull on the contracted blocks.
 The [prism example](ProofAttempts.md#what-the-three-walks-must-share) shows why this matters.

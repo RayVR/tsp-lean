@@ -319,6 +319,9 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
 
 ### Tight chains
 
+- [Binary trees of tight cuts](BinaryCuts.md) give a question about walks on auxiliary graphs.
+  The [sharp probability of contact](BinaryCuts.md#how-often-must-a-central-pair-be-missing) tends to zero on a family with three paths.
+  A walk can connect the graph without a contact in each pair.
 - [A sequence of tight chains](Spine.md) gives four thirds for real weights when each proper prefix of blocks is tight.
   Each nonempty suffix within a block must be tight. Edges can skip blocks.
   [Lean checks](Spine/Theorem.lean) a list of `3q` walks at denominator `q`.

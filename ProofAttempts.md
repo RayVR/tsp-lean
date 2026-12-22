@@ -1090,6 +1090,18 @@ Of these, 36 are connected, even and spanning.
 Only one unordered triple of these vectors gives all the required totals.
 This count ignores the names of the parallel copies.
 
+**Why these repairs do not justify a universal rule.**
+A [replacement by two vertices](BinaryCuts.md#two-new-vertices-force-exact-use) forces the exact counts even if the input test permits doubles and slack.
+At 45 vertices, no row of a valid triple can use all three central pairs.
+With unrestricted distributions the [sharp maximum probability](BinaryCuts.md#how-often-must-a-central-pair-be-missing) is `3/(L+1)` on paths of length `L ≥ 2`.
+This upper bound tends to zero.
+The examples allow a triple when each row can omit a central pair.
+
+[Two choices of labels](BinaryCuts.md#why-two-local-color-rules-fail) also fail.
+A split can require a change to the inherited labels.
+On eight vertices, different labels on the two incoming arcs at each stage force one walk to disconnect.
+The table gives all four normalized choices and a solution without that restriction.
+
 ### A parity obstruction at ten branches
 
 A different attempt chose two edges between the children at each branch.
