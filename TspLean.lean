@@ -4,6 +4,9 @@
 -- Uniform means of half-integral points with a unit edge in each nonsingleton tight shore.
 import CycleMidpoint.Dyadic
 
+-- A unique optimum at a strict metric on the same denominator grid.
+import FixedLift.Strict
+
 -- Four thirds on quartic graphs. Start with the two price inequalities in PriceAtoms.
 import ChargePrices
 import SpanningMarks

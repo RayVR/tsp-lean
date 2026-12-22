@@ -387,6 +387,11 @@ A tour on the expansion gives a closed walk on the initial cities.
 This last step uses the full triangle inequality.
 Contraction alone gives no such conclusion for the signed support bound.
 
+The [expansion at a given denominator](HalfFaces.md#a-larger-graph-retains-the-denominator) uses only `2d` ports per city if `dx` is integral and `d ≥ 2`.
+It gives a light weight of `1/d`. For an LP optimum, it preserves optimality.
+Each strict violation persists for a [strict metric with a unique optimum](FixedLift/Strict.lean).
+The [two specified tours](ProofAttempts.md#what-changes-on-a-larger-graph) can both exceed the budget.
+
 #### One turn at each node
 
 For support arrays on this expansion, an external edge cannot be a shortcut.

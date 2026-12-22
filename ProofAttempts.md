@@ -8,7 +8,7 @@ A rule can limit the number of walks, the allowed edges or the stage at which co
 
 | Question | Restriction that fails | What remains possible |
 | --- | --- | --- |
-| [Do half-integral vertices suffice by convexity?](#a-half-integral-point-can-be-alone-on-an-edge) | The optimal face can have no half-integral vertex. | The ratio on these faces can approach four thirds. |
+| [Do half-integral vertices suffice by convexity?](#a-half-integral-point-can-be-alone-on-an-edge) | The optimal face can have no half-integral vertex. | An [expansion](#what-changes-on-a-larger-graph) gives a half-integral optimal vertex on four times as many cities. |
 | [What limits a midpoint proof?](#midpoints-of-half-integral-points) | A count on the changed cycles can miss entire components. | A second choice of the cycles excludes these components. Three unit edges still permit large extreme points. |
 | [Can a walk absorb a missing vertex?](#one-missing-vertex) | Two exact exchanges, a common cycle choice and the four-walk rule. | [Eight walks](#four-walks-fail-on-the-petersen-graph-with-long-rails) meet the same mean limits on the obstruction. |
 | [Do bounded exchanges suffice?](#some-exchanges-must-change-a-whole-path) | A path of length `L` can require `L−1` deletions in one exchange. | Changes to a complete path meet the edge bounds. |
@@ -31,6 +31,25 @@ The two midpoints have three short walks. The tour bound holds in each example.
 **Consequence.** A [unit-edge splice](HalfFaces.md#the-restriction-persists-near-the-worst-ratio) preserves each strict ratio violation at a half-integral point beyond this convex hull.
 It can preserve optimality with no half-integral vertex on the optimal face.
 Thus the distinction persists even for positive metrics with ratios arbitrarily close to four thirds.
+
+### What changes on a larger graph
+
+The [expansion at the same denominator](HalfFaces.md#a-larger-graph-retains-the-denominator) permits more cities.
+It avoids the obstruction to convexity on a fixed set of cities. Three further shortcuts fail.
+
+**Use one of the two specified tours.** Both tours contain every external edge.
+At the projected cost, the vertex uses these edges with weight `1/d` and pays zero on the internal edges.
+Each specified tour costs exactly `d` times the vertex cost. For `d ≥ 2` and positive vertex cost, both exceed four thirds.
+
+**Apply the square theorem at denominator two.** The four ports of each city form a square on `M ∪ H`.
+Two opposite edges have weight one. The [square theorem](SquareFourThirds.lean) requires squares of half edges.
+Here the half edges form a single cycle of length `4n`.
+
+**Preserve optimality for an arbitrary input point.** Take the shortest-path metric of a unit square with cyclic order `0,1,2,3`.
+The tour `0,1,3,2` costs six. Its lift still costs six.
+A tour that visits all copies of each city together in cyclic order costs four.
+No fixed additive perturbation can reverse this strict order for all large multiples of the projected cost.
+The [unique optimum conclusion](FixedLift/Violation.lean) uses optimality on the original cities.
 
 ## Midpoints of half-integral points
 

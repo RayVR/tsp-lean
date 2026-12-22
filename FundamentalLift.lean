@@ -82,6 +82,41 @@ private theorem city_card {m : V → V → ℕ} {d : ℕ}
     simp [city,hv]
   · simp
 
+/-- A connected fractional cycle and one tight fiber fix the light weight.
+This works for one or two ports per incidence copy. -/
+theorem extreme_lift (hn : 3 ≤ Fintype.card V) (hpi : Function.Surjective pi)
+    (hM : IsMatching M) (hH : IsMatching H) (hL : IsMatching L)
+    (hMi : Internal pi M) (hHi : Internal pi H) (he : ∀ p, pi (L p) ≠ pi p)
+    (hc : FiberConnected pi M H) (ha : 0 < a) (ha' : a ≤ 1 / 2)
+    (hx : SubtourFeasible x)
+    (hp : ∀ c : V → V → ℝ, a * (∑ p, c (pi p) (pi (L p))) / 2 = objective c x)
+    (hMH : ∀ p, M p ≠ H p) (hML : ∀ p, M p ≠ L p) (hHL : ∀ p, H p ≠ L p)
+    (hHLc : ∀ b : W → Bool, Invariant H b → Invariant L b → GloballyConstant b)
+    (r : V) : table M H L a ∈ Set.extremePoints ℝ {y : W → W → ℝ | SubtourFeasible y} := by
+  obtain ⟨R, hR⟩ := hpi r
+  have hcard := hn.trans (Fintype.card_le_of_surjective _ hpi)
+  refine ⟨table_subtour hM hH hL hMi hHi he hc ha ha' hx hp, ?_⟩
+  rintro y hy z hz ⟨s,t,hs,ht,hst,hmix⟩
+  let S := univ.filter fun p : W => pi p ∈ ({r} : Finset V)
+  have hne : S.Nonempty := ⟨R, by simp [S, hR]⟩
+  have hproper : S ≠ univ := by
+    intro heq
+    have hall : ({r} : Finset V) = univ := by
+      apply eq_univ_of_forall
+      intro v
+      obtain ⟨p,hv⟩ := hpi v
+      have h : p ∈ S := heq.symm ▸ mem_univ _
+      exact hv ▸ (mem_filter.mp h).2
+    have h := congrArg Finset.card hall
+    rw [card_univ, card_singleton] at h
+    omega
+  refine convex_decomposition_eq_table hcard M H L hH.1 hL.1 hM.2
+    hMH hML hHL ha ha' hs ht hst hy hz ?_ hHLc S hne hproper ?_ ?_ ?_
+  · exact fun p q => congrFun (congrFun hmix p) q
+  · simp [S, hMi _]
+  · simp [S, hHi _]
+  exact (lifted_cut hM hH hL hMi hHi hx hp {r}).trans (hx.degree_two r)
+
 /-- The unit and light matchings give a tour. There are two choices of heavy matching.
 One gives an extreme point with a second tour. The other gives disjoint squares.
 Each choice preserves the projected objective. -/
@@ -149,27 +184,7 @@ theorem expand_point (hn : 3 ≤ Fintype.card V)
     matching_tour_point H L hH hL hcard hHLc R, ?_, objective_base hMi hHi hp,
     city_card hrow,J,hJ,hMJ,hJL,hcJL,hJi,hcJ,
     table_subtour hM hJ hL hMi hJi he hcJ ha ha' hx hp,objective_base hMi hJi hp⟩
-  refine ⟨table_subtour hM hH hL hMi hHi he hc ha ha' hx hp, ?_⟩
-  rintro y hy z hz ⟨s,t,hs,ht,hst,hmix⟩
-  let S := univ.filter fun p : Node m => city p ∈ ({r} : Finset V)
-  have hne : S.Nonempty := ⟨R, by simp [S, hR]⟩
-  have hproper : S ≠ univ := by
-    intro heq
-    have hall : ({r} : Finset V) = univ := by
-      apply eq_univ_of_forall
-      intro v
-      obtain ⟨p,hv⟩ := hpi v
-      have h : p ∈ S := heq.symm ▸ mem_univ _
-      exact hv ▸ (mem_filter.mp h).2
-    have h := congrArg Finset.card hall
-    rw [card_univ, card_singleton] at h
-    omega
-  refine convex_decomposition_eq_table hcard M H L hH.1 hL.1 hM.2
-    hMH hML hHL ha ha' hs ht hst hy hz ?_ hHLc S hne hproper ?_ ?_ ?_
-  · exact fun p q => congrFun (congrFun hmix p) q
-  · simp [S, hMi _]
-  · simp [S, hHi _]
-  exact (lifted_cut hM hH hL hMi hHi hx hp {r}).trans (hx.degree_two r)
+  exact extreme_lift hn hpi hM hH hL hMi hHi he hc ha ha' hx hp hMH hML hHL hHLc r
 
 #print axioms expand_point
 

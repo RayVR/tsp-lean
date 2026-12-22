@@ -16,7 +16,8 @@ noncomputable section
 
 variable {V : Type} [Fintype V] [DecidableEq V]
 
-private theorem extreme_midpoint_unique {x : V → V → ℝ}
+/-- A feasible midpoint at an extreme point has equal endpoints. -/
+theorem extreme_midpoint_unique {x : V → V → ℝ}
     (hx : x ∈ extremePoints ℝ {y : V → V → ℝ | SubtourFeasible y}) :
     ∀ a b : V → V → ℝ, SubtourFeasible a → SubtourFeasible b →
       (∀ u v, a u v + b u v = 2 * x u v) → a = b := by

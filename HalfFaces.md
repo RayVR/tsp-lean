@@ -16,7 +16,8 @@ On 13 cities, the degree and tight cut equations force two different magnitudes 
 
 The [extension to larger instances](#the-restriction-persists-near-the-worst-ratio) preserves each strict violation of a proposed ratio.
 Ratios can approach four thirds on positive metrics with a half-integral optimum and no half-integral optimal vertex.
-The arguments below are mathematical proofs. The finite checks use integer arithmetic. The full results have no Lean verification here.
+The counterexamples below use integer arithmetic. The full extension near four thirds has no Lean verification here.
+The [reduction on a larger graph](#a-larger-graph-retains-the-denominator) has a Lean proof.
 
 ## Why a segment suffices
 
@@ -241,5 +242,65 @@ The ratio on the new metric lies between
 The two bounds tend to four thirds. Each instance has a half-integral optimum and no half-integral optimal vertex.
 
 This rules out a reduction by convex combinations at fixed order.
-A reduction that changes the graph or uses a limit remains possible.
-It gives no violation of four thirds.
+These examples give no violation of four thirds.
+
+## A larger graph retains the denominator
+
+A different reduction permits more cities. Let `n ≥ 3`. Suppose that each tour costs more than `ρ(c·x)` for a symmetric metric `c`.
+Allow zero distances between different cities. The input point `x` need only satisfy the subtour constraints.
+
+- If `dx` is integral with integer `d ≥ 2`, [the same strict gap](FixedLift/Violation.lean) holds at a subtour vertex on `2dn` cities.
+- If `x` also minimizes `c`, the new vertex can be the unique optimum of a positive metric with strict triangle inequalities.
+- For a [half-integral optimum](FixedLift/Strict.lean), this gives a half-integral optimal vertex on `4n` cities.
+  The result applies even if the initial optimal face contains no half-integral vertex.
+
+### One cycle of fractional edges
+
+The construction uses the circles of [Carr and Vempala, section 3.1](https://digital.library.unt.edu/ark:/67531/metadc725045/m2/1/high_res_d/7891.pdf#page=8).
+Use the given denominator even if it is a multiple of the minimum denominator.
+Make `dx(i,j)` edges between cities `i` and `j`. Each [incidence](FixedLift/Incidence.lean) becomes a separate port.
+The degree equations give `2d` ports in each city. Let `π` send each port to that city.
+
+The external pairs give a perfect matching `L`. Two perfect matchings `M,H` give an alternating circle in each city.
+[Switches](MatchJoin.lean) in the circles make `M ∪ L` and `H ∪ L` Hamiltonian.
+The new table has weights
+
+```text
+y = M + (1 − 1/d) H + (1/d) L.
+```
+
+It satisfies the [subtour constraints](FundamentalFeasible.lean).
+Only the cycle `H ∪ L` has fractional edges.
+A convex decomposition fixes each unit edge and each zero edge.
+The degree equations allow only an alternating change on this cycle.
+The tight cut around one city fixes that change at zero. Thus [the table is a vertex](FundamentalExtreme.lean).
+
+### Preserve a strict inequality
+
+Set `c₀(u,v) = c(πu,πv)`. Then `c₀·y = c·x`. Only the external edges contribute.
+Each expanded tour projects to a walk that visits all initial cities.
+[Shortcuts](ProjectTour.lean) give a tour without a cost increase.
+Thus each expanded tour exceeds the same threshold.
+
+If `x` minimizes `c`, then `y` minimizes `c₀`.
+[Contraction and fractional deletion](FixedLift/Optimal.lean) send each competitor to a feasible point on the initial cities without a cost increase.
+
+To make the minimum unique, sum the indicators of the zero edges and the tight cuts of `y`.
+A tie in this objective implies equality in each active constraint.
+Only this vertex satisfies all these equations. Add a common constant larger than each entry to all off-diagonal costs.
+This gives a [positive strict metric](FixedLift/Expose.lean) `p`. The degree equations make the added cost constant on feasible points.
+
+For each sufficiently large integer `N`, the [metric](FixedLift/Perturb.lean) `Nc₀ + p` has unique optimum `y`.
+For each tour, its strict excess for `c₀` grows in proportion to `N`.
+There are finitely many tours. Thus one threshold for `N` works for all of them.
+The perturbation can change the exact ratio.
+
+### Real input points
+
+For `ρ ≥ 0`, select an optimal subtour vertex before expansion.
+The strict gap persists. The [denominator bound](SubtourDenominator.lean) permits `2 ≤ d ≤ (n²)!`.
+Use `d = 2` for an integral vertex.
+
+Thus each strict violation of four thirds has a [witness](FixedLift/Strict.lean) with a unique optimum and one cycle of fractional edges.
+This does not give denominator two in general.
+The two Hamiltonian cycles above need not give a tour at the proposed cost or less.
