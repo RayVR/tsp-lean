@@ -23,6 +23,16 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import PetersenLinks
+import CablePrices
+import CoreCharge
+import BlockRatio
+import QuarticWalkCost
+import WalkLowerMetric
+import PricedWalkMetric
+import CoreMetric
+import CoreCriterion
+import CoreGap
 import CableStar
 import CorePetersen
 import CycleTours

@@ -3877,6 +3877,66 @@ The mean cost of the [two fixed tours](CycleTours.lean) equals the cost of the h
 This equality holds for all symmetric cost tables with zero diagonal.
 A single Hamiltonian cycle alone gives no such identity.
 
+### Exact price test on cubic networks
+
+The [tour bound](BlockRatio.lean) for the half-edge point improves to **7/6** for all the cubic networks above.
+The [sharp factor for the 95-vertex network](CoreGap.lean) is **16/15**.
+The bounds also apply to non-Hamiltonian cores.
+
+Let `β ≥ 0`. The following three statements are [equivalent](CoreCriterion.lean).
+
+1. For each nonnegative edge price `w` on the core, there are two edge sets `A,R`.
+   Each degree in `A` is even, `A ∪ R` is connected and spanning, and `w(R) ≤ β w(E)`.
+2. One distribution on network tours gives mean cost at most `1 + β` times the half-edge cost for all symmetric metrics.
+3. For each positive symmetric metric where the half-edge point is subtour optimal, some tour costs at most `1 + β` times that optimum.
+
+The first statement permits a new pair of sets for each price vector.
+The third statement permits a new tour for each metric.
+These changes of quantifier preserve the best factor for this family.
+The second statement also permits zero distances between distinct vertices.
+
+**Upper bound.** The price of a core edge is the sum of the costs of the four arms at its shared vertex.
+Use the [local table](StripeTable.lean) with the edges of `A` as the active ports.
+If a piece has no active port, the table gives two cycles.
+Each color connects its incident vertices in the piece.
+Each shared vertex has degree two in each color.
+
+Each core edge in `A` connects its two pieces in each color.
+For each connector in `R`, one more arm on each side suffices for the two colors together.
+Select the [less expensive of two arm choices](CoreCharge.lean).
+The total charge for the two colors is at most half the price of `R`.
+The [complementary price theorem](ColorTour.lean) gives one tour distribution for all metrics.
+The mean load is at most `(1 + β)/2` on each arm and `1/2` on each internal edge.
+
+**Lower bound.** Give each shared vertex its core edge price and each internal vertex price zero.
+Add `δ > 0` to each vertex price.
+A [metric from vertex prices](PricedWalkMetric.lean) has the specified cost on each edge, equal to the sum of the two endpoint prices.
+The half-edge point is optimal because these prices give a lower bound on all pairs of distinct vertices.
+
+Each tour gives a [connected even walk](WalkLowerMetric.lean) that costs at most as much as the tour.
+Project the walk to the [odd passages](CoreVisits.lean) between pieces.
+Use shared vertices with a positive even count on each side for the connectors.
+Each such vertex costs [two more incidences](CoreMetric.lean) than its share of the subtour objective.
+
+Thus a tour at factor `1 + β` gives `w(R) ≤ β (w(E) + nδ)`.
+A minimum connector price exists because the core is finite.
+If that minimum exceeds `β w(E)`, a sufficiently small positive `δ` gives a contradiction.
+This proves the first statement.
+
+**The constants.** A [matching cover](CablePrices.lean) gives a matching of price at most one third of the total.
+Its complement gives `A`. The matching contains two disjoint sets that each connect the cycles of `A`.
+The less expensive set gives `β = 1/6`.
+
+With unit prices on a non-Hamiltonian core, each connector set costs one or more.
+Thus `β ≥ 1/|E|`. For Petersen the [thirty choices](PetersenLinks.lean) use the six perfect matchings.
+For each matching, each of its five edges can connect the two cycles of the complement.
+Each of the fifteen edges serves as a connector in two choices. Thus `β = 1/15` suffices.
+
+On the 95-vertex network, `16/15` is the minimum uniform factor even if all distances must be positive off the diagonal.
+With zero distances permitted, unit prices on shared vertices and zero prices elsewhere give a [subtour optimum of 30 and a tour optimum of 32](CoreGap.lean).
+For positive distances, [the internal edges make the inequality strict](BlockRatio.lean).
+Thus the supremum is `16/15`, and no positive metric attains it at this point.
+
 ### Three samples from two even sets
 
 Select two even edge sets `X,Y`. Use `X`, `Y` and their symmetric difference with equal weights.

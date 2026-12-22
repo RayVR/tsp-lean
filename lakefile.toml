@@ -765,5 +765,8 @@ roots = [
   "CableStar", "CorePetersen", "CycleTours", "BlockVisits",
   "CoreVisits", "StripeTable", "StripeLift", "StripeConnect",
   "BlockCycles",
+  "PetersenLinks", "CablePrices", "CoreCharge", "BlockRatio",
+  "QuarticWalkCost", "WalkLowerMetric", "PricedWalkMetric", "CoreMetric",
+  "CoreCriterion", "CoreGap",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
