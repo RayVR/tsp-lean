@@ -391,6 +391,7 @@ The [expansion at a given denominator](HalfFaces.md#a-larger-graph-retains-the-d
 It gives a light weight of `1/d`. For an LP optimum, it preserves optimality.
 Each strict violation persists for a [strict metric with a unique optimum](FixedLift/Strict.lean).
 The [two specified tours](ProofAttempts.md#what-changes-on-a-larger-graph) can both exceed the budget.
+[Zero-distance copies](HalfFaces.md#exact-ratios-and-copies-of-cities) can preserve the least denominator of an optimum even at ratios arbitrarily close to four thirds.
 
 #### One turn at each node
 

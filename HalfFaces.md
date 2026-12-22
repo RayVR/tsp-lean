@@ -17,7 +17,8 @@ On 13 cities, the degree and tight cut equations force two different magnitudes 
 The [extension to larger instances](#the-restriction-persists-near-the-worst-ratio) preserves each strict violation of a proposed ratio.
 Ratios can approach four thirds on positive metrics with a half-integral optimum and no half-integral optimal vertex.
 The counterexamples below use integer arithmetic. The full extension near four thirds has no Lean verification here.
-The [reduction on a larger graph](#a-larger-graph-retains-the-denominator) has a Lean proof.
+Lean verifies the [larger graph reduction](#a-larger-graph-retains-the-denominator).
+[Each ratio strictly between one and four thirds](#exact-ratios-and-copies-of-cities) occurs at each positive even denominator.
 
 ## Why a segment suffices
 
@@ -304,3 +305,82 @@ Use `d = 2` for an integral vertex.
 Thus each strict violation of four thirds has a [witness](FixedLift/Strict.lean) with a unique optimum and one cycle of fractional edges.
 This does not give denominator two in general.
 The two Hamiltonian cycles above need not give a tour at the proposed cost or less.
+
+## Exact ratios and copies of cities
+
+Take a real number `1 < ρ < 4/3` and a positive even integer `d`.
+[Lean proves](FixedLift/Exact.lean) the existence of a positive strict metric with all these properties.
+
+- The ratio of the minimum tour cost to the subtour optimum is exactly `ρ`.
+- The LP optimum `x` is unique. Its minimum denominator is `d`.
+- The fractional edges of `x` give one Hamiltonian cycle.
+
+Replace each city by a positive number of copies.
+Keep each distance between different cities. Give copies of the same city distance zero.
+The new table can have more than one LP optimum.
+A point is on the `k`-grid if multiplication by the positive integer `k` gives integral entries.
+
+**Denominators.** The table on the copies has a `k`-grid optimum if and only if `d` divides `k`.
+One constant `γ > 0` works for all the copies and all `k`.
+If `d` does not divide `k`, each feasible `k`-grid point costs `γ/k` or more above the LP optimum.
+Different initial metrics can require different constants.
+
+### Set the ratio
+
+Take [three rails](InflationSharp.lean) of equal length `m`.
+Their [optimum costs](RailSharp.lean) are `B = 3 + 6/m` for the LP and `B + 1` for tours.
+For large enough `m` the ratio is greater than `ρ`. The half-integral optimum lies on the `d`-grid because `d` is even.
+
+Use the expansion above at denominator `d` and keep the ratio above `ρ`.
+An edge of weight `1/d` forces the minimum denominator to be `d`.
+Let the resulting LP and tour costs be `L` and `T` on `n` cities.
+[Increase](FixedLift/Ratio.lean) each off-diagonal distance by `a = (T − ρL)/(n(ρ − 1))`.
+The degree equations add `na` to each feasible cost.
+Thus `T + na = ρ(L + na)`. The strict triangle inequalities and uniqueness persist.
+
+### Preserve the grid in each direction
+
+Count edges with their multiplicities after multiplication by `k`. One unit has weight `1/k`.
+
+**Add copies.** [Split one city](FixedLift/Pull.lean) into two. Attach `k` of its `2k` incident units to each copy.
+Add an edge of weight one between the copies. This preserves the cost.
+
+A cut that keeps the copies together has its initial weight.
+If it separates them, move one copy to the side of the other.
+This removes weight one from the cut and adds weight at most one.
+If the move empties one side, the initial cut was a singleton. Its weight was two.
+
+**Remove copies.** [Contract each group](FixedLift/Contract.lean). Discard loops.
+Each nonempty proper cut has even size and contains `2k` or more units.
+At a city of degree above `2k`, select two incident units for a [split](MetricSplit.lean).
+Replace them by an edge between the other endpoints. If these endpoints coincide, discard the two units.
+The triangle inequality prevents a cost increase.
+
+No tight cut separates the city from the two other endpoints of the selected pair.
+Each other cut that loses weight has `2k + 2` or more units and loses two.
+All cuts stay even. The total number of units decreases. Thus the procedure ends with degree `2k` at each city.
+
+These two constructions apply to each symmetric metric on three or more cities.
+For each positive `k`, they preserve the minimum cost on the `k`-grid.
+This conclusion does not require a unique optimum. For `k = 1` the grid consists of tours.
+
+### A lower bound on the excess cost
+
+Let `c` be the initial strict metric. Select an edge `e` of weight `x(e) = 1/d`.
+Uniqueness and the finite vertex set give a [constant](FixedLift/Separation.lean) `B > 0` with
+
+```text
+|z(e) − x(e)| ≤ B (c·z − c·x)
+```
+
+for each feasible `z`. At each other vertex the cost difference is positive.
+Thus the two linear inequalities extend from the vertices to the polytope.
+
+For a `k`-grid competitor on the copies, remove the copies first.
+The result has `z(e) = j/k`. If `d` does not divide `k`, then `|dj − k| ≥ 1`.
+Thus `γ = 1/(dB)` suffices, regardless of the number of copies.
+If `d` divides `k`, the construction that adds copies gives a `k`-grid optimum.
+
+This excludes [an exact reduction by copies](ProofAttempts.md#copies-do-not-reduce-the-denominator).
+The argument does not cover a change of distances or a higher target cost.
+Each ratio in the theorem is below four thirds.

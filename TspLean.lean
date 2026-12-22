@@ -5,7 +5,7 @@
 import CycleMidpoint.Dyadic
 
 -- A unique optimum at a strict metric on the same denominator grid.
-import FixedLift.Strict
+import FixedLift.Exact
 
 -- Four thirds on quartic graphs. Start with the two price inequalities in PriceAtoms.
 import ChargePrices
@@ -58,7 +58,6 @@ import FourDistribution
 import PortSeries
 import TrianglePorts
 import GateObstruction
-import InflationSharp
 import QuarticWide
 import CubicInflation
 import RepairTwice

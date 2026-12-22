@@ -799,5 +799,7 @@ roots = [
   "CycleMidpoint.ShoreLift", "CycleMidpoint.Progress", "CycleMidpoint.Dyadic",
   "FixedLift.Incidence", "FixedLift.Optimal", "FixedLift.Expose",
   "FixedLift.Perturb", "FixedLift.Violation", "FixedLift.Strict",
+  "FixedLift.Contract", "FixedLift.Pull", "FixedLift.Separation",
+  "FixedLift.Ratio", "FixedLift.Exact",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

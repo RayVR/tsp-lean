@@ -9,7 +9,8 @@ A rule can limit the number of walks, the allowed edges or the stage at which co
 | Question | Restriction that fails | What remains possible |
 | --- | --- | --- |
 | [Do half-integral vertices suffice by convexity?](#a-half-integral-point-can-be-alone-on-an-edge) | The optimal face can have no half-integral vertex. | An [expansion](#what-changes-on-a-larger-graph) gives a half-integral optimal vertex on four times as many cities. |
-| [What limits a midpoint proof?](#midpoints-of-half-integral-points) | A count on the changed cycles can miss entire components. | A second choice of the cycles excludes these components. Three unit edges still permit large extreme points. |
+| [Can more copies reduce the denominator?](#copies-do-not-reduce-the-denominator) | The examples require a multiple of the initial denominator. | A change to the distances or the target cost can change this test. |
+| [What limits a midpoint proof?](#midpoints-of-half-integral-points) | A count on the changed cycles can omit complete components. | A second choice of the cycles excludes these components. Three unit edges still permit large extreme points. |
 | [Can a walk absorb a missing vertex?](#one-missing-vertex) | Two exact exchanges, a common cycle choice and the four-walk rule. | [Eight walks](#four-walks-fail-on-the-petersen-graph-with-long-rails) meet the same mean limits on the obstruction. |
 | [Do bounded exchanges suffice?](#some-exchanges-must-change-a-whole-path) | A path of length `L` can require `L−1` deletions in one exchange. | Changes to a complete path meet the edge bounds. |
 | [Can a local law pay for connectivity?](#parity-and-connectivity) | A single terminal or a limit of two exceptional vertices. | The joint partition test permits correlated repairs. |
@@ -37,9 +38,10 @@ Thus the distinction persists even for positive metrics with ratios arbitrarily 
 The [expansion at the same denominator](HalfFaces.md#a-larger-graph-retains-the-denominator) permits more cities.
 It avoids the obstruction to convexity on a fixed set of cities. Three further shortcuts fail.
 
-**Use one of the two specified tours.** Both tours contain every external edge.
+**Use one of the two specified tours.** Each tour contains all external edges.
 At the projected cost, the vertex uses these edges with weight `1/d` and pays zero on the internal edges.
-Each specified tour costs exactly `d` times the vertex cost. For `d ≥ 2` and positive vertex cost, both exceed four thirds.
+Each specified tour costs `d` times the vertex cost.
+For `d ≥ 2` and positive vertex cost, each ratio is greater than four thirds.
 
 **Apply the square theorem at denominator two.** The four ports of each city form a square on `M ∪ H`.
 Two opposite edges have weight one. The [square theorem](SquareFourThirds.lean) requires squares of half edges.
@@ -49,7 +51,31 @@ Here the half edges form a single cycle of length `4n`.
 The tour `0,1,3,2` costs six. Its lift still costs six.
 A tour that visits all copies of each city together in cyclic order costs four.
 No fixed additive perturbation can reverse this strict order for all large multiples of the projected cost.
-The [unique optimum conclusion](FixedLift/Violation.lean) uses optimality on the original cities.
+
+The [unique optimum conclusion](FixedLift/Violation.lean) requires optimality on the initial cities.
+
+### Copies do not reduce the denominator
+
+**Method.** Give each city more copies at distance zero.
+Use a half-integral optimum on the larger table and project a tour.
+
+**Failure.** Choose `d = 4` in the [exact ratio theorem](FixedLift/Exact.lean).
+The initial optimum has an edge of weight `1/4`.
+[Contraction and splits](FixedLift/Contract.lean) turn each half-integral competitor on the copies into a half-integral competitor on the initial cities.
+The cost cannot increase. A tie would contradict uniqueness at the original optimum.
+
+The [quantitative bound](HalfFaces.md#exact-ratios-and-copies-of-cities) gives the same positive excess `γ/2` for all numbers of copies.
+The same lower bound holds for each convex average of these half-integral costs.
+This excludes exact preservation of the LP optimum. It does not compare the excess to the remaining tour budget.
+
+Two local choices also fail in a proof that must retain a specified denominator.
+
+- **Divide each incident weight equally.** An edge of weight `1/2` becomes two edges of weight `1/4`.
+  [Divide the incident units](FixedLift/Pull.lean) into equal totals instead. Individual edges need not split equally.
+- **Remove one unit on a repeated arm.** At denominator two take edge counts `4,2,2` on a triangle.
+  The degrees are `6,6,4`. Delete one copy of the first edge.
+  Each proper nonempty cut has size four or more. The two degrees of five invalidate the even-cut argument.
+  Removal of two copies gives the valid counts `2,2,2`. A repeated arm needs two available units.
 
 ## Midpoints of half-integral points
 
@@ -69,12 +95,12 @@ The [Lean proof](CycleMidpoint/SwitchedScore.lean) counts binary vertex labels.
 It compares the label sets before and after an exchange.
 A count on the contacts alone would omit the vertices on the far side of the split cycle.
 
-**Why a change somewhere in the graph is insufficient.** Fix a region of allowed changes.
+**Location of a change.** Select a region for the changes.
 An unrestricted choice of a minimal tight shore can select a disjoint shore.
 Then the proof does not keep the entries of the specified exterior fixed.
-[ShoreLift](CycleMidpoint/ShoreLift.lean) takes the minimum only among shores in the specified region.
+[ShoreLift](CycleMidpoint/ShoreLift.lean) uses only the shores in the specified region for the minimum.
 
-**Why the proof does not enumerate small shores.** An initial proof encoded all possible edges on four and five vertices.
+**A direct proof for small shores.** An initial proof encoded all possible edges on four and five vertices.
 It used higher recursion and proof search limits. The necessary implication has a shorter proof.
 With one more edge than vertices, a cycle remains after removal of one edge from the first cycle.
 The [symmetric difference](CycleMidpoint/DenseSet.lean) of two odd cycles has even size.

@@ -66,6 +66,151 @@ private lemma metric_nonneg {c : V → V → ℝ}
     0 ≤ c u y := by
   linarith [hctri u y u, hctri u u u, hcsym u y]
 
+omit [Fintype V] in
+private lemma affordable_arm {w : V → V → ℝ} (hs : ∀ i j, w i j = w j i)
+    (hp : ∀ i j, 0 ≤ w i j) {v a : V} (hva : v ≠ a) {t : ℝ} (ha : t ≤ w v a) (i j : V) :
+    t * edgeInd v a i j ≤ w i j := by
+  by_cases h : (i = v ∧ j = a) ∨ (i = a ∧ j = v)
+  · rcases h with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩
+    · simpa [edgeInd,hva] using ha
+    · simpa [edgeInd,hva, Ne.symm hva] using (ha.trans_eq (hs _ _))
+  · have h₁ : ¬(i = v ∧ j = a) := fun p ↦ h (Or.inl p)
+    have h₂ : ¬(i = a ∧ j = v) := fun p ↦ h (Or.inr p)
+    simpa [edgeInd,h₁,h₂] using hp i j
+
+omit [Fintype V] in
+private lemma disjoint_arms {v a b : V} (hab : a ≠ b) (i j : V) :
+    edgeInd v a i j = 0 ∨ edgeInd v b i j = 0 := by
+  by_cases h : (i = v ∧ j = a) ∨ (i = a ∧ j = v)
+  · right
+    have h₁ : ¬(i = v ∧ j = b) := by
+      rintro ⟨hi,hj⟩
+      rcases h with ⟨_,ha⟩ | ⟨ha,hv⟩
+      · exact hab (ha.symm.trans hj)
+      · exact hab (ha.symm.trans (hi.trans (hv.symm.trans hj)))
+    have h₂ : ¬(i = b ∧ j = v) := by
+      rintro ⟨hi,hj⟩
+      rcases h with ⟨hv,ha⟩ | ⟨ha,_⟩
+      · exact hab (ha.symm.trans (hj.trans (hv.symm.trans hi)))
+      · exact hab (ha.symm.trans hi)
+    simp [edgeInd,h₁,h₂]
+  · have h₁ : ¬(i = v ∧ j = a) := fun p ↦ h (Or.inl p)
+    have h₂ : ¬(i = a ∧ j = v) := fun p ↦ h (Or.inr p)
+    exact Or.inl (by simp [edgeInd,h₁,h₂])
+
+/-- If the arms and the cut slack suffice, the split preserves feasibility.
+The objective cannot increase for a symmetric metric. -/
+theorem metric_split_by {w : V → V → ℝ}
+    (hsym : ∀ u z, w u z = w z u) (hdiag : ∀ u, w u u = 0)
+    (hnn : ∀ u z, 0 ≤ w u z)
+    (hcut : ∀ U : Finset V, U.Nonempty → U ≠ univ → 2 ≤ cutWeight w U)
+    {v a b : V} (hva : v ≠ a) (hvb : v ≠ b)
+    {t : ℝ} (ht : 0 < t) (ha : t ≤ w v a) (hb : t ≤ w v b)
+    (hab : a ≠ b ∨ 2 * t ≤ w v a)
+    (hslack : ∀ S : Finset V, v ∉ S → a ∈ S → b ∈ S → 2 + 2 * t ≤ cutWeight w S) :
+    ∃ w' : V → V → ℝ,
+      (∀ u z, w' u z = w' z u) ∧
+      (∀ u, w' u u = 0) ∧
+      (∀ u z, 0 ≤ w' u z) ∧
+      (∀ U : Finset V, U.Nonempty → U ≠ univ → 2 ≤ cutWeight w' U) ∧
+      (∑ u, ∑ z, w' u z) < (∑ u, ∑ z, w u z) ∧
+      (∀ c : V → V → ℝ, (∀ x y, c x y = c y x) →
+        (∀ x y z, c x z ≤ c x y + c y z) → objective c w' ≤ objective c w) ∧
+      (∀ u z, ∃ k : ℤ, w' u z = w u z + t * k) ∧
+      ∀ U, cutWeight w' U = cutWeight w U ∨ cutWeight w' U = cutWeight w U - 2 * t := by
+  let e : V → V → ℝ := if a = b then fun _ _ ↦ 0 else edgeInd a b
+  let δ : V → V → ℝ := fun i j ↦ e i j - edgeInd v a i j - edgeInd v b i j
+  let w' : V → V → ℝ := fun i j ↦ w i j + t * δ i j
+  have hchange (U : Finset V) : cutWeight w' U =
+      cutWeight w U + t * (cutWeight (edgeInd a b) U -
+          cutWeight (edgeInd v a) U - cutWeight (edgeInd v b) U) := by
+    have heq : cutWeight e U = cutWeight (edgeInd a b) U := by
+      by_cases h : a = b
+      · have hz : cutWeight (fun _ _ : V ↦ (0 : ℝ)) U = 0 := by
+          simp [cutWeight, crossWeight]
+        simp [e,h,hz,cutWeight_edgeInd']
+      · simp [e,h]
+    dsimp only [w']
+    rw [cutWeight_linear, ← heq]
+    unfold cutWeight crossWeight δ
+    simp_rw [sum_sub_distrib]
+  refine ⟨w', ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · intro i j
+    have hes : e i j = e j i := by
+      by_cases h : a = b <;> simp [e,h,edgeInd_symm a b i j]
+    dsimp only [w', δ]
+    rw [hsym i j, hes, edgeInd_symm v a i j, edgeInd_symm v b i j]
+  · intro i
+    have hed : e i i = 0 := by
+      by_cases h : a = b
+      · simp [e,h]
+      · simp [e,h,edgeInd_diag_zero h]
+    simp [w',δ,hdiag,hed,edgeInd_diag_zero hva,edgeInd_diag_zero hvb]
+  · intro i j
+    have hen : 0 ≤ t * e i j := by
+      by_cases h : a = b
+      · simp [e,h]
+      · apply mul_nonneg ht.le
+        simp only [e, if_neg h, edgeInd]
+        split_ifs <;> norm_num
+    dsimp only [w',δ]
+    by_cases h : a = b
+    · subst b
+      linarith [affordable_arm hsym hnn hva (hab.resolve_left (not_ne_iff.mpr rfl)) i j]
+    · rcases disjoint_arms (v := v) h i j with hz | hz
+      · rw [hz]
+        linarith [affordable_arm hsym hnn hvb hb i j]
+      · rw [hz]
+        linarith [affordable_arm hsym hnn hva ha i j]
+  · intro U hU hUn
+    rw [hchange,cutWeight_edgeInd',cutWeight_edgeInd',cutWeight_edgeInd']
+    have h0 := hcut U hU hUn
+    by_cases hv : v ∈ U <;> by_cases h₁ : a ∈ U <;> by_cases h₂ : b ∈ U <;>
+      simp [hv,h₁,h₂] <;> try linarith
+    · have h := hslack Uᶜ (by simp [hv]) (by simp [h₁]) (by simp [h₂])
+      rw [cutWeight_compl hsym U] at h
+      linarith
+    · linarith [hslack U hv h₁ h₂]
+  · have he : (∑ i, ∑ j, e i j) ≤ 2 := by
+      by_cases h : a = b <;> simp [e,h,sum_edgeInd_total]
+    have hd : (∑ i, ∑ j, δ i j) ≤ -2 := by
+      simp only [δ, sum_sub_distrib,sum_edgeInd_total]
+      linarith
+    simp only [w', sum_add_distrib, ← mul_sum]
+    nlinarith
+  · intro c hs htri
+    have he : objective c e ≤ c a b := by
+      by_cases h : a = b
+      · simpa [e, h, objective] using metric_nonneg hs htri b b
+      · simp only [e, if_neg h, objective_edgeInd hs, le_refl]
+    have ht' := htri a v b
+    rw [hs a v] at ht'
+    have hd : objective c δ ≤ 0 := by
+      have h : δ = fun i j ↦ (e i j + (-1) * edgeInd v a i j) +
+          (-1) * edgeInd v b i j := by funext i j; dsimp [δ]; ring
+      rw [h, objective_linear', objective_linear', objective_edgeInd hs, objective_edgeInd hs]
+      linarith
+    dsimp only [w']
+    rw [objective_linear']
+    nlinarith
+  · intro i j
+    have h (p q : V) : ∃ k : ℤ, edgeInd p q i j = k := by
+      refine ⟨(if i = p ∧ j = q then 1 else 0) + (if i = q ∧ j = p then 1 else 0), ?_⟩
+      simp [edgeInd]
+    have he : ∃ k : ℤ, e i j = k := by
+      by_cases h' : a = b
+      · exact ⟨0, by simp [e,h']⟩
+      · simpa [e,h'] using h a b
+    obtain ⟨u, hu⟩ := he
+    obtain ⟨z, hz⟩ := h v a
+    obtain ⟨r, hr⟩ := h v b
+    exact ⟨u-z-r, by simp [w', δ, hu, hz, hr]⟩
+  · intro U
+    rw [hchange, cutWeight_edgeInd', cutWeight_edgeInd', cutWeight_edgeInd']
+    by_cases hv : v ∈ U <;> by_cases h₁ : a ∈ U <;> by_cases h₂ : b ∈ U <;>
+      simp [hv,h₁,h₂] <;> right <;> ring
+
+
 /-- A vertex `v` with degree more than 2 has positive neighbors `a` and `b`
 (possibly equal). No tight shore without `v` contains `a` and `b`. -/
 theorem exists_unblocked_split_pair
@@ -171,196 +316,28 @@ theorem metric_split_step
     exists_unblocked_split_pair hsym hnonneg hcut hv
   have hva : v ≠ a := hav.symm
   have hvb : v ≠ b := hbv.symm
-  by_cases hab : a = b
-  · subst hab
-    let S : Finset (Finset V) := univ.filter fun A ↦ v ∉ A ∧ a ∈ A
-    have hSne : S.Nonempty := by
-      refine ⟨{a}, mem_filter.mpr ⟨mem_univ _, ?_, mem_singleton_self a⟩⟩
-      simp [hva]
-    obtain ⟨A₀, hA₀S, hA₀min⟩ := exists_min_image S (fun A ↦ cutWeight w A - 2) hSne
-    obtain ⟨hvA₀, haA₀⟩ := (mem_filter.mp hA₀S).2
-    have hslack₀ : 0 < cutWeight w A₀ - 2 := by
-      linarith [hunblocked A₀ hvA₀ haA₀ haA₀]
-    let ε : ℝ := min (w v a) (cutWeight w A₀ - 2)
-    have hεpos : 0 < ε := lt_min ha hslack₀
-    have hεva : ε ≤ w v a := min_le_left _ _
-    have hεcut : ∀ A ∈ S, ε ≤ cutWeight w A - 2 := fun A hA ↦
-      le_trans (min_le_right _ _) (hA₀min A hA)
-    let w' : V → V → ℝ := fun u y ↦ w u y + (-ε) * edgeInd v a u y
-    refine ⟨w', ?_, ?_, ?_, ?_, ?_, ?_⟩
-    · intro u y
-      dsimp only [w']
-      rw [hsym u y, edgeInd_symm v a u y]
-    · intro u
-      dsimp only [w']
-      rw [hdiag u, edgeInd_diag_zero hva u]
-      ring
-    · intro u y
-      dsimp only [w']
-      by_cases h1 : (u = v ∧ y = a) ∨ (u = a ∧ y = v)
-      · have hind : edgeInd v a u y = 1 := by
-          unfold edgeInd
-          rcases h1 with ⟨hu, hy⟩ | ⟨hu, hy⟩ <;> simp [hu, hy, hva, hva.symm]
-        have hw : w u y = w v a := by
-          rcases h1 with ⟨hu, hy⟩ | ⟨hu, hy⟩
-          · rw [hu, hy]
-          · rw [hu, hy, hsym a v]
-        rw [hind, hw]
-        linarith
-      · have h1a : ¬ (u = v ∧ y = a) := fun h ↦ h1 (Or.inl h)
-        have h1b : ¬ (u = a ∧ y = v) := fun h ↦ h1 (Or.inr h)
-        have hind : edgeInd v a u y = 0 := by simp [edgeInd, h1a, h1b]
-        rw [hind]
-        linarith [hnonneg u y]
-    · intro U hUne hUproper
-      change 2 ≤ cutWeight (fun u y ↦ w u y + (-ε) * edgeInd v a u y) U
-      rw [cutWeight_linear, cutWeight_edgeInd']
-      by_cases hvU : v ∈ U <;> by_cases haU : a ∈ U
-      · simp [hvU, haU]
-        exact hcut U hUne hUproper
-      · have hUcS : Uᶜ ∈ S :=
-          mem_filter.mpr ⟨mem_univ _, by simp [hvU], by simp [haU]⟩
-        have hεU := hεcut Uᶜ hUcS
-        rw [cutWeight_compl hsym U] at hεU
-        simp [hvU, haU]
-        linarith
-      · have hUS : U ∈ S := mem_filter.mpr ⟨mem_univ _, hvU, haU⟩
-        have hεU := hεcut U hUS
-        simp [hvU, haU]
-        linarith
-      · simp [hvU, haU]
-        exact hcut U hUne hUproper
-    · dsimp only [w']
-      simp_rw [sum_add_distrib, ← mul_sum, sum_edgeInd_total]
-      linarith
-    · intro c hcsym hctri
-      change objective c (fun u y ↦ w u y + (-ε) * edgeInd v a u y) ≤ objective c w
-      rw [objective_linear', objective_edgeInd hcsym]
-      have hcva : 0 ≤ c v a := metric_nonneg hcsym hctri v a
-      nlinarith
-  · let S : Finset (Finset V) := univ.filter fun A ↦ v ∉ A ∧ a ∈ A ∧ b ∈ A
-    have hSne : S.Nonempty := by
-      refine ⟨{a, b}, mem_filter.mpr ⟨mem_univ _, ?_, by simp, by simp⟩⟩
-      simp [hva, hvb]
-    obtain ⟨A₀, hA₀S, hA₀min⟩ :=
-      exists_min_image S (fun A ↦ (cutWeight w A - 2) / 2) hSne
-    obtain ⟨hvA₀, haA₀, hbA₀⟩ := (mem_filter.mp hA₀S).2
-    have hslack₀ : 0 < (cutWeight w A₀ - 2) / 2 := by
-      linarith [hunblocked A₀ hvA₀ haA₀ hbA₀]
-    let ε : ℝ := min (min (w v a) (w v b)) ((cutWeight w A₀ - 2) / 2)
-    have hεpos : 0 < ε := lt_min (lt_min ha hb) hslack₀
-    have hεva : ε ≤ w v a := le_trans (min_le_left _ _) (min_le_left _ _)
-    have hεvb : ε ≤ w v b := le_trans (min_le_left _ _) (min_le_right _ _)
-    have hεcut : ∀ A ∈ S, ε ≤ (cutWeight w A - 2) / 2 := fun A hA ↦
-      le_trans (min_le_right _ _) (hA₀min A hA)
-    let δ : V → V → ℝ := fun u y ↦ edgeInd a b u y - edgeInd v a u y - edgeInd v b u y
-    let w' : V → V → ℝ := fun u y ↦ w u y + ε * δ u y
-    refine ⟨w', ?_, ?_, ?_, ?_, ?_, ?_⟩
-    · intro u y
-      dsimp only [w', δ]
-      rw [hsym u y, edgeInd_symm a b u y, edgeInd_symm v a u y, edgeInd_symm v b u y]
-    · intro u
-      dsimp only [w', δ]
-      rw [hdiag u, edgeInd_diag_zero hab u, edgeInd_diag_zero hva u,
-        edgeInd_diag_zero hvb u]
-      ring
-    · intro u y
-      dsimp only [w', δ]
-      have hab_nn : 0 ≤ edgeInd a b u y := edgeInd_nonneg a b u y
-      by_cases h1 : (u = v ∧ y = a) ∨ (u = a ∧ y = v)
-      · have hva_eq : edgeInd v a u y = 1 := by
-          unfold edgeInd
-          rcases h1 with ⟨hu, hy⟩ | ⟨hu, hy⟩ <;> simp [hu, hy, hva, hva.symm]
-        have hvb_eq : edgeInd v b u y = 0 := by
-          unfold edgeInd
-          rcases h1 with ⟨hu, hy⟩ | ⟨hu, hy⟩ <;>
-            simp [hu, hy, hab, Ne.symm hab, hvb, hvb.symm]
-        have hw : w u y = w v a := by
-          rcases h1 with ⟨hu, hy⟩ | ⟨hu, hy⟩
-          · rw [hu, hy]
-          · rw [hu, hy, hsym a v]
-        rw [hva_eq, hvb_eq, hw]
-        nlinarith
-      · by_cases h2 : (u = v ∧ y = b) ∨ (u = b ∧ y = v)
-        · have hva_eq : edgeInd v a u y = 0 := by
-            unfold edgeInd
-            rcases h2 with ⟨hu, hy⟩ | ⟨hu, hy⟩ <;>
-              simp [hu, hy, hab, Ne.symm hab, hva, hva.symm]
-          have hvb_eq : edgeInd v b u y = 1 := by
-            unfold edgeInd
-            rcases h2 with ⟨hu, hy⟩ | ⟨hu, hy⟩ <;> simp [hu, hy, hvb, hvb.symm]
-          have hw : w u y = w v b := by
-            rcases h2 with ⟨hu, hy⟩ | ⟨hu, hy⟩
-            · rw [hu, hy]
-            · rw [hu, hy, hsym b v]
-          rw [hva_eq, hvb_eq, hw]
-          nlinarith
-        · have h1a : ¬ (u = v ∧ y = a) := fun h ↦ h1 (Or.inl h)
-          have h1b : ¬ (u = a ∧ y = v) := fun h ↦ h1 (Or.inr h)
-          have h2a : ¬ (u = v ∧ y = b) := fun h ↦ h2 (Or.inl h)
-          have h2b : ¬ (u = b ∧ y = v) := fun h ↦ h2 (Or.inr h)
-          have hva_eq : edgeInd v a u y = 0 := by simp [edgeInd, h1a, h1b]
-          have hvb_eq : edgeInd v b u y = 0 := by simp [edgeInd, h2a, h2b]
-          rw [hva_eq, hvb_eq]
-          nlinarith [hnonneg u y]
-    · intro U hUne hUproper
-      change 2 ≤ cutWeight (fun u y ↦ w u y + ε * δ u y) U
-      rw [cutWeight_linear]
-      have hcutδ : cutWeight δ U =
-          cutWeight (edgeInd a b) U - cutWeight (edgeInd v a) U -
-            cutWeight (edgeInd v b) U := by
-        unfold cutWeight crossWeight δ
-        simp_rw [sum_sub_distrib]
-      rw [hcutδ, cutWeight_edgeInd', cutWeight_edgeInd', cutWeight_edgeInd']
-      by_cases hvU : v ∈ U <;> by_cases haU : a ∈ U <;> by_cases hbU : b ∈ U
-      · simp [hvU, haU, hbU]
-        exact hcut U hUne hUproper
-      · simp [hvU, haU, hbU]
-        exact hcut U hUne hUproper
-      · simp [hvU, haU, hbU]
-        exact hcut U hUne hUproper
-      · have hUcS : Uᶜ ∈ S :=
-          mem_filter.mpr ⟨mem_univ _, by simp [hvU], by simp [haU], by simp [hbU]⟩
-        have hεU := hεcut Uᶜ hUcS
-        rw [cutWeight_compl hsym U] at hεU
-        simp [hvU, haU, hbU]
-        linarith
-      · have hUS : U ∈ S := mem_filter.mpr ⟨mem_univ _, hvU, haU, hbU⟩
-        have hεU := hεcut U hUS
-        simp [hvU, haU, hbU]
-        linarith
-      · simp [hvU, haU, hbU]
-        exact hcut U hUne hUproper
-      · simp [hvU, haU, hbU]
-        exact hcut U hUne hUproper
-      · simp [hvU, haU, hbU]
-        exact hcut U hUne hUproper
-    · dsimp only [w']
-      have hsumδ : (∑ u : V, ∑ y : V, δ u y) = -2 := by
-        dsimp only [δ]
-        simp_rw [sum_sub_distrib, sum_edgeInd_total]
-        norm_num
-      simp_rw [sum_add_distrib, ← mul_sum, hsumδ]
-      linarith
-    · intro c hcsym hctri
-      change objective c (fun u y ↦ w u y + ε * δ u y) ≤ objective c w
-      rw [objective_linear']
-      have hδsplit : δ = fun u y ↦
-          (edgeInd a b u y + (-1 : ℝ) * edgeInd v a u y) +
-            (-1 : ℝ) * edgeInd v b u y := by
-        funext u y
-        dsimp only [δ]
-        ring
-      have hobjδ : objective c δ = c a b - c v a - c v b := by
-        rw [hδsplit, objective_linear', objective_linear',
-          objective_edgeInd hcsym, objective_edgeInd hcsym, objective_edgeInd hcsym]
-        ring
-      rw [hobjδ]
-      have htri : c a b ≤ c v a + c v b := by
-        have h := hctri a v b
-        rw [hcsym a v] at h
-        exact h
-      nlinarith
+  let S : Finset (Finset V) := univ.filter fun A ↦ v ∉ A ∧ a ∈ A ∧ b ∈ A
+  have hSne : S.Nonempty := by
+    refine ⟨{a, b}, mem_filter.mpr ⟨mem_univ _, ?_, by simp, by simp⟩⟩
+    simp [hva, hvb]
+  obtain ⟨A₀, hA₀S, hA₀min⟩ := exists_min_image S (cutWeight w) hSne
+  obtain ⟨hvA₀, haA₀, hbA₀⟩ := (mem_filter.mp hA₀S).2
+  have hslack₀ : 0 < cutWeight w A₀ - 2 := sub_pos.mpr (hunblocked A₀ hvA₀ haA₀ hbA₀)
+  let t := min (min (w v a) (w v b)) (cutWeight w A₀ - 2) / 2
+  have ht : 0 < t := half_pos (lt_min (lt_min ha hb) hslack₀)
+  have htwo : 2 * t ≤ min (min (w v a) (w v b)) (cutWeight w A₀ - 2) := by
+    dsimp only [t]
+    linarith
+  obtain ⟨⟨ha', hb'⟩, he⟩ := (show (2 * t ≤ w v a ∧ 2 * t ≤ w v b) ∧
+      2 * t ≤ cutWeight w A₀ - 2 from by simpa only [le_min_iff] using htwo)
+  have hslack (A : Finset V) (hv : v ∉ A) (hh : a ∈ A) (hi : b ∈ A) :
+      2 + 2 * t ≤ cutWeight w A := by
+    have h := hA₀min A (mem_filter.mpr ⟨mem_univ _, hv, hh, hi⟩)
+    linarith
+  obtain ⟨w', hs, hd, hp, hq, hl, hc, _⟩ :=
+    metric_split_by hsym hdiag hnonneg hcut hva hvb ht (by linarith) (by linarith)
+      (.inr ha') hslack
+  exact ⟨w', hs, hd, hp, hq, hl, hc⟩
 
 /-- Each cut-feasible symmetric table has a subtour point `x` with no larger
 entry sum. For each symmetric metric, `objective c x ≤ objective c w`. -/
@@ -441,6 +418,7 @@ theorem exists_subtourFeasible_of_cuts [Nontrivial V]
   exact ⟨x, ⟨hxsym, hxdiag, hxnn, hxdeg, hxcut⟩, hxsum, hxcost⟩
 
 #print axioms exists_unblocked_split_pair
+#print axioms metric_split_by
 #print axioms metric_split_step
 #print axioms exists_subtourFeasible_of_cuts
 

@@ -175,6 +175,76 @@ private theorem uniform_three_pathBase (n : ℕ) :
   simp only [Subdivision.rails_length, add_tsub_cancel_right, sum_const, card_univ,
     Fintype.card_fin, nsmul_eq_mul, Nat.cast_ofNat]
 
+/-- Three rails give half-integral optima with tour gaps that approach `4 / 3`. -/
+theorem exists_rail_limit {ρ : ℝ} (hρ : ρ < 4 / 3) :
+    ∃ (V : Type) (_ : Fintype V) (_ : DecidableEq V),
+      3 ≤ Fintype.card V ∧
+      ∃ (r : V) (x c : V → V → ℝ),
+        IsLPOptimum c x ∧
+        (∀ i j, ∃ k : ℕ, 2 * x i j = k) ∧
+        (∀ a b, c a b = c b a) ∧
+        (∀ a, c a a = 0) ∧
+        (∀ a b d, c a d ≤ c a b + c b d) ∧
+        ∀ z ∈ TourHull.points r, ρ * objective c x < objective c z := by
+  have hgap : 0 < 4 / 3 - ρ := by linarith
+  obtain ⟨m, hm⟩ := exists_nat_gt (2 / (3 * (4 / 3 - ρ)))
+  let n : ℕ := m + 1
+  have hn : 1 ≤ n := by omega
+  have hnR : (0 : ℝ) < (n : ℝ) := by exact_mod_cast (show 0 < n by omega)
+  have hmn : 2 / (3 * (4 / 3 - ρ)) < (n : ℝ) :=
+    hm.trans_le (by exact_mod_cast Nat.le_succ m)
+  have hden : 0 < 3 * (4 / 3 - ρ) := mul_pos (by norm_num) hgap
+  have hmul : 2 < (n : ℝ) * (3 * (4 / 3 - ρ)) :=
+    (div_lt_iff₀ hden).mp hmn
+  have hdiv : 2 / (n : ℝ) < 3 * (4 / 3 - ρ) :=
+    (div_lt_iff₀ hnR).mpr (by linarith)
+  have hratio : ρ * (3 * (1 + 2 / (n : ℝ))) <
+      3 * (1 + 2 / (n : ℝ)) + 1 := by
+    have hq : 0 ≤ 2 / (n : ℝ) := div_nonneg (by norm_num) hnR.le
+    have hprod : 0 ≤ (3 * (4 / 3 - ρ)) * (2 / (n : ℝ)) :=
+      mul_nonneg hden.le hq
+    nlinarith
+  let V := Subdivision.City (Fin 3) n
+  let r : V := (0, 0)
+  let L : Fin 3 → List V := Subdivision.rails n
+  have hL : ∀ i : Fin 3, 2 ≤ (L i).length := by
+    intro i
+    change 2 ≤ (Subdivision.rails (I := Fin 3) n i).length
+    rw [Subdivision.rails_length]
+    omega
+  obtain ⟨x, T, c, hlp, hvalue, hT, hbalanced, hzero, hpos, hsymm, htri,
+      hbase, htour, hattain, hmix, hsharp⟩ :=
+    RailMixture.exists_sharp_rail r L (uniform_three_nodup n)
+      (uniform_three_cover n) hL
+  refine ⟨V, inferInstance, inferInstance, ?_, r, x, c, hlp, ?_, hsymm, hzero, htri, ?_⟩
+  · dsimp [V]
+    simp
+  · intro i j
+    let g := inflated r L trianglePerm
+    have h₁ := hvalue (edgeInd i j) (edgeInd_symm i j)
+    have h₂ := inflated_triangle_cost r L (edgeInd i j) (edgeInd_symm i j)
+    rw [CutObjectives.objective_edge_value hlp.1.symm] at h₁
+    rw [CutObjectives.objective_edge_value (graphPoint_symm 4 g)] at h₂
+    rw [h₁, ← h₂]
+    change ∃ k : ℕ, 2 * graphPoint 4 g i j = k
+    refine ⟨∑ e, ((if i = (g e).1 ∧ j = (g e).2 then 1 else 0) +
+      (if i = (g e).2 ∧ j = (g e).1 then 1 else 0)), ?_⟩
+    simp only [graphPoint,edgeInd,Nat.cast_sum,Nat.cast_add,Nat.cast_ite,
+      Nat.cast_one,Nat.cast_zero,Nat.cast_ofNat]
+    ring
+  · intro z hz
+    obtain ⟨_, _, l, hl, hcost⟩ := hz
+    have hlower := htour hl
+    have hratio' : ρ * objective c x < pathBase (p L) + 1 := by
+      rw [hbase]
+      rw [show pathBase (p L) = 3 * (1 + 2 / (n : ℝ)) by
+        simpa [L, V] using uniform_three_pathBase n]
+      exact hratio
+    rw [← hcost c hsymm] at hlower
+    exact hratio'.trans_le hlower
+
+#print axioms exists_rail_limit
+
 /-- A constant budget for all uniform three-rail inflations has a minimum of `1 / 6`. -/
 theorem uniform_triangle_budget_ge_one_sixth (b : ℝ)
     (hb : ∀ n : ℕ, 1 ≤ n →
