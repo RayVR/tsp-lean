@@ -749,5 +749,6 @@ roots = [
   "TerminalRank", "TerminalPaths", "TerminalProjection", "TerminalColors",
   "EdgeIsolation", "StarAllowance", "OneTerminal",
   "PetersenBlocks", "BlockCuts", "BlockProjection",
+  "TwoFreeCovers", "PairChanges", "FourMixed", "MixedLocal",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

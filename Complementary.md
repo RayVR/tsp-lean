@@ -3740,6 +3740,60 @@ do
 done | uv run --no-project --with networkx --with scipy python experiments/three_laws.py
 ```
 
+### Where three local samples suffice
+
+Let the graph be a triangle-free quartic atom with vertex connectivity four.
+Specify one pair of edges at each vertex other than the root.
+[Three samples with equal weights](MixedLocal.lean) satisfy all the local tests for these marks.
+
+* Each color has even degree. The third red set is the symmetric difference of the first two.
+* Each marked pair has different colors in two samples. No pair differs in more than two samples.
+* Select the root state of each of the first two samples independently.
+
+For the split sum, use splits one and two. The last row then has split three.
+For the median, use the monochromatic state and one permitted split.
+The last row then has the same split.
+
+**Proof.** Start with two even colorings that have the specified root states.
+Each state occurs with positive probability in one of the [local laws](MarkedIsolation.lean).
+The rest of the proof preserves the colors of all root edges.
+
+Make an [auxiliary graph](PairChanges.lean) with one vertex for each edge of the initial graph.
+At each nonroot vertex, connect the two edges of the mark with a free link.
+Connect the other two edges with a second free link. Add one more link between the pairs.
+This last link controls the change of parity on the two pairs.
+
+Take a nonconstant binary label that agrees along each free link.
+This edge coloring has even degree at each nonroot vertex.
+Thus it also has even degree at the root.
+
+There are [four or more vertices with two colors](FourMixed.lean).
+If each color has a monochrome vertex, deletion of the vertices with two colors disconnects the two monochrome sets.
+If one color has no monochrome vertex, its edges use only vertices with two colors.
+This nonempty even graph needs four or more vertices because the graph is simple and has no triangle.
+
+Each nonroot vertex with two colors contributes one link to the cut.
+Give each of the four root edges one unit of vertex charge in the auxiliary graph.
+If the root has two colors, each side of the cut gets a charge.
+Thus the cut size plus the charge on its selected side is four or more.
+
+**Two corrections.** For a partition into `m ≥ 2` parts that respects all free links, add the inequalities for all parts.
+The sum counts each link between parts two times. The total charge is four.
+Thus there are `2m − 2` or more links between parts.
+
+The [integral repair theorem](RepairLaw.lean) gives two disjoint sets of links.
+Each connects the auxiliary graph with the free links.
+In each row, specify a change of parity if the initial mark has equal colors.
+[Correct the parity](TwoFreeCovers.lean) with the free links and the set for that row.
+Each link between pairs keeps its specified bit in one or two rows.
+
+The even correction gives a [switch](MarkedSwitches.lean) with zero change at the root.
+Thus each mark differs in one or two rows. The symmetric difference gives two differences in the three rows.
+
+If the local three-sample test fails on an atom, it has a triangle or a separator of size at most three.
+The [95-vertex graph](#six-samples-without-triangles) has such separators.
+The auxiliary connections permit parity corrections. The rank bound after root deletion remains open.
+
 ### Why one vertex can fail
 
 On the complete graph with vertices `0,1,2,3,4`, take root zero.

@@ -77,6 +77,8 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   The [Petersen line graph](Complementary.md#three-even-colorings-can-fail-on-a-simple-graph) requires six or more marked samples even with unequal weights.
   The same lower bound holds on a [triangle-free graph with 95 vertices](Complementary.md#six-samples-without-triangles).
   The [local probabilities](Complementary.md#the-local-probabilities-and-the-cost-of-isolation) hold for every choice of marks.
+  [Three equal samples](Complementary.md#where-three-local-samples-suffice) give all local tests on triangle-free atoms with vertex connectivity four.
+  The first two root states can be arbitrary.
   The rank bound for all partitions remains open. Two copies of `K₃,₃` show why this bound needs more than the local probabilities.
   [Two copies of the complete graph on five vertices](Complementary.md#why-the-rank-test-deletes-the-root) show why a rank test with both roots present can fail.
 

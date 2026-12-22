@@ -23,6 +23,10 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import TwoFreeCovers
+import PairChanges
+import FourMixed
+import MixedLocal
 import PetersenBlocks
 import BlockCuts
 import BlockProjection
