@@ -34,8 +34,9 @@ Thus the distinction persists even for positive metrics with ratios arbitrarily 
 
 ## Midpoints of half-integral points
 
-The [midpoint argument](CycleMidpoint.md) changes only internal edges of a tight shore with no internal unit edge.
-It does not apply to all tight shores.
+The [midpoint theorem](CycleMidpoint.md) changes only internal edges of a tight shore with no internal unit edge.
+The [uniform decomposition](CycleMidpoint/Dyadic.lean) ends with a unit edge in each nonsingleton tight shore.
+It does not guarantee a tour or a vertex of the subtour polytope.
 
 **Missing step in the first argument.** A change to two cycles can leave one other cycle split by a bad cut.
 The other neighbors of the chosen pair have one common color.
@@ -45,7 +46,23 @@ Thus the count on the opposite side lacked a bound.
 The [fourth choice criterion](CycleMidpoint.md#the-split-cycle-cannot-hide-another-component) compares two ways to divide the same edges into cycles.
 This rules out those components.
 
-**Why the protected pair must be adjacent at order five.** Start with a complete graph on `u,v,a,b,c`.
+The [Lean proof](CycleMidpoint/SwitchedScore.lean) counts binary vertex labels.
+It compares the label sets before and after an exchange.
+A count on the contacts alone would omit the vertices on the far side of the split cycle.
+
+**Why a change somewhere in the graph is insufficient.** Fix a region of allowed changes.
+An unrestricted choice of a minimal tight shore can select a disjoint shore.
+Then the proof does not keep the entries of the specified exterior fixed.
+[ShoreLift](CycleMidpoint/ShoreLift.lean) takes the minimum only among shores in the specified region.
+
+**Why the proof does not enumerate small shores.** An initial proof encoded all possible edges on four and five vertices.
+It used higher recursion and proof search limits. The necessary implication has a shorter proof.
+With one more edge than vertices, a cycle remains after removal of one edge from the first cycle.
+The [symmetric difference](CycleMidpoint/DenseSet.lean) of two odd cycles has even size.
+
+### Why the protected pair must be adjacent at order five
+
+Start with a complete graph on `u,v,a,b,c`.
 Delete `uv` and `ab`. Each triple of vertices induces a connected graph.
 
 Protect `u,v`. Contraction of `ac` or `bc` leaves four vertices without the edge `uv`.

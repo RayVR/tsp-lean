@@ -1,6 +1,9 @@
 -- The proof library by subject. Each import includes its prerequisites.
 -- The full list of build targets is in lakefile.toml.
 
+-- Uniform means of half-integral points with a unit edge in each nonsingleton tight shore.
+import CycleMidpoint.Dyadic
+
 -- Four thirds on quartic graphs. Start with the two price inequalities in PriceAtoms.
 import ChargePrices
 import SpanningMarks

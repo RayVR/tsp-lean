@@ -15,6 +15,7 @@ A half-integral point has edge weights in `{0, 1/2, 1}`.
 | Question | What the proof gives | Where to start |
 | --- | --- | --- |
 | What would prove four thirds for real weights? | An exact test with shortcut weights, and a reduction to unequal squares. | [Metric bounds](MetricBounds.md) · [Shortcut theorem](MetricDetours.lean) |
+| Which half-integral points suffice on the same cities? | Each nonsingleton tight shore must contain a unit edge. A uniform mean gives the reduction. | [Midpoint proof](CycleMidpoint.md) · [Lean theorem](CycleMidpoint/Dyadic.lean) |
 | Which fractional cycles have a direct construction? | Disjoint triangles and squares of weight one half, also with one pentagon. | [Cycle families](SquarePoints.md) · [Mixed cycles](MixedFourThirds.lean) · [Pentagon](PentFourThirds.lean) |
 | How do tight cuts combine? | A tour bound for specified blocks at arbitrary depth. | [Block hypotheses](DegreeCuts.md) · [Four children](FourBlockRatio.lean) |
 | Where does the half-integral proof stop? | Two price inequalities on the remaining graphs suffice. | [Open step](#the-open-step-on-quartic-graphs) · [Conditional theorem](PriceAtoms.lean) |

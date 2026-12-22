@@ -14,7 +14,7 @@ The general and half-integral conjectures remain open.
 | Can all weights be equal on the support? | [Uniform bipartite points](#which-bipartite-result-applies) suffice at each denominator. | The denominator is unbounded in the general problem. |
 | Which half-integral points have a construction? | [Triangles and squares](#squares-and-longer-cycles), [blocks](#tight-blocks) and [tight chains](#tight-chains) have direct results. | Each theorem has its own hypotheses. |
 | Must a half-integral optimum have a half-integral optimal vertex? | [No, even on 13 cities](HalfFaces.md). The restriction persists at ratios near four thirds. | This excludes a fixed-order convexity argument. |
-| Can the number of half-edges decrease? | A [midpoint argument](CycleMidpoint.md) covers a nonsingleton tight shore with no unit edge inside. | The full Lean proof is in progress. The argument leaves points with unit edges. |
+| Can the number of half-edges decrease? | The [midpoint proof](CycleMidpoint.md) removes at least four half edges per split. | The [uniform mean](CycleMidpoint/Dyadic.lean) leaves a unit edge in each nonsingleton tight shore. A tour bound on those points remains open. |
 | What must hold on a general quartic atom? | [Root prices](#price-tests-on-atoms) give a sufficient condition. | The two inequalities remain open. |
 | How many tours are necessary? | [Split covers and walk counts](#split-covers-and-walk-counts) include lower bounds for fixed counts. | Six walks can suffice when three do not. |
 | Do stronger relaxations suffice? | [A common projection](#projections-and-relaxation-gaps) has sharp cost bounds for specified relaxations. | Membership in the tour hull needs its own proof. |

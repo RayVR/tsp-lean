@@ -1,10 +1,11 @@
-# A midpoint for every simple quartic support
+# A midpoint on a tight shore without unit edges
 
 [Proof guide](README.md) · [Proof attempts](ProofAttempts.md)
 
 ## Statement and limits
 
-The full proof below is a written argument. Only some steps have a Lean proof.
+[ShoreLift](CycleMidpoint/ShoreLift.lean) proves the local theorem in Lean.
+[Dyadic](CycleMidpoint/Dyadic.lean) proves the uniform decomposition and the consequence for four thirds.
 
 Use a symmetric nonnegative table on three or more cities. The diagonal is zero.
 A subtour point has degree two at each city and weight two or more across each nonempty proper cut.
@@ -19,23 +20,28 @@ An edge of weight one gives two parallel copies. A fractional edge gives one cop
 - No pair in `S` has two parallel edges.
 
 Then the point is the mean of two distinct feasible half-integral points.
-Each point has fewer fractional edges. All changes are internal to `S`.
+Each split removes four or more undirected fractional edges from each point. All changes are internal to `S`.
 
 This applies to each simple quartic graph of minimum cut four.
-Use the complement of one vertex as `S`.
+Select one vertex. Use its complement as `S`. The split keeps all its incident edges fixed.
 
-**Consequence.** Use a fixed metric and a half-integral subtour point.
-Let the minimum tour price be more than four thirds of the price of this point.
-If the theorem applies, keep a member of the pair of minimum price.
+**Uniform decomposition.** Select a region `D` of cities. For `h` undirected fractional edges, use `m = ⌊h/4⌋`.
+The initial point is the mean of `2ᵐ` feasible half-integral points, with repetitions allowed.
 
-Its price is at most the previous price. The minimum tour price stays the same.
-Iteration ends because the number of fractional edges strictly decreases.
+- Each member keeps each edge with one or two ends in the complement of `D`.
+- In each member, each nonsingleton proper tight shore contained in `D` has an internal unit edge.
+- The number of binary choices along a branch is at most `⌊n/2⌋` on `n` cities.
 
-Let the number of fractional edges be minimal for a half-integral counterexample.
-Each proper tight shore of size two or more must contain a unit edge.
-This includes each side of each proper tight cut with two or more vertices on each side.
+**Consequence for four thirds.** Use all cities for `D`. Keep a member of minimum price for the specified cost.
+This cannot increase the price of the subtour point. All tour prices stay fixed.
+
+The selected member remains optimal for each objective that the initial point minimizes.
+The initial zero edges stay zero, and the initial tight cuts stay tight.
+New zero edges and new tight cuts are possible.
+
+Thus a half-integral violation of four thirds implies one on the same cities with a unit edge in each nonsingleton proper tight shore.
+This applies to each side of each tight cut with two or more cities on each side.
 It also requires a unit edge away from each vertex.
-The number of disjoint shores of this type is a lower bound on the number of unit edges.
 
 **Scope.** The argument gives a reduction of the support. It gives no tour bound for the remaining points with unit edges.
 [Three unit edges](ProofAttempts.md#three-unit-edges-suffice-for-arbitrarily-large-extreme-points) permit extreme points of unbounded order.
@@ -54,7 +60,8 @@ Use the signs `+1` and `−1` in alternation along the trail. Add the signs to t
 Each choice preserves all degrees. Each cut retains four or more edges.
 The bound of six on larger cuts is only an input condition.
 
-The trail is a simple even cycle or two odd cycles that meet only at one vertex.
+The proof uses a simple even cycle or two odd cycles with one common vertex.
+[Atomic](CycleMidpoint/Atomic.lean) gives the two signed edge sets and bounds each change on each cut.
 For two odd cycles, traverse one cycle and then the other.
 At the common vertex one cycle has two positive edges and the other has two negative edges.
 
@@ -75,9 +82,12 @@ Use these criteria in order. Each criterion preserves the preceding optima.
 1. Maximize the number of cycles.
 2. Maximize the number of even cycles.
 3. Minimize the number of triangles that avoid `r`.
-4. Minimize the sum of the component counts of `B − i` over all vertices `i` of `B`.
+4. Minimize the sum of the label counts of the cycles.
 
-Here `B` is the simple intersection graph of the cycles.
+The [label count](CycleMidpoint/LabelCount.lean) of a cycle `T` counts the binary vertex labels constant along each edge of `G−T`.
+This number depends only on `G` and the edges of `T`. Each constant label qualifies.
+
+Let `B` be the simple intersection graph of the cycles.
 Two cycles are adjacent if they meet. The graph `B` is connected.
 
 Two cycles have at most two contacts. For a contradiction, let them have `k ≥ 3` contacts.
@@ -113,9 +123,9 @@ The graph has five or more vertices. The pair has at most two contacts.
 Reduce `B` to a 3-connected graph `L` with a protected clique of at most two vertices.
 At each stage use these properties.
 
-- One or more vertices have no mark. Neither of the two initial protected vertices can become unprotected.
+- One or more vertices have no mark. Each initial protected vertex that remains keeps its protection.
 - Each unprotected vertex retains all its initial neighbors and gains none.
-- The only possible added edge joins the two protected vertices.
+- The only possible added edge connects the two protected vertices.
   A path in `B` represents that edge. Its internal vertices do not belong to the current graph.
 
 If a separator of size one or two exists, select one of minimum size. Let `Z` denote this separator.
@@ -131,27 +141,28 @@ The graph `L` has four or more vertices by the degree bound at an unprotected ve
 
 If a vertex of `L ∖ F` represents an even cycle, select that cycle.
 If all such cycles are odd, select adjacent unprotected vertices `C,D`.
-Require that `L−C−D` stays connected after deletion of one more vertex.
+The graph `L−C−D` must stay connected after deletion of one more vertex.
 
 For order four, `L` is complete. Each unprotected pair works.
-For order five, the missing edges are a matching. Extend the protected clique to an edge if necessary.
 
-From the other three vertices, select two that meet all missing edges and are adjacent.
-If an edge between those three is absent, select one of its ends and the third vertex.
-If those three form a triangle, select all ends there of missing edges and complete the pair. Contraction gives a complete graph of order four.
+For order five or more, [FixedEdge](CycleMidpoint/FixedEdge.lean) proves the required contractible-edge theorem.
+Extend the protected clique to an edge. A disjoint contractible edge exists.
+Delete the contracted vertex and one more vertex. The remaining graph is connected.
 
-For larger order, apply the theorem of Ota and Saito on contractible edges.
-Two vertices cannot meet all contractible edges of a 3-connected graph of order six or more.
+A related result applies to general pairs of vertices at order six or more.
 See [Saito, Covering contractible edges in 3-connected graphs I](https://doi.org/10.1002/jgt.3190140603).
-A [survey of the result](https://ediss.sub.uni-hamburg.de/bitstream/ediss/7445/1/Dissertation.pdf#page=25) gives the order restriction explicitly.
-Contraction of the selected edge preserves 3-connectivity. Delete the contracted vertex and one more vertex.
+For order five, the two protected vertices must be adjacent.
+The [counterexample](ProofAttempts.md#why-the-protected-pair-must-be-adjacent-at-order-five) explains this restriction.
+
+[GlobalSelection](CycleMidpoint/GlobalSelection.lean) gives the choice in the initial graph.
+[StableTransfer](CycleMidpoint/StableTransfer.lean) also applies when a path replaces an added clique edge.
 
 For a pair, `C` and `D` are odd cycles with one common vertex `v`. Their union gives the proposed trail.
 For a single selection the even cycle gives the trail.
 
 ## What a bad cut can split
 
-Let one sign choice fail. Color the vertices by the two sides of a cut that violates the bound.
+Let one sign choice fail. Color the vertices by the two sides of a cut below the bound.
 The new size of this cut is zero or two. The initial cut has size six or more because all degrees stay four.
 
 All unselected cycles together contribute at most two crossings. Each contributes an even number.
@@ -169,7 +180,7 @@ Use these colors at the neighbors of the selected cycles.
   When it has three or more vertices, deletion of one edge preserves connectivity.
 
 The last argument has one exception. The graph `L` can have order four with two selected cycles.
-Its other two vertices can have opposite colors if only a new clique edge joins them.
+Its other two vertices can have opposite colors if only a new clique edge connects them.
 The next paragraph treats this exception.
 
 In all other cases the neighbors in question have one common color.
@@ -177,47 +188,21 @@ Use zero for this color and one for the opposite color.
 
 ### The four-vertex exception
 
-Let `X` have two contacts with each of `C,D`.
-The contacts with `C` and `D` must alternate along `X`.
-In the cyclic order of these four contacts, suppose the two contacts with `C` are consecutive.
-Then the contacts with `D` are consecutive.
+Let `X,Y` be the two constant cycles of opposite colors.
+They have no common vertex. Each selected cycle meets each of them. They cover all selected vertices except `v`.
 
-Connect the arc between the two consecutive `C` contacts to the arc of `C` that avoids `v`.
-Use the same rule for `D`.
+The split cycle `E` supplies the two crossings in the new cut. Thus no doubled edge crosses.
+Name the selected cycle with the two deleted edges at `v` as `C`. The other cycle is `D`.
+The doubled edges of `C` pair all its other vertices by color.
 
-The other two arcs of `X` each close a cycle through `v`.
-This would replace three cycles by four.
+One edge connects two contacts with `X`. A second edge connects two contacts with `Y`.
 
-Let `X,Y` be the two constant cycles of opposite colors in the exception.
-Each selected cycle meets `v` and has all its other vertices on `X,Y`.
-It has length three or five. The split cycle `E` is external to `L`. It supplies two crossings. Thus no doubled edge crosses.
+Repartition `C,X` at their two contacts. Keep the long arc of `C` and an arc of `X` that meets `D`.
+The result contains `v` and the edge between the two contacts with `Y`. It has two contacts with `D`.
 
-If one of the two cycles is a triangle, the two contacts have opposite colors.
-The doubled edges connect those contacts directly or connect each to `v`. This is impossible.
-
-Thus each selected cycle has two contacts with each of `X,Y`.
-Use `X` for the cycle with the color of `v`.
-Let the two edges at `v` disappear on `C` and double on `D`.
-The four contacts in order after `v` on `C` have labels `XXYY`, up to reversal.
-On `D` they have labels `XYYX`.
-
-Write `0` for `v`. Compress each arc of `X,Y` between consecutive contacts.
-These orders represent the four cycles. Reversal or a cyclic shift gives the same cycle.
-
-```text
-C = (0,1,2,3,4)     D = (0,5,7,8,6)
-X = (1,5,2,6)       Y = (3,7,4,8)
-```
-
-The contact orders on `X,Y` follow from alternation.
-The same edges partition into five cycles.
-
-```text
-(3,7,8)   (0,1,6)   (1,2,5)   (0,4,7,5)   (2,3,4,8,6)
-```
-
-Expansion gives a contradiction to the maximum number of cycles.
-The opposite colors exclude all intersections of `X` with `Y`.
+Repeat with `Y`, again with an arc that meets `D`.
+The initial contacts with `D` remain and a third contact occurs. The number of cycles did not change.
+This contradicts the contact bound. See [Contacts](CycleMidpoint/Contacts.lean), `Maximum.no_two_edges`.
 
 ### The minority contacts
 
@@ -228,13 +213,12 @@ If `E` exists, it supplies two crossings. Thus no doubled edge can cross.
 At most two deleted edges can cross because they are a matching on the cycle.
 This cannot reduce a cut of size six or more to two.
 
-This argument needs only the common color on the other neighbors and the bound of two contacts with each other cycle.
-It will also apply to a different even cycle below.
+This argument also applies to the chord construction below.
 
 Next select two cycles.
 If no cycle splits, only `v` can have color one on the selected cycles.
 Then no cut size changes, since two edges at `v` double and two disappear.
-Thus there is a split cycle `E` with exactly two crossings. No doubled edge crosses.
+Thus there is a split cycle `E` with two crossings. No doubled edge crosses.
 
 Let `D` have the two doubled edges at `v`. Let `C` have the two deleted edges there.
 Write `U` for the vertices of color one on the selected cycles.
@@ -247,6 +231,9 @@ Thus each selected cycle has zero or two contacts of color one.
 
 Four or more deleted edges must cross. Each member of `U` can supply only one, with a limit of two at `v`.
 Thus `U` has two or four contacts with `E`.
+With two contacts, `v` must have color one to supply two deleted crossings.
+The two neighbors of `v` on `D` then have color one. Thus the two contacts are on `D`.
+
 A selected cycle with two such contacts has length five or more, since a triangle away from `r` has no double contact.
 The cycle `E` is even, since two odd cycles cannot have two contacts.
 
@@ -255,97 +242,94 @@ The cycle `E` is even, since two odd cycles cannot have two contacts.
 A complete cycle away from the selected pair can also have color one.
 The fourth criterion in the choice of decomposition excludes this possibility.
 
-All neighbors of `C,D` other than the pair and `E` lie in one component of `B−{C,D,E}`.
-The cycle `E` meets a selected cycle. Thus it belongs to `L`.
-The choice of the pair gives connectivity after these three deletions.
-Use `M` for the component with the other neighbors. Its cycles have color zero.
+Use `S` for the full side of color one. Put `R = V(C) ∪ V(D)`, `U = R ∩ S` and `Z = S ∖ R`.
+Suppose `Z` has a vertex.
+Only edges of `E` can leave `Z`.
+All other unchanged cycles have constant color. A vertex of `U` belongs only to selected cycles or to `E`.
 
-Each other component attaches only to `E`. Its cycles have one common color.
-Let one such component have color one.
-Cut `E` into open arcs at the two or four contacts in `U`.
+The cut of `Z` has size six or more. A singleton would need four edges on `E`, but it has only two.
+The other side contains the selected cycles.
 
-Some component of color one has contacts in two different open arcs.
-If this fails, select an open arc with a contact of color one.
-Use the union of all vertices of the cycles in the components of color one attached in that open arc.
-The union meets no selected cycle. Its cut consists entirely of edges of `E`.
+**Arcs of the split cycle.** With four contacts, the two pairs alternate along `E`.
+If they do not alternate, one arc between the contacts with `C` contains the two contacts with `D`.
+Connect this arc to the arc on `C` through `v`. Connect the other two arcs.
+The number of cycles stays fixed, but one meets `D` three times.
 
-In this open arc, the union contains all vertices of color one and no others.
-There are at most two intervals of such vertices since `E` changes color only twice.
-Thus the cut has at most four edges. Each side contains a cycle, a contradiction.
+Select a cycle `T` from `C,D` with two contacts in `U`.
+The choice can make each open arc of `E` between these contacts meet `Z`.
 
-Select such a component `Q`.
-There is a selected cycle `T` with two contacts in `U` such that `Q` meets the two open arcs between them on `E`.
-For four contacts this follows from the alternating order proved above.
-For two contacts it follows directly.
+For a contradiction, suppose that each candidate has an arc on `E` free of `Z`.
+Then at most one edge from each contact goes to `Z`.
+With four contacts, such an arc contains an internal contact with the other selected cycle.
+At this contact no edge goes to `Z`.
 
-**Repartition.** Cut each of `T,E` at their two contacts.
-Connect each arc of `T` to one arc of `E`. This gives two simple cycles with the same two contacts.
-The new cycles have different parities.
+Thus at most three edges connect the contacts to `Z`.
+At most two more leave `S` on `E`.
+This gives at most five edges across the cut of `Z`, a contradiction.
+See [Hidden](CycleMidpoint/Hidden.lean), `hidden_arc`.
 
-Each arc of `E` has length two or more since it meets `Q`.
-With four contacts, each such arc also meets the other selected cycle. Thus its length is three or more.
+**Repartition.** Cut `T,E` at the two contacts. Connect the arcs in opposite pairs.
+The two new cycles have different parities. Each has length four or more.
 
-With two contacts, four deleted crossings force `v` to have color one.
-Thus `T = D` and its two contacts are the neighbors of `v` on `D`.
-One arc on `D` has length two. The other has length three or more.
-No new triangle occurs.
+- With four contacts, each arc of `E` contains a vertex of `Z` and a contact with the other selected cycle.
+- With two contacts, `T = D`. The two arcs on `D` have length two or more.
+  One goes through `v`. The other has length three or more.
+  Each arc of `E` also has length two or more.
 
-**Count the components.** Use the components after deletion of `T,E` in `B`.
-They stay fixed when the two cycles are replaced.
-Let `b` count those adjacent to each of the two cycles.
-For the component count `c`, this gives
+The first three criteria keep the same values.
 
-```text
-c(B−T) + c(B−E) = 2 + c(B−{T,E}) − b.
-```
+**Count labels.** Name the new cycles `A,A′`. Let a binary vertex label be constant along each edge of `G−A`.
+It is constant on `A′`, on the untouched selected cycle and on all cycles other than `C,D,E` from the initial partition.
 
-Deletion of a cycle other than these two gives the same component count as before.
-In that test the two cycles are adjacent, with the same combined set of neighbors.
+All neighbors of `C,D` other than the pair and `E` have one common label.
+Indeed, `E` meets the pair and thus belongs to `L`.
+The choice of the pair gives connectivity after the three deletions.
 
-Before the change, only the component with the other selected cycle can contribute to `b`.
-It remains adjacent to the two new cycles.
+The untouched selected cycle has a neighbor other than `T,E`. Thus the common label applies to this full cycle and to `v`.
+Each vertex on `T` other than the two contacts also has this label.
+The cycle `A′` contains the two contacts and a third vertex of `R`.
 
-- With four contacts, the other selected cycle meets each arc of `E` by alternation.
-- With two contacts, one arc of `D` meets `C` at `v`. The other has internal vertices on cycles of `M`.
-  The cycle `C` also meets that component. Without this contact it would have at most three vertices and two contacts with `E`.
+- With four contacts, its arc of `E` meets the untouched cycle.
+- With two contacts, its arc of `T` has an interior vertex.
 
-The change adds `Q` to the count `b`.
-This strictly decreases the sum of the component counts, a contradiction.
-Thus the side of color one is `U`.
+Thus the two contacts have the common label. The label is constant on `T`, hence on each edge of `G−E`.
+It also agrees at `v` and a fixed vertex of `Z` on the arc in `A′`.
+
+Half the labels constant on edges of `G−E` have this agreement.
+Reverse the labels on `Z`. This preserves constancy and reverses agreement.
+
+Thus the label count of `A` is at most half that of `E`. The same bound holds for `A′`.
+The initial count of `T` was positive. The counts of all untouched cycles stay fixed.
+
+This contradicts the fourth criterion. Hence `S = U`.
+See [CrossingArcs](CycleMidpoint/CrossingArcs.lean) and [SwitchedScore](CycleMidpoint/SwitchedScore.lean).
 
 ## The last small cut
 
-The side `U` avoids `r`. Let `s = |U|`. Thus `s ≤ 5`.
-The initial cut has two edges of `E` and at most `s+1` deleted edges.
-Its size is six or more. Thus `s ≥ 3`.
+The side `U` avoids `r`. With four contacts it has size `s = 4` or `s = 5`.
+Its cut consists of two edges of `E` and at most `s+1` deleted edges.
+The degree sum gives `(3s−3)/2` or more internal edges, strictly more than `s`.
 
-The degree sum gives `≥ (3s−3)/2` internal edges.
+Select `s+1` internal edges. There is a cycle since there are more edges than vertices.
+Remove one edge of the cycle. The remaining `s` edges contain a cycle.
+If a cycle has even length, use it. If the two lengths are odd, use the symmetric difference.
 
-For `s = 4` this gives five or more internal edges. For `s = 5` it gives six or more.
-For each size there is a four-cycle or two triangles with a common vertex.
-Indeed, some vertex has three or more neighbors.
-If the degree is four, two edges between the neighbors give a four-cycle or two triangles.
+This gives a nonempty subgraph with even degrees and an even number of edges, at most six.
+If this subgraph is not one cycle, it has two edge-disjoint triangles.
+On at most five vertices they must have a common vertex. Each possibility gives a short change.
+See [DenseSet](CycleMidpoint/DenseSet.lean).
 
-If the maximum degree is three, two edges between its three neighbors give a four-cycle.
-The possible fifth vertex can meet at most one of the three neighbors without a four-cycle.
-This leaves at most five edges on five vertices or four edges on four.
-Each short trail contradicts the assumption.
+With two contacts, `U` consists of `v` and its neighbors `a,b` on `D`.
+The edge `ab` belongs to `E`, since these two vertices are its only vertices of color one and it has two crossings.
 
-Thus `s = 3`. The three vertices induce a triangle.
-There must be two deleted crossings at `v`. Thus the triangle contains `v` and its two neighbors `a,b` on `D`.
+The chord `ab` and the odd arc of `D` give a simple even cycle.
+Use the one-cycle argument with `D` as the selected cycle.
+The chord is the only new edge. Thus at most three initial crossings occur on edges of `G−D`.
+That count is even, hence at most two.
 
-The edge `ab` is on `E`. Indeed, `D` has length five or more. The two other edges at each contact are on `E`.
-
-Replace `a,v,b` on `D` by `a,b`. Replace `a,b` on `E` by `a,v,b`.
-The shorter cycle is even and avoids `r`.
-Each other cycle has at most two contacts with it.
-After deletion of the shorter cycle, each pair of adjacent cycles other than `D` stays adjacent.
-The only new contact needed is the contact between `C` and the longer cycle at `v`.
-
-The shorter cycle works by the single-cycle argument.
-The graph `L−D` is 2-connected. Thus deletion of one more vertex or edge preserves connectivity.
-All neighbors of the shorter cycle met `D`.
-This proves the rooted statement.
+All vertices of the new cycle belong to `D`. At most two have the minority color.
+The deleted edges are a matching. They contribute at most two crossings, but four are necessary.
+See [Single](CycleMidpoint/Single.lean) and [PairChange](CycleMidpoint/PairChange.lean).
 
 ## Passage to a tight shore
 
@@ -371,4 +355,24 @@ Thus there are two or more internal crossings. The same argument gives two or mo
 Together they give the required four.
 
 Divide the new multiplicities by two. Each changed edge is integral in each result.
-All unchanged edges keep their original value. The two points have the required mean.
+All unchanged edges keep their initial value. The two points have the required mean.
+
+## Number of binary choices
+
+In a proper split, the two members keep the initial zeros and units. This follows from their mean and the bounds zero and one.
+The changed edges, and only those edges, go from one half to zero or one.
+
+Compare the two members. At a vertex with a strict increase on one edge, a decrease occurs on a different edge by the degree equation.
+Start with a strict increase on `ij`. Select a decrease on `ik`.
+At `k`, some edge increases. It differs from `ij`, since `k` is distinct from `i,j`.
+
+Exchange the two members for the same count of decreases. Thus four or more undirected half edges disappear.
+[Progress](CycleMidpoint/Progress.lean) counts the two orientations and proves a decrease of eight or more.
+
+Split again if a proper tight shore in the region has no unit edge.
+There are at most `2n` undirected half edges by the degree equations.
+This gives the stated depth bound. Repeat each terminal table to fill its remaining binary levels.
+
+The mean gives the initial entry on each edge and hence the initial value of each objective.
+If the initial table minimizes an objective, each member must attain this value.
+A larger value would increase the mean above the minimum.
