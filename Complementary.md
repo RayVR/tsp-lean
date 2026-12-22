@@ -2906,6 +2906,47 @@ The obstruction also applies to the root law that omits the monochromatic state.
 The three other states give separation `2/3` at each prescribed root pair.
 It leaves open a law with more samples and the rank test without marks.
 
+### Six samples without triangles
+
+The lower bound of six samples persists on a [triangle-free graph](PetersenBlocks.lean).
+It is simple and quartic. Each cut with two or more vertices on each side has six or more edges.
+
+At each Petersen vertex, take one copy of `K₄,₄`.
+Subdivide each of three disjoint edges. Use one new vertex for each incident Petersen edge.
+Identify the two subdivision points for each Petersen edge. This gives one shared vertex for each edge.
+The graph has `10·8 + 15 = 95` vertices and `10·19 = 190` edges.
+
+Each edge has an internal endpoint. Thus a triangle must be in one block.
+No edge connects the two neighbors of a subdivision point in that block.
+The internal edges give a bipartite graph.
+
+**Cuts.** [The local calculation](BlockCuts.lean) uses the eleven bits of a block.
+Each block contributes two or more edges if its three shared vertices split across the cut.
+Thus the six-edge bound on the Petersen line graph applies if each side has two or more shared vertices.
+
+* If one side has no shared vertex, each block with one vertex on that side pays four.
+  A block with two or more vertices on that side pays six or more.
+* If one side has a single shared vertex, the two blocks there pay two or more each.
+  Each block with an internal vertex on that side adds two or more edges to its triangle count.
+
+**Parity.** At each shared vertex mark the two edges from one block.
+Even degree gives the same test for different colors in the two blocks.
+In each block, the three terminal degrees in red have even sum.
+Thus zero or two marks differ. The minimum mean is two.
+Thus each sample with positive weight has two differences in each block.
+
+The [projection to the ten triangles](BlockProjection.lean) preserves all fifteen tests.
+Each law with separation `≥ 2/3` on these marks requires six or more positive samples.
+The other marks are arbitrary. This argument uses no rank hypothesis.
+
+Each vertex of a simple cubic graph gives a triangle in its line graph.
+Thus a triangle-free atom can fail the three-sample test without a representation as a cubic line graph.
+The obstruction comes from the parity equations at the three shared vertices of each block.
+Removal of these vertices disconnects the block from the rest of the graph.
+The question for graphs with vertex connectivity four remains open.
+
+The obstruction limits the number of samples. The four-thirds tour bound remains open in general.
+
 ### Limits of direct transfers
 
 **A fixed split at the root.** Take the complete graph on `0,a,b,c,d`.

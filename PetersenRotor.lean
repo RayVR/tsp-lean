@@ -70,7 +70,7 @@ private def mark : City → Port :=
 private def incidenceFun (q : City × Fin 3) : Port :=
   rotor^[q.2.val] (mark q.1)
 
-private def incidence : (City × Fin 3) ≃ Port :=
+def incidence : (City × Fin 3) ≃ Port :=
   Equiv.ofBijective incidenceFun (by decide +kernel)
 
 private def localConstant (g : Edge → Bool) (v : City) : Prop :=

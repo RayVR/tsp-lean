@@ -23,6 +23,9 @@ import WeakHierarchy
 import EndpointCount
 import EndpointNames
 import HierarchyKeys
+import PetersenBlocks
+import BlockCuts
+import BlockProjection
 import EdgeIsolation
 import StarAllowance
 import OneTerminal

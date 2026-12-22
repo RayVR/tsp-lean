@@ -748,5 +748,6 @@ roots = [
   "SplitAnchor", "SplitPaths",
   "TerminalRank", "TerminalPaths", "TerminalProjection", "TerminalColors",
   "EdgeIsolation", "StarAllowance", "OneTerminal",
+  "PetersenBlocks", "BlockCuts", "BlockProjection",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
