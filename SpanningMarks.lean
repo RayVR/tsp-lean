@@ -1,6 +1,6 @@
 import IncidenceCuts
 import OverlapCuts
-import RainbowLabels
+import RainbowTrails
 
 /-!
 # Local triples with a connected overlap
@@ -79,6 +79,28 @@ theorem independent_of_factors (hg : Quartic g) (b : V → Bool)
   have hl (e) : (g e).1 ≠ (g e).2 := fun he => hb e (congrArg b he)
   refine ⟨_, (hr.independent_iff hg hl hx hdeg (A := A) (B := B) ?_ hs ht).mpr ⟨hc,hz⟩⟩
   exact fun v => ⟨(hm v).1, (hm v).2.1, hsep v⟩
+
+/-- A pair of trails for each first factor suffices for all edge marks.
+Only the two specified vertices enter the choice of the trails. -/
+theorem independent_of_trails (hg : Quartic g) (b : V → Bool)
+    (hb : ∀ e, b (g e).1 ≠ b (g e).2)
+    (h : ∀ x : E → ZMod 2, Flow g x →
+      (∀ v c, ((star g v).filter fun e => x e = c).card = 2) →
+      ∀ s t, s ≠ t → (star g s ∩ star g t).Nonempty →
+        ∃ (z : V → ZMod 2) (y : E → ZMod 2),
+          RealizesMarks g x y z ∧ z s = 1 ∧ z t = 0 ∧
+          ∀ c u, OnTrail g x y z c u → ∀ a v,
+            (∃ e ∈ star g v, x e = a ∧ y e = c) → u a v = u 0 s) :
+    IndependentMarks g := by
+  apply independent_of_factors hg b hb
+  intro x hx hdeg s t hst hadj
+  obtain ⟨z,y,hr,hs,ht,htr⟩ := h x hx hdeg s t hst hadj
+  have he : EvenState g univ := by
+    have hp : Parity g (fun _ => false) := by intro v; simp
+    simpa [color] using even_color hp hg false
+  exact ⟨z,y,hr,hs,ht,hr.two_trails hx he hs hdeg htr⟩
+
+#print axioms independent_of_trails
 
 #print axioms independent_of_factors
 #print axioms spanning_overlap

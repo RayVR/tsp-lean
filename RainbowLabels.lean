@@ -162,6 +162,25 @@ private theorem two_coordinates (i j : Fin 3) (h : i ≠ j) (a b : ZMod 2) :
   exact (by decide : ∀ (a b : ZMod 2) (i j : Fin 3), i ≠ j →
     ∃ c d : ZMod 2, ![c, d, c + d] i = a ∧ ![c, d, c + d] j = b) a b
 
+/-- Each of the four bit pairs has the same set of odd vertices. -/
+theorem RealizesMarks.symbol_sum [Fintype V] [Fintype E]
+    (hr : RealizesMarks g x y z) (hx : Flow g x) (he : EvenState g univ)
+    (c d : ZMod 2) (f : V → ZMod 2)
+    (hf : ∀ e, x e = c → y e = d → diff g f e = 0) :
+    ∑ v, z v * f v = 0 := by
+  rw [← hr c f]
+  calc
+    _ = (1 + d) * ∑ e, if x e = c then diff g f e else 0 := by
+      rw [Finset.mul_sum]
+      refine sum_congr rfl fun e _ => ?_
+      by_cases hxe : x e = c
+      · rw [if_pos hxe,if_pos hxe]
+        by_cases hye : y e = d
+        · rw [hf e hxe hye,mul_zero,mul_zero]
+        · rw [(show ∀ r s : ZMod 2, r ≠ s → r = 1+s by decide) (y e) d hye]
+      · simp [hxe]
+    _ = 0 := by rw [hx.color_zero he, mul_zero]
+
 /-- Labels on distinct rows are orthogonal on the overlap. -/
 theorem RealizesMarks.rows_orthogonal [Fintype V] [Fintype E]
     (hr : RealizesMarks g x y z) (hx : Flow g x) (he : EvenState g univ)
@@ -176,18 +195,7 @@ theorem RealizesMarks.rows_orthogonal [Fintype V] [Fintype E]
     have h1 := sub_eq_zero.mp (hu e ((h i).trans hi))
     have h2 := sub_eq_zero.mp (hw e ((h j).trans hj))
     simp [diff,f,h1,h2]
-  rw [← hr c f]
-  calc
-    _ = (1 + d) * ∑ e, if x e = c then diff g f e else 0 := by
-      rw [Finset.mul_sum]
-      refine sum_congr rfl fun e _ => ?_
-      by_cases hxe : x e = c
-      · rw [if_pos hxe,if_pos hxe]
-        by_cases hye : y e = d
-        · rw [hf e hxe hye,mul_zero,mul_zero]
-        · rw [(show ∀ r s : ZMod 2, r ≠ s → r = 1+s by decide) (y e) d hye]
-      · simp [hxe]
-    _ = 0 := by rw [hx.color_zero he, mul_zero]
+  exact hr.symbol_sum hx he c d f hf
 
 /-- Each component has an even number of marks. -/
 theorem RealizesMarks.row_sum [Fintype V] [Fintype E]

@@ -30,6 +30,7 @@ An **atom** is a simple graph of degree four with six or more edges across each 
 2. [Two sufficient conditions](ChargePrices.lean) let each atom use [connected colors](TwoLive.lean) or [independent component labels](IndependentTriple.lean).
 3. On bipartite atoms, [a connected overlap](SpanningMarks.lean) and [all two-part tests](ThreeSymbols.lean) each have a construction.
    Even when the same colors pass the two tests, [a larger partition can fail](Complementary.md#limits-of-the-two-connectivity-tests).
+   [Two trails along the first cycles](Complementary.md#two-trails-along-the-first-cycles) suffice for independence. Their existence on all bipartite atoms remains open.
 
 The conditional conclusion is a single tour distribution for all symmetric metrics.
 Its mean cost is at most `(4/3 − 2/(3n))c·x` on `n` cities.

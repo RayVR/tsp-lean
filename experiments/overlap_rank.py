@@ -25,6 +25,19 @@ def realize(cycles, marks, phases):
     return chosen
 
 
+def trails(graph, x, y, marks):
+    """Split the unmarked vertices along the two first colors. Count trails by second color."""
+    sizes = []
+    for row in (y, set(map(frozenset, graph.edges)) - y):
+        split = nx.Graph()
+        for edge in row:
+            u, v = [(i, None if i in marks else edge in x) for i in edge]
+            split.add_edge(u, v)
+        assert all(d == 2 for _, d in split.degree)
+        sizes.append(nx.number_connected_components(split))
+    return tuple(sizes)
+
+
 def parts(graph, color):
     """Return all components of an even class, with the isolated vertices."""
     sub = nx.Graph()
@@ -50,9 +63,17 @@ def deficiency(graph, x, y):
 
 def intersection_tests():
     """Check the two matrix tests, the one-row failure and a limit on contractions."""
-    for code, first, second, omit, expected, nullity in [
-        (b"I?BvUqw]?", 632169, 651279, 5, [(2, 1, 0), (1, 1, 0), (2, 1, 0)], 1),
-        (b"K??FeZor@wF_", 11101545, 15974451, 8, [(2, 2, 0), (2, 2, 1), (2, 2, 1)], 0),
+    for code, first, second, omit, expected, split_counts, nullity in [
+        (b"I?BvUqw]?", 632169, 651279, 5, [(2, 1, 0), (1, 1, 0), (2, 1, 0)], (2, 1), 1),
+        (
+            b"K??FeZor@wF_",
+            11101545,
+            15974451,
+            8,
+            [(2, 2, 0), (2, 2, 1), (2, 2, 1)],
+            (2, 2),
+            0,
+        ),
     ]:
         graph = nx.from_graph6_bytes(code)
         order = sorted((tuple(sorted(e)) for e in graph.edges), key=lambda e: e[::-1])
@@ -85,6 +106,7 @@ def intersection_tests():
                 assert len(parts(graph, row)) + len(parts(graph, ground - row)) == p + q
             table = [[len(a & b) % 2 for b in right] for a in left]
             assert DomainMatrix.from_list(table, GF(2)).rank() == rank
+        assert trails(graph, x, y, marks) == split_counts
         assert deficiency(graph, x, y) == nullity
 
     # Each list gives the neighbors of vertices 0 through 5 in one matching.
@@ -220,18 +242,19 @@ def three_paths():
 
     x = set(edges(ring))
     covered = set()
-    for marks, flips in [
-        ([1, 2, 3, 5, 11, 12, 16, 21, 22, 26], [0, 0, 0]),
-        ([1, 2, 4, 6, 11, 12, 16, 21, 22, 26], [0, 0, 0]),
-        ([2, 5, 6, 8, 11, 12, 16, 21, 22, 26], [0, 0, 0]),
-        ([1, 5, 6, 9, 11, 12, 16, 21, 22, 26], [0, 0, 0]),
-        ([1, 2, 5, 6, 10, 12, 13, 16, 21, 26], [1, 0, 0]),
-        ([1, 2, 5, 6, 11, 13, 17, 21, 22, 26], [1, 1, 0]),
+    for marks in [
+        [2, 3, 5, 8, 11, 12, 16, 21, 22, 26],
+        [1, 2, 3, 5, 11, 12, 16, 21, 27, 28],
+        [1, 2, 3, 5, 11, 12, 16, 21, 24, 26],
+        [1, 2, 6, 11, 12, 16, 20, 23, 25, 26],
+        [1, 2, 6, 7, 11, 12, 16, 21, 22, 26],
+        [1, 2, 6, 11, 15, 16, 19, 21, 22, 26],
     ]:
-        y = realize(cycles, marks, [0, 0, *flips])
+        y = realize(cycles, marks, [0, 1, 0, 0, 0])
         for i in range(3):
             r = set(shift(marks, i))
             rotated = {frozenset(shift(e, i)) for e in y}
+            assert trails(graph, x, rotated, r) == (1, 1)
             assert deficiency(graph, x, rotated) == 0
             assert len(r) == 10 and r == {
                 v for v in ring if sum(v in e for e in x & rotated) % 2
@@ -239,7 +262,7 @@ def three_paths():
             covered.update((v, w) for v in r for w in graph[v] if w not in r)
     assert covered == {(v, w) for v in graph for w in graph[v]}
     print(
-        "30 vertices, three disjoint paths, ten marks suffice on all",
+        "30 vertices, ten marks and two trails on all",
         len(covered),
         "pairs",
     )

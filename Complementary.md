@@ -7,6 +7,7 @@
 | What would prove the half-integral bound? | [Two price inequalities](#the-two-price-inequalities) | Open on arbitrary atoms. [Four root distributions](#four-root-distributions-suffice) handle the four-edge cuts. |
 | How can the prices be bounded? | [Connected colors](#two-connected-colors-before-deletion) or [independent labels](#independent-component-labels-before-deletion) | Either condition suffices on each atom. |
 | Where does the bipartite construction stop? | [Connected overlap](#connected-overlap-on-every-bipartite-atom) | [A larger partition](#limits-of-the-two-connectivity-tests) can fail even when all two-part tests pass. |
+| What is sufficient for the bipartite case? | [Two trails](#two-trails-along-the-first-cycles) | One trail of each second color suffices. Existence for all first factors remains open. |
 | Can all four mixed classes be disconnected? | [Two parity matrices](#parity-matrices-for-the-two-mixed-rows) | Yes. The two tests can certify independence on the same choice. |
 | How small can the overlap be? | [Tree test](#a-tree-and-a-parity-correction) and [finite checks](#minimum-size-and-minimality-by-inclusion) | [Three boundary paths](#three-boundary-paths) can rule out every minimal overlap for a fixed first factor. |
 | Which graphs have direct price bounds? | [Cubic line graphs](#prices-on-cubic-line-graphs) and [cubic networks](#connected-colors-on-cubic-networks) | Check the conditions on the root and the core. |
@@ -4526,6 +4527,75 @@ None connects the four mixed classes on the marks. None satisfies the two matrix
 There are 784 choices with independent labels.
 
 These counts impose no excluded vertex. Existence on all atoms remains open.
+
+### Two trails along the first cycles
+
+**Result in Lean.** One trail of each second color suffices.
+At a mark, the trail changes its first color.
+At an unmarked vertex, it stays on the initial pair of edges.
+The two trails imply [a connected overlap and independent labels](RainbowTrails.lean).
+There is no requirement on the trails of the other mixed row.
+
+For a bipartite atom, the sufficient condition concerns each first factor and each ordered adjacent pair `s,t`.
+For each choice, find two such trails. Include `s` in the marks and omit `t`.
+The [implication for the edge marks](SpanningMarks.lean) gives `IndependentMarks`.
+This is one of the two alternatives in the [half-integral theorem](ChargePrices.lean).
+Construction for all such atoms remains open. The half-integral theorem also needs a result on nonbipartite atoms.
+
+**Test on one matrix.** At each unmarked vertex, split the two first-color pairs.
+In this graph each vertex with edges of second color `b` has two such edges.
+The edges of this color give closed trails in the initial graph.
+Use the two trail partitions of `Y` to calculate the [parity matrix](#parity-matrices-for-the-two-mixed-rows) on the marks.
+Omit trails that contain no marks.
+
+If this matrix has order `p` and rank `p − 1`, the label test on the marks holds.
+With a connected overlap this gives full independence.
+For two trails in total, each contains the mark `s`. The matrix has order one and rank zero.
+The two trails also imply connectivity of the overlap.
+
+**Proof.** Write `X[a],Y[b],Z[c]` for the six labels, with `Z` the sum of the two bits.
+Subtract each label's value at `s`. In a dependence the six labels then have sum zero on the marks.
+
+A trail label of second color `b` is a pair of functions, one for each first color.
+Each function is constant along the edges of its bit pair. The functions agree at the marks.
+
+The product of a trail label with each `X[a]` sums to zero on the marks.
+Use the bit pair `(a,b)`, which has odd degree at the marks only.
+The same argument works for `Z[c]` with the pair `(c+b,b)` and for `Y[b]` with `(0,b)`.
+Thus the opposite label `Y[1+b]` also has zero product sum by the dependence.
+The two kernel conditions give `Y[0]=Y[1]=0` on the marks.
+
+For each `b`, use the pair of functions `X[0] + Z[b]` and `X[1] + Z[1+b]`.
+They agree at each mark by the reduced relation. They give a trail label of color `b`.
+The product sum with each opposite trail label is zero by the same bit-pair argument.
+Thus these functions vanish on the marks.
+
+For the two values of `b`, this gives `X[0]=X[1]=Z[0]=Z[1]` on the marks.
+Thus `X[0],X[1]` give a trail label too. The same test gives zero.
+
+Let a bit on the nodes of `H` agree across each marked edge.
+It gives a trail label of each color. If each color has one trail, all visited nodes have the same bit as at `s`.
+The trails cover all edges. Thus the bit is constant on `H`.
+
+**Checks.** On the [twelve-vertex example](#parity-matrices-for-the-two-mixed-rows), the split leaves two trails of each color in `Y`.
+Its matrix has rank one. On the ten-vertex example, the split gives two trails of one color and one of the other.
+Thus the ten-vertex example fails the square matrix condition after the split.
+
+The [finite search](#minimum-size-and-minimality-by-inclusion) found two trails in each of the 24,889,248 tests.
+For each connected overlap, join consecutive marks of each first cycle by arcs of alternating colors.
+Check that the arcs of each color connect the marks.
+A flip of all second bits or of the bits on one first factor permutes the candidate mixed rows and their colors.
+Thus the search can set one initial bit in each first factor to zero and test the two mixed rows.
+
+The [30-vertex calculation](experiments/overlap_rank.py) checks the two trails directly after the split, with ten marks for all 120 ordered pairs.
+
+For the family with `10m` vertices, use the [construction with the sharp number of marks](#three-boundary-paths).
+Take `X △ Y` as the new second row.
+Its two walks along the long marks change first color only at marks and stay on one pair at all other vertices.
+The two marks of each short cycle occur in each walk. Thus each walk contains all marks.
+
+A trail without a mark would be an entire first cycle. Each first cycle has marks.
+This argument for the family is a hand proof for the specified pair `s,t`.
 
 ### Three samples from two even sets
 

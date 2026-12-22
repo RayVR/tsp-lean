@@ -28,6 +28,7 @@ An atom here is a simple quartic graph with six or more edges across each cut wi
 | A bipartite quotient with a small side of size below `d/2` for each cut of size `d < 12` | A construction of tours through these blocks at arbitrary depth. | [BipartiteRatio](BipartiteRatio.lean) and [BipartiteDepth](BipartiteDepth.lean) |
 | A bipartite atom, with two marked edges at each vertex | A first factor can separate the marks. A second flow can give a connected overlap. | [BipartiteMarks](BipartiteMarks.lean) and [SpanningMarks](SpanningMarks.lean) |
 | The same class of atoms with a fixed first factor | One choice of the second flow passes each two-part test before root deletion. | [ThreeSymbols](ThreeSymbols.lean) |
+| A first factor, with a second color on each edge | [Two trails](Complementary.md#two-trails-along-the-first-cycles) give the connected overlap and label independence. A parity matrix also permits more trails. | [RainbowTrails](RainbowTrails.lean) |
 | One bipartite graph on 360 vertices | Three walks fail. Six suffice. | [BipartiteWalks](BipartiteWalks.md) |
 
 The connected overlap and the two-part tests have different conclusions.
