@@ -5,7 +5,7 @@ Lean 4.19.0 and Mathlib 4.19.0
 **The metric four-thirds conjecture remains open.** The library proves bounds for specified families and gives exact reformulations for arbitrary subtour points.
 The half-integral conjecture also remains open.
 
-[Results by question](Results.md) · [Proof modules by subject](TspLean.lean) · [Compile the proofs](#compile-the-proofs)
+[Results by question](Results.md) · [Proof attempts and counterexamples](ProofAttempts.md) · [Proof modules by subject](TspLean.lean) · [Compile the proofs](#compile-the-proofs)
 
 ## Main results
 
@@ -42,6 +42,8 @@ Its mean cost is at most `(4/3 − 2/(3n))c·x` on `n` cities.
 The missing step is a construction on arbitrary atoms.
 
 ### Limits of the constructions
+
+The [record of proof attempts](ProofAttempts.md) gives the failed step, its evidence and the remaining scope of each method.
 
 | Method | What fails |
 | --- | --- |

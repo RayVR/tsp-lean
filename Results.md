@@ -1,6 +1,6 @@
 # Metric TSP results by question
 
-[Proof guide](README.md) · [Lean modules by subject](TspLean.lean) · [Certificates and exact solvers](Certificates.md)
+[Proof guide](README.md) · [Proof attempts and counterexamples](ProofAttempts.md) · [Lean modules by subject](TspLean.lean) · [Certificates and exact solvers](Certificates.md)
 
 ## Which bound is needed?
 

@@ -260,6 +260,8 @@ The same bound holds if one bit always has value zero.
 
 At the root, bit zero starts at zero. The other three means and even parity give the specified law after the coin toss.
 
+The [isolation count](ProofAttempts.md#cost-of-isolated-children) uses the full mean repair budget under law A.
+It leaves one sixth under B and C. Inactive root ports account for the difference.
 The [partition test](#exact-test-for-the-cost-of-connectivity) still applies.
 For each [obstruction](DegreeParity.lean), one root law fails that test for each such distribution on the split graph.
 A failure for this construction alone does not exclude other distributions.

@@ -1,6 +1,6 @@
 # Complementary even subgraphs
 
-[Proof guide](README.md) · [Results by question](Results.md) · [Bipartite graphs](Results.md#which-bipartite-result-applies)
+[Proof guide](README.md) · [Results by question](Results.md) · [Proof attempts](ProofAttempts.md) · [Bipartite graphs](Results.md#which-bipartite-result-applies)
 
 | Question | Entry point | Status |
 | --- | --- | --- |

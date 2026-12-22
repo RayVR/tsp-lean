@@ -1,0 +1,422 @@
+# Where the four-thirds proofs stop
+
+[Proof guide](README.md) · [Results by question](Results.md) · [Quartic graphs](Complementary.md)
+
+The general metric conjecture and the half-integral conjecture remain open.
+A counterexample to a rule can have an optimal tour at the subtour value.
+A rule can limit the number of walks, the allowed edges or the stage at which costs must decrease.
+
+| Question | Restriction that fails | What remains possible |
+| --- | --- | --- |
+| [Can a walk absorb a missing vertex?](#one-missing-vertex) | Two exact exchanges and a common choice of cycle edges for each pair of walks. | More walks can divide the cost differently. |
+| [Can a local law pay for connectivity?](#parity-and-connectivity) | A single terminal or a limit of two exceptional vertices. | The joint partition test permits correlated repairs. |
+| [Do a few samples or a binary basis suffice?](#colors-and-euler-circuits) | Three or five samples in the tests below. A basis change that removes only two obstructions. | The Euler equations on actual bipartite atoms remain open. |
+| [Can a standard construction give the right price?](#cost-before-shortcuts) | Some tree, matching and two-factor laws before shortcuts. | Other distributions and metric shortcuts can cost less. |
+| [Does the projection give the bound?](#projection-and-tour-assembly) | Fixed proportions at the best factor and some integral decompositions. | The four-thirds factor permits more choices. |
+
+**Checks.** A Lean reference identifies a checked statement. A written proof gives the argument on this page or at the link.
+An exact check uses finite enumeration or integer arithmetic. A sample can identify a counterexample but cannot prove a universal claim.
+
+## One missing vertex
+
+Use a loopless quartic multigraph `G = (V,E)` with four or more edges across each proper nonempty cut.
+Each parallel copy is a distinct edge. Give the edges nonnegative prices `w` and let `W = w(E)`.
+An even set has even degree at each vertex. A full set is even, connected and spans `V`.
+Each edge copy can occur zero or one time in a set.
+
+**Method.** Delete a vertex `t` and pair its four incident edges. Give each new edge the sum of the two prices.
+A full set on the smaller graph lifts at the same price.
+If it uses no new edge, the lift `J` spans only `V − {t}`.
+The lift connects all those vertices and has even degrees.
+
+A possible repair would give a full set `H` with
+
+```text
+4 w(H) ≤ 2 W + w(J).
+```
+
+If `3 w(J) ≤ 2 W`, then `3 w(H) ≤ 2 W`.
+This is the required budget against the point with half a unit on each edge.
+The graph can then supply a metric tour by an [Euler walk and shortcuts](ParityTour.lean).
+**The repair inequality is open.** The three rules below impose stronger conditions.
+
+### A pair of walks with insufficient total price
+
+**Method.** Combine `J` with a full set `U` that uses all four edges at `t`.
+Replace them with two full sets of equal or lower total price.
+
+**Counterexample with nonnegative prices.** Use vertices `0,…,5` and `t = 1`.
+Each occurrence in the table gives one edge copy at the specified price.
+
+| Price | Edges |
+| ---: | --- |
+| 0 | `02, 05, 12, 35` |
+| 1 | `14, 14, 45, 45` |
+| 2 | `01, 23, 23` |
+| 6 | `03` |
+
+Take `J = {02,05,23,35,45,45}` and `U = {01,05,12,14,14,23,35}`.
+Their prices are 4 and 6. Each has the specified degrees and connections.
+
+**Written proof.** Each vertex has degree four. A pair contains at most two edges.
+Only the triple `145` contains two doubled pairs. It has no edge `15`.
+
+Each triple thus contains at most four edges. Each cut has size four or more.
+
+Each full set has price 6 or more. Edge `03` alone has price 6. Use a set without it.
+Vertex 3 must use one or two edges `23`. Vertex 4 must use two or more edges of price one.
+These edges suffice for the bound if `01` or a second `23` occurs.
+
+If each of those edges is absent, vertex 0 must use `02` and `05`.
+Vertex 2 then has edges `02` and `23`. Parity excludes `12`.
+Vertex 1 must use the two copies of `14`.
+
+To connect 4 with even degree, the set must use the two copies of `45`.
+These edges give a lower bound of `2 + 4 = 6`.
+
+Thus two full sets have a total price of 12 or more, above the available 10.
+For each positive integer `b`, the same shortfall occurs. Compare `4 + 6b` with `6(b+1)`.
+The proposed repair inequality holds here. Set `H = U` and use `W = 16`.
+
+### A signed version with one excluded edge
+
+**Method.** Exclude one edge away from `t`. Allow signed prices.
+Replace `J` and `U` by two full sets. Each must use two edges at `t`. The pairs must be disjoint.
+
+**Counterexample.** Use vertices `0,…,5` with `t = 0`. Exclude `12`.
+The four edges `13, 23, 45, 45` have price `−1` each.
+The other permitted edges `01, 02, 03, 04, 15, 25, 34` have price zero.
+
+The full graph includes `12`. It is quartic with one doubled pair. Each cut thus has size four or more.
+
+Start each set with all four negative edges. Add `15,25` to `J` and `01,02,03,04,34` to `U`.
+Each set has price `−4`. Each replacement set must use all four negative edges.
+
+**Written proof.** Parity at vertices 3 and 4 forces `03,04,34` to have the same selection bit.
+Without `03`, the two selected root edges are `01,02`.
+Parity at 1 and 2 excludes `15,25`. This isolates the pair `45`.
+
+Thus each replacement set must use `03,04`. This contradicts the specified split.
+The previous example also excludes price preservation with nonnegative prices.
+
+### A common choice on the cycle fails for six or more vertices
+
+**Method.** Let `J` be a cycle `C` on `V ∖ {t}`. Let `K = E ∖ C`.
+Pair full sets that use the same edges of `C` and complementary subsets of `K`.
+The pair automatically gives each edge of `K` probability `1/2`.
+To get the proposed prices, the omission probability of each edge of `C` must be `1/4` or more.
+
+**Family.** Take `m ≥ 5` and vertices `0,…,m`. The missing vertex is `0`.
+
+- Let `P` be the path `2,3,…,m`.
+- Let `C` be the cycle `1,2,3,…,m,1`.
+- Let `K` contain `0,2,3,…,m,0` and two parallel edges `01`.
+- Keep the copies of `P` in `C` and `K` distinct.
+
+The graph is quartic. The graph `K` is connected and even.
+Each cut that splits `C` has two or more edges from each of `C` and `K`.
+The other nontrivial cut isolates 0 and has four edges.
+
+**Written proof of failure.** If the pair omits two different edges of `C`, select the interval between them that avoids 1.
+This interval lies on `P`. The cut of this interval has two edges of `K`.
+Each full set must cross the cut two or more times. The pair has only two edges in total.
+
+Thus a pair omits at most one cycle edge. The mean number of omissions in a set must be `m/4` or more, but `m/4 > 1`.
+This also rules out mixtures of such pairs.
+
+**Construction.** Four full sets give the required marginals. Write `a,b` for the two copies of `01`.
+Each entry for `P` includes all edges of the indicated copy.
+
+| Set | Copies of `P` | Other edges |
+| --- | --- | --- |
+| First | `C` | `12, 0m, a` |
+| Second | `C` | `02, 1m, b` |
+| Third | `K` | `12, 1m, a, b` |
+| Fourth | `C` and `K` | `12, 1m, 02, 0m` |
+
+The first two sets are cycles through all vertices.
+The third set joins a cycle to a digon at 1. The fourth set has degree four on `P` and degree two at 0 and 1.
+
+All four sets are connected and even. Each edge of `C` occurs three times. Each edge of `K` occurs two times.
+Their total price is `2 W + w(C)`. A set of minimum price satisfies the repair inequality.
+
+### Scope of the finite search
+
+A separate search excluded one edge `e` in `E ∖ J` with no end at `t`.
+The test calls for four full sets without `e`. Their edge counts were three on `J` and two on all other permitted edges.
+
+The search found such sets in 12,632 tests on graphs with 4 to 14 vertices. Some graphs had parallel edges.
+Each test uses a graph, a missing vertex, an excluded edge and a set `J`. The same graph can occur many times.
+
+A second check reconstructed each set from its edge list and verified degrees, connectivity and multiplicities.
+This sample gives no proof at arbitrary order. The test does not require two sets to coincide on `J`.
+
+Use this command at the repository root for the [sample](experiments/vertex_exchange.py).
+The program enumerates even sets, pairs omission masks and checks the selected edge sets as multigraphs.
+
+```sh
+uv run --no-project --python 3.12.12 --with networkx==3.7 --with numpy==2.5.5 --with scipy==1.18.1 python experiments/vertex_exchange.py
+```
+
+## Exchanges on a spanning cycle
+
+**Method.** Start with a Hamiltonian cycle `C`. Let `K` contain the remaining edges of the quartic graph.
+If `w(C) > 2 w(K)`, can a cheaper walk always result from a matching exchange?
+
+This exchange removes a matching from `C` and adds a matching from `K` on the same endpoints.
+It keeps degree two. Connectivity is a separate test.
+
+**Exact counterexample.** Use the ten-cycle `0,1,…,9,0` for `C`. Use three cycles for `K`.
+
+```text
+6,2,3,0,6
+8,5,4,8
+9,7,1,9
+```
+
+Give price one to `12,34,67` on `C` and `17` on `K`. All other edges have price zero.
+The prices of `C` and `K` are 3 and 1.
+A cut that splits a cycle of `K` has two or more edges from each factor.
+Each nonempty proper union of those cycles has four or more edges of `C` in its cut.
+
+To check the exchange, enumerate the subsets of each ten-edge list.
+Discard a subset if two edges share a vertex.
+Pair subsets with the same endpoint set. Keep only connected results after the exchange.
+The 20 possibilities, with the empty exchange included, give 18 results of price 3 and two of price 4.
+
+**Construction.** Remove `01,67` and add `06,79,19`.
+The result is connected and even, of price 2. Vertex 9 has degree four.
+
+A zero-price Hamiltonian cycle is `0,1,9,7,8,4,5,6,2,3,0`.
+It changes two edges at some vertices. The local matching restriction prevents these changes.
+
+### Even a different Hamiltonian cycle can cost too much
+
+**Method.** Use a different Hamiltonian cycle on the support. Keep degree two at each vertex.
+Does such a cycle always exist at price `2 W / 3` or less?
+
+**Counterexample.** Let `C` be the cycle `0,1,…,10,0`.
+Add two parallel edges for each pair `26,49,58,(3,10)` and the triangle `0,1,7,0`.
+The only edges of price one are `34,45,56,17`. All other edges have price zero.
+
+The graph is quartic. A cut that splits an added cycle has four or more edges in total.
+For a union of added cycles, the four pairs and the triangle are the five possible groups.
+The cut of each group or union of two groups has four or more edges of `C`.
+Complementation covers the remaining cuts.
+
+**Exact count.** A Hamiltonian cycle can use at most one copy of a parallel pair.
+Identify parallel copies for this count. The resulting simple graph has 17 edges.
+Vertex 7 has degree four. Each other vertex has degree three.
+
+For a 2-factor, omit two edges at 7. At their other ends, keep all remaining edges.
+The remaining eight vertices must omit one incident edge each.
+Count perfect matchings of the graph on these eight vertices. Discard a choice if it disconnects the retained edges.
+
+| Neighbors retained at 7 | 2-factors | Connected | Price of each connected choice |
+| --- | ---: | ---: | ---: |
+| 0, 1 | 1 | 1 | 3 |
+| 0, 6 | 1 | 0 | — |
+| 0, 8 | 2 | 1 | 3 |
+| 1, 6 | 2 | 1 | 3 |
+| 1, 8 | 3 | 2 | 3 |
+| 6, 8 | 3 | 1 | 3 |
+
+All six Hamiltonian cycles cost `3 > 8/3`.
+
+**A full set of price zero exists.** Use the cycle `0,1,2,3,10,9,8,7,0`.
+Add two copies each of `26,49,58`. This covers the three missing vertices and preserves parity.
+This example concerns edge prices on the support. Its shortest-path distances are all zero.
+
+## Parity and connectivity
+
+### Cost of isolated children
+
+**Method.** Use the [split graph](DegreeCuts.md#a-graph-with-two-vertices-per-child) to select odd edges.
+Use two copies of each repair edge to connect the children.
+Local parity holds by [the degree theorem](DegreeParity.lean). The price of connectivity depends on the sample.
+
+**Written count.** Let `r` be the number of children, with four distinct neighbors of the root.
+There are `2r − 2` internal edges. The [repair test](DegreeCuts.md#exact-test-for-the-cost-of-connectivity) permits `(r − 1)/6` doubled edges on average.
+
+At a child with four active ports, split the ports into two pairs and write `b` for the edge between the pairs.
+All five bits have mean `2/3` before the common coin flip.
+If `b = 1`, each pair contains one selected port by parity.
+
+Each pair has mean size `4/3`. The event `b = 0` has probability `1/3` and must supply the remaining `2/3`.
+On this event each pair has two selected ports with conditional probability one.
+After the fair coin flip the child is isolated with probability `1/6`.
+
+**Correction.** An initial count applied `1/6` to all `r` children.
+[Inactive root ports](SplitDegrees.lean) invalidate that count.
+
+At a child with an inactive port, the other half has two active ports.
+If `b = 0`, the half with the inactive port has no selected port. The other half has two.
+If `b = 1`, each half has one. Thus this child always has two selected ports after the coin flip.
+
+Only one port can connect to the root. Thus one or more selected ports are internal.
+
+| Root law | Children with four active ports | Mean isolates | Remaining mean budget |
+| --- | ---: | ---: | ---: |
+| A | `r − 1` | `(r − 1)/6` | 0 |
+| B or C | `r − 2` | `(r − 2)/6` | `1/6` |
+
+There is always a component with an edge. Each isolated child adds one to the component count minus one.
+For law A, the full test permits only one component with edges in each sample of positive probability.
+
+Equality leaves the tests on smaller edge sets open. This count applies to the specified split construction only.
+
+### Local rules that fail at a boundary
+
+| Method | Evidence and reason | What survives |
+| --- | --- | --- |
+| Use each admissible parent distribution at the children. | [Three bits](DegreeCuts.md#the-obstruction) have at most two unequal pairs. Two child demands of `2/3` leave at most `2/3` for the root pair. A permitted parent can demand probability one. | A smaller triangle of boundary laws is sufficient for the proved blocks. |
+| Connect the two colors through one terminal. | On the [prism line graph](Complementary.md#a-free-choice-of-one-terminal-can-fail), the mean number of monochrome stars must be `8/3` or more. The proposed law permits `7/3`. | The exact terminal test can use more vertices. |
+| Allow only two exceptional vertices in connected colorings. | An [18-vertex atom](Complementary.md#two-exceptions-do-not-suffice-for-connected-colors) forces a third exception with positive probability for this law. | The connected-color test permits more exceptions. |
+| Test only cuts into two parts. | A [larger partition](Complementary.md#limits-of-the-two-connectivity-tests) can fail for the same colors. Separate cut tests do not control the joint number of components. | The [full rank inequality](Complementary.md#a-rank-bound-without-an-order) suffices. |
+
+## Colors and Euler circuits
+
+An atom here is a simple quartic graph with six or more edges across each cut with two or more vertices on each side.
+The [two price inequalities](Complementary.md#the-two-price-inequalities) on atoms suffice for the half-integral bound.
+A counterexample to a proposed construction can satisfy the inequalities.
+
+| Method | Why it stops | Scope of the evidence |
+| --- | --- | --- |
+| Use three fixed walks on two copies of the edges. | On the [bipartite Petersen construction](BipartiteWalks.md), the required perfect matching counts are impossible for three walks. Six walks work on four copies. | Lean. The denominator matters. |
+| Use three even colorings to meet all marks. | The [Petersen line graph](Complementary.md#three-even-colorings-can-fail-on-a-simple-graph) can require six or more. The [line graph construction](Complementary.md#prices-on-cubic-line-graphs) applies to it. | The sample bound fails. The price conclusion survives. |
+| Remove the marks and allow five weighted colorings. | [Simple bipartite graphs](Complementary.md#five-colorings-can-fail-without-prescribed-pairs) can require six or more for the repair test. | A bound for all graphs cannot follow from five samples alone. |
+| Select the smallest connected overlap for a prescribed first factor. | [Three boundary paths](Complementary.md#three-boundary-paths) force one more choice. The example permits a larger overlap. | The choice rule fails even with a fixed first factor. |
+| Use matrix rank, column counts and total unimodularity alone. | [Bipartite incidence matrices](Complementary.md#why-the-cycle-space-matters) satisfy the size bounds. The ratio in the price formula tends to `3/2`. | Lean. These examples use the cut space. The TSP formula uses the cycle space. |
+
+### A different obstruction can appear at each basis
+
+**Method.** Fix two directions of failure in the [Euler equations](Complementary.md#a-binary-system-on-one-euler-circuit).
+Change the basis to exclude the two directions, then infer that the equations have a solution.
+
+[Binary duality](TurnAlternative.lean) identifies an obstruction for a fixed basis.
+[The change of basis](TurnEscape.lean) avoids the span of any two fixed directions modulo constants when the two specified vertices are adjacent.
+The basis can depend on those directions. A different direction can obstruct that basis.
+This leaves existence on bipartite atoms open.
+
+### A binary matrix that does not come from a chord diagram
+
+**Method.** Keep only symmetry, odd off-diagonal row sums and the lower bound of four on combined support.
+Use this binary matrix `B`. The rows are integers. Column 0 is the least significant bit.
+
+```text
+26  99  224  169  209  46  86  156
+```
+
+**Exact check.** For nonzero binary columns `x`, the number `|supp(x) ∪ supp(Bx)|` is 4, 6 or 8.
+The respective counts are 42, 168 and 45.
+For each of the 256 binary diagonal matrices `D`, set `A = I + DB`.
+Exactly 104 choices give an invertible `A`.
+
+For each such choice, set `M = BA⁻¹`. Take `N` to be the nonzero positions of column 0 of `M`, except 0 itself.
+Test each odd subset of `N ∖ {2}`. Its indicator `s` must satisfy `(Ms)ᵢ = 1` at each `i` outside `N`.
+All 104 choices fail.
+
+**Scope.** The off-diagonal graph of `B` is the cube.
+It cannot be the interlacement graph of chords in a circle.
+Chord 0 would cross the three mutually disjoint chords 1, 3 and 4.
+Their orders on the two arcs of chord 0 would have to be reverses.
+
+A chord that avoids 0 can meet only a consecutive interval of the three in this order.
+Chords 5, 6 and 7 avoid 0 but require the three different pairs `13,14,34`.
+Only two pairs are consecutive. The matrix test discards this geometric information.
+
+## Cost before shortcuts
+
+The first four rows apply to fixed constructions on edge copies.
+Metric shortcuts can decrease the cost of a walk.
+
+| Method | Why it fails | Surviving result |
+| --- | --- | --- |
+| Sample a uniform spanning tree, then use a minimum join of its odd vertices. | On the [ring of pairs](TreeJoins.md#a-ring-of-pairs), the mean edge load exceeds `2/3` from 192 cities and tends to `27/40`. | The [exact calculation](TreeJoins.md#a-finite-check-for-all-even-sizes) applies to this distribution. Two complementary Hamiltonian cycles exist on the graph. |
+| Use this tree law on graphs without squares. | On the [520-city example](TreeJoins.md#a-square-free-example), tree degrees alone force a mean degree of `2.66854` or more at one vertex, above `8/3`. | Exact counts for uniform trees. The calculation applies to uniform tree laws only. |
+| Use two perfect matchings and two copies of each connector edge. | The [50-city metric](SquarePoints.md#a-limit-of-the-two-matching-construction) gives a lower bound of 23,600 against a budget of 23,533⅓. Dependence between the matchings cannot help. | The subtour and tour optima equal 17,650. |
+| Use only complementary 2-factors. | On the [48-city bipartite ring](Complementary.md#a-bipartite-ring-with-48-cities), the joint repair price is 48 or more against a budget of 46. | If degrees zero and four are allowed, the minimum falls to 15. The graph has parallel edges. |
+| Sample uniformly from all even edge sets. | On the [square of a cycle](Complementary.md#the-square-of-a-cycle), the expected excess component count exceeds `n/6` for `n ≥ 24`. | A [triangle exchange](Complementary.md#all-price-sets-on-the-square-of-a-cycle) changes the distribution. This family has written proofs. |
+
+The [seven-vertex example](SevenPair.lean) also rules out a restriction to degree two for a local probability test.
+Let `L` count the specified pairs with unequal colors. Let `M` count monochrome stars.
+Each sample satisfies `L + 3M ≥ 5`.
+The required mean of `L` is at most `14/3`. Thus the mean of `M` must be `1/9` or more.
+Two complementary 2-factors always give `M = 0`.
+
+### Why a fixed reserve of tree edges can cost too much
+
+**Method.** Select a spanning tree. Put some tree edges in a reserve `N`.
+Add the other tree edges in order. Give each such edge `xy` a distinct alternative `xz` in the tree complement.
+Before this addition, the reserve and the tree edges in use must connect `y` to `z`.
+
+Let `P` be a random even set that uses each edge with probability `1/2`.
+Let `P` use at most one edge of each alternative pair.
+Use one copy of each edge of `E ∖ P` and two copies of each edge of `N ∩ P`.
+
+All degrees are even. The result contains all reserve edges.
+At each merge one of the two alternatives connects the same components. Thus the result is connected.
+
+The mean price is `W/2 + w(N)`. Thus `w(N) ≤ W/6` is necessary.
+
+**Counterexample on atoms.** Use a ring of `r ≥ 3` blocks.
+In each block start with a complete bipartite graph on vertices `a₀,…,a₃` and `b₀,…,b₃`.
+For `i = 0,1,2`, replace `aᵢbᵢ` by an edge from `aᵢ` to `bᵢ` of the next block.
+Give price one to each new edge and price zero to each internal edge. Thus `W = 3r`.
+
+The graph is simple, bipartite and quartic. Each vertex has at most one external edge.
+Contract the blocks for the count of external edges in `N`.
+An alternative pair cannot connect two separate components of the contracted reserve.
+
+If the contracted reserve is disconnected, select the first tree edge `xy` between its components.
+The path from `y` to `z` puts them in the same component.
+Then `x` would have two external edges `xy` and `xz`. This contradicts the construction.
+The contracted reserve must be connected.
+
+This forces `w(N) ≥ r − 1 > r/2 = W/6`. A mixture of these choices with the same conditional probabilities also fails.
+
+**Cut check.** A split block contributes three or more internal edges to a cut.
+Its smaller side has size `s ≤ 4`. Each vertex has three or more neighbors in the block.
+
+The side spans at most `⌊s²/4⌋` edges. Thus `3s − 2⌊s²/4⌋ ≥ 3` edges cross the cut in the block.
+Two split blocks suffice for six edges.
+
+With no split block, a proper nonempty cut crosses two or more links of three edges each.
+With one split block and complete blocks on each side, a link between complete blocks supplies three more edges.
+
+The last possibility has one side in a single block.
+
+For a side of size `s = 2,…,6`, the cut has `4s − 2⌊s²/4⌋ ≥ 6` edges or more.
+A side of size seven spans at most ten edges because it contains two or more deleted pairs.
+A complete block has six external edges. This proves the atom condition.
+
+**Scope.** The graph has a Hamiltonian cycle of price `r`.
+In each block use the path `b₀,a₃,b₂,a₁,b₃,a₂,b₁,a₀`. Connect these paths with the external edges of index zero.
+The obstruction applies to the choice of a fixed reserve.
+
+## Projection and tour assembly
+
+A point `x` satisfies the subtour constraints. The prescribed triple projection `y` satisfies the [metric price bound](SharpProjection.lean).
+Membership of `y` in the convex hull of tours would suffice.
+The [shortcut equations](MetricDetours.lean) also permit a different array of turns.
+
+| Method | Why it stops | What survives |
+| --- | --- | --- |
+| Infer tour membership from known inequalities. | The [facet calculations](MetricBounds.md#tour-hull-tests-on-six-to-ten-cities) cover a fixed list at each size. At ten cities completeness of the cited list is conjectural. | Exact primal and dual checks for the listed rows. They give no conclusion at arbitrary order. |
+| Set the use of each arm in proportion to `x`. | At [nine cities](MetricBounds.md#a-fixed-proportion-can-increase-the-factor), arm `7→0` has weight `1/3` in `x` and zero in each optimal array. | The factor increases from `12/11` to `23/21`. Each value is below four thirds. |
+| Decompose all triple systems into unit systems. | [Triple parity](TripleParity.lean) would make an odd degree sum even. A [seven-city example](ProjectionGap.lean) also separates the projections. | The fractional minimizer has a decomposition into six tours. |
+| Use one edge of each unit triangle in each of three tours. | [Permutation signs](BalancedParity.lean) rule this out at even order. | One tour can use two edges of a triangle. A second tour can use none. |
+| Fix one cut at a time by exchanges between covers. | [Minimization for a cut](LayerMinimum.lean) can put all departures from that cut in one orbit. The next exchange can increase the first cut count. | A cover must have [one orbit](ConnectedLayers.lean) to be a tour. |
+| Apply the integer theorem for one tour to each member of a fixed list of exterior tours. | The [three-tour example](EndpointParity.lean) has an assignment after duplication and none before duplication. The joint city budgets couple the choices. | Tour-hull membership and exact packing for all triple systems remain open. |
+
+The [denominator distinction](MetricBounds.md#what-an-integer-decomposition-would-prove) matters in a search for counterexamples.
+Failure to split `3qy` into `3q` tours leaves open a split of `3qty` into `3qt` tours for some positive integer `t`.
+The latter suffices for membership.
+
+## Geometric certificates on road data
+
+The [road experiments](experiments/README.md#decisions-on-the-input-costs) tested 15 tables.
+The checker accepted 146 of 480 cut proposals, zero of 480 proposed potential signs and two of 1,369 proposed stars.
+An exact negative quadratic value excluded positive semidefiniteness for each of the 15 fitted residual matrices.
+The accepted cuts used the input costs directly.
+The [time comparison](experiments/README.md#time-to-an-accepted-cut) measures a search for a certificate. It gives no proof of a repeatable decrease in tour solution time.
