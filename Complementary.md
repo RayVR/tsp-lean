@@ -3846,6 +3846,139 @@ Thus its cut has six or more edges. The two extra edges pay for one or two selec
 [Sum the cut sizes](PortCount.lean) to obtain `4m + D ≤ 2|P| + 4`.
 The [uniform mixture](PortMixture.lean) has mean excess at most `(m−1)/3 + D/12 ≤ |P|/6`, as required.
 
+### Two exceptions do not suffice for connected colors
+
+**Result.** In the [connected color law](TwoLive.lean), a mixed star can have equal colors on the marked pair.
+Write `X` for this state. Suppose only the two specified vertices `s,a` can have state `X`.
+The atom below contradicts this restriction.
+
+For **each** root `s`, the probability of these two conditions together is `1/9` or more.
+
+* The root has two colors and a state different from `X`.
+* Two or more other stars have state `X`.
+
+Thus a different second exception in each sample cannot suffice.
+This excludes all distributions that select four permitted trails from `s` to `a` and divide them into two pairs.
+At an internal mixed vertex each trail pairs a marked edge with an unmarked edge.
+Thus such a vertex cannot have state `X`, even if the division depends on the trails.
+
+The full law succeeds on the same marks for all 72 ordered adjacent pairs.
+The proof and the explicit construction below are separate from the Lean proofs.
+
+**Array of corners.** Let the edges of a connected quartic graph be positions in a rectangular array.
+Each star consists of four positions `uf,ug,vf,vg` of a rectangle. Mark opposite corners `uf,vg`.
+The rows and columns give a connected incidence graph. Use `p` rows, `q` columns and `m = p + q − 2` stars.
+Suppose `p` is odd and each column has even size.
+
+Each even coloring satisfies `y(uf) = P(u) + Q(f)` for row and column bits with addition modulo two.
+Each such sum has even parity on each star.
+The kernel of the map from the bits to the colors consists of the two constant assignments, by connectivity.
+
+The image has dimension `p + q − 1 = m + 1`. This is the full cycle dimension, since there are `2m` edges.
+
+Use these names for states. The last column gives the separation of the marked pair.
+
+| State | Change in P | Change in Q | Marked edges differ |
+|---|---|---|---|
+| 0 | No | No | No |
+| K | No | Yes | Yes |
+| D | Yes | No | Yes |
+| X | Yes | Yes | No |
+
+Use `K,D,X` also for the numbers of stars of each type.
+Each color must connect all vertices where it occurs. The root must have two colors.
+
+**Projection onto the rows.** Use an edge `uv` for each rectangle on the row labels.
+Keep the edges with `P(u) = P(v)`. Let `r` count the components, with isolated rows.
+A spanning forest of these components gives `D + X ≤ m − p + r`.
+
+If `X = 0`, each color stays in one row component.
+To see this, two edges of that color at a star stay in the same row or have equal row bits.
+One star of type `K` puts the two colors in the same component.
+Thus if `K > 0`, all rows belong to one component and `D = 0`.
+The argument also applies with rows and columns exchanged.
+
+If `X > 0`, there are two or more row components.
+Each color occurs in two or more components at a star of type `X`.
+Each component contains a row and thus a corner edge. Its color can go to a different component only at a star of type `X`.
+
+For one color, count its incidences from the component at each star.
+This count is odd if and only if the star has type `X` and meets the component.
+The sum is even, since each edge contributes two incidences. Thus each component meets two or more such stars.
+
+It follows that `r ≤ X` and `X ≥ 2`. The column count gives the same result.
+Thus `D ≤ q − 2` and `K ≤ p − 2`.
+Also, `K + X` is even. It counts a cut of the graph on the columns. This graph has even degrees.
+
+The parity of `X` is the sum of `(P(u) + P(v))(Q(f) + Q(g))` on all rectangles.
+Each corner product occurs two times. Thus `X` and `K` are even.
+
+**Count for the example.** Each column below follows one cycle. Here `p = 11`, `q = 9` and `m = 18`.
+If `X = 0` and the root has type `K`, each color stays in one column component.
+
+The two column bits occur, which gives two column components.
+Then `K + D = K ≤ m − q + 2 = 11`. Even parity reduces the bound to 10.
+For type `D`, the same argument on the rows gives `K + D = D ≤ m − p + 2 = 9`.
+
+If `X > 0`, the bounds above give `D ≤ 7` and `K ≤ 8` by parity. Thus `K + D ≤ 15`.
+Let `b` be the probability that `X > 0` and the root has type `K` or `D`.
+Each root split has probability `1/3` or more by the separation bound on the pair it keeps together.
+Thus the three root splits have equal mass.
+The required separation probability of the marked pairs gives
+
+```text
+12 = E[K + D] ≤ (10 + 9 + 15)/3 + 6b.
+```
+
+Thus `b ≥ 1/9`. In these samples two or more vertices other than the root have state `X`.
+
+**Construction.** Use rows `b_h, a_i, c_hi` with `h ∈ {0,1}` and `i ∈ {0,1,2}`.
+Column entries follow the cyclic lists below. Subscripts on `i` use arithmetic modulo three.
+
+```text
+f_hi   b_h       c_h(i+1)   a_i       c_h(i+2)
+q_i    a_(i+1)   c_0i       a_(i+2)   c_1i
+```
+
+For each consecutive row pair in a column, use one vertex. The two columns with this pair give its four corners.
+Write `Bhi` for the pair `b_h,c_hi` and `Ajhi` for `a_j,c_hi`, where `j ≠ i`.
+The edge for each corner connects the two vertices that contain it.
+
+The lists give a connected simple quartic graph.
+For each row or column, the edges at its positions give a cycle.
+Thus a cut gives an even set in the incidence graph of the array.
+A nonempty even set has four or more positions. Equality requires a rectangle.
+The lists give 18 rectangles, one for each star.
+Each such edge set is a star cut. Connectivity determines the two sides up to exchange.
+All other nonempty cuts have six or more edges.
+
+**Positive check.** Give equal mass to the two assignments below and their sum.
+The table gives the sets with bit one.
+
+| Sample | P | Q |
+|---|---|---|
+| First | `c00 a2 c10 c11 c12 a1 b1` | `f01 f12 q2 f10 f11` |
+| Second | `c01 c11 a0 c12 a1 b1` | `f01 q0 q1 f12 f11` |
+
+The three red edge counts are 13, 20 and 17. In each sample each color connects all vertices where it occurs.
+
+Each marked pair differs in two samples. The vertices with two colors in all samples are
+
+```text
+A002 A011 A100 A102 A110 A201 A211 B00
+```
+
+Each other vertex has state zero in one sample. Each pair of edges differs zero or two times by the sum rule.
+Select `s` from the list and `t` off the list. Select a different vertex of the list for `a`.
+These six ordered pairs suffice.
+
+```text
+B00 B02    B00 A200    A011 B11    A110 A112    A110 A210    A102 A112
+```
+
+Use all permutations of the three indices. Exchange the two layers independently.
+The images give all 72 ordered adjacent pairs. The permutations preserve the opposite corners at each star.
+
 ### Connected colors on cubic networks
 
 The [connected-color law and the six-sample lower bound](BlockLaw.lean) hold on the same 95-vertex graph.
@@ -4811,6 +4944,7 @@ At each vertex other than `s,t`, mark the two incoming edges.
 If each mixed star there separates the marks, each color has equal indegree and outdegree there.
 Thus two colors at `s` force two colors at `t`. The full law requires a single color at `t` with probability `1/3`.
 The theorem permits a second exception at `a`.
+[An atom of order 18](#two-exceptions-do-not-suffice-for-connected-colors) requires more exceptions in the full law.
 
 **Exact obstruction for a fixed basis.** Select a vertex `t ≠ s`.
 The usable contacts are the neighbors of `s` other than `t`.
