@@ -78,11 +78,33 @@ Two local choices also fail in a proof that must retain a specified denominator.
   Each proper nonempty cut has size four or more. The two degrees of five invalidate the even-cut argument.
   Removal of two copies gives the valid counts `2,2,2`. A repeated arm needs two available units.
 
+### Optimality on all finer grids does not imply an optimal tour
+
+**Question.** A cost attains its subtour minimum on the half and third grids.
+An entry on the two grids must be integral. Can the two optima give one integral optimum?
+
+**Failure.** The [14-city metric](HalfFaces.md#the-optimum-on-each-grid) has minimum 21 on each `k`-grid for `k ≥ 2`.
+On one edge the half-grid optimum uses `1/2` and the third-grid optima use `1/3` or `2/3`.
+The intersection of the grids contains none of these optima.
+Each tour costs 22 or more, and one costs 22.
+This refutes the inference even with all the finer grids available.
+
+**Why integer combinations fail.** On that edge write `x = 1/2` and `y = 1/3`.
+The integer combination `3y − 2x` gives zero. It has the correct total coefficient one.
+The six edges across one cut all have this value. Thus the cut has weight zero.
+A convex combination stays in the interval `[1/3,2/3]` and cannot give an integer.
+
+**Proof check.** An initial proof checked all `2¹⁴` subsets. It gave the bound but needed one calculation for each cut.
+The [shorter argument](HalfFace14.lean) uses the two pairs of cycles.
+A cut with no exit in one pair must be one of its two cycles. The proof checks each such cut directly.
+
 ## Midpoints of half-integral points
 
 The [midpoint theorem](CycleMidpoint.md) changes only internal edges of a tight shore with no internal unit edge.
 The [uniform decomposition](CycleMidpoint/Dyadic.lean) ends with a unit edge in each nonsingleton tight shore.
-It does not guarantee a tour or a vertex of the subtour polytope.
+On [14 cities](HalfFace14.lean) the procedure can stop at the midpoint of a segment.
+A proper shore `S` with no unit chord contains at most `|S|−1` cycle edges.
+Its internal weight is at most `(|S|−1)/2`. For `|S| ≥ 2` this is below the value `|S|−1` for a tight shore.
 
 **Missing step in the first argument.** A change to two cycles can leave one other cycle split by a bad cut.
 The other neighbors of the chosen pair have one common color.
@@ -105,6 +127,28 @@ Then the proof does not keep the entries of the specified exterior fixed.
 It used higher recursion and proof search limits. The necessary implication has a shorter proof.
 With one more edge than vertices, a cycle remains after removal of one edge from the first cycle.
 The [symmetric difference](CycleMidpoint/DenseSet.lean) of two odd cycles has even size.
+
+### A change after contraction can fail at the two ports
+
+Start with weight one half on the edges of `K₄,₄`.
+Each cut with two or more vertices on each side has six edges or more.
+For a shore of size `s = 2,3,4` the count is `4s − 2ab`, where the two classes have sizes `a,b` in that shore.
+
+Select a square. Increase one opposite pair by one half and decrease the other pair by one half.
+The reverse change also works. Each table has degree two.
+The maximum decrease at a cut is one unit. The singleton cuts do not change.
+Thus the two tables are feasible.
+
+Before the change, split one vertex of the square into two cities.
+Give each city two of the four incident edges and add one unit edge between the cities.
+Give the two square edges to different cities. This [split](FixedLift/Pull.lean) preserves feasibility.
+
+Keep the attachments fixed and apply the change on the contracted graph.
+The two cities have external totals `1/2` and `3/2`.
+Their degree equations give two different weights for the same internal edge.
+One of these weights is `3/2`. The pair cut permits at most one.
+Thus a valid midpoint on the contraction need not give a midpoint with the initial attachments.
+This does not exclude a change that respects those attachments.
 
 ### Why the protected pair must be adjacent at order five
 

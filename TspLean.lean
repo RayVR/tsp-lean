@@ -7,6 +7,9 @@ import CycleMidpoint.Dyadic
 -- A unique optimum at a strict metric on the same denominator grid.
 import FixedLift.Exact
 
+-- One 14-city metric has minimum tour cost 22 and minimum cost 21 on each finer grid.
+import HalfFace14
+
 -- Four thirds on quartic graphs. Start with the two price inequalities in PriceAtoms.
 import ChargePrices
 import SpanningMarks

@@ -16,7 +16,8 @@ On 13 cities, the degree and tight cut equations force two different magnitudes 
 
 The [extension to larger instances](#the-restriction-persists-near-the-worst-ratio) preserves each strict violation of a proposed ratio.
 Ratios can approach four thirds on positive metrics with a half-integral optimum and no half-integral optimal vertex.
-The counterexamples below use integer arithmetic. The full extension near four thirds has no Lean verification here.
+[Lean verifies the 14-city example](HalfFace14.lean), with minimum 21 on every grid of denominator two or more and tour minimum 22.
+The example on 13 cities and the full extension near four thirds have written proofs.
 Lean verifies the [larger graph reduction](#a-larger-graph-retains-the-denominator).
 [Each ratio strictly between one and four thirds](#exact-ratios-and-copies-of-cities) occurs at each positive even denominator.
 
@@ -75,6 +76,38 @@ The three classes are perfect matchings. Their counts have the parity of the sho
 
 Thus the optimal face is the segment `|t| ≤ 1/6`.
 The endpoints have thirds. Only the midpoint is half-integral.
+
+### The optimum on each grid
+
+A table is on the `k`-grid if multiplication by the positive integer `k` makes all its entries integral.
+On the 14 cities, let `a = 1/2 + t`. The even edges have weight `a`. The odd edges have weight `1−a`.
+Thus the optimal points on the grid have a simple list.
+
+```text
+a = m/k,   k ≤ 3m ≤ 2k,   m integral.
+```
+
+For each such integer there is exactly one optimal point.
+For `k ≥ 2` the integer `⌊k/2⌋` meets the inequalities.
+For `k = 1` no integer meets them.
+
+| Grid | Optimal values of `a` | Minimum cost on the grid |
+| --- | --- | --- |
+| 1 | No point on the optimal face | 22 |
+| 2 | `1/2` | 21 |
+| 3 | `1/3, 2/3` | 21 |
+| 4 | `1/2` | 21 |
+| 5 | `2/5, 3/5` | 21 |
+| 6 | `1/3, 1/2, 2/3` | 21 |
+
+The grid index need not be the least denominator of a point.
+For example, the grids of index two and three each reach 21. No single optimum belongs to both grids.
+The proof of [preservation under copies](#preserve-the-grid-in-each-direction) gives the same test for each finite set of copies.
+The distances between copies of the same city are zero.
+
+[Lean](HalfFace14.lean) verifies the positive metric, the segment, the unique half-integral optimum, the convex hull exclusion and the tour minimum.
+The theorem `grid_value_iff` gives the list on the initial cities.
+The theorem `grid_optimum_copies_iff` tests existence on the copies. It does not count the optimal points there.
 
 ## A tight cut forces a double change on 13 cities
 

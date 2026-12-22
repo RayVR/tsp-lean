@@ -800,6 +800,6 @@ roots = [
   "FixedLift.Incidence", "FixedLift.Optimal", "FixedLift.Expose",
   "FixedLift.Perturb", "FixedLift.Violation", "FixedLift.Strict",
   "FixedLift.Contract", "FixedLift.Pull", "FixedLift.Separation",
-  "FixedLift.Ratio", "FixedLift.Exact",
+  "FixedLift.Ratio", "FixedLift.Exact", "HalfFace14",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
