@@ -1,5 +1,6 @@
 import ParityMetric
 import RouteCounts
+import ParityTour
 
 /-!
 # Compression of a tour to a connected even graph
@@ -15,21 +16,18 @@ open Finset TSPRealTours
 
 noncomputable section
 
-theorem parity_compression {V E : Type} [Fintype V] [DecidableEq V]
-    [Fintype E] [DecidableEq E] (g : E → V × V) (h : Connected g univ)
-    (r : V) (w : E → ℝ) (hw : ∀ e, 0 ≤ w e) :
-    ∃ c : V → V → ℝ,
-      (∀ u v, c u v = c v u) ∧
-      (∀ u, c u u = 0) ∧
-      (∀ u v, 0 ≤ c u v) ∧
-      (∀ u v z, c u z ≤ c u v + c v z) ∧
-      (∀ e, c (g e).1 (g e).2 ≤ w e) ∧
-      ∀ l, IsTour r l → ∃ S F : Finset E,
-        (∀ f : V → ZMod 2, (∑ e ∈ S, (f (g e).1 + f (g e).2)) = 0) ∧
-        Connected g (S ∪ F) ∧
-        (∑ e ∈ S, w e) + 2 * (∑ e ∈ F, w e) ≤ pathCost c r l r := by
-  obtain ⟨c, hsymm, hdiag, hnonneg, htri, hedge, hroute⟩ := parity_metric g h w hw
-  refine ⟨c, hsymm, hdiag, hnonneg, htri, hedge, ?_⟩
+/-- Use the same routes for a fractional solution and for integral tours. -/
+theorem compress_routes {V E : Type} [Fintype V] [DecidableEq V]
+    [Fintype E] [DecidableEq E] (g : E → V × V) (r : V)
+    (w : E → ℝ) (hw : ∀ e, 0 ≤ w e) {c : V → V → ℝ}
+    (hroute : ∀ u v, ∃ P : E → ZMod 2,
+      (∀ f : V → ZMod 2,
+        (∑ e, P e * (f (g e).1 + f (g e).2)) = f u + f v) ∧
+      (∑ e, (P e).val * w e) = c u v) :
+    ∀ l, IsTour r l → ∃ S F : Finset E,
+      (∀ f : V → ZMod 2, (∑ e ∈ S, (f (g e).1 + f (g e).2)) = 0) ∧
+      Connected g (S ∪ F) ∧
+      (∑ e ∈ S, w e) + 2 * (∑ e ∈ F, w e) ≤ pathCost c r l r := by
   intro l ht
   obtain ⟨σ, hspan, horder⟩ := RailBridge.Subdivision.tour_order ht
   choose P hP hPcost using fun x ↦ hroute x (σ x)
@@ -133,6 +131,51 @@ theorem parity_compression {V E : Type} [Fintype V] [DecidableEq V]
       _ = pathCost c r l r := (horder c).symm
   exact ⟨S, F, hclosed, hconn, hcost⟩
 
+theorem parity_compression {V E : Type} [Fintype V] [DecidableEq V]
+    [Fintype E] [DecidableEq E] (g : E → V × V) (h : Connected g univ)
+    (r : V) (w : E → ℝ) (hw : ∀ e, 0 ≤ w e) :
+    ∃ c : V → V → ℝ,
+      (∀ u v, c u v = c v u) ∧
+      (∀ u, c u u = 0) ∧
+      (∀ u v, 0 ≤ c u v) ∧
+      (∀ u v z, c u z ≤ c u v + c v z) ∧
+      (∀ e, c (g e).1 (g e).2 ≤ w e) ∧
+      ∀ l, IsTour r l → ∃ S F : Finset E,
+        (∀ f : V → ZMod 2, (∑ e ∈ S, (f (g e).1 + f (g e).2)) = 0) ∧
+        Connected g (S ∪ F) ∧
+        (∑ e ∈ S, w e) + 2 * (∑ e ∈ F, w e) ≤ pathCost c r l r := by
+  obtain ⟨c, hsymm, hdiag, hnonneg, htri, hedge, hroute⟩ := parity_metric g h w hw
+  exact ⟨c, hsymm, hdiag, hnonneg, htri, hedge, compress_routes g r w hw hroute⟩
+
+/-- An integer count on each edge gives a tour if the counts give connectivity and even degree. -/
+theorem counted_tour {V E : Type} [Fintype V] [DecidableEq V] [Nontrivial V] [Fintype E]
+    (ends : E → V × V) (N : E → ℕ)
+    (hp : ∀ f : V → ZMod 2, ∑ a, (N a : ZMod 2) *
+      (f (ends a).1 + f (ends a).2) = 0)
+    (hc : ∀ g : V → Bool,
+      (∀ a, 0 < N a → g (ends a).1 = g (ends a).2) → ∀ i j, g i = g j)
+    (u : V) :
+    ∃ l, IsTour u l ∧ ∀ c : V → V → ℝ, (∀ i j, c i j = c j i) →
+      (∀ i, c i i = 0) → (∀ i j k, c i k ≤ c i j + c j k) →
+      pathCost c u l u ≤ ∑ a, (N a : ℝ) * c (ends a).1 (ends a).2 := by
+  classical
+  let P := Σ a, Fin (N a)
+  have hparity : ∀ f : V → ZMod 2,
+      (∑ p : P, (f (ends p.1).1 + f (ends p.1).2)) = 0 := by
+    intro f
+    rw [Fintype.sum_sigma]
+    simp only [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
+    exact hp f
+  have hconn : ∀ g : V → Bool,
+      (∀ p : P, g (ends p.1).1 = g (ends p.1).2) → ∀ i j, g i = g j := by
+    intro g hg
+    exact hc g fun a hpos => hg ⟨a, ⟨0, hpos⟩⟩
+  obtain ⟨l, hl, hcost⟩ := parity_tour u (fun p : P => ends p.1) hparity hconn
+  refine ⟨l, hl, fun c hsym hzero htri => (hcost c hsym hzero htri).trans_eq ?_⟩
+  rw [Fintype.sum_sigma]
+  simp only [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
+
+#print axioms counted_tour
 #print axioms parity_compression
 
 end

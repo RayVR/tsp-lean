@@ -15,6 +15,9 @@ import RailRing.Integral
 import RailRing.Optimum
 import RailRing.Greedy
 
+-- A tight chain becomes a unit path on the same cities. The LP optimum value persists.
+import RailFold.Chain
+
 -- Four thirds on quartic graphs. Start with the two price inequalities in PriceAtoms.
 import ChargePrices
 import SpanningMarks

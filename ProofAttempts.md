@@ -914,6 +914,27 @@ At a single new city the proof can charge each forced link to the opposite tip.
 With two paths it must also respect the joint table between the two pairs of tips.
 The change discards precisely the two missing pairs `ad,bc`. The separate totals cannot recover that constraint.
 
+## Why the metric needs a correction
+
+Take the mean of `u,b,a,v,w,u` and `u,a,b,w,v,u`.
+Use `ab` as the unit path and put all links from `u` at `a`.
+Half a unit on `av` moves to `bv`. The other external contact, at `bw`, stays in place.
+
+**Retain the metric.** Give each positive edge of the initial mean cost one and all other pairs cost two.
+The point is optimal at five, since each subtour point has total edge weight five.
+The new point costs `11/2`. The new contact `bv` costs two.
+
+**Use the cheaper link without the contact correction.**
+On the same input, give each distinct pair cost two, or three if one city is `b`.
+Every tour costs twelve.
+Give the new link `ua` cost two and move `av` to `bv` at cost two.
+Then `u,a,b,v,w,u` costs eleven, so no original tour is as cheap.
+The [price rule](UnitPaths.md#a-direct-metric-proof) adds `c(ub)−c(ua)=1` to the moved contact.
+
+A proof for the LP also needs a joint estimate.
+Separate estimates `s ≤ m` and `h ≤ m` cannot allocate both reserves from `m`.
+The [union of two minimum cuts](UnitPaths.md#the-change-preserves-an-lp-optimum) gives the missing sum bound.
+
 ## Projection and tour assembly
 
 A point `x` satisfies the subtour constraints. The prescribed triple projection `y` satisfies the [metric price bound](SharpProjection.lean).

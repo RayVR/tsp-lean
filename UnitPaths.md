@@ -1,15 +1,23 @@
 # A unit path can absorb a city
 
-[Results by question](Results.md) · [Tight chains](MetricBounds.md#tight-chains-and-quotients) · [Failed lifts](ProofAttempts.md#three-failures-at-a-unit-path)
+[Results by question](Results.md) · [Tight chains](MetricBounds.md#tight-chains-and-quotients) · [Limits of the change](ProofAttempts.md#three-failures-at-a-unit-path)
 
 A unit path can replace a tight chain on the same cities.
 For a fixed set of edge weights between its two ports and the other cities, the unit path has the largest possible metric ratio.
-The other cities can have any feasible structure. The weights can be real.
+There is no restriction on the structure at other cities. The weights can be real.
 
-The proof constructs connected even spanning multigraphs before any metric shortcuts.
+The proof constructs connected even spanning multigraphs before metric shortcuts.
 It preserves the number of walks in an integer certificate. The proof uses no slack on exterior cuts.
 
-This page gives a written proof. The [previous split lift](ChainSplitLift.lean) takes a half-integral point with a specified port cycle structure.
+## What Lean checks
+
+[RailFold](RailFold/Chain.lean) proves the change for a single city and for each ordered tight chain.
+The [repair](RailFold/Repair.lean) and [list bound](RailFold/Loads.lean) work with integer edge counts.
+The [metric proof](RailFold/Prices.lean) includes the LP optimum and permits arbitrary real weights.
+The changes compose by `Transfer.trans`.
+
+The arguments below for distributions, exact hull membership and application to rings are written proofs.
+The [split lift](ChainSplitLift.lean) takes a half-integral point with a specified port cycle structure.
 
 ## The change at one city
 
@@ -78,7 +86,7 @@ This gives the required mean bounds. Omit pairs of total weight zero.
 
 ### Repair one row
 
-Let `A,B` count the external contacts at `a,b` after this assignment. Exclude the links to `u`.
+Let `A,B` count the external contacts at `a,b` after this assignment. Omit links to `u`.
 Let `m` count the copies of `ua` before the repair.
 
 Each step of `P` has the parity of `m` by even degree along `Q`.
@@ -96,7 +104,9 @@ No step count on `P` increases.
 
 **Odd multiplicity.** Use one copy of each step of `P`.
 Put one link to `u` at the tip with an even external count.
-The opposite count is odd and positive, so it pays for the forced link.
+The opposite count is odd and positive.
+
+This gives the required bound on the forced link.
 The two tips have even degree. The new link and the steps connect all cities of `Q`.
 
 **Even multiplicity without a gap.** Use no forced links. For `m>0` set `f=2`. For `m=0` set `f=0`.
@@ -135,7 +145,7 @@ Use the same proportions for each free copy, with a random choice of tip. This g
 
 ## A direct metric proof
 
-Fix a symmetric metric `c` on the initial cities. Put `l = min(c(ua),c(ub))`.
+Take a symmetric metric `c` on the initial cities. Put `l = min(c(ua),c(ub))`.
 Give the support of `y` these nonnegative prices.
 
 | Edge | Price |
@@ -145,7 +155,7 @@ Give the support of `y` these nonnegative prices.
 | `bv` from `bv`, `v ∈ D` | `c(bv) + c(ua) − l` |
 | Other edges | Initial cost |
 
-Keep parallel copies separate. The two external masses give total price exactly `c·x`.
+Keep parallel copies separate. The two external masses give total price `c·x`.
 The shortest-path metric `d` satisfies `d·y ≤ c·x`.
 Expand a tour for `d` into its shortest paths. The selected copies specify the initial tips of all contacts.
 
@@ -156,8 +166,56 @@ The walk costs at most the tour for `d`. Metric shortcuts give a tour for `c` wi
 For positive metrics, add the same positive constant to each off-diagonal distance of `d`.
 Let this constant decrease to zero. There are finitely many tours.
 
-This proves the real-weight comparison directly, including irrational entries.
+This proves the real-weight comparison directly, even for irrational entries.
 The proof applies to points that need not be optimal.
+
+## The change preserves an LP optimum
+
+Suppose `x` minimizes `c·x` over the subtour polytope.
+For the metric `d` above, `y` minimizes the new objective and `d·y = c·x`.
+The minimum tour cost cannot decrease. These claims hold for nonnegative distances, even with zero between different cities.
+
+For the lower bound, take a subtour point `z` for `d`.
+Expand each pair along a shortest path, with its weight in `z`.
+Each nontrivial cut has weight two or more. Each path between opposite sides must cross.
+
+Let `m` be the weight on `ua`. Let `μ` be the smallest step weight on `P`.
+The cut of the prefix of `P` up to this step gives `m+μ ≥ 2`.
+
+Use the selected copies to put the contacts back at their initial tips.
+Let `H` contain these contacts and all edges with no endpoint on `P`.
+Omit the links from `u` to the tips.
+Write `A,B` for the weights at `a,b` in `H`.
+
+Let `λₐ` be the minimum boundary weight in `H` of a set that contains `a` and excludes `u,b`.
+Define `λᵦ` with the tips exchanged. Singletons give `λₐ ≤ A` and `λᵦ ≤ B`.
+
+**Joint bound.** The union of two minimizing sets contains the two tips and excludes `u`.
+Its boundary in `H` has weight at most `λₐ+λᵦ`.
+Use the same set off `P` in the expanded graph before the contacts move.
+Put only the suffix of `P` after the selected step in the set.
+
+The link `ua` does not cross. The boundary counts the same external edges, since the union had the two tips.
+Thus `λₐ+λᵦ+μ ≥ 2`.
+
+Use these lower bounds on the two links.
+
+```
+s = max(0, 2−μ−λₐ),    h = max(0, 2−μ−λᵦ).
+```
+
+The two cut bounds imply `s+h ≤ m`, `s ≤ B` and `h ≤ A`.
+Give the rest of `m` to the cheaper link. The contact prices cover the two reserves.
+
+One or more steps of `P` cross each cut between the tips.
+On the side without `u`, the external boundary and the corresponding link supply `2−μ` or more.
+For each other cut the total weight stays the same.
+
+Thus the new edge weights satisfy each cut lower bound at cost at most `d·z`.
+[Metric splitting](MetricSplit.lean) gives a subtour point at no greater cost.
+Thus `c·x ≤ d·z` for all `z`. The reverse bound at `y` gives equality.
+
+The [five-city tests](ProofAttempts.md#why-the-metric-needs-a-correction) show why the metric and the contact prices must change.
 
 ## Exact tour hull membership in both directions
 
@@ -181,8 +239,8 @@ x(vᵢ,{vᵢ₊₁,…,vᵣ}) = 1   for i < r.
 ```
 
 The last two cities give a unit edge.
-Apply the change from the end of the list toward the start.
-Each earlier city retains its total weight to the suffix.
+Apply the change in reverse order.
+Each city before the suffix keeps its total weight to the suffix.
 When its turn comes, only the two tips can receive that weight.
 
 The final block is a unit path. Its first city keeps its external contacts.
@@ -191,8 +249,9 @@ For disjoint blocks the changes preserve each weight between the two ports of on
 The two ports are the first city and the set of all other cities in the block.
 Leave singleton blocks unchanged.
 
-Fix a factor. A strict metric violation persists on the same cities when unit paths replace the chains.
+Select a factor. A strict metric violation persists on the same cities when unit paths replace the chains.
 The order, block sizes and port weights are unchanged. The result makes no assumption on the quotient between blocks.
+If the initial point minimizes the LP, each change preserves optimality at the same LP value in the new metric.
 
 For a fixed number of cities, a fixed grid and a strict violation, select a violating point with the most unit edges.
 No such point can have a unit path with a shared neighbor of total weight one and two positive links.
@@ -218,6 +277,10 @@ The sharp factor for all port tables is then
 1 + 1 / (3 + 2/L₁ + 2/L₂ + 2/L₃).
 ```
 
-The [internal cost estimate](MetricBounds.md#four-thirds-on-three-tight-chains) still gives a separate bound.
+If the initial point minimizes the LP and all tours cost more, the same holds after the change.
+The [ring optimum theorem](RailRing/Optimum.lean) forces one twisted two-lap pattern on the ports.
+In particular, positive one-lap mass excludes a strict gap at an LP optimum.
+
+The [internal cost estimate](MetricBounds.md#four-thirds-on-three-tight-chains) gives a different bound.
 It can be stronger when the metric charges most of the cost between blocks.
 The [six-city example](ProofAttempts.md#two-paths-can-lose-a-parity-constraint) excludes the same substitution for a second unit path.

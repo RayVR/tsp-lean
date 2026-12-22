@@ -320,7 +320,8 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
 ### Tight chains
 
 - [A unit path can absorb a city](UnitPaths.md) with total contact weight one.
-  The written proof replaces disjoint tight chains by paths on the same cities at any denominator or real weights.
+  [Lean checks](RailFold/Chain.lean) the change on any tight chain with real weights and the integer list bound.
+  It [preserves LP optimality and value](UnitPaths.md#the-change-preserves-an-lp-optimum) under a change of metric.
   The [sharp factor on a ring](UnitPaths.md#sharp-bounds-for-chains-on-a-ring) depends on block sizes and the port table.
   The [prism](ProofAttempts.md#two-paths-can-lose-a-parity-constraint) excludes the same change for two paths.
 - [Exact tour mixtures on a chain](MetricBounds.md#exact-tour-mixtures-on-a-chain) preserve all edge weights when each proper prefix cut is tight.

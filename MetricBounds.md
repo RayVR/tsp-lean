@@ -1179,7 +1179,8 @@ The equivalence leaves the construction of the list open.
 ## Tight chains and quotients
 
 A [change to unit paths](UnitPaths.md) preserves a strict violation at any factor on the same cities.
-It also preserves tour hull membership in both directions.
+[Lean checks](RailFold/Chain.lean) this change, including [preservation of an LP optimum](UnitPaths.md#the-change-preserves-an-lp-optimum) with the same LP value.
+The written proof also preserves tour hull membership in both directions.
 For a [ring of chains](UnitPaths.md#sharp-bounds-for-chains-on-a-ring) of two or more cities each, the written proof gives a sharp bound for each port table.
 
 ### Exact tour mixtures on a chain
