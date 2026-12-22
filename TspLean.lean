@@ -5,6 +5,7 @@
 import ChargePrices
 import SpanningMarks
 import EulerSwitches
+import PetersenAgreement
 import ThreeSymbols
 import IndependentExample
 import CoreGap

@@ -47,6 +47,7 @@ The missing step is a construction on arbitrary atoms.
 | A uniform spanning tree with a minimum parity correction | The [exact cost calculation](TreeJoins.md) exceeds the target on an infinite family. |
 | A minimal overlap for a fixed first factor | [Three boundary paths](Complementary.md#three-boundary-paths) force a larger overlap. Ten marks suffice on the 30-vertex example. |
 | Three samples for all choices of marks | The [Petersen line graph](Complementary.md#three-even-colorings-can-fail-on-a-simple-graph) needs six or more samples. |
+| Five even colorings with arbitrary probabilities | [Simple bipartite graphs](Complementary.md#five-colorings-can-fail-without-prescribed-pairs) can require six or more for the repair bound, even without marks. |
 
 ## Compile the proofs
 

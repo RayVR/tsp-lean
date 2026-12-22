@@ -10,6 +10,7 @@
 | What is sufficient for the bipartite case? | [Two trails](#two-trails-along-the-first-cycles) | One trail of each second color suffices. Existence for all first factors remains open. |
 | Can all four mixed classes be disconnected? | [Two parity matrices](#parity-matrices-for-the-two-mixed-rows) | Yes. The two tests can certify independence on the same choice. |
 | How small can the overlap be? | [Tree test](#a-tree-and-a-parity-correction) and [finite checks](#minimum-size-and-minimality-by-inclusion) | [Three boundary paths](#three-boundary-paths) can rule out every minimal overlap for a fixed first factor. |
+| How many colorings can be necessary? | [Five colorings can fail](#five-colorings-can-fail-without-prescribed-pairs) | Even with no prescribed pairs, a simple bipartite graph can require at least six. |
 | Which graphs have direct price bounds? | [Cubic line graphs](#prices-on-cubic-line-graphs) and [cubic networks](#connected-colors-on-cubic-networks) | Check the conditions on the root and the core. |
 | How does rank control repair costs? | [Partition ranks](#a-rank-bound-without-an-order) | The bound controls both colors at once. |
 | Can three walks suffice? | [A prescribed first tour](#three-tours-with-a-prescribed-first-tour) | A construction under extra hypotheses. [Three can fail](BipartiteWalks.md) in general. |
@@ -2919,7 +2920,56 @@ Thus the three colorings from two bits and their exclusive or fail even before t
 An exchange of colors leaves each agreement unchanged.
 The obstruction also applies to the root law that omits the monochromatic state.
 The three other states give separation `2/3` at each prescribed root pair.
-It leaves open a law with more samples and the rank test without marks.
+A law with more samples and the rank test without marks on this line graph remain open.
+
+### Five colorings can fail without prescribed pairs
+
+**Result.** For each integer `n ≥ 2`, take the simple bipartite quartic graph on `120(n+1)` vertices from [the construction below](BipartiteDemand.lean).
+Its minimum cut has size four.
+Use at most five even colorings with arbitrary probabilities. Specify no pairs.
+
+- The [rank bound](#a-rank-bound-without-an-order) implies `n ≤ 7`.
+- A common repair allowance `b` on each edge implies `5nb ≥ n − 2`.
+
+Thus at `n = 8`, the rank test fails on 1,080 vertices.
+At `n = 13`, the repair test needs `b ≥ 11/65 > 1/6` on 1,680 vertices.
+The lower bound tends to `1/5`.
+
+The [proof](PetersenAgreement.lean) gives a necessary number of positive rows.
+Each row specifies two complementary colors. Different repairs for one row do not increase the count.
+
+**Construction.** Start with a quartic multigraph in [port notation](RankRails.lean).
+At each vertex, put one pair of incident edges at one end of a path and the other pair at the opposite end.
+Each of the `n` steps of the path has two copies.
+Replace each path vertex by the [eight-vertex bipartite graph](CompactUniformLift.lean).
+
+[Contraction](ProjectColors.lean) preserves parity, the rank test and the repair allowance on each external edge.
+The two projections keep the probability of each row.
+
+**The path estimate.** Fix one path. Let `A` be the probability of equal colors at the first pair.
+By parity, this agreement implies equal colors on the two copies of each step.
+Give each internal vertex its own part. Put all other vertices in one part.
+
+The partition has `n` parts. On a row with agreement, each step can merge two parts for at most one color.
+Thus the sum of the two component counts minus two is `2(n − 1) − n = n − 2` or more.
+The [rank test](RailDemand.lean) gives `(n − 2)A ≤ (n − 1)/3`.
+
+For the repair test, put a unit price on the `2n` path edges only.
+Each component after the first needs one connection. Thus `(n − 2)A ≤ 2nb`.
+
+**Why five rows fail.** Use the 15 vertices of the Petersen line graph. The pairs come from its triangles.
+Each two even colorings have a common pair with equal colors in each row.
+If no such pair exists, use the two colorings and their exclusive or.
+Each pair has different colors in two rows. This contradicts the [Petersen parity condition](PetersenMarked.lean).
+
+Write `M` for the largest agreement probability and `p` for the largest row probability.
+Then `p ≥ 1/5` and `M ≥ p`. Each other row has probability at most `M − p`.
+Hence `1 ≤ p + 4(M − p)`, which gives `M ≥ 2/5`.
+The two bounds on `A` give the result.
+
+These graphs have proper four-edge cuts around the eight-vertex blocks.
+A fixed bound of five rows fails after all substitutions.
+The existence of a law with six or more rows and the [price inequalities on atoms](#the-two-price-inequalities) remain open.
 
 ### Six samples without triangles
 
