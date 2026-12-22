@@ -3994,6 +3994,99 @@ Select an even number of vertices on each component of each class of the first f
 Include `s` and exclude `t`. Use this set for the matrix test.
 The second flow then exists.
 
+### Connected overlap on every bipartite atom
+
+Let `G` be a bipartite quartic graph with four or more vertices.
+Each cut with two or more vertices on each side must have six or more edges.
+Select two distinct vertices `s,t` and two incident edges as marks at each vertex.
+[The local construction](SpanningMarks.lean) works for all these choices. The vertices need not be adjacent.
+
+* Split each vertex into the marked pair and the other pair.
+  The [bipartite graph of degree two](BipartiteMarks.lean) has an edge coloring with two colors.
+  This gives a two-factor `X` with different bits on the two marked edges at each vertex.
+* Give each cycle of `X` and each cycle of its complement one node in [the incidence graph](MarkIncidence.lean) `H`.
+  Each vertex of `G` gives one edge of `H` between its two cycles. Parallel edges are possible.
+* A second even set `Y` gives a set `R` of edges of `H`.
+  Put a vertex in `R` if the number of incident edges in [the intersection](FlowOverlap.lean) of `X,Y` is odd.
+  These are the vertices with the two colors in each of the three rows `X,Y,X △ Y`.
+  A set `R` is possible if and only if it is even at each node of `H`.
+
+**Unconditional part.** For each first factor, there is a connected spanning `R` that contains `s` and excludes `t`.
+The proof uses [a cut bound](IncidenceCuts.lean). Each nonconstant cut of `H` has four or more edges.
+
+A cut gives [two vertex labels](OverlapCuts.lean) on `G`, one constant on each cycle of each factor.
+The edges across the cut are the vertices where the two labels disagree.
+The number of disagreements is even because the cycles have even length.
+For a nonconstant label, each side contains a cycle. Its boundary needs six edges in `G`.
+
+If only one label varies, a full cycle of four or more vertices has a disagreement.
+If the two labels vary, their boundaries need twelve edges in total.
+The boundaries use different factors. Two vertices can supply at most eight edges.
+
+Set aside the two edges `s,t` in `H`. A partition into `m ≥ 2` parts has `2m−2` or more other edges between parts.
+The [integral repair theorem](RepairPack.lean) gives [two disjoint connected spanning sets](IncidenceFlow.lean) on those edges.
+
+Add `s` to the first set. Use a subset of the second set to correct the parity at all nodes.
+This gives the desired `R`. The [binary boundary theorem](BinaryAvoidance.lean) gives `Y` from `R`.
+
+**Exact remaining test for these rows.** With the first factor and the second set fixed, [independence](RainbowLabels.lean) is equivalent to two conditions.
+
+* The edges of `R` connect all nodes of `H`.
+* Give each component of each of the six classes one bit.
+  If the sum is constant on `R` modulo two, each label must be constant on `R`.
+
+For necessity, a class missing at a vertex has a free label there.
+[Adjust that bit](RainbowTest.lean) at each vertex off `R` to make the total constant everywhere.
+A cut of `H` with no edge of `R` across it then gives a label relation on the first two classes.
+
+For sufficiency, the second bit agrees on each pair of the first factor and on the opposite pair at each vertex off `R`.
+Consequently a class label constant on `R` has [the same value at all vertices of that class with incident edges](RainbowReach.lean).
+At each other vertex, at most one class is missing. The total gives its value.
+
+The open problem is to select `R,Y` with the second condition as well.
+For bipartite atoms, a construction for each first factor and adjacent `s,t` suffices for the two root price inequalities.
+The assertion about local rows only covers bipartite atoms.
+
+### Two rules for the overlap that fail
+
+These are finite checks with binary arithmetic. They have no Lean proof.
+For each graph, select `X` and enumerate the `8,192` even edge sets `Y`.
+Keep the `2,048` sets with `s∈R` and `t∉R`.
+
+For each class omit one component indicator, then calculate the rank of the other indicators modulo the constant vector.
+Subtract this rank from the number of retained indicators. Let `d(R)` be the minimum difference over all realizations of `R`.
+The label test on the full graph holds for some realization if and only if `d(R)=0`.
+
+The two graphs use graph6 format. Number the vertices from zero.
+For each edge put the smaller end first. Sort the edges by larger end, then by smaller end.
+The rightmost bit has index zero. Use vertex indices for `R`.
+
+**Maximum size can fail.** Use `K??FeYwlBWJ_`, `X=110010010110001101101001` and `(s,t)=(0,7)`.
+The unique largest set `R=111101011111` has ten vertices and connects all four nodes.
+Eight realizations have five indicators and rank four. Eight have six indicators and rank four.
+Thus `d(R)=1`.
+
+Remove vertices 4 and 11. They give parallel edges of `H`.
+The smaller set `011101001111` stays connected. The choice `Y=000000110011010100001010` gives independence.
+
+**A fixed cycle basis can fail.** Use `K??FeZor@wF_`, `X=001111000011110011000011` and `(s,t)=(3,10)`.
+Start with `R=101100001101` and `d(R)=1`.
+The five cycles below form a basis of the cycle space of `H` after removal of `s,t`.
+
+| Cycle `C` | `d(R △ C)` |
+| --- | ---: |
+| `000000000011` | 1 |
+| `100110010000` | 1 |
+| `100110100000` | 1 |
+| `000101000101` | 2 |
+| `101100000001` | 4 |
+
+The basis does not contain the cycle `000000110000`. This cycle gives `R △ C=101100111101` and `d(R △ C)=0`.
+Use `Y=101000000101010111001100`.
+
+The initial set misses one node of `H`.
+Thus this second example leaves the question for a connected initial set open.
+
 ### Three samples from two even sets
 
 Select two even edge sets `X,Y`. Use `X`, `Y` and their symmetric difference with equal weights.

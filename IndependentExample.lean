@@ -172,12 +172,13 @@ private theorem labels :
 /-- The row labels are independent. -/
 theorem triple : IndependentTriple graph 0 4 markA markB rows := by
   constructor
-  · intro i v
-    fin_cases i <;> fin_cases v <;> decide +kernel
-  · decide +kernel
-  · decide +kernel
-  · decide +kernel
-  · exact ⟨0, false, by decide +kernel⟩
+  · constructor
+    · intro i v
+      fin_cases i <;> fin_cases v <;> decide +kernel
+    · decide +kernel
+    · decide +kernel
+    · decide +kernel
+    · exact ⟨0, false, by decide +kernel⟩
   · exact labels
 
 /-- One color class in the independent triple is not connected. -/

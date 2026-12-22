@@ -14,13 +14,16 @@ noncomputable section
 
 variable {V E : Type} [DecidableEq V] [Fintype E]
 
-structure IndependentTriple (g : E → V × V) (s t : V) (A B : V → E)
+structure LocalTriple (g : E → V × V) (s t : V) (A B : V → E)
     (x : Fin 3 → E → Bool) : Prop where
   even : ∀ i, Parity g (x i)
   xor_eq : ∀ d, x 2 d = (x 0 d ^^ x 1 d)
   mark : ∀ v, x 0 (A v) ≠ x 0 (B v) ∨ x 1 (A v) ≠ x 1 (B v)
   live : ∀ i c, ∃ d ∈ star g s, x i d = c
   mono : ∃ i c, ∀ d ∈ star g t, x i d = c
+
+structure IndependentTriple (g : E → V × V) (s t : V) (A B : V → E)
+    (x : Fin 3 → E → Bool) : Prop extends LocalTriple g s t A B x where
   labels : Separates g (fun j : Fin 3 × Bool => color (x j.1) j.2)
     (fun (_ : Unit) _ => (1 : ZMod 2))
 

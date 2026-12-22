@@ -771,5 +771,10 @@ roots = [
   "FlatCount", "PortBits", "RainbowCharge", "ChargeLabels",
   "ChargeRank", "ChargeAverage", "IndependentTriple", "ConnectedBits",
   "ChargeEdge", "MarkedRows", "IndependentExample", "ChargePrices",
+  "FlowBoundary", "MarkIncidence", "IncidenceCuts", "BipartiteMarks",
+  "IncidenceFlow",
+  "FlowOverlap",
+  "OverlapCuts", "RainbowTest", "RainbowReach", "RainbowLabels",
+  "SpanningMarks",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
