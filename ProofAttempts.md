@@ -8,7 +8,9 @@ A rule can limit the number of walks, the allowed edges or the stage at which co
 
 | Question | Restriction that fails | What remains possible |
 | --- | --- | --- |
+| [What limits a midpoint proof?](#midpoints-of-half-integral-points) | A count on the changed cycles can miss entire components. | A second choice of the cycles excludes these components. Three unit edges still permit large extreme points. |
 | [Can a walk absorb a missing vertex?](#one-missing-vertex) | Two exact exchanges, a common cycle choice and the four-walk rule. | [Eight walks](#four-walks-fail-on-the-petersen-graph-with-long-rails) meet the same mean limits on the obstruction. |
+| [Do bounded exchanges suffice?](#some-exchanges-must-change-a-whole-path) | A path of length `L` can require `L−1` deletions in one exchange. | Changes to a complete path meet the edge bounds. |
 | [Can a local law pay for connectivity?](#parity-and-connectivity) | A single terminal or a limit of two exceptional vertices. | The joint partition test permits correlated repairs. |
 | [Do a few samples or a binary basis suffice?](#colors-and-euler-circuits) | Three or five samples in the tests below. A basis change that removes only two obstructions. | The Euler equations on actual bipartite atoms remain open. |
 | [Can a standard construction give the right price?](#cost-before-shortcuts) | Some tree, matching and two-factor laws before shortcuts. | Other distributions and metric shortcuts can cost less. |
@@ -16,6 +18,72 @@ A rule can limit the number of walks, the allowed edges or the stage at which co
 
 **Checks.** A Lean reference identifies a checked statement. A written proof gives the argument on this page or at the link.
 An exact check uses finite enumeration or integer arithmetic. A sample can identify a counterexample but cannot prove a universal claim.
+
+## Midpoints of half-integral points
+
+The [midpoint argument](CycleMidpoint.md) changes only internal edges of a tight shore with no internal unit edge.
+It does not apply to all tight shores.
+
+**Missing step in the first argument.** A change to two cycles can leave one other cycle split by a bad cut.
+The other neighbors of the chosen pair have one common color.
+Components that attach only to the split cycle can have a different color.
+
+Thus the count on the opposite side lacked a bound.
+The [fourth choice criterion](CycleMidpoint.md#the-split-cycle-cannot-hide-another-component) compares two ways to divide the same edges into cycles.
+This rules out those components.
+
+**Why the protected pair must be adjacent at order five.** Start with a complete graph on `u,v,a,b,c`.
+Delete `uv` and `ab`. Each triple of vertices induces a connected graph.
+
+Protect `u,v`. Contraction of `ac` or `bc` leaves four vertices without the edge `uv`.
+The result is not 3-connected. The [selection argument](CycleMidpoint.md#select-one-cycle-or-two-adjacent-cycles) retains a clique at the boundary.
+
+### Three unit edges suffice for arbitrarily large extreme points
+
+**Question.** Does the absence of a midpoint force the number of unit edges to grow with the number of vertices?
+
+**Counterexample.** For each `m ≥ 3`, use three arms with vertices `a,b,t₁,…,tₘ` in each arm.
+Use this doubled graph. Divide the multiplicities by two to get a subtour point.
+
+- Use two copies of `ab` and one copy of each of `at₁,at₂,bt₁,bt₃`.
+- Add `tᵢtᵢ₊₁` for `1 ≤ i ≤ m−1` and `tᵢtᵢ₊₃` for `1 ≤ i ≤ m−3`.
+- Join the three vertices `tₘ` in a triangle.
+  Connect `tₘ₋₁` in each arm to `tₘ₋₂` in the next arm, in cyclic order.
+
+The cut of each arm prefix `{a,b,t₁,…,tᵢ}` has size four. This includes `{a,b}`.
+The quotient on the three arms is a triangle with each edge doubled.
+Expand each prefix in order of decreasing size.
+Split the vertex into two vertices with two parallel edges between them.
+Give two initial edges to each new vertex.
+
+Each split preserves minimum cut four.
+A cut through the new pair gets the two parallel edges.
+If the rest of the graph lies on one side, the cut has size four.
+If the rest splits, add the initial cut bounds on its two parts.
+They count each attachment one time and each crossing between the parts two times.
+Thus two or more edges connect the parts.
+
+**Extremality.** Let a strict convex combination of two feasible points give the stated point.
+Their difference is zero off the support. Its sum is zero on each vertex star and on each tight prefix cut.
+
+At each `tᵢ`, subtract consecutive prefix equations and use the degree equation.
+The two edges to the preceding prefix sum to zero. The other two edges also sum to zero.
+
+At the ends `tₘ`, the latter equations force zero on the triangle by odd parity.
+Each arm cut gives zero sum on the other two links.
+These links form a triangle on the arms. Thus each link has value zero.
+
+At `tₘ₋₁` and `tₘ₋₂`, one of the other edges is a link. Thus the edge to the next index has value zero.
+Proceed down the arm.
+For `i = m−3,…,1`, the two edges to the preceding prefix at `tᵢ₊₃` include the known zero edge from `tᵢ₊₂`.
+Thus `tᵢtᵢ₊₃` and then `tᵢtᵢ₊₁` have value zero.
+
+The pair equations at `t₂,t₃` give zero on `at₂,bt₃`.
+The unit edge `ab` stays fixed because its value is at the upper bound.
+The degree equations at `a,b` finish the proof.
+
+This gives extreme points on `3m + 6` vertices with exactly three unit edges.
+A bound for violations of four thirds alone could be stronger.
 
 ## One missing vertex
 
@@ -308,6 +376,62 @@ Each of its two perfect matchings contains `23` or `45`. The two copies of that 
 | `12,34,45,50` | `45,51,32,04` |
 | `01,12,23,34,50` | `45` |
 
+### Some exchanges must change a whole path
+
+**Method.** Fix a connected spanning even edge set `C`. Write `K = E ∖ C`.
+An exchange removes some edges of `C` and adds some edges of `K`.
+Require a connected spanning even set after each exchange. An edge copy can occur only once.
+
+Give each exchange a nonnegative multiplier.
+Give each edge of `C` a total removal weight of one or more.
+Permit total addition weight at most two on each edge of `K`.
+If `C` has minimum price, these bounds give `w(C) ≤ 2 w(K)` by addition of the price inequalities.
+
+**Obstruction.** For each `L ≥ 4`, use three paths of length `L`.
+Use two copies of each step. Connect the three initial vertices in a triangle. Connect the three other ends in a second triangle.
+
+The graph is quartic. A cut that splits a triangle gets two edges there and two more on the paths or the other triangle.
+If no triangle splits, the cut crosses all three paths or one path two or more times.
+
+Give price one to each path edge and zero to each triangle edge.
+Omit a single step of the first path.
+Include two copies of each other step of this path in `C`.
+Use one copy of each step on the other two paths.
+In each triangle use the two edges incident to the first path. This gives a connected even set.
+
+In each legal result, the parity of the number of copies stays constant along a path.
+At most one step can be empty on each path. Two empty steps would isolate the vertices between them.
+The number of odd paths is even, by the cut at the initial triangle.
+Thus the minimum price is `4L − 2`, which `C` attains.
+
+Let an exchange keep the first path even and remove an edge there.
+It must remove both copies of one step.
+It must also add the two copies at the initial gap. The total multiplier for these exchanges is at most two.
+They give a maximum removal weight of four on the first path.
+
+The required removal weight there is `2(L−1)`.
+Thus some exchange must make the path odd. It removes one edge at **each** of the `L−1` full steps.
+More precisely, their total multiplier is `≥ 2 − 4/(L−1)`.
+
+**What survives.** Give each path probability one third to be the doubled path. Use a fixed gap on that path.
+On the two other paths, select one copy of each step by a fair coin.
+Use the triangle edges through the doubled path.
+
+Each edge has probability at most two thirds. Use three times the probability of each result for its exchange weight.
+Thus no fixed upper bound on the exchange size works for all graph orders.
+
+It also applies if the initial set must be a Hamiltonian cycle.
+Use an Euler tour of `C`.
+Split each vertex of degree four in `C` into two vertices, one for each visit.
+Add a pair of parallel edges between the two vertices. Each receives two initial edges.
+
+The edges of `C` form a Hamiltonian cycle.
+A cut that separates a split pair has the two new edges and two or more cycle edges.
+All other cuts retain their initial sizes. Give the new edges price zero.
+
+Contraction gives a legal result on the initial graph.
+It keeps the counts on the initial edges. The same lower bound follows.
+
 ## Parity and connectivity
 
 ### Cost of isolated children
@@ -485,6 +609,36 @@ A complete block has six external edges. This proves the atom condition.
 **Scope.** The graph has a Hamiltonian cycle of price `r`.
 In each block use the path `b₀,a₃,b₂,a₁,b₃,a₂,b₁,a₀`. Connect these paths with the external edges of index zero.
 The obstruction applies to the choice of a fixed reserve.
+
+### Why a fixed conditional bound on deletions fails
+
+**Method.** Select a random spanning tree `T`. Delete an even subset of the other edges.
+Then the remaining graph is connected and even.
+For each fixed tree, limit the conditional deletion probability of each edge to two thirds.
+
+A mean load of two thirds or less needs a deletion probability of one third or more.
+An even set cannot use a bridge of `G ∖ T`.
+Thus each edge must lie on a cycle of `G ∖ T` with probability one half or more.
+A quartic graph on `n` vertices has `2n` edges. Its tree complement has `n+1` edges.
+Thus the mean number of bridges in the complement cannot be more than one.
+
+**Obstruction.** Use a 3-edge-connected cubic graph on `k ≥ 6` vertices.
+Replace each vertex by a triangle with one port per incident edge.
+Replace each cubic edge by a path of `L ≥ 2` steps. Use two copies of each step.
+This is the [cubic inflation](CubicInflation.lean).
+
+Let `s` be the number of steps where the tree uses neither copy.
+It uses one copy at every other step. The graph has `3k + (L−1)3k/2` vertices.
+Subtraction from the size of the tree gives `3k/2 − 1 + s` tree edges on the triangles.
+Each triangle contains at most two tree edges. Thus `k/2 − 1 + s` or more triangles contain two.
+
+At the common port of the two tree edges, the complement has no triangle edge.
+Unless the adjacent step is empty in the tree, that port has degree one in the complement.
+The adjacent steps are distinct because `L ≥ 2`.
+At most `s` such ports escape this count. Each other port supplies a distinct bridge.
+
+Thus each tree complement has `k/2 − 1 ≥ 2` or more bridges.
+The contradiction concerns the conditional cap. A law can use a higher deletion probability for some trees.
 
 ## Projection and tour assembly
 
