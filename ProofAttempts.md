@@ -17,6 +17,7 @@ A rule can limit the number of walks, the allowed edges or the stage at which co
 | [Do a few samples or a binary basis suffice?](#colors-and-euler-circuits) | Three or five samples in the tests below. A basis change that removes only two obstructions. | The Euler equations on actual bipartite atoms remain open. |
 | [Can a standard construction give the right price?](#cost-before-shortcuts) | Some tree, matching and two-factor laws before shortcuts. | Other distributions and metric shortcuts can cost less. |
 | [Can one transition table give many deletions?](#fixed-transitions-and-excess-deletions) | One table can force a three-edge coloring. A lower bound of six tables fails if excess deletions are possible. | Four tables suffice on the Petersen expansions even when three fail. |
+| [Which choices fail on rings?](#prices-and-repairs-on-a-ring) | A single inactive rail, a fixed matching and equal deletion rates. | One slot can have zero use. Edge bounds permit extra deletions. |
 | [Does the projection give the bound?](#projection-and-tour-assembly) | Fixed proportions at the best factor and some integral decompositions. | The four-thirds factor permits more choices. |
 
 **Checks.** A Lean reference identifies a checked statement. A written proof gives the argument on this page or at the link.
@@ -794,6 +795,54 @@ On three triangle edges the construction deletes four times in six outcomes. On 
 This construction fails the equality test.
 For 133 or more steps, the [minimum for equality is six](TransitionTables.md#why-exact-loads-need-six-tables).
 The minimum for the lower bounds is four.
+
+## Prices and repairs on a ring
+
+**Question.** Do repairs at a single rail give the sharp bound on a [ring of unit paths](RingCosts.md)?
+
+**Failure of sharpness.** Let `rᵢ` denote the reciprocal length of rail `i`.
+Pricing each slot by the larger incident reciprocal gives the total `W`.
+The [single-rail walks](RingCosts.md#a-single-inactive-rail) give a valid bound `1+1/(n+W)`.
+These walks use all slots. Other walks can omit a slot.
+On five rails of one step the bound is `11/10`, but the sharp ratio is `38/35`.
+
+For lengths `2,2,10,10,10`, the cost increase can be below one.
+Omit the slot between the first and last rails. Omit one step on the second rail.
+The [walk without this slot](RingCosts.md#omit-one-slot) has zero rail excess.
+The slot excess is `17/10−2(1/2)=7/10`.
+The [price intervals](RingCosts.md#prices-for-the-lower-bound) include this test and give total slot price two.
+
+**A restriction on the matching.** Use the prism with two cycles of odd length `n ≥ 5` and its fixed matching of rungs.
+Contract the rungs to get a cycle with two copies of each edge.
+Select a perfect matching of the prism. After contraction, delete its selected rim edges.
+The deletions must preserve connectivity.
+
+Each matching uses a rung since each rim has odd length.
+Between successive chosen rungs each rim needs a perfect matching on a path.
+This matching is unique and uses the same positions on the two rims.
+Thus the deletions remove the two copies at each chosen position. Two such positions disconnect the cycle.
+
+Each deletion set has at most two of the `2n` edges. Thus each distribution gives some edge deletion probability at most `1/n`.
+
+A deletion probability of `1/2` on each edge is possible.
+At each position, use a fair coin to select the copy to delete.
+The deleted edges give an even set and the other copies give a spanning cycle.
+The restriction to the fixed rungs causes the loss.
+
+**Excess deletion cannot always be removed.** Give each labeled edge capacity one in each walk.
+On [odd rings with long rails](RingCosts.md#one-copy-of-each-edge), each edge can have deletion probability `(n−1)/(2n)` or more.
+With length `n²` the best common deletion probability tends to zero.
+These examples also have [simple planar and simple bipartite versions](RingCosts.md#simple-graphs).
+Without a limit on repetitions, two more copies preserve connectivity and parity.
+
+**A price check without parity.** If all slot totals are even and positive, their excess is `P` or more.
+This argument alone can fail. Five rails of length ten give `P=1/2`.
+The [parity of the slot edges](RingCosts.md#even-slot-totals) forces an even rail in this example.
+That rail pays `4/5` or more above its initial price.
+
+**A mistake in the substitution.** A rail with no deleted steps can have a tip with two deleted rim edges.
+With the full replacement graph at that end, the ports of these edges have odd degree.
+The path rule must use the actual external pair at each vertex.
 
 ## Projection and tour assembly
 

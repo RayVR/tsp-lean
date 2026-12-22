@@ -627,6 +627,7 @@ Two times the total vertex price minus the refunds gives the subtour lower bound
 The [sharpness theorem](RailSharp.lean) gives an LP optimum of `B` and a tour optimum of `B + 1` for the same metric.
 Thus the factor `1 + s` is exact for these rail lengths, even with free turns.
 The limit is four thirds when all three lengths go to infinity.
+The [ring formula](RingCosts.md#the-formula) gives a written extension to any number of paths in one cyclic order.
 
 ### A unit chain in an arbitrary exterior
 
@@ -895,6 +896,8 @@ This [connected even walk](RingParity.lean) gives a tour after metric shortcuts.
 
 The second copy costs at most one nth of the total rung cost.
 Thus the tour costs at most `(1 + 1/n)c·x`.
+For unit rungs, the [sharp ring bound](RingCosts.md) is `1+(n−2)/(n(2n−3))` by a written proof.
+For a specified point, the [exact formula](RingCosts.md#the-exact-factor-for-one-point) uses the total weight outside one set of slot matchings.
 On the same odd prisms with unit rungs, this upper bound tends to one, while the cycle cover threshold tends to two.
 The restriction on fixed points causes the obstruction. The general test for even subsets permits isolated vertices.
 The general four-thirds conjecture remains open.
