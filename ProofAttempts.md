@@ -20,6 +20,7 @@ A rule can limit the number of walks, the allowed edges or the stage at which co
 | [Which choices fail on rings?](#prices-and-repairs-on-a-ring) | A single inactive rail, a fixed matching and equal deletion rates. | One slot can have zero use. Edge bounds permit extra deletions. |
 | [Does greedy removal find all laps?](#why-greedy-removal-can-lose-a-factor-of-n) | One choice can use all arcs of one type and force an odd number of flips. | A maximum packing uses the original denominator. |
 | [Can a unit path absorb another path?](#three-failures-at-a-unit-path) | A fixed link can violate parity or disconnect a tip. Two paths can lose an odd cut. | A [single city](UnitPaths.md) can always be absorbed at total contact weight one. |
+| [Which data must a second choice keep?](#what-the-three-walks-must-share) | Independent choices can miss a port. A fixed outer cycle can cost too much. | [Two correlated lists](Spine.md) give four thirds for a sequence of tight chains. |
 | [Does the projection give the bound?](#projection-and-tour-assembly) | Fixed proportions at the best factor and some integral decompositions. | The four-thirds factor permits more choices. |
 
 **Checks.** A Lean reference identifies a checked statement. A written proof gives the argument on this page or at the link.
@@ -934,6 +935,149 @@ The [price rule](UnitPaths.md#a-direct-metric-proof) adds `c(ub)−c(ua)=1` to t
 A proof for the LP also needs a joint estimate.
 Separate estimates `s ≤ m` and `h ≤ m` cannot allocate both reserves from `m`.
 The [union of two minimum cuts](UnitPaths.md#the-change-preserves-an-lp-optimum) gives the missing sum bound.
+
+### When the two links sum to less than one
+
+The [single-city proof](UnitPaths.md) needs `x(au)+x(bu)=1`.
+Two attempted replacements below concern smaller sums.
+
+**Change only edges at the two tips.**
+On twelve cities use these positive entries. Each name of two characters denotes an undirected edge.
+
+| Weight | Edges |
+| --- | --- |
+| `1` | `ab, p1, q2, r3, t4` |
+| `2/3` | `ap, br, zq, zt, zs, 12, 34` |
+| `1/3` | `as, bs, pq, rt, s1, 23, 4s` |
+
+The degrees are two. An exact check multiplied the weights by three.
+Among the 2,047 cuts up to complements, the minimum count was six.
+The 19 cuts of count six have rank 19 on the 19 positive edges.
+Thus the point is extreme.
+
+Fix all pairs away from `a,b`. Then the other degrees fix the sum of the two contacts at each outside city.
+This gives `2/3` at each of `p,r,s` and zero elsewhere.
+The two tip degrees then require `ab=1`.
+No subset of three weights `2/3` sums to one. A common neighbor must remain.
+
+**Charge only the moved contact.**
+On six cities use `ab` of weight one, `au,bu,av,aw,vw` of weight `1/3` and `bk,uv,uw,vk,wk` of weight `2/3`.
+Move `bu` to `au` and `aw` to `bw`.
+Before and after this change the degrees are two and the minimum cut has weight two.
+
+Give `a,v,w` the same location. Set its distances to `u,b,k` to `1,2,1`.
+Set the distances on `ub,uk,bk` to `2,2,3`.
+The initial tour minimum is seven.
+Use the cheaper link `au` and charge the moved `bw` the amount `c(aw)+c(bu)−c(au)=1`.
+The edge prices before shortest paths give the same fractional cost `23/3`.
+
+But `u,a,v,k,w,b,w,u` costs six at these prices.
+In the new shortest-path metric a tour costs at most six.
+Thus the cost can increase in the lift.
+
+One contact stays at `a`. The two at `b` move back to `a`.
+This leaves `b` isolated.
+The LP value is less than the cost of the initial point. The example tests this price formula only.
+
+## What the three walks must share
+
+**Failure of an independent second assignment.**
+Take three blocks with two ends each. Use the six-city prism with its three unit paths as blocks.
+Name the two half-weight triangles top and bottom.
+
+Select the two top edges from the first block.
+Add the bottom edge between the other two blocks.
+This is one possible [first assignment](Spine.md#the-first-assignment).
+The last block has an arrival at each end.
+Exchange top and bottom with probability one half to give the required means.
+
+Take `P=Q` in each outcome.
+This choice has the correct means but leaves the first block with no contact at one end in each outcome.
+Each connected even spanning row with these contacts must use the first unit step twice or more.
+Three rows require six copies, above the budget of four.
+Independence also gives positive probability of this failure.
+The [second choice](Spine.md#a-second-choice-at-each-source) depends on the arrival at the block.
+
+**Failure of a fixed outer walk.**
+Replace the three unit edges of the prism by unit paths `A,B,C`, each of length `L ≥ 7`.
+Contract `A` and `B` together to one city.
+The two contacts to each end of `C` combine to a unit edge. The result is a Hamiltonian cycle.
+
+Require odd counts on `C` in each row.
+On each path all counts have the same parity by even degree.
+The sum of the degrees at the top triangle requires an even number of odd paths.
+Thus exactly one of `A,B` is even.
+An even path can omit at most one step, since two gaps isolate the cities between them.
+Each row uses `3L−2` or more steps on `A,B` together, above the mean budget `8L/3`.
+This excludes a lift of that outer cycle that keeps `C` odd.
+The [three-path construction](RailHull.lean) can change which path is even.
+
+**Limit of the order.**
+Replace each city of the six-city prism by a pair of cities with a unit edge.
+Put the initial unit contact on the first city and the two half contacts on the second.
+The result has the required degree and cut bounds by the [block cut lemma](UnionCuts.lean).
+It has a binary tree of tight cuts.
+Use the six pairs as blocks and group each two blocks that share an initial unit edge.
+
+A first assignment with the required means would give a tour mixture on the six contracted blocks.
+The [prism parity test](#two-paths-can-lose-a-parity-constraint) excludes it.
+No order of those blocks has all prefix cuts tight.
+This rules out that assignment on the specified blocks. It gives no lower bound above four thirds.
+
+### A parity obstruction at ten branches
+
+A different attempt chose two edges between the children at each branch.
+At the central node with three branches it chose two edges between each pair of branches.
+The proposed rule required **positive total use of each pair in each walk**.
+This would connect each subtree internally. The next test disproves the rule, even with arbitrarily many walks.
+
+Start with a triangle with one arc in each direction on each side.
+Split a vertex into two children. Give each child one incoming arc.
+Assign each outgoing arc to one child.
+Add one arc in each direction between the children.
+Use the following tree, with three branches at the center.
+
+```
+(0,8)    (1,7)    ((2,(4,(6,11))),((3,9),(5,10)))
+```
+
+The table gives the endpoints of the two arcs from each split.
+For the center use the first three rows.
+Treat the arcs as distinct undirected edges for the walks.
+
+| Arc pair | Parity | Set for the parity check | Rows that omit the two arcs, respectively |
+| --- | --- | --- | --- |
+| `0→1, 1→0` | `01` | — | `1,2` |
+| `0→5, 11→8` | `01` | `0,8` | `2,1` |
+| `1→2, 9→7` | `01` | `1,7` | `1,2` |
+| `10→6, 4→3` | `24` | `4,6,8,11` | `3,3` |
+| `4→2, 2→4` | `02` | — | `2,3` |
+| `10→9, 9→10` | `13` | `1,2,3,4,7,9` | `2,3` |
+| `11→4, 4→11` | `03` | — | `1,3` |
+| `7→1, 1→7` | `12` | `1,2` | `1,3` |
+| `8→0, 0→8` | `04` | — | `3,2` |
+| `9→3, 3→9` | `23` | `3,4` | `1,2` |
+| `10→5, 5→10` | `14` | `0,5` | `1,3` |
+| `11→6, 6→11` | `34` | `8,11` | `2,1` |
+
+Let `b₀=0`. For the four rows with a dash set `bⱼ` to the parity of total use of that pair, with `j` the second digit.
+An entry `ij` means parity `bᵢ+bⱼ` modulo two.
+For a row with a set, add the degrees in the set modulo two.
+The resulting cut cancels the two sides of the stated parity equation.
+
+The ten different parity entries give the cut vector of a complete graph on five labels.
+Each walk has six or fewer odd entries.
+With mean at most `2/3` per arc, each pair has mean at most `4/3`.
+If each count is positive, an even count is at least two.
+Thus each entry must be odd with probability at least `2/3`.
+This gives `20/3 > 6` as a lower bound on the expected number of odd entries.
+
+The last column gives a repair on this graph.
+Use each arc once in each of the two rows that do not omit it.
+All three rows are connected, even and spanning, as direct degree and reachability checks show.
+Row 3 omits the whole pair `10→6,4→3`.
+Thus the requirement of internal connection at each branch caused the failure.
+The graph here is an auxiliary graph. Half its arc counts need not give a subtour point.
 
 ## Projection and tour assembly
 

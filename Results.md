@@ -319,6 +319,9 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
 
 ### Tight chains
 
+- [A sequence of tight chains](Spine.md) gives four thirds for real weights when each proper prefix of blocks is tight.
+  Each nonempty suffix within a block must be tight. The written proof permits edges between distant blocks.
+  A point with denominator `q` gives `3q` walks.
 - [A unit path can absorb a city](UnitPaths.md) with total contact weight one.
   [Lean checks](RailFold/Chain.lean) the change on any tight chain with real weights and the integer list bound.
   It [preserves LP optimality and value](UnitPaths.md#the-change-preserves-an-lp-optimum) under a change of metric.

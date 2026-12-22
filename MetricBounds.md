@@ -1183,6 +1183,11 @@ A [change to unit paths](UnitPaths.md) preserves a strict violation at any facto
 The written proof also preserves tour hull membership in both directions.
 For a [ring of chains](UnitPaths.md#sharp-bounds-for-chains-on-a-ring) of two or more cities each, the written proof gives a sharp bound for each port table.
 
+[Four thirds for a sequence of tight chains](Spine.md) permits arbitrary real weights and edges that skip blocks.
+Each nonempty suffix within a block and each proper nonempty prefix of whole blocks must be tight.
+The [choice of the second list](Spine.md#a-second-choice-at-each-source) depends on the arrivals of the first.
+The [obstructions](ProofAttempts.md#what-the-three-walks-must-share) explain why a fixed outer cycle and a separate assignment can fail.
+
 ### Exact tour mixtures on a chain
 
 Order the cities. Suppose each nonempty proper prefix of this order has cut weight two.
