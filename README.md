@@ -32,7 +32,10 @@ An **atom** is a simple graph of degree four with six or more edges across each 
    Even when the same colors pass the two tests, [a larger partition can fail](Complementary.md#limits-of-the-two-connectivity-tests).
    [Two trails along the first cycles](Complementary.md#two-trails-along-the-first-cycles) suffice for independence. Their existence on all bipartite atoms remains open.
 4. [A binary system on an Euler circuit](Complementary.md#a-binary-system-on-one-euler-circuit) works without a fixed first factor.
-   It gives independent labels on the two examples where four simple paths fail.
+   Fix two adjacent vertices of the atom and two arbitrary edge sets.
+   [One choice of turns](Complementary.md#three-common-vertices-and-the-obstruction-to-switches) has no obstruction in their span modulo constants.
+5. [Two connected colors](TurnEscape.lean) can occur together at three specified vertices, even on nonbipartite graphs.
+   This gives one sample. The required probabilities across samples are a separate constraint.
 
 The conditional conclusion is a single tour distribution for all symmetric metrics.
 Its mean cost is at most `(4/3 − 2/(3n))c·x` on `n` cities.

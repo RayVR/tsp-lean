@@ -4723,6 +4723,96 @@ The [finite check](experiments/overlap_rank.py) verifies each circuit, all pairs
 These are examples for fixed pairs. Existence for all specified pairs on all bipartite atoms remains open.
 The [Petersen line graph](#three-even-colorings-can-fail-on-a-simple-graph) prevents a general three-sample theorem on all atoms.
 
+### Three common vertices and the obstruction to switches
+
+**Two connected colors.** Let a loopless quartic graph have minimum cut four.
+Mark two incident edges at each vertex. Select a root `s` and two other vertices `a,b`.
+The [three_live theorem](TurnEscape.lean) gives a red and blue edge partition with three properties.
+
+* Each color has even degree at each vertex and connects the vertices at which it occurs.
+* The two colors occur at `s,a,b`. The marked edges at `a` and at `b` have different colors.
+* At each nonroot vertex, the marked edges have different colors or all four edges have one color.
+
+This gives one sample. The [connected color law](TwoLive.lean) also requires specified separation probabilities.
+For example, each marked pair must have different colors with probability `2/3`.
+
+**Allowed turns.** Number the four incident edges at each vertex from 0 to 3, with the marked pair first.
+Pair each marked edge with an unmarked edge. Select one of the two possible pairings by a bit `dᵥ`.
+For an even edge set `F`, let `Fᵢ` be the bit at position `i` of this star.
+Use arithmetic modulo two.
+
+```
+mᵥ(F) = F₀ + F₁
+λᵥ(F) = F₀ + F₂ + dᵥ mᵥ(F)
+```
+
+The value `λᵥ(F)` is zero when the bits agree on each pair.
+The other allowed turn gives `λᵥ(F) + mᵥ(F)`.
+For even sets `F,H`, the local sum `λᵥ(F)mᵥ(H) + mᵥ(F)λᵥ(H)` counts their common edges at the star modulo two.
+The sum on all vertices is zero.
+
+The [basis construction](EulerBasis.lean) minimizes the number of even sets with all turn values zero.
+If one such set has different bits at a star, change the turn there.
+The common-edge identity prevents new sets in the kernel. The selected set leaves the kernel.
+
+Thus the kernel contains only the empty and full edge sets. In circuit terms, the transitions give one circuit.
+A count gives a flow `Uⱼ` for each vertex `j` with `λᵢ(Uⱼ) = [i=j]`.
+
+**Two contacts.** The symmetric matrix `Mᵢⱼ = λᵢ(Uⱼ) + mᵢ(Uⱼ)` records the other turns.
+An off-diagonal one is a contact. The contact graph is connected.
+
+If a partition has no contacts across it, a flow splits across the two sides.
+Each summand is constant at each star on the opposite side.
+
+Select a [connected spanning flow](IncidenceFlow.lean) that omits one specified edge across the partition.
+The star constants agree on each flow edge on one side. They differ across each flow edge between sides.
+They agree across the omitted edge.
+Connectivity makes this impossible.
+
+For a contact `sr`, [change the turn](EulerReach.lean) at `r`. When `Mᵣᵣ = 0`, also change the turn at `s`.
+The new basis keeps `sr`. The root gains each missing contact with a neighbor of `r` other than itself.
+A vertex in neither closed neighborhood keeps all its contacts.
+Thus a change at the root neighbor shortens a shortest path from a target to the root.
+
+First make `a,b` neighbors of each other. Then approach them from `s`.
+While `s` touches no target, a change that breaks their contact puts the two targets next to `s`.
+When one target touches `s`, a change there gives the two contacts.
+The root column `Uₛ` gives the colors. The [trail label proof](TurnAlternative.lean) gives their connectivity.
+
+**Exact obstruction for a fixed basis.** Select a vertex `t ≠ s`.
+The usable contacts are the neighbors of `s` other than `t`.
+The first flow can change only at usable contacts. It must separate the marked pair at each nonneighbor, including `s`.
+The root equation gives an odd number of vertices with changes.
+
+By [binary duality](TurnAlternative.lean), the equations fail if and only if an even edge set `F` satisfies all three conditions.
+
+1. The sum of its turn values is odd.
+2. All turn values at neighbors of `s` are zero.
+3. The four edge bits agree at each usable contact.
+
+A solution yields [independent labels](IndependentTriple.lean) for the three rows.
+The equivalence concerns only the equations for that basis.
+
+**A space of witnesses.** Let `s,t` have one common edge.
+Each nonconstant even set must have different bits at some star away from `s,t`.
+The cut of the pair has size six.
+Two nonempty groups of constant stars with different bits each need four edges to the pair.
+If the bits agree away from the pair, parity fixes the edge between them.
+
+Fix two arbitrary edge sets `X,Y`.
+The [escape_plane theorem](TurnEscape.lean) gives one basis with no obstruction of the form
+`aX + bY + c`, where `a,b,c` are bits and `c` denotes a constant edge label.
+At a star where `X` has different bits, agreement forces one relation on `a,b`.
+A second star tests the remaining direction. The two-contact theorem makes the two tests available together.
+A direction that is constant on each star away from `s,t` cannot give an obstruction.
+
+Thus a failure of independent labels for fixed marks needs at least three independent obstructions modulo constant edge labels, across different bases.
+The theorem permits a different obstruction at each basis.
+
+**Classical context.** [Kotzig, Theorem 1](https://www.dml.cz/bitstream/handle/10338.dmlcz/136066/MathSlov_18-1968-1_8.pdf) gives an admissible Euler circuit for these local classes.
+[Traldi, Theorem 4](https://arxiv.org/pdf/0903.4405) relates circuit counts to binary nullity for a given transition choice.
+The proofs here use the common-edge identity and explicit changes of basis.
+
 ### Three samples from two even sets
 
 Select two even edge sets `X,Y`. Use `X`, `Y` and their symmetric difference with equal weights.
