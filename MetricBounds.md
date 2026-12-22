@@ -1186,6 +1186,8 @@ For a [ring of chains](UnitPaths.md#sharp-bounds-for-chains-on-a-ring) of two or
 [Four thirds for a sequence of tight chains](Spine.md) permits arbitrary real weights and edges that skip blocks.
 Each nonempty suffix within a block and each proper nonempty prefix of whole blocks must be tight.
 The [choice of the second list](Spine.md#a-second-choice-at-each-source) depends on the arrivals of the first.
+[Lean checks](Spine/Theorem.lean) a list of `3q` walks on grid `q` and a common law for real weights.
+The law saves at least `2/3` of an edge in total before shortcuts.
 The [obstructions](ProofAttempts.md#what-the-three-walks-must-share) explain why a fixed outer cycle and a separate assignment can fail.
 
 ### Exact tour mixtures on a chain

@@ -805,6 +805,8 @@ roots = [
   "RailRing.Face", "RailRing.Rails", "RailRing.Tables", "RailRing.Contract",
   "RailRing.Integral", "RailRing.Feasible", "RailRing.Optimum",
   "RailFold.Repair", "RailFold.Cuts", "RailFold.Feasible", "RailFold.Loads",
-  "RailFold.Prices", "RailFold.Contacts", "RailFold.Chain",
+  "RailFold.Prices", "RailFold.Contacts", "RailFold.Chain", "RailFold.Blocks",
+  "Spine.Parity", "Spine.Rows", "Spine.Assignment", "Spine.Contacts",
+  "Spine.Edges", "Spine.Totals", "Spine.Saving", "Spine.Theorem",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

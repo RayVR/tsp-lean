@@ -14,6 +14,31 @@ noncomputable section
 variable {V E : Type} {n : ℕ} [DecidableEq V] [Fintype E]
     {S : Site V E n} {h : E → ℕ} {d : Fin n → ℕ} {m : ℕ}
 
+/-- A parity route between distinct cities has at least one edge between distinct cities. -/
+theorem route_lower (g : E → V × V) {w : E → ℝ} (hw : ∀ e, 0 ≤ w e) (δ : ℝ)
+    (hl : ∀ e, (g e).1 ≠ (g e).2 → δ ≤ w e) {P : E → ZMod 2} {u v : V} (huv : u ≠ v)
+    (hp : ∀ f : V → ZMod 2, ∑ e, P e * (f (g e).1 + f (g e).2) = f u + f v) :
+    δ ≤ ∑ e, (P e).val * w e := by
+  let f (t : V) : ZMod 2 := if t = u then 1 else 0
+  have hn : ∃ e, P e * (f (g e).1 + f (g e).2) ≠ 0 := by
+    by_contra h
+    push_neg at h
+    have hc := hp f
+    simp only [h,sum_const_zero] at hc
+    simp [f,huv.symm] at hc
+  obtain ⟨e,he⟩ := hn
+  have he' : (g e).1 ≠ (g e).2 := by
+    intro hh
+    have hz : ∀ t : ZMod 2, t + t = 0 := by decide
+    exact he (by rw [hh,hz,mul_zero])
+  have hval : (P e).val = 1 := by
+    have hh := ZMod.val_pos.mpr (show P e ≠ 0 from fun eq => he (by rw [eq,zero_mul]))
+    have hb := ZMod.val_lt (P e)
+    omega
+  refine le_trans ?_ (single_le_sum (f := fun i => (P i).val * w i)
+    (fun i _ => mul_nonneg (Nat.cast_nonneg _) (hw i)) (mem_univ e))
+  simpa only [hval,Nat.cast_one,one_mul] using hl e he'
+
 def cheap (S : Site V E n) (c : V → V → ℝ) := min (c S.u S.a) (c S.u S.b)
 
 def price (S : Site V E n) (c : V → V → ℝ) (e : E) : ℝ :=
@@ -35,6 +60,24 @@ theorem charges_nonneg (c : V → V → ℝ) (hn : ∀ v w, 0 ≤ c v w) :
       (ite_nonneg (sub_nonneg.mpr (min_le_left _ _)) le_rfl)
   · exact hn _ _
   · exact le_min (hn _ _) (hn _ _)
+
+omit [Fintype E] in
+theorem charges_lower (c : V → V → ℝ) (δ : ℝ)
+    (hδ : ∀ u v, u ≠ v → δ ≤ c u v)
+    (hg : ∀ e, (S.g e).1 ≠ (S.g e).2) :
+    ∀ e, δ ≤ charges S c e := by
+  rintro (e | i | z)
+  · change δ ≤ price S c e
+    have hbase : δ ≤ c (S.g e).1 (S.g e).2 := hδ _ _ (hg e)
+    have hleft : 0 ≤ if (S.g e).2 = S.a then c S.u S.b - cheap S c else 0 :=
+      ite_nonneg (sub_nonneg.mpr (min_le_right _ _)) le_rfl
+    have hright : 0 ≤ if (S.g e).2 = S.b then c S.u S.a - cheap S c else 0 :=
+      ite_nonneg (sub_nonneg.mpr (min_le_left _ _)) le_rfl
+    unfold price
+    linarith
+  · exact hδ _ _ (S.step_ne i)
+  · change δ ≤ cheap S c
+    exact le_min (hδ _ _ (S.off 0)) (hδ _ _ (S.off (Fin.last n)))
 
 theorem price_sum (c : V → V → ℝ) (w : E → ℝ) :
     ∑ e, w e * price S c e =
@@ -299,9 +342,11 @@ variable [Fintype V] [Nontrivial V] {c : V → V → ℝ}
 theorem metric_transfer (H : SubtourFeasible (initial S w a b))
     (hg : ∀ e, (S.g e).1 ≠ (S.g e).2) (hn : ∀ e, 0 ≤ w e) (hu : a+b=1)
     (r : V) (hs : ∀ u v, c u v = c v u) (hd : ∀ u, c u u = 0)
-    (hc : ∀ u v, 0 ≤ c u v) (ht : ∀ u v z, c u z ≤ c u v + c v z) :
+    (hc : ∀ u v, 0 ≤ c u v) (ht : ∀ u v z, c u z ≤ c u v + c v z)
+    (δ : ℝ) (hδ : ∀ u v, u ≠ v → δ ≤ c u v) :
     ∃ D : V → V → ℝ, (∀ u v, D u v = D v u) ∧ (∀ u, D u u = 0) ∧
       (∀ u v, 0 ≤ D u v) ∧ (∀ u v z, D u z ≤ D u v + D v z) ∧
+      (∀ u v, u ≠ v → δ ≤ D u v) ∧
       objective D (straight S w) ≤ objective c (initial S w a b) ∧
       (∀ l, IsTour r l → ∃ l', IsTour r l' ∧ pathCost c r l' r ≤ pathCost D r l r) ∧
       (IsLPOptimum c (initial S w a b) →
@@ -311,11 +356,17 @@ theorem metric_transfer (H : SubtourFeasible (initial S w a b))
   have hw := charges_nonneg (S := S) c hc
   obtain ⟨D,ds,dd,dn,dt,hedge,hroute⟩ :=
     parity_metric S.front (full_connected hy) (charges S c) hw
+  have hwδ : ∀ e, δ ≤ charges S c e := charges_lower c δ hδ hg
+  have dδ : ∀ u v, u ≠ v → δ ≤ D u v := by
+    intro u v huv
+    obtain ⟨P, hP, hcostP⟩ := hroute u v
+    rw [← hcostP]
+    exact route_lower S.front hw δ (fun e _ => hwδ e) huv hP
   obtain ⟨ha,hb⟩ := contact_totals H hu
   have hcost : objective D (straight S w) ≤ objective c (initial S w a b) := by
     rw [straight,edges_cost _ _ ds,initial,edges_cost _ _ hs,← price_total ha hb hu c]
     exact sum_le_sum fun e _ => mul_le_mul_of_nonneg_left (hedge e) (pack_nonneg n hn e)
-  refine ⟨D,ds,dd,dn,dt,hcost,fun l hl => ?_,fun hopt => ?_⟩
+  refine ⟨D,ds,dd,dn,dt,dδ,hcost,fun l hl => ?_,fun hopt => ?_⟩
   · obtain ⟨P,F,hP,hF,hmax⟩ := compress_routes S.front r (charges S c) hw hroute l hl
     obtain ⟨k,hk,heq⟩ := Row.of_parity (charges S c) (g := S.front) (P := P) (F := F) hP hF
     obtain ⟨z,hz,hprice⟩ := price_repair c hc hk

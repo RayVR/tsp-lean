@@ -24,8 +24,10 @@ structure Transfer (x y : V → V → ℝ) : Prop where
   lifts : ∀ K N : ℕ, NatScaled K x → WalkPacking y N K → WalkPacking x N K
   metric : ∀ (r : V) (c : V → V → ℝ), (∀ u v, c u v = c v u) → (∀ u, c u u = 0) →
     (∀ u v, 0 ≤ c u v) → (∀ u v t, c u t ≤ c u v + c v t) →
+    ∀ (δ : ℝ), (∀ u v, u ≠ v → δ ≤ c u v) →
     ∃ D : V → V → ℝ, (∀ u v, D u v = D v u) ∧ (∀ u, D u u = 0) ∧
       (∀ u v, 0 ≤ D u v) ∧ (∀ u v t, D u t ≤ D u v + D v t) ∧
+      (∀ u v, u ≠ v → δ ≤ D u v) ∧
       objective D y ≤ objective c x ∧
       (∀ l, IsTour r l → ∃ l', IsTour r l' ∧ pathCost c r l' r ≤ pathCost D r l r) ∧
       (IsLPOptimum c x → IsLPOptimum D y ∧ objective D y = objective c x)
@@ -34,18 +36,18 @@ theorem Transfer.refl (hx : SubtourFeasible x) : Transfer x x where
   feasible := hx
   grid _ h := h
   lifts _ _ _ h := h
-  metric _ c h1 h2 h3 h4 :=
-    ⟨c,h1,h2,h3,h4,le_rfl,fun l hl => ⟨l,hl,le_rfl⟩,fun h => ⟨h,rfl⟩⟩
+  metric _ c h1 h2 h3 h4 _ hδ :=
+    ⟨c,h1,h2,h3,h4,hδ,le_rfl,fun l hl => ⟨l,hl,le_rfl⟩,fun h => ⟨h,rfl⟩⟩
 
 theorem Transfer.trans (h : Transfer x y) (k : Transfer y z) : Transfer x z where
   feasible := k.feasible
   grid K g := k.grid K (h.grid K g)
   lifts K N g p := h.lifts K N g (k.lifts K N (h.grid K g) p)
   metric := by
-    intro r c cs cd cn ct
-    obtain ⟨D,ds,dd,dn,dt,dh,dl,do'⟩ := h.metric r c cs cd cn ct
-    obtain ⟨E,es,ed,en,et,eh,el,eo⟩ := k.metric r D ds dd dn dt
-    refine ⟨E,es,ed,en,et,eh.trans dh,fun l hl => ?_,fun ho => ?_⟩
+    intro r c cs cd cn ct δ cδ
+    obtain ⟨D,ds,dd,dn,dt,dδ,dh,dl,do'⟩ := h.metric r c cs cd cn ct δ cδ
+    obtain ⟨E,es,ed,en,et,eδ,eh,el,eo⟩ := k.metric r D ds dd dn dt δ dδ
+    refine ⟨E,es,ed,en,et,eδ,eh.trans dh,fun l hl => ?_,fun ho => ?_⟩
     · obtain ⟨s,hs,hse⟩ := el l hl
       obtain ⟨t,ht,hts⟩ := dl s hs
       exact ⟨t,ht,hts.trans hse⟩
@@ -81,8 +83,8 @@ theorem absorb (hx : SubtourFeasible x) (hn : 0 < n) (hu : u ∉ cities p)
   · obtain ⟨B,hB⟩ := hb K hK
     rw [← he]
     exact scale_back h0 hg hpos ht hB hL
-  intro r c cs cd cn ct
-  have hm := metric_transfer h0 hg hpos ht r cs cd cn ct
+  intro r c cs cd cn ct δ cδ
+  have hm := metric_transfer h0 hg hpos ht r cs cd cn ct δ cδ
   rw [he] at hm
   exact hm
 

@@ -1024,6 +1024,72 @@ The [prism parity test](#two-paths-can-lose-a-parity-constraint) excludes it.
 No order of those blocks has all prefix cuts tight.
 This rules out that assignment on the specified blocks. It gives no lower bound above four thirds.
 
+### Exact counts can force a missing pair
+
+Use two parallel edges at each step of the three unit paths of a prism.
+Use paths `A,B,C` with two or more steps each.
+The six edges on the top and bottom triangles remain single.
+The top and bottom edges between the same two paths form a contact pair.
+
+Consider three connected even spanning walks.
+Use each individual edge one time in each of two walks. Omit it in the third.
+The two parallel edges at a step are distinct.
+
+**No walk uses all three contact pairs.**
+This excludes a rule that lets only the third walk omit pairs.
+
+A path is even in a walk if its step counts are even.
+All its steps have the same parity by the degrees at the internal cities.
+Each path is even in one or three walks because the three counts at each step sum to four.
+
+Assume a path is even in all three.
+At the top end, the three counts of incident triangle edges sum to four.
+Each count is zero or two. One walk uses none. The same applies at the bottom.
+These walks must be different.
+A walk with no triangle edge at either end could not connect this path to the rest of the graph.
+
+Each of these two walks needs the two edges of each step for a connection to the other end.
+This leaves the third walk with no edge at an internal city.
+
+Thus each path is even in one walk only.
+The degree sum of the top triangle forces an even number of odd paths in each walk.
+Thus each walk has one even path and two odd paths.
+
+In each triangle, the walk uses the edge between the odd paths or the two edges through the even path.
+That triangle has six uses in total. Each walk must use two edges.
+Thus the walk omits the pair between the two odd paths.
+
+These exact lists exist.
+For each choice of the even path, use two copies at its steps and one at all other steps.
+Use the two edges through the even path in each triangle.
+Give the two odd walks on each path distinct copies at each step.
+
+**Two ways to remove the obstruction.**
+
+- Keep the limit of one use in each walk. Change the bottom triangle in each walk to the edge between the odd paths.
+  Each walk uses all three pairs. Use each bottom edge only one time in the list.
+- Keep the exact totals. Permit two copies of a single edge in a walk.
+  In the table each string gives three counts in order `A,B,C`.
+  For a triangle, use the edges across from `A,B,C` in that order.
+  Use the path count at each step.
+
+| Top | Bottom | Paths |
+| --- | --- | --- |
+| `110` | `001` | `112` |
+| `012` | `210` | `121` |
+| `100` | `011` | `211` |
+
+Each row has even degrees, uses all three contact pairs and connects all cities.
+At each step a count of two uses the two parallel edges.
+Divide the two single uses between those edges.
+The result has two uses of each individual edge.
+
+A separate enumeration gives the same result for paths of length two.
+There are `2⁶ · 3⁶ = 46,656` count vectors with zero or one for each triangle edge and zero to two for each step.
+Of these, 36 are connected, even and spanning.
+Only one unordered triple of these vectors gives all the required totals.
+This count ignores the names of the parallel copies.
+
 ### A parity obstruction at ten branches
 
 A different attempt chose two edges between the children at each branch.
