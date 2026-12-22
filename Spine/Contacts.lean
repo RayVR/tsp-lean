@@ -231,6 +231,82 @@ lemma tip_eq_iff {p z : I × Bool} (hL : 0 < L p.1) :
     cases b <;> cases c <;> simp_all [tip]
   · exact congrArg (tip L)
 
+omit [LinearOrder I] [BoundedOrder I] [Nontrivial I] in
+/-- Count the contact copies in the cut of a union of full blocks. -/
+lemma contact_cut {E : Type} [Fintype E] {q : ℕ}
+    {y : City L → City L → ℝ} {a b : E → I × Bool}
+    (htable : ∀ u v, (q : ℝ) * y u v =
+      (∑ e, edgeInd (tip L (a e)) (tip L (b e)) u v) +
+        (q : ℝ) * (∑ i,
+          RailFold.pathPart (RailFold.blockPath L i) u v)) (S : Finset I) :
+    ((univ.filter fun e =>
+      decide ((a e).1 ∈ S) ≠ decide ((b e).1 ∈ S)).card : ℝ) =
+      (q : ℝ) * cutWeight y
+        (TightChain.armUnion (fun i => Fin (L i + 1)) S) := by
+  let U := TightChain.armUnion (fun i => Fin (L i + 1)) S
+  have hmem (u : City L) : u ∈ U ↔ u.1 ∈ S := by
+    simp [U, TightChain.armUnion]
+  have hpath (u v : City L) (huv : u.1 ≠ v.1) :
+      (∑ i, RailFold.pathPart (RailFold.blockPath L i) u v) = 0 := by
+    apply sum_eq_zero
+    intro i _
+    by_cases hui : u.1 = i
+    · rw [RailFold.path_symm]
+      apply RailFold.path_zero
+      rw [RailFold.eq_cities]
+      rintro ⟨k, hk⟩
+      apply huv
+      rw [hui]
+      exact (congrArg Sigma.fst hk).symm
+    · apply RailFold.path_zero
+      rw [RailFold.eq_cities]
+      rintro ⟨k, hk⟩
+      exact hui (congrArg Sigma.fst hk)
+  have hedge (s t : City L) :
+      (∑ u ∈ U, ∑ v ∈ Uᶜ, edgeInd s t u v) =
+        if decide (s.1 ∈ S) ≠ decide (t.1 ∈ S) then 1 else 0 := by
+    unfold edgeInd
+    simp only [sum_add_distrib, sum_ite_pair]
+    simp [hmem]
+    by_cases hs : s.1 ∈ S <;> by_cases ht : t.1 ∈ S <;> simp [hs, ht]
+  change ((univ.filter fun e =>
+    decide ((a e).1 ∈ S) ≠ decide ((b e).1 ∈ S)).card : ℝ) = _
+  rw [card_filter]
+  push_cast
+  unfold cutWeight crossWeight
+  rw [Finset.mul_sum]
+  calc
+    (∑ e : E, if decide ((a e).1 ∈ S) ≠ decide ((b e).1 ∈ S)
+        then 1 else 0) = ∑ e : E, ∑ u ∈ U, ∑ v ∈ Uᶜ,
+          edgeInd (tip L (a e)) (tip L (b e)) u v := by
+      apply sum_congr rfl
+      intro e _
+      rw [hedge]
+      simp [tip]
+    _ = ∑ u ∈ U, ∑ v ∈ Uᶜ,
+          ∑ e : E, edgeInd (tip L (a e)) (tip L (b e)) u v := by
+      simp_rw [sum_comm (s := (univ : Finset E)) (t := U)]
+      apply sum_congr rfl
+      intro u _
+      simp_rw [sum_comm (s := (univ : Finset E)) (t := Uᶜ)]
+    _ = ∑ u ∈ U, ∑ v ∈ Uᶜ, (q : ℝ) * y u v := by
+      apply sum_congr rfl
+      intro u hu
+      apply sum_congr rfl
+      intro v hv
+      have huv : u.1 ≠ v.1 := by
+        intro he
+        have huS : u.1 ∈ S := (hmem u).mp hu
+        have hvS : v.1 ∉ S := by
+          intro hvS
+          exact (mem_compl.mp hv) ((hmem v).mpr hvS)
+        exact hvS (he ▸ huS)
+      rw [htable, hpath u v huv, mul_zero, add_zero]
+    _ = ∑ u ∈ U, (q : ℝ) * ∑ v ∈ Uᶜ, y u v := by
+      apply sum_congr rfl
+      intro u _
+      rw [Finset.mul_sum]
+
 omit [Fintype I] [LinearOrder I] [BoundedOrder I] [Nontrivial I] in
 lemma split_incident_ports {E : Type} [Fintype E] [DecidableEq E]
     (leftBlock rightBlock : E → I) (q : ℕ)
@@ -370,23 +446,179 @@ lemma split_incident_ports_of_labels {E : Type} [Fintype E] [DecidableEq E]
   exact split_incident_ports leftBlock rightBlock q hne pick hpick hpickcard
     hincident p
 
-/-- Expand an integer grid into ordered exterior edge copies. -/
-theorem integer_contacts (q : ℕ) (y : City L → City L → ℝ)
+omit [Fintype I] [LinearOrder I] [BoundedOrder I] [Nontrivial I] in
+lemma endpoint_parts {E : Type} [Fintype E] [DecidableEq E]
+    (a : E → I × Bool) (i : I) :
+    (univ.filter fun e => (a e).1 = i).card =
+      (univ.filter fun e => a e = (i, false)).card +
+        (univ.filter fun e => a e = (i, true)).card := by
+  let A := univ.filter fun e => a e = (i, false)
+  let B := univ.filter fun e => a e = (i, true)
+  have hd : Disjoint A B := by
+    rw [Finset.disjoint_left]
+    intro e heA heB
+    have hfalse := congrArg (fun p : I × Bool => p.2) (mem_filter.mp heA).2
+    have htrue := congrArg (fun p : I × Bool => p.2) (mem_filter.mp heB).2
+    exact Bool.noConfusion (hfalse.symm.trans htrue)
+  have heq : A ∪ B = univ.filter fun e => (a e).1 = i := by
+    ext e
+    simp only [A, B, mem_union, mem_filter, mem_univ, true_and]
+    rcases a e with ⟨j, b⟩
+    cases b <;> simp
+  rw [← card_union_of_disjoint hd, heq]
+
+/-- Uniform port counts and tight prefixes give all endpoint counts. -/
+lemma ordered_endpoint_counts {E : Type} [Fintype E] [DecidableEq E]
+    (q : ℕ) (a b : E → I × Bool)
+    (horder : ∀ e, (a e).1 < (b e).1)
+    (hport : ∀ p, (univ.filter fun e => a e = p).card +
+      (univ.filter fun e => b e = p).card = q)
+    (hprefix : ∀ i : I, i ≠ ⊤ →
+      (univ.filter fun e =>
+        decide ((a e).1 ∈ (univ.filter fun j => j ≤ i)) ≠
+          decide ((b e).1 ∈ (univ.filter fun j => j ≤ i))).card = 2 * q) :
+    (∀ i, (univ.filter fun e => (a e).1 = i).card =
+      if i = ⊥ then 2 * q else if i = ⊤ then 0 else q) ∧
+    (∀ i, (univ.filter fun e => (b e).1 = i).card =
+      if i = ⊥ then 0 else if i = ⊤ then 2 * q else q) := by
+  let source (i : I) := univ.filter fun e => (a e).1 = i
+  let target (i : I) := univ.filter fun e => (b e).1 = i
+  let cross (S : Finset I) := univ.filter fun e =>
+    decide ((a e).1 ∈ S) ≠ decide ((b e).1 ∈ S)
+  have hdegree (i : I) : (source i).card + (target i).card = 2 * q := by
+    rw [show (source i).card =
+        (univ.filter fun e => a e = (i, false)).card +
+          (univ.filter fun e => a e = (i, true)).card by
+      exact endpoint_parts a i]
+    rw [show (target i).card =
+        (univ.filter fun e => b e = (i, false)).card +
+          (univ.filter fun e => b e = (i, true)).card by
+      exact endpoint_parts b i]
+    have hfalse := hport (i, false)
+    have htrue := hport (i, true)
+    omega
+  have hbalance (i : I) :
+      (cross (univ.filter fun j => j ≤ i)).card + (target i).card =
+        (cross (univ.filter fun j => j < i)).card + (source i).card := by
+    dsimp only [cross, source, target]
+    rw [card_filter, card_filter, card_filter, card_filter]
+    rw [← sum_add_distrib, ← sum_add_distrib]
+    apply Finset.sum_congr rfl
+    intro e _
+    have hab := horder e
+    rcases lt_trichotomy i (a e).1 with hia | hia | hai
+    · have hib : i < (b e).1 := hia.trans hab
+      simp [cross, source, target,
+        hia, hib, not_le_of_gt hia, not_le_of_gt hib,
+        not_lt_of_ge hia.le, not_lt_of_ge hib.le,
+        ne_of_gt hia, ne_of_gt hib, Ne.symm (ne_of_gt hia),
+        Ne.symm (ne_of_gt hib)]
+    · subst i
+      simp [cross, source, target,
+        hab, hab.le, ne_of_lt hab, Ne.symm (ne_of_lt hab), not_le_of_gt hab]
+    · rcases lt_trichotomy i (b e).1 with hib | hib | hbi
+      · simp [cross, source, target,
+          hai, hib, hai.le, not_le_of_gt hib, ne_of_lt hai,
+          hib.le, ne_of_gt hib, Ne.symm (ne_of_lt hai), Ne.symm (ne_of_gt hib)]
+      · subst i
+        simp [cross, source, target,
+          hab, ne_of_lt hab, hai, hai.le]
+      · have hba : (a e).1 < i := hab.trans hbi
+        simp [cross, source, target,
+          hba, hbi, hba.le, hbi.le, ne_of_gt hba, ne_of_gt hbi,
+          Ne.symm (ne_of_gt hba), Ne.symm (ne_of_gt hbi)]
+  have hcross_le (i : I) (hi : i ≠ ⊤) :
+      (cross (univ.filter fun j => j ≤ i)).card = 2 * q := by
+    exact hprefix i hi
+  have hcross_lt (i : I) (hi : i ≠ ⊥) :
+      (cross (univ.filter fun j => j < i)).card = 2 * q := by
+    let P := univ.filter fun j => j < i
+    have hbotlt : (⊥ : I) < i := lt_of_le_of_ne bot_le (Ne.symm hi)
+    have hP : P.Nonempty := ⟨⊥, by simp [P, hbotlt]⟩
+    let k := P.max' hP
+    have hkP : k ∈ P := Finset.max'_mem P hP
+    have hki : k < i := (mem_filter.mp hkP).2
+    have hPk : P = univ.filter fun j => j ≤ k := by
+      ext j
+      constructor
+      · intro hj
+        simp only [mem_filter, mem_univ, true_and]
+        exact Finset.le_max' P j hj
+      · intro hj
+        have hjk : j ≤ k := (mem_filter.mp hj).2
+        exact mem_filter.mpr ⟨mem_univ _, lt_of_le_of_lt hjk hki⟩
+    have hktop : k ≠ ⊤ := ne_of_lt (lt_of_lt_of_le hki le_top)
+    change (cross P).card = 2 * q
+    rw [hPk]
+    exact hcross_le k hktop
+  constructor
+  · intro i
+    by_cases hb : i = ⊥
+    · subst i
+      have ht : (target (⊥ : I)).card = 0 := by
+        apply card_eq_zero.mpr
+        rw [eq_empty_iff_forall_not_mem]
+        intro e he
+        have heq : (b e).1 = ⊥ := (mem_filter.mp he).2
+        exact (not_lt_of_ge bot_le) (heq ▸ horder e)
+      rw [if_pos rfl]
+      change (source (⊥ : I)).card = 2 * q
+      have hd := hdegree (⊥ : I)
+      rw [ht] at hd
+      omega
+    · by_cases ht : i = ⊤
+      · subst i
+        have hs : (source (⊤ : I)).card = 0 := by
+          apply card_eq_zero.mpr
+          rw [eq_empty_iff_forall_not_mem]
+          intro e he
+          have heq : (a e).1 = ⊤ := (mem_filter.mp he).2
+          exact (not_lt_of_ge le_top) (heq ▸ horder e)
+        simpa [source, bot_ne_top] using hs
+      · have hbale := hbalance i
+        rw [hcross_le i ht, hcross_lt i hb] at hbale
+        have hd := hdegree i
+        have hs : (source i).card = q := by omega
+        simpa [source, hb, ht] using hs
+  · intro i
+    by_cases hb : i = ⊥
+    · subst i
+      have ht : (target (⊥ : I)).card = 0 := by
+        apply card_eq_zero.mpr
+        rw [eq_empty_iff_forall_not_mem]
+        intro e he
+        have heq : (b e).1 = ⊥ := (mem_filter.mp he).2
+        exact (not_lt_of_ge bot_le) (heq ▸ horder e)
+      simpa [target, bot_ne_top] using ht
+    · by_cases ht : i = ⊤
+      · subst i
+        have hs : (source (⊤ : I)).card = 0 := by
+          apply card_eq_zero.mpr
+          rw [eq_empty_iff_forall_not_mem]
+          intro e he
+          have heq : (a e).1 = ⊤ := (mem_filter.mp he).2
+          exact (not_lt_of_ge le_top) (heq ▸ horder e)
+        have hd := hdegree (⊤ : I)
+        rw [hs] at hd
+        have ht : (target (⊤ : I)).card = 2 * q := by omega
+        simpa [target, bot_ne_top] using ht
+      · have hbale := hbalance i
+        rw [hcross_le i ht, hcross_lt i hb] at hbale
+        have hd := hdegree i
+        have ht' : (target i).card = q := by omega
+        simpa [target, hb, ht] using ht'
+
+omit [BoundedOrder I] in
+/-- Expand an integer grid into exterior contacts at the two ports. -/
+theorem port_contacts (q : ℕ) (y : City L → City L → ℝ)
     (hy : SubtourFeasible y)
     (hstep : ∀ i (k : Fin (L i)),
       y ⟨i, k.castSucc⟩ ⟨i, k.succ⟩ = 1)
-    (hpref : ∀ i : I, i ≠ ⊤ →
-      cutWeight y (TightChain.armUnion (fun i => Fin (L i + 1))
-        (univ.filter fun j => j ≤ i)) = 2)
     (hblock : ∀ i, cutWeight y (TightChain.armUnion
       (fun i => Fin (L i + 1)) {i}) = 2)
     (hgrid : ∀ u v, ∃ n : ℕ, (q : ℝ) * y u v = n) :
     ∃ (E : Type) (_ : Fintype E) (a b : E → I × Bool),
       (∀ e, (a e).1 < (b e).1) ∧
-      (∀ i, (univ.filter fun e => (a e).1 = i).card =
-        if i = ⊥ then 2 * q else if i = ⊤ then 0 else q) ∧
-      (∀ i, (univ.filter fun e => (b e).1 = i).card =
-        if i = ⊥ then 0 else if i = ⊤ then 2 * q else q) ∧
       (∀ p, (univ.filter fun e => a e = p).card +
         (univ.filter fun e => b e = p).card = q) ∧
       ∀ u v, (q : ℝ) * y u v =
@@ -395,7 +627,7 @@ theorem integer_contacts (q : ℕ) (y : City L → City L → ℝ)
   by_cases hq : q = 0
   · subst q
     let a : Fin 0 → I × Bool := Fin.elim0
-    exact ⟨Fin 0, inferInstance, a, a, by simp, by simp, by simp, by simp, by simp⟩
+    exact ⟨Fin 0, inferInstance, a, a, by simp, by simp, by simp⟩
   choose m hm using hgrid
   have hmsym (u v : City L) : m u v = m v u := by
     apply Nat.cast_injective (R := ℝ)
@@ -456,89 +688,6 @@ theorem integer_contacts (q : ℕ) (y : City L → City L → ℝ)
     exact hypos e
   let source (i : I) := univ.filter fun e : E => (left e).1 = i
   let target (i : I) := univ.filter fun e : E => (right e).1 = i
-  have hsource_nat (i : I) :
-      (source i).card = ∑ u : Fin (L i + 1),
-        ∑ j ∈ univ.filter (fun j => i < j), ∑ v : Fin (L j + 1), m ⟨i, u⟩ ⟨j, v⟩ := by
-    dsimp only [source]
-    rw [card_filter]
-    dsimp only [E, left]
-    simp only [Fintype.sum_sigma, sum_const, card_univ, Fintype.card_fin,
-      nsmul_eq_mul]
-    simp [ite_and]
-    rw [sum_eq_single i]
-    · simp [← sum_filter]
-    · intro j _ hji
-      simp [hji]
-    · exact fun hi => (hi (mem_univ i)).elim
-  have htarget_nat (j : I) :
-      (target j).card = ∑ v : Fin (L j + 1),
-        ∑ i ∈ univ.filter (fun i => i < j), ∑ u : Fin (L i + 1), m ⟨i, u⟩ ⟨j, v⟩ := by
-    dsimp only [target]
-    rw [card_filter]
-    dsimp only [E, right]
-    simp only [Fintype.sum_sigma, sum_const, card_univ, Fintype.card_fin,
-      nsmul_eq_mul]
-    simp [ite_and]
-    calc
-      (∑ i, ∑ u, ∑ k, ∑ v,
-          #(if k = j then (univ : Finset (Fin (if i < k then m ⟨i, u⟩ ⟨k, v⟩ else 0))) else ∅)) =
-          ∑ i, ∑ u, ∑ v, if i < j then m ⟨i, u⟩ ⟨j, v⟩ else 0 := by
-            refine sum_congr rfl fun i _ => sum_congr rfl fun u _ => ?_
-            rw [sum_eq_single j]
-            · simp
-            · intro k _ hkj
-              simp [hkj]
-            · exact fun hj => (hj (mem_univ j)).elim
-      _ = ∑ v, ∑ i ∈ univ.filter (fun i => i < j),
-          ∑ u, m ⟨i, u⟩ ⟨j, v⟩ := by
-            calc
-              (∑ i, ∑ u, ∑ v, if i < j then m ⟨i, u⟩ ⟨j, v⟩ else 0) =
-                  ∑ i, ∑ v, ∑ u, if i < j then m ⟨i, u⟩ ⟨j, v⟩ else 0 := by
-                    refine sum_congr rfl fun i _ => ?_
-                    rw [sum_comm]
-              _ = ∑ v, ∑ i, ∑ u, if i < j then m ⟨i, u⟩ ⟨j, v⟩ else 0 := by
-                    rw [sum_comm]
-              _ = _ := by simp [← sum_filter]
-  have hquot := quotient_feasible L hy hblock
-  have hquot_pref := quotient_prefix L hpref
-  have hsource_real (i : I) :
-      ((source i).card : ℝ) = (q : ℝ) *
-        ∑ j ∈ univ.filter (fun j => i < j), quotient L y i j := by
-    rw [hsource_nat]
-    push_cast
-    simp_rw [← hm]
-    rw [sum_comm (s := (univ : Finset (Fin (L i + 1))))
-      (t := univ.filter fun j => i < j)]
-    rw [Finset.mul_sum]
-    refine sum_congr rfl fun j hj => ?_
-    simp [quotient, ne_of_lt (mem_filter.mp hj).2, TightChain.bundleMass,
-      Finset.mul_sum]
-  have htarget_real (j : I) :
-      ((target j).card : ℝ) = (q : ℝ) *
-        ∑ i ∈ univ.filter (fun i => i < j), quotient L y i j := by
-    rw [htarget_nat]
-    push_cast
-    simp_rw [← hm]
-    rw [sum_comm]
-    rw [Finset.mul_sum]
-    refine sum_congr rfl fun i hi => ?_
-    rw [sum_comm]
-    simp [quotient, ne_of_lt (mem_filter.mp hi).2, TightChain.bundleMass,
-      Finset.mul_sum]
-  have hsource (i : I) : (source i).card =
-      if i = ⊥ then 2 * q else if i = ⊤ then 0 else q := by
-    have hbt : (⊥ : I) ≠ ⊤ := bot_ne_top
-    apply Nat.cast_injective (R := ℝ)
-    rw [hsource_real, TightChain.sum_gt_eq hquot hquot_pref]
-    by_cases hb : i = ⊥ <;> by_cases ht : i = ⊤ <;>
-      simp [hb, ht, hbt, Ne.symm hbt] <;> ring
-  have htarget (i : I) : (target i).card =
-      if i = ⊤ then 2 * q else if i = ⊥ then 0 else q := by
-    have hbt : (⊥ : I) ≠ ⊤ := bot_ne_top
-    apply Nat.cast_injective (R := ℝ)
-    rw [htarget_real, TightChain.sum_lt_eq hquot hquot_pref]
-    by_cases hb : i = ⊥ <;> by_cases ht : i = ⊤ <;>
-      simp [hb, ht, hbt, Ne.symm hbt]; ring
   let incident (i : I) := source i ∪ target i
   have hdisjoint (i : I) : Disjoint (source i) (target i) := by
     rw [Finset.disjoint_left]
@@ -546,12 +695,39 @@ theorem integer_contacts (q : ℕ) (y : City L → City L → ℝ)
     have hs' : (left e).1 = i := by simpa [source] using hs
     have ht' : (right e).1 = i := by simpa [target] using ht
     exact (ne_of_lt (hlr e)) (hs'.trans ht'.symm)
+  let a₀ (e : E) : I × Bool :=
+    ((left e).1, decide ((left e).2 = Fin.last (L (left e).1)))
+  let b₀ (e : E) : I × Bool :=
+    ((right e).1, decide ((right e).2 = Fin.last (L (right e).1)))
+  have htip_left₀ (e : E) : tip L (a₀ e) = left e := by
+    exact tip_eq_of_endpoint L (hleft e)
+  have htip_right₀ (e : E) : tip L (b₀ e) = right e := by
+    exact tip_eq_of_endpoint L (hright e)
+  have htable₀ (u v : City L) : (q : ℝ) * y u v =
+      (∑ e : E, edgeInd (tip L (a₀ e)) (tip L (b₀ e)) u v) +
+        (q : ℝ) * (∑ i,
+          RailFold.pathPart (RailFold.blockPath L i) u v) := by
+    simp_rw [htip_left₀, htip_right₀]
+    rw [hedge, sum_pathPart L hy hstep]
+    by_cases huv : u.1 = v.1 <;> simp [huv]
   have hincident (i : I) : (incident i).card = 2 * q := by
-    rw [show incident i = source i ∪ target i from rfl,
-      card_union_of_disjoint (hdisjoint i), hsource, htarget]
-    have hbt : (⊥ : I) ≠ ⊤ := bot_ne_top
-    by_cases hb : i = ⊥ <;> by_cases ht : i = ⊤ <;>
-      simp [hb, ht, hbt, Ne.symm hbt]; omega
+    have hcross := contact_cut L htable₀ ({i} : Finset I)
+    have hfilter : (univ.filter fun e : E =>
+        decide ((a₀ e).1 ∈ ({i} : Finset I)) ≠
+          decide ((b₀ e).1 ∈ ({i} : Finset I))) = incident i := by
+      ext e
+      have hne : (left e).1 ≠ (right e).1 := ne_of_lt (hlr e)
+      simp only [a₀, b₀, mem_filter, mem_univ, true_and, mem_singleton,
+        incident, source, target, mem_union]
+      by_cases hl : (left e).1 = i <;> by_cases hr : (right e).1 = i
+      · exact (hne (hl.trans hr.symm)).elim
+      · simp [hl, hr]
+      · simp [hl, hr]
+      · simp [hl, hr]
+    apply Nat.cast_injective (R := ℝ)
+    rw [← hfilter, hcross, hblock]
+    push_cast
+    ring
   have hpick_exists (i : I) : ∃ s ⊆ incident i, s.card = q := by
     apply Finset.exists_subset_card_eq
     rw [hincident]
@@ -646,17 +822,9 @@ theorem integer_contacts (q : ℕ) (y : City L → City L → ℝ)
     have hbe : tip L p = tip L (b e) ↔ b e = p := by
       rw [eq_comm, tip_eq_iff L hL]
     simp only [hae, hbe]
-  refine ⟨E, inferInstance, a, b, ?_, ?_, ?_, ?_, htable⟩
+  refine ⟨E, inferInstance, a, b, ?_, ?_, htable⟩
   · intro e
     exact hlr e
-  · intro i
-    simpa [a, source] using hsource i
-  · intro i
-    change (target i).card = _
-    rw [htarget]
-    have hbt : (⊥ : I) ≠ ⊤ := bot_ne_top
-    by_cases hb : i = ⊥ <;> by_cases ht : i = ⊤ <;>
-      simp [hb, ht, hbt, Ne.symm hbt]
   · intro p
     by_cases hL : L p.1 = 0
     · apply split_incident_ports_of_labels
@@ -680,7 +848,49 @@ theorem integer_contacts (q : ℕ) (y : City L → City L → ℝ)
         rw [if_pos hLe]
     · exact hport_nonsingleton p (Nat.pos_of_ne_zero hL)
 
+/-- Tight prefixes orient the contacts with fixed counts at each block. -/
+theorem integer_contacts (q : ℕ) (y : City L → City L → ℝ)
+    (hy : SubtourFeasible y)
+    (hstep : ∀ i (k : Fin (L i)),
+      y ⟨i, k.castSucc⟩ ⟨i, k.succ⟩ = 1)
+    (hpref : ∀ i : I, i ≠ ⊤ →
+      cutWeight y (TightChain.armUnion (fun i => Fin (L i + 1))
+        (univ.filter fun j => j ≤ i)) = 2)
+    (hblock : ∀ i, cutWeight y (TightChain.armUnion
+      (fun i => Fin (L i + 1)) {i}) = 2)
+    (hgrid : ∀ u v, ∃ n : ℕ, (q : ℝ) * y u v = n) :
+    ∃ (E : Type) (_ : Fintype E) (a b : E → I × Bool),
+      (∀ e, (a e).1 < (b e).1) ∧
+      (∀ i, (univ.filter fun e => (a e).1 = i).card =
+        if i = ⊥ then 2 * q else if i = ⊤ then 0 else q) ∧
+      (∀ i, (univ.filter fun e => (b e).1 = i).card =
+        if i = ⊥ then 0 else if i = ⊤ then 2 * q else q) ∧
+      (∀ p, (univ.filter fun e => a e = p).card +
+        (univ.filter fun e => b e = p).card = q) ∧
+      ∀ u v, (q : ℝ) * y u v =
+        (∑ e, edgeInd (tip L (a e)) (tip L (b e)) u v) +
+          (q : ℝ) * (∑ i,
+            RailFold.pathPart (RailFold.blockPath L i) u v) := by
+  obtain ⟨E, instE, a, b, horder, hport, htable⟩ :=
+    port_contacts L q y hy hstep hblock hgrid
+  letI : Fintype E := instE
+  letI : DecidableEq E := Classical.decEq E
+  have hprefix (i : I) (hi : i ≠ ⊤) :
+      (univ.filter fun e : E =>
+        decide ((a e).1 ∈ (univ.filter fun j => j ≤ i)) ≠
+          decide ((b e).1 ∈ (univ.filter fun j => j ≤ i))).card = 2 * q := by
+    have hcut := contact_cut L htable (univ.filter fun j => j ≤ i)
+    apply Nat.cast_injective (R := ℝ)
+    rw [hcut, hpref i hi]
+    push_cast
+    ring
+  obtain ⟨hsource, htarget⟩ :=
+    ordered_endpoint_counts q a b horder hport hprefix
+  exact ⟨E, inferInstance, a, b, horder, hsource, htarget, hport, htable⟩
+
 end
 end Spine
 
+#print axioms Spine.contact_cut
+#print axioms Spine.port_contacts
 #print axioms Spine.integer_contacts

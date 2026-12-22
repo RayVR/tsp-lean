@@ -138,7 +138,9 @@ theorem three_rows {Q P : I → Contact I} (σ : Equiv.Perm I)
   obtain ⟨k,hk,hv⟩ := spare_position σ hs ht hu hl hf hc
   let S := (univ.erase k).image (fun j => (P j).1)
   have mem (p) : p ∈ S ↔ ∃ j, j ≠ k ∧ (P j).1 = p := by simp [S]
-  obtain ⟨F,hF,hcount⟩ := correct_ports P k S hp (fun p => (mem p).mp)
+  obtain ⟨F,hsub,hcount⟩ := correct_ports P (univ.erase k) (fun _ => 1) S hp
+    (fun _ hp => mem_image.mp hp)
+  have hF : k ∉ F := fun h => (mem_erase.mp (hsub h)).1 rfl
   obtain ⟨J,hJ⟩ := correct_blocks Q P F hq (by
     intro i hi
     obtain ⟨j,_,hj⟩ := hk i hi

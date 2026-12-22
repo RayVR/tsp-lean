@@ -22,6 +22,7 @@ A rule can limit the number of walks, the allowed edges or the stage at which co
 | [Can a unit path absorb another path?](#three-failures-at-a-unit-path) | A fixed link can violate parity or disconnect a tip. Two paths can lose an odd cut. | A [single city](UnitPaths.md) can always be absorbed at total contact weight one. |
 | [Which data must a second choice keep?](#what-the-three-walks-must-share) | Independent choices can miss a port. A fixed outer cycle can cost too much. | [Two correlated lists](Spine.md) give four thirds for a sequence of tight chains. |
 | [Can each sample pay for its own walks?](#the-cost-of-a-separate-law-for-each-graph) | A graph on 134 vertices has minimum cost 18,478 on a budget of 18,477⅓. | The original point has larger cuts than some samples. Correlation across samples remains possible. |
+| [Must the two sides select the same contacts?](#why-a-common-pair-can-be-impossible) | On the prism the first choices require opposite levels on one side and equal levels on the other. | [Three rows](Graft/Theorem.lean) use the two pairs and their sum. |
 | [Does the local label test survive a split?](#why-the-inherited-labels-can-block-the-next-split) | On eight cities the next split needs a contact in every outcome. Its mean allowance is only `4/5`. | A change to the initial labels gives 15 walks at exact counts. [Two separate orders](Spine.md#two-orders-across-a-tight-cut) avoid the local test. |
 | [Does the projection give the bound?](#projection-and-tour-assembly) | Fixed proportions at the best factor and some integral decompositions. | The four-thirds factor permits more choices. |
 
@@ -1206,6 +1207,29 @@ This excludes **every** single order, even after a new choice of blocks.
 Put one group on the red side and one pair in each of its arms.
 Use each other group as an arm of two pairs on the blue side.
 An integer check of all 4,094 nonempty proper sets gave the same list of tight cuts.
+
+### Why a common pair can be impossible
+
+Use the prism with three unit edges `A,B,C` and a half-weight triangle at each level, top and bottom.
+Use its six cities as singleton blocks.
+Put the two ends of `A` in separate red arms. Use `B` and `C` as the two blue arms.
+The sides and all arm suffixes are tight.
+
+Consider the [two first assignments](Spine.md#separate-choices) with the **same** pair of contacts across the cut.
+Each assignment is a tour of its own blocks with the opposite side contracted.
+Each contact must have its prescribed mean.
+
+- On the red side each assignment contains the unit edge `A`. It selects one top and one bottom contact.
+- Each blue assignment uses the two unit edges `B,C`.
+  The edge between those arms uses the two top ends or the two bottom ends.
+  Thus the two selected contacts at the cut lie on the **same** level.
+
+No assignment from one list agrees with a member of the other.
+This excludes all couplings of the lists.
+
+The [three rows](Spine.md#three-rows-with-different-contacts) use the two pairs.
+Red uses the first, blue the second and green the sum.
+The second row on each side has two external contacts. The parity correction works for all contact locations.
 
 ### Why the inherited labels can block the next split
 

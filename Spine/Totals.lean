@@ -141,10 +141,11 @@ variable (h : ∀ r j, Row (g r) (m r j))
       (∑ r, ∑ j, ∑ e, (m r j e : ℝ) * c (g r e).1 (g r e).2) +
         2 * (∑ r, c (s r).1 (s r).2) = 4 * (q * objective c y))
 
-include h hp
+include h
 
-/-- Use the identity on edge indicators. Keep all the walks. -/
-theorem budget (hy : SubtourFeasible y) : WalkBudget y q := by
+/-- The inequalities on the edge indicators give a common walk list. -/
+theorem budget_bound (he : ∀ u v, (∑ r, ∑ j, ∑ e, (m r j e : ℝ) *
+      edgeInd u v (g r e).1 (g r e).2) ≤ 4 * (q * y u v)) : WalkBudget y q := by
   let N (t : Fin q × Fin 3) (u v : V) :=
     ∑ e, m t.1 t.2 e * edgeUse u v (g t.1 e).1 (g t.1 e).2
   let T : Fin (3*q) ≃ Fin q × Fin 3 := Fintype.equivOfCardEq (by simp [Nat.mul_comm])
@@ -165,14 +166,22 @@ theorem budget (hy : SubtourFeasible y) : WalkBudget y q := by
   intro u v
   change ((∑ j, N (T j) u v : ℕ) : ℝ) ≤ _
   rw [T.sum_comp (fun t => N t u v),Fintype.sum_prod_type]
+  rw [mul_assoc]
+  exact le_trans (by simp [N,edgeInd,edgeUse]) (he u v)
+
+include hp
+
+/-- Use the identity on edge indicators. Keep all the walks. -/
+theorem budget (hy : SubtourFeasible y) : WalkBudget y q := by
+  apply budget_bound h
+  intro u v
   have hc := hp (edgeInd u v) (edgeInd_symm u v)
   rw [objective_edge_value hy.symm] at hc
   have hn : 0 ≤ ∑ r, edgeInd u v (s r).1 (s r).2 :=
     sum_nonneg (fun r _ => edgeInd_nonneg _ _ _ _)
-  rw [mul_assoc]
   apply le_trans _ (le_of_eq hc)
   apply le_add_of_le_of_nonneg _ (mul_nonneg (by norm_num) hn)
-  simp [N,edgeInd,edgeUse]
+  exact le_rfl
 
 /-- Apply the same identity to the metric. Select a walk of at most the mean cost. -/
 theorem cheap [Nontrivial V] (hq : 0 < q) (hs : ∀ r, (s r).1 ≠ (s r).2)

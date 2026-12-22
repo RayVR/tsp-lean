@@ -91,7 +91,7 @@ theorem walk_law :
       2/3 ≤ 1/2 * ∑ u, ∑ v, (4/3 * x u v - ∑ a, p a * f a u v) := by
   letI : Nontrivial (BlockCity L) :=
     ⟨⟨⟨⊥,0⟩,⟨⊤,0⟩,fun e => bot_ne_top (congrArg Sigma.fst e)⟩⟩
-  exact walk_law_of_metric_saving hx ⟨⊥,0⟩ (fun _ => four_thirds L hx ht hp ⟨⊥,0⟩)
+  exact walk_law_of_metric_saving hx ⟨⊥,0⟩ (2/3) (by norm_num) (fun _ => four_thirds L hx ht hp ⟨⊥,0⟩)
 
 #print axioms walks
 #print axioms four_thirds

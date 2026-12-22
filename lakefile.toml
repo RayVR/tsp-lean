@@ -808,5 +808,8 @@ roots = [
   "RailFold.Prices", "RailFold.Contacts", "RailFold.Chain", "RailFold.Blocks",
   "Spine.Parity", "Spine.Rows", "Spine.Assignment", "Spine.Contacts",
   "Spine.Edges", "Spine.Totals", "Spine.Saving", "Spine.Theorem",
+  "Graft.Frame", "Graft.Counts", "Graft.Coloring", "Graft.Reserve",
+  "Graft.Connected", "Graft.Correction", "Graft.Weights", "Graft.Assembly",
+  "Graft.Distribution", "Graft.Walk", "Graft.Theorem",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

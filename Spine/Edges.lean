@@ -32,16 +32,22 @@ theorem internal {n : ℕ} (f : Fin (n+1) → ZMod 2) :
 
 variable [Fintype I] (Q P : I → Contact I) (U W : I → ℕ)
 
-theorem linear (f : I → I × Bool → ZMod 2) (s : Finset I) :
-    output Q P U W (∑ i ∈ s, f i) = ∑ i ∈ s, output Q P U W (f i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp [output,ends]
-  | @insert a s h ih => rw [sum_insert h, sum_insert h, output_add, ih]
+/-- An additive parity test splits across the ports. -/
+theorem linear (z : (I × Bool → ZMod 2) → ZMod 2) (ha : ∀ f g, z (f+g) = z f + z g)
+    (f : I → I × Bool → ZMod 2) :
+    z (∑ i, f i) = ∑ i, z (f i) := by
+  let t := AddMonoidHom.mk' z ha
+  exact map_sum t f univ
 
-theorem scale (a : ZMod 2) (f : I × Bool → ZMod 2) :
-    output Q P U W (fun p => f p * a) = output Q P U W f * a := by
-  simp only [output,ends,add_mul,sum_mul,mul_assoc]
+omit [Fintype I] in
+theorem scale (z : (I × Bool → ZMod 2) → ZMod 2) (ha : ∀ f g, z (f+g) = z f + z g)
+    (a : ZMod 2) (f : I × Bool → ZMod 2) :
+    z (fun p => f p * a) = z f * a := by
+  have hz : z 0 = 0 := map_zero (AddMonoidHom.mk' z ha)
+  rcases (show ∀ x : ZMod 2, x = 0 ∨ x = 1 by decide) a with rfl|rfl
+  · simp only [mul_zero]
+    exact hz
+  · simp
 
 variable [LinearOrder I]
 
@@ -50,16 +56,17 @@ def copies (i : I) : ℕ := if output Q P U W (hit (i,true)) = 0 then 2 else 1
 def usage : I ⊕ I ⊕ Steps L → ℕ := pack U W (fun e => copies Q P U W e.1)
 
 /-- A label of the two ports is the sum of a block label and a correction at the last port. -/
-theorem external (h : ∀ f, output Q P U W (onBlocks f) = 0) (g : I × Bool → ZMod 2) :
-    output Q P U W g = ∑ i, output Q P U W (hit (i,true)) * (g (i,false) + g (i,true)) := by
+theorem external (z : (I × Bool → ZMod 2) → ZMod 2) (ha : ∀ f g, z (f+g) = z f + z g)
+    (h : ∀ f, z (onBlocks f) = 0) (g : I × Bool → ZMod 2) :
+    z g = ∑ i, z (hit (i,true)) * (g (i,false) + g (i,true)) := by
   let a i := g (i,false) + g (i,true)
   have he : g = onBlocks (fun i => g (i,false)) +
       ∑ i, (fun p => hit (i,true) p * a i) := by
     funext ⟨j,b⟩
     have hz : ∀ x y : ZMod 2, x + (x + y) = y := by decide
     cases b <;> simp [a,onBlocks,Finset.sum_apply,hit,ite_mul,hz]
-  conv => lhs; rw [he,output_add,h,zero_add,linear]
-  exact sum_congr rfl fun i _ => scale Q P U W _ _
+  conv => lhs; rw [he,ha,h,zero_add,linear z ha]
+  exact sum_congr rfl fun i _ => scale z ha _ _
 
 theorem even (h : ∀ f, output Q P U W (onBlocks f) = 0) (f : BlockCity L → ZMod 2) :
     ∑ e, (usage L Q P U W e : ZMod 2) *
@@ -67,7 +74,7 @@ theorem even (h : ∀ f, output Q P U W (onBlocks f) = 0) (f : BlockCity L → Z
   rw [Fintype.sum_sum_type,Fintype.sum_sum_type,← add_assoc]
   change output Q P U W (f ∘ tip L) +
     ∑ e : Steps L, (copies Q P U W e.1 : ZMod 2) * (f (run L e).1 + f (run L e).2) = 0
-  rw [external Q P U W h,Fintype.sum_sigma,← sum_add_distrib]
+  rw [external _ (output_add Q P U W) h,Fintype.sum_sigma,← sum_add_distrib]
   refine sum_eq_zero fun i _ => ?_
   dsimp only
   rw [← mul_sum]

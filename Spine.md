@@ -204,6 +204,7 @@ The [prism example](ProofAttempts.md#what-the-three-walks-must-share) shows why 
 
 The four-thirds bound extends to **two** orders.
 The two sides can select different contacts on their common cut.
+On a [six-city prism](ProofAttempts.md#why-a-common-pair-can-be-impossible) the two choices **must** differ.
 The new construction uses the full budget. The proof gives no separate credit for `2δ/3` here.
 
 ### Hypotheses and bounds
@@ -224,19 +225,24 @@ For `qx` integral with `q` a positive integer, **`3q` connected even spanning wa
 For arbitrary real weights a common finite law of walks has mean counts at most `(4/3)x`.
 Thus for each symmetric metric there is a tour of cost at most `(4/3)c·x`.
 
+[Lean checks these three statements](Graft/Theorem.lean).
+The theorems `Graft.walks`, `Graft.four_thirds` and `Graft.walk_law` use the same tight sets.
+The functions `side` and `arm` give each block two bits.
+The restriction of a single total order to each arm gives the four orders from the cut to the tips.
+
 ### Separate choices
 
 Replace the blocks by paths and use the ports as [above](#replace-each-block-by-a-path).
 Use the resulting point `y`.
 A contact is an edge between blocks. Keep the two port names even for contacts that cross the cut.
 
-Each side selects its list `Q` by the first assignment in its order.
+Each side selects its list `Q` by the [first assignment](Graft/Coloring.lean) in its order.
 Give the first block a source slot for each port.
 Give the last block a target slot for each port.
 Each interior block has one slot in each direction.
 The symbol for the opposite side has one slot for each arm.
 
-All slot masses are one.
+The [tight cuts](Graft/Counts.lean) give mass one at each slot.
 In particular each arm has weight one to the other arm of its side and one to the opposite side.
 These weights follow from the two tight arm cuts and the tight side cut.
 
@@ -250,18 +256,18 @@ The outward slots give one per group of the first type.
 An arm of `b` blocks has `2b` incidences, of which `2(b−1)` stay in the arm.
 One incidence goes to the opposite side. Thus one goes to the other arm of this side.
 
-**Each** selection of one edge from each internal group connects the blocks on that side.
+**Each** selection of one edge from each internal group [connects the blocks](Graft/Connected.lean) on that side.
 The outward steps lead from each block to its tip. The edge between the arms connects the two components.
 
 Each side selects an internal list `P`, with one entry for each group.
 The means are the same as for the internal part of `Q`.
 Keep the edge between the arms.
 At a block before the tip, the `Q` contact in the inward slot is its arrival.
-Select the outward `P` contact at the port opposite that arrival.
+[Select the outward contact](Graft/Reserve.lean) of `P` at the port opposite that arrival.
 The port weights give the required means by the [same count](#a-second-choice-at-each-source).
 
 For integer `qy`, do this with `q` assignments on each side.
-All pairings of the red and blue lists work.
+[All pairings](Graft/Distribution.lean) of the red and blue lists work.
 For real weights use the finite distributions from the assignments, for example independently.
 
 ### Three rows with different contacts
@@ -271,7 +277,7 @@ Give each crossing contact chosen by the blue side to rows blue and green.
 If the two sides select the same contact, count it for each side.
 The three crossing counts are `2,2,4`.
 
-Complete each side independently. Its row is the first row. The opposite side gives the second row.
+[Complete each side](Graft/Correction.lean) independently. Its row is the first row. The opposite side gives the second row.
 Green is the third row on the two sides.
 
 1. Give all internal `Q` contacts to the first row.
@@ -289,16 +295,16 @@ Green is the third row on the two sides.
 Each row has a contact in each internal group and crosses the cut.
 Thus it connects all blocks.
 The first row has degree two on its own side. The second has even degrees by construction.
-The total count for each selection is two. Thus green also has even degrees.
+The [total count](Graft/Weights.lean) for each selection is two. Thus green also has even degrees.
 
 If the first row has no contact at a port, `J` has none there.
 The second row has odd count at that port by the choice of `F`.
 If the first row uses the two ports, it has one contact at each.
 At each block the two port counts have the same parity in each row.
-Their totals over the three rows are even. Hence exactly two rows have odd counts there.
+Their totals in the three rows are even. Hence [exactly two rows](Graft/Assembly.lean) have odd counts there.
 
 Use one copy of each path step in those two rows and two copies in the third.
-This gives even degrees and connectivity on the cities.
+This gives [even degrees and connectivity](Graft/Walk.lean) on the cities.
 Across the three rows each path step has four uses.
 Each internal contact has two uses for each selection in `Q` or `P`.
 Each crossing contact has two uses for each selection in a side's `Q`.
@@ -306,6 +312,11 @@ Each crossing contact has two uses for each selection in a side's `Q`.
 Thus the exact total for `q` assignments is `4qy`. The expected total on the real table is `4y`.
 [Lift the walks](UnitPaths.md#add-the-rows) to obtain the upper bounds for `x`.
 Use metric shortcuts on a walk of at most the mean cost.
+
+The Lean proof first constructs the full list on the integer grid.
+For the real bound it uses an extreme minimizer and the [separation argument](#one-distribution-for-all-edge-prices) with reserve zero.
+A separate test of 18,144 triples checked the counts and connectivity.
+In 11,308 of them the two sets of selected crossing edges had no common edge.
 
 ### What remains open
 

@@ -16,7 +16,7 @@ import RailRing.Optimum
 import RailRing.Greedy
 
 -- Four thirds for an ordered sequence of tight chains, with a common saving on real points.
-import Spine.Theorem
+import Graft.Theorem
 
 -- Four thirds on quartic graphs. Start with the two price inequalities in PriceAtoms.
 import ChargePrices

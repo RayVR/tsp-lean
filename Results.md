@@ -328,7 +328,7 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
   [Lean checks](Spine/Theorem.lean) a list of `3q` walks at denominator `q`.
   For real weights, the total undirected slack in the common law is at least `2/3`.
 - [Two orders across a tight cut](Spine.md#two-orders-across-a-tight-cut) give four thirds for real weights.
-  The list length on each grid stays the same. The proof uses the full budget.
+  [Lean proves](Graft/Theorem.lean) the same list length on each grid. The proof uses the full budget.
   The two sides can select different contacts at the cut.
   A [12-city point](ProofAttempts.md#when-two-orders-are-necessary) excludes every single order.
 - [Three walks on a binary tree](BinaryCuts.md#three-walks-on-the-half-integral-point-itself) use exactly four times the half-integral point.

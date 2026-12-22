@@ -17,7 +17,7 @@ def hit (v w : I × Bool) : ZMod 2 := if v = w then 1 else 0
 
 def ends (e : Contact I) (f : I × Bool → ZMod 2) := f e.1 + f e.2
 
-def total (g : I → Contact I) (s : Finset I) (f : I × Bool → ZMod 2) :=
+def total {E : Type} (g : E → Contact I) (s : Finset E) (f : I × Bool → ZMod 2) :=
   ∑ j ∈ s, ends (g j) f
 
 omit [Fintype I] in
@@ -28,11 +28,12 @@ lemma hit_head (e : Contact I) (p : I × Bool)
 
 omit [Fintype I] in
 /-- Each requested port has a forward edge. Its other end has a larger block index.
-Process the requests in order to give each port odd parity. -/
-theorem correct_ports (P : I → Contact I) (k : I) (S : Finset (I × Bool))
+Process the requests in order to give each port the specified parity. -/
+theorem correct_ports {E : Type} [DecidableEq E] (P : E → Contact I)
+    (A₀ : Finset E) (z : I × Bool → ZMod 2) (S : Finset (I × Bool))
     (hp : ∀ j, (P j).1.1 < (P j).2.1)
-    (hs : ∀ p ∈ S, ∃ j, j ≠ k ∧ (P j).1 = p) :
-    ∃ F : Finset I, k ∉ F ∧ ∀ p ∈ S, total P F (hit p) = 1 := by
+    (hs : ∀ p ∈ S, ∃ j ∈ A₀, (P j).1 = p) :
+    ∃ F : Finset E, F ⊆ A₀ ∧ ∀ p ∈ S, total P F (hit p) = z p := by
   induction S using Finset.strongInductionOn with
   | _ S ih =>
     rcases S.eq_empty_or_nonempty with h|h
@@ -53,15 +54,19 @@ theorem correct_ports (P : I → Contact I) (k : I) (S : Finset (I × Bool))
         have hz : ∀ z : ZMod 2, z + z = 0 := by decide
         rw [add_right_comm, hz,zero_add]
       · rw [if_neg hh,sum_insert hh,ht p h,add_comm]
-    by_cases hm : total P A (hit v) = 1
+    by_cases hm : total P A (hit v) = z v
     · exact ⟨A,hk,fun p h => if he : p = v then he.symm ▸ hm else hA p (mem_erase.mpr ⟨he,h⟩)⟩
-    refine ⟨F,by unfold F; split <;> simp [hk, Ne.symm hjk],?_⟩
+    refine ⟨F,?_,?_⟩
+    · unfold F
+      split
+      · exact (erase_subset _ _).trans hk
+      · exact insert_subset hjk hk
     intro p h
     rw [hF p h]
     by_cases hvp : p = v
     · subst p
-      have hz : ∀ z : ZMod 2, z ≠ 1 → z = 0 := by decide
-      simp [hz _ hm,hit]
+      have hz : ∀ x y : ZMod 2, x ≠ y → x + 1 = y := by decide
+      simpa [hit] using hz _ _ hm
     · simp [hA _ (mem_erase.mpr ⟨hvp,h⟩),hit,hvp]
 
 variable [OrderTop I]

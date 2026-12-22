@@ -2,10 +2,10 @@ import MetricWalkBudget
 import RailFold.Prices
 
 /-!
-# The common saving on the edges of a real point
+# A common reserve on the edges of a real point
 
-Each member reserves two thirds of an extra edge. Test the enlarged load against every price.
 Use a cheapest edge between distinct cities to pay for the reserve.
+The ordered chains use two thirds. Two separate orders use zero.
 -/
 
 namespace Spine
@@ -16,13 +16,13 @@ noncomputable section
 
 variable {V : Type} [Fintype V] [DecidableEq V] [Nontrivial V]
 
-/-- A metric saving gives a common law of connected even walk tables. -/
+/-- A nonnegative metric saving gives a common law of connected even walk tables. -/
 theorem walk_law_of_metric_saving {x : V → V → ℝ} (hx : SubtourFeasible x) (r : V)
+    (ε : ℝ) (hε : 0 ≤ ε)
     (ht : ∀ c : V → V → ℝ, (∀ u v, c u v = c v u) → (∀ u, c u u = 0) →
       (∀ u v, 0 ≤ c u v) → (∀ u v z, c u z ≤ c u v + c v z) →
       ∀ δ : ℝ, (∀ u v, u ≠ v → δ ≤ c u v) →
-      ∃ l, IsTour r l ∧
-        pathCost c r l r ≤ 4 / 3 * objective c x - 2 / 3 * δ) :
+      ∃ l, IsTour r l ∧ pathCost c r l r ≤ 4 / 3 * objective c x - ε * δ) :
     ∃ (A : Type) (_ : Fintype A) (p : A → ℝ) (f : A → V → V → ℕ),
       (∀ a, 0 ≤ p a) ∧ (∑ a, p a = 1) ∧
       (∀ a u v, f a u v = f a v u) ∧
@@ -30,7 +30,7 @@ theorem walk_law_of_metric_saving {x : V → V → ℝ} (hx : SubtourFeasible x)
       (∀ a g, PathSubtour.Nonconstant g →
         2 ≤ railCut (f a) g ∧ Even (railCut (f a) g)) ∧
       (∀ u v, (∑ a, p a * f a u v) ≤ 4 / 3 * x u v) ∧
-      2 / 3 ≤ 1 / 2 * ∑ u, ∑ v,
+      ε ≤ 1 / 2 * ∑ u, ∑ v,
         (4 / 3 * x u v - ∑ a, p a * f a u v) := by
   classical
   let E := V × V
@@ -44,7 +44,7 @@ theorem walk_law_of_metric_saving {x : V → V → ℝ} (hx : SubtourFeasible x)
     if e.1 = e.2 then 0 else
       (if e ∈ a.val.1 then 1 else 0) + 2 * (if e ∈ a.val.2 then 1 else 0 : ℕ)
   let L := fun (j : A × O) (e : E) ↦
-    (M j.1 e : ℝ) + 2 / 3 * if e = j.2.val then 1 else 0
+    (M j.1 e : ℝ) + ε * if e = j.2.val then 1 else 0
   let b := fun e : E ↦ 2 / 3 * x e.1 e.2
   have hall : Connected (id : E → V × V) univ :=
     fun g hg u v ↦ hg (u, v) (mem_univ _)
@@ -103,20 +103,20 @@ theorem walk_law_of_metric_saving {x : V → V → ℝ} (hx : SubtourFeasible x)
           exact mul_le_mul_of_nonneg_left (hedge (u, v))
             (mul_nonneg (by norm_num) (hx.nonneg u v))
         _ = _ := by rfl
-    have hextra : (∑ e : E, (2 / 3 * if e = e₀.val then 1 else 0) * w e) =
-        2 / 3 * w e₀.val := by
+    have hextra : (∑ e : E, (ε * if e = e₀.val then 1 else 0) * w e) =
+        ε * w e₀.val := by
       rw [Fintype.sum_eq_single e₀.val]
       · simp
       · intro e he
         simp [he]
     calc
       ∑ e, L (a, e₀) e * w e =
-          (∑ e, (M a e : ℝ) * w e) + 2 / 3 * w e₀.val := by
+          (∑ e, (M a e : ℝ) * w e) + ε * w e₀.val := by
             simp only [L, add_mul, sum_add_distrib]
             rw [hextra]
-      _ ≤ ((∑ e ∈ s, w e) + 2 * ∑ e ∈ F, w e) + 2 / 3 * w e₀.val :=
+      _ ≤ ((∑ e ∈ s, w e) + 2 * ∑ e ∈ F, w e) + ε * w e₀.val :=
         add_le_add_right hM _
-      _ ≤ pathCost c r l r + 2 / 3 * w e₀.val := add_le_add_right hcost _
+      _ ≤ pathCost c r l r + ε * w e₀.val := add_le_add_right hcost _
       _ ≤ 4 / 3 * objective c x := by linarith
       _ ≤ _ := hobj
   obtain ⟨p, hp, hp1, hpL⟩ := load_distribution L hload
@@ -129,7 +129,7 @@ theorem walk_law_of_metric_saving {x : V → V → ℝ} (hx : SubtourFeasible x)
         apply mul_le_mul_of_nonneg_left _ (hp j)
         simp only [L]
         apply le_add_of_nonneg_right
-        apply mul_nonneg (by norm_num)
+        apply mul_nonneg hε
         split <;> norm_num
       _ ≤ _ := hpL e
   refine ⟨A × O, inferInstance, p, f, hp, hp1, ?_, ?_, ?_, ?_, ?_⟩
@@ -170,28 +170,28 @@ theorem walk_law_of_metric_saving {x : V → V → ℝ} (hx : SubtourFeasible x)
         simp only [b, hx.symm v u]
         ring
   · have hcoord (e : E) :
-        (∑ j, p j * (2 / 3 * if e = j.2.val then 1 else 0)) ≤
+        (∑ j, p j * (ε * if e = j.2.val then 1 else 0)) ≤
           b e - ∑ j, p j * (M j.1 e : ℝ) := by
       have h := hpL e
       simp only [L, mul_add, sum_add_distrib] at h
       linarith
     have hspare_sum (j : A × O) :
-        (∑ e : E, p j * (2 / 3 * if e = j.2.val then 1 else 0)) = p j * (2 / 3) := by
+        (∑ e : E, p j * (ε * if e = j.2.val then 1 else 0)) = p j * ε := by
       rw [Fintype.sum_eq_single j.2.val]
       · simp
       · intro e he
         simp [he]
-    have hspare : 2 / 3 ≤
+    have hspare : ε ≤
         ∑ e : E, (b e - ∑ j, p j * (M j.1 e : ℝ)) := by
       calc
-        2 / 3 = ∑ j, p j * (2 / 3) := by rw [← sum_mul, hp1, one_mul]
+        ε = ∑ j, p j * ε := by rw [← sum_mul, hp1, one_mul]
         _ = ∑ j, ∑ e : E,
-            p j * (2 / 3 * if e = j.2.val then 1 else 0) := by
+            p j * (ε * if e = j.2.val then 1 else 0) := by
               apply sum_congr rfl
               intro j _
               exact (hspare_sum j).symm
         _ = ∑ e : E, ∑ j,
-            p j * (2 / 3 * if e = j.2.val then 1 else 0) := sum_comm
+            p j * (ε * if e = j.2.val then 1 else 0) := sum_comm
         _ ≤ _ := sum_le_sum fun e _ ↦ hcoord e
     let d := fun u v ↦ b (u, v) - ∑ j, p j * (M j.1 (u, v) : ℝ)
     have hpoint (u v : V) :
