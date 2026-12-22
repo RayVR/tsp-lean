@@ -768,5 +768,8 @@ roots = [
   "PetersenLinks", "CablePrices", "CoreCharge", "BlockRatio",
   "QuarticWalkCost", "WalkLowerMetric", "PricedWalkMetric", "CoreMetric",
   "CoreCriterion", "CoreGap",
+  "FlatCount", "PortBits", "RainbowCharge", "ChargeLabels",
+  "ChargeRank", "ChargeAverage", "IndependentTriple", "ConnectedBits",
+  "ChargeEdge", "MarkedRows", "IndependentExample", "ChargePrices",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]

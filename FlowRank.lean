@@ -46,7 +46,7 @@ variable {V E : Type} {g : E → V × V} {x y : E → ZMod 2} {s : Fin 3 → E �
 
 open Paired
 
-private lemma separates_of_independent [Fintype E]
+lemma separates_of_independent [Fintype E]
     (hh : Connected g univ) (hs : Independent g s) :
     Separates g (fun i : Fin 3 × Bool => color (fun e => decide (s i.1 e = 1)) i.2)
       (fun (_ : Unit) (_ : Fin 3 × Bool) => (1 : ZMod 2)) := by

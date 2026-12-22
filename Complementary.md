@@ -3937,6 +3937,63 @@ With zero distances permitted, unit prices on shared vertices and zero prices el
 For positive distances, [the internal edges make the inequality strict](BlockRatio.lean).
 Thus the supremum is `16/15`, and no positive metric attains it at this point.
 
+### Independent component labels before deletion
+
+[The two price inequalities](ChargePrices.lean) also follow from a binary test.
+Each atom can use this test or the [law with connected colors](#two-connected-colors-before-deletion).
+If the choice covers all atoms of order at most `n`, the same tour distribution works for all metrics.
+The factor against a half-integral point is `4/3 − 2/(3n)`. Coverage of all atoms remains open.
+
+**Test.** Select an ordered adjacent pair `s,t`. Mark two distinct incident edges at each vertex.
+Select even edge sets `X,Y`. The three rows are `X`, `Y` and their symmetric difference.
+Each row gives two classes, the selected edges and their complement.
+Use these [conditions on the full graph](IndependentTriple.lean) for each choice of the pair and the marks.
+
+* At each vertex, the two marked edges have different bit pairs in `X,Y`.
+* The two classes occur at `s` in each row. One row uses only one class at `t`.
+* For each of the six classes, assign one bit for each component. Include isolated vertices.
+  If the sum modulo two of the six labels is constant across vertices, each label must be constant.
+
+The last condition holds if [each class connects the vertices where it occurs](ConnectedBits.lean).
+Use its value at `s` as the reference bit. At each vertex, at most one of the six classes is missing.
+The sum gives the missing value.
+
+[One triple on the complete bipartite graph with four vertices on each side](IndependentExample.lean) passes the test.
+One class has two disjoint four-cycles. Thus the new test permits more triples.
+The same graph could still satisfy the criterion for connected colors with other triples.
+Three rows cannot cover the [triangle marks on the Petersen line graph](#three-even-colorings-can-fail-on-a-simple-graph).
+
+**Proof after root deletion.** For a partition of the interior into `m` parts, contract the parts in each class.
+Sum the six component counts and subtract six. This sum of deficits counts the free label bits modulo constants.
+[The dimension bound](FlatCount.lean) uses the sum of the six labels on each part and at most one more bit.
+
+* A class with two root edges has a path between their other ends after deletion, by parity.
+  Only one row can have four edges of one class at the root.
+  Its four ends need [at most one comparison](PortBits.lean) to extend the component labels to the root.
+* Give each vertex the [parity of its degree in the intersection](RainbowCharge.lean) of `X` and `Y`.
+  This bit has sum zero on each component of each class. It equals one at `s`.
+  Thus [the other sums give the sum at s](ChargeLabels.lean).
+  When the root has a missing class, its label in that class is free.
+
+For the split sum, take `s` as the root. No comparison is necessary. The [deficit bound](ChargeRank.lean) is `m−1`.
+
+For the median, take `t` as the root. If the part of `s` is a singleton, its omitted bit pays for the comparison.
+If that part contains three or four root edge ends, no comparison is necessary.
+Only a [part with two or more vertices and at most two root edge ends](ChargeAverage.lean) can require one more bit.
+
+Give each root edge probability `1/4`. Use its other end as the second vertex of the ordered pair for the split sum.
+For the median, use that end as the first vertex.
+[The six-edge cut bound](PortMixture.lean) covers this bit in the mean.
+This gives [the rank estimate on interior edges](ChargeEdge.lean) for the twelve rows with equal weights.
+
+**Construction from flows.** The [two tests on edge differences](MarkedRows.lean) suffice for the label condition.
+The first flow or the second flow can give the two marked edges different bits at each vertex.
+
+If the first flow does this at each vertex, the [intersection matrix test](#the-second-flow-from-marks) suffices.
+Select an even number of vertices on each component of each class of the first flow.
+Include `s` and exclude `t`. Use this set for the matrix test.
+The second flow then exists.
+
 ### Three samples from two even sets
 
 Select two even edge sets `X,Y`. Use `X`, `Y` and their symmetric difference with equal weights.
