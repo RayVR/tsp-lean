@@ -12,6 +12,7 @@
 | How small can the overlap be? | [Tree test](#a-tree-and-a-parity-correction) and [finite checks](#minimum-size-and-minimality-by-inclusion) | [Three boundary paths](#three-boundary-paths) can rule out every minimal overlap for a fixed first factor. |
 | How many colorings can be necessary? | [Five colorings can fail](#five-colorings-can-fail-without-prescribed-pairs) | Even with no prescribed pairs, a simple bipartite graph can require at least six. |
 | Which graphs have direct price bounds? | [Cubic line graphs](#prices-on-cubic-line-graphs) and [cubic networks](#connected-colors-on-cubic-networks) | Check the conditions on the root and the core. |
+| Do the size and rank bounds suffice? | [A sharp cut example](#why-the-cycle-space-matters) | Incidence matrices with the same bounds can require a factor close to `3/2`. |
 | How does rank control repair costs? | [Partition ranks](#a-rank-bound-without-an-order) | The bound controls both colors at once. |
 | Can three walks suffice? | [A prescribed first tour](#three-tours-with-a-prescribed-first-tour) | A construction under extra hypotheses. [Three can fail](BipartiteWalks.md) in general. |
 | Which calculations are separate from Lean? | [Exact checks](#exact-checks) | These results concern specific inputs. |
@@ -1201,6 +1202,162 @@ The [tour theorem](ColorTour.lean) gives one distribution of Hamiltonian tours f
 With `h` colors, the [same argument](ColorPartitionBudget.lean) gives mean load at most `(1 + 2 b(e))/h`.
 Each vertex must have even degree in each color. The connector budget counts all colors together.
 At degree `2h` the target budget is one sixth.
+
+## Why the cycle space matters
+
+The minimum price of a connected even walk has a rank formula.
+A rank bound and total unimodularity alone do not give four thirds in this formula.
+A family of bipartite incidence matrices gives ratios that tend to `3/2`.
+
+### An exact price formula
+
+Let `G` be a connected quartic graph with minimum cut four.
+Use a nonnegative price `w(e)` for each edge copy. Write `W = w(E)`.
+Use a binary matrix with a basis of the cycle space of `G` as its rows.
+The row space consists of the incidence vectors of even edge sets.
+
+For a set of columns `S`, let `r(S)` be its rank.
+Let `c(G−S)` count all components. Count each isolated vertex.
+Restriction to `S` has kernel the cycle space of `G−S`. Subtract the two dimensions to get
+
+```
+r(S) = |S| + 1 − c(G−S).
+```
+
+The columns of `F` are independent if and only if `G−F` is connected.
+The all-ones vector belongs to the row space.
+There are `2r(E)−2` columns.
+Each set `S` of two or more columns satisfies `|S| ≤ 2r(S)−2`.
+If `G−S` has two or more components, each component has a boundary of size four or more.
+Count the edges of `S` at each end.
+
+Select a row-space vector with support `P` and an independent set `F ⊆ P`.
+The minimum price of a connected even spanning multigraph equals
+
+```
+W − max (2w(F) − w(P)).
+```
+
+Use one copy of each edge in `E−P` and two copies of each edge in `P−F`.
+For the reverse implication, replace each positive multiplicity by one or two with the same parity.
+Let `P` be the set of edges with even multiplicity. Let `F` be the set of edges with zero multiplicity.
+The quartic degrees give the required parity, and connectivity gives independence.
+Thus four thirds against the half-edge point `W/2` requires a saving of `W/3` or more.
+
+### The sharp cut example
+
+Replace the cycle matrix by a binary vertex-edge incidence matrix.
+The supports of the row-space vectors are cuts. Independent edge sets are forests.
+Use `s ≥ 2` terminals and two hubs. Connect each hub to all terminals.
+For each ordered pair of different terminals add one middle vertex adjacent to the two terminals.
+The two orders give two different middle vertices.
+
+This simple bipartite graph has `s²+2` vertices, `2s²` edges and incidence rank `s²+1`.
+The bipartition gives the all-ones word.
+The incidence matrix is totally unimodular over the integers.
+
+Multiply each row on one side by `−1`. In each square minor, expand on a column with at most one nonzero entry.
+If each column has two entries, the sum of the rows is zero.
+
+The same rank bounds hold.
+An induced graph with `a` terminals, `h` hubs and `b` middle vertices contains at most `ah+2b` edges.
+For `a ≥ 2` this is at most `2(a+h+b)−4`, since `h ≤ 2`.
+For at most one terminal the graph is a forest. This gives the same bound on three or more vertices.
+
+Apply the bound to each component of an arbitrary set of two or more edges.
+A component with one edge contributes rank one. Two such components supply the required deficit of two.
+At unit prices the maximum saving is
+
+```
+max {2|F| − |P| : P a cut, F a forest in P} = floor((s+1)²/2).
+```
+
+**Upper bound.** Color the terminals in two classes of sizes `a,b`, with `a+b=s`.
+Let `t` be the number of middle vertices incident to the forest.
+Write `d` for the number of cut edges at hubs.
+Each of the `t` vertices contributes two cut edges unless its terminals have different colors.
+There are `2ab` such ordered pairs. Thus `|P| ≥ 2t−2ab+d`.
+
+Divide the terminals, hubs and these `t` middle vertices into two groups.
+Each group contains the terminals of one color and the hubs and middle vertices of the other color.
+Each forest edge stays in a group.
+If the two groups are nonempty, `|F| ≤ s+t`.
+
+Hubs of opposite colors give `d=s` and a saving of at most `2ab+s`.
+Hubs of the same color as the first class give `d=2b` and a saving of at most `2a(b+1)`.
+Each bound is at most `floor((s+1)²/2)`.
+If one group is empty, then `ab=0`, `d=2s` and `|F| ≤ s+t+1`. The saving is at most two.
+
+**Construction.** Set `a=floor((s+1)/2)`. Give the two hubs the color of the first class.
+
+- Use a tree of `b+1` cut edges between the hubs and the second class.
+- Select a terminal `r` in the first class. For each other member `i`, use the two edges at the middle vertex of `(r,i)`.
+  Give that middle vertex the opposite color. These paths give a subdivided star.
+- For each ordered pair in different classes, use its unique cut edge.
+  At all remaining middle vertices use the common color of their terminals.
+
+The forest has `b+1+2(a−1)+2ab` edges. The cut has `2b+2(a−1)+2ab` edges.
+The saving is `2a(b+1)`, as required.
+Lean proves [the upper bound](GraphicRankLimit.lean) and [the construction and sparsity bound](GraphicCut.lean).
+The ratio against half the total price is `2−floor((s+1)²/2)/s²`.
+It is more than four thirds for `s ≥ 7` and tends to three halves.
+
+### A cut probability determines the limit
+
+Let `J` be a finite simple graph with one or more edges.
+Use its `s` vertices as terminals. Keep the two hubs.
+For each edge of `J` use `k ≥ 1` middle vertices.
+The same size and rank calculations apply with `k|E(J)|` middle vertices.
+
+Let `α` be the largest possible minimum edge separation probability of a random cut of `J`.
+Let `ρ` be the largest ratio in the price formula for nonnegative prices with positive sum. Then
+
+```
+2 − α − 2(s−1)/k ≤ ρ ≤ 2 − α.
+```
+
+For the upper bound, sample an optimal cut of the terminals.
+Give the hubs opposite colors in random order.
+Each middle vertex uses the color of a random endpoint with equal probabilities.
+The resulting cut is a forest of two stars with more leaves.
+Each edge occurs with probability `α/2` or more. Set `F` equal to the cut.
+
+For the lower bound, finite minimax gives nonnegative prices on `J` of sum one with maximum cut price `α`.
+For each edge of `J`, give its price to each edge at its `k` middle vertices.
+Give hub edges price zero. The total price is `2k`.
+Middle vertices between different colors can save at most `kα` in total.
+
+A middle vertex between equal colors can give a positive saving only if its two edges belong to `F`.
+These two-edge paths give a forest on the terminals after suppression.
+At most `s−1` paths can occur. Their total saving is at most `2(s−1)`.
+This proves the bounds.
+
+### Why this example does not disprove the tour bound
+
+Delete the hub columns. Contract one column at each middle vertex.
+The remaining row supports are cuts of `J` with repetitions.
+For the complete graph on `s ≥ 5` terminals, no cut distribution can separate each edge with probability `2/3` or more.
+Each cut separates at most `floor(s²/4)` of the `s(s−1)/2` pairs.
+
+A cycle matrix has a different property after each sequence of column deletions and contractions.
+One distribution on the row space can use each nonzero column with probability `2/3` or more.
+
+- To contract a column, set its coordinate to zero before projection. In the cycle space this deletes a graph edge.
+- To delete a column, project without a constraint. In the graph this contracts a nonloop edge.
+  Each even edge set after contraction lifts with a unique value of the deleted bit.
+  This bit restores parity at the two ends. Projection at a loop removes the loop.
+- Remove all bridges. Each bridge has zero in all vectors. The remaining graph is bridgeless.
+  Let `T` be its odd-degree vertices. Each cut with an odd number of vertices of `T` has odd size.
+  Its size is three or more.
+- Thus one third on each edge satisfies the [join inequalities](TerminalJoin.lean).
+  In a distribution of joins with these means, remove the edges of odd join multiplicity from the graph.
+  Each remainder is even, and each edge remains with probability `2/3` or more.
+  For parallel edges select a random copy with equal probabilities for each occurrence in the join.
+  Include loops in each remainder.
+
+The arguments about cycle spaces and the limit for general `J` are separate mathematical proofs.
+The example rules out the rank and size hypotheses alone, even with a totally unimodular matrix.
+The construction of a sufficiently large saving for all quartic cycle spaces remains open.
 
 ## Ordered tests of vertex pairs
 

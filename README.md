@@ -45,6 +45,7 @@ The missing step is a construction on arbitrary atoms.
 
 | Method | What fails |
 | --- | --- |
+| Rank and size bounds on a binary matrix | [Bipartite incidence matrices](Complementary.md#why-the-cycle-space-matters) can give a factor close to `3/2` in the cycle space price formula. |
 | Two perfect matchings and doubled repairs | The [50-city example](SquarePoints.md#a-limit-of-the-two-matching-construction) exceeds the budget before shortcuts. |
 | Two complementary 2-factors | The [48-city bipartite ring](Complementary.md#a-bipartite-ring-with-48-cities) requires a larger repair budget than general even subgraphs. |
 | A uniform spanning tree with a minimum parity correction | The [exact cost calculation](TreeJoins.md) exceeds the target on an infinite family. |

@@ -6,6 +6,7 @@ import ChargePrices
 import SpanningMarks
 import EulerSwitches
 import TurnSamples
+import GraphicCut
 import PetersenAgreement
 import ThreeSymbols
 import IndependentExample

@@ -54,6 +54,9 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
   If the factor is below four thirds, each sufficiently large multiplier works.
 - [A joint test for disconnected even subgraphs](MetricBounds.md#a-joint-test-for-disconnected-even-subgraphs) is equivalent to the metric tour bound at a fixed subtour point.
   A single distribution must meet the edge budgets and the connection bounds for each partition.
+- [The cycle space price formula](Complementary.md#why-the-cycle-space-matters) uses the maximum saving from an even set and independent columns.
+  Bipartite incidence matrices can satisfy the same rank bounds. Their [exact saving](GraphicCut.lean) can approach one quarter of the total.
+  This limits a matrix extension of the formula. The half-integral TSP conjecture remains open.
 
 ### Shortcut weights and support
 
