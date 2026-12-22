@@ -42,6 +42,7 @@ The missing step is a construction on arbitrary atoms.
 | Two perfect matchings and doubled repairs | The [50-city example](SquarePoints.md#a-limit-of-the-two-matching-construction) exceeds the budget before shortcuts. |
 | Two complementary 2-factors | The [48-city bipartite ring](Complementary.md#a-bipartite-ring-with-48-cities) requires a larger repair budget than general even subgraphs. |
 | A uniform spanning tree with a minimum parity correction | The [exact cost calculation](TreeJoins.md) exceeds the target on an infinite family. |
+| A minimal overlap for a fixed first factor | [Three boundary paths](Complementary.md#three-boundary-paths) force a larger overlap. Ten marks suffice on the 30-vertex example. |
 | Three samples for all choices of marks | The [Petersen line graph](Complementary.md#three-even-colorings-can-fail-on-a-simple-graph) needs six or more samples. |
 
 ## Compile the proofs

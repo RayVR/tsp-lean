@@ -7,6 +7,7 @@
 | What would prove the half-integral bound? | [Two price inequalities](#the-two-price-inequalities) | Open on arbitrary atoms. [Four root distributions](#four-root-distributions-suffice) handle the four-edge cuts. |
 | How can the prices be bounded? | [Connected colors](#two-connected-colors-before-deletion) or [independent labels](#independent-component-labels-before-deletion) | Either condition suffices on each atom. |
 | Where does the bipartite construction stop? | [Connected overlap](#connected-overlap-on-every-bipartite-atom) | [A larger partition](#limits-of-the-two-connectivity-tests) can fail even when all two-part tests pass. |
+| How small can the overlap be? | [Tree test](#a-tree-and-a-parity-correction) and [finite checks](#minimum-size-and-minimality-by-inclusion) | [Three boundary paths](#three-boundary-paths) can rule out every minimal overlap for a fixed first factor. |
 | Which graphs have direct price bounds? | [Cubic line graphs](#prices-on-cubic-line-graphs) and [cubic networks](#connected-colors-on-cubic-networks) | Check the conditions on the root and the core. |
 | How does rank control repair costs? | [Partition ranks](#a-rank-bound-without-an-order) | The bound controls both colors at once. |
 | Can three walks suffice? | [A prescribed first tour](#three-tours-with-a-prescribed-first-tour) | A construction under extra hypotheses. [Three can fail](BipartiteWalks.md) in general. |
@@ -4238,6 +4239,187 @@ Use `Y=101000000101010111001100`.
 
 The initial set misses one node of `H`.
 Thus this second example leaves the question for a connected initial set open.
+
+### A tree and a parity correction
+
+Write `h` for the number of nodes of `H`. A **minimal** overlap here is minimal by inclusion.
+It contains `s`, omits `t`, is even and connects all nodes.
+No proper subset has these properties. A **minimum** overlap has the smallest size.
+
+**Tree theorem in Lean.** The [flow proof](IncidenceFlow.lean) gives four facts about a connected even overlap `R`.
+
+1. Remove `s`. The graph stays connected. Select a spanning tree `T` of the remaining graph.
+2. The parity correction `J = R ∖ (T ∪ {s})` has size `|R| − h`.
+3. The overlap is minimal if and only if `J` is a forest for each such `T`.
+4. Each minimal overlap has at most `2h − 2` edges. Thus its correction has at most `h − 2` edges.
+
+For the third fact, remove a cycle in the correction. The tree keeps the overlap connected.
+
+For the reverse implication, let a smaller connected even subset contain `s`.
+Select a tree from that subset after removal of `s`. The difference of the two supports gives a nonzero flow in the correction.
+
+For the size bound, first connect the nodes with at most `h − 1` edges that include the nonloop `s`.
+The other edges give a forest with at most `h − 1` edges.
+
+**Exact label test in Lean.** The [correction test](RainbowLabels.lean) applies to each connected even overlap, also to a nonminimal one.
+The four **mixed classes** are the two classes of `Y` and the two of `X △ Y`.
+Give each component in all six classes one bit.
+
+* The sum of the two first labels gives a cut of `H` on `R`.
+  Test only assignments for which this cut has even degree at each node.
+* Compare the sum of the six labels at each edge of `J` with its value at `s`.
+  If all comparisons give equality, each mixed label must have the same value on `J` as at `s`.
+
+This implication for all label assignments is equivalent to the full label test on `R`.
+Extend each mixed label by zero off `R` to obtain a binary flow of `H`.
+The bits on `J` and at `s` specify the full flow because a nonzero flow cannot have support in a tree.
+Thus equality of the sums extends to `R`. The same argument applies to each mixed label.
+Connectivity of `H` on `R` fixes the two first labels.
+
+If `|R| = h`, the correction is empty. Each realization then satisfies the test.
+
+The [existence proof](SpanningMarks.lean) supplies a minimal overlap for each first factor of a bipartite atom.
+Each connected even overlap has a tree and a correction. The label test can make a cycle in the correction necessary.
+The [boundary path obstruction](#three-boundary-paths) gives an example.
+
+### Minimum size and minimality by inclusion
+
+**Minimum size can fail.** Use `Os_????Boj@[X_WgBKBg?`, edge mask `X=969692051` in decimal and `(s,t)=(5,9)`.
+The incidence graph has three nodes on one side and two on the other.
+Each of the three needs two or more marks.
+There are 24 connected choices with six marks. All have `d(R)=1` after a check of all 32 phases.
+
+A minimal set with eight marks has `d(R)=0`.
+Use the first tree `{1,4,6,12}`, edge 5 and the correction `{2,7,13}`.
+The second tree `{0,2,7,13}` contains the correction. The [rank check](experiments/overlap_rank.py) verifies this example.
+
+**Finite search.** The table counts each fixed first factor and each ordered adjacent pair of vertices.
+The last column requires a minimal overlap with `d(R)=0`. It also requires two disjoint trees of `H` off `s,t`.
+The first tree lies in `R`. The second contains the correction.
+
+| Vertices | Bipartite atoms | First factors | Ordered tests | Successes |
+| ---: | ---: | ---: | ---: | ---: |
+| 8 | 1 | 90 | 2,880 | 2,880 |
+| 10 | 1 | 216 | 8,640 | 8,640 |
+| 12 | 4 | 2,118 | 101,664 | 101,664 |
+| 14 | 13 | 16,416 | 919,296 | 919,296 |
+| 16 | 123 | 372,762 | 23,856,768 | 23,856,768 |
+
+The graph inputs came from `geng` through order 14 and `genbg` with `shortg` at order 16.
+Keep simple bipartite quartic graphs with six or more edges across each cut between sides of size two or more.
+For each first factor, enumerate even supports in the incidence graph by a binary cycle basis.
+Test the connected ones by size, with the upper bound `2h − 2` for minimal supports.
+For each support, change the second bit at each mark. The initial bit on each first cycle is free.
+
+An independent calculation checked the witnesses, their minimality, the two trees and the binary ranks.
+It checked 12,444,624 cases directly. Complementation of the first factor doubles this count because it only permutes classes.
+The search with minimum size found 12 failures without the tree restriction and 812 failures with that restriction.
+These counts refer to the input graphs. They do not imply a general theorem.
+
+### Three boundary paths
+
+**Obstruction in Lean.** Select a nonconstant union `U` of components of the first color zero.
+Let `B` be a shore with two edges of the first color one across its cut. Let `P` contain `U △ B`.
+All cut edges of the first color zero must lie on one path of that color with internal vertices in `P`.
+
+Then a connected overlap that passes the label test [must meet `P`](SpanningMarks.lean).
+If it contains no point of `P`, the second bit is constant on the path.
+The other two cut edges also have equal second bits by parity.
+Thus one mixed class has no edge across the cut.
+On the overlap, the indicator of `B` in that class equals the first label for `U`.
+This contradicts independence.
+
+Three disjoint sets `P` in one parallel class of `H` force three distinct parallel marks.
+Remove two other than `s`. This preserves parity and connectivity.
+The theorem `RealizesMarks.three_paths` proves that the overlap cannot be minimal.
+
+**An infinite family.** The argument below is a mathematical application of the Lean theorem.
+The graph family and its construction have no Lean formalization here.
+
+Use `m ≥ 3` blocks with positions 1 through 10. Indices on blocks are cyclic modulo `m`.
+The first factor `X` is the cycle in block order and then position order.
+Write `aᵢ` for position `a` in block `i`. The other factor consists of these cycles.
+
+* Each short cycle uses positions `1,6,3,8` in one block.
+* One long cycle uses `2ᵢ, 5ᵢ, 10ᵢ₊₁, 7ᵢ, 4ᵢ, 9ᵢ₊₁` for each successive block `i`.
+
+Each edge joins positions of opposite parity. The graph is simple and quartic.
+The incidence graph is a star with `m + 2` nodes and parallel edges.
+
+**Cut check.** A cut of size at most four has two or four transitions on `X`.
+If the other factor has no transition, one shore is a nonempty union of short cycles.
+Its vertices are independent on `X`. Its cut has size eight or more.
+
+If each factor has two transitions, the shore is an interval of `X`.
+Only one cycle of the other factor has transitions.
+
+If a short cycle has the transitions, the side without the long cycle has no consecutive vertices on `X`.
+That side must be a singleton.
+
+If the long cycle has the transitions, select the side with at most half the short cycles.
+With no short cycle, the only possible intervals of size two or more have positions `4,5` or `9,10`.
+The vertices in each pair are nonconsecutive on the long cycle.
+
+In the remaining situation, the interval contains a last short cycle in some block `i`.
+It contains positions 1 through 8 of that block.
+The other shore contains two or more short cycles. Thus it contains positions 9 and 10 of block `i+1`.
+
+The long cycle has a component `7ᵢ,4ᵢ` in the interval apart from `2ᵢ`.
+This contradicts two transitions on that cycle. Thus the graph is an atom.
+
+**Sharp number of marks.** Each short cycle needs two or more marks.
+For each block, use the short cycle as `U` and positions 1 through 8 as `B`.
+The five positions `2ᵢ,5ᵢ,10ᵢ₊₁,7ᵢ,4ᵢ` give `P`.
+The four long-cycle edges across the cut occur between `9ᵢ` and `9ᵢ₊₁` along this path.
+
+These `m` sets are disjoint. Thus the long cycle needs `m` or more marks and the count must be even.
+
+The lower bound is `3m` for even `m` and `3m + 1` for odd `m`.
+This is more than `2m + 2` for minimal overlaps.
+Even two trees and `s` allow only `2m + 3` marks. This also falls short.
+
+For equality, mark positions `1,2,3` in each block.
+For odd `m`, also mark position 5 in block zero.
+Use `s = 1₀` and `t = 10ₘ₋₁`. Start each cycle with bit zero on its incoming edge at the first listed position.
+Change the bit at each mark. The final bits equal the initial bits.
+
+The long-cycle marks have the same cyclic order on the long cycle and on `X`.
+Use a walk between two successive long-cycle marks.
+At each short cycle, connect positions 1 and 3 by the short arc of the required bit.
+This works for each bit because these two positions are the only short-cycle marks.
+More explicitly, the walk from `2ᵢ` to `2ᵢ₊₁` has this order.
+
+```
+2ᵢ → 1ᵢ → 3ᵢ → 4ᵢ → … → 10ᵢ → 1ᵢ₊₁ → 3ᵢ₊₁ → 2ᵢ₊₁
+```
+
+For odd `m`, split the walk for block zero at `5₀`.
+All edges of `X` on each walk have one bit.
+That bit agrees with the bit on the long arc between the same marks. The bits form the sequence `1,0,1,0,…`.
+
+Thus each class of `X △ Y` connects all long marks. It uses the walk for one bit and the long arc for the other.
+Each class of `Y` connects consecutive pairs for one of the two alternating matchings.
+In each mixed class, positions 1 and 3 connect to position 2 of their block.
+
+To test a label relation, first use only the long marks.
+The first two labels and the two labels of `X △ Y` are constant there.
+The two labels of `Y` have constant sum.
+At each consecutive pair, one of these labels agrees. Thus the other agrees too.
+
+All four mixed labels are constant on all marks. Connectivity of the incidence graph gives the first two labels.
+This proves `d(R)=0`.
+
+**Thirty vertices.** At `m = 3`, ten marks suffice for all 120 ordered adjacent pairs.
+The [finite check](experiments/overlap_rank.py) uses six choices and their rotations.
+The calculation tests the graph cuts, the boundary paths, the marks and the ranks of the six classes.
+
+```sh
+uv run --no-project --python 3.12 --with networkx --with sympy python experiments/overlap_rank.py
+```
+
+The obstruction assumes a fixed first factor and a restriction on the overlap.
+It gives no counterexample to the unrestricted label test or to the four-thirds conjecture.
+
 
 ### Three samples from two even sets
 
