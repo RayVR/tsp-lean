@@ -76,6 +76,7 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   A [marked law gives a split cover](Complementary.md#a-marked-law-gives-a-split-cover-on-the-same-graph) with complementary odd edges and mean load at most `2/3 − 1/(6n)`.
   The [Petersen line graph](Complementary.md#three-even-colorings-can-fail-on-a-simple-graph) requires six or more marked samples even with unequal weights.
   The same lower bound holds on a [triangle-free graph with 95 vertices](Complementary.md#six-samples-without-triangles).
+  This graph has no Hamiltonian cycle. In the full family, [a Hamiltonian core gives two complementary tours](Complementary.md#hamiltonian-cycles-in-the-cubic-networks).
   The [local probabilities](Complementary.md#the-local-probabilities-and-the-cost-of-isolation) hold for every choice of marks.
   [Three equal samples](Complementary.md#where-three-local-samples-suffice) give all local tests on triangle-free atoms with vertex connectivity four.
   The first two root states can be arbitrary.

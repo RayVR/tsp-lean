@@ -3838,6 +3838,45 @@ The [network theorem](FrameNetwork.lean) works for each piece with the specified
 [Paths through the core](FramePaths.lean) connect the local paths of each color.
 Existence of this law on general quartic atoms remains open.
 
+### Hamiltonian cycles in the cubic networks
+
+The [cycle criterion](BlockCycles.lean) applies to each nonempty loopless cubic core.
+The core can have parallel edges. A Hamiltonian cycle is a connected edge set of degree two at each vertex.
+Two parallel edges can give a cycle on two vertices.
+
+The following three conditions are equivalent.
+
+* The core has a Hamiltonian cycle.
+* The network has a Hamiltonian cycle.
+* Two Hamiltonian cycles partition the edges of the network.
+
+**Projection.** For each shared vertex, count the traversals of the two arms on each side.
+The two counts have the same parity in a closed walk.
+Select the core edges with odd counts.
+The [parity sum in each piece](BlockProjection.lean) gives even degree at each core vertex.
+
+A [passage between pieces](BlockVisits.lean) uses each side.
+With one visit per shared vertex, each passage has counts one and one.
+Thus the selected edges connect the core.
+A positive even degree in a cubic graph is two.
+
+The [same argument](CoreVisits.lean) permits more than one visit to internal vertices.
+The [Petersen core](CorePetersen.lean) forces a second visit to some shared vertex in each closed spanning walk.
+Thus the network with 95 vertices has no Hamiltonian cycle.
+
+**Lift.** At a core vertex, the two edges of the cycle select two active ports.
+The [local table](StripeTable.lean) partitions the 19 edges of the piece into two paths between those ports.
+Each path contains all eight internal vertices.
+One path also contains the third port.
+
+At the ends of a core edge outside the cycle, the paths through the third port have [opposite colors](StripeLift.lean).
+Thus each shared vertex has degree two in each color.
+The [connections](StripeConnect.lean) along the core cycle give two Hamiltonian cycles.
+
+The mean cost of the [two fixed tours](CycleTours.lean) equals the cost of the half-edge point.
+This equality holds for all symmetric cost tables with zero diagonal.
+A single Hamiltonian cycle alone gives no such identity.
+
 ### Three samples from two even sets
 
 Select two even edge sets `X,Y`. Use `X`, `Y` and their symmetric difference with equal weights.

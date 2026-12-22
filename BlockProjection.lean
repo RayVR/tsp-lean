@@ -32,23 +32,30 @@ private theorem even_sum (y : Link → ℕ) :
   refine sum_congr rfl fun d _ => ?_
   rw [← sum_filter,sum_const,hd,smul_eq_mul,two_mul]
 
-private theorem local_even (hx : Parity graph x) (v : City) :
-    Even (∑ j : Fin 3, ((x (arm (incidence (v,j)) false)).toNat +
-      (x (arm (incidence (v,j)) true)).toNat)) := by
-  let y := fun l => (x (v,l)).toNat
+/-- A piece with even degrees at its eight internal vertices has even total port degree. -/
+theorem port_even (y : Link → ℕ)
+    (hi : ∀ i : Fin 8, Even (∑ l ∈ star piece (.inr i), y l)) :
+    Even (∑ j : Fin 3, (y (.inl (j,false)) + y (.inl (j,true)))) := by
   have h := even_sum y
   rw [Fintype.sum_sum_type] at h
   have ht : ∀ j, star piece (.inl j) = {.inl (j,false),.inl (j,true)} := by decide +kernel
-  have hi : Even (∑ i : Fin 8, ∑ l ∈ star piece (.inr i), y l) := by
+  have he : Even (∑ i : Fin 8, ∑ l ∈ star piece (.inr i), y l) := by
     apply Finset.even_sum
-    intro i _
+    exact fun i _ => hi i
+  have hc : Even (∑ j : Fin 3, ∑ l ∈ star piece (.inl j), y l) := by
+    rw [Nat.even_iff] at he h ⊢
+    omega
+  simpa [ht] using hc
+
+private theorem local_even (hx : Parity graph x) (v : City) :
+    Even (∑ j : Fin 3, ((x (arm (incidence (v,j)) false)).toNat +
+      (x (arm (incidence (v,j)) true)).toNat)) := by
+  have h := port_even (fun l => (x (v,l)).toNat) (by
+    intro i
     have ha := hx (.inr (v,i))
     rw [inner_star,sum_image (Prod.mk_right_injective v).injOn] at ha
-    exact ha
-  have hc : Even (∑ j : Fin 3, ∑ l ∈ star piece (.inl j), y l) := by
-    rw [Nat.even_iff] at hi h ⊢
-    omega
-  simpa [ht,arm,y] using hc
+    exact ha)
+  simpa [arm] using h
 
 private theorem even_flags (a b c d e f : Bool)
     (h : Even (a.toNat+b.toNat+(c.toNat+d.toNat)+(e.toNat+f.toNat))) :
@@ -145,6 +152,7 @@ theorem obstruction :
   exact hq _
 
 #print axioms obstruction
+#print axioms port_even
 #print axioms flag_project
 #print axioms parity_project
 #print axioms six_rows

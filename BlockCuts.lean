@@ -222,24 +222,20 @@ theorem incidence_distinct : Distinct incidence := by
   intro v j k h
   exact Sum.inl.inj (attach_inj v (congrArg Sum.inl h))
 
+theorem incidence_city (v : City) (j : Fin 3) :
+    edgeEnd (incidence (v,j)) = v := by
+  decide +kernel +revert
+
+theorem incidence_symm_city (p : Port) :
+    (incidence.symm p).1 = edgeEnd p := by
+  calc
+    (incidence.symm p).1 = edgeEnd (incidence (incidence.symm p)) :=
+      (incidence_city _ _).symm
+    _ = edgeEnd p := congrArg edgeEnd (incidence.apply_symm_apply p)
+
 theorem incidence_three : ThreeCuts incidence := by
   intro z hn
-  have hmark : ∀ v, edgeEnd (incidence (v,0)) = v := by decide +kernel
-  have hinc : ∀ v j, edgeEnd (incidence (v,j)) = v := by
-    intro v j
-    fin_cases j
-    · exact hmark v
-    · change edgeEnd (incidence (v,1)) = v
-      rw [show incidence (v,1) = rotor (incidence (v,0)) by rfl,edgeEnd_rotor,hmark]
-    · change edgeEnd (incidence (v,2)) = v
-      rw [show incidence (v,2) = rotor (rotor (incidence (v,0))) by rfl,
-        edgeEnd_rotor,edgeEnd_rotor,hmark]
-  have he : ∀ e b, (incidence.symm (e,b)).1 = edgeEnd (e,b) := by
-    intro e b
-    calc
-      _ = edgeEnd (incidence (incidence.symm (e,b))) := (hinc _ _).symm
-      _ = edgeEnd (e,b) := congrArg edgeEnd (incidence.apply_symm_apply (e,b))
-  simpa only [cable,he] using Petersen.end_cut z hn
+  simpa only [cable,incidence_symm_city] using Petersen.end_cut z hn
 
 /-- The Petersen core gives the graph with 95 vertices. -/
 theorem graph_eq_network : graph = network incidence piece := by

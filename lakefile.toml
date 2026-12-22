@@ -762,5 +762,8 @@ roots = [
   "MenuChoice", "BlockFlexible",
   "LiveRoot",
   "BlockLaw",
+  "CableStar", "CorePetersen", "CycleTours", "BlockVisits",
+  "CoreVisits", "StripeTable", "StripeLift", "StripeConnect",
+  "BlockCycles",
   "EndpointCount", "EndpointNames", "HierarchyKeys", "TspLean", "Research",
 ]
