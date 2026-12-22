@@ -3811,9 +3811,12 @@ This costs at most one third in the mean.
 These conditions imply [the two price inequalities](ThreePrices.lean).
 This is a sufficient test. The [Petersen line graph](#three-even-colorings-can-fail-on-a-simple-graph) has a lower bound of six samples for its triangle marks.
 
-**Finite check.** The [integer search](experiments/three_laws.py) found these sets on all 1,653 atoms through order twelve.
-After symmetry reduction, the search included all marks in 58,375 root tests.
-This calculation has no Lean proof here.
+**Finite check.** The [integer search](experiments/three_laws.py) found these sets on all 11,375 atoms through order thirteen.
+After symmetry reduction, the search included all marks in 505,528 root tests.
+Of these tests, 447,153 used the 9,722 graphs of order thirteen.
+
+A second check used graph searches on the selected samples and bit sets for all assignments of marks.
+The two checks gave the same test counts for each graph. These calculations are external to Lean.
 
 The search uses the first neighbor of the root for the split sum.
 For the median, add its partner in the omitted split.
@@ -3827,7 +3830,7 @@ Each extension where this candidate fails must use a mark from its list at a fre
 Apply the procedure to each of these marks. If the list has no such mark, the candidate covers all extensions.
 
 ```sh
-for n in 5 6 7 8 9 10 11 12
+for n in 5 6 7 8 9 10 11 12 13
 do
   geng -cq -d4 -D4 "$n"
 done | uv run --no-project --with networkx --with scipy python experiments/three_laws.py

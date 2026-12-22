@@ -97,7 +97,7 @@ This project uses Lean 4.19.0 and Mathlib 4.19.0.
   With [one terminal](Complementary.md#the-minimum-allowance-at-a-split-root), the singleton partition suffices. On the octahedron, only a nonadjacent terminal can work for some marks.
   On the [prism line graph](Complementary.md#a-free-choice-of-one-terminal-can-fail), no such terminal works for some marks.
   [Two connected colors before deletion](Complementary.md#two-connected-colors-before-deletion) with local pair conditions suffice for the two price inequalities.
-  [Two even sets and their symmetric difference](Complementary.md#three-samples-from-two-even-sets) suffice on all 1,653 atoms through order twelve in the finite search.
+  [Two even sets and their symmetric difference](Complementary.md#three-samples-from-two-even-sets) suffice on all 11,375 atoms through order thirteen in the finite search.
   The split sum holds on the [line graph](Complementary.md#prices-on-cubic-line-graphs) of each simple cubic graph with edge connectivity three.
   The two price inequalities hold if the root edge lies on no triangle or square of the cubic graph.
   A [local price test](Complementary.md#remove-a-neighbor-of-the-root) permits vertex removal even without a proper four-edge cut.
