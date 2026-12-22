@@ -236,6 +236,8 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
 - [Two connected colors before deletion](Complementary.md#two-connected-colors-before-deletion) with local pair conditions suffice for the two price inequalities.
 - [Independence of six binary labels](Complementary.md#independent-component-labels-before-deletion) also suffices. A class can contain two disjoint cycles.
 - [Each bipartite atom](Complementary.md#connected-overlap-on-every-bipartite-atom) has local rows with a connected overlap. The open step is to select an overlap and a phase that pass the label test.
+- [Two parity matrices](Complementary.md#parity-matrices-for-the-two-mixed-rows) prove independence even when each class has two components on the marks.
+  [A sixteen-vertex example](Complementary.md#paths-through-unmarked-vertices) needs connections at unmarked vertices for all four mixed classes to connect.
 - [The tree test](Complementary.md#a-tree-and-a-parity-correction) reduces the comparisons to the edges of the parity correction.
   [Three boundary paths](Complementary.md#three-boundary-paths) can force a larger overlap than two trees and one edge permit.
 - [Five disjoint edge sets](Complementary.md#four-connections-and-a-parity-correction) give rows that pass all two-part tests before root deletion.

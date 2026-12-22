@@ -1,4 +1,4 @@
-"""Check two limits on the size of an overlap in a bipartite quartic graph."""
+"""Check parity intersections and limits on overlaps in bipartite quartic graphs."""
 
 from itertools import combinations, pairwise, product
 
@@ -25,21 +25,98 @@ def realize(cycles, marks, phases):
     return chosen
 
 
+def parts(graph, color):
+    """Return all components of an even class, with the isolated vertices."""
+    sub = nx.Graph()
+    sub.add_nodes_from(graph)
+    sub.add_edges_from(tuple(e) for e in color)
+    assert all(d % 2 == 0 for _, d in sub.degree)
+    return list(nx.connected_components(sub))
+
+
 def deficiency(graph, x, y):
     """Return the nullity after removal of one component in each class."""
-    columns = []
     ground = set(map(frozenset, graph.edges))
     assert x <= ground and y <= ground
-    for row in (x, y, x ^ y):
-        for color in (row, ground - row):
-            sub = nx.Graph()
-            sub.add_nodes_from(graph)
-            sub.add_edges_from(tuple(e) for e in color)
-            assert all(d % 2 == 0 for _, d in sub.degree)
-            for part in nx.connected_components(sub):
-                if min(graph) not in part:
-                    columns.append([int(v in part) for v in graph])
+    columns = [
+        [int(v in part) for v in graph]
+        for row in (x, y, x ^ y)
+        for color in (row, ground - row)
+        for part in parts(graph, color)
+        if min(graph) not in part
+    ]
     return len(columns) - DomainMatrix.from_list(columns, GF(2)).rank()
+
+
+def intersection_tests():
+    """Check the two matrix tests, the one-row failure and a limit on contractions."""
+    for code, first, second, omit, expected, nullity in [
+        (b"I?BvUqw]?", 632169, 651279, 5, [(2, 1, 0), (1, 1, 0), (2, 1, 0)], 1),
+        (b"K??FeZor@wF_", 11101545, 15974451, 8, [(2, 2, 0), (2, 2, 1), (2, 2, 1)], 0),
+    ]:
+        graph = nx.from_graph6_bytes(code)
+        order = sorted((tuple(sorted(e)) for e in graph.edges), key=lambda e: e[::-1])
+        ground = set(map(frozenset, order))
+        x, y = [
+            {frozenset(e) for j, e in enumerate(order) if (mask >> j) & 1}
+            for mask in (first, second)
+        ]
+        marks = {v for v in graph if sum(v in e for e in x & y) % 2}
+        assert nx.is_bipartite(graph) and set(dict(graph.degree).values()) == {4}
+        assert set(dict(graph.edge_subgraph(tuple(e) for e in x).degree).values()) == {
+            2
+        }
+        assert len(x) == len(graph)
+        assert 0 in marks and omit not in marks and graph.has_edge(0, omit)
+        assert (
+            min(
+                nx.cut_size(graph, s)
+                for n in range(2, len(graph) // 2 + 1)
+                for s in combinations(graph, n)
+            )
+            == 6
+        )
+        for row, (p, q, rank) in zip((x, y, x ^ y), expected, strict=True):
+            left = [a & marks for a in parts(graph, row) if a & marks]
+            right = [b & marks for b in parts(graph, ground - row) if b & marks]
+            assert (len(left), len(right)) == (p, q)
+            if row == x:
+                assert all(a & b for a in left for b in right)
+                assert len(parts(graph, row)) + len(parts(graph, ground - row)) == p + q
+            table = [[len(a & b) % 2 for b in right] for a in left]
+            assert DomainMatrix.from_list(table, GF(2)).rank() == rank
+        assert deficiency(graph, x, y) == nullity
+
+    # Each list gives the neighbors of vertices 0 through 5 in one matching.
+    shifts = (
+        [0, 1, 2, 3, 4, 5],
+        [1, 5, 4, 2, 3, 0],
+        [2, 4, 0, 1, 5, 3],
+        [4, 3, 1, 5, 0, 2],
+    )
+    edges_in_order = [(i, 6 + b) for row in shifts for i, b in enumerate(row)]
+    graph = nx.Graph(edges_in_order)
+    ground = set(map(frozenset, edges_in_order))
+    x = set(map(frozenset, edges_in_order[:12]))
+    y = {frozenset(e) for j, e in enumerate(edges_in_order) if (0x76213B >> j) & 1}
+    assert len(ground) == 24 and nx.is_bipartite(graph)
+    assert (
+        min(nx.cut_size(graph, s) for n in range(2, 7) for s in combinations(graph, n))
+        == 6
+    )
+    assert {v for v in graph if sum(v in e for e in x & y) % 2} == set(graph) - {8, 10}
+    classes = [
+        parts(graph, color) for row in (x, y, x ^ y) for color in (row, ground - row)
+    ]
+    assert (
+        max(
+            sum(any({u, v} <= part for part in row) for row in classes)
+            for u, v in combinations(graph, 2)
+        )
+        == 4
+    )
+    assert deficiency(graph, x, y) == 0
+    print("10 and 12 vertices, both matrix examples and the contraction limit verified")
 
 
 def minimum_size():
@@ -169,5 +246,6 @@ def three_paths():
 
 
 if __name__ == "__main__":
+    intersection_tests()
     minimum_size()
     three_paths()

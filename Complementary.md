@@ -7,6 +7,7 @@
 | What would prove the half-integral bound? | [Two price inequalities](#the-two-price-inequalities) | Open on arbitrary atoms. [Four root distributions](#four-root-distributions-suffice) handle the four-edge cuts. |
 | How can the prices be bounded? | [Connected colors](#two-connected-colors-before-deletion) or [independent labels](#independent-component-labels-before-deletion) | Either condition suffices on each atom. |
 | Where does the bipartite construction stop? | [Connected overlap](#connected-overlap-on-every-bipartite-atom) | [A larger partition](#limits-of-the-two-connectivity-tests) can fail even when all two-part tests pass. |
+| Can all four mixed classes be disconnected? | [Two parity matrices](#parity-matrices-for-the-two-mixed-rows) | Yes. The two tests can certify independence on the same choice. |
 | How small can the overlap be? | [Tree test](#a-tree-and-a-parity-correction) and [finite checks](#minimum-size-and-minimality-by-inclusion) | [Three boundary paths](#three-boundary-paths) can rule out every minimal overlap for a fixed first factor. |
 | Which graphs have direct price bounds? | [Cubic line graphs](#prices-on-cubic-line-graphs) and [cubic networks](#connected-colors-on-cubic-networks) | Check the conditions on the root and the core. |
 | How does rank control repair costs? | [Partition ranks](#a-rank-bound-without-an-order) | The bound controls both colors at once. |
@@ -4420,6 +4421,111 @@ uv run --no-project --python 3.12 --with networkx --with sympy python experiment
 The obstruction assumes a fixed first factor and a restriction on the overlap.
 It gives no counterexample to the unrestricted label test or to the four-thirds conjecture.
 
+
+### Parity matrices for the two mixed rows
+
+**Sufficient test in Lean.** Use a connected overlap `R`.
+For a row `W`, keep the components of its two colors that meet `R`.
+Use one side as the rows of a matrix and the other as its columns.
+Each entry is the parity of the number of common marks of the two components.
+All row sums and column sums are zero modulo two.
+
+Test `Y` and `X △ Y` independently.
+If each matrix is square of order `p` and has rank `p − 1`, the [six labels are independent](RainbowLabels.lean).
+The two orders can differ. A class can have many components.
+
+This test compares labels only on the marks. The [test on the first row](#the-second-flow-from-marks) compares labels on all vertices.
+For the two mixed rows, omit each component with no mark.
+
+**Proof.** For two different rows, a color from each specifies one of the four bit pairs.
+The marks are the vertices of odd degree in this pair.
+The product of the two component labels is constant on these edges.
+Its sum on the marks is zero. Thus labels from different rows are orthogonal on the marks.
+
+Let the six labels have constant sum on the marks.
+Multiply the sum by a label of one class and sum on the marks.
+Each component has an even number of marks. The constant term and the term from the same class give zero.
+Orthogonality removes the terms from the other two rows.
+
+Only the opposite class remains. Its vector of label values belongs to the kernel of the matrix or its transpose.
+This gives a necessary condition on **each label in a dependence**.
+The two rank conditions then make each of the four mixed labels constant on `R`.
+The first two labels have constant sum on `R`. Connectivity makes each first label constant.
+
+**Three finite checks.** The [calculation](experiments/overlap_rank.py) uses the edge order above and decimal masks.
+Each triple in the table gives the numbers of rows and columns and the binary rank.
+
+| Graph6 | `X` | `Y` | `(s,t)` | `X` matrix | `Y` matrix | `X △ Y` matrix | Label nullity |
+| --- | ---: | ---: | --- | --- | --- | --- | ---: |
+| `K??FeZor@wF_` | 11101545 | 15974451 | (0,8) | (2,2,0) | (2,2,1) | (2,2,1) | 0 |
+| `I?BvUqw]?` | 632169 | 651279 | (0,5) | (2,1,0) | (1,1,0) | (2,1,0) | 1 |
+
+* On the first atom, all six classes have two components on the marks.
+  The first matrix is zero. The two mixed matrices have all entries one.
+  Thus the test proves independence even when each mixed class is disconnected.
+* One mixed matrix alone can fail. On the second atom the marks are `{0,1,2,3}`.
+  A class in `X` and a class in `X △ Y` each induce the partition `{0,3} | {1,2}`.
+  Use the indicator of `{0,3}` in each class. Their sum vanishes on the marks.
+* The two matrix tests are sufficient only. Use four matchings on two sets of six vertices.
+  Match vertex `i` to `6 + p[i]` for each permutation `p` below.
+
+```
+0 1 2 3 4 5
+1 5 4 2 3 0
+2 4 0 1 5 3
+4 3 1 5 0 2
+```
+
+Use the first two matchings for `X`. In row order, with the first edge at bit zero, use `Y = 0x76213b`.
+The marks omit only 8 and 10. This graph is an atom.
+
+The matrix for `Y` has order two and rank zero. The six labels are independent.
+Also, no pair of vertices belongs to the same component in five of the six classes.
+Thus a rule that identifies such pairs cannot start, even with full independence.
+
+For each of the [24,889,248 tests](#minimum-size-and-minimality-by-inclusion), one choice satisfied the two matrix conditions.
+Each test also had a choice with all four mixed classes connected on the marks.
+
+These results concern existence on the input graphs. The table compares conditions on fixed choices.
+
+### Paths through unmarked vertices
+
+A mixed class can have degree four at an unmarked vertex. Its two first-color pairs can then connect to each other.
+This finite example needs this freedom to connect all four mixed classes.
+
+Use the three cycles on each line as the two first colors on sixteen vertices.
+
+```
+(4 14 5 15) (1 0 2 12 3 11 7 13) (8 6 9 10)
+(1 14 2 15) (3 0 4 10 7 6 5 13) (8 11 9 12)
+```
+
+The graph is a bipartite atom. Include mark 13 and exclude 5.
+Of the 512 even overlaps, 240 connect the incidence graph.
+For each, use the 64 choices of initial bits on the cycles.
+On 5,824 of these 15,360 choices, each mixed class connects all its vertices of positive degree.
+
+Split each unmarked vertex into its two first-color pairs. Count only components with an edge.
+For the four mixed classes together, the minimum total rises from four to five.
+Use the marks `{0,1,4,6,7,8,9,10,13,14}`.
+Set the incoming bits at the first listed vertices to `(0,1,0,0,0,0)`.
+Only one mixed class splits into two components.
+
+A test with only the separate arcs between marks can remove all solutions with four connected classes.
+
+**A graph with a smaller cut.** Use these first cycles on twelve vertices.
+
+```
+(1 0 3 2) (7 11 10 8 6 4 9 5)
+(7 6 5 4) (0 9 11 8 1 3 10 2)
+```
+
+This graph is nonbipartite and has a proper cut of size four.
+Of the 8,192 even sets `Y`, 3,136 give a connected overlap with mark 8.
+None connects the four mixed classes on the marks. None satisfies the two matrix tests.
+There are 784 choices with independent labels.
+
+These counts impose no excluded vertex. Existence on all atoms remains open.
 
 ### Three samples from two even sets
 

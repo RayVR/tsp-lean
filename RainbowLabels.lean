@@ -155,6 +155,89 @@ theorem fixed_from_incidence [Fintype V] [DecidableEq V]
     rw [(hf i).2,(hf j).2] at heq
     exact sub_right_inj.mp heq
 
+/-- Two different rows specify one pair of bits. -/
+private theorem two_coordinates (i j : Fin 3) (h : i ≠ j) (a b : ZMod 2) :
+    ∃ c d : ZMod 2, ![c, d, c + d] i = a ∧ ![c, d, c + d] j = b := by
+  revert i j
+  exact (by decide : ∀ (a b : ZMod 2) (i j : Fin 3), i ≠ j →
+    ∃ c d : ZMod 2, ![c, d, c + d] i = a ∧ ![c, d, c + d] j = b) a b
+
+/-- Labels on distinct rows are orthogonal on the overlap. -/
+theorem RealizesMarks.rows_orthogonal [Fintype V] [Fintype E]
+    (hr : RealizesMarks g x y z) (hx : Flow g x) (he : EvenState g univ)
+    {i j : Fin 3} (hij : i ≠ j) {a b : ZMod 2} {u w : V → ZMod 2}
+    (hu : OnParts g (triple x y i) a u) (hw : OnParts g (triple x y j) b w) :
+    ∑ v, z v * (u v * w v) = 0 := by
+  obtain ⟨c,d,hi,hj⟩ := two_coordinates i j hij a b
+  let f := fun v => u v * w v
+  have hf (e : E) (hxe : x e = c) (hye : y e = d) : diff g f e = 0 := by
+    have h (k : Fin 3) : triple x y k e = ![c,d,c+d] k := by
+      fin_cases k <;> simp [triple,hxe,hye]
+    have h1 := sub_eq_zero.mp (hu e ((h i).trans hi))
+    have h2 := sub_eq_zero.mp (hw e ((h j).trans hj))
+    simp [diff,f,h1,h2]
+  rw [← hr c f]
+  calc
+    _ = (1 + d) * ∑ e, if x e = c then diff g f e else 0 := by
+      rw [Finset.mul_sum]
+      refine sum_congr rfl fun e _ => ?_
+      by_cases hxe : x e = c
+      · rw [if_pos hxe,if_pos hxe]
+        by_cases hye : y e = d
+        · rw [hf e hxe hye,mul_zero,mul_zero]
+        · rw [(show ∀ r s : ZMod 2, r ≠ s → r = 1+s by decide) (y e) d hye]
+      · simp [hxe]
+    _ = 0 := by rw [hx.color_zero he, mul_zero]
+
+/-- Each component has an even number of marks. -/
+theorem RealizesMarks.row_sum [Fintype V] [Fintype E]
+    (hr : RealizesMarks g x y z) (hx : Flow g x) (he : EvenState g univ)
+    {i : Fin 3} {a : ZMod 2} {u : V → ZMod 2}
+    (hu : OnParts g (triple x y i) a u) :
+    ∑ v, z v * u v = 0 := by
+  obtain ⟨j,hij⟩ := exists_ne i
+  simpa using hr.rows_orthogonal hx he hij.symm hu
+    (show OnParts g (triple x y j) 0 (fun _ => 1) from fun e _ => by simp [diff])
+
+/-- A dependence can use only labels with even intersections in the opposite class. -/
+theorem RealizesMarks.opposite_zero [Fintype V] [Fintype E]
+    (hr : RealizesMarks g x y z) (hx : Flow g x) (he : EvenState g univ)
+    {s : V} (hs : z s = 1)
+    {L : Fin 3 × Bool → V → ZMod 2}
+    (hL : ∀ i c, OnParts g (triple x y i) (if c then 1 else 0) (L (i,c)))
+    (ht : ∀ u v, z u = 1 → z v = 1 → (∑ j, L j u) = ∑ j, L j v)
+    (i : Fin 3) (c : Bool) (w : V → ZMod 2)
+    (hw : OnParts g (triple x y i) (if c then 0 else 1) w) :
+    ∑ v, z v * (L (i,c) v * w v) = 0 := by
+  have hall : ∑ j, ∑ v, z v * (L j v * w v) = 0 := by
+    rw [sum_comm]
+    calc
+      _ = (∑ j, L j s) * ∑ v, z v * w v := by
+        rw [Finset.mul_sum]
+        apply sum_congr rfl
+        intro v _
+        rw [← Finset.mul_sum, ← Finset.sum_mul]
+        rcases (show ∀ p : ZMod 2, p = 0 ∨ p = 1 by decide) (z v) with h|h
+        · simp [h]
+        rw [ht v s h hs]
+        ring
+      _ = 0 := by rw [hr.row_sum hx he hw,mul_zero]
+  rw [sum_eq_single (i,c)] at hall
+  · exact hall
+  · rintro ⟨j,d⟩ _ h
+    by_cases hij : j = i
+    · subst j
+      have hd : (if d then 1 else 0 : ZMod 2) = if c then 0 else 1 := by
+        cases d <;> cases c <;> simp_all
+      have hpart := hL i d
+      rw [hd] at hpart
+      refine hr.row_sum hx he (i := i) (a := if c then 0 else 1)
+        (u := fun v => L (i,d) v * w v) ?_
+      intro e heq
+      simp [diff, sub_eq_zero.mp (hpart e heq), sub_eq_zero.mp (hw e heq)]
+    exact hr.rows_orthogonal hx he hij (hL j d) hw
+  · simp
+
 /-- A mixed label gives a flow on the incidence graph after restriction to the overlap. -/
 theorem RealizesMarks.mixed_flow [Fintype V] [Fintype E]
     (hr : RealizesMarks g x y z) (hx : Flow g x) (he : EvenState g univ)
@@ -163,24 +246,8 @@ theorem RealizesMarks.mixed_flow [Fintype V] [Fintype E]
     Flow (incidence g x) (fun v => z v * u v) := by
   apply incidence_flow_iff.mpr
   intro b w hw
-  let k := if i = 1 then a else b + a
-  have ht (e) (hb : x e = b) :
-      diff g (fun v => (1 + k) * u v) e = y e * diff g u e := by
-    rw [diff,← mul_sub]
-    change (1+k) * diff g u e = _
-    by_cases h : y e = k
-    · have ht : triple x y i e = a := by
-        fin_cases i
-        · exact (hi rfl).elim
-        · exact h
-        · change x e + y e = a
-          rw [hb,h]
-          simp [k,← add_assoc,CharTwo.add_self_eq_zero]
-      rw [hu e ht,mul_zero,mul_zero]
-    have hy : 1+k = y e :=
-      (show ∀ p q : ZMod 2, q ≠ p → 1+p = q by decide) _ _ h
-    rw [hy]
-  simpa only [mul_assoc] using mark_orthogonal hr b u w _ hw (hx.color_zero he b) ht
+  simpa only [mul_assoc] using hr.rows_orthogonal hx he hi hu
+    (show OnParts g (triple x y 0) b w from hw)
 
 /-- Each mixed label that is constant off the tree is constant on the full overlap. -/
 theorem RealizesMarks.mixed_from_tree [Fintype V] [DecidableEq V] [Fintype E]
@@ -214,6 +281,55 @@ private theorem class_on_parts [Fintype E]
   change decide (triple x y i e = 1) = c
   rw [he]
   cases c <;> decide
+
+private theorem labels_of_mixed [Fintype V] [DecidableEq V]
+    {s : V} (hs : z s = 1)
+    (hc : Connected (incidence g x) (univ.filter fun v => z v = 1))
+    {L : Fin 3 × Bool → V → ZMod 2}
+    (hp : ∀ i c, OnParts g (triple x y i) (if c then 1 else 0) (L (i,c)))
+    (ht : ∀ u v, z u = 1 → z v = 1 → (∑ j, L j u) = ∑ j, L j v)
+    (hm : ∀ i : Fin 3, i ≠ 0 → ∀ c v, z v = 1 → L (i,c) v = L (i,c) s) :
+    ∀ j u v, z u = 1 → z v = 1 → L j u = L j v := by
+  have hfixed (v : V) (hv : z v = 1) :
+      L (0,false) v + L (0,true) v = L (0,false) s + L (0,true) s := by
+    have eq := ht v s hv hs
+    simp only [Fintype.sum_prod_type, Fin.sum_univ_three, Fintype.sum_bool,
+      hm 1 (by decide) true v hv, hm 1 (by decide) false v hv,
+      hm 2 (by decide) true v hv, hm 2 (by decide) false v hv] at eq
+    linear_combination eq
+  obtain ⟨h0,h1⟩ := fixed_from_incidence hc (u := L (0,false)) (w := L (0,true))
+    (hp 0 false) (hp 0 true) hfixed
+  rintro ⟨i,c⟩ v w hv hw
+  by_cases hi : i = 0
+  · subst i
+    cases c
+    · exact h0 v w
+    · exact h1 v w
+  exact (hm i hi c v hv).trans (hm i hi c w hw).symm
+
+/-- It suffices to detect each nonconstant mixed label with an opposite component.
+The test uses only the marked vertices. -/
+theorem RealizesMarks.rainbow_of_intersections [Fintype V] [DecidableEq V] [Fintype E]
+    (hr : RealizesMarks g x y z) (hx : Flow g x) (he : EvenState g univ)
+    {s : V} (hs : z s = 1)
+    (hc : Connected (incidence g x) (univ.filter fun v => z v = 1))
+    (hd : ∀ i : Fin 3, i ≠ 0 → ∀ (a : ZMod 2) u, OnParts g (triple x y i) a u →
+      (∀ w, OnParts g (triple x y i) (1+a) w → ∑ v, z v * (u v * w v) = 0) →
+      ∀ v, z v = 1 → u v = u s) :
+    RainbowTest g (fun i e => decide (triple x y i e = 1)) z := by
+  intro L hL ht
+  have hp := class_on_parts hL
+  have hm (i : Fin 3) (hi : i ≠ 0) (c : Bool) (v : V) (hv : z v = 1) :
+      L (i,c) v = L (i,c) s := by
+    refine hd i hi _ _ (hp i c) ?_ v hv
+    intro w hw
+    rw [show (1 + if c then 1 else 0 : ZMod 2) = if c then 0 else 1 by cases c <;> decide] at hw
+    exact hr.opposite_zero hx he hs hp ht i c w hw
+  exact labels_of_mixed hs hc hp ht hm
+
+#print axioms RealizesMarks.rainbow_of_intersections
+#print axioms RealizesMarks.rows_orthogonal
+#print axioms RealizesMarks.opposite_zero
 
 /-- The mixed labels give a flow on the overlap, also after a constant shift. -/
 private theorem RealizesMarks.mixed_total [Fintype V] [Fintype E]
@@ -280,23 +396,8 @@ theorem RealizesMarks.rainbow_iff_correction [Fintype V] [DecidableEq V] [Fintyp
     by_cases hws : w = s
     · rw [hws]
     exact hoff i hi c w (by simp [hws, hw]) hwz
-  have heq (v : V) (hv : z v = 1) :
-      L (0,false) v + L (0,true) v = L (0,false) s + L (0,true) s := by
-    have eq := hsum v s hv hs
-    simp only [Fintype.sum_prod_type, Fin.sum_univ_three,
-      Fintype.sum_bool, ht' 1 (by decide) true v hv, ht' 1 (by decide) false v hv,
-      ht' 2 (by decide) true v hv, ht' 2 (by decide) false v hv] at eq
-    linear_combination eq
   have hconn := connected_mono hc (ht.trans (erase_subset _ _))
-  obtain ⟨h0,h1⟩ := fixed_from_incidence hconn (u := L (0,false)) (w := L (0,true))
-    (class_on_parts hL 0 false) (class_on_parts hL 0 true) heq
-  rintro ⟨i,c⟩ v w hv hw
-  by_cases hi : i = 0
-  · subst i
-    cases c
-    · exact h0 v w
-    · exact h1 v w
-  exact (ht' i hi c v hv).trans (ht' i hi c w hw).symm
+  exact labels_of_mixed hs hconn (class_on_parts hL) hsum ht'
 
 /-- If the overlap size is at most the node count, the four mixed tests are empty. -/
 theorem RealizesMarks.rainbow_of_cycle [Fintype V] [DecidableEq V] [Fintype E]
