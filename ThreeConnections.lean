@@ -80,42 +80,41 @@ def TripleDensity (a : E → V × V) (S : Finset E) : Prop :=
   ∀ f : V → V, (∀ e ∈ S, f (a e).1 = f (a e).2) →
     3 * ((univ.image f).card - 1) ≤ (univ.filter fun d => f (a d).1 ≠ f (a d).2).card
 
+/-- A lower bound on all partition sizes gives connections with bounded multiplicity. -/
+theorem shared_connections [Nonempty V] {k b : ℕ} (ha : Connected a univ) (hk : 0 < k)
+    (hs : ∀ f : V → V, (∀ e ∈ S, f (a e).1 = f (a e).2) →
+      k * ((univ.image f).card - 1) ≤ b * (univ.filter fun e => f (a e).1 ≠ f (a e).2).card) :
+    ∃ F : Fin k → Finset E, (∀ j, Connected a (S ∪ F j)) ∧ ∀ e, copies F e ≤ b := by
+  apply (repair_counts_iff (g := fun _ : Fin k => a) (S := fun _ => S)
+    (b := fun _ => b) (fun _ => ha)).mp
+  · intro P l hl
+    have he (j : Fin k) : k * ((univ.image (l j)).card - 1) ≤ b * P.card := by
+      refine (hs (l j) (fun e he => hl j e (.inl he))).trans (Nat.mul_le_mul_left _ (card_le_card ?_))
+      intro e he
+      exact by_contra fun hh => (mem_filter.mp he).2 (hl j e (.inr hh))
+    have ht := sum_le_sum (s := univ) fun i _ => he i
+    rw [← Finset.mul_sum,sum_const,smul_eq_mul,card_univ,Fintype.card_fin] at ht
+    rw [sum_const,smul_eq_mul,mul_comm P.card]
+    exact le_of_mul_le_mul_left ht hk
+
+#print axioms shared_connections
+
 theorem three_connections [Nonempty V] (ha : Connected a univ) (hs : TripleDensity a S) :
     ∃ F : Fin 3 → Finset E, (∀ j, Connected a (S ∪ F j)) ∧
       (∀ j, Disjoint (F j) S) ∧ ∀ d, copies F d ≤ 1 := by
-  refine (repair_counts_iff (g := fun _ : Fin 3 => a) (S := fun _ => S)
-    (b := fun d => if d ∈ S then 0 else 1) (fun _ => ha)).mp ?_ |>.imp fun F h => ?_
-  · intro P f hf
-    have hk (j) : 3 * ((univ.image (f j)).card - 1) ≤
-        ∑ d ∈ P, if d ∈ S then 0 else 1 := by
-      apply (hs (f j) (fun e he => hf j e (.inl he))).trans
-      rw [show (∑ d ∈ P, if d ∈ S then 0 else 1) = (P.filter fun d => d ∉ S).card from by
-        rw [card_filter]; exact sum_congr rfl fun d _ => by by_cases hh : d ∈ S <;> simp [hh]]
-      apply card_le_card
-      intro d hd
-      have hn := (mem_filter.mp hd).2
-      exact mem_filter.mpr ⟨by_contra fun h => hn (hf j _ (.inr h)),fun h => hn (hf j d (.inl h))⟩
-    rw [Fin.sum_univ_three]
-    have h0 := hk 0
-    have h1 := hk 1
-    have h2 := hk 2
-    omega
-  have hb (j : Fin 3) : Disjoint (F j) S := by
-      rw [disjoint_left]
-      intro d hd hs'
-      have hpos : 0 < copies F d :=
-        sum_pos' (fun _ _ => Nat.zero_le _) ⟨j,mem_univ _,by rw [if_pos hd]; exact Nat.zero_lt_one⟩
-      have ht := h.2 d
-      rw [if_pos hs'] at ht
-      exact (Nat.not_lt.mpr ht hpos).elim
-  exact ⟨h.1,hb,fun e => (h.2 e).trans (by split <;> decide)⟩
+  obtain ⟨F,hF,hc⟩ := shared_connections (S := S) (k := 3) (b := 1) ha (by decide)
+    (fun f hf => by simpa only [one_mul] using hs f hf)
+  refine ⟨fun j => F j \ S,fun j => ?_,fun _ => sdiff_disjoint,fun e => ?_⟩
+  · exact connected_mono (hF j) (by intro e; simp)
+  refine le_trans ?_ (hc e)
+  exact sum_le_sum fun j _ => by by_cases he : e ∈ S <;> simp [he]
 
 omit [Fintype V] [DecidableEq V] in
-theorem three_minimum (ha : Connected a univ) (hw : ∀ e, 0 ≤ w e)
-    (hS : ∀ e ∈ S, w e = 0) {F : Fin 3 → Finset E}
-    (hc : ∀ j, Connected a (S ∪ F j)) (hd : ∀ d, copies F d ≤ 1) :
-    3 * fee a w ∅ ≤ ∑ d, w d := by
-  have h (j : Fin 3) : fee a w ∅ ≤ ∑ e ∈ F j, w e := by
+theorem shared_minimum {k b : ℕ} (ha : Connected a univ) (hw : ∀ e, 0 ≤ w e)
+    (hS : ∀ e ∈ S, w e = 0) {F : Fin k → Finset E}
+    (hc : ∀ j, Connected a (S ∪ F j)) (hd : ∀ d, copies F d ≤ b) :
+    k * fee a w ∅ ≤ b * ∑ d, w d := by
+  have h (j : Fin k) : fee a w ∅ ≤ ∑ e ∈ F j, w e := by
     have hu := fee_le (w := w) ha (X := ∅) (F := S ∪ F j)
       (by rw [empty_union]; exact hc j)
     have hx := sum_union_inter (s₁ := S) (s₂ := F j) (f := w)
@@ -123,15 +122,16 @@ theorem three_minimum (ha : Connected a univ) (hw : ∀ e, 0 ≤ w e)
     exact hu.trans ((le_add_of_nonneg_right
       (sum_nonneg fun d _ => hw d)).trans_eq hx)
   calc
-    _ = ∑ _ : Fin 3, fee a w ∅ := by simp
+    _ = ∑ _ : Fin k, fee a w ∅ := by simp
     _ ≤ ∑ j, ∑ e ∈ F j, w e := sum_le_sum fun j _ => h j
     _ = ∑ e, (copies F e : ℝ) * w e := by
       simp only [copies,Nat.cast_sum,Nat.cast_ite,Nat.cast_one,Nat.cast_zero,sum_mul,
         ite_mul,one_mul,zero_mul]
       rw [sum_comm]
       simp
-    _ ≤ _ := sum_le_sum fun d _ =>
-      mul_le_of_le_one_left (hw d) (by exact_mod_cast hd d)
+    _ ≤ _ := by
+      rw [Finset.mul_sum]
+      exact sum_le_sum fun d _ => mul_le_mul_of_nonneg_right (by exact_mod_cast hd d) (hw d)
 
 theorem uniform_fee (hg : Quartic g) (o : V) (y : E → Bool)
     (hw : ∀ e, 0 ≤ w e) (hS : ∀ d ∈ S, w d = 0) (hr : star g none ⊆ S)
@@ -142,7 +142,7 @@ theorem uniform_fee (hg : Quartic g) (o : V) (y : E → Bool)
   letI : Nonempty V := ⟨o⟩
   have ha := interior_connected hg o
   obtain ⟨F,hF,hd,hc⟩ := three_connections ha hs
-  refine ⟨three_minimum ha hw hS hF hc,?_⟩
+  refine ⟨by simpa using shared_minimum ha hw hS hF hc,?_⟩
   have hp : ∀ i j, i ≠ j → Disjoint (F i) (F j) := by
     intro i j hij
     rw [disjoint_left]

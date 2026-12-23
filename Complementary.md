@@ -5783,15 +5783,8 @@ All larger parts have six or more edges in their cuts. Thus `2e + 8 ≥ 6(m + 1)
 Include all root edges in `S`. Give `S` price zero for the calculation and use `τ` for the minimum tree cost after contraction.
 Add the price of `S` in full. Each edge can occur only one time in the common repair.
 
-The [residual test](ForkPrices.lean) only needs inputs with
-
-```
-6 w(S) + 3τ + μ > W
-```
-
-for each such `S` with three disjoint trees after contraction.
-This test leaves equal positive interior prices with zero vertex prices open.
-Here `H` has `2(|V(H)|−1)` edges. Only two spanning trees fit.
+This gives a bound of `6 w(S) + 3τ + μ` for each such `S` with three disjoint trees after contraction.
+With three trees the [trace estimate](#a-trace-bound-with-two-spanning-trees) decreases the coefficient of `τ` to two.
 
 **Example with overlapping cuts.** Use residues modulo twelve. Join each vertex to the vertices at steps `±1, ±3`. Select root zero.
 This is a bipartite quartic atom. On a side of size `s=2,…,6`, the cut has size `4s−2|E(S)| ≥ 4s−2⌊s²/4⌋ ≥ 6`.
@@ -5819,6 +5812,105 @@ Each of the other three singletons has two choices of side. The eight cut sizes 
 Thus the sum for bonds is `12 + 8·6 = 60`.
 
 The [local test](#remove-a-neighbor-of-the-root) also fails. Each root neighbor has three interior prices of one.
+
+### A trace bound with two spanning trees
+
+The [rank estimate](GraphTrace.lean) uses the correlation between each pair of edge colors.
+It removes the third tree from the test `3τ + μ ≤ W`.
+The proof applies to each atom with **each root bit fixed**.
+
+Let `H` be the graph after root deletion. Write `τ` for its minimum spanning tree price.
+A [cut count](InteriorEdgeRank.lean) gives `2(m−1)` or more edges across each partition of `H` into `m` parts.
+Thus [two disjoint spanning trees](TraceFee.lean) always exist.
+
+Contract a set of edges of price zero. Let the quotient have `k` connections, each of which spans all parts.
+Each edge can occur in at most `b` connections, where `0 < b < k`. Set `ρ = k/b`.
+The [partition test](ThreeConnections.lean) for this condition is `e ≥ ρ(m−1)` for each partition, with `e` edges between parts.
+
+For uniform even extensions of the root bits, [the mean repair price](RootTrace.lean) satisfies
+
+```
+E[F(red) + F(blue)] ≤ τ/ρ ≤ W/ρ².
+```
+
+The second inequality follows by addition of the prices of the `k` connections.
+Thus [the two root inequalities](UniformPrices.lean) hold if `6τ/ρ + μ ≤ W`.
+Thus `ρ ≥ √6` suffices when `μ ≤ 0`. The bound `3τ + μ ≤ W` uses only `ρ = 2`.
+
+**Proof of the rank estimate.** Above each price level, contract all edges at or below that level.
+Let the quotient have `m` vertices and put `h = m−1`. The `k` connections span this graph.
+Write `d` for the sum of the two component counts minus two. Count isolated vertices in each color.
+
+Use the oriented incidence matrix `A` with edges as rows. Remove one vertex column.
+Multiply the rows by positive factors. Let `L` be the orthogonal projection onto the column space.
+For each `t > 1/ρ`, [a choice of factors](BalanceRows.lean) gives `Lᵢᵢ ≤ t` for each row.
+
+Let `V` be the Gram determinant and `Vⱼ` the Gram determinant on connection `j`.
+The ratio `∏ Vⱼ / Vᵏ` is positive and at most one.
+A [change of scale](CutProjector.lean) by a factor `s` on row `i` multiplies `V` by `1 + (s²−1)Lᵢᵢ`.
+For `0 < s < 1`, the new numerator is no less than `s^(2b)` times the initial value.
+
+Use `s` near one with `(1 + (s²−1)t)ᵏ < s^(2b)`. This is possible because `kt > b`.
+Let `α > 1` be the ratio of the right side to the left side of this inequality.
+If a diagonal is above `t`, the ratio of determinants increases by a factor of `α` or more.
+
+Select the initial ratio above its supremum divided by `α`. No diagonal can then be above `t`.
+
+Give red edges sign +1 and blue edges sign −1. Let `D` be the diagonal matrix of these signs.
+A potential constant on each blue component gives a scaled gradient on red edges alone.
+The matrix `LDL` fixes each such gradient.
+
+Their space has dimension `c(blue)−1`.
+Exchange colors for the other sign. The two subspaces are orthogonal.
+The [sum of squares](ColorTrace.lean) gives
+
+```
+d ≤ tr((LDL)²) = Σᵢⱼ Dᵢᵢ Dⱼⱼ Lᵢⱼ².
+```
+
+If the mean product of two distinct signs is at most `c ≤ 1`, then
+
+```
+E[d] ≤ c h + (1−c) Σᵢ Lᵢᵢ² ≤ (c + (1−c)t) h.
+```
+
+Here `Σᵢⱼ Lᵢⱼ² = Σᵢ Lᵢᵢ = h` because `L² = L`. Use the limit as `t` decreases to `1/ρ`.
+
+**Zero correlation.** Each cut of `H` between two nonempty sides has [three or more edges](TwoShoreRank.lean).
+For two distinct edges, change the first sign. Use the connected remainder to correct parity without the second edge.
+This gives a permutation of the even extensions that reverses the sign product. Thus `c = 0`.
+
+The [joint price bound](JointFee.lean) sums the rank estimates for all price levels.
+A minimum tree needs `h` edges or more above each such level.
+
+**Example where two trees fit and three do not.** Use vertices `r,a,b,c,d,u,v,w`.
+Join `r` to `a,b,c,d`. Add `ab, cd, uv, vw`. Join `u` to `a,b,c`, `v` to `c,d` and `w` to `a,b,d`.
+
+This graph is simple and quartic. It has no four-clique.
+For a smaller side of size two, three or four, the internal edge count is at most one, three or five.
+Thus each such cut has six or more edges.
+
+Use zero state prices. Give the root edges and `uv,vw` price zero. Each other edge costs one.
+The quotient has a center and four other vertices. Each has two edges to the center. The edges `ab,cd` remain.
+
+For `m = 2,3,4,5` the minimum numbers of edges between parts are `3,5,8,10`.
+For three parts the degree bound gives five or more. For four parts one merge removes at most two edges.
+Consequently `ρ = 5/2`, `τ = 4`, and `W = 10`.
+
+The four singleton bonds alone charge twelve. Each root neighbor has three interior edges of price one.
+The local split test fails, and `3τ = 12` also exceeds ten.
+The trace bound gives `6τ/ρ = 48/5 < 10`.
+
+**Remaining prices.** For a paid contraction `S`, write `τ(S)` for the minimum tree price after contraction.
+The [residual test](ForkPrices.lean) requires
+
+```
+W < 3τ + μ,
+W < 6 w(S) + 6τ(S)/ρ + μ   for every S and every available ρ > 1.
+```
+
+For uniform positive interior prices and zero vertex prices, `W = 2τ`.
+Here the estimate gives one half for each unit of rank. The target is one third.
 
 ### Each sign of the pair price is necessary
 

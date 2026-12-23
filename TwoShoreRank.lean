@@ -130,6 +130,58 @@ private theorem ports_forced (hg : Quartic g) {y : E → Bool} (hy : Parity g y)
   obtain ⟨k,hk⟩ := port_parity hg hy h
   omega
 
+omit [Fintype V] in
+private theorem singleton_ports (hs : ∀ a b, a ≠ b → (star g a ∩ star g b).card ≤ 1)
+    (v : V) : border g (({v} : Finset V).image some) = star g (some v) ∧
+      (portsOn g {v}).card ≤ 1 := by
+  have eq : border g (({v} : Finset V).image some) = star g (some v) := by
+    ext e
+    simp [star,border]
+  refine ⟨eq,?_⟩
+  rw [portsOn,eq]
+  exact hs _ _ (by simp)
+
+omit [Fintype V] in
+private theorem port_sum (g : E → Option V × Option V) (o : V) (U : Finset V) :
+    (border g (U.image some)).card =
+      (border (interior g o) U).card + (portsOn g U).card := by
+  rw [(border_with_ports g o U).1,card_union_of_disjoint
+    ((border_with_ports g o U).2.mono_right
+      (show portsOn g U ⊆ star g none from inter_subset_right))]
+
+private theorem large_shore (hc : SixCuts g) (hU : U.Nonempty) (hv : Uᶜ.Nonempty)
+    (h1 : U.card ≠ 1) (o : V) :
+    6 ≤ (border (interior g o) U).card + (portsOn g U).card := by
+  rw [← port_sum,card_border_eq_boundary]
+  apply hc
+  · rw [card_image_of_injective _ (Option.some_injective V)]
+    have := card_pos.mpr hU
+    omega
+  obtain ⟨v,hv⟩ := hv
+  exact one_lt_card.mpr ⟨none,by simp,some v,by simpa using hv,by simp⟩
+
+/-- After root deletion each cut between two nonempty sides has three or more edges. -/
+theorem interior_three (hg : Quartic g) (hc : SixCuts g)
+    (hs : ∀ a b, a ≠ b → (star g a ∩ star g b).card ≤ 1)
+    (o : V) (U : Finset V) (hu : U.Nonempty) (hv : Uᶜ.Nonempty) :
+    3 ≤ (border (interior g o) U).card := by
+  have h (T : Finset V) (ht : T.Nonempty) (ht' : Tᶜ.Nonempty)
+      (hp : (portsOn g T).card ≤ 2) : 3 ≤ (border (interior g o) T).card := by
+    by_cases h1 : T.card = 1
+    · obtain ⟨v,rfl⟩ := card_eq_one.mp h1
+      obtain ⟨eq,hle⟩ := singleton_ports hs v
+      have he := port_sum g o {v}
+      rw [eq,hg.degree] at he
+      omega
+    have := large_shore hc ht ht' h1 o
+    omega
+  by_cases ha : (portsOn g U).card ≤ 2
+  · exact h U hu hv ha
+  have := port_count hg U
+  simpa only [border_compl] using h Uᶜ hv (by simpa using hu) (by omega)
+
+#print axioms interior_three
+
 private theorem mono_one_side (hg : Quartic g) (hc : SixCuts g) (hr : Ports g r)
     (hsingle : ∀ a b, a ≠ b → (star g a ∩ star g b).card ≤ 1)
     (hw : ∀ i, 0 ≤ w i) (ht : ∑ i, w i = 1) (hx : ∀ i, Parity g (x i))
@@ -141,21 +193,14 @@ private theorem mono_one_side (hg : Quartic g) (hc : SixCuts g) (hr : Ports g r)
       (border (interior g o) U).card / (6:ℝ) := by
   let Q := border (interior g o) U
   have hd := (border_with_ports g o U).2
-  have hcard : (border g (U.image some)).card = Q.card + (portsOn g U).card := by
-    rw [(border_with_ports g o U).1,card_union_of_disjoint
-      (hd.mono_right (show portsOn g U ⊆ star g none from inter_subset_right))]
+  have hcard : (border g (U.image some)).card = Q.card + (portsOn g U).card := port_sum g o U
   change monoMass w x Q ≤ Q.card / (6:ℝ)
   by_cases hq : 6 ≤ Q.card
   · have h6 : (6:ℝ) ≤ Q.card := by exact_mod_cast hq
     exact (monoMass.le hw ht).trans (by linarith)
   by_cases h1 : U.card = 1
   · obtain ⟨v,rfl⟩ := card_eq_one.mp h1
-    have eq : border g (({v} : Finset V).image some) = star g (some v) := by
-      ext e
-      simp [star,border]
-    have hle : (portsOn g {v}).card ≤ 1 := by
-      rw [portsOn,eq]
-      exact hsingle _ _ (by simp)
+    obtain ⟨eq,hle⟩ := singleton_ports hsingle v
     rw [eq,hg.degree] at hcard
     obtain ⟨d,hd',e,he,hprob⟩ := hs v
     have hb : monoMass w x Q + sep w x d e ≤ 1 := by
@@ -165,14 +210,7 @@ private theorem mono_one_side (hg : Quartic g) (hc : SixCuts g) (hr : Ports g r)
       exact (hf d hd').trans (hf e he).symm
     have h3 : (3:ℝ) ≤ Q.card := by exact_mod_cast (show 3 ≤ Q.card by omega)
     linarith
-  have six : 6 ≤ Q.card + (portsOn g U).card := by
-    rw [← hcard,card_border_eq_boundary]
-    apply hc
-    · rw [card_image_of_injective _ (Option.some_injective V)]
-      have := card_pos.mpr hU
-      omega
-    obtain ⟨v,hv⟩ := hv
-    exact one_lt_card.mpr ⟨none,by simp,some v,by simpa using hv,by simp⟩
+  have six : 6 ≤ Q.card + (portsOn g U).card := large_shore hc hU hv h1 o
   by_cases h2 : (portsOn g U).card = 2
   · obtain ⟨d,e,hne,heq⟩ := card_eq_two.mp h2
     have hsub : ({d,e} : Finset E) ⊆ star g none := heq ▸

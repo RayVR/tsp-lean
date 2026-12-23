@@ -617,10 +617,38 @@ For law A, the full test permits only one component with edges in each sample of
 
 Equality leaves the tests on smaller edge sets open. This count applies to the specified split construction only.
 
+### Why two trees do not give the same estimate
+
+The [proof with three trees](Complementary.md#three-spanning-trees-after-contraction) uses a change of colors on an even edge set `Q`.
+The set `Q` connects the graph and leaves a second connected set fixed.
+This permits a second division of the bound by two.
+
+Give all internal edges price one. Delete the root. Write `h+1` for the number of vertices that remain.
+The graph has `2h` edges.
+
+A connected even set has degree two or more at each vertex.
+Thus `|Q| ≥ h+1`. The complement has at most `h−1` edges. It cannot connect all vertices.
+
+One application of the exchange inequality also costs too much.
+Pair a sample with its change on `Q`. Let `A` and `B` be the red and blue edges in the complement of `Q`.
+For each color the union of the two samples connects the graph. Their intersection is `A` or `B`.
+Thus the estimate for the mean cost of the two repairs is `(f(A)+f(B))/2`.
+
+Each edge can decrease the number of components by at most one.
+Consequently the estimate satisfies
+
+```
+(2h − |A| − |B|)/2 ≥ (h+1)/2 > h/3.
+```
+
+The budget is `h/3`. The actual mean cost can be smaller than this estimate.
+
+A [trace estimate](Complementary.md#a-trace-bound-with-two-spanning-trees) gives the cost bound with coefficient three without this second change of colors.
+
 ### Why the uniform root extension needs a vertex price term
 
 An equal probability on all even extensions gives [one quarter](RootColorings.lean) to each state at each nonroot vertex of an atom.
-This controls the [mean repair cost](Complementary.md#three-spanning-trees-after-contraction) if the tree condition holds.
+This gives a [bound on the mean repair cost](Complementary.md#a-trace-bound-with-two-spanning-trees).
 It can give a positive mean vertex price.
 
 Set all edge prices to zero. At one nonroot vertex use state prices `(2,2,−1,−1)`. Give the other vertices zero prices.

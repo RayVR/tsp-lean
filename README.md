@@ -28,6 +28,8 @@ A half-integral point has edge weights in `{0, 1/2, 1}`.
 An **atom** is a simple graph of degree four with six or more edges across each cut between sides of size two or more.
 
 1. [The price theorem](PriceAtoms.lean) combines solutions across four-edge cuts. It needs [two inequalities on atoms](Complementary.md#the-two-price-inequalities).
+   The [trace bound](Complementary.md#a-trace-bound-with-two-spanning-trees) applies if the budget covers three times the minimum tree price plus the mean vertex term.
+   Delete the root before the tree calculation. The proof leaves uniform positive prices open.
 2. [Two sufficient conditions](ChargePrices.lean) let each atom use [connected colors](TwoLive.lean) or [independent component labels](IndependentTriple.lean).
 3. On bipartite atoms, [a connected overlap](SpanningMarks.lean) and [all two-part tests](ThreeSymbols.lean) each have a construction.
    Even when the same colors pass the two tests, [a larger partition can fail](Complementary.md#limits-of-the-two-connectivity-tests).

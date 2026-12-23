@@ -737,6 +737,7 @@ roots = [
   "ForkGraph", "ForkRepair", "ForkPrices",
   "LevelRepair", "LevelPrices", "TwoShoreRank", "BondPrices",
   "RootColorings", "ThreeConnections", "UniformPrices",
+  "CutProjector", "BalanceRows", "ColorTrace", "GraphTrace", "TraceFee", "RootTrace",
   "BandWords", "BandGraph", "BandBits", "BandLocal",
   "BandPay", "BandLinks", "BandAverage", "BandLaw",
   "BandPrices",

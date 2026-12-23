@@ -1,4 +1,4 @@
-import ThreeConnections
+import RootTrace
 import LevelPrices
 import PartitionCharge
 
@@ -7,8 +7,8 @@ import PartitionCharge
 
 Give each extension of the specified root colors the same weight.
 The mean vertex term is the sum of the means on the individual stars.
-The two color changes bound six times the mean repair term by three
-times the minimum cost of a spanning tree after root deletion.
+The trace estimate bounds the mean repair cost by half the minimum
+cost of a spanning tree after root deletion. More connections reduce this bound.
 -/
 
 namespace RailBridge.Paired
@@ -59,49 +59,77 @@ private theorem two_fees {o : V} (ha : Connected (interior g o) univ)
 /-- Each choice of root bits gives the same upper bound. -/
 theorem slice_response (h4 : 4 ≤ Fintype.card (Option V)) (hg : Quartic g)
     (hc : SixCuts g) (hw : ∀ d, 0 ≤ w d) (h0 : C none = fun _ => 0)
-    (o : V) (hS : ∀ d ∈ S, w d = 0) (hr : star g none ⊆ S)
-    (hs : TripleDensity (interior g o) S) {t : ℝ} (ht : StarPriceSum g C t)
+    (o : V) (hS : ∀ d ∈ S, w d = 0)
+    {k b : ℕ} (hk : b < k) {F : Fin k → Finset E}
+    (hf : ∀ j, Connected (interior g o) (S ∪ F j))
+    (hcount : ∀ e, (univ.filter fun j => e ∈ F j).card ≤ b)
+    {t : ℝ} (ht : StarPriceSum g C t)
     {y : E → Bool} (hy : Even (∑ d ∈ star g none, (y d).toNat)) :
     ∃ x H, Parity g x ∧ (∀ d ∈ star g none, x d = y d) ∧
       (∀ b, Away g none (color x b ∪ H)) ∧
-      6 * (∑ d ∈ H, w d) + ∑ v, C v x ≤ 3 * fee (interior g o) w ∅ + t / 4 := by
+      6 * (∑ d ∈ H, w d) + ∑ v, C v x ≤ 6 * ((b : ℝ)/k) * fee (interior g o) w ∅ + t / 4 := by
   letI := RootColors.nonempty_of_even o hg hy
   let h (x : RootColors g y) (b) := fee (interior g o) w (color x.val b)
   let D (x : RootColors g y) := 6 * (h x false + h x true) + ∑ v, C v x.val
   obtain ⟨x,_,hx⟩ := exists_min_image univ D univ_nonempty
   have hmin := sum_le_sum (fun i hi => hx i hi)
   simp only [D,h,sum_const,card_univ,nsmul_eq_mul,sum_add_distrib,← mul_sum] at hmin
-  have ha := (uniform_fee hg o y hw hS hr hs).2
+  have ha := root_trace_fee h4 hg hc o y hw hk hf hcount hS
+  rw [sum_add_distrib] at ha
   have hz := ht.sum hg hc (hc.simple hg h4) h0 y
   obtain ⟨H,hH,hb⟩ := two_fees (interior_connected hg o) hw x.val
   refine ⟨_,H,x.property.1,x.property.2,hH,?_⟩
   have hn : 0 < (Fintype.card (RootColors g y) : ℝ) := by exact_mod_cast Fintype.card_pos
-  have hd : D x ≤ 3 * fee (interior g o) w ∅ + t / 4 := by
+  have hd : D x ≤ 6 * ((b : ℝ)/k) * fee (interior g o) w ∅ + t / 4 := by
     apply le_of_mul_le_mul_left _ hn
     unfold D h
-    linarith only [hmin,ha false,ha true,hz]
+    linarith only [hmin,ha,hz]
   unfold D h at hd
   linarith only [hb,hd]
 
+/-- Two disjoint connections always suffice for the estimate with coefficient three. -/
 theorem common_fee_reply (h4 : 4 ≤ Fintype.card (Option V)) (hg : Quartic g)
     (hc : SixCuts g) (hw : ∀ d, 0 ≤ w d) (h0 : C none = fun _ => 0)
-    (o : V) (hS : ∀ d ∈ S, w d = 0) (hr : star g none ⊆ S)
-    (hs : TripleDensity (interior g o) S) {t : ℝ} (ht : StarPriceSum g C t)
+    (o : V) {t : ℝ} (ht : StarPriceSum g C t)
     (hle : 3 * fee (interior g o) w ∅ + t / 4 ≤ ∑ d, w d) : PriceReply g none w C := by
+  obtain ⟨F,hf,hc'⟩ := interior_trees hg o
   refine ⟨_,StarPrice.zero (hg.degree _),fun y hy => ?_⟩
-  obtain ⟨x,H,hp,hx,hH,hb⟩ := slice_response h4 hg hc hw h0 o hS hr hs ht hy
-  exact ⟨x,H,hp,hx,hH,by simpa using hb.trans hle⟩
+  obtain ⟨x,H,hp,hx,hH,hb⟩ := slice_response h4 hg hc hw h0 o (by simp)
+    (by decide : 1 < 2) hf hc' ht hy
+  refine ⟨x,H,hp,hx,hH,?_⟩
+  rw [add_zero]
+  norm_num only at hb
+  exact hb.trans hle
 
+/-- If the density is √6 or more, zero state prices permit all edge prices. -/
 theorem zero_states_reply (h4 : 4 ≤ Fintype.card (Option V)) (hg : Quartic g)
-    (hc : SixCuts g) (hw : ∀ d, 0 ≤ w d)
-    (o : V) (hS : ∀ d ∈ S, w d = 0) (hr : star g none ⊆ S)
-    (hs : TripleDensity (interior g o) S) :
+    (hc : SixCuts g) (hw : ∀ d, 0 ≤ w d) (o : V) (hS : ∀ d ∈ S, w d = 0)
+    {k b : ℕ} (hk : b < k) (hd : 6 * b^2 ≤ k^2)
+    (hs : ∀ f : V → V, (∀ e ∈ S, f (interior g o e).1 = f (interior g o e).2) →
+      k * ((univ.image f).card - 1) ≤
+        b * (univ.filter fun e => f (interior g o e).1 ≠ f (interior g o e).2).card) :
     PriceReply g none w (fun _ _ => 0) := by
+  letI : Nonempty V := ⟨o⟩
   have ht : StarPriceSum g (fun _ _ => 0) 0 := by
     choose p hi he using fun v => number_star _ (hg.degree (some v))
     exact ⟨p,fun _ _ => 0,fun v => ⟨hi v,he v,fun _ => rfl⟩,by simp⟩
-  apply common_fee_reply h4 hg hc hw rfl o hS hr hs ht
-  simpa using (uniform_fee hg o (fun _ => false) hw hS hr hs).1
+  have ha := interior_connected hg o
+  obtain ⟨F,hf,hb⟩ := shared_connections ha (Nat.zero_lt_of_lt hk) hs
+  have hp : 0 < (k : ℝ) := by exact_mod_cast Nat.zero_lt_of_lt hk
+  have hle : 6 * ((b:ℝ)/k) * fee (interior g o) w ∅ ≤ ∑ e, w e := by
+    apply le_of_mul_le_mul_left _ (pow_pos hp 2)
+    have hh := mul_le_mul_of_nonneg_left (shared_minimum ha hw hS hf hb)
+      (show 0 ≤ (6:ℝ) * b by positivity)
+    have hq := mul_le_mul_of_nonneg_right (show 6 * (b:ℝ)^2 ≤ (k:ℝ)^2 by exact_mod_cast hd)
+      (sum_nonneg (s := univ) fun e _ => hw e)
+    refine le_trans ?_ hq
+    apply le_trans _ (hh.trans_eq (by ring : _ = 6 * (b:ℝ)^2 * ∑ e, w e))
+    exact le_of_eq (by field_simp; ring)
+  refine ⟨_,StarPrice.zero (hg.degree _),fun y hy => ?_⟩
+  obtain ⟨x,H,hx,hy',hH,hpay⟩ := slice_response h4 hg hc hw rfl o hS hk hf
+    (fun e => by rw [card_filter]; exact hb e) ht hy
+  refine ⟨x,H,hx,hy',hH,?_⟩
+  simpa using (hpay.trans (by simpa using hle : _ ≤ ∑ d, w d))
 
 #print axioms slice_response
 #print axioms common_fee_reply
@@ -190,19 +218,25 @@ theorem dense_of_cover (hg : Quartic g) (hc : SixCuts g) (o s : V)
 /-- No restriction on the number of parts or on the intersections of cuts. -/
 theorem free_stars_reply (h4 : 4 ≤ Fintype.card (Option V)) (hg : Quartic g)
     (hc : SixCuts g) (hw : ∀ d, 0 ≤ w d)
-    (o s : V) (hS : ∀ d ∈ S, w d = 0) (hr : star g none ⊆ S)
+    (o s : V) (hS : ∀ d ∈ S, w d = 0)
     (hp : ∀ v, v ≠ s → ∃ e ∈ S, e ∈ star (interior g o) v) :
     PriceReply g none w (fun _ _ => 0) :=
-  zero_states_reply h4 hg hc hw o hS hr (dense_of_cover hg hc o s hp)
+  zero_states_reply h4 hg hc hw o hS (b := 1) (k := 3) (by decide) (by decide)
+    (fun f hf => by simpa only [one_mul] using dense_of_cover hg hc o s hp f hf)
 
 /-- A set of edges can also have positive cost. Add its full price
-after the calculation with the three connections. -/
+after the calculation on the contracted graph. -/
 theorem contracted_reply (h4 : 4 ≤ Fintype.card (Option V)) (hg : Quartic g)
     (hc : SixCuts g) (hw : ∀ d, 0 ≤ w d) (h0 : C none = fun _ => 0)
-    (o : V) (hr : star g none ⊆ S)
-    (hs : TripleDensity (interior g o) S) {t : ℝ} (ht : StarPriceSum g C t)
-    (hle : 6 * (∑ d ∈ S, w d) + 3 * fee (interior g o) w S + t / 4 ≤ ∑ d, w d) :
+    (o : V) {k b : ℕ} (hk : b < k)
+    (hs : ∀ f : V → V, (∀ e ∈ S, f (interior g o e).1 = f (interior g o e).2) →
+      k * ((univ.image f).card - 1) ≤
+        b * (univ.filter fun e => f (interior g o e).1 ≠ f (interior g o e).2).card)
+    {t : ℝ} (ht : StarPriceSum g C t)
+    (hle : 6 * (∑ d ∈ S, w d) + 6 * ((b : ℝ)/k) * fee (interior g o) w S + t / 4 ≤ ∑ d, w d) :
     PriceReply g none w C := by
+  letI : Nonempty V := ⟨o⟩
+  obtain ⟨F,hf,hb⟩ := shared_connections (interior_connected hg o) (Nat.zero_lt_of_lt hk) hs
   let q (e) : ℝ := if e ∈ S then 0 else w e
   have hq (e) : 0 ≤ q e := by unfold q; split <;> simp [hw e]
   have hz (d) (h : d ∈ S) : q d = 0 := if_pos h
@@ -216,7 +250,8 @@ theorem contracted_reply (h4 : 4 ≤ Fintype.card (Option V)) (hg : Quartic g)
     apply le_trans ((le_add_of_nonneg_right (sum_nonneg fun d _ => hq d)).trans_eq hu)
     exact sum_le_sum fun d _ => by unfold q; split <;> simp [hw d]
   refine ⟨_,StarPrice.zero (hg.degree _),fun y hy => ?_⟩
-  obtain ⟨x,H,hp,hx,hH,hb⟩ := slice_response h4 hg hc hq h0 o hz hr hs ht hy
+  obtain ⟨x,H,hp,hx,hH,hpay⟩ := slice_response h4 hg hc hq h0 o hz hk hf
+    (fun e => by rw [card_filter]; exact hb e) ht hy
   have hu : (∑ d ∈ H, w d) ≤ (∑ d ∈ H, q d) + ∑ d ∈ S, w d := by
     have hu := sum_le_sum_of_subset_of_nonneg (inter_subset_right (s₁ := H) (s₂ := S))
       (f := w) (fun d _ _ => hw d)
@@ -225,7 +260,8 @@ theorem contracted_reply (h4 : 4 ≤ Fintype.card (Option V)) (hg : Quartic g)
     exact sum_le_sum fun d _ => by unfold q; split <;> simp
   refine ⟨x,H,hp,hx,hH,?_⟩
   rw [add_zero]
-  linarith only [hle,hm,hb,hu]
+  linarith only [hle,hpay,hu,mul_le_mul_of_nonneg_left hm
+    (show (0 : ℝ) ≤ 6 * (b/k) by positivity)]
 
 #print axioms free_stars_reply
 #print axioms contracted_reply
