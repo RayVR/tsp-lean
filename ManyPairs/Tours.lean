@@ -40,7 +40,7 @@ theorem parallel_copy (hl : ∀ e, (g e).1 ≠ (g e).2) {e : E}
   simp
 
 omit [Fintype V] [DecidableEq E] in
-private theorem support_copy {i j : V} (hij : 0 < graphPoint 4 g i j) :
+theorem support_copy {i j : V} (hij : 0 < graphPoint 4 g i j) :
     ∃ e, g e = (i,j) ∨ g e = (j,i) := by
   refine Classical.byContradiction fun hn => hij.ne' ?_
   unfold graphPoint
@@ -51,6 +51,8 @@ private theorem support_copy {i j : V} (hij : 0 < graphPoint 4 g i j) :
   have h₂ : ¬ (i = (g e).2 ∧ j = (g e).1) :=
     fun h => hn ⟨e,Or.inr (Prod.ext h.2.symm h.1.symm)⟩
   rw [edgeInd,if_neg h₁,if_neg h₂,add_zero]
+
+#print axioms support_copy
 
 /-- Search on the edges of R. The table z pays for price changes on those edges.
 Outside R, the excess above twice the base price can reduce the total charge. -/

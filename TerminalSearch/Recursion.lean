@@ -160,7 +160,7 @@ private theorem force_last (hj : Joins g Q U) (h1 : (Q ∩ border g U).card = 1)
     exact mem_border.mp hab (iff_of_true (mem_inside.mp hU).1 (mem_inside.mp hU).2)
   have hn := hs _ (P ∪ {a}) hj' (by simp [hnone]) (fun _ =>
     ⟨a,mem_inter.mpr ⟨mem_sdiff.mpr ⟨hab,not_mem_erase _ _⟩,by simp⟩⟩)
-  have hout := hf.compose hn (by simp)
+  have hout := hf.compose hn (erase_subset _ _) sdiff_subset (by simp)
   have he : Q.erase a \ contacts g U = Q \ contacts g U := by
     ext e
     by_cases h : e = a
@@ -204,7 +204,7 @@ theorem terminal_component (hn : U.Nonempty)
         have hci := ih C hsub hne (fun v h => hd v (hsub.1 h))
           (fun Y hY => hc Y (hY.trans hsub.1)) (joins_agree hjC hcontacts) hz
         exact hci.weaken Subset.rfl Subset.rfl Subset.rfl (allowance_mono hD hcontacts)
-      have hdone := hstep.compose hrest (by simp [W])
+      have hdone := hstep.compose hrest sdiff_subset sdiff_subset (by simp [W])
       have hu : {v} ∪ W = U := by
         ext i
         by_cases h : i = v <;> simp [W,h,hv]
@@ -252,7 +252,8 @@ theorem search_terminal_groups {V E : Type} [Fintype V] [DecidableEq V] [Fintype
       (fun U hu => hcut U (hu.trans hsub)) (joins_agree hj hs) h0
     exact h.weaken Subset.rfl Subset.rfl Subset.rfl (allowance_mono hD hs)
   have hend : SearchStep g T ∅ ∅ (∅ ∪ ∅) ∅ T.card := SearchStep.finish g T _
-  obtain ⟨A,R,L,_,hR,hM,hL,hf,hw⟩ := hs.compose hend (by simp)
+  obtain ⟨A,R,L,_,_,hR,hM,hL,hf,hw⟩ :=
+    hs.compose hend (subset_univ _) (empty_subset _) (by simp)
   simp only [union_empty,empty_union] at hM
   refine ⟨A,R,L,hR,hM,hL,?_,?_⟩
   · intro X he

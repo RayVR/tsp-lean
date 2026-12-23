@@ -7597,6 +7597,136 @@ Parallel copies cannot occur in such a cycle on ten vertices.
 This contradicts the [Petersen obstruction](PetersenObstruction.lean).
 The degree sum on the paid vertices is even. Thus each tour costs `2s+2` or more.
 
+### Connected price levels
+
+**Theorem.** Let `x` be a half-integral subtour point on two or more cities.
+Give each city a level. Select some undirected edges of the support as active edges.
+At each level, the active edges must connect all cities at or below that level.
+Use only those cities for this test.
+
+[One list of tours](TerminalSearch/TierTours.lean) works for all the choices below.
+Assign one nonnegative price `p` to each level. For adjacent levels require `p(next) ≥ 2 p(previous)`.
+Use a symmetric metric. For each support edge `uv`, require
+
+| Edge | Cost |
+| --- | --- |
+| Active | `max(p(u),p(v))` |
+| Other | `p(u)+p(v)` or more |
+
+Write `b` for the lowest price and `C` for the mean tour cost. Then
+
+```
+3 C + 2b ≤ 4 c·x.
+```
+
+There is no bound on the number of levels. The graph of `2x` can have parallel edges and proper minimum cuts.
+Use fixed levels and a fixed set of active edges for each list.
+
+**Two prices.** [The lowest level](TerminalSearch/TwoPrices.lean) can contain a nonempty set of any size.
+The edges of price `b` must connect this set. Other edges in this set can have cost `2b` or more.
+Each edge that touches the exterior has the same price `B ≥ 2b`.
+Arbitrarily many cities can have no edge of price `b`.
+
+For example, give the vertices of an independent set price zero and all others price one.
+Use the sums of these endpoint prices as edge costs.
+If the edges at the independent set connect all their endpoints, give those endpoints level price one.
+Give all other cities level price two. The edges of cost one and all edges at the higher level are active.
+
+The independent set can have arbitrarily many shared neighbors.
+The graph on the paid vertices can have many components or small cuts.
+
+**A stronger total price test.** Require `p(u) ≤ p(v)` when the level of `u` is at or below that of `v`.
+On active edges require `c(uv) ≤ max(p(u),p(v))`.
+Use a symmetric table `D` on the support.
+
+| Edge | `D(uv)` |
+| --- | --- |
+| Active at one level | Price of this level |
+| Active between different levels | Lower price plus half the higher price |
+| Other | Sum of the two prices |
+
+Then [the same search](TerminalSearch/TierTours.lean) gives
+
+```
+3 C + 2b ≤ 2 c·x + 2 D·x.
+```
+
+Thus `D·x ≤ c·x + b` suffices for four thirds. This permits prices less than a factor of two apart.
+The first statement uses `D ≤ c` on the support.
+
+**Proof.** Use the multigraph of `2x`. Select a root at the lowest level.
+Delete the other vertices one level at a time. Start with the highest level.
+At the last level keep only the root.
+
+* Let `Q` be the current active edges and `T` the edges left after removal of the level `W`.
+  Each component in `W` has a link to a lower level or the root.
+  Use the [terminal search](TerminalSearch/Tier.lean) on these components.
+  The [search invariant](TerminalSearch/Budget.lean) puts each high-frequency edge in `Q ∖ T`.
+  This prevents a second charge at a different level.
+* Write `A` for the high-frequency edges at this step and `R ⊆ A` for the mandatory links.
+  Let `d(v)` count the active edges from `v` to vertices at or below its level.
+  Let `j` count the new components and `e` the edges of `Q` that leave `W`.
+  The terminal allowance is at most `e/2`.
+  The remaining vertices stay connected. Thus `j ≤ |W|`.
+  The [two counts](TerminalSearch/TierStep.lean) give
+
+```
+|A| + 2|R| + |Q ∖ T| ≤ 4j + e/2
+2 |Q ∖ T| = e + Σ(v in W) d(v)
+2 (|A| + 2|R|) ≤ Σ(v in W) (8 − d(v)).
+```
+
+* [Join the steps](TerminalSearch/Tiers.lean). Their edge sets are disjoint, and no vertex receives two marks.
+  Use the [pair law](TerminalSearch/RowLaw.lean) on the full graph.
+  An edge has frequency two thirds in the union of the high-frequency sets and one third elsewhere.
+  Each row hits every marked pair. Add two copies of each missing mandatory link.
+  Each level connects to the previous levels. All degrees are even.
+* Put `M = 2 c·x`, the sum of the costs of all edge copies.
+  Use `w(A)` and `w(R)` for the total costs of the two edge sets for all levels.
+  The [frequency identity](TerminalSearch/RowPrice.lean) gives `3 × mean walk cost = M + w(A) + 2 w(R)`.
+  Each edge charged at a level costs at most that level's price.
+  Thus `w(A) + 2 w(R) ≤ Σ(v ≠ root) (8−d(v))p(v)/2`.
+* [Count the two ends of each edge](TerminalSearch/TierPrices.lean).
+  For an active edge, use half the price at each end of maximum level.
+  Use the full price at all other ends.
+  This gives the table `D`. The term for the root is `2b` or more.
+  Metric shortcuts give the stated tour bound.
+
+**Substitution.** The [same walks](TerminalSearch/TierRows.lean) also pay the mean vertex charges for the boundary patterns.
+A vertex with no high-frequency edge would have mean degree `4/3` and no mandatory link.
+Connectivity and parity require degree two or more in each row.
+Thus each vertex has a high-frequency edge, as required by the [port bound](ManyPairs/RateMarks.lean).
+The exterior can accept a [tree of priced atoms](Prescribed/Tree.lean) with no loss of reserve.
+
+**Limit.** If the cheaper vertices have two or more components, their count can increase the cost of a step.
+Arbitrary support costs and arbitrary independent sets remain open.
+
+#### A connected cheap component and a strict gap
+
+This example is a written application of the two-price theorem.
+It has arbitrarily many cities with shared free neighbors and arbitrarily many cities without a free neighbor.
+
+Use the Petersen graph with its five spokes doubled.
+Replace each vertex with a copy of the shift graph from the [class example](Complementary.md#an-infinite-family-with-shared-neighbors-and-a-strict-tour-gap).
+Use the same order `n ≥ 4` for each side. Delete `R₀` from each copy.
+Attach the four exterior edges to the four neighbors of the deleted vertex.
+The two Hamiltonian cycles and the cut argument in that example give minimum cut four.
+
+Make the `n−1` right vertices of one block free. All other vertices have price one.
+Use shortest paths for the sums of endpoint prices.
+The edges at the free vertices connect the block because removal of one vertex from a Hamiltonian cycle leaves a path.
+Each left vertex there has three or four free neighbors.
+No free vertex touches the other blocks.
+
+Write `s` for the number of paid vertices. The half point is optimal with cost `2s` by the degree equations.
+
+A tour at this cost would give a closed spanning walk with degree two at each paid vertex.
+In each block the left vertices supply `2n` incidences. The right vertices need `2n−2` or more.
+Thus each block has two exterior traversals, because the cut is nonempty and even.
+
+Contraction would give a Hamiltonian cycle on the [Petersen graph](PetersenObstruction.lean).
+The degree sum on paid vertices is even. Thus the minimum tour cost is `2s+2` or more.
+
 ### One tree law for all cuts
 
 Let `x` be a half-integral subtour point on `n ≥ 2` cities.

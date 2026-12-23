@@ -218,7 +218,8 @@ theorem search_parts (t : Finset V → ℕ)
       have hs := hp C hC _ sdiff_subset hsub
       have hk := (ih hL).compose
         (by simpa only [union_empty] using hs : SearchStep g (Q \ contacts g W)
-          ((Q \ contacts g W) \ contacts g C) C (P ∪ ∅) ∅ (t C)) hd
+          ((Q \ contacts g W) \ contacts g C) C (P ∪ ∅) ∅ (t C))
+        sdiff_subset sdiff_subset hd
       rw [biUnion_insert,sum_insert hc]
       change SearchStep g Q (Q \ contacts g (C ∪ W)) (C ∪ W) P ∅ (t C + ∑ D ∈ L, t D)
       rw [sdiff_sdiff_left] at hk
@@ -229,7 +230,7 @@ theorem search_parts (t : Finset V → ℕ)
 #print axioms search_parts
 
 omit [Fintype V] in
-private theorem contact_ends (g : E → V × V) (U : Finset V) (e : E) :
+theorem contact_ends (g : E → V × V) (U : Finset V) (e : E) :
     (∑ v ∈ U, if e ∈ star g v then 1 else 0 : ℕ) +
       (if e ∈ border g U then 1 else 0) = 2 * (if e ∈ contacts g U then 1 else 0) := by
   by_cases he : (g e).1 = (g e).2
@@ -245,6 +246,8 @@ private theorem contact_ends (g : E → V × V) (U : Finset V) (e : E) :
   rw [sum_add_distrib]
   by_cases h1 : (g e).1 ∈ U <;> by_cases h2 : (g e).2 ∈ U <;>
     simp [mem_contacts,he,h1,h2]
+
+#print axioms contact_ends
 
 omit [Fintype V] in
 theorem quartic_contacts (g : E → V × V) (U : Finset V)

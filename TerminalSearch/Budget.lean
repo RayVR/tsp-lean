@@ -5,9 +5,10 @@ import CycleMidpoint.Blocks
 /-!
 # The price of a search with prescribed terminal groups
 
-The target frequencies are two thirds on A and one third elsewhere.
+All edges start at frequency one third. An edge of A has frequency two thirds.
 If a sample omits an edge of R, the walk uses two copies.
-If a sample misses both edges of a mark, one extra repair suffices.
+If a sample misses a mark, one extra repair suffices.
+Each step assigns the high frequency only to edges that it removes.
 -/
 
 namespace RailBridge.Paired
@@ -29,7 +30,7 @@ The last argument is the extra credit for this step. -/
 def SearchStep (g : E → V × V) (Q T : Finset E) (U : Finset V) (P B : Finset E)
     (b : ℕ) : Prop :=
   ∃ A R : Finset E, ∃ L : Finset (V × Finset E),
-    B ⊆ A ∧ R ⊆ A ∧
+    A ⊆ Q \ T ∧ B ⊆ A ∧ R ⊆ A ∧
     (∀ j ∈ L, j.1 ∈ U ∧ j.2 ⊆ star g j.1 ∧ j.2.card = 2 ∧ j.2 ⊆ P ∪ A) ∧
     (∀ i ∈ L, ∀ j ∈ L, i.1 = j.1 → i = j) ∧
     (∀ X : Finset E, (∀ v ∈ U, Even (X ∩ star g v).card) →
@@ -40,7 +41,7 @@ def SearchStep (g : E → V × V) (Q T : Finset E) (U : Finset V) (P B : Finset 
 
 theorem SearchStep.idle (g : E → V × V) (Q P : Finset E) (U : Finset V) :
     SearchStep g Q Q U P ∅ 0 := by
-  refine ⟨∅,∅,∅,Subset.rfl,Subset.rfl,by simp,by simp,?_,?_⟩
+  refine ⟨∅,∅,∅,empty_subset _,Subset.rfl,Subset.rfl,by simp,by simp,?_,?_⟩
   · intro X _
     exact ⟨∅,by simp,fun _ _ _ _ h => h⟩
   simp
@@ -48,8 +49,8 @@ theorem SearchStep.idle (g : E → V × V) (Q P : Finset E) (U : Finset V) :
 theorem SearchStep.weaken (h : SearchStep g Q T U P B b)
     (hu : U ⊆ W) (hp : P ⊆ U₀) (hb : D ⊆ B) (hc : b ≤ c) :
     SearchStep g Q T W U₀ D c := by
-  obtain ⟨A,R,L,hB,hR,hm,hd,hf,hw⟩ := h
-  refine ⟨A,R,L,hb.trans hB,hR,?_,hd,?_,by omega⟩
+  obtain ⟨A,R,L,hA,hB,hR,hm,hd,hf,hw⟩ := h
+  refine ⟨A,R,L,hA,hb.trans hB,hR,?_,hd,?_,by omega⟩
   · intro j hj
     obtain ⟨hv,hj',hs,ha⟩ := hm j hj
     exact ⟨hu hv,hj',hs,ha.trans (union_subset_union hp Subset.rfl)⟩
@@ -57,11 +58,18 @@ theorem SearchStep.weaken (h : SearchStep g Q T U P B b)
     exact hf X (fun v hv => he v (hu hv))
 
 theorem SearchStep.compose (h : SearchStep g Q T U P B b)
-    (k : SearchStep g T D W (P ∪ B) ∅ c) (hd : Disjoint U W) :
+    (k : SearchStep g T D W (P ∪ B) ∅ c) (hQT : T ⊆ Q) (hDT : D ⊆ T)
+    (hd : Disjoint U W) :
     SearchStep g Q D (U ∪ W) P ∅ (b+c) := by
-  obtain ⟨A,R,L,hB,hR,hm,hu,hf,hc⟩ := h
-  obtain ⟨A',R',L',_,hR',hm',hu',hf',hc'⟩ := k
-  refine ⟨A ∪ A',R ∪ R',L ∪ L',empty_subset _,union_subset_union hR hR',?_,?_,?_,?_⟩
+  obtain ⟨A,R,L,hA,hB,hR,hm,hu,hf,hc⟩ := h
+  obtain ⟨A',R',L',hA',_,hR',hm',hu',hf',hc'⟩ := k
+  refine ⟨A ∪ A',R ∪ R',L ∪ L',?_,empty_subset _,union_subset_union hR hR',?_,?_,?_,?_⟩
+  · intro e he
+    rcases mem_union.mp he with he|he
+    · obtain ⟨heQ,heT⟩ := mem_sdiff.mp (hA he)
+      exact mem_sdiff.mpr ⟨heQ,fun heD ↦ heT (hDT heD)⟩
+    · obtain ⟨heT,heD⟩ := mem_sdiff.mp (hA' he)
+      exact mem_sdiff.mpr ⟨hQT heT,heD⟩
   · intro j hj
     rcases mem_union.mp hj with hj|hj
     · obtain ⟨hv,hj',hs,ha⟩ := hm j hj
@@ -115,7 +123,8 @@ theorem SearchStep.force (P : Finset E) {e : E} (he : e ∈ Q)
   have hs := join_edge (mem_inside.mpr ⟨mem_univ _, mem_univ _⟩)
     (separates_parts hf hne)
   rw [insert_erase he] at hs
-  refine ⟨{e},{e},∅,Subset.rfl,Subset.rfl,by simp,by simp,?_,?_⟩
+  refine ⟨{e},{e},∅,?_,Subset.rfl,Subset.rfl,by simp,by simp,?_,?_⟩
+  · simp [he]
   · intro X _
     refine ⟨∅,by simp,?_⟩
     intro φ _ hr _ ht a ha
@@ -134,7 +143,7 @@ theorem SearchStep.finish (g : E → V × V) (Q P : Finset E) :
   | @insert e Q he ih =>
     have ht : ∃ B : Finset E, SearchStep g (insert e Q) Q ∅ P B 1 := by
       by_cases h : ∀ f : V → Bool, Flat g Q f → f (g e).1 = f (g e).2
-      · refine ⟨∅,∅,∅,∅,Subset.rfl,Subset.rfl,by simp,by simp,?_,?_⟩
+      · refine ⟨∅,∅,∅,∅,empty_subset _,Subset.rfl,Subset.rfl,by simp,by simp,?_,?_⟩
         · intro X _
           refine ⟨∅,by simp,?_⟩
           intro f _ _ _ hf a ha
@@ -151,7 +160,8 @@ theorem SearchStep.finish (g : E → V × V) (Q P : Finset E) :
       rw [erase_insert he] at hstep
       exact ⟨{e},hstep.weaken Subset.rfl Subset.rfl Subset.rfl (by decide)⟩
     obtain ⟨B,hB⟩ := ht
-    simpa [he,Nat.add_comm] using hB.compose (ih (P ∪ B)) (by simp)
+    simpa [he,Nat.add_comm] using hB.compose (ih (P ∪ B))
+      (by simp) (by simp) (by simp)
 
 #print axioms SearchStep.finish
 

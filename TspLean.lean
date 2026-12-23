@@ -108,6 +108,16 @@ import TerminalSearch.Walk
 import TerminalSearch.Groups
 import TerminalSearch.Expansion
 import TerminalSearch.Prices
+import TerminalSearch.Tier
+import TerminalSearch.TierCount
+import TerminalSearch.TierStep
+import TerminalSearch.Tiers
+import TerminalSearch.TierPrices
+import TerminalSearch.RowLaw
+import TerminalSearch.RowPrice
+import TerminalSearch.TierRows
+import TerminalSearch.TierTours
+import TerminalSearch.TwoPrices
 import TreeParity
 import UniformRank.Root
 import UniformRank.TwoMarkPrice
