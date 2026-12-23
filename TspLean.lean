@@ -66,6 +66,9 @@ import ManyPairs.LocalCost
 import ManyPairs.ChargeSum
 import ManyPairs.Requests
 import ManyPairs.Surplus
+import ManyPairs.Quotient
+import ManyPairs.VertexTours
+import ManyPairs.VertexWalk
 import TreeParity
 import UniformRank.Root
 import UniformRank.TwoMarkPrice

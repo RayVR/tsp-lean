@@ -762,6 +762,7 @@ roots = [
   "ManyPairs.Subquartic", "ManyPairs.Support", "ManyPairs.RealTours",
   "ManyPairs.CutWeight", "ManyPairs.CutLinks", "ManyPairs.LocalCost",
   "ManyPairs.ChargeSum", "ManyPairs.Requests", "ManyPairs.Surplus",
+  "ManyPairs.Quotient", "ManyPairs.VertexTours", "ManyPairs.VertexWalk",
   "TreeSigns", "CutExchange", "TreeParity",
   "UniformRank.Moments", "UniformRank.Quotient", "UniformRank.Fourth",
   "UniformRank.Stars", "UniformRank.Order", "UniformRank.Reflection", "UniformRank.Tours",

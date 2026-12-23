@@ -131,5 +131,52 @@ theorem half_parallel_tour [Nontrivial V] (hx : SubtourFeasible x)
 
 #print axioms half_parallel_tour
 
+
+/-- One tour works for all endpoint price bounds on this half-integral support. -/
+theorem price_shift_tour [Nontrivial V] (hx : SubtourFeasible x)
+    (hh : ∀ i j, ∃ k : ℕ, 2 * x i j = (k : ℝ)) (r : V) :
+    ∃ l, IsTour r l ∧ ∀ (c : V → V → ℝ), (∀ i j, c i j = c j i) → (∀ i, c i i = 0) →
+      (∀ i j k, c i k ≤ c i j + c j k) → ∀ (p : V → ℝ) (b : ℝ), 0 ≤ b →
+      (∀ i, p i ≤ b) → (∀ i j, 0 < x i j → c i j ≤ p i + p j) →
+      3 * pathCost c r l r + 4 * b ≤ 6 * (∑ i, p i) + 2 * Fintype.card V * b := by
+  obtain ⟨E,_,g,hl,hd,hc,rfl⟩ := TwoPort.half_graph hx hh
+  obtain ⟨X,F,he,hconn,hlen⟩ := mincut_four_length g hl hc
+  obtain ⟨l,ht,hwalk⟩ := parity_completion_tour r he hconn
+  refine ⟨l,ht,?_⟩
+  intro c cs cz ct p b hb hp hprice
+  let s (i : V) := b - p i
+  let d (i j : V) := if i = j then 0 else s i + s j
+  have hs (i : V) : 0 ≤ s i := sub_nonneg.mpr (hp i)
+  have ds (i j : V) : d i j = d j i := by simp only [d,eq_comm,add_comm]
+  have dz (i : V) : d i i = 0 := by simp [d]
+  have dt (i j k : V) : d i k ≤ d i j + d j k := by
+    by_cases h : i = j
+    · subst j
+      rw [dz,zero_add]
+    by_cases h' : j = k
+    · subst k
+      rw [dz,add_zero]
+    simp only [d,if_neg h,if_neg h']
+    split <;> linarith only [hs i,hs j,hs k]
+  obtain ⟨u,hu⟩ := exists_ne r
+  have hsav := hwalk d ds dz dt
+  rw [tourCost_of_potential d s (fun _ _ h => if_neg h) r u hu.symm l ht] at hsav
+  have cap (P : Finset E) :
+      (∑ e ∈ P, c (g e).1 (g e).2) + (∑ e ∈ P, d (g e).1 (g e).2) ≤ P.card * (2 * b) := by
+    rw [← sum_add_distrib,← nsmul_eq_mul,← sum_const]
+    apply sum_le_sum
+    intro e _
+    rw [show d (g e).1 (g e).2 = _ from if_neg (hl e)]
+    unfold s
+    linarith only [hprice _ _ (positive_copy hl e)]
+  have hn := hd (fun _ => 1)
+  simp only [sum_const,card_univ,smul_eq_mul,mul_one] at hn
+  have hl' : 3 * ((X.card : ℝ) + 2 * F.card) + 2 ≤ 4 * Fintype.card V := by
+    exact_mod_cast (show 3 * (X.card + 2 * F.card) + 2 ≤ 4 * Fintype.card V by omega)
+  simp only [s,sum_sub_distrib,sum_const,card_univ,nsmul_eq_mul] at hsav
+  linarith only [hwalk c cs cz ct,hsav,cap X,cap F,mul_le_mul_of_nonneg_right hl' hb]
+
+#print axioms price_shift_tour
+
 end
 end RailBridge.Paired

@@ -1,0 +1,181 @@
+import ManyPairs.VertexTours
+import QuarticWalkCost
+import WalkLowerMetric
+
+/-!
+# Degree bound on a prescribed vertex set
+
+Map each paid vertex to itself. Map each other vertex to its component label.
+The two possible labels account for the two spare units in the quotient estimate.
+-/
+
+namespace RailBridge.Paired
+open Finset FractionalCuts TSPRealTours
+open scoped Classical
+noncomputable section
+
+variable {V : Type} [Fintype V] [DecidableEq V]
+
+/-- The paid vertices and two zero-cost classes give at most `S.card + 2` classes. -/
+private theorem zero_component_partition
+    (c : V → V → ℝ) (S : Finset V) (color : V → Bool)
+    (hdiag : ∀ i, c i i = 0)
+    (hzero_same_color : ∀ i j, i ∉ S → j ∉ S → color i = color j → c i j = 0) :
+    ∃ (Q : Type) (_ : Fintype Q) (π : V → Q) (a : Q → ℝ),
+      Function.Surjective π ∧
+      (∀ i j, π i = π j → c i j = 0) ∧
+      (∀ i, a (π i) = if i ∈ S then (1 : ℝ) else 0) ∧
+      (∀ i j, π i = π j → i ≠ j → a (π i) = 0) ∧
+      Fintype.card Q ≤ S.card + 2 := by
+  let q : V → Sum ↥S Bool := fun i =>
+    if hi : i ∈ S then .inl ⟨i, hi⟩ else .inr (color i)
+  let Q := Set.range q
+  let π : V → Q := fun i => ⟨q i, i, rfl⟩
+  let a : Q → ℝ := fun z => match z.val with
+    | .inl _ => 1
+    | .inr _ => 0
+  have hπ_surj : Function.Surjective π := by
+    rintro ⟨z, i, hi⟩
+    refine ⟨i, ?_⟩
+    apply Subtype.ext
+    exact hi
+  have hπ_eq (i j : V) (hij : π i = π j) : q i = q j :=
+    congrArg Subtype.val hij
+  have hpaid (i : V) : a (π i) = if i ∈ S then (1 : ℝ) else 0 := by
+    by_cases hi : i ∈ S <;> simp [a, π, q, hi]
+  have hdistinct (i j : V) (hij : π i = π j) (hne : i ≠ j) : a (π i) = 0 := by
+    by_cases hi : i ∈ S
+    · have hq := hπ_eq i j hij
+      by_cases hj : j ∈ S
+      · simp only [q, dif_pos hi, dif_pos hj, Sum.inl.injEq, Subtype.mk.injEq] at hq
+        exact (hne hq).elim
+      · simp only [q, dif_pos hi, dif_neg hj] at hq
+        exact Sum.noConfusion hq
+    · simp [hpaid, hi]
+  have hcost (i j : V) (hij : π i = π j) : c i j = 0 := by
+    by_cases heq : i = j
+    · subst j
+      exact hdiag i
+    have hi : i ∉ S := by
+      intro hi
+      have := hdistinct i j hij heq
+      rw [hpaid, if_pos hi] at this
+      norm_num at this
+    have hj : j ∉ S := by
+      intro hj
+      have hq := hπ_eq i j hij
+      simp only [q, dif_neg hi, dif_pos hj] at hq
+      exact Sum.noConfusion hq
+    have hq := hπ_eq i j hij
+    simp only [q, dif_neg hi, dif_neg hj, Sum.inr.injEq] at hq
+    exact hzero_same_color i j hi hj hq
+  have hcard : Fintype.card Q ≤ S.card + 2 := by
+    let ι : Q → Sum ↥S Bool := fun z => z.val
+    have hι : Function.Injective ι := fun _ _ h => Subtype.ext h
+    have hle := Fintype.card_le_of_injective ι hι
+    simpa only [Fintype.card_sum, Fintype.card_coe, Fintype.card_bool] using hle
+  exact ⟨Q, inferInstance, π, a, hπ_surj, hcost, hpaid, hdistinct, hcard⟩
+
+
+variable {E : Type} [Fintype E] [DecidableEq E] {g : E → V × V}
+
+omit [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E] in
+private theorem zero_classes {c : V → V → ℝ} (S : Finset V) (color : V → Bool)
+    (cs : ∀ i j, c i j = c j i) (cz : ∀ i, c i i = 0)
+    (ct : ∀ i j k, c i k ≤ c i j + c j k)
+    (hc : ∀ e, (g e).1 ∉ S → (g e).2 ∉ S → c (g e).1 (g e).2 ≤ 0)
+    (hcolor : ∀ f : V → Bool,
+      (∀ e, (g e).1 ∉ S → (g e).2 ∉ S → f (g e).1 = f (g e).2) →
+      ∀ i j, i ∉ S → j ∉ S → color i = color j → f i = f j) :
+    ∀ i j, i ∉ S → j ∉ S → color i = color j → c i j = 0 := by
+  intro i j hi hj hij
+  have hedge (e : E) (hu : (g e).1 ∉ S) (hv : (g e).2 ∉ S) :
+      c i (g e).1 = c i (g e).2 := by
+    have hf := ct i (g e).2 (g e).1
+    rw [cs (g e).2 (g e).1] at hf
+    linarith only [hf,ct i (g e).1 (g e).2,hc e hu hv]
+  have h := hcolor (fun v => decide (c i v = 0))
+    (fun e hu hv => by simp only [hedge e hu hv]) i j hi hj hij
+  simpa [cz] using h.symm
+
+
+/-- The total degree on a prescribed vertex set costs at most eight thirds per vertex.
+The subgraph on the other vertices can have up to two connected components. -/
+theorem binary_vertex_walk [Nontrivial V] (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
+    (S : Finset V) (color : V → Bool)
+    (hcolor : ∀ f : V → Bool,
+      (∀ e, (g e).1 ∉ S → (g e).2 ∉ S → f (g e).1 = f (g e).2) →
+      ∀ i j, i ∉ S → j ∉ S → color i = color j → f i = f j) :
+    ∃ m : E → ℕ, Connected g (univ.filter fun e => 0 < m e) ∧
+      (∀ v, Even (∑ e ∈ star g v, m e)) ∧
+      3 * (∑ v ∈ S, ∑ e ∈ star g v, m e) ≤ 8 * S.card := by
+  let p (i : V) : ℝ := if i ∈ S then 1 else 0
+  have hp (i : V) : 0 ≤ p i := by unfold p; split <;> norm_num
+  obtain ⟨r⟩ := (inferInstance : Nonempty V)
+  have hall : Connected g univ := by
+    intro f hf i j
+    by_contra h
+    have hc := hg.cuts f ⟨i,j,h⟩
+    have he : boundary g f = 0 := sum_eq_zero fun e _ => by simp [jump,hf e (mem_univ _)]
+    omega
+  obtain ⟨c,cs,cz,_,ct,hedge,hw⟩ := walk_metric g hl hall r
+    (fun e => p (g e).1 + p (g e).2) (fun _ => add_nonneg (hp _) (hp _))
+  have class_zero := zero_classes (g := g) S color cs cz ct
+    (fun e hu hv => by simpa [p,hu,hv] using hedge e) hcolor
+  obtain ⟨Q,_,pi,a,hpi,hzero,hpaid,hdis,hcard⟩ :=
+    zero_component_partition c S color cz class_zero
+  have hh (i j : V) : ∃ m : ℕ, 2 * graphPoint 4 g i j = (m : ℝ) := by
+    refine ⟨∑ e, ((if i = (g e).1 ∧ j = (g e).2 then 1 else 0) +
+      (if i = (g e).2 ∧ j = (g e).1 then 1 else 0)), ?_⟩
+    simp only [graphPoint,edgeInd,Nat.cast_sum,Nat.cast_add,Nat.cast_ite,
+      Nat.cast_one,Nat.cast_zero,Nat.cast_ofNat]
+    ring
+  have ht : ∃ l, IsTour r l ∧ 3 * pathCost c r l r ≤ 8 * S.card := by
+    rcases subsingleton_or_nontrivial Q with hq|hq
+    · obtain ⟨l,ht,hshift⟩ := price_shift_tour (hg.feasible hl) hh r
+      have h := hshift c cs cz ct (fun _ => 0) 0 le_rfl (fun _ => le_rfl)
+        (fun i j _ => by rw [hzero i j (Subsingleton.elim _ _)]; norm_num)
+      refine ⟨l,ht,?_⟩
+      simp only [mul_zero,add_zero,sum_const_zero] at h
+      exact h.trans (by positivity)
+    · obtain ⟨l,ht,hbound⟩ := quotient_tour (hg.feasible hl) hh hpi r
+      have ha (u : Q) : 0 ≤ a u ∧ a u ≤ 1 := by
+        obtain ⟨i,rfl⟩ := hpi u
+        rw [hpaid]
+        split <;> norm_num
+      have hc (i j : V) (hij : 0 < graphPoint 4 g i j) :
+          c i j ≤ a (pi i) + a (pi j) := by
+        rw [hpaid,hpaid]
+        change c i j ≤ p i + p j
+        refine le_of_not_gt fun hbad => hij.ne' ?_
+        unfold graphPoint
+        rw [sum_eq_zero,mul_zero]
+        intro e _
+        have h₁ : ¬ (i = (g e).1 ∧ j = (g e).2) := by
+          rintro ⟨rfl,rfl⟩
+          exact not_lt_of_ge (hedge e) hbad
+        have h₂ : ¬ (i = (g e).2 ∧ j = (g e).1) := by
+          rintro ⟨rfl,rfl⟩
+          rw [cs,add_comm] at hbad
+          exact not_lt_of_ge (hedge e) hbad
+        simp [edgeInd,h₁,h₂]
+      have h := hbound c cs cz ct hzero a 1 (by norm_num)
+        (fun i => (ha i).1) (fun i => (ha i).2) hdis hc
+      have hs : (∑ i, a (pi i)) = (S.card : ℝ) := by
+        simp_rw [hpaid,← sum_filter]
+        simp
+      have hn : (Fintype.card Q : ℝ) ≤ S.card + 2 := by exact_mod_cast hcard
+      exact ⟨l,ht,by linarith only [hs,hn,h]⟩
+  obtain ⟨l,htour,hcost⟩ := ht
+  obtain ⟨m,hm,he,hv⟩ := hw l htour
+  refine ⟨m,hm,he,?_⟩
+  rw [price_visits hl m p] at hv
+  simp only [p,mul_ite,mul_one,mul_zero,← sum_filter,filter_mem_eq_inter,univ_inter] at hv
+  have h : 3 * (∑ v ∈ S, ((∑ e ∈ star g v, m e : ℕ) : ℝ)) ≤ 8 * S.card := by
+    linarith only [hv,hcost]
+  exact_mod_cast h
+
+#print axioms binary_vertex_walk
+
+end
+end RailBridge.Paired

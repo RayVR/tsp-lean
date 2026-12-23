@@ -6817,6 +6817,65 @@ That argument treats blocks with degrees two and four in connected simple four-r
 The estimate here includes degree three and uses the fractional weights to pay for changes to the frequencies.
 It does not give an algorithmic time bound.
 
+### Vertex prices and zero-cost classes
+
+**Degree bound.** Let `G` be a loopless, 4-regular, 4-edge-connected multigraph.
+Select a vertex set `S`. Let the subgraph on the other vertices have at most two connected components.
+Then a [connected even spanning walk](ManyPairs/VertexWalk.lean) satisfies
+
+```
+3 Σ(v in S) deg_walk(v) ≤ 8 |S|.
+```
+
+The sum counts edge copies at their endpoints. A walk edge with two endpoints in `S` contributes two. An edge with only one endpoint in `S` contributes one.
+
+The walk can change with `S`. This gives a degree bound on one set at a time.
+The result permits parallel edges and nontrivial four-edge cuts.
+
+**Half-integral points.** Select a half-integral subtour point `x` and a partition into `k ≥ 2` classes.
+[One tour](ManyPairs/VertexTours.lean) works for all symmetric metrics and prices that satisfy these conditions.
+
+- Distances in a class are zero.
+- Each class has a price `pᵢ` in `[0,b]`. Only singleton classes can have a positive price.
+- Each support edge costs at most the sum of its endpoint prices.
+
+Let `P = Σᵢ pᵢ` be the sum of the class prices. The cost `C` of the tour satisfies
+
+```
+3 C + 4b ≤ 6P + 2kb.
+```
+
+If each support cost equals its price sum, the fractional cost is `2P`.
+The bound gives `3 C ≤ 8P` if `Σᵢ (b − pᵢ) ≤ 2b`.
+No assumption of LP optimality is necessary.
+
+**Contraction.** The [fixed-denominator theorem](FixedLift/Contract.lean) gives one quotient point for all metrics.
+The [support price bound](ManyPairs/Quotient.lean) survives this contraction.
+Use the maximum of the quotient metric and the price sum on distinct classes.
+At `x` the cost is at most `2P`.
+The quotient degree equations give a lower bound of `2P`.
+
+Thus each edge of positive quotient weight has a cost equal to its price sum in the new metric.
+This argument works for all denominators.
+
+**Tour and walk.** The half-integral quotient has a [walk of length at most `(4k−2)/3`](ManyPairs/Length.lean).
+[Use the same shortcuts](ManyPairs/Tours.lean) for all prices. Apply the cost bound to the given metric and to the sum of endpoint deficits.
+The second tour cost equals `2(kb−P)`. Each walk edge costs at most `2b` for the two metrics together.
+
+Put the other cities in their classes at zero cost.
+
+**Application.** For the degree bound, set the price to one on `S` and zero elsewhere.
+Use the shortest-path metric for the sums of endpoint prices.
+Contract each component of the complement of `S` to one class. Then `k ≤ |S| + 2`.
+
+If there is only one class, all distances are zero.
+[Expand the tour along paths](WalkLowerMetric.lean) and [count the visits](QuarticWalkCost.lean).
+
+This does not give one walk distribution with a degree bound for all sets.
+
+**Related result.** [Haddadan, Newman and Ravi, Theorem 3](https://arxiv.org/pdf/1707.05387#page=16) give a `7/5` approximation for node-weighted, 3-edge-connected cubic graphs.
+They permit arbitrary nonnegative vertex prices. The bound here uses specified price conditions on half-integral supports.
+
 ### One tree law for all cuts
 
 Let `x` be a half-integral subtour point on `n ≥ 2` cities.
