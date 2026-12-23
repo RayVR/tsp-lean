@@ -742,6 +742,8 @@ roots = [
   "CycleResidue", "RootIntersection", "IntersectionPrices",
   "ShoreCorrection", "ShoreJoins", "ShoreInsert",
   "TreeSigns", "CutExchange", "TreeParity",
+  "UniformRank.Moments", "UniformRank.Quotient", "UniformRank.Fourth",
+  "UniformRank.Stars", "UniformRank.Order", "UniformRank.Reflection", "UniformRank.Tours",
   "BandWords", "BandGraph", "BandBits", "BandLocal",
   "BandPay", "BandLinks", "BandAverage", "BandLaw",
   "BandPrices",

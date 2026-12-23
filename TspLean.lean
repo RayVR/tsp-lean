@@ -39,6 +39,7 @@ import BandPrices
 import ForkPrices
 import ShoreInsert
 import TreeParity
+import UniformRank.Tours
 import PriceEnvelope
 import SevenPair
 import RootRankLoss

@@ -92,7 +92,6 @@ private theorem coarser (h : ∀ v, g (f v) = g v) (u : E → ℝ) (a : E → V 
   exact (gradient_value (a := a) (f := f) (o := o) (fun j => rowValue j.val i) e).trans
     (congrArg₂ (· - ·) (value_coarse h _ i) (value_coarse h _ i))
 
-
 /-- The signs of the two colors. -/
 def shade (x : Bool) : ℝ := if x then -1 else 1
 
@@ -102,20 +101,50 @@ private theorem subspace_trace (ha : Connected a univ) (o : V)
     {u : E → ℝ} (hu : ∀ e, 0 < u e) {x : E → Bool} {l : Bool → V → V}
     (hl : ∀ b v, l b (f v) = l b v)
     (he : ∀ b e, x e = b → l b (a e).1 = l b (a e).2) :
-    (∑ b, (((univ.image (l b)).card - 1 : ℕ) : ℝ)) ≤
+    let L := columnProjection (diagonal u * gradients a f o)
+    let R : Matrix E E ℝ := L + L - 1
+    (∑ b, (((univ.image (l b)).card - 1 : ℕ) : ℝ)) +
+      1 / 32 * (∑ i, ∑ j, (∑ k, R i k * R k j * shade (x k) *
+        (shade (x j) - shade (x i))) ^ 2) ≤
       ∑ i, ∑ j, shade (x i) * shade (x j) *
         columnProjection (diagonal u * gradients a f o) i j ^ 2 := by
+  intro L R
   rw [Fintype.sum_bool,← card_labels _ o,← card_labels _ o]
-  apply color_trace (gradient_det ha f o hu) (gradient_det ha (l true) o hu)
+  apply color_commutator (d := fun e => shade (x e)) (gradient_det ha f o hu) (gradient_det ha (l true) o hu)
     (gradient_det ha (l false) o hu) (coarser (hl true) u a o) (coarser (hl false) u a o)
   · ext e j
     cases h : x e
     · simp [diagonal_mul,shade,h]
     simp [diagonal_mul,shade,h,gradients,rowValue,he _ _ h]
-  ext e j
-  cases h : x e
-  · simp [diagonal_mul,shade,h,gradients,rowValue,he _ _ h]
-  simp [diagonal_mul,shade,h]
+  · ext e j
+    cases h : x e
+    · simp [diagonal_mul,shade,h,gradients,rowValue,he _ _ h]
+    simp [diagonal_mul,shade,h]
+  intro e
+  rw [sq,shade_square]
+
+private theorem star_fixed (ha : Connected a univ) (o : V)
+    {u : E → ℝ} (hu : ∀ e, 0 < u e) (v : V) :
+    let L := columnProjection (diagonal u * gradients a id o)
+    ∃ z : E → ℝ, (L + L - 1) *ᵥ z = z ∧
+      ∀ e, |z e| = if e ∈ star a v then u e else 0 := by
+  intro L
+  let f (t : V) : ℝ := if t = v then 1 else 0
+  let y (i : Labels id o) := f i.val - f o
+  have hy (t : V) : value y t = f t - f o := by
+    by_cases ht : t = o
+    · subst t; rw [value_root,sub_self]
+    exact value_label y ⟨t,by simp [ht]⟩ rfl
+  let A := diagonal u * gradients a id o
+  refine ⟨A *ᵥ y,?_,?_⟩
+  · have hf : L * A = A := column_fix (gradient_det ha id o hu)
+    rw [sub_mulVec,add_mulVec,mulVec_mulVec,hf,one_mulVec,add_sub_cancel_right]
+  intro e
+  have he : (A *ᵥ y) e = u e * (gradients a id o *ᵥ y) e := by
+    simp only [A,mulVec,dotProduct,diagonal_mul,Finset.mul_sum,mul_assoc]
+  rw [he,gradient_value,hy,hy,sub_sub_sub_cancel_right]
+  by_cases h : (a e).1 = v <;> by_cases h' : (a e).2 = v <;>
+    simp [star,f,h,h',abs_of_pos (hu e)]
 
 variable {I : Type} [Fintype I] {x : I → E → Bool} {p : I → ℝ}
 
@@ -140,9 +169,11 @@ private theorem trace_bound (ha : Connected a univ) (o : V)
   refine sum_le_sum fun i _ => ?_
   dsimp only
   rw [← Finset.mul_sum]
-  exact mul_le_mul_of_nonneg_left
+  apply mul_le_mul_of_nonneg_left _ (hp i)
+  refine le_trans (le_add_of_nonneg_right ?_)
     (subspace_trace (l := fun b => l (i,b)) (x := x i) ha o hu
-      (fun b => hl (i,b)) (he i)) (hp i)
+      (fun b => hl (i,b)) (he i))
+  positivity
 
 open Filter Topology in
 /-- Suppose that each row is in at most b of the k connections.
@@ -177,6 +208,64 @@ theorem trace_rank (ha : Connected a univ) (o : V)
   exact trace_bound ha o hu hc hu' hp hpair hl he
 
 #print axioms trace_rank
+
+/-- A pair of disjoint connections gives a reflection in the space of weighted gradients.
+The diagonal sum in absolute value measures the excess over two trees. -/
+theorem graph_reflection [Nonempty V] (ha : Connected a univ)
+    {F : Fin 2 → Finset E} (hf : ∀ j, Connected a (F j))
+    (hcount : ∀ e, (univ.filter fun j => e ∈ F j).card ≤ 1)
+    {s : ℝ} (hs : 0 < s) (hs' : s < 1 / 2)
+    (hp : ∀ i, 0 ≤ p i) (hp1 : ∑ i, p i = 1)
+    (hpair : ∀ e d, e ≠ d → ∑ i, p i * (shade (x i e) * shade (x i d)) = 0)
+    {l : I × Bool → V → V} (he : ∀ i b e, x i e = b → l (i,b) (a e).1 = l (i,b) (a e).2) :
+    ∃ (R : Matrix E E ℝ) (u : E → ℝ), Rᵀ = R ∧ R * R = 1 ∧ (∀ i, 0 < u i) ∧
+      (∀ v, ∃ z : E → ℝ, R *ᵥ z = z ∧ ∀ e, |z e| = if e ∈ star a v then u e else 0) ∧
+      (∑ e, |R e e|) ≤ (1 + 4*s) * Fintype.card E - 2 * ((Fintype.card V : ℝ) - 1) ∧
+      (∑ k, p k.1 * (((univ.image (l k)).card - 1 : ℕ) : ℝ)) +
+        (1/32) * (∑ t, p t * ∑ i, ∑ j, (∑ k, R i k * R k j * shade (x t k) *
+          (shade (x t j) - shade (x t i))) ^ 2) ≤
+        (1/2+s) * ((Fintype.card V : ℝ) - 1) := by
+  let o := Classical.arbitrary V
+  have hi (T : Finset E) (hc : Connected a T) :
+      ∀ y, keepRows T (gradients a id o) *ᵥ y = 0 → y = 0 :=
+    gradient_inj (S := ∅) (by rwa [empty_union]) (by simp) o
+  have hj : ∀ y, gradients a id o *ᵥ y = 0 → y = 0 := by
+    simpa only [keep_univ] using hi _ ha
+  obtain ⟨u,hu,ht⟩ := balance_columns (F := F) (t := (1/2+s : ℝ)) hj
+    (fun j => hi _ (hf j)) hcount (by positivity) (by linarith)
+    (by rw [Fintype.card_fin]; push_cast; linarith)
+  let L := columnProjection (diagonal u * gradients a id o)
+  have hd := gradient_det ha id o hu
+  have htL : Lᵀ = L := column_symmetric _
+  have hsq : L * L = L := column_square hd
+  have hcard : (Fintype.card (Labels id o) : ℝ) = (Fintype.card V : ℝ) - 1 := by
+    rw [card_labels,image_id,card_univ,Nat.cast_sub Fintype.card_pos,Nat.cast_one]
+  refine ⟨L + L - 1,u,by simp [htL],?_,hu,star_fixed ha o hu,?_,?_⟩
+  · simp only [Matrix.sub_mul,Matrix.mul_sub,Matrix.add_mul,Matrix.mul_add,
+      Matrix.one_mul,Matrix.mul_one,hsq]
+    abel
+  · have ht' : ∑ e, L e e = (Fintype.card V : ℝ) - 1 := (trace_column hd).trans hcard
+    refine le_trans (sum_le_sum fun e _ =>
+      show |(L + L - 1) e e| ≤ 1 + 4*s - 2 * L e e by
+        have h : L e e ≤ 1/2+s := ht e
+        rw [sub_apply,add_apply,one_apply_eq]
+        exact abs_le.mpr ⟨by linarith,by linarith⟩) ?_
+    rw [sum_sub_distrib,sum_const,card_univ,nsmul_eq_mul,← Finset.mul_sum,ht',mul_comm]
+  have h := mean_trace hd (c := 0) (by norm_num) ht hp
+    (d := fun i e => shade (x i e)) (fun _ _ => shade_square _)
+    (fun e d h _ _ => by rw [hpair e d h,zero_mul])
+  rw [hp1,hcard,one_mul,sub_zero,one_mul,zero_add] at h
+  refine le_trans ?_ h
+  rw [Fintype.sum_prod_type, Finset.mul_sum,← sum_add_distrib]
+  apply sum_le_sum
+  intro i _
+  dsimp only
+  rw [← Finset.mul_sum,mul_left_comm (1/32) (p i),← mul_add]
+  exact mul_le_mul_of_nonneg_left
+    (subspace_trace (f := id) (l := fun b => l (i,b)) (x := x i) ha o hu
+      (fun _ _ => rfl) (he i)) (hp i)
+
+#print axioms graph_reflection
 
 end
 end RailBridge.Paired

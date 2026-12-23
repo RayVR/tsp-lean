@@ -240,6 +240,8 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
   The repair can [omit all edges at one vertex](Complementary.md#reserve-the-edges-at-a-specified-vertex).
   Two open price inequalities on simple graphs would give the tour factor `4/3 − 2/(3n)`.
 - The [maximum repair allowance](Complementary.md#exact-allowance-on-small-atoms) for the 11,375 atoms through thirteen vertices is `1/12`. The target is `1/6`.
+- On each full atom, [equal probability for all even edge sets](Complementary.md#a-repair-allowance-below-one-quarter-on-each-atom) gives a repair allowance of `1/4 − 1/2,200,000`.
+  This bound excludes the root conditions.
 - [Two spanning trees](Complementary.md#two-trees-after-root-deletion) suffice for repair. The cost of a fixed pair can exceed the budget.
   On each [square of a cycle](Complementary.md#one-twelfth-on-the-square-of-a-cycle) with eight or more vertices, twelve samples give an allowance of `1/12`.
   A [lower bound](Complementary.md#a-lower-bound-on-the-square-of-a-cycle) tends to this value. A law [independent of the marks](Complementary.md#why-one-law-for-all-marks-can-fail) fails on `K₄,₄`.

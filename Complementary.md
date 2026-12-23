@@ -5912,6 +5912,69 @@ W < 6 w(S) + 6τ(S)/ρ + μ   for every S and every available ρ > 1.
 For uniform positive interior prices and zero vertex prices, `W = 2τ`.
 Here the estimate gives one half for each unit of rank. The target is one third.
 
+### A repair allowance below one quarter on each atom
+
+Give each even edge set of the atom equal probability. Color that set red and its complement blue.
+For a set `P` of paid edges, all other edges are free for the two colors.
+Let `d` be the sum of the two component counts after addition of the free edges, minus two.
+
+The [same law](UniformRank/Tours.lean) gives this bound for all `P`.
+
+```
+E[d] ≤ (1/4 − 1/2,200,000) |P|.
+```
+
+One tour mixture has mean cost at most `(3/2 − 1/1,100,000) c·x` for each symmetric metric.
+Here `x` gives each edge weight one half. The bound applies to the full graph.
+The [root test](Complementary.md#the-two-price-inequalities) requires an allowance of `1/6` after root deletion, with vertex prices.
+Even on the full graph, the [square of a cycle](Complementary.md#the-square-of-a-cycle) prevents this law from reaching `1/6`.
+
+**Proof.** Use the [joint refinement](UniformRank/Quotient.lean) of all the component partitions. Contract each class and remove loops.
+Write `n` for the number of classes and `m ≤ |P|` for the number of surviving edges.
+Each cut between two nonempty sets has four or more edges.
+
+For three or more classes, two vertices of degree four share at most one edge.
+With one or two classes the [second moment](UniformRank/Reflection.lean) suffices.
+
+Use the [scaled projection](GraphTrace.lean) `L` from the two disjoint trees, with `Lᵢᵢ ≤ 1/2 + s` and `s = 10⁻¹¹`.
+Let `R = 2L − I`. For the diagonal matrix `D` of color signs, put `C = E ‖RDRD − DRDR‖²_F`.
+The [fourth power of the compressed sign matrix](ColorTrace.lean) gives
+
+```
+E[d] + C/32 ≤ (1/2 + s)(n − 1).
+```
+
+Write `B = Σᵢ |Rᵢᵢ|` and `T = Σᵢ≠ⱼ Rᵢⱼ² (1 − Rᵢⱼ²)`.
+The [mean product](UniformRank/Moments.lean) of the signs on two distinct edges is zero.
+For four distinct edges the mean product is one on a star of the initial graph and zero elsewhere.
+The [expansion of the square](UniformRank/Fourth.lean) and the [bound on each star](UniformRank/Stars.lean) give
+
+```
+T ≤ 3C/4 + 75B/2,     B ≤ (1 + 4s)m − 2(n − 1).
+```
+
+Small values of `C` and `B` force many rows to have an entry off the diagonal with square above `15/16`.
+Give each vertex the maximum row scale of its incident edges.
+Use these values to sort the vertices from low to high. Break ties arbitrarily.
+
+The scaled gradient of each vertex indicator is a [fixed vector](UniformRank/Reflection.lean) of the reflection.
+Suppose a vertex and all its neighbors have degree four.
+Suppose the row of maximum scale at that vertex has an entry off the diagonal with square above `15/16`.
+Then two distinct neighbors have higher maximum scales.
+
+Count the last vertex of each component. Let `v,a,b` be in sequence, with edges from `v` to `a` and `b`.
+If the two edges are red, the path `a,v,b` excludes `a` as the last vertex of a red component.
+The [path estimate](UniformRank/Order.lean) counts this decrease even when the two selected edges from `a` are blue.
+Each excluded vertex has at most four such witnesses in the count.
+Let `a` count exceptions to the degree or entry test. The [combined estimate](UniformRank/Reflection.lean) uses
+
+```
+a ≤ 32T + 2B + 20(m − 2n),
+E[d] ≤ 15n/32 + 7a + 2(m − 2n).
+```
+
+These inequalities and `C ≥ 0` give the stated bound by linear arithmetic.
+
 ### Signed vertex prices on each atom
 
 For each nonroot vertex `v`, let `Mᵥ` be a nonnegative cap on its four prices.
