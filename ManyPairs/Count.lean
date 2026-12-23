@@ -25,8 +25,8 @@ def searchExcess (g : E → V × V) (r : V) (c : SearchGroup V E) : ℕ :=
   else
     c.edges.card - 2
 
-theorem SearchGroups.total {L : Finset (SearchGroup V E)}
-    (h : SearchGroups g r (univ.erase r) L)
+theorem SpanningGroups.total {L : Finset (SearchGroup V E)}
+    (h : SpanningGroups g r (univ.erase r) L)
     (hl : ∀ e, (g e).1 ≠ (g e).2)
     (hd : ∀ v, 2 ≤ (star g v).card) :
     (∑ c ∈ L, (4 + searchExcess g r c)) + 2 ≤ 2 * Fintype.card E +
@@ -132,31 +132,49 @@ theorem SearchGroups.total {L : Finset (SearchGroup V E)}
   rw [hsum]
   omega
 
-#print axioms SearchGroups.total
+#print axioms SpanningGroups.total
 
 variable {L : Finset (SearchGroup V E)} {D : Finset E}
 
-theorem SearchGroups.reserve (h : SearchGroups g r (univ.erase r) L)
+/-- Each edge omitted from the search counts twice in the quota.
+It belongs to D, and the groups do not need it for connectivity. -/
+theorem SpanningGroups.reserve (h : SpanningGroups g r (univ.erase r) L)
     (hl : ∀ e, (g e).1 ≠ (g e).2) (hdeg : ∀ v, 2 ≤ (star g v).card)
+    {A : Finset E} (hall : L.biUnion SearchGroup.edges = A) (hout : Aᶜ ⊆ D)
     (hd : SearchQuota g r L D) :
-    2 * (singles L).card + 2 ≤ D.card +
+    2 * (singles L).card + 2 ≤ D.card + Aᶜ.card +
       (∑ v ∈ univ.erase r, (4 - (star g v).card)) := by
-  have hall := h.covers_all
-  have hD : D.card = ∑ c ∈ L, (D ∩ c.edges).card := by
-    conv => lhs; rw [← inter_univ D,← hall,inter_biUnion]
+  have hD : (D ∩ A).card = ∑ c ∈ L, (D ∩ c.edges).card := by
+    rw [← hall,inter_biUnion]
     exact card_biUnion (fun a ha b hb hn =>
       (h.blocks ha hb hn).mono inter_subset_right inter_subset_right)
   have he : 2 * (∑ c ∈ L, c.edges.card) + 2 * (singles L).card =
-      (∑ c ∈ L, (4 + searchExcess g r c)) + D.card := by
+      (∑ c ∈ L, (4 + searchExcess g r c)) + (D ∩ A).card := by
     rw [hD,h.count_singles,mul_sum,mul_sum,← sum_add_distrib,← sum_add_distrib]
     apply sum_congr rfl
     intro c hc
     have hp := card_pos.mpr (show c.edges.Nonempty from ⟨_,(h.incident c hc).1⟩)
     rw [(hd c hc).2,searchExcess]
     split_ifs <;> omega
-  rw [← card_biUnion h.blocks,hall,card_univ] at he
+  rw [← card_biUnion h.blocks,hall] at he
+  have hparts : D \ A = Aᶜ := by
+    ext e
+    exact ⟨fun h => mem_compl.mpr (mem_sdiff.mp h).2,
+      fun h => mem_sdiff.mpr ⟨hout h,mem_compl.mp h⟩⟩
+  have hsize := card_sdiff_add_card_inter D A
+  rw [hparts] at hsize
   have := h.total hl hdeg
+  have := card_compl A
   omega
+
+#print axioms SpanningGroups.reserve
+
+theorem SearchGroups.reserve (h : SearchGroups g r (univ.erase r) L)
+    (hl : ∀ e, (g e).1 ≠ (g e).2) (hdeg : ∀ v, 2 ≤ (star g v).card)
+    (hd : SearchQuota g r L D) :
+    2 * (singles L).card + 2 ≤ D.card +
+      (∑ v ∈ univ.erase r, (4 - (star g v).card)) := by
+  simpa using h.toSpanningGroups.reserve hl hdeg h.covers_all (by simp) hd
 
 #print axioms SearchGroups.reserve
 

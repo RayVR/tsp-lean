@@ -41,19 +41,17 @@ theorem priority_groups (hl : ∀ e, (g e).1 ≠ (g e).2)
 
 /-- A choice of one edge per group connects the graph. Parallel edges in two
 different groups would give a connected set of fewer than n−1 edges. -/
-theorem SearchGroups.single_no_parallel (h : SearchGroups g r (univ.erase r) L)
+theorem SpanningGroups.single_no_parallel (h : SpanningGroups g r (univ.erase r) L)
     {e : E} (he : e ∈ singles L) :
-    ¬ ∃ d, d ≠ e ∧ (g d = g e ∨ g d = (g e).swap) := by
+    ¬ ∃ d ∈ L.biUnion SearchGroup.edges, d ≠ e ∧ (g d = g e ∨ g d = (g e).swap) := by
   obtain ⟨b,hb,hbe⟩ := mem_biUnion.mp he
   have hbe' : b.edges = {e} := by
     split at hbe
     · next hsize => exact (eq_of_subset_of_card_le (singleton_subset_iff.mpr hbe)
         (by rw [hsize,card_singleton])).symm
     exact (not_mem_empty _ hbe).elim
-  rintro ⟨d,hd,hdg⟩
-  have hall := h.covers_all
-  obtain ⟨a,ha,had⟩ := mem_biUnion.mp (hall.symm ▸ mem_univ d :
-    d ∈ L.biUnion SearchGroup.edges)
+  rintro ⟨d,hdL,hd,hdg⟩
+  obtain ⟨a,ha,had⟩ := mem_biUnion.mp hdL
   have hab : a ≠ b := fun eq => hd (mem_singleton.mp (hbe' ▸ (eq ▸ had : d ∈ b.edges) :
     d ∈ ({e} : Finset E)))
   let p (c : SearchGroup V E) := if c = a then d else c.link
@@ -84,7 +82,7 @@ theorem SearchGroups.single_no_parallel (h : SearchGroups g r (univ.erase r) L)
   rw [card_erase_of_mem (mem_univ _),card_univ] at heq
   exact (not_le.mpr (card_erase_lt_of_mem hb)) (heq.le.trans hsize)
 
-#print axioms SearchGroups.single_no_parallel
+#print axioms SpanningGroups.single_no_parallel
 
 theorem repair_price {R : Finset E} (hd : Disjoint R D)
     (w z : E → ℝ) {a : ℝ} (hz : ∀ e, 0 ≤ z e)
@@ -114,7 +112,9 @@ theorem SearchGroups.price_reserve (h : SearchGroups g r (univ.erase r) L)
     (hhi : ∀ e, 2 * w e ≤ 2 * a + z e ∨ ∃ d, d ≠ e ∧ (g d = g e ∨ g d = (g e).swap)) :
     2 * (∑ e ∈ singles L, w e) - (∑ e ∈ D, w e) + 2*a ≤ (∑ e, z e) + k*a := by
   have hb := repair_price hd w z hz hlo
-    (fun e he => (hhi e).resolve_right (h.single_no_parallel he))
+    (fun e he => (hhi e).resolve_right (by
+      rintro ⟨d,hde,hg⟩
+      exact h.single_no_parallel he ⟨d,by rw [h.covers_all]; simp,hde,hg⟩))
   have hs' : 2 * ((singles L).card : ℝ) + 2 ≤ D.card + (k : ℝ) := by exact_mod_cast hs
   linarith only [hb,mul_le_mul_of_nonneg_right hs' ha]
 
@@ -140,8 +140,8 @@ theorem low_cost_row {R : Finset E} {q : ℕ} {X : Fin (3*q) → Finset E}
 #print axioms low_cost_row
 
 /-- Repair excluded groups with their links and preserve the prescribed row frequencies. -/
-theorem SearchGroups.repaired_rows
-    (h : SearchGroups g r (univ.erase r) L)
+theorem SpanningGroups.repaired_rows
+    (h : SpanningGroups g r (univ.erase r) L)
     (hl : ∀ e, (g e).1 ≠ (g e).2)
     (hc : ∀ f, PathSubtour.Nonconstant f → 2 ≤ boundary g f)
     (hd : SearchQuota g r L D) {A : Finset E} (hA : A ⊆ D)
@@ -227,12 +227,12 @@ theorem SearchGroups.repaired_rows
     exact mem_erase.mpr ⟨hxr,mem_univ x⟩
   exact (hroot u).symm.trans (hroot v)
 
-#print axioms SearchGroups.repaired_rows
+#print axioms SpanningGroups.repaired_rows
 
 /-- Every search group with two or more members meets each row.
 An edge of A occurs in one third of the rows. Each other edge occurs in two thirds. -/
-theorem SearchGroups.many_rows
-    (h : SearchGroups g r (univ.erase r) L)
+theorem SpanningGroups.many_rows
+    (h : SpanningGroups g r (univ.erase r) L)
     (hl : ∀ e, (g e).1 ≠ (g e).2)
     (hc : ∀ f, PathSubtour.Nonconstant f → 2 ≤ boundary g f)
     (hd : SearchQuota g r L D) {A : Finset E} (hA : A ⊆ D)
@@ -253,7 +253,7 @@ theorem SearchGroups.many_rows
       (M j) ((hm j).1.trans sdiff_subset) (hm j).2)
   exact ⟨q,hq,X,he,by simpa [hR] using hh,hb⟩
 
-#print axioms SearchGroups.many_rows
+#print axioms SpanningGroups.many_rows
 
 /-- At vertices of degree at least three, at most one edge needs priority.
 This edge can serve as the search link when its group has three or more edges. -/

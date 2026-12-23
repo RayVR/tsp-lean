@@ -1,4 +1,4 @@
-import ManyPairs.Length
+import ManyPairs.Spanning
 import FreeCorrection
 
 /-!
@@ -16,18 +16,20 @@ noncomputable section
 variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
     {g : E → V × V}
 
-/-- Measure only the edges of P. An edge above the base price can have a parallel copy.
-Two units of the base price remain if every connected walk must use P. -/
-theorem contracted_cost (hc : ∀ f, PathSubtour.Nonconstant f → 4 ≤ boundary g f)
-    (P : Finset E) (w z : E → ℝ) {b : ℝ}
-    (hb : 0 ≤ b) (hw : ∀ e, 0 ≤ w e) (hz : ∀ e, 0 ≤ z e)
-    (hlo : ∀ e ∈ P, b ≤ w e + z e)
-    (hhi : ∀ e ∈ P, 2 * w e ≤ 2 * b + z e ∨ ∃ d, d ≠ e ∧ (g d = g e ∨ g d = (g e).swap)) :
+/-- Contract free edges and keep a connected search set in the quotient. -/
+theorem contracted_search_cost (hc : ∀ f, PathSubtour.Nonconstant f → 4 ≤ boundary g f)
+    (P : Finset E) (A : Finset E) (ha : Connected g A) (w z : E → ℝ) {b : ℝ}
+    (hb : 0 ≤ b) (hw : ∀ e, 0 ≤ w e) (hz : ∀ e ∈ A, 0 ≤ z e)
+    (hlo : ∀ e ∈ P, (if e ∈ A then b else 2 * b) ≤ w e + z e)
+    (hhi : ∀ e ∈ P, e ∈ A → 2 * w e ≤ 2 * b + z e ∨ ∃ d ∈ A, d ≠ e ∧ (g d = g e ∨ g d = (g e).swap)) :
     ∃ X F : Finset E, EvenState g X ∧ Connected g (X ∪ F) ∧
       3 * ((∑ e ∈ X ∩ P, w e) + 2 * ∑ e ∈ F ∩ P, w e) +
         (if Connected g (univ \ P) then 0 else 2*b) ≤
       2 * (∑ e ∈ P, w e) + ∑ e ∈ P, z e := by
   classical
+  have hpaid (e : E) (he : e ∈ P) : 0 ≤ 2 * w e + z e := by
+    have := hlo e he
+    split at this <;> linarith only [this,hw e,hb]
   by_cases hfree : Connected g (univ \ P)
   · refine ⟨∅, univ \ P, ?_, ?_, ?_⟩
     · intro f
@@ -35,8 +37,8 @@ theorem contracted_cost (hc : ∀ f, PathSubtour.Nonconstant f → 4 ≤ boundar
     · simpa using hfree
     · have h0 : (univ \ P) ∩ P = ∅ := by ext; simp
       simp only [hfree,if_true,empty_inter,sum_empty,h0,mul_zero,add_zero]
-      exact add_nonneg (mul_nonneg (by norm_num) (sum_nonneg fun i _ => hw i))
-        (sum_nonneg fun i _ => hz i)
+      rw [mul_sum, ← sum_add_distrib]
+      exact sum_nonneg hpaid
   let T : Finset E := univ \ P
   let C := clusters g T univ
   let Q := ↑C.parts
@@ -93,9 +95,24 @@ theorem contracted_cost (hc : ∀ f, PathSubtour.Nonconstant f → 4 ≤ boundar
     apply hboundary f ▸ hc (f ∘ comp)
     obtain ⟨q, r, hqr⟩ := hf
     exact ⟨rep q,rep r,by simpa only [Function.comp_apply,hrep_comp] using hqr⟩
-  have hi (e : B) : 2 * w e.val ≤ 2 * b + z e.val ∨
-      ∃ d, d ≠ e ∧ (a d = a e ∨ a d = (a e).swap) := by
-    rcases hhi e.val (mem_filter.mp e.property).2.1 with hk|⟨d,hde,hd⟩
+  let Aq : Finset B := univ.filter fun e => e.val ∈ A
+  have hAq : Connected a Aq := by
+    intro f hf q s
+    have hedge (e : E) (heA : e ∈ A) :
+        (f ∘ comp) (g e).1 = (f ∘ comp) (g e).2 := by
+      by_cases heq : comp (g e).1 = comp (g e).2
+      · exact congrArg f heq
+      have heP : e ∈ P := by
+        refine Classical.byContradiction fun heP => ?_
+        exact heq (hTcomp e (by simp [T, heP]))
+      let d : B := ⟨e, mem_filter.mpr ⟨mem_univ _, heP, heq⟩⟩
+      exact hf d (by simp [Aq, d, heA])
+    have heq := ha (f ∘ comp) hedge (rep q) (rep s)
+    simpa only [Function.comp_apply, hrep_comp] using heq
+  have hi (e : B) (heAq : e ∈ Aq) : 2 * w e.val ≤ 2 * b + z e.val ∨
+      ∃ d ∈ Aq, d ≠ e ∧ (a d = a e ∨ a d = (a e).swap) := by
+    have heA : e.val ∈ A := by simpa only [Aq, mem_filter, mem_univ, true_and] using heAq
+    rcases hhi e.val (mem_filter.mp e.property).2.1 heA with hk|⟨d,hdA,hde,hd⟩
     · exact Or.inl hk
     have hne : comp (g d).1 ≠ comp (g d).2 := by
       rcases hd with hd|hd
@@ -107,15 +124,19 @@ theorem contracted_cost (hc : ∀ f, PathSubtour.Nonconstant f → 4 ≤ boundar
       refine Classical.byContradiction fun hdP => ?_
       exact hne (hTcomp d (by simp [T,hdP]))
     let d' : B := ⟨d,mem_filter.mpr ⟨mem_univ _,hdp,hne⟩⟩
-    refine Or.inr ⟨d',fun eq => hde (congrArg Subtype.val eq),?_⟩
+    refine Or.inr ⟨d', by simp [Aq, d', hdA],
+      fun eq => hde (congrArg Subtype.val eq),?_⟩
     rcases hd with hd|hd
     · left
       simp [a,d',hd]
     right
     simp [a,d',hd]
   obtain ⟨Xq,Fq,hXq,hconnq,hcostq⟩ :=
-    mincut_four_cost a ha_loopless ha_cut (fun e => w e.val) (fun e => z e.val) hb
-      (fun e => hz _) (fun e => hlo _ (mem_filter.mp e.property).2.1) hi
+    mincut_search_cost a ha_loopless ha_cut Aq hAq
+      (fun e => w e.val) (fun e => z e.val) hb (fun e he => hz _ (mem_filter.mp he).2)
+      (fun e => by
+        have hh := hlo e.val (mem_filter.mp e.property).2.1
+        simpa only [Aq, mem_filter, mem_univ, true_and] using hh) hi
   let R : Finset E := Xq.image fun e ↦ e.1
   let K : Finset E := Fq.image fun e ↦ e.1
   have hRsub : R ⊆ P := by
@@ -201,14 +222,32 @@ theorem contracted_cost (hc : ∀ f, PathSubtour.Nonconstant f → 4 ≤ boundar
         · exact False.elim ((mem_sdiff.mp heT).2 (mem_inter.mp he).2)
       · intro e he
         exact mem_inter.mpr ⟨mem_union_left _ he, hKsub he⟩
-    have hs (f : E → ℝ) (hn : ∀ e, 0 ≤ f e) : (∑ e : B, f e.val) ≤ ∑ e ∈ P, f e := by
-      rw [Finset.sum_coe_sort BP f]
-      exact sum_le_sum_of_subset_of_nonneg (fun _ he => (mem_filter.mp he).2.1)
-        (fun e _ _ => hn e)
     rw [hYpaid,hKpaid,if_neg hfree]
     unfold R K
     rw [sum_image Subtype.val_injective.injOn,sum_image Subtype.val_injective.injOn]
-    exact hcostq.trans (add_le_add (mul_le_mul_of_nonneg_left (hs w hw) (by norm_num)) (hs z hz))
+    refine hcostq.trans ?_
+    rw [Finset.sum_coe_sort BP w, Finset.sum_coe_sort BP z,
+      mul_sum,mul_sum,← sum_add_distrib,← sum_add_distrib]
+    exact sum_le_sum_of_subset_of_nonneg (fun _ he => (mem_filter.mp he).2.1)
+      (fun e he _ => hpaid e he)
+
+#print axioms contracted_search_cost
+
+/-- Measure only the edges of P. An edge above the base price can have a parallel copy.
+Two units of the base price remain if every connected walk must use P. -/
+theorem contracted_cost (hc : ∀ f, PathSubtour.Nonconstant f → 4 ≤ boundary g f)
+    (P : Finset E) (w z : E → ℝ) {b : ℝ}
+    (hb : 0 ≤ b) (hw : ∀ e, 0 ≤ w e) (hz : ∀ e, 0 ≤ z e)
+    (hlo : ∀ e ∈ P, b ≤ w e + z e)
+    (hhi : ∀ e ∈ P, 2 * w e ≤ 2 * b + z e ∨ ∃ d, d ≠ e ∧ (g d = g e ∨ g d = (g e).swap)) :
+    ∃ X F : Finset E, EvenState g X ∧ Connected g (X ∪ F) ∧
+      3 * ((∑ e ∈ X ∩ P, w e) + 2 * ∑ e ∈ F ∩ P, w e) +
+        (if Connected g (univ \ P) then 0 else 2*b) ≤
+      2 * (∑ e ∈ P, w e) + ∑ e ∈ P, z e := by
+  refine contracted_search_cost hc P univ (connected_of_four_cuts hc) w z hb hw
+    (fun e _ => hz e) (fun e he => by simpa using hlo e he) ?_
+  intro e he _
+  simpa using hhi e he
 
 #print axioms contracted_cost
 

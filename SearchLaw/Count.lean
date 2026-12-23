@@ -31,7 +31,7 @@ theorem SearchGroups.count_low {U : Finset V} (h : SearchGroups g r U L) (hd : L
   exact sum_congr rfl fun c hc => (hd c hc).2
 
 omit [Fintype V] in
-theorem SearchGroups.count_singles {U : Finset V} (h : SearchGroups g r U L) :
+theorem SpanningGroups.count_singles {U : Finset V} (h : SpanningGroups g r U L) :
     (singles L).card = ∑ c ∈ L, if c.edges.card = 1 then 1 else 0 := by
   let z (a : SearchGroup V E) := if a.edges.card = 1 then a.edges else ∅
   have hs (a) : z a ⊆ a.edges := by unfold z; split <;> simp
@@ -68,7 +68,7 @@ theorem SearchGroups.count (h : SearchGroups g r (univ.erase r) L)
   rw [h.covers_all,inter_univ] at hc
   have h₁ : 2 * (∑ a ∈ L, a.edges.card) + 2 * (singles L).card =
       (∑ _ ∈ L, 4) + D.card + (∑ a ∈ L, if a = b then 2 else 0) := by
-    rw [count_singles h,hc,mul_sum,mul_sum,← sum_add_distrib,
+    rw [h.count_singles,hc,mul_sum,mul_sum,← sum_add_distrib,
       ← sum_add_distrib,← sum_add_distrib]
     apply sum_congr rfl
     intro a ha
@@ -76,7 +76,7 @@ theorem SearchGroups.count (h : SearchGroups g r (univ.erase r) L)
     simp only [← fourth_group h hg hb he ha]
     split_ifs <;> omega
   have h₂ : D.card + 2 * (singles L).card ≤ ∑ _ ∈ L, 2 := by
-    rw [hc,count_singles h,mul_sum,← sum_add_distrib]
+    rw [hc,h.count_singles,mul_sum,← sum_add_distrib]
     apply sum_le_sum
     intro a _
     split_ifs <;> omega

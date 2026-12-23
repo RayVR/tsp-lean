@@ -6674,6 +6674,56 @@ The search uses the star construction of [Gupta, Sohrabi and Tunçel](https://ar
 
 The estimates above compare with the supplied point. The proof gives no runtime bound. The comparison makes no claim of priority.
 
+### A search on a connected subset of edges
+
+**Tour bound.** Let `x` be a half-integral subtour point. Let `c` be a symmetric metric.
+Select `b ≥ 0`. For each support price `w`, require `w = 0` or `w ≥ b`. One support price must be `b` or more.
+
+Keep the unit edges of `x` and the support edges of price zero or `b`.
+These edges must connect the cities. Let `B` contain the other undirected support edges. Each has weight one half.
+
+[One tour](ManyPairs/Tours.lean) has cost `C` with
+
+```
+3C + 2b + Σ(e in B) (c(e) − 2b) ≤ 4 c·x.
+```
+
+Thus four thirds holds if the sum of the prices in `B` is `2b(|B|−1)` or more.
+Prices between `b` and `2b` can occur. Prices above `2b` pay for deficits on other edges.
+The result holds for all half-integral subtour points with these prices.
+
+**Proof.** First consider a loopless multigraph on two or more vertices with four or more edges across each nonconstant cut.
+Select a connected spanning edge set `A`.
+Make the [search groups](ManyPairs/Spanning.lean) on `A` alone. Keep the full graph for the parity calculation.
+Put each edge of `E ∖ A` in the set `D` of edges with frequency one third.
+
+Let `S` be the set of singleton edges. The [count](ManyPairs/Count.lean) gives
+
+```
+2|S| + 2 ≤ |D| + |E ∖ A|.
+```
+
+Each omitted edge has two effects. It is in `D`, and the sum of the group sizes decreases by one.
+The mean cost of the [even walks](ManyPairs/Spanning.lean), multiplied by three, is `2w(E) + 2w(S) − w(D)`.
+
+**General prices.** Select a symmetric relation that connects the cities on the support.
+Use these edges for the search. Give each support edge of price `w` a symmetric charge `z`.
+
+- On a search edge, use one of the two nonnegative charges in the previous section.
+- On each other edge, use `z = 2b − w`. This charge can be negative.
+
+[Contract the edges of the first rule](ManyPairs/Contraction.lean) before the search.
+The search set connects all classes.
+Each edge has `2w + z ≥ 0`. Thus the contraction can omit loops.
+
+[Add the contracted edges](ManyPairs/Weights.lean) and apply the [metric bound](ManyPairs/Tours.lean).
+This gives `3C + 2b ≤ 4 c·x + 2 z·x` if one or more support prices reach `b`.
+The first bound uses zero charges on the search set. For a quotient of one vertex, use only doubled edges of the contracted set.
+
+**Limit.** A half edge of price `2b` has zero charge if the search omits it.
+If the search must use that edge to connect two components, its charge can be `2b`.
+The reserve pays for one such edge. This estimate alone gives no allowance for a second such edge.
+
 ### Real points with at most four neighbors at each city
 
 Let `x` be a real subtour point on `n ≥ 3` cities. Each row has at most four positive entries.
@@ -6872,6 +6922,17 @@ If there is only one class, all distances are zero.
 [Expand the tour along paths](WalkLowerMetric.lean) and [count the visits](QuarticWalkCost.lean).
 
 This does not give one walk distribution with a degree bound for all sets.
+
+**A second degree bound.** A different hypothesis removes the limit on the number of components.
+Keep all edges that touch the complement of `S`. Keep all parallel pairs. Add at most one more edge in `S`.
+If these edges connect the graph, [the same degree bound](ManyPairs/VertexWalk.lean) holds.
+
+Give each edge a price equal to the number of its endpoints in `S`. Use the retained edges for the search with `b = 1`.
+Each omitted edge has price two. Give charge two to the new edge if necessary and zero to all other edges.
+The reserve pays for the charge. [Count the visits](QuarticWalkCost.lean) to get the degree sum.
+
+For example, select one side of a bipartite graph. Each vertex of the other side is isolated in the complement.
+All edges remain in the search.
 
 **Related result.** [Haddadan, Newman and Ravi, Theorem 3](https://arxiv.org/pdf/1707.05387#page=16) give a `7/5` approximation for node-weighted, 3-edge-connected cubic graphs.
 They permit arbitrary nonnegative vertex prices. The bound here uses specified price conditions on half-integral supports.

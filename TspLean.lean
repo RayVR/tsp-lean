@@ -54,6 +54,7 @@ import ManyPairs.Frequencies
 import ManyPairs.Marks
 import ManyPairs.Count
 import ManyPairs.Length
+import ManyPairs.Spanning
 import ManyPairs.Contraction
 import ManyPairs.Weights
 import ManyPairs.Tours

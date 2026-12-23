@@ -43,7 +43,7 @@ theorem SearchGroups.low (h : SearchGroups g r U L) : ∃ D, LowEdges L D := by
   exact mem_inter.mpr ⟨hi,(h.incident b hb).1⟩
 
 omit [Fintype V] in
-theorem SearchGroups.parent_outside (h : SearchGroups g r U L)
+theorem SpanningGroups.parent_outside (h : SpanningGroups g r U L)
     (hc : c ∈ L) (hne : c.center ∈ U) :
     ∃ b ∈ L, b.link ∈ star g c.center \ c.edges := by
   obtain ⟨b,hb,hn,hi⟩ := h.parent c.center hne

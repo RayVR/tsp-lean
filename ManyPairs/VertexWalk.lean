@@ -7,6 +7,8 @@ import WalkLowerMetric
 
 Map each paid vertex to itself. Map each other vertex to its component label.
 The two possible labels account for the two spare units in the quotient estimate.
+A second proof permits any number of free components when the edges that touch them
+and the parallel pairs need at most one more edge to connect all vertices.
 -/
 
 namespace RailBridge.Paired
@@ -112,13 +114,8 @@ theorem binary_vertex_walk [Nontrivial V] (hg : Quartic g) (hl : ∀ e, (g e).1 
   let p (i : V) : ℝ := if i ∈ S then 1 else 0
   have hp (i : V) : 0 ≤ p i := by unfold p; split <;> norm_num
   obtain ⟨r⟩ := (inferInstance : Nonempty V)
-  have hall : Connected g univ := by
-    intro f hf i j
-    by_contra h
-    have hc := hg.cuts f ⟨i,j,h⟩
-    have he : boundary g f = 0 := sum_eq_zero fun e _ => by simp [jump,hf e (mem_univ _)]
-    omega
-  obtain ⟨c,cs,cz,_,ct,hedge,hw⟩ := walk_metric g hl hall r
+  have hall := connected_of_four_cuts hg.cuts
+  obtain ⟨c,cs,cz,_,ct,hedge,hw⟩ := walk_metric g hall r
     (fun e => p (g e).1 + p (g e).2) (fun _ => add_nonneg (hp _) (hp _))
   have class_zero := zero_classes (g := g) S color cs cz ct
     (fun e hu hv => by simpa [p,hu,hv] using hedge e) hcolor
@@ -176,6 +173,93 @@ theorem binary_vertex_walk [Nontrivial V] (hg : Quartic g) (hl : ∀ e, (g e).1 
   exact_mod_cast h
 
 #print axioms binary_vertex_walk
+
+
+/-- Keep all edges with at least one end outside S, all parallel pairs and at most
+one more edge. If these edges connect the graph, the walk has mean degree at most
+eight thirds on S. -/
+theorem spanning_vertex_walk (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
+    (S : Finset V) (R : Finset E) (hR : R.card ≤ 1)
+    (hpaid : ∀ e ∈ R, (g e).1 ∈ S ∧ (g e).2 ∈ S)
+    (ha : Connected g (univ.filter fun e =>
+      (g e).1 ∉ S ∨ (g e).2 ∉ S ∨
+        (∃ d, d ≠ e ∧ (g d = g e ∨ g d = (g e).swap)) ∨ e ∈ R)) :
+    ∃ m : E → ℕ, Connected g (univ.filter fun e => 0 < m e) ∧
+      (∀ v, Even (∑ e ∈ star g v, m e)) ∧
+      3 * (∑ v ∈ S, ∑ e ∈ star g v, m e) ≤ 8 * S.card := by
+  let p (i : V) : ℝ := if i ∈ S then 1 else 0
+  let w (e : E) := p (g e).1 + p (g e).2
+  let A := univ.filter fun e =>
+    (g e).1 ∉ S ∨ (g e).2 ∉ S ∨
+      (∃ d, d ≠ e ∧ (g d = g e ∨ g d = (g e).swap)) ∨ e ∈ R
+  let z (e : E) : ℝ := if e ∈ R then 2 else 0
+  have hw (e : E) : 0 ≤ w e := by
+    unfold w p
+    split_ifs <;> norm_num
+  have hz0 (e : E) : 0 ≤ z e := by
+    unfold z
+    split <;> norm_num
+  have hinside (e : E) (he : e ∈ A) :
+      4 * w e ≤ z e ∨
+        (1 ≤ w e + z e ∧ (2 * w e ≤ 2 * 1 + z e ∨
+          ∃ d ∈ A, d ≠ e ∧ (g d = g e ∨ g d = (g e).swap))) := by
+    have hn := hz0 e
+    have hmem := (mem_filter.mp he).2
+    by_cases h : (g e).1 ∈ S ∧ (g e).2 ∈ S
+    · have hw2 : w e = 2 := by norm_num [w,p,h.1,h.2]
+      rw [hw2]
+      refine Or.inr ⟨by linarith only [hn],?_⟩
+      simp only [h.1,h.2,not_true_eq_false,false_or] at hmem
+      rcases hmem with ⟨d,hde,hd⟩|heR
+      · refine Or.inr ⟨d,mem_filter.mpr ⟨mem_univ _,Or.inr (Or.inr (Or.inl ?_))⟩,hde,hd⟩
+        refine ⟨e,hde.symm,?_⟩
+        rcases hd with hd|hd
+        · exact Or.inl hd.symm
+        exact Or.inr (by rw [hd,Prod.swap_swap])
+      exact Or.inl (by norm_num [z,heR])
+    have h01 : w e = 0 ∨ w e = 1 := by
+      unfold w p
+      split_ifs <;> norm_num
+      exact h ⟨by assumption,by assumption⟩
+    rcases h01 with h0|h1
+    · exact Or.inl (by rw [h0,mul_zero]; exact hn)
+    rw [h1]
+    exact Or.inr ⟨by linarith only [hn],Or.inl (by linarith only [hn])⟩
+  have hout (e : E) (he : e ∉ A) : 2 * (1 : ℝ) ≤ w e + z e := by
+    simp only [A,mem_filter,mem_univ,true_and,not_or,not_not] at he
+    norm_num [w,p,z,he.1,he.2.1,he.2.2.2]
+  have hsumz : ∑ e, z e = 2 * (R.card : ℝ) := by
+    simp [z,← sum_filter]
+    ring
+  have ht : 2 * (R.card : ℝ) ≤ 2 * (1 : ℝ) := by
+    exact_mod_cast Nat.mul_le_mul_left 2 hR
+  have hr : 2 * (R.card : ℝ) = 0 ∨ ∃ e, (1 : ℝ) ≤ w e := by
+    by_cases hzero : R.card = 0
+    · left
+      simp [hzero]
+    · right
+      obtain ⟨e,he⟩ := card_pos.mp (Nat.pos_of_ne_zero hzero)
+      refine ⟨e,?_⟩
+      have hp := hpaid e he
+      norm_num [w,p,hp.1,hp.2]
+  obtain ⟨X,F,he,htree,hcost⟩ := four_price_walk hg.cuts A ha w z
+    (b := 1) (t := 2 * (R.card : ℝ)) (by norm_num) hw (fun e _ => hz0 e) ht hr hinside hout
+  obtain ⟨m,hm,heven,hmult⟩ := walk_multiplicities he htree
+  refine ⟨m,hm,heven,?_⟩
+  have total : ∑ e, w e = 4 * (S.card : ℝ) := by
+    have h := price_visits hl (fun _ => 1) p
+    simp only [Nat.cast_one,one_mul,sum_const,nsmul_eq_mul,Nat.cast_id,mul_one,hg.degree] at h
+    rw [show ∑ e, w e = _ from h,← mul_sum]
+    simp [p,← sum_filter]
+  rw [← hmult w,total,hsumz] at hcost
+  unfold w at hcost
+  rw [price_visits hl m p] at hcost
+  simp only [p,mul_ite,mul_one,mul_zero,← sum_filter,filter_mem_eq_inter,univ_inter] at hcost
+  have h : 3 * (∑ v ∈ S, ((∑ e ∈ star g v, m e : ℕ) : ℝ)) ≤ 8 * S.card := by
+    linarith only [hcost]
+  exact_mod_cast h
+
+#print axioms spanning_vertex_walk
 
 end
 end RailBridge.Paired

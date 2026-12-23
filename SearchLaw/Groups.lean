@@ -23,16 +23,21 @@ structure SearchGroup (V E : Type) where
   edges : Finset E
   deriving DecidableEq
 
-/-- The graph on the active vertices U and the first vertex r. -/
-structure SearchGroups (g : E → V × V) (r : V) (U : Finset V)
+/-- One edge from each group connects the active vertices to the first vertex.
+The groups can omit edges of the graph. -/
+structure SpanningGroups (g : E → V × V) (r : V) (U : Finset V)
     (L : Finset (SearchGroup V E)) : Prop where
   size : L.card = U.card
   incident : ∀ c ∈ L, c.link ∈ c.edges ∧ c.edges ⊆ star g c.center
   blocks : (L : Set (SearchGroup V E)).PairwiseDisjoint SearchGroup.edges
-  cover : L.biUnion SearchGroup.edges = inside g (insert r U)
   parent : ∀ x ∈ U, ∃ c ∈ L, c.center ≠ x ∧ c.link ∈ star g x
   connect : ∀ f : V → Bool, (∀ c ∈ L, ∃ e ∈ c.edges, f (g e).1 = f (g e).2) →
     ∀ x ∈ U, f r = f x
+
+/-- A search of the full induced graph also partitions its edges. -/
+structure SearchGroups (g : E → V × V) (r : V) (U : Finset V)
+    (L : Finset (SearchGroup V E)) : Prop extends SpanningGroups g r U L where
+  cover : L.biUnion SearchGroup.edges = inside g (insert r U)
   above : ∀ c ∈ L, ∀ f : V → Bool,
     (∀ e ∈ inside g (insert r U) \ c.edges, f (g e).1 = f (g e).2) → f r = f c.center
 
@@ -58,12 +63,12 @@ theorem add_search_side
   have hdL : Disjoint J K := by
     rw [disjoint_left]
     exact fun c hc h => disjoint_left.mp (hd' c hc c h) (ha.incident _ hc).1 (hb.incident _ h).1
-  refine ⟨by rw [card_union_of_disjoint hdL,card_union_of_disjoint hAB,ha.size,hb.size],
-    fun c hc => (mem_union.mp hc).elim (ha.incident _) (hb.incident _),?_,
+  refine ⟨⟨by rw [card_union_of_disjoint hdL,card_union_of_disjoint hAB,ha.size,hb.size],
+    fun c hc => (mem_union.mp hc).elim (ha.incident _) (hb.incident _),?_,?_,?_⟩,
     by
       rw [ht,← ha.cover,← hb.cover]
       ext
-      simp only [mem_biUnion,mem_union,or_and_right,exists_or],?_,?_,?_⟩
+      simp only [mem_biUnion,mem_union,or_and_right,exists_or],?_⟩
   · intro c hc b he hne
     rcases mem_union.mp hc with hc|hc <;> rcases mem_union.mp he with he|he
     · exact ha.blocks hc he hne
@@ -176,7 +181,7 @@ theorem add_search_first (hl : ∀ e, (g e).1 ≠ (g e).2)
     exact (mem_sdiff.mp h₁).2 (hs ▸ (mem_biUnion.mpr ⟨b,hb,h₂⟩ : i ∈ K.biUnion SearchGroup.edges))
   have hout : c ∉ K := fun hc => disjoint_left.mp (hd c hc) hin hin
   change SearchGroups g r U (insert c K)
-  refine ⟨?_,?_,?_,?_,?_,?_,?_⟩
+  refine ⟨⟨?_,?_,?_,?_,?_⟩,?_,?_⟩
   · rw [card_insert_of_not_mem hout,h.size,card_erase_add_one hx]
   · intro b hb
     rcases mem_insert.mp hb with rfl|h'
@@ -188,8 +193,6 @@ theorem add_search_first (hl : ∀ e, (g e).1 ≠ (g e).2)
     · rw [heq]; exact hd a ha
     · rw [heq']; exact (hd b hb).symm
     exact h.blocks hb ha hne
-  · rw [biUnion_insert,hs]
-    exact sdiff_union_of_subset (cut_subset (subset_insert r U))
   · intro i hi
     by_cases hi' : i = x
     · subst i
@@ -210,6 +213,8 @@ theorem add_search_first (hl : ∀ e, (g e).1 ≠ (g e).2)
       · exact hf'
       exact hf'.symm
     exact hfj.trans ((const j hj).symm.trans (const i hi))
+  · rw [biUnion_insert,hs]
+    exact sdiff_union_of_subset (cut_subset (subset_insert r U))
   · intro b hb f hf
     rcases mem_insert.mp hb with rfl|h'
     · rfl
@@ -231,7 +236,7 @@ theorem search_priority (hl : ∀ e, (g e).1 ≠ (g e).2) (p : E → ℝ)
   induction U using Finset.strongInductionOn generalizing r with
   | _ U ih =>
     rcases eq_empty_or_nonempty U with rfl | hU
-    · refine ⟨∅, ⟨by simp, by simp, by simp, ?_, by simp, by simp, by simp⟩, by simp⟩
+    · refine ⟨∅, ⟨⟨by simp, by simp, by simp, by simp, by simp⟩, ?_, by simp⟩, by simp⟩
       ext e
       simp only [biUnion_empty, insert_empty_eq, mem_inside, mem_singleton]
       exact iff_of_false (by simp) (fun h => hl e (h.1.trans h.2.symm))

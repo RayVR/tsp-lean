@@ -38,7 +38,7 @@ theorem priced_walk_metric (g : D → V × V) (hloop : ∀ e, (g e).1 ≠ (g e).
   let w : D → ℝ := fun e => p (g e).1 + p (g e).2
   have hw (e : D) : 0 ≤ w e := add_nonneg (hp _) (hp _)
   obtain ⟨m,hm_symm,hm_diag,hm_nonneg,hm_tri,hm_edge,hm_walk⟩ :=
-    walk_metric g hloop hall r w hw
+    walk_metric g hall r w hw
   let d : V → V → ℝ := fun u v => if u = v then 0 else p u + p v
   have hd_symm (u v : V) : d u v = d v u := by
     by_cases huv : u = v

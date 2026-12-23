@@ -1,10 +1,10 @@
 import ManyPairs.Weights
 
 /-!
-# Half-integral points with higher prices on unit edges
+# Half-integral points with a connected set of search edges
 
-The prices on the support can be zero or b. An edge of weight one also permits
-any price above b. The metric on the other pairs is unrestricted.
+The prices on the search edges can be zero or b. An edge of weight one also permits
+any price above b. Edges outside the search can pay for other price changes.
 -/
 
 namespace RailBridge.Paired
@@ -40,31 +40,32 @@ private theorem parallel_copy (hl : ∀ e, (g e).1 ≠ (g e).2) {e : E}
   simp
 
 omit [Fintype V] [DecidableEq E] in
-private theorem priced_copy {b : ℝ} (cs : ∀ i j, c i j = c j i)
-    (h : ∃ i j, 0 < graphPoint 4 g i j ∧ b ≤ c i j) :
-    ∃ e, b ≤ c (g e).1 (g e).2 := by
-  obtain ⟨i,j,hx,hij⟩ := h
-  refine Classical.byContradiction fun hn => hx.ne' ?_
+private theorem support_copy {i j : V} (hij : 0 < graphPoint 4 g i j) :
+    ∃ e, g e = (i,j) ∨ g e = (j,i) := by
+  refine Classical.byContradiction fun hn => hij.ne' ?_
   unfold graphPoint
   rw [sum_eq_zero,mul_zero]
   intro e _
   have h₁ : ¬ (i = (g e).1 ∧ j = (g e).2) :=
-    fun h => hn ⟨e,by rw [← h.1,← h.2]; exact hij⟩
+    fun h => hn ⟨e,Or.inl (Prod.ext h.1.symm h.2.symm)⟩
   have h₂ : ¬ (i = (g e).2 ∧ j = (g e).1) :=
-    fun h => hn ⟨e,by rw [← h.1,← h.2,cs]; exact hij⟩
+    fun h => hn ⟨e,Or.inr (Prod.ext h.2.symm h.1.symm)⟩
   rw [edgeInd,if_neg h₁,if_neg h₂,add_zero]
 
-/-- The symmetric table z pays for variation in support prices.
-Its objective cost at most b suffices if some support edge costs at least b. -/
+/-- Search on the edges of R. The table z pays for price changes on those edges.
+Outside R, the excess above twice the base price can reduce the total charge. -/
 theorem half_price_bound [Nontrivial V] (hx : SubtourFeasible x)
     (hh : ∀ i j, ∃ m : ℕ, 2 * x i j = (m : ℝ)) (o : V)
     (cs : ∀ i j, c i j = c j i) (cz : ∀ i, c i i = 0)
     (ct : ∀ i j k, c i k ≤ c i j + c j k)
-    (zs : ∀ i j, z i j = z j i) (hz : ∀ i j, 0 ≤ z i j)
+    (R : V → V → Prop) (rs : ∀ i j, R i j ↔ R j i)
+    (hconn : ∀ f : V → Bool, (∀ i j, 0 < x i j → R i j → f i = f j) → ∀ i j, f i = f j)
+    (zs : ∀ i j, z i j = z j i) (hz : ∀ i j, 0 < x i j → R i j → 0 ≤ z i j)
     {b t : ℝ} (hb : 0 ≤ b) (ht : t ≤ 2*b)
     (hr : t = 0 ∨ ∃ i j, 0 < x i j ∧ b ≤ c i j)
-    (hp : ∀ i j, 0 < x i j → 4 * c i j ≤ z i j ∨
-      (b ≤ c i j + z i j ∧ (2 * c i j ≤ 2*b + z i j ∨ x i j ≠ 1/2))) :
+    (hp : ∀ i j, 0 < x i j → R i j → 4 * c i j ≤ z i j ∨
+      (b ≤ c i j + z i j ∧ (2 * c i j ≤ 2*b + z i j ∨ x i j ≠ 1/2)))
+    (hout : ∀ i j, 0 < x i j → ¬ R i j → 2*b ≤ c i j + z i j) :
     ∃ l, IsTour o l ∧ 3 * pathCost c o l o + t ≤ 4 * objective c x + 2 * objective z x := by
   classical
   obtain ⟨E,_,g,hg,hl,rfl⟩ := half_quartic hx hh
@@ -75,13 +76,36 @@ theorem half_price_bound [Nontrivial V] (hx : SubtourFeasible x)
     rw [cz,cs (g e).2 (g e).1] at this
     unfold w
     linarith
-  have hprice (e) : 4 * w e ≤ p e ∨ (b ≤ w e + p e ∧
-      (2 * w e ≤ 2*b + p e ∨ ∃ d, d ≠ e ∧ (g d = g e ∨ g d = (g e).swap))) := by
-    rcases hp _ _ (positive_copy hl e) with he|⟨he,hk⟩
-    · exact Or.inl he
-    exact Or.inr ⟨he,hk.imp_right (parallel_copy hl)⟩
-  obtain ⟨X,F,he,hc,hcost⟩ := four_price_walk hg.cuts w p hb hw (fun _ => hz _ _)
-    ht (hr.imp_right (priced_copy cs)) hprice
+  let A := univ.filter fun e => R (g e).1 (g e).2
+  have ha : Connected g A := by
+    intro f hf
+    apply hconn f
+    intro i j hij hr
+    obtain ⟨e,he|he⟩ := support_copy hij
+    · simpa only [he] using hf e (by simpa [A,he] using hr)
+    simpa only [he] using (hf e (by simpa [A,he] using (rs i j).mp hr)).symm
+  have hr' : t = 0 ∨ ∃ e, b ≤ w e := by
+    apply hr.imp_right
+    rintro ⟨i,j,hij,hh⟩
+    obtain ⟨e,h|h⟩ := support_copy hij
+    · exact ⟨e,by simpa [w,h] using hh⟩
+    exact ⟨e,by simpa [w,h] using hh.trans_eq (cs i j)⟩
+  obtain ⟨X,F,he,hc,hcost⟩ := four_price_walk hg.cuts A ha w p hb hw
+    (fun e he => hz _ _ (positive_copy hl e) (mem_filter.mp he).2) ht hr' (by
+      intro e he
+      have hR := (mem_filter.mp he).2
+      rcases hp _ _ (positive_copy hl e) hR with hj|⟨hj,hk⟩
+      · exact Or.inl hj
+      refine Or.inr ⟨hj,hk.imp_right ?_⟩
+      intro hhalf
+      obtain ⟨d,hde,hd⟩ := parallel_copy hl hhalf
+      refine ⟨d,mem_filter.mpr ⟨mem_univ _,?_⟩,hde,hd⟩
+      rcases hd with h|h
+      · rwa [h]
+      rw [h]
+      exact (rs _ _).mp hR)
+    (fun e hn => hout _ _ (positive_copy hl e)
+      (fun hr => hn (mem_filter.mpr ⟨mem_univ _,hr⟩)))
   obtain ⟨l,htour,hle⟩ := parity_completion_tour o he hc
   refine ⟨l,htour,?_⟩
   rw [graphPoint_cost _ _ _ cs,graphPoint_cost _ _ _ zs]
@@ -123,7 +147,12 @@ theorem half_parallel_tour [Nontrivial V] (hx : SubtourFeasible x)
     · exact Or.inr (by simp [h])
     exact Or.inr ⟨by simpa using hc,Or.inr (by rw [h]; norm_num)⟩
   obtain ⟨l,hl,h⟩ := half_price_bound hx hh o cs cz ct (z := fun _ _ => 0)
-    (fun _ _ => rfl) (fun _ _ => le_rfl) hb ht.2 hr hprice
+    (fun _ _ => True) (fun _ _ => Iff.rfl) (by
+      obtain ⟨E,_,g,hg,hl,rfl⟩ := half_quartic hx hh
+      exact fun f hf => connected_of_four_cuts hg.cuts f
+        (fun e _ => hf _ _ (positive_copy hl e) trivial))
+    (fun _ _ => rfl) (fun _ _ _ _ => le_rfl) hb ht.2 hr
+    (fun i j hij _ => hprice i j hij) (by simp)
   have hz : objective (fun _ _ => 0) x = 0 := by simp [objective]
   rw [hz,mul_zero,add_zero] at h
   refine ⟨l,hl,by linarith only [ht.1,h],fun hn => ?_⟩
@@ -177,6 +206,55 @@ theorem price_shift_tour [Nontrivial V] (hx : SubtourFeasible x)
   linarith only [hwalk c cs cz ct,hsav,cap X,cap F,mul_le_mul_of_nonneg_right hl' hb]
 
 #print axioms price_shift_tour
+
+
+/-- Use the full support at prices zero and b, and all unit edges, for the search.
+A half edge above b contributes its signed excess above 2b. -/
+theorem half_spanning_tour [Nontrivial V] (hx : SubtourFeasible x)
+    (hh : ∀ i j, ∃ m : ℕ, 2 * x i j = (m : ℝ)) (o : V)
+    (cs : ∀ i j, c i j = c j i) (cz : ∀ i, c i i = 0)
+    (ct : ∀ i j k, c i k ≤ c i j + c j k)
+    {b : ℝ} (hb : 0 ≤ b)
+    (hp : ∀ i j, 0 < x i j → c i j = 0 ∨ b ≤ c i j)
+    (hr : ∃ i j, 0 < x i j ∧ b ≤ c i j)
+    (hconn : ∀ f : V → Bool,
+      (∀ i j, 0 < x i j → (c i j ≤ b ∨ x i j = 1) → f i = f j) → ∀ i j, f i = f j) :
+    ∃ l, IsTour o l ∧
+      3 * pathCost c o l o + 2*b +
+        2 * objective (fun i j => if x i j ≠ 1 ∧ b < c i j then c i j - 2*b else 0) x ≤
+          4 * objective c x := by
+  let R (i j : V) := c i j ≤ b ∨ x i j = 1
+  let p (i j : V) := if x i j ≠ 1 ∧ b < c i j then c i j - 2*b else 0
+  have rs (i j) : R i j ↔ R j i := by unfold R; rw [cs i j,hx.symm i j]
+  have ps (i j) : -p i j = -p j i := by unfold p; rw [cs i j,hx.symm i j]
+  have hzero (i j) (h : R i j) : p i j = 0 := by
+    apply if_neg
+    rintro ⟨hn,ht⟩
+    exact (not_le.mpr ht) (h.resolve_right hn)
+  obtain ⟨l,hl,h⟩ := half_price_bound hx hh o cs cz ct R rs hconn
+    (z := fun i j => -p i j) ps (fun i j _ h => by simp [hzero i j h])
+    hb le_rfl (Or.inr hr) (by
+      intro i j hij hR
+      simp only [hzero i j hR,neg_zero,add_zero]
+      rcases hp i j hij with h0|hu
+      · exact Or.inl (by rw [h0,mul_zero])
+      refine Or.inr ⟨hu,?_⟩
+      rcases hR with hle|hone
+      · exact Or.inl (by linarith only [hle])
+      exact Or.inr (by rw [hone]; norm_num)) (by
+      intro i j _ hn
+      have hgt := lt_of_not_ge (fun h => hn (Or.inl h))
+      have hne : x i j ≠ 1 := fun h => hn (Or.inr h)
+      simp only [p,if_pos (And.intro hne hgt)]
+      linarith)
+  have hneg : objective (fun i j => -p i j) x = -objective p x := by
+    simp only [objective,neg_mul,sum_neg_distrib,mul_neg]
+  rw [hneg] at h
+  refine ⟨l,hl,?_⟩
+  change 3 * pathCost c o l o + 2*b + 2 * objective p x ≤ _
+  linarith only [h]
+
+#print axioms half_spanning_tour
 
 end
 end RailBridge.Paired

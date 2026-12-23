@@ -23,7 +23,7 @@ def SearchQuota (g : E → V × V) (r : V) (L : Finset (SearchGroup V E)) (D : F
         then c.edges.card - 1 else c.edges.card - 2
 
 omit [Fintype V] in
-theorem SearchGroups.low_many {U : Finset V} (h : SearchGroups g r U L) :
+theorem SpanningGroups.low_many {U : Finset V} (h : SpanningGroups g r U L) :
     ∃ D : Finset E, SearchQuota g r L D := by
   have choose_edges (c) (hc : c ∈ L) :
       ∃ A ⊆ c.edges.erase c.link, A.card =
@@ -59,7 +59,7 @@ theorem high_single (hd : SearchQuota g r L D) : Disjoint (singles L) D := by
     split at ht <;> omega
   exact not_mem_empty e ha'
 
-private theorem mark_exists (h : SearchGroups g r (univ.erase r) L)
+private theorem mark_exists (h : SpanningGroups g r (univ.erase r) L)
     (hd : SearchQuota g r L D)
     (hc : c ∈ L) (hs : 2 ≤ c.edges.card) :
     ∃ M ⊆ star g c.center \ D, M.card = 2 ∧
@@ -87,7 +87,7 @@ private theorem mark_exists (h : SearchGroups g r (univ.erase r) L)
 
 omit [Fintype V] in
 private theorem mark_subset {U : Finset V} {b : SearchGroup V E}
-    {P : Finset E} (h : SearchGroups g r U L) (hc : c ∈ L) (hb : b ∈ L)
+    {P : Finset E} (h : SpanningGroups g r U L) (hc : c ∈ L) (hb : b ∈ L)
     (hne : c ≠ b) (hv : c.center = b.center) (hs : 2 ≤ b.edges.card)
     (hp : P ⊆ c.edges ∨ c.edges.card + 1 = (star g c.center).card) : P ⊆ c.edges := by
   refine hp.resolve_right fun eq => ?_
@@ -99,7 +99,7 @@ private theorem mark_subset {U : Finset V} {b : SearchGroup V E}
 
 /-- At one vertex, different groups of size at least two get disjoint pairs.
 A pair that leaves its group still forces a hit by parity. -/
-theorem SearchGroups.marks (h : SearchGroups g r (univ.erase r) L)
+theorem SpanningGroups.marks (h : SpanningGroups g r (univ.erase r) L)
     (hd : SearchQuota g r L D) :
     ∃ M : ↥(L.filter fun c => 2 ≤ c.edges.card) → Finset E,
       (∀ j, M j ⊆ star g j.val.center \ D ∧ (M j).card = 2) ∧
@@ -116,7 +116,7 @@ theorem SearchGroups.marks (h : SearchGroups g r (univ.erase r) L)
   exact (h.blocks hi hj hne).mono (mark_subset h hi hj hne hv hsj (ht i))
     (mark_subset h hj hi (Ne.symm hne) hv.symm hsi (ht j))
 
-#print axioms SearchGroups.marks
+#print axioms SpanningGroups.marks
 
 omit [Fintype V] in
 theorem mark_hit {X P : Finset E}
