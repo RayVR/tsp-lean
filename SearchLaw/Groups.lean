@@ -33,6 +33,8 @@ structure SearchGroups (g : E → V × V) (r : V) (U : Finset V)
   parent : ∀ x ∈ U, ∃ c ∈ L, c.center ≠ x ∧ c.link ∈ star g x
   connect : ∀ f : V → Bool, (∀ c ∈ L, ∃ e ∈ c.edges, f (g e).1 = f (g e).2) →
     ∀ x ∈ U, f r = f x
+  above : ∀ c ∈ L, ∀ f : V → Bool,
+    (∀ e ∈ inside g (insert r U) \ c.edges, f (g e).1 = f (g e).2) → f r = f c.center
 
 variable {J K L : Finset (SearchGroup V E)}
 
@@ -45,7 +47,7 @@ omit [DecidableEq E] in
 private theorem cut_subset (h : A ⊆ B) : inside g A ⊆ inside g B :=
   fun _ he => mem_inside.mpr ⟨h (mem_inside.mp he).1,h (mem_inside.mp he).2⟩
 
-private theorem add_search_side
+theorem add_search_side
     (hAB : Disjoint A B)
     (ht : inside g (insert r (A ∪ B)) = inside g (insert r A) ∪ inside g (insert r B))
     (hd : Disjoint (inside g (insert r A)) (inside g (insert r B)))
@@ -61,7 +63,7 @@ private theorem add_search_side
     by
       rw [ht,← ha.cover,← hb.cover]
       ext
-      simp only [mem_biUnion,mem_union,or_and_right,exists_or],?_,?_⟩
+      simp only [mem_biUnion,mem_union,or_and_right,exists_or],?_,?_,?_⟩
   · intro c hc b he hne
     rcases mem_union.mp hc with hc|hc <;> rcases mem_union.mp he with he|he
     · exact ha.blocks hc he hne
@@ -78,8 +80,15 @@ private theorem add_search_side
     rcases mem_union.mp hx with h|h
     · exact ha.connect f (fun c hc => hf c (mem_union_left _ hc)) x h
     exact hb.connect f (fun c hc => hf c (mem_union_right _ hc)) x h
+  · intro c hc f hf
+    rw [ht] at hf
+    rcases mem_union.mp hc with h|h
+    · exact ha.above c h f (fun e he => hf e (mem_sdiff.mpr
+        ⟨mem_union_left _ (mem_sdiff.mp he).1,(mem_sdiff.mp he).2⟩))
+    exact hb.above c h f (fun e he => hf e (mem_sdiff.mpr
+      ⟨mem_union_right _ (mem_sdiff.mp he).1,(mem_sdiff.mp he).2⟩))
 
-private theorem to_side (hs : A ⊆ U) (ht : ∀ e ∈ inside g U, (g e).1 ∈ A ↔ (g e).2 ∈ A)
+theorem to_side (hs : A ⊆ U) (ht : ∀ e ∈ inside g U, (g e).1 ∈ A ↔ (g e).2 ∈ A)
     (hj : Joins g univ (insert r U)) : Joins g univ (insert r A) := by
   intro u hu v hv f hf
   let b (x) := if x ∈ insert r A then f x else f r
@@ -106,7 +115,7 @@ private theorem to_side (hs : A ⊆ U) (ht : ∀ e ∈ inside g U, (g e).1 ∈ A
   simpa only [b,if_pos hu,if_pos hv] using hj u (insert_subset_insert r hs hu)
     v (insert_subset_insert r hs hv) b he
 
-private theorem side_edges (hl : ∀ e, (g e).1 ≠ (g e).2)
+theorem side_edges (hl : ∀ e, (g e).1 ≠ (g e).2)
     (ht : ∀ e ∈ inside g (A ∪ B), (g e).1 ∈ A ↔ (g e).2 ∈ A)
     (hd : Disjoint A B) (r : V) :
     inside g (insert r (A ∪ B)) = inside g (insert r A) ∪ inside g (insert r B) ∧
@@ -136,7 +145,7 @@ private theorem side_edges (hl : ∀ e, (g e).1 ≠ (g e).2)
       (hr _ (mem_inside.mp ha).2 (mem_inside.mp hb).2).symm)
 
 omit [DecidableEq E] in
-private theorem next_vertex {e : E}
+theorem next_vertex {e : E}
     (he : e ∈ inside g (insert r U)) (hu : e ∉ inside g U) (hl : (g e).1 ≠ (g e).2) :
     ∃ x ∈ U, (g e = (r,x) ∨ g e = (x,r)) := by
   rcases h : g e with ⟨a,b⟩
@@ -147,7 +156,7 @@ private theorem next_vertex {e : E}
     exact ⟨b,he.2.resolve_left (Ne.symm hl),Or.inl rfl⟩
   exact ⟨a,ha,Or.inr (by rw [he.2.resolve_right fun h => hu ⟨ha,h⟩])⟩
 
-private theorem add_search_first (hl : ∀ e, (g e).1 ≠ (g e).2)
+theorem add_search_first (hl : ∀ e, (g e).1 ≠ (g e).2)
     (hr : r ∉ U) {x : V} (hx : x ∈ U) {e : E} (he : g e = (r,x) ∨ g e = (x,r))
     (h : SearchGroups g x (U.erase x) K) :
     SearchGroups g r U (insert ⟨r,e,inside g (insert r U) \ inside g U⟩ K) := by
@@ -167,7 +176,7 @@ private theorem add_search_first (hl : ∀ e, (g e).1 ≠ (g e).2)
     exact (mem_sdiff.mp h₁).2 (hs ▸ (mem_biUnion.mpr ⟨b,hb,h₂⟩ : i ∈ K.biUnion SearchGroup.edges))
   have hout : c ∉ K := fun hc => disjoint_left.mp (hd c hc) hin hin
   change SearchGroups g r U (insert c K)
-  refine ⟨?_,?_,?_,?_,?_,?_⟩
+  refine ⟨?_,?_,?_,?_,?_,?_,?_⟩
   · rw [card_insert_of_not_mem hout,h.size,card_erase_add_one hx]
   · intro b hb
     rcases mem_insert.mp hb with rfl|h'
@@ -201,6 +210,18 @@ private theorem add_search_first (hl : ∀ e, (g e).1 ≠ (g e).2)
       · exact hf'
       exact hf'.symm
     exact hfj.trans ((const j hj).symm.trans (const i hi))
+  · intro b hb f hf
+    rcases mem_insert.mp hb with rfl|h'
+    · rfl
+    have hstep := hf e (mem_sdiff.mpr ⟨(mem_sdiff.mp hin).1,disjoint_left.mp (hd b h') hin⟩)
+    have hx' : f r = f x := by
+      rcases he with h₁|h₁ <;> rw [h₁] at hstep
+      · exact hstep
+      exact hstep.symm
+    refine hx'.trans (h.above b h' f ?_)
+    rw [insert_erase hx]
+    exact fun d hd => hf d (mem_sdiff.mpr
+      ⟨cut_subset (subset_insert r U) (mem_sdiff.mp hd).1,(mem_sdiff.mp hd).2⟩)
 
 /-- One group for each tree edge. The other edges of the group have the same upper end. -/
 theorem search_groups (hl : ∀ e, (g e).1 ≠ (g e).2)
@@ -209,7 +230,7 @@ theorem search_groups (hl : ∀ e, (g e).1 ≠ (g e).2)
   induction U using Finset.strongInductionOn generalizing r with
   | _ U ih =>
     rcases eq_empty_or_nonempty U with rfl|hU
-    · refine ⟨∅,by simp,by simp,by simp,?_,by simp,by simp⟩
+    · refine ⟨∅,by simp,by simp,by simp,?_,by simp,by simp,by simp⟩
       ext e
       simp only [biUnion_empty,insert_empty_eq,mem_inside,mem_singleton]
       exact iff_of_false (by simp) (fun h => hl e (h.1.trans h.2.symm))

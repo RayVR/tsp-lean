@@ -35,12 +35,11 @@ theorem LowEdges.disjoint (hd : LowEdges L D) : Disjoint (singles L) D := by
   exact not_mem_empty e ha'
 
 omit [Fintype V] in
-private theorem hit_large (hg : Quartic g) {X A P : Finset E} {v : V}
-    (he : EvenState g X) (ha : A ⊆ star g v) (hsize : 3 ≤ A.card)
+theorem hit_large (hg : Quartic g) {X A P : Finset E} {v : V}
+    (hev : Even (X ∩ star g v).card) (ha : A ⊆ star g v) (hsize : 3 ≤ A.card)
     (hp : P ⊆ star g v) (hh : (X ∩ P).Nonempty) : (X ∩ A).Nonempty := by
   have hx : 0 < (X ∩ star g v).card := card_pos.mpr
     (hh.mono (inter_subset_inter (Subset.refl _) hp))
-  have hev := CycleMidpoint.degree_even he v
   apply Classical.byContradiction
   intro hnone
   have hsub : X ∩ star g v ⊆ star g v \ A := fun e h =>
@@ -51,11 +50,11 @@ private theorem hit_large (hg : Quartic g) {X A P : Finset E} {v : V}
   obtain ⟨k,hk⟩ := hev
   omega
 
-/-- It suffices to add the missing edges of one-edge groups. -/
-theorem SearchGroups.connected (h : SearchGroups g r (univ.erase r) L)
-    {X : Finset E} (hh : ∀ c ∈ L, 2 ≤ c.edges.card → (X ∩ c.edges).Nonempty) :
-    Connected g (X ∪ (singles L \ X)) := by
-  intro f hf u v
+omit [Fintype V] in
+theorem SearchGroups.after_repair {U : Finset V} (h : SearchGroups g r U L)
+    {X : Finset E} (hh : ∀ c ∈ L, 2 ≤ c.edges.card → (X ∩ c.edges).Nonempty)
+    (f : V → Bool) (hf : ∀ e ∈ X ∪ (singles L \ X), f (g e).1 = f (g e).2) :
+    ∀ x ∈ U, f r = f x := by
   have hc (b) (hb : b ∈ L) : ∃ e ∈ b.edges, f (g e).1 = f (g e).2 := by
     by_cases hs : 2 ≤ b.edges.card
     · obtain ⟨e,he⟩ := hh b hb hs
@@ -67,10 +66,17 @@ theorem SearchGroups.connected (h : SearchGroups g r (univ.erase r) L)
     by_cases hi : b.link ∈ X
     · exact mem_union_left _ hi
     exact mem_union_right _ (mem_sdiff.mpr ⟨mem_biUnion.mpr ⟨b,hb,by rwa [if_pos h₁]⟩,hi⟩)
+  exact h.connect f hc
+
+/-- It suffices to add the missing edges of one-edge groups. -/
+theorem SearchGroups.connected (h : SearchGroups g r (univ.erase r) L)
+    {X : Finset E} (hh : ∀ c ∈ L, 2 ≤ c.edges.card → (X ∩ c.edges).Nonempty) :
+    Connected g (X ∪ (singles L \ X)) := by
+  intro f hf u v
   have ht (x) : f r = f x := by
     by_cases hx : x = r
     · rw [hx]
-    exact h.connect f hc x (mem_erase.mpr ⟨hx,mem_univ _⟩)
+    exact h.after_repair hh f hf x (mem_erase.mpr ⟨hx,mem_univ _⟩)
   exact (ht u).symm.trans (ht v)
 
 /-- All the edges have prescribed counts. Every group of size at least two meets every row. -/
@@ -83,19 +89,19 @@ theorem SearchGroups.rows (h : SearchGroups g r (univ.erase r) L)
       (∀ i, EvenState g (X i)) ∧
       (∀ i c, c ∈ L → 2 ≤ c.edges.card → (X i ∩ c.edges).Nonempty) ∧
       ∀ e, (∑ i, if e ∈ X i then 1 else 0) = q * (if e ∈ D then 1 else 2) := by
-  obtain ⟨M,hm,hp⟩ := h.pairs hg hr hd
+  obtain ⟨M,hm,hp⟩ := h.pairs hg hd
   obtain ⟨q,hq,X,he,hb,hs⟩ := pair_counts hg hl h6 hn hm ∅ (by simp)
     (fun e => if e ∈ D then 1 else 2) (fun _ => 2) (fun e => by by_cases he : e ∈ D <;> simp [he])
     (fun _ => Or.inr rfl)
   have hev (i) : EvenState g (X i) := fun f => by simpa using he i f
   refine ⟨q,hq,X,hev,?_,hb⟩
   intro i c hc hc'
-  obtain ⟨hhi,heq⟩ := hp c hc hc'
+  obtain ⟨hhi,heq⟩ := hp c hc (h.full_center hr hc) hc'
   have hh := pair_hit (D := X) (hm c.center).2
     (fun e h => by rw [hb e,if_neg (mem_sdiff.mp (hhi h)).2]) (hs c.center) i
   by_cases h₂ : c.edges.card = 2
   · rwa [heq h₂] at hh
-  exact hit_large hg (hev i) (h.incident c hc).2 (by omega) (hm _).1 hh
+  exact hit_large hg (CycleMidpoint.degree_even (hev i) _) (h.incident c hc).2 (by omega) (hm _).1 hh
 
 #print axioms SearchGroups.rows
 
@@ -114,7 +120,7 @@ private theorem pair_interior (h : SearchGroups g r (univ.erase r) L)
     h.blocks hc hr (fun eq => hn (congrArg SearchGroup.center eq))
   by_cases hs' : c.edges.card = 2
   · rwa [he hs']
-  obtain ⟨b,hb,hb'⟩ := h.parent_outside hc hn
+  obtain ⟨b,hb,hb'⟩ := h.parent_outside hc (mem_erase.mpr ⟨hn,mem_univ _⟩)
   have hb₁ : b ≠ a := by
     intro eq
     rw [eq] at hb'
@@ -145,7 +151,7 @@ theorem SearchGroups.fixed_rows (h : SearchGroups g r (univ.erase r) L)
       ∀ e, e ≠ t → (∑ i, if e ∈ X i then 1 else 0) =
         q * (if e ∈ D ∪ star g r then 1 else 2) := by
   have hroot : ∃ b ∈ L, b.center = r ∧ b.edges = star g r := ⟨_,hr,rfl,rfl⟩
-  obtain ⟨M,hm,hp⟩ := h.pairs hg hroot hd
+  obtain ⟨M,hm,hp⟩ := h.pairs hg hd
   obtain ⟨q,hq,X,he,ht,hb,hs⟩ := fixed_edge_counts hg hl h6 hn hm t
     (fun e => if e ∈ D ∪ star g r then 1 else 2) (fun _ => 2)
     (fun e => by by_cases h : e ∈ D ∪ star g r <;> simp [h]) (fun _ => Or.inr rfl)
@@ -157,7 +163,7 @@ theorem SearchGroups.fixed_rows (h : SearchGroups g r (univ.erase r) L)
   by_cases htc : t ∈ star g c.center
   · by_cases eq : c.center = r
     · have h₄ : c = ⟨r,t,star g r⟩ :=
-        h.common_center hg hroot hc hr eq hc' (by change 2 ≤ (star g r).card; rw [hg.degree]; decide)
+        h.common_center hg (h.full_center hroot hc) hc hr eq hc' (by change 2 ≤ (star g r).card; rw [hg.degree]; decide)
       rw [h₄]
       exact ⟨t,mem_inter.mpr ⟨ht i,htr⟩⟩
     obtain ⟨b,hb,hne,hbt,hb₃⟩ := hx
@@ -170,11 +176,11 @@ theorem SearchGroups.fixed_rows (h : SearchGroups g r (univ.erase r) L)
           (ht₂.resolve_left fun h => hne (h.symm.trans h₃))
       exact (ht₁.resolve_right fun h => eq (h.symm.trans h₃)).symm.trans
         (ht₂.resolve_right fun h => hne (h.symm.trans h₃))
-    have h₃ : c.edges.card = 3 := by rw [h.common_center hg hroot hc hb hsame hc' (by omega),hb₃]
-    exact hit_large hg (he i) (h.incident _ hc).2 h₃.ge (Subset.refl _)
+    have h₃ : c.edges.card = 3 := by rw [h.common_center hg (h.full_center hroot hc) hc hb hsame hc' (by omega),hb₃]
+    exact hit_large hg (CycleMidpoint.degree_even (he i) _) (h.incident _ hc).2 h₃.ge (Subset.refl _)
       ⟨t,mem_inter.mpr ⟨ht i,htc⟩⟩
   obtain ⟨h₁,h₂⟩ := not_or.mp (mt (CycleMidpoint.star_iff hl).mpr htc)
-  obtain ⟨hhi,heq⟩ := hp c hc hc'
+  obtain ⟨hhi,heq⟩ := hp c hc (h.full_center hroot hc) hc'
   have hdis := pair_interior h hg hr hc htc hc' (hm c.center).1 heq
   have hh := pair_hit (D := X) (hm c.center).2 (fun e h => by
     have hei := disjoint_left.mp hdis h
@@ -184,7 +190,7 @@ theorem SearchGroups.fixed_rows (h : SearchGroups g r (univ.erase r) L)
     rw [hb e het,if_neg hn]) (hs c.center (Ne.symm h₁) (Ne.symm h₂)) i
   by_cases hk : c.edges.card = 2
   · rwa [heq hk] at hh
-  exact hit_large hg (he i) (h.incident _ hc).2 (by omega) (hm _).1 hh
+  exact hit_large hg (CycleMidpoint.degree_even (he i) _) (h.incident _ hc).2 (by omega) (hm _).1 hh
 
 #print axioms SearchGroups.fixed_rows
 

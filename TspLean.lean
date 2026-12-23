@@ -39,6 +39,7 @@ import BandPrices
 import ForkPrices
 import ShoreInsert
 import SearchLaw.Join
+import Prescribed.Law
 import TreeParity
 import UniformRank.Root
 import UniformRank.TwoMarkPrice

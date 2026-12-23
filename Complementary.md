@@ -6451,6 +6451,56 @@ This includes a different constant internal price on each side. The four cut pri
 The contact counts apply before shortcuts. The bound controls the sum for three choices.
 A prescribed pair need not attain that mean. The proof treats one cut.
 
+### Two prescribed ends in an atom
+
+Let `G` be a loopless quartic atom on `n ≥ 4` vertices. Delete the root `r`.
+Let `I` be the set of remaining edges. Let `x, y` be two different neighbors of `r`.
+
+[Each member of a finite list](Prescribed/Law.lean) connects all remaining vertices.
+Only `x` and `y` have odd degree. The exterior can select the pair first.
+For that pair, the same list works for all edge prices.
+
+Write `w(A)` for the price sum of a set of edges.
+If `a ≤ w(e) ≤ a + d` on `I`, [one walk](Prescribed/Law.lean) satisfies
+
+```text
+3 cost ≤ 2 w(I) + (n−2)d − a.
+```
+
+For unit prices, `|I| = 2n−4`. Thus `prescribed_length` gives at most `⌊(4n−9)/3⌋` edges before shortcuts.
+
+**Edge counts.** [Search](Prescribed/Prefix.lean) from `y` without `r` or `x`.
+Let `S` consist of all edges in groups of size one.
+Put the three internal edges at `x` into `D`. From each group of size three, add its two edges that are not in the search tree.
+Then [`S` and `D` are disjoint](Prescribed/Rows.lean) and `|D| = 2|S| + 1 < n`.
+
+Each row uses one copy of each edge in its parity set `X` and two copies of each edge in `S ∖ X`.
+An edge occurs in `X` with frequency one third on `D` and two thirds elsewhere in `I`.
+Thus three times the mean cost is `2 w(I) + 2 w(S) − w(D)`.
+
+**The parity condition.**
+
+- [Split each vertex that has no edge to the root](Prescribed/Cut.lean) into two pairs with a connector.
+  An odd terminal count across two connectors would prevent the prescribed frequencies.
+  Such a cut requires two separator vertices between `x` and `y`. Each split must put the two sides on different halves.
+- [The separators lie on a chain](Prescribed/Separators.lean). The pairs are disjoint.
+  Each member of the pair has two neighbors on each side.
+- Enter the chain from `y`. At each pair `{v,w}`, [select a path](Prescribed/Chain.lean) that visits a near neighbor of `w`.
+  The path then passes through `v` to the far side. This segment omits `w` and `x`.
+  The [path alternative](Prescribed/Fan.lean) and the [six-edge cut argument](Prescribed/Corridor.lean)
+  give [a choice at each pair](Prescribed/Interval.lean).
+- Start the search along that path. At `w`, at most one active edge leads to the near side.
+  The search must also reach `w` from the far side before it uses a group there.
+  Thus [each group at `w` has size one](Prescribed/Free.lean).
+  Its mark can [pair edges from opposite sides](Prescribed/Marks.lean). This prevents the parity conflict.
+- The [parity counts](Prescribed/Frequencies.lean) apply.
+  [Each group of size two or more meets each row](Prescribed/Rows.lean).
+  The two copies supply the missing edges in groups of size one.
+
+**At the next cut.** Restore `rx` and `ry`. Let `pⱼ` be the fraction of rows with `j` odd incident edge counts at a vertex.
+At each vertex other than `r`, the [same list](Prescribed/Rates.lean) satisfies `2p₀ + p₄ ≤ p₂`.
+The inequality counts parities. It does not bound the mean load on each edge.
+
 ### One tree law for all cuts
 
 Let `x` be a half-integral subtour point on `n ≥ 2` cities.

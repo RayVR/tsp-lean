@@ -22,15 +22,16 @@ private theorem all_edges (h : SearchGroups g r (univ.erase r) L) :
   ext e
   simp
 
-private theorem count_low (h : SearchGroups g r (univ.erase r) L) (hd : LowEdges L D) :
-    D.card = ∑ c ∈ L, if 3 ≤ c.edges.card then 2 else 0 := by
-  have he : D = L.biUnion (fun c => D ∩ c.edges) := by rw [← inter_biUnion,all_edges h,inter_univ]
-  conv => lhs; rw [he]
+omit [Fintype V] in
+theorem SearchGroups.count_low {U : Finset V} (h : SearchGroups g r U L) (hd : LowEdges L D) :
+    (D ∩ L.biUnion SearchGroup.edges).card = ∑ c ∈ L, if 3 ≤ c.edges.card then 2 else 0 := by
+  rw [inter_biUnion]
   rw [card_biUnion (fun a ha b hb hn => (h.blocks ha hb hn).mono
     inter_subset_right inter_subset_right)]
   exact sum_congr rfl fun c hc => (hd c hc).2
 
-private theorem count_singles (h : SearchGroups g r (univ.erase r) L) :
+omit [Fintype V] in
+theorem SearchGroups.count_singles {U : Finset V} (h : SearchGroups g r U L) :
     (singles L).card = ∑ c ∈ L, if c.edges.card = 1 then 1 else 0 := by
   let z (a : SearchGroup V E) := if a.edges.card = 1 then a.edges else ∅
   have hs (a) : z a ⊆ a.edges := by unfold z; split <;> simp
@@ -63,9 +64,11 @@ theorem SearchGroups.count (h : SearchGroups g r (univ.erase r) L)
   have hk (a) (ha : a ∈ L) : 1 ≤ a.edges.card ∧ a.edges.card ≤ 4 :=
     ⟨card_pos.mpr ⟨_,(h.incident a ha).1⟩,
      (card_le_card (h.incident a ha).2).trans_eq (hg.degree _)⟩
+  have hc := h.count_low hd
+  rw [all_edges h,inter_univ] at hc
   have h₁ : 2 * (∑ a ∈ L, a.edges.card) + 2 * (singles L).card =
       (∑ _ ∈ L, 4) + D.card + (∑ a ∈ L, if a = b then 2 else 0) := by
-    rw [count_singles h,count_low h hd,mul_sum,mul_sum,← sum_add_distrib,
+    rw [count_singles h,hc,mul_sum,mul_sum,← sum_add_distrib,
       ← sum_add_distrib,← sum_add_distrib]
     apply sum_congr rfl
     intro a ha
@@ -73,7 +76,7 @@ theorem SearchGroups.count (h : SearchGroups g r (univ.erase r) L)
     simp only [← fourth_group h hg hb he ha]
     split_ifs <;> omega
   have h₂ : D.card + 2 * (singles L).card ≤ ∑ _ ∈ L, 2 := by
-    rw [count_low h hd,count_singles h,mul_sum,← sum_add_distrib]
+    rw [hc,count_singles h,mul_sum,← sum_add_distrib]
     apply sum_le_sum
     intro a _
     split_ifs <;> omega

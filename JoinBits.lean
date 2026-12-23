@@ -48,7 +48,7 @@ private theorem price_on_pairs (g : E → V × V) (hl : ∀ e, (g e).1 ≠ (g e)
     obtain ⟨i,hi,hw⟩ := mem_image.mp (hmem a b hn)
     exact ⟨i,(mem_filter.mp hi).2.imp_right fun h => congrArg Prod.swap h,hw.symm⟩
 
-private theorem keep_odd {J : Type} [Fintype J] (p : J → E)
+theorem keep_odd {J : Type} [Fintype J] (p : J → E)
     (w : E → ℝ) (hw : ∀ e, 0 ≤ w e) :
     ∃ D : Finset E, (∑ e ∈ D, w e) ≤ ∑ j, w (p j) ∧
       ∀ f : E → ZMod 2, (∑ e ∈ D, f e) = ∑ j, f (p j) := by

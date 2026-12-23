@@ -113,7 +113,7 @@ theorem fixed_edge_counts (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
     exact hc (.inl (.inl e))
   · intro v ha hb'
     refine Eq.trans (sum_congr rfl fun i _ => ?_) (hc (.inl (.inr v)))
-    exact if_congr (((halves_project_pair _ ∅ hm (hrow i) v).symm).trans
+    exact if_congr (((halves_project_pair _ ∅ (fun v => (hm v).1) (hrow i) v).symm).trans
       (restored_connector g t (Y i) ha hb')) rfl rfl
 
 #print axioms fixed_edge_counts

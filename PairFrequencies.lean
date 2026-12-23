@@ -68,7 +68,7 @@ theorem halves_project_edges (D : Finset (E ⊕ V)) (g : E → V × V)
 
 
 theorem halves_project_pair (D : Finset (E ⊕ V)) (S : Finset V)
-    (hm : ∀ v, M v ⊆ star g v ∧ (M v).card = 2)
+    (hm : ∀ v, M v ⊆ star g v)
     (h : ∀ f : V × Bool → ZMod 2,
       (∑ e ∈ D, (f (halves g M e).1 + f (halves g M e).2)) =
         ∑ v ∈ S, f (v,false)) (v : V) :
@@ -79,13 +79,13 @@ theorem halves_project_pair (D : Finset (E ⊕ V)) (S : Finset V)
     simp only [f,halves,Prod.mk.injEq,decide_eq_true_eq]
     by_cases hl : (g e).1 = v <;> by_cases hr : (g e).2 = v
     · have hn : e ∉ M v := fun he => by
-        have := (hm v).1 he
+        have := hm v he
         simp [star,hl,hr] at this
       simp [hl,hr,hn]
     · simp [hl,hr]
     · simp [hl,hr]
     · have hn : e ∉ M v := fun he => by
-        have := (hm v).1 he
+        have := hm v he
         simp [star,hl,hr] at this
       simp [hl,hr,hn]
   let X : Finset E := univ.filter fun e => Sum.inl e ∈ D
@@ -134,7 +134,7 @@ theorem pair_counts (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
     fun i => halves_project_edges _ _ _ _ (hp i),fun e => ?_,fun v => ?_⟩
   · simpa only [mem_filter,mem_univ,true_and,Sum.elim_inl] using hc (.inl e)
   · refine Eq.trans (sum_congr rfl fun i _ => ?_) (hc (.inr v))
-    exact if_congr (halves_project_pair (D i) _ hm (hp i) v).symm rfl rfl
+    exact if_congr (halves_project_pair (D i) _ (fun v => (hm v).1) (hp i) v).symm rfl rfl
 
 #print axioms pair_counts
 
