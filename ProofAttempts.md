@@ -825,6 +825,30 @@ For a mixed marked pair, this can select a transition that is not permitted.
 The search also missed a permitted transition that reverses a segment of the circuit.
 The corrected test rejected that proposed counterexample. The existence question on bipartite atoms remains open.
 
+## One repair and one prescribed comparison
+
+The [cycle count](Complementary.md#one-repair-from-a-count-of-cycle-pairs) permits an arbitrary repair edge and a local comparison together.
+The conclusion is false for some atoms.
+
+Use the complete bipartite graph with parts `{r,a,b}` and `{p,q,s,t}`. Add `pq` and `st`.
+This simple quartic graph is an atom. A smaller side of size two contains at most one edge.
+A smaller side of size three contains at most three edges. Each case gives six or more cut edges.
+
+Make all root edges blue. Use `ap` as the only repair edge after deletion of `r`.
+Require `ap` and `aq` to have the same color.
+
+* Parity at `a` gives the same color on `as` and `at`.
+* Parity at `p,q` gives the same color on `bp` and `bq`. The same argument applies to `bs,bt`.
+* If `qa` and `qb` have the same color, parity gives that color to `pq` too.
+  The other color misses `q`, even with the repair. The same argument applies at `t`.
+
+Thus each pair `{p,q}` and `{s,t}` must use one color for `a` and the other for `b`.
+The color of `ap` cannot connect `a` to `b`. The repair adds no new edge to that color.
+
+Without the comparison, use the red cycle `a,q,b,s,t,a` and give all other edges blue.
+The edge `ap` attaches `p` to red. Blue connects all six vertices.
+This direct argument only excludes the rule with a prescribed comparison.
+
 ## Cost before shortcuts
 
 The first four rows apply to fixed constructions on edge copies.

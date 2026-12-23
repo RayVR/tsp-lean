@@ -739,6 +739,7 @@ roots = [
   "RootColorings", "ThreeConnections", "UniformPrices",
   "CutProjector", "BalanceRows", "ColorTrace", "GraphTrace", "TraceFee", "RootTrace",
   "BiasedColors", "SignedCharges", "LinkFee",
+  "CycleResidue", "RootIntersection", "IntersectionPrices",
   "BandWords", "BandGraph", "BandBits", "BandLocal",
   "BandPay", "BandLinks", "BandAverage", "BandLaw",
   "BandPrices",

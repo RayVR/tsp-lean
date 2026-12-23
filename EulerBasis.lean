@@ -184,7 +184,7 @@ private theorem minimize_turns (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2
   exact not_lt_of_ge (hd k (mem_univ _)) (card_lt_card hlt)
 
 omit [DecidableEq E] in
-private theorem four_count (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2) :
+theorem four_count (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2) :
     Fintype.card E = 2 * Fintype.card V := by
   have hc (e : E) : (univ.filter fun v => decide ((g e).1 = v) ≠ decide ((g e).2 = v)) =
       ({(g e).1,(g e).2} : Finset V) := by

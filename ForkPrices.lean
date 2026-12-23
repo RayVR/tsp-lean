@@ -1,4 +1,5 @@
 import BondPrices
+import IntersectionPrices
 import LinkFee
 import ForkRepair
 import LevelPrices
@@ -207,7 +208,9 @@ theorem no_split_of_failure {n : ℕ} (ih : AtomicPrices n)
 /-- Each split at a root neighbor has a strict price excess. The prices have sparse levels.
 The sum for minimal cuts exceeds the repair budget. The trace bound is above the budget
 on the full graph and after each contraction. A fixed choice of pairs
-must also exceed the budget after every independent selection. -/
+must also exceed the budget after every independent selection.
+If the count of cycle pairs is two modulo four, each interior edge requires
+an excess after either endpoint price is removed. -/
 def ResidualPrices (n : ℕ) : Prop :=
   ∀ {W B : Type} [Fintype W] [DecidableEq W] [Fintype B] [DecidableEq B]
     (G : B → Option W × Option W), 4 ≤ Fintype.card (Option W) →
@@ -216,6 +219,9 @@ def ResidualPrices (n : ℕ) : Prop :=
     ∀ C : Option W → (B → Bool) → ℝ, (∀ v, StarPrice (star G v) (C v)) →
     C none = (fun _ => 0) → ∀ r : W, SparseLevels (interior G r) w →
     NoSplit G none w C → (∑ d, w d) < bondCost (interior G r) w →
+    (intersectionCount G % 4 = 2 → ∀ e ∉ star G none, ∀ v : W,
+      e ∈ star G (some v) → ∃ x, Parity G x ∧
+        (∑ d, w d) < 6 * w e + ∑ i ∈ univ.erase (some v), C i x) →
     ∀ t, StarPriceSum G C t →
     (∑ d, w d) < 3 * fee (interior G r) w ∅ + t / 4 →
     (∀ (S : Finset B) (k b : ℕ), b < k →
@@ -257,7 +263,14 @@ theorem atomic_prices_of_residual {n : ℕ} (h : ResidualPrices n) : AtomicPrice
       have he := lt_of_not_ge fun hcost => hf' (bond_reply h4 hg hl h6 hq hD rfl r hcost)
       obtain ⟨t,ht⟩ := star_price_sum_exists hD
       have he' := lt_of_not_ge fun hcost => hf' (common_fee_reply h4 hg h6 hq rfl r ht hcost)
-      refine hf' (h G h4 hn hg hl h6 q hq D hD rfl r hs ns he t ht he' ?_ ?_)
+      refine hf' (h G h4 hn hg hl h6 q hq D hD rfl r hs ns he ?_ t ht he' ?_ ?_)
+      · intro hcount e he v hv
+        obtain ⟨p,hp,hp'⟩ := number_star _ (hg.degree none)
+        obtain ⟨a,ha⟩ := arms_of_simple (h6.simple hg h4) hp hp'
+        have hsize : 4 ≤ Fintype.card W := by
+          simpa [Rest,Fintype.card_option] using Fintype.card_le_of_injective a ha.simple
+        by_contra! hbad
+        exact hf' (intersection_reply hsize hg hl hcount he hv (hD _) hbad)
       · intro S k b hk hd
         exact lt_of_not_ge fun hcost =>
           hf' (contracted_reply h4 hg h6 hq rfl r hk hd ht hcost)

@@ -6017,6 +6017,70 @@ Select the comparison at vertex 2. The estimate omits its price.
 The new bound is `110/9 < 15`. This example uses a direct calculation.
 For unit interior prices with zero vertex prices, the target on general atoms remains open.
 
+### One repair from a count of cycle pairs
+
+Let `G` be a loopless quartic multigraph on `n ≥ 5` vertices. Each cut between nonempty sets must have four or more edges.
+Delete the root to get `H`. Let `N` be the number of ordered pairs `(X,Y)` of even edge sets of `H` for which `X ∩ Y` is even.
+For example, deletion of one vertex of `K₅` gives `N = 22`.
+
+**If `N ≡ 2 (mod 4)`, one prescribed interior edge suffices.**
+Specify an even pattern of colors on the four root edges.
+Select an edge `e` of `H` and one endpoint `v`.
+Select two distinct edges at `v` in `G`. Specify equal or different colors for them.
+
+All choices are permitted.
+[The extension theorem](RootIntersection.lean) gives an even coloring with all these properties.
+After root deletion, each color together with `e` connects all vertices of `H`.
+
+**Tour bound.** Use two edges of each color at the root.
+The root then attaches to each color.
+For arbitrary nonnegative edge prices, the cheapest interior edge costs at most `W/(2n−4)`, where `W` is the total edge price.
+The [price theorem for complementary colors](ColorTour.lean) gives [one distribution of tours](IntersectionPrices.lean) for all symmetric metrics.
+Its mean cost is at most
+
+```
+(1 + 1/(n−2)) c·x,    x = 1/2 per edge copy.
+```
+
+The factor is at most four thirds. The comparison uses the specified point, which need not minimize the subtour cost.
+
+**Prices for the join.** The [reply](IntersectionPrices.lean) also permits a monochrome root.
+It works for arbitrary edge prices if all vertex prices are zero.
+
+At one endpoint of `e`, the two terms of the vertex price have coefficients `α,β` as above.
+If `α ≥ β`, give the first pair different colors. If `α < β`, give the second pair equal colors.
+Each choice makes the price at that endpoint nonpositive.
+Thus a [remaining failure](ForkPrices.lean) requires, for each interior edge and each endpoint `v`, an even coloring `x` with
+
+```
+6 w(e) + Σᵢ≠ᵥ Cᵢ(x) > W.
+```
+
+**Proof.** In the binary field, let `B(X,Y)` give the degree parities of `X ∩ Y`.
+Drop one redundant coordinate away from `v`.
+The cycle space and the target each have dimension `n−2`.
+Two local comparisons `a,b` give the coordinate at `v` as
+`a(X)b(Y) + a(Y)b(X)`.
+
+For background, [Lemma 3 on deleted vertices and tree partitions](https://rainwangphy.github.io/aftd-platform/blog/2026-12-17-op-3798/) relates `N` modulo four to an unordered tree count for simple graphs.
+The [binary proof](CycleResidue.lean) uses the cycle pairs directly.
+
+Put `u = ∂e`. The counts at `B = 0` and `B = u` agree modulo four.
+Sum `a(X)b(Y)` for the pairs at those two values, modulo two.
+The first sum vanishes. Exchange of `X` and `Y` makes the second sum half the count at `u`, hence odd.
+
+For fixed `Y`, the map `(X,t) ↦ (B(X,Y) + t u, a(X))` has equal source and target dimensions.
+The parity of its number of preimages is independent of the target.
+This permits a prescribed bit and a shift by `∂(T ∩ Y)`, where `T` extends the root colors.
+
+Exchange the order of the sums.
+For some `X` with the prescribed bit, `(Y,t) ↦ (∂((T + X) ∩ Y) + t u, b(Y))` is onto.
+The boundary in the first coordinate is the same for the other color because `Y` is even.
+Thus each color with `e` can produce each two-vertex boundary. This gives connectivity.
+
+The [seven-vertex example](ProofAttempts.md#one-repair-and-one-prescribed-comparison) excludes the comparison in general.
+The price test on all atoms remains open.
+
 ### Each sign of the pair price is necessary
 
 Write `Bᵢ = 2 − 3δᵢ`. A [price vector](PriceEnvelope.lean) passes the two tests if and only if it has this upper bound.

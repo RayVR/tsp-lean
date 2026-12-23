@@ -79,7 +79,7 @@ variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
     {g : E → V × V} {u : V}
 
 omit [Fintype V] in
-private theorem attach_star {X H : Finset E} (h : Away g u (X ∪ H))
+theorem attach_star {X H : Finset E} (h : Away g u (X ∪ H))
     {d : E} (hd : d ∈ star g u) (hx : d ∈ X) :
     Connected g (X ∪ (H \ star g u)) := by
   intro f hf i j
