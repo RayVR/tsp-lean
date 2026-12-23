@@ -158,5 +158,42 @@ theorem terminal_exits [Nontrivial S] (hg : Quartic g)
 #print axioms terminal_exits
 #print axioms group_terminals
 
+
+/-- Each exterior edge out of S costs one unit. Each group costs four units.
+Each vertex with no exit costs two, plus its possible loss at a small cut. -/
+def paidCharge (g : E → V × V) (S : Finset V) : ℕ :=
+  let I := univ.filter fun i : S => star g i.val ⊆ inside g S
+  let π := fun i : S => (clusters g (inside g S)ᶜ univ).part i.val
+  (border g S).card + 4 * (Iᶜ.image π).card + 2 * I.card + cutLoss (paidGraph g S) I
+
+/-- If the paid graph passes both cut tests, each paid vertex costs at most two units
+on average. -/
+theorem paidCharge_le (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
+    (S : Finset V) (hn : 1 < S.card)
+    (hc : ∀ f, PathSubtour.Nonconstant f → 3 ≤ boundary (paidGraph g S) f)
+    (h3 : ∀ f, boundary (paidGraph g S) f = 3 → ∀ v : S,
+      (∃ x y, x ≠ v ∧ y ≠ v ∧ f x ≠ f y) →
+      2 ≤ ∑ e ∈ univ \ star (paidGraph g S) v,
+        jump (f (paidGraph g S e).1) (f (paidGraph g S e).2)) :
+    paidCharge g S ≤ 2 * S.card := by
+  letI : Nontrivial S := Fintype.one_lt_card_iff_nontrivial.mp (by simpa using hn)
+  let I := univ.filter fun i : S => star g i.val ⊆ inside g S
+  have hI (i : S) : i ∈ I ↔ star g i.val ⊆ inside g S := by simp [I]
+  have hd (i) (hi : i ∈ I) : (star (paidGraph g S) i).card = 4 := by
+    rw [paid_degree,inter_eq_left.mpr ((hI i).mp hi),hg.degree]
+  have hloop (e : {e : E // e ∈ inside g S}) :
+      (paidGraph g S e).1 ≠ (paidGraph g S e).2 :=
+    fun he => hl e.val (congrArg Subtype.val he)
+  have hloss := cutLoss_zero hloop hc h3 I hd
+  have hterm := terminal_exits hg hc hI
+  have hfree := (group_terminals hg (card_pos.mp (show 0 < S.card by omega)) hI).2
+  unfold paidCharge
+  dsimp only
+  rw [hloss]
+  unfold I at hterm hfree
+  omega
+
+#print axioms paidCharge_le
+
 end
 end RailBridge.Paired

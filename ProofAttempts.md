@@ -615,8 +615,8 @@ It keeps the counts on the initial edges. The same lower bound follows.
 ### Small cuts in the paid subgraph
 
 The [terminal search](Complementary.md#a-search-with-groups-of-terminals) uses an even set `Z` of edges of the paid graph `H`.
-The complement must meet each marked pair.
-The six-edge condition on the full graph does not imply the cut conditions on `H`.
+At fixed frequencies, the complement can miss a mark with positive probability.
+The six-edge condition on the full graph permits small cuts of `H`.
 
 * If `{a,b}` is a cut, parity requires `a` and `b` to have equal frequencies in `Z`.
   Thus, the two edges cannot have frequencies `1/3` and `2/3`.
@@ -633,7 +633,7 @@ The six-edge condition on the full graph does not imply the cut conditions on `H
 ```
 
 Each graph is simple and quartic. The selected free vertices have disjoint neighborhoods.
-For each graph of order `n`, list the vertex subsets of size `1` through `⌊n/2⌋`.
+For each graph of order `n`, enumerate the vertex subsets of size `1` through `⌊n/2⌋`.
 For each size, minimize the number of edges with one end in the subset.
 
 | Free vertices | Full graph, sizes 1 to 6 | Paid graph, sizes 1 to 5 | Cut in the paid graph |
@@ -641,8 +641,22 @@ For each size, minimize the number of edges with one end in the subset.
 | `3,4` | `4 6 6 6 6 8` | `3 4 3 3 4` | `{2,8,9}` has edges `12,18,69`. Two meet at vertex `1`. |
 | `0,4` | `4 6 6 6 6 6` | `3 4 3 2 3` | `{1,2,3,5,9,A}` has edges `16,9B`. |
 
-These counts come from direct enumeration. The Lean theorem uses the cut conditions as hypotheses.
-Other marks and frequencies remain possible.
+**Cost of the repair.** Calculate the [charge](TerminalSearch/Groups.lean) on the same sets.
+The two graphs have ten paid vertices, eight exits, two groups and two interior vertices.
+The charge before the loss is `8 + 8 + 4 = 20`.
+
+* In the first graph only vertex `1` costs one unit. The other interior vertex is `6`.
+* In the second graph each of the edges `16,9B` costs one unit. Interior vertices `3` and `9` have zero charge.
+
+Thus the charges are 21 and 22. Each is below the limit of 24.
+The [degree bound](TerminalSearch/Prices.lean) gives `3D ≤ 74` on the first graph and `3D ≤ 76` on the second.
+Since all degrees are even, each graph gives `D ≤ 24`. The graph counts come from a separate enumeration in Python.
+
+The charge is sufficient. It can be too large even on a graph with a Hamiltonian cycle.
+For example, take one side of `K₄,₄` as the paid set.
+There are sixteen exits, one group, no interior vertices and no loss.
+The charge is 20 against a limit of 12.
+A [different bound](ManyPairs/VertexWalk.lean) applies because the edges with a free endpoint connect all vertices.
 
 ### Cost of isolated children
 

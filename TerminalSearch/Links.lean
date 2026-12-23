@@ -119,18 +119,30 @@ theorem pivot_pair {v : V} (hs : (Q ∩ star g v).card = 3)
 
 variable {v : V}
 
-private theorem pivot_step_mark {M R : Finset E} (hR : R ⊆ B)
+private theorem pivot_step_mark {M R : Finset E} {q : E} (hR : R ⊆ B)
     (hm : M ⊆ star g v) (hm' : M ⊆ P ∪ B) (hs : M.card = 2)
     (hh : ∀ X : Finset E, Even (X ∩ star g v).card → (X ∩ M).Nonempty →
       ∀ f : V → Bool, Flat g X f → Flat g R f → Flat g (Q \ star g v) f → Flat g Q f)
+    (hr : ∀ X : Finset E, Even (X ∩ star g v).card →
+      ∀ f : V → Bool, Flat g X f → Flat g R f → Flat g {q} f →
+        Flat g (Q \ star g v) f → Flat g Q f)
     (hb : B.card + 2 * R.card + searchValue g Q ≤ searchValue g (Q \ star g v) + b) :
     SearchStep g Q (Q \ star g v) {v} P B b := by
   refine ⟨B,R,{(v,M)},Subset.rfl,hR,?_,by simp,?_,hb⟩
   · intro j hj
     obtain rfl := mem_singleton.mp hj
     exact ⟨mem_singleton_self _,hm,hs,hm'⟩
-  · intro X he hx
-    exact hh X (he v (mem_singleton_self _)) (hx _ (mem_singleton_self _))
+  · intro X he
+    have he' := he v (mem_singleton_self v)
+    by_cases hx : (X ∩ M).Nonempty
+    · refine ⟨∅,by simp [hx],?_⟩
+      intro f hX hR _ hT
+      exact hh X he' hx f hX hR hT
+    · refine ⟨{q},?_,?_⟩
+      · rw [card_singleton]
+        exact card_pos.mpr ⟨(v,M),mem_filter.mpr ⟨mem_singleton_self _,hx⟩⟩
+      intro f hX hR hq' hT
+      exact hr X he' f hX hR hq' hT
 
 private theorem flat_at_pivot (h : (clusters g (Q \ star g v) univ).parts.card ≤
     (clusters g Q univ).parts.card + 1) {X : Finset E}
@@ -195,20 +207,27 @@ theorem search_pivot (hd : (star g v).card = 4) (J : Finset E) (hj : J ⊆ Q ∩
   have ha := card_pos.mpr (show A.Nonempty from ⟨j,hjA⟩)
   by_cases hs : 3 * A.card + searchValue g Q ≤ searchValue g (Q \ star g v) + b
   · refine ⟨A,hJ.trans (singleton_subset_iff.mpr hjA),?_,hA⟩
-    exact ⟨A,A,∅,Subset.rfl,Subset.rfl,by simp,by simp,
-      fun _ _ _ f _ hr ht => hA f ht hr,by omega⟩
+    refine ⟨A,A,∅,Subset.rfl,Subset.rfl,by simp,by simp,?_,by omega⟩
+    intro X _
+    exact ⟨∅,by simp,fun f _ hr _ ht => hA f ht hr⟩
   unfold searchValue at hs
   by_cases h2 : (clusters g Q univ).parts.card + 2 ≤
       (clusters g (Q \ star g v) univ).parts.card
   · have hsize : (Q ∩ star g v).card = 3 := by omega
     obtain ⟨c,hc,hp⟩ := pivot_pair hsize (by omega)
     refine ⟨Q ∩ star g v,hj,?_,hall⟩
-    refine pivot_step_mark (R := {c}) (M := (Q ∩ star g v).erase c)
+    have hM : ((Q ∩ star g v).erase c).card = 2 := by
+      have := card_erase_add_one hc
+      omega
+    obtain ⟨q,hq⟩ := card_pos.mp (show 0 < ((Q ∩ star g v).erase c).card by omega)
+    refine pivot_step_mark (R := {c}) (M := (Q ∩ star g v).erase c) (q := q)
       (singleton_subset_iff.mpr hc) ((erase_subset _ _).trans inter_subset_right)
-      ((erase_subset _ _).trans subset_union_right) (by have := card_erase_add_one hc; omega) ?_ ?_
+      ((erase_subset _ _).trans subset_union_right) hM ?_ ?_ ?_
     · intro X _ hm f hx hr ht
       obtain ⟨a,ha⟩ := hm
       exact hp a (mem_inter.mp ha).2 f ht (hr c (mem_singleton_self _)) (hx a (mem_inter.mp ha).1)
+    · intro X _ f _ hr hq' ht
+      exact hp q hq f ht (hr c (mem_singleton_self _)) (hq' q (mem_singleton_self _))
     · simp only [searchValue,card_singleton]
       omega
   have hlink {X : Finset E} := flat_at_pivot (g := g) (v := v) (Q := Q) (X := X) (by omega)
@@ -219,10 +238,12 @@ theorem search_pivot (hd : (star g v).card = 4) (J : Finset E) (hj : J ⊆ Q ∩
     have hnaj : a ≠ j := fun h => hne (mem_singleton.mpr h)
     have hp : ({a,j} : Finset E) ⊆ Q ∩ star g v := insert_subset ha (singleton_subset_iff.mpr hjD)
     refine ⟨{a,j},hJ.trans (subset_insert a _),?_,?_⟩
-    · refine pivot_step_mark (R := ∅) (M := {a,j}) (empty_subset _)
-        (hp.trans inter_subset_right) subset_union_right (by simp [hnaj]) ?_ ?_
+    · refine pivot_step_mark (R := ∅) (M := {a,j}) (q := a) (empty_subset _)
+        (hp.trans inter_subset_right) subset_union_right (by simp [hnaj]) ?_ ?_ ?_
       · intro X _ hm f hx _ ht
         exact hlink (hm.mono (inter_subset_inter Subset.rfl hp)) f hx ht
+      · intro X _ f _ _ ha' ht
+        exact hlink (X := {a}) ⟨a,mem_inter.mpr ⟨mem_singleton_self a,ha⟩⟩ f ha' ht
       simp only [searchValue,card_empty,card_insert_of_not_mem hne,card_singleton]
       omega
     · intro f ht hf
@@ -232,11 +253,13 @@ theorem search_pivot (hd : (star g v).card = 4) (J : Finset E) (hj : J ⊆ Q ∩
   obtain ⟨ha,hap⟩ := mem_inter.mp ha
   have hnaj : a ≠ j := fun h => (mem_sdiff.mp ha).2 (h.symm ▸ (mem_inter.mp hjD).1)
   refine ⟨{j},hJ,?_,?_⟩
-  · refine pivot_step_mark (R := ∅) (M := {a,j}) (empty_subset _)
+  · refine pivot_step_mark (R := ∅) (M := {a,j}) (q := j) (empty_subset _)
       (insert_subset (mem_sdiff.mp ha).1 (singleton_subset_iff.mpr (mem_inter.mp hjD).2))
-      (insert_subset (mem_union_left _ hap) subset_union_right) (by simp [hnaj]) ?_ ?_
+      (insert_subset (mem_union_left _ hap) subset_union_right) (by simp [hnaj]) ?_ ?_ ?_
     · intro X he hm f hx _ ht
       exact hlink (incoming_mark ha hjD hd hsize he hm) f hx ht
+    · intro X _ f _ _ hj' ht
+      exact hlink (X := {j}) ⟨j,mem_inter.mpr ⟨mem_singleton_self j,hjD⟩⟩ f hj' ht
     simp only [searchValue,card_singleton,card_empty]
     omega
   intro f ht hf

@@ -233,8 +233,9 @@ theorem search_terminal_groups {V E : Type} [Fintype V] [DecidableEq V] [Fintype
       (∀ j ∈ L, j.1 ∈ I ∧ j.2 ⊆ star g j.1 ∧ j.2.card = 2 ∧ j.2 ⊆ A) ∧
       (∀ i ∈ L, ∀ j ∈ L, i.1 = j.1 → i = j) ∧
       (∀ X : Finset E, (∀ v ∈ I, Even (X ∩ star g v).card) →
-        (∀ j ∈ L, (X ∩ j.2).Nonempty) →
-        ∀ f : V → Bool, Flat g X f → Flat g R f → ∀ i j, f i = f j) ∧
+        ∃ D : Finset E, D.card ≤ (L.filter fun j => ¬ (X ∩ j.2).Nonempty).card ∧
+        ∀ f : V → Bool, Flat g X f → Flat g R f → Flat g D f →
+          ∀ i j, f i = f j) ∧
       A.card + 2 * R.card + 4 ≤ 2 * I.card + 4 * Iᶜ.card := by
   let M := (clusters g univ I).parts
   let t := allowance g univ ∅
@@ -254,8 +255,11 @@ theorem search_terminal_groups {V E : Type} [Fintype V] [DecidableEq V] [Fintype
   obtain ⟨A,R,L,_,hR,hM,hL,hf,hw⟩ := hs.compose hend (by simp)
   simp only [union_empty,empty_union] at hM
   refine ⟨A,R,L,hR,hM,hL,?_,?_⟩
-  · intro X he hm f hx hr
-    exact hc f (hf X (fun i hi => he i (by simpa using hi)) hm f hx hr (by simp [Flat]))
+  · intro X he
+    obtain ⟨D,hD,hflat⟩ := hf X (fun i hi => he i (by simpa using hi))
+    refine ⟨D,hD,?_⟩
+    intro f hx hr hd i j
+    exact hc f (hflat f hx hr hd (by simp [Flat])) i j
   have hs' : 2 * (∑ C ∈ M, t C) ≤ (border g I).card := by
     simpa only [univ_inter] using
       (sum_allowance g univ ∅ M).trans (sum_part_border g univ I)

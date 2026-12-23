@@ -5,9 +5,9 @@ import CycleMidpoint.Blocks
 /-!
 # The price of a search with prescribed terminal groups
 
-All edges start at frequency one third. An edge of A has frequency two thirds.
+The target frequencies are two thirds on A and one third elsewhere.
 If a sample omits an edge of R, the walk uses two copies.
-At each mark, the sample must contain one or more of the two edges.
+If a sample misses both edges of a mark, one extra repair suffices.
 -/
 
 namespace RailBridge.Paired
@@ -33,13 +33,16 @@ def SearchStep (g : E → V × V) (Q T : Finset E) (U : Finset V) (P B : Finset 
     (∀ j ∈ L, j.1 ∈ U ∧ j.2 ⊆ star g j.1 ∧ j.2.card = 2 ∧ j.2 ⊆ P ∪ A) ∧
     (∀ i ∈ L, ∀ j ∈ L, i.1 = j.1 → i = j) ∧
     (∀ X : Finset E, (∀ v ∈ U, Even (X ∩ star g v).card) →
-      (∀ j ∈ L, (X ∩ j.2).Nonempty) →
-      ∀ f : V → Bool, Flat g X f → Flat g R f → Flat g T f → Flat g Q f) ∧
+      ∃ D : Finset E, D.card ≤ (L.filter fun j => ¬ (X ∩ j.2).Nonempty).card ∧
+      ∀ f : V → Bool, Flat g X f → Flat g R f → Flat g D f →
+        Flat g T f → Flat g Q f) ∧
     A.card + 2 * R.card + searchValue g Q ≤ searchValue g T + b
 
 theorem SearchStep.idle (g : E → V × V) (Q P : Finset E) (U : Finset V) :
     SearchStep g Q Q U P ∅ 0 := by
-  refine ⟨∅,∅,∅,Subset.rfl,Subset.rfl,by simp,by simp,fun _ _ _ _ _ _ h => h,?_⟩
+  refine ⟨∅,∅,∅,Subset.rfl,Subset.rfl,by simp,by simp,?_,?_⟩
+  · intro X _
+    exact ⟨∅,by simp,fun _ _ _ _ h => h⟩
   simp
 
 theorem SearchStep.weaken (h : SearchStep g Q T U P B b)
@@ -74,13 +77,22 @@ theorem SearchStep.compose (h : SearchStep g Q T U P B b)
     · exact (disjoint_left.mp hd (hm i hi).1 (he.symm ▸ (hm' j hj).1)).elim
     · exact (disjoint_left.mp hd (hm j hj).1 (he ▸ (hm' i hi).1)).elim
     exact hu' i hi j hj he
-  · intro X he hh f hx hr ht
-    exact hf X (fun v hv => he v (mem_union_left _ hv))
-      (fun j hj => hh j (mem_union_left _ hj)) f hx
-      (fun e he => hr e (mem_union_left _ he))
-      (hf' X (fun v hv => he v (mem_union_right _ hv))
-        (fun j hj => hh j (mem_union_right _ hj)) f hx
-        (fun e he => hr e (mem_union_right _ he)) ht)
+  · intro X he
+    obtain ⟨D₁,hD₁,hf₁⟩ := hf X (fun v hv => he v (mem_union_left _ hv))
+    obtain ⟨D₂,hD₂,hf₂⟩ := hf' X (fun v hv => he v (mem_union_right _ hv))
+    refine ⟨D₁ ∪ D₂,?_,?_⟩
+    · have hLL : Disjoint L L' := by
+        refine disjoint_left.mpr ?_
+        intro i hi hj
+        exact (disjoint_left.mp hd (hm i hi).1 (hm' i hj).1).elim
+      rw [filter_union,card_union_of_disjoint (hLL.mono (filter_subset _ _)
+        (filter_subset _ _))]
+      exact (card_union_le D₁ D₂).trans (Nat.add_le_add hD₁ hD₂)
+    · intro f hx hr hD ht
+      exact hf₁ f hx (fun e he => hr e (mem_union_left _ he))
+        (fun e he => hD e (mem_union_left _ he))
+        (hf₂ f hx (fun e he => hr e (mem_union_right _ he))
+          (fun e he => hD e (mem_union_right _ he)) ht)
   · have := card_union_le A A'
     have := card_union_le R R'
     omega
@@ -104,7 +116,9 @@ theorem SearchStep.force (P : Finset E) {e : E} (he : e ∈ Q)
     (separates_parts hf hne)
   rw [insert_erase he] at hs
   refine ⟨{e},{e},∅,Subset.rfl,Subset.rfl,by simp,by simp,?_,?_⟩
-  · intro X _ _ φ _ hr ht a ha
+  · intro X _
+    refine ⟨∅,by simp,?_⟩
+    intro φ _ hr _ ht a ha
     by_cases h : a = e
     · exact hr a (mem_singleton.mpr h)
     exact ht a (mem_erase.mpr ⟨h,ha⟩)
@@ -121,7 +135,9 @@ theorem SearchStep.finish (g : E → V × V) (Q P : Finset E) :
     have ht : ∃ B : Finset E, SearchStep g (insert e Q) Q ∅ P B 1 := by
       by_cases h : ∀ f : V → Bool, Flat g Q f → f (g e).1 = f (g e).2
       · refine ⟨∅,∅,∅,∅,Subset.rfl,Subset.rfl,by simp,by simp,?_,?_⟩
-        · intro X _ _ f _ _ hf a ha
+        · intro X _
+          refine ⟨∅,by simp,?_⟩
+          intro f _ _ _ hf a ha
           rcases mem_insert.mp ha with rfl|ha
           · exact h f hf
           exact hf a ha

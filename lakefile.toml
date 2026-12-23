@@ -773,6 +773,8 @@ roots = [
   "ManyPairs.MatchingRates",
   "ManyPairs.Domination",
   "TerminalSearch.Budget", "TerminalSearch.Links", "TerminalSearch.Contacts",
+  "TerminalSearch.CutCost", "TerminalSearch.CutRates", "TerminalSearch.Transport",
+  "TerminalSearch.Charges",
   "TerminalSearch.Recursion", "TerminalSearch.Sample", "TerminalSearch.Walk",
   "TerminalSearch.Groups", "TerminalSearch.Expansion", "TerminalSearch.Prices",
   "TreeSigns", "CutExchange", "TreeParity",

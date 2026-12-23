@@ -7238,68 +7238,95 @@ Thus the graph is an atom. The cycle itself spans the graph. The example shows t
 
 ### A search with groups of terminals
 
-Let `G` be a loopless, 4-regular, 4-edge-connected multigraph.
-Select a set of vertices `S` with `2 ≤ |S| < |V(G)|`. These vertices have price one. The other vertices are free.
-Let `H = G[S]` be the graph on the paid vertices. Apply both tests to **H**.
+Use a loopless, 4-regular, 4-edge-connected multigraph `G`.
+Select `s` paid vertices, with `1 ≤ s < |V(G)|`. Let `S` be this set. The others are free.
+The graph `H = G[S]` can have bridges and more than one component.
 
-1. Each cut between two nonempty sets has three or more edges.
-2. On each cut of size three, no vertex touches two cut edges unless that vertex is alone on its side.
-
-The free vertices can be adjacent. The number of free components and the number of vertices without a free neighbor have no fixed limit.
-
-**The bound.** One [connected even spanning walk](TerminalSearch/Prices.lean) has total degree `D` on the paid vertices with
+**Bound.** Calculate the integer `A` below from `G` and `S`.
+One [connected even spanning walk](TerminalSearch/Prices.lean) has degree sum `D` on the paid vertices with
 
 ```
-3 D + 8 ≤ 8 |S|.
+3 D + 8 ≤ 4s + 2A.
 ```
 
-The walk can depend on `S`.
+Thus **`A ≤ 2s + 4` gives four thirds** for prices one on `S` and zero elsewhere.
+The walk can change with `S`.
 
-For the metric version, write `W` for the sum of the edge prices on `G`, with multiplicities.
-The half-edge point has objective `W/2`. One tour works for **all** symmetric metrics that satisfy
+**How to calculate the [charge](TerminalSearch/Groups.lean).**
+A terminal is a paid vertex with an exit to a free vertex.
+Each other paid vertex is an interior vertex. Let `I` be the set of interior vertices and `i = |I|`.
 
-```
-W + 3 Σ_{e in H} |c(e) − b| + t ≤ (2 |S| + 4) b,     b ≥ 0.
-```
+Keep all edges with a free endpoint. Put terminals in the same group if these edges connect them.
+Let `h` count the groups and `d` the edges from paid to free vertices.
 
-Its cost `C` satisfies `3 C + t ≤ 2 W`.
-Take `t ≥ 0` for four thirds. For example, let each edge of `H` cost two and each edge out of `S` cost one.
-Give the edges between free vertices price zero. Then `W = 4 |S|` and `t = 8` works.
-The test also permits unequal prices in `H`.
+Use only cuts of `H` to calculate [the loss](TerminalSearch/CutCost.lean) `K`.
+Add one charge for each edge and each interior vertex. Use the first applicable row for each item.
 
-**Terminal groups.** Put `m = |E(H)|`. Each paid vertex has degree three or four in `H`.
-The vertices of degree three are the terminals. Each has one edge to the exterior. Let `d` count these edges.
-
-Let `i` count the vertices of degree four. Then `2m + d = 4 |S|` and `i + d = |S|`.
-
-Keep one copy of each edge of `G` that is not in `H`. Identify terminals in the same component of these edges.
-Each of the [groups](TerminalSearch/Groups.lean) contains the contacts of a nonempty free set.
-The cuts of these free sets are disjoint. Thus the group count `h` satisfies `4h ≤ d`.
-
-The [terminal bound](TerminalSearch/Walk.lean) also applies to arbitrary identifications of the terminals.
-Select an even edge set `Z` in `H` and repair edges `R ⊆ Z`.
-Keep the edges of `H ∖ Z`. Add two copies of each repair edge.
-After identification, the retained edges and repairs connect the graph. Their length satisfies
+| Item | Test | Charge |
+| --- | --- | --- |
+| Edge | The edge is a bridge. | 2 |
+| Edge | The edge belongs to a two-edge cut. | 1 |
+| Interior vertex | A cut consists of two incident edges. | 2 |
+| Interior vertex | Some pair of incident edges and some cut have a symmetric difference of size one. | 1 |
+| Either | No test applies. | 0 |
 
 ```
-3 (m − |Z| + 2 |R|) + 4 ≤ m + 2i + 4h.
+A = d + 4h + 2i + K
 ```
 
-For the groups from `G`, this gives `3 |Z| ≥ 2 |S| + 4 + 6 |R|`.
-[Expand the groups](TerminalSearch/Expansion.lean). The walk has even degrees because `G` and `Z` do.
-Now `D = 4 |S| − 2 |Z| + 4 |R|`.
-Each edge in `H` changes multiplicity by at most one. This gives the absolute error term in the metric bound.
+In each group, the set of free vertices has four or more exits. These cuts are disjoint. Thus `4h ≤ d`.
 
-**How the search pays for repairs.** In the quotient, [choose](TerminalSearch/Recursion.lean) high frequency edges `A` and possible repairs `B ⊆ A`.
+**When the loss is zero.** Suppose `s ≥ 2`. Let each cut between nonempty parts of `H` have three or more edges.
+On a cut of size three, suppose no vertex touches two cut edges unless it is alone on its side.
+Then [`K = 0`](TerminalSearch/CutCost.lean). Each terminal has one exit. Thus `d + i = s`, `A ≤ 2s` and `3D ≤ 8(s−1)`.
+
+Suppose only that the minimum cut size is three or more. Each interior vertex has charge zero or one.
+Thus `i + 4h ≤ d + 4` suffices even with many such three-edge cuts.
+
+**Metric version.** Write `W` for the sum of the edge prices on `G`, with multiplicities.
+The half-edge point has objective `W/2`.
+[One tour](TerminalSearch/Prices.lean) works for all symmetric metrics that satisfy
+
+```
+W + 3 Σ_{e in H} |c(e) − b| + t ≤ (4s + 4 − A) b,     b ≥ 0.
+```
+
+Its cost `C` satisfies `3 C + t ≤ 2 W`. Take `t ≥ 0` for four thirds.
+For example, let each edge of `H` cost two and each exit cost one.
+Give the edges between free vertices price zero. Then `W = 4s`. The test permits `t = 4s + 8 − 2A`.
+
+**Proof.** Put `m = |E(H)|`. Thus `2m + d = 4s`.
+After identification of the terminals in each group, each nonconstant cut has four or more edges.
+The same edges give a cut of `G`.
+
+Select an even set `Z` of edges in `H` and repair edges `R ⊆ Z`.
+Retain `X = E(H) ∖ Z` and two copies of each edge of `R`.
+The [terminal theorem](TerminalSearch/Walk.lean) gives connectivity after identification and the bound
+
+```
+3 (m − |Z| + 2 |R|) + 4 ≤ m + 2i + 4h + K.
+```
+
+Thus `3 |Z| + A ≥ 4s + 4 + 6 |R|`.
+[Expand the groups](TerminalSearch/Expansion.lean) with one copy of each edge with a free endpoint.
+The walk has even degrees because `G` and `Z` do.
+Now `D = 4s − 2 |Z| + 4 |R|`. Each edge in `H` changes multiplicity by at most one.
+This gives the absolute error term in the metric bound.
+
+**How the search pays for repairs.** In the quotient, [select](TerminalSearch/Recursion.lean) high frequency edges `P` and possible repairs `B ⊆ P`.
 Mark at most one pair of high frequency edges at each interior vertex.
-The bound is `|A| + 2 |B| + 4 ≤ 2i + 4h`.
-Let `X` have even degree at each interior vertex and meet each mark. Then `X ∪ B` connects the quotient.
+The bound is `|P| + 2 |B| + 4 ≤ 2i + 4h`.
+
+Let `X` have even degree at each interior vertex.
+If `X` meets each mark, `X ∪ B` connects the quotient.
+If `X` misses a mark, [one more edge for each miss](TerminalSearch/Links.lean) suffices.
+At the removal of the vertex, select a link to the same component.
 
 * [Remove one interior vertex](TerminalSearch/Links.lean) with `s` remaining links.
   If the component count increases by `j`, the local allowance is `4j − s`, plus at most two units.
   The search can prescribe the high frequency for one link.
   With three links, the search spends at most one more unit.
-  If a previous high frequency link enters that vertex, the search spends no more units.
+  If a previous high frequency link enters that vertex, the search needs no more units.
 * A remaining component with `e` terminal links has `⌊e/2⌋` units for these costs.
   Deduct one unit, down to zero, if a previous high frequency link enters it.
   Direct one high frequency link to a child with two or more terminal links, if such a child exists.
@@ -7310,16 +7337,32 @@ Let `X` have even degree at each interior vertex and meet each mark. Then `X ∪
   The [last forest](TerminalSearch/Budget.lean) completes the search on the terminal groups.
   The component count increases from one to `i+h`. Each new component pays four units.
 
-  This gives `2i + a/2 + |A| + 2 |B| ≤ 4(i+h−1) + a/2`.
+  This gives `2i + a/2 + |P| + 2 |B| ≤ 4(i+h−1) + a/2`.
 
-[Sample the even set](TerminalSearch/Sample.lean) before the identifications.
-An edge belongs to its complement with probability `2/3` on `A` and `1/3` elsewhere.
-The complement meets each marked pair. Set `R = B ∩ Z`.
-Three times the mean length in `H` is `m + |A| + 2 |B|`.
-One sample has cost at most the mean.
+**How to pay for missed pairs.** [Split](ManyPairs/Split.lean) each mark from its vertex and put a connector between the two halves.
+Use rates in units of one third. For `Z`, set the initial rate to one on `P` and two elsewhere. Each connector starts at two.
 
-The [cut conditions](ProofAttempts.md#small-cuts-in-the-paid-subgraph) apply to the sample.
-This proof for one set `S` does not give one distribution for all vertex prices.
+* [Set each bridge rate to zero](TerminalSearch/CutRates.lean).
+  On each two-edge cut with an initial rate of one, limit the two rates to one.
+  These rates meet the [parity inequalities](ManyPairs/ParityRates.lean).
+  For a given cut, remove its bridges by symmetric difference.
+  If three or more edges remain, each has rate one or two.
+  Two remaining edges have equal rates because the symmetric difference of two cuts is a cut.
+* A physical rate decreases only at a bridge or at a two-edge cut with a physical edge of rate one.
+  A connector has zero rate only if the marked pair is a cut of `H`.
+  A loss of one unit requires a cut that differs from the mark by one physical edge.
+  These are [the cut identities](TerminalSearch/Transport.lean) after the halves join again.
+* [Sample](TerminalSearch/Sample.lean) with the reduced rates. Use two copies of each edge in `B ∩ Z`.
+  Each marked edge has rate zero or one. Let `p` and `q` be their probabilities in `Z`.
+  The connector appears if and only if the mark has odd intersection with `Z`.
+  Thus `2 Pr(the two edges belong to Z) = p + q − Pr(connector)`.
+  Thus [three times the mean cost](TerminalSearch/Charges.lean) of this repair is at most the connector loss.
+  Each vertex has at most one mark.
+
+Three times the mean length in `H` is at most `m + |P| + 2 |B| + K`.
+One outcome attains this bound or costs less.
+The [two examples](ProofAttempts.md#small-cuts-in-the-paid-subgraph) show why the loss can be positive.
+The charge can be more than `2s + 4`. The proof treats one paid set at a time.
 
 ### One tree law for all cuts
 

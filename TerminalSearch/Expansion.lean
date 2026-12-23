@@ -96,40 +96,55 @@ private theorem connect_groups (hg : Quartic g)
   have hz : boundary g c = 0 := sum_eq_zero fun e _ => by simp [jump,hall e]
   omega
 
+private theorem group_cut (hg : Quartic g) (S : Finset V) :
+    let π := fun v : S => (clusters g (inside g S)ᶜ univ).part v.val
+    ∀ f : Finset V → Bool, PathSubtour.Nonconstant (f ∘ π) →
+      3 ≤ boundary (paidGraph g S) (f ∘ π) := by
+  intro π f hn
+  let L := clusters g (inside g S)ᶜ univ
+  let c (x : V) := f (L.part x)
+  obtain ⟨x,y,hxy⟩ := hn
+  have h4 := hg.cuts c ⟨x.val,y.val,hxy⟩
+  have he (e : E) (he : e ∉ inside g S) : L.part (g e).1 = L.part (g e).2 := by
+    apply (L.mem_part_iff_part_eq_part (mem_univ _) (mem_univ _)).mp
+    exact mem_part.mpr ⟨mem_univ _,mem_univ _,fun q hq =>
+      (hq e (mem_inter.mpr ⟨mem_compl.mpr he,mem_inside.mpr ⟨mem_univ _,mem_univ _⟩⟩)).symm⟩
+  have hcut : boundary (paidGraph g S) (f ∘ π) = boundary g c := by
+    unfold boundary
+    refine (sum_coe_sort (inside g S) (fun e => jump (c (g e).1) (c (g e).2))).trans ?_
+    exact sum_subset (subset_univ _) (fun e _ h => by simp [c,he e h,jump])
+  rw [hcut]
+  omega
+
 /-- The walk uses all edges outside the paid subgraph once.
 Within the subgraph it omits Z and adds two copies of each edge of R. -/
 theorem expand_terminal_walk (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
-    (S : Finset V) (hn : 1 < S.card) (hf : S ≠ univ)
-    (hc : ∀ f, PathSubtour.Nonconstant f → 3 ≤ boundary (paidGraph g S) f)
-    (h3 : ∀ f, boundary (paidGraph g S) f = 3 → ∀ v : S,
-      (∃ x y, x ≠ v ∧ y ≠ v ∧ f x ≠ f y) →
-      2 ≤ ∑ e ∈ univ \ star (paidGraph g S) v,
-        jump (f (paidGraph g S e).1) (f (paidGraph g S e).2)) :
+    (S : Finset V) (hs : S.Nonempty) (hf : S ≠ univ) :
     ∃ Z R : Finset E, Z ⊆ inside g S ∧ R ⊆ Z ∧ EvenState g Z ∧ Connected g (Zᶜ ∪ R) ∧
-      2 * S.card + 4 + 6 * R.card ≤ 3 * Z.card := by
-  letI : Nontrivial S := Fintype.one_lt_card_iff_nontrivial.mp (by simpa using hn)
+      4 * S.card + 4 + 6 * R.card ≤ 3 * Z.card + paidCharge g S := by
   let I := univ.filter fun i : S => star g i.val ⊆ inside g S
   let π := fun v : S => (clusters g (inside g S)ᶜ univ).part v.val
   have hI (i : S) : i ∈ I ↔ star g i.val ⊆ inside g S := by simp [I]
   have hd (i) (hi : i ∈ I) : (star (paidGraph g S) i).card = 4 := by
     rw [paid_degree,inter_eq_left.mpr ((hI i).mp hi),hg.degree]
-  have hs := card_pos.mp (show 0 < S.card by omega)
   have hpos : 4 ≤ (border g S).card := by
     obtain ⟨x,hx⟩ := hs
     obtain ⟨y,_,hy⟩ := exists_of_ssubset
       (show S ⊂ univ from ⟨subset_univ _,fun h => hf (Subset.antisymm (subset_univ _) h)⟩)
     rw [card_border_boundary]
     exact hg.cuts _ ⟨x,y,by simp [hx,hy]⟩
-  have hterm := terminal_exits hg hc hI
   have hne : Iᶜ.Nonempty := by
-    have := card_add_card_compl I
-    rw [Fintype.card_coe] at this
-    exact card_pos.mp (by omega)
-  obtain ⟨hinj,hk⟩ := group_terminals hg hs hI
+    obtain ⟨e,he⟩ := card_pos.mp (show 0 < (border g S).card by omega)
+    obtain ⟨x,hx,hxe⟩ := mem_biUnion.mp (border_contacts g S he)
+    refine ⟨⟨x,hx⟩,mem_compl.mpr (fun h => ?_)⟩
+    have hinside := mem_inside.mp ((hI _).mp h hxe)
+    exact mem_border.mp he (iff_of_true hinside.1 hinside.2)
+  obtain ⟨hinj,_⟩ := group_terminals hg hs hI
   have hloop (e : {e : E // e ∈ inside g S}) :
       (paidGraph g S e).1 ≠ (paidGraph g S e).2 :=
     fun he => hl e.val (congrArg Subtype.val he)
-  obtain ⟨Z,R,hz,hr,hconn,hb⟩ := terminal_walk (paidGraph g S) hloop hc h3 I hd π hinj hne
+  obtain ⟨Z,R,hz,hr,hconn,hb⟩ := terminal_walk (paidGraph g S) hloop I hd π hinj hne
+    (group_cut hg S)
   refine ⟨Z.image Subtype.val,R.image Subtype.val,?_,image_mono _ hr,lift_even hz,
     connect_groups hg hconn,?_⟩
   · intro a ha
@@ -139,7 +154,8 @@ theorem expand_terminal_walk (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
   have ht := card_add_card_compl Z
   rw [Fintype.card_coe] at ht hb
   have := paid_counts hg hl S
-  change 4 * (Iᶜ.image π).card ≤ _ at hk
+  change _ ≤ 3 * Z.card + ((border g S).card + 4 * (Iᶜ.image π).card +
+    2 * I.card + cutLoss (paidGraph g S) I)
   omega
 
 #print axioms expand_terminal_walk

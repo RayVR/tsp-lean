@@ -90,6 +90,10 @@ import ManyPairs.Domination
 import TerminalSearch.Budget
 import TerminalSearch.Links
 import TerminalSearch.Contacts
+import TerminalSearch.CutCost
+import TerminalSearch.CutRates
+import TerminalSearch.Transport
+import TerminalSearch.Charges
 import TerminalSearch.Recursion
 import TerminalSearch.Sample
 import TerminalSearch.Walk
