@@ -6730,7 +6730,7 @@ Use a loopless quartic graph with minimum cut size four. Select a connected span
 The edges of `A` with price below `b` must be a matching.
 Each edge of `A` with price above `b` must have a parallel copy in `A`.
 
-For a symmetric metric, [a tour](ManyPairs/Spanning.lean) has cost `C` with
+For a symmetric metric, [a tour](ManyPairs/RateTours.lean) has cost `C` with
 
 ```
 3C + 2b + Σ(e in E ∖ A) (w(e) − 2b) ≤ 2w(E).
@@ -6821,6 +6821,53 @@ There is no condition on individual prices.
    Add the correction to the connected set. The two bounds sum to `W/2 + C`.
 
 The [five-city example](ProofAttempts.md#the-price-of-an-edge-cover-can-be-too-high) shows why this test cannot give the full bound.
+
+### Different outer prices at a tight cut
+
+In a quartic graph, contract a set of cities to a vertex. Keep the four cut edges at their initial prices.
+Use the [local price conditions](Complementary.md#disconnected-sets-of-cheapest-edges-on-an-atom) on the exterior.
+Ignore loops from the contraction.
+In the interior, use [one price for each atom](Complementary.md#one-price-for-each-atom-in-a-tree).
+The two sets of prices are independent.
+
+For a symmetric metric, the [tour bound](ManyPairs/RateTours.lean) is four thirds of the initial half-edge objective.
+The number of exterior components of cheap edges has no limit. The interior tree can have arbitrary depth.
+
+**One list for all vertices.** Let `k` count incident edges of odd multiplicity in a walk.
+The charges for `k = 0, 2, 4` are `3, 0, 2`.
+The [same list](ManyPairs/RateMarks.lean) that gives the exterior cost bound has mean charge at most one at each vertex.
+
+- An edge is high if its frequency is `2/3`. All other edges have frequency at most `1/3`.
+  Each vertex has a high edge.
+- At a vertex with three or more high edges, keep an existing marked pair or mark two high edges.
+  The third high edge suffices for the remaining vertex cut.
+  Each row meets the pair. Thus `k ≥ 2`.
+  The mean of `k` is at most `8/3`. Thus at most one third of the rows have `k = 4`.
+- At each other vertex, select two low edges. [Split these pairs](ManyPairs/LowSplit.lean) after the high pairs.
+  Give each new connector the sum of the two frequencies.
+  By parity, the connector occurs when the row uses one of the two edges. No row uses the two together, which gives `k ≤ 2`. At most one third of the rows omit the high edge. Thus at most one third have `k = 0`.
+
+The [charge calculation](ManyPairs/PortMean.lean) works for all vertices in the same list.
+Double copies of a repair edge do not change `k`.
+
+**Substitution.** Give a nonnegative price `p(v)` to each vertex.
+One walk of cost `C` satisfies
+
+```
+3C + t + Σᵥ p(v) charge(k(v)) ≤ 2w(E) + Σᵥ p(v).
+```
+
+The [local price bound](ManyPairs/RateTours.lean) gives `t = 0`.
+The [matching bound](ManyPairs/RateTours.lean) gives `t = 2b + Σ(e in E ∖ A) (w(e) − 2b)`.
+A negative value of `t` alone gives no four-thirds guarantee.
+
+At the contracted vertex, set the price to the interior price.
+The interior accepts the actual set of odd edges on the cut. Its charge cancels the exterior charge at this vertex.
+The [splice](Prescribed/PaidWalks.lean) gives the same inequality, with the same `t`, for all prices on the new vertices.
+The bound applies again after each substitution.
+Set all remaining vertex prices to zero and take metric shortcuts.
+
+The exterior need not accept a prescribed pattern at a root. The proof does not give the same price freedom to an interior.
 
 ### Real points with at most four neighbors at each city
 

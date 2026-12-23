@@ -834,7 +834,18 @@ Use the cheapest edge and a path through the other three vertices to attain five
 
 The bound is `29/2`, above `38/3`. A tour through the cheapest edge costs nine.
 Thus this sum can be more than the budget with a minimum edge cover.
-The [matching proof](ManyPairs/Spanning.lean) applies to this example.
+The [matching proof](ManyPairs/RateTours.lean) applies to this example.
+
+### Why a pair of low frequencies needs a cut bound
+
+The [parity test](ManyPairs/ParityRates.lean) alone gives no separation of two low edges.
+Take two vertices and two parallel edges of frequency `1/3` each.
+Each frequency equals half the total on the only cut. Each even set has zero or two edges.
+The two edges must occur together in one third of the rows.
+
+The [second split](ManyPairs/LowSplit.lean) uses a stronger hypothesis.
+Each nonconstant cut before this split has total frequency `4/3` or more.
+The two-edge example has only `2/3`.
 
 ### Why a cheap component cannot always stay connected internally
 

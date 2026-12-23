@@ -65,7 +65,7 @@ private theorem rate_floor (p : E → ℕ) (hu : ∀ e, u ≤ p e) (B : Finset E
   simpa only [sum_const,smul_eq_mul] using sum_le_sum (s := B) (fun e _ => hu e)
 
 omit [DecidableEq E] in
-private theorem SpanningGroups.link_crosses (h : SpanningGroups g r (univ.erase r) L)
+theorem SpanningGroups.link_crosses (h : SpanningGroups g r (univ.erase r) L)
     (f : V → Bool) (hf : PathSubtour.Nonconstant f) :
     ∃ c ∈ L, f (g c.link).1 ≠ f (g c.link).2 := by
   by_contra! hn
@@ -81,7 +81,7 @@ private theorem SpanningGroups.link_crosses (h : SpanningGroups g r (univ.erase 
 /-- Each cut contains one link of rate 2a. A four-edge cut at a vertex
 needs a second edge of rate a if the other rates can be as small as a/2. -/
 theorem SpanningGroups.rate_boundary (h : SpanningGroups g r (univ.erase r) L)
-    (hg : Quartic g) (h6 : SixCuts g) (hd : SearchQuota g r L D)
+    (hg : Quartic g) (h6 : u < a → SixCuts g) (hd : SearchQuota g r L D)
     (p : E → ℕ) (hu : ∀ e, u ≤ p e) (hu2 : a ≤ 2*u)
     (hh : ∀ e ∉ D, p e = 2*a) (hi : ∀ e ∈ A, a ≤ p e)
     (ha : 2*a ≤ 3*u ∨ ∀ v, 2 ≤ (star g v ∩ A).card)
@@ -102,10 +102,13 @@ theorem SpanningGroups.rate_boundary (h : SpanningGroups g r (univ.erase r) L)
   by_cases hbig : 5 ≤ C.card
   · have := Nat.mul_le_mul_right u (show 4 ≤ (C.erase c.link).card by omega)
     omega
+  by_cases hu' : a ≤ u
+  · have := Nat.mul_le_mul_right u (show 3 ≤ (C.erase c.link).card by omega)
+    omega
   rcases ha with h3|h2
   · have := Nat.mul_le_mul_right u (show 3 ≤ (C.erase c.link).card by omega)
     omega
-  obtain ⟨v,hv⟩ := (cut_size_or_star h6 f hf).resolve_left (by change ¬6 ≤ C.card; omega)
+  obtain ⟨v,hv⟩ := (cut_size_or_star (h6 (by omega)) f hf).resolve_left (by change ¬6 ≤ C.card; omega)
   change C = star g v at hv
   have hex : ∃ e ∈ C.erase c.link, e ∈ A := by
     by_contra! hn
@@ -130,13 +133,14 @@ theorem SpanningGroups.rate_boundary (h : SpanningGroups g r (univ.erase r) L)
 /-- At a vertex with a mark, the parent link remains outside the pair unless
 the group contains all other incident edges. In that case all four edges belong to A. -/
 theorem SpanningGroups.rate_pair (h : SpanningGroups g r (univ.erase r) L)
-    (hg : Quartic g) (h6 : SixCuts g) (hn : 4 ≤ Fintype.card V)
+    (hg : Quartic g) (hstrict : u < a → SixCuts g ∧ 4 ≤ Fintype.card V)
     (hd : SearchQuota g r L D) (hall : L.biUnion SearchGroup.edges = A)
     (p : E → ℕ) (hu : ∀ e, u ≤ p e) (hu2 : a ≤ 2*u)
     (hh : ∀ e ∉ D, p e = 2*a) (hi : ∀ e ∈ A, a ≤ p e)
     (hr : 2 ≤ (star g r ∩ A).card → ∀ e ∈ star g r, a ≤ p e)
-    (M : Finset E) (v : V) (hm : M ⊆ star g v \ D) (hs : M.card = 2)
-    (hc : ∃ c ∈ L, c.center = v ∧ (M ⊆ c.edges ∨ c.edges.card + 1 = (star g v).card))
+    (M : Finset E) (v : V) (hm : M ⊆ star g v) (hs : M.card = 2)
+    (hc : (∃ c ∈ L, c.center = v ∧ (M ⊆ c.edges ∨ c.edges.card + 1 = (star g v).card)) ∨
+      (∃ e ∈ star g v \ M, p e = 2*a))
     (f : V → Bool) (hf : ∀ e ∈ M, f (g e).1 ≠ f (g e).2) :
     2*a ≤ ∑ e ∈ univ \ M, p e * jump (f (g e).1) (f (g e).2) := by
   rw [sum_cut_rates]
@@ -144,6 +148,14 @@ theorem SpanningGroups.rate_pair (h : SpanningGroups g r (univ.erase r) L)
   let C := univ.filter fun e => f (g e).1 ≠ f (g e).2
   have hsub : M ⊆ C := fun e he => mem_filter.mpr ⟨mem_univ _,hf e he⟩
   change 2*a ≤ ∑ e ∈ C \ M, p e
+  by_cases hsm : u < a
+  case neg =>
+    have hsize : 4 ≤ C.card := by
+      simpa only [C,card_filter,ne_eq,ite_not,boundary,jump] using hg.cuts f ⟨_,_,hf e he⟩
+    have hrest : 2 ≤ (C \ M).card := by rw [card_sdiff hsub]; omega
+    have hmle := Nat.mul_le_mul_right u hrest
+    exact le_trans (by omega : 2*a ≤ (C \ M).card * u) (rate_floor p hu _)
+  obtain ⟨h6,hn⟩ := hstrict hsm
   rcases cut_size_or_star h6 f ⟨_,_,hf e he⟩ with hlarge|⟨x,hx⟩
   · change 6 ≤ C.card at hlarge
     have ht : 4 ≤ (C \ M).card := by rw [card_sdiff hsub]; omega
@@ -152,7 +164,7 @@ theorem SpanningGroups.rate_pair (h : SpanningGroups g r (univ.erase r) L)
   change C = star g x at hx
   have hv : v = x := by
     by_contra hne
-    have hboth : M ⊆ star g v ∩ star g x := subset_inter (hm.trans sdiff_subset) (hx ▸ hsub)
+    have hboth : M ⊆ star g v ∩ star g x := subset_inter hm (hx ▸ hsub)
     have := (card_le_card hboth).trans (SixCuts.simple hg h6 hn _ _ hne)
     omega
   subst x
@@ -163,7 +175,12 @@ theorem SpanningGroups.rate_pair (h : SpanningGroups g r (univ.erase r) L)
       (fun e he => hval e (mem_sdiff.mp he).1)
     rw [sum_const,smul_eq_mul,card_sdiff hsub,hg.degree,hs] at ht
     exact ht
-  obtain ⟨c,hcL,hcv,ht⟩ := hc
+  have hrest (e) (he : e ∈ star g v \ M) (hp : p e = 2*a) :
+      2*a ≤ ∑ t ∈ star g v \ M, p t := by
+    rw [← hp]
+    exact single_le_sum (fun _ _ => Nat.zero_le _) he
+  rcases hc.symm with ⟨t,ht,hp⟩|⟨c,hcL,hcv,ht⟩
+  · exact hrest t ht hp
   by_cases hvr : v = r
   · apply hallrate
     rw [hvr]
@@ -186,8 +203,7 @@ theorem SpanningGroups.rate_pair (h : SpanningGroups g r (univ.erase r) L)
   rcases ht with hm'|hs'
   · have hbe : b.link ∈ star g v \ M := mem_sdiff.mpr
       ⟨(mem_sdiff.mp hb').1,fun he => (mem_sdiff.mp hb').2 (hm' he)⟩
-    rw [← hh b.link (hd b hb).1]
-    exact single_le_sum (fun _ _ => Nat.zero_le _) hbe
+    exact hrest b.link hbe (hh b.link (hd b hb).1)
   have hcsub := (h.incident c hcL).2
   rw [hcv] at hcsub
   have hstar : insert b.link c.edges = star g v :=

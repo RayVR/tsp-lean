@@ -1,5 +1,4 @@
 import ManyPairs.Length
-import RegularGraphPoint
 
 /-!
 # A search on a connected subset of edges
@@ -9,7 +8,7 @@ Each edge outside A then occurs in one third of the rows.
 -/
 
 namespace RailBridge.Paired
-open Finset Uniform FractionalCuts TSPRealTours
+open Finset Uniform
 open scoped Classical
 noncomputable section
 
@@ -232,53 +231,6 @@ theorem mincut_search_cost [Nontrivial V] (g : E → V × V)
   exact ⟨_,_,he i,hh i,hi⟩
 
 #print axioms mincut_search_cost
-
-
-/-- The edges below b can be a matching. Edges above b that have a parallel
-copy in the search need no charge. The remaining edges pay for the search. -/
-theorem matching_price_tour [Nontrivial V]
-    (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
-    (A : Finset E) (ha : Connected g A)
-    {c : V → V → ℝ} (o : V)
-    (cs : ∀ i j, c i j = c j i) (cz : ∀ i, c i i = 0)
-    (ct : ∀ i j k, c i k ≤ c i j + c j k)
-    {b : ℝ} (hb : 0 ≤ b)
-    (hm : ∀ v, ((star g v ∩ A).filter fun e => c (g e).1 (g e).2 < b).card ≤ 1)
-    (hhi : ∀ e ∈ A, c (g e).1 (g e).2 ≤ b ∨
-      ∃ d ∈ A, d ≠ e ∧ (g d = g e ∨ g d = (g e).swap)) :
-    ∃ l, IsTour o l ∧
-      3 * pathCost c o l o + 2*b + (∑ e ∈ Aᶜ, (c (g e).1 (g e).2 - 2*b)) ≤
-        4 * objective c (graphPoint 4 g) := by
-  let w (e : E) := c (g e).1 (g e).2
-  let z (e : E) := if e ∈ A then 0 else 2*b - w e
-  obtain ⟨X,F,he,hc,hcost⟩ := mincut_search_cost g hl hg.cuts A ha w z hb
-    (fun e h => by simp [z,h])
-    (fun e h => by simp [z,h])
-    (by
-      intro v
-      apply le_trans _ (hm v)
-      apply card_le_card
-      intro e h
-      obtain ⟨he,hlt⟩ := mem_filter.mp h
-      exact mem_filter.mpr ⟨he,by simpa [z,(mem_inter.mp he).2,w] using hlt⟩)
-    (by
-      intro e he
-      refine (hhi e he).imp_left (fun h => ?_)
-      simp only [z,he,if_true,add_zero,w]
-      linarith)
-  have hz : (∑ e, z e) = -(∑ e ∈ Aᶜ, (w e - 2*b)) := by
-    rw [← sum_add_sum_compl A z,sum_eq_zero (s := A) (f := z) (fun e h => if_pos h),zero_add,
-      ← sum_neg_distrib]
-    exact sum_congr rfl fun e h => by simp [z,mem_compl.mp h]
-  obtain ⟨l,ht,hwalk⟩ := parity_completion_tour o he hc
-  refine ⟨l,ht,?_⟩
-  rw [hz] at hcost
-  unfold w at hcost
-  rw [graphPoint_cost 4 g c cs]
-  push_cast
-  linarith only [hcost,hwalk c cs cz ct]
-
-#print axioms matching_price_tour
 
 end
 end RailBridge.Paired

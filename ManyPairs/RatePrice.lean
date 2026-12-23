@@ -1,10 +1,10 @@
 import ManyPairs.Length
+import Prescribed.Charge
 
 /-!
 # Prices for unequal row rates
 
-Edges in `B \ H` can have a lower rate. Edges in `H` keep the middle rate.
-The stronger price bound on `B` pays for both cases.
+Edges in `B \ H` can have a lower rate. Vertex charges use the same row average.
 -/
 
 namespace RailBridge.Paired
@@ -12,10 +12,10 @@ open Finset Uniform
 open scoped Classical
 noncomputable section
 
-variable {E : Type} [Fintype E] [DecidableEq E]
+variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
 
-/-- One row has at most the target price when `B \ H` uses the reduced rate `u`. -/
-theorem rate_price_row {a u q : ℕ} (ha : 1 ≤ a)
+/-- One row has at most the target price and its mean vertex charge. -/
+theorem rate_price_row {g : E → V × V} {a u q : ℕ} (ha : 1 ≤ a)
     {R D B H : Finset E} (hRD : Disjoint R D) (hBD : B ⊆ D) (hHB : H ⊆ B)
     (hcard : 2 * R.card + 2 ≤ D.card + B.card)
     (hq : 0 < q) {X : Fin (3 * a * q) → Finset E}
@@ -28,9 +28,12 @@ theorem rate_price_row {a u q : ℕ} (ha : 1 ≤ a)
       (if e ∈ B then 2 * (a : ℝ) * b ≤
         (2 * (a : ℝ) - (if e ∈ H then (a : ℝ) else (u : ℝ))) * w e +
           (a : ℝ) * z e
-      else b ≤ w e + z e)) :
-    ∃ i, 3 * ((∑ e ∈ X i, w e) + 2 * ∑ e ∈ R \ X i, w e) + 2 * b ≤
-      2 * (∑ e, w e) + ∑ e, z e := by
+      else b ≤ w e + z e))
+    (hport : ∀ v, (∑ i, portCharge (X i ∩ star g v).card) ≤ 3 * a * q)
+    (s : V → ℝ) (hs : ∀ v, 0 ≤ s v) :
+    ∃ i, 3 * ((∑ e ∈ X i, w e) + 2 * ∑ e ∈ R \ X i, w e) + 2 * b +
+        (∑ v, s v * (portCharge (X i ∩ star g v).card : ℝ)) ≤
+      2 * (∑ e, w e) + ∑ e, z e + ∑ v, s v := by
   let p (e : E) := if e ∈ B ∧ e ∉ H then u else if e ∈ D then a else 2 * a
   let c (e : E) : ℝ := if e ∈ B then
     2 * (a : ℝ) - (if e ∈ H then (a : ℝ) else (u : ℝ)) else a
@@ -156,12 +159,41 @@ theorem rate_price_row {a u q : ℕ} (ha : 1 ≤ a)
     have hc := mul_le_mul_of_nonneg_right hcard' (mul_nonneg ha0 hb)
     linarith only [hahigh,hlow,hj,hc]
   letI : Nonempty (Fin (3 * a * q)) := ⟨⟨0,by positivity⟩⟩
-  have havg : (∑ i, (3 * ((∑ e ∈ X i, w e) + 2 * ∑ e ∈ R \ X i, w e) + 2*b)) ≤
+  have hcost : (∑ i, (3 * ((∑ e ∈ X i, w e) +
+      2 * ∑ e ∈ R \ X i, w e) + 2*b)) ≤
       ∑ _i : Fin (3 * a * q), (2 * (∑ e, w e) + ∑ e, z e) := by
-    rw [sum_add_distrib,← mul_sum,hrows,sum_const,sum_const,card_univ,Fintype.card_fin,hpsum]
+    rw [sum_add_distrib,← mul_sum,hrows,sum_const,sum_const,card_univ,
+      Fintype.card_fin,hpsum]
     simp only [nsmul_eq_mul,Nat.cast_mul,Nat.cast_ofNat]
     have hq0 : 0 ≤ (q : ℝ) := by positivity
     nlinarith only [mul_le_mul_of_nonneg_left hreserve hq0]
+  have hports : (∑ i, ∑ v, s v *
+      (portCharge (X i ∩ star g v).card : ℝ)) ≤
+      ∑ _i : Fin (3 * a * q), ∑ v, s v := by
+    rw [sum_comm]
+    calc
+      _ ≤ ∑ v, s v * (3 * a * q : ℕ) := by
+        apply sum_le_sum
+        intro v _
+        rw [← mul_sum]
+        apply mul_le_mul_of_nonneg_left _ (hs v)
+        exact_mod_cast hport v
+      _ = ∑ _i : Fin (3 * a * q), ∑ v, s v := by
+        rw [sum_const,card_univ,Fintype.card_fin,nsmul_eq_mul,← sum_mul]
+        norm_num [Nat.cast_mul]
+        ring
+  have havg : (∑ i, (3 * ((∑ e ∈ X i, w e) + 2 * ∑ e ∈ R \ X i, w e) +
+      2 * b + ∑ v, s v * (portCharge (X i ∩ star g v).card : ℝ))) ≤
+      ∑ _i : Fin (3 * a * q),
+        (2 * (∑ e, w e) + ∑ e, z e + ∑ v, s v) := by
+    calc
+      _ = (∑ i, (3 * ((∑ e ∈ X i, w e) + 2 * ∑ e ∈ R \ X i, w e) +
+          2 * b)) +
+          ∑ i, ∑ v, s v * (portCharge (X i ∩ star g v).card : ℝ) :=
+        sum_add_distrib
+      _ ≤ (∑ _i : Fin (3 * a * q), (2 * (∑ e, w e) + ∑ e, z e)) +
+          ∑ _i : Fin (3 * a * q), ∑ v, s v := add_le_add hcost hports
+      _ = _ := sum_add_distrib.symm
   obtain ⟨i,_,hi⟩ := exists_le_of_sum_le univ_nonempty havg
   exact ⟨i,hi⟩
 

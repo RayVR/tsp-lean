@@ -49,6 +49,8 @@ import Prescribed.Atom
 import Prescribed.Splice
 import Prescribed.Compose
 import Prescribed.Tree
+import Prescribed.SpliceCost
+import Prescribed.PaidWalks
 import ManyPairs.Split
 import ManyPairs.Frequencies
 import ManyPairs.Marks
@@ -78,6 +80,8 @@ import ManyPairs.RateSearch
 import ManyPairs.SearchJoin
 import ManyPairs.RateTours
 import ManyPairs.CoverJoin
+import ManyPairs.LowSplit
+import ManyPairs.PortMean
 import TreeParity
 import UniformRank.Root
 import UniformRank.TwoMarkPrice
