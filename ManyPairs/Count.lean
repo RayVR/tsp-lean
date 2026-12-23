@@ -178,37 +178,47 @@ theorem SearchGroups.reserve (h : SearchGroups g r (univ.erase r) L)
 
 #print axioms SearchGroups.reserve
 
-private theorem SearchGroups.cubic_low (h : SearchGroups g r (univ.erase r) L)
-    (hd : SearchQuota g r L D) (hcubic : ∀ u, (star g u).card ≤ 3) :
-    D.card ≤ 1 := by
-  by_cases h0 : D.Nonempty
+/-- In a retained graph of maximum degree three, only the root can supply a low edge. -/
+theorem SpanningGroups.cubic_low (h : SpanningGroups g r (univ.erase r) L)
+    {A : Finset E} (hall : L.biUnion SearchGroup.edges = A)
+    (hd : SearchQuota g r L D) (hcubic : ∀ u, (star g u ∩ A).card ≤ 3) :
+    (D ∩ A).card ≤ 1 := by
+  have hsub (c) (hc : c ∈ L) : c.edges ⊆ star g c.center ∩ A := by
+    rw [← hall]
+    exact subset_inter (h.incident c hc).2 (subset_biUnion_of_mem _ hc)
+  by_cases h0 : (D ∩ A).Nonempty
   · obtain ⟨e,he⟩ := h0
-    have hstar (a : E) (ha : a ∈ D) : ∃ c ∈ L, a ∈ c.edges ∧ c.edges = star g r := by
-      obtain ⟨c,hc,hac⟩ := mem_biUnion.mp
-        (show a ∈ L.biUnion SearchGroup.edges by rw [h.covers_all]; simp)
-      have hpos := card_pos.mpr (show (D ∩ c.edges).Nonempty from ⟨a,mem_inter.mpr ⟨ha,hac⟩⟩)
+    have hstar (a : E) (ha : a ∈ D ∩ A) :
+        ∃ c ∈ L, c.center = r ∧ c.edges = star g r ∩ A ∧ a ∈ c.edges := by
+      obtain ⟨haD,haA⟩ := mem_inter.mp ha
+      rw [← hall] at haA
+      obtain ⟨c,hc,hac⟩ := mem_biUnion.mp haA
+      have hpos := card_pos.mpr (show (D ∩ c.edges).Nonempty from ⟨a,mem_inter.mpr ⟨haD,hac⟩⟩)
       have hquota := (hd c hc).2
-      have hle := card_le_card (h.incident c hc).2
+      have hle := card_le_card (hsub c hc)
       have := hcubic c.center
-      have ht : c.edges = star g c.center := eq_of_subset_of_card_le
-        (h.incident c hc).2 (by split at hquota <;> omega)
+      have ht : c.edges = star g c.center ∩ A := eq_of_subset_of_card_le
+        (hsub c hc) (by split at hquota <;> omega)
       have hr : c.center = r := by
         by_contra hn
-        obtain ⟨_,_,hmiss⟩ := h.parent_outside hc (mem_erase.mpr ⟨hn,mem_univ _⟩)
-        rw [ht,sdiff_self] at hmiss
-        exact not_mem_empty _ hmiss
-      exact ⟨c,hc,hac,hr ▸ ht⟩
-    obtain ⟨c,hc,_,heq⟩ := hstar _ he
-    have hsub : D ⊆ c.edges := by
+        obtain ⟨d,hd',hmiss⟩ := h.parent_outside hc (mem_erase.mpr ⟨hn,mem_univ _⟩)
+        obtain ⟨hs,hnot⟩ := mem_sdiff.mp hmiss
+        apply hnot
+        rw [ht,← hall]
+        exact mem_inter.mpr ⟨hs,mem_biUnion.mpr ⟨d,hd',(h.incident d hd').1⟩⟩
+      exact ⟨c,hc,hr,by rw [← hr]; exact ht,hac⟩
+    obtain ⟨c,hc,hr,heq,_⟩ := hstar _ he
+    have hinc : D ∩ A ⊆ D ∩ c.edges := by
       intro a ha
-      obtain ⟨d,_,hi,hde⟩ := hstar a ha
-      rwa [heq,← hde]
+      obtain ⟨d,_,_,hde,hi⟩ := hstar a ha
+      exact mem_inter.mpr ⟨(mem_inter.mp ha).1,by rwa [heq,← hde]⟩
     have hq := (hd c hc).2
-    rw [inter_eq_left.mpr hsub] at hq
-    have := hcubic c.center
-    have := card_le_card (h.incident c hc).2
-    split at hq <;> omega
+    have hle := (card_le_card (hsub c hc)).trans (hcubic c.center)
+    rw [if_neg (fun h => h.1 hr)] at hq
+    exact (card_le_card hinc).trans (by omega)
   simp [not_nonempty_iff_eq_empty.mp h0]
+
+#print axioms SpanningGroups.cubic_low
 
 /-- The search starts at a vertex of maximum degree.
 If the maximum degree is three, all edges get the higher frequency. -/
@@ -223,12 +233,40 @@ theorem SearchGroups.three_reserve (h : SearchGroups g r (univ.erase r) L)
   rw [← sum_erase_add univ (fun v => 4 - (star g v).card) (mem_univ r)]
   by_cases h₃ : (star g r).card = 3
   · refine ⟨∅,empty_subset _,fun _ => rfl,?_⟩
-    have hd' := h.cubic_low hd fun v => (hr v).trans_eq h₃
+    have hd' := h.toSpanningGroups.cubic_low h.covers_all hd
+      (fun v => by simpa using (hr v).trans_eq h₃)
+    rw [inter_univ] at hd'
     omega
   refine ⟨D,Subset.refl _,fun he => (h₃ he).elim,?_⟩
   omega
 
 #print axioms SearchGroups.three_reserve
+
+omit [Fintype V] [DecidableEq E] in
+theorem star_of_constant_away (hl : ∀ e, (g e).1 ≠ (g e).2) (v : V) (f : V → Bool)
+    (hn : PathSubtour.Nonconstant f) (hconst : ∀ x y, x ≠ v → y ≠ v → f x = f y) :
+    star g v = (univ.filter fun e => f (g e).1 ≠ f (g e).2) := by
+  have hdiff (x : V) (hx : x ≠ v) : f x ≠ f v := by
+    intro hs'
+    have hcon (y : V) : f y = f v := by
+      by_cases hy : y = v
+      · exact congrArg f hy
+      exact (hconst y x hy hx).trans hs'
+    obtain ⟨a,b,hab⟩ := hn
+    exact hab ((hcon a).trans (hcon b).symm)
+  ext a
+  simp only [CycleMidpoint.star_iff hl,mem_filter,mem_univ,true_and]
+  constructor
+  · rintro (hv|hv)
+    · rw [hv]
+      exact (hdiff _ fun hy => hl a (hv.trans hy.symm)).symm
+    rw [hv]
+    exact hdiff _ fun hy => hl a (hy.trans hv.symm)
+  intro hne
+  by_contra! hj
+  exact hne (hconst _ _ hj.1 hj.2)
+
+#print axioms star_of_constant_away
 
 /-- If a three-edge cut isolates the center of a group, its third edge has high frequency. -/
 theorem SearchGroups.no_low_third (h : SearchGroups g r (univ.erase r) L)
@@ -241,27 +279,8 @@ theorem SearchGroups.no_low_third (h : SearchGroups g r (univ.erase r) L)
     (hconst : ∀ x y, x ≠ c.center → y ≠ c.center → f x = f y) :
     (univ.filter fun a => f (g a).1 ≠ f (g a).2) ≠ insert e M := by
   intro hf
-  have hdiff (x : V) (hx : x ≠ c.center) : f x ≠ f c.center := by
-    intro hs'
-    have hcon (y : V) : f y = f c.center := by
-      by_cases hy : y = c.center
-      · exact congrArg f hy
-      exact (hconst y x hy hx).trans hs'
-    have hec : e ∈ univ.filter fun a => f (g a).1 ≠ f (g a).2 := hf.symm ▸ mem_insert_self _ _
-    exact (mem_filter.mp hec).2 ((hcon _).trans (hcon _).symm)
-  have hstar : star g c.center = insert e M := by
-    rw [← hf]
-    ext a
-    simp only [CycleMidpoint.star_iff hl,mem_filter,mem_univ,true_and]
-    constructor
-    · rintro (hv|hv)
-      · rw [hv]
-        exact (hdiff _ fun hy => hl a (hv.trans hy.symm)).symm
-      rw [hv]
-      exact hdiff _ fun hy => hl a (hy.trans hv.symm)
-    intro hne
-    by_contra! hj
-    exact hne (hconst _ _ hj.1 hj.2)
+  have hec : e ∈ univ.filter fun a => f (g a).1 ≠ f (g a).2 := hf.symm ▸ mem_insert_self _ _
+  have hstar := (star_of_constant_away hl c.center f ⟨_,_,(mem_filter.mp hec).2⟩ hconst).trans hf
   have hdeg : (star g c.center).card = 3 := by
     rw [hstar,card_insert_of_not_mem hn,hM]
   have hnr : c.center ≠ r := by

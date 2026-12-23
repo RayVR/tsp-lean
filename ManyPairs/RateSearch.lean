@@ -58,7 +58,7 @@ theorem atom_search_cost [Nontrivial V]
     obtain ⟨c,hc,he⟩ := h.link_crosses (fun u => decide (u = x)) ⟨y,x,by simp [hy]⟩
     exact ⟨c.link,mem_filter.mpr ⟨mem_univ _,he⟩,hp _ (hd c hc).1⟩
   obtain ⟨q,hq,X,he,ht,hf,hport⟩ :=
-    h.many_rates hd p a hl ha0 hcap horig hg hp htype hex hpair
+    h.many_rates hd p a hl ha0 hcap horig hg hp htype hex (fun M v hm hs _ => hpair M v hm hs)
   have hcount := h.reserve hl (fun v => by rw [hg.degree]; decide) hall hout hd
   simp only [hg.degree,Nat.sub_self,sum_const_zero,add_zero] at hcount
   have hdis := high_single hd

@@ -770,6 +770,7 @@ roots = [
   "ManyPairs.CoverJoin",
   "ManyPairs.LowSplit", "ManyPairs.PortMean",
   "ManyPairs.MatchingSplit", "ManyPairs.MatchingCuts", "ManyPairs.MatchingPrices",
+  "ManyPairs.MatchingRates",
   "TreeSigns", "CutExchange", "TreeParity",
   "UniformRank.Moments", "UniformRank.Quotient", "UniformRank.Fourth",
   "UniformRank.Stars", "UniformRank.Order", "UniformRank.Reflection", "UniformRank.Tours",

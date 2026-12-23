@@ -6923,6 +6923,31 @@ Indeed, `d(A) ≤ d(D) = W(D) − b|D|`. Metric shortcuts give the tour.
 The walk proof needs six edges only on cuts disjoint from `C`.
 A bridge or a two-edge cut in a cubic component remains an open case for this method.
 
+**Substitution at a tight cut.** Replace one vertex with an [interior tree of atoms](ManyPairs/MatchingPrices.lean).
+The same bound holds.
+Each link can have a different price. Each inner atom has one internal price.
+
+The four cut edges keep their prices in the exterior.
+The [charge at the join](Complementary.md#different-outer-prices-at-a-tight-cut) cancels.
+Thus the saving `2b/3` remains at arbitrary depth.
+
+Give each omitted edge rate zero. The rates on retained edges are one and two, in units of one third.
+Use a root of maximum retained degree.
+If this degree is three, only the root can supply a retained edge of rate one.
+[The count](ManyPairs/Count.lean) then permits rate two on all retained edges.
+
+Each cut has a tree edge of rate two. In a retained two-edge cut, the two links each have rate two.
+Thus each nontrivial cut has total rate four or more.
+
+If a cut contains a marked pair, the other edges must supply two rate units.
+On a star the parent edge, a third high edge or two other retained edges supply this rate.
+Let each side have two or more vertices. The two edges of a retained two-edge cut cannot meet.
+If a retained three-edge cut contains the pair, the third edge must be a link.
+Thus the [pair test](ManyPairs/MatchingRates.lean) holds.
+
+This gives the mean charge bound at each vertex in one list. No row contains an omitted edge.
+The [six diamonds](ProofAttempts.md#two-links-can-cost-too-much-on-a-two-edge-cut) show why a stronger rule on cuts of the cubic graph can fail.
+
 ### Real points with at most four neighbors at each city
 
 Let `x` be a real subtour point on `n ≥ 3` cities. Each row has at most four positive entries.

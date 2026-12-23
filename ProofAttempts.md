@@ -1010,6 +1010,95 @@ The link score is `2 × 9 − 13 = 5` or more. The weighted score is `99 × 5 �
 Thus mixtures of these orientations and their admissible reversals also fail.
 The [split before the search](Complementary.md#arbitrary-prices-on-a-perfect-matching) prevents the conflict.
 
+### Two links can cost too much on a two-edge cut
+
+This graph proof tests an extension of the [matching price theorem](Complementary.md#arbitrary-prices-on-a-perfect-matching).
+Write `C` for the cubic graph and `M` for the perfect matching.
+The proposed rule retains two or more links of `M` on each two-edge cut of `C`.
+The price of the retained links must be at most half the total link price.
+The prices here measure the increase above the base price.
+
+**Six diamonds.** Block `i` has vertices `4i,…,4i+3`.
+In each block use a complete graph without the edge between its left and right terminals.
+The local terminal pairs, in block sequence from zero, are
+
+```
+(0,1) (2,3) (0,3) (2,3) (2,3) (2,1)
+```
+
+Connect each right terminal to the next left terminal, with indices modulo six.
+These edges and the block edges give `C`.
+Use these twelve links, with indices from zero.
+
+```
+(17,4) (16,13) (15,19) (0,9) (2,14) (11,5)
+(18,23) (20,1) (8,12) (3,22) (21,7) (6,10)
+```
+
+**Cut sizes.** The graph is simple and quartic.
+After contraction of each block the graph has degree six.
+The links of price two have indices `0,3,4,6,8,10`.
+They give two triangles on the block sets `{0,2,3}` and `{1,4,5}`.
+The links of price one give two copies of each pair `05,12,34`.
+
+On two blocks there are at most three internal edges.
+On three blocks there are at most six. The ring contributes at most two.
+With a doubled pair there is at most one triangle edge, since the pair connects different triangles.
+Without a doubled pair there are at most three triangle edges.
+Thus each nontrivial cut of the quotient has six or more edges.
+
+Let a nontrivial cut have at most four edges in the full graph.
+Each split block contributes two or more internal cut edges.
+With two split blocks, each must isolate one terminal internally. No external edge crosses.
+Move each such terminal to the side of its block. This changes at most four external edges.
+
+With one split block, move its smaller part to the other side.
+A single vertex changes at most two external edges.
+For two vertices, three or more internal edges cross. At most one external edge crosses before the move.
+The move changes at most four external edges.
+
+After these moves the quotient cut has at most five edges. Thus all blocks are on one side after the moves.
+The initial smaller shore has at most two vertices.
+Two vertices have cut size six or more in a simple quartic graph.
+Thus each cut with two or more vertices on each side has six or more edges.
+Thus this graph is an atom.
+
+**Price bound.** Use the six single blocks and the three doubled pairs of blocks as shores.
+Each has two cut edges in `C`. For each doubled pair `uv`, let `k` count the retained links between its two blocks.
+Let `d(u)` and `d(v)` count the retained triangle links at the blocks.
+The proposed rule gives
+
+```
+d(u) + k ≥ 2,    d(v) + k ≥ 2,    d(u) + d(v) ≥ 2.
+```
+
+The contribution `d(u) + d(v) + k` has lower bounds `4,3,4` for `k = 0,1,2`.
+These contributions sum to the price. A price of nine forces `k = 1` on each pair and degree one on each triangle.
+An odd triangle has no perfect matching. Thus the price is ten or more, above half of 18.
+
+**Scope.** The [retained graph test](ManyPairs/MatchingPrices.lean) permits a single link on a two-edge cut of `C` if the three edges have six distinct endpoints.
+For example, retain links `0,1,3,7` of total price six.
+Each two-edge cut of `C` separates consecutive blocks. A split block would isolate a terminal and add a ring edge to the cut.
+The counts for intervals of lengths one, two and three, by first block, are
+
+```
+2 1 1 1 2 1
+3 2 2 1 3 1
+2 3 2 2 3 2
+```
+
+In each entry of one, the link has no endpoint among the four endpoints of the two ring edges.
+A three-edge cut of `C` with exactly two edges at one vertex cannot give a violation.
+If no link crosses, a change of side at that vertex gives a two-edge cut of `C`.
+It has no link or a single link at that vertex, a contradiction.
+
+The graph also splits into two Hamiltonian cycles. Thus the obstruction concerns only the proposed rule.
+
+```
+0 3 2 1 6 5 4 7 8 9 10 11 14 13 12 15 18 17 16 19 22 20 23 21 0
+0 2 14 12 8 10 6 4 17 19 15 13 16 18 23 22 3 1 20 21 7 5 11 9 0
+```
+
 ### Why exact edge counts can prevent a rank bound
 
 [The pair theorem](Complementary.md#edge-frequencies-and-one-pair-at-each-vertex) permits a frequency of two thirds for all edges and all selected pairs.

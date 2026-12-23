@@ -102,7 +102,6 @@ theorem split_rate_bound
 
 #print axioms split_rate_bound
 
-
 /-- Each high pair has a hit. Each low pair has at most one hit. -/
 theorem many_pairs_rates {K : Type} [Fintype K] [DecidableEq K]
     (hl : ∀ e, (g e).1 ≠ (g e).2)
@@ -179,7 +178,6 @@ theorem many_pairs_rates {K : Type} [Fintype K] [DecidableEq K]
 
 #print axioms many_pairs_rates
 
-
 /-- Additional pairs bound the mean charge at each vertex. -/
 theorem port_pair_rates (hg : Quartic g)
     (hl : ∀ e, (g e).1 ≠ (g e).2)
@@ -195,6 +193,7 @@ theorem port_pair_rates (hg : Quartic g)
     (htype : ∀ e, p e ≤ a ∨ p e = 2*a)
     (hex : ∀ x, ∃ e ∈ star g x, p e = 2*a)
     (hthird : ∀ (A : Finset E) (x : V), A ⊆ star g x → A.card = 2 →
+      (∀ e ∈ A, p e = 2*a) →
       (∃ e ∈ star g x \ A, p e = 2*a) →
       ∀ f : V → Bool, (∀ e ∈ A, f (g e).1 ≠ f (g e).2) →
         2*a ≤ ∑ e ∈ univ \ A, p e * jump (f (g e).1) (f (g e).2)) :
@@ -246,7 +245,7 @@ theorem port_pair_rates (hg : Quartic g)
       2*a ≤ ∑ e ∈ univ \ B i, p e * jump (f (g e).1) (f (g e).2) := by
     cases i with
     | inl j => exact hc j f h
-    | inr t => exact hthird (R t) _ (hR t) (hRs t) (hRt t) f h
+    | inr t => exact hthird (R t) _ (hR t) (hRs t) (hRh t) (hRt t) f h
   obtain ⟨q,hq,X,he,hf,hhit,hmiss⟩ :=
     many_pairs_rates hl p a ha hcap horig z B hz hb hr hc'
       (fun k : K => k.val) N Subtype.val_injective (fun k => ⟨hN k,hNs k,hNl k⟩)
@@ -282,7 +281,6 @@ theorem port_pair_rates (hg : Quartic g)
 
 #print axioms port_pair_rates
 
-
 variable {r : V} {L : Finset (SearchGroup V E)} {D : Finset E}
 
 theorem SpanningGroups.many_rates
@@ -295,6 +293,7 @@ theorem SpanningGroups.many_rates
     (htype : ∀ e, p e ≤ a ∨ p e = 2*a)
     (hex : ∀ x, ∃ e ∈ star g x, p e = 2*a)
     (hc : ∀ (M : Finset E) (v : V), M ⊆ star g v → M.card = 2 →
+      (∀ e ∈ M, p e = 2*a) →
       ((∃ c ∈ L, c.center = v ∧
         (M ⊆ c.edges ∨ c.edges.card + 1 = (star g v).card)) ∨
         (∃ e ∈ star g v \ M, p e = 2*a)) →
@@ -310,12 +309,12 @@ theorem SpanningGroups.many_rates
     exact hp e (mem_sdiff.mp ((hm j).1 he)).2
   have hcut (j) (f : V → Bool) (hf : ∀ e ∈ M j, f (g e).1 ≠ f (g e).2) :
       2 * a ≤ ∑ e ∈ univ \ M j, p e * jump (f (g e).1) (f (g e).2) := by
-    exact hc (M j) j.val.center ((hm j).1.trans sdiff_subset) (hm j).2
+    exact hc (M j) j.val.center ((hm j).1.trans sdiff_subset) (hm j).2 (hrate j)
       (.inl ⟨j.val, (mem_filter.mp j.property).1, rfl, ht j⟩) f hf
   obtain ⟨q, hq, X, heven, hfreq, hhit, hport⟩ :=
     port_pair_rates hg hl p a ha hcap horig (fun j => j.val.center) M
       (fun j => ⟨(hm j).1.trans sdiff_subset, (hm j).2⟩) hdis hrate hcut htype hex
-      (fun A x hA hs he => hc A x hA hs (.inr he))
+      (fun A x hA hs htop he => hc A x hA hs htop (.inr he))
   refine ⟨q,hq,?_⟩
   rw [mul_assoc 3 a q]
   refine ⟨X,heven,?_,hfreq,hport⟩

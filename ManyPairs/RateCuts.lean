@@ -50,7 +50,7 @@ theorem cut_size_or_star (h6 : SixCuts g)
   simpa only [card_filter,ne_eq,ite_not,boundary,he,jump] using h6 U (by omega) (by omega)
 
 omit [Fintype V] [DecidableEq V] in
-private theorem sum_cut_rates (g : E → V × V) (p : E → ℕ) (f : V → Bool)
+theorem sum_cut_rates (g : E → V × V) (p : E → ℕ) (f : V → Bool)
     (M : Finset E) :
     (∑ e ∈ univ \ M, p e * jump (f (g e).1) (f (g e).2)) =
       ∑ e ∈ (univ.filter fun e => f (g e).1 ≠ f (g e).2) \ M, p e := by
@@ -76,7 +76,6 @@ theorem SpanningGroups.link_crosses (h : SpanningGroups g r (univ.erase r) L)
       _ (mem_erase.mpr ⟨hv,mem_univ _⟩)
   obtain ⟨x,y,hxy⟩ := hf
   exact hxy ((hroot x).symm.trans (hroot y))
-
 
 /-- Each cut contains one link of rate 2a. A four-edge cut at a vertex
 needs a second edge of rate a if the other rates can be as small as a/2. -/
@@ -129,51 +128,23 @@ theorem SpanningGroups.rate_boundary (h : SpanningGroups g r (univ.erase r) L)
 
 #print axioms SpanningGroups.rate_boundary
 
-
 /-- At a vertex with a mark, the parent link remains outside the pair unless
 the group contains all other incident edges. In that case all four edges belong to A. -/
-theorem SpanningGroups.rate_pair (h : SpanningGroups g r (univ.erase r) L)
-    (hg : Quartic g) (hstrict : u < a → SixCuts g ∧ 4 ≤ Fintype.card V)
+theorem SpanningGroups.rate_star (h : SpanningGroups g r (univ.erase r) L)
+    (hg : Quartic g)
     (hd : SearchQuota g r L D) (hall : L.biUnion SearchGroup.edges = A)
-    (p : E → ℕ) (hu : ∀ e, u ≤ p e) (hu2 : a ≤ 2*u)
+    (p : E → ℕ)
     (hh : ∀ e ∉ D, p e = 2*a) (hi : ∀ e ∈ A, a ≤ p e)
     (hr : 2 ≤ (star g r ∩ A).card → ∀ e ∈ star g r, a ≤ p e)
     (M : Finset E) (v : V) (hm : M ⊆ star g v) (hs : M.card = 2)
     (hc : (∃ c ∈ L, c.center = v ∧ (M ⊆ c.edges ∨ c.edges.card + 1 = (star g v).card)) ∨
-      (∃ e ∈ star g v \ M, p e = 2*a))
-    (f : V → Bool) (hf : ∀ e ∈ M, f (g e).1 ≠ f (g e).2) :
-    2*a ≤ ∑ e ∈ univ \ M, p e * jump (f (g e).1) (f (g e).2) := by
-  rw [sum_cut_rates]
-  obtain ⟨e,he⟩ := card_pos.mp (show 0 < M.card by omega)
-  let C := univ.filter fun e => f (g e).1 ≠ f (g e).2
-  have hsub : M ⊆ C := fun e he => mem_filter.mpr ⟨mem_univ _,hf e he⟩
-  change 2*a ≤ ∑ e ∈ C \ M, p e
-  by_cases hsm : u < a
-  case neg =>
-    have hsize : 4 ≤ C.card := by
-      simpa only [C,card_filter,ne_eq,ite_not,boundary,jump] using hg.cuts f ⟨_,_,hf e he⟩
-    have hrest : 2 ≤ (C \ M).card := by rw [card_sdiff hsub]; omega
-    have hmle := Nat.mul_le_mul_right u hrest
-    exact le_trans (by omega : 2*a ≤ (C \ M).card * u) (rate_floor p hu _)
-  obtain ⟨h6,hn⟩ := hstrict hsm
-  rcases cut_size_or_star h6 f ⟨_,_,hf e he⟩ with hlarge|⟨x,hx⟩
-  · change 6 ≤ C.card at hlarge
-    have ht : 4 ≤ (C \ M).card := by rw [card_sdiff hsub]; omega
-    exact le_trans (by omega : 2*a ≤ 4*u)
-      ((Nat.mul_le_mul_right u ht).trans (rate_floor p hu _))
-  change C = star g x at hx
-  have hv : v = x := by
-    by_contra hne
-    have hboth : M ⊆ star g v ∩ star g x := subset_inter hm (hx ▸ hsub)
-    have := (card_le_card hboth).trans (SixCuts.simple hg h6 hn _ _ hne)
-    omega
-  subst x
-  rw [hx] at hsub ⊢
+      (∃ e ∈ star g v \ M, p e = 2*a)) :
+    2*a ≤ ∑ e ∈ star g v \ M, p e := by
   have hallrate (hval : ∀ e ∈ star g v, a ≤ p e) :
       2*a ≤ ∑ e ∈ star g v \ M, p e := by
     have ht := sum_le_sum (s := star g v \ M)
       (fun e he => hval e (mem_sdiff.mp he).1)
-    rw [sum_const,smul_eq_mul,card_sdiff hsub,hg.degree,hs] at ht
+    rw [sum_const,smul_eq_mul,card_sdiff hm,hg.degree,hs] at ht
     exact ht
   have hrest (e) (he : e ∈ star g v \ M) (hp : p e = 2*a) :
       2*a ≤ ∑ t ∈ star g v \ M, p t := by
@@ -217,6 +188,47 @@ theorem SpanningGroups.rate_pair (h : SpanningGroups g r (univ.erase r) L)
   rcases mem_insert.mp ht with htb|htc
   · exact mem_biUnion.mpr ⟨b,hb,htb.symm ▸ (h.incident b hb).1⟩
   exact mem_biUnion.mpr ⟨c,hcL,htc⟩
+
+#print axioms SpanningGroups.rate_star
+
+theorem SpanningGroups.rate_pair (h : SpanningGroups g r (univ.erase r) L)
+    (hg : Quartic g) (hstrict : u < a → SixCuts g ∧ 4 ≤ Fintype.card V)
+    (hd : SearchQuota g r L D) (hall : L.biUnion SearchGroup.edges = A)
+    (p : E → ℕ) (hu : ∀ e, u ≤ p e) (hu2 : a ≤ 2*u)
+    (hh : ∀ e ∉ D, p e = 2*a) (hi : ∀ e ∈ A, a ≤ p e)
+    (hr : 2 ≤ (star g r ∩ A).card → ∀ e ∈ star g r, a ≤ p e)
+    (M : Finset E) (v : V) (hm : M ⊆ star g v) (hs : M.card = 2)
+    (hc : (∃ c ∈ L, c.center = v ∧ (M ⊆ c.edges ∨ c.edges.card + 1 = (star g v).card)) ∨
+      (∃ e ∈ star g v \ M, p e = 2*a))
+    (f : V → Bool) (hf : ∀ e ∈ M, f (g e).1 ≠ f (g e).2) :
+    2*a ≤ ∑ e ∈ univ \ M, p e * jump (f (g e).1) (f (g e).2) := by
+  rw [sum_cut_rates]
+  obtain ⟨e,he⟩ := card_pos.mp (show 0 < M.card by omega)
+  let C := univ.filter fun e => f (g e).1 ≠ f (g e).2
+  have hsub : M ⊆ C := fun e he => mem_filter.mpr ⟨mem_univ _,hf e he⟩
+  change 2*a ≤ ∑ e ∈ C \ M, p e
+  by_cases hsm : u < a
+  case neg =>
+    have hsize : 4 ≤ C.card := by
+      simpa only [C,card_filter,ne_eq,ite_not,boundary,jump] using hg.cuts f ⟨_,_,hf e he⟩
+    have hrest : 2 ≤ (C \ M).card := by rw [card_sdiff hsub]; omega
+    have hmle := Nat.mul_le_mul_right u hrest
+    exact le_trans (by omega : 2*a ≤ (C \ M).card * u) (rate_floor p hu _)
+  obtain ⟨h6,hn⟩ := hstrict hsm
+  rcases cut_size_or_star h6 f ⟨_,_,hf e he⟩ with hlarge|⟨x,hx⟩
+  · change 6 ≤ C.card at hlarge
+    have ht : 4 ≤ (C \ M).card := by rw [card_sdiff hsub]; omega
+    exact le_trans (by omega : 2*a ≤ 4*u)
+      ((Nat.mul_le_mul_right u ht).trans (rate_floor p hu _))
+  change C = star g x at hx
+  have hv : v = x := by
+    by_contra hne
+    have hboth : M ⊆ star g v ∩ star g x := subset_inter hm (hx ▸ hsub)
+    have := (card_le_card hboth).trans (SixCuts.simple hg h6 hn _ _ hne)
+    omega
+  subst x
+  rw [hx]
+  exact h.rate_star hg hd hall p hh hi hr M v hm hs hc
 
 #print axioms SpanningGroups.rate_pair
 

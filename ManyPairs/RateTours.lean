@@ -70,6 +70,42 @@ private theorem loopless_price_walk (hn : 4 ≤ Fintype.card V)
   exact hfinish r ∅ 3 2 (empty_subset _) (fun h => (hr h).elim) (by decide) (by decide)
     (by decide) (.inl (by decide)) (.inr ⟨rfl,rfl,rfl,fun e he => h3 e (mt (fun h => hPA h) he)⟩)
 
+omit [Fintype V] in
+theorem trimmed_star_inter (P : Finset E) (v : V) :
+    (star (fun e : {e : E // (g e).1 ≠ (g e).2} => g e.val) v ∩
+      univ.filter (fun e : {e : E // (g e).1 ≠ (g e).2} => e.val ∈ P)).card =
+      (star g v ∩ P).card := by
+  let D := {e : E // (g e).1 ≠ (g e).2}
+  let G := fun e : D => g e.val
+  let Q := univ.filter fun e : D => e.val ∈ P
+  have hQ (e : D) : e ∈ Q ↔ e.val ∈ P := by simp [Q]
+  have hs : (star G v).image Subtype.val = star g v := star_trim_image v
+  change (star G v ∩ Q).card = _
+  rw [← card_image_of_injective _ Subtype.val_injective, ← hs]
+  congr 1
+  ext e
+  simp only [mem_image,mem_inter,hQ]
+  constructor
+  · rintro ⟨d,⟨h,h'⟩,rfl⟩
+    exact ⟨⟨d,h,rfl⟩,h'⟩
+  · rintro ⟨⟨d,h,rfl⟩,h'⟩
+    exact ⟨d,⟨h,h'⟩,rfl⟩
+
+#print axioms trimmed_star_inter
+
+theorem exterior_loop_zero {S : Finset V} {c : V → V → ℝ} (cz : ∀ i, c i i = 0)
+    (e : E) (he : (sideGraph g Sᶜ e).1 = (sideGraph g Sᶜ e).2) :
+    (if e ∈ inside g S then 0 else c (g e).1 (g e).2) = 0 := by
+  split
+  · rfl
+  next h =>
+    have heq : (g e).1 = (g e).2 := by
+      by_cases h₁ : (g e).1 ∈ S <;> by_cases h₂ : (g e).2 ∈ S <;>
+        simp [sideGraph,sideVertex,h₁,h₂] at he h ⊢
+      exact he
+    rw [heq,cz]
+
+#print axioms exterior_loop_zero
 
 /-- Restore zero-price loops after a contraction. -/
 theorem local_price_walk (hn : 4 ≤ Fintype.card V)
@@ -85,17 +121,8 @@ theorem local_price_walk (hn : 4 ≤ Fintype.card V)
   let G := fun e : D => g e.val
   let Q := univ.filter fun e : D => e.val ∈ P
   have hQ (e : D) : e ∈ Q ↔ e.val ∈ P := by simp [Q]
-  have hs (v : V) : (star G v).image Subtype.val = star g v := star_trim_image v
-  have hcard (v : V) : (star G v ∩ Q).card = (star g v ∩ P).card := by
-    rw [← card_image_of_injective _ Subtype.val_injective, ← hs]
-    congr 1
-    ext e
-    simp only [mem_image,mem_inter,hQ]
-    constructor
-    · rintro ⟨d,⟨h,h'⟩,rfl⟩
-      exact ⟨⟨d,h,rfl⟩,h'⟩
-    · rintro ⟨⟨d,h,rfl⟩,h'⟩
-      exact ⟨d,⟨h,h'⟩,rfl⟩
+  have hcard (v : V) : (star G v ∩ Q).card = (star g v ∩ P).card :=
+    trimmed_star_inter P v
   apply paid_of_trim hl
   refine loopless_price_walk hn (trim_quartic hg) (fun e => e.property)
     (fun T hT hT' => by rw [boundary_trim]; exact h6 T hT hT') Q (fun e => w e.val) hb
@@ -107,7 +134,7 @@ theorem local_price_walk (hn : 4 ≤ Fintype.card V)
     apply card_le_card
     rintro e he
     obtain ⟨d,hd',rfl⟩ := mem_image.mp he
-    rw [← hs]
+    rw [← star_trim_image (g := g) v]
     exact mem_filter.mpr ⟨mem_image_of_mem _ (mem_filter.mp hd').1,(mem_filter.mp hd').2⟩
   · exact hcase.imp (fun h v => by rw [hcard]; exact h v)
       (fun h e he => h _ (mt (hQ e).mpr he))
@@ -150,7 +177,6 @@ theorem local_price_tour (hn : 4 ≤ Fintype.card V)
   exact ⟨l,ht,by linarith only [hl]⟩
 
 #print axioms local_price_tour
-
 
 /-- The search set can contain parallel edges of any price.
 A matching in that set can have prices below the base. -/
@@ -199,7 +225,6 @@ theorem matching_price_tour [Nontrivial V]
 
 #print axioms matching_price_tour
 
-
 /-- Substitute an arbitrary tree of atoms into a graph with local price bounds.
 The four cut edges retain their original prices in the exterior. -/
 theorem nested_price_tour [Nontrivial V] {S : Finset V} (s : S) (a : ↥(Sᶜ))
@@ -220,16 +245,8 @@ theorem nested_price_tour [Nontrivial V] {S : Finset V} (s : S) (a : ↥(Sᶜ))
       ∀ e ∉ P, e ∉ inside g S → 3*b ≤ c (g e).1 (g e).2) :
     ∃ l, IsTour o l ∧ pathCost c o l o ≤ 4/3 * objective c (graphPoint 4 g) := by
   let w (e : E) := if e ∈ inside g S then 0 else c (g e).1 (g e).2
-  have hloop (e) (he : (sideGraph g Sᶜ e).1 = (sideGraph g Sᶜ e).2) : w e = 0 := by
-    unfold w
-    split
-    · rfl
-    next h =>
-      have heq : (g e).1 = (g e).2 := by
-        by_cases h₁ : (g e).1 ∈ S <;> by_cases h₂ : (g e).2 ∈ S <;>
-          simp [sideGraph,sideVertex,h₁,h₂] at he h ⊢
-        exact he
-      rw [heq,cz]
+  have hloop (e) (he : (sideGraph g Sᶜ e).1 = (sideGraph g Sᶜ e).2) : w e = 0 :=
+    exterior_loop_zero cz e he
   have hoff (v) (e) (he : e ∈ star (sideGraph g Sᶜ) v) : e ∉ inside g S := by
     intro hi'
     obtain ⟨h₁,h₂⟩ := mem_inside.mp hi'
