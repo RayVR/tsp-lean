@@ -617,6 +617,17 @@ For law A, the full test permits only one component with edges in each sample of
 
 Equality leaves the tests on smaller edge sets open. This count applies to the specified split construction only.
 
+### Why the uniform root extension needs a vertex price term
+
+An equal probability on all even extensions gives [one quarter](RootColorings.lean) to each state at each nonroot vertex of an atom.
+This controls the [mean repair cost](Complementary.md#three-spanning-trees-after-contraction) if the tree condition holds.
+It can give a positive mean vertex price.
+
+Set all edge prices to zero. At one nonroot vertex use state prices `(2,2,−1,−1)`. Give the other vertices zero prices.
+The split sum and the median test each give zero. The uniform mean at the selected vertex is `1/2` for each root input.
+
+Thus the uniform average exceeds the budget. The [minimal cut proof](BondPrices.lean) gives a reply on the same instance.
+
 ### Local rules that fail at a boundary
 
 | Method | Evidence and reason | What survives |

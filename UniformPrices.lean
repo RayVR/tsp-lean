@@ -1,0 +1,234 @@
+import ThreeConnections
+import LevelPrices
+import PartitionCharge
+
+/-!
+# A common price bound for all root states
+
+Give each extension of the specified root colors the same weight.
+The mean vertex term is the sum of the means on the individual stars.
+The two color changes bound six times the mean repair term by three
+times the minimum cost of a spanning tree after root deletion.
+-/
+
+namespace RailBridge.Paired
+open Finset Uniform
+open scoped Classical
+noncomputable section
+variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
+    {g : E → Option V × Option V} {w : E → ℝ} {S : Finset E}
+    {C : Option V → (E → Bool) → ℝ}
+
+/-- Sum of the four state prices at each nonroot vertex. -/
+def StarPriceSum (g : E → Option V × Option V) (C : Option V → (E → Bool) → ℝ) (t : ℝ) : Prop :=
+  ∃ (p : V → Fin 4 → E) (z : V → Fin 4 → ℝ),
+    (∀ v, Function.Injective (p v) ∧ univ.image (p v) = star g (some v) ∧
+      ∀ x, C (some v) x = z v (cutState (x ∘ p v))) ∧ t = ∑ v, ∑ j, z v j
+
+theorem star_price_sum_exists (hC : ∀ v, StarPrice (star g v) (C v)) :
+    ∃ t, StarPriceSum g C t := by
+  choose p hp he z _ hz using fun v => hC (some v)
+  exact ⟨_,p,z,fun v => ⟨hp v,he v,hz v⟩,rfl⟩
+
+theorem StarPriceSum.sum {t : ℝ} (ht : StarPriceSum g C t)
+    (hg : Quartic g) (hc : SixCuts g) (hs : ∀ a b, a ≠ b → (star g a ∩ star g b).card ≤ 1)
+    (h0 : C none = fun _ => 0) (y : E → Bool) :
+    4 * (∑ x : RootColors g y, ∑ v, C v x.val) = Fintype.card (RootColors g y) * t := by
+  obtain ⟨p,z,hp,rfl⟩ := ht
+  simp_rw [Fintype.sum_option,h0,zero_add]
+  rw [sum_comm,mul_sum,mul_sum]
+  refine sum_congr rfl fun v _ => ?_
+  simp_rw [(hp v).2.2]
+  exact uniform_site hg hc hs y (hp v).1 (hp v).2.1 (z v)
+
+omit [Fintype V] [DecidableEq V] in
+private theorem two_fees {o : V} (ha : Connected (interior g o) univ)
+    (hw : ∀ d, 0 ≤ w d) (x : E → Bool) :
+    ∃ H, (∀ b, Away g none (color x b ∪ H)) ∧
+      ∑ d ∈ H, w d ≤ fee (interior g o) w (color x false) +
+        fee (interior g o) w (color x true) := by
+  obtain ⟨A,hA,h₁⟩ := fee_attained (X := color x false) (w := w) ha
+  obtain ⟨B,hB,h₂⟩ := fee_attained (X := color x true) (w := w) ha
+  refine ⟨A ∪ B,fun b => away_of_interior (r := o) ?_,?_⟩
+  · cases b
+    · exact connected_mono hA (union_subset_union (Subset.refl _) subset_union_left)
+    exact connected_mono hB (union_subset_union (Subset.refl _) subset_union_right)
+  rw [h₁,h₂]
+  exact (le_add_of_nonneg_right (sum_nonneg fun d _ => hw d)).trans_eq sum_union_inter
+
+/-- Each choice of root bits gives the same upper bound. -/
+theorem slice_response (h4 : 4 ≤ Fintype.card (Option V)) (hg : Quartic g)
+    (hc : SixCuts g) (hw : ∀ d, 0 ≤ w d) (h0 : C none = fun _ => 0)
+    (o : V) (hS : ∀ d ∈ S, w d = 0) (hr : star g none ⊆ S)
+    (hs : TripleDensity (interior g o) S) {t : ℝ} (ht : StarPriceSum g C t)
+    {y : E → Bool} (hy : Even (∑ d ∈ star g none, (y d).toNat)) :
+    ∃ x H, Parity g x ∧ (∀ d ∈ star g none, x d = y d) ∧
+      (∀ b, Away g none (color x b ∪ H)) ∧
+      6 * (∑ d ∈ H, w d) + ∑ v, C v x ≤ 3 * fee (interior g o) w ∅ + t / 4 := by
+  letI := RootColors.nonempty_of_even o hg hy
+  let h (x : RootColors g y) (b) := fee (interior g o) w (color x.val b)
+  let D (x : RootColors g y) := 6 * (h x false + h x true) + ∑ v, C v x.val
+  obtain ⟨x,_,hx⟩ := exists_min_image univ D univ_nonempty
+  have hmin := sum_le_sum (fun i hi => hx i hi)
+  simp only [D,h,sum_const,card_univ,nsmul_eq_mul,sum_add_distrib,← mul_sum] at hmin
+  have ha := (uniform_fee hg o y hw hS hr hs).2
+  have hz := ht.sum hg hc (hc.simple hg h4) h0 y
+  obtain ⟨H,hH,hb⟩ := two_fees (interior_connected hg o) hw x.val
+  refine ⟨_,H,x.property.1,x.property.2,hH,?_⟩
+  have hn : 0 < (Fintype.card (RootColors g y) : ℝ) := by exact_mod_cast Fintype.card_pos
+  have hd : D x ≤ 3 * fee (interior g o) w ∅ + t / 4 := by
+    apply le_of_mul_le_mul_left _ hn
+    unfold D h
+    linarith only [hmin,ha false,ha true,hz]
+  unfold D h at hd
+  linarith only [hb,hd]
+
+theorem common_fee_reply (h4 : 4 ≤ Fintype.card (Option V)) (hg : Quartic g)
+    (hc : SixCuts g) (hw : ∀ d, 0 ≤ w d) (h0 : C none = fun _ => 0)
+    (o : V) (hS : ∀ d ∈ S, w d = 0) (hr : star g none ⊆ S)
+    (hs : TripleDensity (interior g o) S) {t : ℝ} (ht : StarPriceSum g C t)
+    (hle : 3 * fee (interior g o) w ∅ + t / 4 ≤ ∑ d, w d) : PriceReply g none w C := by
+  refine ⟨_,StarPrice.zero (hg.degree _),fun y hy => ?_⟩
+  obtain ⟨x,H,hp,hx,hH,hb⟩ := slice_response h4 hg hc hw h0 o hS hr hs ht hy
+  exact ⟨x,H,hp,hx,hH,by simpa using hb.trans hle⟩
+
+theorem zero_states_reply (h4 : 4 ≤ Fintype.card (Option V)) (hg : Quartic g)
+    (hc : SixCuts g) (hw : ∀ d, 0 ≤ w d)
+    (o : V) (hS : ∀ d ∈ S, w d = 0) (hr : star g none ⊆ S)
+    (hs : TripleDensity (interior g o) S) :
+    PriceReply g none w (fun _ _ => 0) := by
+  have ht : StarPriceSum g (fun _ _ => 0) 0 := by
+    choose p hi he using fun v => number_star _ (hg.degree (some v))
+    exact ⟨p,fun _ _ => 0,fun v => ⟨hi v,he v,fun _ => rfl⟩,by simp⟩
+  apply common_fee_reply h4 hg hc hw rfl o hS hr hs ht
+  simpa using (uniform_fee hg o (fun _ => false) hw hS hr hs).1
+
+#print axioms slice_response
+#print axioms common_fee_reply
+#print axioms zero_states_reply
+
+end
+end RailBridge.Paired
+
+/-!
+# A count from free edges on an atom
+
+After root deletion the edges cover all vertices with one possible exception.
+After contraction of that set, three disjoint connections exist.
+-/
+
+namespace RailBridge.Paired
+open Finset Uniform
+noncomputable section
+variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
+    {g : E → Option V × Option V} {w : E → ℝ} {S : Finset E}
+    {C : Option V → (E → Bool) → ℝ}
+
+/-- With at most one exception, each vertex has a neighbor along a free edge. -/
+theorem dense_of_cover (hg : Quartic g) (hc : SixCuts g) (o s : V)
+    (hp : ∀ v, v ≠ s → ∃ e ∈ S, e ∈ star (interior g o) v) :
+    TripleDensity (interior g o) S := by
+  intro f hf
+  by_cases hn : (univ.image f).card ≤ 1
+  · omega
+  let F := Option.map f
+  let D (j : Option V) := univ.filter fun v => F v = j
+  let charge (v : Option V) : ℕ := if v = none ∨ v = some s then 2 else 0
+  have ht : ∑ v, charge v = 4 := by simp [Fintype.sum_option,charge]
+  have hset : univ.image F = insert none ((univ.image f).image some) := by
+    ext j
+    cases j <;> simp [F,Option.map_eq_some_iff]
+    exact ⟨fun ⟨_,i,_,h⟩ => ⟨_,h⟩,fun ⟨i,h⟩ => ⟨_,_,rfl,h⟩⟩
+  have hcard : (univ.image F).card = (univ.image f).card + 1 := by
+    rw [hset,card_insert_of_not_mem (by simp),card_image_of_injective _ (Option.some_injective V)]
+  have htwo (v : V) (hv : v ≠ s) : 2 ≤ (D (some (f v))).card := by
+    obtain ⟨d,hd,ht⟩ := hp _ hv
+    let a := (interior g o d).1
+    let b := (interior g o d).2
+    have he : f a = f b := hf d hd
+    have hh : (a = v ∧ b ≠ v) ∨ (a ≠ v ∧ b = v) := by
+      have hh : ¬(a = v ↔ b = v) := by simpa [star,a,b] using ht
+      tauto
+    apply one_lt_card.mpr
+    rcases hh with ⟨ha,hb⟩|⟨ha,hb⟩
+    · exact ⟨some v,by simp [D,F],some b,by simp [D,F,← he,ha],by simp [Ne.symm hb]⟩
+    exact ⟨some v,by simp [D,F],some a,by simp [D,F,he,hb],by simp [Ne.symm ha]⟩
+  have hq := partition_edges g F 6 charge (by
+    intro j hj hnot
+    change 6 ≤ _ + ∑ v ∈ D j, charge v
+    rw [show univ.filter (fun e => decide (F (g e).1 = j) ≠ decide (F (g e).2 = j)) =
+      border g (D j) by ext; simp [border,D]]
+    obtain ⟨i,_,rfl⟩ := mem_image.mp hj
+    obtain ⟨u,hu⟩ := hnot
+    have hi : i ∈ D (F i) := by simp [D]
+    have hu' : u ∉ D (F i) := by simp [D,hu]
+    by_cases hsmall : i = none ∨ i = some s
+    · have hp : 2 ≤ ∑ v ∈ D (F i), charge v :=
+        (show 2 = charge i from (if_pos hsmall).symm).trans_le
+          (single_le_sum (f := charge) (fun _ _ => Nat.zero_le _) hi)
+      rw [card_border_eq_boundary]
+      have := hg.cuts (fun v => decide (v ∈ D (F i))) ⟨i,u,by simp [hi,hu']⟩
+      omega
+    rcases i with _|v
+    · exact (hsmall (.inl rfl)).elim
+    have hs : v ≠ s := by simpa using hsmall
+    obtain ⟨b,hb,hne⟩ := exists_ne_of_one_lt_card (s := univ.image f) (by omega) (f v)
+    obtain ⟨w,_,rfl⟩ := mem_image.mp hb
+    rw [card_border_eq_boundary]
+    exact le_add_right (hc _ (htwo v hs) (one_lt_card.mpr
+      ⟨none,by simp [D,F],some w,by simp [D,F,hne],by simp⟩))) (by omega)
+  let P := univ.filter fun d => f (interior g o d).1 ≠ f (interior g o d).2
+  have hb : univ.filter (fun d => F (g d).1 ≠ F (g d).2) ⊆ P ∪ star g none := by
+    intro d
+    rcases h : g d with ⟨_|a,_|b⟩ <;> simp [P,F,h,interior,star]
+  have hu := (card_le_card hb).trans (card_union_le _ _)
+  rw [hg.degree] at hu
+  rw [ht,hcard] at hq
+  change 3 * ((univ.image f).card - 1) ≤ P.card
+  omega
+
+/-- No restriction on the number of parts or on the intersections of cuts. -/
+theorem free_stars_reply (h4 : 4 ≤ Fintype.card (Option V)) (hg : Quartic g)
+    (hc : SixCuts g) (hw : ∀ d, 0 ≤ w d)
+    (o s : V) (hS : ∀ d ∈ S, w d = 0) (hr : star g none ⊆ S)
+    (hp : ∀ v, v ≠ s → ∃ e ∈ S, e ∈ star (interior g o) v) :
+    PriceReply g none w (fun _ _ => 0) :=
+  zero_states_reply h4 hg hc hw o hS hr (dense_of_cover hg hc o s hp)
+
+/-- A set of edges can also have positive cost. Add its full price
+after the calculation with the three connections. -/
+theorem contracted_reply (h4 : 4 ≤ Fintype.card (Option V)) (hg : Quartic g)
+    (hc : SixCuts g) (hw : ∀ d, 0 ≤ w d) (h0 : C none = fun _ => 0)
+    (o : V) (hr : star g none ⊆ S)
+    (hs : TripleDensity (interior g o) S) {t : ℝ} (ht : StarPriceSum g C t)
+    (hle : 6 * (∑ d ∈ S, w d) + 3 * fee (interior g o) w S + t / 4 ≤ ∑ d, w d) :
+    PriceReply g none w C := by
+  let q (e) : ℝ := if e ∈ S then 0 else w e
+  have hq (e) : 0 ≤ q e := by unfold q; split <;> simp [hw e]
+  have hz (d) (h : d ∈ S) : q d = 0 := if_pos h
+  have ha := interior_connected hg o
+  have hm : fee (interior g o) q ∅ ≤ fee (interior g o) w S := by
+    obtain ⟨F,hF,he⟩ := fee_attained (X := S) (w := w) ha
+    rw [he]
+    apply (fee_le (w := q) ha (show Connected (interior g o) (∅ ∪ (S ∪ F)) by simpa)).trans
+    have hu := sum_union_inter (f := q) (s₁ := S) (s₂ := F)
+    rw [sum_eq_zero hz,zero_add] at hu
+    apply le_trans ((le_add_of_nonneg_right (sum_nonneg fun d _ => hq d)).trans_eq hu)
+    exact sum_le_sum fun d _ => by unfold q; split <;> simp [hw d]
+  refine ⟨_,StarPrice.zero (hg.degree _),fun y hy => ?_⟩
+  obtain ⟨x,H,hp,hx,hH,hb⟩ := slice_response h4 hg hc hq h0 o hz hr hs ht hy
+  have hu : (∑ d ∈ H, w d) ≤ (∑ d ∈ H, q d) + ∑ d ∈ S, w d := by
+    have hu := sum_le_sum_of_subset_of_nonneg (inter_subset_right (s₁ := H) (s₂ := S))
+      (f := w) (fun d _ _ => hw d)
+    apply le_trans _ (add_le_add le_rfl hu)
+    rw [show H ∩ S = H.filter fun e => e ∈ S by ext; simp, sum_filter,← sum_add_distrib]
+    exact sum_le_sum fun d _ => by unfold q; split <;> simp
+  refine ⟨x,H,hp,hx,hH,?_⟩
+  rw [add_zero]
+  linarith only [hle,hm,hb,hu]
+
+#print axioms free_stars_reply
+#print axioms contracted_reply
+
+end
+end RailBridge.Paired

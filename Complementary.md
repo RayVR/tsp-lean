@@ -5719,6 +5719,107 @@ The [induction](ForkPrices.lean) now needs a proof only for residual prices with
 Two distinct bonds of positive price must then share an edge.
 The sum can count the same edge more than one time. The actual repair uses it only one time.
 
+### Three spanning trees after contraction
+
+The sum for minimal cuts can charge the same edges many times.
+A [second estimate](UniformPrices.lean) has no restriction on the intersections of cuts.
+It works with **each even choice of the four root colors**. The root can have only one color.
+
+Let `H` be the graph after root deletion. Give the free edges price zero. Contract these edges.
+Let `τ` be the minimum cost of a spanning tree in the result.
+Give all [even extensions](RootColorings.lean) of the specified root colors equal probability.
+For one color, let `F` be the cost of a minimum repair for that color alone.
+
+If the result has three edge-disjoint spanning trees, then
+
+```
+E[F] ≤ τ/4 for each color,
+6 E[cost of the common repair] ≤ 3τ ≤ W.
+```
+
+Use the union of the two repairs. The three disjoint trees give the last inequality.
+
+For each nonroot vertex calculate the mean of its four state prices. Write `μ` for the sum of these means.
+If `3τ + μ ≤ W`, then `common_fee_reply` gives a root price of zero in all four states.
+Thus the two price inequalities hold for all edge prices as above if `μ ≤ 0`.
+
+**Proof of the factor one quarter.** Use the [three connections](ThreeConnections.lean) `A`, `B` and `T`.
+Add a subset of `T` and free edges to `A` to give even degree at each vertex.
+Do the same for `B`. Each correction exists because `T` connects all parts.
+
+The two changes keep the root edges fixed. A change exchanges the two colors on its even set.
+This permutes the extensions of the given root colors.
+
+For an edge set `X`, let `f(X)` be the minimum cost to connect `X`.
+The [exchange inequality](BridgeExchange.lean) gives
+
+```
+f(X) + f(Y) ≤ f(X ∩ Y) + f(X ∪ Y).
+```
+
+1. Use only the edges of the specified color in `A`. Pair each sample with its change on `A`.
+   The union contains `A` and the intersection is empty. The two costs sum to at most `τ`.
+2. Use the full color. Pair each sample with its change on `B`.
+   The union contains `B`. The intersection contains the initial set of that color in `A`.
+   The two costs sum to at most the cost from the first calculation.
+
+These two estimates divide the mean by two and then by two again.
+
+For the vertex price term, deletion of the root and a second vertex leaves a connected graph.
+If deletion disconnects the graph, two components have at most eight cut edges in total.
+A singleton would have only two possible neighbors. Two larger components need twelve edges or more.
+Thus a change can give each of the four states at the second vertex with no change at the root.
+The four permutations give the [uniform mean](RootColorings.lean) at that vertex.
+
+**When the trees exist.** The partition condition is `e ≥ 3(m−1)` for each partition into `m` parts that has no free edge between parts.
+The [integral repair theorem](RepairLaw.lean) supplies the trees.
+On an atom it suffices that a free edge joins each vertex of `H` to a neighbor, with one possible exception.
+Include the root as a separate part before deletion.
+
+The root and at most one other singleton each contribute four edges.
+All larger parts have six or more edges in their cuts. Thus `2e + 8 ≥ 6(m + 1) − 4`.
+
+**Paid contractions.** A set `S` can include edges of positive price.
+Include all root edges in `S`. Give `S` price zero for the calculation and use `τ` for the minimum tree cost after contraction.
+Add the price of `S` in full. Each edge can occur only one time in the common repair.
+
+The [residual test](ForkPrices.lean) only needs inputs with
+
+```
+6 w(S) + 3τ + μ > W
+```
+
+for each such `S` with three disjoint trees after contraction.
+This test leaves equal positive interior prices with zero vertex prices open.
+Here `H` has `2(|V(H)|−1)` edges. Only two spanning trees fit.
+
+**Example with overlapping cuts.** Use residues modulo twelve. Join each vertex to the vertices at steps `±1, ±3`. Select root zero.
+This is a bipartite quartic atom. On a side of size `s=2,…,6`, the cut has size `4s−2|E(S)| ≥ 4s−2⌊s²/4⌋ ≥ 6`.
+
+Give the root edges and these five edges price zero.
+
+```
+2–5   4–5   5–6   7–8   7–10
+```
+
+Give each other edge price one and use zero vertex prices.
+The two larger free components are `A = {2,4,5,6}` and `B = {7,8,10}`.
+The table gives the edge multiplicities of the quotient.
+
+| Edge | AB | 1A | 1B | 3A | 9A | 9B | 11A | 11B |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Copies | 3 | 2 | 1 | 3 | 1 | 2 | 1 | 2 |
+
+Each tree can use one copy of `AB` and one edge at each singleton.
+Thus `3τ = W = 15`.
+
+Each singleton has three edges. Its cut contributes three to the sum for bonds.
+A bond that separates `A` and `B` must put vertex three with `A`.
+Each of the other three singletons has two choices of side. The eight cut sizes are `6,7,7,7,8,8,8,9`.
+Thus the sum for bonds is `12 + 8·6 = 60`.
+
+The [local test](#remove-a-neighbor-of-the-root) also fails. Each root neighbor has three interior prices of one.
+
 ### Each sign of the pair price is necessary
 
 Write `Bᵢ = 2 − 3δᵢ`. A [price vector](PriceEnvelope.lean) passes the two tests if and only if it has this upper bound.
