@@ -17,6 +17,7 @@ def stateDiff (s j : Fin 4) : ℝ := if s = 0 ∨ s = j then 0 else 1
 
 theorem PriceBound.rays {z : Fin 4 → ℝ} (hz : PriceBound z) :
     ∃ i k : Fin 4, i ≠ 0 ∧ k ≠ 0 ∧ i ≠ k ∧ ∃ a b : ℝ, 0 ≤ a ∧ 0 ≤ b ∧
+      (∀ M, 0 ≤ M → (∀ s, z s ≤ M) → 2 * a ≤ M) ∧
       ∀ s, z s ≤ a * (2 - 3 * stateDiff s i) + b * (3 * stateDiff s k - 2) := by
   let Z := fun j : Fin 3 => z j.succ
   let σ := Tuple.sort Z
@@ -37,7 +38,22 @@ theorem PriceBound.rays {z : Fin 4 → ℝ} (hz : PriceBound z) :
     exact he.le.trans hz.1
   have hm : z 0 + 2 * z j ≤ 0 := by
     rcases hz.2 i j hz1 hz2 hij with h|h <;> linarith
-  refine ⟨i,k,hz1,hz3,hik,(-2*z j-z k)/3,(z j-z k)/3,by linarith,by linarith,?_⟩
+  have hex : ∃ a b : ℝ, 0 ≤ a ∧ 0 ≤ b ∧ (∀ M, 0 ≤ M → (∀ s, z s ≤ M) → 2 * a ≤ M) ∧
+      z 0 ≤ 2*a-2*b ∧ z i ≤ 2*a+b ∧ z j ≤ b-a ∧ z k ≤ -a-2*b := by
+    by_cases h : 0 ≤ z i + 2*z j
+    · refine ⟨(z i-z j)/3,(z i+2*z j)/3,by linarith,by linarith,?_,by linarith,
+        by linarith,by linarith,by linarith⟩
+      exact fun M _ hM => by linarith [hM i]
+    let m := max 0 (max (z 0) (z i))
+    have h₁ : 0 ≤ m := le_max_left _ _
+    have h₂ : z 0 ≤ m := le_trans (le_max_left _ _) (le_max_right _ _)
+    have h₃ : z i ≤ m := le_trans (le_max_right _ _) (le_max_right _ _)
+    have h₄ : m ≤ -2*z j := max_le (by linarith) (max_le (by linarith) (by linarith))
+    refine ⟨m/2,0,by linarith,le_rfl,?_,by linarith,by linarith,by linarith,by linarith⟩
+    intro M hM hz
+    linarith only [show m ≤ M from max_le hM (max_le (hz 0) (hz i))]
+  obtain ⟨a,b,ha,hb,hM,h0,h1,h2,h3⟩ := hex
+  refine ⟨i,k,hz1,hz3,hik,a,b,ha,hb,hM,?_⟩
   intro s
   have hall : ∀ s : Fin 4, s = 0 ∨ s = i ∨ s = j ∨ s = k := by
     intro t
@@ -62,19 +78,27 @@ private theorem read_diff (x : Fin 4 → Bool) (h : Even (∑ i, (x i).toNat))
 
 variable {E : Type} [DecidableEq E]
 
-/-- Only two of the three separation rates enter the price test.
-One has a lower bound and the other has an upper bound. -/
-theorem StarPrice.pairs {S : Finset E} {C : (E → Bool) → ℝ} (hC : StarPrice S C) :
+/-- A price has one penalty for low separation and one for high separation. -/
+theorem StarPrice.pair_charge {S : Finset E} {C : (E → Bool) → ℝ} (hC : StarPrice S C) :
     ∃ d e f, d ∈ S ∧ e ∈ S ∧ f ∈ S ∧ d ≠ e ∧ d ≠ f ∧ e ≠ f ∧
+      ∃ a b : ℝ, 0 ≤ a ∧ 0 ≤ b ∧ (∀ M, 0 ≤ M → (∀ x, C x ≤ M) → 2 * a ≤ M) ∧
       ∀ {I : Type} [Fintype I] (p : I → ℝ) (x : I → E → Bool),
         (∀ i, 0 ≤ p i) → (∑ i, p i = 1) →
         (∀ i, Even (∑ a ∈ S, (x i a).toNat)) →
-        2/3 ≤ sep p x d e → sep p x d f ≤ 2/3 → (∑ i, p i * C (x i)) ≤ 0 := by
+        (∑ i, p i * C (x i)) ≤ a * (2 - 3 * sep p x d e) + b * (3 * sep p x d f - 2) := by
   obtain ⟨r,hr,hr',z,hz,he⟩ := hC
-  obtain ⟨i,k,hi,hk,hik,a,b,ha,hb,h⟩ := hz.rays
+  obtain ⟨i,k,hi,hk,hik,a,b,ha,hb,hM,h⟩ := hz.rays
   have hm (t) : r t ∈ S := by rw [← hr']; exact mem_image_of_mem _ (mem_univ _)
-  refine ⟨r 0,r i,r k,hm _,hm _,hm _,hr.ne (Ne.symm hi),hr.ne (Ne.symm hk),hr.ne hik,?_⟩
-  intro I _ p x hp ht hx hlo hhi
+  refine ⟨r 0,r i,r k,hm _,hm _,hm _,hr.ne (Ne.symm hi),hr.ne (Ne.symm hk),hr.ne hik,
+    a,b,ha,hb,?_,?_⟩
+  · intro M hp hc
+    apply hM M hp
+    intro s
+    let x := pattern s ∘ Function.invFun r
+    have ht : x ∘ r = pattern s :=
+      funext fun j => congrArg (pattern s) (Function.leftInverse_invFun hr j)
+    simpa only [he,ht,pattern_state] using hc x
+  intro I _ p x hp ht hx
   have hu (j) : p j * C (x j) ≤
       a * (2 * p j - 3 * (p j * diff (x j (r 0)) (x j (r i)))) +
       b * (3 * (p j * diff (x j (r 0)) (x j (r k))) - 2 * p j) := by
@@ -87,9 +111,24 @@ theorem StarPrice.pairs {S : Finset E} {C : (E → Bool) → ℝ} (hC : StarPric
     ring
   have hm' := sum_le_sum (s := univ) fun j _ => hu j
   simp only [sum_add_distrib,← mul_sum,sum_sub_distrib,ht,mul_one] at hm'
-  exact hm'.trans (add_nonpos (mul_nonpos_of_nonneg_of_nonpos ha (by
-    unfold sep rate at hlo; linarith only [hlo])) (mul_nonpos_of_nonneg_of_nonpos hb (by
-    unfold sep rate at hhi; linarith only [hhi])))
+  exact hm'
+
+#print axioms StarPrice.pair_charge
+
+/-- Only two of the three separation rates enter the price test.
+One has a lower bound and the other has an upper bound. -/
+theorem StarPrice.pairs {S : Finset E} {C : (E → Bool) → ℝ} (hC : StarPrice S C) :
+    ∃ d e f, d ∈ S ∧ e ∈ S ∧ f ∈ S ∧ d ≠ e ∧ d ≠ f ∧ e ≠ f ∧
+      ∀ {I : Type} [Fintype I] (p : I → ℝ) (x : I → E → Bool),
+        (∀ i, 0 ≤ p i) → (∑ i, p i = 1) →
+        (∀ i, Even (∑ a ∈ S, (x i a).toNat)) →
+        2/3 ≤ sep p x d e → sep p x d f ≤ 2/3 → (∑ i, p i * C (x i)) ≤ 0 := by
+  obtain ⟨d,e,f,hd,he,hf,hde,hdf,hef,a,b,ha,hb,_,h⟩ := hC.pair_charge
+  refine ⟨d,e,f,hd,he,hf,hde,hdf,hef,?_⟩
+  intro I _ p x hp ht hx hlo hhi
+  exact (h p x hp ht hx).trans (add_nonpos
+    (mul_nonpos_of_nonneg_of_nonpos ha (by linarith only [hlo]))
+    (mul_nonpos_of_nonneg_of_nonpos hb (by linarith only [hhi])))
 
 #print axioms StarPrice.pairs
 end

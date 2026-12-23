@@ -5912,6 +5912,111 @@ W < 6 w(S) + 6τ(S)/ρ + μ   for every S and every available ρ > 1.
 For uniform positive interior prices and zero vertex prices, `W = 2τ`.
 Here the estimate gives one half for each unit of rank. The target is one third.
 
+### Signed vertex prices on each atom
+
+For each nonroot vertex `v`, let `Mᵥ` be a nonnegative cap on its four prices.
+Write `M = Σᵥ Mᵥ`. The [bound with signed prices](LinkFee.lean) gives a reply if
+
+```
+W ≥ 6 w(S) + 6(1/9 + 8/(9ρ)) τ(S) + 2M/9.
+```
+
+The edge set `S` can be empty. The [partition test](ThreeConnections.lean) for `ρ = k/b > 1` uses the graph after contraction of `S`.
+Without contraction, `ρ = 2` gives `10τ/3 + 2M/9`.
+If each nonconstant even coloring has four or more vertices with the two colors, the last term decreases to `M/6`.
+The [four-vertex bound](FourMixed.lean) applies to triangle-free graphs with vertex connectivity four.
+
+**Individual prices.** The prices specify one incident pair at each vertex.
+A set `D` of these comparisons is independent if each comparison can change alone in `D` by an even change.
+The change must keep all root colors.
+The [individual estimate](SignedCharges.lean) replaces `2M/9` by `Σᵥ∉D Mᵥ/3`.
+
+The [single-vertex change](LinkFee.lean) lets the estimate omit one vertex of arbitrary price.
+Thus a [counterexample](ForkPrices.lean) must violate the individual estimate for each independent selection and each contraction.
+
+**Local cost.** Write `l ≤ m ≤ u` for the three split prices.
+The [two comparison terms](PriceRays.lean) give this bound for the mean price
+
+```
+α (2 − 3p) + β (3q − 2),     α,β ≥ 0,     2α ≤ Mᵥ.
+```
+
+Here `p` and `q` are the separation probabilities for the pairs of port zero with the partners of `u` and `l`.
+If `u + 2m ≥ 0`, take `α = (u−m)/3` and `β = (u+2m)/3`.
+For `u + 2m < 0`, use `α = max(0,z₀,u)/2` and `β = 0`.
+The sum and median inequalities give the bound in all four states.
+
+**Distribution.** Fix `D` and the root state to omit.
+For two distinct split states, select even extensions with equal colors on each pair in `D`.
+The independent changes give these extensions. The zero vector and the sum modulo two supply the other two states.
+
+Use each permitted state with probability one third.
+Select one change for each comparison in `D`. Include all even changes that keep the root colors and each comparison in `D`.
+Apply each change independently with probability two thirds.
+
+Select two distinct edges. One or more must be interior edges.
+An even change that keeps the root colors can change the product of their signs.
+Clear its comparisons in `D` by addition of the selected changes.
+Thus one or more changes in the list change this product.
+
+If `a ≥ 1` changes switch this product, the [mean sign product](BiasedColors.lean) equals the initial mean times `(−1/3)ᵃ`.
+The four initial products are `1,u,v,uv`.
+Omission of one state leaves a mean in `[−1/3,1]`.
+The new mean lies in `[−1/3,1/9]`. The probability of different colors lies in `[4/9,2/3]`.
+
+Each selected pair starts with equal colors. Only one change affects its comparison. Thus its probability of different colors is `2/3`.
+
+Thus the mean price is nonpositive on `D` and at most `Mᵥ/3` elsewhere.
+The [trace estimate](TraceFee.lean) at correlation `1/9` pays for the two repairs. See the [limit of the quadratic estimate](ProofAttempts.md#the-quadratic-trace-can-cost-too-much-for-each-color-law).
+The [minimum in each state](EdgePrices.lean) gives one reply for all four omissions.
+
+**Weight of the selection.** Use the [graph of pairs](PairChanges.lean) on the edges of the initial graph.
+At each nonroot vertex, connect the two specified edges with a free link. Connect the other two edges with a free link.
+A third link between these pairs has price `Mᵥ`.
+
+Each nonconstant binary label that respects the free links gives an even coloring.
+Three or more vertices have the two colors. In fact, a color without a monochrome vertex needs a cycle with three or more vertices.
+If each color has monochrome vertices, the mixed vertices give a separator.
+The [six-edge condition](LinkFee.lean) excludes a separator of size two or less.
+
+Give unit charge to three root edges. A mixed root has two edges of each color. Each side then gets one charge or more.
+For each partition into `m ≥ 2` parts that respects the free links, sum the cut bounds for its parts.
+If `j` mixed vertices are necessary, the number `b` of links between parts satisfies `2b + 3 ≥ jm`.
+Thus `2b ≥ j(m−1)`.
+
+The [connection theorem](ThreeConnections.lean) gives `j` connections with at most two uses of each link.
+A cheapest connection costs at most `2M/j`. The comparisons off that connection are independent.
+To change one, select its link and correct parity on the connection.
+This gives the vertex term `2M/(3j)` for `j = 3` or `4`.
+
+**Example with one large vertex price.** Use a root adjacent to `a,b,c,d`.
+Add the edge `ae` and the path `0,1,2,3,4,5`.
+Give the five letters these neighbors on the path.
+
+| Vertex | Neighbors on the path |
+| --- | --- |
+| a | 0, 5 |
+| b | 0, 1, 3 |
+| c | 1, 2, 5 |
+| d | 0, 2, 4 |
+| e | 3, 4, 5 |
+
+This is a simple quartic graph. Direct enumeration of the subsets of sizes two through six gives maximum internal edge counts `1,3,5,7,8`.
+The minimum cuts for these sizes have sizes `6,6,6,6,8`.
+
+Give the root edges and path edges price zero. All other edges cost one.
+At vertex 2 use `(80,80,−40,−40)` for each numbering of the ports. All other vertex prices are zero.
+
+After contraction of the path, three disjoint trees connect the letters to the center.
+Use `ae` in the third tree and direct links to the center elsewhere.
+Here `W = 15`, `τ = 5`, and `ρ = 3`. The positive bonds isolate each letter or the pair `ae`. Thus `B = 21`.
+
+The uniform distribution on extensions has vertex term `20`, which alone exceeds `W`. At each root neighbor the split test requires `30 ≤ 6`.
+
+Select the comparison at vertex 2. The estimate omits its price.
+The new bound is `110/9 < 15`. This example uses a direct calculation.
+For unit interior prices with zero vertex prices, the target on general atoms remains open.
+
 ### Each sign of the pair price is necessary
 
 Write `Bᵢ = 2 − 3δᵢ`. A [price vector](PriceEnvelope.lean) passes the two tests if and only if it has this upper bound.

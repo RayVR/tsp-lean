@@ -738,6 +738,7 @@ roots = [
   "LevelRepair", "LevelPrices", "TwoShoreRank", "BondPrices",
   "RootColorings", "ThreeConnections", "UniformPrices",
   "CutProjector", "BalanceRows", "ColorTrace", "GraphTrace", "TraceFee", "RootTrace",
+  "BiasedColors", "SignedCharges", "LinkFee",
   "BandWords", "BandGraph", "BandBits", "BandLocal",
   "BandPay", "BandLinks", "BandAverage", "BandLaw",
   "BandPrices",

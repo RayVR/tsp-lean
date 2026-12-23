@@ -22,10 +22,10 @@ def pairLinks (p : V → Fin 4 → E) : (V × Bool) ⊕ V → E × E
   | .inl (v,true) => (p v 2,p v 3)
   | .inr v => (p v 0,p v 2)
 
-private def changeAt (X : Finset ((V × Bool) ⊕ V)) (v : V) : ZMod 2 :=
+def changeAt (X : Finset ((V × Bool) ⊕ V)) (v : V) : ZMod 2 :=
   if .inr v ∈ X then 1 else 0
 
-private theorem even_change (hp : Orders g p) (hr : Ports g r)
+theorem even_change (hp : Orders g p) (hr : Ports g r)
     {X : Finset ((V × Bool) ⊕ V)} (he : EvenState (pairLinks p) X) :
     ∃ y, Switch p r (changeAt X) y := by
   apply switch_of_orthogonal hp hr
@@ -37,6 +37,27 @@ private theorem even_change (hp : Orders g p) (hr : Ports g r)
     rintro ⟨v,_|_⟩ <;> simp [pairLinks,(hz v).1,(hz v).2,CharTwo.add_self_eq_zero]
   simp only [hf,ite_self,sum_const_zero,zero_add] at h
   simpa [changeAt,gapBit,pairLinks] using h
+
+theorem link_cut_lower {k : ℕ} {R : Finset E}
+    (hw : ∀ z : E → Bool, PathSubtour.Nonconstant z →
+      (∀ v, z (p v 0) = z (p v 1) ∧ z (p v 2) = z (p v 3)) →
+      k ≤ (univ.filter fun v => z (p v 0) ≠ z (p v 2)).card +
+        (R.filter fun e => z e = true).card)
+    (z : E → Bool) (hn : PathSubtour.Nonconstant z)
+    (hz : ∀ e ∈ (univ.image Sum.inl : Finset ((V × Bool) ⊕ V)),
+      z (pairLinks p e).1 = z (pairLinks p e).2) :
+    k ≤ (univ.filter fun e => z (pairLinks p e).1 ≠ z (pairLinks p e).2).card +
+      ∑ e ∈ univ.filter (fun e => z e = true), (if e ∈ R then 1 else 0 : ℕ) := by
+  have hf (i : V) : z (p i 0) = z (p i 1) ∧ z (p i 2) = z (p i 3) :=
+    ⟨hz (.inl (i,false)) (by simp),hz (.inl (i,true)) (by simp)⟩
+  have he : univ.filter (fun e => z (pairLinks p e).1 ≠ z (pairLinks p e).2) =
+      (univ.filter fun v => z (p v 0) ≠ z (p v 2)).image Sum.inr := by
+    ext e
+    rcases e with ⟨v,_|_⟩|v <;> simp [pairLinks,(hf v).1,(hf v).2]
+  have hs : (univ.filter (fun e => z e = true)) ∩ R =
+      R.filter fun e => z e = true := by ext; simp [and_comm]
+  rw [he,card_image_of_injective _ Sum.inr_injective]
+  simpa only [sum_ite_mem,hs,sum_const,smul_eq_mul,mul_one] using hw z hn hf
 
 theorem two_changes (hg : Quartic g) (hp : Orders g p) (hr : Ports g r)
     (hw : ∀ z : E → Bool, PathSubtour.Nonconstant z →
@@ -50,20 +71,7 @@ theorem two_changes (hg : Quartic g) (hp : Orders g p) (hr : Ports g r)
   let w (e : E) : ℕ := if e ∈ star g none then 1 else 0
   haveI : Nonempty E := ⟨r 0⟩
   have ht : ∑ e, w e ≤ 4 := by simp [w,sum_ite_mem,hg.degree]
-  have hc (z : E → Bool) (hn : PathSubtour.Nonconstant z)
-      (hz : ∀ e ∈ S, z (pairLinks p e).1 = z (pairLinks p e).2) :
-      4 ≤ (univ.filter fun e => z (pairLinks p e).1 ≠ z (pairLinks p e).2).card +
-        ∑ e ∈ univ.filter (fun e => z e = true), w e := by
-    have hf (i : V) : z (p i 0) = z (p i 1) ∧ z (p i 2) = z (p i 3) :=
-      ⟨hz (.inl (i,false)) (by simp [S]),hz (.inl (i,true)) (by simp [S])⟩
-    have he : univ.filter (fun e => z (pairLinks p e).1 ≠ z (pairLinks p e).2) =
-        (univ.filter fun v => z (p v 0) ≠ z (p v 2)).image Sum.inr := by
-      ext e
-      rcases e with ⟨v,_|_⟩|v <;> simp [pairLinks,(hf v).1,(hf v).2]
-    have hs : (univ.filter (fun e => z e = true)) ∩ star g none =
-        (star g none).filter fun e => z e = true := by ext; simp [and_comm]
-    rw [he,card_image_of_injective _ Sum.inr_injective]
-    simpa only [w,sum_ite_mem,hs,sum_const,smul_eq_mul,mul_one] using hw z hn hf
+  have hc := link_cut_lower hw
   obtain ⟨X,hX,h⟩ := two_even_choices w ht hc (fun i => Sum.elim (fun _ => false) (d i))
   choose y hy using fun i => even_change hp hr (hX i)
   refine ⟨y,fun i => changeAt (X i),hy,?_⟩

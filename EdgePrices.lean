@@ -11,7 +11,7 @@ namespace RailBridge.Paired
 open Finset
 noncomputable section
 
-private theorem state_average {I : Type} [Fintype I] {p : I → ℝ} {f : I → Fin 4}
+theorem state_average {I : Type} [Fintype I] {p : I → ℝ} {f : I → Fin 4}
     {u : Fin 4 → ℝ} (h : ∀ k, (∑ i, if f i = k then p i else 0) = u k)
     (z : Fin 4 → ℝ) : ∑ k, u k * z k = ∑ i, p i * z (f i) := by
   simp only [← h,sum_mul,ite_mul,zero_mul]
@@ -22,19 +22,20 @@ variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
     {g : E → Option V × Option V}
 
 omit [DecidableEq V] [DecidableEq E] in
-private theorem average_bound {I : Type} [Fintype I] {p : I → ℝ}
+theorem average_row_bound {I : Type} [Fintype I] {p : I → ℝ}
     {x : I → E → Bool} {H : I → Finset E} (hp : ∀ i, 0 ≤ p i) (ht : ∑ i, p i = 1)
-    {w : E → ℝ} (hH : 6 * (∑ i, p i * ∑ e ∈ H i, w e) ≤ ∑ e, w e)
-    {C : V → (E → Bool) → ℝ} (hc : ∀ v, (∑ i, p i * C v (x i)) ≤ 0)
+    {w : E → ℝ} {t : V → ℝ}
+    (hH : 6 * (∑ i, p i * ∑ e ∈ H i, w e) + ∑ v, t v ≤ ∑ e, w e)
+    {C : V → (E → Bool) → ℝ} (hc : ∀ v, (∑ i, p i * C v (x i)) ≤ t v)
     {u : I → ℝ} (hu : ∀ i, u i ≤ 6*(∑ e ∈ H i, w e) + (∑ v, C v (x i)) - ∑ e, w e) :
     ∑ i, p i * u i ≤ 0 := by
   refine (sum_le_sum fun i _ => mul_le_mul_of_nonneg_left (hu i) (hp i)).trans ?_
   simp only [mul_sub,mul_add,sum_sub_distrib,sum_add_distrib,
     mul_left_comm (p _) (6:ℝ),← mul_sum,← sum_mul,ht,one_mul]
-  have hv : ∑ i, p i * (∑ v, C v (x i)) ≤ 0 := by
+  have hv : ∑ i, p i * (∑ v, C v (x i)) ≤ ∑ v, t v := by
     simp only [mul_sum]
     rw [sum_comm]
-    exact sum_nonpos fun v _ => hc v
+    exact sum_le_sum fun v _ => hc v
   linarith only [hv,hH]
 
 /-- A split distribution supplies rows for all four states.
@@ -55,36 +56,40 @@ theorem price_rows (hg : Quartic g) {e : Fin 4 → E} {w : E → ℝ}
   have h := hr A B D (fun v => ⟨ha v,hb v,hd v,hab v,had v,hbd v⟩)
   let cost := fun (x : E → Bool) (H : Finset E) =>
     6 * (∑ d ∈ H, w d) + (∑ v, C v x) - ∑ d, w d
-  choose X F hX hstate hconn hmin using fun s => PaidLaw.minimum hg cost s
-    (fun hs => ⟨_,h,by norm_num [omitState,Ne.symm hs]⟩)
+  choose X F hX hstate hconn hmin using fun s => minimum_row (e := e) hg cost s (by
+    intro hs
+    obtain ⟨I,hI,p,x,_,_,_,hx,_,_,_,_,hu⟩ := h
+    have hp : 0 < omitState 0 s := by norm_num [omitState,Ne.symm hs]
+    rw [← hu] at hp
+    obtain ⟨i,_,hi⟩ := exists_ne_zero_of_sum_ne_zero hp.ne'
+    exact ⟨x i,hx i,by by_contra hne; simp [hne] at hi⟩)
   refine ⟨A,B,D,X,F,fun v => ⟨ha v,hb v,hd v,hab v,had v,hbd v⟩,hX,hstate,hconn,?_⟩
   rintro u ⟨I,t,p,x,H,hp,ht,hx,hH,hprice,hl,hu,hroot⟩
   rw [state_average hroot (fun k => cost (X k) (F k))]
-  apply average_bound hp ht hprice (C := C) (x := x)
+  apply average_row_bound hp ht (t := fun _ => 0) (w := w) (H := H) (C := C) (x := x)
+  · simpa using hprice
   · exact fun v => hcost v p x hp ht (fun i => hx i _) (hl v) (hu v)
   · exact fun i => hmin _ _ _ (hx i) rfl (hH i)
 
 #print axioms price_rows
 
-/-- The four root tests at one price vector give an admissible root price. -/
-theorem prices_of_paid (hg : Quartic g) {e : Fin 4 → E} (hport : Ports g e)
+/-- Each row gives both choices of colors in its root state. -/
+theorem prices_of_rows (hg : Quartic g) {e : Fin 4 → E} (hport : Ports g e)
     {w : E → ℝ} {C : V → (E → Bool) → ℝ} (hC : ∀ v, StarPrice (star g (some v)) (C v))
-    (hr : ∀ A B D : V → E, (∀ v, A v ∈ star g (some v) ∧ B v ∈ star g (some v) ∧
-      D v ∈ star g (some v) ∧ A v ≠ B v ∧ A v ≠ D v ∧ B v ≠ D v) →
-      RootTests (PaidLaw g A B D e w)) :
+    {X : Fin 4 → E → Bool} {F : Fin 4 → Finset E}
+    (hX : ∀ k, Parity g (X k)) (hstate : ∀ k, cutState (X k ∘ e) = k)
+    (hconn : ∀ k v b, Connected (interior g v) (color (X k) b ∪ F k))
+    (hz : PriceBound fun k => 6 * (∑ d ∈ F k, w d) + (∑ v, C v (X k)) - ∑ d, w d) :
     ∃ P, StarPrice (star g none) P ∧ ∀ y : E → Bool,
       Even (∑ d ∈ star g none, (y d).toNat) →
       ∃ x H, Parity g x ∧ (∀ d ∈ star g none, x d = y d) ∧
         (∀ v b, Connected (interior g v) (color x b ∪ H)) ∧
         6 * (∑ d ∈ H, w d) + ∑ v, C v x ≤ (∑ d, w d) + P y := by
-  obtain ⟨A,B,D,X,F,hmark,hX,hstate,hconn,ha⟩ :=
-    price_rows hg hC (w := w) (e := e) (fun A B D h => (hr A B D h).1)
   have he := hport.1
   have hm := hport.2
   let cost := fun (x : E → Bool) (H : Finset E) =>
     6 * (∑ d ∈ H, w d) + (∑ v, C v x) - ∑ d, w d
   let z := fun k => cost (X k) (F k)
-  have hz : PriceBound z := (hr A B D hmark).bound z ha
   refine ⟨fun y => z (cutState (y ∘ e)),⟨e,he,hm,z,hz,fun _ => rfl⟩,?_⟩
   intro y hy
   let s := cutState (y ∘ e)
@@ -111,6 +116,21 @@ theorem prices_of_paid (hg : Quartic g) {e : Fin 4 → E} (hport : Ports g e)
     change 6 * (∑ d ∈ F s, w d) + (∑ v, C v (X s)) ≤ (∑ d, w d) + cost (X s) (F s)
     unfold cost
     exact le_of_eq (by ring)
+
+/-- The four root tests at one price vector give an admissible root price. -/
+theorem prices_of_paid (hg : Quartic g) {e : Fin 4 → E} (hport : Ports g e)
+    {w : E → ℝ} {C : V → (E → Bool) → ℝ} (hC : ∀ v, StarPrice (star g (some v)) (C v))
+    (hr : ∀ A B D : V → E, (∀ v, A v ∈ star g (some v) ∧ B v ∈ star g (some v) ∧
+      D v ∈ star g (some v) ∧ A v ≠ B v ∧ A v ≠ D v ∧ B v ≠ D v) →
+      RootTests (PaidLaw g A B D e w)) :
+    ∃ P, StarPrice (star g none) P ∧ ∀ y : E → Bool,
+      Even (∑ d ∈ star g none, (y d).toNat) →
+      ∃ x H, Parity g x ∧ (∀ d ∈ star g none, x d = y d) ∧
+        (∀ v b, Connected (interior g v) (color x b ∪ H)) ∧
+        6 * (∑ d ∈ H, w d) + ∑ v, C v x ≤ (∑ d, w d) + P y := by
+  obtain ⟨A,B,D,X,F,hmark,hX,hstate,hconn,ha⟩ :=
+    price_rows hg hC (w := w) (e := e) (fun A B D h => (hr A B D h).1)
+  exact prices_of_rows hg hport hC hX hstate hconn ((hr A B D hmark).bound _ ha)
 
 /-- One order of the four root edges suffices for all prices. -/
 theorem prices_at_ports (hg : Quartic g) {e : Fin 4 → E} (hport : Ports g e)

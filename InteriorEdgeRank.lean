@@ -193,9 +193,9 @@ theorem EdgeLaw.paid {A B C : V → E} {e : Fin 4 → E} {w : E → ℝ} {u : Fi
   exact ⟨I,hI,p,x,H,hp,ht,hx,hH,hprice,hl,hu,hroot⟩
 
 /-- The cheapest extension exists at each of the four states. -/
-theorem PaidLaw.minimum {A B C : V → E} {e : Fin 4 → E} {w : E → ℝ}
+theorem minimum_row {e : Fin 4 → E}
     (hg : Quartic g) (cost : (E → Bool) → Finset E → ℝ) (s : Fin 4)
-    (h : s ≠ 0 → ∃ u, PaidLaw g A B C e w u ∧ 0 < u s) :
+    (h : s ≠ 0 → ∃ x, Parity g x ∧ cutState (x ∘ e) = s) :
     ∃ x H, Parity g x ∧ cutState (x ∘ e) = s ∧
       (∀ v b, Connected (interior g v) (color x b ∪ H)) ∧
       ∀ y F, Parity g y → cutState (y ∘ e) = s →
@@ -211,17 +211,14 @@ theorem PaidLaw.minimum {A B C : V → E} {e : Fin 4 → E} {w : E → ℝ}
       · intro v
         simp
       · simp [hs,cutState]
-    obtain ⟨u,⟨I,hI,p,x,_,_,_,hx,_,_,_,_,hu⟩,hp⟩ := h hs
-    rw [← hu] at hp
-    obtain ⟨i,_,hi⟩ := exists_ne_zero_of_sum_ne_zero hp.ne'
-    have he : cutState (x i ∘ e) = s := by by_contra hne; simp [hne] at hi
-    exact ⟨(x i,univ),mem_filter.mpr ⟨mem_univ _,hx i,he,fun v b => connected_mono
+    obtain ⟨x,hx,he⟩ := h hs
+    exact ⟨(x,univ),mem_filter.mpr ⟨mem_univ _,hx,he,fun v b => connected_mono
       (interior_connected hg v) subset_union_right⟩⟩
   obtain ⟨⟨x,H⟩,hm,hmin⟩ := exists_min_image rows (fun t => cost t.1 t.2) hn
   obtain ⟨hx,hs,hc⟩ := (mem_filter.mp hm).2
   exact ⟨x,H,hx,hs,hc,fun y F hy he hf => hmin (y,F)
     (mem_filter.mpr ⟨mem_univ _,hy,he,hf⟩)⟩
 
-#print axioms PaidLaw.minimum
+#print axioms minimum_row
 end
 end RailBridge.Paired

@@ -17,6 +17,45 @@ open Finset Uniform
 variable {V E : Type} [Fintype V] [Nonempty V] [DecidableEq V] [Fintype E] [DecidableEq E]
     {g : E → V × V} {S : Finset E}
 
+omit [Nonempty V] [DecidableEq E] in
+/-- Total vertex charge at most k gives density at least k/2. -/
+theorem charged_width {k : ℕ} (hk : 0 < k) (w : V → ℕ) (htot : ∑ v, w v ≤ k)
+    (hw : ∀ z : V → Bool, PathSubtour.Nonconstant z →
+      (∀ e ∈ S, z (g e).1 = z (g e).2) →
+      k ≤ (univ.filter fun e => z (g e).1 ≠ z (g e).2).card +
+        ∑ v ∈ univ.filter (fun v => z v = true), w v) :
+    Connected g univ ∧
+      ∀ f : V → V, (∀ e ∈ S, f (g e).1 = f (g e).2) →
+        k * ((univ.image f).card - 1) ≤
+          2 * (univ.filter fun e => f (g e).1 ≠ f (g e).2).card := by
+  constructor
+  · intro z hz u v
+    by_contra h
+    have ht := hw z ⟨u,v,h⟩ (fun e _ => hz e (mem_univ e))
+    have hn := hw (fun t => !z t) ⟨u,v,by simpa using h⟩
+      (fun e _ => by dsimp; rw [hz e (mem_univ e)])
+    have he := sum_filter_add_sum_filter_not univ (fun v => z v = true) w
+    have hne : univ.filter (fun e => (!z e) = true) =
+        univ.filter fun e => ¬ z e = true := by ext; simp
+    rw [hne] at hn
+    have hz' : ∀ e, z (g e).1 = z (g e).2 := fun e => hz e (mem_univ _)
+    simp only [hz',ne_eq,not_true_eq_false,filter_False,card_empty,zero_add] at ht hn
+    omega
+  intro f hf
+  by_cases hm : 1 < (univ.image f).card
+  · have hp := partition_edges g f k w (fun j hj ht' => by
+      obtain ⟨v,_,hv⟩ := mem_image.mp hj
+      obtain ⟨u,hu⟩ := ht'
+      have h := hw (fun i => decide (f i = j)) ⟨u,v,by simp [hu,hv]⟩
+        (fun e he => by dsimp; rw [hf e he])
+      simpa only [decide_eq_true_eq] using h) hm
+    rw [Nat.mul_sub,Nat.mul_one]
+    omega
+  rw [Nat.sub_eq_zero_of_le (le_of_not_gt hm),Nat.mul_zero]
+  exact Nat.zero_le _
+
+#print axioms charged_width
+
 /-- Each required edge has its specified bit in one or two sets.
 The two sets can have different specifications. -/
 theorem two_even_choices
@@ -28,32 +67,13 @@ theorem two_even_choices
     (d : Bool → E → Bool) :
     ∃ X : Bool → Finset E, (∀ i, EvenState g (X i)) ∧
       ∀ e ∉ S, ∃ i, decide (e ∈ X i) = d i e := by
-  have hall : Connected g univ := by
-    intro z hz u v
-    by_contra h
-    have ht := hw z ⟨u,v,h⟩ (fun e _ => hz e (mem_univ e))
-    have hn := hw (fun t => !z t) ⟨u,v,by simpa using h⟩
-      (fun e _ => by dsimp; rw [hz e (mem_univ e)])
-    have he := sum_filter_add_sum_filter_not univ (fun v => z v = true) w
-    have hne : (univ.filter fun v => (!z v) = true) =
-        univ.filter fun v => ¬ z v = true := by ext; simp
-    rw [hne] at hn
-    have hz' : ∀ e, z (g e).1 = z (g e).2 := fun e => hz e (mem_univ _)
-    simp only [hz',ne_eq,not_true_eq_false,filter_False,card_empty,zero_add] at ht hn
-    omega
+  obtain ⟨hall,hpart⟩ := charged_width (by decide : 0 < 4) w htot hw
   have hb (P : Finset E) (f : V → V)
       (hf : ∀ e, e ∈ S ∨ e ∉ P → f (g e).1 = f (g e).2) :
       2 * ((univ.image f).card - 1) ≤ P.card := by
-    by_cases ht : 1 < (univ.image f).card
-    · have h := partition_edges g f 4 w (fun j hj ht' => by
-        obtain ⟨v,_,hv⟩ := mem_image.mp hj
-        obtain ⟨u,hu⟩ := ht'
-        have h := hw (fun i => decide (f i = j)) ⟨u,v,by simp [hu,hv]⟩
-          (fun e he => by dsimp; rw [hf e (.inl he)])
-        simpa only [decide_eq_true_eq] using h) ht
-      have hle : (univ.filter fun e => f (g e).1 ≠ f (g e).2).card ≤ P.card :=
-        card_le_card fun e he => by_contra fun hP => (mem_filter.mp he).2 (hf e (.inr hP))
-      omega
+    have h := hpart f (fun e he => hf e (.inl he))
+    have hle : (univ.filter fun e => f (g e).1 ≠ f (g e).2).card ≤ P.card :=
+      card_le_card fun e he => by_contra fun hP => (mem_filter.mp he).2 (hf e (.inr hP))
     omega
   obtain ⟨F,hf,hc⟩ := (repair_counts_iff (g := fun _ : Bool => g)
     (S := fun _ => S) (b := fun _ => 1) (fun _ => hall)).mp (by

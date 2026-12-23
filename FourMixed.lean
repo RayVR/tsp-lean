@@ -2,7 +2,7 @@ import PairBase
 import FourComplements
 
 /-!
-# Four mixed vertices in an even coloring
+# Mixed vertices in an even coloring
 
 If each color has a monochrome vertex, deletion of the mixed vertices disconnects the two sets.
 If a color has no monochrome vertex, that color occurs only on the mixed vertices.
@@ -43,15 +43,15 @@ private theorem second_neighbor (hg : Quartic g)
   exact (not_lt.mpr (hs _ _ huv)) (Finset.one_lt_card.mpr
     ⟨d,mem_inter.mpr ⟨hdu,hdw⟩,e,mem_inter.mpr ⟨hu,hv⟩,hne⟩)
 
-theorem four_mixed (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
+theorem mixed_count {k : ℕ} (hk : k ≤ 4) (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
     (hs : ∀ u v, u ≠ v → (star g u ∩ star g v).card ≤ 1)
-    (ht : ∀ u v w, u ≠ v → u ≠ w → v ≠ w →
+    (ht : 3 < k → ∀ u v w, u ≠ v → u ≠ w → v ≠ w →
       (star g u ∩ star g v).Nonempty → (star g u ∩ star g w).Nonempty →
       Disjoint (star g v) (star g w))
     (hc : ∀ A B : Finset V, A.Nonempty → B.Nonempty → Disjoint A B →
-      (∀ a ∈ A, ∀ b ∈ B, Disjoint (star g a) (star g b)) → 4 ≤ (A ∪ B)ᶜ.card)
+      (∀ a ∈ A, ∀ b ∈ B, Disjoint (star g a) (star g b)) → k ≤ (A ∪ B)ᶜ.card)
     (he : Parity g z) (hn : PathSubtour.Nonconstant z) :
-    4 ≤ (univ.filter fun v => ∃ e ∈ star g v, ∃ d ∈ star g v, z e ≠ z d).card := by
+    k ≤ (univ.filter fun v => ∃ e ∈ star g v, ∃ d ∈ star g v, z e ≠ z d).card := by
   let M (b : Bool) := univ.filter fun v => ∀ e ∈ star g v, z e = b
   let D := univ.filter fun v => ∃ e ∈ star g v, ∃ d ∈ star g v, z e ≠ z d
   by_cases h : ∀ b, (M b).Nonempty
@@ -93,16 +93,35 @@ theorem four_mixed (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
   have hu : e ∈ star g u := by simp [Paired.star,u,Ne.symm (hl e)]
   have hv : e ∈ star g v := by simp [Paired.star,v,hl e]
   obtain ⟨w,huw,hvw,d,hdu,hdw,hde⟩ := second_neighbor hg hs he huv hu hv
+  by_cases h3 : k ≤ 3
+  · have hc3 : ({u,v,w} : Finset V).card = 3 := by simp [huv,huw,hvw]
+    apply h3.trans
+    rw [← hc3]
+    apply card_le_card
+    exact insert_subset (hd u e hu rfl) (insert_subset (hd v e hv rfl)
+      (singleton_subset_iff.mpr (hd w d hdw hde)))
   obtain ⟨t,hvt,hut,f,hfv,hft,hfe⟩ := second_neighbor hg hs he huv.symm hv hu
   have hwt : w ≠ t := by
     rintro rfl
-    exact disjoint_left.mp (ht u v w huv huw hvw ⟨e,mem_inter.mpr ⟨hu,hv⟩⟩
+    exact disjoint_left.mp (ht (by omega) u v w huv huw hvw ⟨e,mem_inter.mpr ⟨hu,hv⟩⟩
       ⟨d,mem_inter.mpr ⟨hdu,hdw⟩⟩) hfv hft
   have hc4 : ({u,v,w,t} : Finset V).card = 4 := by simp [huv,huw,hut,hvw,hvt,hwt]
+  apply hk.trans
   rw [← hc4]
   apply card_le_card
   exact insert_subset (hd u e hu rfl) (insert_subset (hd v e hv rfl)
     (insert_subset (hd w d hdw hde) (singleton_subset_iff.mpr (hd t f hft hfe))))
+
+theorem four_mixed (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
+    (hs : ∀ u v, u ≠ v → (star g u ∩ star g v).card ≤ 1)
+    (ht : ∀ u v w, u ≠ v → u ≠ w → v ≠ w →
+      (star g u ∩ star g v).Nonempty → (star g u ∩ star g w).Nonempty →
+      Disjoint (star g v) (star g w))
+    (hc : ∀ A B : Finset V, A.Nonempty → B.Nonempty → Disjoint A B →
+      (∀ a ∈ A, ∀ b ∈ B, Disjoint (star g a) (star g b)) → 4 ≤ (A ∪ B)ᶜ.card)
+    (he : Parity g z) (hn : PathSubtour.Nonconstant z) :
+    4 ≤ (univ.filter fun v => ∃ e ∈ star g v, ∃ d ∈ star g v, z e ≠ z d).card :=
+  mixed_count le_rfl hg hl hs (fun _ => ht) hc he hn
 
 #print axioms four_mixed
 

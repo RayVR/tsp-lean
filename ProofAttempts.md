@@ -656,6 +656,49 @@ The split sum and the median test each give zero. The uniform mean at the select
 
 Thus the uniform average exceeds the budget. The [minimal cut proof](BondPrices.lean) gives a reply on the same instance.
 
+### The quadratic trace can cost too much for each color law
+
+**Written proof.** In `K₄,₄`, delete one root and give all interior edges price one.
+The result is `K₃,₄`, with rank six and rank budget two.
+The [trace proof](Complementary.md#a-trace-bound-with-two-spanning-trees) bounds the rank deficit by a quadratic expression.
+Even a choice of colors that minimizes this expression costs too much.
+
+Each edge goes from a row to a column. The gradient space consists of tables `uᵢ + vⱼ`.
+Its unit-scale orthogonal projection `L` adds the row mean and column mean and subtracts the grand mean.
+Thus
+
+```
+Lᵢⱼ,ₖₗ = [i=k]/4 + [j=l]/3 − 1/12.
+```
+
+For each sign table `s`, write `D = diag(s)`.
+Let `Rᵢ` and `Cⱼ` be its row and column sums. Expansion gives
+
+```
+tr((LDL)²) = 2 + Σᵢ Rᵢ²/48 + Σⱼ Cⱼ²/18 + (Σᵢ Rᵢ)²/144 ≥ 20/9.
+```
+
+Each column has three entries and thus an odd sum. The bound applies without parity conditions.
+A direct check of all 4,096 sign tables gives the same minimum.
+
+The diagonal limit `1/2` in the trace proof also forces this projection after a change of scale.
+Let `S` be a positive diagonal scale and `P` the projection onto the range of `SL`.
+If `Pᵢᵢ ≤ 1/2` for all edges, equality holds by the trace.
+Then `PSL = SL`. The squared Frobenius norms of `PS` and `SL` each equal `tr(S²)/2`.
+
+The orthogonal decomposition `PS = PSL + PS(I−L)` gives `PS = SL`.
+Consequently `P` commutes with `S²` and with `S`. Hence `P = L`.
+
+This also holds in the limit as the diagonal cap decreases to `1/2`.
+Normalize each scale by its largest entry and select a convergent subsequence of scales and projections.
+The same norm argument gives `PS = SL` in the limit. No diagonal entry of `S` can vanish.
+A zero entry would give a zero column of `SL`, but each entry of `L` is nonzero.
+
+The actual deficit can be smaller. Color the six off-diagonal entries of the first three columns red. Color the other edges and the root edges blue.
+
+Red has a cycle and an isolated column after root deletion. Blue is a tree. The deficit is one.
+This obstruction applies only to the balanced quadratic bound.
+
 ### Local rules that fail at a boundary
 
 | Method | Evidence and reason | What survives |
@@ -664,6 +707,61 @@ Thus the uniform average exceeds the budget. The [minimal cut proof](BondPrices.
 | Connect the two colors through one terminal. | On the [prism line graph](Complementary.md#a-free-choice-of-one-terminal-can-fail), the mean number of monochrome stars must be `8/3` or more. The proposed law permits `7/3`. | The exact terminal test can use more vertices. |
 | Allow only two exceptional vertices in connected colorings. | An [18-vertex atom](Complementary.md#two-exceptions-do-not-suffice-for-connected-colors) forces a third exception with positive probability for this law. | The connected-color test permits more exceptions. |
 | Test only cuts into two parts. | A [larger partition](Complementary.md#limits-of-the-two-connectivity-tests) can fail for the same colors. Separate cut tests do not control the joint number of components. | The [full rank inequality](Complementary.md#a-rank-bound-without-an-order) suffices. |
+
+### A switch on a simple cycle of the incidence graph can miss an improvement
+
+**Written example.** Start with two factors of degree two, one red and one blue.
+Make a node for each cycle and an incidence edge for each vertex of the quartic graph.
+On a simple cycle of this incidence graph, select one of the two arcs between the two contacts at each node.
+Exchange colors on these arcs. The degrees stay even, but a vertex can become monochrome.
+
+Use three red rings of length 18. Number positions from 0 through 17.
+Use these five blue triangles in each ring.
+
+```
+(1,3,5)  (7,9,11)  (13,15,17)  (2,8,14)  (4,10,16)
+```
+
+At each of positions 0, 6 and 12, connect the three rings by a blue triangle.
+The graph is simple and quartic. The sum of component counts starts at 21.
+
+The minimum cut with two or more vertices on each side has size six.
+Here is a finite check of that statement. For each of the `2¹⁸` subsets of a single ring, record its size and three contact bits.
+
+For each record, minimize the boundary count on the ring plus two for each split internal triangle.
+Sum three such minima and add two for each mixed contact column.
+For total sizes 2 through 52, the minimum is six.
+The records suffice because each contribution between rings depends only on the contact bits.
+
+**No strict decrease.** Each internal triangle has only one neighbor in the incidence graph.
+A cycle through it has length two. Each color has a closed walk through the two contacts.
+
+Each other component that joins that walk contains an interior vertex of the opposite arc.
+That vertex loses its initial color and becomes isolated in it. Thus the sum cannot decrease.
+
+A longer simple cycle uses `j = 2` or `3` rings and the same number of contact triangles.
+On each selected ring a short arc isolates five red vertices and does not touch two of the internal blue triangles.
+A long arc isolates ten red vertices and does not touch one of the internal blue triangles.
+Each unselected ring retains its five internal blue triangles. Each color has one or more components through the contacts in addition to these counts.
+Thus `7j + 5(3−j) + 2 ≥ 21` is a lower bound for the sum.
+
+**Two Hamiltonian cycles.** Use this path on the first ring.
+
+```
+0,1,3,2,8,7,9,10,11,12,13,14,15,17,16,4,5,6
+```
+
+Add 6 modulo 18 on the second ring and 12 on the third.
+Connect each path to the next at the contact position that they share. Include the last pair.
+This gives a Hamiltonian cycle. On the first ring the remaining internal edges give this path
+
+```
+0,17,13,15,16,10,4,3,5,1,2,14,8,9,11,7,6
+```
+
+and an isolated vertex at 12. The other two rings use the same shifts as before.
+Each remaining pair of contact edges joins two paths through an isolated vertex.
+Thus the complement is also Hamiltonian. Thus a rule that requires a strict decrease at each simple switch fails.
 
 ## Colors and Euler circuits
 

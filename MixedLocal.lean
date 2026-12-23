@@ -17,20 +17,33 @@ noncomputable section
 variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
     {g : E → Option V × Option V} {p : V → Fin 4 → E} {r : Fin 4 → E}
 
-private theorem mark_width (hp : Orders g p) (hr : Ports g r)
+theorem mark_width {k : ℕ} (hp : Orders g p) (hr : Ports g r)
     (hw : ∀ z, Parity g z → PathSubtour.Nonconstant z →
-      4 ≤ (univ.filter fun v => ∃ e ∈ star g v, ∃ d ∈ star g v, z e ≠ z d).card)
+      k ≤ (univ.filter fun v => ∃ e ∈ star g v, ∃ d ∈ star g v, z e ≠ z d).card)
     (z : E → Bool) (hn : PathSubtour.Nonconstant z)
     (hz : ∀ v, z (p v 0) = z (p v 1) ∧ z (p v 2) = z (p v 3)) :
-    4 ≤ (univ.filter fun v => z (p v 0) ≠ z (p v 2)).card +
-      ((star g none).filter fun e => z e = true).card := by
+    k ≤ (univ.filter fun v => z (p v 0) ≠ z (p v 2)).card +
+      (((star g none).erase (r 0)).filter fun e => z e = true).card := by
   let t : E → ZMod 2 := fun e => if z e then 1 else 0
   have ht : FixedPairs p t := fun v => by simp [t,(hz v).1,(hz v).2]
   have he : paintBit t = z := by ext e; simp [paintBit,t]
   have hpe : Parity g z := he ▸ (ht.legal hp hr).paintBit
   let D := univ.filter fun v => ∃ e ∈ star g v, ∃ d ∈ star g v, z e ≠ z d
   let B := univ.filter fun v => z (p v 0) ≠ z (p v 2)
-  let R := (star g none).filter fun e => z e = true
+  let R := ((star g none).erase (r 0)).filter fun e => z e = true
+  have charge (d : E) (hd : d ∈ star g none) (hz : z d = true) : R.Nonempty := by
+    let T := (star g none).filter fun e => z e = true
+    have he : Even T.card := by
+      unfold T
+      rw [card_filter]
+      convert hpe none using 1
+      exact sum_congr rfl fun e _ => by cases h : z e <;> simp [h]
+    have hl : 1 < T.card := by
+      have ht : 0 < T.card := card_pos.mpr ⟨d,mem_filter.mpr ⟨hd,hz⟩⟩
+      obtain ⟨m,hm⟩ := he
+      omega
+    obtain ⟨e,he,hne⟩ := exists_ne_of_one_lt_card hl (r 0)
+    exact ⟨e,mem_filter.mpr ⟨mem_erase.mpr ⟨hne,(mem_filter.mp he).1⟩,(mem_filter.mp he).2⟩⟩
   have hb (v) (hv : some v ∈ D) : v ∈ B := by
     refine mem_filter.mpr ⟨mem_univ _,?_⟩
     intro h
@@ -52,8 +65,10 @@ private theorem mark_width (hp : Orders g p) (hr : Ports g r)
       apply mem_union_right
       cases h : z e
       · have h' : z d = true := by cases hx : z d <;> simp_all only [ne_eq,not_true_eq_false]
-        exact mem_image.mpr ⟨d,mem_filter.mpr ⟨hd,h'⟩,rfl⟩
-      exact mem_image.mpr ⟨e,mem_filter.mpr ⟨he,h⟩,rfl⟩
+        obtain ⟨a,ha⟩ := charge d hd h'
+        exact mem_image.mpr ⟨a,ha,rfl⟩
+      obtain ⟨a,ha⟩ := charge e he h
+      exact mem_image.mpr ⟨a,ha,rfl⟩
     · exact mem_union_left _ (mem_image_of_mem _ (hb v hv))
   exact (hw z hpe hn).trans ((card_le_card hd).trans
     ((card_union_le _ _).trans (Nat.add_le_add card_image_le card_image_le)))
@@ -93,7 +108,8 @@ theorem three_local (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
   let s : Bool → Fin 4 := fun i => if i then b else a
   choose x hx ht' using fun i => realize_root hg hl hs h6 h hr (s i)
   obtain ⟨y,hy,hr',hm⟩ := separate_marks hg hp hr
-    (mark_width hp hr (fun _ => four_mixed hg hl hs ht hc)) x hx
+    (fun z hn hz => (mark_width hp hr (fun _ => four_mixed hg hl hs ht hc) z hn hz).trans
+      (Nat.add_le_add_left (card_le_card (filter_subset_filter _ (erase_subset _ _))) _)) x hx
   let X := ![y false,y true,fun e => y false e ^^ y true e]
   have hd (d) : X 2 d = (X 0 d ^^ X 1 d) := rfl
   have hstate (i) : cutState (y i ∘ r) = s i := by

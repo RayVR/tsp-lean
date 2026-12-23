@@ -1,5 +1,5 @@
 import BondPrices
-import UniformPrices
+import LinkFee
 import ForkRepair
 import LevelPrices
 import PriceAtoms
@@ -206,7 +206,8 @@ theorem no_split_of_failure {n : ℕ} (ih : AtomicPrices n)
 
 /-- Each split at a root neighbor has a strict price excess. The prices have sparse levels.
 The sum for minimal cuts exceeds the repair budget. The trace bound is above the budget
-on the full graph and after each contraction. -/
+on the full graph and after each contraction. A fixed choice of pairs
+must also exceed the budget after every independent selection. -/
 def ResidualPrices (n : ℕ) : Prop :=
   ∀ {W B : Type} [Fintype W] [DecidableEq W] [Fintype B] [DecidableEq B]
     (G : B → Option W × Option W), 4 ≤ Fintype.card (Option W) →
@@ -222,6 +223,14 @@ def ResidualPrices (n : ℕ) : Prop :=
         k * ((univ.image f).card - 1) ≤
           b * (univ.filter fun e => f (interior G r e).1 ≠ f (interior G r e).2).card) →
       (∑ d, w d) < 6 * (∑ d ∈ S, w d) + 6 * ((b : ℝ)/k) * fee (interior G r) w S + t / 4) →
+    (∃ A L : W → B, (∀ v, A v ∈ star G (some v) ∧ L v ∈ star G (some v) ∧ A v ≠ L v) ∧
+      ∀ D, FreePairs G D A L → ∀ M : W → ℝ, (∀ v ∉ D, 0 ≤ M v ∧ ∀ x, C (some v) x ≤ M v) →
+      ∀ (S : Finset B) (k b : ℕ), b < k →
+      (∀ f : W → W, (∀ e ∈ S, f (interior G r e).1 = f (interior G r e).2) →
+        k * ((univ.image f).card - 1) ≤
+          b * (univ.filter fun e => f (interior G r e).1 ≠ f (interior G r e).2).card) →
+      (∑ d, w d) < 6 * (∑ d ∈ S, w d) +
+        6 * (1/9 + 8/9*((b : ℝ)/k)) * fee (interior G r) w S + (∑ v ∈ Dᶜ, M v) / 3) →
     PriceReply G none w C
 
 theorem atomic_prices_of_residual {n : ℕ} (h : ResidualPrices n) : AtomicPrices n := by
@@ -248,10 +257,14 @@ theorem atomic_prices_of_residual {n : ℕ} (h : ResidualPrices n) : AtomicPrice
       have he := lt_of_not_ge fun hcost => hf' (bond_reply h4 hg hl h6 hq hD rfl r hcost)
       obtain ⟨t,ht⟩ := star_price_sum_exists hD
       have he' := lt_of_not_ge fun hcost => hf' (common_fee_reply h4 hg h6 hq rfl r ht hcost)
-      refine hf' (h G h4 hn hg hl h6 q hq D hD rfl r hs ns he t ht he' ?_)
-      intro S k b hk hd
-      exact lt_of_not_ge fun hcost =>
-        hf' (contracted_reply h4 hg h6 hq rfl r hk hd ht hcost)
+      refine hf' (h G h4 hn hg hl h6 q hq D hD rfl r hs ns he t ht he' ?_ ?_)
+      · intro S k b hk hd
+        exact lt_of_not_ge fun hcost =>
+          hf' (contracted_reply h4 hg h6 hq rfl r hk hd ht hcost)
+      obtain ⟨A,L,hpair,hpaid⟩ := signed_reply h4 hg h6 hq hD rfl r
+      refine ⟨A,L,hpair,?_⟩
+      intro U hu M hM S k b hk hd
+      exact lt_of_not_ge fun hcost => hf' (hpaid U hu M hM S k b hk hd hcost)
     obtain ⟨P,hP,hext⟩ := hr
     refine ⟨P,hP,?_⟩
     intro y hy

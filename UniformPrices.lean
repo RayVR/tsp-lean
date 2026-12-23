@@ -42,7 +42,7 @@ theorem StarPriceSum.sum {t : ℝ} (ht : StarPriceSum g C t)
   exact uniform_site hg hc hs y (hp v).1 (hp v).2.1 (z v)
 
 omit [Fintype V] [DecidableEq V] in
-private theorem two_fees {o : V} (ha : Connected (interior g o) univ)
+theorem two_fees {o : V} (ha : Connected (interior g o) univ)
     (hw : ∀ d, 0 ≤ w d) (x : E → Bool) :
     ∃ H, (∀ b, Away g none (color x b ∪ H)) ∧
       ∑ d ∈ H, w d ≤ fee (interior g o) w (color x false) +
@@ -224,6 +224,30 @@ theorem free_stars_reply (h4 : 4 ≤ Fintype.card (Option V)) (hg : Quartic g)
   zero_states_reply h4 hg hc hw o hS (b := 1) (k := 3) (by decide) (by decide)
     (fun f hf => by simpa only [one_mul] using dense_of_cover hg hc o s hp f hf)
 
+omit [Fintype V] [DecidableEq V] in
+/-- Assign price zero to the contracted edges.
+Their total initial price bounds the cost of their use in any repair. -/
+theorem contract_fee {a : E → V × V} (ha : Connected a univ)
+    (hw : ∀ d, 0 ≤ w d) (S : Finset E) :
+    ∃ q : E → ℝ, (∀ d, 0 ≤ q d) ∧ (∀ d ∈ S, q d = 0) ∧ fee a q ∅ ≤ fee a w S ∧
+      ∀ H : Finset E, (∑ d ∈ H, w d) ≤ (∑ d ∈ H, q d) + ∑ d ∈ S, w d := by
+  let q (e) : ℝ := if e ∈ S then 0 else w e
+  have hq (e) : 0 ≤ q e := by unfold q; split <;> simp [hw e]
+  have hz (d) (h : d ∈ S) : q d = 0 := if_pos h
+  refine ⟨q,hq,hz,?_,fun H => ?_⟩
+  · obtain ⟨F,hF,he⟩ := fee_attained (X := S) (w := w) ha
+    rw [he]
+    apply (fee_le (w := q) ha (show Connected a (∅ ∪ (S ∪ F)) by simpa)).trans
+    have hu := sum_union_inter (f := q) (s₁ := S) (s₂ := F)
+    rw [sum_eq_zero hz,zero_add] at hu
+    apply le_trans ((le_add_of_nonneg_right (sum_nonneg fun d _ => hq d)).trans_eq hu)
+    exact sum_le_sum fun d _ => by unfold q; split <;> simp [hw d]
+  · have hu := sum_le_sum_of_subset_of_nonneg (inter_subset_right (s₁ := H) (s₂ := S))
+      (f := w) (fun d _ _ => hw d)
+    apply le_trans _ (add_le_add le_rfl hu)
+    rw [show H ∩ S = H.filter fun e => e ∈ S by ext; simp, sum_filter,← sum_add_distrib]
+    exact sum_le_sum fun d _ => by unfold q; split <;> simp
+
 /-- A set of edges can also have positive cost. Add its full price
 after the calculation on the contracted graph. -/
 theorem contracted_reply (h4 : 4 ≤ Fintype.card (Option V)) (hg : Quartic g)
@@ -237,27 +261,11 @@ theorem contracted_reply (h4 : 4 ≤ Fintype.card (Option V)) (hg : Quartic g)
     PriceReply g none w C := by
   letI : Nonempty V := ⟨o⟩
   obtain ⟨F,hf,hb⟩ := shared_connections (interior_connected hg o) (Nat.zero_lt_of_lt hk) hs
-  let q (e) : ℝ := if e ∈ S then 0 else w e
-  have hq (e) : 0 ≤ q e := by unfold q; split <;> simp [hw e]
-  have hz (d) (h : d ∈ S) : q d = 0 := if_pos h
-  have ha := interior_connected hg o
-  have hm : fee (interior g o) q ∅ ≤ fee (interior g o) w S := by
-    obtain ⟨F,hF,he⟩ := fee_attained (X := S) (w := w) ha
-    rw [he]
-    apply (fee_le (w := q) ha (show Connected (interior g o) (∅ ∪ (S ∪ F)) by simpa)).trans
-    have hu := sum_union_inter (f := q) (s₁ := S) (s₂ := F)
-    rw [sum_eq_zero hz,zero_add] at hu
-    apply le_trans ((le_add_of_nonneg_right (sum_nonneg fun d _ => hq d)).trans_eq hu)
-    exact sum_le_sum fun d _ => by unfold q; split <;> simp [hw d]
+  obtain ⟨q,hq,hz,hm,hcost⟩ := contract_fee (interior_connected hg o) hw S
   refine ⟨_,StarPrice.zero (hg.degree _),fun y hy => ?_⟩
   obtain ⟨x,H,hp,hx,hH,hpay⟩ := slice_response h4 hg hc hq h0 o hz hk hf
     (fun e => by rw [card_filter]; exact hb e) ht hy
-  have hu : (∑ d ∈ H, w d) ≤ (∑ d ∈ H, q d) + ∑ d ∈ S, w d := by
-    have hu := sum_le_sum_of_subset_of_nonneg (inter_subset_right (s₁ := H) (s₂ := S))
-      (f := w) (fun d _ _ => hw d)
-    apply le_trans _ (add_le_add le_rfl hu)
-    rw [show H ∩ S = H.filter fun e => e ∈ S by ext; simp, sum_filter,← sum_add_distrib]
-    exact sum_le_sum fun d _ => by unfold q; split <;> simp
+  have hu := hcost H
   refine ⟨x,H,hp,hx,hH,?_⟩
   rw [add_zero]
   linarith only [hle,hpay,hu,mul_le_mul_of_nonneg_left hm

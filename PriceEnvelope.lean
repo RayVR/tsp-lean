@@ -38,7 +38,7 @@ theorem price_bound_iff {z : Fin 4 → ℝ} :
       ∃ a b : ℝ, 0 ≤ a ∧ 0 ≤ b ∧ ∀ s, z s ≤ a * pairRay i s - b * pairRay k s := by
   constructor
   · intro h
-    obtain ⟨i,k,hi,hk,hn,a,b,ha,hb,ht⟩ := h.rays
+    obtain ⟨i,k,hi,hk,hn,a,b,ha,hb,_,ht⟩ := h.rays
     refine ⟨i,k,hi,hk,hn,a,b,ha,hb,fun s => (ht s).trans_eq ?_⟩
     unfold pairRay
     ring
