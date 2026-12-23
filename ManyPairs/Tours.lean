@@ -16,7 +16,7 @@ variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
     {g : E → V × V} {x c z : V → V → ℝ}
 
 omit [Fintype V] [DecidableEq E] in
-private theorem positive_copy (hl : ∀ e, (g e).1 ≠ (g e).2) (e : E) :
+theorem positive_copy (hl : ∀ e, (g e).1 ≠ (g e).2) (e : E) :
     0 < graphPoint 4 g (g e).1 (g e).2 := by
   unfold graphPoint
   apply mul_pos (by norm_num)
@@ -24,7 +24,7 @@ private theorem positive_copy (hl : ∀ e, (g e).1 ≠ (g e).2) (e : E) :
     ⟨e,mem_univ _,by simp [edgeInd,hl e]⟩
 
 omit [Fintype V] [DecidableEq E] in
-private theorem parallel_copy (hl : ∀ e, (g e).1 ≠ (g e).2) {e : E}
+theorem parallel_copy (hl : ∀ e, (g e).1 ≠ (g e).2) {e : E}
     (hx : graphPoint 4 g (g e).1 (g e).2 ≠ 1/2) :
     ∃ d, d ≠ e ∧ (g d = g e ∨ g d = (g e).swap) := by
   refine Classical.byContradiction fun hn => hx ?_

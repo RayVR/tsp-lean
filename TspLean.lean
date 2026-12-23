@@ -87,6 +87,12 @@ import ManyPairs.MatchingCuts
 import ManyPairs.MatchingPrices
 import ManyPairs.MatchingRates
 import ManyPairs.Domination
+import ManyPairs.ThirdContact
+import ManyPairs.StarGroups
+import ManyPairs.StarLaw
+import ManyPairs.StarPrices
+import ManyPairs.StarWalks
+import ManyPairs.StarTours
 import TerminalSearch.Budget
 import TerminalSearch.Links
 import TerminalSearch.Contacts

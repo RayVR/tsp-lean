@@ -7364,6 +7364,103 @@ One outcome attains this bound or costs less.
 The [two examples](ProofAttempts.md#small-cuts-in-the-paid-subgraph) show why the loss can be positive.
 The charge can be more than `2s + 4`. The proof treats one paid set at a time.
 
+### A search that delays entry to selected cities
+
+Let `x` be a half-integral subtour point on two or more cities.
+Select a set `F` with
+
+```
+Σ(j in F) x(i,j) ≤ 1/2    for every i.
+```
+
+The number of selected cities has no fixed bound.
+In the multigraph of `2x`, each city has at most one edge to a selected city.
+Two selected cities can be adjacent. They cannot have the same neighbor.
+
+**One list for all prices.** [The theorem](ManyPairs/StarTours.lean) gives a list of `3q` tours, with `q > 0`.
+Select `b ≥ 0`. Set `p(i) = b` at each unselected city.
+Each city in `F` can have its own price `p(i) ≤ b`.
+Use a symmetric metric with these costs on the support.
+
+| Entry | Cost |
+| --- | --- |
+| `x(i,j) = 1/2` | `p(i) + p(j)` |
+| `x(i,j) = 1` | `p(i) + p(j)` or more |
+
+The mean tour cost `C` satisfies **`3 C + 4b ≤ 4 c·x`**.
+The construction uses only the point and the set. The cheapest tour can change with the prices.
+
+**Degree bound.** For a loopless quartic multigraph with minimum cut four, use the same condition on `F`.
+Select a paid set `S` with `Fᶜ ⊆ S`.
+[One list of closed spanning walks](ManyPairs/StarWalks.lean) gives this bound for each such set.
+Let `D(S)` be the mean degree sum on `S`.
+
+```
+3 D(S) + 4 ≤ 8 |S|.
+```
+
+For example, let the free vertices be independent and have disjoint neighborhoods in a simple graph.
+There is no condition on the cuts or components of the graph on the paid vertices.
+The minimum cut there can be three. Many three-edge cuts can have two edges at one vertex.
+
+**Search rule.** Start at an unselected vertex. Use the components on the unvisited vertices. Put the edges from the current vertex into the same group if they enter the same component.
+Select one link to enter each component. Apply these [rules](ManyPairs/ThirdContact.lean) in order.
+
+* If a selected neighbor has one edge in that component, use the link to this neighbor.
+* If the first rule does not apply, use a link to an unselected vertex if possible.
+
+Count a contact when the search visits a neighbor. For a vertex of degree four, the first rule applies at the third contact.
+Until entry, each selected vertex other than the current vertex has two or more incident edges in the current graph.
+Each vertex removal can decrease the degree of at most one unvisited selected vertex.
+If its degree falls to one, the first rule makes it the next vertex.
+Removal of the other components cannot change that degree.
+
+Thus each selected vertex has an entry link and an exit link.
+At the third contact the exit link has a group of size one.
+At entry before the third contact, the second rule implies that the entry link has a group of size one.
+[The search proof](ManyPairs/StarGroups.lean) gives the two links and the group of size one.
+
+**Price calculation.** The [list of walks](ManyPairs/StarLaw.lean) has three possible mean edge loads.
+Give an edge score two on a group of size one, minus one on a low-frequency edge and zero elsewhere.
+The mean load equals two thirds plus one third of the score.
+A link cannot have low frequency. The [group count](ManyPairs/Count.lean) leaves two or more units of reserve.
+
+* The sum of all edge scores is at most `−2`.
+* At each selected vertex the two links leave room for at most two low-frequency edges.
+  One link has score two. Thus the sum of incident scores is nonnegative.
+* At constant vertex price `b`, the cost of an edge is `2b`.
+  The total score times cost is at most `−4b`.
+  [A decrease in a selected price](ManyPairs/StarPrices.lean) cannot increase this sum.
+  A unit edge of `x` has a parallel copy in the multigraph. Each copy belongs to a group of size two or more.
+  An increase in this edge cost is also safe.
+
+These scores give the bound before metric shortcuts.
+The proof uses the same set of low-frequency edges for all prices.
+
+**Comparison with the cut charge.** Use a ring of `k ≥ 5` copies of `K₃,₃`, with left and right sides.
+At each interface connect one right vertex to a left vertex of the next block.
+Add one free vertex at the interface. Connect it to the other two vertices on each of these sides.
+Pay for all six vertices in each block.
+
+Each vertex has degree four. Each paid vertex has at most one free neighbor.
+There are `k` groups, `4k` exits and `2k` interior vertices.
+Each direct link belongs to a two-edge cut of the paid graph.
+Thus `A ≥ 13k > 12k + 4`. The cut charge exceeds its limit.
+
+Each nontrivial cut of the full graph has six or more edges.
+
+* Each split block contributes three or more internal edges.
+  Each interface between full blocks on opposite sides contributes three or more edges.
+* Suppose the cut splits one block and all other blocks lie on one side. Each free vertex on the other side contributes two or more cut edges.
+  Five edges suffice for this count because a quartic cut has even size.
+* If the smaller shore lies in one block with `a` left and `b` right vertices, its cut has size `4(a+b)−2ab`.
+  This is six or more for `2 ≤ a+b ≤ 6`.
+  A shore of free vertices has four cut edges for each vertex.
+
+The example compares the tests. It has a Hamiltonian cycle through the free vertices and a path in each block.
+
+Two neighbors in `F` can require entry at the same time. The proof does not cover that conflict.
+
 ### One tree law for all cuts
 
 Let `x` be a half-integral subtour point on `n ≥ 2` cities.
