@@ -2,6 +2,7 @@ import TerminalSearch.Tiers
 import TerminalSearch.TierPrices
 import TerminalSearch.RowLaw
 import TerminalSearch.RowPrice
+import ManyPairs.RateTours
 
 /-!
 # Common walks for arbitrarily many price levels

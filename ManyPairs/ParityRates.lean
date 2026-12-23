@@ -3,7 +3,7 @@ import Prescribed.SmallCuts
 import AverageRepair
 
 /-!
-# Even states with rational rates at most two thirds
+# Even states with prescribed rational edge rates
 
 Odd-cut inequalities give one finite law with the prescribed edge rates.
 -/
@@ -158,163 +158,57 @@ theorem weighted_parity_set (hl : ∀ e, (g e).1 ≠ (g e).2)
       _ ≤ _ := hi'
 
 private theorem signed_even_set (hl : ∀ e, (g e).1 ≠ (g e).2)
-    (k : ℕ) (hk : 0 < k) (b : E → ℕ) (hb : ∀ e, 3 * b e ≤ 2 * k)
-    (hc : ∀ (f : V → Bool) (e : E), f (g e).1 ≠ f (g e).2 →
-      2 * b e ≤ ∑ a, b a * jump (f (g a).1) (f (g a).2))
+    (k : ℕ) (hk : 0 < k) (b : E → ℕ) (hb : ∀ e, b e ≤ k)
+    (hc : ∀ (f : V → Bool) (F : Finset E),
+      Odd (∑ e ∈ F, jump (f (g e).1) (f (g e).2)) →
+      k ≤ ∑ e, (if e ∈ F then k - b e else b e) *
+        jump (f (g e).1) (f (g e).2))
     (w : E → ℝ) :
     ∃ D : Finset E, EvenState g D ∧
       (∑ e ∈ D, w e) ≤ ∑ e, (b e : ℝ) / k * w e := by
   let F := univ.filter fun e => w e < 0
   let y (e : E) : ℝ := if e ∈ F then 1 - (b e : ℝ) / k else (b e : ℝ) / k
-  have hbk (e : E) : b e ≤ k := by
-    have h := hb e
-    omega
   have hy (e : E) : 0 ≤ y e := by
     unfold y
     split
     · apply sub_nonneg.mpr
       apply (div_le_one (by exact_mod_cast hk)).2
-      exact_mod_cast hbk e
+      exact_mod_cast hb e
     exact div_nonneg (by positivity) (by positivity)
   obtain ⟨T, _, hF, hodd⟩ := odd_endpoint_set (fun e : F => g e.val)
   have hycut (U : Finset V) (hu : Odd (U ∩ T).card) :
       1 ≤ ∑ e, y e * jump (decide ((g e).1 ∈ U)) (decide ((g e).2 ∈ U)) := by
     let f : V → Bool := fun v => decide (v ∈ U)
     let t := boundary (fun e : F => g e.val) f
-    have htodd : Odd t := by
+    have htodd' : Odd t := by
       have h := (hodd U).mp hu
       simpa only [t, boundary, jump, ne_eq, ite_not, card_filter] using h
-    by_cases ht : t = 1
-    · have htpos : 0 < t := by omega
-      obtain ⟨e, _, he⟩ := exists_ne_zero_of_sum_ne_zero
-        (show (∑ a : F, jump (f (g a.val).1) (f (g a.val).2)) ≠ 0 by
-          rw [← boundary, show boundary (fun a : F => g a.val) f = t by rfl, ht]
-          omega)
-      have hejump : jump (f (g e.val).1) (f (g e.val).2) = 1 := by
-        have hne : f (g e.val).1 ≠ f (g e.val).2 := by
-          intro h
-          exact he (by simp [jump, h])
-        simp [jump, hne]
-      have hother (a : F) (ha : a ≠ e) : jump (f (g a.val).1) (f (g a.val).2) = 0 := by
-        have hle : jump (f (g a.val).1) (f (g a.val).2) +
-            jump (f (g e.val).1) (f (g e.val).2) ≤ t := by
-          rw [show t = ∑ z : F, jump (f (g z.val).1) (f (g z.val).2) by rfl]
-          exact add_le_sum (s := univ) (f := fun z : F =>
-            jump (f (g z.val).1) (f (g z.val).2)) (fun _ _ => Nat.zero_le _)
-              (mem_univ a) (mem_univ e) ha
-        omega
-      have hFsum : (∑ a : F, (b a.val : ℝ) *
-          jump (f (g a.val).1) (f (g a.val).2)) = b e.val := by
-        rw [sum_eq_single e]
-        · rw [hejump]
-          norm_num
-        · intro a _ ha
-          rw [hother a ha, Nat.cast_zero, mul_zero]
-        simp
-      have hysum : (∑ a : F, y a.val *
-          jump (f (g a.val).1) (f (g a.val).2)) = 1 - (b e.val : ℝ) / k := by
-        rw [sum_eq_single e]
-        · simp [y, e.property, hejump]
-        · intro a _ ha
-          rw [hother a ha, Nat.cast_zero, mul_zero]
-        simp
-      have hB := hc f e.val (by
-        intro h
-        simp [jump, h] at hejump)
-      have hsplit : (∑ a, y a * jump (f (g a).1) (f (g a).2)) =
-          (∑ a, (b a : ℝ) / k * jump (f (g a).1) (f (g a).2)) +
-            1 - 2 * (b e.val : ℝ) / k := by
-        have hpoint (a : E) : y a * jump (f (g a).1) (f (g a).2) =
-            (b a : ℝ) / k * jump (f (g a).1) (f (g a).2) +
-              if a ∈ F then (1 - 2 * (b a : ℝ) / k) *
-                jump (f (g a).1) (f (g a).2) else 0 := by
-          by_cases ha : a ∈ F
-          · simp [y, ha]
-            ring
-          · simp [y, ha]
-        have hsecond : (∑ a, if a ∈ F then (1 - 2 * (b a : ℝ) / k) *
-              jump (f (g a).1) (f (g a).2) else 0) =
-            1 - 2 * (b e.val : ℝ) / k := by
-          rw [show (∑ a, if a ∈ F then (1 - 2 * (b a : ℝ) / k) *
-              jump (f (g a).1) (f (g a).2) else 0) =
-              ∑ a ∈ F, (1 - 2 * (b a : ℝ) / k) *
-                jump (f (g a).1) (f (g a).2) by
-                  rw [sum_filter]
-                  apply sum_congr rfl
-                  intro a _
-                  simp only [F, mem_filter, mem_univ, true_and]]
-          calc
-            (∑ a ∈ F, (1 - 2 * (b a : ℝ) / k) *
-                jump (f (g a).1) (f (g a).2)) =
-                (∑ a : F, y a.val * jump (f (g a.val).1) (f (g a.val).2)) -
-                  ∑ a : F, (b a.val : ℝ) / k *
-                    jump (f (g a.val).1) (f (g a.val).2) := by
-              rw [← sum_coe_sort F]
-              rw [← sum_sub_distrib]
-              exact sum_congr rfl fun a _ => by simp [y, a.property]; ring
-            _ = _ := by
-              rw [hysum]
-              have hbase : (∑ a : F, (b a.val : ℝ) / k *
-                  jump (f (g a.val).1) (f (g a.val).2)) = (b e.val : ℝ) / k := by
-                calc
-                  _ = (∑ a : F, (b a.val : ℝ) *
-                      jump (f (g a.val).1) (f (g a.val).2)) / k := by
-                    rw [sum_div]
-                    exact sum_congr rfl fun a _ => by ring
-                  _ = _ := by rw [hFsum]
-              rw [hbase]
-              ring
-        calc
-          _ = ∑ a, ((b a : ℝ) / k * jump (f (g a).1) (f (g a).2) +
-              if a ∈ F then (1 - 2 * (b a : ℝ) / k) *
-                jump (f (g a).1) (f (g a).2) else 0) :=
-            sum_congr rfl fun a _ => hpoint a
-          _ = (∑ a, (b a : ℝ) / k * jump (f (g a).1) (f (g a).2)) +
-              ∑ a, if a ∈ F then (1 - 2 * (b a : ℝ) / k) *
-                jump (f (g a).1) (f (g a).2) else 0 := sum_add_distrib
-          _ = _ := by rw [hsecond]; ring
-      change 1 ≤ ∑ e, y e * jump (f (g e).1) (f (g e).2)
-      rw [hsplit]
-      have hkreal : (0 : ℝ) < k := by exact_mod_cast hk
-      have hBreal : 2 * (b e.val : ℝ) ≤
-          ∑ a, (b a : ℝ) * jump (f (g a).1) (f (g a).2) := by exact_mod_cast hB
-      have hdiv : (∑ a, (b a : ℝ) / k * jump (f (g a).1) (f (g a).2)) =
-          (∑ a, (b a : ℝ) * jump (f (g a).1) (f (g a).2)) / k := by
-        rw [sum_div]
-        exact sum_congr rfl fun a _ => by ring
-      rw [hdiv]
-      have := (div_le_div_iff_of_pos_right hkreal).2 hBreal
-      linarith
-    · have ht3 : 3 ≤ t := by
-        obtain ⟨m, hm⟩ := htodd
-        rw [hm] at ht ⊢
-        omega
-      have hterm (e : F) : (1 / 3 : ℝ) * jump (f (g e.val).1) (f (g e.val).2) ≤
-          y e.val * jump (f (g e.val).1) (f (g e.val).2) := by
-        have hb' : (b e.val : ℝ) / k ≤ 2 / 3 := by
-          have hkreal : (0 : ℝ) < k := by exact_mod_cast hk
-          have hbreal : (3 : ℝ) * b e.val ≤ 2 * k := by exact_mod_cast hb e.val
-          apply (div_le_iff₀ hkreal).2
-          linarith
-        have heF : e.val ∈ F := e.property
-        unfold y
-        rw [if_pos heF]
-        have hj : 0 ≤ (jump (f (g e.val).1) (f (g e.val).2) : ℝ) := by positivity
-        nlinarith
-      calc
-        1 ≤ (1 / 3 : ℝ) * t := by
-          have ht3' : (3 : ℝ) ≤ t := by exact_mod_cast ht3
-          linarith
-        _ = ∑ e : F, (1 / 3 : ℝ) * jump (f (g e.val).1) (f (g e.val).2) := by
-          rw [← mul_sum]
-          congr 1
-          exact_mod_cast (show t = ∑ e : F, jump (f (g e.val).1) (f (g e.val).2) by rfl)
-        _ ≤ ∑ e : F, y e.val * jump (f (g e.val).1) (f (g e.val).2) :=
-          sum_le_sum fun e _ => hterm e
-        _ ≤ ∑ e, y e * jump (f (g e).1) (f (g e).2) := by
-          rw [sum_coe_sort F (fun e => y e * jump (f (g e).1) (f (g e).2))]
-          exact sum_le_sum_of_subset_of_nonneg (subset_univ _)
-            (fun e _ _ => mul_nonneg (hy e) (by positivity))
+    have htodd : Odd (∑ e ∈ F, jump (f (g e).1) (f (g e).2)) := by
+      rw [← sum_coe_sort]
+      exact htodd'
+    have hcut := hc f F htodd
+    have hkreal : (0 : ℝ) < k := by exact_mod_cast hk
+    have hcutreal : (k : ℝ) ≤
+        ∑ e, (((if e ∈ F then k - b e else b e) : ℕ) : ℝ) *
+          jump (f (g e).1) (f (g e).2) := by
+      exact_mod_cast hcut
+    have hdiv :
+        (∑ e, y e * jump (f (g e).1) (f (g e).2)) =
+          (∑ e, (((if e ∈ F then k - b e else b e) : ℕ) : ℝ) *
+            jump (f (g e).1) (f (g e).2)) / k := by
+      rw [sum_div]
+      apply sum_congr rfl
+      intro e _
+      by_cases he : e ∈ F
+      · rw [if_pos he, Nat.cast_sub (hb e)]
+        simp [y, he]
+        field_simp
+      · simp [y, he]
+        ring
+    change 1 ≤ ∑ e, y e * jump (f (g e).1) (f (g e).2)
+    rw [hdiv]
+    have hle := (div_le_div_iff_of_pos_right hkreal).2 hcutreal
+    rwa [div_self hkreal.ne'] at hle
   obtain ⟨C, hCpar, hcorr⟩ :=
     weighted_parity_set hl T y hy hycut (fun e => |w e|) (fun e => abs_nonneg _)
   have hF' (f : V → ZMod 2) :
@@ -354,11 +248,13 @@ private theorem signed_even_set (hl : ∀ e, (g e).1 ≠ (g e).2)
         · have heF : e ∉ F := by simp [F, hn]
           simp [y, heF, abs_of_nonneg (le_of_not_gt hn)]
 
-/-- Prescribe rational edge rates up to two thirds under the cut inequalities. -/
-theorem parity_rates (hl : ∀ e, (g e).1 ≠ (g e).2)
-    (k : ℕ) (hk : 0 < k) (b : E → ℕ) (hb : ∀ e, 3 * b e ≤ 2 * k)
-    (hc : ∀ (f : V → Bool) (e : E), f (g e).1 ≠ f (g e).2 →
-      2 * b e ≤ ∑ a, b a * jump (f (g a).1) (f (g a).2)) :
+/-- Prescribe rational edge rates under all signed odd-cut inequalities. -/
+theorem parity_cut_rates (hl : ∀ e, (g e).1 ≠ (g e).2)
+    (k : ℕ) (hk : 0 < k) (b : E → ℕ) (hb : ∀ e, b e ≤ k)
+    (hc : ∀ (f : V → Bool) (F : Finset E),
+      Odd (∑ e ∈ F, jump (f (g e).1) (f (g e).2)) →
+      k ≤ ∑ e, (if e ∈ F then k - b e else b e) *
+        jump (f (g e).1) (f (g e).2)) :
     ∃ q : ℕ, 0 < q ∧ ∃ D : Fin (k * q) → Finset E,
       (∀ i, EvenState g (D i)) ∧
       ∀ e, (∑ i, if e ∈ D i then 1 else 0) = q * b e := by
@@ -372,6 +268,126 @@ theorem parity_rates (hl : ∀ e, (g e).1 ≠ (g e).2)
       ← sum_filter, filter_mem_eq_inter, univ_inter] using hp
   obtain ⟨q, hq, d, hd⟩ := signed_load k hk L b h
   exact ⟨q, hq, fun i => (d i).val, fun i => (d i).property, hd⟩
+
+#print axioms parity_cut_rates
+
+/-- Prescribe rational edge rates up to two thirds under the cut inequalities. -/
+theorem parity_rates (hl : ∀ e, (g e).1 ≠ (g e).2)
+    (k : ℕ) (hk : 0 < k) (b : E → ℕ) (hb : ∀ e, 3 * b e ≤ 2 * k)
+    (hc : ∀ (f : V → Bool) (e : E), f (g e).1 ≠ f (g e).2 →
+      2 * b e ≤ ∑ a, b a * jump (f (g a).1) (f (g a).2)) :
+    ∃ q : ℕ, 0 < q ∧ ∃ D : Fin (k * q) → Finset E,
+      (∀ i, EvenState g (D i)) ∧
+      ∀ e, (∑ i, if e ∈ D i then 1 else 0) = q * b e := by
+  have hbk (e : E) : b e ≤ k := by
+    have he := hb e
+    omega
+  apply parity_cut_rates hl k hk b hbk
+  intro f F hodd
+  let j (e : E) := jump (f (g e).1) (f (g e).2)
+  let t := ∑ e ∈ F, j e
+  have htodd : Odd t := hodd
+  change k ≤ ∑ e, (if e ∈ F then k - b e else b e) * j e
+  by_cases ht : t = 1
+  · have htpos : 0 < t := by omega
+    obtain ⟨e, _, he⟩ := exists_ne_zero_of_sum_ne_zero
+      (show (∑ a : F, j a.val) ≠ 0 by
+        rw [show (∑ a : F, j a.val) = t by
+          exact sum_coe_sort F j]
+        omega)
+    have hejump : j e.val = 1 := by
+      unfold j at he ⊢
+      by_cases hne : f (g e.val).1 = f (g e.val).2
+      · simp [jump,hne] at he
+      · simp [jump,hne]
+    have hcross : f (g e.val).1 ≠ f (g e.val).2 := by
+      intro heq
+      simp [j,jump,heq] at hejump
+    have hother (a : F) (ha : a ≠ e) : j a.val = 0 := by
+      have hle : j a.val + j e.val ≤ t := by
+        rw [show t = ∑ z : F, j z.val by exact (sum_coe_sort F j).symm]
+        exact add_le_sum (s := univ) (f := fun z : F => j z.val)
+          (fun _ _ => Nat.zero_le _) (mem_univ a) (mem_univ e) ha
+      omega
+    have hFbase : (∑ a ∈ F, b a * j a) = b e.val := by
+      rw [← sum_coe_sort F]
+      rw [sum_eq_single e]
+      · rw [hejump,mul_one]
+      · intro a _ ha
+        rw [hother a ha,mul_zero]
+      simp
+    have hFmod : (∑ a ∈ F, (k - b a) * j a) = k - b e.val := by
+      rw [← sum_coe_sort F]
+      rw [sum_eq_single e]
+      · rw [hejump,mul_one]
+      · intro a _ ha
+        rw [hother a ha,mul_zero]
+      simp
+    have hout : (∑ a ∈ univ \ F,
+        (if a ∈ F then k - b a else b a) * j a) =
+        ∑ a ∈ univ \ F, b a * j a := by
+      apply sum_congr rfl
+      intro a ha
+      simp [(mem_sdiff.mp ha).2]
+    have hmodparts := sum_sdiff (subset_univ F)
+      (f := fun a => (if a ∈ F then k - b a else b a) * j a)
+    have hbaseparts := sum_sdiff (subset_univ F) (f := fun a => b a * j a)
+    have hbase := hc f e.val hcross
+    change 2 * b e.val ≤ ∑ a, b a * j a at hbase
+    rw [hout] at hmodparts
+    have hFmod' : (∑ a ∈ F, (if a ∈ F then k - b a else b a) * j a) =
+        k - b e.val := by
+      calc
+        _ = ∑ a ∈ F, (k - b a) * j a := by
+          apply sum_congr rfl
+          intro a ha
+          simp [ha]
+        _ = _ := hFmod
+    rw [hFmod'] at hmodparts
+    rw [hFbase] at hbaseparts
+    rw [← hbaseparts] at hbase
+    have houtLower : b e.val ≤ ∑ a ∈ univ \ F, b a * j a := by
+      have hadd : b e.val + b e.val ≤
+          b e.val + ∑ a ∈ univ \ F, b a * j a := by
+        simpa [two_mul,add_comm,add_left_comm] using hbase
+      exact Nat.le_of_add_le_add_left hadd
+    calc
+      k ≤ (∑ a ∈ univ \ F, b a * j a) + (k - b e.val) := by omega
+      _ = _ := hmodparts
+  · have ht3 : 3 ≤ t := by
+      obtain ⟨m,hm⟩ := htodd
+      rw [hm] at ht ⊢
+      omega
+    have hterm (e : F) : k * j e.val ≤ 3 * ((k - b e.val) * j e.val) := by
+      have he := hb e.val
+      have hek := hbk e.val
+      unfold j
+      by_cases hne : f (g e.val).1 = f (g e.val).2
+      · simp [jump,hne]
+      · simp [jump,hne]
+        omega
+    have hsum : k * t ≤ 3 * ∑ e : F, (k - b e.val) * j e.val := by
+      calc
+        k * t = ∑ e : F, k * j e.val := by
+          rw [← mul_sum]
+          congr 1
+          exact (sum_coe_sort F j).symm
+        _ ≤ ∑ e : F, 3 * ((k - b e.val) * j e.val) :=
+          sum_le_sum fun e _ => hterm e
+        _ = 3 * ∑ e : F, (k - b e.val) * j e.val := by rw [mul_sum]
+    have hsub : (∑ e : F, (k - b e.val) * j e.val) ≤
+        ∑ e, (if e ∈ F then k - b e else b e) * j e := by
+      calc
+        _ = ∑ e ∈ F, (k - b e) * j e := sum_coe_sort F _
+        _ = ∑ e ∈ F, (if e ∈ F then k - b e else b e) * j e := by
+          apply sum_congr rfl
+          intro e he
+          simp [he]
+        _ ≤ _ := sum_le_sum_of_subset_of_nonneg (subset_univ _)
+          (fun _ _ _ => Nat.zero_le _)
+    have hkt : 3 * k ≤ k * t := by
+      simpa [mul_comm] using Nat.mul_le_mul_left k ht3
+    omega
 
 #print axioms parity_rates
 

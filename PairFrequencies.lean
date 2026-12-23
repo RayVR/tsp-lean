@@ -140,17 +140,28 @@ theorem pair_counts (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
 
 
 omit [Fintype V] [DecidableEq V] [Fintype E] in
-/-- An edge pair with all three frequencies two thirds is never empty. -/
-theorem pair_hit {q : ℕ} {D : Fin (3 * q) → Finset E} {B : Finset E}
+theorem sum_inter_counts {I : Type} [Fintype I] {X : I → Finset E} (S : Finset E) :
+    (∑ i, (X i ∩ S).card) =
+      ∑ e ∈ S, ∑ i, if e ∈ X i then 1 else 0 := by
+  calc
+    (∑ i, (X i ∩ S).card) =
+        ∑ i, ∑ e ∈ S, if e ∈ X i then 1 else 0 := by
+          apply sum_congr rfl
+          intro i _
+          rw [inter_comm, ← filter_mem_eq_inter, card_eq_sum_ones, sum_filter]
+    _ = ∑ e ∈ S, ∑ i, if e ∈ X i then 1 else 0 := by
+      rw [sum_comm]
+
+#print axioms sum_inter_counts
+
+omit [Fintype V] [DecidableEq V] [Fintype E] in
+/-- Each pair meets every row if the two edge counts and the separation count
+sum to twice the number of rows. -/
+theorem pair_sum_hit {I : Type} [Fintype I] {D : I → Finset E} {B : Finset E}
     (hB : B.card = 2)
-    (hb : ∀ e ∈ B, (∑ i, if e ∈ D i then 1 else 0) = q * 2)
-    (hd : (∑ i, if Odd (D i ∩ B).card then 1 else 0) = q * 2) (i : Fin (3 * q)) :
-    (D i ∩ B).Nonempty := by
-  have hs : (∑ j, (D j ∩ B).card) = 2 * (q * 2) := by
-    have he (j) : (D j ∩ B).card = ∑ e ∈ B, if e ∈ D j then 1 else 0 := by
-      rw [← sum_filter,filter_mem_eq_inter,inter_comm,sum_const,smul_eq_mul,mul_one]
-    simp_rw [he]
-    rw [sum_comm,sum_congr rfl hb,sum_const,hB,smul_eq_mul]
+    (ht : (∑ e ∈ B, ∑ i, if e ∈ D i then 1 else 0) +
+      (∑ i, if Odd (D i ∩ B).card then 1 else 0) = 2 * Fintype.card I)
+    (i : I) : (D i ∩ B).Nonempty := by
   have h (j) : (D j ∩ B).card + (if Odd (D j ∩ B).card then 1 else 0) ≤ 2 := by
     have hle := (card_le_card (inter_subset_right (s₁ := D j) (s₂ := B))).trans hB.le
     split
@@ -161,7 +172,20 @@ theorem pair_hit {q : ℕ} {D : Fin (3 * q) → Finset E} {B : Finset E}
   have hlt := sum_lt_sum (s := univ) (fun j _ => h j) (by
     refine ⟨i,mem_univ i,?_⟩
     simp [Nat.eq_zero_of_le_zero hzero])
-  rw [sum_add_distrib,hs,hd,sum_const,card_univ,Fintype.card_fin,smul_eq_mul] at hlt
+  rw [sum_add_distrib,sum_inter_counts,ht,sum_const,card_univ,smul_eq_mul] at hlt
+  omega
+
+#print axioms pair_sum_hit
+
+omit [Fintype V] [DecidableEq V] [Fintype E] in
+/-- An edge pair with all three frequencies two thirds is never empty. -/
+theorem pair_hit {q : ℕ} {D : Fin (3 * q) → Finset E} {B : Finset E}
+    (hB : B.card = 2)
+    (hb : ∀ e ∈ B, (∑ i, if e ∈ D i then 1 else 0) = q * 2)
+    (hd : (∑ i, if Odd (D i ∩ B).card then 1 else 0) = q * 2) (i : Fin (3 * q)) :
+    (D i ∩ B).Nonempty := by
+  apply pair_sum_hit hB _ i
+  rw [sum_congr rfl hb,sum_const,hB,smul_eq_mul,hd,Fintype.card_fin]
   omega
 
 #print axioms pair_hit

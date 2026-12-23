@@ -10,20 +10,7 @@ variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
     {D : Finset E} {L : Finset (SearchGroup V E)} {U : Finset V}
     {q : ℕ} {X : Fin (3 * q) → Finset E}
 
-omit [Fintype V] [Fintype E] in
-theorem sum_inter_counts (S : Finset E) :
-    (∑ i, (X i ∩ S).card) =
-      ∑ e ∈ S, ∑ i, if e ∈ X i then 1 else 0 := by
-  calc
-    (∑ i, (X i ∩ S).card) =
-        ∑ i, ∑ e ∈ S, if e ∈ X i then 1 else 0 := by
-          apply sum_congr rfl
-          intro i _
-          rw [inter_comm, ← filter_mem_eq_inter, card_eq_sum_ones, sum_filter]
-    _ = ∑ e ∈ S, ∑ i, if e ∈ X i then 1 else 0 := by
-      rw [sum_comm]
-
-private theorem marked_fee_bound {I : Type} [Fintype I] (d m : I → ℕ) (q : ℕ)
+theorem marked_fee_bound {I : Type} [Fintype I] (d m : I → ℕ) (q : ℕ)
     (hcard : Fintype.card I = 3 * q)
     (hmark : (∑ i, if Odd (m i) then 1 else 0) = 2 * q)
     (hgood : ∀ i, Odd (m i) → d i = 2) :
@@ -48,6 +35,8 @@ private theorem marked_fee_bound {I : Type} [Fintype I] (d m : I → ℕ) (q : �
         by_cases hm : Odd (m i) <;> simp [hm]
       _ = 3 * (3 * q) := by simp [hcard, mul_comm, mul_left_comm]
   omega
+
+#print axioms marked_fee_bound
 
 private theorem odd_contact_fee_bound {I : Type} [Fintype I] (d : I → ℕ) (q : ℕ)
     (hcard : Fintype.card I = 3 * q) (hodd : ∀ i, d i = 1 ∨ d i = 3)

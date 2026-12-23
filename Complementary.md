@@ -7727,6 +7727,97 @@ Thus each block has two exterior traversals, because the cut is nonempty and eve
 Contraction would give a Hamiltonian cycle on the [Petersen graph](PetersenObstruction.lean).
 The degree sum on paid vertices is even. Thus the minimum tour cost is `2s+2` or more.
 
+### Local parity tests on atoms
+
+Let `G` be a loopless quartic graph with four or more vertices.
+Each cut with two or more vertices on each side must have six or more edges.
+Prescribe rational frequencies `p(e)` for all edges.
+Select a subset of the vertices. At each selected vertex, put a mark on one pair of incident edges.
+Prescribe the frequency `z(v)` of rows that use **one of the two edges and omit the other**.
+
+An even edge set has even degree at each vertex. It can omit vertices.
+
+**[Local criterion](ManyPairs/SixRates.lean).** Assume
+
+```
+1/6 ≤ p(e) ≤ 5/6,      1/3 ≤ z(v) ≤ 2/3.
+```
+
+One finite list of even edge sets realizes all frequencies if and only if all tests below hold.
+
+* At each unmarked vertex, test each odd subset `F` of its four edges.
+  Sum `1 − p(e)` on `F` and `p(e)` on the other incident edges. The total must be one or more.
+* At each marked vertex, test the marked pair and the other pair.
+  For each pair `e,f`, apply the triangle inequalities to `p(e), p(f), z(v)`. Their sum must be at most two.
+
+There are eight inequalities for each vertex. No other cut tests are necessary.
+All vertices can have marks.
+
+**Proof.** [Necessity](ManyPairs/LocalBounds.lean) follows by a count in each row.
+The symmetric difference of an even set and an odd set is nonempty.
+At a marked vertex the two pairs have the same parity.
+[Split](ManyPairs/LocalLaw.lean) the vertex into two halves and put a new edge of frequency `z(v)` between them.
+Even degree on a half gives the triangle test.
+
+The two tests at a split vertex imply the star inequalities.
+For an odd subset of the star, one pair has odd intersection and one has even intersection.
+The two tests give contributions of `1 − z(v)` and `z(v)` or more.
+
+For sufficiency, give each initial edge weight one and each new edge weight two.
+[Each nonempty cut](ManyPairs/LocalCuts.lean) of weight below six is a vertex star or the edges at one half.
+For larger cuts use the frequency or its complement on each edge.
+The minimum contribution is one sixth for an initial edge and one third for a new edge.
+Thus each remaining odd subset inequality holds.
+The [cut theorem](ManyPairs/ParityRates.lean) gives a finite list.
+Remove the new edges and identify the halves.
+
+**The two symmetric intervals are sharp.** Each example changes only one interval.
+
+* [Edge frequencies](ManyPairs/EdgeSharp.lean). In an octahedron take two disjoint triangles and give their edges frequency one half.
+  Give one edge between the triangles frequency `1 − a` and the other five frequency `a`, for rational `0 ≤ a < 1/6`.
+  No vertex has a mark. All stars pass. Each use of the first edge requires one more cut edge. This would give `1 − a ≤ 5a`.
+* [Pair frequencies](ManyPairs/SeparationSharp.lean). Add three independent vertices to two disjoint triangles.
+  In each triangle, vertex `i` of the independent set has edges to the two vertices with different indices.
+  Give each edge frequency one half. At each new vertex mark the two edges to the first triangle.
+  Use frequencies `1 − a, a, a` for separation, with rational `0 ≤ a < 1/3`.
+  All stars pass. The three separation bits have even sum on each row. This would give `1 − a ≤ 2a`.
+
+**[Five choices per edge](ManyPairs/SixPrice.lean).** Put a mark on one pair at each vertex. Set all separation frequencies to two thirds.
+The two pair totals at each vertex must each lie between `2/3` and `4/3`.
+These bounds suffice because the difference of the two edge frequencies is at most `2/3`.
+A pair with total `4/3` supplies an edge in each row.
+Its mean count plus the separation frequency is twice its probability of a hit.
+
+[Each vertex](ManyPairs/SixRows.lean) has mean port charge at most one.
+Separation gives degree two and zero charge. The other third of the rows has charge at most three.
+
+Select a set `R` of mandatory links. Add two copies of each missing link.
+Select pairs that must supply an edge. Set each of their totals to `4/3`.
+Each such even set must connect all vertices after the addition of `R`.
+The [mean walk cost](TerminalSearch/RowPrice.lean) is then
+
+```
+Σ(e outside R) p(e) w(e) + Σ(e in R) (2 − p(e)) w(e).
+```
+
+If the mean cost is at most two thirds of the total edge price, the walks meet the four-thirds budget.
+The [price theorem](ManyPairs/SixPrice.lean) also includes the vertex charges for substitution.
+
+For these fixed choices, five values `1,2,3,4,5` in sixths suffice for the minimum cost with rational rates.
+[One threshold](ManyPairs/SixRound.lean) gives a list of such assignments with the initial edge means.
+Each assignment keeps the pair bounds and the two endpoint equalities.
+One assignment costs no more than the initial one, even with signed prices.
+The denominator six applies to the edge frequencies. The list can have more than six rows.
+
+For a direct calculation, use one node for each edge. Join nodes for each pair.
+All nodes have degree two. Thus the components are cycles.
+
+Select the first value on each cycle. At each subsequent node, keep the minimum cost for each value. Use only compatible transitions from the previous node.
+Test the last pair with the first value. Use the minimum of the five results.
+This takes linearly many arithmetic operations for fixed pairs, required hits and mandatory links.
+
+**Limit.** The vertex tests settle parity. They do not select the pairs and links that guarantee connectivity at the four-thirds cost bound.
+
 ### One tree law for all cuts
 
 Let `x` be a half-integral subtour point on `n ≥ 2` cities.

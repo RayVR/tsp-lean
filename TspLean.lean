@@ -101,6 +101,16 @@ import TerminalSearch.Contacts
 import TerminalSearch.CutCost
 import TerminalSearch.CutRates
 import TerminalSearch.Transport
+import ManyPairs.LocalStars
+import ManyPairs.LocalParity
+import ManyPairs.LocalCuts
+import ManyPairs.LocalLaw
+import ManyPairs.LocalBounds
+import ManyPairs.SixRates
+import ManyPairs.SixRows
+import ManyPairs.SeparationSharp
+import ManyPairs.EdgeSharp
+import ManyPairs.SixRound
 import TerminalSearch.Charges
 import TerminalSearch.Recursion
 import TerminalSearch.Sample
@@ -117,6 +127,7 @@ import TerminalSearch.RowLaw
 import TerminalSearch.RowPrice
 import TerminalSearch.TierRows
 import TerminalSearch.TierTours
+import ManyPairs.SixPrice
 import TerminalSearch.TwoPrices
 import TreeParity
 import UniformRank.Root
