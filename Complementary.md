@@ -6947,6 +6947,8 @@ Thus the [pair test](ManyPairs/MatchingRates.lean) holds.
 
 This gives the mean charge bound at each vertex in one list. No row contains an omitted edge.
 The [six diamonds](ProofAttempts.md#two-links-can-cost-too-much-on-a-two-edge-cut) show why a stronger rule on cuts of the cubic graph can fail.
+A [second example](ProofAttempts.md#the-retained-graph-test-can-also-fail) violates the retained graph test itself.
+Thus these cut conditions and the price allowance cannot hold together for all cubic components.
 
 ### Real points with at most four neighbors at each city
 

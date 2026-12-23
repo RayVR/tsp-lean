@@ -1099,6 +1099,79 @@ The graph also splits into two Hamiltonian cycles. Thus the obstruction concerns
 0 2 14 12 8 10 6 4 17 19 15 13 16 18 23 22 3 1 20 21 7 5 11 9 0
 ```
 
+### The retained graph test can also fail
+
+Keep the [six diamonds](ProofAttempts.md#two-links-can-cost-too-much-on-a-two-edge-cut) and the same twelve links in the same sequence.
+Change the terminal pairs and the link price increases as follows.
+
+```
+(3,0) (0,1) (2,0) (2,3) (0,2) (1,0)
+3 1 1 4 4 2 2 2 2 2 4 2
+```
+
+No link is a ring edge. The cut proof above applies because the block quotient is the same.
+
+For a positive metric, give the edges of `C` price four.
+Add each increase to four for the link price.
+Give each other pair of distinct vertices price eight.
+Each distance between distinct vertices is between four and eight. Thus the triangle inequalities hold.
+
+**Claim.** The cut conditions of [`retained_walk`](ManyPairs/MatchingPrices.lean) need retained links of total increase 15 or more.
+The price condition permits only `29/2`.
+
+Use the six single blocks and the three pairs `05,12,34` as shores.
+Each has two ring edges in its cut.
+A cut with no retained link violates the two-edge condition.
+If the only retained link meets a ring edge at a vertex, the other ring edge violates the three-edge condition.
+
+The table gives the links in each cut.
+A link with an asterisk touches none of the four endpoints of the two ring edges.
+Thus a row needs two retained links or one with an asterisk.
+
+```
+0    3  4* 7  9
+1    0  5 10* 11
+2    3* 5  8 11
+3    1  2  4  8
+4    0* 1  2  6
+5    6  7  9 10
+05   3  4* 6 10
+12   0  3  8 10*
+34   0* 4  6  8
+```
+
+**Count.** Select the triangle links by six bits. A one retains the link.
+The row bits give the choices for `3,4,8`. The column bits give the choices for `0,6,10`.
+
+Use the binary sequence from `000` to `111` on each axis.
+A dash shows a failure on one of the last three cuts.
+
+For a single block, give each selected triangle link one unit. Give it two units if it has an asterisk.
+The deficit is two minus this count, with a minimum of zero.
+For each doubled pair, the larger of its two deficits gives the necessary number of links between its blocks.
+
+These links cost two each for `05,12` and one each for `34`.
+Add their costs to the selected triangle costs. This gives these lower bounds.
+
+```
+ -  -  -  -  -  -  - 19
+ -  -  - 15  -  -  - 18
+ -  -  - 15  - 18  - 18
+ - 16  - 15 15 17 15 17
+ -  -  -  -  - 15 15 17
+ -  - 15 15  - 16 16 18
+ -  -  - 15 18 18 18 18
+20 18 19 17 19 19 19 19
+```
+
+The links `0,1,2,3,5,6,7` attain 15. Each two-edge cut of `C` has two or more of these links.
+To check this, use the intervals of one to three blocks and their complements.
+The vertex flip above then gives the three-edge condition.
+
+**Limit.** This argument rules out the cut conditions with the stated price allowance.
+The edges of `C` alone give a Hamiltonian cycle through the blocks.
+Thus the tour bound holds on this graph. This count is a written proof.
+
 ### Why exact edge counts can prevent a rank bound
 
 [The pair theorem](Complementary.md#edge-frequencies-and-one-pair-at-each-vertex) permits a frequency of two thirds for all edges and all selected pairs.
