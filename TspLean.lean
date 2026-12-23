@@ -87,6 +87,15 @@ import ManyPairs.MatchingCuts
 import ManyPairs.MatchingPrices
 import ManyPairs.MatchingRates
 import ManyPairs.Domination
+import TerminalSearch.Budget
+import TerminalSearch.Links
+import TerminalSearch.Contacts
+import TerminalSearch.Recursion
+import TerminalSearch.Sample
+import TerminalSearch.Walk
+import TerminalSearch.Groups
+import TerminalSearch.Expansion
+import TerminalSearch.Prices
 import TreeParity
 import UniformRank.Root
 import UniformRank.TwoMarkPrice

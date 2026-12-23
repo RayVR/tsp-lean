@@ -612,6 +612,38 @@ It keeps the counts on the initial edges. The same lower bound follows.
 
 ## Parity and connectivity
 
+### Small cuts in the paid subgraph
+
+The [terminal search](Complementary.md#a-search-with-groups-of-terminals) uses an even set `Z` of edges of the paid graph `H`.
+The complement must meet each marked pair.
+The six-edge condition on the full graph does not imply the cut conditions on `H`.
+
+* If `{a,b}` is a cut, parity requires `a` and `b` to have equal frequencies in `Z`.
+  Thus, the two edges cannot have frequencies `1/3` and `2/3`.
+* If `{a,b,c}` is a cut, only zero or two of the three edges can occur.
+  Thus `2 Pr(a,b ∈ Z) = Pr(a ∈ Z) + Pr(b ∈ Z) − Pr(c ∈ Z)`.
+  If all three frequencies are `1/3`, the probability of a miss at the mark `{a,b}` is `1/6`.
+  A frequency of `2/3` on `c` removes this conflict.
+
+**Two finite checks.** Each line gives a graph on `0,1,…,9,A,B`. Each pair of symbols specifies one edge.
+
+```
+04 05 06 07 12 15 18 1A 23 28 29 37 39 3B 45 48 4A 56 69 6B 7A 7B 89 AB
+02 05 06 0B 12 14 15 16 23 2A 35 39 3A 47 48 4A 59 67 68 78 7B 8B 9A 9B
+```
+
+Each graph is simple and quartic. The selected free vertices have disjoint neighborhoods.
+For each graph of order `n`, list the vertex subsets of size `1` through `⌊n/2⌋`.
+For each size, minimize the number of edges with one end in the subset.
+
+| Free vertices | Full graph, sizes 1 to 6 | Paid graph, sizes 1 to 5 | Cut in the paid graph |
+| --- | --- | --- | --- |
+| `3,4` | `4 6 6 6 6 8` | `3 4 3 3 4` | `{2,8,9}` has edges `12,18,69`. Two meet at vertex `1`. |
+| `0,4` | `4 6 6 6 6 6` | `3 4 3 2 3` | `{1,2,3,5,9,A}` has edges `16,9B`. |
+
+These counts come from direct enumeration. The Lean theorem uses the cut conditions as hypotheses.
+Other marks and frequencies remain possible.
+
 ### Cost of isolated children
 
 **Method.** Use the [split graph](DegreeCuts.md#a-graph-with-two-vertices-per-child) to select odd edges.

@@ -7236,6 +7236,91 @@ Four marks give two or more changes. Six or more marks suffice.
 
 Thus the graph is an atom. The cycle itself spans the graph. The example shows the scope of the price conditions.
 
+### A search with groups of terminals
+
+Let `G` be a loopless, 4-regular, 4-edge-connected multigraph.
+Select a set of vertices `S` with `2 ≤ |S| < |V(G)|`. These vertices have price one. The other vertices are free.
+Let `H = G[S]` be the graph on the paid vertices. Apply both tests to **H**.
+
+1. Each cut between two nonempty sets has three or more edges.
+2. On each cut of size three, no vertex touches two cut edges unless that vertex is alone on its side.
+
+The free vertices can be adjacent. The number of free components and the number of vertices without a free neighbor have no fixed limit.
+
+**The bound.** One [connected even spanning walk](TerminalSearch/Prices.lean) has total degree `D` on the paid vertices with
+
+```
+3 D + 8 ≤ 8 |S|.
+```
+
+The walk can depend on `S`.
+
+For the metric version, write `W` for the sum of the edge prices on `G`, with multiplicities.
+The half-edge point has objective `W/2`. One tour works for **all** symmetric metrics that satisfy
+
+```
+W + 3 Σ_{e in H} |c(e) − b| + t ≤ (2 |S| + 4) b,     b ≥ 0.
+```
+
+Its cost `C` satisfies `3 C + t ≤ 2 W`.
+Take `t ≥ 0` for four thirds. For example, let each edge of `H` cost two and each edge out of `S` cost one.
+Give the edges between free vertices price zero. Then `W = 4 |S|` and `t = 8` works.
+The test also permits unequal prices in `H`.
+
+**Terminal groups.** Put `m = |E(H)|`. Each paid vertex has degree three or four in `H`.
+The vertices of degree three are the terminals. Each has one edge to the exterior. Let `d` count these edges.
+
+Let `i` count the vertices of degree four. Then `2m + d = 4 |S|` and `i + d = |S|`.
+
+Keep one copy of each edge of `G` that is not in `H`. Identify terminals in the same component of these edges.
+Each of the [groups](TerminalSearch/Groups.lean) contains the contacts of a nonempty free set.
+The cuts of these free sets are disjoint. Thus the group count `h` satisfies `4h ≤ d`.
+
+The [terminal bound](TerminalSearch/Walk.lean) also applies to arbitrary identifications of the terminals.
+Select an even edge set `Z` in `H` and repair edges `R ⊆ Z`.
+Keep the edges of `H ∖ Z`. Add two copies of each repair edge.
+After identification, the retained edges and repairs connect the graph. Their length satisfies
+
+```
+3 (m − |Z| + 2 |R|) + 4 ≤ m + 2i + 4h.
+```
+
+For the groups from `G`, this gives `3 |Z| ≥ 2 |S| + 4 + 6 |R|`.
+[Expand the groups](TerminalSearch/Expansion.lean). The walk has even degrees because `G` and `Z` do.
+Now `D = 4 |S| − 2 |Z| + 4 |R|`.
+Each edge in `H` changes multiplicity by at most one. This gives the absolute error term in the metric bound.
+
+**How the search pays for repairs.** In the quotient, [choose](TerminalSearch/Recursion.lean) high frequency edges `A` and possible repairs `B ⊆ A`.
+Mark at most one pair of high frequency edges at each interior vertex.
+The bound is `|A| + 2 |B| + 4 ≤ 2i + 4h`.
+Let `X` have even degree at each interior vertex and meet each mark. Then `X ∪ B` connects the quotient.
+
+* [Remove one interior vertex](TerminalSearch/Links.lean) with `s` remaining links.
+  If the component count increases by `j`, the local allowance is `4j − s`, plus at most two units.
+  The search can prescribe the high frequency for one link.
+  With three links, the search spends at most one more unit.
+  If a previous high frequency link enters that vertex, the search spends no more units.
+* A remaining component with `e` terminal links has `⌊e/2⌋` units for these costs.
+  Deduct one unit, down to zero, if a previous high frequency link enters it.
+  Direct one high frequency link to a child with two or more terminal links, if such a child exists.
+  If no such child exists, each child has zero allowance. A single terminal link is a bridge and pays for its own repair.
+* [Add the allowances](TerminalSearch/Contacts.lean) for disjoint components.
+  If `a` links connect interior vertices to terminals, the allowances sum to at most `a/2`.
+  The search removes `2i + a/2` edges at the interior vertices.
+  The [last forest](TerminalSearch/Budget.lean) completes the search on the terminal groups.
+  The component count increases from one to `i+h`. Each new component pays four units.
+
+  This gives `2i + a/2 + |A| + 2 |B| ≤ 4(i+h−1) + a/2`.
+
+[Sample the even set](TerminalSearch/Sample.lean) before the identifications.
+An edge belongs to its complement with probability `2/3` on `A` and `1/3` elsewhere.
+The complement meets each marked pair. Set `R = B ∩ Z`.
+Three times the mean length in `H` is `m + |A| + 2 |B|`.
+One sample has cost at most the mean.
+
+The [cut conditions](ProofAttempts.md#small-cuts-in-the-paid-subgraph) apply to the sample.
+This proof for one set `S` does not give one distribution for all vertex prices.
+
 ### One tree law for all cuts
 
 Let `x` be a half-integral subtour point on `n ≥ 2` cities.

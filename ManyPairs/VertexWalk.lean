@@ -176,7 +176,17 @@ theorem binary_vertex_walk [Nontrivial V] (hg : Quartic g) (hl : ∀ e, (g e).1 
 #print axioms binary_vertex_walk
 
 
-private theorem visits_of_set_price (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
+theorem binary_price_total (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2) (S : Finset V) :
+    let p (i : V) : ℝ := if i ∈ S then 1 else 0
+    let w (e : E) := p (g e).1 + p (g e).2
+    ∑ e, w e = 4 * (S.card : ℝ) := by
+  intro p w
+  have h := price_visits hl (fun _ => 1) p
+  simp only [Nat.cast_one,one_mul,sum_const,nsmul_eq_mul,Nat.cast_id,mul_one,hg.degree] at h
+  rw [show ∑ e, w e = _ from h,← mul_sum]
+  simp [p,← sum_filter]
+
+theorem visits_of_set_price (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
     (S : Finset V) {X F : Finset E} (he : EvenState g X) (htree : Connected g (X ∪ F))
     {d : ℕ} (hcost :
       let p (i : V) : ℝ := if i ∈ S then 1 else 0
@@ -190,11 +200,7 @@ private theorem visits_of_set_price (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g
   change 3 * ((∑ e ∈ X, w e) + 2 * ∑ e ∈ F, w e) + 2*d/3 ≤ 2 * ∑ e, w e at hcost
   obtain ⟨m,hm,heven,hmult⟩ := walk_multiplicities he htree
   refine ⟨m,hm,heven,?_⟩
-  have total : ∑ e, w e = 4 * (S.card : ℝ) := by
-    have h := price_visits hl (fun _ => 1) p
-    simp only [Nat.cast_one,one_mul,sum_const,nsmul_eq_mul,Nat.cast_id,mul_one,hg.degree] at h
-    rw [show ∑ e, w e = _ from h,← mul_sum]
-    simp [p,← sum_filter]
+  have total : ∑ e, w e = 4 * (S.card : ℝ) := binary_price_total hg hl S
   rw [← hmult w,total] at hcost
   unfold w at hcost
   rw [price_visits hl m p] at hcost
