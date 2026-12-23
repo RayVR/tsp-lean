@@ -60,6 +60,12 @@ import ManyPairs.Tours
 import ManyPairs.Subquartic
 import ManyPairs.Support
 import ManyPairs.RealTours
+import ManyPairs.CutWeight
+import ManyPairs.CutLinks
+import ManyPairs.LocalCost
+import ManyPairs.ChargeSum
+import ManyPairs.Requests
+import ManyPairs.Surplus
 import TreeParity
 import UniformRank.Root
 import UniformRank.TwoMarkPrice

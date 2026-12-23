@@ -160,7 +160,6 @@ theorem SearchGroups.reserve (h : SearchGroups g r (univ.erase r) L)
 
 #print axioms SearchGroups.reserve
 
-
 private theorem SearchGroups.cubic_low (h : SearchGroups g r (univ.erase r) L)
     (hd : SearchQuota g r L D) (hcubic : ∀ u, (star g u).card ≤ 3) :
     D.card ≤ 1 := by
@@ -213,20 +212,17 @@ theorem SearchGroups.three_reserve (h : SearchGroups g r (univ.erase r) L)
 
 #print axioms SearchGroups.three_reserve
 
-/-- If a three-edge cut contains a marked pair, its third edge has the high frequency. -/
+/-- If a three-edge cut isolates the center of a group, its third edge has high frequency. -/
 theorem SearchGroups.no_low_third (h : SearchGroups g r (univ.erase r) L)
     (hl : ∀ e, (g e).1 ≠ (g e).2)
     (hd : SearchQuota g r L D) {A : Finset E} (hA : A ⊆ D)
     (hr : (star g r).card = 3 → A = ∅)
-    (h3 : ∀ (f : V → Bool) v (M : Finset E), M ⊆ star g v → M.card = 2 →
-      ∀ e ∈ A, e ∉ M → (univ.filter fun a => f (g a).1 ≠ f (g a).2) = insert e M →
-      ∀ x y, x ≠ v → y ≠ v → f x = f y)
     (c : SearchGroup V E) (hcl : c ∈ L) (hs : 2 ≤ c.edges.card)
-    (M : Finset E) (hm : M ⊆ star g c.center) (hM : M.card = 2)
-    (e : E) (he : e ∈ A) (hn : e ∉ M) (f : V → Bool) :
+    (M : Finset E) (hM : M.card = 2)
+    (e : E) (he : e ∈ A) (hn : e ∉ M) (f : V → Bool)
+    (hconst : ∀ x y, x ≠ c.center → y ≠ c.center → f x = f y) :
     (univ.filter fun a => f (g a).1 ≠ f (g a).2) ≠ insert e M := by
   intro hf
-  have hconst := h3 f c.center M hm hM e he hn hf
   have hdiff (x : V) (hx : x ≠ c.center) : f x ≠ f c.center := by
     intro hs'
     have hcon (y : V) : f y = f c.center := by

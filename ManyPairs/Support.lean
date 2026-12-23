@@ -1,6 +1,4 @@
-import ManyPairs.Subquartic
-import RailFold.Cuts
-import CycleTours
+import ManyPairs.CutWeight
 
 /-!
 # Priority for unit edges of real subtour points
@@ -13,42 +11,6 @@ noncomputable section
 
 variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
     {g : E → V × V} {y : E → ℝ}
-
-omit [DecidableEq E] [Fintype V] [DecidableEq V] in
-theorem cross_count (hy : ∀ e, y e ≤ 1)
-    (f : V → Bool) (g : E → V × V) :
-    cross g y f ≤ (boundary g f : ℝ) := by
-  unfold cross boundary
-  rw [Nat.cast_sum]
-  refine sum_le_sum fun e _ => ?_
-  by_cases he : f (g e).1 = f (g e).2 <;> simp [he,jump,hy e]
-
-omit [DecidableEq E] in
-theorem support_mincut (hx : SubtourFeasible (edges g y)) (hy : ∀ e, 0 < y e ∧ y e ≤ 1)
-    (f : V → Bool) (hf : PathSubtour.Nonconstant f) : 2 ≤ boundary g f := by
-  have := (cross_bound hx f hf).trans (cross_count (fun e => (hy e).2) f g)
-  exact_mod_cast this
-
-#print axioms support_mincut
-
-omit [DecidableEq E] in
-theorem unit_on_two (hx : SubtourFeasible (edges g y)) (hy : ∀ e, 0 < y e ∧ y e ≤ 1)
-    (f : V → Bool) (hf : boundary g f = 2)
-    (e : E) (he : f (g e).1 ≠ f (g e).2) : y e = 1 := by
-  refine le_antisymm (hy e).2 ?_
-  by_contra! hn
-  have hc := cross_bound hx f ⟨_,_,he⟩
-  have hlt : cross g y f < (boundary g f : ℝ) := by
-    unfold cross boundary
-    rw [Nat.cast_sum]
-    refine sum_lt_sum (fun d _ => ?_) ⟨e,mem_univ _,?_⟩
-    · by_cases h : f (g d).1 = f (g d).2 <;> simp [h,jump,(hy d).2]
-    simp [jump,he,hn]
-  rw [hf] at hlt
-  norm_num at hlt
-  linarith
-
-#print axioms unit_on_two
 
 theorem unit_incidence (hx : SubtourFeasible (edges g y)) (hy : ∀ e, 0 < y e ∧ y e ≤ 1)
     (v : V) (hd : 3 ≤ (star g v).card) :
@@ -74,32 +36,16 @@ theorem unit_incidence (hx : SubtourFeasible (edges g y)) (hy : ∀ e, 0 < y e �
 
 #print axioms unit_incidence
 
-private theorem xor_price (a b c d : Bool) (r : ℝ) :
-    (if a ≠ b then r else 0) + (if (a ^^ c) ≠ (b ^^ d) then r else 0) =
-    (if c ≠ d then r else 0) +
-      2 * (if ¬ c ≠ d then (if a ≠ b then r else 0) else 0) := by
-  cases a <;> cases b <;> cases c <;> cases d <;> norm_num <;> ring
-
 /-- If both sides survive deletion of v, one unit or more crosses away from v. -/
 theorem support_away (hx : SubtourFeasible (edges g y))
     (f : V → Bool) (v : V) (h : ∃ x z, x ≠ v ∧ z ≠ v ∧ f x ≠ f z) :
     1 ≤ ∑ e ∈ univ \ star g v, if f (g e).1 ≠ f (g e).2 then y e else 0 := by
   obtain ⟨x,z,hxv,hzv,hxz⟩ := h
-  let s (i : V) := decide (i = v)
-  let t (i : V) := f i ^^ s i
   have hf := cross_bound hx f ⟨x,z,hxz⟩
-  have ht := cross_bound hx t ⟨x,z,by simpa [t,s,hxv,hzv] using hxz⟩
-  have hv : cross g y s = 2 := by
-    simpa [degree,edges_cut,s] using hx.degree_two v
-  have hid : cross g y f + cross g y t = cross g y s +
-      2 * ∑ e ∈ univ \ star g v, if f (g e).1 ≠ f (g e).2 then y e else 0 := by
-    rw [sdiff_eq_filter,sum_filter,mul_sum]
-    unfold cross
-    rw [← sum_add_distrib,← sum_add_distrib]
-    refine sum_congr rfl fun e _ => ?_
-    simp only [star,mem_filter,mem_univ,true_and]
-    exact xor_price (f (g e).1) (f (g e).2) (s (g e).1) (s (g e).2) (y e)
-  linarith
+  have ht := cross_bound hx (fun i => f i ^^ decide (i = v)) ⟨x,z,by simpa [hxv,hzv] using hxz⟩
+  have hv : ∑ e ∈ star g v, y e = 2 := by
+    simpa only [degree,edges_cut,cross,star,sum_filter,mem_singleton] using hx.degree_two v
+  linarith [cross_vertex_flip (g := g) (y := y) f v]
 
 #print axioms support_away
 
@@ -122,7 +68,6 @@ theorem unit_on_three (hx : SubtourFeasible (edges g y)) (hy : ∀ e, 0 < y e �
 
 #print axioms unit_on_three
 
-
 /-- An even spanning walk for all real subtour points of maximum support degree four.
 The bound also controls unequal prices on the support. -/
 theorem real_support_cost [Nontrivial V] (g : E → V × V)
@@ -133,35 +78,17 @@ theorem real_support_cost [Nontrivial V] (g : E → V × V)
     ∃ X F : Finset E, EvenState g X ∧ Connected g (X ∪ F) ∧
       3 * ((∑ e ∈ X, w e) + 2 * ∑ e ∈ F, w e) + 2*a ≤
         4 * Fintype.card V * a + ∑ e, max (w e - a) (4 * (w e - a)) := by
-  have hc := support_mincut hx hy
+  have hc := support_mincut (cross_bound hx) hy
   by_cases hex : ∃ v, 3 ≤ (star g v).card
   · obtain ⟨z,hz,hlo,hhi,heq⟩ := price_deviation hl hd w a
     rw [← heq]
     exact priority_cost g hl hc hex (univ.filter fun e => y e = 1)
       (unit_incidence hx hy)
-      (fun f hf e he => mem_filter.mpr ⟨mem_univ e,unit_on_two hx hy f hf e he⟩)
+      (fun f hf e he => mem_filter.mpr ⟨mem_univ e,unit_on_two (cross_bound hx) hy f hf e he⟩)
       (fun f v M hm _ e _ hf h => mem_filter.mpr
         ⟨mem_univ e,unit_on_three hx hy f v M hm e hf h⟩)
       w z ha hz hlo (fun e => Or.inl (hhi e))
-  have hdeg (v : V) : (star g v).card = 2 := by
-    have := star_lower hc v
-    have hlt : ¬ 3 ≤ (star g v).card := fun h => hex ⟨v,h⟩
-    omega
-  have he : EvenState g univ := even_of_degree_two (by simp [hdeg])
-  refine ⟨univ,∅,he,by simpa using full_connected hx,?_⟩
-  have hcard : Fintype.card E = Fintype.card V := by
-    have hi := incidence_total hl
-    simp [hdeg,mul_comm] at hi
-    omega
-  have hstep := sum_le_sum (s := univ) (fun e _ =>
-    show 3 * (w e - a) ≤ max (w e - a) (4 * (w e - a)) by
-      rcases le_total (w e) a with h|h
-      · exact le_max_of_le_left (by linarith)
-      exact le_max_of_le_right (by linarith))
-  rw [← mul_sum,sum_sub_distrib,sum_const,card_univ,hcard,nsmul_eq_mul] at hstep
-  have hn : (2 : ℝ) ≤ Fintype.card V := by exact_mod_cast (show 2 ≤ Fintype.card V from Fintype.one_lt_card)
-  rw [sum_empty]
-  linarith only [hstep,mul_le_mul_of_nonneg_right hn ha]
+  exact degree_two_cost g hl hc hex w ha
 
 #print axioms real_support_cost
 

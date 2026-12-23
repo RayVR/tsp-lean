@@ -6748,6 +6748,75 @@ It also compares a cheap graph with an independent real subtour point.
 The result here gives the additive saving and the displayed price estimate.
 The argument assumes vertex sums of two. The general graph LP can have larger sums.
 
+### Graph cuts with vertex sums above two
+
+Let `G` be a loopless multigraph on two or more vertices with maximum degree four.
+Give each edge a real weight `0 < yₑ ≤ 1`.
+The minimum cut weight is two or more.
+Write `m(v)` for the sum at a vertex and `Y = Σₑ yₑ`.
+
+**Result.** At each vertex of degree four, let `s` be the second largest incident weight, with ties counted.
+Assume `4s + 1 ≤ 2m(v)`. There is no such condition at degree two or three.
+Then [a connected even spanning walk](ManyPairs/Surplus.lean) has length at most `4Y/3`.
+This statement permits cut vertices and vertex sums above two.
+
+The condition holds if the two smallest weights sum to one half or more.
+Thus [`quarter_walk`](ManyPairs/Surplus.lean) needs only a lower bound of one quarter on edges at vertices of degree four.
+For example, weights `1, 1, 1/4, 1/4` give equality in the local condition.
+The condition does not hold at `1, 1, 1/8, 1/8`.
+
+For symmetric metric prices at most one on the edges, `graph_cut_tour` gives a tour of cost at most `4Y/3`.
+For arbitrary edge prices `w` and a base price `b ≥ 0`, `surplus_cost` gives a walk with
+
+```text
+3 cost ≤ 4bY + Σₑ max(wₑ − b, 4(wₑ − b)).
+```
+
+For the graph LP, the ratio follows if an optimal solution satisfies the hypotheses on its positive support.
+The maximum weight of one excludes bridges. The cut of a bridge has only one edge.
+The bound above for vertex sums equal to two needs no condition on the second largest weight.
+
+**Proof.** Start a search at a vertex of maximum degree. In each group, select an edge of maximum weight as its link.
+Use the [group counts](ManyPairs/Count.lean).
+A pair in a cut of size two or three can prevent the required frequencies.
+Two changes suffice.
+
+* For a group of size two or more at a center of mass four, omit its mark.
+  In that group, use two copies of the link when the group has no selected edge.
+  This adds two units to the bound on three times the mean cost.
+* Increase the frequency of each low edge of weight one from one third to two thirds.
+  Do the same for a low third edge in a cut with an active pair. Each increase adds one unit.
+
+[A flip at the center](ManyPairs/CutWeight.lean) gives two estimates.
+Each mark has a center of degree three or four. If the mark is a cut, the center has mass four.
+
+Next, let the cut consist of the pair and a third edge `e`.
+Let each side contain a vertex other than the center.
+Add the two cut inequalities before and after the flip to get `2(1−yₑ) ≤ m(v)−2`.
+
+Two different third edges for the same pair give a two-edge cut by symmetric difference.
+Thus [each pair](ManyPairs/Requests.lean) needs at most one increase for a third edge of weight below one.
+
+For each increase, charge `pₑ = max(0, 4yₑ−3)` to the group that contains the edge.
+Charge the rest to the pair that requires the increase.
+The remainder is at most `4(1−yₑ) ≤ 2(m(v)−2)`.
+
+A group of two has no low edges.
+Away from the root, [a larger group](ManyPairs/CutLinks.lean) has no third-edge charge.
+For two positive charges from edges of weights `x` and `y`, the link weight is `z ≥ max(x,y)`.
+[The sum](ManyPairs/LocalCost.lean) is `4(x+y)−6 ≤ 2(x+y+z−2) ≤ 2(m(v)−2)`.
+With one positive charge, the condition on `s` gives the same bound.
+
+[The total](ManyPairs/ChargeSum.lean) is at most `2Σᵥ(m(v)−2) + 2 = 4Y − 4n + 2`.
+A nonroot vertex has at most one group of size two or more.
+The root can have two such groups. Its charge uses the two units from the group count.
+The [frequency law and repairs](ManyPairs/Length.lean) thus give the stated bound.
+
+**Comparison.** [Lu, Sections 3–5](https://hexagonmath.org/pdf/2612.03865v1#page=5) also uses search groups, an even edge set and doubled links.
+That argument treats blocks with degrees two and four in connected simple four-regular graphs.
+The estimate here includes degree three and uses the fractional weights to pay for changes to the frequencies.
+It does not give an algorithmic time bound.
+
 ### One tree law for all cuts
 
 Let `x` be a half-integral subtour point on `n ≥ 2` cities.

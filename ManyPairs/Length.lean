@@ -86,6 +86,23 @@ theorem SearchGroups.single_no_parallel (h : SearchGroups g r (univ.erase r) L)
 
 #print axioms SearchGroups.single_no_parallel
 
+theorem repair_price {R : Finset E} (hd : Disjoint R D)
+    (w z : E → ℝ) {a : ℝ} (hz : ∀ e, 0 ≤ z e)
+    (hlo : ∀ e, a ≤ w e + z e)
+    (hhi : ∀ e ∈ R, 2 * w e ≤ 2 * a + z e) :
+    2 * (∑ e ∈ R, w e) - (∑ e ∈ D, w e) ≤
+      (∑ e, z e) + (2 * (R.card : ℝ) - D.card) * a := by
+  have hu := sum_le_sum (s := R) hhi
+  have hv := sum_le_sum (s := D) (fun e _ => hlo e)
+  have hadd : (∑ e ∈ R, z e) + ∑ e ∈ D, z e ≤ ∑ e, z e := by
+    rw [← sum_union hd]
+    exact sum_le_sum_of_subset_of_nonneg (subset_univ _) (fun e _ _ => hz e)
+  rw [← mul_sum,sum_add_distrib,sum_const,nsmul_eq_mul] at hu
+  rw [sum_const,nsmul_eq_mul,sum_add_distrib] at hv
+  linarith only [hu,hv,hadd]
+
+#print axioms repair_price
+
 /-- The price excess on a parallel edge costs no reserve.
 The shortfall on a low-frequency edge costs its amount.
 The excess on a singleton costs twice its amount. -/
@@ -96,30 +113,23 @@ theorem SearchGroups.price_reserve (h : SearchGroups g r (univ.erase r) L)
     (hlo : ∀ e, a ≤ w e + z e)
     (hhi : ∀ e, 2 * w e ≤ 2 * a + z e ∨ ∃ d, d ≠ e ∧ (g d = g e ∨ g d = (g e).swap)) :
     2 * (∑ e ∈ singles L, w e) - (∑ e ∈ D, w e) + 2*a ≤ (∑ e, z e) + k*a := by
-  have hu := sum_le_sum (s := singles L)
+  have hb := repair_price hd w z hz hlo
     (fun e he => (hhi e).resolve_right (h.single_no_parallel he))
-  have hv := sum_le_sum (s := D) (fun e _ => hlo e)
-  have hadd : (∑ e ∈ singles L, z e) + ∑ e ∈ D, z e ≤ ∑ e, z e := by
-    rw [← sum_union hd]
-    exact sum_le_sum_of_subset_of_nonneg (subset_univ _) (fun e _ _ => hz e)
-  rw [← mul_sum,sum_add_distrib,sum_const,nsmul_eq_mul] at hu
-  rw [sum_const,nsmul_eq_mul,sum_add_distrib] at hv
   have hs' : 2 * ((singles L).card : ℝ) + 2 ≤ D.card + (k : ℝ) := by exact_mod_cast hs
-  linarith only [hu,hv,hadd,mul_le_mul_of_nonneg_right hs' ha]
+  linarith only [hb,mul_le_mul_of_nonneg_right hs' ha]
 
 #print axioms SearchGroups.price_reserve
 
-omit [Fintype V] [DecidableEq V] in
-theorem low_cost_row {q : ℕ} {X : Fin (3*q) → Finset E}
-    (hq : 0 < q) (hd : Disjoint (singles L) D)
+theorem low_cost_row {R : Finset E} {q : ℕ} {X : Fin (3*q) → Finset E}
+    (hq : 0 < q) (hd : Disjoint R D)
     (hc : ∀ e, (∑ i, if e ∈ X i then 1 else 0) = q * (if e ∈ D then 1 else 2))
     (w : E → ℝ) {a Z : ℝ}
-    (hs : 2 * (∑ e ∈ singles L, w e) - (∑ e ∈ D, w e) + 2*a ≤ Z) :
-    ∃ i, 3 * ((∑ e ∈ X i, w e) + 2 * ∑ e ∈ singles L \ X i, w e) + 2*a ≤
+    (hs : 2 * (∑ e ∈ R, w e) - (∑ e ∈ D, w e) + 2*a ≤ Z) :
+    ∃ i, 3 * ((∑ e ∈ X i, w e) + 2 * ∑ e ∈ R \ X i, w e) + 2*a ≤
       2 * (∑ e, w e) + Z := by
   letI : Nonempty (Fin (3*q)) := ⟨⟨0,by omega⟩⟩
   have hp := search_price hd w (fun e _ => hc e)
-  have ha : (∑ i, (3 * ((∑ e ∈ X i, w e) + 2 * ∑ e ∈ singles L \ X i, w e) + 2*a)) ≤
+  have ha : (∑ i, (3 * ((∑ e ∈ X i, w e) + 2 * ∑ e ∈ R \ X i, w e) + 2*a)) ≤
       ∑ _i : Fin (3*q), (2 * (∑ e, w e) + Z) := by
     rw [sum_add_distrib,← mul_sum,hp,sum_const,sum_const,card_univ,Fintype.card_fin]
     simp only [nsmul_eq_mul,Nat.cast_mul,Nat.cast_ofNat]
@@ -128,6 +138,96 @@ theorem low_cost_row {q : ℕ} {X : Fin (3*q) → Finset E}
   exact ⟨i,hi⟩
 
 #print axioms low_cost_row
+
+/-- Repair excluded groups with their links and preserve the prescribed row frequencies. -/
+theorem SearchGroups.repaired_rows
+    (h : SearchGroups g r (univ.erase r) L)
+    (hl : ∀ e, (g e).1 ≠ (g e).2)
+    (hc : ∀ f, PathSubtour.Nonconstant f → 2 ≤ boundary g f)
+    (hd : SearchQuota g r L D) {A : Finset E} (hA : A ⊆ D)
+    (M : ↥(L.filter fun c => 2 ≤ c.edges.card) → Finset E)
+    (hm : ∀ j, M j ⊆ star g j.val.center \ D ∧ (M j).card = 2)
+    (hdis : ∀ i j, i ≠ j → i.val.center = j.val.center → Disjoint (M i) (M j))
+    (ht : ∀ j, M j ⊆ j.val.edges ∨
+      j.val.edges.card + 1 = (star g j.val.center).card)
+    (I : Finset ↥(L.filter fun c => 2 ≤ c.edges.card))
+    (htwo : ∀ (f : V → Bool), boundary g f = 2 →
+      ∀ e ∈ A, f (g e).1 = f (g e).2)
+    (havoid : ∀ j, j ∉ I → ∀ f : V → Bool,
+      (univ.filter fun a => f (g a).1 ≠ f (g a).2) ≠ M j)
+    (hthree : ∀ j, j ∉ I → ∀ e ∈ A, e ∉ M j → ∀ f : V → Bool,
+      (univ.filter fun a => f (g a).1 ≠ f (g a).2) ≠ insert e (M j)) :
+    ∃ R : Finset E, R = singles L ∪ I.image (fun j => j.val.link) ∧ Disjoint R A ∧
+      R.card ≤ (singles L).card + I.card ∧
+      ∃ q : ℕ, 0 < q ∧ ∃ X : Fin (3*q) → Finset E,
+        (∀ i, EvenState g (X i)) ∧
+        (∀ i, Connected g (X i ∪ (R \ X i))) ∧
+        ∀ e, (∑ i, if e ∈ X i then 1 else 0) =
+          q * (if e ∈ A then 1 else 2) := by
+  let J := L.filter fun c => 2 ≤ c.edges.card
+  let K := {j : ↥J // j ∉ I}
+  let R := singles L ∪ I.image fun j => j.val.link
+  have hmK : ∀ j : K, M j.val ⊆ star g j.val.val.center ∧ (M j.val).card = 2 :=
+    fun j => ⟨(hm j.val).1.trans sdiff_subset,(hm j.val).2⟩
+  have hdisK : ∀ i j : K, i ≠ j → i.val.val.center = j.val.val.center →
+      Disjoint (M i.val) (M j.val) := by
+    intro i j hij
+    exact hdis i.val j.val (fun heq => hij (Subtype.ext heq))
+  obtain ⟨q,hq,X,he,hb,hs⟩ := many_pairs_small hl hc
+    (fun j : K => j.val.val.center) (fun j : K => M j.val) hmK hdisK
+    (fun e => if e ∈ A then 1 else 2) (fun e => by by_cases hi : e ∈ A <;> simp [hi])
+    (fun f hf e he => if_neg fun ha => he (htwo f hf e ha))
+    (fun j f => havoid j.val j.property f)
+    (fun j f e he hf => if_neg fun ha => hthree j.val j.property e ha he f hf)
+  have hRA : Disjoint R A := by
+    change Disjoint (singles L ∪ I.image fun j => j.val.link) A
+    rw [disjoint_union_left]
+    refine ⟨(high_single hd).mono_right hA,?_⟩
+    rw [disjoint_left]
+    intro e heI heA
+    obtain ⟨j,hj,rfl⟩ := mem_image.mp heI
+    exact (hd j.val (mem_filter.mp j.property).1).1 (hA heA)
+  refine ⟨R,rfl,hRA,?_,q,hq,X,he,?_,hb⟩
+  · change (singles L ∪ I.image fun j => j.val.link).card ≤
+      (singles L).card + I.card
+    exact (card_union_le _ _).trans
+      (Nat.add_le_add_left (card_image_le.trans (le_refl I.card)) _)
+  intro i f hf u v
+  have hroot (x : V) : f r = f x := by
+    by_cases hxr : x = r
+    · rw [hxr]
+    apply h.connect f
+    · intro c hcL
+      have hmember (e : E) (heR : e ∈ R) : e ∈ X i ∪ (R \ X i) := by
+        by_cases heX : e ∈ X i
+        · exact mem_union_left _ heX
+        exact mem_union_right _ (mem_sdiff.mpr ⟨heR,heX⟩)
+      by_cases hsize : 2 ≤ c.edges.card
+      · let j : ↥J := ⟨c,mem_filter.mpr ⟨hcL,hsize⟩⟩
+        by_cases hj : j ∈ I
+        · refine ⟨c.link,(h.incident c hcL).1,hf c.link (hmember c.link ?_)⟩
+          exact mem_union_right _ (mem_image.mpr ⟨j,hj,rfl⟩)
+        let k : K := ⟨j,hj⟩
+        have hhit := pair_hit (D := X) (hm k.val).2
+          (fun e heM => by
+            rw [hb e,if_neg]
+            exact fun heA => (mem_sdiff.mp ((hm k.val).1 heM)).2 (hA heA))
+          (hs k) i
+        have hgroup := mark_hit (CycleMidpoint.degree_even (he i) _)
+          (h.incident c hcL).2 ((hm k.val).1.trans sdiff_subset) hhit (ht k.val)
+        obtain ⟨e,hec⟩ := hgroup
+        have heX := (mem_inter.mp hec).1
+        have hec' := (mem_inter.mp hec).2
+        exact ⟨e,hec',hf e (mem_union_left _ heX)⟩
+      have hlink := (h.incident c hcL).1
+      have hpos := card_pos.mpr ⟨c.link,hlink⟩
+      have hone : c.edges.card = 1 := by omega
+      refine ⟨c.link,hlink,hf c.link (hmember c.link ?_)⟩
+      exact mem_union_left _ (mem_biUnion.mpr ⟨c,hcL,by simp [hone,hlink]⟩)
+    exact mem_erase.mpr ⟨hxr,mem_univ x⟩
+  exact (hroot u).symm.trans (hroot v)
+
+#print axioms SearchGroups.repaired_rows
 
 /-- Every search group with two or more members meets each row.
 An edge of A occurs in one third of the rows. Each other edge occurs in two thirds. -/
@@ -146,22 +246,12 @@ theorem SearchGroups.many_rows
       (∀ i, EvenState g (X i)) ∧ (∀ i, Connected g (X i ∪ (singles L \ X i))) ∧
       ∀ e, (∑ i, if e ∈ X i then 1 else 0) = q * (if e ∈ A then 1 else 2) := by
   obtain ⟨M,hm,hdis,ht⟩ := h.marks hd
-  let J := L.filter fun c => 2 ≤ c.edges.card
-  obtain ⟨q,hq,X,he,hb,hs⟩ := many_pairs_small hl hc (fun j : ↥J => j.val.center) M
-    (fun j => ⟨(hm j).1.trans sdiff_subset,(hm j).2⟩) hdis
-    (fun e => if e ∈ A then 1 else 2) (fun e => by by_cases hi : e ∈ A <;> simp [hi])
-    (fun f hf e he => if_neg fun ha => he (htwo f hf e ha))
-    (fun j => havoid j.val (mem_filter.mp j.property).1 (mem_filter.mp j.property).2
+  obtain ⟨R,hR,_,_,q,hq,X,he,hh,hb⟩ := h.repaired_rows hl hc hd hA M hm hdis ht ∅ htwo
+    (fun j _ => havoid j.val (mem_filter.mp j.property).1 (mem_filter.mp j.property).2
       (M j) ((hm j).1.trans sdiff_subset) (hm j).2)
-    (fun j f e he hf => if_neg fun ha => hthree j.val (mem_filter.mp j.property).1
-      (mem_filter.mp j.property).2 (M j) ((hm j).1.trans sdiff_subset) (hm j).2 e ha he f hf)
-  refine ⟨q,hq,X,he,fun i => h.connected ?_,hb⟩
-  intro c hcl hsize
-  let j : ↥J := ⟨c,mem_filter.mpr ⟨hcl,hsize⟩⟩
-  have hh := pair_hit (D := X) (hm j).2
-    (fun e h => by rw [hb e,if_neg (fun ht => (mem_sdiff.mp ((hm j).1 h)).2 (hA ht))]) (hs j) i
-  exact mark_hit (CycleMidpoint.degree_even (he i) _) (h.incident c hcl).2
-    ((hm j).1.trans sdiff_subset) hh (ht j)
+    (fun j _ => hthree j.val (mem_filter.mp j.property).1 (mem_filter.mp j.property).2
+      (M j) ((hm j).1.trans sdiff_subset) (hm j).2)
+  exact ⟨q,hq,X,he,by simpa [hR] using hh,hb⟩
 
 #print axioms SearchGroups.many_rows
 
@@ -226,8 +316,10 @@ theorem priority_cost [Nontrivial V] (g : E → V × V)
         (mem_filter.mp (hf.symm ▸ he : e ∈ univ.filter fun a => f (g a).1 ≠ f (g a).2)).2) hm
       have ht := (card_le_card hsub).trans (hi _ hdeg)
       omega)
-    (h.no_low_third hl hd hA hvA fun f u M hm hM e he hn hf x y hx hy =>
-      Classical.byContradiction fun hne => hhP e he (h3 f u M hm hM e hn hf ⟨x,y,hx,hy,hne⟩))
+    (fun c hcl hs M hm hM e he hn f hf =>
+      h.no_low_third hl hd hA hvA c hcl hs M hM e he hn f
+        (fun x y hx hy => Classical.byContradiction fun hne =>
+          hhP e he (h3 f c.center M hm hM e hn hf ⟨x,y,hx,hy,hne⟩)) hf)
   have hdis := (high_single hd).mono_right hA
   have hbudget := h.price_reserve hdis hr w z ha hz hlo hhi
   obtain ⟨i,hcost⟩ := low_cost_row hq hdis hb w hbudget

@@ -17,17 +17,17 @@ variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
     {g : E → V × V} {r : V} {L : Finset (SearchGroup V E)} {c : SearchGroup V E} {D : Finset E}
 open TSPRealTours FractionalCuts
 
-omit [Fintype V] [DecidableEq V] [Fintype E] in
-private theorem search_use {q : ℕ} {X : Fin (3*q) → Finset E}
-    (hd : Disjoint (singles L) D)
+omit [Fintype E] in
+private theorem search_use {R : Finset E} {q : ℕ} {X : Fin (3*q) → Finset E}
+    (hd : Disjoint R D)
     (e : E) (hc : (∑ i, if e ∈ X i then 1 else 0) = q * (if e ∈ D then 1 else 2)) :
-    Use (fun _ => 1) X e + 2 * Use (fun _ => 1) (fun i => singles L \ X i) e =
-      (q : ℝ) * (2 + (if e ∈ singles L then 2 else 0) - (if e ∈ D then 1 else 0)) := by
+    Use (fun _ => 1) X e + 2 * Use (fun _ => 1) (fun i => R \ X i) e =
+      (q : ℝ) * (2 + (if e ∈ R then 2 else 0) - (if e ∈ D then 1 else 0)) := by
   have hx : Use (fun _ => 1) X e = (q : ℝ) * (if e ∈ D then 1 else 2) := by
     simpa only [Use,Nat.cast_sum,Nat.cast_mul,Nat.cast_ite,Nat.cast_one,Nat.cast_zero,
       Nat.cast_ofNat] using congrArg Nat.cast (α := ℕ) (β := ℝ) hc
-  by_cases hs : e ∈ singles L
-  · have hsum : Use (fun _ => 1) X e + Use (fun _ => 1) (fun i => singles L \ X i) e =
+  by_cases hs : e ∈ R
+  · have hsum : Use (fun _ => 1) X e + Use (fun _ => 1) (fun i => R \ X i) e =
         3 * (q : ℝ) := by
       unfold Use
       rw [← sum_add_distrib,sum_congr rfl (g := fun _ => (1 : ℝ))
@@ -40,20 +40,19 @@ private theorem search_use {q : ℕ} {X : Fin (3*q) → Finset E}
   simp only [Use,mem_sdiff,hs,false_and,ite_false,sum_const_zero]
   split <;> ring
 
-omit [Fintype V] [DecidableEq V] in
-theorem search_price {q : ℕ} {X : Fin (3*q) → Finset E}
-    (hd : Disjoint (singles L) D)
+theorem search_price {R : Finset E} {q : ℕ} {X : Fin (3*q) → Finset E}
+    (hd : Disjoint R D)
     (w : E → ℝ)
     (hc : ∀ e, w e ≠ 0 → (∑ i, if e ∈ X i then 1 else 0) = q * (if e ∈ D then 1 else 2)) :
-    (∑ i, ((∑ e ∈ X i, w e) + 2 * ∑ e ∈ singles L \ X i, w e)) =
-      (q : ℝ) * (2 * (∑ e, w e) + 2 * (∑ e ∈ singles L, w e) - ∑ e ∈ D, w e) := by
+    (∑ i, ((∑ e ∈ X i, w e) + 2 * ∑ e ∈ R \ X i, w e)) =
+      (q : ℝ) * (2 * (∑ e, w e) + 2 * (∑ e ∈ R, w e) - ∑ e ∈ D, w e) := by
   have h (A : Fin (3*q) → Finset E) : (∑ i, ∑ e ∈ A i, w e) =
       ∑ e, Use (fun _ => 1) A e * w e := by rw [use_price]; simp
-  rw [sum_add_distrib,← mul_sum,h X,h (fun i => singles L \ X i),mul_sum,← sum_add_distrib]
+  rw [sum_add_distrib,← mul_sum,h X,h (fun i => R \ X i),mul_sum,← sum_add_distrib]
   simp_rw [← mul_assoc,← add_mul]
   have hf (A : Finset E) : (∑ e ∈ A, w e) = ∑ e, if e ∈ A then w e else 0 := by
     rw [← sum_filter,filter_mem_eq_inter,univ_inter]
-  rw [hf (singles L),hf D,mul_sum,mul_sum,← sum_add_distrib,← sum_sub_distrib,mul_sum]
+  rw [hf R,hf D,mul_sum,mul_sum,← sum_add_distrib,← sum_sub_distrib,mul_sum]
   apply sum_congr rfl
   intro e _
   by_cases he : w e = 0
