@@ -891,6 +891,44 @@ This gives a Hamiltonian cycle in `Q`, a contradiction.
 The argument excludes one correction for one prescribed parity set.
 A distribution that selects its corrections to fit the prescribed parities remains possible.
 
+### Why cut bounds can fail to pay for a join
+
+Delete one vertex of the octahedron. The interior is a wheel with hub `h` and rim `12341`.
+Give equal mass to each ordered partition of its eight edges into spanning trees `T,U`.
+Each nonempty cut has three or more edges.
+Thus [the rounded count](CutExchange.lean) of `T` has mean at most two thirds of the cut size.
+
+Give each edge price one. Let `J(T)` be an edge set of minimum price with the same odd vertices as `T`.
+The table is a graph argument.
+
+| Spokes in the first tree | Ordered partitions | Price of J(T) | Price of J(U) |
+|---|---:|---:|---:|
+| One | 8 | 1 | 2 |
+| Three | 8 | 2 | 1 |
+| Two at adjacent rim vertices | 8 | 1 | 1 |
+| Two at opposite rim vertices | 4 | 2 | 2 |
+
+With one spoke, the omitted rim edge must touch its rim vertex for the complement to connect.
+This gives eight paths with adjacent ends. The complement has four odd vertices that two edges can pair.
+Interchange the trees for the second row.
+
+With spokes at 1 and 2, the first tree must omit 12 and include 34.
+Each choice of a second rim edge gives two paths with adjacent ends.
+With spokes at 1 and 3, the two rim edges must be opposite, or one tree has a cycle.
+Each path then has opposite ends. Rotation gives the counts in the table.
+
+The mean correction price is `40/28 = 10/7`. Thus the mean price of the connected even graph is
+`4 + 10/7 = 38/7 > 16/3`. No choice of corrections for this distribution meets the interior edge budget.
+
+A different law works. Give equal mass to the twelve partitions in the last two rows.
+In the third row add the rim edge between the ends of the first path.
+In the last row use the two spokes to the path ends as the correction.
+
+The first tree has mean load `1/2` per edge by symmetry between the trees.
+The corrections use eight spokes and eight rim edges in total. By rotation each edge has extra load `1/6`.
+
+The example tests the interior with no exterior edges. It does not test corrections in the full octahedron.
+
 ### A new vertex can change the conditional probabilities
 
 A stronger target uses only edge subsets in the [connected join](ShoreJoins.lean).

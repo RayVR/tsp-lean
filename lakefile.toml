@@ -741,6 +741,7 @@ roots = [
   "BiasedColors", "SignedCharges", "LinkFee",
   "CycleResidue", "RootIntersection", "IntersectionPrices",
   "ShoreCorrection", "ShoreJoins", "ShoreInsert",
+  "TreeSigns", "CutExchange", "TreeParity",
   "BandWords", "BandGraph", "BandBits", "BandLocal",
   "BandPay", "BandLinks", "BandAverage", "BandLaw",
   "BandPrices",

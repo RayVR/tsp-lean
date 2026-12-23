@@ -6126,6 +6126,59 @@ The metric on the contraction can change.
 The contraction needs only the tour bound. The proof on the shore uses the residue condition.
 A [Petersen example](ProofAttempts.md#why-an-arbitrary-correction-can-fail) rules out a split that works for all corrections on all atoms.
 
+### One tree law for all cuts
+
+Let `x` be a half-integral subtour point on `n ≥ 2` cities.
+For a spanning tree `T`, let `b(T,S)` count its edges across the cut of `S`.
+Set `R(k) = k + (k mod 2)`. This is the smallest even integer `≥ k`.
+
+[The theorem `half_rounded`](TreeParity.lean) gives a distribution on spanning trees of the support of `x`.
+For each set `S` the distribution satisfies
+
+```
+E[R(b(T,S))] ≤ (4/3 − 2/(3n)) x(δ(S)).
+```
+
+This bounds the minimum count that parity requires on each cut.
+One correction must give even degrees at all vertices.
+The [five-vertex wheel](ProofAttempts.md#why-cut-bounds-can-fail-to-pay-for-a-join) shows the difference on an interior graph.
+
+**Count on four edges.** Let the edges of a graph split into two spanning trees.
+Give each ordered partition `(T,U)` equal mass. On each cut `C` of size four,
+[`four_split`](CutExchange.lean) gives a probability `≥ 1/3` that each tree has two edges of the cut.
+The complement of each tree in the distribution must also be a tree.
+
+The proof uses [signed exchanges](TreeSigns.lean). Give all cut edges the same direction across the cut.
+For `i ∈ T` and `j ∈ U`, follow the path in `T` between the ends of `j` in its direction.
+Record `+1` or `−1` for a traversal of `i` with or against its orientation. Use zero if the path does not include `i`.
+Multiply this sign by the sign with the trees and edges interchanged.
+
+Each row and each column has sum one by expansion of the tree cuts.
+A nonzero product permits the exchange of `i,j`. Its sign stays the same on reversal.
+
+* If `T` takes one edge of `C`, the products with the two indices in `C` sum to one.
+  The signed sum of exchanges to the two-edge class is `3 − 1 = 2`.
+* If each tree takes two cut edges, each path across the cut uses one of them.
+  The products on the cut are nonnegative. The signed sum back to the one-edge class is at most two.
+
+Thus the size of the two-edge class is no less than the size of the one-edge class.
+The three-edge class has the size of the one-edge class by symmetry.
+On a cut between two pairs in `K₄`, each class has four partitions.
+
+**Application to the subtour point.** Split the `2n` edge copies of `2x` into `n` pairs.
+Reserve one pair with probability `1/n` per pair. [The other edges split into two trees](TreeParity.lean).
+Give each ordered partition equal mass. Use the first tree.
+
+If the initial cut has size `d ≥ 4` and loses `h` edges to the reserve, then
+
+```
+3 E[R(b(T,S)) | reserved pair] ≤ 2 max(3,d−h) ≤ 2d−h.
+```
+
+If four cut edges remain, use the count above.
+For other sizes, add the two rounded counts and use symmetry, as in [`rounded_mean`](CutExchange.lean).
+Then `E[h] = d/n` and `x(δ(S)) = d/2`. This gives the stated factor.
+
 ### Each sign of the pair price is necessary
 
 Write `Bᵢ = 2 − 3δᵢ`. A [price vector](PriceEnvelope.lean) passes the two tests if and only if it has this upper bound.

@@ -38,6 +38,7 @@ import LinePrices
 import BandPrices
 import ForkPrices
 import ShoreInsert
+import TreeParity
 import PriceEnvelope
 import SevenPair
 import RootRankLoss
