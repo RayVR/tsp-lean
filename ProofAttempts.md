@@ -929,6 +929,142 @@ The corrections use eight spokes and eight rim edges in total. By rotation each 
 
 The example tests the interior with no exterior edges. It does not test corrections in the full octahedron.
 
+### Why equal mass on tree partitions can cost too much
+
+The [tree law](Complementary.md#one-tree-law-for-all-cuts) meets the rounded bound on each cut.
+**Even with an optimal parity correction, the mean price before shortcuts can be more than four thirds of the subtour value.**
+This is a graph proof. The count on six vertices below also has an independent enumeration.
+
+Use two reserved edge copies. The prices can determine their distribution.
+For each reserve, give equal mass to all partitions of the other copies into two spanning trees.
+Select one tree `T` after the partition. Add a multiset `J` of graph edges to give `T + J` even degrees.
+
+The correction can include reserved edges. Each metric edge can expand into a shortest path at the same price.
+
+**Graph.** Use the cubic prism on `r = 512` vertices.
+It has two cycles of length 256 with corresponding vertices adjacent.
+
+Apply three rounds of triangle replacement. Each vertex becomes a triangle with one initial edge at each corner.
+Each prism vertex gives a block of `N = 27` leaves. Its hierarchy has `1 + 3 + 9 + 27 = 40` nodes.
+
+Replace each leaf by a triangle. Each link between these leaf triangles becomes a bundle of two parallel edges.
+The graph has `3Nr = 41,472` cities, each of degree four.
+
+Triangle replacement keeps edge connectivity three.
+A cut through one triangle uses two triangle edges and one or more other edges.
+Indeed, deletion of a vertex from a cubic graph of edge connectivity three keeps the remaining graph connected.
+Thus a cut through one leaf triangle uses its two triangle edges and a bundle.
+A cut through two or more leaf triangles has four or more edges.
+A cut through no leaf triangles has six or more edges.
+
+**Metric.** Give each leaf triangle edge length two.
+Each of the `L = 40r` nodes has three bundles to the exterior.
+Give each bundle copy length 27 times the number of node boundaries it crosses.
+Use shortest path distances.
+
+No edge has a shorter route. The boundary charges give a lower bound on each path between the ends of a bundle.
+All edges have length two or more.
+
+Give each edge copy weight one half in `x`. Then `c·x = 3Nr + 81L`.
+Follow one row of the prism in order and return along the other row.
+Extend that cycle through each triangle by a path of two edges.
+It crosses each node boundary twice. This tour has price `4Nr + 54L < c·x`.
+
+**Conditional count.** A block is free if it has no reserved copy on a leaf triangle or a bundle incident to a leaf.
+This includes bundles internal to the block.
+There are `r−4` or more free blocks.
+
+Each bundle without a reserved copy has one copy in each tree.
+For a free block contract these bundles in the two trees. The three exterior contacts stay distinct.
+
+At each node with `m` leaves the local graph has `q = (3m+3)/2` vertices and `3m = 2q−3` edges.
+Each forest component must meet an exterior contact. These are the only points of attachment to the rest of the graph.
+The edge count gives three components in total. One forest is a tree. The other separates one contact from the other two.
+
+The full tree and the single contact specify six states.
+
+Give the three contacts labels 0, 1, 2.
+Child `i` has the exterior contact of label `i`.
+Children `i,j` share a contact with the third label.
+At a leaf the single contact is the unique odd corner of each tree before contraction.
+It has one edge of its bundle and zero or two edges of its triangle in each tree.
+
+Condition on the exterior of the node and its state.
+Each internal partition in that state permits the same exterior, since the connections of the contacts are the same.
+Thus each has equal conditional probability. Use an independent fair order for the trees in this count.
+The odd corner stays the same if the rule subsequently selects a tree from the pair.
+
+By symmetry each child has the same number of partitions in each of its six states.
+Given their states, the internal partitions of the children are independent.
+For single label 0 of the parent, the table counts the triples of child states.
+
+| Counts of single labels 0, 1, 2 for the three children | Multiplicity |
+|---|---:|
+| (3,0,0) | 2 |
+| (1,1,1) | 4 |
+| (2,1,0), (2,0,1), (0,1,2), (0,2,1) | 2 each |
+
+To check the table, replace each child by a triangle.
+Use the edge opposite its single label in its two-component forest and the remaining edges in its tree.
+The full side of the parent has five edges. It has one edge at one child and two at each other child.
+
+Test the three choices of this child and the 27 triples of labels.
+Keep a choice if the full side is a tree and the other forest has exterior partition `0 | 12`.
+
+**Correlation.** Write `uᵢ = eᵢ − (1,1,1)/3` for the centered coordinate vectors.
+For parent label `i` the sum of the three child vectors has mean `(3/7)uᵢ` and mean squared norm two.
+The squared norm of each vector is `2/3`. Thus the expected sum of cross terms is zero.
+
+Let `X` count the single labels at the leaves of a node.
+At height `h` the centered sum has mean `(3/7)ʰ uᵢ` and mean squared norm `2m/3`.
+These identities follow by induction from a leaf.
+For the second, the conditional cross terms equal the child cross terms times `(3/7)^(2h−2)`.
+Their mean is zero. The three child second moments add.
+
+For a full block, take the scalar product of the centered sum with `uᵢ`.
+Cauchy–Schwarz gives
+
+```
+E[max Xᵢ] ≤ N/3 + √(2/3) √(2N/3) = 9 + 2√3 < 12.5.
+```
+
+**Cost.** Mark a bundle if its multiplicity in `T + J` is even.
+At each node one or three of the three exterior bundles have marks, by parity.
+Let `b` count the nodes with three marks.
+
+In a block with one mark at each node, the marked label is the same at all leaves.
+At each split the two children without an exterior mark must mark the contact they share.
+For a free block this forces a triangle edge of `J` at `N − max Xᵢ` or more leaves.
+At those leaves, the odd corner of `T` differs from the corner of the marked bundle.
+
+Each node with three marks can invalidate the lower bound for at most 27 leaves.
+No independence between the correction and the labels is necessary.
+Let `A` count leaf triangle edges in `J`, with multiplicity. Then
+
+```
+E[A + 27b] > (r−4) · 14.5.
+```
+
+Let `B` count all crossings of the node boundaries in the walk, with multiplicity.
+A marked bundle of positive load has two or more uses. An unmarked bundle has one or more.
+Thus each node contributes four or more crossings, plus two for three marks, less two for each bundle of load zero.
+
+A bundle of load zero must have a reserved copy. Each such copy is on at most eight node boundaries.
+Thus `B ≥ 4L + 2b − 32`.
+
+A tree has `3Nr−1` edges and uses at most one copy of each of the `3Nr/2` bundles.
+Thus the mean price of the walk satisfies
+
+```
+E[c(T + J)] ≥ 3Nr − 2 + 2 E[A] + 27 E[B]
+            > 4Nr + 108L + 2r − 982
+            = (4/3) c·x + 42.
+```
+
+For the stated values the budget is `2,267,136`. The explicit tour costs `1,161,216`.
+The example has parallel edges and tight cuts.
+It permits other distributions on tree partitions. The question on simple atoms remains open.
+
 ### A new vertex can change the conditional probabilities
 
 A stronger target uses only edge subsets in the [connected join](ShoreJoins.lean).
