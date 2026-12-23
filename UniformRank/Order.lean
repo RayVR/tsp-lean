@@ -82,15 +82,16 @@ def TwoLater (g : E → V × V) (o : V → ℕ) (v : V) : Prop :=
 theorem order_gain (o : V → ℕ) (ho : Function.Injective o)
     (hp : ∀ i, 0 ≤ p i) (hp1 : ∑ i, p i = 1)
     (hpair : ∀ a b, a ≠ b → ∑ i, p i * (shade (x i a) * shade (x i b)) = 0)
-    (hfour : ∀ a b d e, 0 ≤ ∑ i, p i *
+    {γ : ℝ} (hγ : 0 ≤ γ) (hγ' : γ ≤ 1)
+    (hfour : ∀ a b d e, γ - 1 ≤ ∑ i, p i *
       (shade (x i a) * shade (x i b) * shade (x i d) * shade (x i e)))
     {l : I × Bool → V → V}
     (he : ∀ i b e, x i e = b → l (i,b) (g e).1 = l (i,b) (g e).2)
     (G : Finset V) (hG : ∀ v ∈ G, TwoLater g o v)
-    (hG4 : ∀ v ∈ G, (star g v).card = 4) :
-    (∑ k, p k.1 * (((univ.image (l k)).card - 1 : ℕ) : ℝ)) ≤
-      (15/32) * (Fintype.card V : ℝ) + 3 * ((Fintype.card V : ℝ) - G.card) +
-        ∑ v ∈ Gᶜ, ((star g v).card : ℝ) := by
+    (hG4 : ∀ v ∈ G, (star g v).card ≤ 4) :
+    (∑ k, p k.1 * ((univ.image (l k)).card : ℝ)) ≤
+      (1/2 - γ/32) * (Fintype.card V : ℝ) + 49/32 * ((Fintype.card V : ℝ) - G.card) +
+        (∑ v ∈ Gᶜ, ((star g v).card : ℝ)) / 32 := by
   classical
   choose A B U W hAB hAv hAu hBv hBw hvU hUW using fun v : ↥G ↦ hG v v.property
   have hvW (v : ↥G) : o v < o (W v) := lt_trans (hvU v) (hUW v)
@@ -131,7 +132,7 @@ theorem order_gain (o : V → ℕ) (ho : Function.Injective o)
     simp only [Base, mem_filter, mem_univ, true_and]
     exact ⟨by rw [hA]; simp, by rw [hB]; simp⟩
   have hrank (i : I) (b : Bool) :
-      (univ.image (l (i,b))).card - 1 ≤ Gᶜ.card + (Base i b).card - (Rescue i b).card := by
+      (univ.image (l (i,b))).card ≤ Gᶜ.card + (Base i b).card - (Rescue i b).card := by
     let Good := Gᶜ ∪ ((Base i b \ Rescue i b).image Subtype.val)
     have hmax : univ.filter (Maximal o (l (i,b))) ⊆ Good := by
       intro v hv
@@ -258,9 +259,9 @@ theorem order_gain (o : V → ℕ) (ho : Function.Injective o)
         have hvu := (mem_filter.mp hvF).2
         rw [← hvu]
         exact hAu v.1
-      _ = 4 := hG4 u u.property
+      _ ≤ 4 := hG4 u u.property
   have hFourOne (v : Inside) :
-      1 / 8 ≤ ∑ i, ∑ b, p i *
+      γ / 8 ≤ ∑ i, ∑ b, p i *
         (if x i (A v.1) = b ∧ x i (B v.1) = b ∧
           x i (A (target v)) = !b ∧ x i (B (target v)) = !b then (1 : ℝ) else 0) := by
     let a := A v.1
@@ -302,15 +303,15 @@ theorem order_gain (o : V → ℕ) (ho : Function.Injective o)
               rw [hpair a d had, hpair a e hae, hpair a f haf, hpair d e hde,
                 hpair d f hdf, hpair e f hef, hp1]
               ring
-    change 1 / 8 ≤ ∑ i, ∑ b, p i *
+    change γ / 8 ≤ ∑ i, ∑ b, p i *
       (if x i a = b ∧ x i d = b ∧ x i e = !b ∧ x i f = !b then (1 : ℝ) else 0)
     rw [hcalc]
     linarith [hfour a d e f]
   have hEventMass :
-      (Fintype.card Inside : ℝ) / 8 ≤
+      γ * (Fintype.card Inside : ℝ) / 8 ≤
         ∑ i, ∑ b, p i * ((Event i b).card : ℝ) := by
     calc
-      (Fintype.card Inside : ℝ) / 8 = ∑ _v : Inside, (1 / 8 : ℝ) := by simp; ring
+      γ * (Fintype.card Inside : ℝ) / 8 = ∑ _v : Inside, (γ / 8 : ℝ) := by simp; ring
       _ ≤ ∑ v : Inside, ∑ i, ∑ b, p i *
           (if x i (A v.1) = b ∧ x i (B v.1) = b ∧
             x i (A (target v)) = !b ∧ x i (B (target v)) = !b then (1 : ℝ) else 0) :=
@@ -344,7 +345,7 @@ theorem order_gain (o : V → ℕ) (ho : Function.Injective o)
             intro b _
             ring
   have hRescueLower :
-      (Fintype.card Inside : ℝ) / 32 ≤
+      γ * (Fintype.card Inside : ℝ) / 32 ≤
         ∑ i, ∑ b, p i * ((Rescue i b).card : ℝ) := by
     linarith
   let Outside := univ.filter fun v : ↥G ↦ U v ∉ G
@@ -382,22 +383,22 @@ theorem order_gain (o : V → ℕ) (ho : Function.Injective o)
       exact_mod_cast hInsideCard
     linarith
   have hRescueFinal :
-      ((G.card : ℝ) - D) / 32 ≤
+      γ * ((G.card : ℝ) - D) / 32 ≤
         ∑ i, ∑ b, p i * ((Rescue i b).card : ℝ) := by
-    exact (div_le_div_of_nonneg_right hInsideLower (by norm_num)).trans hRescueLower
+    exact (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hInsideLower hγ) (by norm_num)).trans hRescueLower
   have hrankR (i : I) (b : Bool) :
-      (((univ.image (l (i,b))).card - 1 : ℕ) : ℝ) ≤
+      ((univ.image (l (i,b))).card : ℝ) ≤
         (Gᶜ.card : ℝ) + (Base i b).card - (Rescue i b).card := by
     have hle := card_le_card (hRescueBase i b)
     have h := hrank i b
-    have hc : ((((univ.image (l (i,b))).card - 1 : ℕ) : ℝ)) ≤
+    have hc : (((univ.image (l (i,b))).card : ℝ)) ≤
         (((Gᶜ.card + (Base i b).card - (Rescue i b).card : ℕ) : ℝ)) := by
       exact_mod_cast h
     rw [Nat.cast_sub (by omega : (Rescue i b).card ≤ Gᶜ.card + (Base i b).card),
       Nat.cast_add] at hc
     exact hc
   have hRankMass :
-      (∑ k, p k.1 * (((univ.image (l k)).card - 1 : ℕ) : ℝ)) ≤
+      (∑ k, p k.1 * ((univ.image (l k)).card : ℝ)) ≤
         2 * (Gᶜ.card : ℝ) + (G.card : ℝ) / 2 -
           ∑ i, ∑ b, p i * ((Rescue i b).card : ℝ) := by
     rw [Fintype.sum_prod_type]
@@ -424,7 +425,9 @@ theorem order_gain (o : V → ℕ) (ho : Function.Injective o)
   have hD : 0 ≤ D := sum_nonneg fun u _ ↦ by positivity
   apply hRankMass.trans
   rw [show ∑ v ∈ Gᶜ, ((star g v).card : ℝ) = D by rfl]
-  linarith [hRescueFinal]
+  have hloss := mul_le_of_le_one_left (add_nonneg (Nat.cast_nonneg Gᶜ.card) hD) hγ'
+  linarith only [hcards,hRescueFinal,hloss,hD,(Nat.cast_nonneg Gᶜ.card : (0:ℝ) ≤ (Gᶜ.card : ℝ)),
+    congrArg (fun a => γ * a) hcards]
 
 #print axioms order_gain
 

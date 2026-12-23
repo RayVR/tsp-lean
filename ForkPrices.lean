@@ -1,4 +1,5 @@
 import BondPrices
+import UniformRank.Root
 import IntersectionPrices
 import LinkFee
 import ForkRepair
@@ -206,8 +207,8 @@ theorem no_split_of_failure {n : ℕ} (ih : AtomicPrices n)
 #print axioms no_split_of_failure
 
 /-- Each split at a root neighbor has a strict price excess. The prices have sparse levels.
-The sum for minimal cuts exceeds the repair budget. The trace bound is above the budget
-on the full graph and after each contraction. A fixed choice of pairs
+The sum for minimal cuts exceeds the repair budget. The strict tree bound exceeds the budget.
+The trace bound also exceeds the budget after each contraction. A fixed choice of pairs
 must also exceed the budget after every independent selection.
 If the count of cycle pairs is two modulo four, each interior edge requires
 an excess after either endpoint price is removed. -/
@@ -223,7 +224,7 @@ def ResidualPrices (n : ℕ) : Prop :=
       e ∈ star G (some v) → ∃ x, Parity G x ∧
         (∑ d, w d) < 6 * w e + ∑ i ∈ univ.erase (some v), C i x) →
     ∀ t, StarPriceSum G C t →
-    (∑ d, w d) < 3 * fee (interior G r) w ∅ + t / 4 →
+    (∑ d, w d) < (3 - 1/131072) * fee (interior G r) w ∅ + t / 4 →
     (∀ (S : Finset B) (k b : ℕ), b < k →
       (∀ f : W → W, (∀ e ∈ S, f (interior G r e).1 = f (interior G r e).2) →
         k * ((univ.image f).card - 1) ≤
@@ -262,7 +263,7 @@ theorem atomic_prices_of_residual {n : ℕ} (h : ResidualPrices n) : AtomicPrice
       have ns := no_split_of_failure ih' h4 hn hg hl h6 hq hD rfl hf'
       have he := lt_of_not_ge fun hcost => hf' (bond_reply h4 hg hl h6 hq hD rfl r hcost)
       obtain ⟨t,ht⟩ := star_price_sum_exists hD
-      have he' := lt_of_not_ge fun hcost => hf' (common_fee_reply h4 hg h6 hq rfl r ht hcost)
+      have he' := lt_of_not_ge fun hcost => hf' (strict_tree_reply h4 hg h6 hq hD rfl r ht hcost)
       refine hf' (h G h4 hn hg hl h6 q hq D hD rfl r hs ns he ?_ t ht he' ?_ ?_)
       · intro hcount e he v hv
         obtain ⟨p,hp,hp'⟩ := number_star _ (hg.degree none)

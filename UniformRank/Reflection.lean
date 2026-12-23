@@ -19,7 +19,7 @@ open scoped Matrix Classical
 noncomputable section
 
 variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
-    {g : E → V × V} {R : Matrix E E ℝ} {u : E → ℝ}
+    {g : E → V × V} {z : V → ℕ} {R : Matrix E E ℝ} {u : E → ℝ}
 
 omit [DecidableEq V] in
 private theorem rank_weights (w : V → ℝ) :
@@ -72,22 +72,22 @@ omit [Fintype V] in
 /-- A large entry links a pair of edges to two later vertices. -/
 private theorem two_up (hs : Rᵀ = R) (hr : R * R = 1)
     (hl : ∀ e, (g e).1 ≠ (g e).2)
-    (hx : ∀ v w, v ≠ w → (star g v).card = 4 → (star g w).card = 4 →
+    (hx : ∀ v w, v ≠ w → (star g v).card + z v = 4 → (star g w).card + z w = 4 →
       (star g v ∩ star g w).card ≤ 1)
     {w : V → ℝ} (hw : ∀ v, 0 < w v)
     (hmax : ∀ v e, e ∈ star g v → u e ≤ w v)
     (hvec : ∀ v, ∃ z : E → ℝ, R *ᵥ z = z ∧
       ∀ e, |z e| = if e ∈ star g v then u e else 0)
-    {v : V} (h4 : (star g v).card = 4)
-    (hsz : ∀ e ∈ star g v, ∀ t, e ∈ star g t → (star g t).card = 4)
+    {v : V} (h4 : (star g v).card + z v = 4)
+    (hsz : ∀ e ∈ star g v, ∀ t, e ∈ star g t → (star g t).card + z t = 4)
     {i j : E} (hi : i ∈ star g v) (hu : u i = w v)
     (hne : i ≠ j) (hp : 15/16 < R i j ^ 2) :
     ∃ a b, a ≠ b ∧ i ∈ star g a ∧ j ∈ star g v ∧ j ∈ star g b ∧ w v < w a ∧ w v < w b := by
-  have bound {e f} (ht : 15/16 < R e f ^ 2) (t : V) (hd : (star g t).card = 4)
+  have bound {e f} (ht : 15/16 < R e f ^ 2) (t : V) (hd : (star g t).card + z t = 4)
       (he : e ∈ star g t) :
       u e < (if f ∈ star g t then u f else 0) + w t / 2 := by
     obtain ⟨z,hz,hval⟩ := hvec t
-    have ht' := strong_coordinate hs hr ht z hz (star g t) hd (hw t) (by
+    have ht' := strong_coordinate hs hr ht z hz (star g t) (by omega) (hw t) (by
       intro k
       rw [hval]
       split
@@ -115,33 +115,34 @@ private theorem two_up (hs : Rᵀ = R) (hr : R * R = 1)
     by linarith [hw a],by linarith⟩
 
 private theorem large_stars (hl : ∀ e, (g e).1 ≠ (g e).2)
-    (hmin : ∀ v, 4 ≤ (star g v).card) :
-    (∑ v ∈ univ.filter (fun v => (star g v).card ≠ 4), ((star g v).card : ℝ)) ≤
-      10 * ((Fintype.card E : ℝ) - 2 * Fintype.card V) := by
+    (hmin : ∀ v, 4 ≤ (star g v).card + z v) :
+    (∑ v ∈ univ.filter (fun v => (star g v).card + z v ≠ 4), ((star g v).card : ℝ)) ≤
+      10 * ((Fintype.card E : ℝ) - 2 * Fintype.card V) + 5 * ∑ v, (z v : ℝ) := by
   rw [sum_filter]
   have h := sum_le_sum (s := univ) (fun v _ =>
-    show (if (star g v).card ≠ 4 then ((star g v).card : ℝ) else 0) ≤
-      5 * ((star g v).card : ℝ) - 20 by
+    show (if (star g v).card + z v ≠ 4 then ((star g v).card : ℝ) else 0) ≤
+      5 * ((star g v).card : ℝ) + 5 * (z v : ℝ) - 20 by
+      rw [le_sub_iff_add_le]
+      have := hmin v
       split
-      · have h5 : 5 ≤ (star g v).card := by have := hmin v; omega
-        linarith [show (5:ℝ) ≤ (star g v).card by exact_mod_cast h5]
-      · have h4 : (star g v).card = 4 := by exact not_ne_iff.mp (by assumption)
-        rw [h4]; norm_num)
+      · exact_mod_cast (show (star g v).card + 20 ≤ 5 * (star g v).card + 5 * z v by omega)
+      · exact_mod_cast (show 0 + 20 ≤ 5 * (star g v).card + 5 * z v by omega))
   have ht : (∑ v, ((star g v).card : ℝ)) = 2 * Fintype.card E := by
     exact_mod_cast incidence_total hl
-  rw [sum_sub_distrib,← mul_sum,ht,sum_const,card_univ,nsmul_eq_mul] at h
+  rw [sum_sub_distrib,sum_add_distrib,← mul_sum,← mul_sum,ht,sum_const,card_univ,nsmul_eq_mul] at h
   linarith
 
 private theorem clean_vertices (hl : ∀ e, (g e).1 ≠ (g e).2)
-    (hmin : ∀ v, 4 ≤ (star g v).card) (W : Finset E) :
-    ∃ G : Finset V, (∀ v ∈ G, (star g v).card = 4) ∧
-      (∀ v ∈ G, ∀ e ∈ star g v, e ∉ W ∧ ∀ t, e ∈ star g t → (star g t).card = 4) ∧
+    (hmin : ∀ v, 4 ≤ (star g v).card + z v) (hnp : ∀ v, 0 < (star g v).card)
+    (W : Finset E) :
+    ∃ G : Finset V, (∀ v ∈ G, (star g v).card + z v = 4) ∧
+      (∀ v ∈ G, ∀ e ∈ star g v, e ∉ W ∧ ∀ t, e ∈ star g t → (star g t).card + z t = 4) ∧
       (Fintype.card V : ℝ) - G.card ≤
-        2 * W.card + 20 * ((Fintype.card E : ℝ) - 2 * Fintype.card V) ∧
+        2 * W.card + 20 * ((Fintype.card E : ℝ) - 2 * Fintype.card V) + 10 * (∑ v, (z v : ℝ)) ∧
       (∑ v ∈ Gᶜ, ((star g v).card : ℝ)) ≤
         4 * ((Fintype.card V : ℝ) - G.card) +
-          2 * ((Fintype.card E : ℝ) - 2 * Fintype.card V) := by
-  let B := univ.filter fun v => (star g v).card ≠ 4
+          2 * ((Fintype.card E : ℝ) - 2 * Fintype.card V) + ∑ v, (z v : ℝ) := by
+  let B := univ.filter fun v => (star g v).card + z v ≠ 4
   let D := W ∪ B.biUnion (star g)
   let G := (D.image (fun e => (g e).1) ∪ D.image (fun e => (g e).2))ᶜ
   have hg (v) (hv : v ∈ G) (e) (he : e ∈ star g v) : e ∉ D := by
@@ -152,16 +153,17 @@ private theorem clean_vertices (hl : ∀ e, (g e).1 ≠ (g e).2)
     · exact mem_union_left _ (mem_image.mpr ⟨e,hd,h⟩)
     · exact mem_union_right _ (mem_image.mpr ⟨e,hd,by simpa [h] using hn⟩)
   have hn (v) (hv : v ∈ G) (e) (he : e ∈ star g v)
-      (t) (ht : e ∈ star g t) : (star g t).card = 4 := by
+      (t) (ht : e ∈ star g t) : (star g t).card + z t = 4 := by
     by_contra ht'
     exact hg v hv e he (mem_union_right _ (mem_biUnion.mpr
       ⟨t,mem_filter.mpr ⟨mem_univ _,ht'⟩,ht⟩))
-  have h4 (v) (hv : v ∈ G) : (star g v).card = 4 := by
-    obtain ⟨e,he⟩ := card_pos.mp (lt_of_lt_of_le (by decide) (hmin v))
+  have h4 (v) (hv : v ∈ G) : (star g v).card + z v = 4 := by
+    obtain ⟨e,he⟩ := card_pos.mp (hnp v)
     exact hn v hv e he v he
   refine ⟨G,h4,fun v hv e he =>
     ⟨fun hw => hg v hv e he (mem_union_left _ hw),hn v hv e he⟩,?_,?_⟩
-  · have hD : (D.card : ℝ) ≤ W.card + 10 * ((Fintype.card E : ℝ) - 2 * Fintype.card V) := by
+  · have hD : (D.card : ℝ) ≤ W.card +
+        (10 * ((Fintype.card E : ℝ) - 2 * Fintype.card V) + 5 * ∑ v, (z v : ℝ)) := by
       have hh : D.card ≤ W.card + ∑ v ∈ B, (star g v).card :=
         (card_union_le _ _).trans (Nat.add_le_add_left card_biUnion_le _)
       exact (show (D.card : ℝ) ≤ W.card + ∑ v ∈ B, ((star g v).card : ℝ) by
@@ -176,33 +178,37 @@ private theorem clean_vertices (hl : ∀ e, (g e).1 ≠ (g e).2)
       exact_mod_cast hh']
   · have ht := sum_add_sum_compl G (fun v => (star g v).card)
     rw [incidence_total hl] at ht
-    have hh : (∑ v ∈ G, (star g v).card) = G.card * 4 := by
+    have hh : (∑ v ∈ G, ((star g v).card + z v)) = G.card * 4 := by
       rw [sum_congr rfl h4, sum_const,smul_eq_mul]
-    rw [hh] at ht
-    have ht' : (G.card : ℝ) * 4 + (∑ v ∈ Gᶜ, ((star g v).card : ℝ)) =
-        2 * Fintype.card E := by exact_mod_cast ht
+    rw [sum_add_distrib] at hh
+    have hle := sum_le_sum_of_subset (f := z) (subset_univ G)
+    have h' : G.card * 4 + (∑ v ∈ Gᶜ, (star g v).card) ≤ 2 * Fintype.card E + ∑ v, z v :=
+      by omega
+    have ht' : (G.card : ℝ) * 4 + (∑ v ∈ Gᶜ, ((star g v).card : ℝ)) ≤
+        2 * Fintype.card E + ∑ v, (z v : ℝ) := by exact_mod_cast h'
     linarith
 
 
 theorem vertex_weight_order (hs : Rᵀ = R) (hr : R * R = 1)
-    (hl : ∀ e, (g e).1 ≠ (g e).2) (hmin : ∀ v, 4 ≤ (star g v).card)
-    (hx : ∀ v w, v ≠ w → (star g v).card = 4 → (star g w).card = 4 →
+    (hl : ∀ e, (g e).1 ≠ (g e).2) (hmin : ∀ v, 4 ≤ (star g v).card + z v)
+    (hnp : ∀ v, 0 < (star g v).card)
+    (hx : ∀ v w, v ≠ w → (star g v).card + z v = 4 → (star g w).card + z w = 4 →
       (star g v ∩ star g w).card ≤ 1)
     (hu : ∀ i, 0 < u i)
     (hvec : ∀ v, ∃ z : E → ℝ, R *ᵥ z = z ∧
       ∀ e, |z e| = if e ∈ star g v then u e else 0) :
     ∃ o : V → ℕ, Function.Injective o ∧ ∃ G : Finset V, (∀ v ∈ G, TwoLater g o v) ∧
-      (∀ v ∈ G, (star g v).card = 4) ∧
+      (∀ v ∈ G, (star g v).card + z v = 4) ∧
       (Fintype.card V : ℝ) - G.card ≤
         32 * (∑ i, ∑ j, if i ≠ j then R i j ^ 2 * (1 - R i j ^ 2) else 0) +
-        2 * (∑ i, |R i i|) + 20 * ((Fintype.card E : ℝ) - 2 * Fintype.card V) ∧
+        2 * (∑ i, |R i i|) + 20 * ((Fintype.card E : ℝ) - 2 * Fintype.card V) + 10 * (∑ v, (z v : ℝ)) ∧
       (∑ v ∈ Gᶜ, ((star g v).card : ℝ)) ≤
         4 * ((Fintype.card V : ℝ) - G.card) +
-          2 * ((Fintype.card E : ℝ) - 2 * Fintype.card V) := by
+          2 * ((Fintype.card E : ℝ) - 2 * Fintype.card V) + ∑ v, (z v : ℝ) := by
   let W := univ.filter fun i => ¬ ∃ j, i ≠ j ∧ 15 / 16 < R i j ^ 2
-  obtain ⟨G,h4,hg,hc,hd⟩ := clean_vertices hl hmin W
+  obtain ⟨G,h4,hg,hc,hd⟩ := clean_vertices hl hmin hnp W
   choose i hi hmax using fun v => exists_max_image (star g v) u
-    (card_pos.mp (lt_of_lt_of_le (by decide) (hmin v)))
+    (card_pos.mp (hnp v))
   let w (v) := u (i v)
   obtain ⟨o,ho,how⟩ := rank_weights w
   refine ⟨o,ho,G,?_,h4,?_,hd⟩
@@ -258,7 +264,7 @@ private theorem reflection_spread (hp1 : ∑ i, p i = 1)
   rw [sum_add_distrib,← Finset.mul_sum,← Finset.mul_sum] at ht
   linarith only [h,ht,star_pair_price hs hr hd,star_diagonal_price hc R]
 
-private theorem two_connections [Nonempty V]
+theorem two_connections [Nonempty V]
     (hc : ∀ l, PathSubtour.Nonconstant l → 4 ≤ boundary g l) :
     Connected g univ ∧ ∃ F : Fin 2 → Finset E, (∀ j, Connected g (F j)) ∧
       ∀ e, (univ.filter fun j => e ∈ F j).card ≤ 1 := by
@@ -274,47 +280,79 @@ private theorem two_connections [Nonempty V]
       · omega)
   exact ⟨F,by simpa using hF,by simpa only [card_filter] using hc'⟩
 
-
-private theorem combine_gains {y C D T m n g b : ℝ} (hm : 0 ≤ m) (hc : 0 ≤ C)
+private theorem combine_gains {y C D T m n g b s γ : ℝ} (hm : 0 ≤ m) (hc : 0 ≤ C)
+    (hs : s ≤ 4) (hγ : 2/3 ≤ γ) (hγ' : γ ≤ 1)
     (h1 : y + 1/32 * C ≤ (1/2 + 1/10^11) * (n - 1))
     (h2 : D ≤ (1 + 4*(1/10^11)) * m - 2 * (n - 1))
-    (h3 : T ≤ 3/4 * C + 75/2 * D)
-    (h4 : n - g ≤ 32 * T + 2 * D + 20 * (m - 2 * n))
-    (h5 : b ≤ 4 * (n - g) + 2 * (m - 2 * n))
-    (h6 : y ≤ 15/32 * n + 3 * (n - g) + b) :
-    y ≤ (1/4 - 1/2200000) * m := by
-  linarith only [hm,hc,h1,h2,h3,h4,h5,h6]
+    (h3 : T ≤ 9/8 * C + 75/2 * D)
+    (h4 : n - g ≤ 32 * T + 2 * D + 20 * (m - 2 * n) + 10 * s)
+    (h5 : b ≤ 4 * (n - g) + 2 * (m - 2 * n) + s)
+    (h6 : y + 2 ≤ (1/2 - γ/32) * n + 49/32 * (n - g) + b/32) :
+    y ≤ (1/4 - γ/524288) * m := by
+  by_cases hn : 2 * n ≤ m + 2
+  · have ht := mul_le_mul_of_nonneg_right hγ' (sub_nonneg.mpr hn)
+    linarith only [hm,hc,hs,h1,h2,h3,h4,h5,h6,ht,hγ,hγ',mul_le_mul_of_nonneg_right hγ hm]
+  · have ht := mul_le_mul_of_nonneg_right hγ (sub_nonneg.mpr (le_of_not_ge hn))
+    linarith only [hm,hc,hs,h1,h2,h3,h4,h5,h6,ht,hγ,hγ',mul_le_mul_of_nonneg_right hγ hm]
 
-/-- The same sign law gives both bounds for the partitions on the contracted graph. -/
-theorem strict_trace [Nonempty V]
-    (hcut : ∀ l, PathSubtour.Nonconstant l → 4 ≤ boundary g l)
-    (hl : ∀ e, (g e).1 ≠ (g e).2) (hmin : ∀ v, 4 ≤ (star g v).card)
-    (hx : ∀ v w, v ≠ w → (star g v).card = 4 → (star g w).card = 4 →
+/-- A lower bound on the fourth moments and a comparison of two mean squares
+permit a change of the sign law. The number z counts edges to the deleted root. -/
+theorem strict_trace [Nonempty V] {z : V → ℕ} (hz : ∑ v, z v ≤ 4)
+    (htrees : Connected g univ ∧ ∃ F : Fin 2 → Finset E, (∀ j, Connected g (F j)) ∧
+      ∀ e, (univ.filter fun j => e ∈ F j).card ≤ 1)
+    (hl : ∀ e, (g e).1 ≠ (g e).2) (hmin : ∀ v, 4 ≤ (star g v).card + z v)
+    (hnp : ∀ v, 0 < (star g v).card)
+    (hx : ∀ v w, v ≠ w → (star g v).card + z v = 4 → (star g w).card + z w = 4 →
       (star g v ∩ star g w).card ≤ 1)
     (hp : ∀ i, 0 ≤ p i) (hp1 : ∑ i, p i = 1)
     (hpair : ∀ a b, a ≠ b → ∑ i, p i * (shade (x i a) * shade (x i b)) = 0)
-    (hfour : ∀ a b d e, 0 ≤ ∑ i, p i *
+    {q : I → ℝ} (hq1 : ∑ i, q i = 1)
+    (hqpair : ∀ a b, a ≠ b → ∑ i, q i * (shade (x i a) * shade (x i b)) = 0)
+    {γ : ℝ} (hγ : 2/3 ≤ γ) (hγ' : γ ≤ 1)
+    (hsq : ∀ (i j : E) (a : E → ℝ),
+      (∑ t, q t * (∑ k, a k * shade (x t k) * (shade (x t j) - shade (x t i)))^2) ≤
+        3/2 * (∑ t, p t * (∑ k, a k * shade (x t k) * (shade (x t j) - shade (x t i)))^2))
+    (hfour : ∀ a b d e, γ - 1 ≤ ∑ i, p i *
       (shade (x i a) * shade (x i b) * shade (x i d) * shade (x i e)))
     {S : U → Finset E} {A : Finset U} (hS : ∀ v ∈ A, (S v).card = 4)
     (hc : ∀ e, (A.filter fun v => e ∈ S v).card ≤ 2)
     (hd : ∀ i j, i ≠ j → (A.filter fun v => i ∈ S v ∧ j ∈ S v).card ≤ 1)
     (h4 : ∀ i j k l, i ≠ j → i ≠ k → i ≠ l → j ≠ k → j ≠ l → k ≠ l →
-      (∑ t, p t * (shade (x t i) * shade (x t j) * shade (x t k) * shade (x t l))) =
+      (∑ t, q t * (shade (x t i) * shade (x t j) * shade (x t k) * shade (x t l))) =
         ∑ v ∈ A, if i ∈ S v ∧ j ∈ S v ∧ k ∈ S v ∧ l ∈ S v then (1 : ℝ) else 0)
     {l : I × Bool → V → V} (he : ∀ i b e, x i e = b → l (i,b) (g e).1 = l (i,b) (g e).2) :
     (∑ k, p k.1 * (((univ.image (l k)).card - 1 : ℕ) : ℝ)) ≤
-      (1/4 - 1/2200000) * Fintype.card E := by
-  obtain ⟨ha,F,hF,hc'⟩ := two_connections hcut
+      (1/4 - γ/524288) * Fintype.card E := by
+  obtain ⟨ha,F,hF,hc'⟩ := htrees
   obtain ⟨R,u,hs,hr,hu,hvec,hD,hC⟩ := graph_reflection (s := 1/10^11) ha hF hc'
     (by norm_num) (by norm_num) hp hp1 hpair he
-  have hT := reflection_spread hp1 hpair hS hc hd h4 R hs hr
-  obtain ⟨o,ho,G,hG,hG4,hsize,hother⟩ := vertex_weight_order hs hr hl hmin hx hu hvec
-  have horder := order_gain o ho hp hp1 hpair hfour he G hG hG4
-  exact combine_gains (by positivity) (sum_nonneg fun i _ =>
-    mul_nonneg (hp i) (by positivity)) hC hD hT hsize hother horder
+  have hT := reflection_spread hq1 hqpair hS hc hd h4 R hs hr
+  obtain ⟨o,ho,G,hG,hG4,hsize,hother⟩ := vertex_weight_order hs hr hl hmin hnp hx hu hvec
+  have horder := order_gain o ho hp hp1 hpair (γ := γ) (by linarith) hγ' hfour he G hG
+    (fun v h => by have := hG4 v h; omega)
+  refine combine_gains (by positivity) (sum_nonneg fun i _ =>
+    mul_nonneg (hp i) (by positivity)) (s := ∑ v, (z v : ℝ)) (by exact_mod_cast hz)
+    hγ hγ' hC hD (g := G.card) ?_ hsize hother ?_
+  · refine hT.trans (add_le_add ?_ le_rfl)
+    rw [show (9/8:ℝ) = 3/4 * (3/2) by norm_num, mul_assoc]
+    apply mul_le_mul_of_nonneg_left _ (by norm_num)
+    simp only [Finset.mul_sum]
+    conv_lhs => rw [sum_comm]; enter [2,i]; rw [sum_comm]
+    conv_rhs => rw [sum_comm]; enter [2,i]; rw [sum_comm]
+    exact sum_le_sum fun i _ => sum_le_sum fun j _ => by
+      simpa only [Finset.mul_sum] using hsq i j (fun k => R i k * R k j)
+  · refine le_trans (le_of_eq ?_) horder
+    have hc1 (k) : ((univ.image (l k)).card - 1 : ℕ) + 1 = (univ.image (l k)).card :=
+      Nat.sub_add_cancel (card_pos.mpr (univ_nonempty.image _))
+    have hc2 (k) : ((univ.image (l k)).card : ℝ) =
+        (((univ.image (l k)).card - 1 : ℕ) : ℝ) + 1 := by exact_mod_cast (hc1 k).symm
+    simp_rw [hc2,mul_add,mul_one,sum_add_distrib]
+    congr 1
+    rw [Fintype.sum_prod_type]
+    simp [sum_add_distrib,hp1]
+    rw [← Finset.mul_sum,hp1,mul_one]
 
 #print axioms strict_trace
-
 
 /-- Two or fewer parts need only the second moment. -/
 theorem small_trace [Nonempty V] (hn : Fintype.card V ≤ 2)
@@ -323,7 +361,7 @@ theorem small_trace [Nonempty V] (hn : Fintype.card V ≤ 2)
     (hpair : ∀ a b, a ≠ b → ∑ i, p i * (shade (x i a) * shade (x i b)) = 0)
     {l : I × Bool → V → V} (he : ∀ i b e, x i e = b → l (i,b) (g e).1 = l (i,b) (g e).2) :
     (∑ k, p k.1 * (((univ.image (l k)).card - 1 : ℕ) : ℝ)) ≤
-      (1/4 - 1/2200000) * Fintype.card E := by
+      (1/4 - 1/524288) * Fintype.card E := by
   obtain ⟨ha,F,hF,hc⟩ := two_connections hcut
   have h := trace_rank (f := id) (S := ∅) (b := 1) (c := 0) (F := F) ha
     (Classical.arbitrary V) (by decide) (by simpa using hF) (by simp) hc (by norm_num) hp

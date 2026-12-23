@@ -121,7 +121,7 @@ private theorem four_toggle (hg : Quartic g) (hc : SixCuts g)
     simp only [R, T, mem_union, mem_singleton, mem_sdiff, mem_univ, true_and] at hm'
     aesop
 
-private theorem pair_sum_zero (hg : Quartic g) {e f : E} (hef : e ≠ f) :
+theorem pair_sum_zero (hg : Quartic g) {e f : E} (hef : e ≠ f) :
     ∑ x : EvenColors g, shade (x.val e) * shade (x.val f) = 0 := by
   obtain ⟨q, hq, he, hf⟩ := pair_toggle hg hef
   have hs := EvenColors.sum_change q hq (fun x => shade (x e) * shade (x f))
@@ -133,7 +133,7 @@ private theorem pair_sum_zero (hg : Quartic g) {e f : E} (hef : e ≠ f) :
   rw [sum_congr rfl fun x _ => hflip x, sum_neg_distrib] at hs
   linarith
 
-private theorem four_sum_zero (hg : Quartic g) (hc : SixCuts g)
+theorem four_sum_zero (hg : Quartic g) (hc : SixCuts g)
     {e f a b : E} (hef : e ≠ f) (hea : e ≠ a) (heb : e ≠ b)
     (hfa : f ≠ a) (hfb : f ≠ b) (hab : a ≠ b)
     (hn : ∀ v, ¬ (e ∈ star g v ∧ f ∈ star g v ∧ a ∈ star g v ∧ b ∈ star g v)) :
@@ -153,12 +153,15 @@ private theorem four_sum_zero (hg : Quartic g) (hc : SixCuts g)
   linarith
 
 omit [Fintype V] in
-private theorem four_sum_nonneg (e f a b : E) :
-    0 ≤ ∑ x : EvenColors g,
-      shade (x.val e) * shade (x.val f) * shade (x.val a) * shade (x.val b) := by
+theorem four_character (e f a b : E) :
+    (∀ x : EvenColors g,
+      shade (x.val e) * shade (x.val f) * shade (x.val a) * shade (x.val b) = 1) ∨
+    (∑ x : EvenColors g,
+      shade (x.val e) * shade (x.val f) * shade (x.val a) * shade (x.val b)) = 0 := by
   by_cases hn : ∃ q : EvenColors g,
       shade (q.val e) * shade (q.val f) * shade (q.val a) * shade (q.val b) < 0
-  · obtain ⟨q, hq⟩ := hn
+  · right
+    obtain ⟨q, hq⟩ := hn
     have hq' : shade (q.val e) * shade (q.val f) * shade (q.val a) * shade (q.val b) = -1 := by
       cases hqe : q.val e <;> cases hqf : q.val f <;>
         cases hqa : q.val a <;> cases hqb : q.val b <;>
@@ -177,7 +180,12 @@ private theorem four_sum_nonneg (e f a b : E) :
     rw [sum_congr rfl fun x _ => hflip x, sum_neg_distrib] at hs
     linarith
   · push_neg at hn
-    exact sum_nonneg fun x _ => hn x
+    left
+    intro x
+    have h := hn x
+    revert h
+    cases x.val e <;> cases x.val f <;> cases x.val a <;> cases x.val b <;>
+      norm_num [shade]
 
 private theorem shade_four_of_even (u v w z : Bool)
     (h : Even (u.toNat + v.toNat + w.toNat + z.toNat)) :
@@ -234,7 +242,10 @@ theorem even_sign_law (h4 : 4 ≤ Fintype.card V) (hg : Quartic g)
     rw [pair_sum_zero hg hef, mul_zero]
   · intro e f a b
     simp only [p, x, ← Finset.mul_sum]
-    exact mul_nonneg (by positivity) (four_sum_nonneg e f a b)
+    refine mul_nonneg (by positivity) ?_
+    rcases four_character (g := g) e f a b with h|h
+    · exact sum_nonneg fun x _ => le_trans zero_le_one (h x).ge
+    · exact h.ge
   · intro e f a b hef hea heb hfa hfb hab
     let P (v : V) := e ∈ star g v ∧ f ∈ star g v ∧ a ∈ star g v ∧ b ∈ star g v
     by_cases hv : ∃ v, P v

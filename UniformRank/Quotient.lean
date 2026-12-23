@@ -1,4 +1,6 @@
 import MarkedAtoms
+import InteriorEdgeRank
+import TraceFee
 
 /-!
 # The vertex classes in a common refinement
@@ -225,6 +227,190 @@ theorem common_labels [Fintype I] (g : E → V × V) (P : Finset E) (l : I → V
       exact he k e heP
 
 #print axioms common_labels
+
+end
+end RailBridge.Paired
+
+/-! The four edges at the root count toward the degrees of the interior classes. -/
+
+namespace RailBridge.Paired
+
+open Finset
+noncomputable section
+
+variable {V E Q : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
+    [Fintype Q] [DecidableEq Q]
+
+private def rootLabel (g : E → Option V × Option V) (o : V) (e : E) : V :=
+  match g e with
+  | (some v, none) => v
+  | (none, some v) => v
+  | _ => o
+
+/-- The number of root contacts restores the degree bound after root deletion. -/
+theorem root_quotient {g : E → Option V × Option V} (o : V) {f : V → Q}
+    (hf : Function.Surjective f) (hn : 2 ≤ Fintype.card Q)
+    (hg : Quartic g) (hs : SixCuts g) (h4 : 4 ≤ Fintype.card (Option V)) :
+    let a := contractEdges (interior g o) f
+    ∃ z : Q → ℕ, (∑ v, z v) = 4 ∧
+      (∀ v, 4 ≤ (star a v).card + z v) ∧
+      ∀ v w, v ≠ w → (star a v).card + z v = 4 →
+        (star a w).card + z w = 4 → (star a v ∩ star a w).card ≤ 1 := by
+  classical
+  let a := contractEdges (interior g o) f
+  let z (q : Q) := ((star g none).filter fun e ↦ f (rootLabel g o e) = q).card
+  have hzsum : ∑ q, z q = 4 := by
+    have hfiber := card_eq_sum_card_fiberwise
+      (s := star g none) (t := (univ : Finset Q)) (f := fun e ↦ f (rootLabel g o e))
+      (fun _ _ ↦ mem_univ _)
+    rw [hg.degree] at hfiber
+    simpa [z, filter_filter, and_comm] using hfiber.symm
+  have hstar (q : Q) :
+      (star a q).card =
+        boundary (interior g o) (fun v ↦ decide (f v = q)) := by
+    calc
+      _ = boundary a (fun r ↦ decide (r = q)) := star_card_eq_boundary _ _
+      _ = boundary (interior g o) ((fun r ↦ decide (r = q)) ∘ f) :=
+        contract_boundary (interior g o) f _
+      _ = _ := rfl
+  have haug (q : Q) :
+      (star a q).card + z q =
+        boundary g (Option.elim' false (fun v ↦ decide (f v = q))) := by
+    have hzcard : z q = ∑ e,
+        if e ∈ star g none ∧ f (rootLabel g o e) = q then 1 else 0 := by
+      dsimp [z]
+      rw [card_eq_sum_ones, sum_filter, star, sum_filter]
+      apply sum_congr rfl
+      intro e _
+      rcases he : g e with ⟨_|u, _|v⟩
+      · simp [star, he, rootLabel]
+      · by_cases hq : f v = q <;> simp [star, he, rootLabel, hq]
+      · by_cases hq : f u = q <;> simp [star, he, rootLabel, hq]
+      · simp [star, he, rootLabel]
+    rw [hstar]
+    rw [boundary, boundary, hzcard, ← sum_add_distrib]
+    apply sum_congr rfl
+    intro e _
+    rcases he : g e with ⟨_|u, _|v⟩
+    · simp [star, he, interior, rootLabel, Function.comp_apply, jump]
+    · by_cases hq : f v = q <;>
+        simp [star, he, interior, rootLabel, Function.comp_apply, jump, hq]
+    · by_cases hq : f u = q <;>
+        simp [star, he, interior, rootLabel, Function.comp_apply, jump, hq]
+    · by_cases hu : f u = q <;> by_cases hv : f v = q <;>
+        simp [star, he, interior, rootLabel, Function.comp_apply, jump, hu, hv]
+  have hdegree (q : Q) : 4 ≤ (star a q).card + z q := by
+    rw [haug]
+    obtain ⟨r, hrq⟩ := Fintype.exists_ne_of_one_lt_card (by omega) q
+    obtain ⟨v, hv⟩ := hf q
+    obtain ⟨w, hw⟩ := hf r
+    apply hg.cuts
+    refine ⟨some v, some w, ?_⟩
+    simp [hv, hw, hrq]
+  have hfiber (q : Q) (hq4 : (star a q).card + z q = 4) :
+      ∃ v : V, ∀ u, f u = q ↔ u = v := by
+    let T := (univ.filter fun v ↦ f v = q).image some
+    obtain ⟨v, hv⟩ := hf q
+    have hTpos : 0 < T.card := card_pos.mpr ⟨some v, by simp [T, hv]⟩
+    have hTc : 2 ≤ Tᶜ.card := by
+      obtain ⟨r, hrq⟩ := Fintype.exists_ne_of_one_lt_card (by omega) q
+      obtain ⟨w, hw⟩ := hf r
+      have hpair : ({none, some w} : Finset (Option V)) ⊆ Tᶜ := by
+        intro x hx
+        rcases mem_insert.mp hx with rfl | hx
+        · simp [T]
+        · have : x = some w := by simpa using hx
+          subst x
+          simp [T, hw, hrq]
+      have hne : (none : Option V) ≠ some w := by simp
+      rw [← card_pair hne]
+      exact card_le_card hpair
+    have hTlt : T.card < 2 := by
+      by_cases hlt : T.card < 2
+      · exact hlt
+      · have hge : 2 ≤ T.card := by omega
+        have hcut := hs T hge hTc
+        have hfun : (fun x ↦ decide (x ∈ T)) =
+            Option.elim' false (fun v ↦ decide (f v = q)) := by
+          funext x
+          cases x <;> simp [T]
+        rw [hfun, ← haug] at hcut
+        omega
+    have hT1 : T.card = 1 := by omega
+    have hfilter : (univ.filter fun v ↦ f v = q).card = 1 := by
+      rw [card_image_of_injective _ (Option.some_injective V)] at hT1
+      exact hT1
+    obtain ⟨w, hw⟩ := card_eq_one.mp hfilter
+    refine ⟨w, fun u ↦ ?_⟩
+    have hu : f u = q ↔ u ∈ (univ.filter fun v ↦ f v = q) := by simp
+    rw [hu, hw]
+    simp
+  have hsimple := hs.simple hg h4
+  refine ⟨z, hzsum, hdegree, ?_⟩
+  intro q r hqr hq4 hr4
+  obtain ⟨v, hv⟩ := hfiber q hq4
+  obtain ⟨w, hw⟩ := hfiber r hr4
+  have hfv : f v = q := (hv v).2 rfl
+  have hfw : f w = r := (hw w).2 rfl
+  have hvw : v ≠ w := by
+    intro h
+    subst w
+    exact hqr (hfv.symm.trans hfw)
+  have hqmem (e : Between (interior g o) f) :
+      e ∈ star a q ↔ e.val ∈ star (interior g o) v := by
+    simp only [a, star, mem_filter, mem_univ, true_and, contractEdges]
+    simp only [hv (interior g o e.val).1, hv (interior g o e.val).2]
+  have hrmem (e : Between (interior g o) f) :
+      e ∈ star a r ↔ e.val ∈ star (interior g o) w := by
+    simp only [a, star, mem_filter, mem_univ, true_and, contractEdges]
+    simp only [hw (interior g o e.val).1, hw (interior g o e.val).2]
+  have hinterior (u : V) : star (interior g o) u ⊆ star g (some u) := by
+    intro e he
+    rcases hge : g e with ⟨_|x, _|y⟩
+    all_goals simp [star, interior, hge] at he ⊢
+    all_goals assumption
+  let C := star a q ∩ star a r
+  have hsub : C.image Subtype.val ⊆ star g (some v) ∩ star g (some w) := by
+    intro e heC
+    obtain ⟨d, hdC, rfl⟩ := mem_image.mp heC
+    obtain ⟨hdq, hdr⟩ := mem_inter.mp hdC
+    exact mem_inter.mpr ⟨hinterior v ((hqmem d).mp hdq),
+      hinterior w ((hrmem d).mp hdr)⟩
+  calc
+    C.card = (C.image Subtype.val).card :=
+      (card_image_of_injective _ Subtype.val_injective).symm
+    _ ≤ (star g (some v) ∩ star g (some w)).card := card_le_card hsub
+    _ ≤ 1 := hsimple (some v) (some w) (by simp [hvw])
+
+omit [Fintype Q] in
+/-- The two disjoint interior trees survive contraction of the classes. -/
+theorem root_connections {g : E → Option V × Option V} (o : V) {f : V → Q}
+    (hg : Quartic g) (hf : Function.Surjective f) :
+    let a := contractEdges (interior g o) f
+    Connected a univ ∧
+      ∃ F : Fin 2 → Finset (Between (interior g o) f),
+        (∀ j, Connected a (F j)) ∧
+        ∀ e, (univ.filter fun j ↦ e ∈ F j).card ≤ 1 := by
+  classical
+  let a := contractEdges (interior g o) f
+  obtain ⟨H, hH, hcount⟩ := interior_trees hg o
+  let F (j : Fin 2) := univ.filter fun e : Between (interior g o) f ↦ e.val ∈ H j
+  have hconn (j : Fin 2) : Connected a (F j) := by
+    intro l hl q r
+    obtain ⟨v, hv⟩ := hf q
+    obtain ⟨w, hw⟩ := hf r
+    have hedge : ∀ e ∈ H j, (l ∘ f) (interior g o e).1 = (l ∘ f) (interior g o e).2 := by
+      intro e he
+      by_cases hef : f (interior g o e).1 = f (interior g o e).2
+      · exact congrArg l hef
+      · let d : Between (interior g o) f := ⟨e, hef⟩
+        have hd : d ∈ F j := by simp [F, d, he]
+        simpa [a, contractEdges, Function.comp_apply, d] using hl d hd
+    rw [← hv, ← hw]
+    exact hH j (l ∘ f) (by simpa using hedge) v w
+  refine ⟨connected_mono (hconn 0) (subset_univ _), F, hconn, ?_⟩
+  intro e
+  simpa [F] using hcount e.val
 
 end
 end RailBridge.Paired

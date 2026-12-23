@@ -5905,12 +5905,12 @@ The trace bound gives `6τ/ρ = 48/5 < 10`.
 The [residual test](ForkPrices.lean) requires
 
 ```
-W < 3τ + μ,
+W < (3 − 1/131,072) τ + μ,
 W < 6 w(S) + 6τ(S)/ρ + μ   for every S and every available ρ > 1.
 ```
 
 For uniform positive interior prices and zero vertex prices, `W = 2τ`.
-Here the estimate gives one half for each unit of rank. The target is one third.
+The [strict tree bound](Complementary.md#a-strict-tree-bound-after-root-deletion) gives `1/2 − 1/786,432` for each unit of rank. The target is one third.
 
 ### A repair allowance below one quarter on each atom
 
@@ -5921,10 +5921,10 @@ Let `d` be the sum of the two component counts after addition of the free edges,
 The [same law](UniformRank/Tours.lean) gives this bound for all `P`.
 
 ```
-E[d] ≤ (1/4 − 1/2,200,000) |P|.
+E[d] ≤ (1/4 − 1/524,288) |P|.
 ```
 
-One tour mixture has mean cost at most `(3/2 − 1/1,100,000) c·x` for each symmetric metric.
+One tour mixture has mean cost at most `(3/2 − 1/262,144) c·x` for each symmetric metric.
 Here `x` gives each edge weight one half. The bound applies to the full graph.
 The [root test](Complementary.md#the-two-price-inequalities) requires an allowance of `1/6` after root deletion, with vertex prices.
 Even on the full graph, the [square of a cycle](Complementary.md#the-square-of-a-cycle) prevents this law from reaching `1/6`.
@@ -5970,10 +5970,59 @@ Let `a` count exceptions to the degree or entry test. The [combined estimate](Un
 
 ```
 a ≤ 32T + 2B + 20(m − 2n),
-E[d] ≤ 15n/32 + 7a + 2(m − 2n).
+E[d] + 2 ≤ 15n/32 + 53a/32 + (m − 2n)/16.
 ```
 
 These inequalities and `C ≥ 0` give the stated bound by linear arithmetic.
+
+### A strict tree bound after root deletion
+
+Let `τ` be the minimum price of a tree on the interior. Let `μ` be the sum of the four-state means of the prices at the nonroot vertices.
+The [root price theorem](UniformRank/Root.lean) gives the two price inequalities if
+
+```
+(3 − 1/131,072) τ + μ ≤ W.
+```
+
+The root price can have either sign. The bound `3τ + μ ≤ W` gives zero there.
+
+**Change of law.** Let `u` give each even coloring the same probability.
+For each root state `s`, let `q` be the law conditional on that state.
+The law `p = (4u − q)/3` omits state `s`. It gives each other state mass one third.
+
+At [each nonroot star](UniformRank/Slice.lean), the four states have equal probability.
+The signs of each pair of distinct interior edges have mean product zero.
+
+**Cost of the change.** The fourth moments for `p` can be negative. Their lower bound is `−1/3`.
+Let `σ` be the sign vector on the interior edges.
+Fix two of these edges `i,j` and a linear form `L`.
+The [square estimate](UniformRank/Fourth.lean) gives
+
+```
+F = (σⱼ − σᵢ)² L(σ)²,
+E_q F ≤ 2 E_u F,     E_p F ≥ (2/3) E_u F.
+```
+
+Thus the mean square norm of the commutator keeps two thirds or more of its value.
+For each interior class, add the number of contacts with the root to its degree. There are four contacts in total.
+The [two disjoint trees](UniformRank/Quotient.lean) survive contraction of the classes after root deletion.
+The same estimates give `E_p[d] ≤ (1/4 − 1/786,432) |P|` for all paid sets `P`.
+
+**From edges to partitions.** The [density argument](UniformRank/Density.lean) works on each finite graph with zero mean sign products on distinct nonloop edges.
+An edge allowance of at most `(b/k)²` gives a rank allowance of `b/k` for positive integers `b < k`.
+In a partition into `m` parts, first count the edges between parts.
+If the count is at most `k(m−1)/b`, use these edges as the paid set.
+
+Otherwise, select a smallest group of `r ≥ 2` parts with `k(r−1)/b` or more edges between them.
+Minimality gives `k` connections of the group, each edge in at most `b` connections.
+The trace estimate gives the rank bound on that group. Contract the group and add the two rank bounds.
+
+Take `b/k = 1/2 − 1/786,432`. The same law bounds the mean price of the two repairs by `(b/k)τ`.
+For each omitted state, the sum of the other three minimum excesses is then nonpositive.
+These four inequalities imply the two inequalities on the root prices.
+
+At equal positive interior prices and zero vertex prices, `W = 2τ`.
+The tree estimate would need a coefficient of two.
 
 ### Signed vertex prices on each atom
 
