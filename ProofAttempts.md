@@ -959,6 +959,57 @@ A tour can use the path `L₀ R₁ L₁ R₂ L₂ R₀` in each block and the te
 Its cost is 1,050 against a half-point cost of 1,545.
 Different frequencies, savings from shortcuts and a proof for vertex prices remain possible.
 
+### A positive reserve can fail at a prescribed pair
+
+Use the [interior charge inequality](Prescribed/Charge.lean) with arbitrary nonnegative internal prices.
+Let `r` be the root of a simple quartic atom. Let `u` be a neighbor of `r`.
+Set the prices of the three internal edges at `u` to one. Set all other prices and all vertex prices to zero.
+
+Prescribe a pair at `r` that omits `ru`. The root charge is zero.
+
+After root deletion the walk must include `u`. Its degree there is even.
+Thus the walk costs two or more. The inequality for a reserve `b` gives `6 + b ≤ 6`.
+No positive reserve works for this vector. Zero reserve remains possible.
+
+### A vertex sequence with one source and one sink
+
+Use the [ring of ten blocks](ProofAttempts.md#when-no-search-balances-the-edge-prices).
+Give each vertex a different rank. Each interior vertex must have neighbors of higher and lower rank.
+Each edge points from lower to higher rank. Apply the rule at the tail.
+
+- With one or two outgoing edges, mark all of them high.
+- With three outgoing edges, mark one high. The unique incoming edge must be high.
+- Mark two edges high at the source. All other edges are low.
+
+Give a sole outgoing edge score `+2`, a low edge score `−1` and the other edges score zero.
+The rule uses frequency `2/3` for high edges and `1/3` for low edges.
+On each omission of a sole outgoing edge, add two copies.
+Thus the weighted score equals three times the expected cost minus two times the total price.
+The total unweighted score is `−2`. The counts of vertices with one and three outgoing edges agree.
+
+In each block without the source, the first vertex needs a high incoming link.
+In each block without the sink, the last vertex needs a high outgoing link.
+These two lists have nine entries each. Let `d` count links in their intersection.
+
+For a link in the intersection, the last vertex of one block precedes the first vertex of the next block.
+All three links at that interface point forward.
+Thus each interface supplies at most one link to the intersection. At most one leaves the source block.
+
+At each other such interface, suppose the two remaining links are low.
+Their tails each have three neighbors of higher rank and one internal neighbor of lower rank.
+That internal neighbor is the same vertex, the first on the opposite side of the block.
+Its third internal neighbor is the tail of the link in the intersection, last in the block.
+
+Thus all three internal neighbors have higher rank.
+The vertex can supply only one high outgoing edge. Each of the two tails needs a high incoming edge, a contradiction.
+
+Thus `d−1` or more interfaces have one more high link that the two lists omit.
+
+There are `18−d+d−1 = 17` or more high links and at most 13 low links.
+The link score is `2 × 9 − 13 = 5` or more. The weighted score is `99 × 5 − 2 = 493` or more.
+Thus mixtures of these orientations and their admissible reversals also fail.
+The [split before the search](Complementary.md#arbitrary-prices-on-a-perfect-matching) prevents the conflict.
+
 ### Why exact edge counts can prevent a rank bound
 
 [The pair theorem](Complementary.md#edge-frequencies-and-one-pair-at-each-vertex) permits a frequency of two thirds for all edges and all selected pairs.

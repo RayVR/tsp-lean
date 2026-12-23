@@ -86,12 +86,12 @@ theorem SpanningGroups.single_no_parallel (h : SpanningGroups g r (univ.erase r)
 
 theorem repair_price {R : Finset E} (hd : Disjoint R D)
     (w z : E → ℝ) {a : ℝ} (hz : ∀ e, 0 ≤ z e)
-    (hlo : ∀ e, a ≤ w e + z e)
+    (hlo : ∀ e ∈ D, a ≤ w e + z e)
     (hhi : ∀ e ∈ R, 2 * w e ≤ 2 * a + z e) :
     2 * (∑ e ∈ R, w e) - (∑ e ∈ D, w e) ≤
       (∑ e, z e) + (2 * (R.card : ℝ) - D.card) * a := by
   have hu := sum_le_sum (s := R) hhi
-  have hv := sum_le_sum (s := D) (fun e _ => hlo e)
+  have hv := sum_le_sum (s := D) hlo
   have hadd : (∑ e ∈ R, z e) + ∑ e ∈ D, z e ≤ ∑ e, z e := by
     rw [← sum_union hd]
     exact sum_le_sum_of_subset_of_nonneg (subset_univ _) (fun e _ _ => hz e)
@@ -108,7 +108,7 @@ theorem SearchGroups.price_reserve (h : SearchGroups g r (univ.erase r) L)
     (hd : Disjoint (singles L) D) {k : ℕ}
     (hs : 2 * (singles L).card + 2 ≤ D.card + k)
     (w z : E → ℝ) {a : ℝ} (ha : 0 ≤ a) (hz : ∀ e, 0 ≤ z e)
-    (hlo : ∀ e, a ≤ w e + z e)
+    (hlo : ∀ e ∈ D, a ≤ w e + z e)
     (hhi : ∀ e, 2 * w e ≤ 2 * a + z e ∨ ∃ d, d ≠ e ∧ (g d = g e ∨ g d = (g e).swap)) :
     2 * (∑ e ∈ singles L, w e) - (∑ e ∈ D, w e) + 2*a ≤ (∑ e, z e) + k*a := by
   have hb := repair_price hd w z hz hlo
@@ -268,7 +268,7 @@ theorem priority_cost [Nontrivial V] (g : E → V × V)
       ∀ e, e ∉ M → (univ.filter fun a => f (g a).1 ≠ f (g a).2) = insert e M →
       (∃ x y, x ≠ v ∧ y ≠ v ∧ f x ≠ f y) → e ∈ P)
     (w z : E → ℝ) {a : ℝ} (ha : 0 ≤ a) (hz : ∀ e, 0 ≤ z e)
-    (hlo : ∀ e, a ≤ w e + z e)
+    (hlo : ∀ e ∉ P, a ≤ w e + z e)
     (hhi : ∀ e, 2 * w e ≤ 2 * a + z e ∨ ∃ d, d ≠ e ∧ (g d = g e ∨ g d = (g e).swap)) :
     ∃ X F : Finset E, EvenState g X ∧ Connected g (X ∪ F) ∧
       3 * ((∑ e ∈ X, w e) + 2 * ∑ e ∈ F, w e) + 2*a ≤ 2 * (∑ e, w e) +
@@ -321,7 +321,7 @@ theorem priority_cost [Nontrivial V] (g : E → V × V)
         (fun x y hx hy => Classical.byContradiction fun hne =>
           hhP e he (h3 f c.center M hm hM e hn hf ⟨x,y,hx,hy,hne⟩)) hf)
   have hdis := (high_single hd).mono_right hA
-  have hbudget := h.price_reserve hdis hr w z ha hz hlo hhi
+  have hbudget := h.price_reserve hdis hr w z ha hz (fun e he => hlo e (hhP e he)) hhi
   obtain ⟨i,hcost⟩ := low_cost_row hq hdis hb w hbudget
   exact ⟨_,_,he i,hh i,hcost⟩
 
@@ -347,7 +347,7 @@ theorem mincut_three_cost [Nontrivial V] (g : E → V × V)
     exact sum_congr rfl fun u _ => by have := star_lower hc u; split <;> omega
   rw [← hk]
   refine priority_cost g hl (fun f hn => le_trans (by decide) (hc f hn))
-    ⟨Classical.arbitrary V,star_lower hc _⟩ ∅ (by simp) ?_ ?_ w z ha hz hlo hhi
+    ⟨Classical.arbitrary V,star_lower hc _⟩ ∅ (by simp) ?_ ?_ w z ha hz (fun e _ => hlo e) hhi
   · intro f hf e he
     have := hc f ⟨_,_,he⟩
     omega

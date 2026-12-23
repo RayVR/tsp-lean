@@ -6869,6 +6869,60 @@ Set all remaining vertex prices to zero and take metric shortcuts.
 
 The exterior need not accept a prescribed pattern at a root. The proof does not give the same price freedom to an interior.
 
+### Arbitrary prices on a perfect matching
+
+In a loopless quartic atom, give the edges of a perfect matching arbitrary prices.
+Give the remaining edges `C` one price `b ≥ 0`.
+Each cubic component of `C` must have edge connectivity three.
+The components can have different sizes. There is no limit on their number.
+
+For a symmetric metric, [`cubic_link_tour`](ManyPairs/MatchingPrices.lean) gives
+
+```
+3 × tour cost + 2b ≤ 4 × half-edge objective.
+```
+
+The same matching can include prices above and below `b`.
+The [ring of ten blocks](ProofAttempts.md#when-no-search-balances-the-edge-prices) meets these conditions.
+A search on the full graph fails the price test there.
+
+**Split the links first.** The links are the matching edges.
+For a link of price `w`, use the increase `max(w − b, 0)`.
+Split the links into two parts.
+In each nontrivial cut disjoint from `C`, each part must have two or more links.
+
+For the [split](ManyPairs/MatchingSplit.lean), add two copies of each edge in `C`.
+Each nontrivial cut has six or more edges. All degrees are even.
+[Three disjoint connected spanning sets](SpareCover.lean) give two complementary connected even subgraphs.
+The third set supplies the parity correction for the first set. The second set stays in the complement.
+
+In a cut disjoint from `C`, only links can occur. Thus the two parts have the necessary counts.
+Keep the part with smaller total increase. Add all omitted links of price at most `b`.
+Let `A` contain these links and all of `C`. The set `D` contains the omitted links.
+
+**Cut test.** A [two-edge cut](ManyPairs/MatchingCuts.lean) of the retained graph has only links.
+Let a three-edge cut have two edges at a vertex `v`.
+Let each shore contain a vertex other than `v`.
+If all three edges touch `v`, a change of side at `v` leaves at most one cut edge. This contradicts the minimum cut bound.
+
+Thus the third edge does not touch `v`. Assume it is in `C`.
+The cubic cuts before and after a change of side at `v` then have total size five.
+Each has size three or more, a contradiction. Thus the third edge is a link.
+
+**Cost.** Give links priority in the [search](ManyPairs/Length.lean).
+Each group has at most one link. Thus the lower price bound for a low-frequency edge applies only to cubic edges.
+Write `d(A)` for the total increase and `W(A)` for the total price on `A`.
+The total degree deficit from four is `2|D|`. The [walk bound](ManyPairs/MatchingPrices.lean) gives
+
+```
+3 × walk cost + 2b ≤ 2W(A) + 2d(A) + 2b|D|
+                   ≤ 2W(A) + 2W(D).
+```
+
+Indeed, `d(A) ≤ d(D) = W(D) − b|D|`. Metric shortcuts give the tour.
+The walk proof needs six edges only on cuts disjoint from `C`.
+A bridge or a two-edge cut in a cubic component remains an open case for this method.
+
 ### Real points with at most four neighbors at each city
 
 Let `x` be a real subtour point on `n ≥ 3` cities. Each row has at most four positive entries.

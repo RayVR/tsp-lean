@@ -87,7 +87,7 @@ theorem real_support_cost [Nontrivial V] (g : E → V × V)
       (fun f hf e he => mem_filter.mpr ⟨mem_univ e,unit_on_two (cross_bound hx) hy f hf e he⟩)
       (fun f v M hm _ e _ hf h => mem_filter.mpr
         ⟨mem_univ e,unit_on_three hx hy f v M hm e hf h⟩)
-      w z ha hz hlo (fun e => Or.inl (hhi e))
+      w z ha hz (fun e _ => hlo e) (fun e => Or.inl (hhi e))
   exact degree_two_cost g hl hc hex w ha
 
 #print axioms real_support_cost

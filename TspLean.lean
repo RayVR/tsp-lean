@@ -82,6 +82,9 @@ import ManyPairs.RateTours
 import ManyPairs.CoverJoin
 import ManyPairs.LowSplit
 import ManyPairs.PortMean
+import ManyPairs.MatchingSplit
+import ManyPairs.MatchingCuts
+import ManyPairs.MatchingPrices
 import TreeParity
 import UniformRank.Root
 import UniformRank.TwoMarkPrice

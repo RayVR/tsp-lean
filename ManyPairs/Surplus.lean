@@ -115,7 +115,7 @@ theorem surplus_cost [Nontrivial V] (g : E → V × V)
   by_cases hex : ∃ v, 3 ≤ (star g v).card
   · obtain ⟨A,R,hs,hh,q,hq,X,he,hhx,hbX⟩ := surplus_rows g hl hd hy hc hb hex
     obtain ⟨z,hz,hlo,hhi,heq⟩ := price_deviation hl hd w a
-    have hprice := repair_price hs w z hz hlo (fun e _ => hhi e)
+    have hprice := repair_price hs w z hz (fun e _ => hlo e) (fun e _ => hhi e)
     obtain ⟨i,hi⟩ := low_cost_row (a := 0) hq hs hbX w (le_rfl)
     refine ⟨_,_,he i,hhx i,?_⟩
     linarith only [hprice,hi,heq,mul_le_mul_of_nonneg_right hh ha]
