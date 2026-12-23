@@ -32,7 +32,7 @@ def RootedPrices (g : E → V × V) (u : V) : Prop :=
     ∀ C : V → (E → Bool) → ℝ, (∀ v, StarPrice (star g v) (C v)) →
       C u = (fun _ => 0) → PriceReply g u w C
 
-private theorem side_root (u : ↥(Sᶜ)) (i : V) :
+theorem side_root (u : ↥(Sᶜ)) (i : V) :
     sideVertex Sᶜ i = some u ↔ i = u.val := by
   constructor
   · intro hi
@@ -72,7 +72,7 @@ private theorem away_repair (r : S) (a : ↥(Sᶜ)) (x y : E → Bool) (b : Bool
       (mt (side_root a _).mpr hj)
 
 omit [Fintype E] in
-private theorem sum_shores (S : Finset V) (f : V → ℝ) :
+theorem sum_shores (S : Finset V) (f : V → ℝ) :
     ∑ v, f v = (∑ v : S, f v.val) + ∑ v : ↥(Sᶜ), f v.val := by
   rw [← sum_add_sum_compl S f]
   rw [sum_coe_sort S f,sum_coe_sort Sᶜ f]

@@ -6537,6 +6537,54 @@ Let `k(v)` count its incident edges of odd multiplicity.
 The two sums omit the root. Each vertex can have a different price.
 The proof also permits zero-cost loops from contraction. Exclude loops from `m`.
 
+### One price for each atom in a tree
+
+Let `G` be a loopless quartic graph with four or more edges across each cut.
+Set a root `r`. Give each edge the price of its endpoints in a symmetric metric.
+The [tree condition](Prescribed/Tree.lean) ignores the prices of the four edges at `r`.
+
+- **One atom.** The graph has `n ≥ 4` vertices. Each cut with two or more vertices on each side has size six or more.
+  All internal edges have one price `b ≥ 0`. Exclude loops and edges at the root.
+- **A cut.** Contract a shore away from the root to a vertex in the exterior.
+  Contract the exterior to the root of the interior.
+  Apply the condition on each side. Each side can have its own price.
+  Give the cut edges to the exterior. Keep the exterior price `b` at the root of the tree.
+
+The new vertex has degree four. Thus the cut has four edges.
+The tree can have arbitrary depth. The price can increase or decrease from parent to child.
+The definition does not include a triangle with two parallel edges on each side.
+
+Let `W` be the sum of all edge prices. Let `R` be the sum at the root.
+[One tour](Prescribed/Tree.lean) has cost `C` with
+
+```text
+6 C + 2 b + R ≤ 4 W.
+```
+
+The half point has objective `W/2`. Thus `C ≤ (4/3)(W/2) − (2b + R)/6`.
+For unit prices this gives `C ≤ 4n/3 − 1` on `n` vertices.
+
+**Proof.** Use the [charge inequality](Prescribed/Atom.lean) at each atom.
+Give the vertex for the interior its price `d` in the exterior.
+The exterior selects a walk first. Its odd edges on the cut give the pattern `P` for the interior.
+
+[Use only the exterior copies of the cut edges](Prescribed/Splice.lean).
+The interior connects its vertices without its root. This also works for an empty pattern.
+Each initial vertex keeps the pattern from its side.
+
+Add the two inequalities.
+The exterior has cost `d charge(|P|)` and allowance `d`.
+The interior has cost `d` and allowance `d charge(|P|)`.
+[These terms cancel](Prescribed/Compose.lean). The result has the same form at the exterior root.
+
+At the root of the tree, select a pair of edges of price sum at most `R/2`.
+The interior costs at most `(2(W−R)−b)/3`.
+Add the pair and use metric shortcuts.
+
+**Scope.** The theorem bounds the total cost for the specified prices.
+The four-thirds bound for arbitrary prices on individual edges remains open.
+[Two long doubled paths](ProofAttempts.md#a-limit-on-fixed-patterns-for-two-long-paths) show why some children need a joint choice of the cut pattern.
+
 ### One tree law for all cuts
 
 Let `x` be a half-integral subtour point on `n ≥ 2` cities.

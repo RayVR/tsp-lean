@@ -755,6 +755,7 @@ roots = [
   "Prescribed.Law",
   "Prescribed.Charge", "Prescribed.Empty", "Prescribed.Extra",
   "Prescribed.Four", "Prescribed.Patterns", "Prescribed.Atom",
+  "Prescribed.Splice", "Prescribed.Compose", "Prescribed.Tree",
   "TreeSigns", "CutExchange", "TreeParity",
   "UniformRank.Moments", "UniformRank.Quotient", "UniformRank.Fourth",
   "UniformRank.Stars", "UniformRank.Order", "UniformRank.Reflection", "UniformRank.Tours",

@@ -67,7 +67,7 @@ private theorem sum_side {J : Finset E} (hn : J ⊆ inside g Sᶜ)
   obtain ⟨i,j⟩ := mem_inside.mp (hn hj)
   simp [z,mem_compl.mp i,mem_compl.mp j]
 
-private theorem even_join (ha : A ⊆ inside g S) (hb : B ⊆ inside g Sᶜ)
+theorem even_join (ha : A ⊆ inside g S) (hb : B ⊆ inside g Sᶜ)
     (he : EvenState (sideGraph g S) (A ∪ C))
     (he' : EvenState (sideGraph g Sᶜ) (B ∪ C)) :
     EvenState g ((A ∪ B) ∪ C) := by

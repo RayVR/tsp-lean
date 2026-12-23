@@ -46,6 +46,9 @@ import Prescribed.Extra
 import Prescribed.Four
 import Prescribed.Patterns
 import Prescribed.Atom
+import Prescribed.Splice
+import Prescribed.Compose
+import Prescribed.Tree
 import TreeParity
 import UniformRank.Root
 import UniformRank.TwoMarkPrice

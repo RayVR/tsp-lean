@@ -843,6 +843,44 @@ Thus the law with all frequencies two thirds fails the rank bound for these mark
 The marked problem leaves the individual edge frequencies free.
 A direct tour construction can use one color and more edges.
 
+### A limit on fixed patterns for two long paths
+
+The [atom bound](Complementary.md#all-eight-even-patterns-at-a-root) permits all eight even patterns at a specified root.
+Two doubled paths can prevent this freedom.
+It is a mathematical argument without a Lean proof.
+
+Start with `K₅` on `r,x,y,a,b`. Replace each of `y,a` with a path of `L ≥ 7` segments.
+Each segment has two parallel edges. At each path, put the root edge and the edge `ya` at the same end.
+Put the edges to `x,b` at the other end.
+
+Each substitution keeps degree four and the cut bound of four.
+For one split, the two new vertices have a double edge between them.
+A cut that separates these vertices uses the two new edges.
+If one side is a singleton, the cut has size four.
+
+For each other cut of this type, contract the pair to one side.
+The resulting cut has two nonempty sides and size four or more.
+Contraction can add at most two edges apart from the double edge that it removes.
+Thus the cut before contraction has size four or more.
+
+In a connected even spanning walk, the total number of copies on each segment of a path has the same parity.
+The path is **odd** if this total is odd. An odd path needs `L` or more copies.
+An even path needs `2(L−1)` or more copies. Two segments with no copies would isolate the vertices between them.
+
+Let the root edges `ry` and `ra` have different parities.
+At the first end of each path, add the root bit and the bit on `ya` modulo two to get the path parity.
+Thus one path is odd and one is even. The two paths need `3L−2` or more copies.
+Their combined allowance at two thirds for each edge is `8L/3`.
+For `L = 7`, this gives `19 > 56/3`.
+
+Let `s` be the probability of different root bits.
+The mean cost is `2L + (L−2)s` or more.
+Thus the allowance gives `s ≤ 2L/(3L−6)`, which tends to two thirds.
+
+This excludes an independent response to each specified pair for arbitrary path prices.
+A joint choice of the root pattern and the walks can change `s`.
+The example gives no violation of the four-thirds tour bound.
+
 ### Why a fixed split can cost too much after root deletion
 
 Consider connected even edge sets in a shore.
