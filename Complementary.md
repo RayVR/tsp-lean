@@ -3245,6 +3245,12 @@ Upper bounds for the four costs suffice because the two tests are monotone.
 
 The [bound on minimal cuts](#repairs-on-minimal-cuts) proves the two inequalities if distinct bonds of positive price share no edge.
 
+The two tests are sufficient for the tour bound.
+For four or more cities, the atoms are the support graphs of half-integral [degree-cut points](TreeJoins.md#what-a-tree-estimate-controls).
+The conclusion here includes the root states and the price of a shared repair.
+A bound on the cost of one tour does not supply these data.
+If each color connects all vertices after root deletion without a repair, `H = ∅` suffices.
+
 ### Exact allowance on small atoms
 
 An atom here is a simple quartic graph. Each cut with two or more vertices on each side has six or more edges.

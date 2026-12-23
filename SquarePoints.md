@@ -27,12 +27,12 @@ The point `x` need not be extreme or optimal.
 The exact edge counts apply to the walks before metric shortcuts.
 The proof gives no polynomial bound on the list size.
 
-[Boyd and Sebő, Theorem 8](https://arxiv.org/pdf/1705.02385#page=11) give the upper bound `10/7` for this class.
+[Boyd and Sebő, Theorem 8](https://arxiv.org/pdf/1705.02385#page=11) give the factor `10/7` for this class.
+See also the [journal article](https://doi.org/10.1007/s10107-019-01455-3).
 Their [donut family and Corollary 4](https://arxiv.org/pdf/1705.02385#page=12) give the lower bound `4/3` in the limit.
-Thus the upper bound here matches the published lower bound.
-The Lean result here covers the upper bound.
+Thus the factor in Lean matches the published lower bound.
 
-[Jin, Klein and Williamson](https://arxiv.org/pdf/2211.04639#page=6) give four thirds for half-integral cycle-cut instances.
+[Jin, Klein and Williamson](https://doi.org/10.1007/s10107-025-02193-5) give a randomized algorithm with expected factor `4/3` for half-integral cycle-cut instances.
 The [comparison of the hypotheses](CycleCuts.md) includes square points that fail the cycle-cut condition.
 The proof here uses no cycle-cut hypothesis.
 
@@ -2135,6 +2135,10 @@ For each metric, a cheapest member costs at most the mean.
 The paths of unit edges can have all lengths.
 The two lists of cycles can be empty.
 See [the hypotheses](MixedAxes.lean) and [the Lean theorems](MixedFourThirds.lean) in `SquareAxes.Mixed`.
+
+[Boyd and Carr](https://doi.org/10.1016/j.disopt.2011.05.002) give a four-thirds bound for half-triangle points.
+The mixed theorem permits triangles and squares in one point.
+It gives the same walk counts and the same bound for all metrics as the square theorem.
 
 The proof changes three parts of the square construction.
 

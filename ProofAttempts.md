@@ -255,6 +255,37 @@ This is the required budget against the point with half a unit on each edge.
 The graph can then supply a metric tour by an [Euler walk and shortcuts](ParityTour.lean).
 **The repair inequality is open.** The rules below impose stronger conditions.
 
+### Why the split for two-edge connectivity needs a parity argument
+
+[Boyd and coauthors, Lemma 8 and Theorem 3](https://arxiv.org/pdf/2008.03327#page=7) omit one specified edge `uv`.
+Write `vx,vy,vz` for the other three edges at `v`.
+The first split replaces the four edges by `ux,yz` and omits `ux`.
+Each edge name refers to one edge copy.
+
+If the smaller subgraph uses `yz`, the lift replaces it by `yv,vz`.
+If the subgraph omits `yz`, the published lift adds `vx,vy`.
+This preserves two-edge connectivity but changes parity at `x,y` when they are distinct.
+An average of two splits cannot make the degrees even in each sample.
+
+Use a connected even spanning multigraph on the smaller graph without `ux`.
+Its Euler walk permits a different lift.
+Replace each copy of `yz` by the path through `v`.
+If the walk omits `yz`, add two copies of `vx`.
+Each resulting walk is connected, spans `G` and has even degrees.
+
+Let `m` count uses of `yz` and suppose `E[m] = 2/3`.
+The new mean load is `2/3` on each of `vy,vz`.
+The mean load on `vx` is
+
+```text
+2 Pr[m = 0] = 2/3 + 2 E[max(m − 1, 0)].
+```
+
+Thus one split suffices if each smaller walk uses `yz` zero times or one time.
+A positive probability of a second use puts `vx` above budget.
+The lift can use an edge two times.
+Thus the hypothesis on the number of uses need not hold at the next split.
+
 ### A pair of walks with insufficient total price
 
 **Method.** Combine `J` with a full set `U` that uses all four edges at `t`.

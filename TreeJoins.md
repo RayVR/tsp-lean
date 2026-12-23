@@ -17,6 +17,32 @@ These are bounds on the multigraph before metric shortcuts.
 They apply to a fixed tree law. The four-thirds conjecture remains open.
 The [lower bound of 11/8](https://arxiv.org/abs/2311.01950) for maximum entropy uses a different family with cycle cuts.
 
+## What a tree estimate controls
+
+For a half-integral optimum, [Karlin, Klein and Oveis Gharan](https://arxiv.org/abs/1908.00227) give the factor `1.49993`.
+[Gupta and coauthors, Theorem 1.1](https://arxiv.org/pdf/2111.09290#page=2) give `1.49842` for a half-integral solution.
+[Klein and Taziki, Theorem 1.1](https://arxiv.org/pdf/2507.17999#page=2) give `1.49776` for maximum entropy at a half-integral optimum.
+
+Let `G` be a simple quartic graph on `n` vertices.
+Each cut with two or more vertices on each side must have six or more edges.
+For even `n`, [Haddadan and Newman, Theorem 1.7](https://arxiv.org/pdf/1907.02120#page=27) give `3/2 − 1/42`.
+A random perfect matching changes the tree marginals to one on the matching and one third elsewhere.
+
+Their parity correction vector has mean `5/21` for each edge.
+The tree gives `1/2` on average. The sum is `31/42`.
+The target `2/3` requires a decrease of `1/14` for each edge in that calculation.
+
+[Klein and Taziki, Theorem 1.2 and Section 6](https://arxiv.org/pdf/2507.17999#page=29) also use a random matching before the tree sample.
+They give `1.4671` for even `n` and `1.4671 + O(1/n)` for odd `n`.
+These factors control tour cost. A convex average of the stated bounds exceeds four thirds.
+The [root price test](Complementary.md#the-two-price-inequalities) also requires a joint law of two colors and the same repair after root deletion.
+
+The bound depends on the tree distribution.
+On half-integral cycle cuts, [Jin, Klein and Williamson, Theorem 1.2](https://arxiv.org/pdf/2607.01536#page=3) give `10/7` for maximum entropy on rooted 1-trees with marginals `x`.
+Their [cycle-cut construction](https://doi.org/10.1007/s10107-025-02193-5) gives four thirds on that class.
+The [lower bound of `11/8 − o(1)`](https://arxiv.org/pdf/2311.01950#page=2) concerns the specified maximum entropy algorithm.
+It gives no lower bound for all tree distributions.
+
 ## Parity correction on odd cuts
 
 The [T-join theorem](TerminalJoin.lean) applies to each finite graph.
