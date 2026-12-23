@@ -699,6 +699,58 @@ The actual deficit can be smaller. Color the six off-diagonal entries of the fir
 Red has a cycle and an isolated column after root deletion. Blue is a tree. The deficit is one.
 This obstruction applies only to the balanced quadratic bound.
 
+### A marked square forces positive correlation
+
+**Written proof.** The [root estimate](UniformRank/Root.lean) uses zero mean sign products on distinct interior edges.
+Four [marks](MarkedProfiles.lean) can require a mean sign product of `1/3` or more.
+The same graph admits a law that meets the rank bound.
+
+Take a square with a mark on its two edges at each vertex. Each marked pair must have different colors with probability `2/3`.
+Write the colors as signs.
+Let `A` count unequal adjacent pairs on the square and `B` count unequal opposite pairs.
+Let `p` be the probability of an odd number of red edges.
+Then some opposite pair has mean sign product `≥ p − 1/3`.
+
+The six pairs include at most four unequal pairs. With an odd number of red edges, only three pairs have different colors.
+Thus `E[A + B] ≤ 4 − p`. The marks give `E[A] = 8/3`.
+The mean of the two opposite sign products is `1 − E[B] ≥ p − 1/3`.
+
+**Example with `p = 2/3`.** Use the complete bipartite graph on `{0,1,2}` and `{3,4,5,6}`. Add edges `35` and `46`.
+Each vertex has degree four.
+
+For a cut with two or more vertices on each side, the smaller side has two or three vertices.
+Two vertices have at most one internal edge. Three vertices have at most three internal edges. Thus each such cut has six or more edges.
+
+Take root `0`. Give each split into two pairs probability `1/3` and give the monochrome state probability zero.
+At each vertex of the square `1,3,2,5,1`, mark the two square edges.
+
+- Parity at `3` and `5` cancels edge `35`. The square has an odd number of red edges if and only if `03` and `05` have different colors.
+- This event has probability `2/3` and gives `A = 2`, `B = 1`.
+- Thus all remaining mass must have `A = 4`. Each opposite pair then has one color and `B = 0`.
+
+Hence `E[B] = 2/3` and some opposite pair has mean sign product `≥ 1/3`.
+
+**Sharpness.** Give each row equal mass. Each row shows the red edges. All other edges are blue.
+
+```
+05 06 13 14 15 16 23 24
+04 06 14 15 23 26 35
+04 05 13 16 24 26 35
+```
+
+Each red degree is even. The three rows give the three root splits.
+At vertex `1`, the pairs `13,16` and `14,15` have equal colors in all three rows.
+All other incident pairs have different colors in two rows. This includes all four marks. At `4` and `6` all choices of marks work.
+
+Delete the root. Only blue in the first row has two components. Each other color graph is connected.
+Contraction cannot increase a component count. For each partition into `m ≥ 2` parts the mean deficit is at most `1/3 ≤ (m−1)/3`.
+For one part the deficit is zero.
+
+Apply the eight permutations from independent swaps of `1,2`, `3,5` and `4,6` to the three rows.
+The 24 equally likely rows keep the marks and the [rank bound](PairFold.lean).
+Of the 45 interior edge pairs, four have different colors in eight rows, 24 in twelve rows and 17 in sixteen rows.
+The maximum mean sign product is `1/3`.
+
 ### Local rules that fail at a boundary
 
 | Method | Evidence and reason | What survives |
