@@ -40,6 +40,12 @@ import ForkPrices
 import ShoreInsert
 import SearchLaw.Join
 import Prescribed.Law
+import Prescribed.Charge
+import Prescribed.Empty
+import Prescribed.Extra
+import Prescribed.Four
+import Prescribed.Patterns
+import Prescribed.Atom
 import TreeParity
 import UniformRank.Root
 import UniformRank.TwoMarkPrice

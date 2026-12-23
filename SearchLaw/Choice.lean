@@ -136,7 +136,7 @@ theorem three_choices {g : E → V × V} {r : V}
     fun j hj => ⟨he _,hc _,hdis.mono_left sdiff_subset,hz j hj⟩,?_⟩
   have hsum : (∑ i, cost i) =
       (q : ℝ) * (2 * (∑ e, w e) + 2 * (∑ e ∈ singles L, w e) - ∑ e ∈ D, w e) := by
-    apply search_price hD w
+    apply search_price hD.disjoint w
     intro e he'
     have hn : e ∉ star g r := fun h => he' (ho e h)
     rw [hf e (fun eq => hn (eq.symm ▸ ht))]

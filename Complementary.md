@@ -6501,6 +6501,42 @@ Thus three times the mean cost is `2 w(I) + 2 w(S) − w(D)`.
 At each vertex other than `r`, the [same list](Prescribed/Rates.lean) satisfies `2p₀ + p₄ ≤ p₂`.
 The inequality counts parities. It does not bound the mean load on each edge.
 
+### All eight even patterns at a root
+
+In the same atom, select an even subset `P` of the four root edges.
+[Each row](Prescribed/Patterns.lean) uses one copy of each edge in `P` and no other root edge.
+Each vertex has even degree. After root deletion the row connects the other vertices.
+For `P = ∅`, the root is isolated. The exterior must supply the connection for a tour.
+
+The [charge](Prescribed/Charge.lean) depends only on the number of odd incident edge counts.
+Let `L` count interior edge copies, with two copies for each repair.
+Let `m` be the number of interior edges.
+
+| Root pattern | Charge | Upper bound on three times the mean of `L` |
+| --- | ---: | ---: |
+| [No edge](Prescribed/Empty.lean) | 3 | `2m + 2` |
+| [Each pair](Prescribed/Law.lean) | 0 | `2m − 1` |
+| [All four](Prescribed/Four.lean) | 2 | `2m + 1` |
+
+For the empty pattern, all three interior edges at the first neighbor have frequency two thirds.
+Thus the degree at this neighbor is two in each row.
+For the full pattern, the two other odd contacts can each miss a group of two edges.
+Each such group needs [one repair in one sixth of the rows](Prescribed/Extra.lean).
+The increase in the bound on mean length is at most two thirds.
+
+At each other vertex, the **same list** has mean charge at most one.
+Set one price `b ≥ 0` on all interior edges.
+Give each other vertex a price `p(v) ≥ 0`.
+Let `k(v)` count its incident edges of odd multiplicity.
+[One row](Prescribed/Atom.lean) gives the bound
+
+```text
+3 b L + b + Σᵥ p(v) charge(k(v)) ≤ 2 b m + b charge(|P|) + Σᵥ p(v).
+```
+
+The two sums omit the root. Each vertex can have a different price.
+The proof also permits zero-cost loops from contraction. Exclude loops from `m`.
+
 ### One tree law for all cuts
 
 Let `x` be a half-integral subtour point on `n ≥ 2` cities.

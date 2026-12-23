@@ -18,7 +18,8 @@ variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
 open TSPRealTours FractionalCuts
 
 omit [Fintype V] [DecidableEq V] [Fintype E] in
-private theorem search_use {q : ℕ} {X : Fin (3*q) → Finset E} (hd : LowEdges L D)
+private theorem search_use {q : ℕ} {X : Fin (3*q) → Finset E}
+    (hd : Disjoint (singles L) D)
     (e : E) (hc : (∑ i, if e ∈ X i then 1 else 0) = q * (if e ∈ D then 1 else 2)) :
     Use (fun _ => 1) X e + 2 * Use (fun _ => 1) (fun i => singles L \ X i) e =
       (q : ℝ) * (2 + (if e ∈ singles L then 2 else 0) - (if e ∈ D then 1 else 0)) := by
@@ -32,7 +33,7 @@ private theorem search_use {q : ℕ} {X : Fin (3*q) → Finset E} (hd : LowEdges
       rw [← sum_add_distrib,sum_congr rfl (g := fun _ => (1 : ℝ))
         (fun i _ => by by_cases h : e ∈ X i <;> simp [mem_sdiff,hs,h])]
       simp
-    rw [if_neg (disjoint_left.mp hd.disjoint hs)] at hx ⊢
+    rw [if_neg (disjoint_left.mp hd hs)] at hx ⊢
     rw [if_pos hs]
     linarith
   rw [hx,if_neg hs]
@@ -40,7 +41,8 @@ private theorem search_use {q : ℕ} {X : Fin (3*q) → Finset E} (hd : LowEdges
   split <;> ring
 
 omit [Fintype V] [DecidableEq V] in
-theorem search_price {q : ℕ} {X : Fin (3*q) → Finset E} (hd : LowEdges L D)
+theorem search_price {q : ℕ} {X : Fin (3*q) → Finset E}
+    (hd : Disjoint (singles L) D)
     (w : E → ℝ)
     (hc : ∀ e, w e ≠ 0 → (∑ i, if e ∈ X i then 1 else 0) = q * (if e ∈ D then 1 else 2)) :
     (∑ i, ((∑ e ∈ X i, w e) + 2 * ∑ e ∈ singles L \ X i, w e)) =
@@ -76,7 +78,7 @@ theorem SearchGroups.tours (h : SearchGroups g r (univ.erase r) L)
   choose l ht hcost using fun i => parity_completion_tour o (he i) (h.connected (hh i))
   refine ⟨q,hq,l,ht,fun c cs cz ct => ?_⟩
   exact (sum_le_sum fun i _ => hcost i c cs cz ct).trans_eq
-    (search_price hd (fun e => c (g e).1 (g e).2) (fun e _ => hc e))
+    (search_price hd.disjoint (fun e => c (g e).1 (g e).2) (fun e _ => hc e))
 
 #print axioms SearchGroups.tours
 

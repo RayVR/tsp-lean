@@ -753,6 +753,8 @@ roots = [
   "Prescribed.Erase", "Prescribed.Prefix", "Prescribed.Free",
   "Prescribed.Chain", "Prescribed.Marks", "Prescribed.Walks",
   "Prescribed.Law",
+  "Prescribed.Charge", "Prescribed.Empty", "Prescribed.Extra",
+  "Prescribed.Four", "Prescribed.Patterns", "Prescribed.Atom",
   "TreeSigns", "CutExchange", "TreeParity",
   "UniformRank.Moments", "UniformRank.Quotient", "UniformRank.Fourth",
   "UniformRank.Stars", "UniformRank.Order", "UniformRank.Reflection", "UniformRank.Tours",

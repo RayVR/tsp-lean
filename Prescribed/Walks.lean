@@ -23,7 +23,7 @@ variable {D : Finset E} {L : Finset (SearchGroup V E)} {c : SearchGroup V E}
 variable {U : Finset V}
 
 omit [Fintype V] [DecidableEq V] in
-theorem interior_price {B : Finset E} (hd : LowEdges L D)
+theorem interior_price {B : Finset E} (hd : Disjoint (singles L) D)
     (hs : Disjoint (singles L ∪ D) B) (hr : ∀ i, Disjoint (X i) B)
     (hc : ∀ e ∉ B, (∑ i, if e ∈ X i then 1 else 0) = q * (if e ∈ D then 1 else 2))
     (w : E → ℝ) : (∑ i, ((∑ e ∈ X i, w e) + 2 * ∑ e ∈ singles L \ X i, w e)) =
@@ -71,7 +71,7 @@ theorem SearchGroups.prescribed_walks (h : SearchGroups g y U L)
     rw [h.terminal_edges hl hu] at he'
     exact (mem_sdiff.mp (mem_sdiff.mp he').1).2
   refine ⟨singles L,D,hd.disjoint,hsr,hdx,hcnt,hlt,q,hq,X,hr,he,?_,
-    interior_price hd hsr hr hb,h.terminal_fee_bound hg hl h6 hn hu hx hy hxy hd hm hr he hb hs⟩
+    interior_price hd.disjoint hsr hr hb,h.terminal_fee_bound hg hl h6 hn hu hx hy hxy hd hm hr he hb hs⟩
   intro i
   refine h.terminal_join hl hu (hr i) ?_ (hh i)
   have hp (z) := (he i z).trans (add_comm (z x) (z y))
