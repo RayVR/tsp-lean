@@ -751,6 +751,92 @@ The 24 equally likely rows keep the marks and the [rank bound](PairFold.lean).
 Of the 45 interior edge pairs, four have different colors in eight rows, 24 in twelve rows and 17 in sixteen rows.
 The maximum mean sign product is `1/3`.
 
+### Why exact edge counts can prevent a rank bound
+
+[The pair theorem](Complementary.md#edge-frequencies-and-one-pair-at-each-vertex) permits a frequency of two thirds for all edges and all selected pairs.
+This is a written argument. Set the terminal set to `∅`. A row gives its edges the color red and all other edges the color blue.
+This argument on the **full graph** applies before deletion of the root.
+
+Each vertex has red degree two or four. Its mean red degree is `8/3`.
+Thus each vertex has probability `1/3` of red degree four.
+It is then an isolated blue component. All other blue components are cycles.
+
+Let `Z` count isolated blue vertices. Let `A` be the event that all edges are red.
+For the partition into `n` singletons, the sum of the two component counts minus two satisfies
+
+```text
+c(red) + c(blue) − 2 ≥ Z − 1_A.
+```
+
+The mean of `Z` is `n/3`.
+The [rank bound](PairFold.lean) would give a mean of at most `(n−1)/3` on the left.
+Thus `Pr(A) ≥ 1/3`. At each vertex, red degree four has probability only `1/3`.
+All inequalities must be equalities.
+
+In each row of positive mass with a blue edge, each color must then be a Hamiltonian cycle.
+Each selected pair must have different colors in all these rows to get its frequency of two thirds.
+
+**Failure on five vertices.** In `K₅`, mark the two triangle edges at each vertex of one triangle.
+Select arbitrary pairs elsewhere. Two of the three triangle edges have the same color.
+Thus the law with all frequencies two thirds fails the rank bound for these marks.
+
+The marked problem leaves the individual edge frequencies free.
+A direct tour construction can use one color and more edges.
+
+### Why a fixed split can cost too much after root deletion
+
+Consider connected even edge sets in a shore.
+Each edge has at most one copy. The calculation uses a finite enumeration without Lean.
+
+Use the vertices `u,v,x,y,a,b,c` and the edges below.
+
+```text
+1   2   3   4   5   6   7   8   9   10  11  12
+ua  ab  bu  uv  ac  ax  bc  by  vx  xy  yc  cv
+```
+
+Add a root adjacent to `u,v,x,y`. This gives a simple quartic graph.
+For each side size from one to four, the minimum cut sizes are `4,6,6,6`.
+Complements give the other sizes. Delete the root.
+
+Split each of `a,b,c` into two pairs with a connector.
+Use a perfect matching in the cubic graph.
+Delete its initial edges from the shore to get the red graph.
+The red degree is two at each contact and two or four elsewhere.
+
+| Vertex | First split | Second split |
+| --- | --- | --- |
+| a | (1,5), (2,6) | (1,2), (5,6) |
+| b | (2,7), (3,8) | (2,7), (3,8) |
+| c | (5,11), (7,12) | (5,12), (7,11) |
+
+**First split.** The split graph is the Petersen graph.
+Give edges four through eight price one and the rest price zero.
+Test all `4096` deletion sets.
+Keep a set if each remaining degree is positive and even and each pair keeps one or two edges.
+
+These tests describe the perfect matchings. Use a connector in the matching if all four initial edges at that vertex remain.
+
+| Connected red graph | Deleted edges of price one | Count |
+| --- | ---: | ---: |
+| Yes | 1 | 4 |
+| No | 1 | 1 |
+| No | 5 | 1 |
+
+Thus each connected choice costs four. The budget is `10/3`.
+The five edges of price one make a cut. Their removal disconnects the shore.
+
+**Second split.** Delete one of the six sets below with equal probabilities.
+
+```text
+4 10            2 4 6 8          1 6 11 12
+2 3 5 9 11      3 7 10 12        1 5 7 8 9
+```
+
+Each set satisfies the same tests. Each red graph is connected. Each initial edge occurs in two deletion sets.
+The mean cost is two thirds of the total for all prices.
+Thus a change of pairs restores the bound on this shore.
+
 ### Why three marks can require positive correlation
 
 **Written proof.** The [two-mark result](UniformRank/TwoMarkPrice.lean) has a sharp limit.

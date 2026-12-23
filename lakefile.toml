@@ -741,6 +741,7 @@ roots = [
   "BiasedColors", "SignedCharges", "LinkFee",
   "CycleResidue", "RootIntersection", "IntersectionPrices",
   "ShoreCorrection", "ShoreJoins", "ShoreInsert",
+  "JoinBits", "PairSeparation", "PairFrequencies",
   "TreeSigns", "CutExchange", "TreeParity",
   "UniformRank.Moments", "UniformRank.Quotient", "UniformRank.Fourth",
   "UniformRank.Stars", "UniformRank.Order", "UniformRank.Reflection", "UniformRank.Tours",

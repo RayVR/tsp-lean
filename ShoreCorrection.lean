@@ -54,31 +54,28 @@ theorem odd_cut_three (hg : Quartic g) (f : Option V → Bool)
   obtain ⟨k,hk⟩ := ho
   omega
 
-/-- One law corrects all the odd vertices. All edges in a sample occur in the graph.
-The mean cost identity also holds for signed costs. -/
-theorem third_correction (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2) :
-    let D := univ \ star g none
+omit [Fintype E] [DecidableEq E] in
+/-- A law on joins of prescribed terminals with cost one third of the total.
+Only cuts with an odd number of terminals need the lower bound. -/
+theorem third_parities {W : Type} [Fintype W] [DecidableEq W]
+    {g : E → W × W} (hl : ∀ e, (g e).1 ≠ (g e).2)
+    (D : Finset E) (S : Finset W)
+    (hc : ∀ U : Finset W, Odd (U ∩ S).card →
+      3 ≤ boundary (fun e : D => g e.val) (fun v => decide (v ∈ U))) :
     ∃ (I : Type) (_ : Fintype I) (p : I → ℝ) (J : I → Type) (_ : ∀ i, Fintype (J i))
-      (d : ∀ i, J i → Option V × Option V),
+      (d : ∀ i, J i → W × W),
       (∀ i, 0 < p i) ∧ (∑ i, p i) = 1 ∧
       (∀ i j, ∃ e ∈ D, d i j = g e ∨ d i j = (g e).swap) ∧
-      (∀ i, ∀ f : Option V → ZMod 2, (∑ j, (f (d i j).1 + f (d i j).2)) =
-        ∑ e ∈ D, (f (g e).1 + f (g e).2)) ∧
-      ∀ c : Option V → Option V → ℝ, (∀ a b, c a b = c b a) → (∀ a, c a a = 0) →
+      (∀ i, ∀ f : W → ZMod 2, (∑ j, (f (d i j).1 + f (d i j).2)) =
+        ∑ v ∈ S, f v) ∧
+      ∀ c : W → W → ℝ, (∀ a b, c a b = c b a) → (∀ a, c a a = 0) →
         (∑ i, p i * ∑ j, c (d i j).1 (d i j).2) = (∑ e ∈ D, c (g e).1 (g e).2) / 3 := by
   classical
-  intro D
   let a (e : D) := g e.val
-  obtain ⟨S,_,hs,ho⟩ := odd_endpoint_set a
-  have hcut (U : Finset (Option V)) (hu : Odd (U ∩ S).card) :
+  have hcut (U : Finset W) (hu : Odd (U ∩ S).card) :
       2 ≤ cutWeight (graphPoint 3 a) U := by
     rw [graphPoint_cut]
-    have hh := (ho U).mp hu
-    rw [card_filter] at hh
-    have h : 3 ≤ boundary a (fun v => decide (v ∈ U)) := by
-      apply odd_cut_three hg
-      simpa only [boundary,jump,a,D,ne_eq,ite_not] using hh
-    have hr : (3:ℝ) ≤ boundary a (fun v => decide (v ∈ U)) := by exact_mod_cast h
+    have hr : (3:ℝ) ≤ boundary a (fun v => decide (v ∈ U)) := by exact_mod_cast hc U hu
     push_cast
     linarith
   obtain ⟨L,_,q,J,hJ,d,hq,ht,hl',hp,hm⟩ := terminal_join S (graphPoint 3 a)
@@ -96,7 +93,7 @@ theorem third_correction (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2) :
   refine ⟨↥K,inferInstance,fun i => q i.val,fun i => J i.val,fun i => hJ i.val,
     fun i => d i.val,fun i => (mem_filter.mp i.property).2,?_,?_,?_,?_⟩
   · simpa using (hsum (fun _ => 1)).trans (by simpa using ht)
-  · let w (u v : Option V) : ℝ := if u = v ∨
+  · let w (u v : W) : ℝ := if u = v ∨
         (∃ e ∈ D, (u,v) = g e ∨ (v,u) = g e) then 0 else 1
     have hw (u v) : w u v = w v u := by
       simp only [w,eq_comm (a := u) (b := v),or_comm]
@@ -119,14 +116,41 @@ theorem third_correction (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2) :
       · exact ⟨e,he,Or.inl h⟩
       · exact ⟨e,he,Or.inr (congrArg Prod.swap h)⟩
     norm_num at hz'
-  · intro i f
-    exact (hp i.val f).trans ((hs f).symm.trans
-      (sum_coe_sort D (fun e => f (g e).1 + f (g e).2)))
+  · exact fun i => hp i.val
   · intro c cs cz
     rw [hsum (fun i => ∑ j, c (d i j).1 (d i j).2),hm c cs cz,graphPoint_cost _ _ _ cs]
     simp only [a,sum_coe_sort D (fun e => c (g e).1 (g e).2)]
     push_cast
     ring
+
+#print axioms third_parities
+
+/-- One law corrects all the odd vertices. All edges in a sample occur in the graph.
+The mean cost identity also holds for signed costs. -/
+theorem third_correction (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2) :
+    let D := univ \ star g none
+    ∃ (I : Type) (_ : Fintype I) (p : I → ℝ) (J : I → Type) (_ : ∀ i, Fintype (J i))
+      (d : ∀ i, J i → Option V × Option V),
+      (∀ i, 0 < p i) ∧ (∑ i, p i) = 1 ∧
+      (∀ i j, ∃ e ∈ D, d i j = g e ∨ d i j = (g e).swap) ∧
+      (∀ i, ∀ f : Option V → ZMod 2, (∑ j, (f (d i j).1 + f (d i j).2)) =
+        ∑ e ∈ D, (f (g e).1 + f (g e).2)) ∧
+      ∀ c : Option V → Option V → ℝ, (∀ a b, c a b = c b a) → (∀ a, c a a = 0) →
+        (∑ i, p i * ∑ j, c (d i j).1 (d i j).2) = (∑ e ∈ D, c (g e).1 (g e).2) / 3 := by
+  classical
+  intro D
+  let a (e : D) := g e.val
+  obtain ⟨S,_,hs,ho⟩ := odd_endpoint_set a
+  have hcut (U : Finset (Option V)) (hu : Odd (U ∩ S).card) :
+      3 ≤ boundary a (fun v => decide (v ∈ U)) := by
+    have hh := (ho U).mp hu
+    rw [card_filter] at hh
+    apply odd_cut_three hg
+    simpa only [boundary,jump,a,D,ne_eq,ite_not] using hh
+  obtain ⟨I,hI,p,J,hJ,d,hp,ht,hd,ho',hc⟩ := third_parities hl D S hcut
+  refine ⟨I,hI,p,J,hJ,d,hp,ht,hd,fun i f => ?_,hc⟩
+  exact (ho' i f).trans ((hs f).symm.trans
+    (sum_coe_sort D (fun e => f (g e).1 + f (g e).2)))
 
 #print axioms third_correction
 

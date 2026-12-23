@@ -6299,6 +6299,57 @@ The metric on the contraction can change.
 The contraction needs only the tour bound. The proof on the shore uses the residue condition.
 A [Petersen example](ProofAttempts.md#why-an-arbitrary-correction-can-fail) rules out a split that works for all corrections on all atoms.
 
+### Edge frequencies and one pair at each vertex
+
+Let `G` be a simple quartic atom. Each cut with two or more vertices on each side has six or more edges.
+At each vertex select two of its four incident edges.
+Select an even set `S` of vertices. The empty set is permitted.
+
+Give **each edge** a frequency of `1/3` or `2/3`.
+For **each selected pair**, independently select one of the same two frequencies.
+A pair counts when the edge set contains one of its two edges and omits the other.
+
+The [theorem `pair_counts`](PairFrequencies.lean) gives a list of `3q` edge sets for some positive integer `q`.
+Each edge set has odd vertex set `S`. Each edge and each selected pair has its prescribed frequency in the list.
+The proof does not bound `q`. The choice of targets is free. The events in a row can have correlations.
+
+**Proof.** Split each vertex into two halves. The second half gets the selected pair. The first half gets the two other edges.
+Add a connector between the two halves. Put the terminals on the first halves.
+
+The parity equation at the second half makes the connector bit the sum modulo two of the selected bits.
+
+[Each nonconstant cut of the new graph has three or more edges](PairSeparation.lean).
+For a cut of size at most two, let `s` count its connectors.
+For each split vertex put the two halves on the same side of the cut.
+The cut on `G` then has at most `2 − s + 2s` edges.
+
+- With zero or one connector, some choice gives a nonconstant cut of size at most three.
+- With two connectors, select two other vertices.
+  Put the first split vertex opposite the first of these and the second opposite the second.
+  Each side then has two or more vertices. The cut has size at most four.
+
+These cases contradict the cut bounds in the atom.
+
+[Signed prices](JoinBits.lean) give the frequencies.
+Start with all edges of negative price. Correct the parity difference with [a join](ShoreCorrection.lean) at a cost of at most one third of the total absolute price.
+Change the bit on each edge of the correction. For all prices `w`, some set `X` with the required parity satisfies
+
+```text
+3 w(X) ≤ Σₑ min(wₑ, 2wₑ).
+```
+
+For each target vector `b`, the right side is at most `3 w·b`.
+The [signed load theorem](SignedLoads.lean) gives one list with all the prescribed counts.
+
+**All targets at two thirds.** Each selected pair meets [each row](PairFrequencies.lean).
+For one pair let `k` be its count in a row. The mean and the maximum of `k + (k mod 2)` are two.
+Each edge has probability one third of omission. The sum of two omission probabilities bounds the separation probability of the two edges.
+
+For empty `S`, this gives even spanning subgraphs of mean load two thirds on the full atom.
+A row can have more than one component.
+[The fixed frequencies limit a complementary construction](ProofAttempts.md#why-exact-edge-counts-can-prevent-a-rank-bound).
+The conclusion does not include a root law or connectivity.
+
 ### One tree law for all cuts
 
 Let `x` be a half-integral subtour point on `n ≥ 2` cities.
