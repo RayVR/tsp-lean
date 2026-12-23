@@ -658,6 +658,45 @@ There are sixteen exits, one group, no interior vertices and no loss.
 The charge is 20 against a limit of 12.
 A [different bound](ManyPairs/VertexWalk.lean) applies because the edges with a free endpoint connect all vertices.
 
+### Shared neighbors can exhaust the search reserve
+
+The initial frequencies of a full [search](Complementary.md#a-search-that-delays-entry-to-selected-cities) can fail for an independent free set.
+The obstruction below applies to each root, search sequence and selection of low edges.
+The example has nontrivial cuts of size four. The question on atoms stays open.
+
+Use a ring of `k ≥ 6` copies of `K₃,₄`.
+Each copy has three free vertices and four paid vertices `L₁,L₂,R₁,R₂`.
+Connect each `Rᵢ` to `Lᵢ` of the next copy. These `2k` links are a matching.
+The graph is simple and quartic. Give each edge a price equal to the number of paid ends.
+
+**Cuts.** A split copy with `a` free and `b` paid vertices on one side contributes `4a+3b−2ab` internal edges to the cut.
+This sum is three or more. Two split copies give six or more.
+With one split copy, parity gives four or more.
+With no split copy, each nonconstant cut crosses two or more interfaces, each with two links.
+
+**Price.** Let `s,d` count links in the singleton set and in the low-frequency set.
+Select an internal edge from each search group that has one.
+All edges of a group have the same center. Thus the group has at most one link.
+Thus this selection uses `s` links.
+
+[Each such selection connects the graph](SearchLaw/Groups.lean). Thus `s ≥ k−1`.
+The two sets are disjoint. Thus `d ≤ 2k−s`.
+Consequently `2s−d ≥ k−3`.
+
+Let `W` be the total edge price. Let `C` be the mean walk cost before shortcuts.
+The links cost two. All other edges cost one.
+The [full search count](SearchLaw/Count.lean) gives `|D| = 2|S| + 2` for the low edges `D` and the singletons `S`.
+Thus
+
+```
+3 C − 2 W = −2 + 2s − d ≥ k−5 > 0.
+```
+
+The same inequality holds for mixtures of these searches.
+One row or a different law can meet the target.
+For example, use the path `L₁ a L₂ b R₂ c R₁` in each copy, where `a,b,c` are the free vertices.
+The links of index one complete a Hamiltonian cycle of cost `8k = W/2`.
+
 ### Cost of isolated children
 
 **Method.** Use the [split graph](DegreeCuts.md#a-graph-with-two-vertices-per-child) to select odd edges.
