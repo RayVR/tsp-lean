@@ -6350,6 +6350,60 @@ A row can have more than one component.
 [The fixed frequencies limit a complementary construction](ProofAttempts.md#why-exact-edge-counts-can-prevent-a-rank-bound).
 The conclusion does not include a root law or connectivity.
 
+### Tours from one search on each atom
+
+Let `G` be a quartic atom on `n` vertices. Select a first vertex `r`.
+Write `W` for the sum of the edge costs and `w(A)` for the cost of an edge set.
+The point with weight one half on each edge has cost `W/2`.
+
+[One list of tours](SearchLaw/Tours.lean) works for all symmetric metrics.
+Two disjoint edge sets `S,D` depend on the search. The mean tour cost `C` satisfies
+
+```text
+3 C ≤ 2 W + 2 w(S) − w(D)
+|D| = 2 |S| + 2 ≤ n.
+```
+
+No edge of `S` meets `r`. The set `D` has two edges at `r`.
+
+**A range of costs.** Let `b` be a lower bound for the costs at `r`.
+Let all other graph edges cost between `a` and `a+d`, with `d ≥ 0`.
+Then [`atom_price_range`](SearchLaw/Tours.lean) gives a tour with
+
+```text
+3 cost ≤ 2 W + (n−2)d − 2b.
+```
+
+Thus `(n−2)d ≤ 2b` gives four thirds against the half point.
+If the other graph edges have the same cost, the costs at one vertex can have arbitrary nonnegative values.
+Unit graph edges give `3 cost ≤ 4n−2`. The cost of a nonedge needs only the metric conditions.
+
+**Construction.** The groups use the depth-first search stars of Gupta, Sohrabi and Tunçel,
+[Approximating graphic TSP by b-matchings](https://arxiv.org/pdf/2611.13585#page=37).
+Include the remaining tree edges as groups of size one.
+The proof here uses the pair frequencies to obtain one list and a bound for each edge.
+
+- [Group the edges](SearchLaw/Groups.lean) at each vertex by the child subtree that contains their other end.
+  Use only edges to descendants. Each group has one tree edge.
+  A choice of one edge from each group spans and connects the vertices.
+- Put all edges from groups of size one in `S`.
+  In each group of size three or four, [select two back edges](SearchLaw/Pairs.lean) for `D`.
+  The [count](SearchLaw/Count.lean) uses `n−1` groups and `2n` edges. Only the first group has size four.
+- Apply [`pair_counts`](PairFrequencies.lean) with no odd vertices.
+  Give each edge of `D` frequency `1/3`. Give all other edges and all selected pairs frequency `2/3`.
+  A group of size two is its own pair.
+  For larger groups, two edges at the center have frequency `2/3`. The parent edge can supply one.
+- The selected pair meets each row at these centers.
+  At a center of a larger group, the row has positive even degree.
+  The group omits at most one incident edge. Thus the row [meets the group](SearchLaw/Rows.lean).
+- Add two copies of each missing edge of `S`.
+  Each row then gives a connected even multigraph. Its mean loads on `S`, `D` and the other edges are `4/3`, `1/3` and `2/3`.
+  Use shortcuts to get a tour from each walk.
+
+This proves connectivity on the full atom.
+[An example with ten blocks](ProofAttempts.md#when-no-search-balances-the-edge-prices) shows a limit of these frequencies for arbitrary graph edge costs.
+The bound uses the half point. The proof gives no prescribed joint distribution across a tight cut.
+
 ### One tree law for all cuts
 
 Let `x` be a half-integral subtour point on `n ≥ 2` cities.

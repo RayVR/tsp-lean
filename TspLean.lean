@@ -38,7 +38,7 @@ import LinePrices
 import BandPrices
 import ForkPrices
 import ShoreInsert
-import PairFrequencies
+import SearchLaw.Tours
 import TreeParity
 import UniformRank.Root
 import UniformRank.TwoMarkPrice

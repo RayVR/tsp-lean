@@ -742,6 +742,7 @@ roots = [
   "CycleResidue", "RootIntersection", "IntersectionPrices",
   "ShoreCorrection", "ShoreJoins", "ShoreInsert",
   "JoinBits", "PairSeparation", "PairFrequencies",
+  "SearchLaw.Groups", "SearchLaw.Pairs", "SearchLaw.Rows", "SearchLaw.Count", "SearchLaw.Tours",
   "TreeSigns", "CutExchange", "TreeParity",
   "UniformRank.Moments", "UniformRank.Quotient", "UniformRank.Fourth",
   "UniformRank.Stars", "UniformRank.Order", "UniformRank.Reflection", "UniformRank.Tours",

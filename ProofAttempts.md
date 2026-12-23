@@ -751,6 +751,66 @@ The 24 equally likely rows keep the marks and the [rank bound](PairFold.lean).
 Of the 45 interior edge pairs, four have different colors in eight rows, 24 in twelve rows and 17 in sixteen rows.
 The maximum mean sign product is `1/3`.
 
+### When no search balances the edge prices
+
+This written argument concerns the [edge frequencies from depth-first search](Complementary.md#tours-from-one-search-on-each-atom).
+It tests the mean cost of the walks before shortcuts. The walk cost attains the formula before the shortcut step.
+
+Take ten copies of `K₃,₃` in a ring. Give the vertices on each side the labels `0,1,2`.
+Connect each right side to the next left side by three links between equal labels.
+Give the 30 links cost 100 and the 90 internal edges cost one.
+Shortest-path distances give a positive metric with these edge costs.
+A path between different blocks needs one or more links.
+
+**Cuts.** The graph is simple, bipartite and quartic.
+A cut that splits two or more blocks has six or more internal edges across it.
+A nonconstant cut of full blocks has two or more changes and thus six or more links.
+If the cut splits only one block, that block contributes three or more internal edges.
+
+If full blocks occur on each side, three links cross along the path of full blocks.
+If all full blocks lie on one side, the other shore lies in one block.
+With `x` left vertices and `y` right vertices, its cut has size `4(x+y)−2xy`, six or more when `x+y ≥ 2`.
+
+**The necessary counts.** Let `s` count links in one-edge groups and `c` count links in the set of selected back edges.
+The links are a matching. Thus each group has at most one link.
+
+Select an internal edge when possible.
+These choices connect all ten blocks. Thus `s ≥ 9`.
+
+A price bound of four thirds requires
+
+```text
+2w(S) − w(D) = 99(2s−c) − 2 ≤ 0.
+```
+
+Thus `c ≥ 2s ≥ 18`. Let `p` count links of the tree.
+The tree omits all `c` selected links. Thus `p ≤ 12`.
+
+The internal tree edges give a forest of `p+1` components. Each of ten blocks needs a component.
+Thus at most three blocks contain more than one component.
+
+**The search tree.** On each side of one block, at most one vertex other than the root can be the ancestor endpoint of a selected link.
+Such a vertex has three edges to descendants. The search visits only one neighbor before it. This neighbor is its parent on the opposite side of the block.
+
+Two such vertices would have the same parent. This is the first of the three neighbors on the opposite side.
+At the first of these vertices, the other vertex is reachable through two unvisited neighbors.
+The other vertex must then be a descendant. This contradicts the fact that the vertices have the same parent.
+
+If the tree connects each of two adjacent blocks internally, their two subtrees are disjoint.
+In an undirected depth-first search, the endpoints of each edge are comparable in the tree.
+Contraction of the two subtrees keeps the ancestor relation.
+Thus all links between these blocks have the same direction from ancestor to descendant.
+Thus at most one selected link joins these blocks, with one possible exception for the root in the full graph.
+
+At most six interfaces touch blocks with more than one component.
+Each such interface permits at most two selected links, one from each side, with the same root exception.
+Consequently `c ≤ 10 + 6 + 1 = 17`, a contradiction.
+
+**Scope.** Each actual depth-first search fails this price test, as does each mixture of these searches.
+A tour can use the path `L₀ R₁ L₁ R₂ L₂ R₀` in each block and the ten links of label zero.
+Its cost is 1,050 against a half-point cost of 1,545.
+Different frequencies, savings from shortcuts and a proof for vertex prices remain possible.
+
 ### Why exact edge counts can prevent a rank bound
 
 [The pair theorem](Complementary.md#edge-frequencies-and-one-pair-at-each-vertex) permits a frequency of two thirds for all edges and all selected pairs.
