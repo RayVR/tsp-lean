@@ -170,29 +170,24 @@ theorem rate_price_row {a u q : ℕ} (ha : 1 ≤ a)
 /-- The balance between a search set and its complement gives a total charge of at most `2 * b`. -/
 theorem rate_price_weights {a u : ℕ} {P A H : Finset E} (hPA : P ⊆ A)
     {b : ℝ} (hb : 0 ≤ b) (w : E → ℝ)
-    (hwP : ∀ e ∈ P, w e = b) (hw2 : ∀ e ∉ P, 2 * b ≤ w e)
+    (hwP : ∀ e ∈ P, w e ≤ b) (hw2 : ∀ e ∉ P, 2 * b ≤ w e)
     (hbalance : 2 * (∑ e ∈ A \ P, (w e - b)) ≤ ∑ e ∈ Aᶜ, (w e - b))
     (hcase :
       (a = 2 ∧ u = 1 ∧ H ⊆ Aᶜ ∧ H.card ≤ 2) ∨
       (a = 3 ∧ u = 2 ∧ H = ∅ ∧ ∀ e ∉ A, 3 * b ≤ w e)) :
     ∃ z : E → ℝ,
-      (∀ e ∈ A, 0 ≤ z e ∧ b ≤ w e + z e ∧ 2 * w e ≤ 2 * b + z e) ∧
+      (∀ e ∈ A, 0 ≤ z e ∧ 2 * w e ≤ 2 * b + z e) ∧
       (∀ e ∉ A, 2 * (a : ℝ) * b ≤
         (2 * (a : ℝ) - (if e ∈ H then (a : ℝ) else (u : ℝ))) * w e +
           (a : ℝ) * z e) ∧
       (∑ e, z e) ≤ 2 * b := by
-  let z (e : E) := if e ∈ A then 2 * (w e - b) else b - w e + if e ∈ H then b else 0
-  have hwA (e : E) (heA : e ∈ A) : b ≤ w e := by
+  let z (e : E) := if e ∈ A then (if e ∈ P then 0 else 2 * (w e - b)) else b - w e + if e ∈ H then b else 0
+  have hin (e : E) (heA : e ∈ A) : 0 ≤ z e ∧ 2 * w e ≤ 2 * b + z e := by
     by_cases heP : e ∈ P
-    · exact (hwP e heP).ge
-    exact le_trans (by linarith only [hb]) (hw2 e heP)
-  have hin (e : E) (heA : e ∈ A) :
-      0 ≤ z e ∧ b ≤ w e + z e ∧ 2 * w e ≤ 2 * b + z e := by
-    rw [show z e = 2 * (w e - b) by simp [z,heA]]
-    have hw := hwA e heA
-    constructor
-    · linarith
-    constructor <;> linarith
+    · simp only [z,heA,heP,if_true,le_refl,true_and,add_zero]
+      linarith only [hwP e heP]
+    simp only [z,heA,heP,if_true,if_false]
+    constructor <;> linarith only [hw2 e heP,hb]
   have hout (e : E) (heA : e ∉ A) : 2 * (a : ℝ) * b ≤
       (2 * (a : ℝ) - (if e ∈ H then (a : ℝ) else (u : ℝ))) * w e +
         (a : ℝ) * z e := by
@@ -212,21 +207,15 @@ theorem rate_price_weights {a u : ℕ} {P A H : Finset E} (hPA : P ⊆ A)
       simp only [not_mem_empty,if_false,Nat.cast_ofNat]
       ring_nf
       linarith only [hw3 e heA]
-  have hAP : ∑ e ∈ A, (w e - b) = ∑ e ∈ A \ P, (w e - b) := by
-    symm
-    apply sum_subset sdiff_subset
-    intro e heA he
-    have heP : e ∈ P := by
-      have : e ∈ A := by simpa using heA
-      exact Classical.byContradiction fun hn => he (mem_sdiff.mpr ⟨this,hn⟩)
-    rw [hwP e heP,sub_self]
   have hsum : ∑ e, z e =
       2 * (∑ e ∈ A \ P, (w e - b)) - (∑ e ∈ Aᶜ, (w e - b)) +
         (H.card : ℝ) * b := by
     rw [← sum_add_sum_compl A z]
     have hA : (∑ e ∈ A, z e) = 2 * ∑ e ∈ A \ P, (w e - b) := by
-      rw [sum_congr rfl fun e he => show z e = 2 * (w e - b) by simp [z,he]]
-      rw [← mul_sum,hAP]
+      rw [show A \ P = A.filter (fun e => e ∉ P) by ext; simp]
+      rw [sum_filter,mul_sum]
+      refine sum_congr rfl fun e he => ?_
+      by_cases hp : e ∈ P <;> simp [z,he,hp]
     have hAc : (∑ e ∈ Aᶜ, z e) = -(∑ e ∈ Aᶜ, (w e - b)) +
         (H.card : ℝ) * b := by
       have hHA : H ⊆ Aᶜ := by

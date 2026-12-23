@@ -17,7 +17,7 @@ variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
     {g : E → V × V}
 
 omit [Fintype V] [DecidableEq V] [DecidableEq E] in
-private theorem price_on_pairs (g : E → V × V) (hl : ∀ e, (g e).1 ≠ (g e).2)
+theorem price_on_pairs (g : E → V × V) (hl : ∀ e, (g e).1 ≠ (g e).2)
     (w : E → ℝ) :
     ∃ c : V → V → ℝ, (∀ u v, c u v = c v u) ∧ (∀ u, c u u = 0) ∧
       (∀ e, c (g e).1 (g e).2 ≤ w e) ∧

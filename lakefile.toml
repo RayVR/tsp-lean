@@ -766,6 +766,7 @@ roots = [
   "ManyPairs.ParityRates", "ManyPairs.RateMarks", "ManyPairs.RateCuts",
   "ManyPairs.RatePrice", "ManyPairs.RateSearch", "ManyPairs.SearchJoin",
   "ManyPairs.RateTours",
+  "ManyPairs.CoverJoin",
   "TreeSigns", "CutExchange", "TreeParity",
   "UniformRank.Moments", "UniformRank.Quotient", "UniformRank.Fourth",
   "UniformRank.Stars", "UniformRank.Order", "UniformRank.Reflection", "UniformRank.Tours",

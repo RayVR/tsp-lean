@@ -77,6 +77,7 @@ import ManyPairs.RatePrice
 import ManyPairs.RateSearch
 import ManyPairs.SearchJoin
 import ManyPairs.RateTours
+import ManyPairs.CoverJoin
 import TreeParity
 import UniformRank.Root
 import UniformRank.TwoMarkPrice

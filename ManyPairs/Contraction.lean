@@ -134,9 +134,18 @@ theorem contracted_search_cost (hc : ∀ f, PathSubtour.Nonconstant f → 4 ≤ 
   obtain ⟨Xq,Fq,hXq,hconnq,hcostq⟩ :=
     mincut_search_cost a ha_loopless ha_cut Aq hAq
       (fun e => w e.val) (fun e => z e.val) hb (fun e he => hz _ (mem_filter.mp he).2)
-      (fun e => by
+      (fun e he => by
         have hh := hlo e.val (mem_filter.mp e.property).2.1
-        simpa only [Aq, mem_filter, mem_univ, true_and] using hh) hi
+        have heA : e.val ∉ A := by simpa [Aq] using he
+        simpa only [heA,if_false] using hh)
+      (by
+        intro v
+        apply le_trans (b := 0) _ (by decide)
+        simp only [nonpos_iff_eq_zero,card_eq_zero,filter_eq_empty_iff]
+        intro e he
+        have heA : e.val ∈ A := by simpa [Aq] using (mem_inter.mp he).2
+        have hh := hlo e.val (mem_filter.mp e.property).2.1
+        exact not_lt.mpr (by simpa [heA] using hh)) hi
   let R : Finset E := Xq.image fun e ↦ e.1
   let K : Finset E := Fq.image fun e ↦ e.1
   have hRsub : R ⊆ P := by

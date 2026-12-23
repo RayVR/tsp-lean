@@ -1,3 +1,4 @@
+import JoinBits
 import Prescribed.SmallCuts
 import AverageRepair
 
@@ -117,6 +118,44 @@ private theorem weighted_parities (hl : ∀ e, (g e).1 ≠ (g e).2)
     · exact fun i => hpar i.val
     intro c cs cz
     rw [hsum (fun i => ∑ j, c (d i j).1 (d i j).2), hprice c cs cz, zobj c cs]
+
+/-- Select an edge set with the prescribed terminal parity and the fractional price bound. -/
+theorem weighted_parity_set (hl : ∀ e, (g e).1 ≠ (g e).2)
+    (S : Finset V) (y : E → ℝ) (hy : ∀ e, 0 ≤ y e)
+    (hcut : ∀ U : Finset V, Odd (U ∩ S).card →
+      1 ≤ ∑ e, y e * jump (decide ((g e).1 ∈ U)) (decide ((g e).2 ∈ U)))
+    (w : E → ℝ) (hw : ∀ e, 0 ≤ w e) :
+    ∃ C : Finset E, (∀ f : V → ZMod 2,
+      (∑ e ∈ C, (f (g e).1 + f (g e).2)) = ∑ v ∈ S, f v) ∧
+      (∑ e ∈ C, w e) ≤ ∑ e, y e * w e := by
+  obtain ⟨I, _, p, J, hJ, d, hp, hpone, hd, hpar, hmean⟩ :=
+    weighted_parities hl S y hy hcut
+  obtain ⟨c,cs,cz,cle,cmin⟩ := price_on_pairs g hl w
+  have hmean' := hmean c cs cz
+  have hbound : (∑ i, p i * ∑ j, c (d i j).1 (d i j).2) ≤ ∑ e, y e * w e := by
+    rw [hmean']
+    exact sum_le_sum fun e _ => mul_le_mul_of_nonneg_left (cle e) (hy e)
+  obtain ⟨i, hi⟩ := AverageRepair.exists_le_weighted_average
+    (fun i => (hp i).le) hpone (f := fun i => ∑ j, c (d i j).1 (d i j).2)
+  have hi' := hi.trans hbound
+  have ha (j : J i) : ∃ e, (d i j = g e ∨ d i j = (g e).swap) ∧
+      c (d i j).1 (d i j).2 = w e := by
+    exact cmin (d i j) (hd i j)
+  choose a haends hacost using ha
+  obtain ⟨C, hCcost, hC⟩ := keep_odd a w hw
+  refine ⟨C, fun f => ?_, ?_⟩
+  · rw [hC (fun e => f (g e).1 + f (g e).2), ← hpar i f]
+    apply sum_congr rfl
+    intro j _
+    rcases haends j with h | h
+    · rw [h]
+    · rw [h]
+      exact add_comm _ _
+  · calc
+      _ ≤ ∑ j, w (a j) := hCcost
+      _ = ∑ j, c (d i j).1 (d i j).2 :=
+        sum_congr rfl fun j _ => (hacost j).symm
+      _ ≤ _ := hi'
 
 private theorem signed_even_set (hl : ∀ e, (g e).1 ≠ (g e).2)
     (k : ℕ) (hk : 0 < k) (b : E → ℕ) (hb : ∀ e, 3 * b e ≤ 2 * k)
@@ -276,54 +315,8 @@ private theorem signed_even_set (hl : ∀ e, (g e).1 ≠ (g e).2)
           rw [sum_coe_sort F (fun e => y e * jump (f (g e).1) (f (g e).2))]
           exact sum_le_sum_of_subset_of_nonneg (subset_univ _)
             (fun e _ _ => mul_nonneg (hy e) (by positivity))
-  obtain ⟨I, _, p, J, hJ, d, hp, hpone, hd, hpar, hmean⟩ :=
-    weighted_parities hl T y hy hycut
-  have hprice : ∃ c : V → V → ℝ, (∀ u v, c u v = c v u) ∧ (∀ u, c u u = 0) ∧
-      (∀ e, c (g e).1 (g e).2 ≤ |w e|) ∧
-      ∀ a : V × V, (∃ e, a = g e ∨ a = (g e).swap) →
-        ∃ e, (a = g e ∨ a = (g e).swap) ∧ c a.1 a.2 = |w e| := by
-    exact _root_.id (by
-      let P (u v : V) := univ.filter fun e => (u, v) = g e ∨ (v, u) = g e
-      let c (u v : V) := if h : ((P u v).image fun e => |w e|).Nonempty then
-        ((P u v).image fun e => |w e|).min' h else 0
-      have hmem (u v : V) (h : (P u v).Nonempty) : c u v ∈ (P u v).image fun e => |w e| := by
-        simp only [c, dif_pos (h.image fun e => |w e|)]
-        exact min'_mem _ _
-      refine ⟨c, fun u v => ?_, fun u => ?_, fun e => ?_, ?_⟩
-      · have h : P u v = P v u := by ext; simp [P, or_comm]
-        unfold c
-        simp only [h]
-      · have h : P u u = ∅ := by
-          ext e
-          simp [P]
-          intro he
-          exact hl e (by rw [← he])
-        simp [c, h]
-      · have he : e ∈ P (g e).1 (g e).2 := mem_filter.mpr ⟨mem_univ _, Or.inl rfl⟩
-        simp only [c, dif_pos ((show (P (g e).1 (g e).2).Nonempty from ⟨_, he⟩).image fun e => |w e|)]
-        exact min'_le _ _ (mem_image_of_mem (fun e => |w e|) he)
-      · rintro ⟨a, z⟩ ⟨e, he⟩
-        have hn : (P a z).Nonempty := by
-          refine ⟨e, mem_filter.mpr ⟨mem_univ _, he.imp_right fun h => ?_⟩⟩
-          exact (congrArg Prod.swap h).trans (Prod.swap_swap _)
-        obtain ⟨i, hi, hw⟩ := mem_image.mp (hmem a z hn)
-        exact ⟨i, (mem_filter.mp hi).2.imp_right (fun h => congrArg Prod.swap h), hw.symm⟩)
-  obtain ⟨c, cs, cz, cle, cmin⟩ := hprice
-  have hmean' := hmean c cs cz
-  have hbound : (∑ i, p i * ∑ j, c (d i j).1 (d i j).2) ≤ ∑ e, y e * |w e| := by
-    rw [hmean']
-    exact sum_le_sum fun e _ => mul_le_mul_of_nonneg_left (cle e) (hy e)
-  obtain ⟨i, hi⟩ := AverageRepair.exists_le_weighted_average
-    (fun i => (hp i).le) hpone (f := fun i => ∑ j, c (d i j).1 (d i j).2)
-  have hi' := hi.trans hbound
-  have ha (j : J i) : ∃ e, (d i j = g e ∨ d i j = (g e).swap) ∧ c (d i j).1 (d i j).2 = |w e| :=
-    cmin (d i j) (hd i j)
-  choose a haends hacost using ha
-  obtain ⟨C, hCcost, hC⟩ := keep_odd a (fun e => |w e|) (fun e => abs_nonneg _)
-  have hCpar (f : V → ZMod 2) :
-      (∑ e ∈ C, (f (g e).1 + f (g e).2)) = ∑ v ∈ T, f v := by
-    rw [hC (fun e => f (g e).1 + f (g e).2), ← hpar i f]
-    exact sum_congr rfl fun j _ => by rcases haends j with h | h <;> rw [h]; exact add_comm _ _
+  obtain ⟨C, hCpar, hcorr⟩ :=
+    weighted_parity_set hl T y hy hycut (fun e => |w e|) (fun e => abs_nonneg _)
   have hF' (f : V → ZMod 2) :
       (∑ e ∈ F, (f (g e).1 + f (g e).2)) = ∑ v ∈ T, f v := by
     rw [← hF f]
@@ -332,12 +325,7 @@ private theorem signed_even_set (hl : ∀ e, (g e).1 ≠ (g e).2)
   · intro f
     rw [sum_symmDiff, hCpar f, ← hF' f]
     exact (show ∀ z : ZMod 2, z + z = 0 by decide) _
-  · have hcorr : (∑ e ∈ C, |w e|) ≤ ∑ e, y e * |w e| := by
-      calc
-        _ ≤ ∑ j, |w (a j)| := hCcost
-        _ = ∑ j, c (d i j).1 (d i j).2 := sum_congr rfl fun j _ => (hacost j).symm
-        _ ≤ _ := hi'
-    have hfull (P : Finset E) (z : E → ℝ) :
+  · have hfull (P : Finset E) (z : E → ℝ) :
         (∑ e ∈ P, z e) = ∑ e, if e ∈ P then z e else 0 := by
       rw [← sum_filter, filter_mem_eq_inter, univ_inter]
     have hid : (∑ e ∈ F ∆ C, w e) = (∑ e ∈ F, w e) + ∑ e ∈ C, |w e| := by

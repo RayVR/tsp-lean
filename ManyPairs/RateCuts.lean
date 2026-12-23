@@ -17,7 +17,7 @@ variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
     {r : V} {L : Finset (SearchGroup V E)} {A D : Finset E} {a u : ℕ}
 
 omit [DecidableEq E] in
-private theorem cut_size_or_star (h6 : SixCuts g)
+theorem cut_size_or_star (h6 : SixCuts g)
     (f : V → Bool) (hf : PathSubtour.Nonconstant f) :
     6 ≤ (univ.filter fun e => f (g e).1 ≠ f (g e).2).card ∨
       ∃ v, (univ.filter fun e => f (g e).1 ≠ f (g e).2) = star g v := by

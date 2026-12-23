@@ -26,12 +26,13 @@ theorem atom_search_cost (hn : 4 ≤ Fintype.card V)
     (a u : ℕ) (ha0 : 0 < a) (hu : u ≤ a) (hu2 : a ≤ 2*u)
     (hdeg : 2*a ≤ 3*u ∨ ∀ v, 2 ≤ (star g v ∩ A).card)
     (w z : E → ℝ) {b : ℝ} (hb : 0 ≤ b)
-    (hi : ∀ e ∈ A, 0 ≤ z e ∧ b ≤ w e + z e ∧ 2*w e ≤ 2*b + z e)
+    (hi : ∀ e ∈ A, 0 ≤ z e ∧ 2*w e ≤ 2*b + z e)
+    (hm : ∀ v, ((star g v ∩ A).filter fun e => w e < b).card ≤ 1)
     (ho : ∀ e ∉ A, 2*(a : ℝ)*b ≤
       (2*(a : ℝ) - (if e ∈ H then (a : ℝ) else (u : ℝ))) * w e + (a : ℝ)*z e) :
     ∃ X F : Finset E, EvenState g X ∧ Connected g (X ∪ F) ∧
       3 * ((∑ e ∈ X, w e) + 2 * ∑ e ∈ F, w e) + 2*b ≤ 2 * (∑ e, w e) + ∑ e, z e := by
-  obtain ⟨L,h,hall⟩ := spanning_search g hl A ha r
+  obtain ⟨L,h,hall,hpri⟩ := spanning_search g hl A ha r (fun e => -w e)
   obtain ⟨D,hout,hd⟩ := h.low_outside hall
   let p (e : E) := if e ∈ Aᶜ ∧ e ∉ H then u else if e ∈ D then a else 2*a
   have hp (e) (he : e ∉ D) : p e = 2*a := by
@@ -56,12 +57,17 @@ theorem atom_search_cost (hn : 4 ≤ Fintype.card V)
     (fun e hn => (hi e (by simpa using hn)).1)
     (fun e he => (hi e (by
       by_contra hne
-      exact disjoint_left.mp hdis he (hout (mem_compl.mpr hne)))).2.2)
+      exact disjoint_left.mp hdis he (hout (mem_compl.mpr hne)))).2)
     (by
-      intro e _
+      intro e he
       split
-      · next he => exact ho e (mem_compl.mp he)
-      next hn => exact (hi e (by simpa using hn)).2.1)
+      · next hh' => exact ho e (mem_compl.mp hh')
+      next hn =>
+        have hiA : e ∈ A := by simpa using hn
+        have hm' : ∀ v, ((star g v ∩ A).filter fun e => -b < -w e).card ≤ 1 :=
+          fun v => by simpa only [neg_lt_neg_iff] using hm v
+        have hh := h.discount hall hd _ hpri hm' e he hiA
+        exact le_add_of_le_of_nonneg (by simpa using hh) (hi e hiA).1)
   exact ⟨_,_,he i,ht i,hcost⟩
 
 #print axioms atom_search_cost

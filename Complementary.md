@@ -6724,11 +6724,34 @@ The first bound uses zero charges on the search set. For a quotient of one verte
 If the search must use that edge to connect two components, its charge can be `2b`.
 The reserve pays for one such edge. This estimate alone gives no allowance for a second such edge.
 
+### Lower prices on a matching
+
+Use a loopless quartic graph with minimum cut size four. Select a connected spanning set `A` and a base price `b ≥ 0`.
+The edges of `A` with price below `b` must be a matching.
+Each edge of `A` with price above `b` must have a parallel copy in `A`.
+
+For a symmetric metric, [a tour](ManyPairs/Spanning.lean) has cost `C` with
+
+```
+3C + 2b + Σ(e in E ∖ A) (w(e) − 2b) ≤ 2w(E).
+```
+
+Apply this with `A = E` if all prices are `b` or less.
+The matching need not be perfect. Its prices can differ.
+
+**Proof.** Select an edge of minimum price for the link in each search group.
+All edges of the group meet at its center. Thus, only its link can have price below `b`.
+No link is in `D`.
+
+A lower price can decrease the repair cost. The credit from `D` stays the same.
+The same argument applies to the next result.
+
 ### Disconnected sets of cheapest edges on an atom
 
 Use a loopless 4-regular graph with four or more vertices and minimum cut size four.
 Each cut with two or more vertices on each side must have six or more edges.
-Select a set `P` of edges of price `b ≥ 0`. One of the two rows suffices.
+Select `b ≥ 0` and a set `P` of edges of price at most `b`.
+The edges of price below `b` must be a matching. One of the two rows suffices.
 
 | Minimum number of edges of `P` at each vertex | Minimum price on `E ∖ P` |
 | --- | --- |
@@ -6742,7 +6765,7 @@ The half-edge point need not minimize the subtour objective.
 
 **Connect the cheap components.** Each part of a partition that keeps the edges of `P` internal has two or more vertices.
 If there are `j ≥ 2` parts, `3j` or more edges join distinct parts.
-Use the prices `w(e) − b` to [connect the components](ManyPairs/SearchJoin.lean).
+Use the prices `w(e) − b` on `E ∖ P` to [connect the components](ManyPairs/SearchJoin.lean).
 The connected set `A` contains `P`. For `B = E ∖ A`,
 
 ```
@@ -6772,13 +6795,32 @@ Each [marked pair](ManyPairs/RateMarks.lean) has an edge in each sample.
 
 **Pay for the new connections.**
 
-In the [price bound](ManyPairs/RateSearch.lean), charge `2(w(e) − b)` on `A` and `b − w(e)` on `B`.
+In the [price bound](ManyPairs/RateSearch.lean), charge zero on `P`, `2(w(e) − b)` on `A ∖ P` and `b − w(e)` on `B`.
 Add `b` for each edge of `B` with frequency `1/3`.
 The [price calculation](ManyPairs/RatePrice.lean) uses the thresholds in the table.
 The first two sums cancel or give a saving. At most two root edges get this increase.
 The reserve of `2b` pays for them.
 
 Different prices can give different walks. The result for arbitrary prices on an atom is open.
+
+### One bound from the total price of an edge cover
+
+Use a loopless quartic graph with minimum cut size four. Each cut with two or more vertices on each side must have six or more edges.
+Give the edges nonnegative prices. Let `W` be their sum. Select an edge cover `P` of price `C`.
+Each vertex must touch an edge of `P`.
+
+A [connected even spanning walk](ManyPairs/CoverJoin.lean) costs at most `W/2 + C`.
+If `6C ≤ W`, the walk costs at most `2W/3`.
+For a symmetric metric this gives [four thirds](ManyPairs/CoverJoin.lean) of the half-edge objective.
+There is no condition on individual prices.
+
+1. Use the [component bound](ManyPairs/SearchJoin.lean) to connect `P` at total price at most `C + (W−C)/3`.
+2. Give each edge weight `1/6`. Add `1/3` on each edge of `P`.
+   Each vertex cut has weight one or more. The size of each other nonconstant cut gives the same bound.
+3. The [parity correction](ManyPairs/ParityRates.lean) costs at most `W/6 + C/3`.
+   Add the correction to the connected set. The two bounds sum to `W/2 + C`.
+
+The [five-city example](ProofAttempts.md#the-price-of-an-edge-cover-can-be-too-high) shows why this test cannot give the full bound.
 
 ### Real points with at most four neighbors at each city
 

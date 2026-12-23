@@ -822,6 +822,20 @@ Even degree at `b,d` forces the absence of `bw,dw`.
 This contradicts the pair condition in the fifth group.
 The contradiction is independent of the last group. It applies to this sequence of merges.
 
+### The price of an edge cover can be too high
+
+The [edge cover bound](Complementary.md#one-bound-from-the-total-price-of-an-edge-cover) pays for connection and parity in two estimates.
+It gives `W/2 + C` for total edge price `W` and edge cover price `C`.
+
+Use the complete graph on five vertices. Give one edge price one and all other edges price two.
+Each cut with two or more vertices on each side has six edges.
+The ten prices sum to 19. An edge cover needs three or more edges and costs five or more.
+Use the cheapest edge and a path through the other three vertices to attain five.
+
+The bound is `29/2`, above `38/3`. A tour through the cheapest edge costs nine.
+Thus this sum can be more than the budget with a minimum edge cover.
+The [matching proof](ManyPairs/Spanning.lean) applies to this example.
+
 ### Why a cheap component cannot always stay connected internally
 
 The [one-price proof](ManyPairs/Contraction.lean) contracts edges of price zero.

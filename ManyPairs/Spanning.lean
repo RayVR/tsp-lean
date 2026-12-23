@@ -1,4 +1,5 @@
 import ManyPairs.Length
+import RegularGraphPoint
 
 /-!
 # A search on a connected subset of edges
@@ -8,7 +9,7 @@ Each edge outside A then occurs in one third of the rows.
 -/
 
 namespace RailBridge.Paired
-open Finset Uniform
+open Finset Uniform FractionalCuts TSPRealTours
 open scoped Classical
 noncomputable section
 
@@ -17,9 +18,10 @@ variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
 
 /-- Lift the groups from the connected subgraph and keep their original edge labels. -/
 theorem spanning_search (g : E → V × V) (hl : ∀ e, (g e).1 ≠ (g e).2)
-    (A : Finset E) (ha : Connected g A) (r : V) :
+    (A : Finset E) (ha : Connected g A) (r : V) (p : E → ℝ) :
     ∃ L : Finset (SearchGroup V E), SpanningGroups g r (univ.erase r) L ∧
-      L.biUnion SearchGroup.edges = A := by
+      L.biUnion SearchGroup.edges = A ∧
+      ∀ c ∈ L, ∀ e ∈ c.edges, p e ≤ p c.link := by
   let I := {e : E // e ∈ A}
   let G : I → V × V := fun e => g e.val
   have hloop : ∀ e, (G e).1 ≠ (G e).2 := fun e => hl e.val
@@ -32,7 +34,7 @@ theorem spanning_search (g : E → V × V) (hl : ∀ e, (g e).1 ≠ (g e).2)
     apply hconn f
     intro e _
     exact hf e (by simp [inside])
-  obtain ⟨K, hK⟩ := search_groups hloop (not_mem_erase r univ) hjoin
+  obtain ⟨K,hK,hk⟩ := search_priority hloop (fun e => p e.val) (not_mem_erase r univ) hjoin
   let liftGroup (c : SearchGroup V I) : SearchGroup V E :=
     ⟨c.center, c.link.val, c.edges.image Subtype.val⟩
   have hlift : Function.Injective liftGroup := by
@@ -41,7 +43,7 @@ theorem spanning_search (g : E → V × V) (hl : ∀ e, (g e).1 ≠ (g e).2)
     exact ⟨h.1, Subtype.ext h.2.1,
       Finset.image_injective Subtype.val_injective h.2.2⟩
   let L := K.image liftGroup
-  refine ⟨L, ?_, ?_⟩
+  refine ⟨L, ?_, ?_, ?_⟩
   · refine ⟨?_, ?_, ?_, ?_, ?_⟩
     · rw [card_image_of_injective _ hlift, hK.size]
     · intro c hc
@@ -90,8 +92,32 @@ theorem spanning_search (g : E → V × V) (hl : ∀ e, (g e).1 ≠ (g e).2)
       obtain ⟨c, hc, hic⟩ := mem_biUnion.mp hi
       exact mem_biUnion.mpr ⟨liftGroup c, mem_image_of_mem liftGroup hc,
         mem_image.mpr ⟨i, hic, rfl⟩⟩
+  · intro c hc e he
+    obtain ⟨d,hd,rfl⟩ := mem_image.mp hc
+    obtain ⟨i,hi,rfl⟩ := mem_image.mp he
+    exact hk d hd i hi
 
 #print axioms spanning_search
+
+omit [Fintype V] in
+/-- Each search link has maximum priority in its group.
+If the edges above a threshold are a matching, each of them is a link. -/
+theorem SpanningGroups.discount {r : V} {U : Finset V} {L : Finset (SearchGroup V E)}
+    (h : SpanningGroups g r U L) {A D : Finset E} (hall : L.biUnion SearchGroup.edges = A)
+    (hd : SearchQuota g r L D) (p : E → ℝ) (hp : ∀ c ∈ L, ∀ e ∈ c.edges, p e ≤ p c.link)
+    {b : ℝ} (hm : ∀ v, ((star g v ∩ A).filter fun e => b < p e).card ≤ 1)
+    (e : E) (hD : e ∈ D) (hA : e ∈ A) : p e ≤ b := by
+  by_contra! he
+  obtain ⟨c,hc,hec⟩ := mem_biUnion.mp (hall.symm ▸ hA : e ∈ L.biUnion SearchGroup.edges)
+  have hint : c.edges ⊆ star g c.center ∩ A := by
+    refine subset_inter (h.incident c hc).2 ?_
+    rw [← hall]
+    exact subset_biUnion_of_mem SearchGroup.edges hc
+  have eq := card_le_one.mp (hm c.center) e (mem_filter.mpr ⟨hint hec,he⟩)
+    c.link (mem_filter.mpr ⟨hint (h.incident c hc).1, he.trans_le (hp c hc e hec)⟩)
+  exact (hd c hc).1 (eq ▸ hD)
+
+#print axioms SpanningGroups.discount
 
 omit [Fintype V] in
 theorem SpanningGroups.low_outside {r : V} {U : Finset V} {L : Finset (SearchGroup V E)}
@@ -143,20 +169,22 @@ theorem outside_reserve {R D B : Finset E} (hd : Disjoint R D) (hB : B ⊆ D)
 
 
 /-- Only edges in A can require two copies. All edges outside A have frequency one third.
-For such an edge the excess above twice the base price reduces the bound. -/
+The search can use lower prices on a matching. Each omitted edge gives a credit
+for the amount above twice the base price. -/
 theorem mincut_search_cost [Nontrivial V] (g : E → V × V)
     (hl : ∀ e, (g e).1 ≠ (g e).2)
     (hc : ∀ f, PathSubtour.Nonconstant f → 4 ≤ boundary g f)
     (A : Finset E) (ha : Connected g A)
     (w z : E → ℝ) {b : ℝ} (hb : 0 ≤ b) (hz : ∀ e ∈ A, 0 ≤ z e)
-    (hlo : ∀ e, (if e ∈ A then b else 2 * b) ≤ w e + z e)
+    (hlo : ∀ e ∉ A, 2 * b ≤ w e + z e)
+    (hm : ∀ v, ((star g v ∩ A).filter fun e => w e + z e < b).card ≤ 1)
     (hhi : ∀ e ∈ A, 2 * w e ≤ 2 * b + z e ∨
       ∃ d ∈ A, d ≠ e ∧ (g d = g e ∨ g d = (g e).swap)) :
     ∃ X F : Finset E, EvenState g X ∧ Connected g (X ∪ F) ∧
       3 * ((∑ e ∈ X, w e) + 2 * ∑ e ∈ F, w e) + 2 * b ≤
         2 * (∑ e, w e) + ∑ e, z e := by
   let r := Classical.arbitrary V
-  obtain ⟨L,h,hall⟩ := spanning_search g hl A ha r
+  obtain ⟨L,h,hall,hp⟩ := spanning_search g hl A ha r (fun e => -(w e + z e))
   obtain ⟨D,hout,hd⟩ := h.low_outside hall
   have h2 : ∀ f, PathSubtour.Nonconstant f → 2 ≤ boundary g f :=
     fun f hn => le_trans (by decide) (hc f hn)
@@ -192,11 +220,65 @@ theorem mincut_search_cost [Nontrivial V] (g : E → V × V)
       apply (hhi e hmem).resolve_right
       rw [← hall]
       exact h.single_no_parallel hsingle)
-    (fun e _ => by simpa using hlo e)
+    (by
+      intro e he
+      by_cases hi : e ∈ A
+      · have hm' : ∀ v, ((star g v ∩ A).filter fun e => -b < -(w e + z e)).card ≤ 1 :=
+          fun v => by simpa only [neg_lt_neg_iff] using hm v
+        have := h.discount hall hd _ hp hm' e he hi
+        simpa [hi] using this
+      simpa [hi] using hlo e hi)
   obtain ⟨i,hi⟩ := low_cost_row hq hdis hf w hcharge
   exact ⟨_,_,he i,hh i,hi⟩
 
 #print axioms mincut_search_cost
+
+
+/-- The edges below b can be a matching. Edges above b that have a parallel
+copy in the search need no charge. The remaining edges pay for the search. -/
+theorem matching_price_tour [Nontrivial V]
+    (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
+    (A : Finset E) (ha : Connected g A)
+    {c : V → V → ℝ} (o : V)
+    (cs : ∀ i j, c i j = c j i) (cz : ∀ i, c i i = 0)
+    (ct : ∀ i j k, c i k ≤ c i j + c j k)
+    {b : ℝ} (hb : 0 ≤ b)
+    (hm : ∀ v, ((star g v ∩ A).filter fun e => c (g e).1 (g e).2 < b).card ≤ 1)
+    (hhi : ∀ e ∈ A, c (g e).1 (g e).2 ≤ b ∨
+      ∃ d ∈ A, d ≠ e ∧ (g d = g e ∨ g d = (g e).swap)) :
+    ∃ l, IsTour o l ∧
+      3 * pathCost c o l o + 2*b + (∑ e ∈ Aᶜ, (c (g e).1 (g e).2 - 2*b)) ≤
+        4 * objective c (graphPoint 4 g) := by
+  let w (e : E) := c (g e).1 (g e).2
+  let z (e : E) := if e ∈ A then 0 else 2*b - w e
+  obtain ⟨X,F,he,hc,hcost⟩ := mincut_search_cost g hl hg.cuts A ha w z hb
+    (fun e h => by simp [z,h])
+    (fun e h => by simp [z,h])
+    (by
+      intro v
+      apply le_trans _ (hm v)
+      apply card_le_card
+      intro e h
+      obtain ⟨he,hlt⟩ := mem_filter.mp h
+      exact mem_filter.mpr ⟨he,by simpa [z,(mem_inter.mp he).2,w] using hlt⟩)
+    (by
+      intro e he
+      refine (hhi e he).imp_left (fun h => ?_)
+      simp only [z,he,if_true,add_zero,w]
+      linarith)
+  have hz : (∑ e, z e) = -(∑ e ∈ Aᶜ, (w e - 2*b)) := by
+    rw [← sum_add_sum_compl A z,sum_eq_zero (s := A) (f := z) (fun e h => if_pos h),zero_add,
+      ← sum_neg_distrib]
+    exact sum_congr rfl fun e h => by simp [z,mem_compl.mp h]
+  obtain ⟨l,ht,hwalk⟩ := parity_completion_tour o he hc
+  refine ⟨l,ht,?_⟩
+  rw [hz] at hcost
+  unfold w at hcost
+  rw [graphPoint_cost 4 g c cs]
+  push_cast
+  linarith only [hcost,hwalk c cs cz ct]
+
+#print axioms matching_price_tour
 
 end
 end RailBridge.Paired
