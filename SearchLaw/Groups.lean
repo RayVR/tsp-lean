@@ -150,8 +150,7 @@ private theorem next_vertex {e : E}
 private theorem add_search_first (hl : ∀ e, (g e).1 ≠ (g e).2)
     (hr : r ∉ U) {x : V} (hx : x ∈ U) {e : E} (he : g e = (r,x) ∨ g e = (x,r))
     (h : SearchGroups g x (U.erase x) K) :
-    ∃ L, SearchGroups g r U L ∧ ∃ c ∈ L, c.center = r ∧
-      c.edges = inside g (insert r U) \ inside g U := by
+    SearchGroups g r U (insert ⟨r,e,inside g (insert r U) \ inside g U⟩ K) := by
   let D := inside g (insert r U) \ inside g U
   let c : SearchGroup V E := ⟨r,e,D⟩
   have hrx : r ≠ x := fun eq => hr (eq.symm ▸ hx)
@@ -167,7 +166,8 @@ private theorem add_search_first (hl : ∀ e, (g e).1 ≠ (g e).2)
     intro i h₁ h₂
     exact (mem_sdiff.mp h₁).2 (hs ▸ (mem_biUnion.mpr ⟨b,hb,h₂⟩ : i ∈ K.biUnion SearchGroup.edges))
   have hout : c ∉ K := fun hc => disjoint_left.mp (hd c hc) hin hin
-  refine ⟨insert c K,⟨?_,?_,?_,?_,?_,?_⟩,c,mem_insert_self _ _,rfl,rfl⟩
+  change SearchGroups g r U (insert c K)
+  refine ⟨?_,?_,?_,?_,?_,?_⟩
   · rw [card_insert_of_not_mem hout,h.size,card_erase_add_one hx]
   · intro b hb
     rcases mem_insert.mp hb with rfl|h'
@@ -223,8 +223,7 @@ theorem search_groups (hl : ∀ e, (g e).1 ≠ (g e).2)
       obtain ⟨v,hv,hve⟩ := next_vertex hei hou (hl e)
       obtain ⟨K,hK⟩ := ih (U.erase v) (erase_ssubset hv) (not_mem_erase v U)
         (by rwa [insert_erase hv])
-      obtain ⟨L,hL,_⟩ := add_search_first hl hr hv hve hK
-      exact ⟨L,hL⟩
+      exact ⟨_,add_search_first hl hr hv hve hK⟩
     rw [joins_iff_cut] at h
     push_neg at h
     obtain ⟨A,hA,hAU,ha⟩ := h
@@ -249,48 +248,109 @@ theorem search_groups (hl : ∀ e, (g e).1 ≠ (g e).2)
 
 variable [Fintype V]
 
-/-- Deletion of a vertex preserves connectivity in a quartic graph with minimum cut four. -/
-theorem Quartic.joins_erase (hg : Quartic g) (r : V) : Joins g univ (univ.erase r) := by
+omit [Fintype V] in
+private theorem Quartic.joins_small_cut (hg : Quartic g) (p : V → Prop) [DecidablePred p]
+    (hp : ∀ x, x ∈ U ↔ ¬p x) (hb : boundary g (fun x => decide (p x)) < 8) :
+    Joins g univ U := by
   intro u hu v hv f hf
   apply Classical.byContradiction
   intro hne
-  let z (b : Bool) (i : V) := if i = r then b else f i
-  have hc (b) := hg.cuts (z b) ⟨u,v,by simp [z,(mem_erase.mp hu).1,(mem_erase.mp hv).1,hne]⟩
-  have hs : boundary g (z true) + boundary g (z false) = (star g r).card := by
-    rw [boundary,boundary,← sum_add_distrib,star,card_eq_sum_ones,sum_filter]
+  let z (b : Bool) (i : V) := if p i then b else f i
+  have hc (b) := hg.cuts (z b) ⟨u,v,by simp [z,(hp u).mp hu,(hp v).mp hv,hne]⟩
+  have hs : boundary g (z true) + boundary g (z false) = boundary g (fun x => decide (p x)) := by
+    rw [boundary,boundary,← sum_add_distrib,boundary]
     apply sum_congr rfl
     intro e _
-    by_cases i : (g e).1 = r <;> by_cases j : (g e).2 = r
+    by_cases i : p (g e).1 <;> by_cases j : p (g e).2
     · simp [jump,z,i,j]
     · cases h : f (g e).2 <;> simp [jump,z,i,j,h]
     · cases h : f (g e).1 <;> simp [jump,z,i,j,h]
-    have h := hf e (by simp [i,j])
+    have h := hf e (by simp [hp,i,j])
     simp [jump,z,i,j,h]
-  rw [hg.degree] at hs
   have := hc true
   have := hc false
   omega
+
+/-- Deletion of a vertex preserves connectivity in a quartic graph with minimum cut four. -/
+theorem Quartic.joins_erase (hg : Quartic g) (r : V) : Joins g univ (univ.erase r) := by
+  apply hg.joins_small_cut (fun i => i = r) (by simp)
+  have he : boundary g (fun i => decide (i = r)) = (star g r).card := by
+    simp only [boundary,star,jump,card_filter,ite_not]
+  rw [he,hg.degree]
+  decide
+
+/-- Deletion of adjacent vertices also preserves connectivity. -/
+theorem Quartic.joins_pair (hg : Quartic g) {x : V} (hx : x ≠ r)
+    (ht : (star g x ∩ star g r).Nonempty) :
+    Joins g univ ((univ.erase r).erase x) := by
+  apply hg.joins_small_cut (fun i => i = x ∨ i = r) (by simp)
+  have := pair_boundary hg hx
+  have := card_pos.mpr ht
+  omega
+
+private theorem cut_erase (hl : ∀ e, (g e).1 ≠ (g e).2) (r : V) :
+    inside g (insert r (univ.erase r)) \ inside g (univ.erase r) = star g r := by
+  ext e
+  rw [insert_erase (mem_univ _)]
+  by_cases i : (g e).1 = r <;> by_cases j : (g e).2 = r
+  · exact absurd (i.trans j.symm) (hl e)
+  all_goals simp [star,i,j]
 
 /-- The four edges at the first vertex form one group. -/
 theorem full_search (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2) (r : V) :
     ∃ L, SearchGroups g r (univ.erase r) L ∧
       ∃ c ∈ L, c.center = r ∧ c.edges = star g r := by
   let U := univ.erase r
-  have heq : inside g (insert r U) \ inside g U = star g r := by
-    ext e
-    rw [show insert r U = univ from insert_erase (mem_univ _)]
-    by_cases i : (g e).1 = r <;> by_cases j : (g e).2 = r
-    · exact absurd (i.trans j.symm) (hl e)
-    all_goals simp [star,U,i,j]
+  have heq := cut_erase hl r
   obtain ⟨e,he⟩ := card_pos.mp (show 0 < (star g r).card by rw [hg.degree]; decide)
   rw [← heq,mem_sdiff] at he
   obtain ⟨x,hx,h⟩ := next_vertex he.1 he.2 (hl e)
   obtain ⟨K,hK⟩ := search_groups hl (not_mem_erase x U)
     (by rw [insert_erase hx]; exact hg.joins_erase r)
-  rw [← heq]
-  exact add_search_first hl (not_mem_erase r univ) hx h hK
+  exact ⟨_,add_search_first hl (not_mem_erase r univ) hx h hK,_,mem_insert_self _ _,rfl,heq⟩
 
 #print axioms full_search
+
+/-- Start the search with the specified edge. The first two groups have sizes four and three. -/
+theorem search_with_link (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
+    (h6 : SixCuts g) (hn : 4 ≤ Fintype.card V) {t : E} (ht : t ∈ star g r) :
+    ∃ L, SearchGroups g r (univ.erase r) L ∧ (⟨r,t,star g r⟩ : SearchGroup V E) ∈ L ∧
+      ∃ c ∈ L, c.center ≠ r ∧ t ∈ star g c.center ∧ c.edges.card = 3 := by
+  let U := univ.erase r
+  have heq := cut_erase hl r
+  have ht' := ht
+  rw [← heq,mem_sdiff] at ht'
+  obtain ⟨x,hx,h⟩ := next_vertex ht'.1 ht'.2 (hl t)
+  have hxr := (mem_erase.mp hx).1
+  have hi : t ∈ star g x := by rcases h with h|h <;> simp [star,h,hxr.symm]
+  have hj := hg.joins_pair hxr ⟨t,mem_inter.mpr ⟨hi,ht⟩⟩
+  let A := inside g (insert x (U.erase x)) \ inside g (U.erase x)
+  have hc : A.card = 3 := by
+    have hA : A = star g x \ star g r := by
+      ext e
+      unfold A
+      rw [insert_erase hx]
+      by_cases i : (g e).1 = x <;> by_cases j : (g e).2 = x
+      · exact absurd (i.trans j.symm) (hl e)
+      · simp [star,U,i,j,hxr]
+      · simp [star,U,i,j,hxr]
+      simp [star,U,i,j]
+    rw [hA]
+    have := card_sdiff_add_card_inter (star g x) (star g r)
+    have := h6.simple hg hn x r hxr
+    have := card_pos.mpr (show (star g x ∩ star g r).Nonempty from ⟨_,mem_inter.mpr ⟨hi,ht⟩⟩)
+    have := hg.degree x
+    omega
+  obtain ⟨e,he⟩ := card_pos.mp (show 0 < A.card by omega)
+  obtain ⟨v,hv,hve⟩ := next_vertex (mem_sdiff.mp he).1 (mem_sdiff.mp he).2 (hl e)
+  obtain ⟨K,hK⟩ := search_groups hl (not_mem_erase v (U.erase x))
+    (by rw [insert_erase hv]; exact hj)
+  have hL := add_search_first hl (not_mem_erase x U) hv hve hK
+  have hF := add_search_first hl (not_mem_erase r univ) hx h hL
+  rw [heq] at hF
+  exact ⟨_,hF,mem_insert_self _ _,⟨x,e,A⟩,mem_insert_of_mem (mem_insert_self _ _),hxr,hi,hc⟩
+
+#print axioms search_with_link
 
 end
 end RailBridge.Paired

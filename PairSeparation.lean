@@ -96,7 +96,7 @@ theorem halves_compare (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
 
 
 omit [DecidableEq E] in
-private theorem six_of_pairs (h6 : SixCuts g)
+theorem six_of_pairs (h6 : SixCuts g)
     (f : V → Bool) (u v a b : V) (hu : f u ≠ f a) (hv : f v ≠ f b)
     (hd : Disjoint ({u,v} : Finset V) {a,b})
     (h : u ≠ v) (h' : a ≠ b) : 6 ≤ boundary g f := by

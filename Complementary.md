@@ -6402,7 +6402,54 @@ The proof here uses the pair frequencies to obtain one list and a bound for each
 
 This proves connectivity on the full atom.
 [An example with ten blocks](ProofAttempts.md#when-no-search-balances-the-edge-prices) shows a limit of these frequencies for arbitrary graph edge costs.
-The bound uses the half point. The proof gives no prescribed joint distribution across a tight cut.
+For a prescribed cut, the next construction changes the frequencies at the first vertex.
+
+### Two atoms with the same cut contacts
+
+Let a quartic graph without loops have a cut of four edges.
+Each side has three or more vertices. Contract each side in turn to one vertex and discard loops.
+Each contraction must give an atom.
+
+Let `A,B` be the two sides and `K` the four cut edges.
+Let `d` bound the price range on the internal edges of `A`. Use `f` for the same bound on `B`.
+The two minimum prices can differ. Write `W` for the sum of all graph edge prices.
+
+**Three walks.** Select an edge `t` of `K` without restriction.
+For each other edge `j` of `K`, [one connected even walk](SearchLaw/Join.lean) spans the graph and uses only `t,j` across the cut.
+It uses one copy of each. The sum of the three walk costs is at most
+
+```text
+2 W + (|A|−1)d + (|B|−1)f − w(K) + 2 w(t).
+```
+
+**One tour.** Select a cheapest cut edge for `t`.
+Then `4 w(t) ≤ w(K)`. For a symmetric metric, [`paired_cut_tour`](SearchLaw/Join.lean) gives
+
+```text
+3 cost ≤ 2 W + (|A|−1)d + (|B|−1)f − w(K)/2.
+```
+
+Thus the tour meets the four-thirds bound against the half point if `(|A|−1)d + (|B|−1)f ≤ w(K)/2`.
+This includes a different constant internal price on each side. The four cut prices need only satisfy the metric conditions.
+
+**How the choices agree.** In each atom, start the search at the contracted vertex with edge `t`.
+
+- [Delete the first edge](SearchLaw/Deletion.lean) from the split graph and duplicate the connector at each end.
+  Each nontrivial cut retains three or more edges. Each three-edge cut through the deleted edge includes a connector at one end.
+- Prescribe odd parity at the two ends of the deleted edge.
+  [Insert that edge](SearchLaw/Fixed.lean) in all rows. Each row has even degrees.
+  The pair counts remain available away from its ends.
+- Give the three other contacts frequency one third each.
+  The first child has a group of size three. Parity and the fixed edge force a hit there.
+  The [interior counts](SearchLaw/Rows.lean) give the same cost estimate as in the full atom with zero prices at the root.
+- Parity requires one or more other contacts in each row. Their mean count is one.
+  Thus each row has one other contact. [Keep a cheapest row](SearchLaw/Choice.lean) for each choice.
+  The mean cost cannot increase because the three counts are equal.
+- [Remove the contracted vertex](SearchLaw/Shore.lean). Its degree was two. Thus the interior stays connected.
+  Connect the interiors with one copy of each selected contact. Their endpoint parities cancel.
+
+The contact counts apply before shortcuts. The bound controls the sum for three choices.
+A prescribed pair need not attain that mean. The proof treats one cut.
 
 ### One tree law for all cuts
 

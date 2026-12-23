@@ -65,7 +65,7 @@ private theorem root_edges (h : SearchGroups g r (univ.erase r) L)
   rw [he,← hbe] at hs
   exact absurd (hs hi) (disjoint_left.mp (h.blocks hc hb hbc) hi)
 
-private theorem common_center (h : SearchGroups g r (univ.erase r) L)
+theorem SearchGroups.common_center (h : SearchGroups g r (univ.erase r) L)
     (hg : Quartic g) (hr : ∃ b ∈ L, b.center = r ∧ b.edges = star g r)
     {b : SearchGroup V E} (hc : c ∈ L) (hb : b ∈ L)
     (he : c.center = b.center) (hs : 2 ≤ c.edges.card) (ht : 2 ≤ b.edges.card) :

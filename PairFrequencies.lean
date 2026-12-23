@@ -52,7 +52,7 @@ theorem parity_counts (hl : ∀ e, (g e).1 ≠ (g e).2)
 
 #print axioms parity_counts
 
-private theorem project_edges (D : Finset (E ⊕ V)) (g : E → V × V)
+theorem halves_project_edges (D : Finset (E ⊕ V)) (g : E → V × V)
     (M : V → Finset E) (S : Finset V)
     (h : ∀ f : V × Bool → ZMod 2,
       (∑ e ∈ D, (f (halves g M e).1 + f (halves g M e).2)) =
@@ -67,7 +67,7 @@ private theorem project_edges (D : Finset (E ⊕ V)) (g : E → V × V)
     sum_const_zero,add_zero,sum_filter] using h
 
 
-private theorem project_pair (D : Finset (E ⊕ V)) (S : Finset V)
+theorem halves_project_pair (D : Finset (E ⊕ V)) (S : Finset V)
     (hm : ∀ v, M v ⊆ star g v ∧ (M v).card = 2)
     (h : ∀ f : V × Bool → ZMod 2,
       (∑ e ∈ D, (f (halves g M e).1 + f (halves g M e).2)) =
@@ -131,10 +131,10 @@ theorem pair_counts (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
     (S.image t) hh (Sum.elim b d) (by rintro (e | v); exact hb e; exact hd v)
   simp_rw [sum_image ht.injOn] at hp
   refine ⟨q,hq,fun i => univ.filter (fun e => Sum.inl e ∈ D i),
-    fun i => project_edges _ _ _ _ (hp i),fun e => ?_,fun v => ?_⟩
+    fun i => halves_project_edges _ _ _ _ (hp i),fun e => ?_,fun v => ?_⟩
   · simpa only [mem_filter,mem_univ,true_and,Sum.elim_inl] using hc (.inl e)
   · refine Eq.trans (sum_congr rfl fun i _ => ?_) (hc (.inr v))
-    exact if_congr (project_pair (D i) _ hm (hp i) v).symm rfl rfl
+    exact if_congr (halves_project_pair (D i) _ hm (hp i) v).symm rfl rfl
 
 #print axioms pair_counts
 
