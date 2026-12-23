@@ -121,7 +121,10 @@ theorem cover_price_walk [Nontrivial V] (hg : Quartic g) (hl : ∀ e, (g e).1 �
     (w : E → ℝ) (hw : ∀ e, 0 ≤ w e) :
     ∃ X F : Finset E, EvenState g X ∧ Connected g (X ∪ F) ∧
       (∑ e ∈ X, w e) + 2 * (∑ e ∈ F, w e) ≤ (∑ e, w e) / 2 + ∑ e ∈ P, w e := by
-  obtain ⟨A,hs,ha,hpA⟩ := weighted_search_join hl hg h6 P hp w hw
+  have hd : (univ.filter fun v => (star g v ∩ P).card = 0).card ≤ 3 := by
+    rw [filter_eq_empty_iff.mpr (fun v _ => Nat.ne_of_gt (hp v))]
+    simp
+  obtain ⟨A,hs,ha,hpA⟩ := weighted_search_join hl hg h6 P hd w hw
   obtain ⟨X,F,he,hc,hprice⟩ := cover_join_walk hg hl h6 A P ha hp w hw
   refine ⟨X,F,he,hc,?_⟩
   linarith only [hprice,hpA,sum_sdiff hs (f := w),sum_add_sum_compl A w]

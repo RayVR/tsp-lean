@@ -1,4 +1,5 @@
 import ManyPairs.VertexTours
+import ManyPairs.RateSearch
 import QuarticWalkCost
 import WalkLowerMetric
 
@@ -175,6 +176,33 @@ theorem binary_vertex_walk [Nontrivial V] (hg : Quartic g) (hl : ∀ e, (g e).1 
 #print axioms binary_vertex_walk
 
 
+private theorem visits_of_set_price (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
+    (S : Finset V) {X F : Finset E} (he : EvenState g X) (htree : Connected g (X ∪ F))
+    {d : ℕ} (hcost :
+      let p (i : V) : ℝ := if i ∈ S then 1 else 0
+      let w (e : E) := p (g e).1 + p (g e).2
+      3 * ((∑ e ∈ X, w e) + 2 * ∑ e ∈ F, w e) + 2*d/3 ≤ 2 * ∑ e, w e) :
+    ∃ m : E → ℕ, Connected g (univ.filter fun e => 0 < m e) ∧
+      (∀ v, Even (∑ e ∈ star g v, m e)) ∧
+      9 * (∑ v ∈ S, ∑ e ∈ star g v, m e) + 2*d ≤ 24 * S.card := by
+  let p (i : V) : ℝ := if i ∈ S then 1 else 0
+  let w (e : E) := p (g e).1 + p (g e).2
+  change 3 * ((∑ e ∈ X, w e) + 2 * ∑ e ∈ F, w e) + 2*d/3 ≤ 2 * ∑ e, w e at hcost
+  obtain ⟨m,hm,heven,hmult⟩ := walk_multiplicities he htree
+  refine ⟨m,hm,heven,?_⟩
+  have total : ∑ e, w e = 4 * (S.card : ℝ) := by
+    have h := price_visits hl (fun _ => 1) p
+    simp only [Nat.cast_one,one_mul,sum_const,nsmul_eq_mul,Nat.cast_id,mul_one,hg.degree] at h
+    rw [show ∑ e, w e = _ from h,← mul_sum]
+    simp [p,← sum_filter]
+  rw [← hmult w,total] at hcost
+  unfold w at hcost
+  rw [price_visits hl m p] at hcost
+  simp only [p,mul_ite,mul_one,mul_zero,← sum_filter,filter_mem_eq_inter,univ_inter] at hcost
+  have h : 9 * (∑ v ∈ S, ((∑ e ∈ star g v, m e : ℕ) : ℝ)) + 2*d ≤ 24 * S.card := by
+    linarith only [hcost]
+  exact_mod_cast h
+
 /-- Keep all edges with at least one end outside S, all parallel pairs and at most
 one more edge. If these edges connect the graph, the walk has mean degree at most
 eight thirds on S. -/
@@ -244,22 +272,65 @@ theorem spanning_vertex_walk (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
       norm_num [w,p,hp.1,hp.2]
   obtain ⟨X,F,he,htree,hcost⟩ := four_price_walk hg.cuts A ha w z
     (b := 1) (t := 2 * (R.card : ℝ)) (by norm_num) hw (fun e _ => hz0 e) ht hr hinside hout
-  obtain ⟨m,hm,heven,hmult⟩ := walk_multiplicities he htree
-  refine ⟨m,hm,heven,?_⟩
-  have total : ∑ e, w e = 4 * (S.card : ℝ) := by
-    have h := price_visits hl (fun _ => 1) p
-    simp only [Nat.cast_one,one_mul,sum_const,nsmul_eq_mul,Nat.cast_id,mul_one,hg.degree] at h
-    rw [show ∑ e, w e = _ from h,← mul_sum]
-    simp [p,← sum_filter]
-  rw [← hmult w,total,hsumz] at hcost
-  unfold w at hcost
-  rw [price_visits hl m p] at hcost
-  simp only [p,mul_ite,mul_one,mul_zero,← sum_filter,filter_mem_eq_inter,univ_inter] at hcost
-  have h : 3 * (∑ v ∈ S, ((∑ e ∈ star g v, m e : ℕ) : ℝ)) ≤ 8 * S.card := by
-    linarith only [hcost]
-  exact_mod_cast h
+  have h := visits_of_set_price hg hl S he htree (d := 0) (by
+    change 3 * ((∑ e ∈ X, w e) + 2 * ∑ e ∈ F, w e) + 2*((0:ℕ):ℝ)/3 ≤ 2 * ∑ e, w e
+    rw [Nat.cast_zero]
+    linarith only [hcost,hsumz])
+  obtain ⟨m,hm,heven,hle⟩ := h
+  exact ⟨m,hm,heven,by omega⟩
 
 #print axioms spanning_vertex_walk
+
+
+omit [Fintype V] [DecidableEq E] in
+theorem free_star (S : Finset V) {v : V} (hv : v ∉ S) :
+    star g v ⊆ univ.filter fun e => (g e).1 ∉ S ∨ (g e).2 ∉ S := by
+  intro e he
+  by_contra h
+  simp only [mem_filter,mem_univ,true_and,not_or,not_not] at h
+  have h1 : (g e).1 ≠ v := fun hv' => hv (hv' ▸ h.1)
+  have h2 : (g e).2 ≠ v := fun hv' => hv (hv' ▸ h.2)
+  simp [star,h1,h2] at he
+
+/-- The edges at the free vertices can have any number of components.
+Four edges inside S per new connection suffice, with three units of reserve. -/
+theorem rank_vertex_walk (hn : 4 ≤ Fintype.card V) (hg : Quartic g)
+    (hl : ∀ e, (g e).1 ≠ (g e).2) (h6 : SixCuts g)
+    (S : Finset V) (hcover : ∀ e, (g e).1 ∈ S ∨ (g e).2 ∈ S)
+    (r : V) (hr : r ∉ S) {d : ℕ}
+    (hrank : ∀ f : V → V, (∀ e, (g e).1 ∉ S ∨ (g e).2 ∉ S →
+      f (g e).1 = f (g e).2) →
+      4 * ((univ.image f).card - 1) + d ≤
+        (univ.filter fun e => (g e).1 ∈ S ∧ (g e).2 ∈ S).card + 3) :
+    ∃ m : E → ℕ, Connected g (univ.filter fun e => 0 < m e) ∧
+      (∀ v, Even (∑ e ∈ star g v, m e)) ∧
+      9 * (∑ v ∈ S, ∑ e ∈ star g v, m e) + 2*d ≤ 24 * S.card := by
+  letI : Nontrivial V := Fintype.one_lt_card_iff_nontrivial.mp (by omega)
+  let p (i : V) : ℝ := if i ∈ S then 1 else 0
+  let w (e : E) := p (g e).1 + p (g e).2
+  let P := univ.filter fun e => (g e).1 ∉ S ∨ (g e).2 ∉ S
+  have hstar : star g r ⊆ P := free_star S hr
+  have hprice (e : E) : w e = if e ∈ P then 1 else 2 := by
+    have hc := hcover e
+    simp only [w,p,P,mem_filter,mem_univ,true_and]
+    split_ifs <;> first | norm_num1; done | tauto
+  have hpaid : PaidWalks g w (2 * d * 1 / 3) := by
+    refine rank_price_walk hn hg hl h6 P r hstar w (by norm_num : (0:ℝ) ≤ 1)
+      (fun e he => by simp [hprice,he]) ?_ (fun e he => by simp [hprice,he])
+      (.inr fun e he => by simp [hprice,he]) ?_
+    · intro v
+      have h : ∀ e, ¬w e < 1 := fun e => by rw [hprice]; split <;> norm_num
+      simp [h]
+    · intro f hf
+      have hi : Pᶜ = univ.filter fun e => (g e).1 ∈ S ∧ (g e).2 ∈ S := by
+        ext e; simp [P]
+      rw [hi]
+      exact hrank f (fun e he => hf e (mem_filter.mpr ⟨mem_univ _,he⟩))
+  obtain ⟨X,F,_,he,ht,hcost⟩ := hpaid (fun _ => 0) (fun _ => le_rfl)
+  simp only [zero_mul,sum_const_zero,add_zero,mul_one] at hcost
+  exact visits_of_set_price hg hl S he ht hcost
+
+#print axioms rank_vertex_walk
 
 end
 end RailBridge.Paired

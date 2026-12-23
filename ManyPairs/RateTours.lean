@@ -20,12 +20,12 @@ noncomputable section
 variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
     {g : E → V × V}
 
-/-- The cheap edges cover all vertices. The other prices can differ. -/
+/-- The cheap edges can miss three vertices when the other prices are at least 3b. -/
 private theorem loopless_price_walk (hn : 4 ≤ Fintype.card V)
     (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2) (h6 : SixCuts g)
     (P : Finset E) (w : E → ℝ) {b : ℝ} (hb : 0 ≤ b)
     (hp : ∀ e ∈ P, w e ≤ b) (hm : ∀ v, ((star g v).filter fun e => w e < b).card ≤ 1)
-    (hd : ∀ v, 1 ≤ (star g v ∩ P).card)
+    (hd : (univ.filter fun v => (star g v ∩ P).card = 0).card ≤ 3)
     (hw : ∀ e ∉ P, 2*b ≤ w e)
     (hcase : (∀ v, 2 ≤ (star g v ∩ P).card) ∨ ∀ e ∉ P, 3*b ≤ w e) :
     PaidWalks g w 0 := by
@@ -113,7 +113,7 @@ theorem local_price_walk (hn : 4 ≤ Fintype.card V)
     (P : Finset E) (w : E → ℝ) (hl : ∀ e, (g e).1 = (g e).2 → w e = 0)
     {b : ℝ} (hb : 0 ≤ b)
     (hp : ∀ e ∈ P, w e ≤ b) (hm : ∀ v, ((star g v).filter fun e => w e < b).card ≤ 1)
-    (hd : ∀ v, 1 ≤ (star g v ∩ P).card)
+    (hd : (univ.filter fun v => (star g v ∩ P).card = 0).card ≤ 3)
     (hw : ∀ e ∉ P, 2*b ≤ w e)
     (hcase : (∀ v, 2 ≤ (star g v ∩ P).card) ∨ ∀ e ∉ P, 3*b ≤ w e) :
     PaidWalks g w 0 := by
@@ -126,7 +126,11 @@ theorem local_price_walk (hn : 4 ≤ Fintype.card V)
   apply paid_of_trim hl
   refine loopless_price_walk hn (trim_quartic hg) (fun e => e.property)
     (fun T hT hT' => by rw [boundary_trim]; exact h6 T hT hT') Q (fun e => w e.val) hb
-    (fun e he => hp _ ((hQ e).mp he)) ?_ (fun v => by rw [hcard]; exact hd v)
+    (fun e he => hp _ ((hQ e).mp he)) ?_
+    (by
+      refine le_trans (card_le_card ?_) hd
+      intro v hv
+      exact mem_filter.mpr ⟨mem_univ _,(hcard v).symm.trans (mem_filter.mp hv).2⟩)
     (fun e he => hw _ (mt (hQ e).mpr he)) ?_
   · intro v
     rw [← card_image_of_injective _ Subtype.val_injective]
@@ -166,7 +170,7 @@ theorem local_price_tour (hn : 4 ≤ Fintype.card V)
     (P : Finset E) {b : ℝ} (hb : 0 ≤ b)
     (hp : ∀ e ∈ P, c (g e).1 (g e).2 ≤ b)
     (hm : ∀ v, ((star g v).filter fun e => c (g e).1 (g e).2 < b).card ≤ 1)
-    (hd : ∀ v, 1 ≤ (star g v ∩ P).card)
+    (hd : (univ.filter fun v => (star g v ∩ P).card = 0).card ≤ 3)
     (hw : ∀ e ∉ P, 2*b ≤ c (g e).1 (g e).2)
     (hcase : (∀ v, 2 ≤ (star g v ∩ P).card) ∨ ∀ e ∉ P, 3*b ≤ c (g e).1 (g e).2) :
     ∃ l, IsTour o l ∧ pathCost c o l o ≤ 4/3 * objective c (graphPoint 4 g) := by
@@ -239,7 +243,7 @@ theorem nested_price_tour [Nontrivial V] {S : Finset V} (s : S) (a : ↥(Sᶜ))
     (hp : ∀ e ∈ P, e ∉ inside g S → c (g e).1 (g e).2 ≤ b)
     (hm : ∀ v, ((star (sideGraph g Sᶜ) v).filter
       fun e => c (g e).1 (g e).2 < b).card ≤ 1)
-    (hd : ∀ v, 1 ≤ (star (sideGraph g Sᶜ) v ∩ P).card)
+    (hd : (univ.filter fun v => (star (sideGraph g Sᶜ) v ∩ P).card = 0).card ≤ 3)
     (hw : ∀ e ∉ P, e ∉ inside g S → 2*b ≤ c (g e).1 (g e).2)
     (hcase : (∀ v, 2 ≤ (star (sideGraph g Sᶜ) v ∩ P).card) ∨
       ∀ e ∉ P, e ∉ inside g S → 3*b ≤ c (g e).1 (g e).2) :
@@ -258,7 +262,7 @@ theorem nested_price_tour [Nontrivial V] {S : Finset V} (s : S) (a : ↥(Sᶜ))
     exact and_congr_right fun h => or_iff_left (hoff v e h)
   have ho : PaidWalks (sideGraph g Sᶜ) w 0 := by
     refine local_price_walk hn hg h6 (P ∪ inside g S) w hloop hb ?_ ?_
-      (fun v => by rw [hcard]; exact hd v) ?_ ?_
+      (by simpa only [hcard] using hd) ?_ ?_
     · intro e he
       unfold w
       split

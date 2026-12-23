@@ -1624,6 +1624,15 @@ The total price is 52. The maximum common price for two connected colors is 34, 
 * Equality holds for `D` with `r`, all three vertices `x` and one member of each list `Y`.
   The equations at each `x` and its selected neighbor force equal values on `D`.
 
+**An obstruction with only two prices.** Increase the size of each list `Y` to four. Give the three vertices `x` price zero and all other vertices price one.
+The same chord graph argument applies. The total price is 25.
+
+* If `r ∉ D` and only one block meets `D`, the price of `reach(D)` is at most nine.
+* If `r ∉ D` and two blocks meet `D`, the price on `reach(D)` is at most 16 and `r` gives zero.
+* If `r ∈ D`, each block loses three or more of its eight units.
+
+The previous choice of `D` attains 16, below `50/3`. The graph has nontrivial cuts of size four.
+
 Let two specified components cover all vertices.
 Each other component with edges has all its vertices in the opposite specified component.
 Give its edges to that color. The degrees stay even and the common vertices of the specified components stay the same.
@@ -6753,18 +6762,20 @@ Each cut with two or more vertices on each side must have six or more edges.
 Select `b ≥ 0` and a set `P` of edges of price at most `b`.
 The edges of price below `b` must be a matching. One of the two rows suffices.
 
-| Minimum number of edges of `P` at each vertex | Minimum price on `E ∖ P` |
+| Edges of `P` at the vertices | Minimum price on `E ∖ P` |
 | --- | --- |
-| 2 | `2b` |
-| 1 | `3b` |
+| Two or more at each vertex | `2b` |
+| At most three vertices with no such edge | `3b` |
 
 The number of components of `P` has no limit. The other prices can differ.
 A [connected even spanning walk](ManyPairs/RateTours.lean) costs at most two thirds of the total edge price.
 For a symmetric metric, [a tour](ManyPairs/RateTours.lean) costs at most four thirds of the objective with weight one half on each edge.
 The half-edge point need not minimize the subtour objective.
 
-**Connect the cheap components.** Each part of a partition that keeps the edges of `P` internal has two or more vertices.
-If there are `j ≥ 2` parts, `3j` or more edges join distinct parts.
+**Connect the cheap components.** Use a partition that keeps the ends of each edge of `P` in the same part.
+For `j ≥ 3` parts, each nonsingleton part has six or more cut edges. Each singleton has four and no edge of `P`.
+With at most three singletons, `3(j−1)` or more edges join distinct parts.
+For two parts, the minimum cut gives four edges.
 Use the prices `w(e) − b` on `E ∖ P` to [connect the components](ManyPairs/SearchJoin.lean).
 The connected set `A` contains `P`. For `B = E ∖ A`,
 
@@ -7162,6 +7173,68 @@ All edges remain in the search.
 
 **Related result.** [Haddadan, Newman and Ravi, Theorem 3](https://arxiv.org/pdf/1707.05387#page=16) give a `7/5` approximation for node-weighted, 3-edge-connected cubic graphs.
 They permit arbitrary nonnegative vertex prices. The bound here uses specified price conditions on half-integral supports.
+
+### An independent set of free vertices
+
+Use a quartic atom. Let `S` be the set of paid vertices. Its complement `F` is independent.
+Let `P` be the set of edges incident to `F`. At most three paid vertices have no neighbor in `F`.
+
+* A [connected even spanning walk](ManyPairs/Domination.lean) has total degree **less than** `8|S|/3` on `S`.
+  The walk can change with `S`.
+* For a symmetric metric, give the edges in `P` prices at most `b ≥ 0`. Only edges in a matching can have lower prices.
+  Give the other edges prices of `2b` or more. The [tour bound](ManyPairs/Domination.lean) is
+  `3 C + 2b/3 ≤ 4 c·x`, where `x` has weight one half on each edge.
+
+The counts of free vertices and components of `P` have no fixed limit.
+An independent dominating set always gives the neighbor condition.
+
+**Count the ends of the other edges.** Put `m = |E ∖ P|`. Use `k ≥ 3` parts. Keep the ends of each edge of `P` in one part.
+In a part `Q`, the edges in `E ∖ P` have
+
+```
+4 |Q| − 8 |Q ∩ F|
+```
+
+ends. The four edges at each free vertex of `Q` have their two ends in `Q`.
+A nonsingleton part has six or more cut edges. The count of ends is a multiple of four. Thus it is eight or more.
+Each singleton has four ends and no neighbor in `F`.
+
+Let `i` count the paid vertices without a free neighbor. [The sum for all parts](ManyPairs/Domination.lean) gives `4k ≤ m + 2i`.
+Thus `4(k−1) + 1 ≤ m + 3` for `i ≤ 3`. For two parts, the minimum cut gives `m ≥ 4`.
+The inequality also holds for one part.
+
+**Pay for the connections.** For a more general bound, use the inequality below on all such partitions, also for one or two parts.
+
+```
+4(k−1) + d ≤ m + 3
+```
+
+Use a fixed integer `d ≥ 0`. Start the search at a free vertex.
+On each edge in `E ∖ P` use the price difference `W(e) = w(e) − 2b`.
+[Connect](ManyPairs/SearchJoin.lean) the components of `P` with a set `R` of at most `k−1` edges, where `k` counts these components.
+For the omitted edges `B`, this gives `2 W(R) ≤ W(B)`.
+
+Use frequency `2/9` on `B`. The [charge](ManyPairs/RateSearch.lean) for the new edges and omissions satisfies
+
+```
+3 Σ z = 6b |R| − 2b |B| + 6 W(R) − 4 W(B) ≤ (6 − 2d)b.
+```
+
+The reserve of `2b` leaves a saving of `2db/3` in the bound for three times the cost.
+For vertex prices zero and one, take `b = 1`. Then `W` is zero. The number of vertices without a free neighbor can be arbitrary.
+The [degree bound](ManyPairs/VertexWalk.lean) then needs only the partition inequality and a nonempty free set.
+
+**Example.** Use the square of a cycle of length `5k` with `k ≥ 3`. The free vertices are five steps apart.
+The components of `P` are `k` disjoint stars. One new edge cannot connect them.
+
+For each cut, mark the cycle edges across the cut. The number of marks is even.
+The number of other cut edges equals the number of changes between marked and unmarked edges.
+
+Let each side have two or more vertices.
+If there are two marks, they cannot be adjacent. Thus they give four changes.
+Four marks give two or more changes. Six or more marks suffice.
+
+Thus the graph is an atom. The cycle itself spans the graph. The example shows the scope of the price conditions.
 
 ### One tree law for all cuts
 

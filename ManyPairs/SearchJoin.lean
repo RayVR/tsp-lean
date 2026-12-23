@@ -5,10 +5,10 @@ import IncidenceFlow
 import FirstTour
 
 /-!
-# The price to connect a set that meets each vertex
+# The price to connect an edge set that can miss three vertices
 
-Each part of a partition that respects this edge set contains at least two vertices.
-The six-edge cuts give a completion at one third of the remaining price.
+With three or more parts, each nonsingleton part has six or more cut edges.
+Each singleton consumes one unit of the reserve after division by two.
 -/
 
 namespace RailBridge.Paired
@@ -19,55 +19,49 @@ noncomputable section
 variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
     {g : E → V × V}
 
-omit [Fintype V] in
-private theorem covered_by_nonloop {P : Finset E}
-    (hl : ∀ e, (g e).1 ≠ (g e).2) (hd : ∀ v, 1 ≤ (star g v ∩ P).card) (v : V) :
-    ∃ e ∈ P, ((g e).1 = v ∨ (g e).2 = v) ∧ (g e).1 ≠ (g e).2 := by
-  obtain ⟨e, he⟩ := card_pos.mp (lt_of_lt_of_le Nat.zero_lt_one (hd v))
-  obtain ⟨hstar, heP⟩ := mem_inter.mp he
-  refine ⟨e, heP, ?_, hl e⟩
-  rcases hge : g e with ⟨u, w⟩
-  simp [star, hge] at hstar ⊢
-  tauto
+theorem fiber_compl_two (f : V → V) (hn : 3 ≤ (univ.image f).card) (j : V) :
+    2 ≤ (univ.filter fun v => f v = j)ᶜ.card := by
+  let T := (univ.filter fun v => f v = j)ᶜ
+  have hs : univ.image f ⊆ insert j (T.image f) := by
+    intro i hi
+    obtain ⟨v,_,rfl⟩ := mem_image.mp hi
+    by_cases h : f v = j
+    · exact mem_insert.mpr (.inl h)
+    exact mem_insert.mpr (.inr (mem_image_of_mem _ (by simp [T,h])))
+  have := (card_le_card hs).trans (card_insert_le _ _)
+  have hsize := card_image_le (s := T) (f := f)
+  change 2 ≤ T.card
+  omega
+
+theorem singleton_misses (hl : ∀ e, (g e).1 ≠ (g e).2) (P : Finset E) (f : V → V)
+    (hP : ∀ e ∈ P, f (g e).1 = f (g e).2) (j v : V) (hv : f v = j)
+    (hT : (univ.filter fun x => f x = j).card < 2) :
+    star g v ∩ P = ∅ := by
+  let T := univ.filter fun v => f v = j
+  by_contra hne
+  obtain ⟨e,he⟩ := nonempty_iff_ne_empty.mpr hne
+  obtain ⟨hs',heP⟩ := mem_inter.mp he
+  have ht' : f (g e).1 = f (g e).2 := hP e heP
+  have he' : (g e).1 = v ∨ (g e).2 = v := by
+    by_contra hn
+    simp [star,(not_or.mp hn).1,(not_or.mp hn).2] at hs'
+  have hev : f (g e).1 = j := by
+    rcases he' with h|h
+    · rwa [h]
+    rw [ht',h,hv]
+  have hsub : {(g e).1,(g e).2} ⊆ T :=
+    insert_subset (mem_filter.mpr ⟨mem_univ _,hev⟩)
+      (singleton_subset_iff.mpr (mem_filter.mpr ⟨mem_univ _,ht'.symm.trans hev⟩))
+  exact (not_le.mpr hT) ((card_pair (hl e)).symm.trans_le (card_le_card hsub))
 
 private theorem partition_three {P Q : Finset E}
-    (hl : ∀ e, (g e).1 ≠ (g e).2) (hs : SixCuts g)
-    (hd : ∀ v, 1 ≤ (star g v ∩ P).card) (f : V → V)
+    (hl : ∀ e, (g e).1 ≠ (g e).2) (hg : Quartic g) (hs : SixCuts g)
+    (hd : (univ.filter fun v => (star g v ∩ P).card = 0).card ≤ 3) (f : V → V)
     (hf : ∀ e, e ∈ P ∨ e ∉ Q → f (g e).1 = f (g e).2) :
     3 * ((univ.image f).card - 1) ≤ (Q \ P).card := by
   by_cases hm : (univ.image f).card ≤ 1
   · simp [Nat.sub_eq_zero_of_le hm]
   have hP (e : E) (he : e ∈ P) : f (g e).1 = f (g e).2 := hf e (.inl he)
-  have hx := covered_by_nonloop (g := g) hl hd
-  have hside (j : V) (c : Bool) (v : V) (hv : decide (f v = j) = c) :
-      2 ≤ (univ.filter fun x => decide (f x = j) = c).card := by
-    obtain ⟨e, heP, hve, hne⟩ := hx v
-    obtain ⟨u, huv, hfu⟩ : ∃ u, u ≠ v ∧ f u = f v := by
-      rcases hve with h1 | h2
-      · exact ⟨(g e).2, h1 ▸ hne.symm, by rw [← h1, hP e heP]⟩
-      · exact ⟨(g e).1, h2 ▸ hne, by rw [← h2, hP e heP]⟩
-    have hsub : ({u, v} : Finset V) ⊆ univ.filter fun x => decide (f x = j) = c := by
-      intro x hx'
-      simp only [mem_insert, mem_singleton] at hx'
-      simp only [mem_filter, mem_univ, true_and]
-      rcases hx' with rfl | rfl
-      · simpa [hfu] using hv
-      · exact hv
-    exact (card_pair huv).symm.trans_le (card_le_card hsub)
-  have hcut : ∀ j ∈ univ.image f, (∃ i, f i ≠ j) →
-      6 ≤ (univ.filter fun e =>
-        decide (f (g e).1 = j) ≠ decide (f (g e).2 = j)).card +
-        ∑ _i ∈ univ.filter (fun i => f i = j), 0 := by
-    intro j hj ⟨w, hw⟩
-    obtain ⟨v, _, hv⟩ := mem_image.mp hj
-    simp only [sum_const_zero, add_zero]
-    have h6 := hs (univ.filter fun x => f x = j)
-      (by simpa using hside j true v (by simp [hv]))
-      (by simpa [card_compl] using hside j false w (by simp [hw]))
-    rw [← card_border_eq_boundary] at h6
-    simpa [border] using h6
-  have hpart := partition_edges g f 6 (fun _ => 0) hcut (lt_of_not_ge hm)
-  simp only [sum_const_zero, add_zero] at hpart
   have hcross : (univ.filter fun e => f (g e).1 ≠ f (g e).2) ⊆ Q \ P := by
     intro e he
     obtain ⟨_, hne⟩ := mem_filter.mp he
@@ -77,12 +71,49 @@ private theorem partition_three {P Q : Finset E}
       exact hne (hf e (.inr heQ))
     · exact fun heP => hne (hP e heP)
   have hcard := card_le_card hcross
+  have hc (j : V) (v w : V) (hv : f v = j) (hw : f w ≠ j) :
+      4 ≤ (univ.filter fun e =>
+        decide (f (g e).1 = j) ≠ decide (f (g e).2 = j)).card := by
+    have hn : PathSubtour.Nonconstant (fun x => decide (f x = j)) :=
+      ⟨v,w,by simp [hv,hw]⟩
+    simpa only [boundary,card_filter,ne_eq,jump,ite_not] using hg.cuts _ hn
+  by_cases ht : (univ.image f).card < 3
+  · have hp := partition_edges g f 4 (fun _ => 0) (by
+      intro j hj hw
+      obtain ⟨v,_,hv⟩ := mem_image.mp hj
+      obtain ⟨w,hw⟩ := hw
+      exact le_add_right (hc j v w hv hw)) (by omega)
+    simp only [sum_const_zero, add_zero] at hp
+    omega
+  let a (v : V) := if (star g v ∩ P).card = 0 then 2 else 0
+  have hcut : ∀ j ∈ univ.image f, (∃ i, f i ≠ j) →
+      6 ≤ (univ.filter fun e =>
+        decide (f (g e).1 = j) ≠ decide (f (g e).2 = j)).card +
+        ∑ v ∈ univ.filter (fun v => f v = j), a v := by
+    intro j hj hw
+    obtain ⟨v,_,hv⟩ := mem_image.mp hj
+    obtain ⟨w,hw⟩ := hw
+    let T := univ.filter fun v => f v = j
+    by_cases hT : 2 ≤ T.card
+    · have h6 := hs T hT (fiber_compl_two f (by omega) j)
+      rw [← card_border_eq_boundary] at h6
+      exact le_add_right (by simpa [T,border] using h6)
+    have hvT : v ∈ T := mem_filter.mpr ⟨mem_univ _,hv⟩
+    have hz := singleton_misses hl P f hP j v hv (lt_of_not_ge hT)
+    have hsum : 2 ≤ ∑ v ∈ T, a v :=
+      (show 2 = a v by simp [a,hz]).trans_le
+        (single_le_sum (f := a) (fun _ _ => Nat.zero_le _) hvT)
+    exact (show 6 = 4 + 2 from rfl).trans_le (Nat.add_le_add (hc j v w hv hw) hsum)
+  have hpart := partition_edges g f 6 a hcut (lt_of_not_ge hm)
+  have ha : (∑ v, a v) ≤ 6 := by
+    simp only [a,← sum_filter,sum_const,smul_eq_mul]
+    omega
   omega
 
-/-- Connect the given edges at most one third of the price of the other edges. -/
+/-- Connect the given edges for at most one third of the price of the other edges. -/
 theorem weighted_search_join [Nontrivial V]
     (hl : ∀ e, (g e).1 ≠ (g e).2) (hg : Quartic g) (hs : SixCuts g)
-    (P : Finset E) (hd : ∀ v, 1 ≤ (star g v ∩ P).card)
+    (P : Finset E) (hd : (univ.filter fun v => (star g v ∩ P).card = 0).card ≤ 3)
     (W : E → ℝ) (hW : ∀ e, 0 ≤ W e) :
     ∃ A : Finset E, P ⊆ A ∧ Connected g A ∧
       2 * (∑ e ∈ A \ P, W e) ≤ ∑ e ∈ Aᶜ, W e := by
@@ -92,7 +123,7 @@ theorem weighted_search_join [Nontrivial V]
   let b : E → ℝ := fun e => if e ∈ P then 0 else 1
   have hpb : PartitionBounds ends S p b := by
     intro Q f hf
-    have hn := partition_three (g := g) (P := P) (Q := Q) hl hs hd (f ())
+    have hn := partition_three (g := g) (P := P) (Q := Q) hl hg hs hd (f ())
       (fun e he => hf () e he)
     have hn' : (3 : ℝ) * (((univ.image (f ())).card - 1 : ℕ) : ℝ) ≤
         ((Q \ P).card : ℝ) := by exact_mod_cast hn
