@@ -17,19 +17,20 @@ noncomputable section
 
 variable {V Q : Type} [Fintype V] [DecidableEq V] [Fintype Q] [DecidableEq Q]
 
-/-- A contraction preserves the price bound on the support if it preserves the sum of prices. -/
-theorem quotient_prices [Nontrivial Q] {k : ℕ} (hk : 0 < k) {x : V → V → ℝ}
-    (hx : SubtourFeasible x) (hxk : NatScaled k x)
-    {pi : V → Q} (hpi : Function.Surjective pi) :
-    ∃ y : Q → Q → ℝ, SubtourFeasible y ∧ NatScaled k y ∧
-      ∀ d : Q → Q → ℝ, (∀ i j, d i j = d j i) → (∀ i, d i i = 0) →
-        (∀ i j t, d i t ≤ d i j + d j t) → ∀ p : Q → ℝ,
-        (∀ i, 0 ≤ p i) → (∑ i, p (pi i)) = ∑ i, p i →
-        (∀ i j, 0 < x i j → d (pi i) (pi j) ≤ p (pi i) + p (pi j)) →
-        ∀ i j, 0 < y i j → d i j ≤ p i + p j := by
-  obtain ⟨y,hy,hky,hcost⟩ := exists_fixed_contracted_of_surjective hk hpi hx hxk
-  refine ⟨y,hy,hky,?_⟩
-  intro d ds dz dt p hp hsum hc
+/-- If prices retain their sum, the quotient has a metric above the given metric.
+Its support costs equal the endpoint price sums. -/
+theorem quotient_metric {x : V → V → ℝ} {y : Q → Q → ℝ}
+    (hx : SubtourFeasible x) (hy : SubtourFeasible y) (pi : V → Q)
+    (hcost : ∀ c : Q → Q → ℝ, (∀ i j, c i j = c j i) → (∀ i, c i i = 0) →
+      (∀ i j k, c i k ≤ c i j + c j k) →
+        objective c y ≤ objective (fun i j => c (pi i) (pi j)) x)
+    (d : Q → Q → ℝ) (ds : ∀ i j, d i j = d j i) (dz : ∀ i, d i i = 0)
+    (dt : ∀ i j t, d i t ≤ d i j + d j t) (p : Q → ℝ) (hp : ∀ i, 0 ≤ p i)
+    (hsum : (∑ i, p (pi i)) = ∑ i, p i)
+    (hc : ∀ i j, 0 < x i j → d (pi i) (pi j) ≤ p (pi i) + p (pi j)) :
+    ∃ a : Q → Q → ℝ, (∀ i j, a i j = a j i) ∧ (∀ i, a i i = 0) ∧
+      (∀ i j t, a i t ≤ a i j + a j t) ∧ (∀ i j, d i j ≤ a i j) ∧
+      (∀ i j, 0 < y i j → a i j = p i + p j) ∧ objective a y = 2 * ∑ i, p i := by
   let a (i j : Q) := if i = j then 0 else max (d i j) (p i + p j)
   have az (i : Q) : a i i = 0 := by simp [a]
   have asy (i j : Q) : a i j = a j i := by
@@ -75,15 +76,21 @@ theorem quotient_prices [Nontrivial Q] {k : ℕ} (hk : 0 < k) {x : V → V → �
     · subst j
       simp [hy.diag_zero]
     exact mul_le_mul_of_nonneg_right (ap i j hij) (hy.nonneg i j)
+  have heq : objective a y = 2 * ∑ i, p i := by
+    rw [← objective_potential hy.symm hy.row_sum]
+    exact le_antisymm he (mul_le_mul_of_nonneg_left
+      (sum_le_sum fun u _ => sum_le_sum fun v _ => hle u v) (by norm_num))
+  refine ⟨a, asy, az, at', ad, ?_, heq⟩
   intro i j hij
-  refine le_of_not_gt fun hbad => not_lt_of_ge he ?_
+  have hn : i ≠ j := by rintro rfl; simp [hy.diag_zero] at hij
+  refine le_antisymm (le_of_not_gt fun hbad => not_lt_of_ge he ?_) (ap i j hn)
   unfold objective
   refine mul_lt_mul_of_pos_left ?_ (by norm_num : (0 : ℝ) < 1 / 2)
   refine sum_lt_sum (fun u _ => sum_le_sum fun v _ => hle u v) ⟨i,mem_univ _,?_⟩
   refine sum_lt_sum (fun v _ => hle i v) ⟨j,mem_univ _,?_⟩
-  exact mul_lt_mul_of_pos_right (hbad.trans_le (ad i j)) hij
+  exact mul_lt_mul_of_pos_right hbad hij
 
-#print axioms quotient_prices
+#print axioms quotient_metric
 
 
 omit [Fintype V] [DecidableEq V] [Fintype Q] [DecidableEq Q] in

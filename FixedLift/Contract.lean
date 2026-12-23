@@ -124,14 +124,14 @@ private theorem even_of_real_even_shift {k k' : ℕ} (hk : Even k)
   rw [Nat.even_iff] at hk ⊢
   omega
 
-/-- A split by `1/d` preserves the cut constraints. No metric cost increases. -/
+/-- Select the first arm. A split by `1/d` preserves all cut bounds and does not increase any metric cost. -/
 theorem fixed_metric_split_step {d : ℕ} (hd : 0 < d)
     {w : V → V → ℝ}
     (hsym : ∀ u v, w u v = w v u) (hdiag : ∀ u, w u u = 0)
     (hnn : ∀ u v, 0 ≤ w u v) (hscaled : NatScaled d w)
     (heven : EvenScaledCuts d w)
     (hcut : ∀ U : Finset V, U.Nonempty → U ≠ univ → 2 ≤ cutWeight w U)
-    {v : V} (hv : 2 < degree w v) :
+    {v : V} (hv : 2 < degree w v) {a : V} (hav : a ≠ v) (ha : 0 < w v a) :
     ∃ w' : V → V → ℝ,
       (∀ u z, w' u z = w' z u) ∧
       (∀ u, w' u u = 0) ∧
@@ -139,10 +139,13 @@ theorem fixed_metric_split_step {d : ℕ} (hd : 0 < d)
       EvenScaledCuts d w' ∧
       (∀ U : Finset V, U.Nonempty → U ≠ univ → 2 ≤ cutWeight w' U) ∧
       (∑ u, ∑ z, w' u z) < (∑ u, ∑ z, w u z) ∧
-      ∀ c : V → V → ℝ, (∀ x y, c x y = c y x) →
-        (∀ x y z, c x z ≤ c x y + c y z) → objective c w' ≤ objective c w := by
-  obtain ⟨a, b₀, hav, hb₀v, ha, hb₀, hunblocked₀⟩ :=
-    exists_unblocked_split_pair hsym hnn hcut hv
+      (∀ c : V → V → ℝ, (∀ x y, c x y = c y x) →
+        (∀ x y z, c x z ≤ c x y + c y z) → objective c w' ≤ objective c w) ∧
+      (∀ i, degree w' i = degree w i ∨ degree w' i = degree w i - 2 * (1 / d)) ∧
+      (∀ i, w' v i ≤ w v i) ∧ w' v a + 1 / d ≤ w v a ∧
+      ∀ u, u ≠ v → w v u = 0 → ∀ i, w' u i = w u i := by
+  obtain ⟨b₀, hb₀v, hb₀, hunblocked₀⟩ :=
+    exists_unblocked_split_partner hsym hnn hcut hv hav ha
   have hdR : (0 : ℝ) < d := by exact_mod_cast hd
   let eps : ℝ := 1 / d
   have heps : 0 < eps := by dsimp only [eps]; positivity
@@ -194,7 +197,7 @@ theorem fixed_metric_split_step {d : ℕ} (hd : 0 < d)
       2 + 2 * eps ≤ cutWeight w U := by
     rw [← htwoeps]
     exact strict_cut_slack hd heven U (hunblocked U hv ha hb)
-  obtain ⟨w', hs, hzero, hp, hc, hsum, hcost, hi, hpaircut⟩ :=
+  obtain ⟨w', hs, hzero, hp, hc, hsum, hcost, hi, hpaircut, hchange⟩ :=
     metric_split_by hsym hdiag hnn hcut hva hvb heps (harm a ha) (harm b hb) hpair hslack
   have hi' : NatScaled d w' := by
     apply natScaled_of_int hp
@@ -205,7 +208,7 @@ theorem fixed_metric_split_step {d : ℕ} (hd : 0 < d)
     rw [hl,mul_add, hk, ← mul_assoc, hdeps, one_mul]
     push_cast
     rfl
-  refine ⟨w', hs, hzero, hp, hi', ?_, hc, hsum, hcost⟩
+  refine ⟨w', hs, hzero, hp, hi', ?_, hc, hsum, hcost, fun i ↦ hpaircut {i}, hchange⟩
   intro U
   obtain ⟨k, hev, hk⟩ := heven U
   rcases hpaircut U with h | h
@@ -224,22 +227,80 @@ private theorem scaled_total {d : ℕ} {w : V → V → ℝ}
   refine ⟨∑ u, ∑ v, m u v, ?_⟩
   simp_rw [Finset.mul_sum, hm, Nat.cast_sum]
 
-/-- Even scaled cuts and the cut constraints give a subtour point on the same grid.
-No symmetric metric cost increases. -/
+private theorem select_excess {d : ℕ} {w : V → V → ℝ}
+    (hdiag : ∀ u, w u u = 0) (hnn : ∀ u v, 0 ≤ w u v) (hscaled : NatScaled d w)
+    {v : V} (hv : 2 < degree w v) (m : V → ℕ) :
+    ∃ a : V, a ≠ v ∧ 0 < w v a ∧
+      ((∀ i, d * w v i ≤ m i) ∨ (m a : ℝ) + 1 ≤ d * w v a) := by
+  by_cases h : ∀ i, d * w v i ≤ m i
+  · obtain ⟨a, hav, ha⟩ := degree_pos_neighbor hnn (by linarith : 0 < degree w v)
+    exact ⟨a, hav, ha, .inl h⟩
+  push_neg at h
+  obtain ⟨a, ha⟩ := h
+  obtain ⟨k, hk⟩ := hscaled v a
+  have ha' : 0 < w v a := pos_of_mul_pos_right
+    ((Nat.cast_nonneg (m a)).trans_lt ha) (Nat.cast_nonneg d)
+  have hav : a ≠ v := by rintro rfl; simp [hdiag] at ha'
+  rw [hk] at ha
+  have hlt : m a < k := by exact_mod_cast ha
+  refine ⟨a, hav, ha', .inr ?_⟩
+  rw [hk]
+  exact_mod_cast (Nat.succ_le_of_lt hlt)
+
+private theorem excess_after_split {d : ℕ} (hd : 0 < d) {p q : V → ℝ}
+    (m : V → ℕ) (hle : ∀ i, q i ≤ p i)
+    {a : V} (hcut : q a + 1 / (d : ℝ) ≤ p a)
+    (hchoose : (∀ i, d * p i ≤ m i) ∨ (m a : ℝ) + 1 ≤ d * p a) :
+    (∀ i, d * q i ≤ m i) ∨
+      (∑ i, max ((d : ℝ) * q i - m i) 0) + 1 ≤
+        ∑ i, max ((d : ℝ) * p i - m i) 0 := by
+  have hp : (0 : ℝ) < d := by exact_mod_cast hd
+  have hs (i : V) := mul_le_mul_of_nonneg_left (hle i) hp.le
+  rcases hchoose with h | h
+  · exact .inl fun i => (hs i).trans (h i)
+  right
+  rw [← sum_erase_add univ _ (mem_univ a), ← sum_erase_add univ
+    (fun i => max ((d : ℝ) * p i - m i) 0) (mem_univ a),add_assoc]
+  apply add_le_add
+  · exact sum_le_sum fun i _ => max_le_max (sub_le_sub (hs i) le_rfl) le_rfl
+  have he := mul_le_mul_of_nonneg_left hcut hp.le
+  rw [mul_add,mul_one_div_cancel hp.ne'] at he
+  rw [max_eq_left (by linarith : 0 ≤ (d : ℝ) * p a - m a)]
+  rcases le_total 0 ((d : ℝ) * q a - m a) with heq | heq
+  · rw [max_eq_left heq]
+    linarith
+  rw [max_eq_right heq]
+  linarith
+
+/-- Select rows with no positive edge to a vertex of degree above two.
+Each two excess units of degree pay for one unit above the specified entry limits.
+All limits hold at the same subtour point. No symmetric metric cost increases. -/
 theorem exists_fixed_subtour_of_cuts [Nontrivial V]
     {d : ℕ} (hd : 0 < d) {w : V → V → ℝ}
     (hsym : ∀ u v, w u v = w v u) (hdiag : ∀ u, w u u = 0)
     (hnn : ∀ u v, 0 ≤ w u v) (hscaled : NatScaled d w)
     (heven : EvenScaledCuts d w)
-    (hcut : ∀ U : Finset V, U.Nonempty → U ≠ univ → 2 ≤ cutWeight w U) :
+    (hcut : ∀ U : Finset V, U.Nonempty → U ≠ univ → 2 ≤ cutWeight w U)
+    (F : Finset V) (m : V → V → ℕ)
+    (hsep : ∀ v, 2 < degree w v → ∀ u ∈ F, w v u = 0)
+    (hbudget : ∀ v ∈ F, 2 * (∑ i, max ((d : ℝ) * w v i - m v i) 0) + 2 * d ≤
+      (d : ℝ) * degree w v) :
     ∃ x : V → V → ℝ, SubtourFeasible x ∧ NatScaled d x ∧
+      (∀ v ∈ F, ∀ i, d * x v i ≤ m v i) ∧
       ∀ c : V → V → ℝ, (∀ u v, c u v = c v u) →
         (∀ u v z, c u z ≤ c u v + c v z) → objective c x ≤ objective c w := by
   obtain ⟨N, hN⟩ := scaled_total hscaled
   induction N using Nat.strong_induction_on generalizing w with
   | h N ih =>
     by_cases hdeg : ∀ v, degree w v = 2
-    · exact ⟨w, ⟨hsym, hdiag, hnn, hdeg, hcut⟩, hscaled, fun _ _ _ ↦ le_rfl⟩
+    · refine ⟨w, ⟨hsym, hdiag, hnn, hdeg, hcut⟩, hscaled, ?_, fun _ _ _ ↦ le_rfl⟩
+      intro v hv i
+      have hsum := hbudget v hv
+      rw [hdeg v] at hsum
+      have hle := single_le_sum (s := univ)
+        (f := fun j => max ((d : ℝ) * w v j - m v j) 0)
+        (fun _ _ => le_max_right _ _) (mem_univ i)
+      linarith only [hsum, hle, le_max_left ((d : ℝ) * w v i - m v i) 0]
     · push_neg at hdeg
       obtain ⟨v, hvne⟩ := hdeg
       have hvproper : ({v} : Finset V) ≠ univ := by
@@ -248,17 +309,56 @@ theorem exists_fixed_subtour_of_cuts [Nontrivial V]
         exact huv (mem_singleton.mp (heq.symm ▸ mem_univ u))
       have hvge : 2 ≤ degree w v := hcut {v} (singleton_nonempty v) hvproper
       have hv : 2 < degree w v := lt_of_le_of_ne hvge (Ne.symm hvne)
-      obtain ⟨w', hsym', hdiag', hnn', hscaled', heven', hcut', hsum', hcost'⟩ :=
-        fixed_metric_split_step hd hsym hdiag hnn hscaled heven hcut hv
+      obtain ⟨a, hav, ha, hchoice⟩ := select_excess hdiag hnn hscaled hv (m v)
+      obtain ⟨w', hsym', hdiag', hnn', hscaled', heven', hcut', hsum', hcost', hdeg', hdec, hfirst, hsame⟩ :=
+        fixed_metric_split_step hd hsym hdiag hnn hscaled heven hcut hv hav ha
       obtain ⟨N', hN'⟩ := scaled_total hscaled'
       have hdR : (0 : ℝ) < d := by exact_mod_cast hd
       have hNltR : (N' : ℝ) < N := by
         rw [← hN', ← hN]
         exact mul_lt_mul_of_pos_left hsum' hdR
       have hNlt : N' < N := by exact_mod_cast hNltR
-      obtain ⟨x, hx, hxscaled, hxcost⟩ :=
-        ih N' hNlt hsym' hdiag' hnn' hscaled' heven' hcut' hN'
-      refine ⟨x, hx, hxscaled, ?_⟩
+      have hdrop (u) : degree w' u ≤ degree w u := by
+        rcases hdeg' u with h|h
+        · exact h.le
+        rw [h]
+        exact sub_le_self _ (by positivity)
+      have hguard : ∀ z, 2 < degree w' z → ∀ u ∈ F, w' z u = 0 := by
+        intro z hz u hu
+        have hz0 := hsep z (hz.trans_le (hdrop z)) u hu
+        by_cases huv : u = v
+        · subst u
+          rw [hsym' z v]
+          exact le_antisymm ((hdec z).trans_eq ((hsym v z).trans hz0)) (hnn' _ _)
+        rw [hsym' z u, hsame u huv (hsep v hv u hu), hsym u z, hz0]
+      have hnew : ∀ u ∈ F, 2 * (∑ i, max ((d : ℝ) * w' u i - m u i) 0) + 2 * d ≤
+          (d : ℝ) * degree w' u := by
+        intro u hu
+        by_cases huv : u = v
+        · subst u
+          rcases excess_after_split hd (m v) hdec hfirst hchoice with hsmall | hsave
+          · have hz (i) : max ((d : ℝ) * w' v i - m v i) 0 = 0 :=
+              max_eq_right (sub_nonpos.mpr (hsmall i))
+            simp_rw [hz, sum_const_zero, mul_zero, zero_add]
+            rw [mul_comm (2 : ℝ)]
+            exact mul_le_mul_of_nonneg_left (hcut' {v} (singleton_nonempty _) hvproper)
+              (Nat.cast_nonneg d)
+          have hlim := hbudget v hu
+          have hmul : (d : ℝ) * degree w v ≤ d * degree w' v + 2 := by
+            rcases hdeg' v with h | h
+            · rw [h]; linarith
+            rw [h]
+            field_simp
+            linarith
+          linarith only [hlim, hsave, hmul]
+        have he := hsame u huv (hsep v hv u hu)
+        have hdge : degree w' u = degree w u := by
+          simp only [degree, cutWeight, crossWeight, sum_singleton, he]
+        simp_rw [he, hdge]
+        exact hbudget u hu
+      obtain ⟨x, hx, hxscaled, hcap, hxcost⟩ :=
+        ih N' hNlt hsym' hdiag' hnn' hscaled' heven' hcut' hguard hnew hN'
+      refine ⟨x, hx, hxscaled, hcap, ?_⟩
       intro c hcsym hctri
       exact (hxcost c hcsym hctri).trans (hcost' c hcsym hctri)
 
@@ -278,14 +378,18 @@ theorem natScaled_contract
     simp only [contract, hij, ↓reduceIte]
     simp_rw [Finset.mul_sum, hm, Nat.cast_sum]
 
-/-- A surjective metric contraction preserves a common denominator.
-The new subtour point costs no more for each symmetric metric. -/
-theorem exists_fixed_contracted_of_surjective
+/-- The limits apply after the contraction, in units of `1/d`. -/
+theorem fixed_contraction_with_limits
     {U : Type} [Fintype U] [DecidableEq U]
     [Nontrivial V] {d : ℕ} (hd : 0 < d)
     {pi : U → V} (hpi : Function.Surjective pi)
-    {y : U → U → ℝ} (hy : SubtourFeasible y) (hyscaled : NatScaled d y) :
+    {y : U → U → ℝ} (hy : SubtourFeasible y) (hyscaled : NatScaled d y)
+    (F : Finset V) (m : V → V → ℕ)
+    (hsep : ∀ v, 2 < degree (contract pi y) v → ∀ u ∈ F, contract pi y v u = 0)
+    (hbudget : ∀ v ∈ F, 2 * (∑ i, max ((d : ℝ) * contract pi y v i - m v i) 0) + 2 * d ≤
+      (d : ℝ) * degree (contract pi y) v) :
     ∃ x : V → V → ℝ, SubtourFeasible x ∧ NatScaled d x ∧
+      (∀ v ∈ F, ∀ i, d * x v i ≤ m v i) ∧
       ∀ c : V → V → ℝ, (∀ i j, c i j = c j i) → (∀ i, c i i = 0) →
         (∀ i j k, c i k ≤ c i j + c j k) →
         objective c x ≤ objective (fun u v ↦ c (pi u) (pi v)) y := by
@@ -301,14 +405,31 @@ theorem exists_fixed_contracted_of_surjective
     exact hyeven (univ.filter fun u ↦ pi u ∈ S)
   have hwcut : ∀ S : Finset V, S.Nonempty → S ≠ univ → 2 ≤ cutWeight w S :=
     contract_cut_ge hpi hy.subtour
-  obtain ⟨x, hx, hxscaled, hcost⟩ :=
+  obtain ⟨x, hx, hxscaled, hcap, hcost⟩ :=
     exists_fixed_subtour_of_cuts hd hwsym hwdiag hwnn hwscaled hweven hwcut
-  refine ⟨x, hx, hxscaled, ?_⟩
+      F m hsep hbudget
+  refine ⟨x, hx, hxscaled, hcap, ?_⟩
   intro c hcsym hcdiag hctri
   calc
     objective c x ≤ objective c w := hcost c hcsym hctri
     _ = objective (fun u v ↦ c (pi u) (pi v)) y := objective_contract pi c y hcdiag
 
+/-- A surjective metric contraction preserves a common denominator.
+The new subtour point costs no more for each symmetric metric. -/
+theorem exists_fixed_contracted_of_surjective
+    {U : Type} [Fintype U] [DecidableEq U]
+    [Nontrivial V] {d : ℕ} (hd : 0 < d)
+    {pi : U → V} (hpi : Function.Surjective pi)
+    {y : U → U → ℝ} (hy : SubtourFeasible y) (hyscaled : NatScaled d y) :
+    ∃ x : V → V → ℝ, SubtourFeasible x ∧ NatScaled d x ∧
+      ∀ c : V → V → ℝ, (∀ i j, c i j = c j i) → (∀ i, c i i = 0) →
+        (∀ i j k, c i k ≤ c i j + c j k) →
+        objective c x ≤ objective (fun u v ↦ c (pi u) (pi v)) y := by
+  obtain ⟨x, hx, hscaled, _, hcost⟩ :=
+    fixed_contraction_with_limits hd hpi hy hyscaled ∅ (fun _ _ => 0) (by simp) (by simp)
+  exact ⟨x, hx, hscaled, hcost⟩
+
+#print axioms fixed_contraction_with_limits
 #print axioms evenScaledCuts_of_feasible
 #print axioms fixed_metric_split_step
 #print axioms exists_fixed_subtour_of_cuts

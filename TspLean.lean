@@ -93,6 +93,8 @@ import ManyPairs.StarLaw
 import ManyPairs.StarPrices
 import ManyPairs.StarWalks
 import ManyPairs.StarTours
+import ManyPairs.ClassTours
+import ManyPairs.ClassHall
 import TerminalSearch.Budget
 import TerminalSearch.Links
 import TerminalSearch.Contacts

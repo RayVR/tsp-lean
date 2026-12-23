@@ -774,6 +774,7 @@ roots = [
   "ManyPairs.Domination",
   "ManyPairs.ThirdContact", "ManyPairs.StarGroups", "ManyPairs.StarLaw",
   "ManyPairs.StarPrices", "ManyPairs.StarWalks", "ManyPairs.StarTours",
+  "ManyPairs.ClassTours", "ManyPairs.ClassHall",
   "TerminalSearch.Budget", "TerminalSearch.Links", "TerminalSearch.Contacts",
   "TerminalSearch.CutCost", "TerminalSearch.CutRates", "TerminalSearch.Transport",
   "TerminalSearch.Charges",

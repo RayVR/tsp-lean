@@ -117,7 +117,9 @@ theorem metric_split_by {w : V → V → ℝ}
       (∀ c : V → V → ℝ, (∀ x y, c x y = c y x) →
         (∀ x y z, c x z ≤ c x y + c y z) → objective c w' ≤ objective c w) ∧
       (∀ u z, ∃ k : ℤ, w' u z = w u z + t * k) ∧
-      ∀ U, cutWeight w' U = cutWeight w U ∨ cutWeight w' U = cutWeight w U - 2 * t := by
+      (∀ U, cutWeight w' U = cutWeight w U ∨ cutWeight w' U = cutWeight w U - 2 * t) ∧
+      (∀ i, w' v i ≤ w v i) ∧ w' v a + t ≤ w v a ∧
+      ∀ u, u ≠ v → w v u = 0 → ∀ i, w' u i = w u i := by
   let e : V → V → ℝ := if a = b then fun _ _ ↦ 0 else edgeInd a b
   let δ : V → V → ℝ := fun i j ↦ e i j - edgeInd v a i j - edgeInd v b i j
   let w' : V → V → ℝ := fun i j ↦ w i j + t * δ i j
@@ -134,7 +136,7 @@ theorem metric_split_by {w : V → V → ℝ}
     rw [cutWeight_linear, ← heq]
     unfold cutWeight crossWeight δ
     simp_rw [sum_sub_distrib]
-  refine ⟨w', ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨w', ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro i j
     have hes : e i j = e j i := by
       by_cases h : a = b <;> simp [e,h,edgeInd_symm a b i j]
@@ -210,31 +212,49 @@ theorem metric_split_by {w : V → V → ℝ}
     by_cases hv : v ∈ U <;> by_cases h₁ : a ∈ U <;> by_cases h₂ : b ∈ U <;>
       simp [hv,h₁,h₂] <;> right <;> ring
 
+  · intro i
+    have hz : e v i = 0 := by by_cases h : a = b <;> simp [e,h,edgeInd,hva,hvb]
+    dsimp only [w',δ]
+    rw [hz]
+    linarith only [mul_nonneg ht.le (edgeInd_nonneg v a v i),
+      mul_nonneg ht.le (edgeInd_nonneg v b v i)]
+  · have hz : e v a = 0 := by by_cases h : a = b <;> simp [e,h,edgeInd,hva,hvb]
+    have ho : edgeInd v a v a = 1 := by simp [edgeInd,hva]
+    dsimp only [w',δ]
+    rw [hz,ho]
+    linarith only [mul_nonneg ht.le (edgeInd_nonneg v b v a)]
+  · intro u huv hu i
+    have hua : u ≠ a := by rintro rfl; linarith
+    have hub : u ≠ b := by rintro rfl; linarith
+    by_cases h : a = b <;> simp [w',δ,e,h,edgeInd,hua,hub,huv]
 
-/-- A vertex `v` with degree more than 2 has positive neighbors `a` and `b`
-(possibly equal). No tight shore without `v` contains `a` and `b`. -/
-theorem exists_unblocked_split_pair
+/-- A vertex of positive degree has a positive edge. -/
+theorem degree_pos_neighbor {w : V → V → ℝ} (hnonneg : ∀ u y, 0 ≤ w u y)
+    {v : V} (hv : 0 < degree w v) : ∃ a : V, a ≠ v ∧ 0 < w v a := by
+  classical
+  by_contra hnone
+  push_neg at hnone
+  have hdeg0 : degree w v = 0 := by
+    unfold degree cutWeight crossWeight
+    rw [sum_singleton]
+    refine sum_eq_zero fun y hy ↦ ?_
+    have hyv : y ≠ v := by simpa using hy
+    exact le_antisymm (hnone y hyv) (hnonneg v y)
+  linarith
+
+/-- Select the first arm at a vertex of degree above two.
+The second arm can avoid all tight shores that contain the first neighbor but omit the vertex. -/
+theorem exists_unblocked_split_partner
     {w : V → V → ℝ} (hsym : ∀ u y, w u y = w y u)
     (hnonneg : ∀ u y, 0 ≤ w u y)
     (hcut : ∀ U : Finset V, U.Nonempty → U ≠ univ → 2 ≤ cutWeight w U)
-    {v : V} (hv : 2 < degree w v) :
-    ∃ a b : V, a ≠ v ∧ b ≠ v ∧ 0 < w v a ∧ 0 < w v b ∧
+    {v : V} (hv : 2 < degree w v) {a : V} (hav : a ≠ v) (ha : 0 < w v a) :
+    ∃ b : V, b ≠ v ∧ 0 < w v b ∧
       ∀ A : Finset V, v ∉ A → a ∈ A → b ∈ A → 2 < cutWeight w A := by
   classical
-  have hpos_ex : ∃ a : V, a ≠ v ∧ 0 < w v a := by
-    by_contra hnone
-    push_neg at hnone
-    have hdeg0 : degree w v = 0 := by
-      unfold degree cutWeight crossWeight
-      rw [sum_singleton]
-      refine sum_eq_zero fun y hy ↦ ?_
-      have hyv : y ≠ v := by simpa using hy
-      exact le_antisymm (hnone y hyv) (hnonneg v y)
-    linarith
-  obtain ⟨a, hav, ha⟩ := hpos_ex
   by_contra hno
   push_neg at hno
-  obtain ⟨A₀, hvA₀, haA₀, _, hA₀le⟩ := hno a a hav hav ha ha
+  obtain ⟨A₀, hvA₀, haA₀, _, hA₀le⟩ := hno a hav ha
   have hA₀proper : A₀ ≠ univ := fun heq ↦ hvA₀ (heq.symm ▸ mem_univ v)
   have hA₀tight : cutWeight w A₀ = 2 :=
     le_antisymm hA₀le (hcut A₀ ⟨a, haA₀⟩ hA₀proper)
@@ -246,7 +266,7 @@ theorem exists_unblocked_split_pair
   obtain ⟨hvM, haM, hMcut⟩ := (mem_filter.mp hMF).2
   have hcap : ∀ b : V, b ≠ v → 0 < w v b → b ∈ M := by
     intro b hbv hb
-    obtain ⟨B, hvB, haB, hbB, hBle⟩ := hno a b hav hbv ha hb
+    obtain ⟨B, hvB, haB, hbB, hBle⟩ := hno b hbv hb
     have hBproper : B ≠ univ := fun heq ↦ hvB (heq.symm ▸ mem_univ v)
     have hBtight : cutWeight w B = 2 :=
       le_antisymm hBle (hcut B ⟨a, haB⟩ hBproper)
@@ -312,8 +332,9 @@ theorem metric_split_step
         (∀ x y z, c x z ≤ c x y + c y z) →
         objective c w' ≤ objective c w := by
   classical
-  obtain ⟨a, b, hav, hbv, ha, hb, hunblocked⟩ :=
-    exists_unblocked_split_pair hsym hnonneg hcut hv
+  obtain ⟨a, hav, ha⟩ := degree_pos_neighbor hnonneg ((by norm_num : (0 : ℝ) < 2).trans hv)
+  obtain ⟨b, hbv, hb, hunblocked⟩ :=
+    exists_unblocked_split_partner hsym hnonneg hcut hv hav ha
   have hva : v ≠ a := hav.symm
   have hvb : v ≠ b := hbv.symm
   let S : Finset (Finset V) := univ.filter fun A ↦ v ∉ A ∧ a ∈ A ∧ b ∈ A
@@ -417,7 +438,8 @@ theorem exists_subtourFeasible_of_cuts [Nontrivial V]
     · exact heq.symm
   exact ⟨x, ⟨hxsym, hxdiag, hxnn, hxdeg, hxcut⟩, hxsum, hxcost⟩
 
-#print axioms exists_unblocked_split_pair
+#print axioms degree_pos_neighbor
+#print axioms exists_unblocked_split_partner
 #print axioms metric_split_by
 #print axioms metric_split_step
 #print axioms exists_subtourFeasible_of_cuts

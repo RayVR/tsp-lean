@@ -7461,6 +7461,142 @@ The example compares the tests. It has a Hamiltonian cycle through the free vert
 
 Two neighbors in `F` can require entry at the same time. The proof does not cover that conflict.
 
+### Shared neighbors of classes with zero distances
+
+Let `x` be half-integral and subtour-feasible. Use a partition into two or more nonempty classes.
+Write `w(U,V)` for the total weight between distinct classes and set `w(U,U) = 0`.
+Write `d(U)` for the weight of the cut of `U`.
+Select a set `A` of classes.
+
+* Each class with `d(U) > 2` has no positive edge to a class in `A`.
+* For `B ⊆ A`, let `N(B)` contain all classes with a positive edge to a member of `B`.
+  Use the set of distinct neighbors. Require
+
+```
+|N(B)| ≥ Σ(U in B) (d(U) + 2)     for each B ⊆ A.
+```
+
+**Conclusion.** [One list of tours](ManyPairs/ClassHall.lean) works for all the prices below.
+Select `b ≥ 0`. Each class outside `A` has price `b`. Each selected class has a price in `[0,b]`.
+A class with more than one city must have price zero.
+
+Use a symmetric metric with zero distances in each class.
+On the support of `x`, the cost must equal the sum of the two class prices.
+Then the mean tour cost `C` satisfies
+
+```
+3 C + 4b ≤ 4 c·x.
+```
+
+A class with four edges in `2x` needs four different neighbors.
+A class with six edges needs five. Two such classes can have the same neighbor.
+There is no limit on the number of shared neighbors in the full graph.
+The [initial search](Complementary.md#a-search-that-delays-entry-to-selected-cities) requires at most one selected neighbor per city.
+
+**How to remove the conflicts.** The degree `d(U)` is an integer because the cut in `2x` is even.
+Apply Hall's theorem to `d(U)+2` copies of each selected class.
+Give these copies distinct neighbors across all selected classes.
+
+At `U`, allow one half-edge to each of these neighbors and none to the other classes.
+Here a half-edge means one edge copy in `2x`.
+The number of copies above these limits is
+
+```
+2 d(U) − (d(U)+2) = d(U)−2.
+```
+
+If an edge is above its limit, select it as the first arm of a split.
+The [second neighbor](MetricSplit.lean) can lie outside all tight shores that contain the first neighbor and omit the center.
+Select a largest such shore if one exists.
+The union with each other such shore is tight by submodularity.
+If all neighbors were in this shore, its cut weight would be above two.
+If there is no such shore, select a second copy from the incident edges.
+
+[One split](FixedLift/Contract.lean) removes one copy of both arms and adds an edge between their other ends if these ends differ.
+Each cut that decreases loses two copies. By parity it had two or more spare copies.
+The triangle inequality protects all metric objectives.
+
+Each split at a selected class with a limit violation removes one or more copies above the limits.
+Its degree drops by one in the units of `x`.
+The other selected rows do not change because the center has no edge to them.
+
+The procedure stops with degree two at each class and all limits satisfied.
+Each class has at most one edge copy to a selected class.
+Apply the [search at the third contact](ManyPairs/ClassTours.lean).
+The [quotient metric](ManyPairs/Quotient.lean) preserves the sum of prices and bounds the initial distances from above.
+Expansion in each class costs zero.
+
+**Other denominators.** The [split theorem](FixedLift/Contract.lean) also applies to a nonnegative symmetric table with zero diagonal and cut weights of two or more.
+Use a denominator `k > 0` with even integer cut sizes after multiplication by `k`.
+Keep the same separation condition at vertices of degree above two.
+For integer limits `m(U,V) ≥ 0` on the selected rows, require
+
+```
+2 Σ_V max(0, k w(U,V) − m(U,V)) ≤ k (d(U) − 2).
+```
+
+One subtour point on the same grid meets all the limits. No symmetric metric cost increases.
+The tour conclusion uses denominator two.
+
+#### An infinite family with shared neighbors and a strict tour gap
+
+This is a written example. Give the specified pairs price zero. Give all other cities price one.
+Use shortest paths for the sums of endpoint prices.
+Each support edge has its specified cost because the prices on the path are nonnegative.
+The half point is optimal by the degree equations.
+
+**Graph.** Start with the Petersen graph and double its five spokes.
+This quartic multigraph has minimum cut four. A split of each of the two cycles contributes four edges or more.
+A split of only one cycle also cuts a double spoke. The cut between the cycles has ten edges.
+
+Replace each vertex by `K₃,₄` with one external edge at each vertex on the larger side.
+This gives the [Meredith graph](Complementary.md#two-small-cores).
+In one block replace one vertex on the smaller side by the graph below.
+
+For each replacement delete one vertex from each of two quartic graphs.
+Connect the four ends of one graph to the four ends of the other by a bijection.
+Minimum cut four persists. A cut that splits only one part is a cut of that initial graph.
+
+If the cut splits each part, each part contributes two or more internal edges.
+To see this, put the deleted vertex on each side in turn.
+The two cut sizes total eight or more. Only four terms touch the deleted vertex.
+
+**New part.** Fix `k ≥ 1` and `n = 10k+4`.
+Use vertices `Lⱼ,Rⱼ` with indices modulo `n`. Connect `Lⱼ` to `Rⱼ,Rⱼ₊₁,Rⱼ₊₂,Rⱼ₊₃`.
+
+The shifts zero and one give a Hamiltonian cycle. The shifts two and three give a second Hamiltonian cycle with no edges of the first cycle.
+Thus the minimum cut is four. Delete `R₀` for the replacement.
+
+For each `i = 4+10j` with `0 ≤ j < k`, select two classes
+
+```
+{Lᵢ, Rᵢ}      {Lᵢ₊₃, Rᵢ₊₄}.
+```
+
+All other classes are singletons. Each selected class has six distinct neighbors and degree three in `w`.
+No edge joins selected classes.
+
+For the two classes at one index, the neighbor sets intersect only at `Rᵢ₊₃`.
+The neighbor sets for different indices are disjoint.
+Thus each class can have five distinct neighbors in the assignment.
+The Hall theorem above applies even with arbitrarily many conflicts in the initial search.
+
+**Strict gap.** Write `s` for the number of paid vertices.
+The subtour optimum is `2s`.
+A tour of this cost would expand along shortest paths to a closed spanning walk with degree two at each paid vertex.
+
+In each unchanged block the four vertices of the larger side have degree sum eight.
+The three other vertices use six incidences. Thus two external traversals remain.
+
+In the changed block the two remaining vertices on the smaller side use four incidences.
+The cut of the new part needs two or more traversals. The exterior cut also needs two or more.
+Thus each cut has two.
+
+Contraction of the ten blocks gives a connected spanning multigraph of degree two on the Petersen graph.
+Parallel copies cannot occur in such a cycle on ten vertices.
+This contradicts the [Petersen obstruction](PetersenObstruction.lean).
+The degree sum on the paid vertices is even. Thus each tour costs `2s+2` or more.
+
 ### One tree law for all cuts
 
 Let `x` be a half-integral subtour point on `n ≥ 2` cities.
