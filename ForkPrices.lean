@@ -1,5 +1,5 @@
 import BondPrices
-import UniformRank.Root
+import UniformRank.TwoMarkPrice
 import IntersectionPrices
 import LinkFee
 import ForkRepair
@@ -208,8 +208,9 @@ theorem no_split_of_failure {n : ℕ} (ih : AtomicPrices n)
 
 /-- Each split at a root neighbor has a strict price excess. The prices have sparse levels.
 The sum for minimal cuts exceeds the repair budget. The strict tree bound exceeds the budget.
-The trace bound also exceeds the budget after each contraction. A fixed choice of pairs
-must also exceed the budget after every independent selection.
+The trace bound must exceed the budget after every contraction,
+even with the charges of two vertices set to zero. Each independent selection
+of the specified comparisons must also give an excess.
 If the count of cycle pairs is two modulo four, each interior edge requires
 an excess after either endpoint price is removed. -/
 def ResidualPrices (n : ℕ) : Prop :=
@@ -225,11 +226,13 @@ def ResidualPrices (n : ℕ) : Prop :=
         (∑ d, w d) < 6 * w e + ∑ i ∈ univ.erase (some v), C i x) →
     ∀ t, StarPriceSum G C t →
     (∑ d, w d) < (3 - 1/131072) * fee (interior G r) w ∅ + t / 4 →
-    (∀ (S : Finset B) (k b : ℕ), b < k →
+    (∀ D : Finset W, D.card ≤ 2 → ∀ u,
+      StarPriceSum G (fun v => if v ∈ D.image some then fun _ => 0 else C v) u →
+      ∀ (S : Finset B) (k b : ℕ), b < k →
       (∀ f : W → W, (∀ e ∈ S, f (interior G r e).1 = f (interior G r e).2) →
         k * ((univ.image f).card - 1) ≤
           b * (univ.filter fun e => f (interior G r e).1 ≠ f (interior G r e).2).card) →
-      (∑ d, w d) < 6 * (∑ d ∈ S, w d) + 6 * ((b : ℝ)/k) * fee (interior G r) w S + t / 4) →
+      (∑ d, w d) < 6 * (∑ d ∈ S, w d) + 6 * ((b : ℝ)/k) * fee (interior G r) w S + u / 4) →
     (∃ A L : W → B, (∀ v, A v ∈ star G (some v) ∧ L v ∈ star G (some v) ∧ A v ≠ L v) ∧
       ∀ D, FreePairs G D A L → ∀ M : W → ℝ, (∀ v ∉ D, 0 ≤ M v ∧ ∀ x, C (some v) x ≤ M v) →
       ∀ (S : Finset B) (k b : ℕ), b < k →
@@ -272,9 +275,9 @@ theorem atomic_prices_of_residual {n : ℕ} (h : ResidualPrices n) : AtomicPrice
           simpa [Rest,Fintype.card_option] using Fintype.card_le_of_injective a ha.simple
         by_contra! hbad
         exact hf' (intersection_reply hsize hg hl hcount he hv (hD _) hbad)
-      · intro S k b hk hd
+      · intro Y hY u hu S k b hk hd
         exact lt_of_not_ge fun hcost =>
-          hf' (contracted_reply h4 hg h6 hq rfl r hk hd ht hcost)
+          hf' (two_mark_reply h4 hg h6 hq hD rfl r hY hk hd hu hcost)
       obtain ⟨A,L,hpair,hpaid⟩ := signed_reply h4 hg h6 hq hD rfl r
       refine ⟨A,L,hpair,?_⟩
       intro U hu M hM S k b hk hd

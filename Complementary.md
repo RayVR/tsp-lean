@@ -6024,6 +6024,67 @@ These four inequalities imply the two inequalities on the root prices.
 At equal positive interior prices and zero vertex prices, `W = 2τ`.
 The tree estimate would need a coefficient of two.
 
+### Two prescribed pairs and the trace bound
+
+Select two distinct nonroot vertices. Mark two incident edges at each. The choices are arbitrary.
+The [law for two marks](UniformRank/TwoMarkPrice.lean) gives these results for each choice of the omitted root state.
+
+- The other three root states have mass `1/3` each.
+- Each marked pair has different colors with probability `2/3`.
+- No other incident pair exceeds this probability. At each unmarked nonroot vertex, the four states have equal mass.
+- For each pair of distinct interior edges, the mean product of the signs is nonpositive.
+
+Thus one law bounds the mean sum of the two component counts by `2 + (m−1)/2` for each partition into `m` parts after root deletion.
+The [trace estimate](GraphTrace.lean) uses the two disjoint trees.
+The target for all marks is `2 + (m−1)/3`.
+
+**Proof.** Use signs `σ` with values `±1`. The law `u` gives equal mass to all even colorings.
+At each selected vertex `v`, let `Lᵥ` be the product of the signs on its marked pair.
+Parity gives the same product on the complementary pair. Thus two interior edges suffice for `Lᵥ`.
+
+At the root, use the three products of the sign on edge zero with the signs on the other edges.
+For each `v`, select a product `Rᵥ` such that
+
+```
+Eᵤ[Lᵥ Rᵥ σ_e σ_f] = 0
+```
+
+for all interior edges `e,f`. A [nonzero mean](UniformRank/SixSigns.lean) implies a cut.
+The cut has two edges at the root. Thus it has six or more edges.
+All six factors must then come from distinct edges.
+
+Two such cuts must give the [same split at the root](UniformRank/RootSplit.lean). Thus at most one root product fails.
+
+Let `s` be the omitted state. The [density](UniformRank/TwoMarks.lean) relative to `u` is
+
+```
+(4 [root state ≠ s] − Σᵥ Lᵥ (1 − Rᵥ(s) Rᵥ)) / 3.
+```
+
+Each correction in the numerator vanishes on state `s` and is at most two elsewhere.
+The two corrections keep the density nonnegative. Each has zero mean on each root state.
+For distinct interior edges the new law gives mean product
+
+```
+−(1/3) Σᵥ Eᵤ[Lᵥ σ_e σ_f].
+```
+
+Each term in the sum is zero or one. For two edges at one vertex, only a mark at that vertex can contribute.
+The marked pair has mean sign product `−1/3`.
+[Three marks](ProofAttempts.md#why-three-marks-can-require-positive-correlation) can force a positive mean product on some pair of interior edges.
+
+**Price consequence.** Let `μᵥ` be the mean of the four prices at vertex `v`.
+Select a set `D` of at most two nonroot vertices. At each selected vertex the [price inequality](PriceRays.lean) specifies which pair to mark.
+Each selected vertex then has nonpositive mean price.
+With contraction set `S` and density `ρ = k/b`, the [price test](ForkPrices.lean) succeeds if
+
+```
+6 w(S) + (6/ρ) τ(S) + Σᵥ∉D μᵥ ≤ W.
+```
+
+Here `τ(S)` is the minimum tree price after contraction. The sum omits the root.
+At `ρ = 2` the tree coefficient is three. In a counterexample the strict reverse inequality holds for each choice of `D` and `S`.
+
 ### Signed vertex prices on each atom
 
 For each nonroot vertex `v`, let `Mᵥ` be a nonnegative cap on its four prices.

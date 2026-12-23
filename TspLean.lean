@@ -40,6 +40,7 @@ import ForkPrices
 import ShoreInsert
 import TreeParity
 import UniformRank.Root
+import UniformRank.TwoMarkPrice
 import PriceEnvelope
 import SevenPair
 import RootRankLoss

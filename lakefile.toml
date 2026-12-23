@@ -745,6 +745,7 @@ roots = [
   "UniformRank.Moments", "UniformRank.Quotient", "UniformRank.Fourth",
   "UniformRank.Stars", "UniformRank.Order", "UniformRank.Reflection", "UniformRank.Tours",
   "UniformRank.Density", "UniformRank.Slice", "UniformRank.Root",
+  "UniformRank.RootSplit", "UniformRank.SixSigns", "UniformRank.TwoMarks", "UniformRank.TwoMarkPrice",
   "BandWords", "BandGraph", "BandBits", "BandLocal",
   "BandPay", "BandLinks", "BandAverage", "BandLaw",
   "BandPrices",

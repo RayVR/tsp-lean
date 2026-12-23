@@ -19,14 +19,14 @@ variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
 abbrev EvenColors (g : E → V × V) := {x : E → Bool // Parity g x}
 
 omit [Fintype V] in
-private theorem EvenColors.sum_change (q : E → Bool) (hq : Parity g q)
+theorem EvenColors.sum_change (q : E → Bool) (hq : Parity g q)
     (F : (E → Bool) → ℝ) :
     ∑ x : EvenColors g, F (fun e => x.val e ^^ q e) = ∑ x : EvenColors g, F x.val := by
   let t : EvenColors g → EvenColors g := fun x => ⟨fun e => x.val e ^^ q e, x.property.xor hq⟩
   have ht : Function.Involutive t := fun x => Subtype.ext (funext fun e => by simp [t])
   exact Equiv.sum_comp ht.toPerm (fun x => F x.val)
 
-private theorem shade_xor (a b : Bool) : shade (a ^^ b) = shade a * shade b := by
+theorem shade_xor (a b : Bool) : shade (a ^^ b) = shade a * shade b := by
   cases a <;> cases b <;> norm_num [shade]
 
 omit [Fintype V] in
@@ -41,7 +41,7 @@ private theorem parity_bits_of_even {Y : Finset E} (hy : EvenState g Y) :
   convert h using 1
   exact sum_congr rfl fun e _ => by by_cases heY : e ∈ Y <;> simp [heY]
 
-private theorem parity_of_flow (hg : Quartic g) {z : E → ZMod 2} (hz : Binary.Flow g z) :
+theorem parity_of_flow (hg : Quartic g) {z : E → ZMod 2} (hz : Binary.Flow g z) :
     Parity g (fun e => decide (z e = 1)) := by
   have hfalse : Parity g (fun _ => false) := by intro v; simp
   have hG : EvenState g univ := by simpa [color] using even_color hfalse hg false

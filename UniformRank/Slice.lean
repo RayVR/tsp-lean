@@ -60,7 +60,7 @@ private theorem no_two_common (h4 : 4 ≤ Fintype.card (Option V))
   simp [hab] at hcard
   omega
 
-private theorem cross_pair_zero (h4 : 4 ≤ Fintype.card (Option V))
+theorem cross_pair_zero (h4 : 4 ≤ Fintype.card (Option V))
     (hg : Quartic g) (hc : SixCuts g) {u v : Option V} (huv : u ≠ v)
     {a b c d : E} (hab : a ≠ b) (hcd : c ≠ d)
     (hau : a ∈ star g u) (hbu : b ∈ star g u)
@@ -129,7 +129,7 @@ private theorem cross_pair_zero (h4 : 4 ≤ Fintype.card (Option V))
     exact no_two_common h4 hg hc huv hcd hw.2.2.1 hw.2.2.2 hcv hdv)
 
 omit [Fintype V] in
-private theorem star_bits_even {u : Option V} {p : Fin 4 → E}
+theorem star_bits_even {u : Option V} {p : Fin 4 → E}
     (hp : Function.Injective p) (hstar : univ.image p = star g u)
     (x : EvenColors g) : Even (∑ j, (x.val (p j)).toNat) := by
   have h := x.property u

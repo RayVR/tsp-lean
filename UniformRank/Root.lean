@@ -131,8 +131,10 @@ private theorem price_bound_of_triples {z : Fin 4 → ℝ}
   intro he
   fin_cases i <;> fin_cases j <;> first | contradiction | linarith!
 
-/-- Four excluded-state laws give one admissible root price. -/
-theorem slice_price {o : V} (hg : Quartic g) (hw : ∀ d, 0 ≤ w d)
+/-- Four excluded-state laws give one admissible root price.
+The constant covers the price of any contracted edges. -/
+theorem slice_price {o : V} (hg : Quartic g) {q : E → ℝ} (hq : ∀ d, 0 ≤ q d)
+    {K : ℝ} (hcost : ∀ H : Finset E, (∑ d ∈ H, w d) ≤ (∑ d ∈ H, q d) + K)
     (hC : ∀ v, StarPrice (star g v) (C v))
     {e : Fin 4 → E} (he : Function.Injective e) (hestar : univ.image e = star g none)
     (p : Fin 4 → EvenColors g → ℝ) (hp : ∀ s x, 0 ≤ p s x)
@@ -140,14 +142,14 @@ theorem slice_price {o : V} (hg : Quartic g) (hw : ∀ d, 0 ≤ w d)
     (hmass : ∀ s t, ∑ x, (if cutState (x.val ∘ e) = t then p s x else 0) =
       if s = t then 0 else 1 / 3)
     (hpay : ∀ s, ∑ x, p s x *
-      (6 * (fee (interior g o) w (color x.val true) +
-        fee (interior g o) w (color x.val false)) + ∑ v, C v x.val) ≤ ∑ d, w d) :
+      (6 * (fee (interior g o) q (color x.val true) +
+        fee (interior g o) q (color x.val false)) + ∑ v, C v x.val) ≤ (∑ d, w d) - 6 * K) :
     PriceReply g none w C := by
   let X := EvenColors g
   let state (x : X) := cutState (x.val ∘ e)
-  let D (x : X) := 6 * (fee (interior g o) w (color x.val true) +
-    fee (interior g o) w (color x.val false)) + ∑ v, C v x.val
-  let W := ∑ d, w d
+  let D (x : X) := 6 * (fee (interior g o) q (color x.val true) +
+    fee (interior g o) q (color x.val false)) + ∑ v, C v x.val
+  let W := (∑ d, w d) - 6 * K
   let cost (x : X) := D x - W
   have hmass' (s t : Fin 4) : ∑ x, (if state x = t then p s x else 0) =
       if s = t then 0 else 1 / 3 := by
@@ -251,7 +253,7 @@ theorem slice_price {o : V} (hg : Quartic g) (hw : ∀ d, 0 ≤ w d)
     exact hrstate t
   obtain ⟨b, hb⟩ := state_flip ((r t).val ∘ e) (y ∘ e) hyr hye hstate
   let Y : E → Bool := fun d => (r t).val d ^^ b
-  obtain ⟨H, hH, hfee⟩ := two_fees (interior_connected hg o) hw (r t).val
+  obtain ⟨H, hH, hfee⟩ := two_fees (interior_connected hg o) hq (r t).val
   refine ⟨Y, H, Parity.flip hg (r t).property b, ?_, ?_, ?_⟩
   · intro d hd
     rw [← hestar] at hd
@@ -270,12 +272,12 @@ theorem slice_price {o : V} (hg : Quartic g) (hw : ∀ d, 0 ≤ w d)
       rw [hq, hq]
       exact congrArg q (cutState_flip ((r t).val ∘ a) b)
     simp_rw [hCeq]
-    change 6 * (∑ d ∈ H, w d) + ∑ v, C v (r t).val ≤ W + z t
+    change 6 * (∑ d ∈ H, w d) + ∑ v, C v (r t).val ≤ (∑ d, w d) + z t
     have hc : D (r t) = W + z t := by
       simp only [z, cost]
       ring
-    dsimp only [D] at hc
-    linarith [mul_le_mul_of_nonneg_left hfee (by norm_num : (0 : ℝ) ≤ 6)]
+    dsimp only [D,W] at hc
+    linarith only [hc,hfee,hcost H]
 
 #print axioms slice_price
 
@@ -369,7 +371,7 @@ theorem strict_tree_reply (hn : 4 ≤ Fintype.card (Option V)) (hg : Quartic g)
   obtain ⟨e,he,hestar⟩ := number_star _ (hg.degree none)
   obtain ⟨p,q,hp,hp1,hm,hsite,hq,hq1,hq2,hwq⟩ :=
     omit_state hg hs hn he hestar h0 ht
-  refine slice_price (o := o) hg hw hC he hestar p hp hp1 hm ?_
+  refine slice_price (o := o) (K := 0) hg hw (by simp) hC he hestar p hp hp1 hm ?_
   intro s
   have hf := rank_fee (x := fun i : EvenColors g => i.val)
     (z := 1/2 - 1/786432) (interior_connected hg o) hw (hp s)

@@ -751,6 +751,46 @@ The 24 equally likely rows keep the marks and the [rank bound](PairFold.lean).
 Of the 45 interior edge pairs, four have different colors in eight rows, 24 in twelve rows and 17 in sixteen rows.
 The maximum mean sign product is `1/3`.
 
+### Why three marks can require positive correlation
+
+**Written proof.** The [two-mark result](UniformRank/TwoMarkPrice.lean) has a sharp limit.
+Use the seven-vertex graph and the root law in the [square example](ProofAttempts.md#a-marked-square-forces-positive-correlation).
+Keep the marks at `1,2,5`. Remove the mark at `3`.
+
+The mean number of unequal pairs on the square is at most `4 − 2/3 = 10/3`.
+Three marked pairs contribute `3(2/3) = 2`. The three other pairs contribute at most `4/3` in total.
+
+Thus one of these three pairs has unequal colors with probability at most `4/9`.
+Its mean sign product satisfies `1 − 2p ≥ 1 − 2(4/9) = 1/9`, where `p` is its separation probability.
+The two edges are interior edges.
+If the unmarked pair at `3` has separation probability `1/2`, one opposite pair has mean sign product `≥ 1/6`.
+
+**Sharpness.** This law gives `1/9`. The four states at unmarked vertices can have different masses.
+Use these nine rows with equal mass. Each row shows the red edges.
+
+```
+03 06 14 16 24 25 35
+03 06 14 15 23 24 25 26
+03 06 13 16 23 24 25 26 35 46
+03 05 15 16 23 24 46
+03 05 14 15 25 26 35 46
+03 05 13 16 25 26
+03 04 15 16 24 26 35
+03 04 14 16 23 26
+03 04 13 14 15 16 23 26 35
+```
+
+All degrees in red are even. Each root split occurs three times.
+Each of the three marked pairs has different colors in six rows. No incident pair exceeds six.
+Of the 45 interior edge pairs, 31 have different colors in four rows. The other 14 have different colors in six.
+
+**Finite check.** Delete the root. For each of the 203 partitions of the six other vertices, contract its parts.
+Count the components of each color in each row. Subtract two from their sum. Add the nine deficits for the same partition.
+
+For `m = 1,…,6` parts, the maxima in order are `0,2,4,6,7,9`. Each is at most `3(m−1)`.
+
+Thus these rows meet the rank bound. The sign condition excludes this law.
+
 ### Local rules that fail at a boundary
 
 | Method | Evidence and reason | What survives |

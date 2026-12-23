@@ -229,7 +229,7 @@ variable {V E I : Type} [Fintype V] [DecidableEq V] [Nonempty V]
     [Fintype E] [DecidableEq E] [Fintype I]
     {g : E → V × V} {x : I → E → Bool} {p : I → ℝ} {a : ℝ} {k b : ℕ}
 
-private theorem inv_card {α : Type} [DecidableEq α] (f : V → α) :
+theorem inv_card {α : Type} [DecidableEq α] (f : V → α) :
     (univ.image (Function.invFun f ∘ f)).card = (univ.image f).card := by
   rw [← image_image]
   apply card_image_of_injOn
