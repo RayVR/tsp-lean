@@ -16,7 +16,7 @@ noncomputable section
 variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
     {g : E → V × V} {r : V} {L : Finset (SearchGroup V E)} {c : SearchGroup V E} {D : Finset E}
 
-private theorem all_edges (h : SearchGroups g r (univ.erase r) L) :
+theorem SearchGroups.covers_all (h : SearchGroups g r (univ.erase r) L) :
     L.biUnion SearchGroup.edges = univ := by
   rw [h.cover,insert_erase (mem_univ _)]
   ext e
@@ -65,7 +65,7 @@ theorem SearchGroups.count (h : SearchGroups g r (univ.erase r) L)
     ⟨card_pos.mpr ⟨_,(h.incident a ha).1⟩,
      (card_le_card (h.incident a ha).2).trans_eq (hg.degree _)⟩
   have hc := h.count_low hd
-  rw [all_edges h,inter_univ] at hc
+  rw [h.covers_all,inter_univ] at hc
   have h₁ : 2 * (∑ a ∈ L, a.edges.card) + 2 * (singles L).card =
       (∑ _ ∈ L, 4) + D.card + (∑ a ∈ L, if a = b then 2 else 0) := by
     rw [count_singles h,hc,mul_sum,mul_sum,← sum_add_distrib,
@@ -82,7 +82,7 @@ theorem SearchGroups.count (h : SearchGroups g r (univ.erase r) L)
     split_ifs <;> omega
   have h₃ := card_erase_add_one (mem_univ r)
   rw [card_univ] at h₃
-  rw [← card_biUnion h.blocks,all_edges h,card_univ,Turns.four_count hg hl,
+  rw [← card_biUnion h.blocks,h.covers_all,card_univ,Turns.four_count hg hl,
     sum_ite_eq',if_pos hb,sum_const,smul_eq_mul,h.size] at h₁
   rw [sum_const,smul_eq_mul,h.size] at h₂
   omega

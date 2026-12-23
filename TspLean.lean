@@ -49,6 +49,14 @@ import Prescribed.Atom
 import Prescribed.Splice
 import Prescribed.Compose
 import Prescribed.Tree
+import ManyPairs.Split
+import ManyPairs.Frequencies
+import ManyPairs.Marks
+import ManyPairs.Count
+import ManyPairs.Length
+import ManyPairs.Contraction
+import ManyPairs.Weights
+import ManyPairs.Tours
 import TreeParity
 import UniformRank.Root
 import UniformRank.TwoMarkPrice

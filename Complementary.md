@@ -6585,6 +6585,89 @@ Add the pair and use metric shortcuts.
 The four-thirds bound for arbitrary prices on individual edges remains open.
 [Two long doubled paths](ProofAttempts.md#a-limit-on-fixed-patterns-for-two-long-paths) show why some children need a joint choice of the cut pattern.
 
+### Prices for all half-integral points
+
+Let `x` be a half-integral subtour point on two or more cities. Let `c` be a symmetric metric, with zero distances permitted.
+Select `b ≥ 0`. All tight cuts and all fractional cycles are permitted.
+
+| Entry of `x` | Permitted price |
+| --- | --- |
+| Zero | All metric prices |
+| One half | Zero or `b` |
+| One | Zero or a price `w ≥ b` |
+
+[`half_parallel_tour`](ManyPairs/Tours.lean) gives a Hamiltonian tour of cost at most `(4/3)c·x`.
+If one edge of positive weight has positive price, the bound improves to `(4/3)c·x − 2b/3`.
+The point need not minimize the subtour objective.
+
+**Variation in prices.** [The quantitative bound](ManyPairs/Tours.lean) uses a symmetric nonnegative error table `z`.
+Let one edge of positive weight have price `b` or more. For each edge of positive weight and price `w`, select one rule.
+
+- Set `z ≥ 4w` to allow contraction.
+- Set `z ≥ max(0,b−w)`. If the edge has weight one half, also require `z ≥ 2(w−b)`.
+
+One tour has cost `C` with
+
+```text
+3C + 2b ≤ 4 c·x + 2 z·x.
+```
+
+Thus `z·x ≤ b` suffices. If all the prices on positive entries are below `b`, omit the term `2b`.
+
+**One set at a time.** Let each nonconstant cut of a multigraph have four or more edges.
+Select a subset `P` of its edge copies. [A connected even spanning walk](ManyPairs/Contraction.lean) uses `L` copies from `P`, with repetitions, where
+
+```text
+3L + 2 ≤ 2 |P|    if P is nonempty.
+```
+
+The walk can change with `P`. A general bound requires control of the sum over all price thresholds on a common walk.
+This is the missing step for arbitrary prices.
+
+**Proof.** Contract the components of `E ∖ P` and omit loops.
+Cuts of the quotient keep their sizes. Degrees can increase above four.
+For a loopless graph with `m` edges and two or more vertices, [the length bound](ManyPairs/Length.lean) is `(2m−2)/3`.
+
+1. Use the [search groups](SearchLaw/Groups.lean). In each group keep the search link at frequency `2/3`.
+   Each group of size two or more has a second such edge unless the parent rule below applies. The remaining edges have frequency `1/3`.
+2. [Mark one pair](ManyPairs/Marks.lean) for each group of size two or more.
+   If a nonroot group omits only its parent edge at its center, use the parent and the link.
+   In that group, only the link has the high frequency.
+3. [Split the marked pairs](ManyPairs/Split.lean) at each center. They are disjoint there.
+   Give each detached pair a connector of frequency `2/3`.
+   A cut with one crossing connector has two or more other edges.
+   No cut has size one. A cut of size two consists of two connectors with equal frequencies.
+   The [parity construction](ManyPairs/Frequencies.lean) gives all the edge and pair counts together.
+4. Each pair meets each row. Its two edge indicators and their parity sum to at most two, with mean two. A row that uses the parent must have even degree at the center.
+   Thus each group of size two or more meets the row.
+   Add two copies of each missing singleton edge. The search gives connectivity.
+
+Let `S` contain the singleton edges. Let `D` contain the low-frequency edges.
+The mean multiplicity is `4/3` on `S`, `1/3` on `D` and `2/3` on all other edges.
+
+**Count.** Three times the mean length is `2m + 2|S| − |D|`. Each of the `n−1` groups contributes four plus a nonnegative charge.
+A group of size `s ≥ 3` has charge `s−2`, or `s−3` if the pair uses the parent. Smaller groups have zero charge.
+
+At a nonroot vertex of degree `d`, the charges total at most `d−4`.
+Two large groups save four or more. A single large group uses at most `d−1` edges. At equality the parent rule saves one more.
+At the root the bound is `d−2`. [Summation](ManyPairs/Count.lean) gives `|D| ≥ 2|S| + 2`.
+
+**Higher prices.** [No singleton edge has a parallel copy](ManyPairs/Length.lean).
+If it had one, a selection of one edge in each group could contain the two copies.
+Deletion of one copy would give a connected graph with at most `n−2` edges.
+Thus a price increase on parallel edges cannot increase the deficit.
+In the [graph of `2x`](PairBase.lean), a unit edge gives two parallel copies.
+
+[Lift the walk](ManyPairs/Contraction.lean) and correct its parity in the contracted components.
+Each contracted edge needs [at most two copies](ManyPairs/Weights.lean). In three times the cost, this requires at most `6w−2w = 4w` above its allowance.
+Metric shortcuts give the tour.
+
+**Related results.** [Mömke and Svensson](https://doi.org/10.1145/2739008) proved four thirds for graph TSP with a half-integral relaxation solution.
+The search uses the star construction of [Gupta, Sohrabi and Tunçel](https://arxiv.org/pdf/2611.13585#page=37).
+[Lu](https://hub.valency.io/works/W_89evwbgh) also uses a search and a matching construction for graph TSP on simple four-regular graphs.
+
+The estimates above compare with the supplied point. The proof gives no runtime bound. The comparison makes no claim of priority.
+
 ### One tree law for all cuts
 
 Let `x` be a half-integral subtour point on `n ≥ 2` cities.
