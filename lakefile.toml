@@ -740,6 +740,7 @@ roots = [
   "CutProjector", "BalanceRows", "ColorTrace", "GraphTrace", "TraceFee", "RootTrace",
   "BiasedColors", "SignedCharges", "LinkFee",
   "CycleResidue", "RootIntersection", "IntersectionPrices",
+  "ShoreCorrection", "ShoreJoins", "ShoreInsert",
   "BandWords", "BandGraph", "BandBits", "BandLocal",
   "BandPay", "BandLinks", "BandAverage", "BandLaw",
   "BandPrices",

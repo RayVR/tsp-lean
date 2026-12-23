@@ -6081,6 +6081,51 @@ Thus each color with `e` can produce each two-vertex boundary. This gives connec
 The [seven-vertex example](ProofAttempts.md#one-repair-and-one-prescribed-comparison) excludes the comparison in general.
 The price test on all atoms remains open.
 
+### A connected join for each exterior walk
+
+**A smallest half-integral counterexample cannot have a tight shore of residue two with four or more cities.**
+Use two copies of a unit edge and one copy of a half edge in the [quartic graph](PairBase.lean).
+Let the shore `S` have four or more cities and four edges to the exterior.
+In the induced multigraph `H` on `S`, count ordered pairs of even edge sets whose intersection has even degree at each vertex.
+If this count `N` is two modulo four, a [violation of four thirds](ShoreInsert.lean) gives a violation on a smaller graph.
+
+**What changes at the cut.** Contract the shore to one vertex.
+Use a connected even spanning walk on the contraction.
+For each edge of the walk, use its initial endpoints. Let `P` be the set of vertices of `S` with odd exterior degree.
+
+The size of `P` is even. The number and sequence of visits to the contracted vertex are arbitrary.
+
+For **each** even set `P` in `S`, the [interior law](ShoreJoins.lean) gives connected spanning multigraphs with odd set `P`.
+They use only edges of `H`. Repetitions are permitted.
+For each unordered vertex pair, the mean multiplicity equals two thirds of its multiplicity in `H`.
+
+**Construction.** Contract the exterior to a root. Remove loops.
+The [comparison theorem](RootIntersection.lean) forces the four edges at the root to have distinct other ends.
+If two edges had the same interior endpoint, the theorem would let their colors differ with all root edges blue.
+
+1. Let `D` be the odd vertices of `H`. These are the four contacts.
+   Split `H` into two nonempty sides with `m` edges between them.
+   Put the root on each side in turn. This gives two cuts in the quartic graph.
+   Their sizes sum to `2m + 4 ≥ 8`. Thus each odd cut has three or more edges.
+   The [join theorem](TerminalJoin.lean) gives a [random correction](ShoreCorrection.lean) `J` with odd set `D`.
+   For each vertex pair, its mean multiplicity in `J` is one third of its multiplicity in `H`.
+2. Select a contact and an incident edge `e` of `J`.
+   Start with edges of `H` that have odd set `P`. Add an even edge set modulo two. Color all root edges blue.
+   At that contact, prescribe a different color for `e`.
+   The [comparison on the translated space](RootIntersection.lean) gives red edges `A` with odd set `P`.
+   Red contains `e` and connects all vertices of `H`. Blue connects all vertices of `H` after the addition of `e`.
+3. Select with equal probabilities between `A` and `(H − A) + J`.
+   The second choice has odd set `D △ P △ D = P`. It contains the repair edge.
+   The mean multiplicity factor is `(1 + 1/3)/2 = 2/3`.
+
+The [tour construction](ShoreInsert.lean) joins each choice to the exterior walk and shortcuts the result.
+For a fixed exterior walk, one distribution works for all symmetric metrics.
+For an arbitrary metric on the initial cities, the [edge price theorem](ParityCharacter.lean) supplies an exterior walk from the tour bound on the contraction.
+The metric on the contraction can change.
+
+The contraction needs only the tour bound. The proof on the shore uses the residue condition.
+A [Petersen example](ProofAttempts.md#why-an-arbitrary-correction-can-fail) rules out a split that works for all corrections on all atoms.
+
 ### Each sign of the pair price is necessary
 
 Write `Bᵢ = 2 − 3δᵢ`. A [price vector](PriceEnvelope.lean) passes the two tests if and only if it has this upper bound.

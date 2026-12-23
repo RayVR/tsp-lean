@@ -272,6 +272,44 @@ private theorem repair_edge (hg : Quartic g) (o : V) {e : E} (he : e ∉ star g 
   cases i <;> cases j <;> try contradiction
   exact interior_connected hg o (fun v => f (some v)) hh _ _
 
+/-- The residue condition forces the four root edges to have distinct other ends. -/
+theorem distinct_contacts (hsize : 4 ≤ Fintype.card V) (hg : Quartic g)
+    (hl : ∀ e, (g e).1 ≠ (g e).2) (hr : intersectionCount g % 4 = 2) (v : V) :
+    (star g (some v) ∩ star g none).card ≤ 1 := by
+  have : Nontrivial V := Fintype.one_lt_card_iff_nontrivial.mp (by omega)
+  obtain ⟨o,ho⟩ := exists_ne v
+  apply card_le_one.mpr
+  intro a ha b hb
+  by_contra hab
+  obtain ⟨ha,ha'⟩ := mem_inter.mp ha
+  obtain ⟨hb,hb'⟩ := mem_inter.mp hb
+  obtain ⟨p,hi,hp,h₀,h₁⟩ := order_marks _ (hg.degree _) ha hb hab
+  obtain ⟨x,hx,_⟩ := with_root_bits hsize hg hl hr o ⟨v,ho.symm⟩ p hi hp ha 0 1
+  rw [h₀,h₁,x.property.2 _ ha',x.property.2 _ hb',zero_add] at hx
+  exact zero_ne_one hx
+
+#print axioms distinct_contacts
+
+/-- Translate the cycle space by any edge vector. This keeps the given degree parities.
+A prescribed comparison at one endpoint still permits the same repair. -/
+theorem one_repair_shift (hsize : 4 ≤ Fintype.card V) (hg : Quartic g)
+    (hl : ∀ e, (g e).1 ≠ (g e).2) (hr : intersectionCount g % 4 = 2)
+    {e : E} (he : e ∉ star g none) {v : V} (hev : e ∈ star g (some v))
+    {a b : E} (ha : a ∈ star g (some v)) (hb : b ∈ star g (some v)) (hne : a ≠ b)
+    (s : Bool) (t₀ : E → 𝔽) :
+    ∃ x : rootCycles g,
+      let z := fun d => decide ((x.val + t₀) d = 1)
+      (z a ^^ z b) = s ∧ ∀ i, Away g none (color z i ∪ {e}) := by
+  have : Nontrivial V := Fintype.one_lt_card_iff_nontrivial.mp (by omega)
+  obtain ⟨o,ho⟩ := exists_ne v
+  obtain ⟨p,hi,hp,h₀,h₁⟩ := order_marks _ (hg.degree _) ha hb hne
+  obtain ⟨x,hbit,hs⟩ := with_root_bits hsize hg hl hr o ⟨v,ho.symm⟩ p hi hp hev
+    t₀ (s.toNat + (t₀ a + t₀ b))
+  refine ⟨x,?_,repair_edge hg o he _ hs⟩
+  rw [h₀,h₁] at hbit
+  exact (by decide : ∀ a b c d : 𝔽, ∀ s : Bool, a+b=(s.toNat:𝔽)+(c+d) →
+    (decide (a+c=1) ^^ decide (b+d=1)) = s) _ _ _ _ _ hbit
+
 /-- Fix the colors at the root and one comparison at an endpoint of an interior edge.
 After root deletion, that same edge connects each color. -/
 theorem one_repair_prescribed (hsize : 4 ≤ Fintype.card V) (hg : Quartic g)
@@ -282,29 +320,24 @@ theorem one_repair_prescribed (hsize : 4 ≤ Fintype.card V) (hg : Quartic g)
     ∃ z : E → Bool, Parity g z ∧ (∀ d ∈ star g none, z d = y d) ∧
       (z a ^^ z b) = s ∧ ∀ i, Away g none (color z i ∪ {e}) := by
   have : Nontrivial V := Fintype.one_lt_card_iff_nontrivial.mp (by omega)
-  obtain ⟨o,ho⟩ := exists_ne v
-  obtain ⟨p,hi,hp,h₀,h₁⟩ := order_marks _ (hg.degree _) ha hb hne
-  obtain ⟨⟨x₀,hx₀,hroot⟩⟩ := RootColors.nonempty_of_even o hg hy
+  obtain ⟨⟨x₀,hx₀,hroot⟩⟩ := RootColors.nonempty_of_even v hg hy
   let t₀ (d : E) : 𝔽 := (x₀ d).toNat
   have ht : Flow g t₀ := by
     apply flow_stars.mpr
     intro i
     simpa only [t₀,Nat.cast_sum] using ZMod.eq_zero_iff_even.mpr (hx₀ i)
-  obtain ⟨x,hbit,hs⟩ := with_root_bits hsize hg hl hr o ⟨v,ho.symm⟩ p hi hp hev
-    t₀ (s.toNat + (t₀ a + t₀ b))
+  obtain ⟨x,hbit,hs⟩ := one_repair_shift hsize hg hl hr he hev ha hb hne s t₀
   have hf : Flow g (x.val + t₀) := by
     intro f
     simp only [Pi.add_apply,add_mul,sum_add_distrib,x.property.1 f,ht f,add_zero]
-  refine ⟨_,flow_parity hf,?_,?_,repair_edge hg o he _ hs⟩
-  · intro d hd
-    rw [Pi.add_apply,x.property.2 d hd,zero_add]
-    unfold t₀
-    rw [hroot d hd]
-    cases y d <;> rfl
-  · rw [h₀,h₁] at hbit
-    exact (by decide : ∀ a b c d : 𝔽, ∀ s : Bool, a+b=(s.toNat:𝔽)+(c+d) →
-      (decide (a+c=1) ^^ decide (b+d=1)) = s) _ _ _ _ _ hbit
+  refine ⟨_,flow_parity hf,?_,hbit,hs⟩
+  intro d hd
+  rw [Pi.add_apply,x.property.2 d hd,zero_add]
+  unfold t₀
+  rw [hroot d hd]
+  cases y d <;> rfl
 
+#print axioms one_repair_shift
 #print axioms one_repair_prescribed
 
 end

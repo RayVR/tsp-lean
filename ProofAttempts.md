@@ -849,6 +849,81 @@ Without the comparison, use the red cycle `a,q,b,s,t,a` and give all other edges
 The edge `ap` attaches `p` to red. Blue connects all six vertices.
 This direct argument only excludes the rule with a prescribed comparison.
 
+## Why an arbitrary correction can fail
+
+The [connected join construction](Complementary.md#a-connected-join-for-each-exterior-walk) can use each correction `J` of the interior degree parities if the residue is two.
+The same rule fails on some atoms without the residue hypothesis.
+This is a graph argument. The [Petersen cycle obstruction](CorePetersen.lean) has a Lean proof.
+
+Use a simple cubic graph `Q` with vertex connectivity three and no Hamiltonian cycle, for example the Petersen graph.
+Let `G` be its line graph. The vertices of `G` are the edges of `Q`.
+Each vertex of `Q` gives one triangle in `G`. These triangles partition the edges of `G`.
+
+**The cut bound.** The graph `G` is simple and quartic.
+Color the edges of `Q` red and blue, with two or more edges of each color.
+Each vertex with two colors contributes two cut edges in `G`.
+
+If at most two vertices had two colors, each color would have a monochrome vertex.
+Without a red vertex, for example, all red edges would connect those two vertices.
+Removal of the vertices with two colors would disconnect the two monochrome sets. Thus the cut has six or more edges.
+
+**The correction.** Delete a vertex `r` from `G` to get `H`.
+Each triangle at `r` retains one edge. The two edges `a,b` are disjoint.
+Use one more copy of each for `J`.
+
+The multigraph `H + J` is quartic. Prescribe the empty odd set.
+Two connected even spanning parts would each have degree two at each vertex. Thus each part would be a Hamiltonian cycle.
+
+A Hamiltonian cycle cannot use two parallel copies. Each cycle must use one copy of `a` and one of `b`.
+In the first cycle replace `a` by the two edges through `r`. In the second, replace `b` in the same way.
+This gives a partition of `G` into two Hamiltonian cycles.
+
+This contradicts [Kotzig’s theorem, as stated by Bryant et al.](https://arxiv.org/pdf/2012.00988#page=1).
+The necessary direction has a short proof.
+
+Each cycle must use one or two edges of each triangle. All three edges give a cycle on only three vertices.
+If a cycle uses two edges of a triangle, the edges are adjacent on the cycle.
+Thus the first cycle visits the triangles in a cyclic sequence, each in one interval.
+
+Two successive triangles share a vertex of `G`. Thus the two vertices in `Q` are adjacent.
+This gives a Hamiltonian cycle in `Q`, a contradiction.
+
+The argument excludes one correction for one prescribed parity set.
+A distribution that selects its corrections to fit the prescribed parities remains possible.
+
+### A new vertex can change the conditional probabilities
+
+A stronger target uses only edge subsets in the [connected join](ShoreJoins.lean).
+Delete an edge set `F` of prescribed odd set. Give each edge deletion probability `1/3`.
+The edges that remain must connect all vertices.
+A rule that reuses the conditional probabilities from a smaller graph fails on a wheel.
+
+Start with `K₄` on `a,b,c,d`. Prescribe two odd vertices `p,q` for `F`.
+The set `F` must be a path from `p` to `q`. Degree three would isolate a vertex in the complement.
+With four vertices there is no space for a disjoint cycle.
+
+Only the direct path uses `pq`. Thus it has probability `1/3`.
+Each path of length three uses the edge between the other two vertices.
+These two paths have equal probability because the two edges from each intermediate vertex to `p,q` have equal means.
+Thus the paths of length three have probability `1/6` each. The same then holds for the paths of length two.
+
+Replace `ab` by `av,vb` and add `vc`. Prescribe odd set `{v,d}` for deletion.
+Delete one edge at `v`. Each has probability `1/3`.
+
+Test this rule. Use the indicated path law on `K₄`. Apply the condition, discard `ab`, then add the selected edge to `F`.
+
+| Selected edge | Path ends | Condition | Possible edges of the path after removal of `ab` |
+|---|---|---|---|
+| `va` | `b,d` | uses `ab` | `ad` or `ac,cd`, each with probability `1/2` |
+| `vb` | `a,d` | uses `ab` | `bd` or `bc,cd`, each with probability `1/2` |
+| `vc` | `c,d` | avoids `ab` | `cd` with probability `1/2`, or `ca,ad` or `cb,bd` with probability `1/4` each |
+
+All three rows delete `cd` with probability `1/2`. The target is `1/3`.
+
+The wheel itself has a solution. Give equal probability to the six paths
+`vad, vbd, vacd, vbcd, vcad, vcbd`.
+Each edge occurs two times. Each complement is connected. The last row needs different probabilities.
+
 ## Cost before shortcuts
 
 The first four rows apply to fixed constructions on edge copies.

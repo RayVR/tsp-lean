@@ -37,6 +37,7 @@ import ThreePrices
 import LinePrices
 import BandPrices
 import ForkPrices
+import ShoreInsert
 import PriceEnvelope
 import SevenPair
 import RootRankLoss

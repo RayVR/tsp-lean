@@ -43,18 +43,25 @@ theorem boundary_trim (f : V → Bool) :
   simp [jump, heq]
 
 omit [Fintype V] in
+theorem trim_quartic (hq : Quartic g) :
+    Quartic (fun e : {e : E // (g e).1 ≠ (g e).2} => g e.1) := by
+  refine ⟨?_, ?_⟩
+  · intro v
+    rw [← card_image_of_injective _ Subtype.val_injective, star_trim_image, hq.degree v]
+  · intro f hf
+    rw [boundary_trim]
+    exact hq.cuts f hf
+
+#print axioms trim_quartic
+
+omit [Fintype V] in
 /-- The graph without loops keeps `Quartic` and the simple bound on stars. -/
 theorem trim_graph (hq : Quartic g)
     (hs : ∀ a b : V, a ≠ b → (star g a ∩ star g b).card ≤ 1) :
     let H := fun e : {e : E // (g e).1 ≠ (g e).2} => g e.1
     Quartic H ∧ (∀ a b : V, a ≠ b → (star H a ∩ star H b).card ≤ 1) := by
   intro H
-  refine ⟨⟨?_, ?_⟩, ?_⟩
-  · intro v
-    rw [← card_image_of_injective _ Subtype.val_injective, star_trim_image, hq.degree v]
-  · intro f hf
-    rw [boundary_trim]
-    exact hq.cuts f hf
+  refine ⟨trim_quartic hq, ?_⟩
   · intro a b hab
     rw [← card_image_of_injective _ Subtype.val_injective,
       image_inter _ _ Subtype.val_injective,

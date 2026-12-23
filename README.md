@@ -32,6 +32,8 @@ An **atom** is a simple graph of degree four with six or more edges across each 
    Delete the root before the tree calculation.
    [A count of cycle pairs](Complementary.md#one-repair-from-a-count-of-cycle-pairs) gives one repair if the count is two modulo four.
    This covers arbitrary edge prices with zero vertex prices on those graphs. The general price test remains open.
+   The same count gives [a connected join for each exterior walk](Complementary.md#a-connected-join-for-each-exterior-walk).
+   A [smallest half-integral counterexample](ShoreInsert.lean) cannot have such a tight shore with four or more cities.
 2. [Two sufficient conditions](ChargePrices.lean) let each atom use [connected colors](TwoLive.lean) or [independent component labels](IndependentTriple.lean).
 3. On bipartite atoms, [a connected overlap](SpanningMarks.lean) and [all two-part tests](ThreeSymbols.lean) each have a construction.
    Even when the same colors pass the two tests, [a larger partition can fail](Complementary.md#limits-of-the-two-connectivity-tests).
