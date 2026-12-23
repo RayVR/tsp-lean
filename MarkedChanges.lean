@@ -147,10 +147,14 @@ def MarkTarget (p : V → Fin 4 → E) (L : SampleMean E) : Prop :=
 def LocalBound (a : Fin 4 → E) (L : SampleMean E) (u : ℝ) : Prop :=
   (∀ b, L (otherPair a b) ≤ 2/3) ∧ L (hit a 0) ≤ u
 
+/-- Each internal edge differs from each root contact with probability at least one sixth. -/
+def PortSeparation (g : E → Option V × Option V) (r : Fin 4 → E) (L : SampleMean E) : Prop :=
+  ∀ e ∉ star g none, ∀ j, 1/6 ≤ L (fun x => flag (x e + x (r j)))
+
 def LocalLaw (g : E → Option V × Option V) (p : V → Fin 4 → E) (r : Fin 4 → E)
     (s : BitState) : Prop :=
   ∃ (L : SampleMean E) (D : Finset V), Samples g L ∧ RootTarget r s L ∧ MarkTarget p L ∧
-    D.card ≤ 2 ∧ ∀ v, LocalBound (p v) L (if v ∈ D then 1/3 else 2/9)
+    PortSeparation g r L ∧ D.card ≤ 2 ∧ ∀ v, LocalBound (p v) L (if v ∈ D then 1/3 else 2/9)
 
 omit [Fintype E] [DecidableEq E] [DecidableEq V] in
 theorem switch_state {y : E → ZMod 2} {d : V → ZMod 2}
@@ -387,6 +391,35 @@ variable {V E : Type} [DecidableEq V] [Fintype E] [DecidableEq E]
     {L M : SampleMean E} {s : BitState} {y : E → ZMod 2} {v : V}
 
 omit [DecidableEq E] in
+theorem PortSeparation.change (hl : Samples g L) {a : Fin 4 → E} (hs : PortSeparation g r L)
+    (he : ∀ f, ((3 : ℕ) : ℝ) * M f = L (fun x => ∑ j, f (change a y x j))) :
+    PortSeparation g r M := by
+  intro e h j
+  let f (x : E → ZMod 2) := flag (x e + x (r j))
+  have flip (x : E → ZMod 2) : f (x+y) = flag (x e + x (r j) + (y e + y (r j))) :=
+    congrArg flag (add_add_add_comm _ _ _ _)
+  by_cases h0 : y e + y (r j) = 0
+  · refine (hs e h j).trans_eq (hl.keep (by decide) he f ?_).symm
+    intro x _ k
+    unfold Paired.change
+    generalize (if k = 0 then (0 : ZMod 2) else 1) = d
+    split
+    · rfl
+    · rw [flip,h0,add_zero]
+  have hpos : L (fun _ => 1) ≤ L (fun x => ∑ k, f (Paired.change a y x k)) := by
+    refine hl.mono fun x _ => ?_
+    rw [change_sum,flip]
+    by_cases hx : x e + x (r j) = 0
+    · simp [f,flag,hx,h0]
+      split <;> norm_num
+    · simp only [f, flag, if_neg hx]
+      split_ifs <;> norm_num
+  rw [hl.const,← he] at hpos
+  norm_num at hpos
+  change 1/6 ≤ M f
+  linarith
+
+omit [DecidableEq E] in
 theorem other_change (hl : Samples g L) {a : Fin 4 → E}
     (he : ∀ f, ((3 : ℕ) : ℝ) * M f = L (fun x => ∑ j, f (change a y x j))) (b : Fin 4 → E)
     (i : Bool) (h : otherPair b i y = 0 → L (otherPair b i) ≤ 2/3) :
@@ -431,7 +464,7 @@ theorem LocalLaw.restore (hp : Orders g p) (hr : Ports g r)
     (hh : LocalLaw g (remark p v (decide (gapBit p y v = 1))) r s) :
     LocalLaw g p r s := by
   let b := decide (gapBit p y v = 1)
-  obtain ⟨L,D,hl,ht,hp',hd,hk⟩ := hh
+  obtain ⟨L,D,hl,ht,hp',hsep,hd,hk⟩ := hh
   obtain ⟨M,hm,he⟩ := hl.draw (k := 3) (by decide) (change (p v) y) (fun x hx j => by
     unfold change
     generalize (if j = 0 then (0 : ZMod 2) else 1) = d
@@ -445,7 +478,7 @@ theorem LocalLaw.restore (hp : Orders g p) (hr : Ports g r)
     rw [switch_state hy, Pi.single_eq_of_ne hu]
   have hold (u : V) (hu : u ≠ v) : L (apart (p u)) = 2/3 := by
     simpa [remark,hu] using hp' u
-  refine ⟨M,D,hm,ht.transfer (hl.keep_state (by decide) he ?_),?_,hd,fun u => ?_⟩
+  refine ⟨M,D,hm,ht.transfer (hl.keep_state (by decide) he ?_),?_,hsep.change hl he,hd,fun u => ?_⟩
   · intro x _ j
     unfold change
     generalize (if j = 0 then (0 : ZMod 2) else 1) = d

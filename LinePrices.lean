@@ -104,8 +104,9 @@ theorem line_split_prices {w : Option V × Bool → ℝ} (hw : ∀ e, 0 ≤ w e)
   have hs := fun A B D' => line_edge_law hR htri h3 hsize hk hd hfreq
     0 (fun h => False.elim (h rfl)) (A := A) (B := B) (C := D')
   rw [corner_uniform] at hs
-  obtain ⟨A,B,F,X,H,hm,hx,hr,hc,hav⟩ := price_rows hg hw hC (e := incidence R none) hs
-  have hcst := hav _ (hs A B F hm)
+  obtain ⟨A,B,F,X,H,hm,hx,hr,hc,hav⟩ := price_rows hg hC
+    (e := incidence R none) (fun A B D h => (hs A B D h).paid hg hw)
+  have hcst := hav _ ((hs A B F hm).paid hg hw)
   refine ⟨fun j => X j.succ,fun j => H j.succ,fun j => hx _,fun j => hr _,fun j => hc _,?_⟩
   rw [Fin.sum_univ_succ] at hcst
   have hn (j : Fin 3) : (0 : Fin 4) ≠ j.succ := Ne.symm j.succ_ne_zero

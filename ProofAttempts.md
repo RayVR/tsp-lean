@@ -135,6 +135,26 @@ It used higher recursion and proof search limits. The necessary implication has 
 With one more edge than vertices, a cycle remains after removal of one edge from the first cycle.
 The [symmetric difference](CycleMidpoint/DenseSet.lean) of two odd cycles has even size.
 
+### The two sides of a midpoint cannot always keep the same exterior colors
+
+Consider `K₅` with a root and four other vertices in cyclic order `0,1,2,3`.
+In one graph double edges `01,23` and remove `12,30`. In the other, double `12,30` and remove `01,23`.
+Each graph is quartic with minimum cut four. A side of size two has at most two internal edges.
+The midpoint is `K₅`.
+
+Fix the same colors on the four root edges and the two diagonals in each graph.
+At each vertex of the square, add the colors of the root edge and the diagonal modulo two.
+Parity makes this bit equal to the sum on the doubled pair.
+It must agree at the two ends of each doubled pair.
+The two choices together force all four bits to agree.
+
+Opposite vertices share a diagonal. Thus the two root edges have the same color.
+This permits only the monochrome state and one split at the root.
+The [prescribed law](MarkedProfiles.lean) needs three states of positive probability.
+
+This argument excludes a common exterior coloring for this **fixed** midpoint.
+The [midpoint theorem](CycleMidpoint.md) needs only a convex average. The colors can differ in the two graphs.
+
 ### A change after contraction can fail at the two ports
 
 Start with weight one half on the edges of `K₄,₄`.

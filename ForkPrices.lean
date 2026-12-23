@@ -1,3 +1,4 @@
+import BondPrices
 import ForkRepair
 import LevelPrices
 import PriceAtoms
@@ -202,7 +203,8 @@ theorem no_split_of_failure {n : ℕ} (ih : AtomicPrices n)
 
 #print axioms no_split_of_failure
 
-/-- The edge prices have sparse levels. All root neighbors have a strict price excess for each split. -/
+/-- Each split at a root neighbor has a strict price excess. The prices have sparse levels.
+The minimal cuts with positive prices also exceed the repair budget. -/
 def ResidualPrices (n : ℕ) : Prop :=
   ∀ {W B : Type} [Fintype W] [DecidableEq W] [Fintype B] [DecidableEq B]
     (G : B → Option W × Option W), 4 ≤ Fintype.card (Option W) →
@@ -210,7 +212,7 @@ def ResidualPrices (n : ℕ) : Prop :=
     SixCuts G → ∀ w : B → ℝ, (∀ e, 0 ≤ w e) →
     ∀ C : Option W → (B → Bool) → ℝ, (∀ v, StarPrice (star G v) (C v)) →
     C none = (fun _ => 0) → ∀ r : W, SparseLevels (interior G r) w →
-    NoSplit G none w C → PriceReply G none w C
+    NoSplit G none w C → (∑ d, w d) < bondCost (interior G r) w → PriceReply G none w C
 
 theorem atomic_prices_of_residual {n : ℕ} (h : ResidualPrices n) : AtomicPrices n := by
   induction n with
@@ -233,7 +235,8 @@ theorem atomic_prices_of_residual {n : ℕ} (h : ResidualPrices n) : AtomicPrice
         omega)
       obtain ⟨q,hq,hs,hf'⟩ := sparse_failure r hw hf
       have ns := no_split_of_failure ih' h4 hn hg hl h6 hq hD rfl hf'
-      exact hf' (h G h4 hn hg hl h6 q hq D hD rfl r hs ns)
+      have he := lt_of_not_ge fun hcost => hf' (bond_reply h4 hg hl h6 hq hD rfl r hcost)
+      exact hf' (h G h4 hn hg hl h6 q hq D hD rfl r hs ns he)
     obtain ⟨P,hP,hext⟩ := hr
     refine ⟨P,hP,?_⟩
     intro y hy

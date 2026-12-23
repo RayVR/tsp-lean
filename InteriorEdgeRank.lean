@@ -175,10 +175,27 @@ theorem EdgeRank.repair {I : Type} [Fintype I] {p : I → ℝ} {x : I → E → 
 #print axioms Responds.edge
 #print axioms EdgeRank.repair
 
+/-- A distribution with a common repair for the two colors at the given prices. -/
+def PaidLaw (g : E → Option V × Option V) (A B C : V → E)
+    (e : Fin 4 → E) (w : E → ℝ) (u : Fin 4 → ℝ) : Prop :=
+  ∃ (I : Type) (_ : Fintype I) (p : I → ℝ) (x : I → E → Bool) (H : I → Finset E),
+    (∀ i, 0 ≤ p i) ∧ (∑ i, p i = 1) ∧ (∀ i, Parity g (x i)) ∧
+    (∀ i v b, Connected (interior g v) (color (x i) b ∪ H i)) ∧
+    6 * (∑ i, p i * ∑ d ∈ H i, w d) ≤ ∑ d, w d ∧
+    (∀ v, 2/3 ≤ sep p x (A v) (B v)) ∧ (∀ v, sep p x (A v) (C v) ≤ 2/3) ∧
+    ∀ k, (∑ i, if cutState (x i ∘ e) = k then p i else 0) = u k
+
+theorem EdgeLaw.paid {A B C : V → E} {e : Fin 4 → E} {w : E → ℝ} {u : Fin 4 → ℝ}
+    (hg : Quartic g) (hw : ∀ d, 0 ≤ w d) (h : EdgeLaw g A B C e u) :
+    PaidLaw g A B C e w u := by
+  obtain ⟨_,I,hI,p,x,hp,ht,hx,hb,hl,hu,hroot⟩ := h
+  obtain ⟨H,hH,hprice⟩ := EdgeRank.repair hg hb hp hw
+  exact ⟨I,hI,p,x,H,hp,ht,hx,hH,hprice,hl,hu,hroot⟩
+
 /-- The cheapest extension exists at each of the four states. -/
-theorem EdgeLaw.minimum {A B C : V → E} {e : Fin 4 → E}
+theorem PaidLaw.minimum {A B C : V → E} {e : Fin 4 → E} {w : E → ℝ}
     (hg : Quartic g) (cost : (E → Bool) → Finset E → ℝ) (s : Fin 4)
-    (h : s ≠ 0 → ∃ u, EdgeLaw g A B C e u ∧ 0 < u s) :
+    (h : s ≠ 0 → ∃ u, PaidLaw g A B C e w u ∧ 0 < u s) :
     ∃ x H, Parity g x ∧ cutState (x ∘ e) = s ∧
       (∀ v b, Connected (interior g v) (color x b ∪ H)) ∧
       ∀ y F, Parity g y → cutState (y ∘ e) = s →
@@ -194,7 +211,7 @@ theorem EdgeLaw.minimum {A B C : V → E} {e : Fin 4 → E}
       · intro v
         simp
       · simp [hs,cutState]
-    obtain ⟨u,⟨r,I,hI,p,x,_,_,hx,_,_,_,hu⟩,hp⟩ := h hs
+    obtain ⟨u,⟨I,hI,p,x,_,_,_,hx,_,_,_,_,hu⟩,hp⟩ := h hs
     rw [← hu] at hp
     obtain ⟨i,_,hi⟩ := exists_ne_zero_of_sum_ne_zero hp.ne'
     have he : cutState (x i ∘ e) = s := by by_contra hne; simp [hne] at hi
@@ -205,6 +222,6 @@ theorem EdgeLaw.minimum {A B C : V → E} {e : Fin 4 → E}
   exact ⟨x,H,hx,hs,hc,fun y F hy he hf => hmin (y,F)
     (mem_filter.mpr ⟨mem_univ _,hy,he,hf⟩)⟩
 
-#print axioms EdgeLaw.minimum
+#print axioms PaidLaw.minimum
 end
 end RailBridge.Paired

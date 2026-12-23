@@ -57,6 +57,37 @@ theorem exchange_mono (x : E → ZMod 2) {a : Fin 4 → E} (hy : state a y = (0,
         split <;> norm_num
     simpa [overlap,hu] using add_le_add hl hl
 
+theorem PortSeparation.exchange (hl : Samples g L) (hs : PortSeparation g r L)
+    (he : ∀ f, ((2 : ℕ) : ℝ) * M f = L (fun x => ∑ j, f (exchange u y x j)))
+    (hu : L (massOf u) ≤ 1/3) : PortSeparation g r M := by
+  intro e h j
+  let f (x : E → ZMod 2) := flag (x e + x (r j))
+  have flip (x : E → ZMod 2) : f (x+y) = flag (x e + x (r j) + (y e + y (r j))) :=
+    congrArg flag (add_add_add_comm _ _ _ _)
+  by_cases h0 : y e + y (r j) = 0
+  · refine (hs e h j).trans_eq (hl.keep (by decide) he f ?_).symm
+    intro x _ k
+    unfold Paired.exchange
+    split
+    · rfl
+    · rw [flip,h0,add_zero]
+  have hpos : L ((fun _ => (1:ℝ)) - massOf u) ≤
+      L (fun x => ∑ k, f (Paired.exchange u y x k)) := by
+    refine hl.mono fun x _ => ?_
+    rw [Pi.sub_apply,exchange_sum]
+    cases hu' : u x
+    · simp only [massOf,hu',Bool.false_eq_true,↓reduceIte,sub_zero,flip]
+      by_cases hx : x e + x (r j) = 0
+      · simp [f,flag,hx,h0]
+      · simp only [f,flag,if_neg hx]
+        split <;> norm_num
+    · simp [massOf,hu',f,flag]
+      split <;> norm_num
+  rw [map_sub,hl.const,← he] at hpos
+  norm_num at hpos
+  change 1/6 ≤ M f
+  linarith
+
 theorem exchange_bound (hl : Samples g L)
     (he : ∀ f, ((2 : ℕ) : ℝ) * M f = L (fun x => ∑ j, f (exchange u y x j)))
     {a : Fin 4 → E} (ha : L (apart a) = 2/3) (hy : state a y = (0,1))
@@ -119,9 +150,9 @@ theorem bit_cases (t : ZMod 2) : t = 0 ∨ t = 1 := by fin_cases t <;> first | e
 
 theorem free_exchange (hp : Orders g p) (hr : Ports g r)
     (hl : Samples g L) (hm : MarkTarget p L) (ht : RootTarget r s L)
-    (hy : Quiet p r y) :
+    (hs : PortSeparation g r L) (hy : Quiet p r y) :
     ∃ M : SampleMean E, Samples g M ∧ MarkTarget p M ∧ RootTarget r s M ∧
-      ∀ v, (gapBit p y v = 1 → LocalBound (p v) M (1/6)) ∧
+      PortSeparation g r M ∧ ∀ v, (gapBit p y v = 1 → LocalBound (p v) M (1/6)) ∧
       ∀ b, 1/6 ≤ b → LocalBound (p v) L b → LocalBound (p v) M b := by
   let u : (E → ZMod 2) → Bool := fun _ => false
   obtain ⟨M,hM,he⟩ := hl.draw (k := 2) (by decide) (exchange u y) (fun x hx j => by
@@ -130,7 +161,8 @@ theorem free_exchange (hp : Orders g p) (hr : Ports g r)
     · exact hx
     · exact hx.add (hy.1.legal hp hr))
   refine ⟨M,hM,exchange_marks hl he hy.1 hm,
-    ht.transfer (exchange_none hl he (root_zero hy.2)),fun v => ?_⟩
+    ht.transfer (exchange_none hl he (root_zero hy.2)),hs.exchange hl he ?_,fun v => ?_⟩
+  · rw [show massOf u = 0 from funext (fun _ => rfl),map_zero]; norm_num
   have hgood (hv : gapBit p y v = 1) : LocalBound (p v) M (1/6) := by
     refine exchange_bound hl he (hm v) (by rw [fixed_state hy.1,hv]) ?_ ?_
     · rw [show massOf u = 0 from funext (fun _ => rfl),map_zero]; norm_num
@@ -148,21 +180,21 @@ theorem LocalBound.mono {a : Fin 4 → E} {t u : ℝ} (h : LocalBound a L t) (hl
 /-- A bound at the locked vertices suffices. -/
 theorem free_vertices (hp : Orders g p) (hr : Ports g r)
     (hl : Samples g L) (hm : MarkTarget p L) (ht : RootTarget r s L)
-    (D : Finset V) (hd : D.card ≤ 2)
+    (hs : PortSeparation g r L) (D : Finset V) (hd : D.card ≤ 2)
     (h : ∀ v, Locked p r v → LocalBound (p v) L (if v ∈ D then 1/3 else 2/9)) :
     LocalLaw g p r s := by
   classical
   let b (v : V) : ℝ := if v ∈ D then 1/3 else 2/9
   have hb (v : V) : 1/6 ≤ b v := by unfold b; split <;> norm_num
   have hstep (S : Finset V) : ∃ M : SampleMean E, Samples g M ∧ MarkTarget p M ∧
-      RootTarget r s M ∧ ∀ v, v ∈ S ∨ Locked p r v → LocalBound (p v) M (b v) := by
+      RootTarget r s M ∧ PortSeparation g r M ∧ ∀ v, v ∈ S ∨ Locked p r v → LocalBound (p v) M (b v) := by
     induction S using Finset.induction_on with
     | empty =>
-      exact ⟨L,hl,hm,ht,fun v hv => h v (hv.resolve_left (by simp))⟩
+      exact ⟨L,hl,hm,ht,hs,fun v hv => h v (hv.resolve_left (by simp))⟩
     | @insert v T _ ih =>
-      obtain ⟨M,hM,hpM,hrM,hbM⟩ := ih
+      obtain ⟨M,hM,hpM,hrM,hsM,hbM⟩ := ih
       by_cases hv : Locked p r v
-      · refine ⟨M,hM,hpM,hrM,fun w hw => hbM w ?_⟩
+      · refine ⟨M,hM,hpM,hrM,hsM,fun w hw => hbM w ?_⟩
         rw [mem_insert] at hw
         rcases hw with (rfl|hw)|hw
         · exact Or.inr hv
@@ -171,15 +203,15 @@ theorem free_vertices (hp : Orders g p) (hr : Ports g r)
       unfold Locked at hv
       push_neg at hv
       obtain ⟨z,hz,hv⟩ := hv
-      obtain ⟨N,hN,hpN,hrN,hbN⟩ := free_exchange hp hr hM hpM hrM hz
-      refine ⟨N,hN,hpN,hrN,fun w hw => ?_⟩
+      obtain ⟨N,hN,hpN,hrN,hsN,hbN⟩ := free_exchange hp hr hM hpM hrM hsM hz
+      refine ⟨N,hN,hpN,hrN,hsN,fun w hw => ?_⟩
       rw [mem_insert] at hw
       by_cases hwv : w = v
       · subst w
         exact ((hbN v).1 ((bit_cases _).resolve_left hv)).mono (hb _)
       exact (hbN w).2 _ (hb w) (hbM w (hw.imp_left (fun h => h.resolve_left hwv)))
-  obtain ⟨M,hM,hpM,hrM,hdM⟩ := hstep univ
-  exact ⟨M,D,hM,hrM,hpM,hd,fun v => hdM v (Or.inl (mem_univ _))⟩
+  obtain ⟨M,hM,hpM,hrM,hsM,hdM⟩ := hstep univ
+  exact ⟨M,D,hM,hrM,hpM,hsM,hd,fun v => hdM v (Or.inl (mem_univ _))⟩
 
 #print axioms free_vertices
 

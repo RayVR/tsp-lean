@@ -138,6 +138,7 @@ theorem local_response (hg : Quartic g) (hl : ∀ b, (g b).1 ≠ (g b).2)
       (∀ v, sep w x (A v) (B v) = 2/3) ∧
       (∀ v, ∀ d ∈ star g (some v), ∀ f ∈ star g (some v), sep w x d f ≤ 2/3) ∧
       (∀ k, (∑ i, if cutState (x i ∘ r) = k then w i else 0) = omitState s k) ∧
+      (∀ e ∉ star g none, ∀ j, 1/6 ≤ sep w x e (r j)) ∧
       D.card ≤ 2 ∧
       (∀ v, (∑ i, if ∀ e ∈ star g (some v), x i e = x i (A v) then w i else 0) ≤
         if v ∈ D then 1/3 else 2/9) ∧
@@ -146,7 +147,7 @@ theorem local_response (hg : Quartic g) (hl : ∀ b, (g b).1 ≠ (g b).2)
   choose q hi he ha hb using fun v =>
     order_marks _ (hg.degree (some v)) (h v).1 (h v).2.1 (h v).2.2
   have hp : Orders g q := fun v => ⟨hi v,he v⟩
-  obtain ⟨L,D,hL,ht,hm,hD,hu⟩ := atomic_local hr hg hl hs hc hp (stateBits s)
+  obtain ⟨L,D,hL,ht,hm,hsep,hD,hu⟩ := atomic_local hr hg hl hs hc hp (stateBits s)
   have hpair := fun v d hd f hf => pair_bound hp hL hm (hu v) (e := d) (f := f) hd hf
   obtain ⟨I,hI,w,y,hw,hw1,hy,hmean⟩ := hL
   let x : I → E → Bool := fun i => paintBit (y i)
@@ -159,7 +160,8 @@ theorem local_response (hg : Quartic g) (hl : ∀ b, (g b).1 ≠ (g b).2)
     refine sum_le_sum fun i _ => ?_
     simp only [x,mono_hit hp _ (hy i),hit,mul_ite,mul_one,mul_zero,le_refl]
   refine ⟨I,hI,w,x,D,hw,hw1,fun i => (hy i).paintBit,fun v => ?_,
-    fun v d hd' f hf => (hd _ _).trans_le (hpair v d hd' f hf),fun k => ?_,hD,hmono,?_⟩
+    fun v d hd' f hf => (hd _ _).trans_le (hpair v d hd' f hf),fun k => ?_,
+    fun e hne j => (hsep e hne j).trans_eq (hd _ _).symm,hD,hmono,?_⟩
   · rw [hd,← ha v,← hb v]
     exact hm v
   · have hh := ht (stateBits k)

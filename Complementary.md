@@ -2865,6 +2865,7 @@ This is a sufficient condition. Its failure would give no conclusion about the m
 
 The [local theorem](MarkedIsolation.lean) proves all the root, parity and pair conditions above at the same time.
 It applies to every choice of the marks and the omitted state.
+One [comparison with each root edge](#two-parts-after-root-deletion) also controls all cuts after root deletion.
 The probability of four equal colors is at most `2/9` at all but two nonroot vertices.
 At each exception the bound is `1/3`.
 
@@ -3241,6 +3242,8 @@ The blue edges with the same `H` must also connect them.
 The test needs a feasible extension for each state.
 The vector `D` must satisfy the same two inequalities.
 Upper bounds for the four costs suffice because the two tests are monotone.
+
+The [bound on minimal cuts](#repairs-on-minimal-cuts) proves the two inequalities if distinct bonds of positive price share no edge.
 
 ### Exact allowance on small atoms
 
@@ -5661,6 +5664,60 @@ e/6 = (m − 1)/3 + sum over parts X of (|δ(X)| − 4)/12.
 At a proper partition of an atom, each nonsingleton part adds one sixth or more.
 Singletons give no additional budget. The [local theorem](MarkedIsolation.lean) supplies all the probability conditions.
 It remains to construct laws that also satisfy the rank test on each partition.
+
+### Two parts after root deletion
+
+On **each atom**, the [same law](TwoShoreRank.lean) passes the weaker test for **all partitions into two parts**.
+First select the marks and the omitted root state.
+For two parts, the total component count minus two is the indicator of a monochrome cut.
+For a cut of `d` edges, the probability of this event is at most `min(1, d/6)`.
+
+The proof compares an interior edge with a root edge, even if the edges have no common vertex.
+The probability of different colors is `1/6` or more for each such pair.
+In the [initial law](MarkedInitial.lean), each of the four root edges has probability `1/4` to be the reference edge.
+A swap of two disjoint pairs of root positions preserves each split.
+For the reference edge, the probability of a difference is `2/3`. That choice alone gives `1/6`.
+
+The [single changes](MarkedChanges.lean), [exchanges](MarkedExchange.lean) and [triple changes](MarkedTriples.lean) preserve the lower bound.
+Select the side with at most two contacts with the root.
+A singleton has at most one contact.
+By parity a monochrome cut then forces a monochrome star. Its probability is at most `1/3`, and `d ≥ 3`.
+For a larger side, the cut before root deletion has six edges or more.
+
+| Contacts | What a monochrome cut forces by parity | Probability bound |
+| --- | --- | --- |
+| Two | The contacts agree. This needs state zero or one specified split. | `2/3 ≤ d/6` |
+| One | Each edge of the cut agrees with the contact. | `5/6 ≤ d/6` |
+| None | The size of the cut suffices. | `1 ≤ d/6` |
+
+This proves the two-part bound with the edge budget.
+The stronger marked bound needs `1/3` even for a large cut.
+
+### Repairs on minimal cuts
+
+In the graph without the root, a **bond** is an inclusion-minimal nonempty cut.
+Use one term per distinct edge set. For each monochrome bond, select one cheapest edge.
+Use the union of the selected edges as the common repair.
+Each cut that lacks one color contains a bond that lacks that color.
+Thus each color connects after the repair.
+
+Let `B` be the sum below for all bonds `Q`. The [repair bound](BondPrices.lean) is
+
+```
+6 E[w(H)] ≤ B = Σ_Q min(|Q|, 6) min_{e ∈ Q} w(e).
+```
+
+The coloring law is independent of the edge prices. The cheapest edges can change with the prices.
+If `B ≤ W`, `bond_reply` gives the [two root price inequalities](#the-two-price-inequalities) for all admissible vertex prices.
+
+A bond with a free edge contributes zero. Each other bond contributes at most the sum of its edge prices.
+Thus `bondCost_le` applies if distinct bonds with only positive prices have no common edge.
+For example, contract the free edges, discard loops and merge parallel edges.
+If the result is a tree, each bond of positive price is one bundle. There is no limit on the size of the tree.
+
+The [induction](ForkPrices.lean) now needs a proof only for residual prices with `B > W`.
+Two distinct bonds of positive price must then share an edge.
+The sum can count the same edge more than one time. The actual repair uses it only one time.
 
 ### Each sign of the pair price is necessary
 

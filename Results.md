@@ -275,6 +275,8 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
   Only two pair constraints remain at each other vertex.
   [Two parallel edges](Complementary.md#each-sign-of-the-pair-price-is-necessary) give the full range of local price bounds.
   On [seven vertices](Complementary.md#a-pair-bound-that-needs-degree-zero-or-four), the pair bounds fail for complementary 2-factors alone.
+- On each atom, one law passes the [two-part test](Complementary.md#two-parts-after-root-deletion) for all cuts after root deletion.
+  The two root price inequalities hold if [distinct minimal cuts](Complementary.md#repairs-on-minimal-cuts) with only positive prices share no edge.
 - [One inequality on a larger shore](Complementary.md#one-inequality-on-a-larger-shore) suffices for the bound `4/3 − 1/(6n)`.
   [Recursive substitution](TrianglePorts.lean) permits a different two-terminal piece at each remaining edge of a cubic core.
 - On a [bipartite ring with 48 cities](Complementary.md#a-bipartite-ring-with-48-cities), complementary 2-factors need a connector budget of `2/11`.

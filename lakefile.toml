@@ -735,7 +735,7 @@ roots = [
   "PriceRays", "InteriorEdgeRank", "EdgePrices",
   "PriceEnvelope", "SevenPair",
   "ForkGraph", "ForkRepair", "ForkPrices",
-  "LevelRepair", "LevelPrices",
+  "LevelRepair", "LevelPrices", "TwoShoreRank", "BondPrices",
   "BandWords", "BandGraph", "BandBits", "BandLocal",
   "BandPay", "BandLinks", "BandAverage", "BandLaw",
   "BandPrices",

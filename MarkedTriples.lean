@@ -109,12 +109,53 @@ variable {V E : Type} [DecidableEq V] [Fintype E] [DecidableEq E]
     {g : E → Option V × Option V} {p : V → Fin 4 → E} {r : Fin 4 → E}
     {L : SampleMean E} {s d : BitState} {a b c : V} {y z : E → ZMod 2}
 
+variable {M : SampleMean E}
+
+private theorem triple_some (s v b c : ZMod 2) (h : ¬ (b = 0 ∧ c = 0)) :
+    ∃ j : Fin 6, v + middleBit j * b + lastBit s j * c ≠ 0 := by
+  revert h c b v s
+  decide
+
+omit [DecidableEq E] in
+theorem PortSeparation.triple (hl : Samples g L) (hs : PortSeparation g r L)
+    (he : ∀ f, ((6 : ℕ) : ℝ) * M f =
+      L (fun x => ∑ j, f (tripleMove p a b c y z x j))) :
+    PortSeparation g r M := by
+  intro e h i
+  let f (x : E → ZMod 2) := flag (x e + x (r i))
+  let T := tripleMove p a b c y z
+  let t := y e + y (r i)
+  let u := z e + z (r i)
+  let d (x) := markBit p x a + markBit p x b + markBit p x c
+  let v (x : E → ZMod 2) := x e + x (r i) + markBit p x b * t + markBit p x c * u
+  have calcBit (x j) : f (T x j) = flag (v x + middleBit j * t + lastBit (d x) j * u) := by
+    unfold T f v t u d tripleMove
+    simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+    congr 1
+    ring
+  by_cases hz : t = 0 ∧ u = 0
+  · refine (hs e h i).trans_eq (hl.keep (by decide) he f ?_).symm
+    intro x _ j
+    rw [calcBit]
+    simp [v,hz.1,hz.2,f]
+  have hpos : L (fun _ => 1) ≤ L (fun x => ∑ j, f (T x j)) := by
+    refine hl.mono fun x _ => ?_
+    obtain ⟨k,hk⟩ := triple_some (d x) (v x) t u hz
+    calc
+      (1:ℝ) = f (T x k) := by rw [calcBit]; simp [flag,hk]
+      _ ≤ ∑ j, f (T x j) := single_le_sum
+        (f := fun j => f (T x j)) (fun j _ => by simp only [f,flag]; split <;> norm_num) (mem_univ _)
+  rw [hl.const,← he] at hpos
+  norm_num at hpos
+  change 1/6 ≤ M f
+  linarith
+
 theorem reset_triple (hp : Orders g p) (hr : Ports g r)
     (hl : Samples g L) (hm : MarkTarget p L) (ht : RootTarget r s L)
-    (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)
+    (hsep : PortSeparation g r L) (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)
     (hy : Switch p r (Pi.single a 1 + Pi.single b 1) y)
     (hz : Switch p r (Pi.single a 1 + Pi.single c 1) z) (hd : d ≠ 0) :
-    ∃ M : SampleMean E, Samples g M ∧ MarkTarget p M ∧ RootTarget r s M ∧
+    ∃ M : SampleMean E, Samples g M ∧ MarkTarget p M ∧ RootTarget r s M ∧ PortSeparation g r M ∧
       ∀ v, v = a ∨ L (overlap (hold r s d) (p v)) = 1/9 →
         M (overlap (hold r s d) (p v)) = 1/9 := by
   let T := tripleMove p a b c y z
@@ -123,7 +164,8 @@ theorem reset_triple (hp : Orders g p) (hr : Ports g r)
   obtain ⟨M,hM,he⟩ := hl.draw (by decide) T hT
   let u := hold r s d
   have hu (x j) : u (T x j) = u x := by simp [u,hold,T,triple_root hy hz]
-  refine ⟨M,hM,?_,ht.transfer (hl.keep_state (by decide) he (fun x _ => triple_root hy hz x)),?_⟩
+  refine ⟨M,hM,?_,ht.transfer (hl.keep_state (by decide) he (fun x _ => triple_root hy hz x)),
+    hsep.triple hl he,?_⟩
   · intro v
     by_cases hv : v = a ∨ v = b ∨ v = c
     · have h := he (apart (p v))
@@ -157,21 +199,21 @@ variable [Fintype V]
 /-- The triples can overlap. Only the number of locked vertices matters. -/
 theorem reset_locked (hp : Orders g p) (hr : Ports g r)
     (hl : Samples g L) (hm : MarkTarget p L) (ht : RootTarget r s L)
-    (hs : ∀ i, Locked p r i → ¬ ∃ y, Switch p r (Pi.single i 1) y)
+    (hsep : PortSeparation g r L) (hs : ∀ i, Locked p r i → ¬ ∃ y, Switch p r (Pi.single i 1) y)
     (D : Finset V) (hD : ∀ i, i ∈ D ↔ Locked p r i)
     (h3 : 3 ≤ D.card) (hd : d ≠ 0) :
-    ∃ M : SampleMean E, Samples g M ∧ MarkTarget p M ∧ RootTarget r s M ∧
+    ∃ M : SampleMean E, Samples g M ∧ MarkTarget p M ∧ RootTarget r s M ∧ PortSeparation g r M ∧
       ∀ v, v ∈ D → M (overlap (hold r s d) (p v)) = 1/9 := by
   suffices ∀ T : Finset V, T ⊆ D → ∃ M : SampleMean E,
-      Samples g M ∧ MarkTarget p M ∧ RootTarget r s M ∧
+      Samples g M ∧ MarkTarget p M ∧ RootTarget r s M ∧ PortSeparation g r M ∧
       ∀ v, v ∈ T → M (overlap (hold r s d) (p v)) = 1/9 from this D (Subset.refl _)
   intro T
   induction T using Finset.induction_on with
-  | empty => exact fun _ => ⟨L,hl,hm,ht,fun _ h => by simp at h⟩
+  | empty => exact fun _ => ⟨L,hl,hm,ht,hsep,fun _ h => by simp at h⟩
   | @insert a T _ ih =>
     intro h
     have ha := (hD a).mp (h (mem_insert_self _ _))
-    obtain ⟨M,hM,hpM,hrM,htM⟩ := ih ((subset_insert _ _).trans h)
+    obtain ⟨M,hM,hpM,hrM,hsM,htM⟩ := ih ((subset_insert _ _).trans h)
     have h2 : 1 < (D.erase a).card := by rw [card_erase_of_mem ((hD a).mpr ha)]; omega
     obtain ⟨b,hb,c,hc,hbc⟩ := one_lt_card.mp h2
     obtain ⟨hba,hb'⟩ := mem_erase.mp hb
@@ -180,9 +222,9 @@ theorem reset_locked (hp : Orders g p) (hr : Ports g r)
     have hcL := (hD c).mp hc'
     obtain ⟨y,hy⟩ := switch_two hp hr ha hbL (hs _ ha) (hs _ hbL)
     obtain ⟨z,hz⟩ := switch_two hp hr ha hcL (hs _ ha) (hs _ hcL)
-    obtain ⟨N,hN,hpN,hrN,hbN⟩ :=
-      reset_triple hp hr hM hpM hrM hba.symm hca.symm hbc hy hz hd
-    exact ⟨N,hN,hpN,hrN,fun v hv => hbN v ((mem_insert.mp hv).imp_right (htM v))⟩
+    obtain ⟨N,hN,hpN,hrN,hsN,hbN⟩ :=
+      reset_triple hp hr hM hpM hrM hsM hba.symm hca.symm hbc hy hz hd
+    exact ⟨N,hN,hpN,hrN,hsN,fun v hv => hbN v ((mem_insert.mp hv).imp_right (htM v))⟩
 
 #print axioms reset_locked
 
@@ -222,14 +264,14 @@ theorem FixedPairs.root_ne {z : E → ZMod 2} (hp : Orders g p) (hr : Ports g r)
 
 theorem terminal_law (hp : Orders g p) (hr : Ports g r)
     (hl : Samples g L) (hm : MarkTarget p L) (ht : RootTarget r s L)
-    (hs : ∀ i, Locked p r i → ¬ ∃ y, Switch p r (Pi.single i 1) y) :
+    (hsep : PortSeparation g r L) (hs : ∀ i, Locked p r i → ¬ ∃ y, Switch p r (Pi.single i 1) y) :
     LocalLaw g p r s := by
   classical
   let D := univ.filter (Locked p r)
   have hD (v) : v ∈ D ↔ Locked p r v := by simp [D]
   by_cases he : D.Nonempty
   case neg =>
-    refine free_vertices hp hr hl hm ht ∅ (by simp) (fun v hv => ?_)
+    refine free_vertices hp hr hl hm ht hsep ∅ (by simp) (fun v hv => ?_)
     exact (he ⟨v,(hD v).mpr hv⟩).elim
   obtain ⟨v,hv⟩ := he
   have hv' := (hD v).mp hv
@@ -239,12 +281,13 @@ theorem terminal_law (hp : Orders g p) (hr : Ports g r)
   let d := state r y
   have hd : d ≠ 0 := hy.root_ne hp hr hn
   let u := hold r s d
-  obtain ⟨M,hM,hpM,hrM,hjoint⟩ : ∃ M : SampleMean E, Samples g M ∧ MarkTarget p M ∧
-      RootTarget r s M ∧ (3 ≤ D.card → ∀ i ∈ D, M (overlap u (p i)) = 1/9) := by
+  obtain ⟨M,hM,hpM,hrM,hspM,hjoint⟩ : ∃ M : SampleMean E, Samples g M ∧ MarkTarget p M ∧
+      RootTarget r s M ∧ PortSeparation g r M ∧
+      (3 ≤ D.card → ∀ i ∈ D, M (overlap u (p i)) = 1/9) := by
     by_cases h3 : 3 ≤ D.card
-    · obtain ⟨M,h1,h2,h3',h4⟩ := reset_locked hp hr hl hm ht hs D hD h3 hd
-      exact ⟨M,h1,h2,h3',fun _ => h4⟩
-    exact ⟨L,hl,hm,ht,fun h => (h3 h).elim⟩
+    · obtain ⟨M,h1,h2,h3',hsep',h4⟩ := reset_locked hp hr hl hm ht hsep hs D hD h3 hd
+      exact ⟨M,h1,h2,h3',hsep',fun _ => h4⟩
+    exact ⟨L,hl,hm,ht,hsep,fun h => (h3 h).elim⟩
   obtain ⟨N,hN,hh⟩ := hM.draw (k := 2) (by decide) (exchange u y) (fun x hx j => by
     unfold exchange
     split
@@ -253,7 +296,7 @@ theorem terminal_law (hp : Orders g p) (hr : Ports g r)
   let A := if 3 ≤ D.card then (∅ : Finset V) else D
   have hA : A.card ≤ 2 := by unfold A; split; simp; omega
   refine free_vertices hp hr hN (exchange_marks hM hh hy hpM)
-    (hrM.exchange hM hh) A hA (fun i hi => ?_)
+    (hrM.exchange hM hh) (hspM.exchange hM hh (hrM.held hd).le) A hA (fun i hi => ?_)
   have hi' : state (p i) y = (0,1) := by
     rw [fixed_state hy,hi.gap_one hp hr (hs i hi) hy hn]
   have hu : M (massOf u) = 1/3 := hrM.held hd
@@ -273,11 +316,11 @@ theorem terminal_law (hp : Orders g p) (hr : Ports g r)
 The changes of the marks preserve the graph and the input root law. -/
 theorem local_law (hr : Ports g r)
     (hb : ∀ q, Orders g q → ∃ M : SampleMean E,
-      Samples g M ∧ MarkTarget q M ∧ RootTarget r s M)
+      Samples g M ∧ MarkTarget q M ∧ RootTarget r s M ∧ PortSeparation g r M)
     {p : V → Fin 4 → E} (hp : Orders g p) : LocalLaw g p r s := by
   by_cases h : ∀ i, Locked p r i → ¬ ∃ y, Switch p r (Pi.single i 1) y
-  · obtain ⟨L,hl,hm,ht⟩ := hb p hp
-    exact terminal_law hp hr hl hm ht h
+  · obtain ⟨L,hl,hm,ht,hsep⟩ := hb p hp
+    exact terminal_law hp hr hl hm ht hsep h
   push_neg at h
   obtain ⟨i,hi,y,hy⟩ := h
   exact LocalLaw.restore hp hr hy (local_law hr hb (hp.remark_at i _))

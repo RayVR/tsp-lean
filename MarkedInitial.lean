@@ -253,9 +253,13 @@ variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
 def rootRate (r : Fin 4 → E) (j : Fin 4) (x : E → ZMod 2) : ℝ :=
   flag (x (r 0) + x (r j))
 
+def Grounded (g : E → Option V × Option V) (a : E) (L : SampleMean E) : Prop :=
+  ∀ e ∉ star g none, L (fun x => flag (x e + x a)) = 2/3
+
 def InitialRates (g : E → Option V × Option V) (p : V → Fin 4 → E) (r : Fin 4 → E)
     (a b c : ℝ) : Prop :=
-  ∃ L, Samples g L ∧ MarkTarget p L ∧ L (rootRate r 1) = a ∧
+  ∃ L, Samples g L ∧ MarkTarget p L ∧ Grounded g (r 0) L ∧
+    L (rootRate r 1) = a ∧
     L (rootRate r 2) = b ∧ L (rootRate r 3) = c
 
 theorem PinOrder.read (h : PinOrder g p r u e) (hp : Orders g p) (hr : Ports g r)
@@ -264,6 +268,7 @@ theorem PinOrder.read (h : PinOrder g p r u e) (hp : Orders g p) (hr : Ports g r
     (he : ∀ v, Even ((univ.filter fun a => dartSite (splitEdges u e k) a = v ∧ X a.1 = true).card)) :
     ∃ x, Legal g x ∧
       (∀ v, apart (p v) x = if X (.inr (.inl v)) then 1 else 0) ∧
+      (∀ b : InsideEdge g, flag (x b.val + x (r 0)) = if X (.inl b) then 1 else 0) ∧
       (∀ j, j ∉ activeRoot k → rootRate r j x = 0) ∧
       ∀ j : ↥(activeRoot k), rootRate r j.val x = if X (.inr (.inr j)) then 1 else 0 := by
   have hpin := h.once hp hr hl
@@ -290,7 +295,7 @@ theorem PinOrder.read (h : PinOrder g p r u e) (hp : Orders g p) (hr : Ports g r
   have edge (j) : rootRate r j x = if t j then 1 else 0 := by
     simp only [rootRate,x,yr,h0]
     cases t j <;> norm_num [flag]
-  refine ⟨x,fun a => ?_,fun v => ?_,fun j hj => ?_,fun j => ?_⟩
+  refine ⟨x,fun a => ?_,fun v => ?_,fun b => ?_,fun j hj => ?_,fun j => ?_⟩
   · cases a with
     | none =>
       rw [← hr.2,sum_image hr.1.injOn]
@@ -300,6 +305,8 @@ theorem PinOrder.read (h : PinOrder g p r u e) (hp : Orders g p) (hr : Ports g r
       simpa only [x,yp] using zero _ (hv v)
   · simp only [← hmark v,apart,state,x,yp]
     cases q v 0 <;> cases q v 1 <;> norm_num [flag,CharTwo.add_self_eq_zero]
+  · simp only [x,yi,yr,h0]
+    cases X (.inl b) <;> norm_num [flag]
   · simp [edge,hoff j hj]
   · rw [edge,hon]
 
@@ -307,20 +314,26 @@ theorem initial_split (hp : Orders g p) (hr : Ports g r)
     (hg : Quartic g) (hl : ∀ b, (g b).1 ≠ (g b).2)
     (hs : ∀ a b, a ≠ b → (star g a ∩ star g b).card ≤ 1)
     (hc : SixCuts g) (k : Fin 3) :
-    ∃ L, Samples g L ∧ MarkTarget p L ∧
+    ∃ L, Samples g L ∧ MarkTarget p L ∧ Grounded g (r 0) L ∧
       ∀ j, L (rootRate r j) = if j ∈ activeRoot k then 2/3 else 0 := by
   obtain ⟨u,e,h⟩ := pins_of_orders hp hr hl
   obtain ⟨I,hI,w,Y,hw,ht,hv,hm⟩ := split_law (h.once hp hr hl) (h.injective hp hr hs)
     (h.regular hp hr hg hl) (h.strict hp hr hc) k
-  choose x hx ha hoff hon using fun i => h.read hp hr hl k (Y i) (hv i)
+  choose x hx ha hi hoff hon using fun i => h.read hp hr hl k (Y i) (hv i)
   let L : SampleMean E := ∑ i, w i • LinearMap.proj (x i)
   have he (f) : L f = ∑ i, w i * f (x i) := by
     simp [L,LinearMap.sum_apply]
-  refine ⟨L, ⟨I,hI,w,x,hw,ht,hx,he⟩, ?_,fun j => ?_⟩
+  refine ⟨L, ⟨I,hI,w,x,hw,ht,hx,he⟩, ?_,?_,fun j => ?_⟩
   · intro v
     rw [he]
     simp_rw [ha,mul_ite,mul_one,mul_zero]
     exact hm (.inr (.inl v))
+  · intro a hne
+    let b : InsideEdge g := ⟨a,hne⟩
+    change L (fun x => flag (x b.val + x (r 0))) = _
+    rw [he]
+    simp_rw [hi,mul_ite,mul_one,mul_zero]
+    exact hm (.inl b)
   rw [he]
   split
   next hj =>
@@ -355,11 +368,11 @@ omit [Fintype V] [DecidableEq E] in
 theorem InitialRates.half {a b c d e f : ℝ} (h : InitialRates g p r a b c)
     (k : InitialRates g p r d e f) :
     InitialRates g p r ((a+d)/2) ((b+e)/2) ((c+f)/2) := by
-  obtain ⟨A,ha,hm,ha1,ha2,ha3⟩ := h
-  obtain ⟨B,hb,hn,hb1,hb2,hb3⟩ := k
+  obtain ⟨A,ha,hm,hga,ha1,ha2,ha3⟩ := h
+  obtain ⟨B,hb,hn,hgb,hb1,hb2,hb3⟩ := k
   let M : SampleMean E := (1/2 : ℝ) • (A+B)
   have avg (f) : M f = (A f + B f)/2 := by simp [M]; ring
-  refine ⟨M,?_,fun v => ?_,by rw [avg,ha1,hb1],by rw [avg,ha2,hb2],by rw [avg,ha3,hb3]⟩
+  refine ⟨M,?_,fun v => ?_,?_,by rw [avg,ha1,hb1],by rw [avg,ha2,hb2],by rw [avg,ha3,hb3]⟩
   · obtain ⟨I,hI,w,x,hw,hs,hx,he⟩ := ha
     obtain ⟨J,hJ,z,y,hz,ht,hy,hf⟩ := hb
     refine ⟨I ⊕ J,inferInstance,(fun a => Sum.elim w z a / 2),Sum.elim x y,?_,?_,?_,?_⟩
@@ -374,6 +387,8 @@ theorem InitialRates.half {a b c d e f : ℝ} (h : InitialRates g p r a b c)
       rw [avg,he,hf,add_div,Fintype.sum_sum_type, sum_div, sum_div]
       congr 1 <;> refine sum_congr rfl fun _ _ => ?_ <;> simp <;> ring
   · rw [avg,hm,hn]; norm_num
+  intro i hi
+  rw [avg,hga i hi,hgb i hi]; norm_num
 
 omit [Fintype V] in
 theorem rates_states (hr : Ports g r) (hl : Samples g L) :
@@ -406,9 +421,9 @@ theorem rates_states (hr : Ports g r) (hl : Samples g L) :
 omit [Fintype V] in
 theorem InitialRates.target (hr : Ports g r)
     (h : InitialRates g p r ((2 - flag s.1)/3) ((2 - flag s.2)/3) ((2 - flag (s.1+s.2))/3)) :
-    ∃ M : SampleMean E, Samples g M ∧ MarkTarget p M ∧ RootTarget r s M := by
-  obtain ⟨M,hM,hp,h1,h2,h3⟩ := h
-  refine ⟨M,hM,hp,fun a => ?_⟩
+    ∃ M : SampleMean E, Samples g M ∧ MarkTarget p M ∧ RootTarget r s M ∧ Grounded g (r 0) M := by
+  obtain ⟨M,hM,hp,hg,h1,h2,h3⟩ := h
+  refine ⟨M,hM,hp,fun a => ?_,hg⟩
   obtain ⟨h4,h5,h6,h7⟩ := rates_states hr hM
   rw [h4] at h1
   rw [h5] at h2
@@ -419,23 +434,94 @@ theorem InitialRates.target (hr : Ports g r)
     rcases bit_cases k with rfl|rfl <;> rcases bit_cases l with rfl|rfl <;>
     simp only [Prod.mk.injEq] <;> simp [flag,CharTwo.add_self_eq_zero] at h1 h2 h3 h7 ⊢ <;> linarith only [h1,h2,h3,h7]
 
+/-- Each double transposition preserves the split into pairs. -/
+private def firstPort : Fin 4 → Fin 4 → Fin 4 :=
+  ![![0,1,2,3],![1,0,3,2],![2,3,0,1],![3,2,1,0]]
+
+omit [Fintype V] in
+private theorem port_state (hr : Ports g r) (j : Fin 4) {x : E → ZMod 2} (hx : Legal g x) :
+    state (r ∘ firstPort j) x = state r x := by
+  have hz := hx none
+  rw [← hr.2,sum_image hr.1.injOn,Fin.sum_univ_four] at hz
+  have aux : ∀ a b c d : ZMod 2, a+b+c+d=0 →
+      a+b=c+d ∧ a+c=b+d := by decide
+  obtain ⟨h₁,h₂⟩ := aux _ _ _ _ hz
+  fin_cases j <;> simp [state, firstPort] <;>
+    constructor <;> first | exact add_comm _ _ | exact h₁.symm | exact h₂.symm |
+      exact (add_comm _ _).trans h₁.symm | exact (add_comm _ _).trans h₂.symm
+
+omit [Fintype V] in
+private theorem port_mean (hr : Ports g r)
+    (h : ∀ t, Ports g t → ∃ L : SampleMean E,
+      Samples g L ∧ MarkTarget p L ∧ RootTarget t s L ∧ Grounded g (t 0) L) :
+    ∃ L : SampleMean E, Samples g L ∧ MarkTarget p L ∧ RootTarget r s L ∧
+      PortSeparation g r L := by
+  have perm (j : Fin 4) : Ports g (r ∘ firstPort j) := by
+    have hi : ∀ i k, firstPort j i = firstPort j k → i = k :=
+      (show ∀ t i k, firstPort t i = firstPort t k → i = k by decide) j
+    have hfull : univ.image (firstPort j) = univ :=
+      (show ∀ t, univ.image (firstPort t) = univ by decide) j
+    refine ⟨hr.1.comp fun {_ _} he => hi _ _ he,?_⟩
+    rw [← image_image,hfull,hr.2]
+  choose L hl hm ht he using fun j => h _ (perm j)
+  let M : SampleMean E := (1/4 : ℝ) • ∑ j, L j
+  have avg (f) : M f = (∑ j, L j f)/4 := by simp [M,LinearMap.sum_apply]; ring
+  refine ⟨M,?_,?_,?_,?_⟩
+  · choose I hI w x hw hw1 hx hu using hl
+    refine ⟨Σ j, I j,inferInstance,fun a => w a.1 a.2 / 4,fun a => x a.1 a.2,
+      fun a => div_nonneg (hw _ _) (by norm_num),?_,fun a => hx _ _,?_⟩
+    · rw [Fintype.sum_sigma]
+      norm_num [← sum_div,hw1]
+    intro f
+    rw [avg,Fintype.sum_sigma,sum_div]
+    apply sum_congr rfl
+    intro j _
+    rw [hu,sum_div]
+    exact sum_congr rfl fun i _ => by ring
+  · intro v
+    rw [avg]
+    norm_num [fun j => hm j v]
+  · intro a
+    have ha (j) : L j (hit r a) = if a = s then 0 else 1/3 :=
+      ((hl j).congr fun _ hx => by unfold hit; rw [port_state hr j hx]).trans (ht j a)
+    rw [avg]
+    norm_num [ha]
+    split <;> norm_num
+  intro e hne j
+  let f (x : E → ZMod 2) := flag (x e + x (r j))
+  have hv : L j f = 2/3 := by
+    have h0 : (r ∘ firstPort j) 0 = r j :=
+      congrArg r ((show ∀ t, firstPort t 0 = t by decide) j)
+    simpa only [h0] using he j e hne
+  have hn (i) (_ : i ∈ (univ : Finset (Fin 4))) : 0 ≤ L i f := by
+    rw [← (hl i).const 0]
+    apply (hl i).mono
+    intro x _
+    unfold f flag
+    split <;> norm_num
+  have he' := single_le_sum (f := fun i => L i f) hn (mem_univ j)
+  change 1/6 ≤ M f
+  rw [avg]
+  linarith only [he',hv]
+
 /-- The local bounds hold on each simple quartic graph with six edges on each proper cut. -/
 theorem atomic_local (hr : Ports g r) (hg : Quartic g) (hl : ∀ b, (g b).1 ≠ (g b).2)
     (hs : ∀ a b, a ≠ b → (star g a ∩ star g b).card ≤ 1)
     (hc : SixCuts g) (hp : Orders g p) (s : BitState) :
     LocalLaw g p r s := by
-  refine local_law hr (fun q hq => ?_) hp
+  refine local_law hr (fun q hq => port_mean hr ?_) hp
+  intro r hr
   apply InitialRates.target hr
   have hA : InitialRates g q r (2/3) (2/3) (2/3) := by
-    obtain ⟨M,hM,hm,he⟩ := initial_split hq hr hg hl hs hc 0
-    refine ⟨M,hM,hm,?_,?_,?_⟩ <;> rw [he,if_pos (by decide)]
+    obtain ⟨M,hM,hm,hgM,he⟩ := initial_split hq hr hg hl hs hc 0
+    refine ⟨M,hM,hm,hgM,?_,?_,?_⟩ <;> rw [he,if_pos (by decide)]
   have hB : InitialRates g q r (2/3) 0 (2/3) := by
-    obtain ⟨M,hM,hm,he⟩ := initial_split hq hr hg hl hs hc 1
-    exact ⟨M,hM,hm,(he _).trans (if_pos (by decide)),(he _).trans (if_neg (by decide)),
+    obtain ⟨M,hM,hm,hgM,he⟩ := initial_split hq hr hg hl hs hc 1
+    exact ⟨M,hM,hm,hgM,(he _).trans (if_pos (by decide)),(he _).trans (if_neg (by decide)),
       (he _).trans (if_pos (by decide))⟩
   have hC : InitialRates g q r (2/3) (2/3) 0 := by
-    obtain ⟨M,hM,hm,he⟩ := initial_split hq hr hg hl hs hc 2
-    exact ⟨M,hM,hm,(he _).trans (if_pos (by decide)),(he _).trans (if_pos (by decide)),
+    obtain ⟨M,hM,hm,hgM,he⟩ := initial_split hq hr hg hl hs hc 2
+    exact ⟨M,hM,hm,hgM,(he _).trans (if_pos (by decide)),(he _).trans (if_pos (by decide)),
       (he _).trans (if_neg (by decide))⟩
   have hD : InitialRates g q r 0 (2/3) (2/3) := by
     let t : Equiv.Perm (Fin 4) := Equiv.swap 1 2
@@ -444,8 +530,8 @@ theorem atomic_local (hr : Ports g r) (hg : Quartic g) (hl : ∀ b, (g b).1 ≠ 
       rw [← image_image,show univ.image t = univ from
         eq_univ_of_forall fun i => mem_image.mpr ⟨t.symm i,mem_univ _,Equiv.apply_symm_apply _ _⟩,
         hr.2]
-    obtain ⟨M,hM,hm,he⟩ := initial_split hq hi hg hl hs hc 1
-    exact ⟨M,hM,hm,(he 2).trans (if_neg (by decide)),(he 1).trans (if_pos (by decide)),
+    obtain ⟨M,hM,hm,hgM,he⟩ := initial_split hq hi hg hl hs hc 1
+    exact ⟨M,hM,hm,hgM,(he 2).trans (if_neg (by decide)),(he 1).trans (if_pos (by decide)),
       (he 3).trans (if_pos (by decide))⟩
   obtain ⟨a,b⟩ := s
   rcases bit_cases a with rfl|rfl <;> rcases bit_cases b with rfl|rfl
