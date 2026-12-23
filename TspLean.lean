@@ -70,6 +70,13 @@ import ManyPairs.Surplus
 import ManyPairs.Quotient
 import ManyPairs.VertexTours
 import ManyPairs.VertexWalk
+import ManyPairs.ParityRates
+import ManyPairs.RateMarks
+import ManyPairs.RateCuts
+import ManyPairs.RatePrice
+import ManyPairs.RateSearch
+import ManyPairs.SearchJoin
+import ManyPairs.RateTours
 import TreeParity
 import UniformRank.Root
 import UniformRank.TwoMarkPrice

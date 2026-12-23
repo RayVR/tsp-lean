@@ -1,0 +1,70 @@
+import ManyPairs.RateCuts
+import ManyPairs.RatePrice
+
+/-!
+# A price bound from reduced frequencies on a quartic graph
+
+Choose rates for the omitted edges from the cut and vertex conditions.
+The other edges retain their original rates.
+-/
+
+namespace RailBridge.Paired
+open Finset Uniform
+open scoped Classical
+noncomputable section
+
+variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
+    {g : E → V × V}
+
+/-- Except at the root, omitted edges can have frequency two ninths.
+One sixth suffices if the search set has minimum degree two. -/
+theorem atom_search_cost (hn : 4 ≤ Fintype.card V)
+    (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2) (h6 : SixCuts g)
+    (A : Finset E) (ha : Connected g A)
+    (r : V) (H : Finset E) (hh : H ⊆ Aᶜ)
+    (hr : 2 ≤ (star g r ∩ A).card → star g r \ A ⊆ H)
+    (a u : ℕ) (ha0 : 0 < a) (hu : u ≤ a) (hu2 : a ≤ 2*u)
+    (hdeg : 2*a ≤ 3*u ∨ ∀ v, 2 ≤ (star g v ∩ A).card)
+    (w z : E → ℝ) {b : ℝ} (hb : 0 ≤ b)
+    (hi : ∀ e ∈ A, 0 ≤ z e ∧ b ≤ w e + z e ∧ 2*w e ≤ 2*b + z e)
+    (ho : ∀ e ∉ A, 2*(a : ℝ)*b ≤
+      (2*(a : ℝ) - (if e ∈ H then (a : ℝ) else (u : ℝ))) * w e + (a : ℝ)*z e) :
+    ∃ X F : Finset E, EvenState g X ∧ Connected g (X ∪ F) ∧
+      3 * ((∑ e ∈ X, w e) + 2 * ∑ e ∈ F, w e) + 2*b ≤ 2 * (∑ e, w e) + ∑ e, z e := by
+  obtain ⟨L,h,hall⟩ := spanning_search g hl A ha r
+  obtain ⟨D,hout,hd⟩ := h.low_outside hall
+  let p (e : E) := if e ∈ Aᶜ ∧ e ∉ H then u else if e ∈ D then a else 2*a
+  have hp (e) (he : e ∉ D) : p e = 2*a := by
+    simp [p,he,show e ∈ A by simpa using (mt (fun hm => hout hm) he : e ∉ Aᶜ)]
+  have hcap (e) : p e ≤ 2*a := by unfold p; split_ifs <;> omega
+  have hlower (e) : u ≤ p e := by unfold p; split_ifs <;> omega
+  have hmid (e) (he : e ∈ A) : a ≤ p e := by
+    simp only [p,mem_compl,he,not_true_eq_false,false_and,ite_false]
+    split <;> omega
+  have hroot (hsize : 2 ≤ (star g r ∩ A).card) (e) (he : e ∈ star g r) : a ≤ p e := by
+    by_cases heA : e ∈ A
+    · exact hmid e heA
+    have heH := hr hsize (mem_sdiff.mpr ⟨he,heA⟩)
+    simp [p,heH,hout (hh heH)]
+  have horig := h.rate_boundary hg h6 hd p hlower hu2 hp hmid hdeg
+  have hpair := h.rate_pair hg h6 hn hd hall p hlower hu2 hp hmid hroot
+  obtain ⟨q,hq,X,he,ht,hf⟩ := h.many_rates hd p a hl ha0 hcap horig hp hpair
+  have hcount := h.reserve hl (fun v => by rw [hg.degree]; decide) hall hout hd
+  simp only [hg.degree,Nat.sub_self,sum_const_zero,add_zero] at hcount
+  have hdis := high_single hd
+  obtain ⟨i,hcost⟩ := rate_price_row ha0 hdis hout hh hcount hq hf hb w z
+    (fun e hn => (hi e (by simpa using hn)).1)
+    (fun e he => (hi e (by
+      by_contra hne
+      exact disjoint_left.mp hdis he (hout (mem_compl.mpr hne)))).2.2)
+    (by
+      intro e _
+      split
+      · next he => exact ho e (mem_compl.mp he)
+      next hn => exact (hi e (by simpa using hn)).2.1)
+  exact ⟨_,_,he i,ht i,hcost⟩
+
+#print axioms atom_search_cost
+
+end
+end RailBridge.Paired

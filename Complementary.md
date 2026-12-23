@@ -6724,6 +6724,62 @@ The first bound uses zero charges on the search set. For a quotient of one verte
 If the search must use that edge to connect two components, its charge can be `2b`.
 The reserve pays for one such edge. This estimate alone gives no allowance for a second such edge.
 
+### Disconnected sets of cheapest edges on an atom
+
+Use a loopless 4-regular graph with four or more vertices and minimum cut size four.
+Each cut with two or more vertices on each side must have six or more edges.
+Select a set `P` of edges of price `b ≥ 0`. One of the two rows suffices.
+
+| Minimum number of edges of `P` at each vertex | Minimum price on `E ∖ P` |
+| --- | --- |
+| 2 | `2b` |
+| 1 | `3b` |
+
+The number of components of `P` has no limit. The other prices can differ.
+A [connected even spanning walk](ManyPairs/RateTours.lean) costs at most two thirds of the total edge price.
+For a symmetric metric, [a tour](ManyPairs/RateTours.lean) costs at most four thirds of the objective with weight one half on each edge.
+The half-edge point need not minimize the subtour objective.
+
+**Connect the cheap components.** Each part of a partition that keeps the edges of `P` internal has two or more vertices.
+If there are `j ≥ 2` parts, `3j` or more edges join distinct parts.
+Use the prices `w(e) − b` to [connect the components](ManyPairs/SearchJoin.lean).
+The connected set `A` contains `P`. For `B = E ∖ A`,
+
+```
+2 Σ(e in A ∖ P) (w(e) − b) ≤ Σ(e in B) (w(e) − b).
+```
+
+**Lower frequencies on omitted edges.** Use the preceding search on `A`.
+Keep the frequencies on `A` and on the connectors of the split graph.
+
+- If each vertex has two or more edges of `A`, select a root.
+  Give the edges of `B` at the root frequency `1/3`. Give the other edges of `B` frequency `1/6`.
+- If a vertex has only one edge of `A`, select it as root.
+  Use frequency `2/9` on all of `B`. Only the second row can give this condition.
+
+Each nonconstant cut in the initial graph contains a search link of frequency `2/3`.
+At a vertex, a second edge has frequency `1/3` or more, or all three other frequencies are `2/9` or more.
+Thus the total is `4/3` or more. Each larger cut has five or more other edges of frequency `1/6` or more.
+
+The [cut proof](ManyPairs/RateCuts.lean) also checks each split cut with one connector.
+If the initial cut contains the two marked edges, the remaining edges supply `2/3` or more.
+If it does not, the split cut contains a marked edge.
+Two connectors supply `4/3` by themselves.
+
+The [parity law](ManyPairs/ParityRates.lean) gives these rational frequencies.
+Each frequency must be at most `2/3` and at most half the total on each cut that contains the edge.
+Each [marked pair](ManyPairs/RateMarks.lean) has an edge in each sample.
+
+**Pay for the new connections.**
+
+In the [price bound](ManyPairs/RateSearch.lean), charge `2(w(e) − b)` on `A` and `b − w(e)` on `B`.
+Add `b` for each edge of `B` with frequency `1/3`.
+The [price calculation](ManyPairs/RatePrice.lean) uses the thresholds in the table.
+The first two sums cancel or give a saving. At most two root edges get this increase.
+The reserve of `2b` pays for them.
+
+Different prices can give different walks. The result for arbitrary prices on an atom is open.
+
 ### Real points with at most four neighbors at each city
 
 Let `x` be a real subtour point on `n ≥ 3` cities. Each row has at most four positive entries.

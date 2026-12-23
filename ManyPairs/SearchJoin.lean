@@ -1,0 +1,163 @@
+import MarkedAtoms
+import JointFee
+import PartitionCharge
+import IncidenceFlow
+import FirstTour
+
+/-!
+# The price to connect a set that meets each vertex
+
+Each part of a partition that respects this edge set contains at least two vertices.
+The six-edge cuts give a completion at one third of the remaining price.
+-/
+
+namespace RailBridge.Paired
+open Finset Uniform
+open scoped Classical
+noncomputable section
+
+variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
+    {g : E → V × V}
+
+omit [Fintype V] in
+private theorem covered_by_nonloop {P : Finset E}
+    (hl : ∀ e, (g e).1 ≠ (g e).2) (hd : ∀ v, 1 ≤ (star g v ∩ P).card) (v : V) :
+    ∃ e ∈ P, ((g e).1 = v ∨ (g e).2 = v) ∧ (g e).1 ≠ (g e).2 := by
+  obtain ⟨e, he⟩ := card_pos.mp (lt_of_lt_of_le Nat.zero_lt_one (hd v))
+  obtain ⟨hstar, heP⟩ := mem_inter.mp he
+  refine ⟨e, heP, ?_, hl e⟩
+  rcases hge : g e with ⟨u, w⟩
+  simp [star, hge] at hstar ⊢
+  tauto
+
+private theorem partition_three {P Q : Finset E}
+    (hl : ∀ e, (g e).1 ≠ (g e).2) (hs : SixCuts g)
+    (hd : ∀ v, 1 ≤ (star g v ∩ P).card) (f : V → V)
+    (hf : ∀ e, e ∈ P ∨ e ∉ Q → f (g e).1 = f (g e).2) :
+    3 * ((univ.image f).card - 1) ≤ (Q \ P).card := by
+  by_cases hm : (univ.image f).card ≤ 1
+  · simp [Nat.sub_eq_zero_of_le hm]
+  have hP (e : E) (he : e ∈ P) : f (g e).1 = f (g e).2 := hf e (.inl he)
+  have hx := covered_by_nonloop (g := g) hl hd
+  have hside (j : V) (c : Bool) (v : V) (hv : decide (f v = j) = c) :
+      2 ≤ (univ.filter fun x => decide (f x = j) = c).card := by
+    obtain ⟨e, heP, hve, hne⟩ := hx v
+    obtain ⟨u, huv, hfu⟩ : ∃ u, u ≠ v ∧ f u = f v := by
+      rcases hve with h1 | h2
+      · exact ⟨(g e).2, h1 ▸ hne.symm, by rw [← h1, hP e heP]⟩
+      · exact ⟨(g e).1, h2 ▸ hne, by rw [← h2, hP e heP]⟩
+    have hsub : ({u, v} : Finset V) ⊆ univ.filter fun x => decide (f x = j) = c := by
+      intro x hx'
+      simp only [mem_insert, mem_singleton] at hx'
+      simp only [mem_filter, mem_univ, true_and]
+      rcases hx' with rfl | rfl
+      · simpa [hfu] using hv
+      · exact hv
+    exact (card_pair huv).symm.trans_le (card_le_card hsub)
+  have hcut : ∀ j ∈ univ.image f, (∃ i, f i ≠ j) →
+      6 ≤ (univ.filter fun e =>
+        decide (f (g e).1 = j) ≠ decide (f (g e).2 = j)).card +
+        ∑ _i ∈ univ.filter (fun i => f i = j), 0 := by
+    intro j hj ⟨w, hw⟩
+    obtain ⟨v, _, hv⟩ := mem_image.mp hj
+    simp only [sum_const_zero, add_zero]
+    have h6 := hs (univ.filter fun x => f x = j)
+      (by simpa using hside j true v (by simp [hv]))
+      (by simpa [card_compl] using hside j false w (by simp [hw]))
+    rw [← card_border_eq_boundary] at h6
+    simpa [border] using h6
+  have hpart := partition_edges g f 6 (fun _ => 0) hcut (lt_of_not_ge hm)
+  simp only [sum_const_zero, add_zero] at hpart
+  have hcross : (univ.filter fun e => f (g e).1 ≠ f (g e).2) ⊆ Q \ P := by
+    intro e he
+    obtain ⟨_, hne⟩ := mem_filter.mp he
+    refine mem_sdiff.mpr ⟨?_, ?_⟩
+    ·
+      by_contra heQ
+      exact hne (hf e (.inr heQ))
+    · exact fun heP => hne (hP e heP)
+  have hcard := card_le_card hcross
+  omega
+
+/-- Connect the given edges at most one third of the price of the other edges. -/
+theorem weighted_search_join [Nontrivial V]
+    (hl : ∀ e, (g e).1 ≠ (g e).2) (hg : Quartic g) (hs : SixCuts g)
+    (P : Finset E) (hd : ∀ v, 1 ≤ (star g v ∩ P).card)
+    (W : E → ℝ) (hW : ∀ e, 0 ≤ W e) :
+    ∃ A : Finset E, P ⊆ A ∧ Connected g A ∧
+      2 * (∑ e ∈ A \ P, W e) ≤ ∑ e ∈ Aᶜ, W e := by
+  let ends : Unit → E → V × V := fun _ => g
+  let S : Unit → Finset E := fun _ => P
+  let p : Unit → ℝ := fun _ => 3
+  let b : E → ℝ := fun e => if e ∈ P then 0 else 1
+  have hpb : PartitionBounds ends S p b := by
+    intro Q f hf
+    have hn := partition_three (g := g) (P := P) (Q := Q) hl hs hd (f ())
+      (fun e he => hf () e he)
+    have hn' : (3 : ℝ) * (((univ.image (f ())).card - 1 : ℕ) : ℝ) ≤
+        ((Q \ P).card : ℝ) := by exact_mod_cast hn
+    have hbQ : (∑ e ∈ Q, b e) = ((Q \ P).card : ℝ) := by
+      calc
+        (∑ e ∈ Q, b e) = ∑ e ∈ Q, if e ∉ P then (1 : ℝ) else 0 := by
+          apply sum_congr rfl
+          intro e _
+          simp [b]
+        _ = ((Q.filter fun e => e ∉ P).card : ℝ) := by rw [sum_boole]
+        _ = ((Q \ P).card : ℝ) := by congr 2; ext; simp
+    rw [hbQ]
+    rw [Fintype.sum_unique]
+    change (3 : ℝ) * (((univ.image (f ())).card - 1 : ℕ) : ℝ) ≤
+      ((Q \ P).card : ℝ)
+    exact hn'
+  have hall : Connected g univ := connected_of_four_cuts hg.cuts
+  obtain ⟨F, hF, hcost⟩ := joint_fee (ends := ends) (S := S) (p := p) (b := b)
+    (fun _ => hall) (fun _ => by norm_num) hpb W hW
+  let R := F () \ P
+  let A := P ∪ R
+  have hconn : Connected g A := by
+    have heq : P ∪ F () = A := by
+      ext e
+      simp [A, R]
+    simpa [ends, S, heq] using hF ()
+  have hcostF : 3 * (∑ e ∈ F (), W e) ≤ ∑ e ∈ Pᶜ, W e := by
+    have hright : (∑ e, b e * W e) = ∑ e ∈ Pᶜ, W e := by
+      calc
+        (∑ e, b e * W e) = ∑ e ∈ univ, if e ∉ P then W e else 0 := by
+          apply sum_congr rfl
+          intro e _
+          simp [b]
+        _ = ∑ e ∈ univ.filter (fun e => e ∉ P), W e := by rw [sum_filter]
+        _ = ∑ e ∈ Pᶜ, W e := by congr 2; ext; simp
+    rw [hright] at hcost
+    simpa [p] using hcost
+  have hcostR : 3 * (∑ e ∈ R, W e) ≤ ∑ e ∈ Pᶜ, W e := by
+    refine (mul_le_mul_of_nonneg_left ?_ (by norm_num : (0 : ℝ) ≤ 3)).trans hcostF
+    exact sum_le_sum_of_subset_of_nonneg sdiff_subset (fun e _ _ => hW e)
+  have hsplit : Pᶜ = R ∪ Aᶜ := by
+    ext e
+    simp only [mem_compl, mem_union, A, R, mem_sdiff]
+    tauto
+  have hdisj : Disjoint R Aᶜ := by
+    rw [disjoint_left]
+    intro e heR heA
+    exact (mem_compl.mp heA) (mem_union_right P heR)
+  have hsum : (∑ e ∈ Pᶜ, W e) = (∑ e ∈ R, W e) + ∑ e ∈ Aᶜ, W e := by
+    rw [hsplit, sum_union hdisj]
+  have hAP : A \ P = R := by
+    apply Subset.antisymm
+    · intro e he
+      obtain ⟨heA, heP⟩ := mem_sdiff.mp he
+      rcases mem_union.mp heA with heP' | heR
+      · exact (heP heP').elim
+      · exact heR
+    · intro e heR
+      exact mem_sdiff.mpr ⟨mem_union_right P heR, (mem_sdiff.mp heR).2⟩
+  refine ⟨A, subset_union_left, hconn, ?_⟩
+  rw [hAP]
+  rw [hsum] at hcostR
+  linarith
+
+#print axioms weighted_search_join
+
+end
+end RailBridge.Paired
