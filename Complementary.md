@@ -6674,6 +6674,80 @@ The search uses the star construction of [Gupta, Sohrabi and Tunçel](https://ar
 
 The estimates above compare with the supplied point. The proof gives no runtime bound. The comparison makes no claim of priority.
 
+### Real points with at most four neighbors at each city
+
+Let `x` be a real subtour point on `n ≥ 3` cities. Each row has at most four positive entries.
+There is no denominator condition. Let `c` be a symmetric metric. Select a base price `b ≥ 0`.
+
+| Entry of `x` | Price on that edge |
+| --- | --- |
+| Zero | All metric prices |
+| Positive and at most `1/4` | At most `b` |
+| Above `1/4` and below one | `b` |
+| One | `b` or more |
+
+[The tour theorem](ManyPairs/RealTours.lean) gives a Hamiltonian tour of cost `C` with `3C + 2b ≤ 4 c·x`.
+It includes unit edges at vertices of degree four. The point need not minimize the objective.
+
+**Unequal prices.** The [general estimate](ManyPairs/Support.lean) uses one term for each undirected support edge.
+Write `wₑ` for its price, `xₑ` for its weight and `tₑ = wₑ − b`. Then
+
+```text
+3C + 2b ≤ 4 c·x + Σₑ [max(tₑ, 4tₑ) − 4xₑ tₑ].
+```
+
+Each term is nonpositive for the prices in the table.
+A sum of at most `2b` suffices in the general estimate.
+Arbitrary prices remain open. Two stronger rules fail.
+One makes [arbitrary merges](ProofAttempts.md#why-a-fixed-sequence-of-merges-can-prevent-the-pair-law).
+The other [keeps cheaper components connected internally](ProofAttempts.md#why-a-cheap-component-cannot-always-stay-connected-internally).
+
+**Why unit edges suffice for the cut conditions.** Remove all zero entries.
+Each edge in a two-edge cut has weight one.
+
+Let a three-edge cut have two edges at a vertex `v`.
+Let each side contain a vertex other than `v`.
+Change the side of `v` and add the two cut inequalities. The two cuts have total weight of four or more.
+The edges at `v` contribute two. The sum counts the third edge two times.
+
+Thus the third edge has weight one. [These statements](ManyPairs/Support.lean) include all positions of the cut in the search.
+
+**Parity and priority.** [The joint parity theorem](ManyPairs/Frequencies.lean) includes cuts of size two.
+Set the frequency of each edge on such a cut to `2/3`. Do not mark that pair.
+If a three-edge cut contains a marked pair, give the third edge frequency `2/3`.
+
+The last condition is necessary. In each even edge set, the third bit equals the parity of the pair.
+
+Start the [search](SearchLaw/Groups.lean) at a vertex of maximum degree. If that degree is two, the graph is a cycle.
+
+For larger degrees, each group of two or more edges has a center of degree three or more.
+At each such center, at most one incident edge has weight one. Give it priority as the link.
+Thus it has high frequency.
+
+No marked pair can be a two-edge cut.
+If a three-edge cut isolates the center, the third edge also has high frequency.
+At a nonroot center the parent link and the two edges of the group have high frequency.
+For a root of degree three, give all edges high frequency.
+
+**Count.** At degree `d`, the [count](ManyPairs/Count.lean) allows `max(0,4−d)` additional copies in three rows on average.
+For maximum degree four, `2|E| + Σᵥ(4−dᵥ) = 4n`.
+The [price theorem](ManyPairs/Length.lean) gives a connected even spanning walk.
+Three times its cost at constant price `b` is at most `(4n−2)b`.
+
+The mean multiplicity on each edge is between `1/3` and `4/3`.
+This gives the two slopes in the estimate. Metric shortcuts give the tour.
+
+**Graph version.** There is a separate result for graphs with minimum cut three or more.
+For each three-edge cut, delete one vertex. If each side stays nonempty, two or more cut edges must remain.
+On simple graphs, this condition permits a star or a matching for each three-edge cut.
+
+[The graph bound](ManyPairs/Subquartic.lean) gives length at most `(4n−2)/3` at maximum degree four.
+It also compares a cheap graph with an independent real subtour point.
+
+[Newman’s Theorem 1](https://arxiv.org/pdf/1407.2524#page=11) gives length at most `4n/3` in subquartic graph TSP when the subtour LP value is `n`.
+The result here gives the additive saving and the displayed price estimate.
+The argument assumes vertex sums of two. The general graph LP can have larger sums.
+
 ### One tree law for all cuts
 
 Let `x` be a half-integral subtour point on `n ≥ 2` cities.

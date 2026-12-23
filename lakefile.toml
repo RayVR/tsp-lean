@@ -759,6 +759,7 @@ roots = [
   "ManyPairs.Split", "ManyPairs.Frequencies", "ManyPairs.Marks",
   "ManyPairs.Count", "ManyPairs.Length", "ManyPairs.Contraction",
   "ManyPairs.Weights", "ManyPairs.Tours",
+  "ManyPairs.Subquartic", "ManyPairs.Support", "ManyPairs.RealTours",
   "TreeSigns", "CutExchange", "TreeParity",
   "UniformRank.Moments", "UniformRank.Quotient", "UniformRank.Fourth",
   "UniformRank.Stars", "UniformRank.Order", "UniformRank.Reflection", "UniformRank.Tours",

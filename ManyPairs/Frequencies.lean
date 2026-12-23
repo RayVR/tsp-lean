@@ -219,57 +219,155 @@ private theorem physical_two_of_one_connector (hl : ∀ e, (g e).1 ≠ (g e).2)
   exact hle
 
 omit [Fintype V] in
-private theorem small_split_cut (hl : ∀ e, (g e).1 ≠ (g e).2)
-    (hc : ∀ f, PathSubtour.Nonconstant f → 4 ≤ boundary g f)
+private theorem one_connector_edge (hl : ∀ e, (g e).1 ≠ (g e).2)
+    (hc : ∀ f, PathSubtour.Nonconstant f → 2 ≤ boundary g f)
     (v : J → V) (M : J → Finset E)
     (hm : ∀ j, M j ⊆ star g (v j) ∧ (M j).card = 2)
     (hd : ∀ i j, i ≠ j → v i = v j → Disjoint (M i) (M j))
+    (b : E → ℕ) (htwo : ∀ f, boundary g f = 2 → ∀ e, f (g e).1 ≠ f (g e).2 → b e = 2)
+    (havoid : ∀ (j : J) (f : V → Bool),
+      (univ.filter fun a => f (g a).1 ≠ f (g a).2) ≠ M j)
+    (hthree : ∀ (j : J) (f : V → Bool) (e : E), e ∉ M j →
+      (univ.filter fun a => f (g a).1 ≠ f (g a).2) = insert e (M j) → b e = 2)
+    (f : V ⊕ J → Bool) (h1 : connectorCount v f = 1)
+    (hp : physicalCount g v M f ≤ 1) :
+    physicalCount g v M f = 1 ∧
+    ∀ e, f (manySplit g v M (.inl e)).1 ≠ f (manySplit g v M (.inl e)).2 → b e = 2 := by
+  let a : V → Bool := fun u => f (.inl u)
+  have hn : PathSubtour.Nonconstant a := by
+    by_contra hf
+    have hconstant : ∀ u w, a u = a w := fun u w => by
+      by_contra hw
+      exact hf ⟨u,w,hw⟩
+    have := physical_two_of_one_connector hl v M hm hd f hconstant h1
+    omega
+  have h2 := hc a hn
+  let U := univ.filter fun j => f (.inl (v j)) ≠ f (.inr j)
+  let P := univ.filter fun e : E =>
+    f (manySplit g v M (.inl e)).1 ≠ f (manySplit g v M (.inl e)).2
+  have hu : U.card = 1 := by simpa only [U,card_filter,ne_eq,ite_not,connectorCount,jump] using h1
+  obtain ⟨j,hj⟩ := card_eq_one.mp hu
+  have hsame (t : E) (hnm : t ∉ M j) (u : V) :
+      f (manySplitVertex v M t u) = a u := by
+    cases h : manySplitVertex v M t u with
+    | inl w =>
+      have he := manyCollapse_splitVertex v M t u
+      have hw : w = u := by simpa [h,manyCollapse] using he
+      rw [hw]
+    | inr k =>
+      have hk := (manySplitVertex_eq_inr_iff v M hd t u k).mp h
+      have he : f (.inl (v k)) = f (.inr k) := by
+        apply Classical.byContradiction
+        intro hne
+        have hkj : k ∈ U := mem_filter.mpr ⟨mem_univ _,hne⟩
+        rw [hj,mem_singleton] at hkj
+        exact hnm (hkj ▸ hk.2)
+      rw [← he,hk.1]
+  let C := univ.filter fun t => a (g t).1 ≠ a (g t).2
+  have ho : C.card = boundary g a := by simp only [C,boundary,card_filter,jump,ne_eq,ite_not]
+  have hout (t : E) (htc : t ∈ C) (htm : t ∉ M j) : t ∈ P := by
+    refine mem_filter.mpr ⟨mem_univ _,?_⟩
+    rw [manySplit,hsame t htm,hsame t htm]
+    exact (mem_filter.mp htc).2
+  have hdiff : ¬ C ⊆ M j := fun h => havoid j a
+    (eq_of_subset_of_card_le h (by rw [(hm j).2,ho]; exact h2))
+  obtain ⟨t,htc,htm⟩ := not_subset.mp hdiff
+  have hpc : P.card ≤ 1 := by
+    simpa only [P,card_filter,ne_eq,ite_not,physicalCount,jump] using hp
+  have hp1 := card_pos.mpr (show P.Nonempty from ⟨_,hout t htc htm⟩)
+  have heq : P.card = 1 := by omega
+  refine ⟨by simpa only [P,card_filter,ne_eq,ite_not,physicalCount,jump] using heq,?_⟩
+  intro e he
+  have hep : e ∈ P := mem_filter.mpr ⟨mem_univ _,he⟩
+  have het : e = t := card_le_one.mp hpc e hep t (hout t htc htm)
+  have hsub : C ⊆ insert e (M j) := by
+    intro d hd'
+    by_cases he' : d ∈ M j
+    · exact mem_insert_of_mem he'
+    exact mem_insert.mpr (Or.inl (card_le_one.mp hpc d (hout d hd' he') e hep))
+  by_cases h₂ : boundary g a = 2
+  · exact htwo a h₂ e ((mem_filter.mp (het.symm ▸ htc : e ∈ C)).2)
+  have hem : e ∉ M j := het.symm ▸ htm
+  exact hthree j a e hem (eq_of_subset_of_card_le hsub
+    (by rw [card_insert_of_not_mem hem,(hm j).2,ho]; omega))
+
+omit [Fintype V] in
+private theorem small_split_cut (hl : ∀ e, (g e).1 ≠ (g e).2)
+    (hc : ∀ f, PathSubtour.Nonconstant f → 2 ≤ boundary g f)
+    (v : J → V) (M : J → Finset E)
+    (hm : ∀ j, M j ⊆ star g (v j) ∧ (M j).card = 2)
+    (hd : ∀ i j, i ≠ j → v i = v j → Disjoint (M i) (M j))
+    (b : E → ℕ) (htwo : ∀ f, boundary g f = 2 → ∀ e, f (g e).1 ≠ f (g e).2 → b e = 2)
+    (havoid : ∀ (j : J) (f : V → Bool),
+      (univ.filter fun a => f (g a).1 ≠ f (g a).2) ≠ M j)
+    (hthree : ∀ (j : J) (f : V → Bool) (e : E), e ∉ M j →
+      (univ.filter fun a => f (g a).1 ≠ f (g a).2) = insert e (M j) → b e = 2)
     (f : V ⊕ J → Bool) (hs : boundary (manySplit g v M) f ≤ 2) :
-    physicalCount g v M f = 0 ∧
-      (connectorCount v f = 0 ∨ connectorCount v f = 2) := by
+    Even (boundary (manySplit g v M) f) ∧
+    ∀ e, f (manySplit g v M (.inl e)).1 ≠ f (manySplit g v M (.inl e)).2 → b e = 2 := by
   have hsplit := split_boundary g v M f
   have hcmp := physical_compare hl v M hm hd f
-  have hc_le : connectorCount v f ≤ boundary (manySplit g v M) f := by omega
-  have base_zero (hle : boundary g (fun u => f (.inl u)) ≤ 3) :
-      boundary g (fun u => f (.inl u)) = 0 := by
-    by_cases hn : PathSubtour.Nonconstant (fun u => f (.inl u))
-    · have hfour := hc (fun u => f (.inl u)) hn
+  by_cases hone : connectorCount v f = 1
+  · obtain ⟨he,hb⟩ := one_connector_edge hl hc v M hm hd b htwo havoid hthree f hone (by omega)
+    exact ⟨by rw [hsplit,he,hone]; decide,hb⟩
+  by_cases hz : connectorCount v f = 0
+  · let a (u : V) := f (.inl u)
+    have hd' : boundary (manySplit g v M) f = boundary g a := by
+      unfold a
       omega
-    · have hz : ∀ x y, f (.inl x) = f (.inl y) := by
-        intro x y
-        by_contra hxy
-        exact hn ⟨x, y, hxy⟩
-      rw [boundary]
-      apply sum_eq_zero
-      intro e _
-      rw [jump, if_pos (hz _ _)]
-  by_cases hzero : connectorCount v f = 0
-  · have hb : boundary g (fun u => f (.inl u)) = 0 := base_zero (by omega)
-    have hp : physicalCount g v M f = 0 := by omega
-    exact ⟨hp, Or.inl hzero⟩
-  have hone : connectorCount v f ≠ 1 := by
-    intro heq
-    have hb : boundary g (fun u => f (.inl u)) = 0 := base_zero (by omega)
-    have hconst : ∀ x y, f (.inl x) = f (.inl y) := by
-      by_contra hn
-      push_neg at hn
-      obtain ⟨x, y, hxy⟩ := hn
-      have hnon : PathSubtour.Nonconstant (fun u => f (.inl u)) := ⟨x, y, hxy⟩
-      have := hc _ hnon
-      omega
-    have := physical_two_of_one_connector hl v M hm hd f hconst heq
+    rw [hd'] at hs ⊢
+    by_cases hn : PathSubtour.Nonconstant a
+    · have hi : boundary g a = 2 := le_antisymm hs (hc a hn)
+      refine ⟨by rw [hi]; decide,fun e he => htwo a hi e ?_⟩
+      have hf (u : V) : f (manySplitVertex v M e u) = a u := by
+        unfold manySplitVertex a
+        split
+        · next h =>
+          let j := h.choose
+          have hw : v j = u := (mem_filter.mp h.choose_spec).2.1
+          have ht := single_le_sum (f := fun i => jump (f (.inl (v i))) (f (.inr i)))
+            (fun _ _ => Nat.zero_le _) (mem_univ j)
+          change jump (f (.inl (v j))) (f (.inr j)) ≤ connectorCount v f at ht
+          rw [hz,hw,jump] at ht
+          change f (.inr j) = f (.inl u)
+          exact Eq.symm (Classical.byContradiction fun he => by rw [if_neg he] at ht; omega)
+        rfl
+      rw [manySplit,hf,hf] at he
+      exact he
+    have hzero : boundary g a = 0 := sum_eq_zero fun e _ =>
+      if_pos (show a (g e).1 = a (g e).2 from Classical.byContradiction fun he => hn ⟨_,_,he⟩)
+    refine ⟨by rw [hzero]; decide,fun e he => ?_⟩
+    have ht := single_le_sum
+      (f := fun i : E => jump (f (manySplit g v M (.inl i)).1) (f (manySplit g v M (.inl i)).2))
+      (fun _ _ => Nat.zero_le _) (mem_univ e)
+    change jump _ _ ≤ physicalCount g v M f at ht
+    rw [jump,if_neg he] at ht
     omega
-  have htwo : connectorCount v f = 2 := by omega
-  have hp : physicalCount g v M f = 0 := by omega
-  exact ⟨hp, Or.inr htwo⟩
+  have hzero : physicalCount g v M f = 0 := by omega
+  constructor
+  · have h : boundary (manySplit g v M) f = 0 ∨ boundary (manySplit g v M) f = 2 := by omega
+    rcases h with h|h <;> rw [h] <;> decide
+  · intro e he
+    have hle := single_le_sum
+      (f := fun i : E => jump (f (manySplit g v M (.inl i)).1) (f (manySplit g v M (.inl i)).2))
+      (fun _ _ => Nat.zero_le _) (mem_univ e)
+    change jump _ _ ≤ physicalCount g v M f at hle
+    rw [hzero, jump,if_neg he] at hle
+    omega
 
-/-- Prescribe all edge loads and all marked-pair separation loads. -/
-theorem many_pairs (hl : ∀ e, (g e).1 ≠ (g e).2)
-    (hc : ∀ f, PathSubtour.Nonconstant f → 4 ≤ boundary g f)
+/-- Protect the two edges of each two-edge cut. No such cut can be a marked pair.
+On a three-edge cut that contains a marked pair, protect its third edge. -/
+theorem many_pairs_small (hl : ∀ e, (g e).1 ≠ (g e).2)
+    (hc : ∀ f, PathSubtour.Nonconstant f → 2 ≤ boundary g f)
     (v : J → V) (M : J → Finset E)
     (hm : ∀ j, M j ⊆ star g (v j) ∧ (M j).card = 2)
     (hd : ∀ i j, i ≠ j → v i = v j → Disjoint (M i) (M j))
-    (b : E → ℕ) (hb : ∀ e, b e = 1 ∨ b e = 2) :
+    (b : E → ℕ) (hb : ∀ e, b e = 1 ∨ b e = 2)
+    (htwo : ∀ f, boundary g f = 2 → ∀ e, f (g e).1 ≠ f (g e).2 → b e = 2)
+    (havoid : ∀ (j : J) (f : V → Bool),
+      (univ.filter fun a => f (g a).1 ≠ f (g a).2) ≠ M j)
+    (hthree : ∀ (j : J) (f : V → Bool) (e : E), e ∉ M j →
+      (univ.filter fun a => f (g a).1 ≠ f (g a).2) = insert e (M j) → b e = 2) :
     ∃ q : ℕ, 0 < q ∧ ∃ X : Fin (3 * q) → Finset E,
       (∀ i, EvenState g (X i)) ∧
       (∀ e, (∑ i, if e ∈ X i then 1 else 0) = q * b e) ∧
@@ -283,16 +381,15 @@ theorem many_pairs (hl : ∀ e, (g e).1 ≠ (g e).2)
     · exact Or.inr rfl
   have hne (f : V ⊕ J → Bool) : boundary H f ≠ 1 := by
     intro he
-    obtain ⟨hp, hk⟩ := small_split_cut hl hc v M hm hd f (he.le.trans (by decide))
-    rw [show H = manySplit g v M by rfl, split_boundary, hp] at he
-    omega
+    have hp := (small_split_cut hl hc v M hm hd b htwo havoid hthree f (he.le.trans (by decide))).1
+    change Even (boundary H f) at hp
+    rw [he] at hp
+    contradiction
   have hsmall (f : V ⊕ J → Bool) (hs : boundary H f ≤ 2) :
       (∑ e ∈ univ.filter (fun e => B e = 2),
         ((f (H e).1).toNat + (f (H e).2).toNat : ZMod 2)) = 0 := by
-    obtain ⟨hp, hk⟩ := small_split_cut hl hc v M hm hd f hs
-    have heven : Even (boundary H f) := by
-      rw [show H = manySplit g v M by rfl, split_boundary, hp]
-      rcases hk with hk | hk <;> rw [hk] <;> decide
+    obtain ⟨heven,hh⟩ := small_split_cut hl hc v M hm hd b htwo havoid hthree f hs
+    change Even (boundary H f) at heven
     have hall := boundary_cast_two (g := H) univ f
     rw [show boundary (fun e : ↥(univ : Finset (E ⊕ J)) => H e.val) f = boundary H f from
       sum_coe_sort _ (fun e => jump (f (H e).1) (f (H e).2)),
@@ -300,12 +397,8 @@ theorem many_pairs (hl : ∀ e, (g e).1 ≠ (g e).2)
     refine (sum_subset (filter_subset _ _) ?_).trans hall.symm
     rintro (e | j) he hnot
     · have heq : f (H (.inl e)).1 = f (H (.inl e)).2 := by
-        have hle := single_le_sum
-          (f := fun i => jump (f (H (.inl i)).1) (f (H (.inl i)).2))
-          (fun _ _ => Nat.zero_le _) (mem_univ e)
-        change jump (f (H (.inl e)).1) (f (H (.inl e)).2) ≤ physicalCount g v M f at hle
-        rw [hp] at hle
-        simpa [jump] using Nat.eq_zero_of_le_zero hle
+        by_contra hne'
+        exact hnot (mem_filter.mpr ⟨he,hh e hne'⟩)
       rw [heq, show ∀ x : ZMod 2, x + x = 0 by decide]
     · exact (hnot (mem_filter.mpr ⟨he, rfl⟩)).elim
   obtain ⟨q, hq, D, hD, hfreq⟩ := parity_counts_small hloop ∅ (by simp) B hB hne hsmall
@@ -318,7 +411,74 @@ theorem many_pairs (hl : ∀ e, (g e).1 ≠ (g e).2)
     exact if_congr (manySplit_project_pair (D i) hl v M (fun j => (hm j).1) hd (hD i) j).symm
       rfl rfl
 
+#print axioms many_pairs_small
+
+/-- Prescribe all edge loads and all marked-pair separation loads. -/
+theorem many_pairs (hl : ∀ e, (g e).1 ≠ (g e).2)
+    (hc : ∀ f, PathSubtour.Nonconstant f → 4 ≤ boundary g f)
+    (v : J → V) (M : J → Finset E)
+    (hm : ∀ j, M j ⊆ star g (v j) ∧ (M j).card = 2)
+    (hd : ∀ i j, i ≠ j → v i = v j → Disjoint (M i) (M j))
+    (b : E → ℕ) (hb : ∀ e, b e = 1 ∨ b e = 2) :
+    ∃ q : ℕ, 0 < q ∧ ∃ X : Fin (3 * q) → Finset E,
+      (∀ i, EvenState g (X i)) ∧
+      (∀ e, (∑ i, if e ∈ X i then 1 else 0) = q * b e) ∧
+      ∀ j, (∑ i, if Odd (X i ∩ M j).card then 1 else 0) = q * 2 := by
+  apply many_pairs_small hl (fun f h => le_trans (by decide) (hc f h)) v M hm hd b hb
+  · intro f hf e he
+    have := hc f ⟨_,_,he⟩
+    omega
+  · intro j f hf
+    have ht : boundary g f = 2 := by
+      have hu := (hm j).2
+      rw [← hf,card_filter] at hu
+      simpa only [boundary,jump,ne_eq,ite_not] using hu
+    obtain ⟨e,he⟩ := card_pos.mp (show 0 < (M j).card by rw [(hm j).2]; decide)
+    rw [← hf] at he
+    have := hc f ⟨_,_,(mem_filter.mp he).2⟩
+    omega
+  intro j f e he hf
+  have h3 : boundary g f = 3 := by
+    have heq : boundary g f = (univ.filter fun a => f (g a).1 ≠ f (g a).2).card := by
+      simp only [boundary,card_filter,ne_eq,jump,ite_not]
+    rw [heq,hf,card_insert_of_not_mem he,(hm j).2]
+  have hn : PathSubtour.Nonconstant f := by
+    have hec : e ∈ univ.filter fun a => f (g a).1 ≠ f (g a).2 := hf.symm ▸ mem_insert_self _ _
+    exact ⟨_,_,(mem_filter.mp hec).2⟩
+  have := hc f hn
+  omega
+
 #print axioms many_pairs
+
+omit [Fintype J] [DecidableEq J] in
+/-- On a three-edge cut, the frequency of the third edge equals the
+separation frequency of the other two. -/
+theorem third_frequency (M : Finset E) (f : V → Bool) (e : E)
+    (he : e ∉ M) (hC : (univ.filter fun a => f (g a).1 ≠ f (g a).2) = insert e M)
+    {q : ℕ} (X : Fin (3*q) → Finset E) (hx : ∀ i, EvenState g (X i)) :
+    (∑ i, if e ∈ X i then 1 else 0) =
+      ∑ i, if Odd (X i ∩ M).card then 1 else 0 := by
+  have hf : border g (univ.filter fun u => f u = true) = insert e M := by
+    rw [← hC]
+    ext t
+    cases h₁ : f (g t).1 <;> cases h₂ : f (g t).2 <;> simp [border,h₁,h₂]
+  apply sum_congr rfl
+  intro i _
+  have h := even_inter_border (hx i) (univ.filter fun u => f u = true)
+  rw [hf] at h
+  by_cases hi : e ∈ X i
+  · have hs : X i ∩ insert e M = insert e (X i ∩ M) := by
+      ext a
+      by_cases ha : a = e <;> simp [ha,hi]
+    rw [hs,card_insert_of_not_mem (by simp [he]),Nat.even_add_one] at h
+    rw [if_pos hi,if_pos (Nat.not_even_iff_odd.mp h)]
+  · have hs : X i ∩ insert e M = X i ∩ M := by
+      ext a
+      by_cases ha : a = e <;> simp [ha,hi]
+    rw [hs] at h
+    rw [if_neg hi,if_neg (Nat.not_odd_iff_even.mpr h)]
+
+#print axioms third_frequency
 
 end
 end RailBridge.Paired

@@ -28,12 +28,13 @@ def searchExcess (g : E → V × V) (r : V) (c : SearchGroup V E) : ℕ :=
 theorem SearchGroups.total {L : Finset (SearchGroup V E)}
     (h : SearchGroups g r (univ.erase r) L)
     (hl : ∀ e, (g e).1 ≠ (g e).2)
-    (hd : ∀ v, 4 ≤ (star g v).card) :
-    (∑ c ∈ L, (4 + searchExcess g r c)) + 2 ≤ 2 * Fintype.card E := by
+    (hd : ∀ v, 2 ≤ (star g v).card) :
+    (∑ c ∈ L, (4 + searchExcess g r c)) + 2 ≤ 2 * Fintype.card E +
+      (∑ v ∈ univ.erase r, (4 - (star g v).card)) := by
   let C (v : V) := L.filter fun c => c.center = v
   let B (v : V) := (C v).filter fun c => 3 ≤ c.edges.card
   have hlocal (v) : (∑ c ∈ C v, searchExcess g r c) + (if v = r then 2 else 4) ≤
-      (star g v).card := by
+      (star g v).card + (if v ≠ r then 4 - (star g v).card else 0) := by
     have hfilter : (∑ c ∈ B v, searchExcess g r c) = ∑ c ∈ C v, searchExcess g r c := by
       apply sum_subset (filter_subset _ _)
       intro c hc hn
@@ -47,7 +48,14 @@ theorem SearchGroups.total {L : Finset (SearchGroup V E)}
     by_cases hzero : (B v).card = 0
     · rw [card_eq_zero.mp hzero,sum_empty]
       have := hd v
-      split <;> omega
+      by_cases hv : v = r
+      · subst v
+        simp
+        omega
+      by_cases h₃ : (star g v).card = 3
+      · simp [hv,h₃]
+      simp [hv,h₃]
+      omega
     have hcharge : (∑ c ∈ B v, searchExcess g r c) + 2 * (B v).card ≤ (star g v).card := by
       have he : ∑ c ∈ B v, (searchExcess g r c + 2) ≤ ∑ c ∈ B v, c.edges.card := by
         refine sum_le_sum fun c hc => ?_
@@ -83,7 +91,7 @@ theorem SearchGroups.total {L : Finset (SearchGroup V E)}
     omega
   have hlocalSum :
       (∑ v, ((∑ c ∈ C v, searchExcess g r c) + if v = r then 2 else 4)) ≤
-        ∑ v, (star g v).card :=
+        ∑ v, ((star g v).card + if v ≠ r then 4 - (star g v).card else 0) :=
     sum_le_sum fun v _ => hlocal v
   have hpartition :
       (∑ v, ∑ c ∈ C v, searchExcess g r c) = ∑ c ∈ L, searchExcess g r c := by
@@ -110,7 +118,13 @@ theorem SearchGroups.total {L : Finset (SearchGroup V E)}
   have hLcard : L.card + 1 = Fintype.card V := by
     rw [h.size]
     simpa using card_erase_add_one (mem_univ r)
-  rw [sum_add_distrib, hpartition, hoffset, incidence_total hl] at hlocalSum
+  have hpenalty : (∑ v : V, if v ≠ r then 4 - (star g v).card else 0) =
+      ∑ v ∈ univ.erase r, (4 - (star g v).card) := by
+    rw [← sum_filter]
+    congr 1
+    ext a
+    simp
+  rw [sum_add_distrib, sum_add_distrib, hpartition, hoffset, incidence_total hl, hpenalty] at hlocalSum
   have hsum : (∑ c ∈ L, (4 + searchExcess g r c)) =
       4 * L.card + ∑ c ∈ L, searchExcess g r c := by
     rw [sum_add_distrib]
@@ -123,9 +137,10 @@ theorem SearchGroups.total {L : Finset (SearchGroup V E)}
 variable {L : Finset (SearchGroup V E)} {D : Finset E}
 
 theorem SearchGroups.reserve (h : SearchGroups g r (univ.erase r) L)
-    (hl : ∀ e, (g e).1 ≠ (g e).2) (hdeg : ∀ v, 4 ≤ (star g v).card)
+    (hl : ∀ e, (g e).1 ≠ (g e).2) (hdeg : ∀ v, 2 ≤ (star g v).card)
     (hd : SearchQuota g r L D) :
-    2 * (singles L).card + 2 ≤ D.card := by
+    2 * (singles L).card + 2 ≤ D.card +
+      (∑ v ∈ univ.erase r, (4 - (star g v).card)) := by
   have hall := h.covers_all
   have hD : D.card = ∑ c ∈ L, (D ∩ c.edges).card := by
     conv => lhs; rw [← inter_univ D,← hall,inter_biUnion]
@@ -144,6 +159,118 @@ theorem SearchGroups.reserve (h : SearchGroups g r (univ.erase r) L)
   omega
 
 #print axioms SearchGroups.reserve
+
+
+private theorem SearchGroups.cubic_low (h : SearchGroups g r (univ.erase r) L)
+    (hd : SearchQuota g r L D) (hcubic : ∀ u, (star g u).card ≤ 3) :
+    D.card ≤ 1 := by
+  by_cases h0 : D.Nonempty
+  · obtain ⟨e,he⟩ := h0
+    have hstar (a : E) (ha : a ∈ D) : ∃ c ∈ L, a ∈ c.edges ∧ c.edges = star g r := by
+      obtain ⟨c,hc,hac⟩ := mem_biUnion.mp
+        (show a ∈ L.biUnion SearchGroup.edges by rw [h.covers_all]; simp)
+      have hpos := card_pos.mpr (show (D ∩ c.edges).Nonempty from ⟨a,mem_inter.mpr ⟨ha,hac⟩⟩)
+      have hquota := (hd c hc).2
+      have hle := card_le_card (h.incident c hc).2
+      have := hcubic c.center
+      have ht : c.edges = star g c.center := eq_of_subset_of_card_le
+        (h.incident c hc).2 (by split at hquota <;> omega)
+      have hr : c.center = r := by
+        by_contra hn
+        obtain ⟨_,_,hmiss⟩ := h.parent_outside hc (mem_erase.mpr ⟨hn,mem_univ _⟩)
+        rw [ht,sdiff_self] at hmiss
+        exact not_mem_empty _ hmiss
+      exact ⟨c,hc,hac,hr ▸ ht⟩
+    obtain ⟨c,hc,_,heq⟩ := hstar _ he
+    have hsub : D ⊆ c.edges := by
+      intro a ha
+      obtain ⟨d,_,hi,hde⟩ := hstar a ha
+      rwa [heq,← hde]
+    have hq := (hd c hc).2
+    rw [inter_eq_left.mpr hsub] at hq
+    have := hcubic c.center
+    have := card_le_card (h.incident c hc).2
+    split at hq <;> omega
+  simp [not_nonempty_iff_eq_empty.mp h0]
+
+/-- The search starts at a vertex of maximum degree.
+If the maximum degree is three, all edges get the higher frequency. -/
+theorem SearchGroups.three_reserve (h : SearchGroups g r (univ.erase r) L)
+    (hl : ∀ e, (g e).1 ≠ (g e).2)
+    (hdeg : ∀ v, 2 ≤ (star g v).card)
+    (hr : ∀ v, (star g v).card ≤ (star g r).card)
+    (hd : SearchQuota g r L D) :
+    ∃ A ⊆ D, ((star g r).card = 3 → A = ∅) ∧
+      2 * (singles L).card + 2 ≤ A.card + (∑ v, (4 - (star g v).card)) := by
+  have hq := h.reserve hl hdeg hd
+  rw [← sum_erase_add univ (fun v => 4 - (star g v).card) (mem_univ r)]
+  by_cases h₃ : (star g r).card = 3
+  · refine ⟨∅,empty_subset _,fun _ => rfl,?_⟩
+    have hd' := h.cubic_low hd fun v => (hr v).trans_eq h₃
+    omega
+  refine ⟨D,Subset.refl _,fun he => (h₃ he).elim,?_⟩
+  omega
+
+#print axioms SearchGroups.three_reserve
+
+/-- If a three-edge cut contains a marked pair, its third edge has the high frequency. -/
+theorem SearchGroups.no_low_third (h : SearchGroups g r (univ.erase r) L)
+    (hl : ∀ e, (g e).1 ≠ (g e).2)
+    (hd : SearchQuota g r L D) {A : Finset E} (hA : A ⊆ D)
+    (hr : (star g r).card = 3 → A = ∅)
+    (h3 : ∀ (f : V → Bool) v (M : Finset E), M ⊆ star g v → M.card = 2 →
+      ∀ e ∈ A, e ∉ M → (univ.filter fun a => f (g a).1 ≠ f (g a).2) = insert e M →
+      ∀ x y, x ≠ v → y ≠ v → f x = f y)
+    (c : SearchGroup V E) (hcl : c ∈ L) (hs : 2 ≤ c.edges.card)
+    (M : Finset E) (hm : M ⊆ star g c.center) (hM : M.card = 2)
+    (e : E) (he : e ∈ A) (hn : e ∉ M) (f : V → Bool) :
+    (univ.filter fun a => f (g a).1 ≠ f (g a).2) ≠ insert e M := by
+  intro hf
+  have hconst := h3 f c.center M hm hM e he hn hf
+  have hdiff (x : V) (hx : x ≠ c.center) : f x ≠ f c.center := by
+    intro hs'
+    have hcon (y : V) : f y = f c.center := by
+      by_cases hy : y = c.center
+      · exact congrArg f hy
+      exact (hconst y x hy hx).trans hs'
+    have hec : e ∈ univ.filter fun a => f (g a).1 ≠ f (g a).2 := hf.symm ▸ mem_insert_self _ _
+    exact (mem_filter.mp hec).2 ((hcon _).trans (hcon _).symm)
+  have hstar : star g c.center = insert e M := by
+    rw [← hf]
+    ext a
+    simp only [CycleMidpoint.star_iff hl,mem_filter,mem_univ,true_and]
+    constructor
+    · rintro (hv|hv)
+      · rw [hv]
+        exact (hdiff _ fun hy => hl a (hv.trans hy.symm)).symm
+      rw [hv]
+      exact hdiff _ fun hy => hl a (hy.trans hv.symm)
+    intro hne
+    by_contra! hj
+    exact hne (hconst _ _ hj.1 hj.2)
+  have hdeg : (star g c.center).card = 3 := by
+    rw [hstar,card_insert_of_not_mem hn,hM]
+  have hnr : c.center ≠ r := by
+    intro hcr
+    rw [hcr] at hdeg
+    rw [hr hdeg] at he
+    exact not_mem_empty _ he
+  obtain ⟨p,hp,hpe⟩ := h.parent_outside hcl (mem_erase.mpr ⟨hnr,mem_univ _⟩)
+  have hdis := h.incident c hcl
+  have hsize : (star g c.center \ c.edges).card ≤ 1 := by
+    rw [card_sdiff hdis.2,hdeg]
+    omega
+  have hpos := card_pos.mpr (show (star g c.center \ c.edges).Nonempty from ⟨_,hpe⟩)
+  rw [card_sdiff hdis.2,hdeg] at hpos
+  have ht : e ∈ star g c.center := by rw [hstar]; simp
+  by_cases hmem : e ∈ c.edges
+  · have hpos' := card_pos.mpr (show (D ∩ c.edges).Nonempty from ⟨e,mem_inter.mpr ⟨hA he,hmem⟩⟩)
+    have := (hd c hcl).2
+    split at this <;> omega
+  have heq : e = p.link := card_le_one.mp hsize e (mem_sdiff.mpr ⟨ht,hmem⟩) p.link hpe
+  exact (hd p hp).1 (heq ▸ hA he)
+
+#print axioms SearchGroups.no_low_third
 
 end
 end RailBridge.Paired

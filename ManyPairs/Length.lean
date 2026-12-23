@@ -3,7 +3,7 @@ import TreeSigns
 import ManyPairs.Frequencies
 
 /-!
-# A length bound for all multigraphs with minimum cut at least four
+# Length bounds and search groups
 
 In each row a marked pair meets the chosen edge set.
 The missing one-edge groups can be doubled within the total budget.
@@ -18,18 +18,19 @@ variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
     {g : E → V × V} {r : V} {L : Finset (SearchGroup V E)} {c : SearchGroup V E} {D : Finset E}
 
 omit [Fintype V] [DecidableEq E] in
-theorem star_lower [Nontrivial V] (hc : ∀ f, PathSubtour.Nonconstant f → 4 ≤ boundary g f)
-    (v : V) : 4 ≤ (star g v).card := by
+theorem star_lower [Nontrivial V] {k : ℕ} (hc : ∀ f, PathSubtour.Nonconstant f → k ≤ boundary g f)
+    (v : V) : k ≤ (star g v).card := by
   obtain ⟨u,hu⟩ := exists_ne v
   have hk := hc (fun x => decide (x = v)) ⟨u,v,by simp [hu]⟩
   rw [star,card_filter]
   refine hk.trans_eq (sum_congr rfl fun e _ => ?_)
   simp only [jump,ne_eq,ite_not]
 
-theorem search_minimum_four (hl : ∀ e, (g e).1 ≠ (g e).2)
-    (hc : ∀ f, PathSubtour.Nonconstant f → 4 ≤ boundary g f) (r : V) :
-    ∃ L, SearchGroups g r (univ.erase r) L := by
-  apply search_groups hl (not_mem_erase r univ)
+theorem priority_groups (hl : ∀ e, (g e).1 ≠ (g e).2)
+    (hc : ∀ f, PathSubtour.Nonconstant f → 2 ≤ boundary g f) (r : V) (p : E → ℝ) :
+    ∃ L, SearchGroups g r (univ.erase r) L ∧
+      ∀ c ∈ L, ∀ e ∈ c.edges, p e ≤ p c.link := by
+  apply search_priority hl p (not_mem_erase r univ)
   rw [insert_erase (mem_univ _)]
   intro v _ u _ f hf
   by_contra hn
@@ -89,11 +90,12 @@ theorem SearchGroups.single_no_parallel (h : SearchGroups g r (univ.erase r) L)
 The shortfall on a low-frequency edge costs its amount.
 The excess on a singleton costs twice its amount. -/
 theorem SearchGroups.price_reserve (h : SearchGroups g r (univ.erase r) L)
-    (hd : Disjoint (singles L) D) (hs : 2 * (singles L).card + 2 ≤ D.card)
+    (hd : Disjoint (singles L) D) {k : ℕ}
+    (hs : 2 * (singles L).card + 2 ≤ D.card + k)
     (w z : E → ℝ) {a : ℝ} (ha : 0 ≤ a) (hz : ∀ e, 0 ≤ z e)
     (hlo : ∀ e, a ≤ w e + z e)
     (hhi : ∀ e, 2 * w e ≤ 2 * a + z e ∨ ∃ d, d ≠ e ∧ (g d = g e ∨ g d = (g e).swap)) :
-    2 * (∑ e ∈ singles L, w e) - (∑ e ∈ D, w e) + 2*a ≤ ∑ e, z e := by
+    2 * (∑ e ∈ singles L, w e) - (∑ e ∈ D, w e) + 2*a ≤ (∑ e, z e) + k*a := by
   have hu := sum_le_sum (s := singles L)
     (fun e he => (hhi e).resolve_right (h.single_no_parallel he))
   have hv := sum_le_sum (s := D) (fun e _ => hlo e)
@@ -102,7 +104,7 @@ theorem SearchGroups.price_reserve (h : SearchGroups g r (univ.erase r) L)
     exact sum_le_sum_of_subset_of_nonneg (subset_univ _) (fun e _ _ => hz e)
   rw [← mul_sum,sum_add_distrib,sum_const,nsmul_eq_mul] at hu
   rw [sum_const,nsmul_eq_mul,sum_add_distrib] at hv
-  have hs' : 2 * ((singles L).card : ℝ) + 2 ≤ D.card := by exact_mod_cast hs
+  have hs' : 2 * ((singles L).card : ℝ) + 2 ≤ D.card + (k : ℝ) := by exact_mod_cast hs
   linarith only [hu,hv,hadd,mul_le_mul_of_nonneg_right hs' ha]
 
 #print axioms SearchGroups.price_reserve
@@ -128,29 +130,153 @@ theorem low_cost_row {q : ℕ} {X : Fin (3*q) → Finset E}
 #print axioms low_cost_row
 
 /-- Every search group with two or more members meets each row.
-An edge of D occurs in one third of the rows. Each other edge occurs in two thirds. -/
+An edge of A occurs in one third of the rows. Each other edge occurs in two thirds. -/
 theorem SearchGroups.many_rows
     (h : SearchGroups g r (univ.erase r) L)
     (hl : ∀ e, (g e).1 ≠ (g e).2)
-    (hc : ∀ f, PathSubtour.Nonconstant f → 4 ≤ boundary g f)
-    (hd : SearchQuota g r L D) :
+    (hc : ∀ f, PathSubtour.Nonconstant f → 2 ≤ boundary g f)
+    (hd : SearchQuota g r L D) {A : Finset E} (hA : A ⊆ D)
+    (htwo : ∀ (f : V → Bool), boundary g f = 2 → ∀ e ∈ A, f (g e).1 = f (g e).2)
+    (havoid : ∀ c ∈ L, 2 ≤ c.edges.card → ∀ (M : Finset E), M ⊆ star g c.center →
+      M.card = 2 → ∀ f : V → Bool, (univ.filter fun a => f (g a).1 ≠ f (g a).2) ≠ M)
+    (hthree : ∀ c ∈ L, 2 ≤ c.edges.card → ∀ (M : Finset E), M ⊆ star g c.center →
+      M.card = 2 → ∀ e ∈ A, e ∉ M → ∀ f : V → Bool,
+      (univ.filter fun a => f (g a).1 ≠ f (g a).2) ≠ insert e M) :
     ∃ q : ℕ, 0 < q ∧ ∃ X : Fin (3*q) → Finset E,
       (∀ i, EvenState g (X i)) ∧ (∀ i, Connected g (X i ∪ (singles L \ X i))) ∧
-      ∀ e, (∑ i, if e ∈ X i then 1 else 0) = q * (if e ∈ D then 1 else 2) := by
+      ∀ e, (∑ i, if e ∈ X i then 1 else 0) = q * (if e ∈ A then 1 else 2) := by
   obtain ⟨M,hm,hdis,ht⟩ := h.marks hd
   let J := L.filter fun c => 2 ≤ c.edges.card
-  obtain ⟨q,hq,X,he,hb,hs⟩ := many_pairs hl hc (fun j : ↥J => j.val.center) M
+  obtain ⟨q,hq,X,he,hb,hs⟩ := many_pairs_small hl hc (fun j : ↥J => j.val.center) M
     (fun j => ⟨(hm j).1.trans sdiff_subset,(hm j).2⟩) hdis
-    (fun e => if e ∈ D then 1 else 2) (fun e => by by_cases hi : e ∈ D <;> simp [hi])
+    (fun e => if e ∈ A then 1 else 2) (fun e => by by_cases hi : e ∈ A <;> simp [hi])
+    (fun f hf e he => if_neg fun ha => he (htwo f hf e ha))
+    (fun j => havoid j.val (mem_filter.mp j.property).1 (mem_filter.mp j.property).2
+      (M j) ((hm j).1.trans sdiff_subset) (hm j).2)
+    (fun j f e he hf => if_neg fun ha => hthree j.val (mem_filter.mp j.property).1
+      (mem_filter.mp j.property).2 (M j) ((hm j).1.trans sdiff_subset) (hm j).2 e ha he f hf)
   refine ⟨q,hq,X,he,fun i => h.connected ?_,hb⟩
   intro c hcl hsize
   let j : ↥J := ⟨c,mem_filter.mpr ⟨hcl,hsize⟩⟩
   have hh := pair_hit (D := X) (hm j).2
-    (fun e h => by rw [hb e,if_neg (mem_sdiff.mp ((hm j).1 h)).2]) (hs j) i
+    (fun e h => by rw [hb e,if_neg (fun ht => (mem_sdiff.mp ((hm j).1 h)).2 (hA ht))]) (hs j) i
   exact mark_hit (CycleMidpoint.degree_even (he i) _) (h.incident c hcl).2
     ((hm j).1.trans sdiff_subset) hh (ht j)
 
 #print axioms SearchGroups.many_rows
+
+/-- At vertices of degree at least three, at most one edge needs priority.
+This edge can serve as the search link when its group has three or more edges. -/
+theorem priority_cost [Nontrivial V] (g : E → V × V)
+    (hl : ∀ e, (g e).1 ≠ (g e).2)
+    (hc : ∀ f, PathSubtour.Nonconstant f → 2 ≤ boundary g f)
+    (hex : ∃ v, 3 ≤ (star g v).card)
+    (P : Finset E)
+    (hi : ∀ u, 3 ≤ (star g u).card → (P ∩ star g u).card ≤ 1)
+    (h2 : ∀ f, boundary g f = 2 → ∀ e, f (g e).1 ≠ f (g e).2 → e ∈ P)
+    (h3 : ∀ (f : V → Bool) v (M : Finset E), M ⊆ star g v → M.card = 2 →
+      ∀ e, e ∉ M → (univ.filter fun a => f (g a).1 ≠ f (g a).2) = insert e M →
+      (∃ x y, x ≠ v ∧ y ≠ v ∧ f x ≠ f y) → e ∈ P)
+    (w z : E → ℝ) {a : ℝ} (ha : 0 ≤ a) (hz : ∀ e, 0 ≤ z e)
+    (hlo : ∀ e, a ≤ w e + z e)
+    (hhi : ∀ e, 2 * w e ≤ 2 * a + z e ∨ ∃ d, d ≠ e ∧ (g d = g e ∨ g d = (g e).swap)) :
+    ∃ X F : Finset E, EvenState g X ∧ Connected g (X ∪ F) ∧
+      3 * ((∑ e ∈ X, w e) + 2 * ∑ e ∈ F, w e) + 2*a ≤ 2 * (∑ e, w e) +
+        ((∑ e, z e) + (∑ v, (4 - (star g v).card) : ℕ) * a) := by
+  obtain ⟨v,_,hv⟩ := exists_max_image univ (fun v => (star g v).card) univ_nonempty
+  obtain ⟨u,hu⟩ := hex
+  have hroot := hu.trans (hv u (mem_univ _))
+  obtain ⟨L,h,hp⟩ := priority_groups hl hc v (fun e => if e ∈ P then 1 else 0)
+  obtain ⟨D,hd⟩ := h.low_many
+  obtain ⟨A,hA,hvA,hr⟩ := h.three_reserve hl (star_lower hc) (fun x => hv x (mem_univ _)) hd
+  have hhP (e : E) (he : e ∈ A) : e ∉ P := by
+    intro heP
+    obtain ⟨c,hc',hec⟩ := mem_biUnion.mp
+      (show e ∈ L.biUnion SearchGroup.edges by rw [h.covers_all]; simp)
+    have hcP : c.link ∈ P := by
+      have hle := hp c hc' e hec
+      by_contra hn
+      norm_num [heP,hn] at hle
+    have hpos := card_pos.mpr
+      (show (D ∩ c.edges).Nonempty from ⟨e,mem_inter.mpr ⟨hA he,hec⟩⟩)
+    have hh' := hd c hc'
+    have hdeg : 3 ≤ (star g c.center).card := by
+      have hq := hh'.2
+      have := card_le_card (h.incident c hc').2
+      split at hq <;> omega
+    have hin := h.incident c hc'
+    have hlink : e = c.link := card_le_one.mp (hi _ hdeg) e
+      (mem_inter.mpr ⟨heP,hin.2 hec⟩) c.link (mem_inter.mpr ⟨hcP,hin.2 hin.1⟩)
+    exact hh'.1 (hlink ▸ hA he)
+  obtain ⟨q,hq,X,he,hh,hb⟩ := h.many_rows hl hc hd hA
+    (fun f hf e he => Classical.byContradiction fun hn => hhP e he (h2 f hf e hn))
+    (by
+      intro c hcl hs M hm hM f hf
+      have hdeg : 3 ≤ (star g c.center).card := by
+        by_cases ha : c.center = v
+        · rwa [ha]
+        obtain ⟨_,_,hb⟩ := h.parent_outside hcl (mem_erase.mpr ⟨ha,mem_univ _⟩)
+        have hpos := card_pos.mpr (show (star g c.center \ c.edges).Nonempty from ⟨_,hb⟩)
+        rw [card_sdiff (h.incident c hcl).2] at hpos
+        omega
+      have h2c : boundary g f = 2 := by
+        rw [← hf,card_filter] at hM
+        simpa only [boundary,jump,ne_eq,ite_not] using hM
+      have hsub : M ⊆ P ∩ star g c.center := subset_inter (fun e he => h2 f h2c e
+        (mem_filter.mp (hf.symm ▸ he : e ∈ univ.filter fun a => f (g a).1 ≠ f (g a).2)).2) hm
+      have ht := (card_le_card hsub).trans (hi _ hdeg)
+      omega)
+    (h.no_low_third hl hd hA hvA fun f u M hm hM e he hn hf x y hx hy =>
+      Classical.byContradiction fun hne => hhP e he (h3 f u M hm hM e hn hf ⟨x,y,hx,hy,hne⟩))
+  have hdis := (high_single hd).mono_right hA
+  have hbudget := h.price_reserve hdis hr w z ha hz hlo hhi
+  obtain ⟨i,hcost⟩ := low_cost_row hq hdis hb w hbudget
+  exact ⟨_,_,he i,hh i,hcost⟩
+
+#print axioms priority_cost
+
+/-- For minimum cut three, each three-edge cut must be a star or a matching.
+A vertex of degree three costs one extra unit of the base price. -/
+theorem mincut_three_cost [Nontrivial V] (g : E → V × V)
+    (hl : ∀ e, (g e).1 ≠ (g e).2)
+    (hc : ∀ f, PathSubtour.Nonconstant f → 3 ≤ boundary g f)
+    (h3 : ∀ f, boundary g f = 3 → ∀ v : V,
+      (∃ x y, x ≠ v ∧ y ≠ v ∧ f x ≠ f y) →
+      2 ≤ ∑ e ∈ univ \ star g v, jump (f (g e).1) (f (g e).2))
+    (w z : E → ℝ) {a : ℝ} (ha : 0 ≤ a) (hz : ∀ e, 0 ≤ z e)
+    (hlo : ∀ e, a ≤ w e + z e)
+    (hhi : ∀ e, 2 * w e ≤ 2 * a + z e ∨ ∃ d, d ≠ e ∧ (g d = g e ∨ g d = (g e).swap)) :
+    ∃ X F : Finset E, EvenState g X ∧ Connected g (X ∪ F) ∧
+      3 * ((∑ e ∈ X, w e) + 2 * ∑ e ∈ F, w e) + 2*a ≤ 2 * (∑ e, w e) +
+        ((∑ e, z e) + (univ.filter fun v => (star g v).card = 3).card * a) := by
+  have hk : (∑ u, (4 - (star g u).card)) =
+      (univ.filter fun u => (star g u).card = 3).card := by
+    rw [card_filter]
+    exact sum_congr rfl fun u _ => by have := star_lower hc u; split <;> omega
+  rw [← hk]
+  refine priority_cost g hl (fun f hn => le_trans (by decide) (hc f hn))
+    ⟨Classical.arbitrary V,star_lower hc _⟩ ∅ (by simp) ?_ ?_ w z ha hz hlo hhi
+  · intro f hf e he
+    have := hc f ⟨_,_,he⟩
+    omega
+  intro f u M hm hM e hn hf hdiff
+  have h3c : boundary g f = 3 := by
+    have hcard : boundary g f = (univ.filter fun a => f (g a).1 ≠ f (g a).2).card := by
+      simp only [boundary,card_filter,ne_eq,jump,ite_not]
+    rw [hcard,hf,card_insert_of_not_mem hn,hM]
+  have ht := h3 f h3c u hdiff
+  have hsub : ((univ \ star g u).filter fun a => f (g a).1 ≠ f (g a).2) ⊆ {e} := by
+    intro a ha'
+    obtain ⟨hmem,hh⟩ := mem_filter.mp ha'
+    have hi : a ∈ insert e M := hf ▸ mem_filter.mpr ⟨mem_univ _,hh⟩
+    exact mem_singleton.mpr ((mem_insert.mp hi).resolve_right fun hj =>
+      (mem_sdiff.mp hmem).2 (hm hj))
+  have hle := card_le_card hsub
+  simp only [card_singleton,card_filter,ne_eq,ite_not] at hle
+  unfold jump at ht
+  omega
+
+#print axioms mincut_three_cost
 
 /-- On edges without a parallel copy, a price above the base price costs twice its excess.
 On any edge a price below the base price costs the shortfall. -/
@@ -162,13 +288,18 @@ theorem mincut_four_cost [Nontrivial V] (g : E → V × V)
     (hhi : ∀ e, 2 * w e ≤ 2 * a + z e ∨ ∃ d, d ≠ e ∧ (g d = g e ∨ g d = (g e).swap)) :
     ∃ X F : Finset E, EvenState g X ∧ Connected g (X ∪ F) ∧
       3 * ((∑ e ∈ X, w e) + 2 * ∑ e ∈ F, w e) + 2*a ≤ 2 * (∑ e, w e) + ∑ e, z e := by
-  obtain ⟨v⟩ := (inferInstance : Nonempty V)
-  obtain ⟨L,h⟩ := search_minimum_four hl hc v
-  obtain ⟨D,hd⟩ := h.low_many
-  obtain ⟨q,hq,X,he,hh,hb⟩ := h.many_rows hl hc hd
-  have hu := h.price_reserve (high_single hd) (h.reserve hl (star_lower hc) hd) w z ha hz hlo hhi
-  obtain ⟨i,hi⟩ := low_cost_row hq (high_single hd) hb w hu
-  exact ⟨_,_,he i,hh i,hi⟩
+  have hc3 : ∀ f, PathSubtour.Nonconstant f → 3 ≤ boundary g f :=
+    fun f hf => le_trans (by decide) (hc f hf)
+  have hnone : (univ.filter fun u => (star g u).card = 3) = ∅ := by
+    apply filter_eq_empty_iff.mpr
+    intro u _
+    have := star_lower hc u
+    omega
+  have h := mincut_three_cost g hl hc3 (by
+    rintro f he _ ⟨x,y,_,_,hxy⟩
+    have := hc f ⟨x,y,hxy⟩
+    omega) w z ha hz hlo hhi
+  simpa only [hnone,card_empty,Nat.cast_zero,zero_mul,add_zero] using h
 
 #print axioms mincut_four_cost
 

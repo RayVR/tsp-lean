@@ -223,47 +223,74 @@ theorem add_search_first (hl : ∀ e, (g e).1 ≠ (g e).2)
     exact fun d hd => hf d (mem_sdiff.mpr
       ⟨cut_subset (subset_insert r U) (mem_sdiff.mp hd).1,(mem_sdiff.mp hd).2⟩)
 
+/-- A search can select a maximum-priority link in every group. -/
+theorem search_priority (hl : ∀ e, (g e).1 ≠ (g e).2) (p : E → ℝ)
+    (hr : r ∉ U) (hj : Joins g univ (insert r U)) :
+    ∃ L, SearchGroups g r U L ∧
+      ∀ c ∈ L, ∀ e ∈ c.edges, p e ≤ p c.link := by
+  induction U using Finset.strongInductionOn generalizing r with
+  | _ U ih =>
+    rcases eq_empty_or_nonempty U with rfl | hU
+    · refine ⟨∅, ⟨by simp, by simp, by simp, ?_, by simp, by simp, by simp⟩, by simp⟩
+      ext e
+      simp only [biUnion_empty, insert_empty_eq, mem_inside, mem_singleton]
+      exact iff_of_false (by simp) (fun h => hl e (h.1.trans h.2.symm))
+    by_cases h : Joins g univ U
+    · have hx : U ⊂ insert r U :=
+        ⟨subset_insert _ _, fun hi => hr (hi (mem_insert_self _ _))⟩
+      obtain ⟨d, _, hd⟩ := not_disjoint_iff.mp (joins_iff_cut.mp hj U hU hx)
+      have hdD : d ∈ inside g (insert r U) \ inside g U := by
+        refine mem_sdiff.mpr ⟨(mem_inter.mp hd).1, ?_⟩
+        intro hi
+        exact (mem_border.mp (mem_inter.mp hd).2)
+          ⟨fun _ => (mem_inside.mp hi).2, fun _ => (mem_inside.mp hi).1⟩
+      let D := inside g (insert r U) \ inside g U
+      obtain ⟨e, heD, hemax⟩ := exists_max_image D p ⟨d, hdD⟩
+      obtain ⟨v, hv, hve⟩ := next_vertex (mem_sdiff.mp heD).1
+        (mem_sdiff.mp heD).2 (hl e)
+      obtain ⟨K, hK, hpK⟩ := ih (U.erase v) (erase_ssubset hv)
+        (not_mem_erase v U) (by rwa [insert_erase hv])
+      let c : SearchGroup V E := ⟨r, e, D⟩
+      refine ⟨insert c K, add_search_first hl hr hv hve hK, ?_⟩
+      intro b hb a ha
+      rcases mem_insert.mp hb with rfl | hb
+      · exact hemax a ha
+      exact hpK b hb a ha
+    · rw [joins_iff_cut] at h
+      push_neg at h
+      obtain ⟨A, hA, hAU, ha⟩ := h
+      let B := U \ A
+      have hu : A ∪ B = U := union_sdiff_of_subset hAU.subset
+      have hb : B ⊂ U := by
+        refine ⟨sdiff_subset, fun hh => ?_⟩
+        obtain ⟨x, hx⟩ := hA
+        exact (mem_sdiff.mp (hh (hAU.subset hx))).2 hx
+      have he (e) (he : e ∈ inside g U) : (g e).1 ∈ A ↔ (g e).2 ∈ A := by
+        exact Classical.byContradiction fun hen =>
+          disjoint_left.mp ha (mem_univ e) (mem_inter.mpr ⟨he, mem_border.mpr hen⟩)
+      have he' (e) (heU : e ∈ inside g U) : (g e).1 ∈ B ↔ (g e).2 ∈ B := by
+        simp only [B, mem_sdiff, (mem_inside.mp heU).1, (mem_inside.mp heU).2, he e heU]
+      obtain ⟨J, hJ, hpJ⟩ := ih A hAU (fun h => hr (hAU.subset h))
+        (to_side hAU.subset he hj)
+      obtain ⟨K, hK, hpK⟩ := ih B hb (fun h => hr (hb.subset h))
+        (to_side hb.subset he' hj)
+      have hd : Disjoint A B :=
+        disjoint_left.mpr fun _ h₁ h₂ => (mem_sdiff.mp h₂).2 h₁
+      obtain ⟨ht, hd'⟩ := side_edges hl (by rwa [hu]) hd r
+      refine ⟨J ∪ K, hu ▸ add_search_side hd ht hd' hJ hK, ?_⟩
+      intro c hc e hec
+      rcases mem_union.mp hc with hc | hc
+      · exact hpJ c hc e hec
+      exact hpK c hc e hec
+
+#print axioms search_priority
+
 /-- One group for each tree edge. The other edges of the group have the same upper end. -/
 theorem search_groups (hl : ∀ e, (g e).1 ≠ (g e).2)
     (hr : r ∉ U) (hj : Joins g univ (insert r U)) :
     ∃ L, SearchGroups g r U L := by
-  induction U using Finset.strongInductionOn generalizing r with
-  | _ U ih =>
-    rcases eq_empty_or_nonempty U with rfl|hU
-    · refine ⟨∅,by simp,by simp,by simp,?_,by simp,by simp,by simp⟩
-      ext e
-      simp only [biUnion_empty,insert_empty_eq,mem_inside,mem_singleton]
-      exact iff_of_false (by simp) (fun h => hl e (h.1.trans h.2.symm))
-    by_cases h : Joins g univ U
-    · have hx : U ⊂ insert r U :=
-        ⟨subset_insert _ _,fun hi => hr (hi (mem_insert_self _ _))⟩
-      obtain ⟨e,_,he⟩ := not_disjoint_iff.mp (joins_iff_cut.mp hj U hU hx)
-      obtain ⟨hei,heb⟩ := mem_inter.mp he
-      have hou : e ∉ inside g U := fun h => (mem_border.mp heb)
-        ⟨fun _ => (mem_inside.mp h).2,fun _ => (mem_inside.mp h).1⟩
-      obtain ⟨v,hv,hve⟩ := next_vertex hei hou (hl e)
-      obtain ⟨K,hK⟩ := ih (U.erase v) (erase_ssubset hv) (not_mem_erase v U)
-        (by rwa [insert_erase hv])
-      exact ⟨_,add_search_first hl hr hv hve hK⟩
-    rw [joins_iff_cut] at h
-    push_neg at h
-    obtain ⟨A,hA,hAU,ha⟩ := h
-    let B := U \ A
-    have hu : A ∪ B = U := union_sdiff_of_subset hAU.subset
-    have hb : B ⊂ U := by
-      refine ⟨sdiff_subset,fun hh => ?_⟩
-      obtain ⟨x,hx⟩ := hA
-      exact (mem_sdiff.mp (hh (hAU.subset hx))).2 hx
-    have he (e) (he : e ∈ inside g U) : (g e).1 ∈ A ↔ (g e).2 ∈ A := by
-      exact Classical.byContradiction fun hen =>
-        disjoint_left.mp ha (mem_univ e) (mem_inter.mpr ⟨he,mem_border.mpr hen⟩)
-    have he' (e) (h : e ∈ inside g U) : (g e).1 ∈ B ↔ (g e).2 ∈ B := by
-      simp only [B,mem_sdiff,(mem_inside.mp h).1,(mem_inside.mp h).2,he e h]
-    obtain ⟨J,hJ⟩ := ih A hAU (fun h => hr (hAU.subset h)) (to_side hAU.subset he hj)
-    obtain ⟨K,hK⟩ := ih B hb (fun h => hr (hb.subset h)) (to_side hb.subset he' hj)
-    have hd : Disjoint A B := disjoint_left.mpr fun _ h₁ h₂ => (mem_sdiff.mp h₂).2 h₁
-    obtain ⟨ht,hd'⟩ := side_edges hl (by rwa [hu]) hd r
-    exact ⟨J ∪ K,hu ▸ add_search_side hd ht hd' hJ hK⟩
+  obtain ⟨L, hL, _⟩ := search_priority hl (fun _ => 0) hr hj
+  exact ⟨L, hL⟩
 
 #print axioms search_groups
 

@@ -57,6 +57,9 @@ import ManyPairs.Length
 import ManyPairs.Contraction
 import ManyPairs.Weights
 import ManyPairs.Tours
+import ManyPairs.Subquartic
+import ManyPairs.Support
+import ManyPairs.RealTours
 import TreeParity
 import UniformRank.Root
 import UniformRank.TwoMarkPrice

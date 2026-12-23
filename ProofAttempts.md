@@ -782,6 +782,98 @@ The 24 equally likely rows keep the marks and the [rank bound](PairFold.lean).
 Of the 45 interior edge pairs, four have different colors in eight rows, 24 in twelve rows and 17 in sixteen rows.
 The maximum mean sign product is `1/3`.
 
+### Why a fixed sequence of merges can prevent the pair law
+
+The [joint parity proof](ManyPairs/Frequencies.lean) uses pairs at one vertex.
+A possible extension merges two connected sets at a time.
+Put all edges between the two sets in one group.
+In each group with two or more edges, mark one pair.
+Give each marked edge and the parity of each marked pair frequency `2/3`.
+Give the other edges in that group frequency `1/3`.
+
+**An obstruction on eight vertices.** Use vertices `a,b,c,d,m,w,u,v`.
+The rows give the groups in sequence. Each entry is a different edge copy.
+
+```text
+ab ab
+cd cd
+ac bd
+am cm
+bw dw
+uv uv
+mu mv wu wv
+```
+
+Each vertex has degree four. For sets of size one to four, the maximum internal edge counts are `0,2,4,6`.
+Thus each nonconstant cut has four or more edges. Each of the first six groups has only one possible pair.
+
+Two bits with individual frequencies `2/3` and parity frequency `2/3` cannot both be zero with positive probability.
+In fact the sum of the bits and their parity is two unless the two bits are zero.
+The prescribed mean of this sum is two.
+
+Even degree at `a` makes the parity of `ac,am` equal the parity of the two copies of `ab`.
+At `c` the parity of `ac,cm` equals that of the two copies of `cd`.
+Thus, if the row omits `ac`, it must include `am,cm` with probability one.
+This event has probability `1/3`.
+
+The pair `ac,bd` forces the use of `bd` on this event.
+Each parallel pair at `ab` and `cd` has odd parity.
+Even degree at `b,d` forces the absence of `bw,dw`.
+This contradicts the pair condition in the fifth group.
+The contradiction is independent of the last group. It applies to this sequence of merges.
+
+### Why a cheap component cannot always stay connected internally
+
+The [one-price proof](ManyPairs/Contraction.lean) contracts edges of price zero.
+For two positive prices, a rule that connects each cheaper component with its own edges can cost more than the budget.
+The obstruction concerns walks on the support before shortcuts.
+
+Use cities `0,…,13`. The tree below has price 11 on each edge and spans cities `0,…,8`.
+
+```text
+0-1  1-2  0-3  0-4  1-5  2-6  2-8  7-8
+```
+
+Add these edges of price 12.
+
+- Connect `9` to `0,1,2,8`.
+- Connect each `i ∈ {3,4,5,6}` to the three cities in `{10,11,12,13} ∖ {i+7}`.
+- Connect `7` to `10,11,12`. Connect `8` to `13`.
+
+Give all other pairs of different cities price 22. This is a positive metric.
+The support graph of the 28 listed edges is simple and quartic.
+For the finite cut check, use all subsets of `0,…,12` of size two to twelve.
+Count edges with one end in the subset. This gives one representative for each cut with two or more cities on each side.
+
+| Cut size | 6 | 8 | 10 | 12 | 14 | 16 | 18 | 20 | 22 | 24 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Count | 34 | 188 | 728 | 1824 | 2532 | 1909 | 776 | 154 | 26 | 6 |
+
+The half weight on each support edge gives a subtour point of cost `164`.
+The budget is `656/3`.
+The five exterior vertices `9,…,13` are independent. A connected even spanning walk requires ten or more copies of edges of price 12.
+Internal connectivity requires all eight tree edges.
+
+If the walk uses nine or more tree copies, its cost is `219` or more.
+With only eight, the tree gives degree three at `0,1,2`.
+Each of these cities requires a link to `9`.
+Then `9` has degree four or more. This gives twelve or more edges of price 12.
+
+A walk attains the lower bound of `219`. Use the tree, a second copy of `2-6`, and these edges.
+
+```text
+0-9  1-9  3-12  4-12  5-10  7-10  3-11  3-11  4-13  4-13
+```
+
+Without the internal connectivity rule, the cycle below costs `164`.
+It uses four tree edges and ten edges of price 12.
+
+```text
+0 1 2 6 10 4 12 3 13 5 11 7 8 9 0
+```
+
+These are direct arguments and finite checks outside Lean. The four-thirds bound is consistent with each example.
+
 ### When no search balances the edge prices
 
 This written argument concerns the [edge frequencies from depth-first search](Complementary.md#tours-from-one-search-on-each-atom).
