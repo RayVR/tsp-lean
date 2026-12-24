@@ -1981,6 +1981,62 @@ This construction fails the equality test.
 For 133 or more steps, the [minimum for equality is six](TransitionTables.md#why-exact-loads-need-six-tables).
 The minimum for the lower bounds is four.
 
+## Local split frequencies can miss a partition
+
+**Written example.** The [cycle selection theorem](Complementary.md#split-selected-cycles-before-the-repairs) can split all cycles of a specified circuit partition.
+The frequency at each selected visit can be `2/3`.
+The three local pair patterns can have equal frequencies and still fail the repair bound.
+
+Take three blocks, each a complete bipartite graph on vertices `u₀,u₁,u₂` and `w₀,w₁,w₂`.
+Use indices modulo three. Connect each `wⱼ` to `uⱼ` in the next block.
+Let `P` be these nine links. The result is a simple quartic bipartite graph on eighteen vertices.
+
+**Cut size.** A cut that splits one block separates three or more of its internal edges.
+The count is `3a + 3b − 2ab` for `a` vertices of the first class and `b` of the second.
+If each side contains two or more vertices of the block, the count is four or more.
+
+* A nontrivial cut between full blocks has size six. A cut that splits two or more blocks has size six or more.
+* If one block splits and the other two lie on opposite sides, their three links give the other three edges.
+* In the last case, one side lies in a single block. Each vertex on that side adds one link.
+  For two to four vertices, this gives four or more internal edges and two or more links.
+  For five, it gives three internal edges and five links.
+
+Thus the graph is an atom.
+
+**A list that fails.** For each `j`, concatenate the paths
+`uⱼ, wⱼ₊₁, uⱼ₊₁, wⱼ` through the three blocks with the links at index `j`.
+The three cycles have length twelve and partition the edges.
+
+Choose one perfect matching in each block. Give these matching edges and all links one color.
+Give the other edges the other color. The two colors are 2-factors.
+Use all `6³` choices with equal frequency and include each exchange of colors.
+
+Each selected cycle contains a link and two adjacent internal edges. At most one of those two edges belongs to the matching.
+Thus each pair splits each selected cycle.
+At each vertex, each internal edge has probability `1/3` to have the color of the link.
+This gives separation frequency `2/3` for **each** pair of incident edges.
+
+For the test on `P`, the color without links has three components even with all internal edges free.
+The other color with the free edges is connected.
+The rank sum is always two. The allowance is only `9/6`.
+Thus the full list cannot meet the average repair bound.
+
+For each simple cycle, some pair in the list splits it.
+For a cycle with a link, omit an internal edge of that cycle from its block matching.
+For an internal cycle, include one of its edges in the matching. The matching then omits an adjacent edge.
+
+**A pair that succeeds.** Give the links at index zero and this path in each block the red color.
+
+```text
+u₀, w₁, u₁, w₂, u₂, w₀
+```
+
+The red edges give one Hamiltonian cycle.
+The blue paths in each block are `u₁, w₀, u₀, w₂` and `u₂, w₁`.
+Each block exchanges indices one and two.
+Three exchanges and the blue links give one Hamiltonian cycle.
+This pair also splits the three selected cycles. It needs no repairs.
+
 ## A split can cost almost one quarter
 
 **Written proof.** Give all even edge sets equal probability. Let `f(G)` be the mean component count minus one.

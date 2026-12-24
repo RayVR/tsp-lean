@@ -8474,6 +8474,51 @@ A smaller part has no 2-factor or has a selected triangle.
 Thus `r ≤ 2`. The six-edge cut bound suffices for these partitions.
 This verifies the cut test after a change of factors.
 
+## Two colors on prescribed cuts
+
+**Selection theorem.** Let `G` be a bipartite quartic multigraph with minimum cut size four.
+Select disjoint connected vertex sets. In each set, specify three or more edges of its cut.
+One [pair of complementary 2-factors](CircuitFactors/Regions.lean) puts **each color on each specified list**.
+An edge can occur on two lists. There is no limit on the number or size of the sets.
+
+At each remaining vertex, one prescribed pair of incident edges can also receive different colors.
+This gives one separation if the root is such a vertex. A 2-factor always has degree two there.
+The [general splice](MarkedSplice.lean) uses other states and a bound on repairs after deletion of the root.
+
+**Use on a deficient partition.** Start with a partition into two or more connected parts. The partition can come from a repair deficit.
+For each part, select three edges of its cut.
+
+Select the pair above. By parity, the cut of each part has two or more edges from each factor.
+Each other cut that contains a selected triple also has edges of each color.
+
+A part can have many different internal cycle covers.
+For example, use the [three blocks on eighteen vertices](ProofAttempts.md#local-split-frequencies-can-miss-a-partition).
+Use the three outgoing links of each block as its triple.
+For each color, the rank on the nine links is then zero.
+This follows because the internal edges are free and each pair of blocks has a link of that color.
+
+**Twelve tours.** For the same sets and lists, test the partitions into connected parts with these two properties.
+
+* The induced graph on each part has a spanning 2-factor.
+* No cut of a part contains a full specified list.
+
+If each such partition into `r` parts has `6(r−1)` or more edges between parts, [twelve fixed tours](CircuitFactors/Regions.lean) suffice.
+Their mean cost is at most four thirds of the half-edge value for all symmetric metrics.
+The [repair proof](CircuitFactors/Tours.lean) tests parts that have no edge of one color across the cut.
+These parts have the two properties above.
+A different partition can have a deficit, even after a merge of parts.
+
+**Proof of selection.** In a selected region, two of the three specified edges have interior ends in the same bipartition class.
+Connect these ends in the region. The path has even length and can have length zero.
+Add the two specified edges to the path. The [parity proof](CircuitFactors/TwoPorts.lean) uses an edge set with the same odd vertices as the path.
+
+At each vertex in the region, mark the incident edges of this set with the two additions.
+The number of marks is even. Each vertex occurs in at most one selected region.
+[Split a marked pair](BipartiteMarks.lean) at each vertex. Zero or four marks give equal numbers of each color.
+
+Sum the red marks in the region. Their number is one plus the number of path edges, hence odd.
+Each red interior edge contributes two. Thus one specified edge is red and the other is blue.
+
 ## Cubic graphs with doubled paths
 
 Replace each vertex of a connected, bridgeless, loopless cubic multigraph by a triangle.

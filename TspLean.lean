@@ -145,6 +145,8 @@ import CircuitFactors.Contacts
 import CircuitFactors.Lift
 import CircuitFactors.Switches
 import CircuitFactors.Tours
+import CircuitFactors.TwoPorts
+import CircuitFactors.Regions
 import TerminalSearch.TwoPrices
 import TreeParity
 import UniformRank.Root

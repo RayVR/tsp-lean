@@ -795,6 +795,7 @@ roots = [
   "GirthPrice.Bound", "GirthPrice.Packing",
   "CircuitFactors.Contacts", "CircuitFactors.Lift", "CircuitFactors.Switches",
   "CircuitFactors.Tours",
+  "CircuitFactors.TwoPorts", "CircuitFactors.Regions",
   "TerminalSearch.TwoPrices",
   "TreeSigns", "CutExchange", "TreeParity",
   "UniformRank.Moments", "UniformRank.Quotient", "UniformRank.Fourth",
