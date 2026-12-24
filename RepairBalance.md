@@ -543,13 +543,17 @@ For each such distribution the mean repair price is at most one sixth. Thus
 δ + γ ≤ E c + E m.
 ```
 
-Take `γ > 0` and `E c ≤ 0`. The same set `S = {x : m(x) > δ}` must satisfy
+Take `γ > 0` and `E c ≤ 0`. Let `p` be the probability of different colors on the comparison.
+Let `h` be the mean repair price of the distribution. The same set `S = {x : m(x) > δ}` must satisfy
 
 ```text
-γ ≤ (3γ − δ) Pr(S),     Pr(S) > 1/3.
+γ + δ p − E c + (1 − 6h) ≤ (3γ − δ) Pr(S),     Pr(S) > 1/3.
 ```
 
-Indeed, bound `m` by `3γ` on `S` and by `δ` elsewhere.
+The lower bound before use of the edge budget is `δ + γ + (1 − 6h) ≤ E c + E m`.
+Bound `m` by `3γ` on `S`, by zero on differences and by `δ` on other rows.
+The three terms after `γ` on the left are nonnegative.
+
 Ordinary prices give an affordable distribution with `E c ≤ 0`.
 After contraction the bound on `E c + E m` still holds. The second mark can prevent `E c ≤ 0`.
 
@@ -590,3 +594,94 @@ The intersection now connects two parts of the selected row. The inequality beco
 Thus each such pair of replacements violates this path condition for some color and level.
 The test applies even if all interior edges have positive price.
 The existence of replacements that satisfy the path condition at all levels remains open.
+
+## What a single exchange must cost
+
+Take two even colorings `x,x′` in `S`. Reversal of all colors [keeps the margin](PaidExchange.lean).
+It keeps the root state and each vertex price. The two deficits exchange roles at each level.
+Thus the second coloring can have the opposite color from the first on `e` and `f`.
+
+Let `D` be the set of edges where the rows differ.
+Exchange colors between the rows on an even subset `A` of `D` that contains `f` and avoids the root.
+This gives different comparison colors in each new row.
+There is no requirement on the size of the graph or the number of components of `A`.
+
+### Only four differences can change a vertex price sum
+
+If the rows agree on one or more edges at a vertex, they differ on zero or two edges there.
+The exchange keeps or exchanges the two local states. The sum of their prices stays the same.
+
+At a vertex with four differences the two local states coincide before the exchange and also after it.
+Let `τ` be the sum of the changes of the first row's prices at these vertices.
+Only an exchange of two of the four edges can give a nonzero term.
+The [total change of the state charges](ExchangePrice.lean) is `2τ`, with either sign.
+
+### A bound from the connections across the exchange
+
+Fix a level `P` and a color `b`. Contract the free edges and the edges of color `b` common to the two rows.
+Use `r` for graphic rank after contraction. Each loop has rank zero.
+The [connectivity function](ExchangeRank.lean) of the two parts is
+
+```text
+λᵦ(A) = r(A) + r(D ∖ A) − r(D).
+```
+
+Each `λᵦ` is nonnegative. It bounds the increase in the sum of the two deficits for that color.
+
+Write `K,L` for the sets of color `b` in `A` in the first and second row.
+Use `M,N` for the two sets outside `A` in `D`.
+Thus `A = K ∪ L`. For example, `KN` means `K ∪ N`.
+Let `F(T)` count components less one after addition of `T` to the contracted graph.
+
+The increase is `F(KN) + F(LM) − F(KM) − F(LN)`.
+Supermodularity gives these four bounds.
+
+```text
+F(KN)  + F(MN) ≤ F(N)  + F(KMN)
+F(KMN) + F(AM) ≤ F(KM) + F(D)
+F(L)   + F(N)  ≤ F(∅)  + F(LN)
+F(LM)  + F(A)  ≤ F(L)  + F(AM)
+```
+
+Their sum bounds the increase by `F(∅) + F(D) − F(A) − F(MN) = λᵦ(A)`.
+The sum of margins decreases by more than `2δ`.
+Thus at some [nonempty price level](PaidExchange.lean),
+
+```text
+(δ − τ) |P| / 3 < λ₀(A) + λ₁(A).
+```
+
+In particular, if the ranks add for each color at all levels, the exchange must have `τ > δ`.
+This conclusion also applies when every interior edge has positive price.
+
+### The same level needs a forest of paid edges
+
+For `τ ≤ δ` the increase is positive at the specified level.
+The two colors and the two directions of transfer give four terms for the increase.
+One term must exceed `(δ − τ) |P| / 12`.
+
+For this term, take the row that supplies the edges `K` as the first row.
+Use their color from that row.
+
+Let `X,Z` be the edges of this color outside `A` in the first and second rows.
+Include the free edges in `X` and `Z`.
+Write `c` for the component count. The term is
+
+```text
+[c(X) − c(XK)] − [c(Z) − c(ZK)].
+```
+
+Select a smallest subset `T` of `K` that gives all the new connections over `Z`.
+Add a smallest subset `U` of `K` to `XT` for all connections still necessary over `X`.
+Then `T` merges `|T|` pairs of components over `Z` and at most `|T|` over `X`.
+Thus the term is at most `|U|`.
+
+The [forest proof](ExchangeForest.lean) gives these simultaneous conditions.
+
+* The disjoint subsets `T,U` use only paid edges. The set `U` has more than `(δ − τ) |P| / 12` edges.
+* Each edge `d` of `U` crosses a cut that avoids `X`, `T` and all other edges of `U`.
+* The ends of `d` have a path in `ZT`. Each such path must use a paid edge of `Z ∖ X` across the cut.
+
+Thus each such path needs a difference outside the exchange, in the opposite direction.
+The cut and the path can vary with `d`. The same sets `T,U` apply to all the cuts and paths.
+The open problem is to force an exchange that violates these conditions or the bound on `λ₀ + λ₁`.

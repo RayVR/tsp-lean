@@ -283,6 +283,9 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
   The [same set of colorings](RepairBalance.md#a-common-set-of-costly-colorings) satisfies this mass bound for all these distributions.
   Keep each root state. Give the comparison different colors in each of two replacements.
   The sum of the state charges or the sum of the deficits at some level must increase.
+  [Only vertices with four differences](ExchangePrice.lean) can change the sum of the state charges in an even exchange.
+  [One level](PaidExchange.lean) gives a bound on graphic rank and a forest of paid edges.
+  Each forest edge has a cut in one row and a path across it in the other.
 - [Path bounds](RepairBalance.md#paths-and-the-signs-of-the-state-prices) apply after a split at each positive pair.
   After contraction, [two independent changes](TwoSwitches.lean) give two path tests. The paths can overlap.
 - [One price vector before removal](RepairBalance.md#one-price-vector-before-each-removal) gives a lower bound for each pairing, with a refund for each row.

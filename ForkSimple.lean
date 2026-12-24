@@ -2,7 +2,7 @@ import ForkAtoms
 import WeakGap
 import CriticalRoot
 import PathBound
-import ComparisonMargin
+import PaidExchange
 
 /-!
 # The remaining comparison on a simple atom

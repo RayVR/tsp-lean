@@ -66,27 +66,49 @@ affordable law with nonpositive mean ordinary charge. -/
 theorem margin_mass (b : AffordableTest g u r s q a F) (hc : (∑ i, q i * c (a i)) ≤ 0)
     (hl : 0 < γ) (hδ : 0 < δ) :
     let M := univ.filter fun i => δ < m (a i)
-    γ ≤ (3 * γ - δ) * (∑ i ∈ M, q i) ∧ 1/3 < ∑ i ∈ M, q i := by
+    γ + δ * sep q a e f - (∑ i, q i * c (a i)) + (1 - 6 * (∑ i, q i * ∑ d ∈ F i, w d)) ≤
+      (3 * γ - δ) * (∑ i ∈ M, q i) ∧ 1/3 < ∑ i ∈ M, q i := by
   classical
   intro M
-  have hm (i) : q i * m (a i) ≤ q i * δ + (3 * γ - δ) * (if i ∈ M then q i else 0) := by
+  have hm (i) : q i * m (a i) + δ * (q i * diff (a i e) (a i f)) ≤
+      q i * δ + (3 * γ - δ) * (if i ∈ M then q i else 0) := by
+    have he := hd (a i)
     by_cases hi : i ∈ M
-    · have he := hd (a i)
-      have hlo : δ < m (a i) := (mem_filter.mp hi).2
-      have hle : m (a i) ≤ 3 * γ := by split at he <;> linarith only [he,hlo,hδ]
-      rw [if_pos hi]
-      linarith only [mul_le_mul_of_nonneg_left hle (b.mass.1 i)]
-    have hle : m (a i) ≤ δ := le_of_not_gt fun ht => hi (mem_filter.mpr ⟨mem_univ _,ht⟩)
-    rw [if_neg hi,mul_zero,add_zero]
-    exact mul_le_mul_of_nonneg_left hle (b.mass.1 i)
+    · have hlo : δ < m (a i) := (mem_filter.mp hi).2
+      have heq : a i e = a i f := by
+        by_contra hn
+        rw [if_neg hn] at he
+        linarith only [he,hlo,hδ]
+      rw [if_pos heq] at he
+      rw [if_pos hi,diff,if_pos heq]
+      linarith only [mul_le_mul_of_nonneg_left he (b.mass.1 i)]
+    have ht : m (a i) ≤ δ := le_of_not_gt fun ht => hi (mem_filter.mpr ⟨mem_univ _,ht⟩)
+    rw [if_neg hi,diff]
+    split
+    · simpa using mul_le_mul_of_nonneg_left ht (b.mass.1 i)
+    next hn =>
+      rw [if_neg hn] at he
+      linarith only [mul_le_mul_of_nonneg_left he (b.mass.1 i)]
   have hmean := sum_le_sum (s := univ) fun i _ => hm i
-  rw [sum_add_distrib,← sum_mul,b.mass.2,one_mul,← mul_sum,← sum_filter,filter_mem_eq_inter,
-    univ_inter] at hmean
-  have hle : γ ≤ (3 * γ - δ) * (∑ i ∈ M, q i) := by
-    linarith only [hmean,h.margin_mean b,hc]
+  rw [sum_add_distrib,← mul_sum,sum_add_distrib,← sum_mul,b.mass.2,one_mul,← mul_sum,
+    ← sum_filter,filter_mem_eq_inter,univ_inter] at hmean
+  have hb := h.floor.alternative b.mass b.even b.root b.away
+  simp only [mul_sub,mul_add,sum_sub_distrib,sum_add_distrib,← sum_mul,b.mass.2,one_mul,
+    h.total] at hb
   have hp : 0 ≤ (∑ i ∈ M, q i) := sum_nonneg fun i _ => b.mass.1 i
+  have hs : 0 ≤ sep q a e f := sum_nonneg fun i _ => mul_nonneg (b.mass.1 i)
+    (by unfold diff; split <;> norm_num)
+  have hw := b.price h.floor.nonneg
+  rw [h.total] at hw
+  constructor
+  · unfold sep rate
+    linarith only [hmean,hb]
+  have hle : γ ≤ (3 * γ - δ) * (∑ i ∈ M, q i) := by
+    have ht := mul_nonneg hδ.le hs
+    unfold sep rate at ht
+    linarith only [hmean,hb,ht,hw,hc]
   have hp' := pos_of_mul_pos_left (hl.trans_le hle) hp
-  exact ⟨hle,lt_of_mul_lt_mul_left (by linarith only [hδ,hle]) hp'.le⟩
+  exact lt_of_mul_lt_mul_left (by linarith only [hδ,hle]) hp'.le
 
 variable {v v' y z : E → Bool}
 

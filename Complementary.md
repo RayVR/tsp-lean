@@ -6279,6 +6279,12 @@ For ordinary prices, the same set of colorings has more than one third of the ma
 For two of these colorings, give the comparison different colors in each replacement. Keep the root state of each row.
 If the sum of star charges does not increase, [some nonempty level](ComparisonMargin.lean) has a deficit increase above `(6ρ−1)|P|/3`.
 
+For an [exchange](RepairBalance.md#what-a-single-exchange-must-cost), write `2τ` for the change in the sum of the state charges.
+Only vertices with four differences contribute to `τ`.
+At some level, the sum of the two [connectivity functions](ExchangeRank.lean) exceeds `(6ρ−1−τ)|P|/3`.
+At this level a [forest](ExchangeForest.lean) in one direction of transfer has more than `(6ρ−1−τ)|P|/12` paid edges.
+Each of its edges needs a path through a difference in the other direction outside the exchange.
+
 At a nonempty level `P`, count edges in monochrome cuts contained in `P` after root deletion.
 The [cut bounds](RepairBalance.md#monochrome-cuts-at-the-same-prices) need a mean above `|P|/3` at each nonempty level of the optimum.
 The [local construction](CriticalComparison.lean) gives a second distribution at the same prices.

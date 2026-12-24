@@ -2416,6 +2416,12 @@ Take two costly colorings. Give the comparison different colors in each replacem
 At some color and level, each initial row has a connection absent from one or more replacements.
 The missing connections can differ. The union alone gives no count of the missing connections.
 
+An [even exchange](PaidExchange.lean) also permits vertices where all four colors differ between the rows.
+The state charges can increase at these vertices.
+If the rows have no extra state charge in total, a [forest of paid edges](RepairBalance.md#the-same-level-needs-a-forest-of-paid-edges) is necessary.
+Each edge needs a path through an opposite difference. Two paths can use the same edge.
+The forest proof gives no disjoint paths and no exchange through the specified comparison edge by itself.
+
 ### A limit of the fifteen joins at one price
 
 This calculation tests an implication between tables of prices.
