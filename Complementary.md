@@ -5953,51 +5953,67 @@ Thus the induction also applies if vertex removal gives parallel edges or new ti
 
 ### Remove a neighbor of the root
 
-The [vertex removal theorem](ForkPrices.lean) also applies on a simple graph with no proper four-edge cut.
-At a neighbor `v` of the root, give the root edge index zero.
-Select one of the other edges as edge one. Use indices two and three for the last pair.
-Use the same order for the state prices at `v`.
+Use a simple quartic graph. Each cut with two or more vertices on each side must have six or more edges.
 
-Let `wᵢ` be the price on edge `i`. Calculate
+Let `wᵢ` be the edge prices and `zᵢ` the four state prices.
+At a neighbor `v` of the root, give the root edge index zero.
+Select one other edge as edge one. Use indices two and three for the last pair.
+State one puts edges zero and one in one pair.
 
 ```text
-μ = min(w₁,w₂,w₃),   L = w₁+w₂+w₃,
-M = max(z₁,z₀+6μ),   N = max(z₁,z₀).
+μ = min(w₁,w₂,w₃),   m = min(w₂,w₃),   M = max(z₁,z₀+6μ).
 ```
 
-If `5M + N ≤ 6w₁`, [remove the vertex](ForkGraph.lean).
+If `M ≤ w₁+m`, [remove the vertex](ForkGraph.lean).
 Connect the other ends of zero and one. Connect the other ends of two and three.
-This operation preserves degree four.
+The degree stays four.
 
-To compare cuts, put `v` on the side that gives the smaller cut in the initial graph.
-The new cut can be smaller only if one side contains the first pair and the other contains the second pair.
-The initial cut then had six or more edges.
-The decrease is two. Thus the smaller graph has minimum cut four.
+For each cut, put `v` on the side that minimizes the initial cut.
+A decrease is possible only if the two pairs lie on opposite sides.
+The initial cut then has six or more edges and the decrease is two.
 
-Give the new root edge price zero. Give the other new edge price `L−M`.
-This is nonnegative because `M−N ≤ 6μ` and the test gives `M ≤ w₁+μ`.
+Give the new root edge price zero. Give the other new edge price `max(w₂,w₃)`.
 
-Use a reply on the smaller graph.
-Give each initial pair of edges the color of its new edge.
-This preserves the four colors at each other vertex and gives even red degree at `v`.
+The [repair rule](ForkRepair.lean) bounds the change in six times repair cost plus the state charges minus total edge price.
+The table omits the decrease of `w₀`.
 
-The [repair rule](ForkRepair.lean) bounds the change in the objective that defines `D`.
-The table omits the decrease of `w₀` from the root edge.
-
-| New interior edge in H | State at v | Repair at v | Upper bound on the change |
+| New interior edge in H | State at v | Repair at v | Bound on the change |
 | --- | --- | --- | --- |
-| No | Split one | None | `z₁−M` |
-| No | One color | One edge of price `μ` | `z₀+6μ−M` |
-| Yes | Zero or one | Edges two and three | `N+5M−6w₁` |
+| No | Split | None | `z₁−w₁−m` |
+| No | One color | One edge of price `μ` | `z₀+6μ−w₁−m` |
+| Yes | Split | Edge two or edge three | `z₁−w₁−m` |
+| Yes | One color | Two edges | `z₀+6μ−w₁−m` |
 
-All three bounds are nonpositive. The same output price works for each root input.
-For zero state prices at `v`, the test reduces to `w₁ ≥ 5μ`.
-Thus a zero interior edge price at this vertex suffices in that case.
+All four bounds are nonpositive. The same output price works for each root input.
 
-The [induction on the number of vertices](ForkPrices.lean) uses the previous cut theorem on the smaller graph.
-Only cases with a strict price excess for all splits at all root neighbors need proof.
+For a paid split, one arm is sufficient.
+The color of the new interior edge uses arms two and three.
+For the other color, removal of the repair edge gives at most two components.
+Arm one connects `v` to one component. An arm to the other component suffices.
 
-These include equal positive interior prices with zero state prices. The general case is open.
+For one color and a paid edge, use edges two and three if one of them has price `μ`.
+If not, use edge one and one of the other two.
+The repair price is at most `max(w₂,w₃)+μ`.
+
+The test with two arms was `5M+N ≤ 6w₁` with `N = max(z₁,z₀)`.
+Since `M−N ≤ 6μ`, it gives `M ≤ w₁+μ` and `μ ≤ m`. Thus the test with two arms implies the new test.
+
+For `t ≥ 5`, use weights `(0,t,1,1)` and prices `(0,t+1,−(t+1),0)`.
+The new test accepts edge one. The test with two arms rejects all three choices.
+
+For zero state prices at `v`, the test is `6μ ≤ w₁+m`.
+Equal prices `c > 0` fail, since `6c > 2c`.
+
+The [induction](ForkPrices.lean) uses the cut theorem on the smaller graph.
+A first failure must have `M > w₁+m` for each split at each root neighbor.
+
+**A bound on the mean.** Use a distribution of rows with parity and connectivity on the smaller graph.
+The two new edges must have different colors with probability `2/3`.
+If `z₀+2z₁ ≤ 0`, [`Arms.mean_gain`](ForkPrices.lean) gives a mean decrease of `w₀+w₁+m−2μ` or more.
+This also works at equal prices.
+
+The two new edges have four distinct endpoints.
+[Two such requirements can conflict](ProofAttempts.md#two-distant-comparisons-can-conflict).
 
 ### Sparse price levels
 
@@ -6610,7 +6626,7 @@ After contraction of the path, three disjoint trees connect the letters to the c
 Use `ae` in the third tree and direct links to the center elsewhere.
 Here `W = 15`, `τ = 5`, and `ρ = 3`. The positive bonds isolate each letter or the pair `ae`. Thus `B = 21`.
 
-The uniform distribution on extensions has vertex term `20`, which alone exceeds `W`. At each root neighbor the split test requires `30 ≤ 6`.
+The uniform distribution on extensions has vertex term `20`, which alone exceeds `W`. At each root neighbor the split test requires `6 ≤ 2`.
 
 Select the comparison at vertex 2. The estimate omits its price.
 The new bound is `110/9 < 15`. This example uses a direct calculation.

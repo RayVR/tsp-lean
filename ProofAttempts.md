@@ -2037,6 +2037,38 @@ Their probabilities sum to at most two in each law on factor pairs.
 
 The two cycles meet each nonempty cut. The pair conditions fail even when no repair is necessary.
 
+## Two distant comparisons can conflict
+
+Let `r₁,r₂,r₃,r₄` and `r₃,e,f,t` each have even sum.
+Let `d(a,b)` be one for different bits and zero for equal bits.
+The [inequality for two stars](ForkPrices.lean) is
+
+```text
+d(e,r₁) + d(e,r₂) + d(f,r₁) + d(f,r₂) + d(t,r₃) + d(t,r₄) + d(r₁,r₂) ≤ 4.
+```
+
+If `r₁ ≠ r₂`, parity gives `r₃ ≠ r₄`.
+The first six terms sum to three and the last term gives one.
+If `r₁ = r₂`, then `r₃ = r₄`.
+The first six terms sum to `2(d(e,r₁) + d(f,r₁) + d(t,r₃))`.
+A sum of six implies `e = f` and `t ≠ r₃`. That contradicts parity at the second vertex.
+
+Thus a minimum probability of `2/3` for each of the first six differences forces `r₁ = r₂` with probability one.
+Only two root states have this equality. A law with equal mass on three root states cannot have the six probabilities.
+
+On `K₅` with root zero, use `rᵢ = 0i`, `e = 13`, `f = 23` and `t = 34`.
+The marks are `(r₁,e)`, `(r₂,f)`, `(r₃,t)` and `(r₄,t)`.
+The two other comparisons are `(r₂,e)` and `(r₁,f)`.
+
+Put one vertex on edges `01` and `23`. Put a second vertex on edges `02` and `13`.
+The result is a simple quartic graph on seven vertices.
+The smaller side of each cut with two or more vertices on each side has two or three vertices. Thus each such cut has six or more edges.
+
+Give each path the color of its edge. At each new vertex, mark two ends from different paths.
+The initial four comparisons stay local. The two new marks give the two distant comparisons on `K₅`.
+This fixed sequence fails for all repair budgets.
+This calculation gives no conclusion for other sequences or for laws that change colors along a path.
+
 ## An edge cannot replace a triangle at zero cost
 
 Use a triangle with two external edges at each vertex. Give all edges price zero.

@@ -119,16 +119,17 @@ theorem Arms.reply (h : Arms g v p a) (hl : ∀ e, (g e).1 ≠ (g e).2)
     {z : Fin 4 → ℝ}
     (hz : ∀ x, Even (∑ e ∈ star g v, (x e).toNat) → C v x = z (cutState (x ∘ p)))
     (ha : Affordable (w ∘ p) z) : PriceReply g (a 0).val w C := by
-  obtain ⟨q,hq,hr⟩ := ha.fee fun i => hw (p i)
+  have ha' : max (z 1) (z 0 + 6 * min (w (p 1)) (min (w (p 2)) (w (p 3)))) ≤
+      w (p 1) + min (w (p 2)) (w (p 3)) := ha
   let c : Rest v → (Smaller g v → Bool) → ℝ := fun u x => C u.val (x ∘ collapse g v p)
   have hc (u) : StarPrice (star (smooth g a) u) (c u) := by
     rw [← h.local_image hl]
     exact (hC u.val).transport (h.local_inj hl u)
-  have hq' : ∀ e : Smaller g v, 0 ≤ splitCost w q e := by
+  have hq' : ∀ e : Smaller g v, 0 ≤ splitCost w (max (w (p 2)) (w (p 3))) e := by
     rintro (b|d)
     · cases b
       · exact le_rfl
-      · exact hq
+      · exact le_max_of_le_left (hw (p 2))
     · exact hw _
   obtain ⟨P,hP,hext⟩ := hs _ hq' c hc (by simp [c,hu])
   refine ⟨_,h.root_price hl hP,?_⟩
@@ -141,23 +142,28 @@ theorem Arms.reply (h : Arms g v p a) (hl : ∀ e, (g e).1 ≠ (g e).2)
     simp only [Function.comp_apply,h.rep hl d hd]
   obtain ⟨x,H,hx,hroot,hconn,hprice⟩ := hext _ he
   have hpar := h.parity hl hx
-  obtain ⟨R,hpair,hbit,hpay⟩ := hr (x (.inl false)) (x (.inl true)) (Sum.inl true ∈ H)
-  refine ⟨_,reopen p H R,hpar,?_,h.reconnect hpair ?_ hconn,?_⟩
+  obtain ⟨R,haway,hpay⟩ := h.repair_charge hl hconn w
+  refine ⟨_,reopen p H R,hpar,?_,haway,?_⟩
   · intro d hd
     have hi : collapse g v p d ∈ star (smooth g a) (a 0) := by
       rw [← h.local_image hl]
       exact mem_image_of_mem _ hd
     exact (hroot _ hi).trans (congrArg y (h.rep hl d hd))
-  · intro b
-    obtain ⟨i,hi,hb⟩ := hbit b
-    refine ⟨i,hi,?_⟩
-    by_cases hp : i = 2 ∨ i = 3 <;> simpa [hp] using hb
   · rw [rest_sum v,hz _ (hpar v),h.state]
     change 6 * (∑ d ∈ reopen p H R, w d) +
       ((∑ u, c u x) + z (if x (.inl false) = x (.inl true) then 0 else 1)) ≤
         (∑ d, w d) + P (y ∘ repArm p)
-    simp only [Function.comp_apply] at hpay
-    linarith only [hprice,hpay,h.payment hl w q H R]
+    have hpayment := h.payment hl w (max (w (p 2)) (w (p 3))) H R
+    have h4 : ∑ i, w (p i) = w (p 0) + w (p 1) + w (p 2) + w (p 3) :=
+      Fin.sum_univ_four fun i => w (p i)
+    have hmm := min_add_max (w (p 2)) (w (p 3))
+    have h1 := (le_max_left (z 1)
+      (z 0 + 6 * min (w (p 1)) (min (w (p 2)) (w (p 3))))).trans ha'
+    have h0 := (le_max_right (z 1)
+      (z 0 + 6 * min (w (p 1)) (min (w (p 2)) (w (p 3))))).trans ha'
+    have hw0 := hw (p 0)
+    split_ifs at hpay hpayment ⊢ <;>
+      linarith only [hprice,hpay,hpayment,h4,hmm,h1,h0,hw0]
 
 #print axioms Arms.reply
 
@@ -292,3 +298,170 @@ theorem atomic_prices_of_residual {n : ℕ} (h : ResidualPrices n) : AtomicPrice
 #print axioms atomic_prices_of_residual
 end
 end RailBridge.Paired
+
+/-!
+# Mean price gain at a split vertex
+
+Use a distribution of feasible rows on the smaller graph. Suppose the two smaller edges at the split vertex have different colors with rate `2 / 3`.
+
+Each row gets the repair arms of `Arms.repair_charge`. The mean of the lifted cost is at
+most the mean of the smaller cost, less `w (p 0)` and less the threshold
+`w (p 1) + min (w (p 2)) (w (p 3)) - 2 * min (w (p 1)) (min (w (p 2)) (w (p 3)))`.
+-/
+
+namespace RailBridge.Paired
+open Finset
+
+variable {V E : Type} [DecidableEq V] [Fintype E] [DecidableEq E]
+    {g : E → V × V} {v : V} {p : Fin 4 → E} {a : Fin 4 → Rest v}
+
+/-- The mean price gain of the lifted rows.
+
+`μ` is the law on the rows `x i` with repair sets `H i` of the smaller graph. `hsep` is the
+only separation condition on the law. The result gives repair arms `R i` for each row. The lifted rows
+keep parity and connection, and the mean lifted cost with the state price at `v` obeys the
+given bound. -/
+theorem Arms.mean_gain (h : Arms g v p a) (hl : ∀ e, (g e).1 ≠ (g e).2)
+    (w : E → ℝ) {z : Fin 4 → ℝ} (hz : z 0 + 2 * z 1 ≤ 0)
+    {Ω : Type} [Fintype Ω] {μ : Ω → ℝ} (hμ : ∀ i, 0 ≤ μ i) (hμ1 : ∑ i, μ i = 1)
+    {x : Ω → Smaller g v → Bool} {H : Ω → Finset (Smaller g v)}
+    (hx : ∀ i, Parity (smooth g a) (x i))
+    (hc : ∀ i b, Away (smooth g a) (a 0) (color (x i) b ∪ H i))
+    (hsep : sep μ x (.inl false) (.inl true) = 2 / 3) :
+    ∃ R : Ω → Finset (Fin 4),
+      (∀ i, Parity g (x i ∘ collapse g v p)) ∧
+      (∀ i b, Away g (a 0).val
+        (color (x i ∘ collapse g v p) b ∪ reopen p (H i) (R i))) ∧
+      ∑ i, μ i * (6 * (∑ e ∈ reopen p (H i) (R i), w e) - ∑ e, w e +
+          z (cutState ((x i ∘ collapse g v p) ∘ p))) ≤
+        ∑ i, μ i * (6 * (∑ e ∈ H i, splitCost w (max (w (p 2)) (w (p 3))) e) -
+          ∑ e : Smaller g v, splitCost w (max (w (p 2)) (w (p 3))) e) -
+        w (p 0) -
+        (w (p 1) + min (w (p 2)) (w (p 3)) -
+          2 * min (w (p 1)) (min (w (p 2)) (w (p 3)))) := by
+  choose R hR hpay using fun i => h.repair_charge hl (hc i) w
+  refine ⟨R,fun i => h.parity hl (hx i),hR,?_⟩
+  -- The bound for one row.
+  have hrow : ∀ i, 6 * (∑ e ∈ reopen p (H i) (R i), w e) - ∑ e, w e +
+      z (cutState ((x i ∘ collapse g v p) ∘ p)) ≤
+      6 * (∑ e ∈ H i, splitCost w (max (w (p 2)) (w (p 3))) e) -
+          ∑ e : Smaller g v, splitCost w (max (w (p 2)) (w (p 3))) e -
+        (w (p 0) + w (p 1) + min (w (p 2)) (w (p 3))) +
+        (z 0 + 6 * min (w (p 1)) (min (w (p 2)) (w (p 3))) +
+          diff (x i (.inl false)) (x i (.inl true)) *
+            (z 1 - (z 0 + 6 * min (w (p 1)) (min (w (p 2)) (w (p 3)))))) := by
+    intro i
+    rw [h.state]
+    simp only [diff]
+    have hpayment := h.payment hl w (max (w (p 2)) (w (p 3))) (H i) (R i)
+    have h4 : ∑ i, w (p i) = w (p 0) + w (p 1) + w (p 2) + w (p 3) :=
+      Fin.sum_univ_four fun i => w (p i)
+    have hmm := min_add_max (w (p 2)) (w (p 3))
+    have hp := hpay i
+    split_ifs at hp hpayment ⊢ <;> linarith only [hp,hpayment,h4,hmm]
+  have hsum := sum_le_sum fun i (_ : i ∈ univ) => mul_le_mul_of_nonneg_left (hrow i) (hμ i)
+  -- The mean of a row bound that is affine in the difference of the two colors.
+  have split : ∀ (A D : Ω → ℝ) (c u t : ℝ),
+      ∑ i, μ i * (A i - c + (u + D i * (t - u))) =
+        ∑ i, μ i * A i - c * ∑ i, μ i + (u * ∑ i, μ i + (t - u) * ∑ i, μ i * D i) := by
+    intro A D c u t
+    have e : ∀ i, μ i * (A i - c + (u + D i * (t - u))) =
+        μ i * A i - c * μ i + (u * μ i + (t - u) * (μ i * D i)) := fun i => by ring
+    refine (sum_congr rfl fun i _ => e i).trans ?_
+    rw [sum_add_distrib,sum_sub_distrib,sum_add_distrib,← mul_sum,← mul_sum,← mul_sum]
+  have hs : ∑ i, μ i * diff (x i (.inl false)) (x i (.inl true)) = 2 / 3 := hsep
+  have key := split
+    (fun i => 6 * (∑ e ∈ H i, splitCost w (max (w (p 2)) (w (p 3))) e) -
+      ∑ e : Smaller g v, splitCost w (max (w (p 2)) (w (p 3))) e)
+    (fun i => diff (x i (.inl false)) (x i (.inl true)))
+    (w (p 0) + w (p 1) + min (w (p 2)) (w (p 3)))
+    (z 0 + 6 * min (w (p 1)) (min (w (p 2)) (w (p 3)))) (z 1)
+  simp only [hμ1,hs] at key
+  linarith only [hsum,key,hz]
+
+#print axioms Arms.mean_gain
+
+end RailBridge.Paired
+
+/-!
+# The inequality for two stars
+
+Four bits `r₁ r₂ r₃ r₄` have even sum, and the four bits `r₃ e f t` have even sum.
+Then the seven comparisons `(e, r₁)`, `(e, r₂)`, `(f, r₁)`, `(f, r₂)`, `(t, r₃)`,
+`(t, r₄)` and `(r₁, r₂)` have a maximum sum of 4. Thus if each of the first six
+separations is at least 2/3, the bits `r₁` and `r₂` agree with weight 1.
+-/
+
+namespace RailBridge.Paired
+
+private theorem two_star_parity (a b c d : Bool)
+    (h : Even (a.toNat + b.toNat + c.toNat + d.toNat)) : a = b ↔ c = d := by
+  cases a <;> cases b <;> cases c <;> cases d <;>
+    first | exact absurd h (by decide) | simp
+
+private theorem two_star_split (e a b : Bool) (h : a ≠ b) : diff e a + diff e b = 1 := by
+  cases e <;> cases a <;> cases b <;>
+    first | exact absurd rfl h | norm_num [diff]
+
+private theorem two_star_same (a c e f t : Bool)
+    (h : Even (c.toNat + e.toNat + f.toNat + t.toNat)) :
+    diff e a + diff f a + diff t c ≤ 2 := by
+  cases a <;> cases c <;> cases e <;> cases f <;> cases t <;>
+    first | exact absurd h (by decide) | norm_num [diff]
+
+/-- The seven bits at two stars satisfy one inequality. -/
+theorem two_star_point (a b c d e f t : Bool)
+    (hr : Even (a.toNat + b.toNat + c.toNat + d.toNat))
+    (hv : Even (c.toNat + e.toNat + f.toNat + t.toNat)) :
+    diff e a + diff e b + diff f a + diff f b + diff t c + diff t d + diff a b ≤ 4 := by
+  by_cases hab : a = b
+  · have hcd : c = d := (two_star_parity a b c d hr).mp hab
+    subst hab hcd
+    rw [show diff a a = 0 by simp [diff]]
+    linear_combination 2 * two_star_same a c e f t hv
+  · have hcd : c ≠ d := fun h => hab ((two_star_parity a b c d hr).mpr h)
+    rw [show diff a b = 1 by simp [diff, hab]]
+    linear_combination two_star_split e a b hab + two_star_split f a b hab +
+      two_star_split t c d hcd
+
+/-- Mean separation at two stars. -/
+theorem two_star_sep {E Ω : Type} [Fintype E] [Fintype Ω] (p : Ω → ℝ) (hp : ∀ i, 0 ≤ p i)
+    (hs : ∑ i, p i = 1) (x : Ω → E → Bool) (r₁ r₂ r₃ r₄ e f t : E)
+    (hr : ∀ i, Even ((x i r₁).toNat + (x i r₂).toNat + (x i r₃).toNat + (x i r₄).toNat))
+    (hv : ∀ i, Even ((x i r₃).toNat + (x i e).toNat + (x i f).toNat + (x i t).toNat)) :
+    sep p x e r₁ + sep p x e r₂ + sep p x f r₁ + sep p x f r₂ + sep p x t r₃ +
+      sep p x t r₄ + sep p x r₁ r₂ ≤ 4 := by
+  have key : ∀ i, p i * diff (x i e) (x i r₁) + p i * diff (x i e) (x i r₂) +
+      p i * diff (x i f) (x i r₁) + p i * diff (x i f) (x i r₂) +
+      p i * diff (x i t) (x i r₃) + p i * diff (x i t) (x i r₄) +
+      p i * diff (x i r₁) (x i r₂) ≤ 4 * p i := by
+    intro i
+    have h := mul_le_mul_of_nonneg_left (two_star_point _ _ _ _ _ _ _ (hr i) (hv i)) (hp i)
+    linarith
+  have total : sep p x e r₁ + sep p x e r₂ + sep p x f r₁ + sep p x f r₂ + sep p x t r₃ +
+      sep p x t r₄ + sep p x r₁ r₂ =
+      ∑ i, (p i * diff (x i e) (x i r₁) + p i * diff (x i e) (x i r₂) +
+        p i * diff (x i f) (x i r₁) + p i * diff (x i f) (x i r₂) +
+        p i * diff (x i t) (x i r₃) + p i * diff (x i t) (x i r₄) +
+        p i * diff (x i r₁) (x i r₂)) := by
+    simp only [sep, rate, Finset.sum_add_distrib]
+  rw [total]
+  refine (Finset.sum_le_sum fun i _ => key i).trans (le_of_eq ?_)
+  rw [← Finset.mul_sum, hs, mul_one]
+
+/-- If each of the first six separations is at least 2/3, the last separation is zero. -/
+theorem two_star_sep_eq_zero {E Ω : Type} [Fintype E] [Fintype Ω] (p : Ω → ℝ)
+    (hp : ∀ i, 0 ≤ p i) (hs : ∑ i, p i = 1) (x : Ω → E → Bool) (r₁ r₂ r₃ r₄ e f t : E)
+    (hr : ∀ i, Even ((x i r₁).toNat + (x i r₂).toNat + (x i r₃).toNat + (x i r₄).toNat))
+    (hv : ∀ i, Even ((x i r₃).toNat + (x i e).toNat + (x i f).toNat + (x i t).toNat))
+    (h1 : 2 / 3 ≤ sep p x e r₁) (h2 : 2 / 3 ≤ sep p x e r₂) (h3 : 2 / 3 ≤ sep p x f r₁)
+    (h4 : 2 / 3 ≤ sep p x f r₂) (h5 : 2 / 3 ≤ sep p x t r₃) (h6 : 2 / 3 ≤ sep p x t r₄) :
+    sep p x r₁ r₂ = 0 := by
+  have h0 : 0 ≤ sep p x r₁ r₂ := by
+    simp only [sep, rate]
+    exact Finset.sum_nonneg fun i _ => mul_nonneg (hp i) (by unfold diff; split_ifs <;> norm_num)
+  linarith [two_star_sep p hp hs x r₁ r₂ r₃ r₄ e f t hr hv]
+
+end RailBridge.Paired
+
+#print axioms RailBridge.Paired.two_star_sep_eq_zero
