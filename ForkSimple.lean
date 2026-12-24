@@ -35,7 +35,8 @@ private theorem cyclic_failure (h4 : 4 ≤ Fintype.card V) (hg : Quartic g)
       (∀ X ∈ K, Circuit g X ∧ X.card < 11) ∧
       let c := 11 * (∑ A ∈ L, (2 * min 11 A.card + 2 - (border g A).card)) +
         12 * (∑ X ∈ K, (11 - X.card))
-      156 < c ∧ (f ∉ star g u → StarPrice (star g t) (C t) → 196 < c) := by
+      156 < c ∧ ¬ CircuitCuts g u 2 ∧
+        (f ∉ star g u → StarPrice (star g t) (C t) → 196 < c ∧ ¬ CircuitCuts g u 1) := by
   classical
   haveI : Nontrivial V := Fintype.one_lt_card_iff_nontrivial.mp (by omega)
   obtain ⟨a,ha,hA,hp,he'⟩ :
@@ -51,21 +52,23 @@ private theorem cyclic_failure (h4 : 4 ≤ Fintype.card V) (hg : Quartic g)
       exact hC v ht
     exact ⟨t,.inr ⟨he,hf⟩,hC,fun _ => hc,iff_of_false
       (fun h => he (h ▸ hi ▸ mem_image_of_mem r (mem_univ k))) h⟩
-  by_contra! hbad
-  obtain ⟨i,x,H,ht,hd,hcost⟩ := cyclic_comparison h4 hg hl h6 u a (by
-    intro L K hL hs hK hk
-    have h := hbad L K hL hs hK hk
-    apply le_of_not_gt
-    intro hlt
-    exact h ⟨by split at hlt <;> omega,fun h₁ h₂ => by
-      rw [if_pos (he'.mpr ⟨h₁,h₂⟩)] at hlt
-      omega⟩) hr hi k s ha hw hA hp h0
-  have hd' : ∑ j, diff (x j (r k)) (x j f) = 2 := by
-    simpa [diff] using congrArg (Nat.cast : ℕ → ℝ) hd
-  have hh := hfail i x H ht
-  rw [sum_add_distrib,← mul_sum,sum_sub_distrib,← mul_sum,hd',sum_const,card_univ,
-    Fintype.card_fin,nsmul_eq_mul,Nat.cast_ofNat] at hh
-  linarith
+  have hbad := mt (fun h => cyclic_comparison h4 hg hl h6 u a h hr hi k s ha hw hA hp h0) (by
+    rintro ⟨i,x,H,ht,hd,hcost⟩
+    have hd' : ∑ j, diff (x j (r k)) (x j f) = 2 := by
+      simpa [diff] using congrArg (Nat.cast : ℕ → ℝ) hd
+    have hh := hfail i x H ht
+    rw [sum_add_distrib,← mul_sum,sum_sub_distrib,← mul_sum,hd',sum_const,card_univ,
+      Fintype.card_fin,nsmul_eq_mul,Nat.cast_ofNat] at hh
+    linarith)
+  obtain ⟨hnocuts,hbad⟩ := not_or.mp hbad
+  push_neg at hbad
+  obtain ⟨L,K,hL,hs,hK,hk,hlt⟩ := hbad
+  refine ⟨L,K,hL,hs,hK,hk,by split at hlt <;> omega,?_,?_⟩
+  · intro h
+    exact hnocuts (fun R hR hd hj => by have := h R hR hd hj; split <;> omega)
+  intro h₁ h₂
+  rw [if_pos (he'.mpr ⟨h₁,h₂⟩)] at hlt hnocuts
+  exact ⟨by omega,hnocuts⟩
 
 /-- Only simple atoms with a large cyclic deficit require a comparison proof.
 The smaller atom already passes every ordinary test at every root. -/
@@ -93,7 +96,8 @@ theorem atomic_prices_of_simple_comparison {n : ℕ}
         (∀ X ∈ K, Circuit G X ∧ X.card < 11) ∧
         let c := 11 * (∑ A ∈ L, (2 * min 11 A.card + 2 - (border G A).card)) +
           12 * (∑ X ∈ K, (11 - X.card))
-        156 < c ∧ (f ∉ star G u → StarPrice (star G t) (C t) → 196 < c)) →
+        156 < c ∧ ¬ CircuitCuts G u 2 ∧
+          (f ∉ star G u → StarPrice (star G t) (C t) → 196 < c ∧ ¬ CircuitCuts G u 1)) →
       ∃ i x H, testRows G u r s i x H ∧
         (∑ j, (rowExcess w C (x j) (H j) + γ * (2 - 3 * diff (x j (r k)) (x j f)))) ≤ 0) :
     AtomicPrices n := by

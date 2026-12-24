@@ -6242,7 +6242,7 @@ All ordinary tests hold at each root.
   `z₀ + 2z₃ ≤ 0` and `z₀ + 2z₂ ≤ 3(1−γ)`.
   All other vertices keep the ordinary price bounds.
 
-In each situation, the [circuit bound](#a-repair-bound-from-circuits) must fail.
+In each situation, the [circuit bound](#a-repair-bound-from-circuits) and the [boundary condition](#the-boundaries-of-the-color-components) must fail.
 The reduction uses no second comparison.
 
 ### Exchange on a circuit
@@ -6553,7 +6553,72 @@ Its complement also has a circuit. These parts give [a violation](CycleGirth.lea
 
 For girth 11 or more the second sum vanishes.
 Then a sum of `24 − δ(A)` at most 17 for each such family of disjoint shores gives the result.
-The comparison on atoms that fail the circuit bound remains open.
+
+### The boundaries of the color components
+
+Select a root `u`. Select a family `L` of two or more disjoint connected sets that do not contain the root.
+For each member `A`, the set `A ∪ {u}` must contain a circuit. The set `A` alone can contain the circuit.
+Write `δ(A)` for the number of cut edges in the initial graph.
+
+The [boundary condition](ColorBoundaries.lean) uses the **signed** sum
+
+```text
+Σ_{A ∈ L} (20 − δ(A)) ≤ 16 − 4k.
+```
+
+For `k = 1`, the allowance is 12.
+If the inequality holds for each such family, the ordinary root tests and the comparison with an interior edge hold.
+For `k = 2`, the allowance is 8. This suffices with a second specified vertex.
+The difference count is two. The split rows use the same split for each nonzero test.
+
+**Proof.** At a price threshold, let `p` count the paid edges.
+After root deletion, the free edges give `q` parts. Their boundaries sum to at most `2p + 4`.
+Thus `2(q − 1) ≤ p`.
+
+Select one representative for each part.
+For a test with a second specified vertex, select that vertex for its part.
+
+For a row, let `M` count the representatives with a monochrome star.
+Let `D` be the sum of the two component counts after addition of all free edges, less two.
+For color `b`, let `Dᵦ` be its component count less one. Let `pᵦ` count the paid edges of the opposite color.
+
+Only these paid edges can connect different components of color `b` after root deletion.
+Thus the boundary sizes of these components sum to at most `2pᵦ + 4`, with the root edges included.
+
+Each boundary has size four or more. Thus `2Dᵦ ≤ pᵦ` and `2D ≤ p`.
+
+A component is active if one of its vertices meets an edge of color `b`, possibly a root edge.
+Each active component has a circuit in the initial graph, by parity.
+Each inactive component contains a representative that lacks color `b`.
+Let `Mᵦ` count the representatives that lack color `b`. Then `M₀ + M₁ = M`.
+
+With two or more active components, apply the boundary condition to them.
+Each inactive component contributes at most 16 to the signed sum.
+Thus `20Dᵦ + 4k ≤ 16Mᵦ + 2pᵦ`.
+With at most one active component, `Dᵦ ≤ Mᵦ` gives the same bound without `4k`.
+The sum for the two colors gives
+
+```text
+D ≤ M    or    20D + 4k ≤ 16M + 2p.
+```
+
+Set `h = min(p, 2k)`. The first alternative and `2D ≤ p` give the next estimate.
+The second alternative gives the same estimate.
+
+```text
+20pD + 2ph ≤ (16p + 4h)M + 2p².
+```
+
+For one root, `6 E[M] ≤ q`. For a second specified vertex its own contribution is zero.
+At most two other representatives have the larger bound of one third.
+Thus `6 E[M] ≤ q − 1 + min(2,q − 1)` with a second specified vertex.
+
+For `p > 0` the two estimates give `12 E[M] ≤ p + h`.
+Substitution gives `E[D] ≤ p/6` because `h² ≤ ph`. For `p = 0`, use `2D ≤ p` directly.
+The distribution is the same at each threshold. This gives the [repair budget](CyclePrices.lean).
+
+In a smallest failure, this boundary condition and the preceding circuit condition fail.
+The witnessing families can differ.
 
 ### Three spanning trees after contraction
 

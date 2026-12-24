@@ -20,7 +20,7 @@ variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
 /-- Each label with a color edge has a circuit of that color. Its vertices
 other than the root all have that label. -/
 theorem circuit_of_color (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
-    {x : E → Bool} (hx : Parity g x) (o : V) (b : Bool) (f : V → V)
+    {x : E → Bool} (hx : Parity g x) (o : V) (b : Bool) {W : Type} [DecidableEq W] (f : V → W)
     (hf : ∀ e ∈ color x b, f (interior g o e).1 = f (interior g o e).2)
     (v : V) (hv : (color x b ∩ star g (some v)).Nonempty) :
     ∃ X ⊆ color x b, Circuit g X ∧ ∀ w : V, some w ∈ vertices g X → f w = f v := by
@@ -168,7 +168,7 @@ theorem labels_of_circuits (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
 variable {I : Type} [Fintype I] {p : I → ℝ} {x : I → E → Bool}
 
 omit [Fintype V] in
-private theorem two_labels (v : V) (a : E) (ha : a ∈ star g (some v))
+theorem two_labels (v : V) (a : E) (ha : a ∈ star g (some v))
     (t : ℝ) (ht : t ≤ 1) (y : E → Bool) :
     (∑ b, if (color y b ∩ star g (some v)).Nonempty then t else 1) ≤
       2*t + (1-t) * (if ∀ e ∈ star g (some v), y e = y a then 1 else 0) := by

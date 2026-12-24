@@ -191,11 +191,12 @@ theorem circuit_comparison (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
     (hcost : ∀ l : ℝ, 0 ≤ l →
       let P := univ.filter (fun e => l < w e)
       let Q := clusters (interior g o) (univ \ P) univ
-      ∀ m : Finset V → ℝ, (∀ B ∈ Q.parts, m B ≤ 1/3) →
-        (∑ B ∈ Q.parts, max (6 * m B - 1) 0) ≤ ((if t = none then 0 else 2 : ℕ) : ℝ) →
-      ∃ z : Finset V → ℝ, (∀ B ∈ Q.parts, 0 ≤ z B ∧ z B ≤ 1) ∧
-        CircuitPackingBound g Q z (2 + P.card / 6 -
-          ∑ B ∈ Q.parts, (2 * z B + (1 - z B) * m B))) :
+      CircuitCuts g none (if t = none then 1 else 2) ∨
+        ∀ m : Finset V → ℝ, (∀ B ∈ Q.parts, m B ≤ 1/3) →
+          (∑ B ∈ Q.parts, max (6 * m B - 1) 0) ≤ ((if t = none then 0 else 2 : ℕ) : ℝ) →
+        ∃ z : Finset V → ℝ, (∀ B ∈ Q.parts, 0 ≤ z B ∧ z B ≤ 1) ∧
+          CircuitPackingBound g Q z (2 + P.card / 6 -
+            ∑ B ∈ Q.parts, (2 * z B + (1 - z B) * m B))) :
     ∃ j y H, testRows g none r s j y H ∧
       (∑ i, if y i (r 0) = y i f then 0 else 1 : ℕ) = 2 ∧
       (∑ i, rowExcess w C (y i) (H i)) ≤ 0 := by
@@ -213,10 +214,24 @@ theorem circuit_comparison (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
   have ht : (∑ _ : Fin (3*q), a) = 1 := by
     rw [sum_const,card_univ,Fintype.card_fin,nsmul_eq_mul,Nat.cast_mul,Nat.cast_ofNat]
     exact mul_inv_cancel₀ (by positivity)
-  let m (v : V) : ℝ := if some v ∈ J then 1/3 else 1/6
+  let m (v : V) : ℝ := if some v = t then 0 else if some v ∈ J then 1/3 else 1/6
   have hmon (v : V) :
       (∑ i, if ∀ e ∈ star g (some v), x i e = x i (A (some v)) then a else 0) ≤ m v := by
     let M i := ∀ e ∈ star g (some v), x i e = x i (A (some v))
+    by_cases hvt : some v = t
+    · obtain ⟨p,hp,hi⟩ := number_star _ (hg.degree t)
+      have hzero := (hpin (hvt ▸ Option.some_ne_none v) p hp hi).1
+      rw [show m v = 0 from if_pos hvt]
+      refine sum_nonpos fun i _ => ?_
+      split
+      next h =>
+        have he (k : Fin 4) : x i (p k) = x i (A (some v)) :=
+          h _ (by rw [hvt,← hi]; exact mem_image_of_mem _ (mem_univ _))
+        have hs' : cutState (x i ∘ p) = 0 := by simp [cutState,he]
+        have hz' := single_le_sum (f := fun j =>
+          if cutState (x j ∘ p) = 0 then (1:ℕ) else 0) (fun _ _ => Nat.zero_le _) (mem_univ i)
+        simp [hzero,hs'] at hz'
+      exact le_rfl
     have h₁ : 2 * (∑ i, if M i then 1 else 0 : ℕ) ≤ if some v ∈ J then 2*q else q := by
       split
       · have h : (∑ i, if M i then 1 else 0 : ℕ) +
@@ -237,24 +252,35 @@ theorem circuit_comparison (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
     simp only [Nat.cast_mul,Nat.cast_ofNat,Nat.cast_sum,Nat.cast_ite,Nat.cast_one,Nat.cast_zero,
       mul_left_comm a (2:ℝ),mul_sum _ _ a,mul_ite,mul_one,mul_zero] at hlu
     have ha' : a * q = 1/3 := by unfold a; field_simp; ring
-    by_cases hv : some v ∈ J <;> simp only [m,hv,↓reduceIte] at hlu ⊢ <;>
+    by_cases hv : some v ∈ J <;> simp only [m,hvt,hv,↓reduceIte] at hlu ⊢ <;>
       linarith only [hlu,ha']
-  obtain ⟨H,hH,hpaid⟩ := repair_levels (x := x) hg o (fun _ => hpos.le) hw (by
-    rintro l hl' P rfl b hb'
-    refine level_circuit_rank hg hl o (fun _ => hpos.le) ht hx (fun v => A (some v))
-      (fun _ => ha _) m hmon _ b hb' ?_
-    intro Q y hy
-    refine hcost l hl' (m ∘ y) (fun B _ => by simp [m]; split <;> norm_num) ?_
-    have he (B) : max (6 * (m ∘ y) B - 1) 0 = (if some (y B) ∈ J then (1:ℝ) else 0) := by
-      by_cases h : some (y B) ∈ J <;> norm_num [m,h,max_def]
-    rw [sum_congr rfl (fun B _ => he B),sum_boole]
+  have hm' (v) : m v ≤ 1/3 := by unfold m; split_ifs <;> norm_num
+  have hrate (Q : Finpartition (univ : Finset V)) (y : Finset V → V)
+      (hy : ∀ B ∈ Q.parts, y B ∈ B) :
+      (∑ B ∈ Q.parts, max (6 * m (y B) - 1) 0) ≤ ((if t = none then 0 else 2 : ℕ) : ℝ) := by
+    have he (B) : max (6 * m (y B) - 1) 0 ≤ (if some (y B) ∈ J then (1:ℝ) else 0) := by
+      unfold m
+      split_ifs <;> norm_num
+    refine le_trans (sum_le_sum fun B _ => he B) ?_
+    rw [sum_boole]
     apply Nat.cast_le.mpr
     refine le_trans (card_le_card_of_injOn (some ∘ y) (fun B hB => (mem_filter.mp hB).2) ?_) hJ
     intro B hB D hD heq
     have hb := (mem_filter.mp hB).1
     have hd := (mem_filter.mp hD).1
     exact (Q.part_eq_of_mem hb (hy B hb)).symm.trans
-      (Q.part_eq_of_mem hd (Option.some.inj heq ▸ hy D hd)))
+      (Q.part_eq_of_mem hd (Option.some.inj heq ▸ hy D hd))
+  obtain ⟨H,hH,hpaid⟩ := repair_levels (x := x) hg o (fun _ => hpos.le) hw (by
+    rintro l hl' P rfl b hb'
+    rcases hcost l hl' with hcuts|hpack
+    · let Q := clusters (interior g o) (univ \ univ.filter fun e => l < w e) univ
+      obtain ⟨y,hy,hy'⟩ := boundary_representatives Q o t m hm' (fun _ h => if_pos h) (hrate Q)
+      exact level_boundary_rank hg hl hcuts o (fun _ => hpos.le) ht hx (fun v => A (some v))
+        (fun _ => ha _) m hmon _ b hb' y hy hy'
+    refine level_circuit_rank hg hl o (fun _ => hpos.le) ht hx (fun v => A (some v))
+      (fun _ => ha _) m hmon _ b hb' ?_
+    intro Q y hy
+    exact hpack (m ∘ y) (fun _ _ => hm' _) (hrate Q y hy))
   have hcharge : (∑ i, ∑ v, C v (x i)) ≤ 0 := by
     rw [sum_comm]
     refine sum_nonpos fun v _ => ?_

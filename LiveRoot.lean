@@ -157,9 +157,10 @@ section
 variable [Nontrivial V] {g : E → V × V}
     (h4 : 4 ≤ Fintype.card V) (hg : Quartic g)
     (hl : ∀ d, (g d).1 ≠ (g d).2) (h6 : SixCuts g)
-    (hcost : ∀ (L : Finset (Finset V)) (K : Finset (Finset E)),
+    (hcost : ∀ u : V, CircuitCuts g u 1 ∨
+      ∀ (L : Finset (Finset V)) (K : Finset (Finset E)),
       (L : Set (Finset V)).PairwiseDisjoint id →
-      (∀ A ∈ L, (border g A).card < 24 ∧
+      (∀ A ∈ L, u ∉ A ∧ (border g A).card < 24 ∧
         (∃ X, Circuit g X ∧ vertices g X ⊆ A) ∧ (∃ X, Circuit g X ∧ vertices g X ⊆ Aᶜ)) →
       (K : Set (Finset E)).PairwiseDisjoint id →
       (∀ X ∈ K, Circuit g X ∧ X.card < 11) →
@@ -168,8 +169,9 @@ variable [Nontrivial V] {g : E → V × V}
 
 omit [Nontrivial V] in
 include hg hl in
-private theorem cyclic_cost {n : ℕ} (u : V)
-    (hcost : ∀ (L : Finset (Finset V)) (K : Finset (Finset E)),
+private theorem cyclic_cost {n k : ℕ} (u : V)
+    (hcost : CircuitCuts g u k ∨
+      ∀ (L : Finset (Finset V)) (K : Finset (Finset E)),
       (L : Set (Finset V)).PairwiseDisjoint id →
       (∀ A ∈ L, u ∉ A ∧ (border g A).card < 24 ∧
         (∃ X, Circuit g X ∧ vertices g X ⊆ A) ∧ (∃ X, Circuit g X ∧ vertices g X ⊆ Aᶜ)) →
@@ -180,16 +182,14 @@ private theorem cyclic_cost {n : ℕ} (u : V)
     (o : Rest u) (P : Finset E) :
     let G := rootGraph u g
     let Q := clusters (interior G o) (univ \ P) univ
+    CircuitCuts G none k ∨
     ∀ m : Finset (Rest u) → ℝ, (∀ B ∈ Q.parts, m B ≤ 1/3) →
       (∑ B ∈ Q.parts, max (6 * m B - 1) 0) ≤ n →
     ∃ z : Finset (Rest u) → ℝ, (∀ B ∈ Q.parts, 0 ≤ z B ∧ z B ≤ 1) ∧
       CircuitPackingBound G Q z (2 + P.card / 6 -
         ∑ B ∈ Q.parts, (2 * z B + (1 - z B) * m B)) := by
   let e := Equiv.optionSubtypeNe u
-  intro G Q m hm he'
-  by_contra hf
-  obtain ⟨L,K,hL,hcut,hK,hshort,hbad⟩ :=
-    cyclic_obstruction (root_quartic u hg) (fun d => e.symm.injective.ne (hl d)) o P m hm he' hf
+  intro G Q
   have circuit (X) (hX : Circuit G X) : Circuit g X := by
     refine ⟨hX.ne,fun f => ?_,fun Y hY hn hy => hX.minimal _ hY hn ?_⟩
     · simpa only [G,rootGraph,e,Function.comp_apply,Equiv.apply_symm_apply] using hX.even (f ∘ e)
@@ -200,12 +200,44 @@ private theorem cyclic_cost {n : ℕ} (u : V)
     exact (ends_mem hd).2
   have he (S) : border g (e.finsetCongr S) = border G S := by
     simp [Equiv.finsetCongr_apply,border,G,rootGraph,e]
-  have hl' : (↑(L.image e.finsetCongr) : Set (Finset V)).PairwiseDisjoint id := by
+  have disj (L : Finset (Finset (Option (Rest u))))
+      (hL : (L : Set (Finset (Option (Rest u)))).PairwiseDisjoint id) :
+      (↑(L.image e.finsetCongr) : Set (Finset V)).PairwiseDisjoint id := by
     intro A hA B hB hn
     obtain ⟨S,hs,rfl⟩ := mem_image.mp hA
     obtain ⟨T,ht,rfl⟩ := mem_image.mp hB
     exact (disjoint_map e.toEmbedding).mpr (hL hs ht (fun h => hn (congrArg _ h)))
-  have hc := hcost _ _ hl' (by
+  rcases hcost with hcuts|hcost
+  · left
+    intro L hsize hL hA
+    have h := hcuts (L.image e.finsetCongr) (by
+      rwa [card_image_of_injective _ e.finsetCongr.injective]) (disj L hL) (by
+      intro S hs
+      obtain ⟨A,ha,rfl⟩ := mem_image.mp hs
+      obtain ⟨ho,hj,X,hX,hx⟩ := hA A ha
+      refine ⟨by simpa [Equiv.finsetCongr_apply,e] using ho,?_,X,circuit _ hX,?_⟩
+      · intro v hv w hw y hy
+        obtain ⟨v',hv',rfl⟩ := mem_map.mp hv
+        obtain ⟨w',hw',rfl⟩ := mem_map.mp hw
+        refine hj v' hv' w' hw' (y ∘ e) ?_
+        intro d hd
+        have hd' := (mem_inter.mp hd).2
+        simp only [mem_inside,G,rootGraph] at hd'
+        simpa only [G,rootGraph,e,Function.comp_apply,Equiv.apply_symm_apply] using
+          hy d (by simpa [Equiv.finsetCongr_apply,e] using hd')
+      intro v h
+      rcases mem_insert.mp (hx (hv X v h)) with hv'|hv'
+      · exact mem_insert.mpr (.inl (by simpa [e] using (e.symm_apply_eq.mp hv')))
+      exact mem_insert.mpr (.inr (mem_map.mpr ⟨e.symm v,hv',e.apply_symm_apply v⟩)))
+    rwa [card_image_of_injective _ e.finsetCongr.injective,
+      sum_image e.finsetCongr.injective.injOn,show (fun A => (border g (e.finsetCongr A)).card) =
+        (fun A => (border G A).card) by funext A; rw [he]] at h
+  right
+  intro m hm he'
+  by_contra hf
+  obtain ⟨L,K,hL,hcut,hK,hshort,hbad⟩ :=
+    cyclic_obstruction (root_quartic u hg) (fun d => e.symm.injective.ne (hl d)) o P m hm he' hf
+  have hc := hcost _ _ (disj L hL) (by
     intro S hs
     obtain ⟨A,ha,rfl⟩ := mem_image.mp hs
     obtain ⟨ho,hn,⟨X,hX,hx⟩,⟨Y,hY,hy⟩⟩ := hcut A ha
@@ -231,18 +263,19 @@ theorem cyclic_rooted (u : V) : RootedPrices g u := by
   apply RootedPrices.to_open (root_quartic u hg)
   intro w hw C hC h0
   obtain ⟨a,ha⟩ := exists_ne u
-  exact circuit_packing_reply (by rwa [Fintype.card_congr e]) (root_quartic u hg)
-    (fun d => e.symm.injective.ne (hl d)) (root_six u h6) hw hC h0 ⟨a,ha⟩
-    (fun _ _ => cyclic_cost hg hl (n := 0) u (by
-      intro L K hd hs hk hx
-      simpa using hcost L K hd (fun A hA => (hs A hA).2) hk hx) ⟨a,ha⟩ _
-      (fun _ => 1/6) (fun _ _ => by norm_num) (by norm_num))
+  refine circuit_packing_reply (by rwa [Fintype.card_congr e]) (root_quartic u hg)
+    (fun d => e.symm.injective.ne (hl d)) (root_six u h6) hw hC h0 ⟨a,ha⟩ ?_
+  intro l _
+  exact (cyclic_cost hg hl (n := 0) (k := 1) u (by simpa using hcost u)
+    ⟨a,ha⟩ (univ.filter fun d => l < w d)).imp_right fun h =>
+      h (fun _ => 1/6) (fun _ _ => by norm_num) (by norm_num)
 
 omit hcost in
 /-- The comparison uses exactly two differences. When the specified vertex
 differs from the root, its monochrome price is unrestricted. -/
 theorem cyclic_comparison (u t : V) {r : Fin 4 → E}
-    (hcost : ∀ (L : Finset (Finset V)) (K : Finset (Finset E)),
+    (hcost : CircuitCuts g u (if t = u then 1 else 2) ∨
+      ∀ (L : Finset (Finset V)) (K : Finset (Finset E)),
       (L : Set (Finset V)).PairwiseDisjoint id →
       (∀ A ∈ L, u ∉ A ∧ (border g A).card < 24 ∧
         (∃ X, Circuit g X ∧ vertices g X ⊆ A) ∧ (∃ X, Circuit g X ∧ vertices g X ⊆ Aᶜ)) →
@@ -273,7 +306,8 @@ theorem cyclic_comparison (u t : V) {r : Fin 4 → E}
   have he : e.symm t = none ↔ t = u := by
     rw [Equiv.symm_apply_eq]
     simp [e]
-  have hcost' := cyclic_cost hg hl (n := if e.symm t = none then 0 else 2) u (by
+  have hcost' := cyclic_cost hg hl (n := if e.symm t = none then 0 else 2)
+      (k := if e.symm t = none then 1 else 2) u (by
     simp only [he]
     by_cases h : t = u <;> simpa [h] using hcost)
   obtain ⟨a,ha⟩ := exists_ne u
@@ -333,6 +367,8 @@ theorem long_cycle_rooted [Nontrivial V] {g : E → V × V}
       (∑ A ∈ L, (24 - (border g A).card)) ≤ 17)
     (u : V) : RootedPrices g u := by
   apply cyclic_rooted h4 hg hl h6 _ u
+  intro a
+  right
   intro L K hd hL _ hK
   have hk : K = ∅ := by
     by_contra h
@@ -342,7 +378,8 @@ theorem long_cycle_rooted [Nontrivial V] {g : E → V × V}
       11 ≤ A.card := by
     obtain ⟨X,hX,ht⟩ := ha
     exact (hgirth X hX).trans (hX.card_le.trans (card_le_card ht))
-  have hc := hcut L hd (fun A ha => ⟨hsize _ (hL A ha).2.1,hsize _ (hL A ha).2.2,(hL A ha).1⟩)
+  have hc := hcut L hd (fun A ha => ⟨hsize _ (hL A ha).2.2.1,hsize _ (hL A ha).2.2.2,
+    (hL A ha).2.1⟩)
   have hsum : (∑ A ∈ L, (2 * min 11 A.card + 2 - (border g A).card)) ≤
       ∑ A ∈ L, (24 - (border g A).card) := by
     exact sum_le_sum fun _ _ => by omega

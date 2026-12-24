@@ -16,13 +16,6 @@ noncomputable section
 variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
     {g : E → Option V × Option V} {Q : Finpartition (univ : Finset V)}
 
-omit [Fintype V] [DecidableEq E] in
-private theorem part_four (hg : Quartic g) {B : Finset V} (hb : B.Nonempty) :
-    4 ≤ (border g (B.image some)).card := by
-  obtain ⟨v,hv⟩ := hb
-  rw [card_border_eq_boundary]
-  exact hg.cuts _ ⟨some v,none,by simp [hv]⟩
-
 omit [DecidableEq E] in
 /-- The part at the center meets every circuit. The other parts need to
 pay for at most one missing color each, with probability at most one third. -/

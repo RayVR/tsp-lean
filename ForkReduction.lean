@@ -118,7 +118,7 @@ theorem atomic_prices_of_comparison {n : ℕ}
     AtomicPrices n := by
   classical
   apply atomic_prices_of_residual
-  intro W B _ _ _ _ G h4 hn hg hl h6 hat w hw C hC hu o hlevels _ _ _ hfail
+  intro W B _ _ _ _ G h4 hn hg hl h6 hat w hw C hC hu o hlevels _ _ _ _ hfail
   exfalso
   obtain ⟨r,hr,hi⟩ := number_star _ (hg.degree none)
   obtain ⟨s,hall⟩ := hfail r hr hi

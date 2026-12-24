@@ -328,6 +328,7 @@ def ResidualPrices (n : ℕ) : Prop :=
     SixCuts G → AtomicPrices (Fintype.card W) → ∀ w : B → ℝ, (∀ e, 0 ≤ w e) →
     ∀ C : Option W → (B → Bool) → ℝ, (∀ v, StarPrice (star G v) (C v)) →
     C none = (fun _ => 0) → ∀ r : W, SparseLevels (interior G r) w →
+    ¬ CircuitCuts G none 1 →
     (∃ t : ℝ, 0 ≤ t ∧
       let P := univ.filter (fun e => t < w e)
       let Q := clusters (interior G r) (univ \ P) univ
@@ -386,7 +387,9 @@ theorem atomic_prices_of_residual {n : ℕ} (h : ResidualPrices n) : AtomicPrice
     obtain ⟨q,hq,hs,hf'⟩ := sparse_failure r hw hf
     have hfail := mt (circuit_packing_reply h4 hg hl h6 hq hD h0 r) hf'
     push_neg at hfail
-    obtain ⟨t₀,ht₀,hnopack⟩ := hfail
+    obtain ⟨t₀,ht₀,hnop⟩ := hfail
+    dsimp only at hnop
+    obtain ⟨hnocuts,hnopack⟩ := not_or.mp hnop
     have pack := circuits_of_failure hg hl r _ (d := 0) (fun _ => 1/6)
       (fun _ _ => by norm_num) (by norm_num) hnopack
     simp only [mul_zero,add_zero] at pack
@@ -403,7 +406,7 @@ theorem atomic_prices_of_residual {n : ℕ} (h : ResidualPrices n) : AtomicPrice
     have he' := lt_of_not_ge fun hcost => hf' (strict_tree_reply h4 hg h6 hq hD h0 r ht hcost)
     have hat : AtomicPrices (Fintype.card W) :=
       fun G h4 hlt => ih' G h4 (hlt.trans (by rw [Fintype.card_option] at hn; omega))
-    refine hf' (h G h4 hn hg hl h6 hat q hq D hD h0 r hs ⟨t₀,ht₀,pack⟩ htri ns forced he
+    refine hf' (h G h4 hn hg hl h6 hat q hq D hD h0 r hs hnocuts ⟨t₀,ht₀,pack⟩ htri ns forced he
       ?_ t ht he' ?_ ?_)
     · intro hcount e he v hv
       obtain ⟨p,hp,hp'⟩ := number_star _ (hg.degree none)

@@ -1,5 +1,4 @@
-import CycleRank
-import TwoShoreRank
+import ColorBoundaries
 import LevelPrices
 import OddLaw
 
@@ -63,9 +62,10 @@ theorem circuit_packing_reply (h4 : 4 ≤ Fintype.card (Option V)) (hg : Quartic
     (hcost : ∀ t : ℝ, 0 ≤ t →
       let P := univ.filter (fun e => t < w e)
       let Q := clusters (interior g o) (univ \ P) univ
-      ∃ z : Finset V → ℝ, (∀ B ∈ Q.parts, 0 ≤ z B ∧ z B ≤ 1) ∧
-        CircuitPackingBound g Q z (2 + P.card / 6 -
-          ∑ B ∈ Q.parts, (2 * z B + (1 - z B) * (1/6)))) :
+      CircuitCuts g none 1 ∨
+        ∃ z : Finset V → ℝ, (∀ B ∈ Q.parts, 0 ≤ z B ∧ z B ≤ 1) ∧
+          CircuitPackingBound g Q z (2 + P.card / 6 -
+            ∑ B ∈ Q.parts, (2 * z B + (1 - z B) * (1/6)))) :
     PriceReply g none w C := by
   obtain ⟨r,hi,he⟩ := number_star _ (hg.degree none)
   have hr : Ports g r := ⟨hi,he⟩
@@ -79,8 +79,14 @@ theorem circuit_packing_reply (h4 : 4 ≤ Fintype.card (Option V)) (hg : Quartic
         odd_response hg hl hc h4 (fun v => ⟨(h v).1,(h v).2.1,(h v).2.2.2.1⟩) hr s
       obtain ⟨H,hH,hpaid⟩ := repair_levels (x := y) hg o hq hw (by
         rintro t ht' P rfl f hf
+        rcases hcost t ht' with hcuts|hpack
+        · obtain ⟨r',hr',hm'⟩ := boundary_representatives
+            (clusters (interior g o) (univ \ univ.filter fun e => t < w e) univ)
+            o none (fun _ => 1/6) (by norm_num) (by simp) (by norm_num)
+          exact level_boundary_rank hg hl hcuts o hq ht hy A (fun v => (h v).1)
+            (fun _ => 1/6) hmono _ f hf r' hr' hm'
         exact level_circuit_rank hg hl o hq ht hy A (fun v => (h v).1) (fun _ => 1/6) hmono
-          _ f hf (fun _ _ => hcost t ht'))
+          _ f hf (fun _ _ => hpack))
       exact ⟨J,hJ,q,y,H,hq,ht,hy,hH,hpaid,fun v => (hm v).ge,
         fun v => hu v _ (h v).1 _ (h v).2.2.1,fun k => by rw [ite_apply]; exact hs k⟩
     refine ⟨law 0,fun i j hi _ _ => ⟨2/3,0,by norm_num,le_rfl,add_zero _,?_⟩⟩

@@ -740,7 +740,7 @@ roots = [
   "ForkPairPrices", "ForkPair", "ForkAtoms", "ForkSimple", "ForkWindow", "ForkQuota",
   "LevelRepair", "LevelPrices", "TwoShoreRank", "BondPrices",
   "OddRates", "OddJoin", "OddLaw", "OddInterior", "OddParts", "OddPinned", "OddComparison",
-  "CycleRank", "CyclePrices", "CycleDeficit", "CycleGirth",
+  "CycleRank", "ColorBoundaries", "CyclePrices", "CycleDeficit", "CycleGirth",
   "RootColorings", "ThreeConnections", "UniformPrices",
   "CutProjector", "BalanceRows", "ColorTrace", "GraphTrace", "TraceFee", "RootTrace",
   "BiasedColors", "SignedCharges", "LinkFee",
