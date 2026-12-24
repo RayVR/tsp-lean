@@ -184,29 +184,34 @@ private theorem uniform_charge {q : ℕ} (k : Fin (3*q) → Fin 4) (z : Fin 4 �
     ← mul_add,← mul_add]
   exact mul_nonpos_of_nonneg_of_nonpos (by positivity) hz
 
-/-- A second prescribed star only needs the sum bound on its split prices.
-A nonzero test uses the same split in both split rows. -/
-theorem circuit_comparison (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
+/-- The coloring distribution before any repair. The comparison and
+the root counts do not depend on the choice of the repairs. -/
+theorem comparison_sample (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
     (h6 : SixCuts g) (hn : 4 ≤ Fintype.card (Option V)) {t : Option V}
     (hr : Ports g r) (s : Fin 4)
-    (hf : (t = none ∧ f ∉ star g none) ∨ (t ≠ none ∧ r 0 ≠ f ∧ f ∈ star g t))
-    (hw : ∀ d, 0 ≤ w d) (hC : ∀ v, v ≠ t → StarPrice (star g v) (C v))
+    {T : Option V} {b : ℕ}
+    (hrow : (b = 2 ∧ T = none ∧ f ∉ star g none) ∨
+      ((b = 2 ∨ b = 8 ∧ CircuitCuts g none 13 2) ∧ T ≠ none ∧ r 0 ≠ f ∧ f ∈ star g T))
+    (hT : t ≠ none → T = t)
+    (hC : ∀ v, v ≠ t → StarPrice (star g v) (C v))
     (hc' : t ≠ none → ∃ p : Fin 4 → E, Function.Injective p ∧ univ.image p = star g t ∧
       ∃ z : Fin 4 → ℝ, z 1 + z 2 + z 3 ≤ 0 ∧ ∀ x, C t x = z (cutState (x ∘ p)))
-    (h0 : C none = fun _ => 0)
-    (o : V)
-    (hcost : ∀ l : ℝ, 0 ≤ l → (∃ e, l < w e) →
-      let P := univ.filter (fun e => l < w e)
-      let Q := clusters (interior g o) (univ \ P) univ
-      CircuitCuts g none 13 2 ∨
-        ∀ m : Finset V → ℝ, (∀ B ∈ Q.parts, m B ≤ 1/3) →
-          (∑ B ∈ Q.parts, max (6 * m B - 1) 0) ≤ ((if t = none then 0 else 2 : ℕ) : ℝ) →
-        ∃ z : Finset V → ℝ, (∀ B ∈ Q.parts, 0 ≤ z B ∧ z B ≤ 1) ∧
-          CircuitPackingBound g Q z (2 + P.card / 6 -
-            ∑ B ∈ Q.parts, (2 * z B + (1 - z B) * m B))) :
-    ∃ j y H, testRows g none r s j y H ∧
-      (∑ i, if y i (r 0) = y i f then 0 else 1 : ℕ) = 2 ∧
-      (∑ i, rowExcess w C (y i) (H i)) ≤ 0 := by
+    (h0 : C none = fun _ => 0) :
+    ∃ J : Finset (Option V), J.card ≤ (if T = none then 0 else 2) ∧
+    ∃ A : Option V → E, (∀ v, A v ∈ star g v) ∧
+    ∃ q : ℕ, 0 < q ∧ ∃ x : Fin (3*q) → E → Bool,
+      (∀ i, Parity g (x i)) ∧ (∑ i, ∑ v, C v (x i)) ≤ 0 ∧
+      (let a := (3 * (q:ℝ))⁻¹
+       0 < a ∧ (∑ _ : Fin (3*q), a) = 1 ∧
+       ∀ v : V, (∑ i, if ∀ e ∈ star g (some v), x i e = x i (A (some v)) then a else 0) ≤
+         if some v = T then 0 else if some v ∈ J then 1/3 else if b = 2 then 1/6 else 1/24) ∧
+      (let D i := decide (x i (r 0) ≠ x i f)
+       let n (k : Fin 4) : ℕ := ∑ i, if cutState (x i ∘ r) = k then 1 else 0
+       (∑ i, (D i).toNat) = 2*q ∧
+       (s = 0 → n 1 = q ∧ n 2 = q ∧ n 3 = q) ∧
+       (s ≠ 0 → n 0 = q ∧ n s = 0 ∧ ∀ a, a ≠ 0 →
+         (∑ i, if cutState (x i ∘ r) = a ∧ D i = false then 1 else 0 : ℕ) ≤
+          ∑ i, if cutState (x i ∘ r) = a ∧ D i = true then 1 else 0)) := by
   let C' (v) := if v = t then fun _ => 0 else C v
   have hC' (v) : StarPrice (star g v) (C' v) := by
     unfold C'
@@ -214,23 +219,8 @@ theorem circuit_comparison (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
     · exact StarPrice.zero (hg.degree v)
     exact hC v ‹_›
   choose A B F ha hb hc hab _ _ hprice using fun v => (hC' v).pairs
-  obtain ⟨T,b,hrow,hT,hcut⟩ : ∃ (T : Option V) (b : ℕ),
-      ((b = 2 ∧ T = none ∧ f ∉ star g none) ∨
-        ((b = 2 ∨ b = 8 ∧ CircuitCuts g none 13 2) ∧ T ≠ none ∧ r 0 ≠ f ∧ f ∈ star g T)) ∧
-      (t ≠ none → T = t) ∧
-      ((CircuitCuts g none 13 2 ∧ b = 8 ∧ T ≠ none) ∨
-        (¬ CircuitCuts g none 13 2 ∧ b = 2 ∧ T = t)) := by
-    by_cases h : CircuitCuts g none 13 2
-    · rcases hf with ⟨rfl,hf⟩|hf
-      · have hv : f ∈ star g (g f).1 := (CycleMidpoint.star_iff hl).mpr (.inl rfl)
-        have hne : (g f).1 ≠ none := fun h' => hf (h' ▸ hv)
-        have he : r 0 ≠ f := fun h' =>
-          hf (h' ▸ hr.2 ▸ mem_image_of_mem r (mem_univ 0))
-        exact ⟨_,8,.inr ⟨.inr ⟨rfl,h⟩,hne,he,hv⟩,by simp,.inl ⟨h,rfl,hne⟩⟩
-      exact ⟨t,8,.inr ⟨.inr ⟨rfl,h⟩,hf⟩,fun _ => rfl,.inl ⟨h,rfl,hf.1⟩⟩
-    exact ⟨t,2,hf.imp (fun h' => ⟨rfl,h'⟩) (fun h' => ⟨.inl rfl,h'⟩),
-      fun _ => rfl,.inr ⟨h,rfl,rfl⟩⟩
-  have hb' : b = 2 ∨ b = 8 := hcut.symm.imp (fun h => h.2.1) (fun h => h.2.1)
+  have hb' : b = 2 ∨ b = 8 := hrow.elim (fun h => .inl h.1)
+    (fun h => h.1.imp_right And.left)
   obtain ⟨J,hJ,q,hq,x,hx,hm,hpair,hmono,hpin,hd,hz,hs⟩ :=
     odd_comparison_rows hg hl h6 hn hr.1 hr.2 s hrow (fun v => ⟨ha v,hb v,hab v⟩)
   let a := (3 * (q:ℝ))⁻¹
@@ -279,6 +269,68 @@ theorem circuit_comparison (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
     have ha' : a * q = 1/3 := by unfold a; field_simp; ring
     rcases hb' with rfl|rfl <;> by_cases hv : some v ∈ J <;>
       norm_num [m,hvt,hv] at hlu ⊢ <;> linarith only [hlu,ha']
+  have hcharge : (∑ i, ∑ v, C v (x i)) ≤ 0 := by
+    rw [sum_comm]
+    refine sum_nonpos fun v _ => ?_
+    by_cases hv : v = none
+    · simp [hv,h0]
+    by_cases hvt : v = t
+    · subst v
+      obtain ⟨p,hp,hi,z,hz,hc⟩ := hc' hv
+      simp_rw [hc]
+      rw [hT hv] at hpin
+      exact uniform_charge (fun i => cutState (x i ∘ p)) z hz (hpin hv p hp hi)
+    have h := price_count hq (A v) (B v) (F v) (hprice v) x (fun i => hx i _)
+      (hm v hv) (hpair v hv _ (ha v) _ (hc v))
+    simpa only [C',if_neg hvt] using h
+  exact ⟨J,hJ,A,ha,q,hq,x,hx,hcharge,⟨hpos,ht,hmon⟩,hd,hz,hs⟩
+
+#print axioms comparison_sample
+
+/-- A second prescribed star only needs the sum bound on its split prices.
+A nonzero test uses the same split in both split rows. -/
+theorem circuit_comparison (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
+    (h6 : SixCuts g) (hn : 4 ≤ Fintype.card (Option V)) {t : Option V}
+    (hr : Ports g r) (s : Fin 4)
+    (hf : (t = none ∧ f ∉ star g none) ∨ (t ≠ none ∧ r 0 ≠ f ∧ f ∈ star g t))
+    (hw : ∀ d, 0 ≤ w d) (hC : ∀ v, v ≠ t → StarPrice (star g v) (C v))
+    (hc' : t ≠ none → ∃ p : Fin 4 → E, Function.Injective p ∧ univ.image p = star g t ∧
+      ∃ z : Fin 4 → ℝ, z 1 + z 2 + z 3 ≤ 0 ∧ ∀ x, C t x = z (cutState (x ∘ p)))
+    (h0 : C none = fun _ => 0)
+    (o : V)
+    (hcost : ∀ l : ℝ, 0 ≤ l → (∃ e, l < w e) →
+      let P := univ.filter (fun e => l < w e)
+      let Q := clusters (interior g o) (univ \ P) univ
+      CircuitCuts g none 13 2 ∨
+        ∀ m : Finset V → ℝ, (∀ B ∈ Q.parts, m B ≤ 1/3) →
+          (∑ B ∈ Q.parts, max (6 * m B - 1) 0) ≤ ((if t = none then 0 else 2 : ℕ) : ℝ) →
+        ∃ z : Finset V → ℝ, (∀ B ∈ Q.parts, 0 ≤ z B ∧ z B ≤ 1) ∧
+          CircuitPackingBound g Q z (2 + P.card / 6 -
+            ∑ B ∈ Q.parts, (2 * z B + (1 - z B) * m B))) :
+    ∃ j y H, testRows g none r s j y H ∧
+      (∑ i, if y i (r 0) = y i f then 0 else 1 : ℕ) = 2 ∧
+      (∑ i, rowExcess w C (y i) (H i)) ≤ 0 := by
+  obtain ⟨T,b,hrow,hT,hcut⟩ : ∃ (T : Option V) (b : ℕ),
+      ((b = 2 ∧ T = none ∧ f ∉ star g none) ∨
+        ((b = 2 ∨ b = 8 ∧ CircuitCuts g none 13 2) ∧ T ≠ none ∧ r 0 ≠ f ∧ f ∈ star g T)) ∧
+      (t ≠ none → T = t) ∧
+      ((CircuitCuts g none 13 2 ∧ b = 8 ∧ T ≠ none) ∨
+        (¬ CircuitCuts g none 13 2 ∧ b = 2 ∧ T = t)) := by
+    by_cases h : CircuitCuts g none 13 2
+    · rcases hf with ⟨rfl,hf⟩|hf
+      · have hv : f ∈ star g (g f).1 := (CycleMidpoint.star_iff hl).mpr (.inl rfl)
+        have hne : (g f).1 ≠ none := fun h' => hf (h' ▸ hv)
+        have he : r 0 ≠ f := fun h' =>
+          hf (h' ▸ hr.2 ▸ mem_image_of_mem r (mem_univ 0))
+        exact ⟨_,8,.inr ⟨.inr ⟨rfl,h⟩,hne,he,hv⟩,by simp,.inl ⟨h,rfl,hne⟩⟩
+      exact ⟨t,8,.inr ⟨.inr ⟨rfl,h⟩,hf⟩,fun _ => rfl,.inl ⟨h,rfl,hf.1⟩⟩
+    exact ⟨t,2,hf.imp (fun h' => ⟨rfl,h'⟩) (fun h' => ⟨.inl rfl,h'⟩),
+      fun _ => rfl,.inr ⟨h,rfl,rfl⟩⟩
+  obtain ⟨J,hJ,A,ha,q,hq,x,hx,hcharge,⟨hpos,ht,hmon⟩,hd,hz,hs⟩ :=
+    comparison_sample hg hl h6 hn hr s hrow hT hC hc' h0
+  let a := (3 * (q:ℝ))⁻¹
+  let m (v : V) : ℝ := if some v = T then 0 else if some v ∈ J then 1/3
+    else if b = 2 then 1/6 else 1/24
   have hm' (v) : m v ≤ 1/3 := by unfold m; split_ifs <;> norm_num
   have hrate (Q : Finpartition (univ : Finset V)) (y : Finset V → V)
       (hy : ∀ B ∈ Q.parts, y B ∈ B) :
@@ -331,20 +383,6 @@ theorem circuit_comparison (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
       (fun _ => ha _) m hmon _ F hF ?_
     intro Q y hy
     exact hpack (m ∘ y) (fun _ _ => hm' _) (by simpa only [heq] using hrate Q y hy))
-  have hcharge : (∑ i, ∑ v, C v (x i)) ≤ 0 := by
-    rw [sum_comm]
-    refine sum_nonpos fun v _ => ?_
-    by_cases hv : v = none
-    · simp [hv,h0]
-    by_cases hvt : v = t
-    · subst v
-      obtain ⟨p,hp,hi,z,hz,hc⟩ := hc' hv
-      simp_rw [hc]
-      rw [hT hv] at hpin
-      exact uniform_charge (fun i => cutState (x i ∘ p)) z hz (hpin hv p hp hi)
-    have h := price_count hq (A v) (B v) (F v) (hprice v) x (fun i => hx i _)
-      (hm v hv) (hpair v hv _ (ha v) _ (hc v))
-    simpa only [C',if_neg hvt] using h
   have htotal : (∑ i, rowExcess w C (x i) (H i)) ≤ 0 := by
     apply nonpos_of_mul_nonpos_right _ hpos
     have hconst : a * (∑ _ : Fin (3*q), ∑ d, w d) = ∑ d, w d := by

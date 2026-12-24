@@ -215,6 +215,16 @@ private theorem row_interpolation {D M p h k K : ℝ} (hK : 0 ≤ K - 4)
 
 variable {I : Type} [Fintype I] {p : I → ℝ} {x : I → E → Bool}
 
+theorem free_part_count (hg : Quartic g) (o : V) (P : Finset E) :
+    let Q := clusters (interior g o) (univ \ P) univ
+    2 * ((Q.parts.card : ℝ) - 1) ≤ P.card := by
+  intro Q
+  have hq := (sum_le_sum (s := Q.parts) fun B hB =>
+    part_four hg (Q.nonempty_of_mem_parts hB)).trans (interior_partition_boundary hg o P)
+  rw [sum_const,smul_eq_mul] at hq
+  have hq' : (Q.parts.card : ℝ) * 4 ≤ 2 * P.card + 4 := by exact_mod_cast hq
+  linarith only [hq']
+
 /-- The representative at a second prescribed star has zero monochrome
 mass. This saves one unit in the sum over the exceptional parts. -/
 theorem level_boundary_rank (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
@@ -248,12 +258,7 @@ theorem level_boundary_rank (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
       rw [hP,Nat.cast_zero] at h
       linarith)
   have hn : (1:ℝ) ≤ P.card := by exact_mod_cast Nat.one_le_iff_ne_zero.mpr hP
-  have hsize : 2 * ((Q.parts.card : ℝ) - 1) ≤ P.card := by
-    have hq := (sum_le_sum (s := Q.parts) fun B hB =>
-      part_four hg (Q.nonempty_of_mem_parts hB)).trans (interior_partition_boundary hg o P)
-    rw [sum_const,smul_eq_mul] at hq
-    have hq' : (Q.parts.card : ℝ) * 4 ≤ 2 * P.card + 4 := by exact_mod_cast hq
-    linarith only [hq']
+  have hsize : 2 * ((Q.parts.card : ℝ) - 1) ≤ P.card := free_part_count hg o P
   let h := min (P.card : ℝ) (2 * k)
   have hh : 0 ≤ h := by unfold h; positivity
   have hhp : h ≤ P.card := min_le_left _ _

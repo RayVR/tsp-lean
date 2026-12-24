@@ -60,6 +60,7 @@ An **atom** is a simple graph of degree four with six or more edges across each 
    A smallest failure requires [one comparison on a smaller simple atom](Complementary.md#one-comparison-after-removal).
    The [local probabilities](Complementary.md#one-sixth-at-each-nonroot-vertex) hold on every atom.
    [Joint optimization](RepairBalance.md) gives one distribution and one price vector for all positive price levels of a test that fails.
+   The [mean fraction of paid edges in monochrome cuts](RepairBalance.md#monochrome-cuts-at-the-same-prices) must be above one third at each nonempty level.
    [Fixed edge frequencies](ProofAttempts.md#fixed-frequencies-on-a-simple-atom) can prevent a solution.
    Each of two bounds suffices for the repair cost. One uses [short circuits and cuts](Complementary.md#a-repair-bound-from-circuits).
    A [second bound](Complementary.md#the-boundaries-of-the-color-components) tests pairs of disjoint connected sets with circuits after root addition.

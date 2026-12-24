@@ -6263,6 +6263,14 @@ At each threshold the mean deficit of the two colors is `ρ` times the number of
 The [same distribution](LevelBalance.lean) gives these equalities at all levels.
 [Component counts alone](ProofAttempts.md#fixed-frequencies-on-a-simple-atom) do not test all choices of omissions.
 
+For each [alternative distribution](LevelTrade.lean), subtract one sixth of its mean charge from `ρ` to obtain `β`.
+Keep only parity and the specified root masses. If the mean deficit is at most `β |P|` at each level, equality holds throughout.
+
+At a nonempty level `P`, count edges in monochrome cuts contained in `P` after root deletion.
+The [cut bounds](RepairBalance.md#monochrome-cuts-at-the-same-prices) need a mean above `|P|/3` at each nonempty level of the optimum.
+The [local construction](CriticalComparison.lean) gives a second distribution at the same prices.
+Its mean must be above `(5|P|+1)/12` at some level. These conditions hold for the two types of comparison.
+
 ### Exchange on a circuit
 
 Assume that all ordinary price tests hold at the root and a charged test fails.

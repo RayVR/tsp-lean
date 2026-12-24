@@ -133,3 +133,76 @@ The [ordinary induction](ForkAgreement.lean) also gives these conditions before 
 Its single failed root test forces the agreement and connectivity restrictions at each nonroot vertex.
 The [smaller comparison](ForkSimple.lean) uses its own optimal prices and distribution.
 No assertion identifies the two distributions across removal.
+
+## Alternative distributions at all levels
+
+Keep the prices and the root test. Use an arbitrary finite distribution `q` of even colorings.
+For test zero each split must have mass one third.
+For a nonzero test `s`, state zero must have mass one third and state `s` must have mass zero.
+These [root masses](RootMass.lean) suffice to compare costs.
+For a nonzero test a cheapest permitted split row can fill the two split positions.
+
+Let `c` be the sum of all vertex charges and the comparison charge. Write `β = ρ − E_q[c]/6`.
+The mean price of minimum repairs for `q` is `β` or more.
+The [level comparison](LevelTrade.lean) gives a stronger statement.
+
+* Some nonempty price level `P` has `E_q[D(P)] ≥ β |P|`.
+* If `E_q[D(P)] ≤ β |P|` at each level, equality holds at **each** level.
+
+Select a minimum repair for each coloring. Its paid count is the deficit at each level.
+Multiply each mean count by the gap between adjacent prices, with zero as the first endpoint.
+
+The products sum to the mean repair price. The same sum for `β |P|` gives `β`.
+Each gap is positive. Thus a strict decrease at one level needs a strict increase at a different level.
+
+## Monochrome cuts at the same prices
+
+Delete the root. In each row a paid edge is **critical** if a monochrome cut in `P` contains the edge.
+This occurs exactly when the opposite color and the free edges do not connect the ends.
+The selected repair can omit a critical edge.
+
+Write `m = |P| > 0`. Let `K` count the critical edges and `D = D(P)`.
+Contract only the free edges. Let `Z` count singleton parts with a monochrome star before root deletion.
+The [row count](CriticalCuts.lean) and its [mean inequality](CriticalMean.lean) give
+
+```text
+D = 0   or   3D + 1 ≤ K + Z,
+3m E[D] ≤ (m−1) E[K] + m E[Z].
+```
+
+**Proof.** Fix one color. If its deficit is positive, it has two or more components.
+Each part with two or more vertices has six or more edges on its boundary before root deletion.
+
+A singleton has boundary four. At most one of those edges goes to the root.
+Parity forces all four edges to have the other color. The singleton also survives contraction of the free edges.
+
+For deficit `d > 0`, let `z` count these singletons. Let `k` count paid edges between the parts.
+The sum of the boundaries is between `6(d+1) − 2z` and `2k + 4` inclusive.
+Thus `3d + 1 ≤ k + z`. The two colors count disjoint critical edges and disjoint singletons.
+
+Add the bounds. Since `K ≤ m`, the indicator of `D > 0` is `K/m` or more. Take the mean.
+
+**Two consequences for a failure.** Let `b` count the parts after contraction of the free edges.
+Their boundaries give `4b ≤ 2m + 4`. The two consequences use the same price vector.
+
+| Distribution | Bound on the mean number of critical edges |
+|---|---|
+| Optimal distribution | `E[K] > m/3` at **each** nonempty level |
+| Each alternative below | `E[K] > (5m+1)/12` at **some** nonempty level |
+
+At the optimum, each nonroot vertex has a pair with separation probability two thirds.
+Thus `E[Z] ≤ b/3 ≤ m/6 + 1/3`. Use `E[D] = ρm > m/6` in the mean inequality.
+
+For the second bound use an alternative with the specified root masses and nonpositive mean charge.
+Select one vertex in each free part. Assume the sum of their monochrome probabilities is at most `(b+1)/6`.
+The representatives can change with the partition. This gives `E[Z] ≤ m/12 + 1/3`.
+At a level with `E[D] ≥ βm > m/6`, the mean inequality gives `(m−1) E[K] > 5m²/12 − m/3`.
+
+[Such alternatives exist](CriticalComparison.lean) for each type of comparison.
+The comparison has separation probability two thirds. The mean vertex charge is nonpositive.
+The specified vertex has zero monochrome probability. Select it in its part.
+
+At most two other vertices have a probability above one sixth. Each has probability at most one third.
+
+The [induction](ForkSimple.lean) needs [the two cut bounds](CriticalRoot.lean).
+The argument leaves open how to select an alternative that avoids the second bound at all levels.

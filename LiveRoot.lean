@@ -16,13 +16,13 @@ noncomputable section
 variable {V E : Type} [Fintype V] [DecidableEq V]
     [Fintype E] [DecidableEq E]
 
-private def rootGraph (u : V) (g : E → V × V) :
+def rootGraph (u : V) (g : E → V × V) :
     E → Option {v : V // v ≠ u} × Option {v : V // v ≠ u} :=
   let e := Equiv.optionSubtypeNe u
   fun d => (e.symm (g d).1,e.symm (g d).2)
 
 omit [Fintype V] [DecidableEq E] in
-private theorem live_root_star (u : V) (g : E → V × V)
+theorem live_root_star (u : V) (g : E → V × V)
     (q : Option {v : V // v ≠ u}) :
     star (rootGraph u g) q = star g ((Equiv.optionSubtypeNe u) q) := by
   ext d
@@ -30,7 +30,41 @@ private theorem live_root_star (u : V) (g : E → V × V)
   simp only [Equiv.symm_apply_eq]
 
 omit [Fintype V] [DecidableEq E] in
-private theorem root_quartic (u : V) {g : E → V × V}
+theorem rootGraph_parity {g : E → V × V} {x : E → Bool} {u : V} :
+    Parity (rootGraph u g) x ↔ Parity g x := by
+  let e := Equiv.optionSubtypeNe u
+  constructor
+  · intro hx v
+    have h := hx (e.symm v)
+    rw [live_root_star,e.apply_symm_apply] at h
+    exact h
+  intro hx v
+  rw [live_root_star]
+  exact hx _
+
+omit [Fintype V] [DecidableEq E] [Fintype E] in
+theorem rootGraph_away {g : E → V × V} {Y : Finset E} {u : V} :
+    Away (rootGraph u g) none Y ↔ Away g u Y := by
+  let e := Equiv.optionSubtypeNe u
+  have he (v) : e.symm v = none ↔ v = u := by rw [e.symm_apply_eq]; simp [e]
+  constructor
+  · intro h z hz i j hi hj
+    have h' := h (z ∘ e) (by
+      intro d hd hl hr
+      change z (e (e.symm (g d).1)) = z (e (e.symm (g d).2))
+      rw [e.apply_symm_apply,e.apply_symm_apply]
+      exact hz d hd (mt (he _).mpr hl) (mt (he _).mpr hr))
+        (e.symm i) (e.symm j) (mt (he _).mp hi) (mt (he _).mp hj)
+    simpa using h'
+  intro h z hz i j hi hj
+  have h' := h (z ∘ e.symm) (fun d hd hl hr =>
+      hz d hd (mt (he _).mp hl) (mt (he _).mp hr)) (e i) (e j)
+      (fun h => hi (e.injective (h.trans (by simp [e]))))
+      (fun h => hj (e.injective (h.trans (by simp [e]))))
+  simpa using h'
+
+omit [Fintype V] [DecidableEq E] in
+theorem root_quartic (u : V) {g : E → V × V}
     (hg : Quartic g) : Quartic (rootGraph u g) := by
   let e := Equiv.optionSubtypeNe u
   refine ⟨fun q => by rw [live_root_star]; exact hg.degree (e q),?_⟩
@@ -42,7 +76,7 @@ private theorem root_quartic (u : V) {g : E → V × V}
   simpa [boundary,rootGraph,z,e] using hg.cuts z hz
 
 omit [DecidableEq E] in
-private theorem root_six (u : V) {g : E → V × V}
+theorem root_six (u : V) {g : E → V × V}
     (h6 : SixCuts g) : SixCuts (rootGraph u g) := by
   let e := Equiv.optionSubtypeNe u
   intro T hT hTc
@@ -120,26 +154,12 @@ private theorem rooted_of_open [Nontrivial V] {g : E → V × V} (u : V)
     rw [live_root_star]
     simpa [e] using hy
   obtain ⟨x,H,hx,hroot,hconn,hcost⟩ := hreply y hy'
-  refine ⟨x,H,?_,?_,?_,?_⟩
-  · intro v
-    have hv := hx (e.symm v)
-    rw [live_root_star,e.apply_symm_apply] at hv
-    exact hv
+  refine ⟨x,H,rootGraph_parity.mp hx,?_,?_,?_⟩
   · intro d hd
     apply hroot d
     rwa [live_root_star,show e none = u by simp [e]]
   · obtain ⟨v,hvu⟩ := exists_ne u
-    let r : {v : V // v ≠ u} := ⟨v,hvu⟩
-    intro c f hf i j hi hj
-    have hflat : ∀ d ∈ color x c ∪ H,
-        (fun q : {v : V // v ≠ u} => f q.val) (interior G r d).1 =
-          (fun q : {v : V // v ≠ u} => f q.val) (interior G r d).2 := by
-      intro d hd
-      have heq := hf d hd
-      by_cases h1 : (g d).1 = u <;> by_cases h2 : (g d).2 = u <;>
-        simp [interior,G,rootGraph,e,h1,h2] at heq ⊢
-      exact heq
-    exact hconn r c (fun q => f q.val) hflat ⟨i,hi⟩ ⟨j,hj⟩
+    exact fun b => rootGraph_away.mp (away_of_interior (hconn ⟨v,hvu⟩ b))
   · have hsum : (∑ v, D v x) = ∑ v, C v x := by
       have hs := Equiv.sum_comp e (fun v => C v x)
       rw [Fintype.sum_option] at hs
@@ -328,20 +348,8 @@ theorem cyclic_comparison (u t : V) {r : Fin 4 → E} {w : E → ℝ}
         intro hn
         simpa only [Function.comp_apply,e.apply_symm_apply] using hc (mt he.mpr hn))
       (by simpa [e]) ⟨a,ha⟩ (fun _ h ⟨d,hd⟩ => hcost' d (h.trans_lt hd) ⟨a,ha⟩ _)
-  refine ⟨j,y,H,⟨hj,fun i v => ?_,fun i b => ?_,fun i => ?_⟩,?_,?_⟩
-  · have hh := hy i (e.symm v)
-    rw [live_root_star,e.apply_symm_apply] at hh
-    exact hh
-  · intro z hz l t h₁ h₂
-    have ho (v) (hv : v ≠ u) : e.symm v ≠ none := by
-      simp [e,Equiv.optionSubtypeNe_symm_of_ne hv]
-    have hh := haway i b (z ∘ e) (by
-      intro d hd h₃ h₄
-      simp only [G,rootGraph,e] at h₃ h₄ ⊢
-      simp only [Function.comp_apply,Equiv.apply_symm_apply]
-      exact hz d hd (fun he => h₃ (by simp [he])) (fun he => h₄ (by simp [he])))
-        (e.symm l) (e.symm t) (ho l h₁) (ho t h₂)
-    simpa using hh
+  refine ⟨j,y,H,⟨hj,fun i => rootGraph_parity.mp (hy i),
+    fun i b => rootGraph_away.mp (haway i b),fun i => ?_⟩,?_,?_⟩
   · exact (cutState_firstPort (y i ∘ r) (hp.even (hy i)) k).symm.trans (hstate i)
   · simpa only [Function.comp_apply,firstPort_zero] using hcount
   refine le_trans (le_of_eq (sum_congr rfl fun i _ => ?_)) hprice

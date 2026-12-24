@@ -1,5 +1,6 @@
 import ForkAtoms
 import WeakGap
+import CriticalRoot
 
 /-!
 # The remaining comparison on a simple atom
@@ -91,6 +92,7 @@ theorem atomic_prices_of_simple_comparison {n : ℕ}
       BalancedTest G u r s w
         (fun y => (∑ v, C v y) + γ * (2 - 3 * diff (y (r k)) (y f))) ρ a x H →
       2/3 ≤ sep a x (r k) f → (0 < γ → sep a x (r k) f = 2/3) →
+      CriticalLevels G u r k s f w C a x →
       ((0 < γ ∧ 6 * ρ - 1 ≤ 2 * γ ∧ f ∉ star G u ∧ StarPrice (star G t) (C t) ∧
         (s = 0 ∨ ∀ j, r k ∈ star G j → f ∉ star G j) ∧ TightStars G {u} C a x) ∨
         (Fintype.card Y + 1 < n ∧ TightStars G {u,t} C a x ∧
@@ -166,6 +168,8 @@ theorem atomic_prices_of_simple_comparison {n : ℕ}
       obtain ⟨q,hq,hq',z,hz,hread⟩ := hD t
       refine hrest W' hbal.prices.1 hbal.root_free D' hD₀ p hp hpi k s t ht hpt a ha
         (fun j _ => hD j) l hl'.le ρ I prob x H hbal hsep.ge (fun _ => hsep)
+        (hbal.critical_levels hF hl h6' h4 hp hpi ht hne ha (fun j _ => hD j)
+          ⟨q,hq,hq',z,hz.1,hread⟩ hD₀ (fun v hv => hstars.marked v (by simpa)))
         (.inl ⟨hl',hgap,hfu,hD t,hdis,hstars⟩) ?_
       refine cyclic_failure h4 hF hl h6' hp hpi k s hpt ha hbal.prices.1
         (fun j _ => hD j) ⟨q,hq,hq',z,hz.1,hread⟩ hD₀ l ?_
@@ -177,6 +181,13 @@ theorem atomic_prices_of_simple_comparison {n : ℕ}
     have hgap := hbal.weak_gap hp hpi hp' ht hD hD₀ hq hq' hsum h3 hread' hl'
     refine hrest W' hbal.prices.1 hbal.root_free D' hD₀ p hp hpi k s t ht hpt a ha hD
       l hl' ρ I prob x H hbal hsep heq
+      (hbal.critical_levels hF hl h6' h4 hp hpi ht hne ha hD
+        ⟨q,hq,hq',Z',hsum.le,hread'⟩ hD₀ (by
+          intro v hv
+          by_cases hv' : v = t
+          · rw [hv',← hq']
+            exact ⟨_,mem_image_of_mem q (mem_univ 0),_,mem_image_of_mem q (mem_univ 1),hpairs.1.ge⟩
+          exact hstars.marked v (by simp [hv,hv'])))
       (.inr ⟨hn',hstars,q,hq,hq',hq1,Z',hsum,h3,hread',hgap,hpairs⟩) ?_
     refine cyclic_failure h4 hF hl h6' hp hpi k s hpt ha hbal.prices.1 hD
       ⟨q,hq,hq',Z',hsum.le,hread'⟩ hD₀ l ?_

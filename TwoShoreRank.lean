@@ -104,7 +104,7 @@ theorem monoMass.le {Q : Finset E} (hw : ∀ i, 0 ≤ w i) (ht : ∑ i, w i = 1)
   refine le_trans (b := ∑ i, w i) (sum_le_sum fun i _ => ?_) ht.le
   split <;> first | rfl | exact hw i
 
-private theorem monoMass.sep_le {Q : Finset E} (hw : ∀ i, 0 ≤ w i) (ht : ∑ i, w i = 1)
+theorem monoMass.sep_le {Q : Finset E} (hw : ∀ i, 0 ≤ w i) (ht : ∑ i, w i = 1)
     {d e : E} (hs : ∀ i b, (∀ k ∈ Q, x i k = b) → x i d = x i e) :
     monoMass w x Q + sep w x d e ≤ 1 := by
   unfold monoMass sep rate
@@ -142,6 +142,16 @@ private theorem singleton_ports (hs : ∀ a b, a ≠ b → (star g a ∩ star g 
   rw [portsOn,eq]
   exact hs _ _ (by simp)
 
+/-- Parity at a singleton extends the interior color to its root edge. -/
+theorem singleton_forced (hg : Quartic g)
+    (hs : ∀ a b, a ≠ b → (star g a ∩ star g b).card ≤ 1)
+    {y : E → Bool} (hy : Parity g y) {v : V} {b : Bool}
+    (h : ∀ e ∈ border (interior g o) {v}, y e = b) :
+    ∀ e ∈ star g (some v), y e = b := by
+  obtain ⟨he,hp⟩ := singleton_ports hs v
+  rw [← he]
+  exact ports_forced hg hy h hp
+
 omit [Fintype V] in
 private theorem port_sum (g : E → Option V × Option V) (o : V) (U : Finset V) :
     (border g (U.image some)).card =
@@ -176,10 +186,10 @@ theorem interior_partition_boundary (hg : Quartic g) (o : V) (P : Finset E) :
 
 #print axioms interior_partition_boundary
 
-private theorem large_shore (hc : SixCuts g) (hU : U.Nonempty) (hv : Uᶜ.Nonempty)
-    (h1 : U.card ≠ 1) (o : V) :
-    6 ≤ (border (interior g o) U).card + (portsOn g U).card := by
-  rw [← port_sum,card_border_eq_boundary]
+omit [DecidableEq E] in
+theorem large_shore (hc : SixCuts g) (hU : U.Nonempty) (hv : Uᶜ.Nonempty)
+    (h1 : U.card ≠ 1) : 6 ≤ (border g (U.image some)).card := by
+  rw [card_border_eq_boundary]
   apply hc
   · rw [card_image_of_injective _ (Option.some_injective V)]
     have := card_pos.mpr hU
@@ -200,7 +210,8 @@ theorem interior_three (hg : Quartic g) (hc : SixCuts g)
       have he := port_sum g o {v}
       rw [eq,hg.degree] at he
       omega
-    have := large_shore hc ht ht' h1 o
+    have h₆ := large_shore hc ht ht' h1
+    rw [port_sum g o] at h₆
     omega
   by_cases ha : (portsOn g U).card ≤ 2
   · exact h U hu hv ha
@@ -227,17 +238,16 @@ private theorem mono_one_side (hg : Quartic g) (hc : SixCuts g) (hr : Ports g r)
     exact (monoMass.le hw ht).trans (by linarith)
   by_cases h1 : U.card = 1
   · obtain ⟨v,rfl⟩ := card_eq_one.mp h1
-    obtain ⟨eq,hle⟩ := singleton_ports hsingle v
+    obtain ⟨eq,_⟩ := singleton_ports hsingle v
     rw [eq,hg.degree] at hcard
     obtain ⟨d,hd',e,he,hprob⟩ := hs v
     have hb : monoMass w x Q + sep w x d e ≤ 1 := by
       refine monoMass.sep_le hw ht fun i b h => ?_
-      rw [← eq] at hd' he
-      have hf := ports_forced hg (hx i) h hle
+      have hf := singleton_forced hg hsingle (hx i) h
       exact (hf d hd').trans (hf e he).symm
     have h3 : (3:ℝ) ≤ Q.card := by exact_mod_cast (show 3 ≤ Q.card by omega)
     linarith
-  have six : 6 ≤ Q.card + (portsOn g U).card := large_shore hc hU hv h1 o
+  have six : 6 ≤ Q.card + (portsOn g U).card := hcard ▸ large_shore hc hU hv h1
   by_cases h2 : (portsOn g U).card = 2
   · obtain ⟨d,e,hne,heq⟩ := card_eq_two.mp h2
     have hsub : ({d,e} : Finset E) ⊆ star g none := heq ▸

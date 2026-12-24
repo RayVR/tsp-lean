@@ -18,7 +18,7 @@ variable {V E I : Type} [Fintype E] [DecidableEq E] [DecidableEq V] [Fintype I]
   {c : (E → Bool) → ℝ} {ρ : ℝ} {p : I → ℝ} {x : I → E → Bool} {H : I → Finset E}
 
 omit [Fintype E] in
-private theorem count_repairs (H : I → Finset E) (p : I → ℝ) (P : Finset E) :
+theorem count_repairs (H : I → Finset E) (p : I → ℝ) (P : Finset E) :
     (∑ i, p i * ((H i ∩ P).card : ℝ)) =
       ∑ e ∈ P, ∑ i, if e ∈ H i then p i else 0 := by
   rw [sum_comm]

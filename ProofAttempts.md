@@ -2371,6 +2371,8 @@ A rational calculation verifies the rows and all 31 nonempty subsets. This check
 The six rows rule out a [joint obstruction](RepairBalance.md) for these marks and this test.
 
 The fixed frequencies satisfy the equalities and the strict decreases. This example shows why these conditions alone do not suffice.
+The [alternative distribution test](RepairBalance.md#alternative-distributions-at-all-levels) compares the optimum with each mixture that has the specified root masses.
+All edge frequencies can change before a choice of repairs.
 
 ### A limit of the fifteen joins at one price
 
