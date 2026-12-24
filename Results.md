@@ -280,6 +280,9 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
   At the contracted vertex, the monochrome probability limits the loss for each choice of mark.
 - For a failure with ordinary prices, use a distribution that meets the ordinary marks and the repair budget.
   On [more than one third of the mass](RepairBalance.md#rows-that-require-a-price-increase), each change to different comparison colors increases the cost.
+  The [same set of colorings](RepairBalance.md#a-common-set-of-costly-colorings) satisfies this mass bound for all these distributions.
+  Keep each root state. Give the comparison different colors in each of two replacements.
+  The sum of the state charges or the sum of the deficits at some level must increase.
 - [Path bounds](RepairBalance.md#paths-and-the-signs-of-the-state-prices) apply after a split at each positive pair.
   After contraction, [two independent changes](TwoSwitches.lean) give two path tests. The paths can overlap.
 - [One price vector before removal](RepairBalance.md#one-price-vector-before-each-removal) gives a lower bound for each pairing, with a refund for each row.

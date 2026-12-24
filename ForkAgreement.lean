@@ -2,6 +2,7 @@ import ForkTriangle
 import CompareBalance
 import TurnSupport
 import MarkForest
+import RankSwap
 
 /-!
 # Simultaneous agreement at a first failure
@@ -355,6 +356,8 @@ def ResidualPrices (n : ℕ) : Prop :=
     ∀ s, ForcedPairs G none q w C s →
     ∀ (ρ : ℝ) (I : Type) [Fintype I] (p : I → ℝ) (x : I → B → Bool) (H : I → Finset B),
     BalancedTest G none q s w (fun y => ∑ v, C v y) ρ p x H → TightStars G {none} C p x →
+    (∃ B, LevelCharge G (interior G r) none q s w B (6 * ρ - 1) ∧
+      (∀ y, B y ≤ ∑ v, C v y) ∧ ∀ i, 0 < p i → B (x i) = ∑ v, C v (x i)) →
     (∃ (P : PairCharges G none C) (m : Option W → Fin 3),
       (∀ t j, j ≠ m t → P.a t j ≤ 0) ∧
       (∀ t j, P.a t j ≠ 0 → sep p x (P.d t 0) (P.d t j.succ) = 2/3) ∧
@@ -434,8 +437,11 @@ theorem atomic_prices_of_residual {n : ℕ} (h : ResidualPrices n) : AtomicPrice
     have he' := lt_of_not_ge fun hcost => hf' (strict_tree_reply h4 hg h6 hq hD h0 r ht hcost)
     have hat : AtomicPrices (Fintype.card W) :=
       fun G h4 hlt => ih' G h4 (hlt.trans (by rw [Fintype.card_option] at hn; omega))
+    haveI : Nonempty W := ⟨r⟩
     refine hf' (h G h4 hn hg hl h6 hat q hq D hD h0 r hs hnocuts ⟨t₀,ht₀,pack⟩ htri ns
-      d hd hi s forced ρ I p x H hbal hstars ?_ he ?_ t ht he' ?_ ?_)
+      d hd hi s forced ρ I p x H hbal hstars
+      (hbal.level_charge (interior_connected hg r) (fun _ => ⟨away_of_interior,fun h => h.interior r⟩))
+      ?_ he ?_ t ht he' ?_ ?_)
     · obtain ⟨P,hm,heq⟩ := hstars.ordinary_pairs hd hi (by simp : some r ≠ none) h0
       choose m hm using hm
       refine ⟨P,m,hm,heq,?_,?_⟩

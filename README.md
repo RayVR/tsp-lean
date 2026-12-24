@@ -61,6 +61,7 @@ An **atom** is a simple graph of degree four with six or more edges across each 
    The [local probabilities](Complementary.md#one-sixth-at-each-nonroot-vertex) hold on every atom.
    On the smaller atom, [each ordinary choice of marks](RepairBalance.md#ordinary-tests-and-the-edge-budget) has a distribution that meets the repair budget.
    In a failure, the [comparison and the contracted vertex](RepairBalance.md#the-loss-for-each-choice-of-mark) must give a mean charge equal to the gap or more.
+   [One set of costly colorings](RepairBalance.md#a-common-set-of-costly-colorings) has more than one third of the mass for each such distribution with ordinary prices.
    [Paths in a graph with split vertices](RepairBalance.md#paths-and-the-signs-of-the-state-prices) give lower bounds on these same prices.
    Before removal, [the set of agreement links is a forest](RepairBalance.md#a-forest-of-agreement-links) in each optimal row of positive mass.
    [Joint optimization](RepairBalance.md) gives one distribution and one price vector for all positive price levels of a test that fails.

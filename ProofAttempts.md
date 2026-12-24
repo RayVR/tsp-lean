@@ -2406,6 +2406,16 @@ The [two turn bounds](RepairBalance.md#two-bounds-at-each-turn) test each paid c
 The [row inequality](SwitchSigns.lean) can also give credit for repairs on the change and for one omitted edge.
 A proof for arbitrary prices must control the cost of the other edges or use a different restriction.
 
+### A limit on exchanges between two rows
+
+The [test for two replacements](RepairBalance.md#a-test-for-two-replacements) also applies when every interior edge has positive price.
+An exchange on a region with equal colors on its boundary keeps the sum of star charges.
+It keeps parity and the union for each color. Keep the root outside the region.
+
+Take two costly colorings. Give the comparison different colors in each replacement.
+At some color and level, each initial row has a connection absent from one or more replacements.
+The missing connections can differ. The union alone gives no count of the missing connections.
+
 ### A limit of the fifteen joins at one price
 
 This calculation tests an implication between tables of prices.

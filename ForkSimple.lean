@@ -2,6 +2,7 @@ import ForkAtoms
 import WeakGap
 import CriticalRoot
 import PathBound
+import ComparisonMargin
 
 /-!
 # The remaining comparison on a simple atom
@@ -95,6 +96,11 @@ theorem atomic_prices_of_simple_comparison {n : ℕ}
         (fun y => (∑ v, C v y) + γ * (2 - 3 * diff (y (r k)) (y f))) ρ a x H →
       2/3 ≤ sep a x (r k) f → (0 < γ → sep a x (r k) f = 2/3) →
       CriticalLevels G u r k s f w C a x →
+      (∀ o : Rest u, ∃ m : (D → Bool) → ℝ,
+        LevelCharge G (interior (rootGraph u G) o) u r s w
+          (fun y => (∑ v, C v y) + m y - γ) (6 * ρ - 1) ∧
+        (∀ y, m y ≤ if y (r k) = y f then 3 * γ else 0) ∧
+        ∀ i, 0 < a i → m (x i) = if x i (r k) = x i f then 3 * γ else 0) →
       ((0 < γ ∧ 6 * ρ - 1 ≤ 2 * γ ∧ f ∉ star G u ∧ StarPrice (star G t) (C t) ∧
         (s = 0 ∨ ∀ j, r k ∈ star G j → f ∉ star G j) ∧ TightStars G {u} C a x ∧
         ∃ (P : PairCharges G u C) (m : Y → Fin 3),
@@ -180,6 +186,7 @@ theorem atomic_prices_of_simple_comparison {n : ℕ}
         (fun j _ => hD j) l hl'.le ρ I prob x H hbal hsep.ge (fun _ => hsep)
         (hbal.critical_levels hF hl h6' h4 hp hpi ht hne ha (fun j _ => hD j)
           ⟨q,hq,hq',z,hz.1,hread⟩ hD₀ (fun v hv => hstars.marked v (by simpa)))
+        (fun o => hbal.comparison_margin hF o)
         (.inl ⟨hl',hgap,hfu,hD t,hdis,hstars,
           hbal.ordinary_paths hp' hF hp hpi hpk ht hD₀ hstars⟩) ?_
       refine cyclic_failure h4 hF hl h6' hp hpi k s hpt ha hbal.prices.1
@@ -199,6 +206,7 @@ theorem atomic_prices_of_simple_comparison {n : ℕ}
           · rw [hv',← hq']
             exact ⟨_,mem_image_of_mem q (mem_univ 0),_,mem_image_of_mem q (mem_univ 1),hpairs.1.ge⟩
           exact hstars.marked v (by simp [hv,hv'])))
+      (fun o => hbal.comparison_margin hF o)
       (.inr ⟨hn',hstars,q,hq,hq',hq1,Z',hsum,h3,hread',hgap,hpairs,
         hbal.contracted_paths hp' hF hp hpi hpk ht hD₀ hstars hq hq' hq1 hsum h3 hread'⟩) ?_
     refine cyclic_failure h4 hF hl h6' hp hpi k s hpt ha hbal.prices.1 hD

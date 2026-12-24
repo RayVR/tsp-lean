@@ -6274,6 +6274,11 @@ The [same distribution](LevelBalance.lean) gives these equalities at all levels.
 For each [alternative distribution](LevelTrade.lean), subtract one sixth of its mean charge from `ρ` to obtain `β`.
 Keep only parity and the specified root masses. If the mean deficit is at most `β |P|` at each level, equality holds throughout.
 
+The [margin](RepairBalance.md#a-common-set-of-costly-colorings) subtracts each row's excess above the minimum for its root state.
+For ordinary prices, the same set of colorings has more than one third of the mass in each affordable distribution with nonpositive mean star charge.
+For two of these colorings, give the comparison different colors in each replacement. Keep the root state of each row.
+If the sum of star charges does not increase, [some nonempty level](ComparisonMargin.lean) has a deficit increase above `(6ρ−1)|P|/3`.
+
 At a nonempty level `P`, count edges in monochrome cuts contained in `P` after root deletion.
 The [cut bounds](RepairBalance.md#monochrome-cuts-at-the-same-prices) need a mean above `|P|/3` at each nonempty level of the optimum.
 The [local construction](CriticalComparison.lean) gives a second distribution at the same prices.

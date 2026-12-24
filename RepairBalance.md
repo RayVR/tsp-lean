@@ -515,3 +515,78 @@ The [induction](ForkAgreement.lean) includes the forest condition and the bound 
 A failure with all interior edges paid stays possible under the forest condition alone.
 When `F` is empty, each link alone joins its two private halves. The count then gives only `|D| ≤ 3|D|`.
 The two price inequalities at each turn also apply to paid edges.
+
+## A common set of costly colorings
+
+For an even coloring `x`, write `r(x)` for the minimum repair price and `c(x) = Σᵥ Cᵥ(x)`.
+Let `L(j)` be the minimum row cost `B` at root state `j`. Use `j(x)` for the root state of `x`.
+The excess `a` and the [margin](ComparisonMargin.lean) `m` have these formulas.
+
+```text
+a(x) = 6 r(x) + c(x) + γ R(e,f) − L(j(x)),
+m(x) = 3γ [x(e) = x(f)] − a(x).
+```
+
+Thus `a(x) ≥ 0`, with equality on the support of the optimal distribution.
+A positive margin requires agreement. Each optimal row with agreement has margin `3γ`.
+
+**Lower bound.** Replace the charge of each coloring by `c(x) + m(x) − γ`.
+With minimum repairs, each such row costs `L(j(x))`.
+The [new charge](RankSwap.lean) retains the lower bound on all triples.
+The proof replaces each row by a cheapest row with that root state.
+The same reduction applies [before removal](ForkAgreement.lean), with no comparison.
+
+Let `δ = 6ρ − 1`. An affordable distribution satisfies parity, connectivity, the root masses and the repair budget.
+For each such distribution the mean repair price is at most one sixth. Thus
+
+```text
+δ + γ ≤ E c + E m.
+```
+
+Take `γ > 0` and `E c ≤ 0`. The same set `S = {x : m(x) > δ}` must satisfy
+
+```text
+γ ≤ (3γ − δ) Pr(S),     Pr(S) > 1/3.
+```
+
+Indeed, bound `m` by `3γ` on `S` and by `δ` elsewhere.
+Ordinary prices give an affordable distribution with `E c ≤ 0`.
+After contraction the bound on `E c + E m` still holds. The second mark can prevent `E c ≤ 0`.
+
+### A test for two replacements
+
+Select `x,x′ ∈ S`. The two colorings can come from different distributions.
+Select two even replacements `y,z`. Keep the root state of each row. Use different colors on the comparison in each replacement.
+
+Let `D(x,P)` be the sum of the two component deficits at price level `P`.
+If `c(y) + c(z) ≤ c(x) + c(x′)`, some nonempty level satisfies
+
+```text
+D(y,P) + D(z,P) > D(x,P) + D(x′,P) + δ |P| / 3.
+```
+
+**Proof.** The sum of margins decreases by more than `2δ`.
+The sum of the minimum repair prices must therefore increase by more than `δ/3`.
+
+Each minimum repair set attains the deficit at every price level.
+Sum over the levels with their price increments. The weighted sum of `|P|` is one.
+[The general inequality](ComparisonMargin.lean) permits a change in the state charges too.
+
+**Consequence for paths.** Let the replacements keep the union of the two edge sets of each color.
+For a specified color and level, include all free edges.
+
+If the two replacements keep all the connections of one initial row,
+the [sum of the deficits](RowOverlap.lean) for that color cannot increase.
+The choice of initial row can vary with the color and the level.
+
+To see this, add that initial row to the two sets. Neither component count changes.
+Their union contains the other row. Their intersection contains the selected row.
+Supermodularity of the component count gives the inequality.
+
+If the two replacements connect vertices in different parts of the selected row, use a virtual edge.
+Add this edge between these vertices in each replacement. Their counts stay the same.
+The intersection now connects two parts of the selected row. The inequality becomes strict.
+
+Thus each such pair of replacements violates this path condition for some color and level.
+The test applies even if all interior edges have positive price.
+The existence of replacements that satisfy the path condition at all levels remains open.

@@ -17,7 +17,7 @@ noncomputable section
 variable {E : Type} [Fintype E] [DecidableEq E] {w : E → ℝ}
 
 /-- Finite summation by parts with an equality condition. -/
-private theorem level_sums (hw : ∀ e, 0 ≤ w e) (f : E → ℝ)
+theorem level_sums (hw : ∀ e, 0 ≤ w e) (f : E → ℝ)
     (hle : ∀ t : ℝ, 0 ≤ t → (∑ e ∈ univ.filter (fun e => t < w e), f e) ≤ 0) :
     (∑ e, w e * f e) ≤ 0 ∧ (0 ≤ (∑ e, w e * f e) →
       ∀ t : ℝ, 0 ≤ t → (∑ e ∈ univ.filter (fun e => t < w e), f e) = 0) := by
@@ -83,6 +83,17 @@ variable {V W I J : Type} [DecidableEq V] [Fintype W] [DecidableEq W] [Nonempty 
     {s : Fin 4} {c : (E → Bool) → ℝ} {ρ : ℝ} {p : I → ℝ} {x : I → E → Bool}
     {H : I → Finset E} {q : J → ℝ} {y : J → E → Bool}
 
+omit [Fintype W] [DecidableEq W] [Nonempty W] in
+/-- One common repair with minimum price for a specified row. -/
+theorem minimum_common_repair (hall : Connected G univ) (w : E → ℝ) (y : E → Bool) :
+    ∃ F : Finset E, (∀ b, Connected G (color y b ∪ F)) ∧
+      ∀ D, (∀ b, Connected G (color y b ∪ D)) → (∑ e ∈ F, w e) ≤ ∑ e ∈ D, w e := by
+  classical
+  let A := univ.filter fun F : Finset E => ∀ b, Connected G (color y b ∪ F)
+  have ha : A.Nonempty := ⟨univ,mem_filter.mpr ⟨mem_univ _,fun _ => connected_mono hall subset_union_right⟩⟩
+  obtain ⟨F,hF,hmin⟩ := exists_min_image A (fun F => ∑ e ∈ F, w e) ha
+  exact ⟨F,(mem_filter.mp hF).2,fun D hD => hmin D (mem_filter.mpr ⟨mem_univ _,hD⟩)⟩
+
 namespace BalancedTest
 
 variable (h : BalancedTest g u r s w c ρ p x H)
@@ -101,13 +112,7 @@ theorem alternative_levels (hq : q ∈ stdSimplex ℝ J) (hy : ∀ j, Parity g (
       (∑ j, q j * ∑ b, (repairRank G (color (y j) b) P : ℝ)) =
         (ρ - (∑ j, q j * c (y j))/6) * P.card := by
   classical
-  have hm (j) : ∃ F : Finset E, (∀ b, Connected G (color (y j) b ∪ F)) ∧
-      ∀ D, (∀ b, Connected G (color (y j) b ∪ D)) → (∑ e ∈ F, w e) ≤ ∑ e ∈ D, w e := by
-    let A := univ.filter fun F : Finset E => ∀ b, Connected G (color (y j) b ∪ F)
-    have ha : A.Nonempty := ⟨univ,mem_filter.mpr ⟨mem_univ _,fun _ => connected_mono hall subset_union_right⟩⟩
-    obtain ⟨F,hF,hmin⟩ := exists_min_image A (fun F => ∑ e ∈ F, w e) ha
-    exact ⟨F,(mem_filter.mp hF).2,fun D hD => hmin D (mem_filter.mpr ⟨mem_univ _,hD⟩)⟩
-  choose F hF hmin using hm
+  choose F hF hmin using fun j => minimum_common_repair hall w (y j)
   let β := ρ - (∑ j, q j * c (y j))/6
   let f (e : E) := (∑ j, if e ∈ F j then q j else 0) - β
   have hmean : 0 ≤ ∑ e, w e * f e := by
