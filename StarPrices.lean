@@ -16,6 +16,20 @@ def PriceBound (z : Fin 4 → ℝ) : Prop :=
   z 1 + z 2 + z 3 ≤ 0 ∧
   ∀ i j, i ≠ 0 → j ≠ 0 → i ≠ j → z 0 + 2 * z i ≤ 0 ∨ z 0 + 2 * z j ≤ 0
 
+/-- Nonpositive sums after each omission give an admissible price. -/
+theorem PriceBound.of_omissions {z : Fin 4 → ℝ}
+    (h : ∀ k, (∑ j, if j = k then 0 else z j) ≤ 0) : PriceBound z := by
+  have h0 := h 0
+  have h1 := h 1
+  have h2 := h 2
+  have h3 := h 3
+  simp +decide [Fin.sum_univ_four] at h0 h1 h2 h3
+  refine ⟨by linarith,?_⟩
+  intro i j hi hj hn
+  apply or_iff_not_imp_left.mpr
+  intro he
+  fin_cases i <;> fin_cases j <;> first | contradiction | linarith!
+
 def pattern (s i : Fin 4) : Bool := decide (s ≠ 0 ∧ (i = 0 ∨ i = s))
 
 theorem pattern_even : ∀ s, Even (∑ i, (pattern s i).toNat) := by

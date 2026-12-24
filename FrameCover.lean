@@ -4,6 +4,7 @@ import RationalSplitCover
 import MatchedCutFour
 import RepairLaw
 import PartitionCharge
+import CableStar
 
 /-!
 # Frames for cubic incidence systems
@@ -245,16 +246,24 @@ private theorem matching_repairs (d : B × Fin 3 ≃ E × Bool) (hc : ThreeCuts 
     have hce := hcap e
     exact (by omega : False)
 
-/-- Each loopless cubic graph with edge connectivity three has a frame. -/
-theorem frame_exists {B E : Type} [Fintype B] [DecidableEq B] [Nonempty B]
-    [Fintype E] [DecidableEq E]
-    (d : B × Fin 3 ≃ E × Bool) (hd : Distinct d) (hc : ThreeCuts d)
-    (s : Option E) : ∃ k, Nonempty (Frame d s k) := by
+private theorem frame_data (d : B × Fin 3 ≃ E × Bool) (hd : Distinct d)
+    (hc : ThreeCuts d) (s : Option E) (head : Option B)
+    (hhead : head.isSome = true → s = none) :
+    ∃ k, ∃ G : Frame d s k, ∃ R : Fin (3 * k) → Bool → Finset E,
+      (∀ i c, Connected (cable d) ((G.M i)ᶜ ∪ R i c)) ∧
+      (∀ i c e, e ∈ R i c →
+        e ∈ G.M i ∧ some e ≠ (match head with
+          | none => s
+          | some r => some ((d (r, G.index i r)).1))) ∧
+      (∀ i c e, e ∈ R i c → G.sign i (cable d e).1 = c) ∧
+      (∀ i, Matching (rotation d) (G.M i)) ∧
+      ∀ i e, e ∈ G.M i →
+        d ((cable d e).1, G.index i (cable d e).1) = (e, false) ∧
+        d ((cable d e).2, G.index i (cable d e).2) = (e, true) := by
   have hthree := rotation_cut_three d hc
   have hfour := four_of_min_cut (rotation_three d) hthree (by decide)
   obtain ⟨k,hk,D,hD,hcount⟩ := exists_matching_cover (rotation d)
     (rotation_distinct d hd) hfour (rotation_three d)
-  choose F hconn hsupp hdisj using fun i => matching_repairs d hc D hD hcount i s
   let index : Fin (3 * k) → B → Fin 3 := fun i b =>
     Classical.choose (unique_port d (hD i) b)
   have hindex (i : Fin (3 * k)) (b : B) (j : Fin 3) :
@@ -268,6 +277,12 @@ theorem frame_exists {B E : Type} [Fintype B] [DecidableEq B] [Nonempty B]
       exact (Classical.choose_spec hu).1
   let selected (i : Fin (3 * k)) (b : B) : E := (d (b,index i b)).1
   let side (i : Fin (3 * k)) (b : B) : Bool := (d (b,index i b)).2
+  let effective (i : Fin (3 * k)) : Option E :=
+    match head with
+    | none => s
+    | some r => some (selected i r)
+  choose F hconn hsupp hdisj using fun i =>
+    matching_repairs d hc D hD hcount i (effective i)
   let sign (i : Fin (3 * k)) (b : B) : Bool :=
     if some (selected i b) = s then side i b else decide (selected i b ∈ F i true)
   have hend (i : Fin (3 * k)) (p : E × Bool) (hp : p.1 ∈ D i) :
@@ -299,10 +314,17 @@ theorem frame_exists {B E : Type} [Fintype B] [DecidableEq B] [Nonempty B]
     have hdata := hsupp i c e he
     have hf := hend_false i e hdata.1
     have hsf : selected i (cable d e).1 = e := congrArg Prod.fst hf
+    have hne : some e ≠ s := by
+      cases hh : head with
+      | none =>
+          simpa [effective, hh] using hdata.2
+      | some r =>
+          have hsnone : s = none := hhead (by simp [hh])
+          simp [hsnone]
     cases c
     · have hnot : e ∉ F i true := fun ht => hdisj i e ⟨he,ht⟩
-      simp [sign,hsf,hdata.2,hnot]
-    · simp [sign,hsf,hdata.2,he]
+      simp [sign,hsf,hne,hnot]
+    · simp [sign,hsf,hne,he]
   have hjoin (i : Fin (3 * k)) (c : Bool) : Connected (cable d)
       ((D i)ᶜ ∪ ((D i).filter fun e => some e ≠ s ∧ sign i (cable d e).1 = c)) := by
     apply connected_mono (hconn i c)
@@ -311,8 +333,15 @@ theorem frame_exists {B E : Type} [Fintype B] [DecidableEq B] [Nonempty B]
     · exact mem_union_left _ he
     · apply mem_union_right
       have hdata := hsupp i c e he
-      exact mem_filter.mpr ⟨hdata.1,hdata.2,hsign i c e he⟩
-  exact ⟨k,⟨{
+      have hne : some e ≠ s := by
+        cases hh : head with
+        | none =>
+            simpa [effective, hh] using hdata.2
+        | some r =>
+            have hsnone : s = none := hhead (by simp [hh])
+            simp [hsnone]
+      exact mem_filter.mpr ⟨hdata.1,hne,hsign i c e he⟩
+  let G : Frame d s k := {
     pos := hk
     M := D
     sign := sign
@@ -321,9 +350,184 @@ theorem frame_exists {B E : Type} [Fintype B] [DecidableEq B] [Nonempty B]
     count := hcount
     equal := hequal
     join := hjoin
-  }⟩⟩
+  }
+  refine ⟨k,G,F,?_,?_,?_,?_,?_⟩
+  · intro i c
+    simpa [G] using hconn i c
+  · intro i c e he
+    have hdata := hsupp i c e he
+    constructor
+    · simpa [G] using hdata.1
+    · change some e ≠ (match head with
+        | none => s
+        | some r => some (selected i r))
+      intro heq
+      apply hdata.2
+      cases head <;> simpa [G,effective,selected] using heq
+  · intro i c e he
+    simpa [G] using hsign i c e he
+  · intro i
+    simpa [G] using hD i
+  · intro i e he
+    have heD : e ∈ D i := by simpa [G] using he
+    exact ⟨by simpa [G] using hend_false i e heD,
+      by simpa [G] using hend_true i e heD⟩
+
+/-- Each loopless cubic graph with edge connectivity three has a frame. -/
+theorem frame_exists {B E : Type} [Fintype B] [DecidableEq B] [Nonempty B]
+    [Fintype E] [DecidableEq E]
+    (d : B × Fin 3 ≃ E × Bool) (hd : Distinct d) (hc : ThreeCuts d)
+    (s : Option E) : ∃ k, Nonempty (Frame d s k) := by
+  obtain ⟨k,G,_F,_hconn,_hsupp,_hsign,_hmatch,_hend⟩ :=
+    frame_data d hd hc s none (by simp)
+  exact ⟨k,⟨G⟩⟩
+
+/-- A frame remains connected after deletion of one vertex. -/
+theorem frame_away (d : B × Fin 3 ≃ E × Bool) (hd : Distinct d)
+    (hc : ThreeCuts d) (r : B) :
+    ∃ k, ∃ F : Frame d none k,
+      ∀ (i : Fin (3 * k)) (c : Bool) (z : B → Bool),
+        (∀ e, (e ∉ F.M i ∨ F.sign i (cable d e).1 = c) →
+          (cable d e).1 ≠ r → (cable d e).2 ≠ r →
+            z (cable d e).1 = z (cable d e).2) →
+        ∀ u, u ≠ r → ∀ v, v ≠ r → z u = z v := by
+  obtain ⟨k,G,R,hconn,hsupp,hsign,hmatch,hend⟩ :=
+    frame_data d hd hc none (some r) (by simp)
+  refine ⟨k,G,?_⟩
+  intro i c z hz u hu v hv
+  let rootEdge : E := (d (r,G.index i r)).1
+  have hroot_unique (e : E) (he : e ∈ G.M i)
+      (her : (cable d e).1 = r ∨ (cable d e).2 = r) : e = rootEdge := by
+    rcases her with her | her
+    · have hf := congrArg Prod.fst (hend i e he).1
+      change (d ((cable d e).1,G.index i (cable d e).1)).1 = e at hf
+      rw [her] at hf
+      exact hf.symm
+    · have ht := congrArg Prod.fst (hend i e he).2
+      change (d ((cable d e).2,G.index i (cable d e).2)).1 = e at ht
+      rw [her] at ht
+      exact ht.symm
+  have hrepair_away (e : E) (he : e ∈ R i c) :
+      (cable d e).1 ≠ r ∧ (cable d e).2 ≠ r := by
+    have hdata := hsupp i c e he
+    constructor
+    · intro her
+      apply hdata.2
+      simp only [Option.some.injEq]
+      exact hroot_unique e hdata.1 (.inl her)
+    · intro her
+      apply hdata.2
+      simp only [Option.some.injEq]
+      exact hroot_unique e hdata.1 (.inr her)
+  let S := univ.filter fun e => z (cable d e).1 ≠ z (cable d e).2
+  let T := S.filter fun e => e ∉ G.M i
+  have hTsub : T ⊆ (G.M i)ᶜ ∩ Paired.star (cable d) r := by
+    intro e he
+    have heT := mem_filter.mp he
+    have heS := mem_filter.mp heT.1
+    refine mem_inter.mpr ⟨mem_compl.mpr heT.2,?_⟩
+    simp only [Paired.star,mem_filter,mem_univ,true_and]
+    by_cases h₁ : (cable d e).1 = r
+    · have h₂ : (cable d e).2 ≠ r := fun h => cable_ne hd e (h₁.trans h.symm)
+      simp [h₁,h₂]
+    · have h₂ : (cable d e).2 = r := by
+        by_contra h₂
+        exact heS.2 (hz e (by left; exact heT.2) h₁ h₂)
+      simp [h₁,h₂]
+  have hcompcard : ((G.M i)ᶜ ∩ Paired.star (cable d) r).card = 2 := by
+    rw [cable_degree hd,Fin.sum_univ_three]
+    let t := G.index i r
+    have hmem (j : Fin 3) : (d (r,j)).1 ∈ G.M i ↔ j = t := G.unique i r j
+    by_cases h₀ : t = 0
+    · simp [hmem,h₀]
+    by_cases h₁ : t = 1
+    · simp [hmem,h₀,h₁]
+    have h₂ : t = 2 := Fin.ext (by omega)
+    simp [hmem,h₀,h₁,h₂]
+  have hTle : T.card ≤ 2 := (card_le_card hTsub).trans_eq hcompcard
+  let f : E × Bool → Bool := fun p => z (d.symm p).1
+  have hfix (p : E × Bool) : f p = f (rotation d p) := by
+    obtain ⟨⟨a,j⟩,rfl⟩ := d.surjective p
+    simp [f]
+  have hparity := matching_cut_parity (hmatch i) hfix
+  have hST := filter_card_add_filter_neg_card_eq_card
+    (s := S) (p := fun e => e ∈ G.M i)
+  have hcast := congrArg (fun n : ℕ => (n : ZMod 2)) hST
+  push_cast at hcast
+  have hScable : univ.filter (fun e => f (e,false) ≠ f (e,true)) = S := by
+    ext e
+    simp [f,S,cable]
+  rw [hScable] at hparity
+  have hTeven : Even T.card := by
+    apply even_iff_two_dvd.mpr
+    apply (ZMod.natCast_zmod_eq_zero_iff_dvd _ 2).mp
+    change (T.card : ZMod 2) = 0
+    rw [hparity] at hcast
+    simpa [T] using hcast
+  by_cases hTzero : T.card = 0
+  · apply hconn i c z
+    · intro e he
+      rcases mem_union.mp he with he | he
+      · have heM := mem_compl.mp he
+        by_cases h₁ : (cable d e).1 = r
+        · apply Classical.byContradiction
+          intro hne
+          have heS : e ∈ S := mem_filter.mpr ⟨mem_univ _,hne⟩
+          have heT : e ∈ T := mem_filter.mpr ⟨heS,heM⟩
+          have hTempty := card_eq_zero.mp hTzero
+          rw [hTempty] at heT
+          exact not_mem_empty e heT
+        · by_cases h₂ : (cable d e).2 = r
+          · apply Classical.byContradiction
+            intro hne
+            have heS : e ∈ S := mem_filter.mpr ⟨mem_univ _,hne⟩
+            have heT : e ∈ T := mem_filter.mpr ⟨heS,heM⟩
+            have hTempty := card_eq_zero.mp hTzero
+            rw [hTempty] at heT
+            exact not_mem_empty e heT
+          · exact hz e (by left; exact heM) h₁ h₂
+      · have ha := hrepair_away e he
+        exact hz e (by right; exact hsign i c e he) ha.1 ha.2
+  · have hTcard : T.card = 2 := by
+      obtain ⟨a,ha⟩ := hTeven
+      omega
+    have hTeq : T = (G.M i)ᶜ ∩ Paired.star (cable d) r := by
+      apply eq_of_subset_of_card_le hTsub
+      rw [hTcard,hcompcard]
+    let z' : B → Bool := fun a => if a = r then !z a else z a
+    have hz' : ∀ e ∈ (G.M i)ᶜ ∪ R i c,
+        z' (cable d e).1 = z' (cable d e).2 := by
+      intro e he
+      rcases mem_union.mp he with he | he
+      · have heM := mem_compl.mp he
+        by_cases h₁ : (cable d e).1 = r
+        · have h₂ : (cable d e).2 ≠ r := fun h => cable_ne hd e (h₁.trans h.symm)
+          have heStar : e ∈ Paired.star (cable d) r := by
+            simp [Paired.star,h₁,h₂]
+          have heT : e ∈ T := hTeq.symm ▸ mem_inter.mpr ⟨he,heStar⟩
+          have hne := (mem_filter.mp (mem_filter.mp heT).1).2
+          dsimp [z']
+          rw [if_pos h₁,if_neg h₂]
+          cases hz₁ : z (cable d e).1 <;> cases hz₂ : z (cable d e).2 <;>
+            simp [hz₁,hz₂] at hne ⊢
+        · by_cases h₂ : (cable d e).2 = r
+          · have heStar : e ∈ Paired.star (cable d) r := by
+              simp [Paired.star,h₁,h₂]
+            have heT : e ∈ T := hTeq.symm ▸ mem_inter.mpr ⟨he,heStar⟩
+            have hne := (mem_filter.mp (mem_filter.mp heT).1).2
+            dsimp [z']
+            rw [if_neg h₁,if_pos h₂]
+            cases hz₁ : z (cable d e).1 <;> cases hz₂ : z (cable d e).2 <;>
+              simp [hz₁,hz₂] at hne ⊢
+          · simpa [z',h₁,h₂] using hz e (by left; exact heM) h₁ h₂
+      · have ha := hrepair_away e he
+        simpa [z',ha.1,ha.2] using hz e
+          (by right; exact hsign i c e he) ha.1 ha.2
+    have huv := hconn i c z' hz' u v
+    simpa [z',hu,hv] using huv
 
 #print axioms frame_exists
+#print axioms frame_away
 
 end
 end RailBridge.Branch

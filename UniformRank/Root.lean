@@ -118,19 +118,6 @@ variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
     {g : E → Option V × Option V} {w : E → ℝ}
     {C : Option V → (E → Bool) → ℝ}
 
-private theorem price_bound_of_triples {z : Fin 4 → ℝ}
-    (h : ∀ k, (∑ j, if j = k then 0 else z j) ≤ 0) : PriceBound z := by
-  have h0 := h 0
-  have h1 := h 1
-  have h2 := h 2
-  have h3 := h 3
-  simp +decide [Fin.sum_univ_four] at h0 h1 h2 h3
-  refine ⟨by linarith, ?_⟩
-  intro i j hi hj hn
-  apply or_iff_not_imp_left.mpr
-  intro he
-  fin_cases i <;> fin_cases j <;> first | contradiction | linarith!
-
 /-- Four excluded-state laws give one admissible root price.
 The constant covers the price of any contracted edges. -/
 theorem slice_price {o : V} (hg : Quartic g) {q : E → ℝ} (hq : ∀ d, 0 ≤ q d)
@@ -236,7 +223,7 @@ theorem slice_price {o : V} (hg : Quartic g) {q : E → ℝ} (hq : ∀ d, 0 ≤ 
         ring
     rw [heq] at hle
     linarith
-  have hz : PriceBound z := price_bound_of_triples htriple
+  have hz : PriceBound z := PriceBound.of_omissions htriple
   let P (y : E → Bool) := z (cutState (y ∘ e))
   refine ⟨P, ⟨e, he, hestar, z, hz, fun _ => rfl⟩, ?_⟩
   intro y hy

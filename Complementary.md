@@ -3445,6 +3445,95 @@ The [exterior obstruction](ProofAttempts.md#a-fixed-exterior-can-prevent-equal-s
 uv run --no-project --python 3.12 --with networkx --with scipy --with sympy python experiments/branch_prices.py
 ```
 
+### Root prices on cubic networks with paired links
+
+**Theorem.** Let the base be a loopless cubic multigraph with edge connectivity three or more.
+Replace each vertex by a copy of `K₃,₃`. Give each of its six vertices one external link.
+Group these six vertices in three pairs.
+
+Give one pair to each incident base edge.
+Each base edge joins its two pairs by a bijection of choice.
+
+The [resulting graph](BranchRows/Blocks.lean) is an [atom](BranchRows/BlockCuts.lean).
+At each root it meets [the two price inequalities](BranchRows/Network.lean) with allowance `1/6`.
+This includes arbitrary nonnegative edge prices, signed vertex prices and monochromatic root states.
+The two colors use the same repair after deletion of the root.
+
+For `n` vertices, [`blocks_tours`](BranchRows/Network.lean) gives one tour distribution for all symmetric metrics.
+Its mean cost is at most `(4/3 − 2/(3n))c·x`, where `x` puts one half on each edge.
+The point `x` need not minimize the subtour objective.
+
+**The cuts.** Two split blocks supply six or more internal edges.
+A cut of full blocks has two links for each base cut edge.
+
+Suppose that only one block splits. If the other blocks have two labels, give the split block the cheaper label.
+At most one incident base edge then crosses. Two or more other base edges cross. These supply four or more links.
+
+The split block contributes three or more internal edges.
+If all other blocks have the same label, let `a,b` count vertices of the opposite label in the two classes.
+The cut has `4(a+b) − 2ab` edges. This is six or more for `2 ≤ a+b ≤ 5`.
+
+**The links.** Select the block that contains the root.
+Use a [cover by perfect matchings](FrameCover.lean) on the base. Each base edge occurs in one third of the rows.
+In each row the complement of the matching is a union of disjoint cycles.
+
+After contraction of the cycles, each nontrivial cut has four or more edges.
+Indeed, the matching cover has mean one on each three-edge cut. Each matching uses an odd number of these edges.
+Thus each matching uses one edge from that cut. The other two edges belong to the cycles.
+
+Do not use the matched edge at the selected block for a connection.
+On the contracted graph a partition into `p ≥ 2` parts has `2p − 1` or more available edges.
+This gives two disjoint sets of connections. Give one set to each color.
+
+The two links of each matched edge have the same color. For matched edges in no set of connections, the color is free.
+Each unmatched base edge has one link of each color. An independent fair bit selects the order.
+
+Each color connects the exterior. **No repair uses a link between exterior blocks.**
+Deletion of the designated base vertex leaves its cycle as a path. The excluded edge does not occur in the two sets of connections.
+The [frame proof](FrameCover.lean) establishes this for each row.
+
+**The internal edges.** Exchange the color names in a block to put the matched pair in color zero.
+There are three choices of the pair and four choices for the two free bits.
+The [twelve local patterns](FrameAverage.lean) have equal probability at that block.
+Patterns at neighboring blocks share the colors of their links.
+
+The number of pairs across the bipartition is one or three.
+The [tables](BranchRows/Tables.lean) cover the two layouts, all root positions and all four choices of an omitted root state.
+
+The [kernel checks](BranchRows/Checks.lean) read 24 hexadecimal digits for each row.
+From the low end, nine bits give the internal colors. The next nine and six bits identify internal repairs and link repairs.
+The two 36-bit fields give a parent and a height at each position for each color.
+A strict decrease in height proves that each path ends at its target.
+
+* In each exterior block, each color connects all six vertices internally after repair.
+* In the selected block, the deleted position stands for the contracted exterior.
+  Each color connects the five other positions to it. No path uses the deleted vertex.
+* Each color degree is even before repairs.
+  Each internal edge occurs in at most two of the twelve repairs.
+  Only the selected block can charge its links, also in at most two rows for each link.
+
+**The signed prices.** At a vertex other than the root, the link is port zero.
+The [price estimate](BranchRows/Laws.lean) selects one other port from the signed prices.
+Its color agrees with the link in four rows. Each other port agrees in four or more rows.
+Let `Dᵢ` indicate different colors at the link and port `i`.
+
+The [price bound](PriceEnvelope.lean) has the form `a(2−3Dᵢ) + b(3Dⱼ−2)` with `a,b ≥ 0`.
+For the selected port `i`, the first term has mean zero. The second term has nonpositive mean.
+
+The table can use the same rows for all choices at all but two positions.
+
+At the root the three selected states occur four times each.
+Use one law for each omission.
+For each state, select a cheapest row from all four laws.
+
+Each triple of minima has nonpositive sum after subtraction of the budget.
+The [root reply](BranchRows/Response.lean) follows. A global exchange of colors realizes the requested orientation.
+
+This result permits branches, parallel base edges and independent twists on the links.
+The base need not have a Hamiltonian cycle.
+The theorem does not determine the best allowance for these graphs.
+A ring with three links at each interface does not have the specified pairs of links.
+
 ### Two trees after root deletion
 
 For a partition of the other vertices into `p ≥ 2` parts, the sum of the initial cut sizes is `4p` or more.

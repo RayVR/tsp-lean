@@ -12,19 +12,6 @@ namespace RailBridge.Paired.CycleBand
 open Finset
 noncomputable section
 
-private theorem price_bound {z : Fin 4 → ℝ}
-    (h : ∀ k, (∑ j, if j = k then 0 else z j) ≤ 0) : PriceBound z := by
-  have h0 := h 0
-  have h1 := h 1
-  have h2 := h 2
-  have h3 := h 3
-  simp +decide [Fin.sum_univ_four] at h0 h1 h2 h3
-  refine ⟨by linarith,?_⟩
-  intro i j hi hj hn
-  apply or_iff_not_imp_left.mpr
-  intro he
-  fin_cases i <;> fin_cases j <;> first | contradiction | linarith!
-
 private theorem minimum_rows (r : Fin 4 → Sample → Fin 4) (c : Fin 4 → Sample → ℝ)
     (hr : ∀ k (z : Fin 4 → ℝ), ∑ i, z (r k i) = 4 * ∑ j, if j = k then 0 else z j)
     (hc : ∀ k, (∑ i, c k i) ≤ 0) :
@@ -52,7 +39,7 @@ private theorem minimum_rows (r : Fin 4 → Sample → Fin 4) (c : Fin 4 → Sam
     exact ⟨t,(mem_filter.mp ht).2,fun a i ha =>
       hbest (a,i) (mem_filter.mpr ⟨mem_univ _,ha⟩)⟩
   choose t ht hh using hmin
-  refine ⟨t,ht,price_bound ?_⟩
+  refine ⟨t,ht,PriceBound.of_omissions ?_⟩
   intro k
   let z := fun j => c (t j).1 (t j).2
   have hle : (∑ i, z (r k i)) ≤ 0 :=
