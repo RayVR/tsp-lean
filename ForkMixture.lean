@@ -582,3 +582,150 @@ theorem Arms.paid_response {V E Ω : Type} [Fintype V] [DecidableEq V] [Fintype 
 #print axioms Arms.paid_response
 
 end RailBridge.Paired
+
+/-!
+# Share of the separated rows with an equal partner
+
+Each row has a score, which is the sum of its six separation marks. The score plus
+`diff r s` is at most 4, plus two times `diff r s` in a row with an equal partner.
+If the mean score is at least 4, the rows with an equal partner carry at least half of
+the mean of `diff r s`.
+-/
+
+namespace RailBridge.Paired
+open Finset
+
+variable {Ω : Type} [Fintype Ω]
+
+/-- The sum of the six separation marks of one row. The flag `β` selects the two local
+marks. -/
+noncomputable def forkScore (β r s c d t x y : Bool) : ℝ :=
+  (if β then diff r s + diff x y else diff y r + diff x s) + diff x r + diff y s +
+    diff t c + diff t d
+
+/-- With the two even constraints, the score and `diff r s` add to at most 4, plus two
+times `diff r s` with an equal partner. -/
+theorem forkScore_add (β r s c d t x y : Bool)
+    (hr : Even (r.toNat + s.toNat + c.toNat + d.toNat))
+    (hv : Even (c.toNat + x.toNat + y.toNat + t.toNat)) :
+    forkScore β r s c d t x y + diff r s ≤ 4 + 2 * (if β then diff r s else 0) := by
+  cases β
+  · show diff y r + diff x s + diff x r + diff y s + diff t c + diff t d + diff r s ≤
+      4 + 2 * 0
+    linarith [two_star_point r s c d x y t hr hv]
+  · cases r <;> cases s <;> cases c <;> cases d <;> cases t <;> cases x <;> cases y <;>
+      first | exact absurd hr (by decide) | norm_num [forkScore, diff]
+
+/-- The weighted score and the weighted `diff r s` add to at most four times the total
+weight plus two times the weighted `diff r s` of the rows with an equal partner. -/
+theorem fork_share_weight (w : Ω → ℝ) (hw : ∀ i, 0 ≤ w i) (β r s c d t x y : Ω → Bool)
+    (hr : ∀ i, Even ((r i).toNat + (s i).toNat + (c i).toNat + (d i).toNat))
+    (hv : ∀ i, Even ((c i).toNat + (x i).toNat + (y i).toNat + (t i).toNat)) :
+    ∑ i, w i * forkScore (β i) (r i) (s i) (c i) (d i) (t i) (x i) (y i) +
+      ∑ i, w i * diff (r i) (s i) ≤
+      4 * ∑ i, w i + 2 * ∑ i, (if β i then w i else 0) * diff (r i) (s i) := by
+  rw [← Finset.sum_add_distrib, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
+  refine Finset.sum_le_sum fun i _ => ?_
+  have h := forkScore_add (β i) (r i) (s i) (c i) (d i) (t i) (x i) (y i) (hr i) (hv i)
+  split_ifs at h ⊢ <;> linarith [mul_le_mul_of_nonneg_left h (hw i)]
+
+/-- If the mean score is at least 4, the mean of `diff r s` is at most two times its part
+on the rows with an equal partner. -/
+theorem fork_share_le (p : Ω → ℝ) (hp : ∀ i, 0 ≤ p i) (hs : ∑ i, p i = 1)
+    (β r s c d t x y : Ω → Bool)
+    (hr : ∀ i, Even ((r i).toNat + (s i).toNat + (c i).toNat + (d i).toNat))
+    (hv : ∀ i, Even ((c i).toNat + (x i).toNat + (y i).toNat + (t i).toNat))
+    (hM : 4 ≤ ∑ i, p i * forkScore (β i) (r i) (s i) (c i) (d i) (t i) (x i) (y i)) :
+    ∑ i, p i * diff (r i) (s i) ≤
+      2 * ∑ i, (if β i then p i else 0) * diff (r i) (s i) := by
+  linarith [fork_share_weight p hp β r s c d t x y hr hv]
+
+/-- The unequal choices have a mean score of at least four.
+The equal choices separate the two root edges two thirds of the time.
+Only those choices can contribute to the separation rate. -/
+theorem fork_share_eq (p : Ω → ℝ) (hp : ∀ i, 0 ≤ p i) (β r s c d t x y : Ω → Bool)
+    (hr : ∀ i, Even ((r i).toNat + (s i).toNat + (c i).toNat + (d i).toNat))
+    (hv : ∀ i, Even ((c i).toNat + (x i).toNat + (y i).toNat + (t i).toNat))
+    (hM : 4 * ∑ i, (if β i then 0 else p i) ≤ ∑ i, (if β i then 0 else p i) *
+      forkScore (β i) (r i) (s i) (c i) (d i) (t i) (x i) (y i))
+    (hT : ∑ i, (if β i then p i else 0) * diff (r i) (s i) =
+      2 / 3 * ∑ i, (if β i then p i else 0)) :
+    ∑ i, p i * diff (r i) (s i) = 2 / 3 * ∑ i, (if β i then p i else 0) := by
+  have hw : ∀ i, 0 ≤ (if β i then 0 else p i) := fun i => by split_ifs; exacts [le_rfl, hp i]
+  have h := fork_share_weight (fun i => if β i then 0 else p i) hw β r s c d t x y hr hv
+  have hz : ∑ i, (if β i then (if β i then 0 else p i) else 0) * diff (r i) (s i) = 0 :=
+    Finset.sum_eq_zero fun i _ => by split_ifs <;> exact zero_mul _
+  have hsplit : ∑ i, p i * diff (r i) (s i) = ∑ i, (if β i then p i else 0) *
+      diff (r i) (s i) + ∑ i, (if β i then 0 else p i) * diff (r i) (s i) := by
+    rw [← Finset.sum_add_distrib]
+    exact Finset.sum_congr rfl fun i _ => by split_ifs <;> ring
+  have hnn : 0 ≤ ∑ i, (if β i then 0 else p i) * diff (r i) (s i) :=
+    Finset.sum_nonneg fun i _ =>
+      mul_nonneg (hw i) (by unfold diff; split_ifs <;> norm_num)
+  linarith
+
+end RailBridge.Paired
+
+#print axioms RailBridge.Paired.fork_share_le
+#print axioms RailBridge.Paired.fork_share_eq
+
+/-! # Separation and repair rates for a cut with two interior edges -/
+
+namespace RailBridge.Paired
+open Finset
+
+/-- Let `c` be a cut with two vertices `a`, `b` other than `u` on different sides. Each edge
+that crosses `c` away from `u` is `e` or `f`. The four colors at `r`, `s`, `e`, `f` have an even
+sum on each row. Then the rows with equal colors at `r` and `s` have a repair at `e` or `f`. -/
+theorem two_root_edges {V E Ω : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
+    [Fintype Ω] (g : E → V × V) (u a b : V) (c : V → Bool) (r s e f : E)
+    (ha : a ≠ u) (hb : b ≠ u) (hab : c a ≠ c b)
+    (hcut : ∀ d, (g d).1 ≠ u → (g d).2 ≠ u → c (g d).1 ≠ c (g d).2 → d = e ∨ d = f)
+    (p : Ω → ℝ) (hp : ∀ i, 0 ≤ p i) (hp1 : ∑ i, p i = 1)
+    (x : Ω → E → Bool) (H : Ω → Finset E)
+    (hx : ∀ i, Even ((x i r).toNat + (x i s).toNat + (x i e).toNat + (x i f).toNat))
+    (hA : ∀ i b, Away g u (color (x i) b ∪ H i)) :
+    1 ≤ sep p x r s + ∑ i, p i * (if e ∈ H i then (1 : ℝ) else 0) +
+      ∑ i, p i * (if f ∈ H i then (1 : ℝ) else 0) := by
+  have key : ∀ i, (1 : ℝ) ≤ diff (x i r) (x i s) + (if e ∈ H i then (1 : ℝ) else 0) +
+      (if f ∈ H i then (1 : ℝ) else 0) := by
+    intro i
+    unfold diff
+    by_cases hrs : x i r = x i s
+    · have B : ∀ k l m n : Bool, Even (k.toNat + l.toNat + m.toNat + n.toNat) → k = l →
+          m = n := by decide
+      have B2 : ∀ k : Bool, k ≠ !k := by decide
+      have hef : x i e = x i f := B _ _ _ _ (hx i) hrs
+      have hH : e ∈ H i ∨ f ∈ H i := by
+        by_contra hn
+        refine hab (hA i (!(x i e)) c ?_ a b ha hb)
+        intro d hd h1 h2
+        by_contra hcd
+        rcases hcut d h1 h2 hcd with h|h
+        · rw [h] at hd
+          rcases mem_union.mp hd with hd|hd
+          · exact B2 _ (mem_filter.mp hd).2
+          · exact (not_or.mp hn).1 hd
+        · rw [h] at hd
+          rcases mem_union.mp hd with hd|hd
+          · exact B2 _ (hef.trans (mem_filter.mp hd).2)
+          · exact (not_or.mp hn).2 hd
+      rcases hH with h|h
+      · rw [if_pos hrs,if_pos h]
+        split_ifs <;> norm_num
+      · rw [if_pos hrs,if_pos h]
+        split_ifs <;> norm_num
+    · rw [if_neg hrs]
+      split_ifs <;> norm_num
+  calc (1 : ℝ) = ∑ i, p i * 1 := by simp only [mul_one,hp1]
+    _ ≤ ∑ i, p i * (diff (x i r) (x i s) + (if e ∈ H i then (1 : ℝ) else 0) +
+        (if f ∈ H i then (1 : ℝ) else 0)) :=
+      sum_le_sum fun i _ => mul_le_mul_of_nonneg_left (key i) (hp i)
+    _ = sep p x r s + ∑ i, p i * (if e ∈ H i then (1 : ℝ) else 0) +
+        ∑ i, p i * (if f ∈ H i then (1 : ℝ) else 0) := by
+      simp only [mul_add,sum_add_distrib]
+      rfl
+
+#print axioms two_root_edges
+
+end RailBridge.Paired

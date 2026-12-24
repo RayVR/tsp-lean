@@ -6056,7 +6056,18 @@ Each row must have even colors on the smaller graph. Its repairs must connect ea
 Use the full list for the other comparison rates and the frequencies at the root.
 The [price theorem](ForkMixture.lean) `Arms.paid_response` gives `PaidLaw` for each nonnegative edge price vector.
 This is one input to the [root price test](EdgePrices.lean).
-The [seven-vertex example](ProofAttempts.md#different-pairings-for-the-same-two-vertices) needs two pairings with the stated group constraints.
+
+The [seven-vertex example](ProofAttempts.md#different-pairings-for-the-same-two-vertices) uses two choices for the same two removed vertices.
+Let `D` mean that the two root paths have different colors.
+Let `B` mean that they have the same endpoint after removal.
+In this example, [the minimum probability](ProofAttempts.md#how-much-the-pairing-must-depend-on-the-root) of `B` is `Pr(D)/2` for each root distribution with state masses at most one third.
+For `Pr(D) = 1/3`, this minimum is `1/6`. The same six comparison rates in each group force `1/2`.
+
+The difference comes from a correlation.
+The [inequality](ForkMixture.lean) `fork_share_le` gives `Pr(D) ≤ 2 Pr(B ∩ D)`.
+Thus a minimum solution uses equal endpoints only where the two colors differ.
+The [cut bound](ForkMixture.lean) `two_root_edges` explains the repair cost when the colors agree.
+It applies to each cut with two interior edges and the stated parity.
 
 The existence of these smaller rows on arbitrary atoms remains open.
 A price test on a smaller graph need not give a specified root distribution for one group.

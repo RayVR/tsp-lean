@@ -2128,6 +2128,95 @@ In the order monochromatic, partner `06`, partner `03`, partner `04`, the counts
 
 The table is a finite example. The [general repair theorem](Complementary.md#different-pairings-in-different-rows) allows the group rates to vary too.
 
+### How much the pairing must depend on the root
+
+Keep the seven vertices, the marks and the bit sequence above.
+Use the comparison rates and repair limits on the full list.
+Use `B` for the event `a = b`. Use `D` for the event that `05,06` differ in color.
+Write `δ = Pr(D)`.
+
+**Half or more of the rows in D must use equal partners.**
+Let `S` count the marked pairs with different colors at the six vertices other than the root.
+The [weighted inequality](ForkMixture.lean) `fork_share_weight` starts from
+
+```text
+S + 1[D] ≤ 4 + 2 · 1[B ∩ D].
+```
+
+For unequal partners this is the two-star inequality.
+For equal partners, one mark at 1 or 2 compares `05,06`. The other compares `35,36`.
+On `D`, parity makes `03,04` different. Only one of them differs from `34`.
+
+Suppose `05,06` have the same color. If `35,36` differ, only one differs from that color.
+If `35,36` agree, the marks at 1 and 2 contribute zero.
+
+The six rates give a mean of four for `S`. Hence `fork_share_le` gives
+`δ ≤ 2 Pr(B ∩ D)`. This proof uses only two parity equations and the mean of `S`.
+If the choice of equal partners is independent of `D` and `δ > 0`, then `Pr(B) ≥ 1/2`.
+If each group meets all six rates, `fork_share_eq` gives the stronger identity `δ = (2/3) Pr(B)`.
+
+**A restriction on the root distribution.**
+Equal partners give two parallel root edges to the same vertex.
+After root deletion, that vertex has only two interior edges `e,f`.
+When the root colors agree, parity makes the interior colors agree.
+The other color requires a repair on one or more of the two edges.
+Thus in each such group,
+
+```text
+Pr(D) + Pr(repair e) + Pr(repair f) ≥ 1.
+```
+
+The [cut theorem](ForkMixture.lean) `two_root_edges` proves this for each cut with the stated parity and two interior edges.
+A limit of `1/6` for each repair edge in the group gives `Pr(D) ≥ 2/3` in that group.
+If the target has `δ = 1/3`, such a group must occur.
+The target root distribution then conflicts with the repair limits in that group.
+This conclusion holds even with comparison rates for the full list only.
+
+**Minimum for the full list.**
+Let `u` be a root distribution with each state of mass at most `1/3`.
+Then the minimum possible `Pr(B)` is `δ/2`.
+The lower bound follows from `Pr(B ∩ D) ≤ Pr(B)`.
+The table below attains it with only the choices `12` and `22`.
+
+Use one of the four count columns.
+The first omits the monochromatic state. The other columns omit the split with partner `06`, `03` or `04` for `05`, in that sequence.
+Each column has twelve rows with repetitions.
+
+```text
+ab  colors      repair  edges   counts
+12  0000001110  100000  12 16   0 0 1 1
+12  0000010101  000010  15 25   0 0 1 0
+12  0000010101  001000  24 15   0 0 0 1
+12  0000011011  000001  36      0 0 1 1
+12  0000100011  010000  14      0 0 1 1
+12  0000101101  100000  12 15   0 2 0 0
+12  0000110110  010000  14 16   0 2 0 0
+12  0101010011  000000  26      2 2 0 1
+12  0101110000  000100  34 25   0 0 0 1
+12  1001001011  000000  25      2 2 0 0
+12  1001001011  000000  35      0 0 1 0
+12  1001101000  000001  26 36   0 0 1 0
+12  1100001101  000000  16      2 0 1 1
+12  1100001101  000000  26      0 0 1 1
+12  1100010110  000000  15      2 0 1 1
+12  1100010110  000000  25      0 0 1 1
+22  0101100110  000000  -       2 2 0 2
+22  1001100101  000000  -       2 2 2 0
+```
+
+Each column has four occurrences of each permitted root state.
+Each mark separates eight times. Each other pair separates at most eight times.
+After root deletion, the repairs connect each color in each graph.
+Before the lift, the repair count for each edge is at most two. The same limit applies after the lift.
+
+The last two rows give the counts for `B`. Their sums are `4,4,2,2`, all in `D`.
+
+For a general `u`, give column `j` weight `1 − 3u(j)`. These weights are nonnegative and sum to one.
+The mixture gives state `j` mass `u(j)` and keeps all the bounds.
+This also proves sharpness with arbitrary real probabilities.
+
+Lean proves the inequalities. The table uses integer counts and connectivity checks on this graph only.
+
 ## An edge cannot replace a triangle at zero cost
 
 Use a triangle with two external edges at each vertex. Give all edges price zero.
