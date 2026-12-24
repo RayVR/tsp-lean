@@ -1981,6 +1981,29 @@ This construction fails the equality test.
 For 133 or more steps, the [minimum for equality is six](TransitionTables.md#why-exact-loads-need-six-tables).
 The minimum for the lower bounds is four.
 
+## The even path can disconnect a shore
+
+**Written obstruction.** The [disjoint six-edge construction](Complementary.md#disjoint-six-edge-shores-on-all-atoms) uses an even path for two edges of each boundary triple.
+The rest of the shore must stay connected.
+There are counterexamples at eight and ten edges, even on atoms.
+
+Use the square of a cycle on eight or ten vertices. The edges join vertices at cyclic distance one or two.
+For a cut with `s` vertices on its smaller side, let `2 ≤ s ≤ n/2`.
+
+If two successive vertices are missing from that side, open the cycle there.
+The first vertex on the side has no previous neighbor on the side. The second has at most one. Each other vertex has at most two.
+
+Thus there are at most `2s−3` internal edges. If there is no such gap, the two sides occur in turn and give only `s` internal edges.
+
+Thus the cut has six or more edges.
+The induced graph on the even positions is a square or a pentagon. Each vertex has two cut edges.
+From each choice of six boundary edges, select three with distinct interior ends.
+An internal parity set for two of these ends is one of the two arcs between them.
+
+An even arc has two or more edges. Its removal isolates an interior vertex.
+The [circuit theorem](CircuitFactors/Tours.lean) handles these shores because each has one spanning 2-factor.
+The failure applies to the path argument.
+
 ## Three pair conditions on a triangle
 
 **Written example.** At each vertex, [all large six-edge cuts](Complementary.md#six-edge-cuts-with-a-common-endpoint) specify one pair or its complement.

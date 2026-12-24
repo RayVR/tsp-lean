@@ -8573,6 +8573,129 @@ The result gives `36q` fixed tours with mean cost at most four thirds of the hal
 The result depends on the partition inequalities. A factor pair also has degree two in each color at the root.
 This leaves the [other root states](MarkedProfiles.lean) open.
 
+## Disjoint six-edge shores on all atoms
+
+**Selection theorem.** Select disjoint vertex sets in an atom. Each set has six edges to the rest of the graph.
+[One pair of complementary 2-factors](CircuitFactors/DisjointSix.lean) puts each color on each of these cuts.
+
+The graph can have odd cycles. The six edges can have twelve distinct endpoints.
+There is no limit on the number of sets.
+
+**Tour theorem.** Use partitions into `r` connected parts with an internal spanning 2-factor on each part.
+Discard a partition if all six edges of one selected cut run between parts.
+This also removes partitions where a union of parts is a selected shore.
+
+If each remaining partition has `6(r−1)` or more edges between parts, [twelve fixed tours](CircuitFactors/DisjointSix.lean) suffice.
+Their mean cost is at most four thirds of the half-edge value for all symmetric metrics.
+For a closed partition of one color, the other color contains all edges between parts. Thus no discarded partition enters the repair test.
+
+**Interior paths.** Let `A` be a selected shore with four or more vertices.
+It has `2|A|−3` internal edges. Each subset `U` of `A` with two or more vertices has at most `2|U|−3` internal edges.
+For each vertex `v` of `A`, [two disjoint trees](CircuitFactors/Forests.lean) exist.
+One spans `A`. The other spans `A−v`.
+
+Here is the rank count for the trees. Let `R` be the set of free internal edges.
+In `A−v`, let these edges give `p` components. Let `j` components have a free edge to `v`.
+
+On a component `C` without such an edge, at most `2|C|−2` edges are free.
+With such an edge, apply the internal bound to `C∪{v}`. This gives at most `2|C|−1` free edges, inclusive of edges to `v`.
+
+Thus `|R| ≤ 2(|A|−1)−2p+j`. The two repair ranks are `p−1` and `p−j`.
+Their sum is at most `2|A|−3−|R|`. The [repair theorem](RepairPack.lean) allocates the other edges with capacity one.
+
+Select three cut edges. Their interior ends omit a vertex `v`.
+In the second tree, two of these ends have the same color in a bipartition.
+The [even path](CircuitFactors/Paths.lean) between them can have length zero.
+The first tree preserves connectivity after removal of the path.
+
+**Choice before the exterior colors.** A pair is available if such an even path exists.
+Each triple contains an available pair.
+If each mixed even coloring of the six edges splits an available pair, use the group of all six.
+
+Consider a mixed even coloring that splits none. Its larger color class has size four.
+Each pair in this class is available. Add an edge of the other color to see this.
+The available pair in that triple must be the specified pair.
+
+Thus [one group of four or six edges](CircuitFactors/Pairs.lean) suffices. Each mixed even coloring on the boundary that splits the group splits an available pair.
+
+**One coloring for all selected regions.** In the exterior graph, divide the boundary of each large region into its group and the rest.
+Keep individual vertices elsewhere. Each resulting vertex has even degree.
+The [exchange theorem](ManyPairs/ExchangeRows.lean) puts each color at each group of size four or six.
+At each group it keeps the parity of the initial coloring.
+This permits a [specified split](CircuitFactors/PartitionColors.lean) at a remaining vertex if the prior coloring has that split.
+
+On each large shore, use an available pair with different colors.
+Switch colors at each visit along the path between the two cut edges.
+The [parity correction](CircuitFactors/Fill.lean) in the connected remainder makes all degrees even in each color.
+The total number of red cut edges is even. Thus the correction exists.
+
+The [degree exchange](CircuitFactors/Interiors.lean) keeps the two edges at each path visit in different colors.
+Thus the cut pair stays split. Lean uses [parity edge sets](CircuitFactors/HalfPort.lean) for this part of the proof.
+A count of the red incidences gives the same conclusion for these sets.
+
+A three-vertex shore has an [internal triangle](CircuitFactors/TriangleShore.lean).
+Use the [circuit theorem](CircuitFactors/Switches.lean) for the prior coloring.
+[Keep a split visit](CircuitFactors/Preserve.lean) on each triangle. Each factor then has an edge on the cut of the triangle.
+On a two-vertex shore, each factor has a cut edge by degree two.
+
+**Limit.** The theorem gives no guarantee on a union of selected regions.
+The tour bound uses the remaining partition inequalities. The induction also needs a law at the root.
+[Examples at eight and ten edges](ProofAttempts.md#the-even-path-can-disconnect-a-shore) show the limit of the path argument.
+
+### A partition that the cycle test cannot remove
+
+**Written example.** Use three copies `A,B,C` of the complete bipartite graph on two classes of size three.
+The two classes in each block are `u₀,u₁,u₂` and `v₀,v₁,v₂`.
+Add these nine links. Pair the vertices of the two lists in each row in sequence.
+
+| First list | Second list |
+| --- | --- |
+| `A.u₀ A.u₁ A.u₂` | `B.u₀ B.u₁ B.u₂` |
+| `B.v₀ B.v₁ B.v₂` | `C.u₀ C.u₁ C.v₀` |
+| `A.v₀ A.v₁ A.v₂` | `C.u₂ C.v₁ C.v₂` |
+
+Each vertex has one link. No bipartition exists. The links from `B.v` would put vertices of different classes of `C` in the same class.
+
+Each split of a block cuts three or more internal edges.
+The count is `3a+3b−2ab` for `a,b` vertices in the two classes. Equality at three isolates one vertex on one side.
+For a cut of size six or less, at most two blocks split.
+
+* If two blocks split, each split isolates a vertex and no link crosses.
+  The other five vertices of each split block must be on the same side as the full block because of its three links.
+  This leaves only two vertices on the other side.
+* If one block splits and the other two lie on different sides, their three links cross.
+  A split with only three internal cut edges would also put a link to a split block across the cut.
+* If the other two lie together, one side is a subset of one block.
+  Its cut size is `4(a+b)−2ab`. For three to five vertices this is eight or more.
+
+Thus the graph is an atom. The only six-edge cuts with three or more vertices on each side are the block cuts.
+These cuts are matchings.
+
+The partition into three blocks has nine edges between parts. The test needs twelve.
+
+Each block has six Hamiltonian cycles. No two are edge-disjoint.
+A spanning 2-factor of a block is a single cycle.
+Thus even a prescribed list of edge-disjoint circuits cannot remove all such factors on one block.
+The [cycle test](Complementary.md#split-selected-cycles-before-the-repairs) retains this deficient partition for each list.
+
+Select the three block cuts for the new test.
+
+The graph has no triangles. Each part has four or more vertices.
+One or two parts always meet the bound. Three parts have total boundary size `3·8 = 24` or more.
+Only four parts remain possible.
+
+* Sizes `4,4,5,5` give a total of `8+8+10+10 = 36` or more.
+  A five-vertex part with a 2-factor has a five-cycle. A chord would give a triangle.
+* For sizes `4,4,4,6`, each four-cycle lies in one block.
+  A four-cycle with links needs two links between the same two blocks.
+  At one end of each list of links all the vertices are in one class. No internal edge joins two of them.
+  Thus each block contains one of the three four-cycles.
+
+With three four-cycles, the six remaining vertices have at most three internal block edges and three links.
+Their boundary has size twelve or more. The total is `8+8+8+12 = 36` or more.
+Thus the new test gives the twelve tours.
+This separates the two partition tests. It gives no positive lower bound on the metric gap.
+
 ## Cubic graphs with doubled paths
 
 Replace each vertex of a connected, bridgeless, loopless cubic multigraph by a triangle.

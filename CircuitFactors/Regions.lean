@@ -50,7 +50,7 @@ theorem bipartite_halves (hg : Quartic g) (b : V → Bool)
     rw [hm',hv,hg.degree]
 
 omit [Fintype V] in
-private theorem one_red_port (hl : ∀ e, (g e).1 ≠ (g e).2)
+theorem one_red_port (hl : ∀ e, (g e).1 ≠ (g e).2)
     {A : Finset V} {D X : Finset E} (hD : (D ∩ border g A).card = 2)
     (hi : Even (D ∩ inside g A).card)
     (hhalf : ∀ v ∈ A, 2 * (X ∩ (D ∩ star g v)).card = (D ∩ star g v).card) :
@@ -65,7 +65,7 @@ private theorem one_red_port (hl : ∀ e, (g e).1 ≠ (g e).2)
   omega
 
 omit [Fintype V] in
-private theorem local_halves {D : Finset V → Finset E} (hd : (P : Set (Finset V)).PairwiseDisjoint id)
+theorem local_halves {D : Finset V → Finset E} (hd : (P : Set (Finset V)).PairwiseDisjoint id)
     (he : ∀ A ∈ P, ∀ v ∈ A, Even (D A ∩ star g v).card)
     (N : V → Finset E) (hn : ∀ v, N v ⊆ star g v ∧ Even (N v).card) :
     ∃ M : V → Finset E, (∀ v, M v ⊆ star g v ∧ Even (M v).card) ∧
@@ -100,8 +100,9 @@ theorem split_regions (hg : Quartic g) (b : V → Bool)
       (∀ A ∈ P, (X ∩ B A).Nonempty ∧ ((univ \ X) ∩ B A).Nonempty) ∧
       ∀ v, (∀ A ∈ P, v ∉ A) → 2 * (X ∩ N v).card = (N v).card := by
   have hl (e : E) : (g e).1 ≠ (g e).2 := fun h => hb e (congrArg b h)
-  choose! D hs hp hi he using fun A hA =>
-    two_ports b hb (hj A hA) (hB A hA).1 (hB A hA).2
+  choose! D hs hp hi he _ _ using fun A hA =>
+    two_ports hl b (fun e _ => hb e) (Subset.refl A) (hj A hA)
+      (hB A hA).1 (hB A hA).2 (fun _ hv h => (h hv).elim)
   obtain ⟨M,hm,hM,hout⟩ := local_halves hd he N hn
   obtain ⟨X,hv,hhalf⟩ := bipartite_halves hg b hb M hm
   refine ⟨X,hv,?_,?_,fun v h => by rw [← hout v h,hhalf]⟩

@@ -16,7 +16,8 @@ variable {V E J : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
     [Fintype J] [DecidableEq J] {g : E → V × V} {v : J → V}
     {M : J → Finset E} {D : Finset E}
 
-private theorem even_of_even_degrees {W F : Type} [Fintype W] [DecidableEq W]
+/-- Even incidence at each vertex implies even parity on all cuts. -/
+theorem even_of_even_degrees {W F : Type} [Fintype W] [DecidableEq W]
     [Fintype F] [DecidableEq F] {h : F → W × W} {A : Finset F}
     (ha : ∀ x, Even (A ∩ star h x).card) : EvenState h A := by
   intro f

@@ -14,11 +14,14 @@ variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
     {g : E → V × V}
 
 /-- Two permitted cut edges extend an interior parity set to even degree on the shore. -/
-theorem two_ports (b : V → Bool) (hb : ∀ e, b (g e).1 ≠ b (g e).2)
-    {A : Finset V} (ha : Joins g univ A) {B : Finset E}
-    (hB : B ⊆ border g A) (hd : 3 ≤ B.card) :
+theorem two_ports (hl : ∀ e, (g e).1 ≠ (g e).2)
+    {F : Finset E} (b : V → Bool) (hb : ∀ e ∈ F, b (g e).1 ≠ b (g e).2)
+    {A U : Finset V} (hu : U ⊆ A) (ha : Joins g F U) {B : Finset E}
+    (hB : B ⊆ border g A) (hd : 3 ≤ B.card)
+    (hk : ∀ v ∈ A, v ∉ U → Disjoint B (star g v)) :
     ∃ D : Finset E, D ∩ border g A ⊆ B ∧ (D ∩ border g A).card = 2 ∧
-      Even (D ∩ inside g A).card ∧ ∀ v ∈ A, Even (D ∩ star g v).card := by
+      Even (D ∩ inside g A).card ∧ (∀ v ∈ A, Even (D ∩ star g v).card) ∧
+      D ⊆ inside g A ∪ border g A ∧ D ∩ inside g A ⊆ F := by
   let tipA (e : E) : V := if (g e).1 ∈ A then (g e).1 else (g e).2
   have htip_mem {e : E} (he : e ∈ border g A) : tipA e ∈ A := by
     rw [mem_border] at he
@@ -50,39 +53,43 @@ theorem two_ports (b : V → Bool) (hb : ∀ e, b (g e).1 ≠ b (g e).2)
   have hac' : a.val ≠ c.val := fun h => hac (Subtype.ext h)
   let x := tipA a.val
   let y := tipA c.val
-  have hxA : x ∈ A := htip_mem haB
-  have hyA : y ∈ A := htip_mem hcB
+  have hloc {e} (he : e ∈ B) : tipA e ∈ U := by
+    have heA := htip_mem (hB he)
+    by_contra h
+    exact disjoint_left.mp (hk _ heA h) he ((hstar_tip (hB he) heA).mpr rfl)
   have hxy_color : b x = b y := hcolor
   let z : V → ZMod 2 := fun v =>
     (if v = x then 1 else 0) + if v = y then 1 else 0
   have hzmod {r s : ZMod 2} (h : decide (r = 0) = decide (s = 0)) : r = s := by
     fin_cases r <;> fin_cases s <;> simp_all
-  have hcompatible : ∀ u, (∀ e ∈ inside g A, Binary.diff g u e = 0) →
+  have hcompatible : ∀ u, (∀ e ∈ F ∩ inside g U, Binary.diff g u e = 0) →
       ∑ w, z w * u w = 0 := by
     intro u hu
     have hxy : u x = u y := by
       apply hzmod
-      apply ha x hxA y hyA (fun w => decide (u w = 0))
+      apply ha x (hloc a.property) y (hloc c.property) (fun w => decide (u w = 0))
       intro e he
-      have heu := hu e (mem_inter.mp he).2
+      have heu := hu e he
       rw [Binary.diff, sub_eq_zero] at heu
       simp [heu]
     simp only [z, add_mul, sum_add_distrib, ite_mul, one_mul, zero_mul,
       sum_ite_eq', mem_univ, if_true]
     rw [hxy]
     exact (by decide : ∀ t : ZMod 2, t + t = 0) (u y)
-  obtain ⟨C, hC, hmarks⟩ :=
-    CycleMidpoint.exists_marked_subset (g := g) (C := inside g A) z hcompatible
-  have hl (e : E) : (g e).1 ≠ (g e).2 := by
-    intro h
-    exact hb e (congrArg b h)
+  obtain ⟨C, hC', hmarks⟩ :=
+    CycleMidpoint.exists_marked_subset (g := g) (C := F ∩ inside g U) z hcompatible
+  have hCF : C ⊆ F := hC'.trans inter_subset_left
+  have hC : C ⊆ inside g A := by
+    intro e he
+    obtain ⟨h₁,h₂⟩ := mem_inside.mp (mem_inter.mp (hC' he)).2
+    exact mem_inside.mpr ⟨hu h₁,hu h₂⟩
   let f : V → ZMod 2 := fun v => ((b v).toNat : ZMod 2)
-  have hf (e : E) : f (g e).1 + f (g e).2 = 1 := by
-    have hne := hb e
+  have hf (e : E) (he : e ∈ C) : f (g e).1 + f (g e).2 = 1 := by
+    have hne := hb e (hCF he)
     cases h₁ : b (g e).1 <;> cases h₂ : b (g e).2 <;>
       simp [f, h₁, h₂] at hne ⊢
   have hleft : (∑ e ∈ C, (f (g e).1 + f (g e).2)) = (C.card : ZMod 2) := by
-    rw [sum_congr rfl (fun e _ => hf e), sum_const, nsmul_eq_mul, mul_one]
+    rw [sum_congr rfl hf, sum_const, nsmul_eq_mul, mul_one]
   have hright : ∑ w, z w * f w = 0 := by
     simp only [z, add_mul, sum_add_distrib, ite_mul, one_mul, zero_mul,
       sum_ite_eq', mem_univ, if_true]
@@ -130,7 +137,7 @@ theorem two_ports (b : V → Bool) (hb : ∀ e, b (g e).1 ≠ b (g e).2)
     · intro heC
       exact ⟨Or.inl heC, hC heC⟩
   refine ⟨D, hDborder.symm ▸ hPB, by rw [hDborder, hPcard],
-    hDinside.symm ▸ hCeven, ?_⟩
+    hDinside.symm ▸ hCeven, ?_, union_subset_union hC hPborder, hDinside.symm ▸ hCF⟩
   intro v hv
   have hPpar : ((P ∩ star g v).card : ZMod 2) = z v := by
     rw [← filter_mem_eq_inter]
