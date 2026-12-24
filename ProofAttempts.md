@@ -2037,6 +2037,27 @@ Their probabilities sum to at most two in each law on factor pairs.
 
 The two cycles meet each nonempty cut. The pair conditions fail even when no repair is necessary.
 
+## Equal probabilities on a six-edge cut can violate a vertex price
+
+Select a vertex other than the root. Specify two incident edges on a six-edge cut.
+For example, use a two-vertex shore in the complete graph on five vertices.
+Each vertex of this shore has three edges in the cut.
+
+Set all repair prices and all other vertex prices to zero.
+At the specified vertex use price `2` for equal colors on the two edges and `−1` for different colors.
+This is an [admissible price](PriceEnvelope.lean).
+The three split prices sum to zero. The monochromatic price plus two times the median is also zero.
+
+Give the 32 even cut assignments equal probability. The specified colors agree in 16 assignments.
+The mean price is `1/2`.
+Even after removal of the two monochromatic assignments, 14 of 30 assignments have equal colors.
+The mean price is then `2/5`.
+
+The test with equal mass on the three root splits requires a nonpositive mean in this example.
+No choice of interior repairs or exterior correlations changes the indicated mean.
+The two laws fail this test.
+This argument does not apply to all laws that select the cut colors from the prices.
+
 ## A fixed exterior can prevent equal split probabilities
 
 Use the [four-block atom](Complementary.md#sharp-rooted-allowance-on-four-blocks). Remove block zero and prescribe the colors of its six links.

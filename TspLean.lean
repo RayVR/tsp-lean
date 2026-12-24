@@ -179,6 +179,13 @@ import BoundaryPrices.Choices
 import BoundaryPrices.Glue
 import BoundaryPrices.Root
 import BoundaryPrices.Six
+import BoundaryPrices.Product
+import BoundaryPrices.Bits
+import BoundaryPrices.Repair
+import BoundaryPrices.Local
+import BoundaryPrices.Restriction
+import BoundaryPrices.Tables
+import BoundaryPrices.Laminar
 import TerminalSearch.TwoPrices
 import TreeParity
 import UniformRank.Root

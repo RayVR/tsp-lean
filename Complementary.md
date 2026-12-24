@@ -3499,6 +3499,65 @@ Buhai, Steurer and Svensson also retain different responses for subsequent use i
 [graphic TSP construction](https://hexagonmath.org/2612.01946v3), Definition 5.2 and Theorem 6.17.
 Their approximation compares the output with an optimal tour. The comparison with the subtour LP remains open.
 
+### One price test for a laminar family
+
+[The composition theorem](BoundaryPrices/Laminar.lean) applies to each laminar family of shores of a quartic graph.
+Use the same root and the same prices for the full family. Each shore omits the root.
+Each side must contain a vertex after root deletion. The cuts can have different sizes.
+The repair can include cut edges.
+
+For each shore, specify the color and repair status of each cut edge.
+After root deletion let `a,b` count the active cut edges of the two colors.
+An edge in the shared repair counts for each color.
+If one count is zero, no completion exists.
+
+This table gives limits on the number of retained interiors for each assignment.
+At a six-edge cut let `h` count cut edges in the shared repair.
+
+| Condition | Maximum number sufficient |
+| --- | ---: |
+| Arbitrary cut, positive active counts | `2^(a+b−2)` |
+| Six cut edges, two of one color and four of the other | `4 · 2^h` |
+| Six cut edges, one color | `8 · 2^h` |
+| Six cut edges away from the root, no cut edge in the repair | `3` |
+
+**Proof of the limits.** A [pair of traces](BoundaryPrices/Product.lean) has one set for each color.
+Use a binary vector with a coordinate for each such pair. Give a coordinate value one if the interior has the two traces.
+Do the same for the exterior.
+
+The dot product modulo two equals one for a compatible pair of rows.
+Only the empty traces occur on the two sides.
+If connectivity fails, a shared nonempty trace gives an involution by exclusive or.
+It pairs all shared coordinates, and the dot product is zero.
+
+[Linear independence at minimum cost](BoundaryRank.lean) bounds the number of rows by the number of coordinates.
+This is the [rank method of Bodlaender, Cygan, Kratsch and Nederlof](https://pure.tue.nl/ws/files/57608658/journaldeterministic_complete.pdf#page=22), Lemmas 3.13 and 3.14.
+The product uses one row for the two colors. The repair is the same for each color.
+
+Set one bit to zero for each color. This gives the first limit.
+Suppose that all cut edges of one color remain active.
+In the trace, the number of those edges is even.
+[One more bit](BoundaryPrices/Bits.lean) follows from the others if the color has two or more edges on the cut.
+If an edge of this color ends at the root, its absence saves a bit.
+
+The [count for the two colors](BoundaryPrices/Repair.lean) gives the next two limits.
+The [three-choice theorem](BoundaryPrices/Six.lean) gives the last limit.
+
+**Composition.** Assemble the [tables](BoundaryPrices/Tables.lean) from the smallest shores to the largest.
+[Test each interior](BoundaryPrices/Local.lean) with the prescribed cut data.
+Require membership in the tables for each smaller shore in the family that it contains.
+Keep the selected interiors. The index contains only cut data.
+The entry contains only [interior edges](BoundaryPrices/Restriction.lean).
+
+Start with a full row that satisfies parity and connectivity. Replace its interiors in the same order.
+Each replacement keeps the tables for the smaller shores.
+Disjoint shores do not change. No replacement increases the total price.
+
+Thus one set of tables keeps the minimum for each root prescription.
+The root price test has the same answer with or without the tables.
+The bound applies to the number of interiors for one assignment.
+It gives no bound on the time to find them or on the minimum price itself.
+
 ### Root prices on cubic networks with paired links
 
 **Theorem.** Let the base be a loopless cubic multigraph with edge connectivity three or more.
