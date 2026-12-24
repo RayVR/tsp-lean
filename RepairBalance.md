@@ -645,6 +645,87 @@ At some nonempty level it also has mean count `(ρ/72 − A/6)m` or more.
 This last step uses optimality across all test triples. The new distribution can violate fixed edge frequencies.
 The argument does not include the second marked pair at a contracted vertex.
 
+## A direct bound on the repair cost
+
+Use an interior comparison edge `f` and ordinary prices at all vertices.
+Let `M` be the minimum tree price after root deletion. For test zero, omit `d = r(k)`. For a nonzero test, omit `d = f`.
+
+Let `A` be the mean total vertex charge of the new distribution. As before, `A ≤ 0`.
+This time a single distribution gives the full [repair bound](TreeBill.lean)
+
+```text
+6 E r(y) ≤ 5M − 3w(d).
+```
+
+In a [failure](TreeObstruction.lean), `5M ≥ 6ρ − A + 3w(d) > 1 + 3w(d)`.
+Thus `M ≤ 1/5` prevents failure here.
+The bound permits larger tree prices. The general repair budget remains open.
+
+**The two connected sets.** Use the same set `K` of at most two edges as in the matching argument.
+After root deletion, a [spanning tree](PinnedTrees.lean) disjoint from `K` has a connected complement.
+Let `B` be a set of edges disjoint from `K`.
+Write `k(B)` for the component count after deletion of `B`, less one.
+The usual cut sum gives `2k(B) ≤ |B|`.
+
+The second tree can use `K` for free. Its labels agree on `K`.
+If the first labels also agree on `K`, the bound suffices for the two label counts.
+
+If the first labels disagree on an edge of `K`, its ends are different. The cut bound of three gives `B ≠ ∅`.
+The two ends are in one part after deletion of `B`.
+If there are other parts, the boundary of this part before root deletion has six or more edges.
+All other parts have four or more. Thus `2k(B) < |B|`, also for `k(B) = 0`.
+
+The first label count uses `2k(B ∪ K) ≤ |B| + 2`. The two integer bounds give `k(B) + k(B ∪ K) ≤ |B|`.
+This proves the [partition test](RepairLaw.lean) with `K` free only in the second copy.
+
+Reserve `d` for the first set. If the other set needs `d`, [replace](BridgeExchange.lean) it with one tree edge.
+The result is a forest `T` disjoint from `K`. The set `T ∪ {d}` and its complement are connected.
+
+**The two groups.** [Divide](ForestRates.lean) the edges of `T` other than `d` into two groups.
+At each vertex of positive even degree, put one edge in a group of its own.
+At an odd degree, keep all the edges together.
+The groups have zero or odd degree at each vertex.
+
+Each forest edge has the same group name at its two ends.
+For each edge, select a cut that meets the forest only at that edge.
+If the names differ, reverse them on one side of the cut.
+
+Give one group frequency `1/3` and the other `2/3`. All unassigned edges apart from `d` have frequency `2/3`.
+The [parity argument](SelectiveRates.lean) uses only zero or odd degree in the low group.
+An [equal mixture](TreeRates.lean) of the two choices gives frequency `1/2` on `T` apart from `d`.
+It gives the root masses, exact separation `2/3` on the comparison and a nonpositive mean charge at each vertex.
+
+**Payment for the two colors.** Let a color include each edge of a connected set with probability `1 − a` or more.
+Its mean connection cost is at most `aM`.
+
+Use the [forest charges](RecolorPrice.lean) on that set. Their sum is `M`. The charges of the edges without this color suffice for each repair.
+First contract the edges that always have this color.
+
+The first color has `d` with certainty. Its mean cost is at most `(M − w(d))/2`.
+In fact, a [cut at the price of the edge](TreeSaving.lean) gives the full saving `w(d)`.
+The other color has mean cost at most `M/3` on the complementary set.
+The sum gives the bound.
+
+**All price levels.** For each price level `P`, let `m = |P|` and `k = k(P)`.
+With all other edges free, the same argument gives
+
+```text
+6 E D(y,P) + 3 [d ∈ P] ≤ 5k.
+```
+
+Optimality across all triples gives `(6ρ − A)m + 3 [d ∈ P] ≤ 5k` at some nonempty level.
+Before a removal, there is no comparison. For a nonzero test, select an edge `f` of maximum price.
+Each nonempty level contains `f`. Thus a failure of the [ordinary test](TreeObstruction.lean) gives
+
+```text
+5M > 1 + 3 maxₑ w(e),        m + 3 < 5k at some level with m ≥ 4.
+```
+
+Test zero gives `5M > 1` and `m < 5k` at some such level.
+No frequency is fixed in the optimization that gives the lower bound.
+Only the alternative distribution uses the two groups.
+
+
 ## Rows that require a price increase
 
 Use ordinary star prices and a positive comparison coefficient `γ`.

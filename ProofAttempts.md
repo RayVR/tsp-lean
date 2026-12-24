@@ -2501,6 +2501,15 @@ For a contradiction, bound this cost from above or select different rows.
 The argument uses independence of the two samples and permits a change of root state.
 The proof for a second marked pair at a contracted vertex remains open.
 
+### The limit of the bound from two trees
+
+A [direct bound on the two colors](RepairBalance.md#a-direct-bound-on-the-repair-cost) uses only the new rows.
+For ordinary prices and an interior comparison it prevents failures with `5M ≤ 1 + 3w(d)`.
+Here `M` is the minimum tree price after root deletion. The total price is one.
+
+The proof puts a bound on each color. It uses only the edge frequencies after the choice of the two groups.
+For larger `M`, the bound can be above one sixth. The local price conditions apply to the same distribution.
+
 ### A limit of the fifteen joins at one price
 
 This calculation tests an implication between tables of prices.

@@ -119,7 +119,7 @@ variable [Fintype W] [DecidableEq W] [Nonempty W]
 
 /-- For one color, charge only edges in a forest over H. A change of
 any set Y costs at most its total charge. -/
-private theorem color_forest (hall : Connected G univ) (hw : ∀ e, 0 ≤ w e) (X : Finset E)
+theorem color_forest (hall : Connected G univ) (hw : ∀ e, 0 ≤ w e) (X : Finset E)
     (hc : Connected G (X ∪ H)) :
     ∃ T ⊆ X, Disjoint H T ∧ Connected G (H ∪ T) ∧
       T.card + 1 ≤ (clusters G H univ).parts.card ∧

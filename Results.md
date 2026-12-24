@@ -318,6 +318,9 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
   With [ordinary vertex prices](MarkedCredit.lean), one new distribution gives the comparison and nonpositive mean charges at each vertex.
   Its two complementary changes give a mean total credit of `ρ/72` or more, with the same fraction at each level.
   In a failure, the [credit in the opposite direction](RepairBalance.md#joint-credit-with-all-ordinary-charges) must also cover the decrease in mean vertex charge divided by six.
+  For an interior comparison and ordinary prices, [two connected sets](TreeRates.lean) give a direct bound on the mean repair price.
+  It is at most `5M/6 − w(d)/2` for minimum tree price `M` and omitted edge `d` at balanced prices.
+  Before removal, a [nonzero root test](TreeObstruction.lean) can omit an edge of maximum price. Failure then implies `5M > 1 + 3 maxₑ w(e)`.
   The [total bound](RecolorSigns.lean) on a fractional packing of even changes includes these credits and the signed state charges.
 - The [triangle inequality](RepairTriangle.lean) bounds the change in the minimum repair price after a reversal.
   For an ordinary comparison, the [new minimum prices](SwitchDistance.lean) give a second test at the same marks.

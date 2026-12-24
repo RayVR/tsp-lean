@@ -6324,6 +6324,12 @@ A [mixture of matchings](FlexibleRates.lean) decreases the frequency on an arbit
 Use all interior edges apart from a minimum tree and one or two specified edges.
 The mean total credit for the two orientations is `ρ/72` or more. The same fraction holds for repair counts at each price level.
 
+A [different distribution](RepairBalance.md#a-direct-bound-on-the-repair-cost) bounds the full repair price with the same hypotheses.
+After root deletion, [one tree](PinnedTrees.lean) can omit two specified edges. Its complement stays connected.
+The [two groups of forest edges](ForestRates.lean) have odd degree at each vertex they meet.
+The mean repair cost is at most `5M/6 − w(d)/2`, where `M` is the minimum tree price and `d` is the omission.
+The same bound holds at each price level in units of edges.
+
 For [all even changes with no root edge](RepairBalance.md#a-fractional-packing-of-changes), the mean prices of the two forests give a single bound.
 Their total is `2(M − ρ) < 2/3`, where `M` is the minimum tree cost.
 

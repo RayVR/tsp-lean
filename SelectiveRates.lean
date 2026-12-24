@@ -2,11 +2,12 @@ import OddInterior
 import ForkRates
 
 /-!
-# A free choice of the low frequencies on a matching
+# A choice of low frequencies with odd degrees
 
 Omit one edge and give the other comparison edge rate two.
-Protect the mate of the omission at each nonroot end. A matching
-of other interior edges can have rate one. All rates use thirds.
+Protect the mate of the omission at each nonroot end. At each
+vertex the number of edges with rate one can be zero or odd.
+All rates use thirds.
 -/
 
 namespace RailBridge.Paired
@@ -41,32 +42,32 @@ private theorem protect_mates (hg : Quartic g) (hl : ∀ a, (g a).1 ≠ (g a).2)
   exact ⟨a v,hk v hd',hb v hv hd' B hB hd⟩
 
 omit [Fintype V] in
-private theorem matching_parity (v : V) (hS : (S ∩ star g v).card ≤ 1) (d : E) :
+private theorem low_degree_parity (v : V) (d : E)
+    (hS : (S.erase d ∩ star g v).card = 0 ∨ Odd (S.erase d ∩ star g v).card) :
     let p (a : E) : ℕ := if a = d then 0 else if a ∈ S then 1 else 2
     Odd (∑ a ∈ star g v, p a) ∨ ∀ a ∈ star g v, Even (p a) := by
   intro p
-  by_cases he : ∃ a ∈ star g v, a ≠ d ∧ a ∈ S
-  · obtain ⟨a,ha,had,haS⟩ := he
-    left
-    rw [← add_sum_erase _ p ha,show p a = 1 by simp [p,had,haS]]
-    refine (show Odd 1 by decide).add_even (Finset.even_sum p fun b h => ?_)
-    have hb : b ∉ S := fun hb => (mem_erase.mp h).1
-      (card_le_one.mp hS _ (mem_inter.mpr ⟨hb,(mem_erase.mp h).2⟩) _ (mem_inter.mpr ⟨haS,ha⟩))
-    by_cases h' : b = d <;> simp [p,h',hb]
-  right
-  intro a ha
-  by_cases h : a = d
-  · simp [p,h]
-  simp [p,h,show a ∉ S from fun h' => he ⟨a,ha,h,h'⟩]
+  have h : (star g v).filter (fun a => Odd (p a)) = S.erase d ∩ star g v := by
+    ext a
+    by_cases ha : a = d <;> by_cases hs : a ∈ S <;> simp [p,ha,hs,and_comm,Nat.odd_iff]
+  rw [odd_sum_iff_odd_card_odd,h]
+  rcases hS with hz|ho
+  · right
+    intro a ha
+    by_contra he
+    have hm : a ∈ S.erase d ∩ star g v :=
+      h ▸ mem_filter.mpr ⟨ha,Nat.not_even_iff_odd.mp he⟩
+    exact (ne_of_gt (card_pos.mpr ⟨a,hm⟩)) hz
+  exact .inl ho
 
-/-- The exceptional set has at most two edges. The matching can
-meet the omitted edge at a vertex on the other half of the split. -/
+/-- At most two edges need protection. Low frequencies can meet
+the omission on the other half of the split. -/
 theorem selective_rates (hg : Quartic g) (hl : ∀ a, (g a).1 ≠ (g a).2)
     (h6 : SixCuts g) (hn : 4 ≤ Fintype.card V)
     (hm : ∀ v, M v ⊆ star g v ∧ (M v).card = 2) (u : V) (d f : E) :
     ∃ K : Finset E, K.card ≤ 2 ∧ (d ∈ star g u → f ∈ K) ∧
       ∀ S : Finset E, Disjoint S K → Disjoint S (star g u) →
-        (∀ v, (S ∩ star g v).card ≤ 1) →
+        (∀ v, (S.erase d ∩ star g v).card = 0 ∨ Odd (S.erase d ∩ star g v).card) →
         ∃ q : ℕ, 0 < q ∧ ∃ X : Fin (3*q) → Finset E,
           (∀ i, EvenState g (X i)) ∧
           (∀ a, (∑ i, if a ∈ X i then 1 else 0 : ℕ) =
@@ -114,7 +115,7 @@ theorem selective_rates (hg : Quartic g) (hl : ∀ a, (g a).1 ≠ (g a).2)
     (by intro a ha; simp only [mem_singleton] at ha; unfold p; split_ifs <;> omega)
     (fun v => ⟨ht v _ (.inl rfl),ht v _ (.inr rfl)⟩)
   exact ⟨q,hq,X,hX,hfreq,fun v => (hmark v).trans (mul_comm _ _),
-    fun v => odd_rate_pair hg hX hfreq (matching_parity v (hS v) d)⟩
+    fun v => odd_rate_pair hg hX hfreq (low_degree_parity v d (hS v))⟩
 
 #print axioms selective_rates
 

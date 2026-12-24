@@ -47,7 +47,7 @@ theorem PairCharges.selective_law (P : PairCharges g u C)
     let d := if s = 0 then r k else f
     ∃ K : Finset E, K.card ≤ 2 ∧
       ∀ S : Finset E, Disjoint S K → Disjoint S (star g u) →
-        (∀ v, (S ∩ star g v).card ≤ 1) →
+        (∀ v, (S.erase d ∩ star g v).card = 0 ∨ Odd (S.erase d ∩ star g v).card) →
         ∃ (J : Type) (_ : Fintype J) (p : J → ℝ) (y : J → E → Bool),
           p ∈ stdSimplex ℝ J ∧ (∀ i, Parity g (y i)) ∧
           RootMass s p (fun i => cutState (y i ∘ r)) ∧
