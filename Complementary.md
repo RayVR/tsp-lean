@@ -6313,6 +6313,11 @@ It gives a mean joint credit of `ρ/6` or more.
 At each threshold the mean decrease in repair count is `ρ/6` times the paid edge count or more.
 The two estimates exclude the cost to restore connections.
 
+For a comparison with an interior edge, [select the distribution by the initial colors](RepairBalance.md#joint-credit-with-an-exact-comparison).
+Each other edge has the same probability of a change in the two distributions.
+In each initial row of positive mass, the new colors differ on the comparison with probability two thirds.
+The mean joint credit is `ρ/9` or more.
+
 For [all even changes with no root edge](RepairBalance.md#a-fractional-packing-of-changes), the mean prices of the two forests give a single bound.
 Their total is `2(M − ρ) < 2/3`, where `M` is the minimum tree cost.
 

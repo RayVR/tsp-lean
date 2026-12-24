@@ -312,6 +312,9 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
   Each [minimum tree](TreeChoices.lean) contains a cheapest repair for each coloring.
   One [distribution of even changes](CommonCredit.lean) gives a mean joint credit of `ρ/6` or more, where `ρ` is the optimal repair rate.
   The same distribution gives a mean credit of `ρm/6` repairs or more at each level with `m` paid edges.
+  [Two distributions](ComparisonCredit.lean) give separation probability `2/3` on a root edge and an interior edge for each initial row of positive mass.
+  The [tree and that edge](TreeOutside.lean) use at most two thirds of the total price.
+  The mean credit is `ρ/9` or more before payment for the new connections.
   The [total bound](RecolorSigns.lean) on a fractional packing of even changes includes these credits and the signed state charges.
 - [Even colorings](Complementary.md#one-sixth-at-each-nonroot-vertex) attain the local pair bounds and one comparison on every atom.
   The probability of a monochrome star is at most one sixth at each nonroot vertex.

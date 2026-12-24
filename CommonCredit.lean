@@ -66,8 +66,10 @@ theorem BalancedTest.common_credit (h : BalancedTest g u r s w c ρ p x H)
   refine ⟨F,J,hJ,q,Y,hF,hf,hq,fun j =>
     ⟨rootGraph_parity.mp (bits_of_even (he j).1),(he j).2⟩,hy,?_⟩
   have hy' (d) (hd : 0 < w d) := hy d (fun h' => hd.ne' (h.root_free d h'))
-  have hrow (i) (hi : 0 < p i) := change_credit hall h.prices.1 hF hf
-    (fun b => (hc _).mpr (h.away i b))
+  choose R hR hcR hmR using fun i => tree_choice hall h.prices.1 hF hf (x i)
+  have hrow (i) (hi : 0 < p i) := change_credit hall h.prices.1 (Subset.refl F)
+    (by rw [sdiff_eq_empty_iff_subset.mpr (hR i)]; exact empty_subset _)
+    (hcR i) (hmR i) (fun b => (hc _).mpr (h.away i b))
     (fun D hD => h.cheapest i hi D (fun b => (hc _).mp (hD b))) hq hy'
   have hr : 0 ≤ ρ := by linarith only [h.high]
   refine ⟨?_,?_,?_⟩

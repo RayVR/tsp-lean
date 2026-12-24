@@ -72,6 +72,7 @@ An **atom** is a simple graph of degree four with six or more edges across each 
    On average, [more than a third](RepairBalance.md#one-budget-for-all-color-changes) of paid edges can change together without higher repair cost.
    [Individual repair credits](RepairBalance.md#how-many-edges-can-replace-a-repair) have mean total above the repair rate.
    [One distribution of even changes](RepairBalance.md#joint-credit-for-even-changes) gives joint credit at each price level.
+   [Two distributions](RepairBalance.md#joint-credit-with-an-exact-comparison) give separation probability `2/3` on the comparison with an interior edge and give a mean credit of `ρ/9` or more.
    [One budget](RepairBalance.md#a-fractional-packing-of-changes) bounds even changes without root edges.
    [Fixed edge frequencies](ProofAttempts.md#fixed-frequencies-on-a-simple-atom) can prevent a solution.
    Each of two bounds suffices for the repair cost. One uses [short circuits and cuts](Complementary.md#a-repair-bound-from-circuits).

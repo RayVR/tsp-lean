@@ -505,6 +505,57 @@ Its total credit is `ρ(1 − M)/2 ≥ ρ/4` or more.
 This lower bound alone is too small to contradict the budget.
 Also, a change independent of the row can decrease the comparison probability.
 
+### Joint credit with an exact comparison
+
+Let `e` be a root edge and let `f` be an interior edge.
+An independent change that includes `f` with probability `a` decreases a tight separation probability from `2/3` to `2/3 − a/3`.
+Use [two distributions](ComparisonCredit.lean), one for each initial comparison result.
+The distribution for each row of positive mass gives new separation probability `2/3`.
+
+**Tree selection.** Select a minimum tree `F` that omits `f` if possible.
+For each row, divide `F` into a cheapest repair `R` and a completion `F ∖ R` of the initial repair `H`.
+Then `H ∪ (F ∖ R)` is connected and costs at most `w(H) + w(F) − w(R) = M`.
+
+If `R` uses `f` and `H` omits it, this gives a minimum connection without `f`.
+That contradicts the [choice of the tree](TreeComparison.lean). Thus `f ∈ R` implies `f ∈ H`.
+
+Set `B = F ∪ {f}`. In each distribution change the edges of `A` with probability `2/3`.
+Use `1/3` for the other interior edges. Each change is even and leaves the root edges unchanged.
+
+| Initial colors on `e,f` | Set `A` | Probability of a change on `f` |
+|---|---|---|
+| Equal | `B` | `2/3` |
+| Different | `F ∖ {f}` | `1/3` |
+
+For each distribution `A ⊆ B` and `R ∖ A ⊆ H ∩ B`. Thus the [credit calculation](ChangeMean.lean) gives
+
+```text
+3 E_Y Bᵢ(Y) ≥ w(H ∖ A) − w(R ∖ A) ≥ w(H ∖ B).
+```
+
+Here `Bᵢ(Y)` is the credit in row `i`. The set `B` is the same for all rows.
+Replace the prices by counts above a threshold to get the same bound on the number of repairs.
+
+**The price available for credit.** Select a nonempty level `P` with `m` edges.
+A [paid cut](LevelRepair.lean) above this threshold separates two free parts.
+Each of the `r(P) + 1` free parts has a boundary of three or more interior edges.
+Thus [the tree and the specified edge](TreeOutside.lean) satisfy
+
+```text
+3 |B ∩ P| ≤ 3(r(P) + 1) ≤ 2m,       w(B) ≤ 2/3.
+```
+
+The price bound follows by summation on the same levels.
+Each positive edge has repair probability `ρ`. The mean bounds become
+
+```text
+E Bᵢ(Y) ≥ ρ/9,
+E [|H ∩ (P ∖ Y)| − D(P ∖ Y)] ≥ ρm/9.
+```
+
+These bounds keep the comparison for an interior edge. The proof gives no bound of zero on the mean charge at the other pairs.
+It also leaves the cost of new connections open.
+
 ## Rows that require a price increase
 
 Use ordinary star prices and a positive comparison coefficient `γ`.

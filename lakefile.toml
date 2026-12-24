@@ -752,6 +752,7 @@ roots = [
   "ExchangePrice", "ExchangeRank", "ExchangeForest", "PaidExchange",
   "RecolorPrice", "RecolorGain", "RecolorMean", "RecolorSigns", "RecolorLevels", "RepairChoices",
   "RepairTies", "TreeRepairs", "TreeChoices", "InteriorChanges", "ChangeMean", "CommonCredit",
+  "TreeComparison", "TreeOutside", "ComparisonCredit",
   "RootMass", "LevelTrade", "CriticalCuts", "CriticalMean", "CriticalComparison", "CriticalRoot",
   "CycleRank", "ColorBoundaries", "CyclePrices", "CycleDeficit", "CycleGirth",
   "RootColorings", "ThreeConnections", "UniformPrices",

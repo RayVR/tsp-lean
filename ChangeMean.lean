@@ -42,31 +42,43 @@ theorem change_remainder (hq : q ∈ stdSimplex ℝ J)
     split <;> ring
   simp [hv e he]
 
-/-- The same changes give credit in a row at the given prices
-and in the number of repairs above each threshold. -/
+/-- The set F changes with the higher probability. Let B contain F.
+If the second repair uses only original repairs off F and lies in B,
+its savings include a third of the original repair price off B. -/
 theorem change_credit (hall : Connected G univ) (hw : ∀ d, 0 ≤ w d)
-    (hF : Connected G F) (hf : fee G w ∅ = ∑ d ∈ F, w d)
+    {R B : Finset E} (hf : F ⊆ B) (hr : R \ F ⊆ H ∩ B)
+    (hc : ∀ b, Connected G (color x b ∪ R))
+    (hrm : ∀ D, (∀ b, Connected G (color x b ∪ D)) →
+      (∑ e ∈ R, w e) ≤ ∑ e ∈ D, w e)
     (h : ∀ b, Connected G (color x b ∪ H))
     (hm : ∀ D, (∀ b, Connected G (color x b ∪ D)) →
       (∑ e ∈ H, w e) ≤ ∑ e ∈ D, w e) (hq : q ∈ stdSimplex ℝ J)
     (hy : ∀ e, 0 < w e → (∑ j, if e ∈ Y j then q j else 0) =
       if e ∈ F then 2/3 else 1/3) :
-    (∑ e ∈ H \ F, w e) ≤ 3 * ∑ j, q j * ((∑ e ∈ H \ Y j, w e) -
+    (∑ e ∈ H \ B, w e) ≤ 3 * ∑ j, q j * ((∑ e ∈ H \ Y j, w e) -
       ∑ b, fee G w (color x b ∪ Y j)) ∧
     ∀ (t : ℝ) (P : Finset E), 0 ≤ t → (∀ d, d ∈ P ↔ t < w d) →
-      ((H ∩ (P \ F)).card : ℝ) ≤ 3 * ∑ j, q j * (((H ∩ (P \ Y j)).card : ℝ) -
+      ((H ∩ (P \ B)).card : ℝ) ≤ 3 * ∑ j, q j * (((H ∩ (P \ Y j)).card : ℝ) -
         ∑ b, (repairRank G (color x b) (P \ Y j) : ℝ)) := by
-  obtain ⟨R,hr,hc,hrm⟩ := tree_choice hall hw hF hf x
+  have hd : Disjoint (H \ B) (R \ F) :=
+    disjoint_left.mpr fun _ he he' => (mem_sdiff.mp he).2 (mem_inter.mp (hr he')).2
+  have hs' : (H \ B) ∪ (R \ F) ⊆ H \ F := by
+    refine union_subset (sdiff_subset_sdiff Subset.rfl hf) ?_
+    exact fun e he => mem_sdiff.mpr ⟨(mem_inter.mp (hr he)).1,(mem_sdiff.mp he).2⟩
+  have ht' (v : E → ℝ) (hv : ∀ d, 0 ≤ v d) :
+      (∑ e ∈ H \ B, v e) + ∑ e ∈ R \ F, v e ≤ ∑ e ∈ H \ F, v e := by
+    rw [← sum_union hd]
+    exact sum_le_sum_of_subset_of_nonneg hs' fun e _ _ => hv e
   have he : (∑ e ∈ R, w e) = ∑ e ∈ H, w e := le_antisymm (hrm H h) (hm R hc)
   have h0 (d) (hd : ¬0 < w d) : w d = 0 := le_antisymm (not_lt.mp hd) (hw d)
   constructor
   · have ha := change_remainder hq hy w h0 H
     have hb := change_remainder hq hy w h0 R
-    rw [sdiff_eq_empty_iff_subset.mpr hr,sum_empty,he] at hb
+    rw [he] at hb
     have hle := sum_le_sum (s := univ) fun j _ =>
       mul_le_mul_of_nonneg_left (free_repair_le hall hc (Y j) w) (hq.1 j)
     simp only [mul_sub,sum_sub_distrib]
-    linarith only [ha,hb,hle]
+    linarith only [ha,hb,hle,ht' w hw]
   intro t P ht hp
   let v (d : E) : ℝ := if d ∈ P then 1 else 0
   have hv (d) (hd : ¬0 < w d) : v d = 0 :=
@@ -81,13 +93,13 @@ theorem change_credit (hall : Connected G univ) (hw : ∀ d, 0 ≤ w d)
     tauto
   have ha := change_remainder hq hy v hv H
   have hb := change_remainder hq hy v hv R
-  rw [sdiff_eq_empty_iff_subset.mpr hr,sum_empty] at hb
-  simp only [hs,hu,he'] at ha hb
+  have hb' := ht' v (fun _ => ite_nonneg zero_le_one le_rfl)
+  simp only [hs,hu,he'] at ha hb hb'
   have hle := sum_le_sum (s := univ) fun j _ => mul_le_mul_of_nonneg_left
     (show (∑ b, (repairRank G (color x b) (P \ Y j) : ℝ)) ≤ ((R ∩ (P \ Y j)).card : ℝ) by
       exact_mod_cast repair_rank_pair_le hall hc (P \ Y j)) (hq.1 j)
   simp only [mul_sub,sum_sub_distrib]
-  linarith only [ha,hb,hle]
+  linarith only [ha,hb,hb',hle]
 
 #print axioms change_credit
 

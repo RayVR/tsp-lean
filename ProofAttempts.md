@@ -2468,6 +2468,10 @@ It uses one distribution of changes for all initial rows. This independence has 
 Let the initial separation probability be `2/3`. Let the change include the interior edge with probability `a`.
 The root edge stays fixed. The new separation probability is `2/3 − a/3`.
 
+[Selection by the initial comparison](RepairBalance.md#joint-credit-with-an-exact-comparison) removes this loss.
+The calculation can differ for other pairs.
+Equal edge probabilities in two distributions give no equality of the separation probabilities at the pairs.
+
 ### A limit of the fifteen joins at one price
 
 This calculation tests an implication between tables of prices.
