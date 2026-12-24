@@ -2217,6 +2217,53 @@ This also proves sharpness with arbitrary real probabilities.
 
 Lean proves the inequalities. The table uses integer counts and connectivity checks on this graph only.
 
+### A limit of the fifteen joins at one price
+
+This calculation tests an implication between tables of prices.
+It does not give a graph that fails the [rooted price criterion](Complementary.md#one-root-test-for-all-vertices).
+
+Remove the root and a neighbor. Number the three other ends at each vertex from one to three.
+Use the color of the edge between them as the reference.
+On each side, state zero gives all three ends the reference color.
+In state `i ≠ 0`, only end `i` has that color.
+
+These two states give the colors on the six ends. An exchange of the two colors keeps the states.
+
+This table gives abstract values of the interior cost less the total interior edge price.
+The root state selects the row. The neighbor state selects the column.
+Each entry includes all necessary interior repairs.
+
+| State | 0 | 1 | 2 | 3 |
+| --- | ---: | ---: | ---: | ---: |
+| 0 | −4 | −4 | 0 | 0 |
+| 1 | 0 | 0 | 0 | 0 |
+| 2 | 0 | 0 | 2 | 2 |
+| 3 | 0 | 0 | 2 | 2 |
+
+Connect two of the six ends. Use equal colors there.
+Use the four other ends at a new root.
+Calculate the minimum entry for each new root state.
+
+Write `a` for the minimum in state zero.
+Write `b ≤ c ≤ d` for the three split minima.
+The two tests are `b+c+d ≤ 0` and `a+2c ≤ 0`.
+
+* Connect two ends on the neighbor side. The minima are `a = −4` and `(b,c,d) = (0,0,0)`.
+* Connect two ends on the root side. The minima are `a = −4` and `(b,c,d) = (−4,0,0)`.
+* Connect the two ends with number one. The minima are `a = −4` and `(b,c,d) = (−4,2,2)`.
+* In each other join between sides, `a = −4`. Two split minima are zero. The third is zero or `−4`.
+
+All fifteen joins pass. The repair does not use the new edge. A positive price on that edge increases the budget.
+
+Use the initial root again. Give all arms price zero.
+Add the admissible neighbor prices `(2,2,−1,−1)` to the columns.
+The four row minima are `(−2,−1,1,1)`. The split sum is one.
+
+Thus an arbitrary table can pass all fifteen tests at fixed interior prices and fail the initial test.
+
+The new tests can use the low entries in row zero. The initial split sum cannot use them.
+Existence of a graph with this table remains open.
+
 ## An edge cannot replace a triangle at zero cost
 
 Use a triangle with two external edges at each vertex. Give all edges price zero.

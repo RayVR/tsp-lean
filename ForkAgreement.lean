@@ -1,0 +1,368 @@
+import ForkTests
+
+/-!
+# Simultaneous agreement at a first failure
+
+One root test fails at fixed prices. For every other vertex, at least two pairings
+of its arms permit the following comparison. The smaller graph passes the same
+root test. In every triple that passes, the two new edges agree in color
+in at least two rows.
+-/
+
+namespace RailBridge.Paired
+open Finset
+noncomputable section
+
+variable {V E : Type} [DecidableEq V] [Fintype E] [DecidableEq E]
+    {g : E → V × V} {v : V} {p : Fin 4 → E} {a : Fin 4 → Rest v}
+
+/-- Exchange arm one with arm `j`. For `j ≠ 0`, arm zero stays in its position. -/
+def rerank (j : Fin 4) : Equiv.Perm (Fin 4) := Equiv.swap 1 j
+
+/-- A permutation preserves the four arms and their endpoints. -/
+theorem Arms.reindex (h : Arms g v p a) (π : Equiv.Perm (Fin 4)) :
+    Arms g v (p ∘ π) (a ∘ π) where
+  distinct := h.distinct.comp π.injective
+  image := by
+    rw [← h.image, ← Finset.image_image, Finset.image_univ_of_surjective π.surjective]
+  simple := h.simple.comp π.injective
+  ends := fun i => h.ends (π i)
+
+theorem rerank_fix {j : Fin 4} (hj : j ≠ 0) : rerank j 0 = 0 :=
+  Equiv.swap_apply_of_ne_of_ne (by decide) hj.symm
+
+omit [DecidableEq V] in
+/-- If only arm zero can go to `u`, the same is true after the exchange. -/
+theorem rerank_root {u : Rest v} (hu : ∀ i, a i = u → i = 0)
+    {j : Fin 4} (hj : j ≠ 0) : ∀ i, (a ∘ rerank j) i = u → i = 0 := by
+  intro i hi
+  have h0 : rerank j i = 0 := hu (rerank j i) hi
+  exact (rerank j).injective (h0.trans (rerank_fix hj).symm)
+
+/-- The least arm price is a minimum, thus the exchange does not change it. -/
+theorem rerank_least (u : Rest v) (w : Fin 4 → ℝ) {j : Fin 4} (hj : j ≠ 0) :
+    leastArm (a ∘ rerank j) u (w ∘ rerank j) = leastArm a u w := by
+  have hc : ∀ k : Fin 4, k ≠ 0 → k = 1 ∨ k = 2 ∨ k = 3 := by decide
+  have e0 : rerank j 0 = 0 := rerank_fix hj
+  obtain rfl | rfl | rfl := hc j hj
+  · simp [leastArm, rerank]
+  · have e1 : rerank 2 1 = 2 := Equiv.swap_apply_left 1 2
+    have e2 : rerank 2 2 = 1 := Equiv.swap_apply_right 1 2
+    have e3 : rerank 2 3 = 3 := Equiv.swap_apply_of_ne_of_ne (by decide) (by decide)
+    simp only [leastArm, Function.comp_apply, e0, e1, e2, e3]
+    simp only [min_assoc, min_left_comm, min_comm]
+  · have e1 : rerank 3 1 = 3 := Equiv.swap_apply_left 1 3
+    have e2 : rerank 3 2 = 2 := Equiv.swap_apply_of_ne_of_ne (by decide) (by decide)
+    have e3 : rerank 3 3 = 1 := Equiv.swap_apply_right 1 3
+    simp only [leastArm, Function.comp_apply, e0, e1, e2, e3]
+    simp only [min_assoc, min_left_comm, min_comm]
+
+/-- A cost that is a function of the state stays such a function after the exchange.
+The state map of the exchange is the exchange, and the exchange is an involution. -/
+theorem Arms.rerank_cost (h : Arms g v p a) {z : Fin 4 → ℝ}
+    {C : (E → Bool) → ℝ}
+    (hz : ∀ y, Even (∑ e ∈ star g v, (y e).toNat) → C y = z (cutState (y ∘ p)))
+    {j : Fin 4} (hj : j ≠ 0) (y : E → Bool) (hy : Even (∑ e ∈ star g v, (y e).toNat)) :
+    C y = (z ∘ rerank j) (cutState (y ∘ (p ∘ rerank j))) := by
+  have hC := hz y hy
+  rw [← h.image, Finset.sum_image (fun _ _ _ _ hh => h.distinct hh)] at hy
+  have F : ∀ k : Fin 4, k ≠ 0 → ∀ s, permState (rerank k) s = rerank k s := by
+    unfold permState pattern cutState rerank
+    decide
+  have hs : rerank j (cutState (y ∘ p)) = cutState ((y ∘ p) ∘ rerank j) :=
+    (F j hj _).symm.trans (permState_eq (rerank j) (y ∘ p) hy)
+  rw [hC]
+  show z (cutState (y ∘ p)) = z (rerank j (cutState ((y ∘ p) ∘ rerank j)))
+  rw [← hs]
+  exact congrArg z (Equiv.swap_apply_self 1 j _).symm
+
+end
+
+noncomputable section
+
+variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
+    {g : E → V × V} {w : E → ℝ} {C : V → (E → Bool) → ℝ}
+    {v : V} {p : Fin 4 → E} {a : Fin 4 → Rest v}
+
+/-- A positive sum of three excess terms has a term above the spare price. -/
+private theorem agree_lt {d e : Fin 3 → Bool} {A B S : ℝ}
+    (hpos : 0 < ∑ k, ((if d k = e k then A else B) - S)) (hB : B ≤ S) : S < A := by
+  by_contra hA
+  have hA' : A ≤ S := not_lt.mp hA
+  have hle : ∀ k, (if d k = e k then A else B) - S ≤ 0 := by
+    intro k
+    split_ifs <;> linarith
+  exact absurd hpos (not_lt.mpr (Finset.sum_nonpos fun k _ => hle k))
+
+/-- A positive sum of three excess terms has two agreements, if one agreement
+with two differences is not positive. -/
+private theorem agree_two {d e : Fin 3 → Bool} {A B S : ℝ}
+    (hpos : 0 < ∑ k, ((if d k = e k then A else B) - S)) (hA : S < A)
+    (hAB : A + 2 * B ≤ 3 * S) :
+    2 ≤ (univ.filter fun k => d k = e k).card := by
+  rw [Fin.sum_univ_three] at hpos
+  rw [Finset.card_filter, Fin.sum_univ_three]
+  split_ifs at hpos ⊢ <;> first | omega | (exfalso; linarith)
+
+/-- For each split `j`, a test triple of the smaller graph exists, and each test
+triple has a positive total excess in the prices of the original vertex. -/
+private theorem Arms.split_gap (h : Arms g v p a) {n : ℕ} (ih : AtomicPrices n)
+    (h4 : 4 ≤ Fintype.card V) (hn : Fintype.card V ≤ n + 1)
+    (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2) (h6 : SixCuts g)
+    (u : Rest v) (hfirst : ∀ i, a i = u → i = 0)
+    {r : Fin 4 → E} (hr : Function.Injective r) (hi : univ.image r = star g u.val)
+    (hw : ∀ d, 0 ≤ w d) (hC : ∀ t, StarPrice (star g t) (C t)) (hu : C u.val = fun _ => 0)
+    {s : Fin 4} (hb : blocked g u.val r w C s) {z : Fin 4 → ℝ}
+    (hzv : ∀ y, Even (∑ e ∈ star g v, (y e).toNat) → C v y = z (cutState (y ∘ p)))
+    {j : Fin 4} (hj : j ≠ 0) :
+    (∃ i x H, smallTest g (p ∘ rerank j) (a ∘ rerank j) u r w C s i x H) ∧
+      ∀ i x H, smallTest g (p ∘ rerank j) (a ∘ rerank j) u r w C s i x H →
+        0 < ∑ k, ((if x k (.inl false) = x k (.inl true)
+          then z 0 + 6 * leastArm a u (w ∘ p) else z j) -
+            spare (a ∘ rerank j) u (w ∘ (p ∘ rerank j))) := by
+  refine ⟨(h.reindex (rerank j)).small_exists ih h4 hn hg hl h6 u hr hi hw hC hu s, ?_⟩
+  intro i x H ht
+  have hgap := (h.reindex (rerank j)).small_gap hl u (rerank_root hfirst hj) hb hw
+    (z := z ∘ rerank j) (h.rerank_cost hzv hj) ht
+  have h0 : (z ∘ rerank j) 0 = z 0 := by
+    rw [Function.comp_apply, rerank_fix hj]
+  have h1 : (z ∘ rerank j) 1 = z j := by
+    simp [rerank]
+  have hm : leastArm (a ∘ rerank j) u (w ∘ (p ∘ rerank j)) = leastArm a u (w ∘ p) :=
+    rerank_least (a := a) u (w ∘ p) hj
+  rw [h0, h1, hm] at hgap
+  exact hgap
+
+/-- For any numbering with the root first, a passing triple requires two agreements. -/
+theorem Arms.forced_agreement (h : Arms g v p a) {n : ℕ} (ih : AtomicPrices n)
+    (h4 : 4 ≤ Fintype.card V) (hn : Fintype.card V ≤ n + 1)
+    (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2) (h6 : SixCuts g)
+    (u : Rest v) (hfirst : ∀ i, a i = u → i = 0)
+    {r : Fin 4 → E} (hr : Function.Injective r) (hi : univ.image r = star g u.val)
+    (hw : ∀ d, 0 ≤ w d) (hC : ∀ t, StarPrice (star g t) (C t)) (hu : C u.val = fun _ => 0)
+    {s : Fin 4} (hb : blocked g u.val r w C s) {z : Fin 4 → ℝ} (hz : PriceBound z)
+    (hzv : ∀ y, Even (∑ e ∈ star g v, (y e).toNat) → C v y = z (cutState (y ∘ p))) :
+    -4 * leastArm a u (w ∘ p) < z 0 ∧
+    ∀ j : Fin 4, j ≠ 0 → z 0 + 2 * z j ≤ 0 →
+      let T := smallTest g (p ∘ rerank j) (a ∘ rerank j) u r w C s
+      spare (a ∘ rerank j) u (w ∘ (p ∘ rerank j)) < z 0 + 6 * leastArm a u (w ∘ p) ∧
+      (∃ i x H, T i x H) ∧ ∀ i x H, T i x H →
+        2 ≤ (univ.filter fun t => x t (.inl false) = x t (.inl true)).card := by
+  have hwp : ∀ i, 0 ≤ (w ∘ p) i := fun i => hw (p i)
+  have hm : 0 ≤ leastArm a u (w ∘ p) := by
+    unfold leastArm
+    split_ifs <;>
+      first
+        | exact le_min (hwp 1) (le_min (hwp 2) (hwp 3))
+        | exact le_min (le_min (hwp 0) (hwp 1)) (le_min (hwp 2) (hwp 3))
+  have hsp : ∀ j : Fin 4, j ≠ 0 →
+      2 * leastArm a u (w ∘ p) ≤ spare (a ∘ rerank j) u (w ∘ (p ∘ rerank j)) := by
+    intro j hj
+    have h2 : 2 * leastArm (a ∘ rerank j) u (w ∘ (p ∘ rerank j)) ≤
+        spare (a ∘ rerank j) u (w ∘ (p ∘ rerank j)) :=
+      spare_min fun i => hw ((p ∘ rerank j) i)
+    have h3 : leastArm (a ∘ rerank j) u (w ∘ (p ∘ rerank j)) = leastArm a u (w ∘ p) :=
+      rerank_least (a := a) u (w ∘ p) hj
+    rw [h3] at h2
+    exact h2
+  have hstep : ∀ j : Fin 4, j ≠ 0 →
+      z j ≤ spare (a ∘ rerank j) u (w ∘ (p ∘ rerank j)) →
+      spare (a ∘ rerank j) u (w ∘ (p ∘ rerank j)) < z 0 + 6 * leastArm a u (w ∘ p) := by
+    intro j hj hle
+    obtain ⟨⟨i, x, H, ht⟩, hgap⟩ :=
+      Arms.split_gap h ih h4 hn hg hl h6 u hfirst hr hi hw hC hu hb hzv hj
+    exact agree_lt (hgap i x H ht) hle
+  obtain ⟨j0, hj0, hz0⟩ : ∃ j : Fin 4, j ≠ 0 ∧ z j ≤ 0 := by
+    by_contra hcon
+    push_neg at hcon
+    linarith [hz.1, hcon 1 (by decide), hcon 2 (by decide), hcon 3 (by decide)]
+  have hbase := hstep j0 hj0 (by linarith [hsp j0 hj0])
+  have hfour : -4 * leastArm a u (w ∘ p) < z 0 := by
+    linarith [hsp j0 hj0]
+  refine ⟨hfour, ?_⟩
+  intro j hj hzj
+  have hlt := hstep j hj (by linarith [hsp j hj])
+  obtain ⟨hex, hgap⟩ :=
+    Arms.split_gap h ih h4 hn hg hl h6 u hfirst hr hi hw hC hu hb hzv hj
+  refine ⟨hlt, hex, ?_⟩
+  intro i x H ht
+  exact agree_two (hgap i x H ht) hlt (by linarith [hsp j hj])
+
+end
+
+noncomputable section
+
+variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
+    {g : E → V × V}
+
+/-- A condition on smaller graphs alone. For every other vertex the same root test
+forces agreement in at least two rows for each eligible pairing. -/
+def ForcedPairs (g : E → V × V) (u : V) (r : Fin 4 → E) (w : E → ℝ)
+    (C : V → (E → Bool) → ℝ) (s : Fin 4) : Prop :=
+  ∀ v : V, ∀ hv : v ≠ u,
+      let t : Rest v := ⟨u,Ne.symm hv⟩
+      ∃ (p : Fin 4 → E) (a : Fin 4 → Rest v) (z : Fin 4 → ℝ),
+        Arms g v p a ∧ (∀ i, a i = t → i = 0) ∧ PriceBound z ∧
+        (∀ y, Even (∑ e ∈ star g v, (y e).toNat) → C v y = z (cutState (y ∘ p))) ∧
+        -4 * leastArm a t (w ∘ p) < z 0 ∧
+        2 ≤ (univ.filter fun j => j ≠ 0 ∧ z 0 + 2 * z j ≤ 0).card ∧
+        ∀ j : Fin 4, j ≠ 0 → z 0 + 2 * z j ≤ 0 →
+          let T := smallTest g (p ∘ rerank j) (a ∘ rerank j) t r w C s
+          spare (a ∘ rerank j) t (w ∘ (p ∘ rerank j)) < z 0 + 6 * leastArm a t (w ∘ p) ∧
+          (∃ i x H, T i x H) ∧ ∀ i x H, T i x H →
+            2 ≤ (univ.filter fun k => x k (.inl false) = x k (.inl true)).card
+
+/-- The same failed test constrains all nonroot vertices and all eligible pairings.
+The numbering at each vertex puts the edge to the root first if that edge exists. -/
+theorem simultaneous_failure {n : ℕ} (ih : AtomicPrices n)
+    (h4 : 4 ≤ Fintype.card V) (hn : Fintype.card V ≤ n + 1)
+    (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2) (h6 : SixCuts g)
+    {u : V} {w : E → ℝ} (hw : ∀ d, 0 ≤ w d)
+    {C : V → (E → Bool) → ℝ} (hC : ∀ v, StarPrice (star g v) (C v))
+    (hu : C u = (fun _ => 0)) (hf : ¬ PriceReply g u w C)
+    {r : Fin 4 → E} (hr : Function.Injective r) (hi : univ.image r = star g u) :
+    ∃ s, blocked g u r w C s ∧ ForcedPairs g u r w C s := by
+  obtain ⟨s,hb⟩ := test_of_failure hg hC hr hi hf
+  refine ⟨s,hb,?_⟩
+  intro v hv t
+  -- Number the arms of v.
+  obtain ⟨p0,hp0,he0⟩ := number_star _ (hg.degree v)
+  obtain ⟨a0,harms0⟩ := arms_of_simple (SixCuts.simple hg h6 h4) hp0 he0
+  -- If the root is a neighbor, move its arm to position zero.
+  have hex : ∃ (p : Fin 4 → E) (a : Fin 4 → Rest v),
+      Arms g v p a ∧ ∀ i, a i = t → i = 0 := by
+    by_cases hk : ∃ k, a0 k = t
+    · obtain ⟨k,hk⟩ := hk
+      refine ⟨p0 ∘ Equiv.swap 0 k,a0 ∘ Equiv.swap 0 k,?_,?_⟩
+      · exact harms0.reindex (Equiv.swap 0 k)
+      · intro i hit
+        have h1 : a0 (Equiv.swap 0 k i) = t := hit
+        have h2 : Equiv.swap 0 k i = k := harms0.simple (h1.trans hk.symm)
+        exact (Equiv.swap 0 k).injective (h2.trans (Equiv.swap_apply_left 0 k).symm)
+    · exact ⟨p0,a0,harms0,fun i hit => absurd ⟨i,hit⟩ hk⟩
+  obtain ⟨p,a,harms,hfirst⟩ := hex
+  obtain ⟨z,hz,hzv⟩ := (hC v).read harms.distinct harms.image
+  obtain ⟨hlow,hall⟩ :=
+    harms.forced_agreement ih h4 hn hg hl h6 t hfirst hr hi hw hC hu hb hz hzv
+  refine ⟨p,a,z,harms,hfirst,hz,hzv,hlow,?_,hall⟩
+  -- Two different split states with a permitted price give the count.
+  have key : ∀ i j : Fin 4, i ≠ 0 → j ≠ 0 → i ≠ j →
+      z 0 + 2 * z i ≤ 0 → z 0 + 2 * z j ≤ 0 →
+      2 ≤ (univ.filter fun j => j ≠ 0 ∧ z 0 + 2 * z j ≤ 0).card := by
+    intro i j hi0 hj0 hij h1 h2
+    refine (Finset.card_pair hij).symm.trans_le (Finset.card_le_card ?_)
+    intro k hk
+    rw [Finset.mem_insert,Finset.mem_singleton] at hk
+    rw [Finset.mem_filter]
+    rcases hk with rfl | rfl
+    · exact ⟨mem_univ _,hi0,h1⟩
+    · exact ⟨mem_univ _,hj0,h2⟩
+  by_cases c1 : z 0 + 2 * z 1 ≤ 0
+  · by_cases c2 : z 0 + 2 * z 2 ≤ 0
+    · exact key 1 2 (by decide) (by decide) (by decide) c1 c2
+    · have c3 := (hz.2 2 3 (by decide) (by decide) (by decide)).resolve_left c2
+      exact key 1 3 (by decide) (by decide) (by decide) c1 c3
+  · have c2 := (hz.2 1 2 (by decide) (by decide) (by decide)).resolve_left c1
+    have c3 := (hz.2 1 3 (by decide) (by decide) (by decide)).resolve_left c1
+    exact key 2 3 (by decide) (by decide) (by decide) c2 c3
+
+end
+
+#print axioms simultaneous_failure
+
+/-- The prices have sparse levels. Every split at a root neighbor has a strict price excess.
+For each numbering of the root, one test forces two agreements at all other vertices.
+The sum for minimal cuts exceeds the repair budget. The strict tree bound exceeds the budget.
+The trace bound must exceed the budget after every contraction,
+even with the charges of two vertices set to zero. Each independent selection
+of the specified comparisons must also give an excess.
+If the count of cycle pairs is two modulo four, each interior edge requires
+an excess after either endpoint price is removed. -/
+def ResidualPrices (n : ℕ) : Prop :=
+  ∀ {W B : Type} [Fintype W] [DecidableEq W] [Fintype B] [DecidableEq B]
+    (G : B → Option W × Option W), 4 ≤ Fintype.card (Option W) →
+    Fintype.card (Option W) ≤ n → Quartic G → (∀ e, (G e).1 ≠ (G e).2) →
+    SixCuts G → ∀ w : B → ℝ, (∀ e, 0 ≤ w e) →
+    ∀ C : Option W → (B → Bool) → ℝ, (∀ v, StarPrice (star G v) (C v)) →
+    C none = (fun _ => 0) → ∀ r : W, SparseLevels (interior G r) w →
+    NoSplit G none w C →
+    (∀ p, Function.Injective p → univ.image p = star G none →
+      ∃ s, ForcedPairs G none p w C s) →
+    (∑ d, w d) < bondCost (interior G r) w →
+    (intersectionCount G % 4 = 2 → ∀ e ∉ star G none, ∀ v : W,
+      e ∈ star G (some v) → ∃ x, Parity G x ∧
+        (∑ d, w d) < 6 * w e + ∑ i ∈ univ.erase (some v), C i x) →
+    ∀ t, StarPriceSum G C t →
+    (∑ d, w d) < (3 - 1/131072) * fee (interior G r) w ∅ + t / 4 →
+    (∀ D : Finset W, D.card ≤ 2 → ∀ u,
+      StarPriceSum G (fun v => if v ∈ D.image some then fun _ => 0 else C v) u →
+      ∀ (S : Finset B) (k b : ℕ), b < k →
+      (∀ f : W → W, (∀ e ∈ S, f (interior G r e).1 = f (interior G r e).2) →
+        k * ((univ.image f).card - 1) ≤
+          b * (univ.filter fun e => f (interior G r e).1 ≠ f (interior G r e).2).card) →
+      (∑ d, w d) < 6 * (∑ d ∈ S, w d) + 6 * ((b : ℝ)/k) * fee (interior G r) w S + u / 4) →
+    (∃ A L : W → B, (∀ v, A v ∈ star G (some v) ∧ L v ∈ star G (some v) ∧ A v ≠ L v) ∧
+      ∀ D, FreePairs G D A L → ∀ M : W → ℝ, (∀ v ∉ D, 0 ≤ M v ∧ ∀ x, C (some v) x ≤ M v) →
+      ∀ (S : Finset B) (k b : ℕ), b < k →
+      (∀ f : W → W, (∀ e ∈ S, f (interior G r e).1 = f (interior G r e).2) →
+        k * ((univ.image f).card - 1) ≤
+          b * (univ.filter fun e => f (interior G r e).1 ≠ f (interior G r e).2).card) →
+      (∑ d, w d) < 6 * (∑ d ∈ S, w d) +
+        6 * (1/9 + 8/9*((b : ℝ)/k)) * fee (interior G r) w S + (∑ v ∈ Dᶜ, M v) / 3) →
+    PriceReply G none w C
+
+theorem atomic_prices_of_residual {n : ℕ} (h : ResidualPrices n) : AtomicPrices n := by
+  induction n with
+  | zero =>
+    intro W B _ _ _ _ G h4 hn
+    omega
+  | succ n ih =>
+    have ih' : AtomicPrices n := ih (fun G h4 hn => h G h4 (Nat.le_succ_of_le hn))
+    intro W B _ _ _ _ G h4 hn hg hl h6 w hw C hC
+    let D : Option W → (B → Bool) → ℝ := Option.elim' (fun _ => 0) C
+    have hD (v) : StarPrice (star G v) (D v) := by
+      cases v with
+      | none => exact StarPrice.zero (hg.degree none)
+      | some v => exact hC v
+    have hr : PriceReply G none w D := by
+      apply Classical.byContradiction
+      intro hf
+      obtain ⟨r⟩ : Nonempty W := Fintype.card_pos_iff.mp (by
+        rw [Fintype.card_option] at h4
+        omega)
+      obtain ⟨q,hq,hs,hf'⟩ := sparse_failure r hw hf
+      have ns := no_split_of_failure ih' h4 hn hg hl h6 hq hD rfl hf'
+      have forced : ∀ p, Function.Injective p → univ.image p = star G none →
+          ∃ s, ForcedPairs G none p q D s := by
+        intro p hp he
+        obtain ⟨s,_,hforce⟩ :=
+          simultaneous_failure ih' h4 hn hg hl h6 hq hD rfl hf' hp he
+        exact ⟨s,hforce⟩
+      have he := lt_of_not_ge fun hcost => hf' (bond_reply h4 hg hl h6 hq hD rfl r hcost)
+      obtain ⟨t,ht⟩ := star_price_sum_exists hD
+      have he' := lt_of_not_ge fun hcost => hf' (strict_tree_reply h4 hg h6 hq hD rfl r ht hcost)
+      refine hf' (h G h4 hn hg hl h6 q hq D hD rfl r hs ns forced he ?_ t ht he' ?_ ?_)
+      · intro hcount e he v hv
+        obtain ⟨p,hp,hp'⟩ := number_star _ (hg.degree none)
+        obtain ⟨a,ha⟩ := arms_of_simple (h6.simple hg h4) hp hp'
+        have hsize : 4 ≤ Fintype.card W := by
+          simpa [Rest,Fintype.card_option] using Fintype.card_le_of_injective a ha.simple
+        by_contra! hbad
+        exact hf' (intersection_reply hsize hg hl hcount he hv (hD _) hbad)
+      · intro Y hY u hu S k b hk hd
+        exact lt_of_not_ge fun hcost =>
+          hf' (two_mark_reply h4 hg h6 hq hD rfl r hY hk hd hu hcost)
+      obtain ⟨A,L,hpair,hpaid⟩ := signed_reply h4 hg h6 hq hD rfl r
+      refine ⟨A,L,hpair,?_⟩
+      intro U hu M hM S k b hk hd
+      exact lt_of_not_ge fun hcost => hf' (hpaid U hu M hM S k b hk hd hcost)
+    obtain ⟨P,hP,hext⟩ := hr
+    refine ⟨P,hP,?_⟩
+    intro y hy
+    obtain ⟨x,H,hx,hy',hh,hcost⟩ := hext y hy
+    refine ⟨x,H,hx,hy',fun r b => (hh b).interior r,?_⟩
+    simpa [Fintype.sum_option,D] using hcost
+
+#print axioms atomic_prices_of_residual
+
+end RailBridge.Paired

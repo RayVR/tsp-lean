@@ -44,9 +44,9 @@ theorem cutState_flip (x : Fin 4 → Bool) (b : Bool) :
     cutState (fun i => x i ^^ b) = cutState x := by
   cases b <;> simp [cutState]
 
-private def permState (π : Equiv.Perm (Fin 4)) (s) := cutState (pattern s ∘ π)
+def permState (π : Equiv.Perm (Fin 4)) (s) := cutState (pattern s ∘ π)
 
-private theorem permState_eq (π : Equiv.Perm (Fin 4)) (x : Fin 4 → Bool)
+theorem permState_eq (π : Equiv.Perm (Fin 4)) (x : Fin 4 → Bool)
     (h : Even (∑ i, (x i).toNat)) : permState π (cutState x) = cutState (x ∘ π) := by
   obtain ⟨b,hb⟩ := state_flip (pattern (cutState x)) x (pattern_even _) h (pattern_state _)
   rw [permState,← cutState_flip _ b]

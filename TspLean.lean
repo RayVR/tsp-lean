@@ -38,6 +38,9 @@ import LinePrices
 import BandPrices
 import ForkPrices
 import ForkMixture
+import ForkInterior
+import ForkTests
+import ForkAgreement
 import ShoreInsert
 import SearchLaw.Join
 import Prescribed.Law

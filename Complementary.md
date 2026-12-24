@@ -6072,9 +6072,73 @@ It applies to each cut with two interior edges and the stated parity.
 The existence of these smaller rows on arbitrary atoms remains open.
 A price test on a smaller graph need not give a specified root distribution for one group.
 
+### One root test for all vertices
+
+Use an atom of minimum size with a failure of the rooted price criterion.
+The criterion holds on all smaller atoms.
+Keep the prices fixed. Number the four edges at the root.
+[The theorem](ForkAgreement.lean) `simultaneous_failure` gives **one test for all other vertices**.
+
+A row has even degrees in each color.
+After deletion of the root, each color and the same repair set must connect the remaining vertices.
+Use `excess = 6 × repair price + sum of state prices − sum of edge prices` for each row.
+The state price at the root is zero.
+
+Use state zero for a single color. States one, two and three are the three splits.
+[The four tests](ForkTests.lean) `test_of_reply` and `test_of_failure` characterize a reply at fixed prices.
+Each test must give three rows with `total excess ≤ 0`.
+
+* Test zero uses one row in each split state at the root.
+* Test `s ≠ 0` uses one row in state zero and two rows in **one** split state other than `s`.
+
+The rows can change with the prices and the test. The two rows in the same state can coincide.
+This test does not specify three fixed tours for all metrics.
+
+**Removal.** At each other vertex `v`, use arm zero for the edge to the root if that edge exists.
+A split `j` pairs arm zero with arm `j`. Replace each pair with one edge.
+
+The smaller graph can have parallel edges. [The cut theorem](ForkGraph.lean) preserves four-edge connectivity.
+The smaller graph keeps the root labels and the prices at all other vertices.
+
+Give each new edge the maximum price of its two arms. Give a new edge at the root price zero.
+Write `μ` for the minimum price of an arm that does not go to the root.
+Let `L` be the sum of the four arm prices less the two new prices. Then `L ≥ 2μ`.
+
+[The repair theorem](ForkInterior.lean) `Arms.jointRow` restores the vertex.
+If the new edges agree in color, attach the vertex to the other color at price `μ`.
+If the colors differ, each color has two arms.
+For each new edge in the repair, one more arm suffices.
+
+Its own color has the path through the vertex.
+In the other color, deletion of the edge can give two components.
+One contains the vertex. Use the arm to the other component.
+
+**What must fail.** Let `z` be the four state prices at `v`.
+For equal colors, `Δexcess ≤ z₀ + 6μ − L`. For different colors, `Δexcess ≤ zⱼ − L`.
+
+A split of nonpositive price exists. Apply its test on the smaller graph.
+The initial failure forces `z₀ + 6μ > 2μ`.
+
+Two or more splits have `z₀ + 2zⱼ ≤ 0`.
+For each such split, `zⱼ < 2μ ≤ L`.
+Three differences thus give a decrease.
+One agreement and two differences give an increase of at most `z₀ + 2zⱼ + 6μ − 3L ≤ 0`.
+
+This gives two properties of each such split at **each nonroot vertex**.
+
+* The smaller graph has a triple that passes the selected root test.
+* In **each** triple that passes, the two new edges have equal colors in two or three rows.
+
+[The induction](ForkAgreement.lean) `atomic_prices_of_residual` includes this condition on the smaller graphs.
+All other price conditions stay in force.
+One eligible split with two differences in a passing triple would suffice for that test.
+Existence of that split in general remains open.
+The price criterion is sufficient for [the half-integral bound](PriceAtoms.lean).
+Failure of the price test alone would give no counterexample to that bound.
+
 ### Sparse price levels
 
-The [induction](ForkPrices.lean) restricts the edge prices and the splits.
+The [induction](ForkAgreement.lean) restricts the edge prices and the splits.
 Suppose that some edge prices prevent a reply at the root.
 Keep the state prices fixed.
 Use only the initial edge prices and zero. Select an obstruction of minimum total edge price.
