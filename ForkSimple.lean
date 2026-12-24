@@ -1,5 +1,5 @@
 import ForkAtoms
-import LiveRoot
+import WeakGap
 
 /-!
 # The remaining comparison on a simple atom
@@ -66,7 +66,7 @@ private theorem cyclic_failure (h4 : 4 ≤ Fintype.card V) (hg : Quartic g)
       Fintype.card_fin,nsmul_eq_mul,Nat.cast_ofNat] at hh
     linarith
   have hbad := mt (fun h => cyclic_comparison h4 hg hl h6 u a h hr hi k s ha hw hA hp h0) hno
-  obtain ⟨hnocuts,hbad⟩ := not_or.mp hbad
+  obtain ⟨hnocuts,hbad⟩ := not_or.mp (not_or.mp hbad).2
   push_neg at hbad
   obtain ⟨L,K,hL,hs,hK,hk,hlt⟩ := hbad
   refine ⟨L,K,hL,hs,hK,hk,by split at hlt <;> omega,?_,pair_of_failed_cuts hg hl hnocuts⟩
@@ -74,8 +74,9 @@ private theorem cyclic_failure (h4 : 4 ≤ Fintype.card V) (hg : Quartic g)
   rw [if_pos (he'.mpr ⟨h₁,h₂⟩)] at hlt
   omega
 
-/-- Only simple atoms with a large cyclic deficit require a comparison proof.
-The smaller atom already passes every ordinary test at every root. -/
+/-- It suffices to exclude a balanced obstruction on a smaller simple atom.
+The smaller atom passes every ordinary test at every root. Its optimal
+distribution and prices have to satisfy all conditions at once. -/
 theorem atomic_prices_of_simple_comparison {n : ℕ}
     (h : ∀ {Y D : Type} [Fintype Y] [DecidableEq Y] [Fintype D] [DecidableEq D]
       (G : D → Y × Y), 4 ≤ Fintype.card Y → Fintype.card Y < n → Quartic G →
@@ -85,13 +86,20 @@ theorem atomic_prices_of_simple_comparison {n : ℕ}
       ∀ C : Y → (D → Bool) → ℝ, C u = (fun _ => 0) →
       ∀ r, Function.Injective r → univ.image r = star G u → ∀ k s t, t ≠ u →
       r k ∉ star G t → ∀ f ∈ star G t, (∀ j, j ≠ t → StarPrice (star G j) (C j)) →
-      ∀ γ : ℝ, 0 ≤ γ → γ ≤ 1 →
-      ((γ = 1 ∧ f ∉ star G u ∧ StarPrice (star G t) (C t) ∧
-        (s = 0 ∨ ∀ j, r k ∈ star G j → f ∉ star G j)) ∨
-        (Fintype.card Y + 1 < n ∧ ∃ p : Fin 4 → D, Function.Injective p ∧
-          univ.image p = star G t ∧ p 1 = f ∧ ∃ z : Fin 4 → ℝ,
-          z 1 + z 2 + z 3 ≤ 0 ∧ z 0 + 2*z 3 ≤ 0 ∧ z 0 + 2*z 2 ≤ 3*(1-γ) ∧
-          ∀ x, C t x = z (cutState (x ∘ p)))) →
+      ∀ γ : ℝ, 0 ≤ γ →
+      ∀ (ρ : ℝ) (I : Type) [Fintype I] (a : I → ℝ) (x : I → D → Bool) (H : I → Finset D),
+      BalancedTest G u r s w
+        (fun y => (∑ v, C v y) + γ * (2 - 3 * diff (y (r k)) (y f))) ρ a x H →
+      2/3 ≤ sep a x (r k) f → (0 < γ → sep a x (r k) f = 2/3) →
+      ((0 < γ ∧ 6 * ρ - 1 ≤ 2 * γ ∧ f ∉ star G u ∧ StarPrice (star G t) (C t) ∧
+        (s = 0 ∨ ∀ j, r k ∈ star G j → f ∉ star G j) ∧ TightStars G {u} C a x) ∨
+        (Fintype.card Y + 1 < n ∧ TightStars G {u,t} C a x ∧
+          ∃ p : Fin 4 → D, Function.Injective p ∧ univ.image p = star G t ∧ p 1 = f ∧
+          ∃ z : Fin 4 → ℝ, z 1 + z 2 + z 3 = 0 ∧ z 0 + 2*z 3 ≤ 0 ∧
+          (∀ y, C t y = z (cutState (y ∘ p))) ∧
+          6 * ρ - 1 ≤ 2 * γ + max 0 (min (z 0 + 2*z 1) (z 0 + 2*z 2)) / 3 ∧
+          sep a x (p 0) (p 1) = 2/3 ∧ sep a x (p 0) (p 2) = 2/3 ∧
+          sep a x (p 0) (p 3) ≤ 2/3 ∧ (z 0 + 2*z 3 ≠ 0 → sep a x (p 0) (p 3) = 2/3))) →
       (∃ (L : Finset (Finset Y)) (K : Finset (Finset D)),
         (L : Set (Finset Y)).PairwiseDisjoint id ∧
         (∀ A ∈ L, u ∉ A ∧ (border G A).card < 24 ∧
@@ -105,12 +113,11 @@ theorem atomic_prices_of_simple_comparison {n : ℕ}
           (u ∉ A ∧ Joins G univ A ∧ ∃ X, Circuit G X ∧ vertices G X ⊆ insert u A) ∧
           (u ∉ B ∧ Joins G univ B ∧ ∃ X, Circuit G X ∧ vertices G X ⊆ insert u B) ∧
           (border G A).card + (border G B).card ≤ 24) →
-      ∃ i x H, testRows G u r s i x H ∧
-        (∑ j, (rowExcess w C (x j) (H j) + γ * (2 - 3 * diff (x j (r k)) (x j f)))) ≤ 0) :
+      False) :
     AtomicPrices n := by
   classical
   apply atomic_prices_of_six_comparison
-  intro Y D _ _ _ _ G h4 hn hg h6 u hat _ w hw hw0 C hu r hi he k s t ht hrt f hf hC γ hγ hγ' hc
+  intro Y D _ _ _ _ G h4 hn hg h6 u hat _ w hw _ C hu r hi he k s t ht hrt f hf hC γ hγ _ hc
   let B := {d : D // (G d).1 ≠ (G d).2}
   let F (d : B) := G d.val
   let W (d : B) := w d.val
@@ -146,16 +153,35 @@ theorem atomic_prices_of_simple_comparison {n : ℕ}
   obtain ⟨i,x,H,hx,hcost⟩ : ∃ i x H, testRows F u p s i x H ∧
       (∑ j, (rowExcess W Z (x j) (H j) + γ * (2 - 3 * diff (x j (p k)) (x j a)))) ≤ 0 := by
     by_contra! hfail
-    have hz : ∃ b : Fin 4 → B, Function.Injective b ∧ univ.image b = star F t ∧
-        ∃ z : Fin 4 → ℝ, z 1 + z 2 + z 3 ≤ 0 ∧ ∀ x, Z t x = z (cutState (x ∘ b)) := by
-      rcases hc' with ⟨_,_,⟨b,hb,hb',z,hz,heq⟩,_⟩|⟨_,b,hb,hb',_,z,hz,_,_,heq⟩
-      · exact ⟨b,hb,hb',z,hz.1,heq⟩
-      exact ⟨b,hb,hb',z,hz,heq⟩
-    have hcy := cyclic_failure h4 hF hl h6' hp hpi k s hpt ha hw' hZ hz h0 γ hfail
-    obtain ⟨i,x,H,hx,hcost⟩ := h F h4 hn hF hl h6' u hat (prices_of_atoms hat le_rfl hF u)
-      W hw' (fun d hd => hw0 _ ((hs _ _).mp hd)) Z h0 p hp hpi k s t ht hpt a ha hZ
-      γ hγ hγ' hc' hcy
-    exact (not_le.mpr (hfail i x H hx)) hcost
+    have hp' := prices_of_atoms hat le_rfl hF u
+    have hne : p k ≠ a := fun hh => hpt (hh.symm ▸ ha)
+    have hrest := h F h4 hn hF hl h6' u hat hp'
+    rcases hc' with ⟨_,hfu,hZt,hdis⟩|⟨hn',q,hq,hq',hq1,z,hz,hz3,_,hread⟩
+    · have hAll (v) : StarPrice (star F v) (Z v) := by
+        by_cases hv : v = t
+        · exact hv.symm ▸ hZt
+        exact hZ v hv
+      obtain ⟨W',D',l,ρ,I,hI,prob,x,H,hD,hD₀,hl',hgap,hbal,hstars,hsep⟩ :=
+        comparison_balance h4 hF hl h6' hp hpi hp' ht hne ha hw' hAll h0 hγ hfail
+      obtain ⟨q,hq,hq',z,hz,hread⟩ := hD t
+      refine hrest W' hbal.prices.1 hbal.root_free D' hD₀ p hp hpi k s t ht hpt a ha
+        (fun j _ => hD j) l hl'.le ρ I prob x H hbal hsep.ge (fun _ => hsep)
+        (.inl ⟨hl',hgap,hfu,hD t,hdis,hstars⟩) ?_
+      refine cyclic_failure h4 hF hl h6' hp hpi k s hpt ha hbal.prices.1
+        (fun j _ => hD j) ⟨q,hq,hq',z,hz.1,hread⟩ hD₀ l ?_
+      intro _ _ _ hy
+      exact lt_of_lt_of_le (by linarith only [hbal.high]) (hbal.excess hy)
+    obtain ⟨W',D',Z',l,ρ,I,hI,prob,x,H,hD,hD₀,hsum,h3,hread',hl',hbal,hstars,
+      hsep,heq,hpairs⟩ :=
+      weak_balance h4 hF hl h6' hp hpi ht hne ha hw' hZ h0 hq hq' hz hz3 hread hγ hfail
+    have hgap := hbal.weak_gap hp hpi hp' ht hD hD₀ hq hq' hsum h3 hread' hl'
+    refine hrest W' hbal.prices.1 hbal.root_free D' hD₀ p hp hpi k s t ht hpt a ha hD
+      l hl' ρ I prob x H hbal hsep heq
+      (.inr ⟨hn',hstars,q,hq,hq',hq1,Z',hsum,h3,hread',hgap,hpairs⟩) ?_
+    refine cyclic_failure h4 hF hl h6' hp hpi k s hpt ha hbal.prices.1 hD
+      ⟨q,hq,hq',Z',hsum.le,hread'⟩ hD₀ l ?_
+    intro _ _ _ hy
+    exact lt_of_lt_of_le (by linarith only [hbal.high]) (hbal.excess hy)
   refine ⟨i,fun j => extendEdges G (x j),fun j => (H j).image Subtype.val,
     ⟨hx.1,fun j => parity_ext (hx.2.1 j),fun j b => ?_,fun j => by rw [hpc]; exact hx.2.2.2 j⟩,
     le_trans (sum_le_sum fun j _ => ?_) hcost⟩

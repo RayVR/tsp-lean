@@ -6231,7 +6231,7 @@ For an interior pair, [move the comparison](ForkPair.lean) to an exterior edge a
 If the reference edge meets the pair, the ordinary tests on the contraction give the result.
 
 The [result](ForkSimple.lean) needs only one comparison on a smaller simple atom.
-[Fixed edge frequencies](ProofAttempts.md#fixed-edge-frequencies-can-exceed-the-repair-budget) can exceed the repair budget before this contraction.
+Fixed frequencies can exceed the repair budget [before contraction](ProofAttempts.md#fixed-edge-frequencies-can-exceed-the-repair-budget) and [on a simple atom](ProofAttempts.md#fixed-frequencies-on-a-simple-atom).
 The reference edge `e` meets the root. Root edges have price zero.
 All ordinary tests hold at each root.
 
@@ -6245,6 +6245,23 @@ All ordinary tests hold at each root.
 
 In each situation, the [circuit bound](#a-repair-bound-from-circuits) and the [boundary condition](#the-boundaries-of-the-color-components) must fail.
 The reduction uses no second comparison.
+
+### A single optimum for the repair costs
+
+The [joint optimization](RepairBalance.md) uses all test triples. One distribution can use different matchings and omissions.
+Normalize the sum of edge prices to one. This changes the scale of the comparison coefficient above.
+
+A failure gives a repair rate `ρ > 1/6`. Each edge of positive price has this rate.
+Each star has mean charge zero. Each row of positive probability minimizes the total cost in its root position.
+Each alternative triple has total charged excess `3(6ρ−1)` or more at these same prices.
+
+With ordinary prices the comparison has positive price and separation probability `2/3`.
+At a contracted vertex the pairs of ports `0,1` and `0,2` each have separation probability `2/3`.
+If the comparison price vanishes, `z₀ + 2z₁ ≥ 3(6ρ−1)` and `z₀ + 2z₂ ≥ 3(6ρ−1)`.
+
+At each threshold the mean deficit of the two colors is `ρ` times the number of paid edges.
+The [same distribution](LevelBalance.lean) gives these equalities at all levels.
+[Component counts alone](ProofAttempts.md#fixed-frequencies-on-a-simple-atom) do not test all choices of omissions.
 
 ### Exchange on a circuit
 
@@ -6286,6 +6303,7 @@ Thus no such triangle has zero state prices at all three vertices.
 ### Sparse price levels
 
 The [induction](ForkAgreement.lean) restricts the edge prices and the splits.
+The [optimal repair distribution](LevelSupport.lean) gives the same sparsity as the argument below with fixed state prices.
 Suppose that some edge prices prevent a reply at the root.
 Keep the state prices fixed.
 Use only the initial edge prices and zero. Select an obstruction of minimum total edge price.
@@ -6673,6 +6691,38 @@ Substitution gives `E[D] ≤ p/6` for positive `p` because `h² ≤ ph`. For zer
 The same distribution applies at each threshold. This gives the [repair budget](CyclePrices.lean).
 A [smallest failure](ForkSimple.lean) needs a pair with boundary sum at most 24 in the original atom and in the smaller comparison.
 The preceding circuit condition must also fail.
+
+### Scope of the two circuit conditions
+
+**Written proof.** Each root can use the circuit deficit bound of 196 or the boundary sum bound of 26.
+Together these conditions give the ratio `4/3 − 2/(3n)` on a strict subclass of the [twelve-tour class](#fixed-tours-with-a-repair-allowance).
+This comparison uses only the sufficient conditions. The [general induction](#one-comparison-after-removal) has no such restriction.
+
+Suppose three disjoint connected shores `A,B,C` each contain a circuit and have boundary size below twelve.
+Let `|A| ≥ |B| ≥ |C|`. Select a root in `C`.
+The boundaries are even. The sum for `A,B` is at most twenty. This violates the two-set condition.
+
+Use `A,B` for the shore family in the circuit deficit test.
+Each complement contains a circuit. Select a simple cycle from each of the three shores.
+Keep those of length below eleven. They are edge-disjoint.
+A connected cyclic shore of size `t` has `t` or more interior edges. Thus its boundary has size at most `2t`.
+
+For each of `A,B`, the shore and its cycle contribute a minimum of
+
+```text
+11(2 min(11,t) + 2 − min(10,2t)) + 12 max(0,11−t).
+```
+
+For `t ≤ 5` this equals `154 − 12t`. From five to eleven it equals `10t + 44`.
+For `t ≥ 11` it equals 154. The minimum is 94.
+
+If `A` has eleven or more vertices, the sum for `A,B` is 248 or more.
+If `|A| ≤ 10`, the cycle in `C` contributes twelve or more. The total is then 200 or more.
+Each total is larger than 196. Thus the two conditions fail at the same root.
+
+For strict inclusion, the complete graph on five vertices has no three disjoint cyclic shores.
+At each root, divide the other four vertices into two disjoint pairs. Each pair gives a triangle with the root.
+Their boundary sum is twelve. The two triangles and the remaining four-cycle contribute `12(8 + 8 + 7) = 276` to the circuit sum alone.
 
 ### Three spanning trees after contraction
 

@@ -1,6 +1,5 @@
 import ForkTriangle
-import CycleDeficit
-import OddComparison
+import CompareBalance
 
 /-!
 # Simultaneous agreement at a first failure
@@ -243,11 +242,9 @@ theorem simultaneous_failure {n : ℕ} (ih : AtomicPrices n)
     (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2) (h6 : SixCuts g)
     {u : V} {w : E → ℝ} (hw : ∀ d, 0 ≤ w d)
     {C : V → (E → Bool) → ℝ} (hC : ∀ v, StarPrice (star g v) (C v))
-    (hu : C u = (fun _ => 0)) (hf : ¬ PriceReply g u w C)
-    {r : Fin 4 → E} (hr : Function.Injective r) (hi : univ.image r = star g u) :
-    ∃ s, blocked g u r w C s ∧ ForcedPairs g u r w C s := by
-  obtain ⟨s,hb⟩ := test_of_failure hg hC hr hi hf
-  refine ⟨s,hb,?_⟩
+    (hu : C u = (fun _ => 0)) {r : Fin 4 → E} (hr : Function.Injective r)
+    (hi : univ.image r = star g u) {s : Fin 4} (hb : blocked g u r w C s) :
+    ForcedPairs g u r w C s := by
   intro v hv t
   -- Number the arms of v.
   obtain ⟨p0,hp0,he0⟩ := number_star _ (hg.degree v)
@@ -315,7 +312,8 @@ end
 open CycleMidpoint Uniform in
 /-- The prices have sparse levels. One level has a circuit deficit for each length threshold.
 Every split at a root neighbor has a strict price excess.
-For each numbering of the root, one test forces two agreements at all other vertices.
+One test forces two agreements at all other vertices. The same test
+attains the optimal repair rate and balances the vertex prices.
 The sum for minimal cuts exceeds the repair budget. The strict tree bound exceeds the budget.
 The trace bound must exceed the budget after every contraction,
 even with the charges of two vertices set to zero. Each independent selection
@@ -349,8 +347,10 @@ def ResidualPrices (n : ℕ) : Prop :=
         l + min (w d) (w e) + |max (w d) (w e) - w f| + m * (2 - 3 * diff (x d) (x f)) <
           C v x + C b x + C c x) →
     NoSplit G none w C →
-    (∀ p, Function.Injective p → univ.image p = star G none →
-      ∃ s, ForcedPairs G none p w C s) →
+    ∀ q, Function.Injective q → univ.image q = star G none →
+    ∀ s, ForcedPairs G none q w C s →
+    ∀ (ρ : ℝ) (I : Type) [Fintype I] (p : I → ℝ) (x : I → B → Bool) (H : I → Finset B),
+    BalancedTest G none q s w (fun y => ∑ v, C v y) ρ p x H → TightStars G {none} C p x →
     (∑ d, w d) < bondCost (interior G r) w →
     (intersectionCount G % 4 = 2 → ∀ e ∉ star G none, ∀ v : W,
       e ∈ star G (some v) → ∃ x, Parity G x ∧
@@ -383,12 +383,21 @@ theorem atomic_prices_of_residual {n : ℕ} (h : ResidualPrices n) : AtomicPrice
     have ih' : AtomicPrices n := ih (fun G h4 hn => h G h4 (Nat.le_succ_of_le hn))
     intro W B _ _ _ _ G h4 hn hg hl h6
     apply RootedPrices.to_open hg
-    intro w hw D hD h0
+    intro w hw C hC hu
     by_contra hf
     obtain ⟨r⟩ : Nonempty W := Fintype.card_pos_iff.mp (by
       rw [Fintype.card_option] at h4
       omega)
-    obtain ⟨q,hq,hs,hf'⟩ := sparse_failure r hw hf
+    obtain ⟨d,hd,hi⟩ := number_star _ (hg.degree none)
+    obtain ⟨s,hblock⟩ := test_of_failure hg hC hd hi hf
+    obtain ⟨q,D,ρ,I,hI,p,x,H,hD,h0,hbal,hstars⟩ :=
+      ordinary_balance h4 hg hl h6 hd hi hw hC hu hblock
+    have hq := hbal.prices.1
+    have hs := hbal.sparse (G := interior G r) (fun _ => ⟨away_of_interior,fun h => h.interior r⟩)
+    have hf' : ¬ PriceReply G none q D := by
+      intro hreply
+      obtain ⟨j,y,F,hy,hfee⟩ := test_of_reply hd hi hreply s
+      exact (not_le.mpr (hbal.blocked j y F hy)) hfee
     have hfail := mt (circuit_packing_reply h4 hg hl h6 hq hD h0 r) hf'
     push_neg at hfail
     obtain ⟨t₀,ht₀,hnop⟩ := hfail
@@ -400,19 +409,14 @@ theorem atomic_prices_of_residual {n : ℕ} (h : ResidualPrices n) : AtomicPrice
     simp only [mul_zero,add_zero] at pack
     have htri := triangle_of_failure ih' h4 hn hg hl h6 hq hD h0 hf'
     have ns := no_split_of_failure ih' h4 hn hg hl h6 hq hD h0 hf'
-    have forced : ∀ p, Function.Injective p → univ.image p = star G none →
-        ∃ s, ForcedPairs G none p q D s := by
-      intro p hp he
-      obtain ⟨s,_,hforce⟩ :=
-        simultaneous_failure ih' h4 hn hg hl h6 hq hD h0 hf' hp he
-      exact ⟨s,hforce⟩
+    have forced := simultaneous_failure ih' h4 hn hg hl h6 hq hD h0 hd hi hbal.blocked
     have he := lt_of_not_ge fun hcost => hf' (bond_reply h4 hg hl h6 hq hD h0 r hcost)
     obtain ⟨t,ht⟩ := star_price_sum_exists hD
     have he' := lt_of_not_ge fun hcost => hf' (strict_tree_reply h4 hg h6 hq hD h0 r ht hcost)
     have hat : AtomicPrices (Fintype.card W) :=
       fun G h4 hlt => ih' G h4 (hlt.trans (by rw [Fintype.card_option] at hn; omega))
-    refine hf' (h G h4 hn hg hl h6 hat q hq D hD h0 r hs hnocuts ⟨t₀,ht₀,pack⟩ htri ns forced he
-      ?_ t ht he' ?_ ?_)
+    refine hf' (h G h4 hn hg hl h6 hat q hq D hD h0 r hs hnocuts ⟨t₀,ht₀,pack⟩ htri ns
+      d hd hi s forced ρ I p x H hbal hstars he ?_ t ht he' ?_ ?_)
     · intro hcount e he v hv
       obtain ⟨p,hp,hp'⟩ := number_star _ (hg.degree none)
       obtain ⟨a,ha⟩ := arms_of_simple (h6.simple hg h4) hp hp'

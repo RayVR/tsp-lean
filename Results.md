@@ -275,12 +275,17 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
 - [One comparison](Complementary.md#one-comparison-after-removal) on a smaller simple atom suffices for the induction.
   The [count test](ForkQuota.lean) permits independent split choices in two positions.
   [Circuit exchanges](Complementary.md#exchange-on-a-circuit) bound the coefficient in any failed comparison.
+- [Joint optimization](RepairBalance.md) covers all test triples, with no fixed matching or omissions.
+  In a failure, [one price vector](ForkSimple.lean) must give positive excess to each alternative triple.
+  [Each positive price level](LevelBalance.lean) has the same ratio of mean component deficit to paid edge count.
+  [Fixed frequencies on a simple atom](ProofAttempts.md#fixed-frequencies-on-a-simple-atom) can satisfy the component conditions when a different mixture meets the budget.
 - [Even colorings](Complementary.md#one-sixth-at-each-nonroot-vertex) attain the local pair bounds and one comparison on every atom.
   The probability of a monochrome star is at most one sixth at each nonroot vertex.
   A [bound on circuits and shores](Complementary.md#a-repair-bound-from-circuits) also gives the repair budget.
   A [second condition](Complementary.md#the-boundaries-of-the-color-components) tests disjoint pairs of connected sets with circuits after root addition.
   A boundary sum of 26 or more for each pair suffices.
   Each condition gives [a comparison](LiveRoot.lean) with the same split for a nonzero test. The difference count is two.
+  Even with a different choice at each root, [these conditions](Complementary.md#scope-of-the-two-circuit-conditions) cover a strict subclass of the twelve-tour class.
 
 - A [local price test](Complementary.md#remove-a-neighbor-of-the-root) permits vertex removal even without a proper four-edge cut.
   It suffices to test [sparse price levels](Complementary.md#sparse-price-levels) with at most `n−2` different positive edge prices.

@@ -277,8 +277,8 @@ theorem cyclic_rooted (u : V) : RootedPrices g u := by
 omit hcost in
 /-- The comparison uses exactly two differences. When the specified vertex
 differs from the root, its monochrome price is unrestricted. -/
-theorem cyclic_comparison (u t : V) {r : Fin 4 → E}
-    (hcost : CircuitCuts g u 13 2 ∨
+theorem cyclic_comparison (u t : V) {r : Fin 4 → E} {w : E → ℝ}
+    (hcost : (∀ e, w e = 0) ∨ CircuitCuts g u 13 2 ∨
       ∀ (L : Finset (Finset V)) (K : Finset (Finset E)),
       (L : Set (Finset V)).PairwiseDisjoint id →
       (∀ A ∈ L, u ∉ A ∧ (border g A).card < 24 ∧
@@ -290,7 +290,7 @@ theorem cyclic_comparison (u t : V) {r : Fin 4 → E}
     (hr : Function.Injective r) (hi : univ.image r = star g u)
     (k s : Fin 4) {f : E}
     (hf : (t = u ∧ f ∉ star g u) ∨ (t ≠ u ∧ r k ≠ f ∧ f ∈ star g t))
-    {w : E → ℝ} (hw : ∀ d, 0 ≤ w d) {C : V → (E → Bool) → ℝ}
+    (hw : ∀ d, 0 ≤ w d) {C : V → (E → Bool) → ℝ}
     (hC : ∀ v, v ≠ t → StarPrice (star g v) (C v))
     (hc : t ≠ u → ∃ p : Fin 4 → E, Function.Injective p ∧ univ.image p = star g t ∧
       ∃ z : Fin 4 → ℝ, z 1 + z 2 + z 3 ≤ 0 ∧ ∀ x, C t x = z (cutState (x ∘ p)))
@@ -311,10 +311,11 @@ theorem cyclic_comparison (u t : V) {r : Fin 4 → E}
   have he : e.symm t = none ↔ t = u := by
     rw [Equiv.symm_apply_eq]
     simp [e]
-  have hcost' := cyclic_cost hg hl (n := if e.symm t = none then 0 else 2)
-      (k := 2) (c := 13) u (by
-    simp only [he]
-    by_cases h : t = u <;> simpa [h] using hcost)
+  have hcost' (d) (hd : 0 < w d) :=
+    cyclic_cost hg hl (n := if e.symm t = none then 0 else 2) (k := 2) (c := 13) u (by
+      have hbound := hcost.resolve_left (fun h => (ne_of_gt hd) (h d))
+      simp only [he]
+      by_cases h : t = u <;> simpa [h] using hbound)
   obtain ⟨a,ha⟩ := exists_ne u
   obtain ⟨j,y,H,⟨hj,hy,haway,hstate⟩,hcount,hprice⟩ :=
     circuit_comparison (root_quartic u hg) (fun d => e.symm.injective.ne (hl d))
@@ -326,7 +327,7 @@ theorem cyclic_comparison (u t : V) {r : Fin 4 → E}
         rw [show star G (e.symm t) = star g t by rw [live_root_star,e.apply_symm_apply]]
         intro hn
         simpa only [Function.comp_apply,e.apply_symm_apply] using hc (mt he.mpr hn))
-      (by simpa [e]) ⟨a,ha⟩ (fun _ _ => hcost' ⟨a,ha⟩ _)
+      (by simpa [e]) ⟨a,ha⟩ (fun _ h ⟨d,hd⟩ => hcost' d (h.trans_lt hd) ⟨a,ha⟩ _)
   refine ⟨j,y,H,⟨hj,fun i v => ?_,fun i b => ?_,fun i => ?_⟩,?_,?_⟩
   · have hh := hy i (e.symm v)
     rw [live_root_star,e.apply_symm_apply] at hh

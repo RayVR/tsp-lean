@@ -59,8 +59,11 @@ An **atom** is a simple graph of degree four with six or more edges across each 
 1. [The price theorem](PriceAtoms.lean) combines solutions across four-edge cuts. It needs [two inequalities on atoms](Complementary.md#the-two-price-inequalities).
    A smallest failure requires [one comparison on a smaller simple atom](Complementary.md#one-comparison-after-removal).
    The [local probabilities](Complementary.md#one-sixth-at-each-nonroot-vertex) hold on every atom.
+   [Joint optimization](RepairBalance.md) gives one distribution and one price vector for all positive price levels of a test that fails.
+   [Fixed edge frequencies](ProofAttempts.md#fixed-frequencies-on-a-simple-atom) can prevent a solution.
    Each of two bounds suffices for the repair cost. One uses [short circuits and cuts](Complementary.md#a-repair-bound-from-circuits).
    A [second bound](Complementary.md#the-boundaries-of-the-color-components) tests pairs of disjoint connected sets with circuits after root addition.
+   The [stronger ratio](Complementary.md#scope-of-the-two-circuit-conditions) from these bounds applies to a strict subclass of the twelve-tour class.
    The [trace bound](Complementary.md#a-trace-bound-with-two-spanning-trees) applies if the budget covers three times the minimum tree price plus the mean vertex term.
    Delete the root before the tree calculation.
    [A count of cycle pairs](Complementary.md#one-repair-from-a-count-of-cycle-pairs) gives one repair if the count is two modulo four.

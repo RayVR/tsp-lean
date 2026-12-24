@@ -195,7 +195,7 @@ theorem circuit_comparison (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
       ∃ z : Fin 4 → ℝ, z 1 + z 2 + z 3 ≤ 0 ∧ ∀ x, C t x = z (cutState (x ∘ p)))
     (h0 : C none = fun _ => 0)
     (o : V)
-    (hcost : ∀ l : ℝ, 0 ≤ l →
+    (hcost : ∀ l : ℝ, 0 ≤ l → (∃ e, l < w e) →
       let P := univ.filter (fun e => l < w e)
       let Q := clusters (interior g o) (univ \ P) univ
       CircuitCuts g none 13 2 ∨
@@ -297,6 +297,15 @@ theorem circuit_comparison (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
       (Q.part_eq_of_mem hd (Option.some.inj heq ▸ hy D hd))
   obtain ⟨H,hH,hpaid⟩ := repair_levels (x := x) hg o (fun _ => hpos.le) hw (by
     rintro l hl' P rfl F hF
+    by_cases hpaid : ∃ e, l < w e
+    case neg =>
+      have hfree (e) : e ∉ univ.filter (fun e => l < w e) :=
+        fun he => hpaid ⟨e,(mem_filter.mp he).2⟩
+      refine le_trans (b := 0) (sum_nonpos fun i _ => ?_) (sum_nonneg fun _ _ => by norm_num)
+      have hr := connected_rank (S := univ) (F := ∅)
+        (by rw [union_empty]; exact interior_connected hg o) (F i)
+        (fun e _ => hF i e (.inr (hfree e)))
+      simp [Nat.eq_zero_of_le_zero (by simpa using hr : (univ.image (F i)).card - 1 ≤ 0)]
     rcases hcut with ⟨hcuts,hb,hne⟩|⟨hnocut,_,heq⟩
     · let Q := clusters (interior g o) (univ \ univ.filter fun e => l < w e) univ
       have h14 : CircuitCuts g none 14 (if T = none then 1 else 2) := by
@@ -317,7 +326,7 @@ theorem circuit_comparison (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
         linarith)
       exact level_boundary_rank hg hl h14 (by decide) o (fun _ => hpos.le) ht hx
         (fun v => A (some v)) (fun _ => ha _) m hmon _ F hF y hy hy'
-    have hpack := (hcost l hl').resolve_left hnocut
+    have hpack := (hcost l hl' hpaid).resolve_left hnocut
     refine level_circuit_rank hg hl o (fun _ => hpos.le) ht hx (fun v => A (some v))
       (fun _ => ha _) m hmon _ F hF ?_
     intro Q y hy
@@ -370,7 +379,7 @@ theorem matching_reply (hn : 4 ≤ Fintype.card (Option V)) (hg : Quartic g)
   obtain ⟨j,y,H,hy,_,hcost⟩ := circuit_comparison hg hl h6 hn
     (t := t) (f := r 1) ⟨hr,hi⟩ s (.inr ⟨ht,hr.ne (by decide),hf⟩) hw
     (fun v _ => hC v) (fun _ => ⟨p,hp,hpi,z,hz.1,hz'⟩) h0 o
-    (fun _ _ => .inl hcuts)
+    (fun _ _ _ => .inl hcuts)
   exact (not_le.mpr (hfail j y H hy)) hcost
 
 #print axioms circuit_comparison

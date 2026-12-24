@@ -15,7 +15,7 @@ A rule can limit the number of walks, the allowed edges or the stage at which co
 | [Do bounded exchanges suffice?](#some-exchanges-must-change-a-whole-path) | A path of length `L` can require `L−1` deletions in one exchange. | Changes to a complete path meet the edge bounds. |
 | [Can a local law pay for connectivity?](#parity-and-connectivity) | A single terminal or a limit of two exceptional vertices. | The joint partition test permits correlated repairs. |
 | [Do a few samples or a binary basis suffice?](#colors-and-euler-circuits) | Three or five samples in the tests below. A basis change that removes only two obstructions. | The Euler equations on actual bipartite atoms remain open. |
-| [Which comparisons are possible after removal?](#two-distant-comparisons-can-conflict) | Two distant comparisons can conflict. [Fixed edge frequencies](#fixed-edge-frequencies-can-exceed-the-repair-budget) can exceed the budget. | [One comparison](Complementary.md#one-comparison-after-removal) on a smaller simple atom suffices. |
+| [Which comparisons are possible after removal?](#two-distant-comparisons-can-conflict) | Two distant comparisons can conflict. [Fixed frequencies on a simple atom](#fixed-frequencies-on-a-simple-atom) can exceed the budget. | [One comparison](Complementary.md#one-comparison-after-removal) suffices. [Joint optimization](RepairBalance.md) permits mixtures. |
 | [Can a standard construction give the right price?](#cost-before-shortcuts) | Some tree, matching and two-factor laws before shortcuts. | Other distributions and metric shortcuts can cost less. |
 | [Can one transition table give many deletions?](#fixed-transitions-and-excess-deletions) | One table can force a three-edge coloring. A lower bound of six tables fails if excess deletions are possible. | Four tables suffice on the Petersen expansions even when three fail. |
 | [Which choices fail on rings?](#prices-and-repairs-on-a-ring) | A single inactive rail, a fixed matching and equal deletion rates. | One slot can have zero use. Edge bounds permit extra deletions. |
@@ -2301,6 +2301,76 @@ These three rows also give two differences between `e` and `f`.
 Add `p` to the repair in each row. Each color with the repair connects the three nonroot vertices.
 The comparison test permits a change of edge frequencies.
 The [contraction of a parallel pair](Complementary.md#one-comparison-after-removal) uses that freedom.
+
+### Fixed frequencies on a simple atom
+
+**Written proof.** On the complete graph on five vertices, the minimum possible maximum repair probability depends on a single edge frequency.
+Use root 0. Compare 03 with 01. Omit the root split that pairs 03 with 01.
+
+Give the three splits at vertex 1 equal probabilities. At each of 2, 3 and 4 mark the edges to 0 and 1.
+The marked pair has separation probability `2/3`. Other pairs at nonroot vertices have separation probability at most `2/3`.
+
+Set bits 01 and 02 at zero. Give bit 34 frequency `h ∈ [0,2/3]` for one.
+Give each other bit frequency `2/3`. The optimum is
+
+```text
+ρ(h) = max(1/12, (1/3 + h)/5).
+```
+
+**Lower bound.** At 1 and 2, color one has even degree at most two and mean degree two.
+Thus the degree is two in each row of positive mass.
+Root parity gives equal bits on 03 and 04.
+
+At 3 and 4 each marked bit has mean `2/3`. The separation probability is `2/3`.
+Thus the probability of two zeros is zero.
+
+If 03 is zero, 13 and 14 are one. Thus 12 is zero.
+Bits 12 and 03 have equal means. Thus they agree on the support.
+
+* If 03 is zero, all four edges from `{1,2}` to `{3,4}` are one. Parity gives 34 zero.
+  Color zero must have a repair across this cut. This event has probability `1/3`. Some cross edge has load `1/12` or more.
+* If 34 is one, 03 and 12 are one. Vertices 1 and 2 each send one edge of color one to `{3,4}`.
+  Parity forces these edges to meet the same vertex. That vertex has no edge of color zero.
+  A repair needs a cross edge or 34.
+
+These events are disjoint. Thus the mean repair count on the five interior edges other than 12 is `1/3 + h` or more.
+
+**Attainment.** Read the bits in the sequence `01 02 03 04 12 13 14 23 24 34`.
+Use one of the indicated repairs for the two colors after root deletion.
+
+| Bits | Probability | Repair choices |
+| --- | --- | --- |
+| `0000011110` | `1/3` | 13, 14, 23 or 24 |
+| `0011101011` | `h/2` | 14, 24 or 34 |
+| `0011110101` | `h/2` | 13, 23 or 34 |
+| `0011101100` | `1/3 − h/2` | None |
+| `0011110010` | `1/3 − h/2` | None |
+
+Divide the first mass equally between its four choices. Put `b = min(h, (1/3 + h)/5)`.
+Assign mass `b/2` from each of the next two rows to 34.
+Divide the rest of each mass equally between its other two choices.
+
+Each cross edge has load `1/12 + (h−b)/4`. Edges 34 and 12 have loads `b` and zero.
+
+**Two remedies.** With the two omissions and no other matching edge, `h = 2/3` gives `ρ = 1/5`.
+Include 34 in the matching to get `h = 1/3` and `ρ = 2/15`. The threshold is `h = 1/2`.
+
+For a mixture, give the first three rows repairs 14, 24 and 23 respectively.
+Exchange vertices 2 and 4 in the colorings to make three more rows. Give these rows repairs 34, 12 and 13.
+Each group has two differences. Each set of fixed frequencies forces maximum load `1/5` or more.
+With mass `1/6` on each row, each interior edge has load `1/6`.
+
+**Limit of the component counts.** Use the first group and its optimal repair distribution.
+Give the five interior edges other than 12 price one. Give the other edges price zero.
+The two component counts after contraction of 12 sum to three in each row.
+
+Each paid edge has load `1/5`. If a nonempty set `K` of paid edges becomes free, the mean deficit decreases by `|K|/5` or more.
+A row with its single repair in `K` then has deficit zero.
+
+A rational calculation verifies the rows and all 31 nonempty subsets. This check is external to Lean.
+The six rows rule out a [joint obstruction](RepairBalance.md) for these marks and this test.
+
+The fixed frequencies satisfy the equalities and the strict decreases. This example shows why these conditions alone do not suffice.
 
 ### A limit of the fifteen joins at one price
 

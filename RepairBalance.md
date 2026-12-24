@@ -1,0 +1,135 @@
+# Joint optimization of the repair costs
+
+The [induction](ForkSimple.lean) for the half-integral four-thirds bound has a necessary condition for failure.
+One set of prices must give positive excess to **each** test triple on a smaller simple atom.
+The same prices must attain equality on an optimal distribution of triples.
+Can these two properties hold together at a repair rate above one sixth? This question remains open.
+
+## The test on the smaller graph
+
+Let `G` be a simple graph of degree four.
+Each cut with two or more vertices on each side has six or more edges.
+Select a root `u`. A row has an edge coloring `x` with two colors and a repair set `H`.
+Each color has even degree at each vertex.
+After deletion of the root, each color together with the same `H` must connect all remaining vertices.
+
+Number the four edges at a vertex from zero through three.
+State zero means one color on all four edges.
+In split state `j`, port `j` has the color of port zero, and the other two ports have the other color.
+Use one of these [root tests](ForkTests.lean).
+
+* Test zero uses one row for each split.
+* Test `s ≠ 0` uses one row in state zero and two rows in the same split other than `s`.
+
+Each position has mass one third. A distribution can mix triples for the same test.
+At a fixed price, repeat the cheaper permitted split row.
+
+The comparison uses a root edge `e` and a second edge `f`.
+A specified nonroot endpoint `t` of `f` does not meet `e`.
+All [ordinary tests](PriceSplice.lean) on the smaller atom have replies at each root.
+
+For a pair of edges give `d` value one for different colors and zero for equal colors.
+Write `R = 2 − 3d`. At a vertex write `Rⱼ` for the pair of ports `0,j`.
+
+## Which distributions enter the optimum?
+
+At each ordinary nonroot vertex select one marked pair `0,m`.
+Require separation probability `2/3` on this pair and at most `2/3` on the others.
+These restrictions apply to the distribution as a whole.
+The initial price at each vertex gives a permitted mark.
+
+For the comparison, the separation probability on `e,f` must be `2/3` or more.
+After an interior contraction, use a different rule at `t`.
+Number its edges with `f` at port one.
+Require separation probability `2/3` on `0,1` and `0,2`. Use a maximum of `2/3` on `0,3`.
+
+Minimize the maximum probability `ρ` that an edge belongs to the repair set.
+The frequency of one color on one edge can change.
+A mixture can use a combination of matchings and omissions.
+[Fixed frequencies](ProofAttempts.md#fixed-frequencies-on-a-simple-atom) can give a larger optimum.
+
+The [unpriced comparison](CompareBalance.lean) gives feasibility before a bound on repairs.
+For each nonnegative combination of the constraints, a triple has nonpositive total charge.
+The [finite alternative](RankBalance.lean) gives a feasible mixture.
+Compactness gives the minimum. A second application of the alternative gives the prices below.
+
+## One price vector for all alternatives
+
+A failure gives `ρ > 1/6` and nonnegative edge prices `w` with sum one.
+Root edges have price zero. The repair probability of each positive edge is `ρ`.
+Each other edge has repair probability at most `ρ`.
+
+Let `Cᵥ` be the local state charge and `γ ≥ 0` the comparison coefficient.
+The root charge is zero. The [row cost](TestBalance.lean) is
+
+```text
+B(x,H) = 6 w(H) + Σᵥ Cᵥ(x) + γ R(e,f).
+```
+
+The total cost of each triple is `18ρ` or more. The excess above three is `3(6ρ−1)` or more.
+The optimal mixture has mean row cost `6ρ`.
+Each row of positive mass has minimum cost for its position.
+The alternative can change the colors, the permitted split and the repair set together.
+
+Each vertex has mean charge zero. The comparison has mean charge zero too.
+For each alternative mixture with nonpositive mean charge, the mean repair price must be `ρ` or more.
+This lower bound holds even for a mixture that uses no row of the optimal distribution.
+
+## Restrictions from the vertex prices
+
+Write `Zⱼ` for the price of state `j` at a nonroot vertex.
+An ordinary price has nonpositive split sum.
+At most one of the three quantities `Z₀ + 2Zⱼ` can be positive.
+
+The [ordinary generators](StarBalance.lean) are `Rₘ` and the three charges `−Rⱼ`.
+A nonnegative combination dominates the initial ordinary charge for a permitted mark.
+The combination is admissible. Its split sum is zero.
+At the optimum the coefficient of `Rⱼ`, with its sign, is `(Z₀ + 2Zⱼ)/6`.
+Complementary slackness gives [exact separation](RootBalance.lean) on each pair with a nonzero coefficient.
+
+Let `δ = 6ρ − 1 > 0`.
+With ordinary prices at all vertices, [the comparison](CompareBalance.lean) satisfies `2γ ≥ δ`.
+Indeed, an ordinary triple has cost at most three before the comparison. The comparison can add at most `2γ` per row.
+Thus `γ > 0` and the separation probability is `2/3`.
+
+At a [contracted vertex](WeakBalance.lean) the first two coefficients can be positive or negative.
+The third is nonpositive. Each of the first two pairs has two signs. This forces equality for each pair.
+The comparison coefficient can vanish.
+
+Here the sum of the edge prices is one. The [initial contraction](ForkPairPrices.lean) uses a different scale.
+
+The [remaining price bound](WeakGap.lean) is
+
+```text
+δ ≤ 2γ + max(0, min(Z₀ + 2Z₁, Z₀ + 2Z₂)) / 3.
+```
+
+If two coefficients are positive, remove the smaller one. The resulting price is ordinary.
+Apply the ordinary test. The removed term in a row is at most twice the removed coefficient.
+If `γ = 0`, then `Z₀ + 2Z₁ ≥ 3δ` and `Z₀ + 2Z₂ ≥ 3δ`.
+
+## All price levels
+
+Delete the root. For a set `P` of paid edges, add all other edges to each color.
+Let `D(P)` be the sum of their component counts less two.
+A [minimum repair](RepairLevels.lean) uses `D(P)` edges of `P` when `P = {e : w(e) > l}` and `l ≥ 0`.
+Each paid repair joins components of the opposite color. A cheaper replacement would contradict minimality.
+
+For the same optimal distribution the [rank inequalities](LevelBalance.lean) give
+
+```text
+E[D(Q)] ≤ ρ |Q|                                     for every edge set Q,
+E[D(P)] = ρ |P|                                     at every threshold,
+E[D(P) − D(P ∖ K)] ≥ ρ |K| > |K|/6                 for every nonempty K ⊆ P.
+```
+
+Contract the free edges at each threshold.
+Let `k` paid edges connect the same two components.
+A row can use at most one of these repairs. If it does, all `k` edges have the same color.
+Thus the probability of [agreement on all of them](LevelSupport.lean) is `kρ` or more.
+A pair with separation `2/3` or more cannot become parallel while the two edges remain paid.
+
+The [ordinary induction](ForkAgreement.lean) also gives these conditions before vertex removal.
+Its single failed root test forces the agreement and connectivity restrictions at each nonroot vertex.
+The [smaller comparison](ForkSimple.lean) uses its own optimal prices and distribution.
+No assertion identifies the two distributions across removal.
