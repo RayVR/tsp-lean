@@ -1,4 +1,4 @@
-import MixedFarkas
+import JointRankLaw
 import Mathlib.Analysis.Convex.Topology
 import Mathlib.Topology.Order.Lattice
 
@@ -148,16 +148,11 @@ theorem forced_balance [Nonempty E] (r : I → E → ℝ) (z : I → J → ℝ)
       (∀ e, 0 < w e → (∑ i, p i * r i e) = ρ) ∧
       (∀ i, 0 < p i → (∑ e, w e * r i e) + ∑ j, a j * z i j = ρ) := by
   classical
-  let g (j k : J) : ℝ := if k = j then 1 else 0
-  have hfeas : ∃ p ∈ stdSimplex ℝ I, ∀ j, (∑ i, p i * z i j) ≤ 0 := by
-    obtain ⟨a,p,ha,hp,ht,he⟩ := MixedFarkas.mixed_alternative g z (by
-      intro d hd
-      obtain ⟨i,hi⟩ := hzero d (fun k => by simpa [g,dotProduct] using hd k)
-      exact ⟨i,by simpa [dotProduct,mul_comm] using hi⟩)
-    refine ⟨p,⟨hp,ht⟩,fun j => ?_⟩
-    have := he j
-    simp [g] at this
-    linarith only [this,ha j]
+  obtain ⟨p,hp,ht,hz⟩ := load_distribution (b := fun _ => 0) z (by
+    intro a ha
+    obtain ⟨i,hi⟩ := hzero a ha
+    exact ⟨i,by simpa [mul_comm] using hi⟩)
+  have hfeas : ∃ p ∈ stdSimplex ℝ I, ∀ j, (∑ i, p i * z i j) ≤ 0 := ⟨p,⟨hp,ht⟩,hz⟩
   obtain ⟨ρ,p,w,a,hp,hw,ha,hz,hr,hh⟩ := rank_balance r z hfeas
   refine ⟨ρ,p,w,a,?_,hp,hw,ha,hz,hr,hh⟩
   by_contra! h

@@ -743,6 +743,7 @@ roots = [
   "OddComparison",
   "RankBalance", "RepairLevels", "TestBalance", "LevelBalance", "LevelSupport",
   "StarBalance", "RootBalance", "CompareBalance", "WeakBalance", "WeakGap",
+  "AffordableTest", "OrdinaryLaw", "WeakTransfer",
   "RootMass", "LevelTrade", "CriticalCuts", "CriticalMean", "CriticalComparison", "CriticalRoot",
   "CycleRank", "ColorBoundaries", "CyclePrices", "CycleDeficit", "CycleGirth",
   "RootColorings", "ThreeConnections", "UniformPrices",

@@ -17,7 +17,7 @@ private theorem ray_sum {j : Fin 4} (hj : j ≠ 0) :
     (2 - 3 * stateDiff 1 j) + (2 - 3 * stateDiff 2 j) + (2 - 3 * stateDiff 3 j) = 0 := by
   fin_cases j <;> first | contradiction | (simp (config := { decide := true }) [stateDiff]; norm_num)
 
-private theorem star_cone (m : Fin 4) (hm : m ≠ 0) (a : Fin 4 → ℝ) (ha : ∀ j, 0 ≤ a j) :
+theorem star_cone (m : Fin 4) (hm : m ≠ 0) (a : Fin 4 → ℝ) (ha : ∀ j, 0 ≤ a j) :
     let F (j s : Fin 4) := if j = 0 then 2 - 3 * stateDiff s m else 3 * stateDiff s j - 2
     let Z (s) := ∑ j, a j * F j s
     PriceBound Z ∧ Z 1 + Z 2 + Z 3 = 0 ∧

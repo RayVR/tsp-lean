@@ -178,7 +178,7 @@ theorem atomic_prices_of_simple_comparison {n : ℕ}
     obtain ⟨W',D',Z',l,ρ,I,hI,prob,x,H,hD,hD₀,hsum,h3,hread',hl',hbal,hstars,
       hsep,heq,hpairs⟩ :=
       weak_balance h4 hF hl h6' hp hpi ht hne ha hw' hZ h0 hq hq' hz hz3 hread hγ hfail
-    have hgap := hbal.weak_gap hp hpi hp' ht hD hD₀ hq hq' hsum h3 hread' hl'
+    have hgap := hbal.weak_gap hF hp hpi hp' ht hD hD₀ hq hq' hsum h3 hread' hl'
     refine hrest W' hbal.prices.1 hbal.root_free D' hD₀ p hp hpi k s t ht hpt a ha hD
       l hl' ρ I prob x H hbal hsep heq
       (hbal.critical_levels hF hl h6' h4 hp hpi ht hne ha hD

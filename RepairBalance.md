@@ -53,6 +53,29 @@ For each nonnegative combination of the constraints, a triple has nonpositive to
 The [finite alternative](RankBalance.lean) gives a feasible mixture.
 Compactness gives the minimum. A second application of the alternative gives the prices below.
 
+## Ordinary tests and the edge budget
+
+Select a root and its order in a graph of degree four.
+The [ordinary price criterion](OrdinaryLaw.lean) is equivalent to this distribution theorem.
+
+For each test and each choice of one mark at each nonroot vertex, there is a distribution of rows with these properties.
+
+* The distribution has the specified [root masses](RootMass.lean).
+* It satisfies all ordinary separation requirements for the chosen marks.
+* Each row uses the same repair set for the two colors. Each edge has repair probability at most one sixth.
+
+The test and the marks determine the requirements. They do not include the comparison. One distribution suffices for all edge prices.
+
+For the forward implication, give a price to each edge budget and to each separation inequality.
+Use the two signs at a mark. The resulting star charges are ordinary.
+The [finite alternative](AffordableTest.lean) gives one distribution for all the inequalities.
+
+For the reverse implication, select a mark at each star from its price.
+Each mean charge is nonpositive. A triple with at most the mean cost gives the price reply.
+
+Thus induction supplies the repair budget on the smaller atom for each ordinary choice of marks.
+The open question concerns the cost of the comparison and, after a contraction, a second specified pair.
+
 ## One price vector for all alternatives
 
 A failure gives `ρ > 1/6` and nonnegative edge prices `w` with sum one.
@@ -104,9 +127,39 @@ The [remaining price bound](WeakGap.lean) is
 δ ≤ 2γ + max(0, min(Z₀ + 2Z₁, Z₀ + 2Z₂)) / 3.
 ```
 
-If two coefficients are positive, remove the smaller one. The resulting price is ordinary.
-Apply the ordinary test. The removed term in a row is at most twice the removed coefficient.
-If `γ = 0`, then `Z₀ + 2Z₁ ≥ 3δ` and `Z₀ + 2Z₂ ≥ 3δ`.
+## The loss for each choice of mark
+
+Write `S` for the comparison separation probability of an alternative distribution with the edge budget.
+With ordinary prices, each such distribution that gives nonpositive mean to each star must satisfy
+
+```text
+δ ≤ γ (2 − 3S).
+```
+
+Thus `S ≤ 2/3 − δ/(3γ)`.
+This holds for each distribution with the specified root masses, the edge budget and the ordinary marks from the prices.
+
+After a contraction, keep the ordinary marks at all nonroot vertices other than `t`. At `t` put `Aⱼ = Z₀ + 2 Zⱼ`.
+Let `Sⱼ` be the separation probability of ports `0,j`. Put `dⱼ = 2/3 − Sⱼ`.
+Let `Q` be the monochrome probability at `t`.
+The [signed bound](WeakTransfer.lean) for each such distribution is
+
+```text
+2(δ − γ(2 − 3S)) ≤ A₁ d₁ + A₂ d₂ + A₃ d₃,
+d₁ + d₂ + d₃ = 2Q.
+```
+
+Select one of the first two pairs as an ordinary mark. Write `j` for the other pair.
+The marked deficit vanishes. All deficits are nonnegative and `A₃ ≤ 0`. Thus
+
+```text
+δ ≤ γ(2 − 3S) + max(0, Aⱼ) Q,    Q ≤ 1/3.
+```
+
+[Each mark gives a distribution](OrdinaryLaw.lean). Use `Q ≤ 1/3` and `S ≥ 0` for each mark to obtain the scalar inequality above.
+If `δ > 2γ`, each such distribution must give positive probability to a monochrome star at `t`.
+If `γ = 0`, then `A₁ ≥ 3δ` and `A₂ ≥ 3δ`.
+The prices stay the same for the two marks. The distributions can differ.
 
 ## All price levels
 

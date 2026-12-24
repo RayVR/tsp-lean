@@ -59,6 +59,8 @@ An **atom** is a simple graph of degree four with six or more edges across each 
 1. [The price theorem](PriceAtoms.lean) combines solutions across four-edge cuts. It needs [two inequalities on atoms](Complementary.md#the-two-price-inequalities).
    A smallest failure requires [one comparison on a smaller simple atom](Complementary.md#one-comparison-after-removal).
    The [local probabilities](Complementary.md#one-sixth-at-each-nonroot-vertex) hold on every atom.
+   On the smaller atom, [each ordinary choice of marks](RepairBalance.md#ordinary-tests-and-the-edge-budget) has a distribution that meets the repair budget.
+   In a failure, the [comparison and the contracted vertex](RepairBalance.md#the-loss-for-each-choice-of-mark) must give a mean charge equal to the gap or more.
    [Joint optimization](RepairBalance.md) gives one distribution and one price vector for all positive price levels of a test that fails.
    The [mean fraction of paid edges in monochrome cuts](RepairBalance.md#monochrome-cuts-at-the-same-prices) must be above one third at each nonempty level.
    [Fixed edge frequencies](ProofAttempts.md#fixed-frequencies-on-a-simple-atom) can prevent a solution.

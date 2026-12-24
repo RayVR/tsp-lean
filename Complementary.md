@@ -6259,6 +6259,14 @@ With ordinary prices the comparison has positive price and separation probabilit
 At a contracted vertex the pairs of ports `0,1` and `0,2` each have separation probability `2/3`.
 If the comparison price vanishes, `z₀ + 2z₁ ≥ 3(6ρ−1)` and `z₀ + 2z₂ ≥ 3(6ρ−1)`.
 
+The ordinary tests on the smaller atom give [one distribution for each test and choice of marks](OrdinaryLaw.lean).
+Each edge has repair probability at most one sixth.
+
+At the contracted vertex select one of the first two pairs as the mark. Write `j` for the other one.
+Let `Q` be the probability of state zero there and `S` the probability of a difference on the comparison.
+For [each distribution](RepairBalance.md#the-loss-for-each-choice-of-mark) with these ordinary marks from the prices,
+`6ρ−1 ≤ γ(2−3S) + max(0,z₀+2zⱼ) Q`. The two marks can use different distributions.
+
 At each threshold the mean deficit of the two colors is `ρ` times the number of paid edges.
 The [same distribution](LevelBalance.lean) gives these equalities at all levels.
 [Component counts alone](ProofAttempts.md#fixed-frequencies-on-a-simple-atom) do not test all choices of omissions.

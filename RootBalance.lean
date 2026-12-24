@@ -17,7 +17,7 @@ omit [Fintype E] [DecidableEq E] in
 
 /-- The two signs at the mark force equality. A strict price
 inequality at another split forces equality for its pair too. -/
-private theorem star_equalities {p : I → ℝ} (hp : p ∈ stdSimplex ℝ I)
+theorem star_equalities {p : I → ℝ} (hp : p ∈ stdSimplex ℝ I)
     {x : I → E → Bool} {d : Fin 4 → E} {m : Fin 4} (hm : m ≠ 0)
     {a Z : Fin 4 → ℝ} (ha : ∀ j, 0 ≤ a j)
     (hZ : ∀ j, j ≠ 0 → j ≠ m → Z 0 + 2 * Z j = -6 * a j)

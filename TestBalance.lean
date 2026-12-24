@@ -51,14 +51,14 @@ theorem BalancedTest.cheapest {w : E → ℝ} {c : (E → Bool) → ℝ} {ρ : �
   obtain ⟨_,hs,hmin⟩ := h.optimal i hi
   linarith only [hmin (x i) D (h.even i) hD hs]
 
-private theorem flatten (p : I → ℝ) (f : I → Fin 3 → ℝ) :
+theorem mean_triples (p : I → ℝ) (f : I → Fin 3 → ℝ) :
     (∑ i : I × Fin 3, p i.1 / 3 * f i.1 i.2) * 3 = ∑ i, p i * ∑ j, f i j := by
   rw [Fintype.sum_prod_type,sum_mul]
   refine sum_congr rfl fun i _ => ?_
   simp only [← mul_sum]
   ring
 
-private theorem triple_pay (H : Fin 3 → Finset E) (x : Fin 3 → E → Bool)
+theorem triple_pay (H : Fin 3 → Finset E) (x : Fin 3 → E → Bool)
     (z : J → (E → Bool) → ℝ) (w : E → ℝ) (a : J → ℝ) :
     (∑ e, w e * (6 * ∑ i, if e ∈ H i then (1:ℝ) else 0)) +
         (∑ j, a j * ∑ i, z j (x i)) =
@@ -138,11 +138,11 @@ theorem balance_test [Nonempty E] (z : J → (E → Bool) → ℝ)
   let H (i : T × Fin 3) := F i.1 i.2
   let c (y : E → Bool) := ∑ j, a j * z j y
   have hbound (j : J) : (∑ i, p i * z j (x i)) * 3 = ∑ t, q t * Z t j :=
-    flatten q (fun t k => z j (X t k))
+    mean_triples q (fun t k => z j (X t k))
   have htight (j) (hj : 0 < a j) : (∑ i, p i * z j (x i)) = 0 := by
     linarith only [hbound j,hze j hj]
   have hrate (e : E) : (∑ i, if e ∈ H i then p i else 0) * 18 = ∑ t, q t * R t e := by
-    have hh := flatten q (fun t k => if e ∈ F t k then (1:ℝ) else 0)
+    have hh := mean_triples q (fun t k => if e ∈ F t k then (1:ℝ) else 0)
     simp only [mul_ite,mul_one,mul_zero] at hh
     simp only [p,H,R,mul_left_comm (q _) (6:ℝ),← mul_sum]
     linarith only [hh]
@@ -161,7 +161,7 @@ theorem balance_test [Nonempty E] (z : J → (E → Bool) → ℝ)
     norm_num
   · intro f
     have hs : (∑ i, p i * f (x i) (H i)) * 3 =
-        ∑ t, q t * ∑ j, f (X t j) (F t j) := flatten q (fun t j => f (X t j) (F t j))
+        ∑ t, q t * ∑ j, f (X t j) (F t j) := mean_triples q (fun t j => f (X t j) (F t j))
     obtain ⟨t,_,hle⟩ := exists_min_image (univ : Finset T)
       (fun t => ∑ j, f (X t j) (F t j)) (by
         obtain ⟨t,_⟩ := hf (fun _ => 0) (fun _ => le_rfl)

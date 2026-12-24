@@ -58,7 +58,7 @@ private theorem put_star (D : V → (E → Bool) → ℝ) (h : D t = fun _ => 0)
   simp only [he,sum_add_distrib,sum_ite_eq',mem_univ,if_true]
 
 omit [Fintype V] in
-private theorem expected_pair {p : I → ℝ} (hp : p ∈ stdSimplex ℝ I)
+theorem expected_pair {p : I → ℝ} (hp : p ∈ stdSimplex ℝ I)
     {x : I → E → Bool} (hx : ∀ i, Parity g (x i))
     (hq : Function.Injective q) (hi : univ.image q = star g t) (j : Fin 4) (hj : j ≠ 0) :
     (∑ i, p i * (2 - 3 * stateDiff (cutState (x i ∘ q)) j)) =
