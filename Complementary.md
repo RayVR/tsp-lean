@@ -3579,6 +3579,53 @@ The root price test has the same answer with or without the tables.
 The bound applies to the number of interiors for one assignment.
 It gives no bound on the time to find them or on the minimum price itself.
 
+### Uniform boundary words on a six-edge shore
+
+Let `S` be a loopless multigraph. Six distinct vertices have one external half-edge, or stub, each.
+Each vertex has degree four when the count includes stubs.
+Each partition into two nonempty sets has three or more internal edges between the sets.
+At each vertex, mark two of the four incident edge ends. All such choices are permitted.
+
+A row gives a bit to each edge and stub. Each vertex has an even number of ones.
+Let `x` be the six stub bits. Let `dᵥ` be the sum of the two marked bits modulo two.
+The complementary pair has the same sum. The other two partitions into pairs give the sums `yᵥ` and `yᵥ + dᵥ`.
+
+[`six_port_law`](SixPorts/Law.lean) gives one finite probability distribution with these properties.
+
+- Each of the 32 even words on the boundary has probability `1/32`.
+- At each vertex, the marked bits differ with probability `2/3`.
+- The two other pair sums are each one with probability at most `2/3`.
+
+These are unconditional probabilities. The pair bounds need not hold after the choice of a boundary word.
+The result controls the vertex prices. The cost of repairs to connect the two colors after root deletion remains open.
+
+**Why three positions suffice.** Let `K` be the intersection of the kernels of all `dᵥ` and put `U = x(K)`.
+The [linear relations](SixPorts/Linear.lean) imply that `U` contains its orthogonal complement in the six-dimensional binary space.
+Thus `U` has dimension three or more.
+The [pivot theorem](SixPorts/Words.lean) selects three stub positions.
+Each even boundary word is the sum of a word in `U` and an even word on those three positions.
+
+**The marked pair.** [Split each vertex](SixPorts/Split.lean) into two corners, one for each pair.
+A vertical edge connects them. First omit the stubs. In a second graph, connect the three selected stubs to one new vertex.
+Each graph is free of bridges.
+
+The [dart theorem](DartMatching.lean) gives a random even edge set with probability `2/3` on each edge.
+The [vertical bit](SixPorts/Count.lean) equals `dᵥ`.
+
+At the new vertex, parity and the three edge probabilities give each two-spoke pattern probability `1/3`.
+The [mixture](SixPorts/Mix.lean) uses the first graph with probability `1/4` and the second with probability `3/4`.
+Each even pivot word has probability `1/4`.
+Add an independent uniform element of `K`. The boundary word becomes uniform and the marked comparisons stay the same.
+
+**The other pairs.** A vertex is active if `yᵥ` vanishes on `K`.
+At each active vertex, a [switch](SixPorts/Switches.lean) changes only that vertex's marked sum and preserves the boundary.
+This switch keeps one of the other pair sums fixed.
+If all switches keep that sum fixed, [use it as the initial mark](SixPorts/Sides.lean). At other vertices, use `dᵥ`.
+
+The [mixture](SixPorts/Prices.lean) replaces the active marked sums with independent bits with probability `2/3` of one.
+A second uniform draw from `K` gives a fair comparison at each vertex that is not active.
+The switch estimates give the two bounds at each active vertex.
+
 ### Root prices with six ports at each block
 
 **Theorem.** Use a loopless six-regular multigraph with six or more edges in each nontrivial cut.

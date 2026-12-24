@@ -202,6 +202,15 @@ import BoundaryPrices.Restriction
 import BoundaryPrices.Tables
 import BoundaryPrices.Laminar
 import BoundaryPrices.TrianglePort
+import SixPorts.Linear
+import SixPorts.Switches
+import SixPorts.Words
+import SixPorts.Prices
+import SixPorts.Mix
+import SixPorts.Sides
+import SixPorts.Split
+import SixPorts.Count
+import SixPorts.Law
 import TerminalSearch.TwoPrices
 import TreeParity
 import UniformRank.Root
