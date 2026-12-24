@@ -32,12 +32,11 @@ theorem AffordableTest.price (h : AffordableTest g u r s p x H) {w : E → ℝ}
   rw [repair_load,mul_sum]
   exact sum_le_sum fun e _ => by linarith only [mul_le_mul_of_nonneg_left (h.bound e) (hw e)]
 
-/-- The loss on the charges must pay for the entire gap at the optimum. -/
-theorem BalancedTest.charge_gap {w : E → ℝ} {c : (E → Bool) → ℝ} {ρ : ℝ}
-    (h : BalancedTest g u r s w c ρ p x H) (b : AffordableTest g u r s q y F) :
-    6 * ρ - 1 ≤ ∑ j, q j * c (y j) := by
-  have hq := (b.price h.prices.1).trans_eq h.prices.2
-  linarith only [hq,h.alternative b.mass b.even b.root b.away]
+/-- The loss on the charges must pay for the full lower bound on excess. -/
+theorem TestFloor.charge_gap {w : E → ℝ} {c : (E → Bool) → ℝ} {δ : ℝ}
+    (h : TestFloor g u r s w c δ) (b : AffordableTest g u r s q y F) :
+    δ ≤ ∑ j, q j * c (y j) := by
+  linarith only [b.price h.nonneg,h.alternative b.mass b.even b.root b.away]
 
 /-- Select the cheaper permitted split twice when the test repeats it. -/
 theorem AffordableTest.reply (h : AffordableTest g u r s p x H) {w : E → ℝ}
@@ -124,7 +123,7 @@ theorem affordable_iff (g : E → V × V) (u : V) (r : Fin 4 → E) (s : Fin 4)
   linarith only [hf,hl]
 
 #print axioms affordable_iff
-#print axioms BalancedTest.charge_gap
+#print axioms TestFloor.charge_gap
 
 end
 end RailBridge.Paired

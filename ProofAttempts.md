@@ -2395,6 +2395,17 @@ At a contracted vertex a single change can reverse the agreement of the second s
 The [path inequalities](RepairBalance.md#paths-and-the-signs-of-the-state-prices) give necessary conditions for a failure.
 They do not supply paths of sufficiently low price on each atom.
 
+### Why the forest condition needs a price estimate
+
+The set of [agreement links](RepairBalance.md#a-forest-of-agreement-links) is a forest after contraction of the free interior edges.
+If each interior edge has positive price, each link connects two halves of one vertex.
+The set of links is then a matching, even before the restriction to agreements.
+The forest test always holds.
+
+The [two turn bounds](RepairBalance.md#two-bounds-at-each-turn) test each paid change.
+The [row inequality](SwitchSigns.lean) can also give credit for repairs on the change and for one omitted edge.
+A proof for arbitrary prices must control the cost of the other edges or use a different restriction.
+
 ### A limit of the fifteen joins at one price
 
 This calculation tests an implication between tables of prices.

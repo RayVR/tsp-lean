@@ -65,23 +65,11 @@ include h hp hg hr hi he ht hu
 theorem BalancedTest.ordinary_paths (hs : TightStars g {u} C p x) :
     ∃ (P : PairCharges g u C) (m : V → Fin 3),
       (∀ v j, j ≠ m v → P.a v j ≤ 0) ∧ PathBound P m w ρ ∅ {f} (2/3) := by
-  obtain ⟨_,d,j,A,hd,hd',hj,_,hsum,hread,hn,_⟩ := hs t (by simpa)
-  have hs' : TightStars g {u,t} C p x := fun v hv =>
-    hs v (fun h => hv (mem_insert.mpr (.inl (mem_singleton.mp h))))
-  obtain ⟨P,_,ha,hm⟩ := hs'.pair_charges hr hi ht hu hd hd' hsum hread
-  have hpos (v) : ∃ m : Fin 3, ∀ j, j ≠ m → P.a v j ≤ 0 := by
-    by_cases hv : v = t
-    · subst v
-      obtain ⟨m,rfl⟩ := Fin.exists_succ_eq_of_ne_zero hj
-      refine ⟨m,fun i h => ?_⟩
-      rw [ha]
-      exact div_nonpos_of_nonpos_of_nonneg
-        (hn _ (Fin.succ_ne_zero i) ((Fin.succ_injective _).ne h)) (by norm_num)
-    exact hm v hv
+  obtain ⟨P,hpos,_⟩ := hs.ordinary_pairs hr hi ht hu
   choose m hm using hpos
   refine ⟨P,m,hm,?_⟩
   intro B _ T hdis ho hspan
-  have hh := h.path_price P hp hg hr hi he (ho _ (by simp)) hm
+  have hh := h.floor.path_price P hp hg hr hi he (ho _ (by simp)) hm
     (fun d hd => ho d (mem_union_right _ hd)) (disjoint_left.mp hdis (mem_singleton_self _)) hspan
   rw [sum_singleton]
   linarith only [hh]
@@ -94,7 +82,7 @@ theorem BalancedTest.contracted_paths (hs : TightStars g {u,t} C p x)
       (∀ v, v ≠ t → ∃ m : Fin 3, ∀ j, j ≠ m → P.a v j ≤ 0) ∧
       ∀ m : V → Fin 3, (∀ v, v ≠ t → ∀ j, j ≠ m v → P.a v j ≤ 0) →
       ∀ b, (m t = 0 ∧ b = q 2 ∨ m t = 1 ∧ b = q 0) → PathBound P m w ρ {t} {f,b} 1 := by
-  obtain ⟨P,hqP,ha,hm⟩ := hs.pair_charges hr hi ht hu hq hq' hz hread
+  obtain ⟨P,hqP,ha,hm,_⟩ := hs.pair_charges hr hi ht hu hq hq' hz hread
   refine ⟨P,hqP,ha,hm,?_⟩
   intro m hm b hb B hB T hdis ho hspan
   have hne : f ≠ b := by

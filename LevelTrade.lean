@@ -111,7 +111,8 @@ theorem alternative_levels (hq : q ∈ stdSimplex ℝ J) (hy : ∀ j, Parity g (
   let β := ρ - (∑ j, q j * c (y j))/6
   let f (e : E) := (∑ j, if e ∈ F j then q j else 0) - β
   have hmean : 0 ≤ ∑ e, w e * f e := by
-    have hbound := h.alternative hq hy hr (F := F) (fun j b => (hg _).mp (hF j b))
+    have hbound := h.floor.alternative hq hy hr (F := F) (fun j b => (hg _).mp (hF j b))
+    rw [h.prices.2] at hbound
     unfold f
     rw [show (∑ e, w e * ((∑ j, if e ∈ F j then q j else 0) - β)) =
         (∑ j, q j * ∑ e ∈ F j, w e) - β by

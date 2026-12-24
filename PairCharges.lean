@@ -49,24 +49,28 @@ theorem TightStars.pair_charges (h : TightStars g {u,t} C p x)
     (hu : C u = fun _ => 0) (hq : Function.Injective q) (hq' : univ.image q = star g t)
     (hs : Z 1 + Z 2 + Z 3 = 0) (hread : ∀ y, C t y = Z (cutState (y ∘ q))) :
     ∃ P : PairCharges g u C, P.d t = q ∧ (∀ j, P.a t j = (Z 0 + 2 * Z j.succ) / 6) ∧
-      ∀ v, v ≠ t → ∃ m : Fin 3, ∀ j, j ≠ m → P.a v j ≤ 0 := by
+      (∀ v, v ≠ t → ∃ m : Fin 3, ∀ j, j ≠ m → P.a v j ≤ 0) ∧
+      ∀ v, v ≠ t → ∀ j : Fin 3, P.a v j ≠ 0 → sep p x (P.d v 0) (P.d v j.succ) = 2/3 := by
   have hv (v : V) : ∃ (d : Fin 4 → E) (A : Fin 4 → ℝ),
       Function.Injective d ∧ univ.image d = star g v ∧
       A 1 + A 2 + A 3 = 0 ∧ (∀ y, C v y = A (cutState (y ∘ d))) ∧
       (v = u → A = fun _ => 0) ∧ (v = t → d = q ∧ A = Z) ∧
-      (v ≠ t → ∃ m : Fin 3, ∀ j : Fin 3, j ≠ m → A 0 + 2 * A j.succ ≤ 0) := by
+      (v ≠ t → ∃ m : Fin 3, ∀ j : Fin 3, j ≠ m → A 0 + 2 * A j.succ ≤ 0) ∧
+      (v ≠ t → ∀ j : Fin 3, A 0 + 2 * A j.succ ≠ 0 → sep p x (d 0) (d j.succ) = 2/3) := by
     by_cases he : v = u
     · subst v
       exact ⟨r,fun _ => 0,hr,hi,by simp,by simp [hu],fun _ => rfl,fun h => (ht h.symm).elim,
-        fun _ => ⟨0,by simp⟩⟩
+        fun _ => ⟨0,by simp⟩,by simp⟩
     by_cases he' : v = t
     · subst v
-      exact ⟨q,Z,hq,hq',hs,hread,fun h => (ht h).elim,fun _ => ⟨rfl,rfl⟩,fun h => (h rfl).elim⟩
-    obtain ⟨_,d,m,A,hd,hd',hm,_,hs,ha,hn,_⟩ := h v (by simp [he,he'])
-    refine ⟨d,A,hd,hd',hs,ha,fun h => (he h).elim,fun h => (he' h).elim,fun _ => ?_⟩
+      exact ⟨q,Z,hq,hq',hs,hread,fun h => (ht h).elim,fun _ => ⟨rfl,rfl⟩,
+        fun h => (h rfl).elim,fun h => (h rfl).elim⟩
+    obtain ⟨_,d,m,A,hd,hd',hm,_,hs,ha,hn,_,heq⟩ := h v (by simp [he,he'])
+    refine ⟨d,A,hd,hd',hs,ha,fun h => (he h).elim,fun h => (he' h).elim,fun _ => ?_,
+      fun _ j => (heq j.succ (Fin.succ_ne_zero j)).2⟩
     obtain ⟨j,rfl⟩ := Fin.exists_succ_eq_of_ne_zero hm
     exact ⟨j,fun i hh => hn i.succ (Fin.succ_ne_zero _) (Fin.succ_injective _ |>.ne hh)⟩
-  choose d A hd hd' hs ha hu' ht' hn using hv
+  choose d A hd hd' hs ha hu' ht' hn heq using hv
   let P : PairCharges g u C := {
     d := d
     a := fun v j => (A v 0 + 2 * A v j.succ) / 6
@@ -74,9 +78,37 @@ theorem TightStars.pair_charges (h : TightStars g {u,t} C p x)
     star_eq := hd'
     root := fun j => by simp [hu' u rfl]
     read := fun v y hy => (ha v y).trans (read_pairs (hd v) (hd' v) (hs v) hy) }
-  refine ⟨P,(ht' t rfl).1,fun j => by simp [P,(ht' t rfl).2],fun v hvt => ?_⟩
-  obtain ⟨m,hm⟩ := hn v hvt
-  exact ⟨m,fun j hj => div_nonpos_of_nonpos_of_nonneg (hm j hj) (by norm_num)⟩
+  refine ⟨P,(ht' t rfl).1,fun j => by simp [P,(ht' t rfl).2],fun v hvt => ?_,?_⟩
+  · obtain ⟨m,hm⟩ := hn v hvt
+    exact ⟨m,fun j hj => div_nonpos_of_nonpos_of_nonneg (hm j hj) (by norm_num)⟩
+  exact fun v hv j hj => heq v hv j fun h => hj (by simp [P,h])
+
+omit [Fintype V] in
+/-- At an ordinary optimum all nonzero coefficients have exact separation. -/
+theorem TightStars.ordinary_pairs (hs : TightStars g {u} C p x)
+    (hr : Function.Injective r) (hi : univ.image r = star g u) (ht : t ≠ u)
+    (hu : C u = fun _ => 0) :
+    ∃ P : PairCharges g u C, (∀ v, ∃ m : Fin 3, ∀ j, j ≠ m → P.a v j ≤ 0) ∧
+      ∀ v (j : Fin 3), P.a v j ≠ 0 → sep p x (P.d v 0) (P.d v j.succ) = 2/3 := by
+  obtain ⟨_,d,j,A,hd,hd',hj,_,hsum,hread,hn,_,hsep⟩ := hs t (by simpa)
+  have hs' : TightStars g {u,t} C p x := fun v hv =>
+    hs v (fun h => hv (mem_insert.mpr (.inl (mem_singleton.mp h))))
+  obtain ⟨P,hq,ha,hm,heq⟩ := hs'.pair_charges hr hi ht hu hd hd' hsum hread
+  have hpos (v) : ∃ m : Fin 3, ∀ j, j ≠ m → P.a v j ≤ 0 := by
+    by_cases hv : v = t
+    · subst v
+      obtain ⟨m,rfl⟩ := Fin.exists_succ_eq_of_ne_zero hj
+      refine ⟨m,fun i h => ?_⟩
+      rw [ha]
+      exact div_nonpos_of_nonpos_of_nonneg
+        (hn _ (Fin.succ_ne_zero i) ((Fin.succ_injective _).ne h)) (by norm_num)
+    exact hm v hv
+  refine ⟨P,hpos,fun v i h => ?_⟩
+  by_cases hv : v = t
+  · subst v
+    rw [hq]
+    exact (hsep i.succ (Fin.succ_ne_zero i)).2 (fun hz => h (by rw [ha,hz,zero_div]))
+  exact heq v hv i h
 
 namespace PairCharges
 
@@ -116,6 +148,21 @@ theorem three_bits {Y y z : E → Bool} (hz : z = y ∨ z = fun d => y d ^^ Y d)
   by_cases hb' : Y e = Y f
   · simpa [hb',diff] using hh
   simpa [hb'] using hh
+
+/-- Count one row and its reversal. The signed sum of changed coefficients
+is one third of the price decrease from the constant coloring to the change. -/
+theorem two_prices {Y y : E → Bool} (hY : Parity g Y) (hy : Parity g y) :
+    3 * ((∑ v, C v y) + ∑ v, C v (fun d => y d ^^ Y d)) =
+      6 * P.retained Y y + ∑ v, (C v (fun _ => false) - C v Y) := by
+  have hz : Parity g (fun _ => false) := fun _ => by simp
+  simp only [retained,P.read _ _ hy,P.read _ _ (hy.xor hY),P.read _ _ hz,P.read _ _ hY,
+    ← sum_add_distrib,← sum_sub_distrib,mul_sum]
+  refine sum_congr rfl fun v _ => sum_congr rfl fun j _ => ?_
+  generalize y (P.d v 0) = a
+  generalize y (P.d v j.succ) = b
+  generalize Y (P.d v 0) = c
+  generalize Y (P.d v j.succ) = d
+  cases a <;> cases b <;> cases c <;> cases d <;> norm_num [diff] <;> ring
 
 /-- Count a row, its reversal on an even set and one of these two rows again. -/
 theorem three_prices {Y y z : E → Bool} (hY : Parity g Y) (hy : Parity g y)
@@ -160,6 +207,8 @@ theorem affordable (hp : RootedPrices g u) (hg : Quartic g)
 end PairCharges
 
 #print axioms TightStars.pair_charges
+#print axioms TightStars.ordinary_pairs
+#print axioms PairCharges.two_prices
 #print axioms PairCharges.three_prices
 #print axioms PairCharges.affordable
 

@@ -1,5 +1,4 @@
 import SwitchBarrier
-import ForkWindow
 import CycleMidpoint.Signs
 
 /-!
@@ -15,10 +14,10 @@ namespace RailBridge.Paired
 open Finset CycleMidpoint
 noncomputable section
 
-variable {V E I : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
-    [Fintype I] {g : E → V × V} {u : V} {e f : E} {r : Fin 4 → E}
+variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
+    {g : E → V × V} {u : V} {e f : E} {r : Fin 4 → E}
     {s : Fin 4} {w : E → ℝ} {C : V → (E → Bool) → ℝ} {K T : Finset E}
-    {p : I → ℝ} {x : I → E → Bool} {H : I → Finset E} {ρ l : ℝ} {B : Finset V}
+    {δ l : ℝ} {B : Finset V}
 
 /-- A path together with an edge between its ends contains an even
 edge set through that edge. -/
@@ -82,8 +81,8 @@ theorem split_even {m : V → Fin 3} (h : EvenState (P.split m B) K) :
 
 end PairCharges
 
-variable (h : BalancedTest g u r s w (fun d => (∑ v, C v d) +
-    l * (2 - 3 * diff (d e) (d f))) ρ p x H)
+variable (h : TestFloor g u r s w (fun d => (∑ v, C v d) +
+    l * (2 - 3 * diff (d e) (d f))) δ)
     (P : PairCharges g u C) (hp : RootedPrices g u) (hg : Quartic g)
     (hr : Function.Injective r) (hi : univ.image r = star g u)
     (he : e ∈ star g u) (hf : (g f).1 ≠ u ∧ (g f).2 ≠ u)
@@ -92,10 +91,10 @@ include h P hp hg hr hi he hf hm
 
 /-- A path in the split graph gives a bound for the same prices
 that certify failure. One set of edges can contain several paths. -/
-theorem BalancedTest.path_price
+theorem TestFloor.path_price
     (ho : ∀ d ∈ T, (g d).1 ≠ u ∧ (g d).2 ≠ u) (hne : f ∉ T)
     (hs : Spans (P.split m B) T {f}) :
-    6 * ρ - 1 + 2/3 * w f ≤
+    δ + 2/3 * w f ≤
       10/3 * (∑ d ∈ T, w d) + ∑ v ∈ B, max 0 (P.a v (m v)) := by
   obtain ⟨A,hA,ha⟩ := hs.even_through hne
   let Y (d) := decide (d ∈ insert f A)
@@ -128,9 +127,9 @@ theorem BalancedTest.path_price
     simp [max_eq_left (hm v j hj)]
   rw [sum_insert hfa] at hh
   unfold Y at ha'
-  linarith only [hh,ha',sum_le_sum_of_subset_of_nonneg hA (fun d _ _ => h.prices.1 d)]
+  linarith only [hh,ha',sum_le_sum_of_subset_of_nonneg hA (fun d _ _ => h.nonneg d)]
 
-#print axioms BalancedTest.path_price
+#print axioms TestFloor.path_price
 #print axioms Spans.even_through
 #print axioms PairCharges.split_even
 

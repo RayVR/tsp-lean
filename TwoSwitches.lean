@@ -35,7 +35,7 @@ private theorem sum_bits (a b c d i j : Bool) :
       if (c,i) = (d,j) then 3 * (2 - 3 * diff a b) else 3 * diff a b := by
   cases a <;> cases b <;> cases c <;> cases d <;> cases i <;> cases j <;> norm_num [diff]
 
-private theorem PairCharges.two_prices (P : PairCharges g u C)
+private theorem PairCharges.two_switch_bound (P : PairCharges g u C)
     (hy : Parity g y) (hY : Parity g Y) (hZ : Parity g Z)
     {B : Finset V} {m : V → Fin 3}
     (hc : ∀ v j, 0 < P.a v j →
@@ -109,7 +109,7 @@ theorem BalancedTest.independent_switches
   have hrow (i) : c (fun d => z i d ^^ Y d) + c (fun d => z i d ^^ Z d) +
       c (fun d => (z i d ^^ Y d) ^^ Z d) ≤
         3 * (P.retained D (x i) + ∑ v ∈ B, max 0 (P.a v (m v))) := by
-    have hprice := P.two_prices (hz i) hY hZ (B := B) (m := m) (by
+    have hprice := P.two_switch_bound (hz i) hY hZ (B := B) (m := m) (by
       intro v j hpos hneq
       by_cases hej : (v,j) = (t,k)
       · obtain ⟨rfl,rfl⟩ := Prod.mk.inj hej
@@ -126,7 +126,7 @@ theorem BalancedTest.independent_switches
   have hbill (y : J → E → Bool) (hy : ∀ i, Parity g (y i))
       (hout : ∀ i d, d ∉ K → y i d = x i d) :
       6 * ρ - 1 + (∑ d ∈ K, w d) ≤ 6 * (∑ d ∈ T, w d) + ∑ i, a i * c (y i) := by
-    have hh := h.rebuild b hi hK hy hout (T := fun _ => T) (fun _ => hT)
+    have hh := h.floor.rebuild b hi hK hy hout (T := fun _ => T) (fun _ => hT)
       (fun _ _ _ hb => hspan _ fun d hd => hb d (mem_union_left _ hd))
     rwa [← sum_mul,b.mass.2,one_mul] at hh
   have h1 := hbill _ (fun i => (hz i).xor hY) (fun i d hd => by simp [hzo i d hd,(ho d hd).1])

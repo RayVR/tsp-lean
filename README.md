@@ -62,6 +62,7 @@ An **atom** is a simple graph of degree four with six or more edges across each 
    On the smaller atom, [each ordinary choice of marks](RepairBalance.md#ordinary-tests-and-the-edge-budget) has a distribution that meets the repair budget.
    In a failure, the [comparison and the contracted vertex](RepairBalance.md#the-loss-for-each-choice-of-mark) must give a mean charge equal to the gap or more.
    [Paths in a graph with split vertices](RepairBalance.md#paths-and-the-signs-of-the-state-prices) give lower bounds on these same prices.
+   Before removal, [the set of agreement links is a forest](RepairBalance.md#a-forest-of-agreement-links) in each optimal row of positive mass.
    [Joint optimization](RepairBalance.md) gives one distribution and one price vector for all positive price levels of a test that fails.
    The [mean fraction of paid edges in monochrome cuts](RepairBalance.md#monochrome-cuts-at-the-same-prices) must be above one third at each nonempty level.
    [Fixed edge frequencies](ProofAttempts.md#fixed-frequencies-on-a-simple-atom) can prevent a solution.

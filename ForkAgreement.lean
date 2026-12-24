@@ -1,5 +1,7 @@
 import ForkTriangle
 import CompareBalance
+import TurnSupport
+import MarkForest
 
 /-!
 # Simultaneous agreement at a first failure
@@ -314,6 +316,8 @@ open CycleMidpoint Uniform in
 Every split at a root neighbor has a strict price excess.
 One test forces two agreements at all other vertices. The same test
 attains the optimal repair rate and balances the vertex prices.
+In every optimal row of positive mass, the agreement links form
+a forest after contraction of the free interior edges.
 The sum for minimal cuts exceeds the repair budget. The strict tree bound exceeds the budget.
 The trace bound must exceed the budget after every contraction,
 even with the charges of two vertices set to zero. Each independent selection
@@ -351,6 +355,21 @@ def ResidualPrices (n : ℕ) : Prop :=
     ∀ s, ForcedPairs G none q w C s →
     ∀ (ρ : ℝ) (I : Type) [Fintype I] (p : I → ℝ) (x : I → B → Bool) (H : I → Finset B),
     BalancedTest G none q s w (fun y => ∑ v, C v y) ρ p x H → TightStars G {none} C p x →
+    (∃ (P : PairCharges G none C) (m : Option W → Fin 3),
+      (∀ t j, j ≠ m t → P.a t j ≤ 0) ∧
+      (∀ t j, P.a t j ≠ 0 → sep p x (P.d t 0) (P.d t j.succ) = 2/3) ∧
+      (∀ Y, Parity G Y → (∀ e ∈ star G none, Y e = false) →
+        ∀ v, v ≠ none → ∀ d e, color Y true ∩ star G v = {d,e} → d ≠ e →
+        (∀ f ∉ star G v, Y f = true → w f = 0) →
+        (∀ t, t ≠ v → ∀ j, 0 < P.a t j → Y (P.d t 0) = Y (P.d t j.succ)) →
+        w d = 0 ∧ w e = 0 ∧ 3 * (6 * ρ - 1) ≤ C v (fun _ => false) + 2 * C v Y) ∧
+      ∀ F : Finset B, (∀ e ∈ F, e ∉ star G none ∧ w e = 0) →
+      ∀ D : Finset (Option W), (∀ v ∈ D, 0 < P.a v (m v)) →
+        (∀ i, 0 < p i → (∀ v ∈ D, x i (P.d v 0) = x i (P.d v (m v).succ)) →
+          ∀ e ∈ D.image (Sum.inr : Option W → B ⊕ Option W),
+            ¬ Spans (P.links m) (F.image Sum.inl ∪ (D.image Sum.inr).erase e) {e}) ∧
+        D.card + 3 * (clusters (P.links m) (F.image Sum.inl ∪ D.image Sum.inr) univ).parts.card ≤
+          3 * (clusters (P.links m) (F.image Sum.inl) univ).parts.card) →
     (∑ d, w d) < bondCost (interior G r) w →
     (intersectionCount G % 4 = 2 → ∀ e ∉ star G none, ∀ v : W,
       e ∈ star G (some v) → ∃ x, Parity G x ∧
@@ -416,7 +435,16 @@ theorem atomic_prices_of_residual {n : ℕ} (h : ResidualPrices n) : AtomicPrice
     have hat : AtomicPrices (Fintype.card W) :=
       fun G h4 hlt => ih' G h4 (hlt.trans (by rw [Fintype.card_option] at hn; omega))
     refine hf' (h G h4 hn hg hl h6 hat q hq D hD h0 r hs hnocuts ⟨t₀,ht₀,pack⟩ htri ns
-      d hd hi s forced ρ I p x H hbal hstars he ?_ t ht he' ?_ ?_)
+      d hd hi s forced ρ I p x H hbal hstars ?_ he ?_ t ht he' ?_ ?_)
+    · obtain ⟨P,hm,heq⟩ := hstars.ordinary_pairs hd hi (by simp : some r ≠ none) h0
+      choose m hm using hm
+      refine ⟨P,m,hm,heq,?_,?_⟩
+      · intro Y hY ho v hv d e hturn hne hf hsame
+        exact hbal.isolated_turn ih' h4 hn hg hl h6 hstars hd hi hD h0 P
+          (fun t => ⟨m t,hm t⟩) hY ho hv hturn hne hf hsame
+      intro F hf A ha
+      exact ⟨fun _ => hbal.mark_forest ih' h4 hn hg hl h6 hd hi hD h0 P hm hf ha,
+        hbal.mark_density ih' h4 hn hg hl h6 hd hi hD h0 P hm hf ha heq⟩
     · intro hcount e he v hv
       obtain ⟨p,hp,hp'⟩ := number_star _ (hg.degree none)
       obtain ⟨a,ha⟩ := arms_of_simple (h6.simple hg h4) hp hp'

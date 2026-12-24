@@ -86,7 +86,7 @@ include h b
 /-- Every affordable law that pays all ordinary charges loses on the comparison. -/
 theorem BalancedTest.comparison_loss (hc : ∀ v, (∑ i, a i * C v (y i)) ≤ 0) :
     6 * ρ - 1 ≤ l * (2 - 3 * sep a y (r k) f) := by
-  have hh := h.charge_gap b
+  have hh := h.floor.charge_gap b
   simp only [mul_add,sum_add_distrib,mul_left_comm (a _) l,← mul_sum,
     comparison_mean b.mass] at hh
   have hcost : (∑ i, a i * ∑ v, C v (y i)) ≤ 0 := by
@@ -104,7 +104,7 @@ theorem BalancedTest.weak_loss
     2 * (6 * ρ - 1 - l * (2 - 3 * sep a y (r k) f)) ≤
       (Z 0 + 2 * Z 1) * d 1 + (Z 0 + 2 * Z 2) * d 2 + (Z 0 + 2 * Z 3) * d 3 := by
   intro d
-  have hh := h.charge_gap b
+  have hh := h.floor.charge_gap b
   simp only [mul_add,sum_add_distrib,mul_left_comm (a _) l,← mul_sum,
     comparison_mean b.mass] at hh
   have hcost : (∑ i, a i * ∑ v, C v (y i)) ≤ ∑ i, a i * Z (cutState (y i ∘ q)) := by

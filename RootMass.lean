@@ -150,22 +150,33 @@ variable {V E J : Type} [DecidableEq V] [Fintype E] [DecidableEq E] [Fintype J]
     {ρ : ℝ} {x : I → E → Bool} {H : I → Finset E} {q : J → ℝ}
     {y : J → E → Bool} {F : J → Finset E}
 
-namespace BalancedTest
+/-- A lower bound on the mean excess for a fixed test.
+Vertex removal can change the total price and the lower bound. -/
+structure TestFloor (g : E → V × V) (u : V) (r : Fin 4 → E) (s : Fin 4)
+    (w : E → ℝ) (c : (E → Bool) → ℝ) (δ : ℝ) : Prop where
+  nonneg : ∀ e, 0 ≤ w e
+  lower : ∀ j y F, testRows g u r s j y F →
+    3 * (δ + ∑ e, w e) ≤ ∑ k, (6 * (∑ d ∈ F k, w d) + c (y k))
 
-variable (h : BalancedTest g u r s w c ρ p x H)
-include h
+theorem BalancedTest.floor (h : BalancedTest g u r s w c ρ p x H) :
+    TestFloor g u r s w c (6 * ρ - 1) := by
+  refine ⟨h.prices.1,fun j y F ht => ?_⟩
+  rw [h.prices.2]
+  linarith only [h.lower j y F ht]
 
-theorem root_mass : RootMass s p (fun i => cutState (x i ∘ r)) := by
+theorem BalancedTest.root_mass (h : BalancedTest g u r s w c ρ p x H) :
+    RootMass s p (fun i => cutState (x i ∘ r)) := by
   refine RootMass.of_select h.mass fun f => ?_
   obtain ⟨j,y,F,hy,hc⟩ := h.select (fun a _ => f (cutState (a ∘ r)))
   exact ⟨j,hy.1,by simpa only [hy.2.2.2] using hc⟩
 
 /-- The same price vector bounds any alternative distribution with
 the prescribed root frequencies. The other state charges can change. -/
-theorem alternative (hq : q ∈ stdSimplex ℝ J) (hy : ∀ j, Parity g (y j))
+theorem TestFloor.alternative {δ : ℝ} (h : TestFloor g u r s w c δ)
+    (hq : q ∈ stdSimplex ℝ J) (hy : ∀ j, Parity g (y j))
     (hr : RootMass s q (fun i => cutState (y i ∘ r)))
     (ha : ∀ j b, Away g u (color (y j) b ∪ F j)) :
-    6 * ρ ≤ 6 * (∑ j, q j * ∑ e ∈ F j, w e) + ∑ j, q j * c (y j) := by
+    δ + (∑ e, w e) ≤ 6 * (∑ j, q j * ∑ e ∈ F j, w e) + ∑ j, q j * c (y j) := by
   let f (z : E → Bool) (D : Finset E) := 6 * (∑ e ∈ D, w e) + c z
   obtain ⟨b,_,ht,hb⟩ := hr.select hq (fun j => f (y j) (F j))
   obtain ⟨l,z,D,hz,hc⟩ := test_of_independent (x := y ∘ b) (H := F ∘ b)
@@ -174,11 +185,10 @@ theorem alternative (hq : q ∈ stdSimplex ℝ J) (hy : ∀ j, Parity g (y j))
   simp only [f,mul_add,sum_add_distrib,mul_left_comm (q _) 6,← mul_sum] at hh
   linarith only [hh]
 
-end BalancedTest
-
 #print axioms RootMass.select
 #print axioms BalancedTest.root_mass
-#print axioms BalancedTest.alternative
+#print axioms BalancedTest.floor
+#print axioms TestFloor.alternative
 
 end
 end RailBridge.Paired

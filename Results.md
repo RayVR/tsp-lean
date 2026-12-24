@@ -282,6 +282,10 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
   On [more than one third of the mass](RepairBalance.md#rows-that-require-a-price-increase), each change to different comparison colors increases the cost.
 - [Path bounds](RepairBalance.md#paths-and-the-signs-of-the-state-prices) apply after a split at each positive pair.
   After contraction, [two independent changes](TwoSwitches.lean) give two path tests. The paths can overlap.
+- [One price vector before removal](RepairBalance.md#one-price-vector-before-each-removal) gives a lower bound for each pairing, with a refund for each row.
+  [Two inequalities](FreeTurn.lean) apply at each turn of an even set.
+  Each optimal row of positive mass has [a forest of agreement links](RepairBalance.md#a-forest-of-agreement-links) after contraction of free interior edges.
+  Each subset of positive links has size at most three times its rank after contraction.
 - [Joint optimization](RepairBalance.md) covers all test triples, with no fixed matching or omissions.
   In a failure, [one price vector](ForkSimple.lean) must give positive excess to each alternative triple.
   [Each positive price level](LevelBalance.lean) has the same ratio of mean component deficit to paid edge count.

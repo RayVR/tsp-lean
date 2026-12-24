@@ -366,3 +366,152 @@ Comparison with `1 + δ` gives the two contracted bounds.
 
 The locations of the positive prices must satisfy these inequalities.
 It remains open whether the same prices can also satisfy all component and cut bounds.
+## One price vector before each removal
+
+Consider a [smallest failure](ForkAgreement.lean) of the ordinary price tests.
+Use the root test that fails. Keep the optimal rate `ρ` and the prices **on the atom before removal**.
+Write `δ = 6ρ − 1 > 0`. Each root edge has price zero.
+
+Remove a vertex `v` other than the root. Put the root edge first if there is one.
+Pair arms `0,1` to give a new edge `e`. Pair arms `2,3` to give `f`.
+Write `Z₀,Z₁` for the monochrome price and the price of this split at `v`.
+
+Use price zero on a new root edge. Give each other new edge the larger of its two arm prices.
+Let `W` be this price vector, with no change to the other edges.
+Let `L` be the total arm price less `W(e) + W(f)`.
+Let `μ` be the minimum price of the interior arms. Thus `L ≥ 2μ`.
+
+Set
+
+```text
+U = Z₀ + 6μ,    λ = (U − Z₁)/3,    M = (U + 2Z₁)/3.
+```
+
+The smaller graph inherits the root test and the state prices at all remaining vertices.
+Write `C'` for the sum of these prices in a row.
+
+In a row `y` with equal colors on `e,f`, select a refund `r(y) ≥ 0`.
+For a positive refund, delete the root.
+Use the color of `e` and all edges with price below `r(y)`.
+The ends on arms one and two must be in different components.
+Use zero refund in each row with different colors.
+
+Each smaller triple with repairs `H` has the [mean cost bound](RemovalFloor.lean)
+
+```text
+E[6 W(H) + C'(y) + λ R(e,f) − 6 r(y)] ≥ W(all) + δ + L − M.
+```
+
+**Proof.** Insert the vertex. Give the two arms of each pair the color of their new edge.
+The increase in excess is at most `U − L − 6 r(y)` on agreement and `Z₁ − L` on separation.
+These two values equal `M − L + λ R(e,f) − 6 r(y)`.
+
+The mean excess after restoration is `δ` or more. Subtraction gives the bound.
+
+The statement applies to all three pairings. The coefficient `λ` can have either sign.
+The bound uses the prices before a second optimization or normalization.
+
+For `U > Z₁` let `A` be agreement with a connection at threshold `(U − Z₁)/6`.
+Use the full threshold as the refund on agreement without that connection.
+Each distribution with the root masses and edge budget then satisfies
+
+```text
+δ + L − Z₁ ≤ E[C'] + (U − Z₁) Pr(A).
+```
+
+If `Z₀ + 2Z₁ ≤ 0` and `E[C'] ≤ 0`, then `Pr(A) > 1/3`.
+The [ordinary tests](OrdinaryLaw.lean) give such a distribution on the smaller graph.
+Different removals can give different distributions.
+
+## Two bounds at each turn
+
+Let `Y` be an even set of edges that avoids the root. It can contain more than one circuit.
+There is a turn at `v` if two of its four edges belong to `Y`.
+Use those edges as arms two and three. Let `T` be the other edges of `Y`.
+Write `q` for the larger price of arms two and three.
+
+A pair changes if `Y` contains one of its edges and omits the other.
+Let `S` be the signed sum of the coefficients `aₜⱼ` of all changed pairs.
+Let `B` be the sum of the positive coefficients of changed pairs at vertices **other than** `v`.
+The [two inequalities](RemovalTurn.lean) at this turn are
+
+```text
+δ + L − M + 2q/3                 ≤ 10w(T)/3 + B,
+2δ + 2L − 6μ + q − 4a             ≤ 5w(T) + S,
+a = (Z₀ + 2Z₁)/6.
+```
+
+Here `a` is the coefficient of the pair that keeps its agreement at `v`.
+The prices and `Y` can stay fixed while the turn varies.
+
+**Proof.** In the smaller graph the change uses `f` and `T`. It changes the comparison bit.
+The set `T` connects the ends of `f`. Use the cost bound after removal with zero refund.
+Select a distribution with the edge budget and nonpositive mean price on the pairs that keep their agreement.
+
+For the first inequality, count three copies as in the [path proof](#one-even-change).
+For the second, count only the initial row and its reversal.
+In the second copy replace repairs on `T ∪ {f}` by `T`.
+Each changed pair adds its signed coefficient to the sum of the two charges.
+
+The comparison adds `λ`. At `v` the two changed coefficients have sum `(Z₀ − Z₁)/3`.
+Use these values in the cost bound to get the second inequality.
+
+If `Y` uses only free edges and changes a positive pair at `v`, then `μ = q = 0` and `a ≤ 0`.
+Thus **`S ≥ 2δ`**. The negative coefficients enter this bound with their signs.
+
+### A turn with no other charge
+
+Let `T` be free. Let each positive pair at a vertex other than `v` keep its agreement.
+The [first inequality](FreeTurn.lean) gives `3δ + 2q ≤ Z₀ + 2Z₁`. Thus `a ≥ δ/2`.
+Each edge of the turn must also be free.
+
+The positive coefficient forces separation probability `2/3` on the two arms.
+If one arm has positive price, the other must have positive price too. A paid edge cannot have a free path between its ends.
+
+The two arms then become parallel after contraction of the free edges.
+A repair can use at most one of them, and only on agreement.
+Each arm must have repair probability `ρ`, but `2ρ > 1/3`.
+This [proof](TurnSupport.lean) uses the same optimum as the bound at the turn.
+
+## A forest of agreement links
+
+Split each vertex with a positive coefficient into its two pairs at that coefficient.
+Add a [link](MarkLinks.lean) between its two halves. Keep each other vertex in one piece.
+In an optimal row, an agreement link has equal colors on its marked pair.
+
+**Theorem.** Contract a set `F` of free interior edges in this graph.
+In each row of positive mass, the set of agreement links is a forest.
+
+No agreement link can have a second path through `F` and other agreement links of that row.
+
+**Proof.** Let `Y` be a free even change that avoids the root and changes one or more positive pairs.
+Let `Sᵢ` be the signed sum of the coefficients of changed pairs with different colors in row `i`.
+The increase in state price after reversal is
+
+```text
+6 Sᵢ − 3 S.
+```
+
+The root state stays the same. Add the free edges of `Y` to the repair.
+Optimality of the row gives `2 Sᵢ ≥ S`. The second turn inequality gives `S ≥ 2δ`.
+Thus [each row of positive mass](SwitchSigns.lean) must have `Sᵢ ≥ δ`.
+
+If an agreement link has a second path, select a simple such path.
+That path and the link give an even set. Its projection to the edges of the atom is a free even change.
+At each split vertex, parity at one half shows that its marked pair changes if and only if the set contains its link.
+All these links are agreement links. Thus `Sᵢ ≤ 0`, a contradiction.
+
+**Count.** For a subset `D` of positive links, let `c(F)` count components before the addition of `D`.
+Each agreement link in `D` decreases the count by one. Each has probability one third.
+The [mean count](MarkForest.lean) gives
+
+```text
+|D| ≤ 3 (c(F) − c(F ∪ D)).
+```
+
+At most three links can join the same two components. In a set of three such links, each row of positive mass agrees on one link and disagrees on two.
+
+The [induction](ForkAgreement.lean) includes the forest condition and the bound at an isolated turn.
+A failure with all interior edges paid stays possible under the forest condition alone.
+When `F` is empty, each link alone joins its two private halves. The count then gives only `|D| ≤ 3|D|`.
+The two price inequalities at each turn also apply to paid edges.

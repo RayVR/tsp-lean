@@ -1,5 +1,5 @@
 import ForkReduction
-import CycleMidpoint.Blocks
+import SwitchBarrier
 
 /-!
 # Two bounds on the coefficient of a failed comparison
@@ -18,22 +18,6 @@ variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
     {g : E → V × V} {u v : V} {p q e f : E} {K F : Finset E}
     {w : E → ℝ} {C D : V → (E → Bool) → ℝ} {r : Fin 4 → E} {s : Fin 4}
     {lam : ℝ}
-
-omit [Fintype V] [DecidableEq V] [Fintype E] in
-theorem even_spans (h : EvenState g K) (q : E) : Spans g (K.erase q) K := by
-  intro a ha i hi
-  have hz := h (fun v => if a v then 1 else 0)
-  by_cases he : i = q
-  · subst q
-    rw [sum_eq_single_of_mem i hi] at hz
-    · revert hz
-      generalize a (g i).1 = b
-      generalize a (g i).2 = c
-      cases b <;> cases c <;> decide
-    intro d hd hn
-    rw [ha d (mem_erase.mpr ⟨hn,hd⟩)]
-    exact (show ∀ x : ZMod 2, x+x=0 by decide) _
-  exact ha i (mem_erase.mpr ⟨he,hi⟩)
 
 /-- For a failed test, count either one version of each row or both.
 The original version keeps its repairs when both versions count. -/

@@ -6300,6 +6300,22 @@ The [two changes](PairPaths.lean) give `δ + w(D) ≤ 5w(T) + p(B)`. Count each 
 The [proof](RepairBalance.md#paths-and-the-signs-of-the-state-prices) selects three combinations of the changes.
 It gives separation probability two thirds on the two targets. It can select new repairs on the region of the changes.
 
+### Prices before removal
+
+The [ordinary induction](ForkAgreement.lean) gives restrictions that hold together on the atom before removal.
+Use the same edge and state prices for each vertex and each pairing.
+The [lower bound after removal](RepairBalance.md#one-price-vector-before-each-removal) permits a different refund in each row.
+
+An even set that avoids the root gives [two inequalities at each turn](RepairBalance.md#two-bounds-at-each-turn).
+One uses only the positive coefficients away from the turn. The other keeps the signs of all changed coefficients.
+If the other edges are free and the other positive marks stay fixed, [the two arms are free](TurnSupport.lean).
+
+Split each vertex at its positive mark. Put a link between its two halves.
+An [agreement link](RepairBalance.md#a-forest-of-agreement-links) means a link with equal colors on its marked pair.
+Contract a set of free interior edges. In each optimal row of positive mass, the agreement links give a forest.
+
+Each set of positive links has size at most three times its rank after contraction.
+
 ### Exchange on a circuit
 
 Assume that all ordinary price tests hold at the root and a charged test fails.

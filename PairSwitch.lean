@@ -12,23 +12,23 @@ namespace RailBridge.Paired
 open Finset
 noncomputable section
 
-variable {V E I J : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
-    [Fintype I] [Fintype J] {g : E → V × V} {u : V} {e f : E} {r : Fin 4 → E}
+variable {V E J : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
+    [Fintype J] {g : E → V × V} {u : V} {e f : E} {r : Fin 4 → E}
     {s : Fin 4} {w : E → ℝ} {C : V → (E → Bool) → ℝ} {K : Finset E}
-    {p : I → ℝ} {x : I → E → Bool} {H : I → Finset E} {ρ l : ℝ}
+    {δ l : ℝ}
     {a : J → ℝ} {y z : J → E → Bool} {F T U : J → Finset E} {Y : E → Bool}
 
 omit [Fintype V] in
 /-- A second distribution can replace the colors and repairs inside
 a region. The initial edge budget pays for the rest of the graph. -/
-theorem BalancedTest.rebuild {c : (E → Bool) → ℝ}
-    (h : BalancedTest g u r s w c ρ p x H) (b : AffordableTest g u r s a y F)
+theorem TestFloor.rebuild {c : (E → Bool) → ℝ}
+    (h : TestFloor g u r s w c δ) (b : AffordableTest g u r s a y F)
     (hi : univ.image r = star g u)
     (hK : ∀ d ∈ K, (g d).1 ≠ u ∧ (g d).2 ≠ u)
     (hz : ∀ i, Parity g (z i)) (ho : ∀ i d, d ∉ K → z i d = y i d)
     (ht : ∀ i, T i ⊆ K)
     (hs : ∀ i t, Spans g (T i ∪ (color (z i) t ∩ K)) K) :
-    6 * ρ - 1 + (∑ d ∈ K, w d) ≤
+    δ + (∑ d ∈ K, w d) ≤
       6 * (∑ i, a i * ∑ d ∈ T i, w d) + ∑ i, a i * c (z i) := by
   have hr (i) : z i ∘ r = y i ∘ r := by
     funext j
@@ -44,16 +44,16 @@ theorem BalancedTest.rebuild {c : (E → Bool) → ℝ}
     disjoint_left.mpr fun _ hf he => (mem_sdiff.mp hf).2 (ht i he)
   simp only [sum_union (hd _),mul_add,sum_add_distrib] at hc
   have hp := b.price (w := fun d => if d ∈ K then 0 else w d)
-    (fun d => by dsimp only; split; exact le_rfl; exact h.prices.1 d)
+    (fun d => by dsimp only; split; exact le_rfl; exact h.nonneg d)
   simp only [edge_costs] at hp
   have hk := sum_sdiff (f := w) (subset_univ K)
-  linarith only [hc,hp,hk,h.prices.2]
+  linarith only [hc,hp,hk]
 
 /-- The only state prices that can increase the cost are on changed pairs
 that agree in the third copy. Each of the last two copies can choose its
 own repairs in each row. -/
-theorem BalancedTest.switch_cost
-    (h : BalancedTest g u r s w (fun d => (∑ v, C v d) + l * (2 - 3 * diff (d e) (d f))) ρ p x H)
+theorem TestFloor.switch_cost
+    (h : TestFloor g u r s w (fun d => (∑ v, C v d) + l * (2 - 3 * diff (d e) (d f))) δ)
     (b : AffordableTest g u r s a y F) (P : PairCharges g u C)
     (hi : univ.image r = star g u) (hK : ∀ d ∈ K, (g d).1 ≠ u ∧ (g d).2 ≠ u)
     (hY : Parity g Y) (ho : ∀ d, d ∉ K → Y d = false)
@@ -62,7 +62,7 @@ theorem BalancedTest.switch_cost
     (ht : ∀ i, T i ⊆ K)
     (hs : ∀ i t, Spans g (T i ∪ (color (fun d => y i d ^^ Y d) t ∩ K)) K)
     (hu : ∀ i, U i ⊆ K) (hv : ∀ i t, Spans g (U i ∪ (color (z i) t ∩ K)) K) :
-    6 * ρ - 1 + 2/3 * (∑ d ∈ K, w d) ≤
+    δ + 2/3 * (∑ d ∈ K, w d) ≤
       2 * (∑ i, a i * ((∑ d ∈ T i, w d) + ∑ d ∈ U i, w d)) +
       ∑ i, a i * (P.changed Y (z i) +
         if Y e = Y f then l * (2 - 3 * diff (y i e) (y i f))
@@ -95,8 +95,8 @@ theorem BalancedTest.switch_cost
   simp only [mul_add,sum_add_distrib] at hh hh' hfirst ⊢
   linarith only [hc,hh,hh',hfirst,hs']
 
-#print axioms BalancedTest.rebuild
-#print axioms BalancedTest.switch_cost
+#print axioms TestFloor.rebuild
+#print axioms TestFloor.switch_cost
 
 end
 end RailBridge.Paired
