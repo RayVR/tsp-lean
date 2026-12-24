@@ -26,7 +26,9 @@ private theorem parts_add (hall : Connected G univ) (X T : Finset E) :
   have ht := card_union_le T L
   omega
 
-private theorem extension_forest (hall : Connected G univ) (X K : Finset E) :
+/-- A minimal subset of K that preserves its connections over X has one
+edge for each decrease in the component count. -/
+theorem extension_forest (hall : Connected G univ) (X K : Finset E) :
     ∃ T ⊆ K, Spans G (X ∪ T) K ∧
       (∀ d ∈ T, ¬ Spans G (X ∪ T.erase d) {d}) ∧
       (clusters G (X ∪ K) univ).parts.card + T.card = (clusters G X univ).parts.card := by

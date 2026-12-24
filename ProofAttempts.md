@@ -2434,6 +2434,19 @@ If the rows have no extra state charge in total, a [forest of paid edges](Repair
 Each edge needs a path through an opposite difference. Two paths can use the same edge.
 The forest proof gives no disjoint paths and no exchange through the specified comparison edge by itself.
 
+### Which color changes give a strict repair saving?
+
+Remove [two forests](RepairBalance.md#how-many-edges-can-change-together). On average, more than a third of the paid edges remain.
+The same repair with all zero price edges permits these changes together.
+With the repair edges excluded, more than one sixth remain on average.
+These means give no even change through the comparison edge.
+
+A [monochrome cut](RepairBalance.md#costs-and-credits-in-each-row) gives a strict credit if the change meets the cut but changes no repair in the cut.
+A repair edge that changes color can supply the new connection.
+The remaining repair can then have minimum cost.
+The [packing inequality](RepairBalance.md#a-fractional-packing-of-changes) retains the actual credit and the signed changes of the state charges.
+For a contradiction, the legal changes must give sufficient credit or a sufficient decrease in the state charges.
+
 ### A limit of the fifteen joins at one price
 
 This calculation tests an implication between tables of prices.

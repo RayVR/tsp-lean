@@ -750,6 +750,7 @@ roots = [
   "MarkCircuit", "MarkTriangle", "PaidTurns",
   "RankSwap", "RowOverlap", "ComparisonMargin",
   "ExchangePrice", "ExchangeRank", "ExchangeForest", "PaidExchange",
+  "RecolorPrice", "RecolorGain", "RecolorMean", "RecolorSigns",
   "RootMass", "LevelTrade", "CriticalCuts", "CriticalMean", "CriticalComparison", "CriticalRoot",
   "CycleRank", "ColorBoundaries", "CyclePrices", "CycleDeficit", "CycleGirth",
   "RootColorings", "ThreeConnections", "UniformPrices",

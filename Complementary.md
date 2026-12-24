@@ -6290,6 +6290,21 @@ The [cut bounds](RepairBalance.md#monochrome-cuts-at-the-same-prices) need a mea
 The [local construction](CriticalComparison.lean) gives a second distribution at the same prices.
 Its mean must be above `(5|P|+1)/12` at some level. These conditions hold for the two types of comparison.
 
+### One budget for changes of color
+
+Use a [forest of each color](RepairBalance.md#how-many-edges-can-change-together) after contraction of a cheapest repair and all zero price edges.
+Remove the two forests from the paid edges to get `U`. The repair suffices after each change on `U`.
+The mean size of `U` is above a third of the paid edge count. With repair edges excluded, it is above one sixth.
+These results apply before removal and to the comparison.
+
+For a change on `Y`, [make Y free](RepairBalance.md#costs-and-credits-in-each-row) in the initial row.
+The credit is the cost of the initial repair without `Y` less the new minimum.
+The credit is above `t` if the change meets a monochrome cut above price `t` and changes no repair on the cut.
+For a legal change with paid edges in `U`, the state charges must increase by six times this credit or more.
+
+For [all even changes with no root edge](RepairBalance.md#a-fractional-packing-of-changes), the mean prices of the two forests give a single bound.
+Their total is `2(M − ρ) < 2/3`, where `M` is the minimum tree cost.
+
 ### Prices on paths after the split of a vertex
 
 The [path bounds](PathBound.lean) use the same prices and optimal rate as the cut bounds.

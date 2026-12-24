@@ -260,6 +260,138 @@ At most two other vertices have a probability above one sixth. Each has probabil
 The [induction](ForkSimple.lean) needs [the two cut bounds](CriticalRoot.lean).
 The argument leaves open how to select an alternative that avoids the second bound at all levels.
 
+## One budget for all color changes
+
+Use the optimal distribution for one test that fails. The result applies before removal and to the two types of comparison.
+Delete the root for all connectivity tests.
+Let `F(A)` be the minimum cost to connect the graph when the edges of `A` are free.
+Write `M = F(∅)` for the minimum cost of a spanning tree.
+
+### How many edges can change together?
+
+Let `P` be the set of edges of positive price. Contract the other edges.
+Write `r + 1` for the component count of the zero price edges.
+The [partition bound](ColorBoundaries.lean) gives `2r ≤ |P|`.
+Its weighted version gives `2M ≤ 1`.
+
+Consider one row of positive mass with color classes `X₀,X₁` and repair `H`.
+The [minimum cost identity](RecolorPrice.lean) is
+
+```text
+w(H) = F(X₀) + F(X₁),       w(H) + F(H) = M.
+```
+
+Each repair edge helps only the opposite color.
+The union of the two completions repairs the two colors.
+
+For the second identity, put `K = H ∩ X₀`. Two applications of [supermodularity](BridgeExchange.lean) give
+
+```text
+F(K) + F(X₁) ≤ M,          F(H) + F(X₀) ≤ F(K).
+```
+
+A completion of `H` gives `M ≤ w(H) + F(H)`.
+The zero price edges in `H` can include circuits.
+
+After contraction of `H`, keep a forest of each color that retains all connections.
+The two forests together need at most `2(r − D)` edges, where `D` is the sum of the component deficits at `P`.
+Indeed, a forest that preserves the connections of `H` also repairs the two colors. Thus its edge count is `D` or more.
+Remove the two forests from `P` to get `U`. It contains all paid repairs.
+
+[All colors on U](RecolorMean.lean) can change together. The repair and the zero price edges connect the two colors.
+The law has mean deficit `ρ|P|`. Each paid edge has repair frequency `ρ`.
+Consequently,
+
+```text
+E |U| ≥ |P| − 2r + 2ρ|P| ≥ 2ρ|P| > |P|/3,
+E |U ∖ H| ≥ ρ|P| > |P|/6.
+```
+
+Each row has its own `U`.
+An admissible replacement must also satisfy parity and the root test.
+
+### Costs and credits in each row
+
+Select a sequence of edges for each forest. Start with `H` and the zero price edges.
+Charge each forest edge its decrease in `F` when it enters.
+Let `q` be the resulting prices, with zero elsewhere. Then
+
+```text
+0 ≤ q(e) ≤ w(e),       q(U ∪ H) = 0,       q(X₀) = q(X₁) = M − w(H).
+```
+
+The [marginal bound](RecolorPrice.lean) holds for each subset of a forest.
+Its total charge bounds the cost decrease from below.
+Thus `q(Y)` bounds the cost to restore connections when a set `Y` changes color.
+
+There is also a [credit for new connections](RecolorGain.lean).
+Make `Y` free in the two initial colors. The repair `H ∖ Y` suffices.
+The difference from the minimum gives the credit
+
+```text
+B(Y) = w(H ∖ Y) − F(X₀ ∪ Y) − F(X₁ ∪ Y) ≥ 0.
+```
+
+Write `X'ᵦ` for the new color class. For the proof, put
+
+```text
+A = (Xᵦ ∩ X'ᵦ) ∪ (H ∩ X'ᵦ),       L = Xᵦ ∪ (H ∩ Y).
+```
+
+Since `A ⊆ L`, supermodularity gives
+
+```text
+F(X'ᵦ) + F(L) ≤ F(A) + F(Xᵦ ∪ Y).
+F(A) ≤ w(H ∖ X'ᵦ) + F(H ∪ (Xᵦ ∖ Y)).
+```
+
+The sum of the two costs `F(L)` is `w(H ∖ Y)` or more.
+The two completions with `H ∩ Y` repair the initial row.
+The two terms `F(H ∪ (Xᵦ ∖ Y))` total at most `q(Y)`.
+Thus the new repair costs at most `w(H) + q(Y) − B(Y)`.
+
+Let `c` include all state charges and the comparison term.
+
+For each even replacement `y` with the same root state as `x`, optimality gives
+
+```text
+c(x) − c(y) + 6B(Y) ≤ 6q(Y).
+```
+
+Let `Y` meet a monochrome cut of edges above level `t ≥ 0`.
+Let the cut be disjoint from `H ∩ Y`.
+Then `B(Y) > t`. A changed edge gives a new connection for the opposite color.
+A path in that color with the initial repair must use a repair edge in the cut.
+The new connection permits omission of one such edge.
+
+Let the paid changes be in `U`.
+For each such cut, the change must include a repair in the cut or increase the state charge by more than `6t`.
+This test works even if all interior prices are positive.
+
+### A fractional packing of changes
+
+Let `Q = E q` and `b(Y) = E B(Y)`. The [same vector](RecolorMean.lean) works for each change.
+
+```text
+0 ≤ Q(e) ≤ (1 − ρ) w(e),      Σₑ Q(e) = 2(M − ρ) ≤ 1 − 2ρ < 2/3.
+```
+
+Use a fixed even set `Y` with no root edge. Use its indicator as a coloring.
+For each active pair, the colors are different with probability two thirds.
+The [mean decrease](RecolorSigns.lean) in state charge is `(c(Y) − c(0))/3`.
+The comparison adds `−3γ` to `c(Y) − c(0)` if `Y` separates its two edges.
+
+Give each such set a nonnegative weight `a(Y)`.
+If the total weight on each edge is at most one, then
+
+```text
+c(Y) − c(0) + 18 b(Y) ≤ 18 Q(Y),
+Σ_Y a(Y) [c(Y) − c(0) + 18 b(Y)] ≤ 18(1 − 2ρ) < 12.
+```
+
+The inequality applies to all changes together. No contradiction follows from the size of `U` alone.
+The proof gives no even change through a specified edge.
+
 ## Rows that require a price increase
 
 Use ordinary star prices and a positive comparison coefficient `γ`.

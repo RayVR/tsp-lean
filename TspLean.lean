@@ -38,6 +38,7 @@ import LinePrices
 import BandPrices
 import ForkMixture
 import ForkSimple
+import RecolorSigns
 import ForkWindow
 import ForkQuota
 import ShoreInsert

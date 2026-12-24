@@ -304,6 +304,10 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
   The mean fraction of paid edges in [monochrome cuts of paid edges](RepairBalance.md#monochrome-cuts-at-the-same-prices) is above one third at each nonempty level.
   For a [second distribution](CriticalComparison.lean) it must be above five twelfths at some level.
   [Fixed frequencies on a simple atom](ProofAttempts.md#fixed-frequencies-on-a-simple-atom) can satisfy the component conditions when a different mixture meets the budget.
+- A [cheapest repair and its completion](RecolorPrice.lean) have the same cost as a minimum spanning tree.
+  In a failure, the [mean fraction of paid edges that can change together](RecolorMean.lean) is above one third.
+  A [credit](RecolorGain.lean) applies if a change meets a monochrome cut but changes no repair edge in the cut.
+  The [total bound](RecolorSigns.lean) on a fractional packing of even changes includes these credits and the signed state charges.
 - [Even colorings](Complementary.md#one-sixth-at-each-nonroot-vertex) attain the local pair bounds and one comparison on every atom.
   The probability of a monochrome star is at most one sixth at each nonroot vertex.
   A [bound on circuits and shores](Complementary.md#a-repair-bound-from-circuits) also gives the repair budget.
