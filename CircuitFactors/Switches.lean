@@ -42,7 +42,7 @@ theorem circuit_switches (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
 
 omit [Fintype E] in
 /-- At a switch, either one of the two local pairs determines the other. -/
-private theorem other_pair {A C D S : Finset E}
+theorem other_pair {A C D S : Finset E}
     (hA : A ⊆ S) (hC : C ⊆ S) (hd : Disjoint A C)
     (ha : A.card = 2) (hc : C.card = 2) (hs : S.card = 4)
     (hD : (D ∩ S).card = 2) (h : (D ∩ A).card = 1) :
@@ -54,7 +54,7 @@ private theorem other_pair {A C D S : Finset E}
   omega
 
 /-- Balance a row and its complement. A prescribed separation occurs in both rows. -/
-private theorem balance_marked_row {D : Finset E} {M : V → Finset E} {B : Finset V}
+theorem balance_marked_row {D : Finset E} {M : V → Finset E} {B : Finset V}
     (hl : ∀ e, (g e).1 ≠ (g e).2) (hg : Quartic g) (he : EvenState g D)
     (hm : ∀ v ∈ B, M v ⊆ star g v ∧ (M v).card = 2 ∧ (D ∩ M v).card = 1) :
     ∃ X : Finset E, EvenState g X ∧ (∀ v, (X ∩ star g v).card = 2) ∧

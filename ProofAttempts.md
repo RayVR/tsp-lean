@@ -1981,6 +1981,39 @@ This construction fails the equality test.
 For 133 or more steps, the [minimum for equality is six](TransitionTables.md#why-exact-loads-need-six-tables).
 The minimum for the lower bounds is four.
 
+## Three pair conditions on a triangle
+
+**Written example.** At each vertex, [all large six-edge cuts](Complementary.md#six-edge-cuts-with-a-common-endpoint) specify one pair or its complement.
+The conditions at different vertices can conflict.
+The lower bound of `2/3` for each pair is sharp, even on an atom with two complementary Hamiltonian cycles.
+
+Use the union of these two edge-disjoint cycles.
+
+```text
+0 5 2 4 3 6 1 7 0
+0 3 1 5 7 2 6 4 0
+```
+
+This simple quartic graph has no clique of size four.
+Each vertex has a neighborhood without a triangle, as the two lists show.
+Thus sides of size two, three and four have at most one, three and five internal edges, in that order.
+Each cut has six or more edges.
+
+The triangle on `3,4,6` gives three cuts. Each side in the table has five internal edges.
+The two cut edges at the indicated vertex must have different colors for a split.
+
+| Side | Vertex | Cut edges | Other edges at that vertex |
+| --- | --- | --- | --- |
+| `0,3,4,6` | 6 | 16, 26 | 36, 46 |
+| `1,3,4,6` | 4 | 04, 24 | 34, 46 |
+| `2,3,4,6` | 3 | 03, 13 | 34, 36 |
+
+Each color has degree two. Thus a split of the cut edges forces a split of the other edges in the row.
+Three splits would give the three triangle edges three different colors. At most two conditions can hold in a sample.
+Their probabilities sum to at most two in each law on factor pairs.
+
+The two cycles meet each nonempty cut. The pair conditions fail even when no repair is necessary.
+
 ## Local split frequencies can miss a partition
 
 **Written example.** The [cycle selection theorem](Complementary.md#split-selected-cycles-before-the-repairs) can split all cycles of a specified circuit partition.

@@ -796,6 +796,8 @@ roots = [
   "CircuitFactors.Contacts", "CircuitFactors.Lift", "CircuitFactors.Switches",
   "CircuitFactors.Tours",
   "CircuitFactors.TwoPorts", "CircuitFactors.Regions",
+  "CircuitFactors.Average", "CircuitFactors.Incidences", "CircuitFactors.Unique",
+  "CircuitFactors.Six", "CircuitFactors.Weights",
   "TerminalSearch.TwoPrices",
   "TreeSigns", "CutExchange", "TreeParity",
   "UniformRank.Moments", "UniformRank.Quotient", "UniformRank.Fourth",

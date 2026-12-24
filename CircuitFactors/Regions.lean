@@ -14,7 +14,7 @@ noncomputable section
 variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
     {g : E → V × V} {P : Finset (Finset V)}
 
-private theorem bipartite_halves (hg : Quartic g) (b : V → Bool)
+theorem bipartite_halves (hg : Quartic g) (b : V → Bool)
     (hb : ∀ e, b (g e).1 ≠ b (g e).2) (M : V → Finset E)
     (hm : ∀ v, M v ⊆ star g v ∧ Even (M v).card) :
     ∃ X : Finset E, (∀ v, (X ∩ star g v).card = 2) ∧
@@ -105,11 +105,7 @@ theorem split_regions (hg : Quartic g) (b : V → Bool)
   obtain ⟨M,hm,hM,hout⟩ := local_halves hd he N hn
   obtain ⟨X,hv,hhalf⟩ := bipartite_halves hg b hb M hm
   refine ⟨X,hv,?_,?_,fun v h => by rw [← hout v h,hhalf]⟩
-  · intro v
-    rw [show (univ \ X) ∩ star g v = star g v \ X by ext; simp [and_comm]]
-    have := card_sdiff_add_card_inter (star g v) X
-    rw [inter_comm,hg.degree,hv] at this
-    omega
+  · exact rest_factor hg hv
   intro A hA
   let L := D A ∩ border g A
   have hr : (X ∩ L).card = 1 := one_red_port hl (hp A hA) (hi A hA)

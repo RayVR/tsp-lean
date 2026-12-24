@@ -8519,6 +8519,60 @@ The number of marks is even. Each vertex occurs in at most one selected region.
 Sum the red marks in the region. Their number is one plus the number of path edges, hence odd.
 Each red interior edge contributes two. Thus one specified edge is red and the other is blue.
 
+## Six-edge cuts with a common endpoint
+
+Let `G` be an atom. In this section, a six-edge cut is large if each side has four or more vertices.
+At a vertex incident to two and only two cut edges, ask for different colors on those edges.
+
+* On a bipartite atom, [one complementary factor pair](CircuitFactors/Six.lean) gives all these splits, even for cuts that cross.
+  If three or more cut edges meet, degree two forces each color on the cut.
+* On each atom, [one list](CircuitFactors/Six.lean) of `3q` pairs gives all splits at each vertex in `2q` or more rows.
+  For each vertex, designate these rows as its good set.
+  Different vertices can use different rows. The [eight-vertex example](ProofAttempts.md#three-pair-conditions-on-a-triangle) shows that the fraction `2/3` is sharp.
+
+**Agreement at one vertex.** The [cut lemma](CircuitFactors/Unique.lean) shows that two pairs at a vertex are equal or disjoint.
+If their intersection has size one, delete the vertex. Each of the four intersections of sides then has one edge to the deleted vertex.
+In the remaining graph, each intersection has a cut of size three or more.
+A nonsingleton intersection has a cut of size five or more.
+
+After deletion, the two cuts have four edges each.
+By submodularity, opposite intersections have total cut size at most eight.
+Thus each opposite pair includes a singleton. Two adjacent singletons give a side before deletion with at most three vertices, a contradiction.
+
+**Twelve tours on bipartite atoms.** Check partitions into `r` connected parts, each with an internal spanning 2-factor.
+Keep only partitions where each large six-edge cut between parts is a matching.
+The test includes cuts of unions of parts.
+If each remaining partition has `6(r−1)` or more edges between parts, [twelve fixed tours](CircuitFactors/Weights.lean) suffice.
+
+To see this, take a partition closed for one color. All edges between parts have the other color.
+Thus no large six-edge cut between parts can have two edges at one vertex.
+The cut can be a matching. Cuts of size eight or ten can also contribute a deficit.
+
+**A shared allowance on general atoms.** Give each edge `e` a base value `d(e)` and a share `w(e,v)` for each vertex `v`.
+Use nonnegative rationals with `d(e) + Σᵥ w(e,v) ≤ 1`. The vertex can be far from the edge.
+Use all partitions into connected parts with internal spanning 2-factors.
+
+For a partition, mark each vertex that has two and only two edges in a large six-edge cut between parts.
+Let `W` be the set of these vertices. The sufficient test is
+
+```text
+Σ over edges e between parts of (d(e) + 3 Σ over v in W of w(e,v)) ≥ 6(r−1).
+```
+
+**The factor of three.** In each row, give the edge its base value.
+Add three times the share at `v` only in rows missing from the good set for `v`.
+These are at most a third of all rows. The average allowance at each edge is at most one.
+
+If the partition is closed for one color in a row, no vertex in `W` can have that row in its good set.
+Thus all the shares in the test apply at the same time.
+The [weighted rank bound](GirthPrice/Factors.lean) charges the two colors to disjoint edge sets in each row.
+The [pooled repair bound](CircuitFactors/Weights.lean) sums the charges before the [integral repair step](CircuitFactors/Average.lean).
+Lean uses one positive denominator for the shares.
+
+The result gives `36q` fixed tours with mean cost at most four thirds of the half-edge value for all symmetric metrics.
+The result depends on the partition inequalities. A factor pair also has degree two in each color at the root.
+This leaves the [other root states](MarkedProfiles.lean) open.
+
 ## Cubic graphs with doubled paths
 
 Replace each vertex of a connected, bridgeless, loopless cubic multigraph by a triangle.

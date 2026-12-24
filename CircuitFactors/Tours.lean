@@ -17,7 +17,8 @@ variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
 open TSPRealTours FractionalCuts
 
 omit [Fintype V] in
-private theorem restrict_factor {Y : Finset E} {A : Finset V}
+/-- A factor gives a cycle cover on every closed shore. -/
+theorem restrict_factor {Y : Finset E} {A : Finset V}
     (hl : ∀ e, (g e).1 ≠ (g e).2) (hy : ∀ v, (Y ∩ star g v).card = 2)
     (hd : Disjoint Y (border g A)) (v : V) (hv : v ∈ A) :
     (Y ∩ inside g A ∩ star g v).card = 2 := by
@@ -72,6 +73,16 @@ theorem factor_partition_tours [Nontrivial V] (o : V) (hg : Quartic g)
 
 #print axioms factor_partition_tours
 
+omit [Fintype V] in
+/-- The complementary factor has the other two edges at each vertex. -/
+theorem rest_factor (hg : Quartic g) {X : Finset E}
+    (hv : ∀ v, (X ∩ star g v).card = 2) (v : V) :
+    ((univ \ X) ∩ star g v).card = 2 := by
+  rw [show (univ \ X) ∩ star g v = star g v \ X by ext; simp [and_comm]]
+  have := card_sdiff_add_card_inter (star g v) X
+  rw [inter_comm,hg.degree,hv] at this
+  omega
+
 /-- Each color omits an edge of every prescribed circuit. -/
 theorem split_factors (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
     (h6 : SixCuts g) (hn : 4 ≤ Fintype.card V)
@@ -83,11 +94,7 @@ theorem split_factors (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
   let i : Fin (3 * q) := ⟨0,by omega⟩
   let X := R i
   refine ⟨X,he i,rest_even (quartic_even hg) (he i) (subset_univ _),hv i,?_,?_⟩
-  · intro v
-    rw [show (univ \ X) ∩ star g v = star g v \ X by ext; simp [and_comm]]
-    have := card_sdiff_add_card_inter (star g v) X
-    rw [inter_comm,hg.degree,show (X ∩ star g v).card = 2 from hv i v] at this
-    omega
+  · exact rest_factor hg (hv i)
   intro A hA
   obtain ⟨v,hvA,hm⟩ := hs i A hA
   change (X ∩ (A ∩ star g v)).card = 1 at hm

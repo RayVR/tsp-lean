@@ -147,6 +147,11 @@ import CircuitFactors.Switches
 import CircuitFactors.Tours
 import CircuitFactors.TwoPorts
 import CircuitFactors.Regions
+import CircuitFactors.Average
+import CircuitFactors.Incidences
+import CircuitFactors.Unique
+import CircuitFactors.Six
+import CircuitFactors.Weights
 import TerminalSearch.TwoPrices
 import TreeParity
 import UniformRank.Root
