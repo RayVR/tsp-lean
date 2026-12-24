@@ -2069,6 +2069,65 @@ The initial four comparisons stay local. The two new marks give the two distant 
 This fixed sequence fails for all repair budgets.
 This calculation gives no conclusion for other sequences or for laws that change colors along a path.
 
+### Different pairings for the same two vertices
+
+The conflict above uses fixed paths. Keep the same vertices for removal and change their edge pairs between rows.
+Vertex 5 is on `01,23`. Vertex 6 is on `02,13`.
+
+At vertices 1 and 2 mark the edges to 5 and 6.
+At vertices 3 and 4 mark the root edge and edge `34`.
+At vertices 5 and 6 mark the root edge and the edge to 3.
+
+A choice `ab` pairs `05` with `5a` and `06` with `6b`. Pair the other two arms at each vertex.
+The colors of each marked pair must differ in two thirds of the rows **in each group**.
+This excludes 3 as a partner.
+
+If `a ≠ b`, the two-star inequality forces the colors of `05,06` to agree.
+If `a = b`, that comparison is the mark at vertex `a`. Its separation rate is then `2/3`.
+
+Use the root edge order `05,06,03,04`.
+Omit the split that pairs `05` with `03`. Give each other state mass `1/3`.
+The required separation rate on `05,06` is `1/3`.
+Thus half the rows must have `a = b`. This conclusion uses the rate in each group.
+
+Here is one integer certificate.
+Read the ten color bits in the order
+
+```text
+05 06 03 04 12 14 24 34 X Y
+```
+
+The first two bits give the colors on the root paths through 5 and 6.
+Bit `X` gives the color on the other path through 5. Bit `Y` does the same for 6.
+The six repair bits use the last six positions. Parallel copies have different positions.
+The last column gives the repair edges on the seven vertices.
+
+```text
+ab  colors      repair  original edges
+12  0000010101  001000  24 15
+12  0000100011  010000  14
+12  0000101101  100000  12 25
+12  0000110110  000100  34 26
+12  0011001010  000001  16 36
+12  0011100111  000010  35
+22  0011010001  001000  24 25
+22  0011101010  100000  12 26
+22  0110001100  000010  15 35
+22  0110011010  000000  -
+22  0110011010  000000  -
+22  0110110111  000101  34 16 36
+```
+
+After deletion of vertex zero, the same repair set connects each color.
+For each column of repair bits, at most one of the six rows in each group uses that edge.
+The same bound holds for each initial repair edge.
+
+In each group, the marked colors differ four times. The colors of each other local pair differ at most four times.
+In the order monochromatic, partner `06`, partner `03`, partner `04`, the counts are
+`(4,2,0,0)` and `(0,2,0,4)`. Their sum gives the required frequencies.
+
+The table is a finite example. The [general repair theorem](Complementary.md#different-pairings-in-different-rows) allows the group rates to vary too.
+
 ## An edge cannot replace a triangle at zero cost
 
 Use a triangle with two external edges at each vertex. Give all edges price zero.

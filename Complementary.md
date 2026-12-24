@@ -6015,6 +6015,52 @@ This also works at equal prices.
 The two new edges have four distinct endpoints.
 [Two such requirements can conflict](ProofAttempts.md#two-distant-comparisons-can-conflict).
 
+### Different pairings in different rows
+
+A removal can use a different pair of paths in each row.
+Keep the labels of the four arms at the removed vertex. Arm zero goes to the root.
+The graph away from the vertex can also change from row to row.
+This permits successive lifts when a second vertex has a different pairing in each row.
+
+Use one list of rows. Let `P` contain the rows with a repair on the new interior edge.
+Let `M` contain the rows where the two new edges have the same color.
+Each edge that stays in the smaller graph can have at most `q` repairs in the list.
+
+The [integer repair theorem](ForkMixture.lean) `Arms.repair_pool` uses two more bounds.
+
+```text
+|P| ≤ q,       |P| + |M| ≤ 3q.
+```
+
+It gives a repair set for each row of the initial graph.
+After root deletion, each color with that set connects all remaining vertices.
+No edge has more than `q` repairs. Arm zero has none.
+Each edge that stays in the smaller graph keeps its repair status in each row.
+The number of rows stays the same.
+
+**Proof.** First use the [one-arm rule](ForkRepair.lean) on `P ∖ M`.
+Use two arms on `P ∩ M`. Each arm then has at most `|P|` repairs.
+These choices use at most `|P| + |P ∩ M|` of the `3q` available repairs on the three arms.
+
+For a row of `M ∖ P`, each of the three arms suffices alone.
+The remaining capacity is `|M ∖ P|` or more. The proof assigns one arm to each such row.
+All other rows use no repair on the arms.
+The two bounds apply to the full list. No group with a fixed pairing needs its own allowance.
+
+**Application to the root prices.** Use `6q` rows with `q > 0` and `|M| = 2q`.
+Mark arm zero and one other arm. In each row, pair zero with an unmarked arm.
+The two marked colors differ in all `4q` rows of the complement of `M`.
+Each other pair has different colors in at most `4q` rows.
+
+Each row must have even colors on the smaller graph. Its repairs must connect each color after root deletion.
+Use the full list for the other comparison rates and the frequencies at the root.
+The [price theorem](ForkMixture.lean) `Arms.paid_response` gives `PaidLaw` for each nonnegative edge price vector.
+This is one input to the [root price test](EdgePrices.lean).
+The [seven-vertex example](ProofAttempts.md#different-pairings-for-the-same-two-vertices) needs two pairings with the stated group constraints.
+
+The existence of these smaller rows on arbitrary atoms remains open.
+A price test on a smaller graph need not give a specified root distribution for one group.
+
 ### Sparse price levels
 
 The [induction](ForkPrices.lean) restricts the edge prices and the splits.

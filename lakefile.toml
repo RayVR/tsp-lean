@@ -734,7 +734,7 @@ roots = [
   "StarPrices", "PairPriceLaw", "PriceSplice", "PriceAtoms",
   "PriceRays", "InteriorEdgeRank", "EdgePrices",
   "PriceEnvelope", "SevenPair",
-  "ForkGraph", "ForkRepair", "ForkPrices",
+  "ForkGraph", "ForkRepair", "ForkPrices", "ForkMixture",
   "LevelRepair", "LevelPrices", "TwoShoreRank", "BondPrices",
   "RootColorings", "ThreeConnections", "UniformPrices",
   "CutProjector", "BalanceRows", "ColorTrace", "GraphTrace", "TraceFee", "RootTrace",
