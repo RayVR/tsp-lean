@@ -3445,6 +3445,60 @@ The [exterior obstruction](ProofAttempts.md#a-fixed-exterior-can-prevent-equal-s
 uv run --no-project --python 3.12 --with networkx --with scipy --with sympy python experiments/branch_prices.py
 ```
 
+### Three interior choices at a six-edge cut
+
+Set the prices in [the two price inequalities](Complementary.md#the-two-price-inequalities).
+Use a shore without the root. Its cut has six edges.
+No edge of the cut touches the root or belongs to the shared repair.
+Internal repairs can occur on each side.
+
+**Result.** Set the colors of the six edges. Three interior choices suffice for all exteriors.
+Two suffice unless all four root edges have the more frequent color of the cut.
+The same two choices work for all other root states.
+
+Select the interiors after the prices are known. The result holds for each graph that satisfies `Quartic`.
+
+[The theorem](BoundaryPrices/Six.lean) keeps the same minimum cost against each exterior.
+Each valid completion has a replacement at no additional cost.
+The replacement keeps parity, all exterior edges and the root state.
+After root deletion the same repair connects each color.
+
+**How to select the interiors.** Delete the root. For each color, count the cut edges of the color or the repair as active.
+Reject an interior if a component of one repaired color has no active end.
+
+Charge each interior the prices at its vertices and six times the price of its internal repair edges.
+The exterior pays for the cut edges. [The addition rule](BoundaryPrices/Glue.lean) holds for signed star prices.
+
+Each color must have a positive even count on the cut. Thus only counts of two and four permit a completion.
+Each component of a repaired color in the shore has an even number of ends of that color.
+Thus the two ends of the less frequent color are together.
+The four other ends are together or split into two pairs.
+
+1. Keep a cheapest interior.
+2. If it pairs the four ends, keep a cheapest interior that avoids this pairing, if one exists.
+3. Keep a cheapest interior that connects all four ends, if one exists. Omit duplicates.
+
+**Proof.** A binary label is constant on each local component. Set its value at one end to zero.
+The set of ends with value one is its [trace](BoundaryPrices/Trace.lean).
+The two sides connect if and only if their only shared trace is empty.
+
+A split into two pairs allows [only one nonempty trace](BoundaryPrices/Pairs.lean).
+An exterior that permits two different pair traces permits the third by exclusive or.
+Thus an exterior that blocks the first two choices blocks all pairings.
+Only then can the [third choice](BoundaryPrices/Choices.lean) be necessary.
+
+Such an exterior puts the four ends in different components after root deletion.
+By parity, each component has a different edge of that color to the root.
+[The root lemma](BoundaryPrices/Root.lean) thus forces all four root edges to have that color.
+
+**Scope.** This is a bound for each color assignment. It does not select a single assignment for all exteriors or price vectors.
+The proof gives no estimate for the minimum.
+The two inequalities on general atoms remain open.
+
+Buhai, Steurer and Svensson also retain different responses for subsequent use in their
+[graphic TSP construction](https://hexagonmath.org/2612.01946v3), Definition 5.2 and Theorem 6.17.
+Their approximation compares the output with an optimal tour. The comparison with the subtour LP remains open.
+
 ### Root prices on cubic networks with paired links
 
 **Theorem.** Let the base be a loopless cubic multigraph with edge connectivity three or more.

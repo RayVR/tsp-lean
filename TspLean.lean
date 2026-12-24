@@ -173,6 +173,12 @@ import BranchRows.Laws
 import BranchRows.Response
 import BranchRows.BlockCuts
 import BranchRows.Network
+import BoundaryPrices.Trace
+import BoundaryPrices.Pairs
+import BoundaryPrices.Choices
+import BoundaryPrices.Glue
+import BoundaryPrices.Root
+import BoundaryPrices.Six
 import TerminalSearch.TwoPrices
 import TreeParity
 import UniformRank.Root

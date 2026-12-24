@@ -807,6 +807,8 @@ roots = [
   "BranchRows.Blocks", "BranchRows.Checks", "BranchRows.Tables",
   "BranchRows.Laws", "BranchRows.Response",
   "BranchRows.BlockCuts", "BranchRows.Network",
+  "BoundaryPrices.Trace", "BoundaryPrices.Pairs", "BoundaryPrices.Choices",
+  "BoundaryPrices.Glue", "BoundaryPrices.Root", "BoundaryPrices.Six",
   "TerminalSearch.TwoPrices",
   "TreeSigns", "CutExchange", "TreeParity",
   "UniformRank.Moments", "UniformRank.Quotient", "UniformRank.Fourth",
