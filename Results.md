@@ -290,8 +290,12 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
   After contraction, [two independent changes](TwoSwitches.lean) give two path tests. The paths can overlap.
 - [One price vector before removal](RepairBalance.md#one-price-vector-before-each-removal) gives a lower bound for each pairing, with a refund for each row.
   [Two inequalities](FreeTurn.lean) apply at each turn of an even set.
-  Each optimal row of positive mass has [a forest of agreement links](RepairBalance.md#a-forest-of-agreement-links) after contraction of free interior edges.
-  Each subset of positive links has size at most three times its rank after contraction.
+  [Agreement links](RepairBalance.md#a-forest-of-agreement-links) give a forest after each permitted contraction.
+  The number of links cannot be more than three times the rank.
+- Before removal, [each path on four vertices](RepairBalance.md#a-bound-on-each-path-of-three-edges) with the middle vertices away from the root gives a price bound.
+  Each interior circuit of four or more edges that preserves the positive marks has [mean price above `(6ρ − 1)/15`](BypassCircuit.lean).
+  In the split graph without links, each interior circuit below [the total price limit](MarkCircuit.lean) is an isolated triangle.
+  [Its edges have equal price](MarkTriangle.lean). Each pair differs in color with probability two thirds.
 - [Joint optimization](RepairBalance.md) covers all test triples, with no fixed matching or omissions.
   In a failure, [one price vector](ForkSimple.lean) must give positive excess to each alternative triple.
   [Each positive price level](LevelBalance.lean) has the same ratio of mean component deficit to paid edge count.

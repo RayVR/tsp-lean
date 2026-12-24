@@ -64,7 +64,8 @@ An **atom** is a simple graph of degree four with six or more edges across each 
    [One set of costly colorings](RepairBalance.md#a-common-set-of-costly-colorings) has more than one third of the mass for each such distribution with ordinary prices.
    [An exchange of colors](RepairBalance.md#what-a-single-exchange-must-cost) between two such rows needs a price increase or a forest of paid edges.
    [Paths in a graph with split vertices](RepairBalance.md#paths-and-the-signs-of-the-state-prices) give lower bounds on these same prices.
-   Before removal, [the set of agreement links is a forest](RepairBalance.md#a-forest-of-agreement-links) in each optimal row of positive mass.
+   Before removal, [agreement links give a forest](RepairBalance.md#a-forest-of-agreement-links) after each permitted contraction.
+   [Low-price interior circuits](RepairBalance.md#isolated-triangles-in-the-split-graph) in the split graph without links are isolated triangles.
    [Joint optimization](RepairBalance.md) gives one distribution and one price vector for all positive price levels of a test that fails.
    The [mean fraction of paid edges in monochrome cuts](RepairBalance.md#monochrome-cuts-at-the-same-prices) must be above one third at each nonempty level.
    [Fixed edge frequencies](ProofAttempts.md#fixed-frequencies-on-a-simple-atom) can prevent a solution.

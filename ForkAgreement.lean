@@ -1,6 +1,6 @@
 import ForkTriangle
 import CompareBalance
-import TurnSupport
+import MarkTriangle
 import MarkForest
 import RankSwap
 
@@ -317,8 +317,10 @@ open CycleMidpoint Uniform in
 Every split at a root neighbor has a strict price excess.
 One test forces two agreements at all other vertices. The same test
 attains the optimal repair rate and balances the vertex prices.
-In every optimal row of positive mass, the agreement links form
-a forest after contraction of the free interior edges.
+Each path on four vertices gives a price bound. In the split graph,
+each interior circuit of price below three tenths of the gap is
+an isolated triangle with equal edge prices. The agreement links
+form a forest after contraction of edges below a total cost bound.
 The sum for minimal cuts exceeds the repair budget. The strict tree bound exceeds the budget.
 The trace bound must exceed the budget after every contraction,
 even with the charges of two vertices set to zero. Each independent selection
@@ -358,6 +360,10 @@ def ResidualPrices (n : ℕ) : Prop :=
     BalancedTest G none q s w (fun y => ∑ v, C v y) ρ p x H → TightStars G {none} C p x →
     (∃ B, LevelCharge G (interior G r) none q s w B (6 * ρ - 1) ∧
       (∀ y, B y ≤ ∑ v, C v y) ∧ ∀ i, 0 < p i → B (x i) = ∑ v, C v (x i)) →
+    (∀ t v, t ≠ none → v ≠ none → ∀ e d f i j, Bypass G t v e d f i j →
+      ∀ A B : ℝ, (∀ y, Parity G y → y d = y f →
+        C t y + C v y ≤ if y e = y d then A else B) →
+      6 * ρ - 1 + min (w d) (w f) ≤ 5 * w e + (A + 2 * B) / 3) →
     (∃ (P : PairCharges G none C) (m : Option W → Fin 3),
       (∀ t j, j ≠ m t → P.a t j ≤ 0) ∧
       (∀ t j, P.a t j ≠ 0 → sep p x (P.d t 0) (P.d t j.succ) = 2/3) ∧
@@ -366,13 +372,21 @@ def ResidualPrices (n : ℕ) : Prop :=
         (∀ f ∉ star G v, Y f = true → w f = 0) →
         (∀ t, t ≠ v → ∀ j, 0 < P.a t j → Y (P.d t 0) = Y (P.d t j.succ)) →
         w d = 0 ∧ w e = 0 ∧ 3 * (6 * ρ - 1) ≤ C v (fun _ => false) + 2 * C v Y) ∧
-      ∀ F : Finset B, (∀ e ∈ F, e ∉ star G none ∧ w e = 0) →
+      ∀ F : Finset B, (∀ e ∈ F, e ∉ star G none) →
+      let T := P.split m (univ.filter fun v => P.a v (m v) ≤ 0)
+      let low (i : I) := ∃ a : B, 3 * (∑ e ∈ F, w e) + 2 * (∑ e ∈ F.erase a, w e) +
+        2 * (∑ e ∈ F \ H i, w e) < 2 * (6 * ρ - 1)
+      (Circuit T F → 10 * (∑ e ∈ F, w e) < 3 * (6 * ρ - 1) →
+        Circuit G F ∧ F.card = 3 ∧ (∀ z ∈ vertices T F, star T z ⊆ F) ∧
+        (∀ v ∈ vertices G F, 0 < P.a v (m v)) ∧
+        ∀ d ∈ F, ∀ e ∈ F, d ≠ e → w d = w e ∧ sep p x d e = 2/3) ∧
       ∀ D : Finset (Option W), (∀ v ∈ D, 0 < P.a v (m v)) →
-        (∀ i, 0 < p i → (∀ v ∈ D, x i (P.d v 0) = x i (P.d v (m v).succ)) →
+        (∀ i, 0 < p i → low i → (∀ v ∈ D, x i (P.d v 0) = x i (P.d v (m v).succ)) →
           ∀ e ∈ D.image (Sum.inr : Option W → B ⊕ Option W),
             ¬ Spans (P.links m) (F.image Sum.inl ∪ (D.image Sum.inr).erase e) {e}) ∧
-        D.card + 3 * (clusters (P.links m) (F.image Sum.inl ∪ D.image Sum.inr) univ).parts.card ≤
-          3 * (clusters (P.links m) (F.image Sum.inl) univ).parts.card) →
+        ((∀ i, 0 < p i → low i) →
+          D.card + 3 * (clusters (P.links m) (F.image Sum.inl ∪ D.image Sum.inr) univ).parts.card ≤
+            3 * (clusters (P.links m) (F.image Sum.inl) univ).parts.card)) →
     (∑ d, w d) < bondCost (interior G r) w →
     (intersectionCount G % 4 = 2 → ∀ e ∉ star G none, ∀ v : W,
       e ∈ star G (some v) → ∃ x, Parity G x ∧
@@ -441,16 +455,31 @@ theorem atomic_prices_of_residual {n : ℕ} (h : ResidualPrices n) : AtomicPrice
     refine hf' (h G h4 hn hg hl h6 hat q hq D hD h0 r hs hnocuts ⟨t₀,ht₀,pack⟩ htri ns
       d hd hi s forced ρ I p x H hbal hstars
       (hbal.level_charge (interior_connected hg r) (fun _ => ⟨away_of_interior,fun h => h.interior r⟩))
-      ?_ he ?_ t ht he' ?_ ?_)
+      ?_ ?_ he ?_ t ht he' ?_ ?_)
+    · intro t v ht hv e b f i j hpath A B hab
+      exact hpath.price_gap (u := ⟨none,hv.symm⟩) ht.symm ih' h4 hn hg h6 hbal.floor hd hi hD h0 hab
     · obtain ⟨P,hm,heq⟩ := hstars.ordinary_pairs hd hi (by simp : some r ≠ none) h0
       choose m hm using hm
       refine ⟨P,m,hm,heq,?_,?_⟩
       · intro Y hY ho v hv d e hturn hne hf hsame
         exact hbal.isolated_turn ih' h4 hn hg hl h6 hstars hd hi hD h0 P
           (fun t => ⟨m t,hm t⟩) hY ho hv hturn hne hf hsame
-      intro F hf A ha
-      exact ⟨fun _ => hbal.mark_forest ih' h4 hn hg hl h6 hd hi hD h0 P hm hf ha,
-        hbal.mark_density ih' h4 hn hg hl h6 hd hi hD h0 P hm hf ha heq⟩
+      intro F hf T low
+      constructor
+      · intro hF hwF
+        obtain ⟨hc,h3,hpos⟩ := hbal.cheap_circuit ih' h4 hn hg hl h6 hd hi hD h0 P hm hf heq hF hwF
+        have hE : EvenState (interior G r) F := by
+          have ho (e) (he : e ∈ star G none) : decide (e ∈ F) = false := by
+            simp [show e ∉ F from fun h => hf e h he]
+          simpa [color] using (P.split_even hF.even).2.1.interior hg hl ho r
+        exact ⟨hc,h3,P.isolated_circuit hg hl hF (fun v hv => by simpa using (hpos v hv).1),
+          fun v hv => (hpos v hv).1,hbal.triangle_prices hstars hg hl
+            (fun _ => ⟨away_of_interior,fun h => h.interior r⟩) hE hc h3 hf (fun v hv => (hpos v hv).2)⟩
+      intro A ha
+      constructor
+      · rintro i hi' ⟨a,ha'⟩
+        exact hbal.mark_forest ih' h4 hn hg hl h6 hd hi hD h0 P hm hf ha hi' ha'
+      exact fun hw => hbal.mark_density ih' h4 hn hg hl h6 hd hi hD h0 P hm hf ha hw heq
     · intro hcount e he v hv
       obtain ⟨p,hp,hp'⟩ := number_star _ (hg.degree none)
       obtain ⟨a,ha⟩ := arms_of_simple (h6.simple hg h4) hp hp'

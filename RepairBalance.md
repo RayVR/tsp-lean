@@ -479,29 +479,48 @@ Split each vertex with a positive coefficient into its two pairs at that coeffic
 Add a [link](MarkLinks.lean) between its two halves. Keep each other vertex in one piece.
 In an optimal row, an agreement link has equal colors on its marked pair.
 
-**Theorem.** Contract a set `F` of free interior edges in this graph.
-In each row of positive mass, the set of agreement links is a forest.
-
-No agreement link can have a second path through `F` and other agreement links of that row.
-
-**Proof.** Let `Y` be a free even change that avoids the root and changes one or more positive pairs.
-Let `Sᵢ` be the signed sum of the coefficients of changed pairs with different colors in row `i`.
-The increase in state price after reversal is
+**Theorem.** Select a row `i` of positive mass and a set `F` of interior edges.
+Contract `F` in the split graph. The agreement links of this row give a forest if some edge `a` satisfies
 
 ```text
-6 Sᵢ − 3 S.
+3w(F) + 2w(F ∖ {a}) + 2w(F ∖ Hᵢ) < 2δ.
 ```
 
-The root state stays the same. Add the free edges of `Y` to the repair.
-Optimality of the row gives `2 Sᵢ ≥ S`. The second turn inequality gives `S ≥ 2δ`.
-Thus [each row of positive mass](SwitchSigns.lean) must have `Sᵢ ≥ δ`.
+Thus `7w(F) < 2δ` suffices for all rows. The stronger test gives credit for the maximum price and the current repairs.
+The credits add even if the repair contains an edge of maximum price.
 
-If an agreement link has a second path, select a simple such path.
-That path and the link give an even set. Its projection to the edges of the atom is a free even change.
-At each split vertex, parity at one half shows that its marked pair changes if and only if the set contains its link.
-All these links are agreement links. Thus `Sᵢ ≤ 0`, a contradiction.
+**Proof.** Let `Y` be an even change that avoids the root. Let `S` be the signed sum of all changed coefficients.
+Let `Sᵢ` count only those with different colors in row `i`.
+The increase in state price after reversal is `6 Sᵢ − 3 S`.
 
-**Count.** For a subset `D` of positive links, let `c(F)` count components before the addition of `D`.
+Use the repair `(Hᵢ ∖ Y) ∪ (Y ∖ {a})` for an edge `a ∈ Y`.
+Deletion of one edge from an even set leaves a path between its ends.
+Thus each color stays connected.
+The root state stays the same.
+
+Optimality of the row gives the [first bound](SwitchSigns.lean) below.
+If `Y` changes a positive pair, use the second turn inequality at its vertex.
+
+```text
+3 S + 6w(Hᵢ ∩ Y) ≤ 6 Sᵢ + 6w(Y ∖ {a}),
+6δ ≤ 3 S + 15w(Y).
+```
+
+The first bound also holds for `a ∉ Y`. The two bounds give
+
+```text
+2δ ≤ 2 Sᵢ + 3w(Y) + 2w(Y ∖ {a}) + 2w(Y ∖ Hᵢ).
+```
+
+Let a second path connect the ends of an agreement link through `F` and other agreement links.
+The path and the link give an even set. Its projection is an even change `Y ⊆ F`.
+At each split vertex, parity at one half shows that the pair changes if and only if the set contains its link.
+All these links are agreement links. Thus `Sᵢ ≤ 0`, which contradicts the strict bound on `F`.
+
+**Count.** Let the bound hold for the same `F` in each row of positive mass.
+Each row can use a different `a`.
+
+For a set `D` of positive links, let `c(F)` count components before the addition of `D`.
 Each agreement link in `D` decreases the count by one. Each has probability one third.
 The [mean count](MarkForest.lean) gives
 
@@ -509,12 +528,114 @@ The [mean count](MarkForest.lean) gives
 |D| ≤ 3 (c(F) − c(F ∪ D)).
 ```
 
-At most three links can join the same two components. In a set of three such links, each row of positive mass agrees on one link and disagrees on two.
+At most three links can connect the same two components.
+For three such links, each row of positive mass agrees on one link and disagrees on two.
 
-The [induction](ForkAgreement.lean) includes the forest condition and the bound at an isolated turn.
-A failure with all interior edges paid stays possible under the forest condition alone.
-When `F` is empty, each link alone joins its two private halves. The count then gives only `|D| ≤ 3|D|`.
-The two price inequalities at each turn also apply to paid edges.
+## A bound on each path of three edges
+
+Use the prices of the smallest failure **before** removal.
+Select a path with successive edges `d,e,f` on four different vertices.
+Its middle vertices `t,v` must each differ from the root. An outer end can be the root.
+
+Identify `t` and `v`. Replace the path by one edge between the two outer ends.
+The [new graph](BypassGraph.lean) has degree four.
+
+A cut decreases only with the two outer ends opposite the two middle vertices. The decrease is two edges.
+Before the change, the cut had six or more edges. Thus the smaller graph satisfies the induction hypotheses for quartic graphs.
+
+Give the shortcut price `max(w_d,w_f)`. All other surviving edges keep their prices.
+Give `d,f` [the color of the shortcut](BypassColors.lean). Parity determines the color of `e`.
+Add `e` to the repair.
+
+If the smaller repair uses the shortcut, [one outer edge suffices](BypassRepair.lean) in addition.
+In the other color, deletion of the shortcut creates at most two components.
+The new vertex belongs to one of them. Its outer edge to the other component restores the connection.
+At the root no repair of the shortcut is necessary.
+
+Let `Cₜ(x) + Cᵥ(x)` satisfy these bounds on even colorings with `x_d = x_f`.
+
+| Condition | Bound |
+| --- | --- |
+| `x_e = x_d` | `A` |
+| `x_e ≠ x_d` | `B` |
+
+The two other arms from `t` agree for `x_e = x_d` and differ for `x_e ≠ x_d`.
+Subtract `(A + 2B)/3` from each bound to get an admissible star price.
+The smaller graph passes the test at these prices. The [restored triple](BypassPrice.lean) gives
+
+```text
+δ + min(w_d,w_f) ≤ 5w_e + (A + 2B)/3.
+```
+
+The factor five counts six units for the repair minus one unit from the original edge budget.
+The minimum comes from the part of the outer edge budget that the shortcut does not use.
+
+## The price of a circuit
+
+Select an even change `Y` away from the root. For each vertex set `Dᵥ = Cᵥ(Y) − Cᵥ(0)`.
+Here `0` is the constant coloring.
+Each pair with nonzero coefficient has separation probability `2/3`.
+Thus `E Sᵢ = 2 S/3` and the mean increase in state price after reversal is `S = −Σᵥ Dᵥ/3`.
+
+The repair rate on each paid edge is `ρ`.
+The [mean of the first row bound](SwitchMean.lean) gives, for each `a ∈ Y`,
+
+```text
+Σᵥ Dᵥ ≤ 18 ((1 − ρ) w(Y) − w_a).
+```
+
+Let all positive pairs keep their agreement. Then each `Dᵥ ≥ 0`.
+At a turn, `Dᵥ` is minus three times the sum of the two nonpositive changed coefficients.
+If all edges of `Y` are free, each changed coefficient is zero.
+
+Select two successive turns of `Y` on a path `d,e,f` as above.
+At `t` a retained pair agrees if and only if `d,e` agree.
+A changed coefficient `a ≤ 0` gives a term of at most `−a`.
+Thus [the two bounds](BypassTurn.lean) at `t` are `Cₜ(Y)` on agreement and `−Cₜ(0)/2` on disagreement.
+The same argument applies to `v`. The path inequality becomes
+
+```text
+3 (δ + min(w_d,w_f) − 5w_e) ≤ Dₜ + Dᵥ.
+```
+
+Let `Y` be a simple circuit of length `k ≥ 4`.
+Use each edge as the middle edge. Each vertex occurs in two inequalities.
+Let `L` be the minimum edge price on `Y`. Sum the path inequalities and use the mean bound.
+The [circuit inequality](BypassCircuit.lean) is
+
+```text
+k (δ + L) + 12 max_{a ∈ Y} w_a ≤ (17 − 12ρ) w(Y).
+```
+
+Thus `w(Y)/k > δ/15`. The proof uses optimality on all rows and the admissible state prices.
+
+## Isolated triangles in the split graph
+
+Omit the links and the root edges from the split graph.
+Each circuit `Y` with `w(Y) < 3δ/10` is an isolated triangle.
+Its three edges have equal price. Each pair of edges has different colors with probability two thirds.
+
+**Proof.** A path between the two halves of one positive mark gives an even change that crosses only that mark.
+The first [turn bound](FreeTurn.lean) there gives `3δ ≤ 10w(Y)` for the edges of the change.
+Thus a circuit below the price limit visits at most one half of each split vertex. Its [projection](MarkCircuit.lean) is a simple circuit.
+Parity at each half preserves each positive pair.
+
+For `k ≥ 5`, the circuit inequality would give `5δ ≤ 15w(Y)`.
+For `k = 4`, use `12 max w_a ≥ 3w(Y)` to get `4δ ≤ 12w(Y)`.
+Each bound contradicts the price limit. Simplicity leaves only length three.
+
+At each turn the first turn bound forces `Cᵥ(0) + 2 Cᵥ(Y) > 0`.
+Thus each turn has a positive mark, and the split vertex has degree two.
+No other edge can meet this triangle in the split graph.
+The positive mark gives exact separation on the two edges of each turn.
+
+Number the edges so that `w₁ ≤ w₂ ≤ w₃`. Let `w₁` be the threshold.
+If `w₁ < w₃`, use the [bound on paid pairs](TurnSupport.lean) on edges two and three.
+Edge one must then have price above `w₁`, a contradiction. This proves [price equality](MarkTriangle.lean).
+
+These restrictions enter the [induction before removal](ForkAgreement.lean).
+They do not exclude triangles or circuits above the price limit.
+The open problem is to control the repair cost in these configurations.
 
 ## A common set of costly colorings
 

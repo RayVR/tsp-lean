@@ -2397,14 +2397,21 @@ They do not supply paths of sufficiently low price on each atom.
 
 ### Why the forest condition needs a price estimate
 
-The set of [agreement links](RepairBalance.md#a-forest-of-agreement-links) is a forest after contraction of the free interior edges.
-If each interior edge has positive price, each link connects two halves of one vertex.
-The set of links is then a matching, even before the restriction to agreements.
-The forest test always holds.
+If each interior edge has positive price, no such edge is free for contraction.
+The links then give a matching. The forest test with free edges alone always holds.
 
-The [two turn bounds](RepairBalance.md#two-bounds-at-each-turn) test each paid change.
-The [row inequality](SwitchSigns.lean) can also give credit for repairs on the change and for one omitted edge.
-A proof for arbitrary prices must control the cost of the other edges or use a different restriction.
+The [test with paid edges](RepairBalance.md#a-forest-of-agreement-links) applies to a set of total price below `2δ/7`.
+It can also use a larger set after credit for repairs and one omitted edge.
+Here `δ = 6ρ − 1` is the positive gap at the optimum before removal.
+
+The [path bound](RepairBalance.md#a-bound-on-each-path-of-three-edges) replaces a path by one edge and joins its two middle vertices.
+The outer ends must be different. For a triangle, the shortcut would be a loop.
+The edge cut at the outer vertex would have size two, below the minimum of four.
+
+In the graph with split vertices and no links, each interior circuit of price below `3δ/10` is an [isolated triangle](MarkTriangle.lean).
+All three edges have equal price. One agreement in each row meets all three pair probabilities.
+The [local price obstruction](#an-edge-cannot-replace-a-triangle-at-zero-cost) shows that one new edge can give too small a bound for these three charges.
+A general proof must also control the cost of the other circuits.
 
 ### A limit on exchanges between two rows
 

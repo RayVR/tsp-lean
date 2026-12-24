@@ -17,7 +17,7 @@ open Finset
 /-- Suppose the cuts in a family are closed under sums modulo two.
 If the edge from `i` to `j` makes every cut constant away from the root,
 one of the edges from `v` to these ends has the same effect. -/
-private theorem cut_choice {V : Type} (X : (V → Bool) → Prop)
+theorem cut_choice {V : Type} (X : (V → Bool) → Prop)
     (hX : ∀ f1 f2 : V → Bool, X f1 → X f2 → X (fun z => Bool.xor (f1 z) (f2 z)))
     (i j v u : V) (hi : i ≠ u) (hv : v ≠ u)
     (hij : ∀ f : V → Bool, X f → f i = f j → ∀ s t, s ≠ u → t ≠ u → f s = f t) :

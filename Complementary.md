@@ -6323,9 +6323,20 @@ If the other edges are free and the other positive marks stay fixed, [the two ar
 
 Split each vertex at its positive mark. Put a link between its two halves.
 An [agreement link](RepairBalance.md#a-forest-of-agreement-links) means a link with equal colors on its marked pair.
-Contract a set of free interior edges. In each optimal row of positive mass, the agreement links give a forest.
-
+Contract a set of interior edges of total price below `2δ/7`, where `δ = 6ρ − 1`.
+In each optimal row of positive mass, the agreement links give a forest.
+A stronger bound gives credit for omitted edges and repairs.
 Each set of positive links has size at most three times its rank after contraction.
+
+Select a path on four vertices. Each middle vertex must be different from the root.
+Identify the middle vertices. Replace the three edges by one edge between the outer ends.
+The [repair bound](BypassPrice.lean) gives an inequality at the same optimum as the turn bounds.
+
+Add the inequalities along an interior circuit that preserves all positive marks.
+For a circuit of four or more edges, the [mean edge price](RepairBalance.md#the-price-of-a-circuit) is above `δ/15`.
+
+Omit the links in the split graph. Each interior circuit of total price below `3δ/10` is an [isolated triangle](RepairBalance.md#isolated-triangles-in-the-split-graph).
+The three edges have the same price. Each pair has separation probability two thirds.
 
 ### Exchange on a circuit
 

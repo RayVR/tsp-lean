@@ -3,8 +3,8 @@ import MarkLinks
 /-!
 # A forest of agreements in every optimal row
 
-Contract free interior edges in the graph with split vertices. Each
-positive mark gives a link. The links with equal colors form a forest.
+Contract a set of interior edges with a small total price after
+credits. The links with equal colors form a forest in each such row.
 Each link occurs with probability one third. Thus every subset of
 links has size at most three times its rank after contraction.
 -/
@@ -24,12 +24,14 @@ variable (ih : AtomicPrices n) (h4 : 4 ≤ Fintype.card V) (hn : Fintype.card V 
     (hr : Function.Injective r) (hi : univ.image r = star g u)
     (hC : ∀ t, StarPrice (star g t) (C t)) (h0 : C u = fun _ => 0)
     (P : PairCharges g u C) {m : V → Fin 3} (hm : ∀ t j, j ≠ m t → P.a t j ≤ 0)
-    (hf : ∀ e ∈ F, e ∉ star g u ∧ w e = 0) (hd : ∀ v ∈ D, 0 < P.a v (m v))
+    (hf : ∀ e ∈ F, e ∉ star g u) (hd : ∀ v ∈ D, 0 < P.a v (m v))
 include ih h4 hn hg hl h6 h hr hi hC h0 P hm hf hd
 
-/-- An agreement link cannot have a second path through free edges
-and agreement links of the same row. -/
-theorem BalancedTest.mark_forest {i : I} (hp : 0 < p i)
+/-- An agreement link cannot have a second path with a small cost
+after credit for a single edge and for all current repairs. -/
+theorem BalancedTest.mark_forest {i : I} (hp : 0 < p i) {a : E}
+    (hw : 3 * (∑ e ∈ F, w e) + 2 * (∑ e ∈ F.erase a, w e) + 2 * (∑ e ∈ F \ H i, w e) <
+      2 * (6 * ρ - 1))
     (he : ∀ v ∈ D, x i (P.d v 0) = x i (P.d v (m v).succ)) :
     ∀ e ∈ D.image (Sum.inr : V → E ⊕ V),
       ¬ Spans (P.links m) (F.image Sum.inl ∪ (D.image Sum.inr).erase e) {e} := by
@@ -43,12 +45,12 @@ theorem BalancedTest.mark_forest {i : I} (hp : 0 < p i)
     have ha : Sum.inl d ∈ B := by simpa [Y,A] using h
     simpa using hB ha
   have ho (d) (hd : d ∈ star g u) : Y d = false :=
-    Bool.eq_false_iff.mpr fun h => (hf d (hY _ h)).1 hd
-  have hw (d) (h : Y d = true) : w d = 0 := (hf _ (hY d h)).2
+    Bool.eq_false_iff.mpr fun h => hf d (hY _ h) hd
+  have hsub : color Y true ⊆ F := fun d hd => hY d (mem_filter.mp hd).2
   have hv' : Y (P.d v 0) ≠ Y (P.d v (m v).succ) := (ht v (hd v hv)).mpr (mem_insert_self _ _)
   obtain ⟨t,j,hj,hs',hne⟩ :=
     h.different_mark hg hl hi P hy ho ih h4 hn h6 hr hC h0 (fun t => ⟨m t,hm t⟩)
-      (hd v hv) hv' hw hp
+      (hd v hv) hv' hsub hp hw
   have hjm : j = m t := by_contra fun hn => not_lt.mpr (hm t _ hn) hj
   subst j
   apply hne
@@ -61,6 +63,9 @@ theorem BalancedTest.mark_forest {i : I} (hp : 0 < p i)
 /-- For each set of positive links, its size is at most three times
 the decrease of the component count when all its links enter. -/
 theorem BalancedTest.mark_density
+    (hw : ∀ i, 0 < p i → ∃ a : E,
+      3 * (∑ e ∈ F, w e) + 2 * (∑ e ∈ F.erase a, w e) + 2 * (∑ e ∈ F \ H i, w e) <
+        2 * (6 * ρ - 1))
     (heq : ∀ t (j : Fin 3), P.a t j ≠ 0 → sep p x (P.d t 0) (P.d t j.succ) = 2/3) :
     D.card + 3 * (clusters (P.links m) (F.image Sum.inl ∪ D.image Sum.inr) univ).parts.card ≤
       3 * (clusters (P.links m) (F.image Sum.inl) univ).parts.card := by
@@ -69,8 +74,9 @@ theorem BalancedTest.mark_density
   let A (i) := D.filter (fun v => x i (P.d v 0) = x i (P.d v (m v).succ))
   have hrow (i) (hi' : 0 < p i) : (A i).card + T ≤ R := by
     have has : A i ⊆ D := filter_subset _ _
+    obtain ⟨a,ha⟩ := hw i hi'
     have hb := h.mark_forest ih h4 hn hg hl h6 hr hi hC h0 P hm hf
-      (fun v (hv : v ∈ A i) => hd _ (has hv)) hi' (fun _ h => (mem_filter.mp h).2)
+      (fun v (hv : v ∈ A i) => hd _ (has hv)) hi' ha (fun _ h => (mem_filter.mp h).2)
     have hc := bridge_count hb
     rw [card_image_of_injective _ Sum.inr_injective] at hc
     exact (Nat.add_le_add_left (clusters_mono

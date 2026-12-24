@@ -120,17 +120,19 @@ theorem Arms.sum (h : Arms g v p a) (hl : ∀ e, (g e).1 ≠ (g e).2)
     · exact ⟨d,mem_univ _,rfl⟩
     · exact (mem_compl.mp he (h.image ▸ mem_image_of_mem p (mem_univ i))).elim
 
+omit [DecidableEq E] in
+theorem other_end_of_star {d : E} (hi : d ∈ star g v) :
+    ∃ a : Rest v, g d = (v,a.val) ∨ g d = (a.val,v) := by
+  by_cases h1 : (g d).1 = v
+  · exact ⟨⟨(g d).2,by simpa [star,h1] using hi⟩,Or.inl (Prod.ext h1 rfl)⟩
+  have h2 : (g d).2 = v := by simpa [star,h1] using hi
+  exact ⟨⟨(g d).1,h1⟩,Or.inr (Prod.ext rfl h2)⟩
+
 theorem arms_of_simple (hs : ∀ u v : V, u ≠ v → (star g u ∩ star g v).card ≤ 1)
     (hp : Function.Injective p) (he : univ.image p = star g v) :
     ∃ a, Arms g v p a := by
-  have hex (i) : ∃ d : Rest v, g (p i) = (v,d.val) ∨ g (p i) = (d.val,v) := by
-    have hi : p i ∈ star g v := he ▸ mem_image_of_mem p (mem_univ i)
-    by_cases h1 : (g (p i)).1 = v
-    · exact ⟨⟨(g (p i)).2,by simpa [star,h1] using hi⟩,
-        Or.inl (Prod.ext h1 rfl)⟩
-    · have h2 : (g (p i)).2 = v := by simpa [star,h1] using hi
-      exact ⟨⟨(g (p i)).1,h1⟩,Or.inr (Prod.ext rfl h2)⟩
-  choose a ha using hex
+  choose a ha using fun i => other_end_of_star
+    (show p i ∈ star g v by rw [← he]; exact mem_image_of_mem p (mem_univ i))
   refine ⟨a,hp,he,?_,ha⟩
   have hi (i) : p i ∈ star g v ∩ star g (a i).val := by
     refine mem_inter.mpr ⟨he ▸ mem_image_of_mem p (mem_univ i),?_⟩
@@ -173,7 +175,7 @@ private theorem pair_cost : ∀ x y z t : Bool, ∃ b : Bool,
 variable [Fintype V]
 
 omit [DecidableEq E] in
-private theorem six_pairs (h6 : SixCuts g) (F : V → Bool) (x y z t : V)
+theorem six_pairs (h6 : SixCuts g) (F : V → Bool) (x y z t : V)
     (hxy : x ≠ y) (hzt : z ≠ t) (hx : F x = F y) (hz : F z = F t) (hne : F x ≠ F z) :
     6 ≤ boundary g F := by
   let S := univ.filter fun w => F w = true

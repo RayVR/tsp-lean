@@ -61,7 +61,18 @@ theorem BalancedTest.other_paid (h : BalancedTest g u r s w c ρ p x H)
   · exact not_lt.mpr (hlow i hik hif hia) ((hp i).mp hhi)
   contradiction
 
-private theorem turn_bits {y z : Fin 4 → Bool} (hy : Even (∑ j, (y j).toNat))
+/-- At a turn at least one incident edge lies outside the even set. -/
+theorem Quartic.outside_turn (hg : Quartic g)
+    (ht : color Y true ∩ star g v = {d,e}) (hne : d ≠ e) :
+    ∃ b ∈ star g v, Y b = false := by
+  by_contra! hh
+  have hsub : star g v ⊆ color Y true ∩ star g v :=
+    fun f h => mem_inter.mpr ⟨mem_filter.mpr ⟨mem_univ _,by simpa using hh f h⟩,h⟩
+  have he := card_le_card hsub
+  rw [ht,card_pair hne,hg.degree] at he
+  omega
+
+theorem turn_bits {y z : Fin 4 → Bool} (hy : Even (∑ j, (y j).toNat))
     (hz : Even (∑ j, (z j).toNat)) {i j k : Fin 4} (hne : i ≠ j)
     (hi : y i = true) (hj : y j = true) (hk : y k = false) :
     cutState y ≠ 0 ∧ (z i = z j ↔ z 0 = z (cutState y)) := by
@@ -174,13 +185,7 @@ theorem BalancedTest.isolated_turn {n : ℕ} (ih : AtomicPrices n) (h4 : 4 ≤ F
     (hmark : ∀ t, t ≠ v → ∀ j : Fin 3, 0 < P.a t j → Y (P.d t 0) = Y (P.d t j.succ)) :
     w d = 0 ∧ w e = 0 ∧ 3 * (6 * ρ - 1) ≤ D v (fun _ => false) + 2 * D v Y := by
   obtain ⟨o⟩ : Nonempty W := Fintype.card_pos_iff.mp (by rw [Fintype.card_option] at h4; omega)
-  obtain ⟨b,hb,hb'⟩ : ∃ b ∈ star A v, Y b = false := by
-    by_contra! hh
-    have hsub : star A v ⊆ color Y true ∩ star A v :=
-      fun f h => mem_inter.mpr ⟨mem_filter.mpr ⟨mem_univ _,by simpa using hh f h⟩,h⟩
-    have he := card_le_card hsub
-    rw [ht,card_pair hne,hg.degree] at he
-    omega
+  obtain ⟨b,hb,hb'⟩ := hg.outside_turn ht hne
   have hd := mem_inter.mp (show d ∈ color Y true ∩ star A v by simp [ht])
   have hp := h.floor.free_turn ih h4 hn hg hl h6 hr hi hC h0 P hm hy ho hv hd.2
     (mem_filter.mp hd.1).2 hb hb' hf hmark

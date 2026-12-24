@@ -72,38 +72,45 @@ variable {n : ℕ} (ih : AtomicPrices n) (h4 : 4 ≤ Fintype.card V)
     {k : Fin 3} (hk : 0 < P.a v k) (hne : Y (P.d v 0) ≠ Y (P.d v k.succ))
 include ih h4 hn h6 hr hC h0 hm hk hne
 
-/-- Every free change that crosses a positive pair has signed sum
-at least twice the gap. Only pairs with different colors in the
-specified row can pay the gap. -/
-theorem BalancedTest.free_signs (hf : ∀ d, Y d = true → w d = 0) :
-    6 * (6 * ρ - 1) ≤ (∑ t, (C t (fun _ => false) - C t Y)) ∧
-    ∀ i, 0 < p i → 6 * ρ - 1 ≤ P.changed Y (fun d => x i d ^^ Y d) := by
+/-- The change of a positive pair forces a lower bound on
+the signed sum. Each optimal row gives a second bound. The
+credit for an omitted edge and the credit for repairs add. -/
+theorem BalancedTest.switch_signs :
+    let K := color Y true
+    6 * (6 * ρ - 1) ≤ (∑ t, (C t (fun _ => false) - C t Y)) + 15 * (∑ e ∈ K, w e) ∧
+    ∀ i, 0 < p i → ∀ a, 2 * (6 * ρ - 1) ≤ 2 * P.changed Y (fun d => x i d ^^ Y d) +
+      3 * (∑ e ∈ K, w e) + 2 * (∑ e ∈ K.erase a, w e) + 2 * (∑ e ∈ K \ H i, w e) := by
+  intro K
   obtain ⟨hv,d,hd,hd',b,hb,hb'⟩ := P.turn_edges hk hne
+  have hdK : d ∈ K := mem_filter.mpr ⟨mem_univ _,hd'⟩
   have ha := (h.floor.turn_price ih h4 hn hg hl h6 hr hi hC h0 P hm hy ho hv hd hd' hb hb').2
-  have hz : (∑ f : Keep g v, if Y f.val then w f.val else 0) = 0 := by
-    refine sum_eq_zero fun _ _ => ?_
-    split
-    · next he => exact hf _ he
-    rfl
-  rw [hz,hf d hd'] at ha
-  have hs : 6 * (6 * ρ - 1) ≤ (∑ t, (C t (fun _ => false) - C t Y)) := by
-    linarith only [ha,P.changed_mark hm hy hk hne]
-  refine ⟨hs,fun i hi' => ?_⟩
-  have hc := h.switch_row hg hl hi P hy ho hi' hd'
-  have hsum : (∑ f ∈ color Y true, w f) = 0 :=
-    sum_eq_zero fun f h => hf f (mem_filter.mp h).2
-  have hsum' : (∑ f ∈ H i ∩ color Y true, w f) = 0 :=
-    sum_eq_zero fun f h => hf f (mem_filter.mp (mem_inter.mp h).2).2
+  have hw {F T : Finset E} (hs : F ⊆ T) : ∑ e ∈ F, w e ≤ ∑ e ∈ T, w e :=
+    sum_le_sum_of_subset_of_nonneg hs (fun e _ _ => h.prices.1 e)
+  have hsub : K \ star g v ⊆ K.erase d := fun e he => mem_erase.mpr
+    ⟨fun h => (mem_sdiff.mp he).2 (h.symm ▸ hd),(mem_sdiff.mp he).1⟩
+  have hs : 6 * (6 * ρ - 1) ≤ (∑ t, (C t (fun _ => false) - C t Y)) + 15 * (∑ e ∈ K, w e) := by
+    linarith only [ha,P.changed_mark hm hy hk hne,hw hsub,add_sum_erase K w hdK,h.prices.1 d]
+  refine ⟨hs,fun i hi' a => ?_⟩
+  obtain ⟨f,hf,he⟩ : ∃ f ∈ K, K.erase f ⊆ K.erase a := by
+    by_cases ha : a ∈ K
+    · exact ⟨_,ha,Subset.refl _⟩
+    rw [erase_eq_of_not_mem ha]
+    exact ⟨d,hdK,erase_subset _ _⟩
+  have hc := h.switch_row hg hl hi P hy ho hi' (e := f) (mem_filter.mp hf).2
+  have hh := sum_sdiff (f := w) (inter_subset_right (s₁ := H i) (s₂ := K))
+  rw [inter_comm,sdiff_inter_self_left,inter_comm] at hh
   dsimp only at hc
-  linarith only [hc,hs,hsum,hsum',hf d hd']
+  linarith only [hc,hs,hh,add_sum_erase K w hf,hw he]
 
-/-- No row of positive mass can agree at all the positive pairs
-that a free change crosses, if it crosses at least one. -/
-theorem BalancedTest.different_mark (hf : ∀ d, Y d = true → w d = 0)
-    {i : I} (hi' : 0 < p i) :
+/-- No optimal row can agree at every changed positive pair
+when the set has small total price after the two credits. -/
+theorem BalancedTest.different_mark {F : Finset E} (hF : color Y true ⊆ F)
+    {i : I} (hi' : 0 < p i) {a : E}
+    (hf : 3 * (∑ e ∈ F, w e) + 2 * (∑ e ∈ F.erase a, w e) + 2 * (∑ e ∈ F \ H i, w e) <
+      2 * (6 * ρ - 1)) :
     ∃ t, ∃ j : Fin 3, 0 < P.a t j ∧ Y (P.d t 0) ≠ Y (P.d t j.succ) ∧
       x i (P.d t 0) ≠ x i (P.d t j.succ) := by
-  have hc := (h.free_signs hg hl hi P hy ho ih h4 hn h6 hr hC h0 hm hk hne hf).2 i hi'
+  have hc := (h.switch_signs hg hl hi P hy ho ih h4 hn h6 hr hC h0 hm hk hne).2 i hi' a
   by_contra! hbad
   have hn : P.changed Y (fun d => x i d ^^ Y d) ≤ 0 := by
     refine sum_nonpos fun t _ => sum_nonpos fun j _ => ?_
@@ -117,10 +124,13 @@ theorem BalancedTest.different_mark (hf : ∀ d, Y d = true → w d = 0)
           rw [hbad t j hpos hne] at he
           exact hne (by simpa using he)
       exact le_rfl
-  linarith only [hc,hn,h.high]
+  have hw {S T : Finset E} (hs : S ⊆ T) : ∑ e ∈ S, w e ≤ ∑ e ∈ T, w e :=
+    sum_le_sum_of_subset_of_nonneg hs (fun e _ _ => h.prices.1 e)
+  linarith only [hc,hn,hf,hw hF,hw (erase_subset_erase a hF),
+    hw (sdiff_subset_sdiff hF (Subset.refl (H i)))]
 
 #print axioms BalancedTest.switch_row
-#print axioms BalancedTest.free_signs
+#print axioms BalancedTest.switch_signs
 #print axioms BalancedTest.different_mark
 
 end

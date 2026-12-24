@@ -67,12 +67,12 @@ Only the other edges of the change enter the upper bound. -/
 theorem TestFloor.turn_price (hv : v ≠ u)
     (hd : d ∈ star g v) (hd' : Y d = true) (hb : b ∈ star g v) (hb' : Y b = false) :
     (3 * δ + 2 * w d ≤ C v (fun _ => false) + 2 * C v Y +
-      10 * (∑ e : Keep g v, if Y e.val then w e.val else 0) +
+      10 * (∑ e ∈ color Y true \ star g v, w e) +
       3 * ∑ t : Rest v, ∑ j : Fin 3, if Y (P.d t.val 0) = Y (P.d t.val j.succ)
         then 0 else max 0 (P.a t.val j)) ∧
     6 * δ ≤ 2 * (C v (fun _ => false) + 2 * C v Y) +
       (∑ t, (C t (fun _ => false) - C t Y)) +
-      15 * (∑ e : Keep g v, if Y e.val then w e.val else 0) + 3 * w d := by
+      15 * (∑ e ∈ color Y true \ star g v, w e) + 3 * w d := by
   obtain ⟨p,hp,hpv,ht,hroot⟩ := turn_order hg hy ho hd hd' hb hb'
   let t : Rest v := ⟨u,hv.symm⟩
   obtain ⟨a,ha⟩ := arms_of_simple (h6.simple hg h4) hp hpv
@@ -100,6 +100,19 @@ theorem TestFloor.turn_price (hv : v ≠ u)
     · exact ⟨hmin.trans (min_le_left _ _),le_max_left _ _⟩
     exact ⟨hmin.trans (min_le_right _ _),le_max_right _ _⟩
   have hsp : 2 * leastArm a t (w ∘ p) ≤ spare a t (w ∘ p) := spare_min (fun _ => h.nonneg _)
+  have hkeep : (∑ e : Keep g v, if Y e.val then w e.val else 0) =
+      ∑ e ∈ color Y true \ star g v, w e := by
+    rw [← sum_filter]
+    refine sum_bij (fun e _ => e.val) ?_ (fun _ _ _ _ h => Subtype.ext h) ?_ (by intros; rfl)
+    · intro e he
+      exact mem_sdiff.mpr ⟨mem_filter.mpr ⟨mem_univ _,(mem_filter.mp he).2⟩,
+        by simp [star,e.property]⟩
+    intro e he
+    obtain ⟨he,he'⟩ := mem_sdiff.mp he
+    have he₁ : (g e).1 ≠ v := fun h => he' (by simp [star,h,Ne.symm (h ▸ hl e)])
+    have he₂ : (g e).2 ≠ v := fun h => he' (by simp [star,h,he₁])
+    exact ⟨⟨e,he₁,he₂⟩,mem_filter.mpr ⟨mem_univ _,(mem_filter.mp he).2⟩,rfl⟩
+  rw [hkeep] at hc
   constructor
   · linarith only [hc.1,he,he',hcost.2,hsp]
   linarith only [hc.2,he,he',hcost.1,hcost.2,hsp]
@@ -124,6 +137,22 @@ theorem PairCharges.changed_mark {k : Fin 3} (hk : 0 < P.a v k)
   simp only [diff,if_true,if_neg he]
   linarith
 
+/-- With no other changed positive pair, only the cost outside
+this star can weaken the lower bound on the turn coefficient. -/
+theorem TestFloor.turn_remainder (hv : v ≠ u)
+    (hd : d ∈ star g v) (hd' : Y d = true) (hb : b ∈ star g v) (hb' : Y b = false)
+    (hbad : ∀ t, t ≠ v → ∀ j : Fin 3, 0 < P.a t j → Y (P.d t 0) = Y (P.d t j.succ)) :
+    3 * δ + 2 * w d ≤ C v (fun _ => false) + 2 * C v Y +
+      10 * ∑ e ∈ color Y true \ star g v, w e := by
+  have hc := (h.turn_price ih h4 hn hg hl h6 hr hi hC h0 P hm hy ho hv hd hd' hb hb').1
+  have hzero : (∑ t : Rest v, ∑ j : Fin 3, if Y (P.d t.val 0) = Y (P.d t.val j.succ)
+      then 0 else max 0 (P.a t.val j)) = 0 := by
+    refine sum_eq_zero fun t _ => sum_eq_zero fun j _ => ?_
+    split
+    · rfl
+    next hne => exact max_eq_left (le_of_not_gt (fun h => hne (hbad _ t.property _ h)))
+  simpa only [hzero,mul_zero,add_zero] using hc
+
 /-- If all other changed edges are free and every other positive
 pair keeps its agreement, the turn itself must have a high price. -/
 theorem TestFloor.free_turn (hv : v ≠ u)
@@ -131,20 +160,10 @@ theorem TestFloor.free_turn (hv : v ≠ u)
     (hf : ∀ e ∉ star g v, Y e = true → w e = 0)
     (hbad : ∀ t, t ≠ v → ∀ j : Fin 3, 0 < P.a t j → Y (P.d t 0) = Y (P.d t j.succ)) :
     3 * δ + 2 * w d ≤ C v (fun _ => false) + 2 * C v Y := by
-  have hc := (h.turn_price ih h4 hn hg hl h6 hr hi hC h0 P hm hy ho hv hd hd' hb hb').1
-  have hsum : (∑ e : Keep g v, if Y e.val then w e.val else 0) = 0 := by
-    refine sum_eq_zero fun e _ => ?_
-    split
-    · next he => exact hf _ (by simp [star,e.property]) he
-    rfl
-  have hzero : (∑ t : Rest v, ∑ j : Fin 3, if Y (P.d t.val 0) = Y (P.d t.val j.succ)
-      then 0 else max 0 (P.a t.val j)) = 0 := by
-    refine sum_eq_zero fun t _ => sum_eq_zero fun j _ => ?_
-    split
-    · rfl
-    next hne => exact max_eq_left (le_of_not_gt (fun h => hne (hbad _ t.property _ h)))
-  rw [hsum,hzero] at hc
-  linarith only [hc]
+  have hc := h.turn_remainder ih h4 hn hg hl h6 hr hi hC h0 P hm hy ho hv hd hd' hb hb' hbad
+  have hsum : (∑ e ∈ color Y true \ star g v, w e) = 0 :=
+    sum_eq_zero fun e he => hf _ (mem_sdiff.mp he).2 (mem_filter.mp (mem_sdiff.mp he).1).2
+  simpa only [hsum,mul_zero,add_zero] using hc
 
 omit ih h4 hn hg hl h6 h hr hi hC h0 hm hy ho [Fintype V] in
 theorem PairCharges.turn_edges {k : Fin 3} (hk : 0 < P.a v k)
