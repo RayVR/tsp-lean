@@ -2037,6 +2037,22 @@ Their probabilities sum to at most two in each law on factor pairs.
 
 The two cycles meet each nonempty cut. The pair conditions fail even when no repair is necessary.
 
+## A fixed exterior can prevent equal split probabilities
+
+Use the [four-block atom](Complementary.md#sharp-rooted-allowance-on-four-blocks). Remove block zero and prescribe the colors of its six links.
+Select one red link in each direction. Use two different exterior blocks for these red links.
+
+An exterior block has two prescribed links to block zero, one red and one blue.
+Their endpoints in that exterior block are in opposite classes. An internal edge joins them.
+
+Assign probability one third to each of the three splits at each endpoint.
+At the endpoint of the red link, the internal edge must be red with probability one third.
+At the other endpoint the same requirement gives probability two thirds.
+Thus the two blue pairings are each insufficient. The contradiction holds without a connectivity condition.
+
+The argument uses fixed link colors.
+The [full rooted law](Complementary.md#sharp-rooted-allowance-on-four-blocks) varies the link colors with the split choices. Its allowance is `1/132`.
+
 ## Local split frequencies can miss a partition
 
 **Written example.** The [cycle selection theorem](Complementary.md#split-selected-cycles-before-the-repairs) can split all cycles of a specified circuit partition.

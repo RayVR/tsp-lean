@@ -95,7 +95,7 @@ private theorem exists_seed_tree {A : Finset V} (hj : Joins g univ A) {n : ℕ}
           · exact joins_insert_edge hTj he2S he1S (.inl ⟨rfl,rfl⟩)
 
 omit [Fintype V] in
-private theorem selected_connected_edges {X : Finset E} {A : Finset V}
+theorem selected_connected_edges {X : Finset E} {A : Finset V}
     (ha : A.Nonempty) (hj : Joins g X A) :
     A.card ≤ (X ∩ inside g A).card + 1 := by
   let h : ↥X → V × V := fun e => g e.val

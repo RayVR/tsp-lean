@@ -165,6 +165,7 @@ import CircuitFactors.Complete
 import CircuitFactors.Preserve
 import CircuitFactors.TriangleShore
 import CircuitFactors.DisjointSix
+import BranchRows.Minimum
 import TerminalSearch.TwoPrices
 import TreeParity
 import UniformRank.Root

@@ -3363,6 +3363,88 @@ do
 done | uv run --no-project --with networkx --with scipy --with sympy python experiments/atom_prices.py
 ```
 
+### The minimum repair at a monochromatic root
+
+**General lower bound.** Let `G` be a loopless quartic graph on `n ≥ 3` vertices.
+Give each of the `2n−4` edges away from the root price one. Set all other prices to zero.
+Then [Lean gives](BranchRows/Minimum.lean)
+
+```text
+3(2n−4) λ*(G) ≥ 1.
+```
+
+To see the reason, give all four root edges the red color.
+If no interior edge needs a repair, each color connects the other `n−1` vertices after root deletion.
+Red needs `n−2` edges or more. Each blue degree remains even and positive. Thus blue needs `n−1` edges or more.
+Their sum is more than `2n−4`.
+
+Thus the monochromatic state costs one or more. The split states cost zero or more.
+The median inequality gives the bound.
+
+### Sharp rooted allowance on four blocks
+
+**Result.** An atom with four blocks of six vertices each has `λ*(G) = 1/132`.
+This is the minimum possible on 24 vertices. The [lower bound](BranchRows/Minimum.lean) is a Lean theorem.
+The proof of sufficiency uses a [finite check with integer arithmetic](experiments/branch_prices.py) and the argument below.
+
+**Graph.** Use four blocks. Block `i` is a complete bipartite graph with three vertices in each class.
+Name its vertices `u(i,j)` and `w(i,j)` for the other three block indices `j`.
+Join `w(i,j)` to `u(j,i)` for each ordered pair of different blocks.
+
+Each vertex has three internal edges and one link. Each block has two links to each of the other three.
+
+A cut of full blocks has six or eight edges. Each split block contributes three or more internal cut edges.
+If only one block splits and the other three disagree, the cut contains four links between full blocks.
+
+If the other three agree, one side lies in a single block. For two to five selected vertices the cut size is `4(a+b)−2ab ≥ 6`,
+where `a,b` count the vertices of each class. Thus the graph is an atom.
+
+Block permutations and exchange of the two classes act transitively. Set the root at `u(0,1)`.
+The program uses vertex numbers from zero. Each block has three `u` vertices and then three `w` vertices in sequence by index.
+The internal edge with the same color as the link identifies the split. Use labels zero, one and two.
+
+**Repair locations.** Let `d(v)` count incident edges after root deletion. Group the first two `w` vertices of block zero together.
+Each other `w` vertex has its own group.
+
+For a group `J`, put `D = Σ_{v∈J} d(v)`.
+Each edge away from the root has one `w` end. Thus the sum of the values `D` is 44.
+
+* A row with a root split has no monochromatic vertex. Each color connects all vertices after root deletion.
+* A row with a monochromatic root has one other monochromatic vertex `v ∈ J`. The root and `v` have red edges only.
+  Red connects the graph after root deletion. After deletion of the root and `v`, blue connects all other vertices.
+  Each of the `d(v)` edges restores blue connectivity. Select one with probability `1/d(v)`.
+
+**State prices.** For the first inequality each split has probability one third at each vertex.
+For a median test, omit one root split. For each `v ∈ J` select a label `p(v)` from one and two with price at most the median.
+Such a label exists for all signed prices.
+
+Use total mass three in the group. At the root give mass one to each of the three permitted states.
+At all other vertices apart from those in `J`, give mass one to each split. At `v ∈ J` use `t = d(v)/D` and these masses.
+
+| Monochromatic | Split `p(v)` | Each other split |
+|---:|---:|---:|
+| `t` | `1+t` | `1−t` |
+
+Let `z_M` be the monochromatic price. Let `S` be the sum of the three split prices.
+The price at `v` totals `(1−t) S + t(z_M + 2zₚ)`.
+It is nonpositive. The program checks 73 mixtures. There is one for the first test and `3(4 + 10·2)` for the median tests.
+
+Give group `J` probability `D/44`. Normalize its mass by three.
+For each edge away from the root, its probability of repair is
+
+```text
+(D/44) · (d(v)/(3D)) · (1/d(v)) = 1/132.
+```
+
+These laws give the two price inequalities after minimization, for all edge prices and all permitted vertex prices.
+The lower bound allows all even colorings and all shared repair sets. Thus the two bounds agree even with that freedom.
+
+The [exterior obstruction](ProofAttempts.md#a-fixed-exterior-can-prevent-equal-split-probabilities) explains why the law uses more than one boundary pattern.
+
+```sh
+uv run --no-project --python 3.12 --with networkx --with scipy --with sympy python experiments/branch_prices.py
+```
+
 ### Two trees after root deletion
 
 For a partition of the other vertices into `p ≥ 2` parts, the sum of the initial cut sizes is `4p` or more.
@@ -7830,6 +7912,17 @@ Thus each vertex of mean degree two or more occurs in all rows.
 A vertex of mean degree two has degree two in each row.
 There is no cut condition.
 
+**Relation to a theorem of 2015.** The conclusion for even rows also follows from [Erzurumluoğlu and Rodger, Theorem 1](https://doi.org/10.1155/2015/201427).
+For a list of length `k > 0`, use a color for each row.
+For each edge with `m` uses, add a different vertex. Put `m` copies on each half of the edge.
+On each half, use the `m` different colors of the rows that contain the edge.
+
+The initial coloring is even and balanced on each bundle of parallel edges.
+The theorem gives an even, balanced coloring with color degrees at each vertex that differ by at most two.
+As `m ≤ k`, each bundle contains at most one edge of each color.
+Parity at the new vertex gives the same colors on the two halves.
+Remove the new vertex to get the prescribed use count on each initial edge.
+
 **Proof.** [Minimize](ManyPairs/RowMinimum.lean) the sum of the counts of vertices of degree zero in the rows.
 Keep all edge counts fixed.
 Let `t` have degree zero in row `X` and degree above two in row `Y`.
@@ -8368,6 +8461,11 @@ This gives the stated mean cost.
 On the stated atoms, set `q = 6`.
 In a partition with two or more parts, at most two deficits are positive.
 Each is at most six. Thus `d = 0` suffices.
+
+For one fixed pair of complementary factors, contract the cycles of one color.
+The condition of `6(r−1)` edges between `r` parts is the [Tutte–Nash-Williams tree packing theorem](https://arxiv.org/pdf/0911.2809#page=1) for six trees.
+Use it for each color. The two sets of available edges are disjoint.
+The proof must also select a pair that meets the two conditions.
 
 **Size of a shore.** In the second result, at most `|B|` parts meet `B`.
 Each other part with positive deficit has [a minimum of M vertices](GirthPrice/Growth.lean).

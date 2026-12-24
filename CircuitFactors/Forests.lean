@@ -1,7 +1,7 @@
 import MarkedAtoms
 import RepairPack
 import FreeSpan
-import ComponentBorders
+import GirthPrice.Growth
 import TerminalSearch.Expansion
 
 /-!
@@ -260,28 +260,6 @@ private theorem shore_erase_joins
     exact card_pos.mpr ⟨P.part u, P.part_mem.mpr hu⟩
   apply (joins_iff hUne).mpr
   exact Nat.le_antisymm hparts hpos
-
-omit [Fintype V] in
-private theorem card_sub_one_le_of_joins_inside
-    {F : Finset E} {U : Finset V} (hF : F ⊆ inside g U)
-    (hJ : Joins g F U) : U.card - 1 ≤ F.card := by
-  let d : ↑F → ↑U × ↑U := fun e =>
-    (⟨(g e.val).1, (mem_inside.mp (hF e.property)).1⟩,
-      ⟨(g e.val).2, (mem_inside.mp (hF e.property)).2⟩)
-  have hc : Connected d univ := by
-    intro f hf x y
-    let q : V → Bool := fun z => if hz : z ∈ U then f ⟨z, hz⟩ else false
-    have hq := hJ x.val x.property y.val y.property q (by
-      intro e he
-      have heF := (mem_inter.mp he).1
-      let ee : ↑F := ⟨e, heF⟩
-      have hi := mem_inside.mp (hF heF)
-      have hh := hf ee (mem_univ _)
-      simpa [q, d, ee, hi.1, hi.2] using hh)
-    simpa [q, x.property, y.property] using hq
-  have hr := connected_rank (ends := d) (S := ∅) (F := univ)
-    (by simpa using hc) id (by simp)
-  simpa using hr
 
 /-- Each vertex of the shore can be omitted from one of the two disjoint trees. -/
 theorem six_trees
@@ -690,10 +668,10 @@ theorem six_trees
     have hu := huse (Sum.inl ef : B)
     rw [Fintype.sum_bool] at hu
     simp [cap, hfW, hhW] at hu
-  have hFlow : U.card - 1 ≤ F.card :=
-    card_sub_one_le_of_joins_inside hFsub hJF
-  have hHlow : A.card - 1 ≤ H.card :=
-    card_sub_one_le_of_joins_inside hHsub hJH
+  have hFlow := selected_connected_edges hUne hJF
+  have hHlow := selected_connected_edges ⟨v,hv⟩ hJH
+  rw [inter_eq_left.mpr hFsub] at hFlow
+  rw [inter_eq_left.mpr hHsub] at hHlow
   have hsum : F.card + H.card ≤ (inside g A).card := by
     rw [← card_union_of_disjoint hFH]
     apply card_le_card

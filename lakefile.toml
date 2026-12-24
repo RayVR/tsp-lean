@@ -803,6 +803,7 @@ roots = [
   "CircuitFactors.Exterior", "CircuitFactors.PartitionColors", "CircuitFactors.Interiors",
   "CircuitFactors.Complete", "CircuitFactors.Preserve", "CircuitFactors.TriangleShore",
   "CircuitFactors.DisjointSix",
+  "BranchRows.Minimum",
   "TerminalSearch.TwoPrices",
   "TreeSigns", "CutExchange", "TreeParity",
   "UniformRank.Moments", "UniformRank.Quotient", "UniformRank.Fourth",
