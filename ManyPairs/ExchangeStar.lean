@@ -1,11 +1,5 @@
 import Mathlib.Data.Finset.SymmDiff
-import Mathlib.Tactic.Tauto
-import Mathlib.Algebra.Ring.Parity
-import Mathlib.Data.Finset.Card
-
-/-!
-# Local conditions for a cycle exchange at a star
--/
+import Mathlib.Tactic
 
 namespace RailBridge.Paired
 open Finset
@@ -77,8 +71,7 @@ private theorem missing_sum_le_two {A B T : Finset E} :
   split_ifs <;> omega
 
 /-- One marked exchange pair prevents an increase in the number of missed rows. -/
-theorem exchange_star (hd : S.card ≤ 4) (hx : Even (X ∩ S).card)
-    (hy : Even (Y ∩ S).card) :
+theorem exchange_star :
     ∃ M : Finset E, (M = ∅ ∨ M ⊆ (X ∆ Y) ∩ S ∧ M.card = 2) ∧
       ∀ C ⊆ X ∆ Y, Even (C ∩ S).card → Even (C ∩ M).card →
         missing (X ∆ C) S + missing (Y ∆ C) S ≤ missing X S + missing Y S := by
@@ -115,16 +108,6 @@ theorem exchange_star (hd : S.card ≤ 4) (hx : Even (X ∩ S).card)
     · by_cases hdis : Disjoint (X ∩ S) (Y ∩ S)
       · obtain ⟨x, hxS⟩ := nonempty_iff_ne_empty.mpr hX0
         obtain ⟨y, hyS⟩ := nonempty_iff_ne_empty.mpr hY0
-        have hpairs : (X ∩ S).card = 2 ∧ (Y ∩ S).card = 2 := by
-          have hsub : (X ∩ S) ∪ (Y ∩ S) ⊆ S :=
-            union_subset inter_subset_right inter_subset_right
-          have hle := (card_le_card hsub).trans hd
-          rw [card_union_of_disjoint hdis] at hle
-          obtain ⟨m, hm⟩ := hx
-          obtain ⟨n, hn⟩ := hy
-          have hXpos := card_pos.mpr ⟨x, hxS⟩
-          have hYpos := card_pos.mpr ⟨y, hyS⟩
-          omega
         have hxy : x ≠ y := by
           intro h
           subst y
@@ -211,8 +194,8 @@ theorem exchange_star (hd : S.card ≤ 4) (hx : Even (X ∩ S).card)
           card_ne_zero.mpr (nonempty_iff_ne_empty.mpr hY0)
         simp [missing, hXC, hYC, hXcard, hYcard]
 
-/-- A two-edge transfer strictly removes a zero-to-four imbalance. -/
-theorem exchange_star_strict (hx : (X ∩ S).card = 0) (hy : (Y ∩ S).card = 4)
+/-- A two-edge transfer strictly removes an imbalance above degree two. -/
+theorem exchange_star_strict (hx : (X ∩ S).card = 0) (hy : 2 < (Y ∩ S).card)
     (hc : C ⊆ X ∆ Y) (ht : (C ∩ S).card = 2) :
     missing (X ∆ C) S + missing (Y ∆ C) S < missing X S + missing Y S := by
   have hx0 : X ∩ S = ∅ := card_eq_zero.mp hx
@@ -226,7 +209,7 @@ theorem exchange_star_strict (hx : (X ∩ S).card = 0) (hy : (Y ∩ S).card = 4)
       ext e
       simp [mem_symmDiff]
     rw [hx0, hset, ht]
-  have hyc : ((Y ∆ C) ∩ S).card = 2 := by
+  have hyc : ((Y ∆ C) ∩ S).card ≠ 0 := by
     rw [inter_symmDiff]
     have hset : (Y ∩ S) ∆ (C ∩ S) = (Y ∩ S) \ (C ∩ S) := by
       ext e
@@ -236,8 +219,10 @@ theorem exchange_star_strict (hx : (X ∩ S).card = 0) (hy : (Y ∩ S).card = 4)
         · exact h
         · exact (h.2 (hTsub h.1)).elim
       · exact Or.inl
-    rw [hset, card_sdiff hTsub, hy, ht]
-  simp [missing, hx, hy, hxc, hyc]
+    rw [hset, card_sdiff hTsub, ht]
+    omega
+  have hy0 : (Y ∩ S).card ≠ 0 := by omega
+  simp [missing, hx, hy0, hxc, hyc]
 
 #print axioms exchange_star
 #print axioms exchange_star_strict

@@ -31,7 +31,7 @@ def HasMarks (g : E → V × V) (A : Finset E) (z : V → ZMod 2) : Prop :=
   ∀ f : V → ZMod 2,
     (∑ e ∈ A, (f (g e).1 + f (g e).2)) = ∑ w, z w * f w
 
-private theorem HasMarks.parity (hl : ∀ e, (g e).1 ≠ (g e).2)
+theorem HasMarks.parity (hl : ∀ e, (g e).1 ≠ (g e).2)
     (h : HasMarks g A z) (w : V) :
     ((A ∩ star g w).card : ZMod 2) = z w := by
   have hz : (∑ t, z t * if t = w then 1 else 0) = z w := by simp
@@ -45,7 +45,7 @@ private theorem HasMarks.parity (hl : ∀ e, (g e).1 ≠ (g e).2)
   · by_cases h₂ : (g e).2 = w <;> simp [h₁, h₂]
 
 omit [DecidableEq V] in
-private theorem exists_marked_subset (z : V → ZMod 2)
+theorem exists_marked_subset (z : V → ZMod 2)
     (hz : ∀ u, (∀ e ∈ C, Binary.diff g u e = 0) → ∑ w, z w * u w = 0) :
     ∃ A ⊆ C, HasMarks g A z := by
   obtain ⟨x, hx, hmark⟩ := marked_boundary (g := g) Cᶜ z (by

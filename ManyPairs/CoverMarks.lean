@@ -16,26 +16,6 @@ variable {J : Type} [Fintype J] [DecidableEq J]
     {v : J → V} {M : J → Finset E}
 
 omit [Fintype V] in
-private theorem split_four (hl : ∀ e, (g e).1 ≠ (g e).2)
-    (hd : ∀ v, (star g v).card ≤ 4)
-    (hm : ∀ j, M j ⊆ star g (v j) ∧ (M j).card = 2)
-    (hv : Function.Injective v) :
-    ∀ u, (star (manySplit g v M) u).card ≤ 4 := by
-  rintro (x|j)
-  · by_cases h : ∃ j, v j = x
-    · obtain ⟨i,rfl⟩ := h
-      rw [manySplit_other_star hl v M hv i,card_insert_of_not_mem (by simp),
-        card_image_of_injective _ Sum.inl_injective,card_sdiff (hm i).1,(hm i).2]
-      have := hd (v i)
-      omega
-    rw [manySplit_full_star hl v M x (by simpa using h),
-      card_image_of_injective _ Sum.inl_injective]
-    exact hd x
-  · rw [manySplit_mark_star hl v M hm hv j,card_insert_of_not_mem (by simp),
-      card_image_of_injective _ Sum.inl_injective,(hm j).2]
-    decide
-
-omit [Fintype V] in
 private theorem full_inter
     (hl : ∀ e, (g e).1 ≠ (g e).2) (v : J → V) (M : J → Finset E)
     (D : Finset (E ⊕ J)) (x : V) (hx : ∀ j, v j ≠ x) :
@@ -52,10 +32,9 @@ private theorem full_inter
   rw [he,card_image_of_injective _ Sum.inl_injective]
 
 /-- The row count, all edge counts and all marked separation counts stay fixed.
-No unmarked vertex has both a row of degree zero and a row of degree four. -/
+At an unmarked vertex of degree zero in any row, all rows have degree at most two. -/
 theorem balance_unmarked {I : Type} [Fintype I]
     (hl : ∀ e, (g e).1 ≠ (g e).2)
-    (hd : ∀ v, (star g v).card ≤ 4)
     (hm : ∀ j, M j ⊆ star g (v j) ∧ (M j).card = 2)
     (hv : Function.Injective v)
     {X : I → Finset E} (hx : ∀ i, EvenState g (X i)) :
@@ -66,10 +45,10 @@ theorem balance_unmarked {I : Type} [Fintype I]
       (∀ j, (∑ i, if Odd (Y i ∩ M j).card then 1 else 0 : ℕ) =
         ∑ i, if Odd (X i ∩ M j).card then 1 else 0) ∧
       ∀ x, (∀ j, v j ≠ x) →
-        ∀ i j, (Y i ∩ star g x).card = 0 → (Y j ∩ star g x).card ≠ 4 := by
+        ∀ i j, (Y i ∩ star g x).card = 0 → (Y j ∩ star g x).card ≤ 2 := by
   choose W hW hw hmW using fun i => manySplit_lift hl hm hv (hx i)
   obtain ⟨U,hU,hu,hcov⟩ := balance_rows (manySplit_loopless hl v M)
-    (split_four hl hd hm hv) hW
+    hW
   let Y (i : I) := univ.filter fun e => Sum.inl e ∈ U i
   have hy (i : I) : EvenState g (Y i) := manySplit_project_edges _ v M (hU i)
   have hcount (e : E) : (∑ i, if e ∈ Y i then 1 else 0 : ℕ) =

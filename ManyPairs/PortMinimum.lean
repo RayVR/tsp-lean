@@ -19,7 +19,7 @@ theorem port_minimum (he : ∀ i, Even (d i)) (hm : ∀ i, d i ≤ 4) :
     let N := Fintype.card I
     let C := ∑ i, portCharge (d i)
     max (6 * N - 3 * D) (2 * D - 4 * N) ≤ 2 * C ∧
-    ((∀ i j, d i = 0 → d j ≠ 4) → max (6 * N - 3 * D) (2 * D - 4 * N) = 2 * C) := by
+    ((∀ i j, d i = 0 → d j ≤ 2) → max (6 * N - 3 * D) (2 * D - 4 * N) = 2 * C) := by
   intro D N C
   have hcases (i) : d i = 0 ∨ d i = 2 ∨ d i = 4 := by
     obtain ⟨k,hk⟩ := he i
@@ -50,7 +50,7 @@ theorem port_minimum (he : ∀ i, Even (d i)) (hm : ∀ i, d i ≤ 4) :
       rcases hcases j with h|h|h
       · simp [h,portCharge]
       · simp [h,portCharge]
-      · exact (hd h).elim
+      · omega
     omega
   · have hb : 2 * D = 2 * C + 4 * N := by
       rw [hsum',hD]
@@ -67,7 +67,7 @@ omit [Fintype V] in
 /-- The mean charge is at most one exactly on the stated degree interval
 after an exchange gives balanced rows. -/
 theorem balance_charge (he : ∀ i, EvenState g (X i)) (hd : (star g v).card ≤ 4)
-    (hb : ∀ i j, (X i ∩ star g v).card = 0 → (X j ∩ star g v).card ≠ 4) :
+    (hb : ∀ i j, (X i ∩ star g v).card = 0 → (X j ∩ star g v).card ≤ 2) :
     (∑ i, portCharge (X i ∩ star g v).card) ≤ Fintype.card I ↔
     4 * Fintype.card I ≤ 3 * ∑ i, (X i ∩ star g v).card ∧
       (∑ i, (X i ∩ star g v).card) ≤ 3 * Fintype.card I := by
@@ -89,7 +89,7 @@ theorem minimum_charges (hl : ∀ e, (g e).1 ≠ (g e).2)
            2 * (∑ i, portCharge (Y i ∩ star g v).card) =
             max (6 * N - 3 * D) (2 * D - 4 * N) ∧
            (2 * N ≤ D → ∀ i, (Y i ∩ star g v).Nonempty) := by
-  obtain ⟨Y,hY,hc,hbal⟩ := balance_rows hl hd hx
+  obtain ⟨Y,hY,hc,hbal⟩ := balance_rows hl hx
   refine ⟨Y,hY,hc,?_⟩
   intro v D N
   have hdv : D = ∑ i, (Y i ∩ star g v).card := by
@@ -99,7 +99,7 @@ theorem minimum_charges (hl : ∀ e, (g e).1 ≠ (g e).2)
   exact ⟨((port_minimum (d := fun i => (Y i ∩ star g v).card)
     (fun i => CycleMidpoint.degree_even (hY i) v)
     (fun i => (card_le_card inter_subset_right).trans (hd v))).2 (hbal v)).symm,
-    covered_of_balance hY (hd v) (hbal v)⟩
+    covered_of_balance (hbal v)⟩
 
 #print axioms balance_charge
 #print axioms minimum_charges

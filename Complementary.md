@@ -7820,32 +7820,33 @@ This takes linearly many arithmetic operations for fixed pairs, required hits an
 
 ### Balance degrees by cycle exchanges
 
-**[Fixed edge counts](ManyPairs/ExchangeRows.lean).** Start with a finite list of even edge sets in a loopless graph of maximum degree four.
-Parallel edges are permitted. Each row is one edge set.
-There is a list of the same length with the same count for each edge and the property below.
+**[Fixed edge counts](ManyPairs/ExchangeRows.lean).** Start with a finite list of even edge sets in a loopless graph.
+Parallel edges and arbitrary degrees are permitted. Each row is one edge set.
+A list of the same length with the same count for each edge has this property.
 
-> At each vertex the degrees in the rows differ by at most two.
+> If a vertex has degree zero in one row, each row has degree at most two there.
 
 Thus each vertex of mean degree two or more occurs in all rows.
 A vertex of mean degree two has degree two in each row.
-There is no cut condition. The number of rows stays fixed.
+There is no cut condition.
 
-**Proof.** [Minimize](ManyPairs/RowMinimum.lean) the sum of the numbers of vertices of degree zero in the rows.
+**Proof.** [Minimize](ManyPairs/RowMinimum.lean) the sum of the counts of vertices of degree zero in the rows.
 Keep all edge counts fixed.
-Let `t` have degree zero in row `X` and four in row `Y`.
+Let `t` have degree zero in row `X` and degree above two in row `Y`.
 The symmetric difference `D` of these rows is even. Exchange the colors on an even subset of `D`.
 
-At a different vertex the count can increase only if the rows use disjoint pairs there.
+At a different vertex the count can increase only if both rows use edges there and their local edge sets are disjoint.
 At each such vertex [select two edges](ManyPairs/ExchangeStar.lean), one from each row.
 The exchange must use zero or two of the selected edges.
-If the exchange uses two edges at this vertex, one comes from each row.
+Thus each row keeps one selected edge at this vertex.
 
-[Split off](ManyPairs/LiftEven.lean) each selected pair at a new vertex.
+[Split](ManyPairs/LiftEven.lean) each selected pair at a new vertex.
 All degrees in `D` remain even. Select a [circuit](ManyPairs/ExchangeCycle.lean) through an edge at `t`.
 It uses two edges at `t` and respects all selected pairs.
 After the exchange rows `X` and `Y` contain `t`. The sum decreases, a contradiction.
 
-**[Minimum charge](ManyPairs/PortMinimum.lean).** Let `d` be the mean degree at one vertex.
+**[Minimum charge](ManyPairs/PortMinimum.lean).** Assume maximum degree four.
+Let `d` be the mean degree at one vertex.
 The charges at degrees zero, two and four are three, zero and two.
 The larger of the two linear bounds gives the minimum mean charge.
 
@@ -8385,6 +8386,93 @@ In a partition with more than one part, each deficit is at most `2q − 4`.
 
 **Limit.** For many disjoint narrow shores, the repair charge can be more than the price allowance.
 The argument then gives no guarantee of four thirds. The [bipartite ring](Complementary.md#a-bipartite-ring-with-48-cities) also limits a proof with two factors.
+
+## Split selected cycles before the repairs
+
+Let `G` be a quartic atom. It has no loops and has four or more vertices.
+Each cut with two or more vertices on each side has six or more edges.
+
+**Factor selection.** Select a family `P` of edge-disjoint simple cycles. Two cycles can use the same vertex.
+A [single red and blue pair of 2-factors](CircuitFactors/Tours.lean) splits each cycle in `P`.
+Each cycle contains an edge of each color.
+
+There is also [one list of pairs](CircuitFactors/Switches.lean) with two properties.
+
+* Each pair splits each selected cycle.
+* At each visit to a vertex on a selected cycle, the two edges differ in color in `2/3` or more of the rows.
+
+For example, select all cycles of the two factors from a pair with a repair deficit.
+Each new factor omits one or more edges of each cycle on this list.
+Other cycles can cause a new deficit.
+
+**Four thirds.** Partition the vertices into `r` connected parts.
+A part qualifies if its induced graph admits a spanning 2-factor that contains no full cycle of `P`.
+Apply the test only if all parts qualify.
+
+If each tested partition has `6(r−1)` or more edges between parts, [twelve fixed tours](CircuitFactors/Tours.lean) suffice.
+Their mean cost is at most four thirds of the cost of the half-edge point for each symmetric metric.
+
+For a proof, select the two factors above. If no edge of one color crosses a part, that color gives a 2-factor on the part.
+This factor contains no cycle of `P`. Sum the cut sizes, with two counts for each edge between parts.
+The [repair bound](GirthPrice/Bound.lean) applies to the two colors.
+
+Write `nⱼ` for the number of parts with cut size `j`. For `r ≥ 2` the test is
+
+```text
+3n₆ + 2n₈ + n₁₀ ≤ 6 + Σ(j ≥ 14) (j/2 − 6)nⱼ.
+```
+
+Each part has two or more vertices. Each cut size is even.
+The right side includes all credit from the larger cuts.
+Omission of the sum gives a stronger sufficient condition.
+
+In a counterexample on an atom, there must be a deficient partition **for each choice** of edge-disjoint cycles.
+Different choices can give different partitions. The theorem gives no prescribed state at a root.
+
+### How to split the cycles
+
+1. [Complete the family](CircuitFactors/Contacts.lean) to a partition of all edges into circuits.
+   Two circuits meet at each vertex.
+   Make these circuits the vertices of a contact graph. Each initial vertex becomes an edge between its two circuits.
+2. Each cut of the contact graph has three or more edges.
+   Split each initial vertex into its two circuit visits and add a connector.
+   The [split graph](PairSeparation.lean) has three or more edges in each cut.
+   Contraction of the circuits gives the contact graph.
+3. Choose [spanning even rows](ManyPairs/ExchangeRows.lean) on the contact graph.
+   The frequency of each contact is `2/3`.
+   The row balance proof permits all degrees and arbitrary circuit lengths.
+4. In each row, change color at the selected contacts along each circuit.
+   The number of changes on each circuit is positive and even.
+   The [result](CircuitFactors/Lift.lean) has even red degree at each initial vertex.
+5. At each selected contact the red degree is two. The other vertices can have red degree zero, two or four.
+   [Balance](ManyPairs/CoverMarks.lean) the red set and its complement with a prescribed pair at each selected contact.
+   The two rows keep one use of each edge. They keep the two separations at each selected pair.
+   The new factors can have more changes.
+
+**Related results.** [Kouider and Sabidussi](https://doi.org/10.1006/jctb.1995.1014) give a sufficient condition for two triangle-free factors.
+[Bertram and Horák](https://doi.org/10.1137/S089548019427144X) give an algorithm for this decision.
+Their results permit triangles with the same edge.
+
+The selection theorem here permits arbitrary lengths and requires edge-disjoint cycles.
+[Jackson and Yoshimoto](https://doi.org/10.1002/jgt.20386) study spanning even subgraphs with restrictions on component sizes.
+The contact argument uses one list with specified edge counts.
+
+### The rook graph on nine vertices
+
+**Written example.** Use a three by three board. Two distinct squares are adjacent if they have the same row or column.
+The graph is quartic. Its six lines are triangles and contain all edges, once each.
+A triangle must lie in a line, since a neighbor of two squares on the same line must be on it.
+
+The graph has no clique of size four. Sets of two, three and four vertices contain at most one, three and five edges, respectively.
+The degree sum thus gives six or more edges on each cut with two or more vertices on each side.
+
+The row and column factors have three cycles each. The partition into rows has nine edges between parts.
+Six repairs for each of the two necessary connections would use twelve edges. The columns give the same deficit.
+
+Select the six line triangles for `P`. Each part of a tested partition has four or more vertices.
+A smaller part has no 2-factor or has a selected triangle.
+Thus `r ≤ 2`. The six-edge cut bound suffices for these partitions.
+This verifies the cut test after a change of factors.
 
 ## Cubic graphs with doubled paths
 

@@ -141,6 +141,10 @@ import GirthPrice.Growth
 import GirthPrice.Factors
 import GirthPrice.Bound
 import GirthPrice.Packing
+import CircuitFactors.Contacts
+import CircuitFactors.Lift
+import CircuitFactors.Switches
+import CircuitFactors.Tours
 import TerminalSearch.TwoPrices
 import TreeParity
 import UniformRank.Root

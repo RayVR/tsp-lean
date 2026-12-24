@@ -28,7 +28,7 @@ theorem quartic_two_rows (hq : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2) :
       simp [A]
     · simpa [A] using CycleMidpoint.quartic_even hq
   obtain ⟨Y, hY, hcount, hbalance⟩ :=
-    balance_rows hl (fun v => by rw [hq.degree]) hA
+    balance_rows hl hA
   have hAcount (e : E) : (∑ i, if e ∈ A i then 1 else 0 : ℕ) = 1 := by
     rw [Fintype.sum_bool]
     simp [A]
@@ -49,7 +49,7 @@ theorem quartic_two_rows (hq : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2) :
         rw [hcount e, hAcount e]
       _ = 4 := by simp [hq.degree]
   have hcovered (v : V) (i : Bool) : (Y i ∩ star g v).Nonempty := by
-    apply covered_of_balance hY (by rw [hq.degree]) (hbalance v) _ i
+    apply covered_of_balance (hbalance v) _ i
     rw [hdegree v]
     simp
   refine ⟨Y false, hY false, ?_, ?_, ?_⟩
@@ -81,19 +81,36 @@ noncomputable section
 variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
     {g : E → V × V}
 
+omit [DecidableEq E] in
+/-- Parts with a large boundary can offset the cost of smaller cuts. -/
+theorem total_boundary {q d : ℕ} (C : Finpartition (univ : Finset V))
+    (hp : (∑ A ∈ C.parts, (2 * q - (border g A).card)) ≤ 2 * q + d) :
+    2 * q * C.parts.card ≤ 2 * q + d + ∑ A ∈ C.parts, (border g A).card := by
+  have htotal : 2 * q * C.parts.card ≤
+      (∑ A ∈ C.parts, (2 * q - (border g A).card)) +
+        ∑ A ∈ C.parts, (border g A).card := by
+    calc
+      2 * q * C.parts.card = ∑ _A ∈ C.parts, 2 * q := by simp [mul_comm]
+      _ ≤ ∑ A ∈ C.parts,
+          ((2 * q - (border g A).card) + (border g A).card) :=
+        sum_le_sum fun _ _ ↦ by omega
+      _ = (∑ A ∈ C.parts, (2 * q - (border g A).card)) +
+          ∑ A ∈ C.parts, (border g A).card := sum_add_distrib
+  exact htotal.trans (Nat.add_le_add_right hp _)
+
 /-- The sum of the cut deficits bounds the repair rank of an even edge cover. -/
 theorem factor_rank_bound [Nonempty V] {q d : ℕ} (hall : Connected g univ)
     {X : Finset E} (he : EvenState g X)
     (hv : ∀ v, (X ∩ Paired.star g v).Nonempty) (hl : ∀ e, (g e).1 ≠ (g e).2)
     (hpack : ∀ C : Finpartition (univ : Finset V),
-      (∀ A ∈ C.parts, Joins g univ A ∧ A.card ≤ (inside g A).card) →
-      (∑ A ∈ C.parts, (2 * q - (border g A).card)) ≤ 2 * q + d)
+      (∀ A ∈ C.parts, Joins g univ A ∧ A.card ≤ (inside g A).card ∧ Disjoint X (border g A)) →
+      2 * q * C.parts.card ≤ 2 * q + d + ∑ A ∈ C.parts, (border g A).card)
     (P : Finset E) :
     2 * q * repairRank g X P ≤ 2 * (P \ X).card + d := by
   classical
   let C := clusters g (X ∪ Pᶜ) univ
   have hpart (A : Finset V) (hA : A ∈ C.parts) :
-      Joins g univ A ∧ A.card ≤ (inside g A).card := by
+      Joins g univ A ∧ A.card ≤ (inside g A).card ∧ Disjoint X (border g A) := by
     obtain ⟨_, _, hjoin, hdisj⟩ := mem_clusters.mp hA
     rw [across_full] at hdisj
     have hx : Disjoint X (border g A) := hdisj.mono_left subset_union_left
@@ -106,7 +123,7 @@ theorem factor_rank_bound [Nonempty V] {q d : ℕ} (hall : Connected g univ)
           omega
     rw [CycleMidpoint.shore_degrees hl, disjoint_iff_inter_eq_empty.mp hx, card_empty] at hlow
     exact ⟨joins_mono hjoin (subset_univ _),
-      (show A.card ≤ (X ∩ inside g A).card by omega).trans (card_le_card inter_subset_right)⟩
+      (show A.card ≤ (X ∩ inside g A).card by omega).trans (card_le_card inter_subset_right),hx⟩
   have hp := hpack C hpart
   let D := (univ : Finset E) \ (X ∪ Pᶜ)
   have hfree : (univ : Finset E) \ D = X ∪ Pᶜ := by
@@ -117,18 +134,8 @@ theorem factor_rank_bound [Nonempty V] {q d : ℕ} (hall : Connected g univ)
     simp [D, and_comm]
   have hborders := border_sum_le (g := g) D
   rw [hfree, hpaid] at hborders
-  have htotal : 2 * q * C.parts.card ≤
-      (∑ A ∈ C.parts, (2 * q - (border g A).card)) +
-        ∑ A ∈ C.parts, (border g A).card := by
-    calc
-      2 * q * C.parts.card = ∑ _A ∈ C.parts, 2 * q := by simp [mul_comm]
-      _ ≤ ∑ A ∈ C.parts,
-          ((2 * q - (border g A).card) + (border g A).card) :=
-        sum_le_sum fun _ _ ↦ by omega
-      _ = (∑ A ∈ C.parts, (2 * q - (border g A).card)) +
-          ∑ A ∈ C.parts, (border g A).card := sum_add_distrib
   have hbound : 2 * q * C.parts.card ≤ 2 * q + d + 2 * (P \ X).card :=
-    htotal.trans (add_le_add hp hborders)
+    hp.trans (Nat.add_le_add_left hborders _)
   have hrank : C.parts.card = repairRank g X P + 1 := parts_repair hall X P
   rw [hrank] at hbound
   rw [Nat.mul_add, Nat.mul_one] at hbound

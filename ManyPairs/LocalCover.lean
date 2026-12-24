@@ -66,7 +66,7 @@ theorem local_cover_iff (hg : Quartic g)
   · rintro ⟨hr,ht,hd,hs⟩
     obtain ⟨q,hq,X,he,hf,ho⟩ := local_six_rates hg hl h6 hn hk hp hz hm hv hr ht
     obtain ⟨Y,hy,hc,hmk,hb⟩ :=
-      balance_unmarked hl (fun x => (hg.degree x).le) hm hv he
+      balance_unmarked hl hm hv he
     have hyf (e) : (∑ i, if e ∈ Y i then 1 else 0) = q * p e := (hc e).trans (hf e)
     have hyo (j) : (∑ i, if Odd (Y i ∩ M j).card then 1 else 0) = q * z j :=
       (hmk j).trans (ho j)
@@ -74,7 +74,7 @@ theorem local_cover_iff (hg : Quartic g)
       apply pair_sum_hit (hm j).2 _ i
       rw [sum_congr rfl fun e _ => hyf e,← mul_sum,hyo,← mul_add,hh,Fintype.card_fin]
       ring
-    have hbal (x : V) : ∀ i j, (Y i ∩ star g x).card = 0 → (Y j ∩ star g x).card ≠ 4 := by
+    have hbal (x : V) : ∀ i j, (Y i ∩ star g x).card = 0 → (Y j ∩ star g x).card ≤ 2 := by
       by_cases h : ∃ j, v j = x
       · obtain ⟨a,rfl⟩ := h
         intro i _ hzero
@@ -92,7 +92,7 @@ theorem local_cover_iff (hg : Quartic g)
       rw [mul_left_comm q 3,mul_comm q k] at hupper
       exact ⟨hlower,hupper⟩
     · intro x hx
-      apply covered_of_balance hy (hg.degree x).le (hbal x)
+      apply covered_of_balance (hbal x)
       rw [Fintype.card_fin,count_from_rates hyf,← mul_assoc,mul_comm _ q]
       exact Nat.mul_le_mul_left q (hs x hx)
   · rintro ⟨q,hq,X,he,hf,ho,_,hfee,hcov⟩

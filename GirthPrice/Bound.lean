@@ -124,10 +124,13 @@ open FractionalCuts TSPRealTours
 variable [Nontrivial V] {q d : ℕ} {S : Finset E}
 
 /-- The same list pays for all excess repairs on any one prescribed connected set. -/
-theorem deficit_tours (o : V) (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
-    (hpack : ∀ C : Finpartition (univ : Finset V),
-      (∀ A ∈ C.parts, Joins g univ A ∧ A.card ≤ (inside g A).card) →
-      (∑ A ∈ C.parts, (2 * q - (border g A).card)) ≤ 2 * q + d) (hs : Connected g S) :
+theorem fixed_deficit_tours {X : Finset E} (o : V) (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
+    (he : EvenState g X) (hf : EvenState g (univ \ X))
+    (hv : ∀ v, (X ∩ star g v).Nonempty) (hw : ∀ v, ((univ \ X) ∩ star g v).Nonempty)
+    (hpack : ∀ Y, (Y = X ∨ Y = univ \ X) → ∀ C : Finpartition (univ : Finset V),
+      (∀ A ∈ C.parts, Joins g univ A ∧ A.card ≤ (inside g A).card ∧ Disjoint Y (border g A)) →
+      2 * q * C.parts.card ≤ 2 * q + d + ∑ A ∈ C.parts, (border g A).card)
+    (hs : Connected g S) :
     ∃ l : Fin q × Bool → List V, (∀ a, IsTour o (l a)) ∧
       ∀ c : V → V → ℝ, (∀ i j, c i j = c j i) → (∀ i, c i i = 0) →
       (∀ i j, 0 ≤ c i j) → (∀ i j k, c i k ≤ c i j + c j k) →
@@ -135,7 +138,6 @@ theorem deficit_tours (o : V) (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
       (∑ a, pathCost c o (l a) o) ≤
         2 * (q + 2 : ℝ) * objective c (graphPoint 4 g) + 2 * d * top := by
   have hall := connected_of_four_cuts hg.cuts
-  obtain ⟨X,he,hf,hv,hw⟩ := quartic_two_rows hg hl
   let R := fun P => q * (repairRank g X P + repairRank g (univ \ X) P)
   have hmod (P Q) : R P + R Q ≤ R (P ∪ Q) + R (P ∩ Q) := by
     dsimp only [R]
@@ -156,8 +158,8 @@ theorem deficit_tours (o : V) (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
     have heq := hs (fun x => decide (x = u)) (by simp [not_nonempty_iff_eq_empty.mp h]) u v
     simp [Ne.symm huv] at heq
   have hbudget (P : Finset E) : R P ≤ (∑ _e ∈ P, 1) + d := by
-    have h₁ := factor_rank_bound hall he hv hl hpack P
-    have h₂ := factor_rank_bound hall hf hw hl hpack P
+    have h₁ := factor_rank_bound hall he hv hl (hpack _ (.inl rfl)) P
+    have h₂ := factor_rank_bound hall hf hw hl (hpack _ (.inr rfl)) P
     have hsplit : (P \ X).card + (P \ (univ \ X)).card = P.card := by
       rw [show P \ (univ \ X) = P ∩ X by ext; simp]
       exact card_sdiff_add_card_inter P X
@@ -167,6 +169,24 @@ theorem deficit_tours (o : V) (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
   obtain ⟨z,hz,hout,hprice⟩ := extra_capacity R hmod (fun _ => 1) hn h0 hbudget
   apply pair_cost (q := q) o hall he hf S z hz.le hout
   simpa only [sum_const, smul_eq_mul, mul_one] using hprice
+
+#print axioms fixed_deficit_tours
+
+/-- A total deficit bound for cyclic partitions applies to any factor pair. -/
+theorem deficit_tours (o : V) (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
+    (hpack : ∀ C : Finpartition (univ : Finset V),
+      (∀ A ∈ C.parts, Joins g univ A ∧ A.card ≤ (inside g A).card) →
+      (∑ A ∈ C.parts, (2 * q - (border g A).card)) ≤ 2 * q + d) (hs : Connected g S) :
+    ∃ l : Fin q × Bool → List V, (∀ a, IsTour o (l a)) ∧
+      ∀ c : V → V → ℝ, (∀ i j, c i j = c j i) → (∀ i, c i i = 0) →
+      (∀ i j, 0 ≤ c i j) → (∀ i j k, c i k ≤ c i j + c j k) →
+      ∀ top : ℝ, 0 ≤ top → (∀ e ∈ S, c (g e).1 (g e).2 ≤ top) →
+      (∑ a, pathCost c o (l a) o) ≤
+        2 * (q + 2 : ℝ) * objective c (graphPoint 4 g) + 2 * d * top := by
+  obtain ⟨X,he,hf,hv,hw⟩ := quartic_two_rows hg hl
+  apply fixed_deficit_tours (q := q) (d := d) o hg hl he hf hv hw _ hs
+  intro _ _ C hc
+  exact total_boundary C (hpack C fun A hA => ⟨(hc A hA).1,(hc A hA).2.1⟩)
 
 #print axioms RailBridge.Uniform.deficit_tours
 
