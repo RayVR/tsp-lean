@@ -201,6 +201,7 @@ import BoundaryPrices.Local
 import BoundaryPrices.Restriction
 import BoundaryPrices.Tables
 import BoundaryPrices.Laminar
+import BoundaryPrices.TrianglePort
 import TerminalSearch.TwoPrices
 import TreeParity
 import UniformRank.Root

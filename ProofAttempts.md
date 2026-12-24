@@ -2037,6 +2037,38 @@ Their probabilities sum to at most two in each law on factor pairs.
 
 The two cycles meet each nonempty cut. The pair conditions fail even when no repair is necessary.
 
+## An edge cannot replace a triangle at zero cost
+
+Use a triangle with two external edges at each vertex. Give all edges price zero.
+At each vertex, charge `2a` for equal external colors and `−a` for different colors, with `a > 0`.
+These [admissible prices](StarPrices.lean) give the split values `2a,−a,−a` and the monochromatic value `2a`.
+
+Divide the six ends into two triples. In each triple, color one end blue and the other two red.
+Write `f(i), g(j)` for the triangle vertices at the two blue ends.
+If these vertices coincide, all three vertices pay `2a`.
+For different vertices, two pay `−a` and one pays `2a`.
+Thus the nine charges give a table with entries `6a` for equal labels and zero elsewhere.
+
+Replace the triangle by two vertices with an edge of price `w ≥ 0` between them.
+Give one triple to each vertex. Parity makes the edge blue.
+The two vertices have admissible price vectors `α, β`.
+The charge without repair, after subtraction of the edge budget, is `αᵢ + βⱼ − w`.
+
+**Test.** Add a constant to this charge to bound the triangle table from above.
+[Lean gives the minimum constant](BoundaryPrices/TrianglePort.lean) for all divisions into triples.
+
+| Triangle vertices with an end in each triple | Minimum constant |
+| --- | --- |
+| One | `w + 2a` |
+| Three | `w + 6a` |
+
+For the lower bound, select one entry in each row and each column.
+Include all entries with equal labels. The three split prices at each end have nonpositive sum.
+For three equal-label entries, use zero price vectors for equality.
+For one such entry, use `4a,−2a,−2a` on the rows with `4a` at its row. Use zero for all other prices.
+
+The test compares the nine charges before a connectivity test. It does not exclude a change to the exterior colors.
+
 ## Equal probabilities on a six-edge cut can violate a vertex price
 
 Select a vertex other than the root. Specify two incident edges on a six-edge cut.
