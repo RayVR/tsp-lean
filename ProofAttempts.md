@@ -15,6 +15,7 @@ A rule can limit the number of walks, the allowed edges or the stage at which co
 | [Do bounded exchanges suffice?](#some-exchanges-must-change-a-whole-path) | A path of length `L` can require `L−1` deletions in one exchange. | Changes to a complete path meet the edge bounds. |
 | [Can a local law pay for connectivity?](#parity-and-connectivity) | A single terminal or a limit of two exceptional vertices. | The joint partition test permits correlated repairs. |
 | [Do a few samples or a binary basis suffice?](#colors-and-euler-circuits) | Three or five samples in the tests below. A basis change that removes only two obstructions. | The Euler equations on actual bipartite atoms remain open. |
+| [Which comparisons are possible after removal?](#two-distant-comparisons-can-conflict) | Two distant comparisons can conflict. [Fixed edge frequencies](#fixed-edge-frequencies-can-exceed-the-repair-budget) can exceed the budget. | [One comparison](Complementary.md#one-comparison-after-removal) on a smaller simple atom suffices. |
 | [Can a standard construction give the right price?](#cost-before-shortcuts) | Some tree, matching and two-factor laws before shortcuts. | Other distributions and metric shortcuts can cost less. |
 | [Can one transition table give many deletions?](#fixed-transitions-and-excess-deletions) | One table can force a three-edge coloring. A lower bound of six tables fails if excess deletions are possible. | Four tables suffice on the Petersen expansions even when three fail. |
 | [Which choices fail on rings?](#prices-and-repairs-on-a-ring) | A single inactive rail, a fixed matching and equal deletion rates. | One slot can have zero use. Edge bounds permit extra deletions. |
@@ -2254,6 +2255,52 @@ The count for each other split equals or exceeds the count for split one.
 
 Thus the fixed distribution can fail before the comparison of the new edges.
 The price test can select split two and avoid this failure.
+
+### Fixed edge frequencies can exceed the repair budget
+
+The [construction for one comparison](Complementary.md#one-sixth-at-each-nonroot-vertex) controls the local states on a simple atom.
+Its edge frequencies need not work on a graph with parallel edges after removal.
+
+**Written proof.** Remove a nonroot vertex from the complete graph on five vertices.
+Pair the arms to give new edges `e = uA` and `f = BC`. The root is `u`.
+Write the other root edges as `a = uA`, `b = uB` and `c = uC`.
+Write the other interior edges as `p = AB`, `q = AC` and `r = BC`.
+
+Use bits for the colors. Omit the root split `a = b ≠ c = e`.
+Mark `a,p` at vertex `A`. Set their difference probability to `2/3`.
+Let `R` count interior repairs after root deletion. Each even row satisfies
+
+```text
+2R + 2 ≥ a + e + p + q + 2 [a ≠ p].
+```
+
+The four bits at `A` have even sum. A sum of four gives `p = q`, which requires a repair at `A`.
+For a sum of two, only `a ≠ p` needs a proof.
+If `p = q`, the same repair is necessary. If `p ≠ q`, parity gives `a ≠ e` and `b ≠ c`.
+
+The omitted split forces `b = p` and `c = q`. Parity at `B` gives `r = f`.
+Thus one of `B,C` has only one interior color and needs a repair.
+
+Give `a,e,p,q` frequency `2/3` each for bit one. The inequality gives `E[R] ≥ 1`.
+The four interior edges at unit price permit only `4/6` repairs in the mean.
+In fact the required bound on these four frequencies is
+
+```text
+E[a + e + p + q] ≤ 2.
+```
+
+The lower bound of one repair at the fixed frequencies is sharp.
+These three rows also give two differences between `e` and `f`.
+
+| a | b | c | e | p | q | r | f |
+|---|---|---|---|---|---|---|---|
+| 0 | 1 | 1 | 0 | 1 | 1 | 0 | 0 |
+| 1 | 0 | 0 | 1 | 1 | 1 | 1 | 0 |
+| 1 | 1 | 1 | 1 | 0 | 0 | 1 | 0 |
+
+Add `p` to the repair in each row. Each color with the repair connects the three nonroot vertices.
+The comparison test permits a change of edge frequencies.
+The [contraction of a parallel pair](Complementary.md#one-comparison-after-removal) uses that freedom.
 
 ### A limit of the fifteen joins at one price
 

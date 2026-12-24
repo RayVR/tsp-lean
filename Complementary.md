@@ -6231,6 +6231,7 @@ For an interior pair, [move the comparison](ForkPair.lean) to an exterior edge a
 If the reference edge meets the pair, the ordinary tests on the contraction give the result.
 
 The [result](ForkSimple.lean) needs only one comparison on a smaller simple atom.
+[Fixed edge frequencies](ProofAttempts.md#fixed-edge-frequencies-can-exceed-the-repair-budget) can exceed the repair budget before this contraction.
 The reference edge `e` meets the root. Root edges have price zero.
 All ordinary tests hold at each root.
 
