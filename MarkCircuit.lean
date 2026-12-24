@@ -1,6 +1,8 @@
 import BypassCircuit
 import MarkLinks
 import CycleMidpoint.Intersection
+import PaidTurns
+import CycleMidpoint.DenseSet
 
 /-!
 # Circuits after the split at positive pairs
@@ -36,10 +38,10 @@ theorem TestFloor.positive_turn {Y : E → Bool} (hy : Parity g Y) (hs : color Y
     Bool.eq_false_iff.mpr fun h => ho _ (hs (mem_filter.mpr ⟨mem_univ _,h⟩)) he
   have hv : v ≠ u := fun h => (by decide : true ≠ false) (hd'.symm.trans (hroot _ (h ▸ hd)))
   have hc := h.turn_remainder ih h4 hn hg hl h6 hr hi hC h0 P (fun t => ⟨m t,hm t⟩)
-    hy hroot hv hd hd' hb hb' hbad
+    hy hroot hv hd hd' hb hb' hbad (L := 0) (.inl rfl)
   have hs' : color Y true \ star g v ⊆ A := sdiff_subset.trans hs
   have ht := sum_le_sum_of_subset_of_nonneg (f := w) hs' (fun e _ _ => h.nonneg e)
-  linarith only [hc,ht,hw,h.nonneg d]
+  linarith only [hc,ht,hw,le_max_right (w d) (0:ℝ)]
 
 /-- A path between the halves of one positive mark would give a
 change of that mark alone. -/
@@ -99,32 +101,44 @@ theorem TestFloor.project_circuit
 
 omit h hw in
 /-- A circuit of price less than three tenths of the gap is
-a triangle. Each turn has positive charge. -/
-theorem BalancedTest.cheap_circuit
+a triangle. Every triangle has positive charge at each turn,
+with no upper bound on its price. -/
+theorem BalancedTest.split_triangle
     (b : BalancedTest g u r s w (fun y => ∑ a, C a y) ρ p x H)
+    (hst : TightStars g {u} C p x)
     (heq : ∀ v j, P.a v j ≠ 0 → sep p x (P.d v 0) (P.d v j.succ) = 2/3)
     (ha : Circuit (P.split m (univ.filter fun t => P.a t (m t) ≤ 0)) A)
-    (hcost : 10 * (∑ e ∈ A, w e) < 3 * (6 * ρ - 1)) :
+    (hcost : A.card = 3 ∨ 10 * (∑ e ∈ A, w e) < 3 * (6 * ρ - 1)) :
     Circuit g A ∧ A.card = 3 ∧ ∀ v ∈ vertices g A,
       0 < P.a v (m v) ∧ 0 < C v (fun _ => false) + 2 * C v (fun e => decide (e ∈ A)) := by
   let Y e := decide (e ∈ A)
   have hY : color Y true = A := by ext; simp [Y,color]
   have hroot (e) (he : e ∈ star g u) : Y e = false := by
     simp [Y,show e ∉ A from fun h => ho e h he]
-  obtain ⟨_,hy,hs⟩ := P.split_even ha.even
+  obtain ⟨heven,hy,hs⟩ := P.split_even ha.even
   have hsame (t) (j : Fin 3) (hj : 0 < P.a t j) : Y (P.d t 0) = Y (P.d t j.succ) := by
     have he : j = m t := by_contra fun h => not_lt.mpr (hm t j h) hj
     subst j
     simp [Y,hs t (by simpa using hj)]
-  have hA := b.floor.project_circuit ih h4 hn hg hl h6 hr hi hC h0 P hm ho hcost ha
-  refine ⟨hA,?_,fun v hv => ?_⟩
-  · have hlow := hA.three hl (h6.simple hg h4)
+  have hA : Circuit g A := by
+    rcases hcost with h3|hc
+    · obtain ⟨X,hX,hc⟩ := contains_circuit ha.ne heven
+      have hle := hc.three hl (h6.simple hg h4)
+      rw [← hc.card hl,← h3] at hle
+      exact eq_of_subset_of_card_le hX hle ▸ hc
+    exact b.floor.project_circuit ih h4 hn hg hl h6 hr hi hC h0 P hm ho hc ha
+  have h3 : A.card = 3 := by
+    rcases hcost with h3|hcost
+    · exact h3
+    have hlow := hA.three hl (h6.simple hg h4)
     rw [← hA.card hl] at hlow
     by_contra hn'
     have hbig : 3 < A.card := by omega
     obtain ⟨a,ha',hmax⟩ := exists_max_image A w ha.ne
     have hg' := b.circuit_price ih h4 hn hg hl h6 hr hi hC h0 P heq hy hroot hsame hY hA hbig
-      (fun e _ => b.prices.1 e) ha'
+      (fun e _ => b.prices.1 e) ha' ha' ha' (M := 0)
+      (fun _ => b.prices.1 _) (fun _ => b.prices.1 _)
+    simp only [mul_zero,add_zero] at hg'
     have hw := sum_nonneg (s := A) (fun e _ => b.prices.1 e)
     have hprod := mul_le_mul_of_nonneg_right b.high.le hw
     rcases (by omega : A.card = 4 ∨ 5 ≤ A.card) with h₄|h₅
@@ -136,11 +150,25 @@ theorem BalancedTest.cheap_circuit
     have h5 : (5:ℝ) ≤ A.card := by exact_mod_cast h₅
     have hgap := mul_le_mul_of_nonneg_right h5 (by linarith only [b.high] : 0 ≤ 6 * ρ - 1)
     linarith only [hcost,hg',hprod,hgap,b.prices.1 a,b.high]
+  refine ⟨hA,h3,fun v hv => ?_⟩
   obtain ⟨d,e,hne,ht⟩ := card_eq_two.mp (hA.degree hl hv)
   have hd := mem_inter.mp (show d ∈ A ∩ star g v by simp [ht])
-  obtain ⟨f,hf,hf'⟩ := hg.outside_turn (hY ▸ ht : color Y true ∩ star g v = {d,e}) hne
-  have hp := b.floor.positive_turn ih h4 hn hg hl h6 hr hi hC h0 P hm ho hcost hy
-    (le_of_eq hY) hd.2 (by simpa [Y] using hd.1) hf hf' (fun t _ => hsame t)
+  have he := mem_inter.mp (show e ∈ A ∩ star g v by simp [ht])
+  obtain ⟨t,htv,he'⟩ : ∃ t, v ≠ t ∧ e ∈ star g t := by
+    rcases (star_iff hl).mp he.2 with he|he
+    · exact ⟨_,he ▸ hl e,(star_iff hl).mpr (.inr rfl)⟩
+    exact ⟨_,he ▸ (hl e).symm,(star_iff hl).mpr (.inl rfl)⟩
+  obtain ⟨f,hef,ht'⟩ := next_arm hl hA he.1 he'
+  have hf := mem_inter.mp (show f ∈ A ∩ star g t by simp [ht'])
+  have hdf : d ≠ f := fun hh => hne (card_le_one.mp (h6.simple hg h4 v t htv)
+    d (mem_inter.mpr ⟨hd.2,hh.symm ▸ hf.2⟩) e (mem_inter.mpr ⟨he.2,he'⟩))
+  have hF : A = insert d (insert e (insert f ∅)) := by
+    symm
+    exact eq_of_subset_of_card_le (by simp [insert_subset_iff,hd.1,he.1,hf.1])
+      (by simp [h3,hne,hdf,hef])
+  have hp := (b.next_turn ih h4 hn hg hl h6 hst hr hi hC h0 P (fun t => ⟨m t,hm t⟩)
+    hy hroot (F := ∅) (by rw [sum_empty]; linarith only [b.high]) (by rw [hY,ht])
+    (by rw [hY,ht']) hne hef hdf (le_of_eq (hY.trans hF)) (fun t _ => hsame t)).1
   refine ⟨?_,hp⟩
   by_contra! hn
   have hnon (j) : P.a v j ≤ 0 := by
@@ -154,7 +182,7 @@ theorem BalancedTest.cheap_circuit
   simp only [diff,if_true]
   split <;> linarith only [hnon j]
 
-#print axioms BalancedTest.cheap_circuit
+#print axioms BalancedTest.split_triangle
 
 end
 end RailBridge.Paired

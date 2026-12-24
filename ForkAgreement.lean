@@ -317,10 +317,12 @@ open CycleMidpoint Uniform in
 Every split at a root neighbor has a strict price excess.
 One test forces two agreements at all other vertices. The same test
 attains the optimal repair rate and balances the vertex prices.
-Each path on four vertices gives a price bound. In the split graph,
-each interior circuit of price below three tenths of the gap is
-an isolated triangle with equal edge prices. The agreement links
-form a forest after contraction of edges below a total cost bound.
+Each path on four vertices gives a price bound. Two consecutive
+turns with a cheap remainder constrain the prices at every level.
+In the split graph, each interior triangle is isolated and has
+equal edge prices. Each longer interior circuit costs at least
+three tenths of the gap. The agreement links form a forest after
+contraction of edges below a total cost bound.
 The sum for minimal cuts exceeds the repair budget. The strict tree bound exceeds the budget.
 The trace bound must exceed the budget after every contraction,
 even with the charges of two vertices set to zero. Each independent selection
@@ -372,11 +374,21 @@ def ResidualPrices (n : ℕ) : Prop :=
         (∀ f ∉ star G v, Y f = true → w f = 0) →
         (∀ t, t ≠ v → ∀ j, 0 < P.a t j → Y (P.d t 0) = Y (P.d t j.succ)) →
         w d = 0 ∧ w e = 0 ∧ 3 * (6 * ρ - 1) ≤ C v (fun _ => false) + 2 * C v Y) ∧
+      (∀ Y, Parity G Y → (∀ e ∈ star G none, Y e = false) →
+        ∀ v t d e f, color Y true ∩ star G v = {d,e} → color Y true ∩ star G t = {e,f} →
+        d ≠ e → e ≠ f → d ≠ f → ∀ A : Finset B, color Y true ⊆ insert d (insert e (insert f A)) →
+        10 * (∑ a ∈ A, w a) < 3 * (6 * ρ - 1) →
+        (∀ a, a ≠ v → ∀ j, 0 < P.a a j → Y (P.d a 0) = Y (P.d a j.succ)) →
+        0 < C v (fun _ => false) + 2 * C v Y ∧ 0 < C t (fun _ => false) + 2 * C t Y ∧
+        sep p x d e = 2/3 ∧ sep p x e f = 2/3 ∧
+        ∀ l : ℝ, 0 ≤ l → (∀ a ∈ A, w a ≤ l) →
+          l < max (w d) (max (w e) (w f)) →
+          w d = w f ∧ w e ≤ w d ∧ (w e < w d → sep p x d f ≤ 1 - 2 * ρ)) ∧
       ∀ F : Finset B, (∀ e ∈ F, e ∉ star G none) →
       let T := P.split m (univ.filter fun v => P.a v (m v) ≤ 0)
       let low (i : I) := ∃ a : B, 3 * (∑ e ∈ F, w e) + 2 * (∑ e ∈ F.erase a, w e) +
         2 * (∑ e ∈ F \ H i, w e) < 2 * (6 * ρ - 1)
-      (Circuit T F → 10 * (∑ e ∈ F, w e) < 3 * (6 * ρ - 1) →
+      (Circuit T F → F.card = 3 ∨ 10 * (∑ e ∈ F, w e) < 3 * (6 * ρ - 1) →
         Circuit G F ∧ F.card = 3 ∧ (∀ z ∈ vertices T F, star T z ⊆ F) ∧
         (∀ v ∈ vertices G F, 0 < P.a v (m v)) ∧
         ∀ d ∈ F, ∀ e ∈ F, d ≠ e → w d = w e ∧ sep p x d e = 2/3) ∧
@@ -460,14 +472,18 @@ theorem atomic_prices_of_residual {n : ℕ} (h : ResidualPrices n) : AtomicPrice
       exact hpath.price_gap (u := ⟨none,hv.symm⟩) ht.symm ih' h4 hn hg h6 hbal.floor hd hi hD h0 hab
     · obtain ⟨P,hm,heq⟩ := hstars.ordinary_pairs hd hi (by simp : some r ≠ none) h0
       choose m hm using hm
-      refine ⟨P,m,hm,heq,?_,?_⟩
+      refine ⟨P,m,hm,heq,?_,?_,?_⟩
       · intro Y hY ho v hv d e hturn hne hf hsame
         exact hbal.isolated_turn ih' h4 hn hg hl h6 hstars hd hi hD h0 P
           (fun t => ⟨m t,hm t⟩) hY ho hv hturn hne hf hsame
+      · intro Y hY ho v t b e f hv ht hbe hef hbf A hA hc ha
+        exact hbal.consecutive_turns ih' h4 hn hg hl h6 hstars hd hi hD h0 P
+          (fun t => ⟨m t,hm t⟩) hY ho hc (fun _ => ⟨away_of_interior,fun h => h.interior r⟩)
+          (hY.interior hg hl ho r) hv ht hbe hef hbf hA ha
       intro F hf T low
       constructor
       · intro hF hwF
-        obtain ⟨hc,h3,hpos⟩ := hbal.cheap_circuit ih' h4 hn hg hl h6 hd hi hD h0 P hm hf heq hF hwF
+        obtain ⟨hc,h3,hpos⟩ := hbal.split_triangle ih' h4 hn hg hl h6 hd hi hD h0 P hm hf hstars heq hF hwF
         have hE : EvenState (interior G r) F := by
           have ho (e) (he : e ∈ star G none) : decide (e ∈ F) = false := by
             simp [show e ∉ F from fun h => hf e h he]

@@ -124,10 +124,10 @@ theorem bundle (hl : 0 ≤ l) (hp : ∀ e, e ∈ P ↔ l < w e) (hk : K ⊆ P)
   · exact hi.le
   exact le_rfl
 
-/-- Two edges that have to differ in two thirds of the rows cannot
-be parallel after contraction at a level where both remain paid. -/
+/-- Two parallel edges after contraction need disjoint repair events.
+Both events require equal colors on the two edges. -/
 theorem pair_separated (hl : 0 ≤ l) (hp : ∀ e, e ∈ P ↔ l < w e)
-    {a b : E} (ha : a ∈ P) (hb : b ∈ P) (hab : a ≠ b) (hs : 2/3 ≤ sep p x a b) :
+    {a b : E} (ha : a ∈ P) (hb : b ∈ P) (hab : a ≠ b) (hs : 1 - 2 * ρ < sep p x a b) :
     ¬ (∀ d ∈ ({a,b} : Finset E), Spans G (insert d Pᶜ) {a,b}) := by
   intro hpar
   have hc := h.bundle hg hl hp (insert_subset ha (singleton_subset_iff.mpr hb))
@@ -138,7 +138,7 @@ theorem pair_separated (hl : 0 ≤ l) (hp : ∀ e, e ∈ P ↔ l < w e)
     unfold sep rate
     rw [← sum_add_distrib,← h.mass.2]
     exact sum_congr rfl fun i _ => by by_cases he : x i a = x i b <;> simp [diff,he,Ne.symm]
-  linarith only [ht,hs,hc,h.high]
+  linarith only [ht,hs,hc]
 
 end BalancedTest
 

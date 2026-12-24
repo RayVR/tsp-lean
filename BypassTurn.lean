@@ -42,27 +42,12 @@ theorem PairCharges.turn_bound (hg : Quartic g)
   obtain ⟨b,hb,hb'⟩ := hg.outside_turn ht hne
   obtain ⟨he',he⟩ := mem_inter.mp (show e ∈ color Y true ∩ star g v by simp [ht])
   obtain ⟨hd',hd⟩ := mem_inter.mp (show d ∈ color Y true ∩ star g v by simp [ht])
-  have hi {y} (h : Parity g y) : Even (∑ i, ((y ∘ P.d v) i).toNat) := by
-    have hh := h v
-    rwa [← P.star_eq,sum_image (P.inj _).injOn] at hh
-  rw [← P.star_eq] at he hd hb
-  obtain ⟨a,_,rfl⟩ := mem_image.mp he
-  obtain ⟨c,_,rfl⟩ := mem_image.mp hd
-  obtain ⟨l,_,rfl⟩ := mem_image.mp hb
-  have hac : a ≠ c := fun h => hne (congrArg (P.d v) h)
-  obtain ⟨hs,hs'⟩ := turn_bits (hi hy) (hi hz) hac (k := l)
+  obtain ⟨a,_,ha,hiff⟩ := turn_ports (P.inj _) (P.star_eq _) hy he hd hb hne
     (mem_filter.mp he').2 (mem_filter.mp hd').2 hb'
   have heq (k : Fin 3) (hk : Y (P.d v 0) = Y (P.d v k.succ)) :
-      z (P.d v a) = z (P.d v c) ↔ z (P.d v 0) = z (P.d v k.succ) := by
-    obtain ⟨q,hq⟩ := state_flip (pattern (cutState (Y ∘ P.d v))) (Y ∘ P.d v)
-      (pattern_even _) (hi hy) (pattern_state _)
-    have hh : pattern (cutState (Y ∘ P.d v)) 0 = pattern (cutState (Y ∘ P.d v)) k.succ := by
-      simpa using ((hq 0).trans hk).trans (hq k.succ).symm
-    have hke : cutState (Y ∘ P.d v) = k.succ := by
-      simp [pattern,hs,Fin.succ_ne_zero] at hh
-      exact hh.symm
-    rw [hke] at hs'
-    exact hs'
+      z e = z d ↔ z (P.d v 0) = z (P.d v k.succ) := by
+    rw [(ha k).mp hk]
+    exact hiff z hz
   have h0 : Parity g (fun _ => false) := fun _ => by simp
   rw [P.read _ _ hz,P.read _ _ hy,P.read _ _ h0,← sum_neg_distrib,sum_div,← sum_ite_irrel]
   refine sum_le_sum fun k _ => ?_
@@ -108,14 +93,16 @@ theorem Bypass.switch_gap (hl : ∀ e, (g e).1 ≠ (g e).2)
     (heq : ∀ v k, P.a v k ≠ 0 → sep p x (P.d v 0) (P.d v k.succ) = 2/3)
     (ho : ∀ e ∈ star g u, Y e = false)
     (hs : ∀ v, ∀ k : Fin 3, 0 < P.a v k → Y (P.d v 0) = Y (P.d v k.succ))
-    {a : E} (ha : Y a = true) :
+    {a : E} (ha : Y a = true)
+    {b' c : E} (hb' : Y b' = true) (hc' : Y c = true) {M : ℝ}
+    (hbw : b' ≠ a → M ≤ w b') (hcw : c ≠ a → M ≤ w c) :
     (6 * ρ - 1) + min (w d) (w f) ≤
-      5 * w e + 6 * ((1 - ρ) * (∑ k ∈ color Y true, w k) - w a) := by
+      5 * w e + 6 * ((1 - ρ) * (∑ k ∈ color Y true, w k) - w a - sep p x b' c * M) := by
   have hsub := sum_le_sum_of_subset_of_nonneg (f := fun v => C v Y - C v (fun _ => false))
     (subset_univ ({t,v} : Finset V)) (fun z _ _ => sub_nonneg.mpr (P.preserved hy (hs z)))
   rw [sum_pair h.tv] at hsub
   have hb := h.turn_gap P hy (hs v) hu hu' ih h4 hn hg h6 hr hi hc h0 ht hv b.floor (hs t)
-  linarith only [hsub,hb,b.switch_mean hg hl hi P heq hy ho ha]
+  linarith only [hsub,hb,b.switch_mean hg hl hi P heq hy ho ha hb' hc' hbw hcw]
 
 #print axioms PairCharges.turn_bound
 #print axioms Bypass.turn_gap

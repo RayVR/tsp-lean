@@ -323,7 +323,8 @@ At a split vertex `Y` uses zero or two edges of the mark.
 An exchange of colors on `Y` reverses the comparison and preserves the root state.
 
 Use the [ordinary tests](OrdinaryLaw.lean) to meet the edge budget.
-For pairs that keep the same agreement, select the mark at the positive coefficient if necessary.
+At each turn, only one pair with port zero keeps its agreement. Select that pair as the mark.
+At other vertices select a positive coefficient if one exists.
 The mean of all these retained charges is nonpositive.
 
 Count the initial row, its reversal and one of these two versions again.
@@ -342,7 +343,13 @@ The [edge budget](SwitchBarrier.lean) on the complement of `K` gives mean cost a
 ```
 
 Comparison with `1 + δ` gives the ordinary path bound.
-The cost identity also permits different repairs on `K` for each row and each copy.
+
+There is a [second omission](SwitchBarrier.lean) on the even set itself.
+If two of its edges have different colors, omit the two edges from the new repair.
+Each color contains one of these two edges. The other has a path through the remaining edges.
+
+This holds after reversal. The two copies can use the same repair.
+The marks give different colors with probability two thirds at **each** turn.
 
 ### Two independent changes
 
@@ -433,11 +440,13 @@ Write `q` for the larger price of arms two and three.
 A pair changes if `Y` contains one of its edges and omits the other.
 Let `S` be the signed sum of the coefficients `aₜⱼ` of all changed pairs.
 Let `B` be the sum of the positive coefficients of changed pairs at vertices **other than** `v`.
-The [two inequalities](RemovalTurn.lean) at this turn are
+Select a second turn of `Y` at a different vertex.
+Let `h` be a lower bound on the prices of its arms in `T`. Without a second turn use `h = 0`.
+The [two inequalities](RemovalTurn.lean) at the first turn are
 
 ```text
-δ + L − M + 2q/3                 ≤ 10w(T)/3 + B,
-2δ + 2L − 6μ + q − 4a             ≤ 5w(T) + S,
+δ + L − M + 2|q − h|/3        ≤ 10(w(T) − h)/3 + B,
+2δ + 2L − 6μ + |q − h| − 4a   ≤ 5(w(T) − h) + S,
 a = (Z₀ + 2Z₁)/6.
 ```
 
@@ -450,7 +459,12 @@ Select a distribution with the edge budget and nonpositive mean price on the pai
 
 For the first inequality, count three copies as in the [path proof](#one-even-change).
 For the second, count only the initial row and its reversal.
-In the second copy replace repairs on `T ∪ {f}` by `T`.
+
+For each replacement repair, omit an edge of price `max(q,h)` or more.
+On separation at the second turn, omit an edge of the other color of price `min(q,h)` or more.
+One arm of this turn can be `f`. The other arm is in `T`.
+The mean replacement price on `T ∪ {f}` is at most `w(T) + q − max(q,h) − 2 min(q,h)/3`.
+
 Each changed pair adds its signed coefficient to the sum of the two charges.
 
 The comparison adds `λ`. At `v` the two changed coefficients have sum `(Z₀ − Z₁)/3`.
@@ -458,6 +472,37 @@ Use these values in the cost bound to get the second inequality.
 
 If `Y` uses only free edges and changes a positive pair at `v`, then `μ = q = 0` and `a ≤ 0`.
 Thus **`S ≥ 2δ`**. The negative coefficients enter this bound with their signs.
+
+### Two successive turns
+
+Let `Y` have turns `d,e` at `v` and `e,f` at `t`. The three edges differ.
+Let each positive pair at vertices other than `v` keep its agreement. This includes the positive pair at `t` if there is one.
+Let `F` contain the remaining edges of `Y` and suppose `10w(F) < 3δ`.
+There is **no price limit** on `d,e,f`.
+
+Each of the [two turns](PaidTurns.lean) has a positive coefficient on its retained pair.
+Each turn has separation probability `2/3` in the optimal distribution before removal.
+Let `l ≥ 0` be a threshold with `w_i ≤ l` for each `i ∈ F`.
+If one of the three edges has price above `l`, then
+
+```text
+w_d = w_f ≥ w_e,    w_d > l.
+If w_e < w_d, then Pr(x_d = x_f) ≥ 2ρ > 1/3.
+```
+
+**Proof.** At `v` use the first bound with `h = w_f` from the turn at `t`.
+The bound gives `3δ ≤ 6a + 10w(F)`. Thus `a > 0`.
+Only one coefficient at `v` can be positive. Its pair keeps its agreement.
+
+Repeat at `t` with `h = w_d`. Optimality gives exact separation for each positive pair.
+
+Let `Y` have a paid edge at this threshold.
+A single paid edge has a free path between its ends. Two paid edges in one turn become parallel after contraction.
+Their agreement probability `1/3` is too small for two disjoint repair events of probability `ρ` each.
+Thus each outer price exceeds `l`. Variation of the threshold gives the price equality and the bound on the middle edge.
+
+If the middle price is lower, select threshold `max(l,w_e)`.
+Only the two outer edges remain paid. The [parallel pair bound](LevelSupport.lean) gives the last inequality.
 
 ### A turn with no other charge
 
@@ -578,10 +623,13 @@ Each pair with nonzero coefficient has separation probability `2/3`.
 Thus `E Sᵢ = 2 S/3` and the mean increase in state price after reversal is `S = −Σᵥ Dᵥ/3`.
 
 The repair rate on each paid edge is `ρ`.
-The [mean of the first row bound](SwitchMean.lean) gives, for each `a ∈ Y`,
+Select an edge `a ∈ Y` and a pair `b,c ∈ Y`.
+Let `h` be a lower bound on the prices in `{b,c} ∖ {a}`. Let `s` be the separation probability of `b,c`.
+Omit `a`. If `b,c` differ, also omit the edge of this pair with color opposite to `a`.
+The [mean of the row bound](SwitchMean.lean) gives
 
 ```text
-Σᵥ Dᵥ ≤ 18 ((1 − ρ) w(Y) − w_a).
+Σᵥ Dᵥ ≤ 18 ((1 − ρ) w(Y) − w_a − sh).
 ```
 
 Let all positive pairs keep their agreement. Then each `Dᵥ ≥ 0`.
@@ -604,16 +652,16 @@ Let `L` be the minimum edge price on `Y`. Sum the path inequalities and use the 
 The [circuit inequality](BypassCircuit.lean) is
 
 ```text
-k (δ + L) + 12 max_{a ∈ Y} w_a ≤ (17 − 12ρ) w(Y).
+k (δ + L) + 12 (w_a + sh) ≤ (17 − 12ρ) w(Y).
 ```
 
-Thus `w(Y)/k > δ/15`. The proof uses optimality on all rows and the admissible state prices.
+Select `a` of maximum price and `h = 0` to get `w(Y)/k > δ/15`. The proof uses optimality on all rows and the admissible state prices.
 
 ## Isolated triangles in the split graph
 
 Omit the links and the root edges from the split graph.
-Each circuit `Y` with `w(Y) < 3δ/10` is an isolated triangle.
-Its three edges have equal price. Each pair of edges has different colors with probability two thirds.
+Each interior circuit with total price below `3δ/10` is a triangle.
+**Each interior triangle is isolated, with no price limit.** Its three edges have equal price. Each pair of edges has different colors with probability two thirds.
 
 **Proof.** A path between the two halves of one positive mark gives an even change that crosses only that mark.
 The first [turn bound](FreeTurn.lean) there gives `3δ ≤ 10w(Y)` for the edges of the change.
@@ -624,7 +672,11 @@ For `k ≥ 5`, the circuit inequality would give `5δ ≤ 15w(Y)`.
 For `k = 4`, use `12 max w_a ≥ 3w(Y)` to get `4δ ≤ 12w(Y)`.
 Each bound contradicts the price limit. Simplicity leaves only length three.
 
-At each turn the first turn bound forces `Cᵥ(0) + 2 Cᵥ(Y) > 0`.
+Select a triangle in the split graph without a price limit.
+Its three edges project to an even set in a simple graph. This set contains a circuit. Thus the projection is a triangle.
+
+At each corner use the [two successive turns](#two-successive-turns) with `F = ∅`.
+They give `Cᵥ(0) + 2 Cᵥ(Y) > 0`.
 Thus each turn has a positive mark, and the split vertex has degree two.
 No other edge can meet this triangle in the split graph.
 The positive mark gives exact separation on the two edges of each turn.
@@ -634,7 +686,7 @@ If `w₁ < w₃`, use the [bound on paid pairs](TurnSupport.lean) on edges two a
 Edge one must then have price above `w₁`, a contradiction. This proves [price equality](MarkTriangle.lean).
 
 These restrictions enter the [induction before removal](ForkAgreement.lean).
-They do not exclude triangles or circuits above the price limit.
+Triangles and longer circuits above the price limit remain possible.
 The open problem is to control the repair cost in these configurations.
 
 ## A common set of costly colorings

@@ -17,7 +17,7 @@ variable {V E I : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
     {w : E → ℝ} {C : V → (E → Bool) → ℝ} {r : Fin 4 → E} {s : Fin 4}
     {p : I → ℝ} {x : I → E → Bool} {H : I → Finset E} {ρ : ℝ}
 
-private theorem next_arm (hl : ∀ e, (g e).1 ≠ (g e).2)
+theorem next_arm (hl : ∀ e, (g e).1 ≠ (g e).2)
     (ha : Circuit g A) (he : e ∈ A) (ht : e ∈ star g t) :
     ∃ d, e ≠ d ∧ A ∩ star g t = {e,d} := by
   obtain ⟨a,b,hn,hab⟩ := card_eq_two.mp
@@ -105,8 +105,8 @@ private theorem circuit_sum (hl : ∀ e, (g e).1 ≠ (g e).2)
   rw [← sum_filter,filter_mem_eq_inter,sum_const,ha.degree hl hv]
   simp
 
-/-- The lower price L applies on the whole circuit. The edge a can
-be any edge of maximum price. Both terms improve the bound. -/
+/-- The price L is a lower bound for the whole circuit. The repair
+can omit a and a second edge of price at least M when b and c differ. -/
 theorem BalancedTest.circuit_price {n : ℕ} (ih : AtomicPrices n)
     (h4 : 4 ≤ Fintype.card V) (hn : Fintype.card V ≤ n + 1)
     (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2) (h6 : SixCuts g)
@@ -118,8 +118,10 @@ theorem BalancedTest.circuit_price {n : ℕ} (ih : AtomicPrices n)
     {Y : E → Bool} (hy : Parity g Y) (ho : ∀ e ∈ star g u, Y e = false)
     (hs : ∀ v, ∀ k : Fin 3, 0 < P.a v k → Y (P.d v 0) = Y (P.d v k.succ))
     (hY : color Y true = A) (ha : Circuit g A) (hn' : 3 < A.card)
-    {L : ℝ} (hL : ∀ e ∈ A, L ≤ w e) {a : E} (ha' : a ∈ A) :
-    A.card * (6 * ρ - 1 + L) + 12 * w a ≤ (17 - 12 * ρ) * ∑ e ∈ A, w e := by
+    {L : ℝ} (hL : ∀ e ∈ A, L ≤ w e) {a : E} (ha' : a ∈ A)
+    {b c : E} (hb' : b ∈ A) (hc' : c ∈ A) {M : ℝ}
+    (hbw : b ≠ a → M ≤ w b) (hcw : c ≠ a → M ≤ w c) :
+    A.card * (6 * ρ - 1 + L) + 12 * (w a + sep p x b c * M) ≤ (17 - 12 * ρ) * ∑ e ∈ A, w e := by
   let D v := C v Y - C v (fun _ => false)
   have hmem (e) (he : e ∈ A) : Y e = true := (mem_filter.mp (hY.symm ▸ he : e ∈ color Y true)).2
   have hb (e) (he : e ∈ A) : 3 * (6 * ρ - 1 + L - 5 * w e) ≤ D (g e).1 + D (g e).2 := by
@@ -138,6 +140,7 @@ theorem BalancedTest.circuit_price {n : ℕ} (ih : AtomicPrices n)
   have hsub := sum_le_sum_of_subset_of_nonneg (f := D) (subset_univ (vertices g A))
     (fun v _ _ => sub_nonneg.mpr (P.preserved hy (hs v)))
   have hm := h.switch_mean hg hl hi P heq hy ho (hmem _ ha')
+    (hmem _ hb') (hmem _ hc') hbw hcw
   rw [hY] at hm
   unfold D at hsub hsum
   linarith only [hsum,hsub,hm]

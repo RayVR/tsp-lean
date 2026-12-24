@@ -747,7 +747,7 @@ roots = [
   "PairCharges", "PairSwitch", "SwitchBarrier", "PaidPath", "TwoSwitches", "PairPaths", "PathBound",
   "RemovalFloor", "RemovalTurn", "FreeTurn", "TurnSupport", "SwitchSigns", "MarkLinks", "MarkForest",
   "SwitchMean", "BypassGraph", "BypassColors", "BypassRepair", "BypassPrice", "BypassTurn", "BypassCircuit",
-  "MarkCircuit", "MarkTriangle",
+  "MarkCircuit", "MarkTriangle", "PaidTurns",
   "RankSwap", "RowOverlap", "ComparisonMargin",
   "ExchangePrice", "ExchangeRank", "ExchangeForest", "PaidExchange",
   "RootMass", "LevelTrade", "CriticalCuts", "CriticalMean", "CriticalComparison", "CriticalRoot",

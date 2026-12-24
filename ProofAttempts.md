@@ -2408,10 +2408,15 @@ The [path bound](RepairBalance.md#a-bound-on-each-path-of-three-edges) replaces 
 The outer ends must be different. For a triangle, the shortcut would be a loop.
 The edge cut at the outer vertex would have size two, below the minimum of four.
 
-In the graph with split vertices and no links, each interior circuit of price below `3δ/10` is an [isolated triangle](MarkTriangle.lean).
-All three edges have equal price. One agreement in each row meets all three pair probabilities.
+In the graph with split vertices and no links, each interior circuit of price below `3δ/10` is a triangle.
+[Each interior triangle](MarkTriangle.lean) is isolated, without a price limit. All three edges have equal price. One agreement in each row meets all three pair probabilities.
 The [local price obstruction](#an-edge-cannot-replace-a-triangle-at-zero-cost) shows that one new edge can give too small a bound for these three charges.
-A general proof must also control the cost of the other circuits.
+For [two successive turns](RepairBalance.md#two-successive-turns), the repair can omit one edge of each color.
+This can give equality of the outer prices when the other edges have small total price.
+If the middle price is lower, the agreement bound applies to the two outer edges.
+
+The turn probabilities apply to the two adjacent pairs. They give no exact probability of agreement for the outer pair.
+The triangle proof uses a third turn. A general proof must also control the cost of longer circuits.
 
 ### A limit on exchanges between two rows
 

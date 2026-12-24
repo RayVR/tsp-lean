@@ -6320,6 +6320,9 @@ The [lower bound after removal](RepairBalance.md#one-price-vector-before-each-re
 An even set that avoids the root gives [two inequalities at each turn](RepairBalance.md#two-bounds-at-each-turn).
 One uses only the positive coefficients away from the turn. The other keeps the signs of all changed coefficients.
 If the other edges are free and the other positive marks stay fixed, [the two arms are free](TurnSupport.lean).
+At [two successive turns](RepairBalance.md#two-successive-turns) the repair can omit one edge of each color.
+If the other prices have small sum and the other positive marks stay fixed, each turn has a positive coefficient.
+When only these three edges can have a price above a threshold, one such price puts each outer edge above that threshold.
 
 Split each vertex at its positive mark. Put a link between its two halves.
 An [agreement link](RepairBalance.md#a-forest-of-agreement-links) means a link with equal colors on its marked pair.
@@ -6335,8 +6338,8 @@ The [repair bound](BypassPrice.lean) gives an inequality at the same optimum as 
 Add the inequalities along an interior circuit that preserves all positive marks.
 For a circuit of four or more edges, the [mean edge price](RepairBalance.md#the-price-of-a-circuit) is above `δ/15`.
 
-Omit the links in the split graph. Each interior circuit of total price below `3δ/10` is an [isolated triangle](RepairBalance.md#isolated-triangles-in-the-split-graph).
-The three edges have the same price. Each pair has separation probability two thirds.
+Omit the links in the split graph. Each interior circuit of total price below `3δ/10` is a triangle.
+[Each interior triangle](RepairBalance.md#isolated-triangles-in-the-split-graph) is isolated, without a price limit. The three edges have the same price. Each pair has separation probability two thirds.
 
 ### Exchange on a circuit
 

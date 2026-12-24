@@ -105,11 +105,11 @@ theorem TestFloor.path_price
     intro hh
     simp [star,(hK e hh).1,(hK e hh).2] at he
   have hfa : f ∉ A := mt (@hA f) hne
-  have hspan := even_spans hev f
-  rw [erase_insert hfa] at hspan
-  have hh := h.switch_positive P hp hg hr hi hK hY (fun d hd => by simp [hd])
-    (fun v => ⟨m v,fun j hj _ => hm v j hj⟩) (subset_insert _ _) hspan
-    (by simp [he'])
+  have hcol : color Y true = insert f A := by ext; simp [Y,color]
+  have hh := (h.switch_prices P hp hg hr hi hK hY hcol
+    (fun v => ⟨m v,fun j hj _ => hm v j hj⟩) (by simp [Y,he']) (mem_insert_self f A)
+    (L := 0) (.inl rfl)).1
+  rw [erase_insert hfa] at hh
   have ha' : (∑ v, ∑ j : Fin 3, if Y (P.d v 0) = Y (P.d v j.succ) then (0:ℝ)
       else max 0 (P.a v j)) ≤ ∑ v ∈ B, max 0 (P.a v (m v)) := by
     rw [← univ_inter B,← filter_mem_eq_inter,sum_filter]
@@ -125,7 +125,7 @@ theorem TestFloor.path_price
       rw [if_pos hy]
     intro j _ hj
     simp [max_eq_left (hm v j hj)]
-  rw [sum_insert hfa] at hh
+  rw [sub_zero,sub_zero,abs_of_nonneg (h.nonneg f)] at hh
   unfold Y at ha'
   linarith only [hh,ha',sum_le_sum_of_subset_of_nonneg hA (fun d _ _ => h.nonneg d)]
 

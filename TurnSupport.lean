@@ -20,12 +20,12 @@ variable {V E I W : Type} [Fintype E] [DecidableEq E] [DecidableEq V] [Fintype I
     {c : (E → Bool) → ℝ} {p : I → ℝ} {x : I → E → Bool} {H : I → Finset E}
     {d e b : E} {Y : E → Bool}
 
-/-- A pair with separation at least two thirds cannot contain all
-edges above a price level of an even set, unless this level is empty. -/
+/-- If the agreement probability is below twice the optimal rate,
+the pair cannot contain all paid edges of an even set at any nonempty level. -/
 theorem BalancedTest.other_paid (h : BalancedTest g u r s w c ρ p x H)
     (hg : ∀ X, Connected G X ↔ Away g u X)
     (hK : EvenState G K) (hd : d ∈ K) (he : e ∈ K) (hne : d ≠ e)
-    (hsep : 2/3 ≤ sep p x d e) {l : ℝ} (hl : 0 ≤ l) (hw : l < w d) :
+    (hsep : 1 - 2 * ρ < sep p x d e) {l : ℝ} (hl : 0 ≤ l) (hw : l < w d) :
     ∃ f ∈ K, f ≠ d ∧ f ≠ e ∧ l < w f := by
   by_contra! hlow
   let P := univ.filter fun a => l < w a
@@ -72,28 +72,6 @@ theorem Quartic.outside_turn (hg : Quartic g)
   rw [ht,card_pair hne,hg.degree] at he
   omega
 
-theorem turn_bits {y z : Fin 4 → Bool} (hy : Even (∑ j, (y j).toNat))
-    (hz : Even (∑ j, (z j).toNat)) {i j k : Fin 4} (hne : i ≠ j)
-    (hi : y i = true) (hj : y j = true) (hk : y k = false) :
-    cutState y ≠ 0 ∧ (z i = z j ↔ z 0 = z (cutState y)) := by
-  obtain ⟨a,ha⟩ := state_flip (pattern (cutState y)) y (pattern_even _) hy (pattern_state _)
-  obtain ⟨b,hb⟩ := state_flip (pattern (cutState z)) z (pattern_even _) hz (pattern_state _)
-  have hs : cutState y ≠ 0 := by
-    intro h
-    have h' := (ha i).trans hi
-    have h'' := (ha k).trans hk
-    simp [pattern,h] at h' h''
-    exact (by decide : true ≠ false) (h'.symm.trans h'')
-  have he : pattern (cutState y) i = pattern (cutState y) j := by
-    simpa using ((ha i).trans hi).trans ((ha j).trans hj).symm
-  have hpat : ∀ s t i j, s ≠ 0 → i ≠ j → pattern s i = pattern s j →
-      (pattern t i = pattern t j ↔ pattern t 0 = pattern t s) := by
-    unfold pattern
-    decide
-  refine ⟨hs,?_⟩
-  rw [← hb i,← hb j,← hb 0,← hb (cutState y)]
-  simpa using hpat _ (cutState z) i j hs hne he
-
 /-- An expensive turn forces exact separation on its two changed arms. -/
 theorem TightStars.turn_sep (h : TightStars g {u} C p x) (hx : ∀ i, Parity g (x i))
     (hv : v ≠ u) (hy : Parity g Y)
@@ -102,23 +80,14 @@ theorem TightStars.turn_sep (h : TightStars g {u} C p x) (hx : ∀ i, Parity g (
     (hc : 0 < C v (fun _ => false) + 2 * C v Y) :
     sep p x d e = 2/3 := by
   obtain ⟨_,q,m,Z,hq,hq',_,_,_,hread,_,_,ht⟩ := h v (by simpa)
-  have hp {y} (h : Parity g y) : Even (∑ i, ((y ∘ q) i).toNat) := by
-    have hh := h v
-    rwa [← hq',sum_image hq.injOn] at hh
-  rw [← hq'] at hd he hb
-  obtain ⟨i,_,rfl⟩ := mem_image.mp hd
-  obtain ⟨j,_,rfl⟩ := mem_image.mp he
-  obtain ⟨k,_,rfl⟩ := mem_image.mp hb
-  have hij : i ≠ j := fun h => hne (congrArg q h)
-  have hbit {z} (hz : Parity g z) :=
-    turn_bits (hp hy) (hp hz) hij (i := i) (j := j) (k := k) hd' he' hb'
+  obtain ⟨j,hj,_,hbit⟩ := turn_ports hq hq' hy hd he hb hne hd' he' hb'
   rw [hread,hread] at hc
   change 0 < Z 0 + 2 * Z (cutState (Y ∘ q)) at hc
-  refine Eq.trans ?_ ((ht _ (hbit hy).1).2 hc.ne')
+  rw [hj] at hc
+  refine Eq.trans ?_ ((ht j.succ (Fin.succ_ne_zero _)).2 hc.ne')
   unfold sep rate
   refine sum_congr rfl fun a _ => ?_
-  have hiff : x a (q i) = x a (q j) ↔ x a (q 0) = x a (q (cutState (Y ∘ q))) := (hbit (hx a)).2
-  simp only [diff,hiff]
+  simp only [diff,hbit _ (hx a)]
 
 #print axioms BalancedTest.other_paid
 #print axioms TightStars.turn_sep
@@ -144,11 +113,13 @@ theorem BalancedTest.free_arms (h : BalancedTest g u r s w c ρ p x H)
     exact hw.ne' (hf _ hfv (mem_filter.mp hf').2)
   constructor
   · refine le_antisymm (le_of_not_gt fun hw => ?_) (h.prices.1 _)
-    obtain ⟨f,hf',hfd,hfe,hpos⟩ := h.other_paid hg hK hd.1 he.1 hne hh.ge le_rfl hw
+    obtain ⟨f,hf',hfd,hfe,hpos⟩ := h.other_paid hg hK hd.1 he.1 hne
+      (by linarith only [hh,h.high]) le_rfl hw
     exact hnot f hf' hfd hfe hpos
   refine le_antisymm (le_of_not_gt fun hw => ?_) (h.prices.1 _)
   have hs' : sep p x e d = 2/3 := by simpa only [sep,rate,diff,eq_comm] using hh
-  obtain ⟨f,hf',hfe,hfd,hpos⟩ := h.other_paid hg hK he.1 hd.1 hne.symm hs'.ge le_rfl hw
+  obtain ⟨f,hf',hfe,hfd,hpos⟩ := h.other_paid hg hK he.1 hd.1 hne.symm
+    (by linarith only [hs',h.high]) le_rfl hw
   exact hnot f hf' hfd hfe hpos
 
 section

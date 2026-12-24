@@ -6,7 +6,7 @@ import LevelTrade
 
 At each pair with nonzero coefficient, the two colors differ
 with probability two thirds. Thus the signed price of the change
-has a fixed mean. A repair can omit any edge of the even set.
+has a fixed mean. A repair can omit one edge of each color.
 -/
 
 namespace RailBridge.Paired
@@ -54,17 +54,19 @@ theorem BalancedTest.switch_mean (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e)
     (h : BalancedTest g u r s w (fun y => ∑ t, C t y) ρ p x H)
     (hi : univ.image r = star g u) (P : PairCharges g u C)
     (ht : ∀ v j, P.a v j ≠ 0 → sep p x (P.d v 0) (P.d v j.succ) = 2/3)
-    (hy : Parity g Y) (ho : ∀ e ∈ star g u, Y e = false) (he : Y e = true) :
+    (hy : Parity g Y) (ho : ∀ e ∈ star g u, Y e = false) (he : Y e = true)
+    {a b : E} (ha : Y a = true) (hb : Y b = true) {M : ℝ}
+    (ha' : a ≠ e → M ≤ w a) (hb' : b ≠ e → M ≤ w b) :
     (∑ v, (C v Y - C v (fun _ => false))) ≤
-      18 * ((1 - ρ) * (∑ f ∈ color Y true, w f) - w e) := by
+      18 * ((1 - ρ) * (∑ f ∈ color Y true, w f) - w e - sep p x a b * M) := by
   let K := color Y true
   let z i d := x i d ^^ Y d
   let L := ∑ v, (C v (fun _ => false) - C v Y)
-  have hb (i : I) : p i * (L + 6 * ((∑ f ∈ H i ∩ K, w f) + w e)) ≤
+  have hb (i : I) : p i * (L + 6 * ((∑ f ∈ H i ∩ K, w f) + w e + diff (x i a) (x i b) * M)) ≤
       p i * (6 * (P.changed Y (z i) + ∑ f ∈ K, w f)) := by
     rcases (h.mass.1 i).eq_or_lt with h0|hp
     · simp [← h0]
-    exact mul_le_mul_of_nonneg_left (h.switch_row hg hl hi P hy ho hp he) hp.le
+    exact mul_le_mul_of_nonneg_left (h.switch_row hg hl hi P hy ho hp he ha hb ha' hb') hp.le
   have hsum := sum_le_sum (s := univ) fun i _ => hb i
   have hpaid : (∑ i, p i * ∑ f ∈ H i ∩ K, w f) = (∑ f ∈ K, w f) * ρ := by
     rw [repair_load,sum_mul,← sum_subset (subset_univ K) (f := fun e =>
@@ -78,6 +80,8 @@ theorem BalancedTest.switch_mean (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e)
   have hm := P.changed_mean ht hy
   unfold z L K at hsum
   rw [sum_sub_distrib] at hm hsum ⊢
+  unfold sep rate
+  simp only [← mul_assoc,← sum_mul] at hsum
   linarith only [hsum,hm]
 
 #print axioms PairCharges.changed_mean

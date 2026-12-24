@@ -17,6 +17,59 @@ variable {V E I : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
     [Fintype I] {g : E → V × V} {u t : V} {r q : Fin 4 → E}
     {C : V → (E → Bool) → ℝ} {p : I → ℝ} {x : I → E → Bool} {Z : Fin 4 → ℝ}
 
+private theorem turn_bits {y z : Fin 4 → Bool} (hy : Even (∑ j, (y j).toNat))
+    (hz : Even (∑ j, (z j).toNat)) {i j k : Fin 4} (hne : i ≠ j)
+    (hi : y i = true) (hj : y j = true) (hk : y k = false) :
+    cutState y ≠ 0 ∧ (z i = z j ↔ z 0 = z (cutState y)) := by
+  obtain ⟨a,ha⟩ := state_flip (pattern (cutState y)) y (pattern_even _) hy (pattern_state _)
+  obtain ⟨b,hb⟩ := state_flip (pattern (cutState z)) z (pattern_even _) hz (pattern_state _)
+  have hs : cutState y ≠ 0 := by
+    intro h
+    have h' := (ha i).trans hi
+    have h'' := (ha k).trans hk
+    simp [pattern,h] at h' h''
+    exact (by decide : true ≠ false) (h'.symm.trans h'')
+  have he : pattern (cutState y) i = pattern (cutState y) j := by
+    simpa using ((ha i).trans hi).trans ((ha j).trans hj).symm
+  have hpat : ∀ s t i j, s ≠ 0 → i ≠ j → pattern s i = pattern s j →
+      (pattern t i = pattern t j ↔ pattern t 0 = pattern t s) := by
+    unfold pattern
+    decide
+  refine ⟨hs,?_⟩
+  rw [← hb i,← hb j,← hb 0,← hb (cutState y)]
+  simpa using hpat _ (cutState z) i j hs hne he
+
+omit [Fintype V] in
+/-- At a turn, a unique pair keeps its agreement bit. Its
+agreement is the agreement of the two edges of the turn. -/
+theorem turn_ports {v : V} {Y : E → Bool} {d e b : E}
+    (hq : Function.Injective q) (hq' : univ.image q = star g v) (hy : Parity g Y)
+    (hd : d ∈ star g v) (he : e ∈ star g v) (hb : b ∈ star g v)
+    (hne : d ≠ e) (hd' : Y d = true) (he' : Y e = true) (hb' : Y b = false) :
+    ∃ a : Fin 3, cutState (Y ∘ q) = a.succ ∧
+      (∀ j : Fin 3, Y (q 0) = Y (q j.succ) ↔ j = a) ∧
+      ∀ z, Parity g z → (z d = z e ↔ z (q 0) = z (q a.succ)) := by
+  have hp {y} (h : Parity g y) : Even (∑ i, ((y ∘ q) i).toNat) := by
+    have hh := h v
+    rwa [← hq',sum_image hq.injOn] at hh
+  rw [← hq'] at hd he hb
+  obtain ⟨i,_,rfl⟩ := mem_image.mp hd
+  obtain ⟨j,_,rfl⟩ := mem_image.mp he
+  obtain ⟨k,_,rfl⟩ := mem_image.mp hb
+  have hij : i ≠ j := fun h => hne (congrArg q h)
+  have hbit {z} (hz : Parity g z) :=
+    turn_bits (hp hy) (hp hz) hij (i := i) (j := j) (k := k) hd' he' hb'
+  obtain ⟨a,ha⟩ := Fin.exists_succ_eq_of_ne_zero (hbit hy).1
+  refine ⟨a,ha.symm,fun j => ?_,fun z hz => ?_⟩
+  · obtain ⟨b,hb⟩ := state_flip (pattern (cutState (Y ∘ q))) (Y ∘ q)
+      (pattern_even _) (hp hy) (pattern_state _)
+    change (Y ∘ q) 0 = (Y ∘ q) j.succ ↔ j = a
+    rw [← hb 0,← hb j.succ,← ha]
+    by_cases hj : j = a <;> cases b <;> simp [pattern,Fin.succ_ne_zero,hj]
+  have he := (hbit hz).2
+  rw [← ha] at he
+  exact he
+
 /-- The port orders and coefficients of the local state prices. -/
 structure PairCharges (g : E → V × V) (u : V) (C : V → (E → Bool) → ℝ) where
   d : V → Fin 4 → E
@@ -175,18 +228,32 @@ theorem three_prices {Y y z : E → Bool} (hY : Parity g Y) (hy : Parity g y)
   refine sum_congr rfl fun v _ => sum_congr rfl fun j _ => ?_
   exact three_bits hz _ _ _
 
-/-- The ordinary marks can remove every retained charge in mean
-if each vertex has at most one retained positive coefficient. -/
+/-- Select the unique retained pair as the mark where it exists.
+The mean total retained price is nonpositive. -/
 theorem affordable (hp : RootedPrices g u) (hg : Quartic g)
     (hr : Function.Injective r) (hi : univ.image r = star g u) (s : Fin 4)
     {A : Type} [DecidableEq A] {Y : E → A} (hm : ∀ v, ∃ m : Fin 3, ∀ j, j ≠ m →
       Y (P.d v 0) = Y (P.d v j.succ) → P.a v j ≤ 0) :
     ∃ (I : Type) (_ : Fintype I) (p : I → ℝ) (x : I → E → Bool) (H : I → Finset E),
-      AffordableTest g u r s p x H ∧ (∑ i, p i * P.retained Y (x i)) ≤ 0 := by
-  choose m hm using hm
+      AffordableTest g u r s p x H ∧ (∑ i, p i * P.retained Y (x i)) ≤ 0 ∧
+      ∀ v, v ≠ u → ∀ k : Fin 3, (∀ j : Fin 3, Y (P.d v 0) = Y (P.d v j.succ) ↔ j = k) →
+        sep p x (P.d v 0) (P.d v k.succ) = 2/3 := by
+  have hex (v) : ∃ m : Fin 3,
+      (∀ j, j ≠ m → Y (P.d v 0) = Y (P.d v j.succ) → P.a v j ≤ 0) ∧
+      ∀ k : Fin 3, (∀ j : Fin 3, Y (P.d v 0) = Y (P.d v j.succ) ↔ j = k) → m = k := by
+    by_cases h : ∃ k : Fin 3, ∀ j : Fin 3, Y (P.d v 0) = Y (P.d v j.succ) ↔ j = k
+    · obtain ⟨k,hk⟩ := h
+      exact ⟨k,fun j hj he => (hj ((hk j).mp he)).elim,
+        fun i hi => (hi k).mp ((hk k).mpr rfl)⟩
+    obtain ⟨m,hv⟩ := hm v
+    exact ⟨m,hv,fun k hk => (h ⟨k,hk⟩).elim⟩
+  choose m hm huniq using hex
   obtain ⟨I,hI,p,x,H,b,hsep⟩ := (rooted_prices_iff_affordable hg hr hi).mp hp
     s P.d P.inj P.star_eq (fun v => (m v).succ) (fun _ => Fin.succ_ne_zero _)
-  refine ⟨I,hI,p,x,H,b,?_⟩
+  refine ⟨I,hI,p,x,H,b,?_,fun v hv k hk => ?_⟩
+  case refine_2 =>
+    rw [← huniq v k hk]
+    exact (hsep v hv).1
   unfold retained
   simp only [mul_sum]
   rw [sum_comm]

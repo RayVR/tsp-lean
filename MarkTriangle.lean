@@ -111,7 +111,7 @@ theorem BalancedTest.triangle_prices {W : Type} {G : E → W × W}
       (show ({d,e} : Finset E).card < A.card by rw [card_pair hne,h3]; decide)
     simp only [mem_insert,mem_singleton,not_or] at hf'
     obtain ⟨b,hb,hbd,hbf,hpos⟩ := h.other_paid hG hE hd hf (Ne.symm hf'.1)
-      (hsep d hd f hf (Ne.symm hf'.1)).ge (h.prices.1 e) hh
+      (by linarith only [hsep d hd f hf (Ne.symm hf'.1),h.high]) (h.prices.1 e) hh
     have heq : A = {d,e,f} := by
       symm
       exact eq_of_subset_of_card_le (by simp [insert_subset_iff,hd,he,hf])

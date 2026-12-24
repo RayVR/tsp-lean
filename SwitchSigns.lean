@@ -24,13 +24,15 @@ variable (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
     (hy : Parity g Y) (ho : ∀ e ∈ star g u, Y e = false)
 include hg hl h hi P hy ho
 
-/-- Drop one arbitrary edge of the even set from the new repair.
+/-- Omit an edge of each color that occurs on the even set.
 A repair already in the set gives credit at its full price. -/
-theorem BalancedTest.switch_row {i : I} (hi' : 0 < p i) (he : Y e = true) :
+theorem BalancedTest.switch_row {i : I} (hi' : 0 < p i) (he : Y e = true)
+    {a b : E} (ha : Y a = true) (hb : Y b = true) {L : ℝ}
+    (ha' : a ≠ e → L ≤ w a) (hb' : b ≠ e → L ≤ w b) :
     let K := color Y true
     let z d := x i d ^^ Y d
     (∑ t, (C t (fun _ => false) - C t Y)) +
-      6 * ((∑ f ∈ H i ∩ K, w f) + w e) ≤
+      6 * ((∑ f ∈ H i ∩ K, w f) + w e + diff (x i a) (x i b) * L) ≤
       6 * (P.changed Y z + ∑ f ∈ K, w f) := by
   intro K z
   have heK : e ∈ K := mem_filter.mpr ⟨mem_univ _,he⟩
@@ -40,20 +42,21 @@ theorem BalancedTest.switch_row {i : I} (hi' : 0 < p i) (he : Y e = true) :
     by_cases h1 : (g f).1 = u
     · exact (hv (by simp [star,h1,Ne.symm (h1 ▸ hl f)])).elim
     exact ⟨h1,fun h2 => hv (by simp [star,h1,h2])⟩
-  have hsub := erase_subset e K
-  have hspan := even_spans (even_color hy hg true) e
+  obtain ⟨T,hsub,hspan,hw⟩ := opposite_omissions heK
+    (mem_filter.mpr ⟨mem_univ a,ha⟩) (mem_filter.mpr ⟨mem_univ b,hb⟩)
+    (even_color hy hg true) (Y := Y) (fun _ h => (mem_filter.mp h).2) ha' hb' (x i)
   have hz (f) (hf : f ∉ K) : z f = x i f := by
     have hh : Y f = false := by simpa [K,color] using hf
     simp [z,hh]
   have hrep := transfer_repair hK (h.away i) hz hsub
-    (fun _ _ hb => hspan _ fun f hf => hb f (mem_union_left _ hf))
+    (hspan z (.inr rfl))
   have hroot : z ∘ r = x i ∘ r := by
     funext j
     have hr : r j ∈ star g u := hi ▸ mem_image_of_mem _ (mem_univ j)
     simp [z,ho _ hr]
   obtain ⟨k,hs,hmin⟩ := h.optimal i hi'
   have hc := hmin z _ ((h.even i).xor hy) hrep (by rw [hroot]; exact hs)
-  have hdis : Disjoint (H i \ K) (K.erase e) :=
+  have hdis : Disjoint (H i \ K) T :=
     disjoint_left.mpr fun _ hf he => (mem_sdiff.mp hf).2 (hsub he)
   rw [sum_union hdis] at hc
   have hprice := P.two_prices hy (h.even i)
@@ -63,7 +66,7 @@ theorem BalancedTest.switch_row {i : I} (hi' : 0 < p i) (he : Y e = true) :
   have hadd := add_sum_erase K w heK
   dsimp only [z] at *
   rw [sum_sub_distrib] at hprice ⊢
-  linarith only [hc,hprice,hprice',hsum,hadd]
+  linarith only [hc,hprice,hprice',hsum,hadd,hw]
 
 variable {n : ℕ} (ih : AtomicPrices n) (h4 : 4 ≤ Fintype.card V)
     (hn : Fintype.card V ≤ n + 1) (h6 : SixCuts g) (hr : Function.Injective r)
@@ -83,7 +86,7 @@ theorem BalancedTest.switch_signs :
   intro K
   obtain ⟨hv,d,hd,hd',b,hb,hb'⟩ := P.turn_edges hk hne
   have hdK : d ∈ K := mem_filter.mpr ⟨mem_univ _,hd'⟩
-  have ha := (h.floor.turn_price ih h4 hn hg hl h6 hr hi hC h0 P hm hy ho hv hd hd' hb hb').2
+  have ha := (h.floor.turn_price ih h4 hn hg hl h6 hr hi hC h0 P hm hy ho hv hd hd' hb hb' (L := 0) (.inl rfl)).2
   have hw {F T : Finset E} (hs : F ⊆ T) : ∑ e ∈ F, w e ≤ ∑ e ∈ T, w e :=
     sum_le_sum_of_subset_of_nonneg hs (fun e _ _ => h.prices.1 e)
   have hsub : K \ star g v ⊆ K.erase d := fun e he => mem_erase.mpr
@@ -97,6 +100,7 @@ theorem BalancedTest.switch_signs :
     rw [erase_eq_of_not_mem ha]
     exact ⟨d,hdK,erase_subset _ _⟩
   have hc := h.switch_row hg hl hi P hy ho hi' (e := f) (mem_filter.mp hf).2
+    hd' hd' (L := 0) (fun _ => h.prices.1 _) (fun _ => h.prices.1 _)
   have hh := sum_sdiff (f := w) (inter_subset_right (s₁ := H i) (s₂ := K))
   rw [inter_comm,sdiff_inter_self_left,inter_comm] at hh
   dsimp only at hc

@@ -91,7 +91,7 @@ theorem BalancedTest.independent_switches
     rintro h
     obtain ⟨rfl,rfl⟩ := Prod.mk.inj h
     exact ht (congrArg Prod.snd he)
-  obtain ⟨J,hJ,a,x,F,b,hret⟩ := P.affordable hp hg hr hi s hm'
+  obtain ⟨J,hJ,a,x,F,b,hret,_⟩ := P.affordable hp hg hr hi s hm'
   have hbase (i) : ∃ z, Parity g z ∧ z e = z f ∧ z (P.d t 0) = z (P.d t k.succ) ∧
       (∀ d, d ∉ K → z d = x i d) ∧ P.retained D z = P.retained D (x i) := by
     obtain ⟨q,hq,hq',hqo,hqd⟩ := align_pair (b.even i) hY hc
