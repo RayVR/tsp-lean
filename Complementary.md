@@ -7818,6 +7818,86 @@ This takes linearly many arithmetic operations for fixed pairs, required hits an
 
 **Limit.** The vertex tests settle parity. They do not select the pairs and links that guarantee connectivity at the four-thirds cost bound.
 
+### Balance degrees by cycle exchanges
+
+**[Fixed edge counts](ManyPairs/ExchangeRows.lean).** Start with a finite list of even edge sets in a loopless graph of maximum degree four.
+Parallel edges are permitted. Each row is one edge set.
+There is a list of the same length with the same count for each edge and the property below.
+
+> At each vertex the degrees in the rows differ by at most two.
+
+Thus each vertex of mean degree two or more occurs in all rows.
+A vertex of mean degree two has degree two in each row.
+There is no cut condition. The number of rows stays fixed.
+
+**Proof.** [Minimize](ManyPairs/RowMinimum.lean) the sum of the numbers of vertices of degree zero in the rows.
+Keep all edge counts fixed.
+Let `t` have degree zero in row `X` and four in row `Y`.
+The symmetric difference `D` of these rows is even. Exchange the colors on an even subset of `D`.
+
+At a different vertex the count can increase only if the rows use disjoint pairs there.
+At each such vertex [select two edges](ManyPairs/ExchangeStar.lean), one from each row.
+The exchange must use zero or two of the selected edges.
+If the exchange uses two edges at this vertex, one comes from each row.
+
+[Split off](ManyPairs/LiftEven.lean) each selected pair at a new vertex.
+All degrees in `D` remain even. Select a [circuit](ManyPairs/ExchangeCycle.lean) through an edge at `t`.
+It uses two edges at `t` and respects all selected pairs.
+After the exchange rows `X` and `Y` contain `t`. The sum decreases, a contradiction.
+
+**[Minimum charge](ManyPairs/PortMinimum.lean).** Let `d` be the mean degree at one vertex.
+The charges at degrees zero, two and four are three, zero and two.
+The larger of the two linear bounds gives the minimum mean charge.
+
+```
+max(3 − 3d/2, d − 2).
+```
+
+One list gives the minimum at all vertices. The mean charge is at most one if and only if `4/3 ≤ d ≤ 3`.
+
+**[Prescribed pairs](ManyPairs/CoverMarks.lean).** At each selected vertex, mark one pair.
+Split each such vertex and add a link between the two halves.
+Include the link if and only if the row uses one edge of the pair.
+Balance the list on this graph and project back.
+
+The separation count of each marked pair stays fixed. The degrees at unmarked vertices differ by at most two.
+
+**[Coverage on an atom](ManyPairs/LocalCover.lean).** Use the frequency intervals and local parity tests of the preceding section.
+Each row must hit each marked pair `{e,f}`. Set `z = 2 − p(e) − p(f)`.
+Let `d(v)` be the sum of the incident edge frequencies.
+
+Set a maximum mean charge of one at each vertex. Select a set of vertices for coverage in all rows.
+
+Two more tests are necessary and sufficient.
+
+* `4/3 ≤ d(v) ≤ 3` at each vertex.
+* `d(v) ≥ 2` at each vertex selected for coverage.
+
+At a marked vertex the pair supplies a hit in each row. Thus the degrees there are two or four.
+A multiplier can be necessary for the initial list of rational frequencies. The exchanges keep its length.
+
+On a quartic graph a triple has a hit if the row includes one or more of its three edges.
+For even rows this is equivalent to coverage of the vertex.
+Thus the same test permits a choice of a pair, a triple or the full star at each vertex.
+
+**Relation to matching theory.** Without a fixed list length, the [capacitated b-matching inequalities](https://arxiv.org/pdf/math/0607088#page=1) give a second explanation.
+For a vertex of mean degree `d`, use degree target `b = 2` for `d ≤ 2` and `b = 4` for `d > 2`.
+
+Add a triangle with the vertex and two private vertices of degree target one.
+The two incident triangle edges have value `a = (b − d)/2`. The third has value `1 − a`.
+Give each edge unit capacity.
+
+With equality at all degree constraints, the blossom test sums edge values on a cut.
+Use the complements of the selected terms.
+The sum must be one or more when the selected count plus the degree target on the side is odd.
+
+If a triangle contributes less than one, its selected count has the parity of the number of private vertices on that side.
+Equal values on the cut give an even count. Complementary values give an odd count.
+Thus a violation would give an odd subset violation on the initial graph.
+A decomposition into integer solutions gives the two adjacent even degrees. This argument gives no guarantee of the same list length.
+
+**Limit.** Coverage permits disconnected rows. The exchanges can change the components of a row.
+
 ### One tree law for all cuts
 
 Let `x` be a half-integral subtour point on `n ≥ 2` cities.

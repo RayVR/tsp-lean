@@ -1095,6 +1095,33 @@ The link score is `2 × 9 − 13 = 5` or more. The weighted score is `99 × 5 �
 Thus mixtures of these orientations and their admissible reversals also fail.
 The [split before the search](Complementary.md#arbitrary-prices-on-a-perfect-matching) prevents the conflict.
 
+### Two directions can force four edges at the last vertex
+
+Give each vertex a different rank. Each vertex below the maximum must use an edge to a neighbor of higher rank.
+This rule gives connectivity. For some sequences, all mixtures of the two directions cost more than the budget.
+
+Use the graph on the sixteen binary vectors of length four. Adjacent vertices differ in one coordinate.
+Give price one to the two constant vectors, zero to the others.
+The price of an edge is the sum of its endpoint prices.
+Sort by the number of ones, with arbitrary ties.
+
+All four neighbors of the last vertex have it as their only neighbor of higher rank.
+Thus the last vertex has degree four or more. An even spanning walk also needs degree two or more at the first vertex.
+The opposite direction exchanges their roles.
+Each mixture has price six or more. The half-edge point has price four, with budget `16/3`.
+
+The graph is a quartic atom. Split the cube into two cubes of dimension three with a matching between them.
+Each smaller cube has minimum cut three. This follows by a split into two squares with a matching.
+A cut that splits the two smaller cubes has six or more edges.
+
+If the cut splits only one smaller cube, use the side in that cube.
+A side of size two has six or more cut edges by simplicity.
+A larger side has three or more internal cut edges and three or more matching edges.
+The cut between the cubes has size eight.
+
+This argument tests only the two specified sequences. A Hamiltonian cycle has price four.
+To construct one, join cycles in opposite faces along matching edges, with squares as the base.
+
 ### Two links can cost too much on a two-edge cut
 
 This graph proof tests an extension of the [matching price theorem](Complementary.md#arbitrary-prices-on-a-perfect-matching).

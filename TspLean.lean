@@ -128,6 +128,14 @@ import TerminalSearch.RowPrice
 import TerminalSearch.TierRows
 import TerminalSearch.TierTours
 import ManyPairs.SixPrice
+import ManyPairs.LiftEven
+import ManyPairs.ExchangeCycle
+import ManyPairs.ExchangeStar
+import ManyPairs.RowMinimum
+import ManyPairs.ExchangeRows
+import ManyPairs.CoverMarks
+import ManyPairs.PortMinimum
+import ManyPairs.LocalCover
 import TerminalSearch.TwoPrices
 import TreeParity
 import UniformRank.Root
