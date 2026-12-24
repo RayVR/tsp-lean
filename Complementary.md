@@ -6170,6 +6170,118 @@ Existence of such a triple in general remains open.
 The price criterion is sufficient for [the half-integral bound](PriceAtoms.lean).
 Failure of the price test alone would give no counterexample to that bound.
 
+### One comparison after removal
+
+Let `e,f` be the two new edges. Use `d = 1` for different colors and `d = 0` for equal colors.
+In a smallest failure use the test above. Put
+
+```text
+A = z₀ + 6μ − L,     B = L − zⱼ,     m = min(2λ − A, B − λ).
+```
+
+For **each** `λ ≥ 0`, [each triple](ForkTests.lean) for that test on the smaller graph satisfies
+
+```text
+Σ (excess + λ(2 − 3d)) > 3m.
+```
+
+In fact, restoration increases the excess by at most `A ≤ 2λ − m` or `−B ≤ −λ − m`.
+The same strict bound holds if an agreement also needs a connection at threshold `(A + m + λ)/6`.
+Without that connection the removal of a repair edge saves `A + m + λ` or more.
+
+For an eligible split, `0 < A ≤ 2B`. Each `λ` in `[A/2, B]` gives `m ≥ 0`.
+The choice `λ = (A+B)/3 = (z₀ + 6μ − zⱼ)/3` gives `3m = 2B − A`.
+Thus a single triple with total charged excess at most zero contradicts the failure.
+All tests without the charge hold on the smaller graph.
+
+**A count of differences.** For fixed prices, test and comparison, these [conditions are equivalent](ForkQuota.lean).
+
+* For each nonnegative coefficient, some triple has nonpositive charged excess.
+* Some triple has total excess at most zero and two or more differences.
+  For this count only, the two split rows of a nonzero test can use different permitted splits.
+
+For coefficients in `ℝ`, change “two or more” to “two”.
+At a fixed coefficient use two copies of the cheaper split row. This gives the same split in the two positions.
+
+For the reverse direction, select the cheapest row of each type in each position.
+A change from agreement to difference has a fixed price in that position.
+Use forced choices first. Sort the optional changes by price.
+
+The minimum total price is convex in the number of differences. A supporting line at the specified count gives the coefficient.
+The proof uses single row replacements and includes positions with only one type of row.
+
+**Four-edge cuts.** Consider cuts with two or more vertices on each side.
+[Each four-edge cut](ForkGraph.lean) after removal has the ends of `e` on one side and the ends of `f` on the other.
+If this fails, one side can include the removed vertex without a larger cut.
+This restriction and four-edge connectivity also imply the six-edge bound after restoration to four different neighbors.
+
+[At most one pairing](ForkCuts.lean) gives a four-edge cut with three or more vertices on each side.
+For two such pairings the cuts cross. Each of the four regions contains one neighbor of the removed vertex.
+In the graph without that vertex the two cuts have size four.
+
+Opposite regions have total boundary at most eight. Each region with two or more vertices needs five or more.
+Thus each opposite pair has a singleton. The two adjacent singletons give a side of size two.
+The same cut argument occurs in the proof of [Lemma 3.2 by Fleischner, Genest and Jackson](https://citeseerx.ist.psu.edu/document?doi=ca338089b5786af0958b1f7c1469e52a5fe1b9d5&repid=rep1&type=pdf#page=9).
+
+**Reduction to a smaller simple atom.** Remove a neighbor of the root. Select an eligible pairing with only the two-vertex exceptions above.
+Normalize the coefficient to one by division. Each two-vertex exception gives a pair of parallel edges.
+
+[Contract a pair at the root](ForkRootPair.lean) with test zero at the merged vertex.
+For an interior pair, [move the comparison](ForkPair.lean) to an exterior edge at the merged vertex.
+If the reference edge meets the pair, the ordinary tests on the contraction give the result.
+
+The [result](ForkSimple.lean) needs only one comparison on a smaller simple atom.
+The reference edge `e` meets the root. Root edges have price zero.
+All ordinary tests hold at each root.
+
+* With no interior contraction, `f` is interior and the coefficient is one.
+  For a nonzero test the edges are disjoint.
+* After an interior contraction, `f` meets the merged vertex `t`, and `e` does not.
+  The coefficient `γ` lies in `[0,1]`. Number the edges at `t` with `f` second.
+  The [price calculation](ForkPairPrices.lean) keeps the split sum bound and gives
+  `z₀ + 2z₃ ≤ 0` and `z₀ + 2z₂ ≤ 3(1−γ)`.
+  All other vertices keep the ordinary price bounds.
+
+In each situation, the [circuit bound](#a-repair-bound-from-circuits) must fail.
+The reduction uses no second comparison.
+
+### Exchange on a circuit
+
+Assume that all ordinary price tests hold at the root and a charged test fails.
+Select a circuit `K` through `f` that avoids the root and `e`.
+At each vertex of `K` put the circuit edges first. Write
+
+```text
+M(v) = (max(z₀,z₁) + 2 max(z₂,z₃))/3,
+N(v) = (z₀ + z₁ + 2(z₂ + z₃))/3.
+```
+
+Select the two circuit edges `p,q` at one vertex.
+For `T = 5 w(K ∖ {p,q}) − |w(p) − w(q)|`, [the coefficient must satisfy](ForkWindow.lean)
+
+```text
+−Σ_{v on K} N(v) − T < λ < Σ_{v on K} M(v) + T.
+```
+
+Reversal on the circuit keeps parity, the root state and agreement between the two circuit edges at each vertex.
+It changes `d` to `1−d`.
+The right inequality uses the version with a difference. The left inequality counts the initial and reversed versions.
+
+Only the changed version needs new repairs. Use the edges of `K ∖ {p,q}` and, on agreement, the cheaper of `p,q`.
+The [agreement price](ForkSwitch.lean) charges one third of the latter cost in the ordinary test.
+
+There is also a restriction on each triangle `vbc` away from the root in a smallest failure.
+Write `d = vb`, `e = vc` and `f = bc`.
+Let `l` bound the other interior arm prices at `v` from below.
+For each `a ∈ ℝ`, [some even coloring](ForkTriangle.lean) has equal colors on `d,e` and the opposite color on the other two arms.
+For that coloring,
+
+```text
+C(v) + C(b) + C(c) > l + min(w(d),w(e)) + |max(w(d),w(e)) − w(f)| + a(2 − 3 diff(d,f)).
+```
+
+Thus no such triangle has zero state prices at all three vertices.
+
 ### Sparse price levels
 
 The [induction](ForkAgreement.lean) restricts the edge prices and the splits.
@@ -6315,6 +6427,133 @@ If the result is a tree, each bond of positive price is one bundle. There is no 
 The [induction](ForkPrices.lean) now needs a proof only for residual prices with `B > W`.
 Two distinct bonds of positive price must then share an edge.
 The sum can count the same edge more than one time. The actual repair uses it only one time.
+
+### One sixth at each nonroot vertex
+
+Specify one pair of incident edges at each nonroot vertex of an atom.
+There is a [distribution of even colorings](OddLaw.lean) with these properties.
+
+* Each specified pair differs with probability `2/3`. Each other pair at the same vertex differs with probability at most `2/3`.
+* Each nonroot vertex has all four edges of one color with probability at most `1/6`.
+* The root can use all three splits equally. It can also use one specified split with probability `2/3` and state zero with probability `1/3`.
+* Each interior edge differs from root edge zero with probability between `1/3` and `2/3`.
+
+**Construction.** Use units of one third. Split each vertex into two halves. Put the specified pair on one half.
+Give the edge between halves rate two. Use rates zero, one or two on the graph edges.
+
+[Two omissions](OddRates.lean) of rate zero are possible if each half has total rate two or more before addition of the new edge.
+The inequalities on each half then hold. The other cuts of the split graph have weight six or more.
+Use weight one for graph edges and two for the new edges.
+Two omissions decrease this minimum to four.
+
+For an odd pattern on such a cut the distance from the rates is three or more.
+Indeed, a pattern with three ones or more has distance one or more per one.
+For a single one the change from the zero pattern costs `3−2p` at rate `p`.
+An edge between halves can cost one less than its weight. Each such loss needs a one in the pattern.
+
+Omit root edge zero. For a specified split with probability `2/3`, also omit its partner.
+Keep the other root rates at two. Use rate one on an [odd degree subgraph](OddJoin.lean) and two on all remaining edges.
+Do not use the root in the subgraph.
+If necessary, also omit one neighbor on an omitted edge to get an even number of vertices.
+
+At each remaining endpoint of an omitted edge, keep its partner in the same half at rate two.
+The cut bounds give connectivity after these exclusions. Thus the odd degree subgraph exists.
+
+At each nonroot vertex the two halves have different rate sums.
+For an odd total this follows from parity. At an excluded neighbor the sums are two and four.
+When the marked colors differ, both halves use one edge of each color.
+Only a split with agreement contributes to the difference of the sums. Its contribution has absolute value two.
+
+Thus split agreements have probability `1/6` or more. All agreements have probability `1/3`.
+For each local pair, it or the complementary pair has rate sum different from three.
+This gives the bound on separation.
+
+**One specified comparison.** Let `e` be a root edge and `f` an interior edge.
+[Other choices of the omissions](OddInterior.lean) make their difference probability `2/3`.
+For test zero omit `e`. For each other test omit `f` and keep all four root rates at two.
+
+The latter choice uses state zero one third of the time and omits the specified split.
+In each permitted split the conditional probability of a difference is `1/2` or more.
+
+A [second specified vertex](OddPinned.lean) can use all three splits equally, with no monochrome state.
+It must meet `f` and avoid `e`. Then `f` can also meet the root.
+The monochrome bound can increase to `1/3` at up to two other vertices.
+The [comparison and the local pair bounds](OddComparison.lean) hold.
+
+After deletion of the two vertices and at most two more edges, [at most two components remain](OddParts.lean).
+Each component needs at most one exception for the odd degree subgraph.
+
+For each row cost, [three rows](ForkTriples.lean) have total cost at most three times the mean.
+They use the specified root states and have two differences.
+For a nonzero test the two split rows use the same split.
+The remaining question concerns the cost of repairs.
+
+### A repair bound from circuits
+
+At each price threshold let `P` be the edges above the threshold.
+Delete the root. Let `Q` be the components of the other edges.
+For each part `B` select a representative. Let `m(B)` bound its probability of a monochrome star.
+
+Give part `B` a weight `z(B)` in `[0,1]`.
+For a circuit before root deletion, add the weights of the parts it visits. Count each part only one time.
+The deficit is the positive part of one minus this sum.
+Bound the total deficit by `s` for each pair of circuit families with these properties.
+
+* In each family, different circuits visit disjoint sets of parts.
+* Between families, circuits have no common edge.
+
+The [expected sum of component counts](CycleRank.lean) for both colors after contraction, less two, is at most
+
+```text
+Σ_{B ∈ Q} (2z(B) + (1 − z(B))m(B)) + s − 2.
+```
+
+In fact, charge each part its weight in each color at its representative.
+Charge one for a color that does not occur there. A component that receives less than one contains a representative with the specified color.
+An even color has a circuit through an edge of that color at the representative.
+The circuit can visit the root. All its other vertices lie in the same component after contraction.
+
+Its deficit equals or exceeds the shortfall. The circuits from different components satisfy the two restrictions above.
+
+If this expression is at most `|P|/6` at each threshold, [the mean repair cost](CyclePrices.lean) is at most one sixth of the total edge price.
+The weights can change with the threshold. The coloring distribution stays the same.
+Use `m = 1/6` for ordinary prices and for one comparison with an interior edge.
+For a second specified vertex increase `m` to `1/3` only when necessary.
+If possible, select a representative with the smaller bound.
+
+**A condition on the graph alone.** Let `L` be a family of disjoint vertex sets away from the root.
+Each set has boundary size below 24 and a circuit on each side of its boundary.
+Let `K` be a family of edge-disjoint circuits of length below 11.
+The two families can overlap.
+Write `δ(A)` for the boundary size and use the positive part in the first sum.
+
+```text
+11 Σ_{A ∈ L} max(0, 2 min(11,|A|) + 2 − δ(A)) + 12 Σ_{X ∈ K} (11 − |X|) ≤ 196.
+```
+
+If the inequality holds for all such families, [the two ordinary price inequalities](LiveRoot.lean) hold at this root.
+[One comparison](OddComparison.lean) with an interior edge also has a triple with two differences and nonpositive excess.
+For the second specified vertex, replace 196 by 156. Only the split sum bound is necessary there.
+If the ordinary inequality holds for each root, [one law of tours](LiveRoot.lean) gives `4/3 − 2/(3n)` for all symmetric metrics.
+
+**Proof.** Assume the weights fail at some level.
+For each part some circuit avoids that part. If this fails, give that part weight one and the other parts weight zero.
+
+For each positive integer `k`, try `z(B) = min(k,|B|)/k`.
+At most two edge-disjoint circuits can visit the root.
+For `d` representatives with the larger bound, [failure gives](CycleDeficit.lean) a family of edge-disjoint circuits of length below `k` with
+
+```text
+(12 + |P|)k < 12 + 11 Σ_{B ∈ Q} min(k,|B|) + k|Q| + (k−1)d + 6 Σ_{X ∈ K} (k − |X|).
+```
+
+The boundary sizes of the parts sum to at most `2|P| + 4`.
+Set `k = 11`. A part with boundary below `2 min(11,|B|) + 2` contains a circuit by the forest edge bound.
+Its complement also has a circuit. These parts give [a violation](CycleGirth.lean) of the inequality with right side `196 − 20d`.
+
+For girth 11 or more the second sum vanishes.
+Then a sum of `24 − δ(A)` at most 17 for each such family of disjoint shores gives the result.
+The comparison on atoms that fail the circuit bound remains open.
 
 ### Three spanning trees after contraction
 

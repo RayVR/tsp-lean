@@ -210,5 +210,92 @@ theorem Arms.quartic (h : Arms g v p a) (hl : ∀ e, (g e).1 ≠ (g e).2)
     omega
 
 #print axioms Arms.quartic
+
+omit [Fintype V] in
+theorem Arms.loopless (h : Arms g v p a) (hl : ∀ e, (g e).1 ≠ (g e).2) :
+    ∀ e, (smooth g a e).1 ≠ (smooth g a e).2 := by
+  rintro ((_ | _) | d)
+  · exact h.simple.ne (by decide : (0 : Fin 4) ≠ 1)
+  · exact h.simple.ne (by decide : (2 : Fin 4) ≠ 3)
+  · exact fun he => hl d.val (congrArg Subtype.val he)
+
+/-- Every proper four-edge cut separates the two new edges. It crosses neither edge. -/
+theorem Arms.four_cut (h : Arms g v p a) (hl : ∀ e, (g e).1 ≠ (g e).2)
+    (h6 : SixCuts g) (S : Finset (Rest v)) (hs : 2 ≤ S.card) (ht : 2 ≤ Sᶜ.card)
+    (hc : boundary (smooth g a) (fun w => decide (w ∈ S)) = 4) :
+    (a 0 ∈ S ↔ a 1 ∈ S) ∧ (a 2 ∈ S ↔ a 3 ∈ S) ∧ (a 0 ∈ S ↔ a 2 ∉ S) := by
+  let f (w : Rest v) := decide (w ∈ S)
+  obtain ⟨b,hb⟩ := pair_cost (f (a 0)) (f (a 1)) (f (a 2)) (f (a 3))
+  rcases hb with hb|⟨_,h01,h23,h02⟩
+  · obtain ⟨i,hi,j,hj,hij⟩ := one_lt_card.mp hs
+    obtain ⟨k,hk,l,hℓ,hkl⟩ := one_lt_card.mp ht
+    have hbig := six_pairs h6 (put f b) i.val j.val k.val l.val
+      (fun he => hij (Subtype.ext he)) (fun he => hkl (Subtype.ext he))
+      (by simp [put_val,f,hi,hj])
+      (by simp [put_val,f,mem_compl.mp hk,mem_compl.mp hℓ])
+      (by simp [put_val,f,hi,mem_compl.mp hk])
+    have hsum := h.cut hl f b
+    change boundary (smooth g a) f = 4 at hc
+    rw [Fin.sum_univ_four] at hsum
+    omega
+  · simp only [f,decide_eq_decide] at h01 h23 h02
+    refine ⟨h01,h23,?_⟩
+    by_cases hx : a 0 ∈ S <;> by_cases hy : a 2 ∈ S <;> simp [hx,hy] at h02 ⊢
+
+/-- The converse for the restoration. A proper four-edge cut of the smaller
+graph gains two edges. A cut with the new vertex and one neighbor on one
+side has at least three crossing arms. -/
+theorem Arms.six_of_four (h : Arms g v p a) (hl : ∀ e, (g e).1 ≠ (g e).2)
+    (hq : Quartic (smooth g a))
+    (hc : ∀ S : Finset (Rest v), 2 ≤ S.card → 2 ≤ Sᶜ.card →
+      boundary (smooth g a) (fun w => decide (w ∈ S)) = 4 →
+      (a 0 ∈ S ↔ a 1 ∈ S) ∧ (a 2 ∈ S ↔ a 3 ∈ S) ∧ (a 0 ∈ S ↔ a 2 ∉ S)) :
+    SixCuts g := by
+  have aux (T : Finset V) (hv : v ∈ T) (ht : 2 ≤ T.card) (hc' : 2 ≤ Tᶜ.card) :
+      6 ≤ boundary g (fun w => decide (w ∈ T)) := by
+    let S := univ.filter fun w : Rest v => w.val ∈ T
+    let f (w : Rest v) := decide (w ∈ S)
+    have he : (fun w => decide (w ∈ T)) = put f true := by
+      funext w
+      by_cases hw : w = v <;> simp [put,hw,f,S,hv]
+    rw [he]
+    obtain ⟨i,hi,hiv⟩ := exists_ne_of_one_lt_card ht v
+    have hi' : (⟨i,hiv⟩ : Rest v) ∈ S := by simp [S,hi]
+    obtain ⟨j,hj,k,hk,hjk⟩ := one_lt_card.mp hc'
+    have hjv : j ≠ v := fun he => mem_compl.mp hj (he.symm ▸ hv)
+    have hkv : k ≠ v := fun he => mem_compl.mp hk (he.symm ▸ hv)
+    have hj' : (⟨j,hjv⟩ : Rest v) ∉ S := by simp [S,mem_compl.mp hj]
+    have hk' : (⟨k,hkv⟩ : Rest v) ∉ S := by simp [S,mem_compl.mp hk]
+    have hsc : 2 ≤ Sᶜ.card := one_lt_card.mpr
+      ⟨_,mem_compl.mpr hj',_,mem_compl.mpr hk',fun he => hjk (congrArg Subtype.val he)⟩
+    have h4 := hq.cuts f ⟨⟨i,hiv⟩,⟨j,hjv⟩,by simp [f,hi',hj']⟩
+    have hsum := h.cut hl f true
+    rw [Fin.sum_univ_four] at hsum
+    by_contra! hbad
+    have key : ∀ x y z t : Bool,
+        jump true x + jump true y + jump true z + jump true t ≤
+          jump x y + jump z t + 1 →
+        ((x = true ∨ y = true) ∧ (z = true ∨ t = true)) ∧
+        jump true x + jump true y + jump true z + jump true t = jump x y + jump z t := by
+      decide
+    obtain ⟨hp,hjumps⟩ := key (f (a 0)) (f (a 1)) (f (a 2)) (f (a 3)) (by omega)
+    have htwo (i j) (hne : i ≠ j) (hi : f (a i) = true) (hj : f (a j) = true) :
+        2 ≤ S.card := one_lt_card.mpr
+      ⟨_,of_decide_eq_true hi,_,of_decide_eq_true hj,h.simple.ne hne⟩
+    have hs : 2 ≤ S.card := by
+      rcases hp with ⟨hx|hx,hy|hy⟩ <;> exact htwo _ _ (by decide) hx hy
+    obtain ⟨n,hn⟩ := cut_even hq S
+    change boundary (smooth g a) f = n + n at hn
+    obtain ⟨h01,h23,h02⟩ := hc S hs hsc (show boundary (smooth g a) f = 4 by omega)
+    simp only [f,decide_eq_true_eq,← h01,← h23,h02,or_self] at hp
+    exact hp.1 hp.2
+  intro T ht hc'
+  by_cases hv : v ∈ T
+  · exact aux T hv ht hc'
+  have hh := aux Tᶜ (mem_compl.mpr hv) hc' (by simpa)
+  simpa [boundary,jump] using hh
+
+#print axioms Arms.four_cut
+#print axioms Arms.six_of_four
 end
 end RailBridge.Paired

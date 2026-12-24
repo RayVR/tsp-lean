@@ -57,6 +57,9 @@ A half-integral point has edge weights in `{0, 1/2, 1}`.
 An **atom** is a simple graph of degree four with six or more edges across each cut between sides of size two or more.
 
 1. [The price theorem](PriceAtoms.lean) combines solutions across four-edge cuts. It needs [two inequalities on atoms](Complementary.md#the-two-price-inequalities).
+   A smallest failure requires [one comparison on a smaller simple atom](Complementary.md#one-comparison-after-removal).
+   The [local probabilities](Complementary.md#one-sixth-at-each-nonroot-vertex) hold on every atom.
+   A [bound on short circuits and cuts](Complementary.md#a-repair-bound-from-circuits) suffices for the repair cost.
    The [trace bound](Complementary.md#a-trace-bound-with-two-spanning-trees) applies if the budget covers three times the minimum tree price plus the mean vertex term.
    Delete the root before the tree calculation.
    [A count of cycle pairs](Complementary.md#one-repair-from-a-count-of-cycle-pairs) gives one repair if the count is two modulo four.

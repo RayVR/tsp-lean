@@ -236,6 +236,34 @@ def smallTest (g : E → V × V) {v : V} (p : Fin 4 → E) (a : Fin 4 → Rest v
   testRows (smooth g a) u (collapse g v p ∘ r) s i x H ∧
     (∑ j, rowExcess (jointCost g a u w p) (carry g v p C) (x j) (H j)) ≤ 0
 
+/-- The ordinary induction hypothesis applies after every pairing. -/
+theorem Arms.smaller_prices (h : Arms g v p a) {n : ℕ} (ih : AtomicPrices n)
+    (h4 : 4 ≤ Fintype.card V) (hn : Fintype.card V ≤ n + 1)
+    (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2) (h6 : SixCuts g)
+    (u : Rest v) : RootedPrices (smooth g a) u := by
+  have hcard : Fintype.card (Rest v) = Fintype.card V - 1 := by simp [Rest]
+  haveI : Nontrivial (Rest v) := Fintype.one_lt_card_iff_nontrivial.mp (by omega)
+  exact prices_of_atoms ih (by omega : Fintype.card (Rest v) ≤ n) (h.quartic hl hg h6) u
+
+omit [Fintype V] in
+/-- The smaller graph inherits both the root order and the admissible prices. -/
+theorem Arms.test_data (h : Arms g v p a) (hl : ∀ e, (g e).1 ≠ (g e).2)
+    (u : Rest v) {r : Fin 4 → E} (hr : Function.Injective r) (hi : univ.image r = star g u.val)
+    (hC : ∀ t, StarPrice (star g t) (C t)) (hu : C u.val = fun _ => 0) :
+    Function.Injective (collapse g v p ∘ r) ∧
+    univ.image (collapse g v p ∘ r) = star (smooth g a) u ∧
+    (∀ t, StarPrice (star (smooth g a) t) (carry g v p C t)) ∧
+    carry g v p C u = fun _ => 0 := by
+  have hm (k : Fin 4) : r k ∈ star g u.val := by
+    rw [← hi]
+    exact mem_image_of_mem r (mem_univ k)
+  refine ⟨fun i j hij => hr (h.local_inj hl u (hm i) (hm j) hij),?_,?_,
+    funext fun x => congrFun hu (x ∘ collapse g v p)⟩
+  · rw [← h.local_image hl, ← hi, image_image]
+  intro t
+  rw [← h.local_image hl]
+  exact (hC t.val).transport (h.local_inj hl t)
+
 /-- The smaller graph passes each root test at the joint prices. -/
 theorem Arms.small_exists (h : Arms g v p a) {n : ℕ} (ih : AtomicPrices n)
     (h4 : 4 ≤ Fintype.card V) (hn : Fintype.card V ≤ n + 1)
@@ -243,27 +271,9 @@ theorem Arms.small_exists (h : Arms g v p a) {n : ℕ} (ih : AtomicPrices n)
     (u : Rest v) {r : Fin 4 → E} (hr : Function.Injective r) (hi : univ.image r = star g u.val)
     (hw : ∀ d, 0 ≤ w d) (hC : ∀ t, StarPrice (star g t) (C t)) (hu : C u.val = fun _ => 0)
     (s : Fin 4) : ∃ i x H, smallTest g p a u r w C s i x H := by
-  have hcard : Fintype.card (Rest v) = Fintype.card V - 1 := by simp [Rest]
-  haveI : Nontrivial (Rest v) := Fintype.one_lt_card_iff_nontrivial.mp (by omega)
-  have hs := prices_of_atoms ih (by omega : Fintype.card (Rest v) ≤ n)
-    (h.quartic hl hg h6) u
-  have hq : ∀ d, 0 ≤ jointCost g a u w p d := joint_nonneg a u p hw
-  have hc (t : Rest v) : StarPrice (star (smooth g a) t) (carry g v p C t) := by
-    rw [← h.local_image hl]
-    exact (hC t.val).transport (h.local_inj hl t)
-  have hcu : carry g v p C u = fun _ => 0 :=
-    funext fun x => congrFun hu (x ∘ collapse g v p)
-  have hp : PriceReply (smooth g a) u (jointCost g a u w p) (carry g v p C) :=
-    hs _ hq _ hc hcu
-  have hm (k : Fin 4) : r k ∈ star g u.val := by
-    rw [← hi]
-    exact mem_image_of_mem r (mem_univ k)
-  have hj : Function.Injective (collapse g v p ∘ r) :=
-    fun i j hij => hr (h.local_inj hl u (hm i) (hm j) hij)
-  have hI : univ.image (collapse g v p ∘ r) = star (smooth g a) u := by
-    rw [← h.local_image hl, ← hi, image_image]
-  unfold smallTest
-  apply test_of_reply <;> assumption
+  obtain ⟨hj,hI,hc,hcu⟩ := h.test_data hl u hr hi hC hu
+  exact test_of_reply hj hI
+    (h.smaller_prices ih h4 hn hg hl h6 u _ (joint_nonneg a u p hw) _ hc hcu) s
 
 /-- The two edges have the same color. That color and edges of price below `t`
 connect their interior ends after deletion of the root. -/
@@ -317,6 +327,25 @@ theorem Arms.charge_row (h : Arms g v p a) (hl : ∀ e, (g e).1 ≠ (g e).2)
 #print axioms Arms.charge_row
 
 open scoped Classical
+/-- All test triples of the smaller graph have positive total excess after the charge.
+The triples need no upper bound on their initial cost. -/
+theorem Arms.test_gap (h : Arms g v p a) (hl : ∀ e, (g e).1 ≠ (g e).2)
+    (u : Rest v) (hu : ∀ i, a i = u → i = 0) {r : Fin 4 → E} {s : Fin 4}
+    (hb : blocked g u.val r w C s) (hw : ∀ d, 0 ≤ w d) {z : Fin 4 → ℝ}
+    (hz : ∀ y, Even (∑ e ∈ star g v, (y e).toNat) → C v y = z (cutState (y ∘ p)))
+    {i x H} (ht : testRows (smooth g a) u (collapse g v p ∘ r) s i x H) :
+    ∀ t d : ℝ, z 1 ≤ d → z 0 + 6 * leastArm a u (w ∘ p) ≤ d + 6 * t →
+      0 < ∑ j, (rowExcess (jointCost g a u w p) (carry g v p C) (x j) (H j) +
+        ((if SameColorConnected g p a u w t (x j) then z 0 + 6 * leastArm a u (w ∘ p) else d) -
+          spare a u (w ∘ p))) := by
+  intro t d hd hth
+  obtain ⟨hallow, hP, hA, hstate⟩ := ht
+  choose K hK hcost using fun j : Fin 3 =>
+    h.charge_row hl u hu (hA j) (hP j) w hw hz t d hd hth
+  have hbig := hb i (fun j => x j ∘ collapse g v p) K
+    ⟨hallow, fun j => h.parity hl (hP j), hK, hstate⟩
+  exact hbig.trans_le (sum_le_sum fun j _ => hcost j)
+
 /-- A blocked root test gives a positive price gap for each passing test of the smaller graph. -/
 theorem Arms.small_gap (h : Arms g v p a) (hl : ∀ e, (g e).1 ≠ (g e).2)
     (u : Rest v) (hu : ∀ i, a i = u → i = 0) {r : Fin 4 → E} {s : Fin 4}
@@ -327,16 +356,59 @@ theorem Arms.small_gap (h : Arms g v p a) (hl : ∀ e, (g e).1 ≠ (g e).2)
       0 < ∑ j, ((if SameColorConnected g p a u w t (x j) then z 0 + 6 * leastArm a u (w ∘ p) else d) -
         spare a u (w ∘ p)) := by
   intro t d hd hth
-  obtain ⟨hrows, hsmall⟩ := ht
-  obtain ⟨hallow, hP, hA, hstate⟩ := hrows
-  choose K hK hcost using fun j : Fin 3 =>
-    h.charge_row hl u hu (hA j) (hP j) w hw hz t d hd hth
-  have hbig := hb i (fun j => x j ∘ collapse g v p) K
-    ⟨hallow, fun j => h.parity hl (hP j), hK, hstate⟩
-  have hsum := Finset.sum_le_sum (s := univ) fun j _ => hcost j
-  rw [Finset.sum_add_distrib] at hsum
-  linarith only [hbig, hsum, hsmall]
+  have hp := h.test_gap hl u hu hb hw hz ht.1 t d hd hth
+  rw [sum_add_distrib] at hp
+  linarith only [hp,ht.2]
 
 #print axioms Arms.small_gap
+
+/-- The smaller graph must fail the comparison test throughout the interval
+from `A / 2` to `B`. Outside this interval the same formula gives a lower bound.
+Only a color agreement with a cheap connection needs the high charge. -/
+theorem Arms.refund_gap (h : Arms g v p a) (hl : ∀ e, (g e).1 ≠ (g e).2)
+    (u : Rest v) (hu : ∀ i, a i = u → i = 0) {r : Fin 4 → E} {s : Fin 4}
+    (hb : blocked g u.val r w C s) (hw : ∀ d, 0 ≤ w d) {z : Fin 4 → ℝ}
+    (hz : ∀ y, Even (∑ e ∈ star g v, (y e).toNat) → C v y = z (cutState (y ∘ p)))
+    {i x H} (ht : testRows (smooth g a) u (collapse g v p ∘ r) s i x H) (l : ℝ) :
+    let A := z 0 + 6 * leastArm a u (w ∘ p) - spare a u (w ∘ p)
+    let B := spare a u (w ∘ p) - z 1
+    let m := min (2*l - A) (B - l)
+    3*m < ∑ j, (rowExcess (jointCost g a u w p) (carry g v p C) (x j) (H j) +
+      if SameColorConnected g p a u w ((A + m + l)/6) (x j) then 2*l else -l) := by
+  intro A B m
+  let L := spare a u (w ∘ p)
+  have h₁ : m ≤ 2*l - A := min_le_left _ _
+  have h₂ : m ≤ B - l := min_le_right _ _
+  have hp := h.test_gap hl u hu hb hw hz ht ((A + m + l)/6) (L - m - l)
+    (by unfold B at h₂; unfold L; linarith) (by unfold A L; linarith)
+  rw [← sub_pos,show 3*m = ∑ _ : Fin 3, m by simp,← sum_sub_distrib]
+  refine hp.trans_le (sum_le_sum fun k _ => ?_)
+  split
+  · unfold A at h₁
+    linarith
+  · unfold L
+    linarith
+
+/-- The same lower bound holds with a charge for equal colors alone. -/
+theorem Arms.scalar_gap (h : Arms g v p a) (hl : ∀ e, (g e).1 ≠ (g e).2)
+    (u : Rest v) (hu : ∀ i, a i = u → i = 0) {r : Fin 4 → E} {s : Fin 4}
+    (hb : blocked g u.val r w C s) (hw : ∀ d, 0 ≤ w d) {z : Fin 4 → ℝ}
+    (hz : ∀ y, Even (∑ e ∈ star g v, (y e).toNat) → C v y = z (cutState (y ∘ p)))
+    {i x H} (ht : testRows (smooth g a) u (collapse g v p ∘ r) s i x H)
+    (l : ℝ) (hl0 : 0 ≤ l) :
+    let A := z 0 + 6 * leastArm a u (w ∘ p) - spare a u (w ∘ p)
+    let B := spare a u (w ∘ p) - z 1
+    3 * min (2*l - A) (B - l) <
+      ∑ j, (rowExcess (jointCost g a u w p) (carry g v p C) (x j) (H j) +
+        l * (2 - 3 * diff (x j (.inl false)) (x j (.inl true)))) := by
+  refine (h.refund_gap hl u hu hb hw hz ht l).trans_le (sum_le_sum fun j _ => ?_)
+  apply add_le_add_left
+  split
+  · next hh => rw [diff,if_pos hh.1]; linarith
+  · unfold diff
+    split <;> linarith
+
+#print axioms Arms.refund_gap
+#print axioms Arms.scalar_gap
 end
 end RailBridge.Paired

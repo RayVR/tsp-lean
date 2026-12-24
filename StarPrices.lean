@@ -61,7 +61,7 @@ private theorem permState_left (π : Equiv.Perm (Fin 4)) (s) :
   exact (permState_eq π.symm (pattern s ∘ π) hh).trans (by
     simp [Function.comp_def,pattern_state])
 
-private theorem PriceBound.permute {z : Fin 4 → ℝ} (hz : PriceBound z) (π : Equiv.Perm (Fin 4)) :
+theorem PriceBound.permute {z : Fin 4 → ℝ} (hz : PriceBound z) (π : Equiv.Perm (Fin 4)) :
     PriceBound (z ∘ permState π) := by
   let σ : Equiv.Perm (Fin 4) :=
     ⟨permState π,permState π.symm,permState_left π,permState_left π.symm⟩

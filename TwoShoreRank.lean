@@ -1,3 +1,4 @@
+import ComponentBorders
 import MarkedIsolation
 import EdgePrices
 import FirstTour
@@ -148,6 +149,32 @@ private theorem port_sum (g : E → Option V × Option V) (o : V) (U : Finset V)
   rw [(border_with_ports g o U).1,card_union_of_disjoint
     ((border_with_ports g o U).2.mono_right
       (show portsOn g U ⊆ star g none from inter_subset_right))]
+
+/-- In the original graph, the boundaries of the free components use each
+paid edge at most twice and each root edge at most once. -/
+theorem interior_partition_boundary (hg : Quartic g) (o : V) (P : Finset E) :
+    (∑ A ∈ (clusters (interior g o) (univ \ P) univ).parts,
+      (border g (A.image some)).card) ≤ 2 * P.card + 4 := by
+  let Q := clusters (interior g o) (univ \ P) univ
+  have hd : (Q.parts : Set (Finset V)).PairwiseDisjoint (portsOn g) := by
+    intro A hA B hB hne
+    have hn := disjoint_left.mp (Q.disjoint hA hB hne)
+    apply disjoint_left.mpr
+    intro e he hf
+    rcases h : g e with ⟨_|v,_|w⟩ <;> simp [portsOn,border,h,star] at he hf
+    · exact hn he hf
+    · exact hn he hf
+  have hports : (∑ A ∈ Q.parts, (portsOn g A).card) ≤ 4 := by
+    rw [← card_biUnion hd,← hg.degree none]
+    apply card_le_card
+    intro e he
+    obtain ⟨A,_,hA⟩ := mem_biUnion.mp he
+    exact (mem_inter.mp hA).2
+  simp_rw [port_sum g o]
+  rw [sum_add_distrib]
+  exact Nat.add_le_add (border_sum_le P) hports
+
+#print axioms interior_partition_boundary
 
 private theorem large_shore (hc : SixCuts g) (hU : U.Nonempty) (hv : Uᶜ.Nonempty)
     (h1 : U.card ≠ 1) (o : V) :

@@ -42,9 +42,9 @@ private theorem joins_insert_edge {X : Finset E} {S : Finset V} {v p : V} {e : E
   exact (hconst a ha).symm.trans (hconst b hb)
 
 omit [Fintype V] in
-private theorem exists_seed_tree {A : Finset V} (hj : Joins g univ A) {n : ℕ}
+theorem exists_seed_tree {A : Finset V} {X : Finset E} (hj : Joins g X A) {n : ℕ}
     (hp : 1 ≤ n) (hn : n ≤ A.card) :
-    ∃ S ⊆ A, ∃ T ⊆ inside g S,
+    ∃ S ⊆ A, ∃ T ⊆ X ∩ inside g S,
       S.card = n ∧ T.card + 1 = S.card ∧ Joins g T S := by
   induction n with
   | zero => omega
@@ -66,19 +66,20 @@ private theorem exists_seed_tree {A : Finset V} (hj : Joins g univ A) {n : ℕ}
           rw [hEq] at hScard
           omega⟩
         have hcross := joins_iff_cut.mp hj S hSne hSproper
-        obtain ⟨e,_,heAcross⟩ := not_disjoint_iff.mp hcross
+        obtain ⟨e,heX,heAcross⟩ := not_disjoint_iff.mp hcross
         obtain ⟨he1A,he2A,hsep⟩ := mem_across.mp heAcross
         have heT : e ∉ T := fun heT => hsep ⟨
-          fun _ => (mem_inside.mp (hTS heT)).2,
-          fun _ => (mem_inside.mp (hTS heT)).1⟩
+          fun _ => (mem_inside.mp (mem_inter.mp (hTS heT)).2).2,
+          fun _ => (mem_inside.mp (mem_inter.mp (hTS heT)).2).1⟩
         by_cases he1S : (g e).1 ∈ S
         · have he2S : (g e).2 ∉ S := fun he2S => hsep ⟨fun _ => he2S,fun _ => he1S⟩
           refine ⟨insert (g e).2 S,insert_subset he2A hSA,insert e T,?_,?_,?_,?_⟩
           · intro d hd
             rcases mem_insert.mp hd with rfl|hd
-            · exact mem_inside.mpr ⟨mem_insert_of_mem he1S,mem_insert_self _ _⟩
-            · obtain ⟨hd1,hd2⟩ := mem_inside.mp (hTS hd)
-              exact mem_inside.mpr ⟨mem_insert_of_mem hd1,mem_insert_of_mem hd2⟩
+            · exact mem_inter.mpr ⟨heX,mem_inside.mpr ⟨mem_insert_of_mem he1S,mem_insert_self _ _⟩⟩
+            · obtain ⟨hdx,hdS⟩ := mem_inter.mp (hTS hd)
+              obtain ⟨hd1,hd2⟩ := mem_inside.mp hdS
+              exact mem_inter.mpr ⟨hdx,mem_inside.mpr ⟨mem_insert_of_mem hd1,mem_insert_of_mem hd2⟩⟩
           · rw [card_insert_of_not_mem he2S,hScard]
           · rw [card_insert_of_not_mem heT,hTcard,card_insert_of_not_mem he2S]
           · exact joins_insert_edge hTj he1S he2S (.inr ⟨rfl,rfl⟩)
@@ -87,9 +88,10 @@ private theorem exists_seed_tree {A : Finset V} (hj : Joins g univ A) {n : ℕ}
           refine ⟨insert (g e).1 S,insert_subset he1A hSA,insert e T,?_,?_,?_,?_⟩
           · intro d hd
             rcases mem_insert.mp hd with rfl|hd
-            · exact mem_inside.mpr ⟨mem_insert_self _ _,mem_insert_of_mem he2S⟩
-            · obtain ⟨hd1,hd2⟩ := mem_inside.mp (hTS hd)
-              exact mem_inside.mpr ⟨mem_insert_of_mem hd1,mem_insert_of_mem hd2⟩
+            · exact mem_inter.mpr ⟨heX,mem_inside.mpr ⟨mem_insert_self _ _,mem_insert_of_mem he2S⟩⟩
+            · obtain ⟨hdx,hdS⟩ := mem_inter.mp (hTS hd)
+              obtain ⟨hd1,hd2⟩ := mem_inside.mp hdS
+              exact mem_inter.mpr ⟨hdx,mem_inside.mpr ⟨mem_insert_of_mem hd1,mem_insert_of_mem hd2⟩⟩
           · rw [card_insert_of_not_mem he1S,hScard]
           · rw [card_insert_of_not_mem heT,hTcard,card_insert_of_not_mem he1S]
           · exact joins_insert_edge hTj he2S he1S (.inl ⟨rfl,rfl⟩)
@@ -98,25 +100,11 @@ omit [Fintype V] in
 theorem selected_connected_edges {X : Finset E} {A : Finset V}
     (ha : A.Nonempty) (hj : Joins g X A) :
     A.card ≤ (X ∩ inside g A).card + 1 := by
-  let h : ↥X → V × V := fun e => g e.val
-  have hjoin : Joins h univ A := by
-    intro x hx y hy f hf
-    exact hj x hx y hy f fun e he => hf ⟨e,(mem_inter.mp he).1⟩
-      (mem_inter.mpr ⟨mem_univ _,by simpa [h] using (mem_inter.mp he).2⟩)
   obtain ⟨S,hSA,T,hTS,hScard,hTcard,_⟩ :=
-    exists_seed_tree hjoin (n := A.card) (card_pos.mpr ha) (le_refl _)
+    exists_seed_tree hj (n := A.card) (card_pos.mpr ha) (le_refl _)
   have hSAeq : S = A := eq_of_subset_of_card_le hSA (by omega)
   subst S
-  have heq : (inside h A).card = (X ∩ inside g A).card := by
-    refine card_bij (fun e _ => e.val) ?_ ?_ ?_
-    · intro e he
-      exact mem_inter.mpr ⟨e.property,by simpa [h] using he⟩
-    · intro e₁ _ e₂ _ he
-      exact Subtype.ext he
-    · intro e he
-      exact ⟨⟨e,(mem_inter.mp he).1⟩,by simpa [h] using (mem_inter.mp he).2,rfl⟩
   have hle := card_le_card hTS
-  rw [heq] at hle
   omega
 
 /-- Each pair of vertices lies in a connected set of at most d vertices. -/
@@ -464,6 +452,7 @@ theorem large_shore {A : Finset V} {r k m : ℕ}
     m + 3 ^ r ≤ A.card := by
   obtain ⟨S,hSA,T,hTS,hScard,hTcard,hTj⟩ :=
     exists_seed_tree hj (n := m + 1) (by omega) ha
+  rw [univ_inter] at hTS
   have hshort : ShortTree g T S (m + 1) := by
     intro x hx y hy
     exact ⟨S,Subset.rfl,hx,hy,hTj,by omega⟩

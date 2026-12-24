@@ -42,6 +42,20 @@ theorem away_of_interior {r : V} {Y : Finset E}
   rintro (_|i) (_|j) hi hj <;> try contradiction
   exact hall i j
 
+theorem RootedPrices.to_open (hg : Quartic g) (h : RootedPrices g none) : OpenPrices g := by
+  intro w hw C hC
+  let D : Option V → (E → Bool) → ℝ := Option.elim' (fun _ => 0) C
+  have hD (v) : StarPrice (star g v) (D v) := by
+    cases v with
+    | none => exact StarPrice.zero (hg.degree none)
+    | some v => exact hC v
+  obtain ⟨P,hP,hext⟩ := h w hw D hD rfl
+  refine ⟨P,hP,?_⟩
+  intro y hy
+  obtain ⟨x,H,hx,hy',hh,hcost⟩ := hext y hy
+  refine ⟨x,H,hx,hy',fun r b => (hh b).interior r,?_⟩
+  simpa [Fintype.sum_option,D] using hcost
+
 theorem PriceReply.raise {K F : Finset E} {t : ℝ} {r : V}
     (hw : ∀ e, 0 ≤ w e) (ht : 0 ≤ t)
     (hK : ∀ e ∈ K, t < w e) (hF : F ⊆ K)

@@ -272,6 +272,14 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
 
 ### Root prices and smaller cases
 
+- [One comparison](Complementary.md#one-comparison-after-removal) on a smaller simple atom suffices for the induction.
+  The [count test](ForkQuota.lean) permits independent split choices in two positions.
+  [Circuit exchanges](Complementary.md#exchange-on-a-circuit) bound the coefficient in any failed comparison.
+- [Even colorings](Complementary.md#one-sixth-at-each-nonroot-vertex) attain the local pair bounds and one comparison on every atom.
+  The probability of a monochrome star is at most one sixth at each nonroot vertex.
+  A [bound on circuits and shores](Complementary.md#a-repair-bound-from-circuits) also gives the repair budget.
+  Under that bound, [the comparison](LiveRoot.lean) has a common split and exactly two differences.
+
 - A [local price test](Complementary.md#remove-a-neighbor-of-the-root) permits vertex removal even without a proper four-edge cut.
   It suffices to test [sparse price levels](Complementary.md#sparse-price-levels) with at most `n−2` different positive edge prices.
 - [A weaker partition test](Complementary.md#a-weaker-partition-test) permits one sixth for each edge between parts after root deletion.
