@@ -14,14 +14,14 @@ open Finset Uniform CycleMidpoint
 noncomputable section
 
 variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
-    {g : E → Option V × Option V} {k : ℕ}
+    {g : E → Option V × Option V} {K k : ℕ}
 
-/-- Count a boundary of size d as a signed deficit of 20 − d.
-The allowance is 12 for one root and 8 for a second prescribed star. -/
-def CircuitCuts (G : E → V × V) (u : V) (k : ℕ) : Prop :=
+/-- Count a boundary of size d as a signed deficit of K − d.
+The allowance for the family is K − 4 − 4k. -/
+def CircuitCuts (G : E → V × V) (u : V) (K k : ℕ) : Prop :=
   ∀ L : Finset (Finset V), 2 ≤ L.card → (L : Set (Finset V)).PairwiseDisjoint id →
     (∀ A ∈ L, u ∉ A ∧ Joins G univ A ∧ ∃ X, Circuit G X ∧ vertices G X ⊆ insert u A) →
-    20 * L.card + 4 * k ≤ (∑ A ∈ L, (border G A).card) + 16
+    K * L.card + 4 * k + 4 ≤ (∑ A ∈ L, (border G A).card) + K
 
 omit [Fintype V] [DecidableEq E] in
 theorem part_four (hg : Quartic g) {B : Finset V} (hb : B.Nonempty) :
@@ -31,11 +31,11 @@ theorem part_four (hg : Quartic g) {B : Finset V} (hb : B.Nonempty) :
   exact hg.cuts _ ⟨some v,none,by simp [hv]⟩
 
 private theorem active_cuts (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
-    (hc : CircuitCuts g none k) (o : V) {x : E → Bool} (hx : Parity g x) (b : Bool)
+    (hc : CircuitCuts g none K k) (o : V) {x : E → Bool} (hx : Parity g x) (b : Bool)
     (P : Finset E) :
     let T := clusters (interior g o) (univ \ (P \ color x b)) univ
     let L := T.parts.filter fun A => ∃ v ∈ A, (color x b ∩ star g (some v)).Nonempty
-    2 ≤ L.card → 20 * L.card + 4 * k ≤ (∑ A ∈ L, (border g (A.image some)).card) + 16 := by
+    2 ≤ L.card → K * L.card + 4 * k + 4 ≤ (∑ A ∈ L, (border g (A.image some)).card) + K := by
   intro T L hL
   let U (A : Finset V) := A.image some
   have hi : Function.Injective U := image_injective (Option.some_injective V)
@@ -75,7 +75,7 @@ private theorem active_cuts (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
   rwa [card_image_of_injective _ hi,sum_image hi.injOn] at h
 
 private theorem color_boundary (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
-    (hc : CircuitCuts g none k) (o : V) {x : E → Bool} (hx : Parity g x) (b : Bool)
+    (hc : CircuitCuts g none K k) (hK : 4 ≤ K) (o : V) {x : E → Bool} (hx : Parity g x) (b : Bool)
     (P : Finset E) (f : V → V)
     (hf : ∀ e, e ∈ color x b ∨ e ∉ P → f (interior g o e).1 = f (interior g o e).2)
     (r : Finset V → V) (hr : ∀ B ∈ (clusters (interior g o) (univ \ P) univ).parts, r B ∈ B) :
@@ -83,8 +83,8 @@ private theorem color_boundary (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2
     let M := (Q.parts.filter fun B => ¬ (color x b ∩ star g (some (r B))).Nonempty).card
     let D := (univ.image f).card - 1
     let p := (P \ color x b).card
-    2 * D ≤ p ∧ 20 * D ≤ 16 * M + 2 * p ∧
-      (D ≤ M ∨ 20 * D + 4 * k ≤ 16 * M + 2 * p) := by
+    2 * D ≤ p ∧ K * D ≤ (K - 4) * M + 2 * p ∧
+      (D ≤ M ∨ K * D + 4 * k ≤ (K - 4) * M + 2 * p) := by
   intro Q M D p
   let R := P \ color x b
   let T := clusters (interior g o) (univ \ R) univ
@@ -132,19 +132,29 @@ private theorem color_boundary (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2
       part_four hg (T.nonempty_of_mem_parts (hS hB))
   have hall := (hfour _ (Subset.refl _)).trans hbound
   have h0 := card_sdiff_add_card_eq_card hL
+  have hn : 0 < (univ.image f).card := card_pos.mpr ⟨_,mem_image_of_mem _ (mem_univ o)⟩
+  have he (i : ℕ) : K * i = (K - 4) * i + i * 4 := by
+    rw [mul_comm i,← add_mul,Nat.sub_add_cancel hK]
   refine ⟨by omega,?_⟩
   by_cases h : 2 ≤ L.card
-  · have hc' : 20 * L.card + 4 * k ≤ (∑ A ∈ L, d A) + 16 := active_cuts hg hl hc o hx b P h
+  · have hc' : K * L.card + 4 * k + 4 ≤ (∑ A ∈ L, d A) + K := active_cuts hg hl hc o hx b P h
     have h' := hfour (T.parts \ L) sdiff_subset
     rw [← sum_sdiff hL] at hbound
-    have hb : 20 * D + 4 * k ≤ 16 * M + 2 * p := by unfold D; omega
+    have hn' := Nat.mul_le_mul_left K (show D + 1 ≤ T.parts.card by unfold D; omega)
+    rw [← h0,mul_add,mul_one,mul_add,he (T.parts \ L).card] at hn'
+    have hmn := Nat.mul_le_mul_left (K - 4) hM
+    have hb : K * D + 4 * k ≤ (K - 4) * M + 2 * p := by omega
     exact ⟨by omega,.inr hb⟩
-  exact ⟨by omega,.inl (by omega)⟩
+  have hdm : D ≤ M := by unfold D; omega
+  refine ⟨?_,.inl hdm⟩
+  rw [he]
+  have := Nat.mul_le_mul_left (K - 4) hdm
+  omega
 
 /-- Each paid edge can cross parts only in the color that omits it.
 The extra term applies if at least one color has two active parts. -/
 theorem row_boundary (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
-    (hc : CircuitCuts g none k) (o : V) {x : E → Bool} (hx : Parity g x)
+    (hc : CircuitCuts g none K k) (hK : 4 ≤ K) (o : V) {x : E → Bool} (hx : Parity g x)
     (P : Finset E) (f : Bool → V → V)
     (hf : ∀ b e, e ∈ color x b ∨ e ∉ P → f b (interior g o e).1 = f b (interior g o e).2)
     (r : Finset V → V) (hr : ∀ B ∈ (clusters (interior g o) (univ \ P) univ).parts, r B ∈ B)
@@ -152,12 +162,12 @@ theorem row_boundary (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
     let Q := clusters (interior g o) (univ \ P) univ
     let M := ∑ B ∈ Q.parts, if ∀ e ∈ star g (some (r B)), x e = x (a (r B)) then (1:ℝ) else 0
     let D := ∑ b, (((univ.image (f b)).card - 1 : ℕ) : ℝ)
-    2 * D ≤ P.card ∧ (D ≤ M ∨ 20 * D + 4 * k ≤ 16 * M + 2 * P.card) := by
+    2 * D ≤ P.card ∧ (D ≤ M ∨ K * D + 4 * k ≤ ((K:ℝ) - 4) * M + 2 * P.card) := by
   intro Q M D
   let R (b) := P \ color x b
   let S (b) := Q.parts.filter fun B => ¬ (color x b ∩ star g (some (r B))).Nonempty
-  have h₁ := color_boundary hg hl hc o hx false P (f false) (hf false) r hr
-  have h₂ := color_boundary hg hl hc o hx true P (f true) (hf true) r hr
+  have h₁ := color_boundary hg hl hc hK o hx false P (f false) (hf false) r hr
+  have h₂ := color_boundary hg hl hc hK o hx true P (f true) (hf true) r hr
   have hP : (R false).card + (R true).card = P.card := by
     rw [← card_union_of_disjoint (show Disjoint (R false) (R true) from
       disjoint_left.mpr fun e => by cases h : x e <;> simp [R,color,h])]
@@ -173,10 +183,11 @@ theorem row_boundary (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
   let d b := (univ.image (f b)).card - 1
   let m := (S true).card + (S false).card
   have h : 2 * (d true + d false) ≤ P.card ∧
-      (d true + d false ≤ m ∨ 20 * (d true + d false) + 4 * k ≤ 16 * m + 2 * P.card) := by
+      (d true + d false ≤ m ∨ K * (d true + d false) + 4 * k ≤ (K - 4) * m + 2 * P.card) := by
     dsimp only at h₁ h₂
     unfold d m S Q
     unfold R at hP
+    rw [mul_add K,mul_add (K - 4)]
     omega
   have he : D = ((d true + d false : ℕ) : ℝ) := by simp [D,Fintype.sum_bool,d]
   have hm' : (m : ℝ) ≤ M := by simpa [Fintype.sum_bool,m] using hm
@@ -184,18 +195,21 @@ theorem row_boundary (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
   refine ⟨by exact_mod_cast h.1,?_⟩
   rcases h.2 with hh|hh
   · exact .inl (le_trans (by exact_mod_cast hh) hm')
-  exact .inr (le_trans (b := 16 * (m : ℝ) + 2 * P.card) (by exact_mod_cast hh) (by gcongr))
+  have hK' : (0:ℝ) ≤ K - (4:ℝ) := sub_nonneg.mpr (by exact_mod_cast hK)
+  refine .inr (le_trans (b := ((K:ℝ) - 4) * m + 2 * P.card) ?_ (by gcongr))
+  rw [← Nat.cast_ofNat (n := 4),← Nat.cast_sub hK]
+  exact_mod_cast hh
 
 #print axioms row_boundary
 
-private theorem row_interpolation {D M p h k : ℝ}
+private theorem row_interpolation {D M p h k K : ℝ} (hK : 0 ≤ K - 4)
     (hh : 0 ≤ h) (hhp : h ≤ p) (hhk : h ≤ 2 * k) (hm : 0 ≤ M)
-    (hD : 2 * D ≤ p) (hr : D ≤ M ∨ 20 * D + 4 * k ≤ 16 * M + 2 * p) :
-    20 * p * D + 2 * p * h ≤ (16 * p + 4 * h) * M + 2 * p ^ 2 := by
+    (hD : 2 * D ≤ p) (hr : D ≤ M ∨ K * D + 4 * k ≤ (K - 4) * M + 2 * p) :
+    K * p * D + 2 * p * h ≤ ((K - 4) * p + 4 * h) * M + 2 * p ^ 2 := by
   have hp := hh.trans hhp
   rcases hr with hr|hr
   · linarith only [mul_nonneg (sub_nonneg.mpr hhp) (sub_nonneg.mpr hD),
-      mul_le_mul_of_nonneg_left hr (show 0 ≤ 16 * p + 4 * h by positivity)]
+      mul_le_mul_of_nonneg_left hr (show 0 ≤ (K - 4) * p + 4 * h by positivity)]
   linarith only [mul_le_mul_of_nonneg_left hr hp,mul_le_mul_of_nonneg_left hhk hp,
     mul_nonneg hh hm]
 
@@ -204,7 +218,7 @@ variable {I : Type} [Fintype I] {p : I → ℝ} {x : I → E → Bool}
 /-- The representative at a second prescribed star has zero monochrome
 mass. This saves one unit in the sum over the exceptional parts. -/
 theorem level_boundary_rank (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
-    (hc : CircuitCuts g none k) (o : V) (hp : ∀ i, 0 ≤ p i) (hs : ∑ i, p i = 1)
+    (hc : CircuitCuts g none K k) (hK : 12 ≤ K) (o : V) (hp : ∀ i, 0 ≤ p i) (hs : ∑ i, p i = 1)
     (hx : ∀ i, Parity g (x i)) (a : V → E) (ha : ∀ v, a v ∈ star g (some v))
     (m : V → ℝ)
     (hm : ∀ v, (∑ i, if ∀ e ∈ star g (some v), x i e = x i (a v) then p i else 0) ≤ m v)
@@ -213,7 +227,8 @@ theorem level_boundary_rank (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
       f i (interior g o e).1 = f i (interior g o e).2)
     (r : Finset V → V) (hr : ∀ B ∈ (clusters (interior g o) (univ \ P) univ).parts, r B ∈ B)
     (hrate : let Q := clusters (interior g o) (univ \ P) univ
-      6 * (∑ B ∈ Q.parts, m (r B)) ≤ Q.parts.card - 1 + (k : ℝ) ∧
+      3 * ((K:ℝ) - 4) * (∑ B ∈ Q.parts, m (r B)) ≤
+        (K - (12:ℝ)) * (Q.parts.card - (1:ℝ)) + 8 * k ∧
       6 * (∑ B ∈ Q.parts, m (r B)) ≤ max 1 (2 * ((Q.parts.card : ℝ) - 1))) :
     (∑ i, p i.1 * (((univ.image (f i)).card - 1 : ℕ) : ℝ)) ≤ ∑ _ ∈ P, (1:ℝ)/6 := by
   let Q := clusters (interior g o) (univ \ P) univ
@@ -221,8 +236,8 @@ theorem level_boundary_rank (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
   let M (i : I) := ∑ B ∈ Q.parts, if Z i B then (1:ℝ) else 0
   let D (i : I) := ∑ b : Bool, (((univ.image (f (i,b))).card - 1 : ℕ) : ℝ)
   have hrow (i : I) : 2 * D i ≤ P.card ∧ (D i ≤ M i ∨
-      20 * D i + 4 * k ≤ 16 * M i + 2 * P.card) :=
-    row_boundary hg hl hc o (hx i) P (fun b => f (i,b)) (fun b => hf (i,b)) r hr a ha
+      K * D i + 4 * k ≤ ((K:ℝ) - 4) * M i + 2 * P.card) :=
+    row_boundary hg hl hc (by omega) o (hx i) P (fun b => f (i,b)) (fun b => hf (i,b)) r hr a ha
   rw [Fintype.sum_prod_type,sum_const,nsmul_eq_mul]
   simp only [← mul_sum]
   change (∑ i, p i * D i) ≤ (P.card : ℝ) * (1/6)
@@ -242,40 +257,52 @@ theorem level_boundary_rank (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
   let h := min (P.card : ℝ) (2 * k)
   have hh : 0 ≤ h := by unfold h; positivity
   have hhp : h ≤ P.card := min_le_left _ _
-  have hm' : 12 * (∑ i, p i * M i) ≤ P.card + h := by
+  have hK' : (0:ℝ) ≤ K - (12:ℝ) := sub_nonneg.mpr (by exact_mod_cast hK)
+  have hK4 : (0:ℝ) < K - (4:ℝ) := by linarith only [hK']
+  have hm' : 6 * ((K:ℝ) - 4) * (∑ i, p i * M i) ≤
+      (K - (12:ℝ)) * P.card + 8*h := by
     have h₁ : (∑ i, p i * M i) ≤ ∑ B ∈ Q.parts, m (r B) := by
       simp only [M,mul_sum,mul_ite,mul_zero,mul_one]
       rw [sum_comm]
       exact sum_le_sum fun B _ => hm _
     have h₂ := hrate.1
     have h₃ := hrate.2.trans (max_le hn hsize)
-    change 6 * (∑ B ∈ Q.parts, m (r B)) ≤ (Q.parts.card : ℝ) - 1 + k at h₂
+    change 3 * ((K:ℝ) - 4) * (∑ B ∈ Q.parts, m (r B)) ≤
+      (K - (12:ℝ)) * (Q.parts.card - (1:ℝ)) + 8 * k at h₂
     change 6 * (∑ B ∈ Q.parts, m (r B)) ≤ P.card at h₃
+    have he := mul_le_mul_of_nonneg_left h₁ hK4.le
     unfold h
     rw [min_def]
-    split <;> linarith only [h₁,h₂,h₃,hsize]
+    split
+    · linarith only [he,mul_le_mul_of_nonneg_left h₃ hK4.le]
+    linarith only [he,h₂,mul_le_mul_of_nonneg_left hsize hK']
   have hsum := sum_le_sum (s := univ) fun i _ =>
-    mul_le_mul_of_nonneg_left (row_interpolation hh hhp (min_le_right _ _)
+    mul_le_mul_of_nonneg_left (row_interpolation hK4.le hh hhp (min_le_right _ _)
       (show 0 ≤ M i from sum_nonneg fun _ _ => by split <;> norm_num)
       (hrow i).1 (hrow i).2) (hp i)
-  simp only [mul_add,mul_left_comm (p _) (20 * (P.card : ℝ)),
-    mul_left_comm (p _) (16 * (P.card : ℝ) + 4 * h),sum_add_distrib,← mul_sum,← sum_mul,
+  simp only [mul_add,mul_left_comm (p _) ((K:ℝ) * P.card),
+    mul_left_comm (p _) (((K:ℝ) - 4) * P.card + 4 * h),sum_add_distrib,← mul_sum,← sum_mul,
     hs,one_mul] at hsum
   have hpos : (0:ℝ) < P.card := lt_of_lt_of_le zero_lt_one hn
-  apply le_of_mul_le_mul_left _ hpos
-  linarith only [hsum,mul_le_mul_of_nonneg_left hm'
-    (show 0 ≤ 16 * (P.card : ℝ) + 4 * h by positivity),mul_le_mul_of_nonneg_left hhp hh]
+  have hK0 : (0:ℝ) < K := by linarith only [hK']
+  apply le_of_mul_le_mul_left _ (show (0:ℝ) < ((K:ℝ)-4) * K * P.card by positivity)
+  linarith only [mul_le_mul_of_nonneg_left hsum hK4.le,
+    mul_le_mul_of_nonneg_left hm' (show 0 ≤ ((K:ℝ)-4) * P.card + 4 * h by positivity),
+    mul_le_mul_of_nonneg_left hhp hh]
 
 #print axioms level_boundary_rank
 
 omit [Fintype E] [DecidableEq E] in
 /-- Use the prescribed vertex as representative of its own part. -/
 theorem boundary_representatives (Q : Finpartition (univ : Finset V)) (o : V) (t : Option V)
+    (hK : t = none → K = 20)
     (m : V → ℝ) (hm : ∀ v, m v ≤ 1/3) (hz : ∀ v, some v = t → m v = 0)
     (he : ∀ r : Finset V → V, (∀ B ∈ Q.parts, r B ∈ B) →
-      (∑ B ∈ Q.parts, max (6 * m (r B) - 1) 0) ≤ ((if t = none then 0 else 2 : ℕ) : ℝ)) :
+      (∑ B ∈ Q.parts, max (3 * ((K:ℝ) - 4) * m (r B) - (K - (12:ℝ))) 0) ≤
+        (if t = none then 0 else 16)) :
     ∃ r : Finset V → V, (∀ B ∈ Q.parts, r B ∈ B) ∧
-      6 * (∑ B ∈ Q.parts, m (r B)) ≤ (Q.parts.card : ℝ) - 1 + (if t = none then 1 else 2 : ℕ) ∧
+      3 * ((K:ℝ) - 4) * (∑ B ∈ Q.parts, m (r B)) ≤
+        (K - (12:ℝ)) * (Q.parts.card - (1:ℝ)) + 8 * (if t = none then 1 else 2 : ℕ) ∧
       6 * (∑ B ∈ Q.parts, m (r B)) ≤ max 1 (2 * ((Q.parts.card : ℝ) - 1)) := by
   let v := t.getD o
   let r (B : Finset V) := if v ∈ B then v else if h : B ∈ Q.parts then
@@ -289,15 +316,16 @@ theorem boundary_representatives (Q : Finpartition (univ : Finset V)) (o : V) (t
   have hq : 1 ≤ (Q.parts.card : ℝ) := by
     exact_mod_cast (card_pos.mpr ⟨_,Q.part_mem.mpr (mem_univ v)⟩ : 0 < Q.parts.card)
   have hex (S : Finset (Finset V)) (hS : S ⊆ Q.parts) :
-      6 * (∑ B ∈ S, m (r B)) - S.card ≤ ((if t = none then 0 else 2 : ℕ) : ℝ) := by
+      3 * ((K:ℝ) - 4) * (∑ B ∈ S, m (r B)) - S.card * (K - (12:ℝ)) ≤
+        (if t = none then 0 else 16) := by
     refine le_trans ?_ (he r hr)
     refine le_trans ?_ (sum_le_sum_of_subset_of_nonneg hS
       (fun _ _ _ => le_max_right _ _))
-    simpa only [sum_sub_distrib,← mul_sum,sum_const,nsmul_eq_mul,mul_one] using
-      sum_le_sum (s := S) fun B _ => le_max_left (6 * m (r B) - 1) 0
+    simpa only [sum_sub_distrib,← mul_sum,sum_const,nsmul_eq_mul,mul_sub (S.card:ℝ)] using
+      sum_le_sum (s := S) fun B _ => le_max_left (3 * ((K:ℝ)-4) * m (r B) - (K - (12:ℝ))) 0
   by_cases ht : t = none
   · have hn := hex _ (Subset.refl _)
-    simp only [ht,↓reduceIte,Nat.cast_zero,Nat.cast_one] at hn ⊢
+    simp only [if_pos ht,hK ht,Nat.cast_ofNat,Nat.cast_one] at hn ⊢
     constructor
     · linarith
     by_cases h : Q.parts.card = 1

@@ -60,7 +60,7 @@ An **atom** is a simple graph of degree four with six or more edges across each 
    A smallest failure requires [one comparison on a smaller simple atom](Complementary.md#one-comparison-after-removal).
    The [local probabilities](Complementary.md#one-sixth-at-each-nonroot-vertex) hold on every atom.
    Each of two bounds suffices for the repair cost. One uses [short circuits and cuts](Complementary.md#a-repair-bound-from-circuits).
-   The other uses [boundaries of color components](Complementary.md#the-boundaries-of-the-color-components).
+   A [second bound](Complementary.md#the-boundaries-of-the-color-components) tests pairs of disjoint connected sets with circuits after root addition.
    The [trace bound](Complementary.md#a-trace-bound-with-two-spanning-trees) applies if the budget covers three times the minimum tree price plus the mean vertex term.
    Delete the root before the tree calculation.
    [A count of cycle pairs](Complementary.md#one-repair-from-a-count-of-cycle-pairs) gives one repair if the count is two modulo four.

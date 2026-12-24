@@ -62,7 +62,7 @@ theorem circuit_packing_reply (h4 : 4 ≤ Fintype.card (Option V)) (hg : Quartic
     (hcost : ∀ t : ℝ, 0 ≤ t →
       let P := univ.filter (fun e => t < w e)
       let Q := clusters (interior g o) (univ \ P) univ
-      CircuitCuts g none 1 ∨
+      CircuitCuts g none 20 1 ∨
         ∃ z : Finset V → ℝ, (∀ B ∈ Q.parts, 0 ≤ z B ∧ z B ≤ 1) ∧
           CircuitPackingBound g Q z (2 + P.card / 6 -
             ∑ B ∈ Q.parts, (2 * z B + (1 - z B) * (1/6)))) :
@@ -82,8 +82,8 @@ theorem circuit_packing_reply (h4 : 4 ≤ Fintype.card (Option V)) (hg : Quartic
         rcases hcost t ht' with hcuts|hpack
         · obtain ⟨r',hr',hm'⟩ := boundary_representatives
             (clusters (interior g o) (univ \ univ.filter fun e => t < w e) univ)
-            o none (fun _ => 1/6) (by norm_num) (by simp) (by norm_num)
-          exact level_boundary_rank hg hl hcuts o hq ht hy A (fun v => (h v).1)
+            o none (K := 20) (by simp) (fun _ => 1/6) (by norm_num) (by simp) (by norm_num)
+          exact level_boundary_rank hg hl hcuts (by decide) o hq ht hy A (fun v => (h v).1)
             (fun _ => 1/6) hmono _ f hf r' hr' hm'
         exact level_circuit_rank hg hl o hq ht hy A (fun v => (h v).1) (fun _ => 1/6) hmono
           _ f hf (fun _ _ => hpack))

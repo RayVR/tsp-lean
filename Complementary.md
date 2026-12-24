@@ -6475,13 +6475,42 @@ For test zero omit `e`. For each other test omit `f` and keep all four root rate
 The latter choice uses state zero one third of the time and omits the specified split.
 In each permitted split the conditional probability of a difference is `1/2` or more.
 
-A [second specified vertex](OddPinned.lean) can use all three splits equally, with no monochrome state.
-It must meet `f` and avoid `e`. Then `f` can also meet the root.
-The monochrome bound can increase to `1/3` at up to two other vertices.
+A [second specified vertex](LowRates.lean) can use all three splits equally, with no monochrome state.
+Select a nonroot endpoint of `f` for this vertex. The edge `f` can also meet the root.
 The [comparison and the local pair bounds](OddComparison.lean) hold.
 
-After deletion of the two vertices and at most two more edges, [at most two components remain](OddParts.lean).
-Each component needs at most one exception for the odd degree subgraph.
+**Matching construction.** Select a [matching](LowMatching.lean) that contains `f` and excludes `e`.
+For an even number of vertices, each edge has frequency one quarter in a distribution of perfect matchings.
+Select a matching that contains the necessary edge. Delete a conflicting edge if necessary.
+
+For an odd number of vertices, remove a vertex and pair its arms.
+The resulting quartic graph has an even number of vertices.
+Use the quarter frequencies to exclude the two new edges and one other edge.
+Add the necessary edge and delete the edges that conflict with it.
+
+Use a set `D` of omitted edges. Include `f`. Add a root edge different from `e` in these two cases.
+
+* For test zero with `f` interior, first apply the construction at an endpoint of `f`.
+  Use the matching edge at the root if there is one. If there is none, select a root edge disjoint from `f`.
+* For a nonzero test with `f` at the root, select a root edge in the other marked half.
+
+Include the added edge in the matching. Delete each conflict at a nonroot vertex.
+The resulting set `N` has degree at most one at each nonroot vertex. At most two nonroot vertices have no edge of `N`.
+At the root, `N` and `D` have the same incident edges.
+
+Use units of `1/(3r)` and set `r = 4 − |D|`.
+Give edges in `D` rate zero. Give the rest of `N` rate two.
+Give all other edges and each edge between halves rate `2r`.
+
+On a cut of weight `W ≥ 6`, an odd pattern with three ones or more costs `3r` or more.
+For one selected edge, a different edge of rate `2r` also gives the bound.
+Without such an edge the minimum cost is `r + 2(W − 2 − |D|) ≥ 3r`.
+This proves the [odd cut inequalities](OddRates.lean).
+
+At each covered nonroot vertex the minimum difference between the half sums is `2r − 2`.
+Thus the monochrome probability is at most `1/(3r)`. At an endpoint of an omission it is zero.
+At each vertex without an edge of `N` it is at most `1/3`.
+At the specified vertex the three split probabilities are all `1/3`.
 
 For each row cost, [three rows](ForkTriples.lean) have total cost at most three times the mean.
 They use the specified root states and have two differences.
@@ -6556,69 +6585,93 @@ Then a sum of `24 − δ(A)` at most 17 for each such family of disjoint shores 
 
 ### The boundaries of the color components
 
-Select a root `u`. Select a family `L` of two or more disjoint connected sets that do not contain the root.
-For each member `A`, the set `A ∪ {u}` must contain a circuit. The set `A` alone can contain the circuit.
+Select a root `u` and two disjoint connected sets `A,B` of nonroot vertices.
+Each must contain a circuit after addition of the root. The circuit can also be in the set alone.
 Write `δ(A)` for the number of cut edges in the initial graph.
 
-The [boundary condition](ColorBoundaries.lean) uses the **signed** sum
+The [two-set condition](MatchingCuts.lean) is
 
 ```text
-Σ_{A ∈ L} (20 − δ(A)) ≤ 16 − 4k.
+δ(A) + δ(B) ≥ 26.
 ```
 
-For `k = 1`, the allowance is 12.
-If the inequality holds for each such family, the ordinary root tests and the comparison with an interior edge hold.
-For `k = 2`, the allowance is 8. This suffices with a second specified vertex.
+If this holds for each such pair, the ordinary root tests and the comparison hold for all admissible prices.
+At a specified nonroot end of the second edge, only the split sum bound is necessary.
 The difference count is two. The split rows use the same split for each nonzero test.
 
-**Proof.** At a price threshold, let `p` count the paid edges.
-After root deletion, the free edges give `q` parts. Their boundaries sum to at most `2p + 4`.
+**Larger cuts and lower rates.** First, each cut with a circuit on each side has size twelve or more.
+On each side, select the component that contains the nonroot part of the circuit after root deletion.
+For a cut of size `d`, these two components have boundary sum at most `2d + 4`.
+The cut size is even, which gives the result.
+
+Let a cut of size `d ≥ 6` have at most two edges that are absent from `N` in the matching construction.
+Each shore has `d − 3` vertices or more. Only the root can have degree two in `N`.
+Thus each shore `S` has `2|S| + 2 > d` and contains a circuit. This gives `d ≥ 12`.
+
+Let a split cut of weight six or more have at most one edge of rate `2r`.
+Its weight must be twelve or more.
+With no edge between halves in the cut, the last argument applies directly.
+If the cut separates two halves, put them on the same side. This changes membership of two edges in the cut.
+
+The new cut has at most two edges absent from `N`. Its size is at most the initial weight.
+It cannot be empty because the split cut had four graph edges or more.
+A cut of size four would be a star. At the separated vertex this would give only two graph edges in the split cut.
+At a different vertex, simplicity would give three or more star edges in `N`, a contradiction.
+
+Thus the construction works with `r = 10 − |D| ≥ 8`.
+At each covered nonroot vertex the monochrome probability is at most `1/24`.
+
+**Repair cost.** Let `L` contain two or more disjoint sets as above. The two-set condition gives the [signed sum](ColorBoundaries.lean)
+
+```text
+Σ_{A ∈ L} (14 − δ(A)) ≤ 2.
+```
+
+The two smallest boundaries suffice. Each other boundary has size fourteen or more.
+The signed sum for a pair gives the two-set condition.
+
+At a price threshold let `p` count the paid edges.
+After root deletion the free edges give `q` parts. Their boundaries sum to at most `2p + 4`.
 Thus `2(q − 1) ≤ p`.
+Select a representative for each part. Give priority to the specified endpoint, which has monochrome probability zero.
 
-Select one representative for each part.
-For a test with a second specified vertex, select that vertex for its part.
-
-For a row, let `M` count the representatives with a monochrome star.
-Let `D` be the sum of the two component counts after addition of all free edges, less two.
-For color `b`, let `Dᵦ` be its component count less one. Let `pᵦ` count the paid edges of the opposite color.
+For a row let `M` count representatives with a monochrome star.
+In this argument `D` is the sum of the two component counts after addition of all free edges, less two.
+For color `b`, let `Dᵦ` be its component count less one. Let `pᵦ` count paid edges of the opposite color.
 
 Only these paid edges can connect different components of color `b` after root deletion.
-Thus the boundary sizes of these components sum to at most `2pᵦ + 4`, with the root edges included.
-
+Thus their boundary sizes sum to at most `2pᵦ + 4`, with the root edges included.
 Each boundary has size four or more. Thus `2Dᵦ ≤ pᵦ` and `2D ≤ p`.
 
-A component is active if one of its vertices meets an edge of color `b`, possibly a root edge.
-Each active component has a circuit in the initial graph, by parity.
+A component is active if a vertex meets an edge of color `b`, possibly a root edge.
+Each active component has a circuit after addition of the root, by parity.
 Each inactive component contains a representative that lacks color `b`.
-Let `Mᵦ` count the representatives that lack color `b`. Then `M₀ + M₁ = M`.
+Let `Mᵦ` count representatives that lack color `b`. Then `M₀ + M₁ = M`.
 
-With two or more active components, apply the boundary condition to them.
-Each inactive component contributes at most 16 to the signed sum.
-Thus `20Dᵦ + 4k ≤ 16Mᵦ + 2pᵦ`.
-With at most one active component, `Dᵦ ≤ Mᵦ` gives the same bound without `4k`.
+With two or more active components, apply the signed sum to them.
+Each inactive component contributes at most ten to that sum.
+Thus `14Dᵦ + 8 ≤ 10Mᵦ + 2pᵦ`.
+With at most one active component, `Dᵦ ≤ Mᵦ` gives the same bound without the eight.
 The sum for the two colors gives
 
 ```text
-D ≤ M    or    20D + 4k ≤ 16M + 2p.
+D ≤ M    or    14D + 8 ≤ 10M + 2p.
 ```
 
-Set `h = min(p, 2k)`. The first alternative and `2D ≤ p` give the next estimate.
-The second alternative gives the same estimate.
+Set `h = min(p,4)`. Each alternative gives
 
 ```text
-20pD + 2ph ≤ (16p + 4h)M + 2p².
+14pD + 2ph ≤ (10p + 4h)M + 2p².
 ```
 
-For one root, `6 E[M] ≤ q`. For a second specified vertex its own contribution is zero.
-At most two other representatives have the larger bound of one third.
-Thus `6 E[M] ≤ q − 1 + min(2,q − 1)` with a second specified vertex.
+At most two representatives have the larger bound of one third.
+Thus `30 E[M] ≤ 2(q − 1) + 16` and `3 E[M] ≤ q − 1`.
+Together these give `60 E[M] ≤ 2p + 8h`.
+Substitution gives `E[D] ≤ p/6` for positive `p` because `h² ≤ ph`. For zero `p`, use `2D ≤ p`.
 
-For `p > 0` the two estimates give `12 E[M] ≤ p + h`.
-Substitution gives `E[D] ≤ p/6` because `h² ≤ ph`. For `p = 0`, use `2D ≤ p` directly.
-The distribution is the same at each threshold. This gives the [repair budget](CyclePrices.lean).
-
-In a smallest failure, this boundary condition and the preceding circuit condition fail.
-The witnessing families can differ.
+The same distribution applies at each threshold. This gives the [repair budget](CyclePrices.lean).
+A [smallest failure](ForkSimple.lean) needs a pair with boundary sum at most 24 in the original atom and in the smaller comparison.
+The preceding circuit condition must also fail.
 
 ### Three spanning trees after contraction
 

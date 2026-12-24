@@ -1,5 +1,6 @@
 import ForkTriangle
 import CycleDeficit
+import OddComparison
 
 /-!
 # Simultaneous agreement at a first failure
@@ -328,7 +329,10 @@ def ResidualPrices (n : ℕ) : Prop :=
     SixCuts G → AtomicPrices (Fintype.card W) → ∀ w : B → ℝ, (∀ e, 0 ≤ w e) →
     ∀ C : Option W → (B → Bool) → ℝ, (∀ v, StarPrice (star G v) (C v)) →
     C none = (fun _ => 0) → ∀ r : W, SparseLevels (interior G r) w →
-    ¬ CircuitCuts G none 1 →
+    (∃ A B : Finset (Option W), Disjoint A B ∧
+      (none ∉ A ∧ Joins G univ A ∧ ∃ X, Circuit G X ∧ vertices G X ⊆ insert none A) ∧
+      (none ∉ B ∧ Joins G univ B ∧ ∃ X, Circuit G X ∧ vertices G X ⊆ insert none B) ∧
+      (border G A).card + (border G B).card ≤ 24) →
     (∃ t : ℝ, 0 ≤ t ∧
       let P := univ.filter (fun e => t < w e)
       let Q := clusters (interior G r) (univ \ P) univ
@@ -389,7 +393,8 @@ theorem atomic_prices_of_residual {n : ℕ} (h : ResidualPrices n) : AtomicPrice
     push_neg at hfail
     obtain ⟨t₀,ht₀,hnop⟩ := hfail
     dsimp only at hnop
-    obtain ⟨hnocuts,hnopack⟩ := not_or.mp hnop
+    have hnopack := (not_or.mp hnop).2
+    have hnocuts := pair_of_failed_cuts hg hl (mt (matching_reply h4 hg hl h6 hq hD h0 r) hf')
     have pack := circuits_of_failure hg hl r _ (d := 0) (fun _ => 1/6)
       (fun _ _ => by norm_num) (by norm_num) hnopack
     simp only [mul_zero,add_zero] at pack

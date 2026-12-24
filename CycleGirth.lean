@@ -16,9 +16,10 @@ noncomputable section
 variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
     {g : E → Option V × Option V}
 
-private theorem circuit_of_deficit (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
-    {S : Finset (Option V)} (hs : S.Nonempty)
-    (h : (border g S).card < 2 * min 11 S.card + 2) :
+/-- A boundary below the forest bound forces an internal circuit. -/
+theorem circuit_of_deficit {g : E → V × V} (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
+    {S : Finset V} (hs : S.Nonempty)
+    (h : (border g S).card < 2 * S.card + 2) :
     ∃ X, Circuit g X ∧ vertices g X ⊆ S := by
   let A := inside g S
   have hn := hs.card_pos
@@ -72,7 +73,8 @@ theorem cyclic_obstruction (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
     have hn := (Q.nonempty_of_mem_parts hb).image (some : V → Option V)
     change (border g (U B)).card < _ at hi
     refine ⟨by simp [U],by omega,circuit_of_deficit hg hl hn ?_,hcomp B hb⟩
-    rwa [size]
+    rw [size]
+    omega
   rw [sum_image (image_injective (Option.some_injective V)).injOn]
   simp only [card_image_of_injective _ (Option.some_injective V)]
   have hsum : 2 * (∑ B ∈ Q.parts, min 11 B.card) + Q.parts.card * 2 ≤

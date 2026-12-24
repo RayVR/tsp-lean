@@ -157,7 +157,7 @@ section
 variable [Nontrivial V] {g : E → V × V}
     (h4 : 4 ≤ Fintype.card V) (hg : Quartic g)
     (hl : ∀ d, (g d).1 ≠ (g d).2) (h6 : SixCuts g)
-    (hcost : ∀ u : V, CircuitCuts g u 1 ∨
+    (hcost : ∀ u : V, CircuitCuts g u 13 2 ∨
       ∀ (L : Finset (Finset V)) (K : Finset (Finset E)),
       (L : Set (Finset V)).PairwiseDisjoint id →
       (∀ A ∈ L, u ∉ A ∧ (border g A).card < 24 ∧
@@ -169,8 +169,8 @@ variable [Nontrivial V] {g : E → V × V}
 
 omit [Nontrivial V] in
 include hg hl in
-private theorem cyclic_cost {n k : ℕ} (u : V)
-    (hcost : CircuitCuts g u k ∨
+private theorem cyclic_cost {n k c : ℕ} (u : V)
+    (hcost : CircuitCuts g u c k ∨
       ∀ (L : Finset (Finset V)) (K : Finset (Finset E)),
       (L : Set (Finset V)).PairwiseDisjoint id →
       (∀ A ∈ L, u ∉ A ∧ (border g A).card < 24 ∧
@@ -182,7 +182,7 @@ private theorem cyclic_cost {n k : ℕ} (u : V)
     (o : Rest u) (P : Finset E) :
     let G := rootGraph u g
     let Q := clusters (interior G o) (univ \ P) univ
-    CircuitCuts G none k ∨
+    CircuitCuts G none c k ∨
     ∀ m : Finset (Rest u) → ℝ, (∀ B ∈ Q.parts, m B ≤ 1/3) →
       (∑ B ∈ Q.parts, max (6 * m B - 1) 0) ≤ n →
     ∃ z : Finset (Rest u) → ℝ, (∀ B ∈ Q.parts, 0 ≤ z B ∧ z B ≤ 1) ∧
@@ -263,18 +263,22 @@ theorem cyclic_rooted (u : V) : RootedPrices g u := by
   apply RootedPrices.to_open (root_quartic u hg)
   intro w hw C hC h0
   obtain ⟨a,ha⟩ := exists_ne u
+  by_cases hcuts : CircuitCuts (rootGraph u g) none 13 2
+  · exact matching_reply (by rwa [Fintype.card_congr e]) (root_quartic u hg)
+      (fun d => e.symm.injective.ne (hl d)) (root_six u h6) hw hC h0 ⟨a,ha⟩ hcuts
   refine circuit_packing_reply (by rwa [Fintype.card_congr e]) (root_quartic u hg)
     (fun d => e.symm.injective.ne (hl d)) (root_six u h6) hw hC h0 ⟨a,ha⟩ ?_
   intro l _
-  exact (cyclic_cost hg hl (n := 0) (k := 1) u (by simpa using hcost u)
-    ⟨a,ha⟩ (univ.filter fun d => l < w d)).imp_right fun h =>
-      h (fun _ => 1/6) (fun _ _ => by norm_num) (by norm_num)
+  right
+  exact ((cyclic_cost hg hl (n := 0) (k := 2) (c := 13) u (by simpa using hcost u)
+    ⟨a,ha⟩ (univ.filter fun d => l < w d)).resolve_left hcuts)
+      (fun _ => 1/6) (fun _ _ => by norm_num) (by norm_num)
 
 omit hcost in
 /-- The comparison uses exactly two differences. When the specified vertex
 differs from the root, its monochrome price is unrestricted. -/
 theorem cyclic_comparison (u t : V) {r : Fin 4 → E}
-    (hcost : CircuitCuts g u (if t = u then 1 else 2) ∨
+    (hcost : CircuitCuts g u 13 2 ∨
       ∀ (L : Finset (Finset V)) (K : Finset (Finset E)),
       (L : Set (Finset V)).PairwiseDisjoint id →
       (∀ A ∈ L, u ∉ A ∧ (border g A).card < 24 ∧
@@ -284,7 +288,8 @@ theorem cyclic_comparison (u t : V) {r : Fin 4 → E}
       11 * (∑ A ∈ L, (2 * min 11 A.card + 2 - (border g A).card)) +
         12 * (∑ X ∈ K, (11 - X.card)) + (if t = u then 0 else 40) ≤ 196)
     (hr : Function.Injective r) (hi : univ.image r = star g u)
-    (k s : Fin 4) {f : E} (hf : (t = u ∧ f ∉ star g u) ∨ (r k ∉ star g t ∧ f ∈ star g t))
+    (k s : Fin 4) {f : E}
+    (hf : (t = u ∧ f ∉ star g u) ∨ (t ≠ u ∧ r k ≠ f ∧ f ∈ star g t))
     {w : E → ℝ} (hw : ∀ d, 0 ≤ w d) {C : V → (E → Bool) → ℝ}
     (hC : ∀ v, v ≠ t → StarPrice (star g v) (C v))
     (hc : t ≠ u → ∃ p : Fin 4 → E, Function.Injective p ∧ univ.image p = star g t ∧
@@ -307,17 +312,17 @@ theorem cyclic_comparison (u t : V) {r : Fin 4 → E}
     rw [Equiv.symm_apply_eq]
     simp [e]
   have hcost' := cyclic_cost hg hl (n := if e.symm t = none then 0 else 2)
-      (k := if e.symm t = none then 1 else 2) u (by
+      (k := 2) (c := 13) u (by
     simp only [he]
     by_cases h : t = u <;> simpa [h] using hcost)
   obtain ⟨a,ha⟩ := exists_ne u
   obtain ⟨j,y,H,⟨hj,hy,haway,hstate⟩,hcount,hprice⟩ :=
     circuit_comparison (root_quartic u hg) (fun d => e.symm.injective.ne (hl d))
       (root_six u h6) (by rwa [Fintype.card_congr e]) (t := e.symm t) (f := f)
-      (by
+      hp' s (by
         rw [hroot,show star G (e.symm t) = star g t by rw [live_root_star,e.apply_symm_apply]]
-        simpa only [he,Function.comp_apply,firstPort_zero] using hf)
-      hp' s hw hC' (by
+        simpa only [ne_eq,he,Function.comp_apply,firstPort_zero] using hf)
+      hw hC' (by
         rw [show star G (e.symm t) = star g t by rw [live_root_star,e.apply_symm_apply]]
         intro hn
         simpa only [Function.comp_apply,e.apply_symm_apply] using hc (mt he.mpr hn))

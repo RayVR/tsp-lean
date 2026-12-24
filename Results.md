@@ -278,7 +278,8 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
 - [Even colorings](Complementary.md#one-sixth-at-each-nonroot-vertex) attain the local pair bounds and one comparison on every atom.
   The probability of a monochrome star is at most one sixth at each nonroot vertex.
   A [bound on circuits and shores](Complementary.md#a-repair-bound-from-circuits) also gives the repair budget.
-  A [second condition](Complementary.md#the-boundaries-of-the-color-components) uses boundaries of disjoint sets that contain circuits with or without the root.
+  A [second condition](Complementary.md#the-boundaries-of-the-color-components) tests disjoint pairs of connected sets with circuits after root addition.
+  A boundary sum of 26 or more for each pair suffices.
   Each condition gives [a comparison](LiveRoot.lean) with the same split for a nonzero test. The difference count is two.
 
 - A [local price test](Complementary.md#remove-a-neighbor-of-the-root) permits vertex removal even without a proper four-edge cut.

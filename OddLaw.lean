@@ -100,7 +100,8 @@ theorem odd_response (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
       (hm none).2] at this
     omega
   obtain ⟨p,hp,ho,hrp,_,_,ht,hodd⟩ := odd_rates hg hl h6 hn hm hD hnD ∅ (by simpa) hx hy
-  obtain ⟨q,hq,X,hX,hf,hmk⟩ := two_omissions hg hl h6 hn hm hp hD' ho ht
+  obtain ⟨q,hq,X,hX,hf,hmk⟩ := spread_rates hg hl h6 hn hm (r := 1) (l := 1)
+    (by decide) le_rfl hp (by intro f d F c hbig _; omega) ho ht
   let x (i : Fin (3*q)) (e : E) := decide (e ∈ X i)
   have he (i) : Parity g (x i) := bits_of_even (hX i)
   let a := (3 * (q:ℝ))⁻¹
