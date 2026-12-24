@@ -2486,6 +2486,21 @@ If `M ≥ 2ρ`, this estimate alone gives no strict repair saving.
 The [bound on new minimum prices](RepairBalance.md#a-comparison-with-new-minimum-repairs) uses the actual repair price change.
 It can detect a reversal of zero cost even when the two forests have positive price on the edges of the change.
 
+### The cost in the opposite direction
+
+The [two complementary changes](RepairBalance.md#joint-credit-with-all-ordinary-charges) can give a positive credit with nonpositive mean charges at all ordinary vertices.
+The new repair can have the same cost.
+
+For a row `x` let `r(x)` be its minimum repair price.
+For a pair `x,y` let `J` be the sum of the four connection prices with one class from each row free.
+The two credits are `r(x) − J` and `r(y) − J`, one for each direction.
+If the two rows have the same minimum repair price, these credits are equal even when positive.
+
+The [necessary bound on the cost of the opposite change](MarkedCredit.lean) includes the decrease of the mean vertex charges.
+For a contradiction, bound this cost from above or select different rows.
+The argument uses independence of the two samples and permits a change of root state.
+The proof for a second marked pair at a contracted vertex remains open.
+
 ### A limit of the fifteen joins at one price
 
 This calculation tests an implication between tables of prices.

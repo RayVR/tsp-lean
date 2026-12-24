@@ -37,40 +37,43 @@ private theorem change_comparison (y : E → Bool) {e f : E}
   norm_num
 
 omit [Fintype V] in
-private theorem outside_mean (h : BalancedTest g u r s w c ρ p x H)
-    {B : Finset E} (hw : (∑ d ∈ B, w d) ≤ 2/3)
+/-- A fraction outside the same set at every level gives the same
+fraction of the mean repair cost. -/
+theorem BalancedTest.outside_mean (h : BalancedTest g u r s w c ρ p x H)
+    {B : Finset E} (n : ℕ) (hn : 0 < n)
     (ht : ∀ (t : ℝ) (P : Finset E), 0 ≤ t → (∀ d, d ∈ P ↔ t < w d) →
-      3 * (B ∩ P).card ≤ 2 * P.card) :
-    ρ/3 ≤ (∑ i, p i * ∑ d ∈ H i \ B, w d) ∧
+      P.card ≤ n * (P \ B).card) :
+    ρ/n ≤ (∑ i, p i * ∑ d ∈ H i \ B, w d) ∧
       ∀ (t : ℝ) (P : Finset E), 0 ≤ t → (∀ d, d ∈ P ↔ t < w d) →
-        ρ * P.card / 3 ≤ ∑ i, p i * ((H i ∩ (P \ B)).card : ℝ) := by
+        ρ * P.card / n ≤ ∑ i, p i * ((H i ∩ (P \ B)).card : ℝ) := by
   have hr : 0 ≤ ρ := by linarith only [h.high]
-  constructor
-  · have hle : (∑ i, p i * ∑ d ∈ H i ∩ B, w d) ≤ ρ * ∑ d ∈ B, w d := by
-      rw [repair_load,mul_sum]
-      have hb : (∑ d ∈ B, ρ * w d) = ∑ d, if d ∈ B then ρ * w d else 0 := by
-        rw [← sum_filter,filter_mem_eq_inter,univ_inter]
-      rw [hb]
-      refine sum_le_sum fun d _ => ?_
-      by_cases hd : d ∈ B
-      · simpa only [mem_inter,hd,and_true,if_true,mul_comm (w d)] using
-          mul_le_mul_of_nonneg_right (h.bound d) (h.prices.1 d)
-      simp [hd]
-    have hc (i) : (∑ d ∈ H i \ B, w d) + ∑ d ∈ H i ∩ B, w d = ∑ d ∈ H i, w d := by
-      rw [← sum_union (disjoint_sdiff_inter _ _),sdiff_union_inter]
-    have he := sum_congr (s₁ := univ) rfl fun i _ => congrArg (p i * ·) (hc i)
-    simp only [mul_add,sum_add_distrib,h.repair_mean] at he
-    linarith only [he,hle,mul_le_mul_of_nonneg_left hw hr]
-  intro t P ht' hp
-  rw [count_repairs,sum_congr rfl (fun d hd =>
-    h.paid d (ht'.trans_lt ((hp _).mp (mem_sdiff.mp hd).1))),sum_const,nsmul_eq_mul]
-  have hc : (P \ B).card + (B ∩ P).card = P.card := by
-    rw [inter_comm]
-    exact card_sdiff_add_card_inter P B
-  have hle : (P.card : ℝ) ≤ 3 * (P \ B).card := by
-    have hb := ht t P ht' hp
-    exact_mod_cast (show P.card ≤ 3 * (P \ B).card by omega)
-  linarith only [mul_le_mul_of_nonneg_left hle hr]
+  have hc (t : ℝ) (P : Finset E) (ht' : 0 ≤ t) (hp : ∀ d, d ∈ P ↔ t < w d) :
+      ρ * P.card / n ≤ ∑ i, p i * ((H i ∩ (P \ B)).card : ℝ) := by
+    rw [count_repairs,sum_congr rfl (fun d hd =>
+      h.paid d (ht'.trans_lt ((hp _).mp (mem_sdiff.mp hd).1))),sum_const,nsmul_eq_mul,
+      div_le_iff₀ (by positivity : 0 < (n:ℝ))]
+    have hle : (P.card : ℝ) ≤ (n:ℝ) * (P \ B).card := by exact_mod_cast ht t P ht' hp
+    linarith only [mul_le_mul_of_nonneg_left hle hr]
+  refine ⟨?_,hc⟩
+  let f (a) := ρ/n - ∑ i, if a ∈ H i \ B then p i else 0
+  have hf (t : ℝ) (ht' : 0 ≤ t) :
+      (∑ a ∈ univ.filter (fun a => t < w a), f a) ≤ 0 := by
+    let P := univ.filter (fun a => t < w a)
+    have h' := hc t P ht' (by simp [P])
+    have he (i) : H i ∩ (P \ B) = (H i \ B) ∩ P := by
+      ext
+      simp only [mem_inter,mem_sdiff]
+      tauto
+    simp only [he] at h'
+    rw [count_repairs (fun i => H i \ B)] at h'
+    change (∑ a ∈ P, f a) ≤ 0
+    simp only [f,sum_sub_distrib,sum_const,nsmul_eq_mul]
+    rw [← mul_div_assoc,mul_comm _ ρ]
+    exact sub_nonpos.mpr h'
+  have hl := (level_sums h.prices.1 f hf).1
+  simp only [f,mul_sub,sum_sub_distrib,← sum_mul,h.prices.2,one_mul] at hl
+  rw [repair_load]
+  exact sub_nonpos.mp hl
 
 /-- Conditional on each row, the new colors differ on the
 comparison with probability two thirds. Each row retains a joint
@@ -115,8 +118,15 @@ theorem BalancedTest.comparison_credit (h : BalancedTest g u r s w c ρ p x H)
   letI := hL
   have hs : star (rootGraph u g) none = star g u := live_root_star u g none
   rw [hs] at hy hd
-  obtain ⟨hw,ht⟩ := h.relabel_root.tree_extra hg' (root_six u h6) hn' o hF hcF f
-  obtain ⟨hb,hp⟩ := outside_mean h hw ht
+  obtain ⟨_,ht⟩ := h.relabel_root.tree_extra hg' (root_six u h6) hn' o hF hcF f
+  have hle (t : ℝ) (P : Finset E) (ht' : 0 ≤ t) (hp : ∀ d, d ∈ P ↔ t < w d) :
+      P.card ≤ 3 * (P \ insert f F).card := by
+    have := ht t P ht' hp
+    rw [inter_comm] at this
+    have := card_sdiff_add_card_inter P (insert f F)
+    omega
+  obtain ⟨hb,hp⟩ := h.outside_mean 3 (by decide) hle
+  norm_num only [Nat.cast_ofNat] at hb hp
   refine ⟨F,L,hL,q,Y,hF,hcF,hq,
     fun b j => ⟨rootGraph_parity.mp (bits_of_even (hy b j).1),(hy b j).2⟩,hd,hb,hp,?_⟩
   intro i hi b

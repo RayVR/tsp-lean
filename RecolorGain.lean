@@ -17,7 +17,7 @@ noncomputable section
 variable {W E : Type} [Fintype E] [DecidableEq E] {G : E → W × W}
     {w : E → ℝ} {x y : E → Bool} {H Y : Finset E}
 
-private theorem opposite_sum (H : Finset E) (x : E → Bool) (w : E → ℝ) :
+theorem opposite_sum (H : Finset E) (x : E → Bool) (w : E → ℝ) :
     (∑ b, ∑ e ∈ H \ color x b, w e) = ∑ e ∈ H, w e := by
   have hu : (H \ color x true) ∪ (H \ color x false) = H := by
     ext e

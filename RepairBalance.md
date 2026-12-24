@@ -556,6 +556,95 @@ E [|H ∩ (P ∖ Y)| − D(P ∖ Y)] ≥ ρm/9.
 These bounds keep the comparison for an interior edge. The proof gives no bound of zero on the mean charge at the other pairs.
 It also leaves the cost of new connections open.
 
+### Joint credit with all ordinary charges
+
+Assume ordinary prices at all nonroot vertices and an interior comparison edge `f`.
+One [distribution of new colorings](MarkedCredit.lean) gives all three properties below.
+
+* The distribution has the required root masses and separation probability `2/3` on `e,f`.
+* Each vertex charge has nonpositive mean.
+* The sum of the credits for the two orientations has mean `ρ/72` or more.
+  At each level with `m` paid edges the same distribution gives a mean count of `ρm/72` or more.
+
+The new coloring is independent of the initial row. The two root states can be different.
+These are [gross credits](ProofAttempts.md#the-cost-in-the-opposite-direction). The price of the new connections remains open.
+
+**Choice of frequencies.** For test zero omit `e`. For a nonzero test omit `f`. Write `d` for the omission.
+
+At each nonroot end of `d`, put its mate in `K`. Use the marked split to find this mate.
+For a nonzero test, mark the prohibited split at the root. For test zero use the first split.
+If `d` meets the root, include `f` in `K`. Thus `|K| ≤ 2`.
+
+Select an arbitrary interior matching disjoint from `K`.
+[Assign frequency](SelectiveRates.lean) zero to `d`, one third to the other matching edges and two thirds elsewhere.
+Each marked half that contains `d` has a mate of frequency two thirds.
+The frequency sum on each other half is two thirds or more.
+The cut inequalities for the split graph give even rows with marked separation probability two thirds.
+
+In units of thirds, the sum at a star is odd or all its rates are even.
+The other pairs have separation probability two thirds or less.
+The [root counts and the signed coefficients](SelectiveLaw.lean) give the required masses and the charge bounds.
+
+Select an arbitrary set `D` of interior edges disjoint from `K`.
+If the number of vertices is even, use a matching cover with frequency one quarter.
+If the number is odd, first delete the root. Pair its edges.
+The cover on the smaller graph retains that frequency on each interior edge.
+
+Use the intersection of each matching with `D`. Keep `d` at frequency zero.
+The [mixture](FlexibleRates.lean) gives the other edges frequency `7/12` in `D` and `2/3` elsewhere.
+
+**Two minimum repairs.** Select a minimum tree `T` that omits `d` if possible. Let `D` contain all interior edges that are not in `T ∪ K`.
+For each initial row `x` with minimum repair `H`, select a cheapest repair `R ⊆ T` with `d ∈ R` only if `d ∈ H`.
+
+Write `Xₐ,Yᵦ` for the color classes of the initial row `x` and the new row `y`.
+Let `F(A)` be the minimum connection price after root deletion with `A` free.
+Use the symmetric sum
+
+```text
+J(x,y) = Σₐ,ᵦ F(Xₐ ∪ Yᵦ).
+```
+
+For one initial color, the two changes from `x` to `y` and to its complement give the two terms with that color.
+Write `r(x)` for the minimum repair price. The [sum of the two credits](SelectiveCredit.lean) is `r(x) − J(x,y)`.
+
+Make `Y₁` free and use `R`. Make `Y₀` free and use `H`. This gives
+
+```text
+J(x,y) ≤ w(R ∖ Y₁) + w(H ∩ Y₁),
+r(x) − J(x,y) ≥ w(R ∩ Y₁) − w(H ∩ Y₁).
+```
+
+At constant frequency the two expectations cancel because `w(H) = w(R)`.
+The omission can only help. The decrease from `2/3` to `7/12` affects only `H`.
+Thus the mean credit for this row is `w(H ∩ D)/12` or more.
+The argument also applies to counts at each price level. The two minimum repairs use equal counts at each level.
+
+**The fraction in `D`.** Each [nonempty level](LevelFour.lean) has four or more edges.
+Each paid edge has a cut in the level. Such a cut has three or more edges.
+If the level has three edges, this cut uses all three and isolates a vertex.
+
+For a repair on that cut, parity forces agreement on all four edges of the star.
+Its probability must be `3ρ > 1/2`. The marked pair bounds this probability by `1/3`.
+
+At a level `P` of size `m ≥ 4`, write `k = |T ∩ P|`.
+The two cut bounds give `2k ≤ m` and `3(k + 1) ≤ 2m`.
+Thus `k + 2 ≤ 5m/6`. For `m = 4,5` use integrality.
+
+It follows that `|P ∩ D| ≥ m/6`. Each edge in this set has repair probability `ρ`.
+The sum across the levels gives the stated credit in price and in count.
+
+**The opposite direction.** The exact change in price is
+
+```text
+r(y) − r(x) = [r(y) − J(x,y)] − [r(x) − J(x,y)].
+```
+
+Let `A ≤ 0` be the mean sum of vertex charges for the new distribution.
+In a failure the [credit from `y` to `x`](MarkedCredit.lean) has mean `ρ/72 − A/6` or more.
+At some nonempty level it also has mean count `(ρ/72 − A/6)m` or more.
+This last step uses optimality across all test triples. The new distribution can violate fixed edge frequencies.
+The argument does not include the second marked pair at a contracted vertex.
+
 ## Rows that require a price increase
 
 Use ordinary star prices and a positive comparison coefficient `γ`.

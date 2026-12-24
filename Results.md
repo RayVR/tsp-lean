@@ -315,6 +315,9 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
   [Two distributions](ComparisonCredit.lean) give separation probability `2/3` on a root edge and an interior edge for each initial row of positive mass.
   The [tree and that edge](TreeOutside.lean) use at most two thirds of the total price.
   The mean credit is `ρ/9` or more before payment for the new connections.
+  With [ordinary vertex prices](MarkedCredit.lean), one new distribution gives the comparison and nonpositive mean charges at each vertex.
+  Its two complementary changes give a mean total credit of `ρ/72` or more, with the same fraction at each level.
+  In a failure, the [credit in the opposite direction](RepairBalance.md#joint-credit-with-all-ordinary-charges) must also cover the decrease in mean vertex charge divided by six.
   The [total bound](RecolorSigns.lean) on a fractional packing of even changes includes these credits and the signed state charges.
 - The [triangle inequality](RepairTriangle.lean) bounds the change in the minimum repair price after a reversal.
   For an ordinary comparison, the [new minimum prices](SwitchDistance.lean) give a second test at the same marks.

@@ -19,7 +19,7 @@ noncomputable section
 variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
     {g : E → V × V} {u : V} {e f : E}
 
-private theorem quarter_cover (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
+theorem quarter_cover (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
     (hn : Even (Fintype.card V)) :
     ∃ (I : Type) (_ : Fintype I) (_ : Nonempty I) (F : I → Finset E),
       (∀ i v, (F i ∩ star g v).card = 1) ∧

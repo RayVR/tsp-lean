@@ -6318,6 +6318,12 @@ Each other edge has the same probability of a change in the two distributions.
 In each initial row of positive mass, the new colors differ on the comparison with probability two thirds.
 The mean joint credit is `ρ/9` or more.
 
+For [ordinary prices at all vertices](RepairBalance.md#joint-credit-with-all-ordinary-charges), the two rows can have different root states.
+One distribution gives the root masses, exact comparison probability and nonpositive mean charge at each vertex.
+A [mixture of matchings](FlexibleRates.lean) decreases the frequency on an arbitrary set of eligible edges to `7/12`.
+Use all interior edges apart from a minimum tree and one or two specified edges.
+The mean total credit for the two orientations is `ρ/72` or more. The same fraction holds for repair counts at each price level.
+
 For [all even changes with no root edge](RepairBalance.md#a-fractional-packing-of-changes), the mean prices of the two forests give a single bound.
 Their total is `2(M − ρ) < 2/3`, where `M` is the minimum tree cost.
 

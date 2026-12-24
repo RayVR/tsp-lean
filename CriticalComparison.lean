@@ -13,7 +13,7 @@ namespace RailBridge.Paired
 open Finset Uniform
 noncomputable section
 
-private theorem counted_mass {n : ℕ} (hn : 0 < n) (s : Fin 4) (t : Fin (3*n) → Fin 4)
+theorem counted_mass {n : ℕ} (hn : 0 < n) (s : Fin 4) (t : Fin (3*n) → Fin 4)
     (h : let N (a : Fin 4) : ℕ := ∑ i, if t i = a then 1 else 0
          (s = 0 → N 1 = n ∧ N 2 = n ∧ N 3 = n) ∧ (s ≠ 0 → N 0 = n ∧ N s = 0)) :
     RootMass s (fun _ => (3 * (n:ℝ))⁻¹) t := by

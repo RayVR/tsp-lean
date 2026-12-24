@@ -38,7 +38,7 @@ import LinePrices
 import BandPrices
 import ForkMixture
 import ForkSimple
-import ComparisonCredit
+import MarkedCredit
 import ForkWindow
 import ForkQuota
 import ShoreInsert

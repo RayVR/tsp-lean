@@ -218,6 +218,25 @@ theorem interior_three (hg : Quartic g) (hc : SixCuts g)
   have := port_count hg U
   simpa only [border_compl] using h Uᶜ hv (by simpa using hu) (by omega)
 
+/-- A cut of three interior edges isolates a vertex.
+Otherwise both shores have at least six edges before root deletion. -/
+theorem interior_singleton (hg : Quartic g) (hc : SixCuts g)
+    (hu : U.Nonempty) (hv : Uᶜ.Nonempty)
+    (h : (border (interior g o) U).card ≤ 3) :
+    ∃ v, border (interior g o) U = border (interior g o) {v} := by
+  by_cases hl : U.card = 1
+  · obtain ⟨v,rfl⟩ := card_eq_one.mp hl
+    exact ⟨v,rfl⟩
+  by_cases hr : Uᶜ.card = 1
+  · obtain ⟨v,he⟩ := card_eq_one.mp hr
+    exact ⟨v,by rw [← he,border_compl]⟩
+  have ha := large_shore hc hu hv hl
+  have hb := large_shore hc hv (by simpa using hu) hr
+  rw [port_sum g o] at ha
+  rw [port_sum g o,border_compl] at hb
+  have := port_count hg U
+  omega
+
 #print axioms interior_three
 
 private theorem mono_one_side (hg : Quartic g) (hc : SixCuts g) (hr : Ports g r)

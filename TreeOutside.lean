@@ -17,7 +17,7 @@ variable {V E I : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
     {c : (E → Bool) → ℝ} {r : Fin 4 → E} {s : Fin 4}
     {ρ : ℝ} {p : I → ℝ} {x : I → E → Bool} {H : I → Finset E}
 
-private theorem extra_rank (h : BalancedTest g none r s w c ρ p x H)
+theorem extra_rank (h : BalancedTest g none r s w c ρ p x H)
     (hg : Quartic g) (h6 : SixCuts g) (hn : 4 ≤ Fintype.card (Option V))
     (o : V) {t : ℝ} (ht : 0 ≤ t) {P : Finset E}
     (hp : ∀ d, d ∈ P ↔ t < w d) (hne : P.Nonempty) :
