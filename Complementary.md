@@ -8289,6 +8289,103 @@ Set `P` to be the 35 column edges. The red graph has seven components and the bl
 Thus `6 f(S,P) = 36 > 35`.
 This count applies only to the specified pair. Even cut sizes make twelve the next possible width.
 
+## Fixed tours with a repair allowance
+
+Let `G` be a loopless quartic multigraph with minimum cut size four.
+Its subtour point assigns one half to each edge copy.
+Write `H` for the cost of this point for a symmetric metric.
+The comparison applies even if the point is suboptimal.
+
+**All prices on a class of atoms.**
+Consider cuts with two or more vertices on each side. Each such cut must have six or more edges.
+Count each connected shore that contains a cycle and has a cut of size below twelve.
+If no three such shores are mutually disjoint, [twelve fixed tours](GirthPrice/Packing.lean) have mean cost at most `4H/3` for all metrics.
+Only disjoint shores count toward this limit.
+
+**Short cycles and arbitrary four-edge cuts.**
+Select a connected spanning edge set `S`.
+Let `B` meet each cycle of length less than `k`. Two parallel edges constitute a cycle of length two.
+Take integers `q ≥ 6` and `r ≥ 0` with `q + 1 + 2r ≤ k`.
+For `n` vertices, set
+
+```text
+M = q − 1 + 3^r
+L = |B| + floor((n − |B|) / M)
+d = max(0, (2q − 4)L − 2q).
+```
+
+The [same list of 2q tours](GirthPrice/Packing.lean) works for all metrics.
+If the edges of `S` cost at most `t`, its mean cost is at most
+
+```text
+(1 + 2/q) H + d t/q.
+```
+
+Thus `3dt ≤ (q − 6)H` gives four thirds.
+Prices can be zero. The price limit applies only to edges of `S`.
+
+For example, for girth sixteen or more, use `B = ∅`, `q = 7` and `r = 4`.
+Then `M = 87` and `d ≤ 10n/87`.
+Fourteen tours suffice if each edge of `S` costs at most `2.9` times the mean edge cost `H/n`.
+
+### How the cut deficits pay for the tours
+
+**Repair counts.** Use a list of edge sets and an integer repair capacity `b(e) ≥ 0` on each edge.
+For an edge set `P`, add `E ∖ P` to each row at zero cost.
+
+A row with `a` components then needs `a − 1` repairs.
+Let `R(P)` be the sum of these counts.
+Permit repairs above capacity only on `S`.
+
+The [minimum number of repairs above capacity](GirthPrice/Capacity.lean) is `max_P (R(P) − b(P))` if `R(P) ≤ b(P)` for each `P` disjoint from `S`.
+If this test fails, no such repair exists.
+A connected spanning `S` satisfies that condition automatically.
+
+For sufficiency, add the maximum deficit to the total capacity.
+Increase the demand on the full edge set to this total.
+This preserves supermodularity. The [capacity interval theorem](CapacityInterval.lean) assigns the extra capacity to `S`.
+The [integer repair theorem](RepairPack.lean) then assigns the repairs to rows.
+A count of repairs on `P` proves necessity.
+
+**Cut deficits.** [Balance the empty and full rows](GirthPrice/Factors.lean) to obtain complementary even covers.
+Each cover has degree two at each vertex.
+Use `q` copies of each cover and allow one repair for each edge.
+For each cover, each component after the free edges enter is connected and contains a cycle.
+Its boundary lies in `P` and uses only edges of the other cover.
+
+Give a part `A` a deficit of `max(0, 2q − |δ(A)|)`.
+The [hypothesis](GirthPrice/Bound.lean) limits the sum to `2q + d` for each partition into connected parts with cycles.
+
+For one color, sum the cut sizes and the deficits.
+The first `2q` units pay for one component. Each edge enters at most two cuts.
+The other color uses a disjoint set of boundary edges.
+
+Together these counts give `R(P) ≤ |P| + d`.
+Each repair costs two edge copies.
+This gives the stated mean cost.
+
+On the stated atoms, set `q = 6`.
+In a partition with two or more parts, at most two deficits are positive.
+Each is at most six. Thus `d = 0` suffices.
+
+**Size of a shore.** In the second result, at most `|B|` parts meet `B`.
+Each other part with positive deficit has [a minimum of M vertices](GirthPrice/Growth.lean).
+
+The part contains a cycle of length `k` or more. Start with a tree on `q` vertices in it.
+At each step include all its neighbors in the part.
+The diameter increases by at most two at each step.
+An extra internal edge or two edges to the same new vertex would give a cycle shorter than `k`.
+
+An induced tree on `a` vertices has `2a + 2` boundary edges in this graph.
+At most `2q − 1` of these edges cross the cut of the part.
+Thus the new size is `3a − 2(q − 1)` or more.
+After `r` steps this gives `M`.
+Disjointness limits the number of positive deficits to `L`.
+In a partition with more than one part, each deficit is at most `2q − 4`.
+
+**Limit.** For many disjoint narrow shores, the repair charge can be more than the price allowance.
+The argument then gives no guarantee of four thirds. The [bipartite ring](Complementary.md#a-bipartite-ring-with-48-cities) also limits a proof with two factors.
+
 ## Cubic graphs with doubled paths
 
 Replace each vertex of a connected, bridgeless, loopless cubic multigraph by a triangle.

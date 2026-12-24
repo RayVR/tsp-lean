@@ -1981,6 +1981,38 @@ This construction fails the equality test.
 For 133 or more steps, the [minimum for equality is six](TransitionTables.md#why-exact-loads-need-six-tables).
 The minimum for the lower bounds is four.
 
+## A split can cost almost one quarter
+
+**Written proof.** Give all even edge sets equal probability. Let `f(G)` be the mean component count minus one.
+Count isolated vertices as components.
+A split at a vertex of degree four joins its four incident edge ends in pairs and removes the vertex.
+A fixed positive improvement on the bound `f(G) − f(G′) ≤ 1/4` fails for general splits.
+
+Use a cycle of length `L ≥ 4`. Give each of the two links at one vertex two parallel edges.
+Give each other link four parallel edges.
+Pair across the vertex to replace its two links with a single double link.
+The minimum cut before the split has size four.
+Each cut that separates two other vertices has size six or more before and after the split.
+
+Each link has the same parity in an even set.
+Each parity has probability one half. Odd parity connects all vertices.
+Conditional on even parity, the link choices are independent.
+The probability of an empty link is `1/2` for a double link and `1/8` for a link of size four.
+
+If `Z` links are empty, the component count is `max(1,Z)`.
+The conditional mean minus one is `E[Z] − 1 + Pr[Z = 0]`.
+The split decreases the mean number of empty links by one half.
+It increases the probability of zero empty links from `(7/8)^(L−2)/4` to `(7/8)^(L−2)/2`.
+Thus
+
+```text
+f(G) − f(G′) = 1/4 − (7/8)^(L−2)/8.
+```
+
+Thus the cut conditions alone give no constant improvement at each split.
+The example has parallel edges and vertices of degree above four.
+A bound on the total cost of a sequence from a simple atom remains possible.
+
 ## Prices and repairs on a ring
 
 **Question.** Do repairs at a single rail give the sharp bound on a [ring of unit paths](RingCosts.md)?

@@ -791,6 +791,8 @@ roots = [
   "ManyPairs.LiftEven", "ManyPairs.ExchangeCycle", "ManyPairs.ExchangeStar",
   "ManyPairs.RowMinimum", "ManyPairs.ExchangeRows", "ManyPairs.CoverMarks",
   "ManyPairs.PortMinimum", "ManyPairs.LocalCover",
+  "GirthPrice.Capacity", "GirthPrice.Growth", "GirthPrice.Factors",
+  "GirthPrice.Bound", "GirthPrice.Packing",
   "TerminalSearch.TwoPrices",
   "TreeSigns", "CutExchange", "TreeParity",
   "UniformRank.Moments", "UniformRank.Quotient", "UniformRank.Fourth",

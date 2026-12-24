@@ -136,6 +136,11 @@ import ManyPairs.ExchangeRows
 import ManyPairs.CoverMarks
 import ManyPairs.PortMinimum
 import ManyPairs.LocalCover
+import GirthPrice.Capacity
+import GirthPrice.Growth
+import GirthPrice.Factors
+import GirthPrice.Bound
+import GirthPrice.Packing
 import TerminalSearch.TwoPrices
 import TreeParity
 import UniformRank.Root
