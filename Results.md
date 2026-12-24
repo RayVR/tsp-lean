@@ -316,6 +316,10 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
   The [tree and that edge](TreeOutside.lean) use at most two thirds of the total price.
   The mean credit is `ρ/9` or more before payment for the new connections.
   The [total bound](RecolorSigns.lean) on a fractional packing of even changes includes these credits and the signed state charges.
+- The [triangle inequality](RepairTriangle.lean) bounds the change in the minimum repair price after a reversal.
+  For an ordinary comparison, the [new minimum prices](SwitchDistance.lean) give a second test at the same marks.
+  Omit the comparison edge. Split at the positive marks.
+  An [odd cut at the root](RootOddCut.lean) prevents the other free interior edges from pairing the four root contacts.
 - [Even colorings](Complementary.md#one-sixth-at-each-nonroot-vertex) attain the local pair bounds and one comparison on every atom.
   The probability of a monochrome star is at most one sixth at each nonroot vertex.
   A [bound on circuits and shores](Complementary.md#a-repair-bound-from-circuits) also gives the repair budget.

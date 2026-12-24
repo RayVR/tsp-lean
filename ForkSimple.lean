@@ -2,6 +2,7 @@ import ForkAtoms
 import WeakGap
 import CriticalRoot
 import PathBound
+import RootOddCut
 import PaidExchange
 
 /-!
@@ -9,6 +10,8 @@ import PaidExchange
 
 A contraction can leave loops in the edge index. Omit these edges in
 the test. The same prices must satisfy the path and cut bounds.
+For ordinary prices, each cheap interior set without the compared
+edge misses some cut with an odd number of root edges.
 A failure also needs disjoint shores with circuits on each side
 and a large total deficit from circuits and shores.
 -/
@@ -104,7 +107,11 @@ theorem atomic_prices_of_simple_comparison {n : ℕ}
       ((0 < γ ∧ 6 * ρ - 1 ≤ 2 * γ ∧ f ∉ star G u ∧ StarPrice (star G t) (C t) ∧
         (s = 0 ∨ ∀ j, r k ∈ star G j → f ∉ star G j) ∧ TightStars G {u} C a x ∧
         ∃ (P : PairCharges G u C) (m : Y → Fin 3),
-          (∀ v j, j ≠ m v → P.a v j ≤ 0) ∧ PathBound P m w ρ ∅ {f} (2/3)) ∨
+          (∀ v j, j ≠ m v → P.a v j ≤ 0) ∧ PathBound P m w ρ ∅ {f} (2/3) ∧
+          ∀ B T, Disjoint (star G u) T → f ∉ T →
+            4 * (∑ d ∈ T, w d) + (∑ v ∈ B, max 0 (P.a v (m v))) < 6 * ρ - 1 →
+            ∃ U : Finset (Y × Bool), T ∩ border (P.split m B) U = ∅ ∧
+              Odd (star G u ∩ border (P.split m B) U).card) ∨
         (Fintype.card Y + 1 < n ∧ TightStars G {u,t} C a x ∧
           ∃ p : Fin 4 → D, Function.Injective p ∧ univ.image p = star G t ∧ p 1 = f ∧
           ∃ z : Fin 4 → ℝ, z 1 + z 2 + z 3 = 0 ∧ z 0 + 2*z 3 ≤ 0 ∧
@@ -182,13 +189,14 @@ theorem atomic_prices_of_simple_comparison {n : ℕ}
       obtain ⟨W',D',l,ρ,I,hI,prob,x,H,hD,hD₀,hl',hgap,hbal,hstars,hsep⟩ :=
         comparison_balance h4 hF hl h6' hp hpi hp' ht hne ha hw' hAll h0 hγ hfail
       obtain ⟨q,hq,hq',z,hz,hread⟩ := hD t
+      obtain ⟨P,m,hm,hpath⟩ := hbal.ordinary_paths hp' hF hp hpi hpk ht hD₀ hstars
       refine hrest W' hbal.prices.1 hbal.root_free D' hD₀ p hp hpi k s t ht hpt a ha
         (fun j _ => hD j) l hl'.le ρ I prob x H hbal hsep.ge (fun _ => hsep)
         (hbal.critical_levels hF hl h6' h4 hp hpi ht hne ha (fun j _ => hD j)
           ⟨q,hq,hq',z,hz.1,hread⟩ hD₀ (fun v hv => hstars.marked v (by simpa)))
         (fun o => hbal.comparison_margin hF o)
-        (.inl ⟨hl',hgap,hfu,hD t,hdis,hstars,
-          hbal.ordinary_paths hp' hF hp hpi hpk ht hD₀ hstars⟩) ?_
+        (.inl ⟨hl',hgap,hfu,hD t,hdis,hstars,P,m,hm,hpath,
+          fun _ _ => hbal.root_odd_cut P hp' hF hp hpi hpk hfu ⟨t,ht⟩ hm⟩) ?_
       refine cyclic_failure h4 hF hl h6' hp hpi k s hpt ha hbal.prices.1
         (fun j _ => hD j) ⟨q,hq,hq',z,hz.1,hread⟩ hD₀ l ?_
       intro _ _ _ hy

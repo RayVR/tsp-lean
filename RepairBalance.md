@@ -647,6 +647,98 @@ Each color contains one of these two edges. The other has a path through the rem
 This holds after reversal. The two copies can use the same repair.
 The marks give different colors with probability two thirds at **each** turn.
 
+### The price to reconnect the two colors
+
+For a coloring `x`, let `r(x) = F(X₀) + F(X₁)` be the minimum repair price.
+Here `F` is the connection price after root deletion, and `M = F(∅)`.
+Write `x ⊕ Y` for the reversal on the edges of `Y`.
+Use `Y` also for its indicator. No parity condition is necessary for the [price bounds](RepairTriangle.lean).
+
+```text
+r(x) + r(Y) ≤ M + r(x ⊕ Y),
+r(x ⊕ Y) + |r(x) − r(Y)| ≤ M.
+```
+
+**Proof.** Write `A = X₁` and `B = Y`. Use supermodularity on `A,Bᶜ` and on `Aᶜ,B`.
+
+The two intersections are disjoint. Their union is the set of differences.
+The two unions cover all edges. Their intersection is the set of agreements.
+
+Apply supermodularity to each of these two pairs. The two other terms are `F(∅) = M` and `F(E) = 0`.
+This gives the first inequality. Apply it to `x ⊕ Y` with each of `x` and `Y` for the second.
+
+Define `L(Y) = M − r(Y)`. The first inequality gives the triangle inequality for `L` under symmetric difference.
+Use `Y` for each input to get `r(Y) ≤ M`.
+The proof also applies after contraction of a fixed edge set. With unit prices above a threshold the second inequality becomes
+
+```text
+D(x ⊕ Y,P) + |D(x,P) − D(Y,P)| ≤ b(P) − 1,
+```
+
+where `b(P)` counts the free parts.
+The bound uses the costs of `Y` and `Yᶜ`.
+
+### A comparison with new minimum repairs
+
+Use the comparison with ordinary prices. Select a fixed even change `Y` through `f` with no root edge.
+Select a distribution with the root masses and edge budget. The sum of the retained charges must have nonpositive mean.
+The [ordinary criterion](PairCharges.lean) supplies such a distribution. It can change with `Y`.
+
+For an initial row `x` write `y = x ⊕ Y`. Let `d` indicate different colors on `e,f` in `x`.
+Let `z` be the row in `{x,y}` with different colors there.
+Let `A(z)` sum the signed coefficients of the changed vertex pairs that agree in `z`.
+
+Count the three rows `x,y,z`. Two have different colors on the comparison. Its total charge is zero.
+There are `2 − d` copies of `y`. Use a cheapest repair for each row.
+
+The mean initial minimum price is at most one sixth of the total price. The [price floor](SwitchDistance.lean) gives
+
+```text
+δ ≤ E[A(z) + (4 − 2d)(r(y) − r(x))].
+```
+
+The bound on the actual change of repair price gives
+
+```text
+δ + E[(8 − 4d) max(0,r(x) − r(Y))] ≤ (4 − 2 E[d]) L(Y) + E[A(z)].
+```
+
+Thus `δ ≤ 4 L(Y) + p(B)` if all changes of positive pairs occur at vertices of `B`.
+If `Y` contains all paid edges, then `L(Y) = 0`.
+A reversal of all paid edges exchanges the colors after contraction of the free edges.
+
+### An odd cut at the root
+
+Do not split the vertices of `B`. Use the ordinary marks at the other vertices.
+Select disjoint edge sets `R,T`. Prescribe a reversal on `R`. Only `T` can supply more reversals.
+
+Keep `e,f` and the four root edges out of `T`.
+Put one comparison edge in `R` and the other in `Rᶜ`. All four root edges must have the same membership.
+
+The inequality below implies that some [cut of the split graph](RootOddCut.lean) has no edge in `T`.
+This cut meets `R` in an odd number of edges.
+
+```text
+4 [M − F(R ∪ T) − F(Rᶜ)] + p(B) < δ.
+```
+
+**Proof.** In the absence of this cut, the [parity correction](FreeCorrection.lean) gives an even set `D` between `R` and `R ∪ T`.
+At each `v ∉ B` the positive pair, if present, keeps its agreement.
+If `D` contains the root edges, change all bits of `D`.
+This gives a change `Y` that avoids the root and reverses the comparison.
+
+The sets `Y,Yᶜ` are `D,Dᶜ` in some order. Thus `r(Y) ≥ F(R ∪ T) + F(Rᶜ)`.
+This contradicts the comparison bound.
+
+Take `R` to be the four root edges. They have price zero.
+Purchase `R ∪ T` to get `M ≤ w(T) + F(R ∪ T)`. Thus `4 w(T) + p(B) < δ` suffices.
+Some cut has no edge in `T` and contains one or three root edges.
+This holds for **all prices of the interior comparison edge**.
+
+Split only the vertices with a positive coefficient. Use the positive mark.
+For `T` use the set of free interior edges minus `{f}`.
+These edges cannot pair the four root contacts. The [induction](ForkSimple.lean) gives this cut and the path bound at the same prices.
+
 ### Two independent changes
 
 At the contracted vertex keep one of the two specified pairs. The other pair is the second target.

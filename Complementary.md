@@ -6332,6 +6332,11 @@ Delete the root. Remove the compared edge `f` and let `T` contain a path between
 With ordinary prices [one even change](PaidPath.lean) gives `δ + 2w(f)/3 ≤ 10w(T)/3 + p(B)`.
 If all positive pairs stay split, there is no path of price zero.
 
+The [cost of a reversal](RepairBalance.md#the-price-to-reconnect-the-two-colors) is at most the minimum tree price less the minimum repair price of its indicator.
+Use a reversal on the four root edges and a set of interior edges without `f`. Change all bits to keep the root colors.
+The [odd cut test](RepairBalance.md#an-odd-cut-at-the-root) applies if `4w(T) + p(B) < δ` and `T ∩ (δ(u) ∪ {f}) = ∅`.
+Some cut in the split graph has one or three root edges and no edge of `T`. This holds for all prices of `f`.
+
 At a contracted vertex `t`, use the specified order with `q₁ = f`. Keep `t` split.
 For split `01,23`, remove `D = {f,q₂}`. For split `02,13`, remove `D = {f,q₀}`.
 Each test applies to interior edges.

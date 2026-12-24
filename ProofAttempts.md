@@ -2472,6 +2472,20 @@ The root edge stays fixed. The new separation probability is `2/3 − a/3`.
 The calculation can differ for other pairs.
 Equal edge probabilities in two distributions give no equality of the separation probabilities at the pairs.
 
+### A lower bound on the forest estimate
+
+**Written proof.** Let each interior edge change with probability one third or more in each initial row.
+The distribution can change with the row. Let `M` be the minimum tree price.
+
+The [two forest prices](RepairBalance.md#costs-and-credits-in-each-row) sum to `2(M − w(H))` in a row. The root edges have price zero.
+Thus `E_Y q(Y) ≥ 2(M − w(H))/3`.
+The joint credit satisfies `B(Y) ≤ w(H ∖ Y)`. Thus `E_Y B(Y) ≤ 2w(H)/3`.
+The mean of `q(Y) − B(Y)` for all rows is `2(M − 2ρ)/3` or more.
+
+If `M ≥ 2ρ`, this estimate alone gives no strict repair saving.
+The [bound on new minimum prices](RepairBalance.md#a-comparison-with-new-minimum-repairs) uses the actual repair price change.
+It can detect a reversal of zero cost even when the two forests have positive price on the edges of the change.
+
 ### A limit of the fifteen joins at one price
 
 This calculation tests an implication between tables of prices.

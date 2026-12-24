@@ -753,6 +753,7 @@ roots = [
   "RecolorPrice", "RecolorGain", "RecolorMean", "RecolorSigns", "RecolorLevels", "RepairChoices",
   "RepairTies", "TreeRepairs", "TreeChoices", "InteriorChanges", "ChangeMean", "CommonCredit",
   "TreeComparison", "TreeOutside", "ComparisonCredit",
+  "RepairTriangle", "SwitchDistance", "RootOddCut",
   "RootMass", "LevelTrade", "CriticalCuts", "CriticalMean", "CriticalComparison", "CriticalRoot",
   "CycleRank", "ColorBoundaries", "CyclePrices", "CycleDeficit", "CycleGirth",
   "RootColorings", "ThreeConnections", "UniformPrices",

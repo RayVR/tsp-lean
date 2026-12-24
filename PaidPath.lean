@@ -79,6 +79,23 @@ theorem split_even {m : V → Fin 3} (h : EvenState (P.split m B) K) :
     sum_pair ((P.inj v).ne (Fin.succ_ne_zero _).symm)] at ha
   split_ifs at ha <;> simp_all [Nat.even_iff]
 
+/-- Only the positive marks that can change contribute to this bound. -/
+theorem change_cap {m : V → Fin 3} (hm : ∀ v j, j ≠ m v → P.a v j ≤ 0)
+    {Y : E → Bool} (hY : ∀ v, v ∉ B → Y (P.d v 0) = Y (P.d v (m v).succ)) :
+    (∑ v, ∑ j : Fin 3, if Y (P.d v 0) = Y (P.d v j.succ) then (0:ℝ)
+      else max 0 (P.a v j)) ≤ ∑ v ∈ B, max 0 (P.a v (m v)) := by
+  rw [← univ_inter B,← filter_mem_eq_inter,sum_filter]
+  refine sum_le_sum fun v _ => ?_
+  rw [sum_eq_single_of_mem (m v) (mem_univ _)]
+  · by_cases hv : v ∈ B
+    · simp only [if_pos hv]
+      split
+      · exact le_max_left _ _
+      exact le_rfl
+    rw [if_neg hv,if_pos (hY v hv)]
+  intro j _ hj
+  simp [max_eq_left (hm v j hj)]
+
 end PairCharges
 
 variable (h : TestFloor g u r s w (fun d => (∑ v, C v d) +
@@ -110,21 +127,7 @@ theorem TestFloor.path_price
     (fun v => ⟨m v,fun j hj _ => hm v j hj⟩) (by simp [Y,he']) (mem_insert_self f A)
     (L := 0) (.inl rfl)).1
   rw [erase_insert hfa] at hh
-  have ha' : (∑ v, ∑ j : Fin 3, if Y (P.d v 0) = Y (P.d v j.succ) then (0:ℝ)
-      else max 0 (P.a v j)) ≤ ∑ v ∈ B, max 0 (P.a v (m v)) := by
-    rw [← univ_inter B,← filter_mem_eq_inter,sum_filter]
-    refine sum_le_sum fun v _ => ?_
-    rw [sum_eq_single_of_mem (m v) (mem_univ _)]
-    · by_cases hv : v ∈ B
-      · simp only [if_pos hv]
-        split
-        · exact le_max_left _ _
-        exact le_rfl
-      rw [if_neg hv]
-      have hy : Y (P.d v 0) = Y (P.d v (m v).succ) := by simp only [Y,hm' v hv]
-      rw [if_pos hy]
-    intro j _ hj
-    simp [max_eq_left (hm v j hj)]
+  have ha' := P.change_cap (Y := Y) (B := B) hm (fun v hv => by simp only [Y,hm' v hv])
   rw [sub_zero,sub_zero,abs_of_nonneg (h.nonneg f)] at hh
   unfold Y at ha'
   linarith only [hh,ha',sum_le_sum_of_subset_of_nonneg hA (fun d _ _ => h.nonneg d)]
@@ -132,6 +135,7 @@ theorem TestFloor.path_price
 #print axioms TestFloor.path_price
 #print axioms Spans.even_through
 #print axioms PairCharges.split_even
+#print axioms PairCharges.change_cap
 
 end
 end RailBridge.Paired

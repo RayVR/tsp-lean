@@ -64,6 +64,8 @@ An **atom** is a simple graph of degree four with six or more edges across each 
    [One set of costly colorings](RepairBalance.md#a-common-set-of-costly-colorings) has more than one third of the mass for each such distribution with ordinary prices.
    [An exchange of colors](RepairBalance.md#what-a-single-exchange-must-cost) between two such rows needs a price increase or a forest of paid edges.
    [Paths in a graph with split vertices](RepairBalance.md#paths-and-the-signs-of-the-state-prices) give lower bounds on these same prices.
+   With ordinary prices, omit the compared edge and split at the positive marks.
+   Some [cut with one or three root edges](RepairBalance.md#an-odd-cut-at-the-root) has no other free interior edge.
    Before removal, [agreement links give a forest](RepairBalance.md#a-forest-of-agreement-links) after each permitted contraction.
    [Two successive turns](RepairBalance.md#two-successive-turns) constrain the prices at each level if the rest of the change has small total price.
    In the split graph without links, [each interior triangle](RepairBalance.md#isolated-triangles-in-the-split-graph) is isolated, without a price limit.
