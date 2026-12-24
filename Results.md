@@ -309,6 +309,9 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
   A [credit](RecolorGain.lean) applies if a change meets a monochrome cut but changes no repair edge in the cut.
   At each nonempty price level, the mean number of [alternative edges](RepairChoices.lean) is above the mean number of repairs.
   The [mean total of their individual credits](RecolorLevels.lean) is above the repair rate.
+  Each [minimum tree](TreeChoices.lean) contains a cheapest repair for each coloring.
+  One [distribution of even changes](CommonCredit.lean) gives a mean joint credit of `ρ/6` or more, where `ρ` is the optimal repair rate.
+  The same distribution gives a mean credit of `ρm/6` repairs or more at each level with `m` paid edges.
   The [total bound](RecolorSigns.lean) on a fractional packing of even changes includes these credits and the signed state charges.
 - [Even colorings](Complementary.md#one-sixth-at-each-nonroot-vertex) attain the local pair bounds and one comparison on every atom.
   The probability of a monochrome star is at most one sixth at each nonroot vertex.

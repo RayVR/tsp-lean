@@ -6307,6 +6307,12 @@ An [individual credit](RepairBalance.md#how-many-edges-can-replace-a-repair) abo
 At each nonempty level, the mean number of alternatives is above the mean number of repairs.
 The sum of the individual credits has mean above `2ρ − 1/6 > ρ`.
 
+A [minimum spanning tree](RepairBalance.md#joint-credit-for-even-changes) contains a cheapest repair for each row.
+One distribution of even changes uses each tree edge with probability two thirds and each other interior edge with probability one third.
+It gives a mean joint credit of `ρ/6` or more.
+At each threshold the mean decrease in repair count is `ρ/6` times the paid edge count or more.
+The two estimates exclude the cost to restore connections.
+
 For [all even changes with no root edge](RepairBalance.md#a-fractional-packing-of-changes), the mean prices of the two forests give a single bound.
 Their total is `2(M − ρ) < 2/3`, where `M` is the minimum tree cost.
 

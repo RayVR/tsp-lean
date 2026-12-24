@@ -413,6 +413,72 @@ These are individual alternatives. Two can replace the same repair edge.
 An individual change of color can also violate parity.
 The count alone gives no family of legal changes with the sum of the individual credits.
 
+### Joint credit for even changes
+
+One distribution of changes gives a positive [mean credit](CommonCredit.lean) for all rows together.
+The distribution is independent of the initial row and the price level.
+For each change `Y`, parity and the root colors stay the same.
+
+Select a minimum spanning tree `F` of the interior graph.
+Each edge in `F` changes with probability `2/3`. Each other interior edge changes with probability `1/3`.
+Deletion of the root leaves three or more edges on each cut between nonempty sets.
+The [parity theorem](InteriorChanges.lean) gives these probabilities for all edges at the same time.
+
+**The choice of a repair.** The same `F` contains a cheapest repair `R` for each coloring.
+For the proof, let `T` be a connected edge set and let `H` be a repair.
+For each set `P` of paid edges, write `r(P)` for the deficit of the free edges.
+Write `r_H(P)` for the deficit after the addition of `H`.
+The sum `D(P)` of the two color deficits satisfies
+
+```text
+D(P) + r_H(P) ≤ r(P) ≤ |T ∩ P|.
+```
+
+For the first inequality, add a forest of `H` after contraction of the free edges.
+The forest repairs the two colors.
+The [packing theorem](RepairPack.lean) [divides T](TreeRepairs.lean) into a repair `R` and a set that connects `H`.
+For a cheapest `H` this gives
+
+```text
+w(R) − w(H) ≤ w(T) − M,
+|R ∩ P| − |H ∩ P| ≤ |T ∩ P| − r(P).
+```
+
+Set `T = F`. The first bound gives the required minimum.
+
+**Equal prices.** Let `P` contain exactly the edges with price above `t`.
+Select a subset `K` of the edges of price `t`.
+The minimum use of `K` by a cheapest repair is `D(P ∪ K) − D(P)`.
+A small [price increase](RepairTies.lean) on the specified edges keeps all strict cost comparisons between subsets.
+The new level at `t` is `P ∪ K`. One increase suffices for one subset at each price.
+
+For `K` disjoint from `T`, the repair in `T` gives `D(P ∪ K) ≤ |R ∩ P|`.
+Thus one [cheapest repair](TreeChoices.lean) uses at most `|T ∩ P| − r(P)` edges in `Tᶜ` at each price `t`.
+All its edges of maximum price are in `T`.
+The [two disjoint connections](TraceFee.lean) give two cheapest repairs that share no edge of maximum price.
+
+**Credit calculation.** For a row of positive mass, use its initial repair `H` and a cheapest repair `R ⊆ F`.
+After `Y` becomes free, `R ∖ Y` repairs the two initial colors.
+Calculate the mean for the changes. The [remainder formula](ChangeMean.lean) gives
+
+```text
+3 E_Y B(Y) ≥ 3 E_Y [w(H ∖ Y) − w(R ∖ Y)]
+           = w(H) + w(H ∖ F) − w(R) = w(H ∖ F).
+```
+
+At each threshold, `H` and `R` each have `D(P)` edges in `P`.
+The same calculation bounds the decrease in the repair count.
+Let `m = |P|`. Calculate the mean for the initial rows too.
+
+```text
+3 E B(Y) ≥ ρ(1 − M) ≥ ρ/2,
+3 E [|H ∩ (P ∖ Y)| − D(P ∖ Y)] ≥ ρ(m − r(P)) ≥ ρm/2.
+```
+
+The last inequalities use `2M ≤ 1` and `2r(P) ≤ m`.
+The estimates give joint credits for the initial colors with `Y` free.
+A change of colors can increase the cost of connections and state charges.
+
 ### A fractional packing of changes
 
 Let `Q = E q` and `b(Y) = E B(Y)`. The [same vector](RecolorMean.lean) works for each change.
@@ -434,8 +500,10 @@ c(Y) − c(0) + 18 b(Y) ≤ 18 Q(Y),
 Σ_Y a(Y) [c(Y) − c(0) + 18 b(Y)] ≤ 18(1 − 2ρ) < 12.
 ```
 
-The inequality applies to all changes together. No contradiction follows from the size of `U` alone.
-The proof gives no even change through a specified edge.
+Multiply the probabilities in the tree construction by `3/2` to obtain such a packing.
+Its total credit is `ρ(1 − M)/2 ≥ ρ/4` or more.
+This lower bound alone is too small to contradict the budget.
+Also, a change independent of the row can decrease the comparison probability.
 
 ## Rows that require a price increase
 

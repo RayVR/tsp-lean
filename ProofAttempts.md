@@ -2451,6 +2451,23 @@ The [individual credits](RepairBalance.md#how-many-edges-can-replace-a-repair) h
 A legal change can give a smaller credit than the sum.
 If two alternatives replace the same repair, count its price only one time.
 
+Parity gives another loss. This argument is external to Lean.
+For each even change without root edges, omit one edge of each color present in the change.
+The other edges of the change give the same connections when each initial color is free.
+For a fixed free color, at most one omitted edge lacks that color.
+The even change gives a path around that edge.
+
+The omission cannot decrease the credit. It retains the same connections and can increase the cost of the residual repair.
+The credit of the smaller set is at most the sum of its individual credits.
+This follows from [supermodularity](BridgeExchange.lean) of the completion cost and additivity of the repair price.
+Thus the joint credit is at most the sum less the largest individual credit in each color present.
+
+The [tree construction](RepairBalance.md#joint-credit-for-even-changes) gives a positive lower bound despite this loss.
+It uses one distribution of changes for all initial rows. This independence has a cost for a comparison with an interior edge.
+
+Let the initial separation probability be `2/3`. Let the change include the interior edge with probability `a`.
+The root edge stays fixed. The new separation probability is `2/3 − a/3`.
+
 ### A limit of the fifteen joins at one price
 
 This calculation tests an implication between tables of prices.

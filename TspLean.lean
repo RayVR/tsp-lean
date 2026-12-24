@@ -38,7 +38,7 @@ import LinePrices
 import BandPrices
 import ForkMixture
 import ForkSimple
-import RecolorLevels
+import CommonCredit
 import ForkWindow
 import ForkQuota
 import ShoreInsert
