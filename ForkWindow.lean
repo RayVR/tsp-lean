@@ -20,7 +20,7 @@ variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
     {lam : ℝ}
 
 omit [Fintype V] [DecidableEq V] [Fintype E] in
-private theorem even_spans (h : EvenState g K) (q : E) : Spans g (K.erase q) K := by
+theorem even_spans (h : EvenState g K) (q : E) : Spans g (K.erase q) K := by
   intro a ha i hi
   have hz := h (fun v => if a v then 1 else 0)
   by_cases he : i = q

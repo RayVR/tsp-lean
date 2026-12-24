@@ -259,3 +259,110 @@ At most two other vertices have a probability above one sixth. Each has probabil
 
 The [induction](ForkSimple.lean) needs [the two cut bounds](CriticalRoot.lean).
 The argument leaves open how to select an alternative that avoids the second bound at all levels.
+
+## Rows that require a price increase
+
+Use ordinary star prices and a positive comparison coefficient `γ`.
+Use a distribution with the edge budget, the root masses and nonpositive mean total star charge.
+Such a distribution exists by the ordinary tests and the marks from the prices.
+
+The cost before the comparison is `A(x,H) = 6w(H) + Σᵥ Cᵥ(x)`.
+Select a nonnegative allowance `ε`.
+Let `S` contain the rows with equal colors on the comparison that satisfy this condition.
+
+> Each replacement with the same root state and different colors on the comparison has cost above `A(x,H) + ε`.
+
+The replacement may change all colors and all repairs. It must keep parity and connectivity.
+The [lower bound on the mass of S](PriceWitness.lean) is
+
+```text
+δ + γ − ε ≤ (3γ − ε) Pr(S).
+```
+
+On `S`, keep the row. On each other row, select a version with different colors at the permitted cost.
+The comparison adds `2γ` on `S` and `−γ` elsewhere.
+The initial mean of `A` is at most one. The mean with the comparison is `1 + δ` or more.
+
+At zero allowance, `Pr(S) ≥ 1/3 + δ/(3γ)`. Thus the cost must increase on more than one third of the mass.
+The increase can occur in the repair price, the state price or the sum of the two.
+
+## Paths and the signs of the state prices
+
+Write `aᵥⱼ = (Z₀ + 2 Zⱼ)/6`. A [normalized star charge](PairCharges.lean) equals `Σⱼ aᵥⱼ Rⱼ`.
+At an ordinary vertex, select the pair with positive coefficient as the mark if there is one.
+Each other pair has a nonpositive coefficient.
+
+Delete the root. Split a vertex into two halves, one for the marked pair and one for the other two ports.
+Keep each vertex of a set `B` unsplit. Its price is `p(B) = Σᵥ∈B max(0,aᵥₘ)`, where `m` is the mark at that vertex.
+Each vertex with no positive coefficient can stay unsplit at zero cost.
+
+Remove a set `D` of interior edges.
+Let `T` consist of other interior edges that connect the ends of each removed edge in the split graph.
+The paths can overlap. Count each edge of `T` one time.
+The [induction](ForkSimple.lean) gives the [path bound](PathBound.lean) for each permitted choice.
+
+| Prices | Required splits | Removed edges | Necessary inequality |
+| --- | --- | --- | --- |
+| Ordinary | No compulsory split | `f` | `δ + 2w(f)/3 ≤ 10w(T)/3 + p(B)` |
+| Contracted | Split `t` into `01,23` | `f = q₁` and `q₂` | `δ + w(f) + w(q₂) ≤ 5w(T) + p(B)` |
+| Contracted | Split `t` into `02,13` | `f = q₁` and `q₀` | `δ + w(f) + w(q₀) ≤ 5w(T) + p(B)` |
+
+Here `qⱼ` denotes edge `j` at the contracted vertex. The two contracted tests use the same prices.
+They apply even if `γ = 0`. All removed edges must be interior.
+If one of those edges meets the root, that test gives no restriction.
+
+At zero price, keep all vertices with no positive mark unsplit. Keep the specified split at `t` after contraction.
+Delete the removed edges and all other edges of positive price.
+The ends of some removed edge must be on opposite sides of a [cut](PathBound.lean).
+With ordinary prices a free `f` must be a bridge in the split graph of free edges.
+
+### One even change
+
+A path for `f`, together with `f`, gives an even edge set `Y` through `f` that avoids the root.
+At a split vertex `Y` uses zero or two edges of the mark.
+An exchange of colors on `Y` reverses the comparison and preserves the root state.
+
+Use the [ordinary tests](OrdinaryLaw.lean) to meet the edge budget.
+For pairs that keep the same agreement, select the mark at the positive coefficient if necessary.
+The mean of all these retained charges is nonpositive.
+
+Count the initial row, its reversal and one of these two versions again.
+For the third copy select different colors on the comparison.
+The mean comparison charge is zero.
+If the agreement of a pair changes, the first two values of `R` sum to one.
+Its [mean charge](PairSwitch.lean) is its coefficient for equal colors in the third copy and zero for different colors.
+Thus only a positive coefficient at a vertex of `B` can increase the mean.
+
+Keep the initial repair in the first copy.
+For each other copy, replace the repairs on `K = D ∪ T` by `T`. It connects the ends of all edges of `K`.
+The [edge budget](SwitchBarrier.lean) on the complement of `K` gives mean cost at most
+
+```text
+1 + (2/3)(6w(T) − w(K)) + p(B).
+```
+
+Comparison with `1 + δ` gives the ordinary path bound.
+The cost identity also permits different repairs on `K` for each row and each copy.
+
+### Two independent changes
+
+At the contracted vertex keep one of the two specified pairs. The other pair is the second target.
+Each [path](PairPaths.lean) gives an even change through its removed edge that avoids the other removed edge.
+The first change reverses the comparison.
+The second preserves the comparison and reverses the second target.
+
+Select an initial distribution as above for all pairs that keep the same agreement in each change.
+At each vertex at most one such pair has a positive coefficient.
+For each row, select a combination of the two changes with equal colors on each target.
+Use the [other three combinations](TwoSwitches.lean) with equal mass.
+
+For each changed pair, two combinations give equal colors and two give different colors.
+Its separation probability on the three selected combinations is one third or two thirds.
+Each target has probability two thirds. All other changed pairs with positive coefficients are at vertices in `B`.
+
+Replace the repairs in `K` by `T` in all three copies.
+The mean cost is at most `1 + 6w(T) − w(K) + p(B)`.
+Comparison with `1 + δ` gives the two contracted bounds.
+
+The locations of the positive prices must satisfy these inequalities.
+It remains open whether the same prices can also satisfy all component and cut bounds.

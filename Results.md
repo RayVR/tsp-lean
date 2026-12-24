@@ -278,6 +278,10 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
 - [Ordinary price replies](OrdinaryLaw.lean) are equivalent to a distribution that meets the edge budget for each test and choice of marks.
   In a failure, [each such distribution for the marks from the prices](RepairBalance.md#the-loss-for-each-choice-of-mark) has a deficit on the comparison or the second pair.
   At the contracted vertex, the monochrome probability limits the loss for each choice of mark.
+- For a failure with ordinary prices, use a distribution that meets the ordinary marks and the repair budget.
+  On [more than one third of the mass](RepairBalance.md#rows-that-require-a-price-increase), each change to different comparison colors increases the cost.
+- [Path bounds](RepairBalance.md#paths-and-the-signs-of-the-state-prices) apply after a split at each positive pair.
+  After contraction, [two independent changes](TwoSwitches.lean) give two path tests. The paths can overlap.
 - [Joint optimization](RepairBalance.md) covers all test triples, with no fixed matching or omissions.
   In a failure, [one price vector](ForkSimple.lean) must give positive excess to each alternative triple.
   [Each positive price level](LevelBalance.lean) has the same ratio of mean component deficit to paid edge count.

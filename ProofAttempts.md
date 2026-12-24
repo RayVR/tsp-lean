@@ -2380,6 +2380,21 @@ Different choices can give different distributions. An average can lose equality
 For example, a strict separation deficit in one group persists if the other group has zero deficit.
 The [signed inequality](RepairBalance.md#the-loss-for-each-choice-of-mark) retains that loss for each choice in the comparison test.
 
+### What a change of colors must cost
+
+With ordinary prices, use a distribution with the repair budget and nonpositive mean total star charge.
+In a failure, [more than one third of its mass](RepairBalance.md#rows-that-require-a-price-increase) must have equal colors on the comparison and this property.
+
+> Each replacement with the same root state and different comparison colors costs more before the comparison charge.
+
+This restriction includes changes in all colors and repairs. The cost is the sum of the state and repair costs.
+A replacement that keeps the repair set can increase the state cost.
+
+At a contracted vertex a single change can reverse the agreement of the second specified pair.
+[Two independent changes](TwoSwitches.lean) can meet the two targets together.
+The [path inequalities](RepairBalance.md#paths-and-the-signs-of-the-state-prices) give necessary conditions for a failure.
+They do not supply paths of sufficiently low price on each atom.
+
 ### A limit of the fifteen joins at one price
 
 This calculation tests an implication between tables of prices.

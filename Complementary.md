@@ -6279,6 +6279,27 @@ The [cut bounds](RepairBalance.md#monochrome-cuts-at-the-same-prices) need a mea
 The [local construction](CriticalComparison.lean) gives a second distribution at the same prices.
 Its mean must be above `(5|P|+1)/12` at some level. These conditions hold for the two types of comparison.
 
+### Prices on paths after the split of a vertex
+
+The [path bounds](PathBound.lean) use the same prices and optimal rate as the cut bounds.
+Write `δ = 6ρ − 1`. At each ordinary nonroot vertex, select the positive pair as the mark if one exists.
+Split the vertex into the two pairs. A set `B` of vertices can stay unsplit.
+Its price `p(B)` is the sum of the positive coefficients at these vertices.
+
+Delete the root. Remove the compared edge `f` and let `T` contain a path between its ends.
+With ordinary prices [one even change](PaidPath.lean) gives `δ + 2w(f)/3 ≤ 10w(T)/3 + p(B)`.
+If all positive pairs stay split, there is no path of price zero.
+
+At a contracted vertex `t`, use the specified order with `q₁ = f`. Keep `t` split.
+For split `01,23`, remove `D = {f,q₂}`. For split `02,13`, remove `D = {f,q₀}`.
+Each test applies to interior edges.
+
+Let `T` contain paths between the ends of each removed edge, with no edge of `D`.
+The [two changes](PairPaths.lean) give `δ + w(D) ≤ 5w(T) + p(B)`. Count each common edge one time.
+
+The [proof](RepairBalance.md#paths-and-the-signs-of-the-state-prices) selects three combinations of the changes.
+It gives separation probability two thirds on the two targets. It can select new repairs on the region of the changes.
+
 ### Exchange on a circuit
 
 Assume that all ordinary price tests hold at the root and a charged test fails.

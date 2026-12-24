@@ -1,13 +1,15 @@
 import ForkAtoms
 import WeakGap
 import CriticalRoot
+import PathBound
 
 /-!
 # The remaining comparison on a simple atom
 
 A contraction can leave loops in the edge index. Omit these edges in
-the test. A failure requires a large contribution from short circuits
-and from disjoint shores with circuits on both sides.
+the test. The same prices must satisfy the path and cut bounds.
+A failure also needs disjoint shores with circuits on each side
+and a large total deficit from circuits and shores.
 -/
 
 namespace RailBridge.Paired
@@ -94,14 +96,21 @@ theorem atomic_prices_of_simple_comparison {n : ℕ}
       2/3 ≤ sep a x (r k) f → (0 < γ → sep a x (r k) f = 2/3) →
       CriticalLevels G u r k s f w C a x →
       ((0 < γ ∧ 6 * ρ - 1 ≤ 2 * γ ∧ f ∉ star G u ∧ StarPrice (star G t) (C t) ∧
-        (s = 0 ∨ ∀ j, r k ∈ star G j → f ∉ star G j) ∧ TightStars G {u} C a x) ∨
+        (s = 0 ∨ ∀ j, r k ∈ star G j → f ∉ star G j) ∧ TightStars G {u} C a x ∧
+        ∃ (P : PairCharges G u C) (m : Y → Fin 3),
+          (∀ v j, j ≠ m v → P.a v j ≤ 0) ∧ PathBound P m w ρ ∅ {f} (2/3)) ∨
         (Fintype.card Y + 1 < n ∧ TightStars G {u,t} C a x ∧
           ∃ p : Fin 4 → D, Function.Injective p ∧ univ.image p = star G t ∧ p 1 = f ∧
           ∃ z : Fin 4 → ℝ, z 1 + z 2 + z 3 = 0 ∧ z 0 + 2*z 3 ≤ 0 ∧
           (∀ y, C t y = z (cutState (y ∘ p))) ∧
           6 * ρ - 1 ≤ 2 * γ + max 0 (min (z 0 + 2*z 1) (z 0 + 2*z 2)) / 3 ∧
-          sep a x (p 0) (p 1) = 2/3 ∧ sep a x (p 0) (p 2) = 2/3 ∧
-          sep a x (p 0) (p 3) ≤ 2/3 ∧ (z 0 + 2*z 3 ≠ 0 → sep a x (p 0) (p 3) = 2/3))) →
+          (sep a x (p 0) (p 1) = 2/3 ∧ sep a x (p 0) (p 2) = 2/3 ∧
+            sep a x (p 0) (p 3) ≤ 2/3 ∧ (z 0 + 2*z 3 ≠ 0 → sep a x (p 0) (p 3) = 2/3)) ∧
+          ∃ P : PairCharges G u C, P.d t = p ∧ (∀ j, P.a t j = (z 0 + 2 * z j.succ) / 6) ∧
+            (∀ v, v ≠ t → ∃ m : Fin 3, ∀ j, j ≠ m → P.a v j ≤ 0) ∧
+            ∀ m : Y → Fin 3, (∀ v, v ≠ t → ∀ j, j ≠ m v → P.a v j ≤ 0) →
+            ∀ b, (m t = 0 ∧ b = p 2 ∨ m t = 1 ∧ b = p 0) →
+              PathBound P m w ρ {t} {f,b} 1)) →
       (∃ (L : Finset (Finset Y)) (K : Finset (Finset D)),
         (L : Set (Finset Y)).PairwiseDisjoint id ∧
         (∀ A ∈ L, u ∉ A ∧ (border G A).card < 24 ∧
@@ -158,6 +167,7 @@ theorem atomic_prices_of_simple_comparison {n : ℕ}
     have hp' := prices_of_atoms hat le_rfl hF u
     have hne : p k ≠ a := fun hh => hpt (hh.symm ▸ ha)
     have hrest := h F h4 hn hF hl h6' u hat hp'
+    have hpk : p k ∈ star F u := hpi ▸ mem_image_of_mem p (mem_univ k)
     rcases hc' with ⟨_,hfu,hZt,hdis⟩|⟨hn',q,hq,hq',hq1,z,hz,hz3,_,hread⟩
     · have hAll (v) : StarPrice (star F v) (Z v) := by
         by_cases hv : v = t
@@ -170,7 +180,8 @@ theorem atomic_prices_of_simple_comparison {n : ℕ}
         (fun j _ => hD j) l hl'.le ρ I prob x H hbal hsep.ge (fun _ => hsep)
         (hbal.critical_levels hF hl h6' h4 hp hpi ht hne ha (fun j _ => hD j)
           ⟨q,hq,hq',z,hz.1,hread⟩ hD₀ (fun v hv => hstars.marked v (by simpa)))
-        (.inl ⟨hl',hgap,hfu,hD t,hdis,hstars⟩) ?_
+        (.inl ⟨hl',hgap,hfu,hD t,hdis,hstars,
+          hbal.ordinary_paths hp' hF hp hpi hpk ht hD₀ hstars⟩) ?_
       refine cyclic_failure h4 hF hl h6' hp hpi k s hpt ha hbal.prices.1
         (fun j _ => hD j) ⟨q,hq,hq',z,hz.1,hread⟩ hD₀ l ?_
       intro _ _ _ hy
@@ -188,7 +199,8 @@ theorem atomic_prices_of_simple_comparison {n : ℕ}
           · rw [hv',← hq']
             exact ⟨_,mem_image_of_mem q (mem_univ 0),_,mem_image_of_mem q (mem_univ 1),hpairs.1.ge⟩
           exact hstars.marked v (by simp [hv,hv'])))
-      (.inr ⟨hn',hstars,q,hq,hq',hq1,Z',hsum,h3,hread',hgap,hpairs⟩) ?_
+      (.inr ⟨hn',hstars,q,hq,hq',hq1,Z',hsum,h3,hread',hgap,hpairs,
+        hbal.contracted_paths hp' hF hp hpi hpk ht hD₀ hstars hq hq' hq1 hsum h3 hread'⟩) ?_
     refine cyclic_failure h4 hF hl h6' hp hpi k s hpt ha hbal.prices.1 hD
       ⟨q,hq,hq',Z',hsum.le,hread'⟩ hD₀ l ?_
     intro _ _ _ hy
