@@ -6,7 +6,8 @@ import ForkTests
 One root test fails at fixed prices. For every other vertex, at least two pairings
 of its arms permit the following comparison. The smaller graph passes the same
 root test. In every triple that passes, the two new edges agree in color
-in at least two rows.
+in at least two rows. In these rows, the color and the edges below a price threshold
+connect the two inner ends after root deletion.
 -/
 
 namespace RailBridge.Paired
@@ -84,22 +85,13 @@ variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
     {g : E → V × V} {w : E → ℝ} {C : V → (E → Bool) → ℝ}
     {v : V} {p : Fin 4 → E} {a : Fin 4 → Rest v}
 
-/-- A positive sum of three excess terms has a term above the spare price. -/
-private theorem agree_lt {d e : Fin 3 → Bool} {A B S : ℝ}
-    (hpos : 0 < ∑ k, ((if d k = e k then A else B) - S)) (hB : B ≤ S) : S < A := by
-  by_contra hA
-  have hA' : A ≤ S := not_lt.mp hA
-  have hle : ∀ k, (if d k = e k then A else B) - S ≤ 0 := by
-    intro k
-    split_ifs <;> linarith
-  exact absurd hpos (not_lt.mpr (Finset.sum_nonpos fun k _ => hle k))
+open scoped Classical
 
-/-- A positive sum of three excess terms has two agreements, if one agreement
-with two differences is not positive. -/
-private theorem agree_two {d e : Fin 3 → Bool} {A B S : ℝ}
-    (hpos : 0 < ∑ k, ((if d k = e k then A else B) - S)) (hA : S < A)
+/-- The three terms have positive sum. One high term and two low terms do not suffice. -/
+private theorem agree_two {P : Fin 3 → Prop} [DecidablePred P] {A B S : ℝ}
+    (hpos : 0 < ∑ k, ((if P k then A else B) - S)) (hA : S < A)
     (hAB : A + 2 * B ≤ 3 * S) :
-    2 ≤ (univ.filter fun k => d k = e k).card := by
+    2 ≤ (univ.filter P).card := by
   rw [Fin.sum_univ_three] at hpos
   rw [Finset.card_filter, Fin.sum_univ_three]
   split_ifs at hpos ⊢ <;> first | omega | (exfalso; linarith)
@@ -117,8 +109,9 @@ private theorem Arms.split_gap (h : Arms g v p a) {n : ℕ} (ih : AtomicPrices n
     {j : Fin 4} (hj : j ≠ 0) :
     (∃ i x H, smallTest g (p ∘ rerank j) (a ∘ rerank j) u r w C s i x H) ∧
       ∀ i x H, smallTest g (p ∘ rerank j) (a ∘ rerank j) u r w C s i x H →
-        0 < ∑ k, ((if x k (.inl false) = x k (.inl true)
-          then z 0 + 6 * leastArm a u (w ∘ p) else z j) -
+        ∀ t d : ℝ, z j ≤ d → z 0 + 6 * leastArm a u (w ∘ p) ≤ d + 6 * t →
+        0 < ∑ k, ((if SameColorConnected g (p ∘ rerank j) (a ∘ rerank j) u w t (x k)
+          then z 0 + 6 * leastArm a u (w ∘ p) else d) -
             spare (a ∘ rerank j) u (w ∘ (p ∘ rerank j))) := by
   refine ⟨(h.reindex (rerank j)).small_exists ih h4 hn hg hl h6 u hr hi hw hC hu s, ?_⟩
   intro i x H ht
@@ -133,7 +126,7 @@ private theorem Arms.split_gap (h : Arms g v p a) {n : ℕ} (ih : AtomicPrices n
   rw [h0, h1, hm] at hgap
   exact hgap
 
-/-- For any numbering with the root first, a passing triple requires two agreements. -/
+/-- For any numbering with the root first, a passing triple needs two agreements with a connection. -/
 theorem Arms.forced_agreement (h : Arms g v p a) {n : ℕ} (ih : AtomicPrices n)
     (h4 : 4 ≤ Fintype.card V) (hn : Fintype.card V ≤ n + 1)
     (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2) (h6 : SixCuts g)
@@ -147,7 +140,9 @@ theorem Arms.forced_agreement (h : Arms g v p a) {n : ℕ} (ih : AtomicPrices n)
       let T := smallTest g (p ∘ rerank j) (a ∘ rerank j) u r w C s
       spare (a ∘ rerank j) u (w ∘ (p ∘ rerank j)) < z 0 + 6 * leastArm a u (w ∘ p) ∧
       (∃ i x H, T i x H) ∧ ∀ i x H, T i x H →
-        2 ≤ (univ.filter fun t => x t (.inl false) = x t (.inl true)).card := by
+        let gap := z 0 + 6 * leastArm a u (w ∘ p) - spare (a ∘ rerank j) u (w ∘ (p ∘ rerank j))
+        2 ≤ (univ.filter fun k => SameColorConnected g (p ∘ rerank j) (a ∘ rerank j)
+          u w (gap / 4) (x k)).card := by
   have hwp : ∀ i, 0 ≤ (w ∘ p) i := fun i => hw (p i)
   have hm : 0 ≤ leastArm a u (w ∘ p) := by
     unfold leastArm
@@ -171,11 +166,21 @@ theorem Arms.forced_agreement (h : Arms g v p a) {n : ℕ} (ih : AtomicPrices n)
     intro j hj hle
     obtain ⟨⟨i, x, H, ht⟩, hgap⟩ :=
       Arms.split_gap h ih h4 hn hg hl h6 u hfirst hr hi hw hC hu hb hzv hj
-    exact agree_lt (hgap i x H ht) hle
+    let L := spare (a ∘ rerank j) u (w ∘ (p ∘ rerank j))
+    apply lt_of_not_ge
+    intro hnle
+    have hp := hgap i x H ht 0 L hle (by simpa only [mul_zero, add_zero] using hnle)
+    refine (not_lt.mpr (Finset.sum_nonpos fun k _ => ?_)) hp
+    apply sub_nonpos.mpr
+    split
+    · exact hnle
+    · exact le_rfl
   obtain ⟨j0, hj0, hz0⟩ : ∃ j : Fin 4, j ≠ 0 ∧ z j ≤ 0 := by
-    by_contra hcon
-    push_neg at hcon
-    linarith [hz.1, hcon 1 (by decide), hcon 2 (by decide), hcon 3 (by decide)]
+    rcases le_or_gt (z 1) 0 with h1|h1
+    · exact ⟨1, by decide, h1⟩
+    rcases le_or_gt (z 2) 0 with h2|h2
+    · exact ⟨2, by decide, h2⟩
+    exact ⟨3, by decide, by linarith [hz.1]⟩
   have hbase := hstep j0 hj0 (by linarith [hsp j0 hj0])
   have hfour : -4 * leastArm a u (w ∘ p) < z 0 := by
     linarith [hsp j0 hj0]
@@ -186,7 +191,14 @@ theorem Arms.forced_agreement (h : Arms g v p a) {n : ℕ} (ih : AtomicPrices n)
     Arms.split_gap h ih h4 hn hg hl h6 u hfirst hr hi hw hC hu hb hzv hj
   refine ⟨hlt, hex, ?_⟩
   intro i x H ht
-  exact agree_two (hgap i x H ht) hlt (by linarith [hsp j hj])
+  let A := z 0 + 6 * leastArm a u (w ∘ p)
+  let L := spare (a ∘ rerank j) u (w ∘ (p ∘ rerank j))
+  have hlow : z j ≤ (3 * L - A) / 2 := by
+    dsimp only [L,A]
+    linarith [hsp j hj]
+  have hp := hgap i x H ht ((A - L) / 4) ((3 * L - A) / 2) hlow
+    (by dsimp only [A]; linarith)
+  exact agree_two hp hlt (by dsimp only [L,A]; linarith)
 
 end
 
@@ -195,8 +207,9 @@ noncomputable section
 variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
     {g : E → V × V}
 
+open scoped Classical in
 /-- A condition on smaller graphs alone. For every other vertex the same root test
-forces agreement in at least two rows for each eligible pairing. -/
+forces agreement and a connection in two or more rows for each eligible pairing. -/
 def ForcedPairs (g : E → V × V) (u : V) (r : Fin 4 → E) (w : E → ℝ)
     (C : V → (E → Bool) → ℝ) (s : Fin 4) : Prop :=
   ∀ v : V, ∀ hv : v ≠ u,
@@ -210,7 +223,9 @@ def ForcedPairs (g : E → V × V) (u : V) (r : Fin 4 → E) (w : E → ℝ)
           let T := smallTest g (p ∘ rerank j) (a ∘ rerank j) t r w C s
           spare (a ∘ rerank j) t (w ∘ (p ∘ rerank j)) < z 0 + 6 * leastArm a t (w ∘ p) ∧
           (∃ i x H, T i x H) ∧ ∀ i x H, T i x H →
-            2 ≤ (univ.filter fun k => x k (.inl false) = x k (.inl true)).card
+            let gap := z 0 + 6 * leastArm a t (w ∘ p) - spare (a ∘ rerank j) t (w ∘ (p ∘ rerank j))
+            2 ≤ (univ.filter fun k => SameColorConnected g (p ∘ rerank j) (a ∘ rerank j)
+              t w (gap / 4) (x k)).card
 
 /-- The same failed test constrains all nonroot vertices and all eligible pairings.
 The numbering at each vertex puts the edge to the root first if that edge exists. -/

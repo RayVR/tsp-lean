@@ -2217,6 +2217,44 @@ This also proves sharpness with arbitrary real probabilities.
 
 Lean proves the inequalities. The table uses integer counts and connectivity checks on this graph only.
 
+### A fixed root distribution can prevent a removal
+
+Use the complete graph on five vertices. Remove vertex zero and connect the pairs `12` and `34`.
+The smaller graph has the six edges of a complete graph and a second copy of each of these two edges.
+Set the root to one. Use the edge sequence
+
+```text
+12  13  14  23  24  34  12'  34'
+```
+
+Number the four edges at each vertex in this sequence, from zero to three.
+State `i ≠ 0` pairs edge zero at that vertex with edge `i`.
+Omit split one at the root.
+
+Equal mass on the other three states forces `12` and `12'` to have equal colors with probability `2/3`.
+Parity gives the same probability for `23` and `24`.
+After root deletion, these are the only edges at vertex two.
+Their total repair probability must be `2/3` or more. Two bounds of `1/6` give only `1/3`.
+
+The [price test](Complementary.md#one-root-test-for-all-vertices) permits a different distribution.
+Give state zero mass `1/3` and split two mass `2/3`.
+Mark split one at each other vertex.
+Use two copies of each color string. The last two columns give the repair for each copy.
+
+| Edge colors | States at vertices 1, 2, 3, 4 | First | Second |
+| --- | --- | --- | --- |
+| `10101000` | `2201` | `34` | `34'` |
+| `11100110` | `0322` | `23` | `24` |
+| `01001110` | `2123` | None | None |
+
+Each row has even degrees. Each color with its repair connects vertices two, three and four.
+Each interior edge has repair probability `1/6`. The two new edges differ in four of the six rows.
+At each nonroot vertex the counts in states zero and one sum to two.
+The count for each other split equals or exceeds the count for split one.
+
+Thus the fixed distribution can fail before the comparison of the new edges.
+The price test can select split two and avoid this failure.
+
 ### A limit of the fifteen joins at one price
 
 This calculation tests an implication between tables of prices.

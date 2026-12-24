@@ -348,4 +348,186 @@ theorem Arms.jointRow (h : Arms g v p a) (hl : ∀ e, (g e).1 ≠ (g e).2)
 end
 
 #print axioms Arms.jointRow
+
+/-!
+# The connection through the restored vertex can remove a repair
+
+Separate the two interior ends by a cut of the smaller graph after root deletion.
+Keep each edge of the specified color and each repair below the threshold within one side.
+Choose such a cut with the minimum number of repair edges across it.
+After restoration, one repair edge across this cut is redundant.
+-/
+
+noncomputable section
+
+variable {V E : Type} [DecidableEq V] [Fintype E] [DecidableEq E]
+    {g : E → V × V} {v : V} {p : Fin 4 → E} {a : Fin 4 → Rest v}
+
+/-- The two ends connect away from the root through the color and all edges of price below `t`. -/
+def LinkedBelow (g : E → V × V) (u i j : V) (x : E → Bool) (b : Bool)
+    (w : E → ℝ) (t : ℝ) : Prop :=
+  ∀ f : V → Bool, (∀ e, x e = b ∨ w e < t →
+    (g e).1 ≠ u → (g e).2 ≠ u → f (g e).1 = f (g e).2) → f i = f j
+
+theorem release_edge (g : E → V × V) (u i j : V) (hi : i ≠ u) (hj : j ≠ u)
+    (x : E → Bool) (b : Bool) (H : Finset E) (hc : Away g u (color x b ∪ H))
+    (w : E → ℝ) (t : ℝ) (hbad : ¬ LinkedBelow g u i j x b w t) :
+    ∃ e ∈ H, x e ≠ b ∧ t ≤ w e ∧ ∀ f : V → Bool,
+      (∀ d ∈ color x b ∪ H.erase e,
+        (g d).1 ≠ u → (g d).2 ≠ u → f (g d).1 = f (g d).2) →
+      f i = f j → f (g e).1 = f (g e).2 := by
+  -- The repair edges away from the root that a cut separates.
+  obtain ⟨X,hX⟩ : ∃ X : (V → Bool) → Finset E, ∀ f e,
+      e ∈ X f ↔ e ∈ H ∧ (g e).1 ≠ u ∧ (g e).2 ≠ u ∧ f (g e).1 ≠ f (g e).2 :=
+    ⟨fun f => H.filter fun e => (g e).1 ≠ u ∧ (g e).2 ≠ u ∧ f (g e).1 ≠ f (g e).2,
+      fun f e => Finset.mem_filter⟩
+  -- The threshold cut separates the two vertices.
+  obtain ⟨f0,hf0,hne0⟩ : ∃ f : V → Bool,
+      (∀ e, x e = b ∨ w e < t →
+        (g e).1 ≠ u → (g e).2 ≠ u → f (g e).1 = f (g e).2) ∧ f i ≠ f j := by
+    by_contra hcon
+    exact hbad fun f hf => Classical.byContradiction fun hne => hcon ⟨f,hf,hne⟩
+  -- A cut that agrees with the color and with the cheap repairs has a crossing count.
+  have hex : ∃ n : ℕ, ∃ f : V → Bool, f i ≠ f j ∧
+      (∀ e, x e = b → (g e).1 ≠ u → (g e).2 ≠ u → f (g e).1 = f (g e).2) ∧
+      (∀ e ∈ H, w e < t → (g e).1 ≠ u → (g e).2 ≠ u → f (g e).1 = f (g e).2) ∧
+      (X f).card = n :=
+    ⟨_,f0,hne0,fun e he => hf0 e (Or.inl he),fun e _ he => hf0 e (Or.inr he),rfl⟩
+  classical
+  -- Take such a cut with the least crossing count.
+  obtain ⟨f,hfne,hfb,hfH,hfn⟩ := Nat.find_spec hex
+  -- Some repair edge crosses it, because the color with the repairs connects.
+  obtain ⟨e,he⟩ : (X f).Nonempty := by
+    by_contra hemp
+    refine hfne (hc f (fun d hd h1 h2 => ?_) i j hi hj)
+    rcases Finset.mem_union.mp hd with hd | hd
+    · exact hfb d (Finset.mem_filter.mp hd).2 h1 h2
+    · exact Classical.byContradiction fun hne => hemp ⟨d,(hX f d).mpr ⟨hd,h1,h2,hne⟩⟩
+  obtain ⟨heH,he1,he2,hecross⟩ := (hX f e).mp he
+  have hxb : x e ≠ b := fun hxe => hecross (hfb e hxe he1 he2)
+  have htw : t ≤ w e := not_lt.mp fun hlt => hecross (hfH e heH hlt he1 he2)
+  refine ⟨e,heH,hxb,htw,?_⟩
+  intro d hd hdij
+  by_contra hde
+  -- The sum of the two cuts crosses fewer repair edges.
+  obtain ⟨f',hf'⟩ : ∃ f' : V → Bool, ∀ q, f' q = Bool.xor (f q) (d q) :=
+    ⟨fun q => Bool.xor (f q) (d q),fun _ => rfl⟩
+  have h1 : f' i ≠ f' j := by
+    rw [hf',hf']
+    exact (by decide : ∀ a b c d : Bool, a ≠ b → c = d → Bool.xor a c ≠ Bool.xor b d)
+      _ _ _ _ hfne hdij
+  have h2 : ∀ k, x k = b → (g k).1 ≠ u → (g k).2 ≠ u → f' (g k).1 = f' (g k).2 := by
+    intro k hk k1 k2
+    have hkc : k ∈ color x b := Finset.mem_filter.mpr ⟨Finset.mem_univ k,hk⟩
+    rw [hf',hf']
+    exact (by decide : ∀ a b c d : Bool, a = b → c = d → Bool.xor a c = Bool.xor b d)
+      _ _ _ _ (hfb k hk k1 k2) (hd k (Finset.mem_union_left _ hkc) k1 k2)
+  have h3 : ∀ k ∈ H, w k < t → (g k).1 ≠ u → (g k).2 ≠ u → f' (g k).1 = f' (g k).2 := by
+    intro k hkH hlt k1 k2
+    have hke : k ≠ e := by
+      intro hke
+      rw [hke] at hlt
+      exact absurd hlt (not_lt.mpr htw)
+    rw [hf',hf']
+    exact (by decide : ∀ a b c d : Bool, a = b → c = d → Bool.xor a c = Bool.xor b d)
+      _ _ _ _ (hfH k hkH hlt k1 k2)
+      (hd k (Finset.mem_union_right _ (Finset.mem_erase.mpr ⟨hke,hkH⟩)) k1 k2)
+  have hsub : X f' ⊆ (X f).erase e := by
+    intro k hk
+    obtain ⟨hkH,k1,k2,kc⟩ := (hX f' k).mp hk
+    rw [hf',hf'] at kc
+    have hke : k ≠ e := by
+      intro hke
+      rw [hke] at kc
+      exact kc ((by decide : ∀ a b c d : Bool, a ≠ b → c ≠ d → Bool.xor a c = Bool.xor b d)
+        _ _ _ _ hecross hde)
+    have hdk := hd k (Finset.mem_union_right _ (Finset.mem_erase.mpr ⟨hke,hkH⟩)) k1 k2
+    exact Finset.mem_erase.mpr ⟨hke,(hX f k).mpr ⟨hkH,k1,k2,
+      (by decide : ∀ a b c d : Bool, Bool.xor a c ≠ Bool.xor b d → c = d → a ≠ b)
+        _ _ _ _ kc hdk⟩⟩
+  have hlt : (X f').card < (X f).card :=
+    (Finset.card_le_card hsub).trans_lt (Finset.card_erase_lt_of_mem he)
+  have hmin : Nat.find hex ≤ (X f').card := Nat.find_min' hex ⟨f',h1,h2,h3,rfl⟩
+  omega
+
+#print axioms release_edge
+
+/-- For equal colors, restoration connects arms one and two. If these ends were separate,
+remove one repair edge of price `t` or more. -/
+theorem Arms.refund (h : Arms g v p a)
+    (u : Rest v) (hu : ∀ i, a i = u → i = 0)
+    {x : Smaller g v → Bool} {H : Finset (Smaller g v)}
+    {R : Finset (Fin 4)} (hc : ∀ b, Away (smooth g a) u (color x b ∪ H))
+    (hy : ∀ b, Away g u.val (color (x ∘ collapse g v p) b ∪ reopen p H R))
+    (w : E → ℝ) (t : ℝ) (heq : x (.inl false) = x (.inl true))
+    (hsep : ¬ LinkedBelow (smooth g a) u (a 1) (a 2) x (x (.inl false)) (jointCost g a u w p) t) :
+    ∃ K : Finset E, (∀ b, Away g u.val (color (x ∘ collapse g v p) b ∪ K)) ∧
+      (∑ d ∈ K, w d) + t ≤ ∑ d ∈ reopen p H R, w d := by
+  have hne : ∀ i : Fin 4, i ≠ 0 → a i ≠ u := fun i hi hiu => hi (hu i hiu)
+  have hall : ∀ c : Bool, x (.inl c) = x (.inl false) := by
+    intro c
+    cases c
+    · rfl
+    · exact heq.symm
+  have key : ∀ r q s : Bool, s ≠ r → s ≠ q → q = r := by decide
+  obtain ⟨e, heH, hxe, hte, hprop⟩ := release_edge (smooth g a) u (a 1) (a 2)
+    (hne 1 (by decide)) (hne 2 (by decide)) x (x (.inl false)) H (hc _)
+    (jointCost g a u w p) t hsep
+  -- The released edge is not a new edge, because the two new edges have the color `b`.
+  rcases e with c | d
+  · exact absurd (hall c) hxe
+  have hdm : d.val ∈ reopen p H R :=
+    mem_union_right _ (mem_image_of_mem _ (mem_filter.mpr ⟨mem_univ d, heH⟩))
+  have hw : t ≤ w d.val := hte
+  have hs := sum_erase_add (reopen p H R) w hdm
+  refine ⟨(reopen p H R).erase d.val, ?_, by linarith⟩
+  intro b' f hf
+  have hvu : v ≠ u.val := Ne.symm u.property
+  apply hy b' f
+  intro e' he' h1 h2
+  by_cases hed : e' = d.val
+  swap
+  · refine hf e' ?_ h1 h2
+    rcases mem_union.mp he' with hm | hm
+    · exact mem_union_left _ hm
+    · exact mem_union_right _ (mem_erase.mpr ⟨hed, hm⟩)
+  subst hed
+  by_cases hxb : x (.inr d) = b'
+  · -- The released edge has the color `b'`, thus it stays in the row.
+    refine hf d.val (mem_union_left _ ?_) h1 h2
+    simpa only [color,mem_filter,mem_univ,true_and,Function.comp_apply,collapse_keep]
+      using hxb
+  -- The color `b'` is the color of the two new edges. The cut `f` goes to the smaller graph.
+  have hb := key (x (.inl false)) b' (x (.inr d)) hxe hxb
+  subst hb
+  have harm : ∀ i, a i ≠ u → f v = f (a i).val := by
+    intro i hiu
+    have hp : p i ∈ color (x ∘ collapse g v p) (x (.inl false)) ∪
+        (reopen p H R).erase d.val :=
+      mem_union_left _ (by simpa only [color,mem_filter,mem_univ,true_and,
+        Function.comp_apply,h.at_arm] using hall (decide (i = 2 ∨ i = 3)))
+    have hh := hf (p i) hp
+    have hn : (a i).val ≠ u.val := fun he => hiu (Subtype.ext he)
+    rcases h.ends i with hi | hi <;> rw [hi] at hh
+    · exact hh hvu hn
+    · exact (hh hn hvu).symm
+  refine hprop (fun z => f z.val) ?_
+    ((harm 1 (hne 1 (by decide))).symm.trans (harm 2 (hne 2 (by decide))))
+  rintro (c | k) hk h1' h2'
+  · cases c
+    · exact (harm 0 h1').symm.trans (harm 1 h2')
+    · exact (harm 2 h1').symm.trans (harm 3 h2')
+  · refine hf k.val ?_ (fun he => h1' (Subtype.ext he)) (fun he => h2' (Subtype.ext he))
+    rcases mem_union.mp hk with hk | hk
+    · exact mem_union_left _ (by simpa only [color,mem_filter,Function.comp_apply,
+        collapse_keep,mem_univ] using hk)
+    · obtain ⟨hkd, hkH⟩ := mem_erase.mp hk
+      exact mem_union_right _ (mem_erase.mpr
+        ⟨fun he => hkd (congrArg Sum.inr (Subtype.ext he)),
+          mem_union_right _ (mem_image_of_mem _ (mem_filter.mpr ⟨mem_univ k, hkH⟩))⟩)
+
+end
+
+#print axioms Arms.refund
+
 end RailBridge.Paired

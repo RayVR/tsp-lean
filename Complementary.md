@@ -6129,10 +6129,44 @@ This gives two properties of each such split at **each nonroot vertex**.
 * The smaller graph has a triple that passes the selected root test.
 * In **each** triple that passes, the two new edges have equal colors in two or three rows.
 
+**Removal of a repair edge.** Equal colors alone do not give the full charge.
+For the chosen split, let `A = z₀ + 6μ − L`. A failure gives `A > 0`.
+Set the threshold to `A/4`.
+
+For a row with equal colors, delete the root in the smaller graph.
+Use all edges of that color and all edges of price `w < A/4`.
+Examine the connection between the two new edges. For an edge at the root, use its other end.
+
+If the connection fails, [the repair theorem](ForkInterior.lean) `Arms.refund` removes one repair edge of price `A/4` or more.
+This also applies when the removed vertex was a neighbor of the root.
+
+**Proof.** Use a cut with the two ends on opposite sides.
+Keep each edge of the specified color and each cheap repair on one side.
+Minimize the number of repairs across this cut.
+One repair crosses it because the color with the repair set connects the ends.
+The crossing edge has the other color and costs `A/4` or more.
+
+Restoration connects the two ends through the vertex.
+If the crossing repair were necessary, its removal would give a second cut.
+This cut keeps the two ends together. Only that repair crosses the second cut.
+
+Add the cuts modulo two. The ends stay on opposite sides. The number of repairs across the cut decreases by one.
+
+This contradicts minimality. The other color keeps the removed edge as its own.
+
+[The row estimate](ForkTests.lean) `Arms.charge_row` gives `Δexcess ≤ A − 6(A/4) = −A/2` if the connection fails.
+Different colors give `Δexcess ≤ zⱼ − L ≤ −A/2`, since `z₀ + 2zⱼ ≤ 0` and `L ≥ 2μ`.
+The third row costs at most `A` more. Thus two rows with different colors or without a connection suffice. One row of each type also suffices.
+
+Consequently, two or more rows in each passing triple must have **equal colors and a connection**.
+At unit interior prices and zero vertex and root edge prices, `μ = 1`, `L = 2` and `A/4 = 1`.
+Only the color itself can supply this connection.
+
 [The induction](ForkAgreement.lean) `atomic_prices_of_residual` includes this condition on the smaller graphs.
 All other price conditions stay in force.
-One eligible split with two differences in a passing triple would suffice for that test.
-Existence of that split in general remains open.
+One eligible split with two rows that lack this property would suffice for that test.
+Existence of such a triple in general remains open.
+[A fixed root distribution can fail](ProofAttempts.md#a-fixed-root-distribution-can-prevent-a-removal) even for a removal from the complete graph on five vertices.
 The price criterion is sufficient for [the half-integral bound](PriceAtoms.lean).
 Failure of the price test alone would give no counterexample to that bound.
 

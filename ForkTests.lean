@@ -265,45 +265,78 @@ theorem Arms.small_exists (h : Arms g v p a) {n : ℕ} (ih : AtomicPrices n)
   unfold smallTest
   apply test_of_reply <;> assumption
 
+/-- The two edges have the same color. That color and edges of price below `t`
+connect their interior ends after deletion of the root. -/
+def SameColorConnected (g : E → V × V) {v : V} (p : Fin 4 → E) (a : Fin 4 → Rest v)
+    (u : Rest v) (w : E → ℝ) (t : ℝ) (x : Smaller g v → Bool) : Prop :=
+  x (.inl false) = x (.inl true) ∧
+  LinkedBelow (smooth g a) u (a 1) (a 2) x (x (.inl false)) (jointCost g a u w p) t
+
+open scoped Classical in
+/-- If the new edges differ in color or their inner ends lack a connection,
+the lifted row costs at most the price `d` less the savings on the arms. -/
+theorem Arms.charge_row (h : Arms g v p a) (hl : ∀ e, (g e).1 ≠ (g e).2)
+    (u : Rest v) (hu : ∀ i, a i = u → i = 0) {x : Smaller g v → Bool} {H : Finset (Smaller g v)}
+    (hc : ∀ b, Away (smooth g a) u (color x b ∪ H)) (hx : Parity (smooth g a) x)
+    (w : E → ℝ) (hw : ∀ d, 0 ≤ w d) {C : V → (E → Bool) → ℝ} {z : Fin 4 → ℝ}
+    (hz : ∀ y, Even (∑ e ∈ star g v, (y e).toNat) → C v y = z (cutState (y ∘ p)))
+    (t d : ℝ) (hd : z 1 ≤ d) (ht : z 0 + 6 * leastArm a u (w ∘ p) ≤ d + 6 * t) :
+    ∃ K : Finset E, (∀ b, Away g u.val (color (x ∘ collapse g v p) b ∪ K)) ∧
+    rowExcess w C (x ∘ collapse g v p) K ≤
+      rowExcess (jointCost g a u w p) (carry g v p C) x H +
+        ((if SameColorConnected g p a u w t x then z 0 + 6 * leastArm a u (w ∘ p) else d) -
+          spare a u (w ∘ p)) := by
+  obtain ⟨R, hR, hcost⟩ := h.jointRow hl u hu hc w hw
+  have e1 : ∑ s, C s (x ∘ collapse g v p) =
+      ∑ s : Rest v, carry g v p C s x + C v (x ∘ collapse g v p) :=
+    RailBridge.Paired.rest_sum v _
+  have e2 := hz (x ∘ collapse g v p) (h.parity hl hx v)
+  rw [h.state x] at e2
+  by_cases heq : x (.inl false) = x (.inl true)
+  · rw [if_pos heq] at e2 hcost
+    by_cases hlink : LinkedBelow (smooth g a) u (a 1) (a 2) x (x (.inl false))
+        (jointCost g a u w p) t
+    · have hp : SameColorConnected g p a u w t x := And.intro heq hlink
+      refine ⟨reopen p H R, hR, ?_⟩
+      rw [if_pos hp]
+      unfold rowExcess
+      linarith
+    · have hp : ¬ SameColorConnected g p a u w t x := fun q => hlink (And.right q)
+      obtain ⟨K, hK, hKw⟩ := h.refund u hu hc hR w t heq hlink
+      refine ⟨K, hK, ?_⟩
+      rw [if_neg hp]
+      unfold rowExcess
+      linarith
+  · rw [if_neg heq] at e2 hcost
+    have hp : ¬ SameColorConnected g p a u w t x := fun q => heq (And.left q)
+    refine ⟨reopen p H R, hR, ?_⟩
+    rw [if_neg hp]
+    unfold rowExcess
+    linarith
+
+#print axioms Arms.charge_row
+
+open scoped Classical
 /-- A blocked root test gives a positive price gap for each passing test of the smaller graph. -/
 theorem Arms.small_gap (h : Arms g v p a) (hl : ∀ e, (g e).1 ≠ (g e).2)
     (u : Rest v) (hu : ∀ i, a i = u → i = 0) {r : Fin 4 → E} {s : Fin 4}
     (hb : blocked g u.val r w C s) (hw : ∀ d, 0 ≤ w d) {z : Fin 4 → ℝ}
     (hz : ∀ y, Even (∑ e ∈ star g v, (y e).toNat) → C v y = z (cutState (y ∘ p)))
     {i x H} (ht : smallTest g p a u r w C s i x H) :
-    0 < ∑ j, ((if x j (.inl false) = x j (.inl true)
-        then z 0 + 6 * leastArm a u (w ∘ p) else z 1) - spare a u (w ∘ p)) := by
+    ∀ t d : ℝ, z 1 ≤ d → z 0 + 6 * leastArm a u (w ∘ p) ≤ d + 6 * t →
+      0 < ∑ j, ((if SameColorConnected g p a u w t (x j) then z 0 + 6 * leastArm a u (w ∘ p) else d) -
+        spare a u (w ∘ p)) := by
+  intro t d hd hth
   obtain ⟨hrows, hsmall⟩ := ht
-  have hrow := hrows
-  simp only [testRows] at hrow
-  have hP (j) : Parity (smooth g a) (x j) := by simp only [hrow]
-  have hA (j b) : Away (smooth g a) u (color (x j) b ∪ H j) := by simp only [hrow]
-  choose R hR hcost using fun j : Fin 3 => h.jointRow hl u hu (hA j) w hw
-  have hQ (j) : Parity g (x j ∘ collapse g v p) := h.parity hl (hP j)
-  have hbig : 0 < ∑ j, rowExcess w C (x j ∘ collapse g v p) (reopen p (H j) (R j)) :=
-    hb i (fun j => x j ∘ collapse g v p) (fun j => reopen p (H j) (R j))
-      (by simpa only [testRows, hP, hA, hQ, hR, true_and, and_true, implies_true] using hrows)
-  have key (j) : rowExcess w C (x j ∘ collapse g v p) (reopen p (H j) (R j)) ≤
-      rowExcess (jointCost g a u w p) (carry g v p C) (x j) (H j) +
-        ((if x j (.inl false) = x j (.inl true)
-          then z 0 + 6 * leastArm a u (w ∘ p) else z 1) - spare a u (w ∘ p)) := by
-    have e1 : ∑ t, C t (x j ∘ collapse g v p) =
-        ∑ t : Rest v, carry g v p C t (x j) + C v (x j ∘ collapse g v p) :=
-      RailBridge.Paired.rest_sum v _
-    have e2 := hz (x j ∘ collapse g v p) (hQ j v)
-    rw [h.state (x j)] at e2
-    have e3 := hcost j
-    unfold rowExcess
-    by_cases hc : x j (.inl false) = x j (.inl true)
-    · rw [if_pos hc] at e2 e3 ⊢
-      linarith
-    · rw [if_neg hc] at e2 e3 ⊢
-      linarith
-  have hsum := Finset.sum_le_sum (s := univ) fun j _ => key j
+  obtain ⟨hallow, hP, hA, hstate⟩ := hrows
+  choose K hK hcost using fun j : Fin 3 =>
+    h.charge_row hl u hu (hA j) (hP j) w hw hz t d hd hth
+  have hbig := hb i (fun j => x j ∘ collapse g v p) K
+    ⟨hallow, fun j => h.parity hl (hP j), hK, hstate⟩
+  have hsum := Finset.sum_le_sum (s := univ) fun j _ => hcost j
   rw [Finset.sum_add_distrib] at hsum
-  linarith
-
-end
+  linarith only [hbig, hsum, hsmall]
 
 #print axioms Arms.small_gap
+end
 end RailBridge.Paired
