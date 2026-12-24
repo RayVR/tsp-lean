@@ -94,6 +94,7 @@ theorem free_repair_cut [Fintype W] [DecidableEq W] (hall : Connected G univ)
     (hx : ∀ e, f (G e).1 ≠ f (G e).2 → x e = x d)
     (hn : ∀ e ∈ H ∩ Y, f (G e).1 = f (G e).2) (w : E → ℝ) :
     ∃ a ∈ H \ Y, f (G a).1 ≠ f (G a).2 ∧
+      (∀ b, Connected G (color x b ∪ (H.erase a ∪ Y))) ∧
       w a ≤ (∑ e ∈ H \ Y, w e) - ∑ b, fee G w (color x b ∪ Y) := by
   let b := !(x d)
   have hn' (e) (he : f (G e).1 ≠ f (G e).2) : e ∉ color x b := by
@@ -138,7 +139,7 @@ theorem free_repair_cut [Fintype W] [DecidableEq W] (hall : Connected G univ)
     simp only [mem_sdiff,mem_union,mem_erase]
     tauto
   rw [hu] at hcost
-  exact ⟨a,haY,hne,by linarith only [hcost,sum_erase_add (H \ Y) w haY]⟩
+  exact ⟨a,haY,hne,hc,by linarith only [hcost,sum_erase_add (H \ Y) w haY]⟩
 
 #print axioms free_repair_cut
 #print axioms free_repair_le

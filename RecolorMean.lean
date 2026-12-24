@@ -245,7 +245,7 @@ theorem free_recolor (h4 : Quartic g) (o : {v : V // v ≠ u})
   · exact .inl hhit
   have hn (e) (he : e ∈ H i ∩ Y) : f (G e).1 = f (G e).2 :=
     by_contra fun hne => hhit ⟨e,(mem_inter.mp he).1,(mem_filter.mp (mem_inter.mp he).2).2,hne⟩
-  obtain ⟨a,_,ha',hcost⟩ := free_repair_cut (interior_connected ha o) hi'
+  obtain ⟨a,_,ha',_,hcost⟩ := free_repair_cut (interior_connected ha o) hi'
     (show d ∈ Y from mem_filter.mpr ⟨mem_univ _,hd⟩) f hf
     (fun e he => (hcut e he).2) hn w
   unfold Y at hcost

@@ -2447,6 +2447,10 @@ The remaining repair can then have minimum cost.
 The [packing inequality](RepairBalance.md#a-fractional-packing-of-changes) retains the actual credit and the signed changes of the state charges.
 For a contradiction, the legal changes must give sufficient credit or a sufficient decrease in the state charges.
 
+The [individual credits](RepairBalance.md#how-many-edges-can-replace-a-repair) have mean total above the repair rate.
+A legal change can give a smaller credit than the sum.
+If two alternatives replace the same repair, count its price only one time.
+
 ### A limit of the fifteen joins at one price
 
 This calculation tests an implication between tables of prices.

@@ -6286,9 +6286,10 @@ At this level a [forest](ExchangeForest.lean) in one direction of transfer has m
 Each of its edges needs a path through a difference in the other direction outside the exchange.
 
 At a nonempty level `P`, count edges in monochrome cuts contained in `P` after root deletion.
-The [cut bounds](RepairBalance.md#monochrome-cuts-at-the-same-prices) need a mean above `|P|/3` at each nonempty level of the optimum.
+The [cut bounds](RepairBalance.md#monochrome-cuts-at-the-same-prices) give a mean above `(3ρ − 1/6)|P|` at each nonempty level of the optimum.
 The [local construction](CriticalComparison.lean) gives a second distribution at the same prices.
-Its mean must be above `(5|P|+1)/12` at some level. These conditions hold for the two types of comparison.
+Write `β = ρ − E[c]/6` for that distribution, where `c` includes the state charges and the comparison.
+Its mean count must be above `(3β − 1/12)|P| + 1/12` at some level.
 
 ### One budget for changes of color
 
@@ -6301,6 +6302,10 @@ For a change on `Y`, [make Y free](RepairBalance.md#costs-and-credits-in-each-ro
 The credit is the cost of the initial repair without `Y` less the new minimum.
 The credit is above `t` if the change meets a monochrome cut above price `t` and changes no repair on the cut.
 For a legal change with paid edges in `U`, the state charges must increase by six times this credit or more.
+
+An [individual credit](RepairBalance.md#how-many-edges-can-replace-a-repair) above level `t` permits replacement of a repair edge above `t`.
+At each nonempty level, the mean number of alternatives is above the mean number of repairs.
+The sum of the individual credits has mean above `2ρ − 1/6 > ρ`.
 
 For [all even changes with no root edge](RepairBalance.md#a-fractional-packing-of-changes), the mean prices of the two forests give a single bound.
 Their total is `2(M − ρ) < 2/3`, where `M` is the minimum tree cost.

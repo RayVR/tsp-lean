@@ -240,8 +240,8 @@ Their boundaries give `4b ≤ 2m + 4`. The two consequences use the same price v
 
 | Distribution | Bound on the mean number of critical edges |
 |---|---|
-| Optimal distribution | `E[K] > m/3` at **each** nonempty level |
-| Each alternative below | `E[K] > (5m+1)/12` at **some** nonempty level |
+| Optimal distribution | `E[K] > (3ρ − 1/6)m > m/3` at **each** nonempty level |
+| Each alternative below | `E[K] > (3β − 1/12)m + 1/12 > (5m+1)/12` at **some** nonempty level |
 
 At the optimum, each nonroot vertex has a pair with separation probability two thirds.
 Thus `E[Z] ≤ b/3 ≤ m/6 + 1/3`. Use `E[D] = ρm > m/6` in the mean inequality.
@@ -249,7 +249,9 @@ Thus `E[Z] ≤ b/3 ≤ m/6 + 1/3`. Use `E[D] = ρm > m/6` in the mean inequality
 For the second bound use an alternative with the specified root masses and nonpositive mean charge.
 Select one vertex in each free part. Assume the sum of their monochrome probabilities is at most `(b+1)/6`.
 The representatives can change with the partition. This gives `E[Z] ≤ m/12 + 1/3`.
-At a level with `E[D] ≥ βm > m/6`, the mean inequality gives `(m−1) E[K] > 5m²/12 − m/3`.
+Use the level with `E[D] ≥ βm`, where `β = ρ − E_q[c]/6 > 1/6`.
+The mean inequality gives `(m−1) E[K] ≥ (3β − 1/12)m² − m/3`.
+This is above `(m−1)((3β − 1/12)m + 1/12)`.
 
 [Such alternatives exist](CriticalComparison.lean) for each type of comparison.
 The comparison has separation probability two thirds. The mean vertex charge is nonpositive.
@@ -367,6 +369,49 @@ The new connection permits omission of one such edge.
 Let the paid changes be in `U`.
 For each such cut, the change must include a repair in the cut or increase the state charge by more than `6t`.
 This test works even if all interior prices are positive.
+
+### How many edges can replace a repair?
+
+Select a row of positive mass. For an edge `d`, write `B_d = B({d})`.
+This credit is zero on `H` and at most `w(d)` elsewhere.
+At each level `t ≥ 0` let `P = {e : w(e) > t}`.
+The following [three tests](RepairChoices.lean) are equivalent.
+
+1. `B_d > t`.
+2. `d ∉ H` and a monochrome cut in `P` contains `d`.
+3. `d ∉ H` and there is an edge `a ∈ H ∩ P` that `d` can replace in the repair.
+
+**Proof.** The previous cut argument replaces one repair in the cut.
+A replacement of `a` gives credit `w(a)` or more.
+
+Next, take `d ∉ H`.
+If the cut test fails, the opposite color and edges of price at most `t` connect the ends of `d`.
+The graph with `d` free can save at most `t`.
+If a completion uses `d`, one edge of that connection can replace it.
+The cost for the color that contains `d` stays the same.
+
+The credit thus equals the maximum price of a repair edge that `d` can replace.
+Use zero for an empty choice. If `P` contains only edges of maximum price, each replacement keeps the repair cost unchanged.
+
+Write `N(t)` for the number of edges that satisfy the three tests.
+Each repair in `P` belongs to a [monochrome cut](LevelSupport.lean) in `P`.
+Thus `N(t) = K − |H ∩ P|`.
+The [bounds at all levels](RecolorLevels.lean) give, for `m = |P| > 0`,
+
+```text
+E N(t) > (2ρ − 1/6)m > ρm = E |H ∩ P|.
+```
+
+Sum the counts with the lengths of the price intervals.
+Include the credit values in the list of endpoints. The sum of all edge prices is one. Thus
+
+```text
+E Σ_d B_d > 2ρ − 1/6 > ρ.
+```
+
+These are individual alternatives. Two can replace the same repair edge.
+An individual change of color can also violate parity.
+The count alone gives no family of legal changes with the sum of the individual credits.
 
 ### A fractional packing of changes
 

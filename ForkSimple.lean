@@ -95,7 +95,7 @@ theorem atomic_prices_of_simple_comparison {n : ℕ}
       BalancedTest G u r s w
         (fun y => (∑ v, C v y) + γ * (2 - 3 * diff (y (r k)) (y f))) ρ a x H →
       2/3 ≤ sep a x (r k) f → (0 < γ → sep a x (r k) f = 2/3) →
-      CriticalLevels G u r k s f w C a x →
+      CriticalLevels G u r k s f w C ρ a x →
       (∀ o : Rest u, ∃ m : (D → Bool) → ℝ,
         LevelCharge G (interior (rootGraph u G) o) u r s w
           (fun y => (∑ v, C v y) + m y - γ) (6 * ρ - 1) ∧

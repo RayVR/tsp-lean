@@ -66,12 +66,14 @@ theorem critical_mean (hg : Quartic g) (h6 : SixCuts g) (hn : 4 ≤ Fintype.card
 The term u accounts for the constant in the singleton allowance. -/
 theorem critical_lower (hg : Quartic g) (h6 : SixCuts g) (hn : 4 ≤ Fintype.card (Option V))
     (o : V) (hp : ∀ i, 0 ≤ p i) (hx : ∀ i, Parity g (x i)) (hP : P.Nonempty)
-    (hD : P.card / (6:ℝ) < ∑ i, p i * ∑ b, (repairRank (interior g o) (color (x i) b) P : ℝ))
+    {β : ℝ} (hβ : 1/6 < β)
+    (hD : β * P.card ≤ ∑ i, p i * ∑ b, (repairRank (interior g o) (color (x i) b) P : ℝ))
     {a u : ℝ} (hu : 0 ≤ u)
     (hm : let Q := clusters (interior g o) (univ \ P) univ
       ∃ r : Finset V → V, (∀ B ∈ Q.parts, r B ∈ B) ∧
         (∑ B ∈ Q.parts, monoMass p x (star g (some (r B)))) ≤ (1/2 - a) * P.card + a - u) :
-    a * P.card + u < ∑ i, p i * (criticalEdges (interior g o) (x i) P).card := by
+    (a + 3 * β - 1/2) * P.card + u <
+      ∑ i, p i * (criticalEdges (interior g o) (x i) P).card := by
   let Q := clusters (interior g o) (univ \ P) univ
   obtain ⟨r,hr,hm⟩ := hm
   have hm' := le_trans (sum_le_sum_of_subset_of_nonneg
@@ -83,7 +85,8 @@ theorem critical_lower (hg : Quartic g) (h6 : SixCuts g) (hn : 4 ≤ Fintype.car
   have hsize : (1:ℝ) ≤ P.card := by exact_mod_cast card_pos.mpr hP
   have hpos : 0 < 3 * (P.card : ℝ) := by linarith
   by_contra! hle
-  linarith only [hu, mul_lt_mul_of_pos_left hD hpos, h,
+  linarith only [hu, mul_le_mul_of_nonneg_left hD hpos.le,
+    mul_lt_mul_of_pos_right hβ hpos, h,
     mul_le_mul_of_nonneg_left hm' (Nat.cast_nonneg (α := ℝ) P.card),
     mul_le_mul_of_nonneg_left hle (sub_nonneg.mpr hsize)]
 
@@ -97,20 +100,17 @@ variable (h : BalancedTest g none r s w c ρ p x H) (hg : Quartic g) (h6 : SixCu
     (hn : 4 ≤ Fintype.card (Option V)) (o : V)
 include h hg h6 hn o
 
-/-- At every nonempty level the mean number of critical edges
-exceeds one third of the number of paid edges. -/
+/-- The lower bound at each nonempty level includes three times
+the excess of the repair rate above one sixth. -/
 theorem level_critical
     (hs : ∀ v : V, ∃ d ∈ star g (some v), ∃ e ∈ star g (some v), 2/3 ≤ sep p x d e)
     (hl : 0 ≤ l) (he : ∀ e, e ∈ P ↔ l < w e) (hP : P.Nonempty) :
-    P.card / (3:ℝ) < ∑ i, p i * (criticalEdges (interior g o) (x i) P).card := by
+    (3 * ρ - 1/6) * P.card < ∑ i, p i * (criticalEdges (interior g o) (x i) P).card := by
   letI : Nonempty V := ⟨o⟩
   have hd := h.level_eq (interior_connected hg o)
     (fun _ => ⟨away_of_interior,fun hy => hy.interior o⟩) hl he
-  rw [show P.card / (3:ℝ) = (1 / 3:ℝ) * P.card + 0 by ring]
-  refine critical_lower hg h6 hn o h.mass.1 h.even hP ?_ le_rfl ?_
-  · rw [hd]
-    have hp : 0 < (P.card : ℝ) := by exact_mod_cast card_pos.mpr hP
-    linarith only [mul_lt_mul_of_pos_right h.high hp]
+  rw [show (3 * ρ - 1/6) * P.card = (1/3 + 3 * ρ - 1/2) * P.card + 0 by ring]
+  refine critical_lower hg h6 hn o h.mass.1 h.even hP h.high hd.ge le_rfl ?_
   intro Q
   let v (B : Finset V) := if hB : B ∈ Q.parts then (Q.nonempty_of_mem_parts hB).choose else o
   refine ⟨v,fun B hB => by simp only [v,dif_pos hB]; exact (Q.nonempty_of_mem_parts hB).choose_spec,?_⟩
@@ -134,16 +134,16 @@ theorem alternative_critical (hq : q ∈ stdSimplex ℝ J) (hy : ∀ j, Parity g
       ∃ v : Finset V → V, (∀ B ∈ Q.parts, v B ∈ B) ∧
         6 * (∑ B ∈ Q.parts, monoMass q y (star g (some (v B)))) ≤ Q.parts.card + (1:ℝ)) :
     ∃ (l : ℝ) (P : Finset E), 0 ≤ l ∧ (∀ e, e ∈ P ↔ l < w e) ∧ P.Nonempty ∧
-      (5 * P.card + 1) / (12:ℝ) < ∑ j, q j * (criticalEdges (interior g o) (y j) P).card := by
+      (3 * ρ - 1/12 - (∑ j, q j * c (y j))/2) * P.card + 1/12 <
+        ∑ j, q j * (criticalEdges (interior g o) (y j) P).card := by
   letI : Nonempty V := ⟨o⟩
   obtain ⟨l,P,hl,he,hP,hd⟩ := h.alternative_rank (interior_connected hg o)
     (fun _ => ⟨away_of_interior,fun hy => hy.interior o⟩) hq hy hr
   refine ⟨l,P,hl,he,hP,?_⟩
-  rw [show (5 * P.card + 1) / (12:ℝ) = 5/12 * P.card + 1/12 by ring]
-  refine critical_lower hg h6 hn o hq.1 hy hP ?_ (by norm_num) ?_
-  · have hp : 0 < (P.card : ℝ) := by exact_mod_cast card_pos.mpr hP
-    have hβ : 1/6 < ρ - (∑ j, q j * c (y j))/6 := by linarith only [h.high,hc]
-    exact lt_of_lt_of_le (by linarith only [mul_lt_mul_of_pos_right hβ hp]) hd
+  have hβ : 1/6 < ρ - (∑ j, q j * c (y j))/6 := by linarith only [h.high,hc]
+  rw [show 3 * ρ - 1/12 - (∑ j, q j * c (y j))/2 =
+    5/12 + 3 * (ρ - (∑ j, q j * c (y j))/6) - 1/2 by ring]
+  refine critical_lower hg h6 hn o hq.1 hy hP hβ hd (by norm_num) ?_
   intro Q
   obtain ⟨v,hv,hv'⟩ := hm Q
   refine ⟨v,hv,?_⟩

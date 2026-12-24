@@ -44,15 +44,16 @@ theorem TightStars.marked {T : Finset V} (ht : TightStars g T C p x) (v : V) (hv
 /-- Necessary conditions at two distributions with the same root test.
 The set of thresholds uses one price vector. -/
 def CriticalLevels (g : E → V × V) (u : V) (r : Fin 4 → E) (k s : Fin 4) (f : E)
-    (w : E → ℝ) (C : V → (E → Bool) → ℝ) (p : I → ℝ) (x : I → E → Bool) : Prop :=
+    (w : E → ℝ) (C : V → (E → Bool) → ℝ) (ρ : ℝ) (p : I → ℝ) (x : I → E → Bool) : Prop :=
   ∀ o : Rest u, let G := interior (rootGraph u g) o
     (∀ (l : ℝ) (P : Finset E), 0 ≤ l → (∀ e, e ∈ P ↔ l < w e) → P.Nonempty →
-      P.card / (3:ℝ) < ∑ i, p i * (criticalEdges G (x i) P).card) ∧
+      (3 * ρ - 1/6) * P.card < ∑ i, p i * (criticalEdges G (x i) P).card) ∧
     ∃ (J : Type) (_ : Fintype J) (q : J → ℝ) (y : J → E → Bool), q ∈ stdSimplex ℝ J ∧
       (∀ j, Parity g (y j)) ∧ RootMass s q (fun j => cutState (y j ∘ r)) ∧
       sep q y (r k) f = 2/3 ∧ (∑ j, q j * ∑ v, C v (y j)) ≤ 0 ∧
       ∃ (l : ℝ) (P : Finset E), 0 ≤ l ∧ (∀ e, e ∈ P ↔ l < w e) ∧ P.Nonempty ∧
-        (5 * P.card + 1) / (12:ℝ) < ∑ j, q j * (criticalEdges G (y j) P).card
+        (3 * ρ - 1/12 - (∑ j, q j * ∑ v, C v (y j))/2) * P.card + 1/12 <
+          ∑ j, q j * (criticalEdges G (y j) P).card
 
 theorem BalancedTest.critical_levels
     (h : BalancedTest g u r s w
@@ -66,7 +67,7 @@ theorem BalancedTest.critical_levels
       ∃ z : Fin 4 → ℝ, z 1 + z 2 + z 3 ≤ 0 ∧ ∀ y, C t y = z (cutState (y ∘ a)))
     (h0 : C u = fun _ => 0)
     (hs : ∀ v, v ≠ u → ∃ d ∈ star g v, ∃ e ∈ star g v, 2/3 ≤ sep p x d e) :
-    CriticalLevels g u r k s f w C p x := by
+    CriticalLevels g u r k s f w C ρ p x := by
   let a := Equiv.optionSubtypeNe u
   let F := rootGraph u g
   have hF := root_quartic u hg
@@ -93,10 +94,14 @@ theorem BalancedTest.critical_levels
     rw [← Equiv.sum_comp a (fun v => C v (y j))]
     rfl
   refine ⟨J,hJ,q,y,hq,fun j => rootGraph_parity.mp (hy j),hm,hsep,hcst,?_⟩
-  apply h.relabel_root.alternative_critical hF h₆ h₄ o hq hy hm _ hmono
-  simp only [mul_add,sum_add_distrib,mul_left_comm (q _) γ,← mul_sum _ _ γ,
-    comparison_mean hq y,hsep]
-  linarith only [hcst]
+  have hm' : (∑ j, q j * ((∑ v, C v (y j)) +
+      γ * (2 - 3 * diff (y j (r k)) (y j f)))) = ∑ j, q j * ∑ v, C v (y j) := by
+    simp only [mul_add,sum_add_distrib,mul_left_comm (q _) γ,← mul_sum _ _ γ,
+      comparison_mean hq y,hsep]
+    ring
+  have hd := h.relabel_root.alternative_critical hF h₆ h₄ o hq hy hm
+    (hm'.trans_le hcst) hmono
+  rwa [hm'] at hd
 
 #print axioms BalancedTest.critical_levels
 
