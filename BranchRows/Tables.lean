@@ -12,9 +12,13 @@ state. The index of a variable split has three choices.
 
 namespace RailBridge.Branch
 open Finset Paired
+open Generic
 noncomputable section
 
-private theorem straightWhole : Offers false none 0 := by
+local notation:arg "PairedOffers" t:arg r:arg s:arg =>
+  Generic.Offers (pairedLayout t) r s
+
+private theorem straightWhole : PairedOffers false none 0 := by
   apply focus_offers (false, 0) (false, 1) (![![![
       0x50618F3C01934DC440001143, 0x4C619D3C019451170002012B, 0x5061903C01934DB44000118B,
       0x4C619D3C019381C44000613B, 0x1947D170018618F440000998, 0x7C65106C01941917000100EA,
@@ -54,7 +58,7 @@ private theorem straightWhole : Offers false none 0 := by
       0x1941917007C65106C0010195, 0x51F18F7401865106C0008171, 0x1861903C04C651040001058F]]])
   decide +kernel
 
-private theorem straight0_0 : Offers false (some (false, 0)) 0 := by
+private theorem straight0_0 : PairedOffers false (some (false, 0)) 0 := by
   apply focus_offers (false, 1) (false, 2) (![![![
       0x18651144034D186180004143, 0x3864C640019418F18000011D, 0x18D6961803861863C00000D5,
       0x34D34618018618F40000213B, 0x1931863C034638618010001E, 0x1947D1700346186180000199,
@@ -94,7 +98,7 @@ private theorem straight0_0 : Offers false (some (false, 0)) 0 := by
       0x50D18F1801864C6440000156, 0x4C681D40018E186180000171, 0x34D35518018618644000417A]]])
   decide +kernel
 
-private theorem straight0_1 : Offers false (some (false, 0)) 1 := by
+private theorem straight0_1 : PairedOffers false (some (false, 0)) 1 := by
   apply focus_offers (false, 1) (false, 1) (fun i _ => ![![
       0x18651044034D1861800040C5, 0x3866465C018D18F18000012B, 0x18D5111804C61863C0000153,
       0x34D34618018618F4000020BD, 0x1931913C0346386180000198, 0x1A04DB4403861861800000EA,
@@ -110,7 +114,7 @@ private theorem straight0_1 : Offers false (some (false, 0)) 1 := by
       0x68D196180186386440000195, 0x8064DB40018E18618000015C, 0x68D35618018618640000218F]] i)
   decide +kernel
 
-private theorem straight0_2 : Offers false (some (false, 0)) 2 := by
+private theorem straight0_2 : PairedOffers false (some (false, 0)) 2 := by
   apply focus_offers (false, 1) (false, 1) (fun i _ => ![![
       0x18651044038D1861800000E8, 0x64638654018D19118000006E, 0x18D5111804C61863C0000153,
       0x34D34618018618F18008013B, 0x1931913C0346386180000198, 0x19381C4403861861800000F1,
@@ -126,7 +130,7 @@ private theorem straight0_2 : Offers false (some (false, 0)) 2 := by
       0x35A1971801863864000001A3, 0x8064DB40018E18618000015C, 0x34D3561801861864000021B9]] i)
   decide +kernel
 
-private theorem straight0_3 : Offers false (some (false, 0)) 3 := by
+private theorem straight0_3 : PairedOffers false (some (false, 0)) 3 := by
   apply focus_offers (false, 1) (false, 1) (fun i _ => ![![
       0x18651044038D1861800000E8, 0x3864C640019418F18000011D, 0x18D6961803861863C00000D5,
       0x34D34618018619040000207E, 0x1931913C0346386180000198, 0x19381C4403861861800000F1,
@@ -142,7 +146,7 @@ private theorem straight0_3 : Offers false (some (false, 0)) 3 := by
       0x50D18F1801864C6440000156, 0x4C681D40018E186180000171, 0x34D3561801861864000021B9]] i)
   decide +kernel
 
-private theorem straight1_0 : Offers false (some (false, 1)) 0 := by
+private theorem straight1_0 : PairedOffers false (some (false, 1)) 0 := by
   apply focus_offers (false, 0) (false, 2) (![![![
       0x1C749101138C1C700702001D, 0x3874870101D41CF00700012B, 0x1DE51101B3071C7007000153,
       0x38E3870151C71CF0070081E3, 0x1D41CF01C3073070070004F0, 0x1CC5110074871C700F00015A,
@@ -182,7 +186,7 @@ private theorem straight1_0 : Offers false (some (false, 1)) 0 := by
       0x4A01DD00F1C7387007000195, 0x5073100071D21C70110001A9, 0x30C3160071C71C701000058F]]])
   decide +kernel
 
-private theorem straight1_1 : Offers false (some (false, 1)) 1 := by
+private theorem straight1_1 : PairedOffers false (some (false, 1)) 1 := by
   apply focus_offers (false, 0) (false, 0) (fun i _ => ![![
       0x1C751001138C1C70070000C5, 0x3874870101D41CF00700012B, 0x1E049B0113871C70070000D5,
       0x30E3070071C71CF0070400BD, 0x1D21D100F307387007000183, 0x1D43110074871C7010000199,
@@ -198,7 +202,7 @@ private theorem straight1_1 : Offers false (some (false, 1)) 1 := by
       0x8121DC00F1C73870070001A3, 0x3076970071CE1C700F00015C, 0x30C3150071C71C7007040157]] i)
   decide +kernel
 
-private theorem straight1_2 : Offers false (some (false, 1)) 2 := by
+private theorem straight1_2 : PairedOffers false (some (false, 1)) 2 := by
   apply focus_offers (false, 0) (false, 0) (fun i _ => ![![
       0x1C751001138C1C70070000C5, 0x6073870151CC1D1007000075, 0x1D479101C3071C700700018B,
       0x3874870101C71CF00740013B, 0x1D41D101C307307007000598, 0x1DA3150073871C70100000F1,
@@ -214,7 +218,7 @@ private theorem straight1_2 : Offers false (some (false, 1)) 2 := by
       0x8121DC00F1C73870070001A3, 0x6873150071CE1C7011000171, 0x50C1CF0071C71C700F20017A]] i)
   decide +kernel
 
-private theorem straight1_3 : Offers false (some (false, 1)) 3 := by
+private theorem straight1_3 : PairedOffers false (some (false, 1)) 3 := by
   apply focus_offers (false, 0) (false, 0) (fun i _ => ![![
       0x1C751001138C1C70070000C5, 0x3874870101D41CF00700012B, 0x1D479101C3071C700700018B,
       0x60E3870151C71CF0070080BD, 0x1D41CF0113873070070000C6, 0x1CC6960073871C700F0000EA,
@@ -230,7 +234,7 @@ private theorem straight1_3 : Offers false (some (false, 1)) 3 := by
       0x4A01DD00F1C7387007000195, 0x6873150071CE1C7011000171, 0x30C3150071C71C700F000357]] i)
   decide +kernel
 
-private theorem straight2_0 : Offers false (some (false, 2)) 0 := by
+private theorem straight2_0 : PairedOffers false (some (false, 2)) 0 := by
   apply focus_offers (false, 0) (false, 1) (![![![
       0x2084806D030D200208001143, 0x7C84806D020D20020800012B, 0x20D4802114C82003C80000D5,
       0x34D3402152082002080800BD, 0x21220020F308340208080183, 0x20C4C044848820020F0000EA,
@@ -270,7 +274,7 @@ private theorem straight2_0 : Offers false (some (false, 2)) 0 := by
       0x48D20020F2084C0448000195, 0x4C8300408212200211000171, 0x30C3002082082003D1000957]]])
   decide +kernel
 
-private theorem straight2_1 : Offers false (some (false, 2)) 1 := by
+private theorem straight2_1 : PairedOffers false (some (false, 2)) 1 := by
   apply focus_offers (false, 0) (false, 0) (fun i _ => ![![
       0x20848045030D20020800002B, 0x7C84806D020D20020800012B, 0x20D4802114C82003C80000D5,
       0x34D6002162082003C80021E3, 0x21220044F308340208000033, 0x20C64058834820020F00015A,
@@ -286,7 +290,7 @@ private theorem straight2_1 : Offers false (some (false, 2)) 1 := by
       0x60D200216208300448000156, 0x4C8300408212200211000171, 0x30C3002082082003CF0002E7]] i)
   decide +kernel
 
-private theorem straight2_2 : Offers false (some (false, 2)) 2 := by
+private theorem straight2_2 : PairedOffers false (some (false, 2)) 2 := by
   apply focus_offers (false, 0) (false, 0) (fun i _ => ![![
       0x20848045030D20020800002B, 0x7884C041B20C20020800011D, 0x20D4802114C82003C80000D5,
       0x3586002172082003C80009E3, 0x21220044F308340208000033, 0x219300548348200210000199,
@@ -302,7 +306,7 @@ private theorem straight2_2 : Offers false (some (false, 2)) 2 := by
       0x48D20020F2084C0448000195, 0x64830054820D2002110001A9, 0x30C3002082082003CF0002E7]] i)
   decide +kernel
 
-private theorem straight2_3 : Offers false (some (false, 2)) 3 := by
+private theorem straight2_3 : PairedOffers false (some (false, 2)) 3 := by
   apply focus_offers (false, 0) (false, 0) (fun i _ => ![![
       0x20848045030D20020800002B, 0x4C878041D20C200208000075, 0x21834021530820040800018B,
       0x60D3402152082003C80011D5, 0x2132003D134830020800001E, 0x20C64058834820020F00015A,
@@ -318,7 +322,7 @@ private theorem straight2_3 : Offers false (some (false, 2)) 3 := by
       0x60D200216208300448000156, 0x3084C040821220020F00015C, 0x30C3002082082003D1000957]] i)
   decide +kernel
 
-private theorem straight3_0 : Offers false (some (true, 0)) 0 := by
+private theorem straight3_0 : PairedOffers false (some (true, 0)) 0 := by
   apply focus_offers (false, 0) (false, 1) (![![![
       0x24901025134C0092490800C5, 0x38900941724C01624900011D, 0x24D0112563090095C9000153,
       0x34D00925624901040900213B, 0x254011711309009249000998, 0x24C0164493890092570000EA,
@@ -358,7 +362,7 @@ private theorem straight3_0 : Offers false (some (true, 0)) 0 := by
       0x60D023256249009449000156, 0x4C901D40924E009251000171, 0x34D0162492490094500041B9]]])
   decide +kernel
 
-private theorem straight3_1 : Offers false (some (true, 0)) 1 := by
+private theorem straight3_1 : PairedOffers false (some (true, 0)) 1 := by
   apply focus_offers (false, 1) (false, 1) (fun i _ => ![![
       0x24901125030D009249080143, 0x4C900941D24C011249000075, 0x24D0162513890095C90000D5,
       0x34D00925624901040900213B, 0x2490104503090092494000EB, 0x254011709349009250000199,
@@ -374,7 +378,7 @@ private theorem straight3_1 : Offers false (some (true, 0)) 1 := by
       0x60D023256249009449000156, 0x50901074924D0092510001A9, 0x30D017249249009450000194]] i)
   decide +kernel
 
-private theorem straight3_2 : Offers false (some (true, 0)) 2 := by
+private theorem straight3_2 : PairedOffers false (some (true, 0)) 2 := by
   apply focus_offers (false, 0) (false, 0) (fun i _ => ![![
       0x24901141130C009249000958, 0x38900941724C01624900011D, 0x25401125C30900940900018B,
       0x38D009256249010449000116, 0x2490104113490092494000DD, 0x24C01158934900925700015A,
@@ -390,7 +394,7 @@ private theorem straight3_2 : Offers false (some (true, 0)) 2 := by
       0x68D016263249009449000195, 0x50901074924D0092510001A9, 0x30D017249249009450000194]] i)
   decide +kernel
 
-private theorem straight3_3 : Offers false (some (true, 0)) 3 := by
+private theorem straight3_3 : PairedOffers false (some (true, 0)) 3 := by
   apply focus_offers (false, 0) (false, 0) (fun i _ => ![![
       0x24901045130C0092490008E8, 0x4C900941D24C011249000075, 0x24D0162513890095C90000D5,
       0x34E0092572490114090000A6, 0x254011711309009249000998, 0x24C01158934900925700015A,
@@ -406,7 +410,7 @@ private theorem straight3_3 : Offers false (some (true, 0)) 3 := by
       0x68D016263249009449000195, 0x30901740924E00925600015C, 0x34C0162492490094110001A2]] i)
   decide +kernel
 
-private theorem straight4_0 : Offers false (some (true, 1)) 0 := by
+private theorem straight4_0 : PairedOffers false (some (true, 1)) 0 := by
   apply focus_offers (false, 0) (false, 1) (![![![
       0x28051129B30028A28A080143, 0x38064A5E128028F28A00012B, 0x28051129B30028A3CA000153,
       0x34034A29528028F44A00413B, 0x2802913CF30034A28A001183, 0x2804DB44A38028A28F0000EA,
@@ -446,7 +450,7 @@ private theorem straight4_0 : Offers false (some (true, 1)) 0 := by
       0x50028F29D28030A44A000156, 0x6803158CA28028A291000171, 0x34031728A28028A2910801B9]]])
   decide +kernel
 
-private theorem straight4_1 : Offers false (some (true, 1)) 1 := by
+private theorem straight4_1 : PairedOffers false (some (true, 1)) 1 := by
   apply focus_offers (false, 1) (false, 1) (fun i _ => ![![
       0x28049B29134028A28A0800C5, 0x38060A85728028F28A00011D, 0x28051129B30028A3CA000153,
       0x38034A29528028F44A00010D, 0x2802913CF30034A28A001183, 0x2805116CA34028A28F00015A,
@@ -462,7 +466,7 @@ private theorem straight4_1 : Offers false (some (true, 1)) 1 := by
       0x50028F29D28030A44A000156, 0x6803158CA28028A291000171, 0x30035728A28028A44F00014C]] i)
   decide +kernel
 
-private theorem straight4_2 : Offers false (some (true, 1)) 2 := by
+private theorem straight4_2 : PairedOffers false (some (true, 1)) 2 := by
   apply focus_offers (false, 0) (false, 0) (fun i _ => ![![
       0x2804DB45B30028A28A0010F3, 0x38064A5E128028F28A00012B, 0x28051129B30028A3CA000153,
       0x38034A29528028F44A00010D, 0x2802913D130030A28A000998, 0x2805116CA34028A28F00015A,
@@ -478,7 +482,7 @@ private theorem straight4_2 : Offers false (some (true, 1)) 2 := by
       0x50028F29D28030A44A000156, 0x64032354A28028A2910001A9, 0x34031528A28028A3D1000161]] i)
   decide +kernel
 
-private theorem straight4_3 : Offers false (some (true, 1)) 3 := by
+private theorem straight4_3 : PairedOffers false (some (true, 1)) 3 := by
   apply focus_offers (false, 0) (false, 0) (fun i _ => ![![
       0x2804D145B30028A28A00419B, 0x38064A5E128028F28A00012B, 0x28049B29138028A3CA0000D5,
       0x34038A2972802913CA000065, 0x28028F45130030A28A0008F0, 0x28031544A38028A2970000F1,
@@ -494,7 +498,7 @@ private theorem straight4_3 : Offers false (some (true, 1)) 3 := by
       0x48029D28F28038A44A000195, 0x30069784A28028A28F00015C, 0x34031528A28028A3D1000161]] i)
   decide +kernel
 
-private theorem straight5_0 : Offers false (some (true, 2)) 0 := by
+private theorem straight5_0 : PairedOffers false (some (true, 2)) 0 := by
   apply focus_offers (false, 0) (false, 1) (![![![
       0x00B5106DB00C2CB2CB0010C5, 0x00B48B6D000D2CF2CB00012B, 0x0183622D500B2CB40B00018B,
       0x00D34B2D500B2CF3CB0010BD, 0x0132DC3CF00B30B2CB000398, 0x00C69684B00B2CB2CF0000EA,
@@ -534,7 +538,7 @@ private theorem straight5_0 : Offers false (some (true, 2)) 0 := by
       0x00D2D62CF00B38B54B000195, 0x00B31540B00E2CB2D6000171, 0x00D3162CB00B2CB3D00011B9]]])
   decide +kernel
 
-private theorem straight5_1 : Offers false (some (true, 2)) 1 := by
+private theorem straight5_1 : PairedOffers false (some (true, 2)) 1 := by
   apply focus_offers (false, 1) (false, 1) (fun i _ => ![![
       0x00B2CF40F00C2CB2CB200175, 0x00B4CB41B00C2CF2CB00011D, 0x00D6212D600B2CB3CB000153,
       0x00E34B2D500B2CF40B00008B, 0x0122DC3CF00B34B2CB001183, 0x01932254B00B2CB2D0000199,
@@ -550,7 +554,7 @@ private theorem straight5_1 : Offers false (some (true, 2)) 1 := by
       0x00D2D62CF00B38B54B000195, 0x00B5106CB00D2CB2CF0000EC, 0x00C3562CB00B2CB40F0000CA]] i)
   decide +kernel
 
-private theorem straight5_2 : Offers false (some (true, 2)) 2 := by
+private theorem straight5_2 : PairedOffers false (some (true, 2)) 2 := by
   apply focus_offers (false, 0) (false, 0) (fun i _ => ![![
       0x00B38B41500C2CB2CB100175, 0x00B48B6D000D2CF2CB00012B, 0x0183622D500B2CB40B00018B,
       0x00E34B2D500B2CF40B00008B, 0x0132DC3CB00B30B2CB040198, 0x00C66158B00B2CB2CF00015A,
@@ -566,7 +570,7 @@ private theorem straight5_2 : Offers false (some (true, 2)) 2 := by
       0x0142CF2DC00B30B40B0000E6, 0x00B31054B00D2CB2D60001A9, 0x00D3152CB00B2CB3D00000D1]] i)
   decide +kernel
 
-private theorem straight5_3 : Offers false (some (true, 2)) 3 := by
+private theorem straight5_3 : PairedOffers false (some (true, 2)) 3 := by
   apply focus_offers (false, 0) (false, 0) (fun i _ => ![![
       0x00B5106DB00C2CB2CB0081AD, 0x00B4CB41B00C2CF2CB00011D, 0x00D6962E100B2CB3CB0000D5,
       0x00D38B2D600B2D03CB000053, 0x00B2D040F00B34B2CB4001B5, 0x01A31588B00B2CB2D00000F1,
@@ -582,7 +586,7 @@ private theorem straight5_3 : Offers false (some (true, 2)) 3 := by
       0x0122DC2CF00B38B40B0001A3, 0x00B31054B00D2CB2D60001A9, 0x00C3152CB00B2CB3CB040157]] i)
   decide +kernel
 
-private theorem crossWhole : Offers true none 0 := by
+private theorem crossWhole : PairedOffers true none 0 := by
   apply focus_offers (false, 0) (false, 0) (fun i _ => ![![
       0x4C618F4001945116C0008073, 0x4C619D3C019381C44000412B, 0x5061903C01934DB44000118B,
       0x50618F7401947D1700020163, 0x81319C3C018618F440000398, 0x7C65106C01941917000100EA,
@@ -598,7 +602,7 @@ private theorem crossWhole : Offers true none 0 := by
       0x1941917001864DB440000995, 0x1861903C051418F7000102AF, 0x18618F4401934D14400048E7]] i)
   decide +kernel
 
-private theorem cross0_0 : Offers true (some (false, 0)) 0 := by
+private theorem cross0_0 : PairedOffers true (some (false, 0)) 0 := by
   apply focus_offers (true, 0) (true, 0) (fun i _ => ![![
       0x193386440506190180000073, 0x4C6386400194191180000075, 0x18D6961803861863C00000D5,
       0x34669718018E1863C0000163, 0x19318F3C034638618000815B, 0x19381C4403861861800000F1,
@@ -614,7 +618,7 @@ private theorem cross0_0 : Offers true (some (false, 0)) 0 := by
       0x35A1971801863864000001A3, 0x3993865C018618F180008132, 0x68D3561801861863C0001194]] i)
   decide +kernel
 
-private theorem cross0_1 : Offers true (some (false, 0)) 1 := by
+private theorem cross0_1 : PairedOffers true (some (false, 0)) 1 := by
   apply focus_offers (false, 1) (false, 1) (fun _ _ => ![
       0x193386440506190180000073, 0x3864C640019418F18000011D, 0x18D6961803861863C00000D5,
       0x34669718018E1863C0000163, 0x1931913C0346386180000198, 0x19F5116C034618618000015A,
@@ -622,7 +626,7 @@ private theorem cross0_1 : Offers true (some (false, 0)) 1 := by
       0x68D196180186386440000195, 0x18E4C644018618F1808000AF, 0x35A35718018618640000418F])
   decide +kernel
 
-private theorem cross0_2 : Offers true (some (false, 0)) 2 := by
+private theorem cross0_2 : PairedOffers true (some (false, 0)) 2 := by
   apply focus_offers (false, 1) (false, 1) (fun _ _ => ![
       0x19938654034619018000005E, 0x3866465C018D18F18000012B, 0x1943511804C618640000018B,
       0x68635518018E18644000014E, 0x1931913C0346386180000198, 0x19381C4403861861800000F1,
@@ -630,7 +634,7 @@ private theorem cross0_2 : Offers true (some (false, 0)) 2 := by
       0x50D18F1801864C6440000156, 0x64E64658018618F1800020AF, 0x3465101801861863C04000E7])
   decide +kernel
 
-private theorem cross0_3 : Offers true (some (false, 0)) 3 := by
+private theorem cross0_3 : PairedOffers true (some (false, 0)) 3 := by
   apply focus_offers (false, 1) (false, 1) (fun _ _ => ![
       0x18E64658034618F18000009D, 0x64638654018D19118000006E, 0x19A3551803861864000000CE,
       0x3465101801931863C00000E5, 0x1931913C0346386180000198, 0x1A04DB4403861861800000EA,
@@ -638,7 +642,7 @@ private theorem cross0_3 : Offers true (some (false, 0)) 3 := by
       0x50D18F1801864C6440000156, 0x38E64658018618F18001011F, 0x19435118018618640080018F])
   decide +kernel
 
-private theorem cross1_0 : Offers true (some (false, 1)) 0 := by
+private theorem cross1_0 : PairedOffers true (some (false, 1)) 0 := by
   apply focus_offers (false, 0) (false, 0) (fun i _ => ![![
       0x1D83870153071D0007000073, 0x3874870101D41CF00700012B, 0x1E049B0113871C70070000D5,
       0x50779001D1CC1C700700018D, 0x1D41D1007307307007040198, 0x1CC5110074871C700F00015A,
@@ -654,7 +658,7 @@ private theorem cross1_0 : Offers true (some (false, 1)) 0 := by
       0x51E1CF01D1C7307007000156, 0x30C3070071C71CF00F0002AF, 0x30C3150071C71C70070400E7]] i)
   decide +kernel
 
-private theorem cross1_1 : Offers true (some (false, 1)) 1 := by
+private theorem cross1_1 : PairedOffers true (some (false, 1)) 1 := by
   apply focus_offers (false, 0) (false, 0) (fun i _ => ![![
       0x1CE4870115071CF00700009D, 0x3874870101D41CF00700012B, 0x1DE51101B3071C7007000153,
       0x78751001B1CC1C70070000E5, 0x1D21D100F307387007000183, 0x1CC6960073871C700F0000EA,
@@ -670,7 +674,7 @@ private theorem cross1_1 : Offers true (some (false, 1)) 1 := by
       0x8121DC00F1C73870070001A3, 0x30C3070071C71CF00F00031F, 0x31A3170071C71C70100009B9]] i)
   decide +kernel
 
-private theorem cross1_2 : Offers true (some (false, 1)) 2 := by
+private theorem cross1_2 : PairedOffers true (some (false, 1)) 2 := by
   apply focus_offers (false, 0) (false, 0) (fun i _ => ![![
       0x1D83870153071D0007000073, 0x6073870151CC1D1007000075, 0x1D479101C3071C700700018B,
       0x80749B0101CE1C7007000163, 0x1D41CF0113873070070000C6, 0x1CC5110074871C700F00015A,
@@ -686,7 +690,7 @@ private theorem cross1_2 : Offers true (some (false, 1)) 2 := by
       0x7941CF01C1C73070070000E6, 0x30C3070071C71CF00704011F, 0x30C6970071C71C700F00097A]] i)
   decide +kernel
 
-private theorem cross1_3 : Offers true (some (false, 1)) 3 := by
+private theorem cross1_3 : PairedOffers true (some (false, 1)) 3 := by
   apply focus_offers (false, 0) (false, 0) (fun i _ => ![![
       0x1D83870153071D0007000073, 0x3874870101D41CF00700012B, 0x1DE51101B3071C7007000153,
       0x50779001D1CC1C700700018D, 0x1D41CF0113873070070000C6, 0x1CC3150073871C700F0002C7,
@@ -702,7 +706,7 @@ private theorem cross1_3 : Offers true (some (false, 1)) 3 := by
       0x51E1CF01D1C7307007000156, 0x30C3070071C71CF0070400AF, 0x69A3150071C71C70100081B9]] i)
   decide +kernel
 
-private theorem cross2_0 : Offers true (some (false, 2)) 0 := by
+private theorem cross2_0 : PairedOffers true (some (false, 2)) 0 := by
   apply focus_offers (false, 0) (false, 0) (fun i _ => ![![
       0x21378045C308200208000073, 0x7C84806D020D20020800012B, 0x20D4802114C82003C80000D5,
       0x60834021520C20044800018D, 0x2132003C8308300208040198, 0x20C64058834820020F00015A,
@@ -718,7 +722,7 @@ private theorem cross2_0 : Offers true (some (false, 2)) 0 := by
       0x60D200216208300448000156, 0x30C30054820820021000051F, 0x30C3002082082003C80400E7]] i)
   decide +kernel
 
-private theorem cross2_1 : Offers true (some (false, 2)) 1 := by
+private theorem cross2_1 : PairedOffers true (some (false, 2)) 1 := by
   apply focus_offers (false, 0) (false, 0) (fun i _ => ![![
       0x21F4806D134820020800009D, 0x7884C041B20C20020800011D, 0x20D6002163082003C8000153,
       0x3484802102132003C8000163, 0x21220044F308340208000033, 0x2133004484882002100000F1,
@@ -734,7 +738,7 @@ private theorem cross2_1 : Offers true (some (false, 2)) 1 := by
       0x3582002172083004080000E6, 0x3193005C82082002100009F1, 0x30C3002082082003D1000957]] i)
   decide +kernel
 
-private theorem cross2_2 : Offers true (some (false, 2)) 2 := by
+private theorem cross2_2 : PairedOffers true (some (false, 2)) 2 := by
   apply focus_offers (false, 0) (false, 0) (fun i _ => ![![
       0x21378045C308200208000073, 0x7884C041B20C20020800011D, 0x20D4802114C82003C80000D5,
       0x34860021720C2003C80000E5, 0x21220044F308340208000033, 0x219300548348200210000199,
@@ -750,7 +754,7 @@ private theorem cross2_2 : Offers true (some (false, 2)) 2 := by
       0x48D20020F2084C0448000195, 0x64C30054820820020F0003EA, 0x30C30020820820040F00038F]] i)
   decide +kernel
 
-private theorem cross2_3 : Offers true (some (false, 2)) 3 := by
+private theorem cross2_3 : PairedOffers true (some (false, 2)) 3 := by
   apply focus_offers (false, 0) (false, 0) (fun i _ => ![![
       0x21E4C045B3082002080000AB, 0x4C878041D20C200208000075, 0x20D6002163082003C8000153,
       0x3484802102132003C8000163, 0x21220044F308340208000033, 0x20C30054834820021000041F,
@@ -766,7 +770,7 @@ private theorem cross2_3 : Offers true (some (false, 2)) 3 := by
       0x48D20020F2084C0448000195, 0x64C30054820820020F0003EA, 0x30C30020820820040F00038F]] i)
   decide +kernel
 
-private theorem cross3_0 : Offers true (some (true, 0)) 0 := by
+private theorem cross3_0 : PairedOffers true (some (true, 0)) 0 := by
   apply focus_offers (false, 0) (false, 0) (fun i _ => ![![
       0x25300945C309010249000073, 0x38900941724C01624900011D, 0x24D0162513890095C90000D5,
       0x34901725024E009589000163, 0x25301C4493090092490400F0, 0x24C01158934900925700015A,
@@ -782,7 +786,7 @@ private theorem cross3_0 : Offers true (some (true, 0)) 0 := by
       0x60D023256249009449000156, 0x30C00958924901025000051F, 0x30C0162492490094100004E7]] i)
   decide +kernel
 
-private theorem cross3_1 : Offers true (some (true, 0)) 1 := by
+private theorem cross3_1 : PairedOffers true (some (true, 0)) 1 := by
   apply focus_offers (false, 0) (false, 0) (fun _ _ => ![
       0x25300945C309010249000073, 0x3890095D024D01624900012B, 0x24D0112563090095C9000153,
       0x50901025D24C00944900018D, 0x25201C7113490092490004DD, 0x25301C4493890092500000F1,
@@ -790,7 +794,7 @@ private theorem cross3_1 : Offers true (some (true, 0)) 1 := by
       0x3580222572490094090000E6, 0x30E0095C92490112500000B4, 0x34C0162492490094110001A2])
   decide +kernel
 
-private theorem cross3_2 : Offers true (some (true, 0)) 2 := by
+private theorem cross3_2 : PairedOffers true (some (true, 0)) 2 := by
   apply focus_offers (false, 0) (false, 0) (fun _ _ => ![
       0x24E0094563090172490000AB, 0x48900975024D01124900006E, 0x25201C2513890094090000CE,
       0x50901025D24C00944900018D, 0x24D0162513490092490800DD, 0x254011709349009250000199,
@@ -798,7 +802,7 @@ private theorem cross3_2 : Offers true (some (true, 0)) 2 := by
       0x60D023256249009449000156, 0x30E0095C92490112500000B4, 0x34C0162492490094110001A2])
   decide +kernel
 
-private theorem cross3_3 : Offers true (some (true, 0)) 3 := by
+private theorem cross3_3 : PairedOffers true (some (true, 0)) 3 := by
   apply focus_offers (false, 0) (false, 0) (fun _ _ => ![
       0x25300945C309010249000073, 0x48900975024D01124900006E, 0x25201C2513890094090000CE,
       0x34901025724C0095890000E5, 0x25201171130900924900095B, 0x24C0164493890092570000EA,
@@ -806,7 +810,7 @@ private theorem cross3_3 : Offers true (some (true, 0)) 3 := by
       0x68D016263249009449000195, 0x30E0095C92490112500000B4, 0x34C0162492490094110001A2])
   decide +kernel
 
-private theorem cross4_0 : Offers true (some (true, 1)) 0 := by
+private theorem cross4_0 : PairedOffers true (some (true, 1)) 0 := by
   apply focus_offers (false, 0) (false, 0) (fun i _ => ![![
       0x28038A45530029728A000073, 0x38064A5E128028F28A00012B, 0x28049B29138028A3CA0000D5,
       0x60036329528028A44A00018D, 0x2802913D130030A28A000998, 0x2805116CA34028A28F00015A,
@@ -822,7 +826,7 @@ private theorem cross4_0 : Offers true (some (true, 1)) 0 := by
       0x48029D28F28038A44A000195, 0x30030A54A28028F28A04011F, 0x30031528A28028A3D10008E7]] i)
   decide +kernel
 
-private theorem cross4_1 : Offers true (some (true, 1)) 1 := by
+private theorem cross4_1 : PairedOffers true (some (true, 1)) 1 := by
   apply focus_offers (false, 1) (false, 1) (fun i _ => ![![
       0x28038A29134029728A080045, 0x38060A85728028F28A00011D, 0x28051129B30028A3CA000153,
       0x34062129728028A3CA0000E5, 0x28028F45134030A28A0040C6, 0x2804DB44A38028A28F0000EA,
@@ -838,7 +842,7 @@ private theorem cross4_1 : Offers true (some (true, 1)) 1 := by
       0x50028F29D28030A44A000156, 0x30038A5CA28029128F00006C, 0x30035728A28028A44F00014C]] i)
   decide +kernel
 
-private theorem cross4_2 : Offers true (some (true, 1)) 2 := by
+private theorem cross4_2 : PairedOffers true (some (true, 1)) 2 := by
   apply focus_offers (false, 0) (false, 0) (fun i _ => ![![
       0x28038A45530029728A000073, 0x38064A5E128028F28A00012B, 0x28051129B30028A3CA000153,
       0x3406972A128028A3CA000163, 0x2802913CF30030A28A000398, 0x2805116CA34028A28F00015A,
@@ -854,7 +858,7 @@ private theorem cross4_2 : Offers true (some (true, 1)) 2 := by
       0x48029D28F28038A44A000195, 0x38030A54A28028F291000129, 0x34031528A28028A3D1000161]] i)
   decide +kernel
 
-private theorem cross4_3 : Offers true (some (true, 1)) 3 := by
+private theorem cross4_3 : PairedOffers true (some (true, 1)) 3 := by
   apply focus_offers (false, 0) (false, 0) (fun i _ => ![![
       0x2804CA45B30028F28A0000AB, 0x60038A8D528029128A000075, 0x28049B29138028A3CA0000D5,
       0x3406972A128028A3CA000163, 0x28028F44F30030A28A0002F0, 0x2804DB44A38028A28F0000EA,
@@ -870,7 +874,7 @@ private theorem cross4_3 : Offers true (some (true, 1)) 3 := by
       0x34028F29728030A54A0000E6, 0x38030A54A28028F291000129, 0x34031528A28028A3D1000161]] i)
   decide +kernel
 
-private theorem cross5_0 : Offers true (some (true, 2)) 0 := by
+private theorem cross5_0 : PairedOffers true (some (true, 2)) 0 := by
   apply focus_offers (false, 0) (false, 0) (fun i _ => ![![
       0x00E60B85600B2CF2CB0000AB, 0x00B48B6D000D2CF2CB00012B, 0x00D6962E100B2CB3CB0000D5,
       0x00B3502D500C2CB58B00018D, 0x0132DC3CB00B30B2CB040198, 0x00C66158B00B2CB2CF00015A,
@@ -886,7 +890,7 @@ private theorem cross5_0 : Offers true (some (true, 2)) 0 := by
       0x00D2D62CF00B38B54B000195, 0x00C30B54B00B2CF2CB04011F, 0x00C3152CB00B2CB3D00004E7]] i)
   decide +kernel
 
-private theorem cross5_1 : Offers true (some (true, 2)) 1 := by
+private theorem cross5_1 : PairedOffers true (some (true, 2)) 1 := by
   apply focus_offers (false, 1) (false, 1) (fun i _ => ![![
       0x00E60B85600B2CF2CB0000AB, 0x00B38B2D000D2D62CB080043, 0x0183622D500B2CB40B00018B,
       0x00B5102DB00C2CB3CB0000E5, 0x0132CF3DC00B30B2CB001176, 0x00C69684B00B2CB2CF0000EA,
@@ -902,7 +906,7 @@ private theorem cross5_1 : Offers true (some (true, 2)) 1 := by
       0x0142CF2DC00B30B40B0000E6, 0x00E30B54B00B2CF2D0000099, 0x00D3152CB00B2CB3D00000D1]] i)
   decide +kernel
 
-private theorem cross5_2 : Offers true (some (true, 2)) 2 := by
+private theorem cross5_2 : PairedOffers true (some (true, 2)) 2 := by
   apply focus_offers (false, 0) (false, 0) (fun i _ => ![![
       0x00E64B5A100B2CF2CB00009D, 0x00B48B6D000D2CF2CB00012B, 0x0183622D500B2CB40B00018B,
       0x00B49B2D000E2CB3CB000163, 0x0122DC70F00B34B2CB0005B5, 0x00C31558B00B2CB2D0000577,
@@ -918,7 +922,7 @@ private theorem cross5_2 : Offers true (some (true, 2)) 2 := by
       0x00D2CF2CF00B30B54B0002D0, 0x00C38B58B00B2D02CF00005A, 0x00D3152CB00B2CB3D00000D1]] i)
   decide +kernel
 
-private theorem cross5_3 : Offers true (some (true, 2)) 3 := by
+private theorem cross5_3 : PairedOffers true (some (true, 2)) 3 := by
   apply focus_offers (false, 0) (false, 0) (fun i _ => ![![
       0x00E64B5A100B2CF2CB00009D, 0x00B48B6D000D2CF2CB00012B, 0x00D6962E100B2CB3CB0000D5,
       0x00B3502D500C2CB58B00018D, 0x0132DC3DC00B30B2CB0021AE, 0x00C31558B00B2CB2D0000577,
@@ -934,12 +938,12 @@ private theorem cross5_3 : Offers true (some (true, 2)) 3 := by
       0x00D2CF2D600B30B54B000156, 0x00E30B54B00B2CF2D0000099, 0x00D3152CB00B2CB3D00000D1]] i)
   decide +kernel
 
-theorem whole_offers (t : Bool) : Offers t none 0 := by
+theorem whole_offers (t : Bool) : PairedOffers t none 0 := by
   cases t
   · exact straightWhole
   · exact crossWhole
 
-theorem exterior_offers (t : Bool) (r : Hub) (s : Fin 4) : Offers t (some r) s := by
+theorem exterior_offers (t : Bool) (r : Hub) (s : Fin 4) : PairedOffers t (some r) s := by
   rcases r with ⟨b,i⟩
   cases t <;> cases b <;> fin_cases i <;> fin_cases s
   · exact straight0_0

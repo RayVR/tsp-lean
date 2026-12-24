@@ -3499,6 +3499,27 @@ Buhai, Steurer and Svensson also retain different responses for subsequent use i
 [graphic TSP construction](https://hexagonmath.org/2612.01946v3), Definition 5.2 and Theorem 6.17.
 Their approximation compares the output with an optimal tour. The comparison with the subtour LP remains open.
 
+### Why the third choice can be necessary
+
+The [integer check](experiments/three_responses.py) uses three copies of `K₃,₃` in a ring.
+Connect the second side of each block to the first side of the next by a matching of size three.
+The result is a simple quartic atom.
+
+Use the first block as the interior. Set the same four cut edges to red and the other two to blue.
+All four edges at the root in the second block are red. The repair contains no cut edge.
+
+Set all exterior prices to zero. At an interior vertex of scale `a`, the first two internal edges give the price.
+Equal colors cost `2a`. Different colors cost `−a`. These prices satisfy [the two tests](PriceEnvelope.lean).
+
+Three exteriors give minimum interior charges of `−30`, `−21` and `−9`.
+Each exterior has a unique minimizer. The three minimizers differ.
+Thus two interior choices cannot keep each exterior minimum, even on this one atom.
+
+Run `uv run --python 3.12 --with networkx python experiments/three_responses.py`.
+The check uses integer prices and tests the two colors on the full graph after root deletion.
+It tests internal color and repair masks. It rejects odd color degrees and prices above a known attainable value.
+Lean proves sufficiency. The integer check proves necessity on this example.
+
 ### One price test for a laminar family
 
 [The composition theorem](BoundaryPrices/Laminar.lean) applies to each laminar family of shores of a quartic graph.
@@ -3557,6 +3578,65 @@ Thus one set of tables keeps the minimum for each root prescription.
 The root price test has the same answer with or without the tables.
 The bound applies to the number of interiors for one assignment.
 It gives no bound on the time to find them or on the minimum price itself.
+
+### Root prices with six ports at each block
+
+**Theorem.** Use a loopless six-regular multigraph with six or more edges in each nontrivial cut.
+Replace each vertex by a copy of `K₃,₃`.
+Use an arbitrary bijection from the six incident edges to the six vertices of the block.
+Parallel edges in the base are permitted. A block can have six different neighbors.
+
+The [expansion](BranchRows/SixGraph.lean) is a [simple](BranchRows/SixSimple.lean) quartic atom.
+At each root, [`six_rooted`](BranchRows/SixPrices.lean) gives the two price inequalities with allowance `1/6`.
+The result includes the rings with three links at each interface and the networks with paired links.
+There is no condition on the size of the base or on the number of branches.
+
+For `n` vertices of the expansion, [`six_tours`](BranchRows/SixPrices.lean) gives **one tour law for all symmetric metrics**.
+Its mean cost is at most `(4/3 − 2/(3n))c·x`.
+Here `x` puts one half on each edge of the expansion. The result does not require optimality of `x`.
+
+**The base colors.** Select an even edge set of the base with equal probability for each set. Color this set blue and the other edges red.
+Keep this one choice for all blocks. At each block the six bits have even sum.
+
+If the first bit is one, exchange the two colors in the local pattern.
+Then four bits specify the other five.
+
+The [base law](BranchRows/StarSix.lean) gives each of the sixteen relative patterns the same probability.
+No independence between blocks is necessary. The colors on the links agree at the two ends.
+
+**The block interiors.** Select one of three indices with equal probabilities. Use it in all blocks.
+The relative pattern and the index select a [row](BranchRows/SixSamples.lean).
+Each of the forty-eight rows thus has probability `1/48` at each block.
+
+Select a [table](BranchRows/SixTables.lean) from the signed prices and the omitted root state.
+The [price law](BranchRows/Laws.lean) bounds the mean star charge by zero at each vertex other than the root.
+At the root the other three states occur sixteen times each.
+The same [checker](BranchRows/Checks.lean) verifies the twelve-row and forty-eight-row tables.
+
+A block without the root connects each color internally after repair.
+The root block connects each color to the exterior after root deletion.
+[Each internal edge](BranchRows/SixLocal.lean) and each link of the root block occurs in the repair at most eight times in each table.
+
+**The other links.** Remove the root block from the base.
+There are [three disjoint connected sets of edges](BranchRows/SixRepair.lean), each of which spans the other blocks.
+The [trace estimate](TraceFee.lean) uses zero pair correlations on the base.
+It bounds the mean price of the two repairs by one third of the minimum spanning tree price.
+The three disjoint sets bound this tree price by one third of the total price of the other links.
+
+Use the union of the repairs for the two colors.
+Let `A` be the total price of all internal edges and the links incident to the root block.
+Let `B` be the total price of the other links.
+The [mean repair price](BranchRows/SixRepairCost.lean) is at most `A/6 + B/9`.
+This is at most `(A+B)/6`.
+
+[The two colors connect](BranchRows/SixJoined.lean) after deletion of the root vertex.
+A [permutation of the root block](BranchRows/SixRelabel.lean) permits each choice of root.
+The four choices of omitted state give [the root price reply](BranchRows/Response.lean).
+
+**Scope.** The even sets of the base have equal probabilities. The even sets of the quartic graph can have different probabilities.
+The internal tables use the fact that each vertex has one port.
+With two ports at a vertex, [equal probabilities can fail the price test](ProofAttempts.md#equal-probabilities-on-a-six-edge-cut-can-violate-a-vertex-price).
+The proof gives no optimum allowance for this class. The bound on general atoms remains open.
 
 ### Root prices on cubic networks with paired links
 

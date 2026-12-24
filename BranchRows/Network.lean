@@ -1,6 +1,7 @@
 import BranchRows.BlockCuts
 import BranchRows.Response
 import BranchRows.Laws
+import BranchRows.Tables
 import FrameCover
 import JointRankLaw
 import PriceAtoms
@@ -14,6 +15,7 @@ Paths within the blocks connect all other vertices to that exterior.
 
 namespace RailBridge.Branch
 open Finset Paired
+open Generic
 noncomputable section
 
 variable {B E : Type} [Fintype B] [DecidableEq B]
@@ -22,14 +24,14 @@ variable {B E : Type} [Fintype B] [DecidableEq B]
 
 /-- The colored block network stays connected after deletion of one vertex. -/
 theorem colored_away (hd : Distinct d) (F : Frame d none k)
-    (t : B → Bool) (z : E → Bool) (R : B → Ink) (r : B) (u : Hub)
+    (t : B → Bool) (z : E → Bool) (R : B → TableInk Menu) (r : B) (u : Hub)
     (hf : ∀ (i : Fin (3 * k)) (c : Bool) (q : B → Bool),
       (∀ e, (e ∉ F.M i ∨ F.sign i (cable d e).1 = c) →
         (cable d e).1 ≠ r → (cable d e).2 ≠ r →
           q (cable d e).1 = q (cable d e).2) →
       ∀ a, a ≠ r → ∀ b, b ≠ r → q a = q b)
-    (ha : ∀ b, b ≠ r → Across (R b))
-    (hb : ToExterior (R r) (t r) u) (x : Draw E k) (c : Bool) :
+    (ha : ∀ b, b ≠ r → Across (pairedLayout (t b)) (R b))
+    (hb : ToExterior (pairedLayout (t r)) (R r) u) (x : Draw E k) (c : Bool) :
     Away (blocks d t z) (r,u)
       (color (colored F z R x) c ∪ repairs F t z R r x) := by
   intro f hflat
@@ -198,28 +200,31 @@ one block. Only the block with the root can charge an external edge.
 
 namespace RailBridge.Branch
 open Finset Paired
+open Generic
 noncomputable section
 
 variable {B E : Type} {d : B × Fin 3 ≃ E × Bool} {t : B → Bool} {z : E → Bool}
 variable [Fintype E] [DecidableEq E] {k : ℕ}
-variable [Fintype B] [DecidableEq B] {R : B → Ink} {r : B} {u : Hub} {s : Fin 4}
+variable [Fintype B] [DecidableEq B] {R : B → TableInk Menu}
+  {r : B} {u : Hub} {s : Fin 4}
     {p : B → Hub → Fin 4 → ℝ}
 
 omit [DecidableEq B] [Fintype B] in
 private theorem mass_cap (F : Frame d none k) (hd : Distinct d)
-    (z : E → Bool) (b : B) (f : Menu → Bool) (h : tally f ≤ 2) :
+    (z : E → Bool) (b : B) (f : Menu → Bool) (h : menuTally f ≤ 2) :
     (∑ x : Draw E k, mass E k x * if f (pick F (bias F z) b x) then 1 else 0) ≤ 1 / 6 := by
   rw [pick_average F hd (bias F z) b (fun m => if f m then 1 else 0)]
-  have hh : (∑ m, if f m then (1:ℝ) else 0) = tally f := by
-    rw [tally_eq,Nat.cast_sum]
+  have hh : (∑ m, if f m then (1:ℝ) else 0) = menuTally f := by
+    rw [menuTally_eq,Nat.cast_sum]
     refine sum_congr rfl fun m _ => ?_
     cases f m <;> simp
   rw [hh]
-  have hc : (tally f : ℝ) ≤ 2 := by exact_mod_cast h
+  have hc : (menuTally f : ℝ) ≤ 2 := by exact_mod_cast h
   linarith
 
 theorem repair_frequency (F : Frame d none k) (hd : Distinct d) (z : E → Bool)
-    (h : ∀ b, BlockLaw (R b) (t b) (if b = r then some u else none) s (p b))
+    (h : ∀ b, BlockLaw (pairedLayout (t b)) (R b)
+      (if b = r then some u else none) s (p b))
     (e : BlockEdge B E) :
     Use (mass E k) (repairs F t z R r) e ≤ 1 / 6 := by
   unfold Use
@@ -234,7 +239,8 @@ theorem repair_frequency (F : Frame d none k) (hd : Distinct d) (z : E → Bool)
       simp [repairs,he]
 
 theorem repair_allowance (F : Frame d none k) (hd : Distinct d) (z : E → Bool)
-    (h : ∀ b, BlockLaw (R b) (t b) (if b = r then some u else none) s (p b))
+    (h : ∀ b, BlockLaw (pairedLayout (t b)) (R b)
+      (if b = r then some u else none) s (p b))
     {w : BlockEdge B E → ℝ} (hw : ∀ e, 0 ≤ w e) :
     (∑ x, mass E k x * (6 * ∑ e ∈ repairs F t z R r x, w e)) ≤ ∑ e, w e := by
   simp_rw [mul_left_comm _ (6 : ℝ)]
@@ -253,15 +259,18 @@ end RailBridge.Branch
 
 namespace RailBridge.Branch
 open Finset Paired
+open Generic
 noncomputable section
 
 variable {B E : Type} {d : B × Fin 3 ≃ E × Bool} {t : B → Bool} {z : E → Bool}
 variable [Fintype E] [DecidableEq E] {k : ℕ}
-variable [Fintype B] [DecidableEq B] {R : B → Ink} {r : B} {u : Hub} {s : Fin 4}
+variable [Fintype B] [DecidableEq B] {R : B → TableInk Menu}
+  {r : B} {u : Hub} {s : Fin 4}
     {p : B → Hub → Fin 4 → ℝ}
 
 private theorem colored_parity (hd : Distinct d) (F : Frame d none k) (z : E → Bool)
-    (h : ∀ b, BlockLaw (R b) (t b) (if b = r then some u else none) s (p b))
+    (h : ∀ b, BlockLaw (pairedLayout (t b)) (R b)
+      (if b = r then some u else none) s (p b))
     (x : Draw E k) : Parity (blocks d t z) (colored F z R x) := by
   rintro ⟨b,v⟩
   rw [← portsAt_star hd, sum_image (portsAt_injective d t z b v).injOn]
@@ -271,11 +280,12 @@ private theorem colored_parity (hd : Distinct d) (F : Frame d none k) (z : E →
 
 omit [Fintype B] [DecidableEq B] in
 private theorem mean_state (hd : Distinct d) (F : Frame d none k) (z : E → Bool)
-    (R : B → Ink) (b : B) (v : Hub) (q : Fin 4 → ℝ) :
+    (R : B → TableInk Menu) (b : B) (v : Hub) (q : Fin 4 → ℝ) :
     (∑ x, mass E k x * q (cutState (colored F z R x ∘ portsAt d t z b v))) =
-      (∑ m, q (cutState ((R b).starBits (t b) m v))) / 12 := by
+      (∑ m, q (cutState ((R b).starBits (pairedLayout (t b)) m v))) / 12 := by
   simp_rw [colored_star,cutState_flip]
-  exact pick_average F hd (bias F z) b (fun m => q (cutState ((R b).starBits (t b) m v)))
+  exact pick_average F hd (bias F z) b
+    (fun m => q (cutState ((R b).starBits (pairedLayout (t b)) m v)))
 
 /-- Every vertex admits a root reply. Both the local layouts and the
 bijection between the two links of each pair can vary independently. -/
@@ -291,9 +301,16 @@ theorem blocks_rooted (hd : Distinct d) (hc : ThreeCuts d)
   apply reply_of_mixtures hC (portsAt_injective d t z r u) (portsAt_star hd t z r u)
   intro s
   choose R h using fun b =>
-    block_rows (t b) (if b = r then some u else none) s (p b) (hp b)
+    Generic.block_rows (pairedLayout (t b)) (if b = r then some u else none) s
+      (by
+        by_cases hbr : b = r
+        · subst b
+          simpa using exterior_offers (t r) u s
+        · simpa [hbr] using whole_offers (t b))
+      (p b) (hp b)
   have hpar := colored_parity hd F z h
-  have ha (b) (hb : b ≠ r) : Across (R b) := (h b).through (if_neg hb)
+  have ha (b) (hb : b ≠ r) : Across (pairedLayout (t b)) (R b) :=
+    (h b).through (if_neg hb)
   have hb := (h r).outside u (if_pos rfl)
   refine ⟨Draw E k,inferInstance,mass E k,colored F z R,repairs F t z R r,
     fun x => ?_,mass_total F.pos,hpar,colored_away hd F t z R r u hf ha hb,?_,?_⟩
@@ -301,6 +318,7 @@ theorem blocks_rooted (hd : Distinct d) (hc : ThreeCuts d)
     positivity
   · intro q
     rw [mean_state hd,(h r).root u (if_pos rfl) q]
+    simp only [pairedLayout]
     ring
   · simp only [mul_add,sum_add_distrib]
     refine add_le_of_le_of_nonpos (repair_allowance F hd z h hw) ?_
