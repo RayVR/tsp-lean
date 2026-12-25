@@ -3429,6 +3429,59 @@ The orientation conjecture remains open.
 The [direct metric test](TwoOddCycles.md#why-the-metric-bound-is-equivalent) permits repeated edges after contraction.
 No implication from the metric bound to the subset bound follows here.
 
+### Single edges at every port
+
+The [port test](OppositeTours.md#when-the-single-edges-meet-each-port) has a counterexample for each even `n ≥ 6`.
+This written obstruction concerns a fixed rotation and a restriction on the rows.
+
+Use a doubled cycle on `n` labels with one cap, the word `0,…,n−1,0,…,n−1`.
+Edges at distance `n` are parallel copies.
+The singles must meet each port. Thus the deleted cap edges give a matching on the ports.
+The two occurrences of each label have the same deletion status.
+
+If each port has a deletion, each perfect matching of the cap is invariant by a shift of `n`.
+If some ports have no deletion, each run of ports with a deletion has even length and a unique matching.
+The shift maps the set of runs to itself. Thus deletions remove full parallel pairs.
+
+Removal of `h > 0` pairs leaves `h` components. Each doubled connector costs two at unit prices.
+Net savings are at most `2h − 2(h−1) = 2`. With no deletion the savings are zero.
+
+Replace one occurrence of `r = 0` by `u,v`. Add the triangle `r,u,v`.
+The [insertion](InsertionCuts.lean) keeps the minimum cut at four. The cap lengths are `2n+1` and three.
+Give each edge of the doubled cycle price one, each of `ru,rv` price `n−2` and the two copies of `uv` price zero.
+
+* At most one of `ru,rv` has a deletion. If one does, the third triangle port has none.
+  The unchanged visit of `r` has one deletion. The replacement visit loses one external edge.
+
+  Contract `r,u,v` to `r`. The singles meet each port and the connectors give a connected extension.
+  Net savings are at most `2 + (n−2) = n`.
+* If `ru,rv` have no deletion, the two edges at the unchanged visit of `r` remain.
+  After contraction each label loses at most two incidences. At most `n` edges of the doubled cycle have a deletion.
+  There are no savings on the new edges.
+
+The load bound requires mean savings of `(4n−4)/3 > n` or more. No such law exists.
+
+**Rows that can omit a port succeed on the same rotation.**
+On the doubled cycle select `r` and two other distinct labels.
+For each, use two complementary Hamiltonian rows with that label as the only mark.
+Keep one copy of each step. Change copies at labels `1,…,n−1` unless the label is the mark.
+The cap crosses to the other copy on return to zero. Thus zero is marked if and only if all other choices alternate.
+
+Use the six rows with equal weights. Each edge has frequency one half. Each selected label is unmarked in four rows.
+Make two copies of each row. Keep its edges from the doubled cycle.
+Let `a` denote the long edge `uv` and `b` the triangle edge `uv`.
+
+* If `r` was marked, add `ru,rv`. Add `a` if and only if the replacement visit has no external edge.
+* If `r` was unmarked, one of `u,v` has an external edge.
+  Select `u` in one copy and `v` in the other. Add the edge from `r` to the selected label and add `b`.
+  Add `a` if and only if the selected label has the external edge.
+
+The new edges connect the three labels. Degrees are even and each row marks one of these labels.
+Each of the three is unmarked in eight rows. Each triangle edge occurs eight times. Edge `a` occurs at most eight times.
+
+These twelve rows satisfy the [subset test](SplitTours.md#a-test-on-the-contracted-graph) without a doubled connector.
+The example gives no failure of tour membership.
+
 ### Odd multipliers for integral triples
 
 Use a cubic graph with a path of length `L ≥ 2` for each edge and a triangle for each vertex.

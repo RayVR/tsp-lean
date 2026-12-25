@@ -1,7 +1,7 @@
 import SimpleSplit
 
 /-!
-# Direct and shortcut counts from a connected even subset
+# Direct and shortcut counts from an even subset
 
 Duplicate some omitted cap edges. Each duplicate has an unmarked head.
 It uses both edges into the head tip. The balance equation then determines
@@ -25,7 +25,10 @@ structure CapRow (R : Equiv.Perm (I × Bool)) where
   direct : ∀ p, x p ≤ 1
   short : ∀ p, y p ≤ 1
   balance : ∀ p, x p + (x (R.symm p) + y (R.symm p)) = u p.1 + y p
-  connected : ∀ g : I → Bool, (∀ p, x p + y p = 1 → g p.1 = g (R p).1) → ∀ i j, g i = g j
+
+/-- The single uses suffice for connectivity when all shortcuts follow one direction. -/
+def CapRow.connected (d : CapRow R) : Prop :=
+  ∀ g : I → Bool, (∀ p, d.x p + d.y p = 1 → g p.1 = g (R p).1) → ∀ i j, g i = g j
 
 /-- At a path of length two both exchanges need both end steps.
 A duplicate on this side can block the only available exchange. -/
@@ -90,7 +93,7 @@ private theorem fill_count (f u : Fin (3*k) → ℕ) (T : Finset (Fin (3*k)))
     exact .inr ⟨hf,hu,by simp [hf,hj]⟩
   simp [hj]
 
-private theorem put_edges {f g u b d : ℕ} (hf : f ≤ 1) (hg : g ≤ 1)
+theorem put_edges {f g u b d : ℕ} (hf : f ≤ 1) (hg : g ≤ 1)
     (h : u = (f+g) % 2) (hb : b = f ∨ (f = 0 ∧ b = 2))
     (hd : d = g ∨ (g = 0 ∧ u = 1 ∧ d = 2)) :
     ∃ x y : ℕ, x ≤ 1 ∧ y ≤ 1 ∧ x+y = b ∧ x+d = u+y ∧ (x+y = 1 ↔ f = 1) := by
@@ -104,6 +107,7 @@ there is one extra direct edge and one fewer shortcut at each end. -/
 theorem cap_rows {f : Fin (3*k) → I × Bool → ℕ} (hR : ∀ p, p.1 ≠ (R p).1)
     (h : SimpleSplit R f) (he : ∀ p, Even (∑ j, f j p)) :
     ∃ (d : Fin (3*k) → CapRow R) (t : I → ℕ),
+      (∀ j, (d j).connected) ∧
       (∀ i, ∑ j, (d j).u i = 2*k + 2*t i) ∧
       (∀ p, ∑ j, (d j).x p = k + t p.1) ∧
       (∀ p, (∑ j, (d j).y p) + t p.1 = k) ∧
@@ -148,7 +152,7 @@ theorem cap_rows {f : Fin (3*k) → I × Bool → ℕ} (hR : ∀ p, p.1 ≠ (R p
     intro p hp
     exact hg p ((hone j p).mpr (le_antisymm (hf j p) (mem_filter.mp hp).2))
   let d (j) : CapRow R := ⟨u j,x j,y j,hu j,hx j,hy j,
-    fun p => by rw [hxy]; exact hbal j p,hconn j⟩
+    fun p => by rw [hxy]; exact hbal j p⟩
   have htot (p) : (∑ j, x j p) + (∑ j, y j p) = 2*k := by
     rw [← sum_add_distrib]
     simpa only [hxy] using hsum p
@@ -163,7 +167,7 @@ theorem cap_rows {f : Fin (3*k) → I × Bool → ℕ} (hR : ∀ p, p.1 ≠ (R p
     have := hq i
     unfold t
     omega
-  refine ⟨d,t,ht,fun p => ?_,fun p => ?_,fun i s => ?_⟩
+  refine ⟨d,t,hconn,ht,fun p => ?_,fun p => ?_,fun i s => ?_⟩
   · simp only [d]
     have := ht p.1
     have := htot p

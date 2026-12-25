@@ -155,6 +155,10 @@ Even this choice implies the [full connected parity-cut condition](OrientationTe
 It suffices to test [two odd cycles](TwoOddCycles.md) and paths of length two for this implication.
 At length one, the [metric bound alone](TwoCycleReduction.lean) on the same family gives the general half-integral bound.
 
+For the [mean of two opposite projections](OppositeTours.md) the same cost bound holds.
+At length four or more, [doubled connectors](OppositeProjections.lean) can give this mean under explicit count conditions.
+These conditions remain open in general.
+
 The mean of three tours can fail. [A family in the tour hull](TriplePackings.md) admits six tours at the first possible multiplier.
 For arbitrary cap cycles, a [finite test](SplitTours.md) characterizes tour membership at all common path lengths of at least two.
 The test uses connected even subsets with a quota at each pair of ports.

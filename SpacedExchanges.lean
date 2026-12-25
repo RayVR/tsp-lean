@@ -61,13 +61,14 @@ private theorem interior_slots (n t : ℕ) (E : ℕ → Finset J)
     rw [show F b = G b from if_neg he] at hj
     exact hsep a b hab (by omega) j ha hj
 
-/-- Reserve an extra `m` rows at the lower end for possible mergers. -/
-theorem spaced_rows (n t m : ℕ) (E : ℕ → Finset J)
-    (hl : t + m ≤ (E 0).card) (hu : t ≤ (E (n+1)).card)
-    (hb : 2*t + m ≤ (E 0 ∪ E (n+1)).card)
-    (hi : ∀ a, 1 ≤ a → a ≤ n → (if n = 1 then 3*t else 5*t) + m ≤ (E a).card) :
+/-- The two ends can have different counts. At distance three or more
+the two sets of rows can overlap. -/
+theorem spaced_rows (n t l r : ℕ) (E : ℕ → Finset J)
+    (hl : l ≤ (E 0).card) (hu : r ≤ (E (n+1)).card)
+    (hb : n < 2 → l+r ≤ (E 0 ∪ E (n+1)).card)
+    (hi : ∀ a, 1 ≤ a → a ≤ n → (if n = 1 then t else 3*t) + l+r ≤ (E a).card) :
     ∃ F : ℕ → Finset J, (∀ a < n+2, F a ⊆ E a ∧
-        (F a).card = t + (if a = 0 then m else 0)) ∧
+        (F a).card = if a = 0 then l else if a = n+1 then r else t) ∧
       ∀ j, Spaced ((range (n+2)).filter fun a => j ∈ F a) := by
   obtain ⟨U,hU,huc,havoid⟩ := select_outside (E 0) hu
   have hd := card_sdiff_add_card_inter (E 0) U
@@ -75,9 +76,16 @@ theorem spaced_rows (n t m : ℕ) (E : ℕ → Finset J)
   have he := card_sdiff_add_card_inter (E (n+1)) (E 0)
   rw [inter_comm] at he
   have := card_union_add_card_inter (E 0) (E (n+1))
-  obtain ⟨L,hL,hlc⟩ := exists_subset_card_eq (show t+m ≤ (E 0 \ U).card by omega)
+  have hlow : ∃ L ⊆ E 0, L.card = l ∧ (n < 2 → Disjoint L U) := by
+    by_cases h : n < 2
+    · obtain ⟨L,hL,hlc⟩ := exists_subset_card_eq (show l ≤ (E 0 \ U).card by omega)
+      exact ⟨L,hL.trans sdiff_subset,hlc,fun _ => disjoint_left.mpr fun _ ha =>
+        (mem_sdiff.mp (hL ha)).2⟩
+    obtain ⟨L,hL,hlc⟩ := exists_subset_card_eq hl
+    exact ⟨L,hL,hlc,fun hn => (h hn).elim⟩
+  obtain ⟨L,hL,hlc,hdis⟩ := hlow
   let S := L ∪ U
-  have hS : S.card ≤ (t+m)+t := (card_union_le L U).trans (by rw [hlc,huc])
+  have hS : S.card ≤ l+r := (card_union_le L U).trans (by rw [hlc,huc])
   have hcap (a) (ha : a < n) :
       (if n = 1 then t else 3*t) ≤ (E (a+1) \ S).card := by
     have he := hi (a+1) (by omega) (by omega)
@@ -97,13 +105,13 @@ theorem spaced_rows (n t m : ℕ) (E : ℕ → Finset J)
     by_cases he : a = 0
     · subst a
       rw [h0,if_pos rfl]
-      exact ⟨hL.trans sdiff_subset,hlc⟩
-    rw [if_neg he,add_zero]
+      exact ⟨hL,hlc⟩
+    rw [if_neg he]
     by_cases ht : a = n+1
     · subst a
-      rw [htop]
+      rw [htop,if_pos rfl]
       exact ⟨hU,huc⟩
-    rw [hmid a (by omega) (by omega)]
+    rw [hmid a (by omega) (by omega),if_neg ht]
     obtain ⟨hs,hc⟩ := hG (a-1) (by omega)
     rw [Nat.sub_add_cancel (by omega : 1 ≤ a)] at hs
     exact ⟨hs.trans sdiff_subset,hc⟩
@@ -115,7 +123,8 @@ theorem spaced_rows (n t m : ℕ) (E : ℕ → Finset J)
     by_cases ht : b = n+1
     · subst b
       rw [htop] at hb
-      exact ((mem_sdiff.mp (hL ha.2)).2 hb.2).elim
+      by_contra! hlt
+      exact disjoint_left.mp (hdis (by omega)) ha.2 hb.2
     exact (hout b (by omega) (by omega) hb.2 (mem_union_left _ ha.2)).elim
   by_cases ht : b = n+1
   · subst b

@@ -7,6 +7,9 @@ Keep the same cap cycles and pairs of ports when the paths change length.
 If the projections admit tour mixtures at arbitrarily large lengths, one multiplier works at all lengths.
 The [Lean proof](UniformTripleTours.lean) permits a different distribution and root at each length in the hypothesis.
 
+For the [mean of two opposite projections](OppositeTours.md), a row can use a doubled edge to connect two components.
+The test below concerns one projection.
+
 ## A test on the contracted graph
 
 Give each label two ports. A permutation of the ports defines directed cycles, or caps.

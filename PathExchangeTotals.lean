@@ -54,20 +54,20 @@ theorem CapRow.total (d : Fin (3*k) → CapRow R) (i : I) {t : ℕ}
 
 /-- Choose a subset of the reserved rows at position zero. Use all other
 positions at their prescribed frequencies. -/
-theorem trim_reserve {J : Type} [Fintype J] (S : J → Finset ℕ) {t m : ℕ} (F : Finset J)
+theorem trim_reserve {J : Type} [Fintype J] (S : J → Finset ℕ) (t : ℕ → ℕ) {m : ℕ} (F : Finset J)
     (hf : F.card ≤ m) (hs : ∀ j, ∀ a ∈ S j, a < n+2)
-    (hcnt : ∀ a < n+2, (univ.filter fun j => a ∈ S j).card = t + if a = 0 then m else 0) :
+    (hcnt : ∀ a < n+2, (univ.filter fun j => a ∈ S j).card = t a + if a = 0 then m else 0) :
     ∃ B : J → Finset ℕ, (∀ j, B j ⊆ S j) ∧
       ∀ w : ℕ → ℝ, (∑ j, ∑ a ∈ B j, w a) =
-        (t : ℝ) * (∑ a ∈ range (n+2), w a) + F.card * w 0 := by
+        (∑ a ∈ range (n+2), (t a : ℝ) * w a) + F.card * w 0 := by
   classical
-  have hle : t + F.card ≤ (univ.filter fun j => 0 ∈ S j).card := by
+  have hle : t 0 + F.card ≤ (univ.filter fun j => 0 ∈ S j).card := by
     rw [hcnt _ (by omega),if_pos rfl]
     omega
   obtain ⟨T,hT,ht⟩ := exists_subset_card_eq hle
   let B (j) := (S j).filter fun a => a ≠ 0 ∨ j ∈ T
   have he (a) (ha : a < n+2) : (univ.filter fun j => a ∈ B j).card =
-      t + if a = 0 then F.card else 0 := by
+      t a + if a = 0 then F.card else 0 := by
     by_cases h0 : a = 0
     · subst a
       have h : (univ.filter fun j => 0 ∈ B j) = T := by
@@ -83,11 +83,11 @@ theorem trim_reserve {J : Type} [Fintype J] (S : J → Finset ℕ) {t m : ℕ} (
   simp_rw [hrow]
   rw [sum_comm]
   have hw (a) (ha : a ∈ range (n+2)) :
-      (∑ j, if a ∈ B j then w a else 0) = (t : ℝ)*w a +
+      (∑ j, if a ∈ B j then w a else 0) = (t a : ℝ)*w a +
         if a = 0 then (F.card : ℝ)*w 0 else 0 := by
     rw [sum_ite,sum_const_zero,add_zero,sum_const,nsmul_eq_mul,he a (mem_range.mp ha)]
     by_cases h0 : a = 0 <;> simp [h0,add_mul]
-  rw [sum_congr rfl hw,sum_add_distrib,← mul_sum,sum_ite_eq',if_pos (mem_range.mpr (by omega))]
+  rw [sum_congr rfl hw,sum_add_distrib,sum_ite_eq',if_pos (mem_range.mpr (by omega))]
 
 #print axioms CapRow.total
 #print axioms trim_reserve

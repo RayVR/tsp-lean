@@ -103,6 +103,10 @@ class ResearchTests(unittest.TestCase):
             self.assertIn((b, a), reductions)
         self.assertIn((half, orientation), reductions)
         self.assertNotIn((orientation, half), reductions)
+        mean = "Mean of opposite projections"
+        self.assertIn((cycles, mean), reductions)
+        self.assertIn((mean, "Tour mixtures for arbitrary cap cycles"), reductions)
+        self.assertNotIn((mean, half), reductions)
         for (claim,) in self.db.execute("SELECT claim FROM obstructions"):
             title, _ = brief.choose(self.db, claim, True)
             with self.subTest(claim=claim):
@@ -234,6 +238,18 @@ class ResearchTests(unittest.TestCase):
                 "RailBridge.Subdivision.Triangles.three_of_tree",
                 "One whole alternating color",
                 "without repeats",
+            ),
+            (
+                "mean of two opposite projections with doubled connectors",
+                "RailBridge.Subdivision.Triangles.BridgeSplit.in_hull",
+                "Every row can meet every port",
+                "omit a port",
+            ),
+            (
+                "product test for two complementary choices",
+                "RailBridge.two_price_factors",
+                "Every row can meet every port",
+                "omit a port",
             ),
             (
                 "simple split for short caps",

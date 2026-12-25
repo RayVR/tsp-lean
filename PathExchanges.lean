@@ -87,17 +87,43 @@ def permits (n : ℕ) (i : I) (t : ℕ) : Prop :=
 
 /-- The row contains all the specified pairs and all the fixed middle edges. -/
 theorem fits (i : I) {S : Finset ℕ} (h : Spaced S) (hp : ∀ t ∈ S, d.permits n i t)
+    (F : Finset ℕ) (hf : ∀ a ∈ F, a < n+4 ∧ d.straight n i a = 1)
+    (ha : ∀ t ∈ S, ∀ a ∈ F, a < t ∨ t+2 < a)
     (c : City I (n+2) → City I (n+2) → ℝ) (hc : ∀ u v, 0 ≤ c u v) :
     (if d.merges i then jump R c i 0 + jump R c i 1 else 0) +
-      (∑ t ∈ S, (leg R c i t + leg R c i (t+1) + leg R c i (t+2))) ≤ d.price c i := by
+      ((∑ t ∈ S, (leg R c i t + leg R c i (t+1) + leg R c i (t+2))) +
+        ∑ a ∈ F, leg R c i a) ≤ d.price c i := by
   rw [price,add_comm]
   apply add_le_add
   · let w (t) := (d.straight n i t : ℝ) * leg R c i t
-    refine le_trans (le_of_eq ?_) (h.sum_le (n := n) (fun t ht => (hp t ht).1)
-      w (fun t => mul_nonneg (by positivity) (hc _ _)))
+    let v (t) := if t ∈ F then 0 else w t
+    have he : (∑ a ∈ range (n+4), v a) + (∑ a ∈ F, leg R c i a) =
+        ∑ a ∈ range (n+4), w a := by
+      have hsub : F ⊆ range (n+4) := fun a h => mem_range.mpr (hf a h).1
+      have hleg : (∑ a ∈ F, leg R c i a) =
+          ∑ a ∈ range (n+4), if a ∈ F then leg R c i a else 0 := by
+        rw [sum_ite_mem,inter_eq_right.mpr hsub]
+      rw [hleg,← sum_add_distrib]
+      refine sum_congr rfl fun a _ => ?_
+      by_cases h : a ∈ F
+      · simp [v,w,h,(hf a h).2]
+      simp [v,h]
+    rw [← he]
+    apply add_le_add_right
+    have hv : ∀ t, 0 ≤ v t := by
+      intro t
+      unfold v w
+      split
+      · exact le_rfl
+      exact mul_nonneg (by positivity) (hc _ _)
+    refine le_trans (le_of_eq ?_) (h.sum_le (n := n) (fun t ht => (hp t ht).1) v hv)
     refine sum_congr rfl fun t ht => ?_
-    obtain ⟨_,_,ha,hb,hd⟩ := hp t ht
-    simp [w,ha,hb,hd]
+    obtain ⟨_,_,h₀,h₁,h₂⟩ := hp t ht
+    have hno (a : ℕ) (hlo : t ≤ a) (hhi : a ≤ t+2) : a ∉ F := fun h => by
+      have := ha t ht a h
+      omega
+    simp [v,w,h₀,h₁,h₂,hno t le_rfl (by omega),hno (t+1) (by omega) (by omega),
+      hno (t+2) (by omega) le_rfl]
   · have hnn (t) : 0 ≤ (d.across n i t : ℝ) * jump R c i t :=
       mul_nonneg (by positivity) (hc _ _)
     split

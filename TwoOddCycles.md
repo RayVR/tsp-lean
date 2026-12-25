@@ -15,6 +15,10 @@ Each city has two incident edges of weight one half and one edge of weight one.
 The unit edges give a perfect matching of cost zero.
 For the second question set `L = 2`. The two path steps at a label share an interior city.
 
+A third test uses the [mean of opposite projections](OppositeTours.md) at length four.
+The two shortcuts across a cap edge can join different components.
+Tour membership of this mean suffices for the metric bound at four thirds. The reverse implication remains open.
+
 ## What changes in a proof
 
 The metric question uses one cyclic order of the other cities and a matching.

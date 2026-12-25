@@ -121,7 +121,9 @@ variable [Fintype I]
 
 /-- The selected sites suffice to join all components. -/
 theorem join (f : City I (n+2) → Bool) (hz : ∑ i, d.price (cutCost f) i = 0)
-    (hm : ∀ i, d.merges i → f (word R n i 1) = f (word R n i 2)) :
+    (hm : ∀ i, d.merges i → f (word R n i 1) = f (word R n i 2))
+    (hc : ∀ g : I → Bool, (∀ p, f (inner n p) = g p.1) →
+      (∀ p, d.x p + d.y p = 1 → g p.1 = g (R p).1) → ∀ i j, g i = g j) :
     ∀ v w, f v = f w := by
   have h0 (i) := (sum_eq_zero_iff_of_nonneg (fun i _ => d.price_nonneg
     (cutCost_nonneg f) i)).mp hz i (mem_univ _)
@@ -151,7 +153,7 @@ theorem join (f : City I (n+2) → Bool) (hz : ∑ i, d.price (cutCost f) i = 0)
       exact ((he p).1 hx).symm.trans (htip p (.inr (.inl hy)))
     exact ((he p).2.1 ((d.short _).antisymm (Nat.pos_of_ne_zero hy))).symm.trans (hinner p)
   have hconst : ∀ i j, g i = g j := by
-    apply d.connected
+    apply hc g hinner
     intro p hp
     have h := d.balance (R p)
     rw [R.symm_apply_apply,hp] at h

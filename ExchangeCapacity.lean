@@ -18,7 +18,7 @@ variable {I : Type} {n k : ℕ} {R : Equiv.Perm (I × Bool)}
 section
 variable (d : CapRow R) (i : I)
 
-private theorem interior {a : ℕ} (ha : 1 ≤ a) (hb : a ≤ n)
+theorem interior {a : ℕ} (ha : 1 ≤ a) (hb : a ≤ n)
     (hu : d.u i = 1) (hl : a = 1 → d.y (i,false) = 0)
     (hr : a = n → d.y (i,true) = 0) : d.permits n i a := by
   refine ⟨by omega,hu,?_,?_,?_⟩
@@ -39,7 +39,8 @@ variable (d : Fin (3*k) → CapRow R) (i : I) {t : ℕ}
 
 /-- At each position select all the rows for the surplus. At position zero
 reserve a distinct additional row for each possible merger. -/
-theorem reserve (hR : ∀ p, p.1 ≠ (R p).1) (hu : ∑ j, (d j).u i = 2*k + 2*t)
+theorem reserve (hR : ∀ p, p.1 ≠ (R p).1) (hjoin : ∀ j, (d j).connected)
+    (hu : ∑ j, (d j).u i = 2*k + 2*t)
     (hx : ∀ b, ∑ j, (d j).x (i,b) = k + t)
     (hy : ∀ b, (∑ j, (d j).y (i,b)) + t = k)
     (he : ∀ s, 2 * ((univ.filter fun j => (d j).exposed i s).filter
@@ -62,7 +63,7 @@ theorem reserve (hR : ∀ p, p.1 ≠ (R p).1) (hu : ∑ j, (d j).u i = 2*k + 2*t
       smul_eq_mul,mul_one] at he
     unfold M
     omega
-  obtain ⟨hlo,hhi,hboth⟩ := end_counts (n := n) d i hR hu hx hy he E
+  obtain ⟨hlo,hhi,hboth⟩ := end_counts (n := n) d i hR hjoin hu hx hy he E
     (fun _ _ h => mem_filter.mpr ⟨mem_univ _,h⟩)
   have hint (a) (ha : 1 ≤ a) (hb : a ≤ n) :
       (if n = 1 then 3*t else 5*t) + M.card ≤ (E a).card := by
@@ -103,13 +104,15 @@ theorem reserve (hR : ∀ p, p.1 ≠ (R p).1) (hu : ∑ j, (d j).u i = 2*k + 2*t
     unfold E
     split_ifs at he <;> try simp only [sum_const_zero] at he
     all_goals omega
-  obtain ⟨A,hA,hsep⟩ := spaced_rows n t M.card E hlo hhi hboth hint
+  obtain ⟨A,hA,hsep⟩ := spaced_rows n t (t+M.card) t E hlo hhi (fun _ => by unfold M; omega)
+    (fun a ha hb => by have := hint a ha hb; split_ifs at this ⊢ <;> omega)
   refine ⟨fun j => (range (n+2)).filter fun a => j ∈ A a,hsep,?_,?_⟩
   · intro j a ha
     obtain ⟨ha,hj⟩ := mem_filter.mp ha
     exact (mem_filter.mp ((hA a (mem_range.mp ha)).1 hj)).2
   intro a ha
-  simpa [mem_range,ha,M] using (hA a ha).2
+  simpa [mem_range,ha,M] using (hA a ha).2.trans
+    (show _ = t + if a = 0 then M.card else 0 by split_ifs <;> omega)
 
 #print axioms reserve
 

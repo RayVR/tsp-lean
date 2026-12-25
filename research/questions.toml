@@ -45,7 +45,7 @@ test = "Mark the two occurrences of each label in the long cyclic order. Compare
 guide = "TwoOddCycles.md#why-the-metric-bound-is-equivalent"
 terms = "one triangle one other odd cycle two fractional cycles half integral metric bound free matching zero cost unit edges fixed path length cyclic order 2n+4 cities unique half integral optimum strict gap positive metric"
 techniques = ["substitution", "perturbation", "Euler circuits"]
-reduces = ["Half-integral four thirds"]
+reduces = ["Half-integral four thirds", "Mean of opposite projections"]
 limits = ["A half-integral optimum always admits a half-integral optimal vertex"]
 proofs = [
   ["TwoCycleReduction.lean", "RailBridge.Subdivision.half_bound_iff_two_cycles", "Reduces the metric bound to two odd cycles at any fixed positive path length."],
@@ -74,6 +74,26 @@ proofs = [
   ["InsertionCuts.lean", "RailBridge.Subdivision.Insertion.project_cover", "Contracts the new triangle at the same multiplier."],
 ]
 analogy = ["ParityCutTours.lean", "RailBridge.parity_cut_iff_single_tours", "The single-cap test uses arbitrarily long paths on a simple bipartite graph."]
+
+[questions."Mean of opposite projections"]
+goal = "For each feasible rail input with common path length at least four, put the mean of two opposite cap projections in the tour hull."
+known = "The mean meets the cost bound for all symmetric metrics. A law of 3k rows with doubled connectors gives 36k tours under explicit balance and space conditions."
+missing = "Choose the rows and doubled connectors together for all rotations, or prove membership by another method. A row may need to omit a port."
+test = "Allow zero single edges at a port. Control the difference of connector counts at that port by the excess of unmarked rows at its label."
+guide = "OppositeTours.md#a-sufficient-law-for-doubled-connectors"
+terms = "mean of opposite projections average two orientations cap directions tour hull shortcut doubled bridges connectors 36k tours single edges meet every port alternating product test two complementary choices prices rank witnesses"
+techniques = ["orientation", "exchange", "connectivity", "LP duality"]
+reduces = ["Tour mixtures for arbitrary cap cycles"]
+limits = ["Every row can meet every port", "One whole alternating color in each row suffices"]
+proofs = [
+  ["OppositeProjections.lean", "RailBridge.Subdivision.Triangles.BridgeSplit.in_hull", "Gives the mean by 36k tours for paths of length at least four."],
+  ["OppositeProjections.lean", "RailBridge.Subdivision.Triangles.opposite_cost", "Bounds all metric costs of the mean without a tour hypothesis."],
+  ["PortBridge.lean", "RailBridge.Subdivision.Triangles.bridge_split_of_ports", "Removes the additional conditions if the single edges meet every port."],
+  ["BridgePrices.lean", "RailBridge.Subdivision.Triangles.opposite_of_prices", "Allows a different choice of singles for each price table."],
+  ["TwoPriceFactors.lean", "RailBridge.two_price_factors", "Characterizes two complementary choices by products of rank bounds."],
+  ["AlternatingBridges.lean", "RailBridge.Subdivision.Triangles.alternating_bridges_iff", "On one cap the product test is exact for alternating singles."],
+]
+analogy = ["BridgePrices.lean", "RailBridge.single_price_iff", "For any allowed sets, one price inequality replaces all connector rank inequalities."]
 
 [questions."Spanning trees and parity correction"]
 goal = "Choose a tree and a join of its odd vertices. Keep their combined mean load at most two thirds on each quartic edge."
@@ -587,6 +607,15 @@ failure = "From 192 cities onward the mean edge load exceeds two thirds. The lim
 remains = "A different tree distribution or metric shortcuts can change the cost."
 techniques = ["parity", "matching"]
 evidence = "Written proof and exact computation"
+
+[obstructions."Every row can meet every port"]
+status = "Refuted"
+assumptions = "Fix the rotation. Require an even set of single edges that meets both ports of every label in each row. Permit doubled connectors."
+witness = "ProofAttempts.md#single-edges-at-every-port"
+failure = "On a doubled even cycle with an inserted triangle each row saves at most n. The budget requires savings of (4n−4)/3."
+remains = "Twelve rows that may omit a port succeed on the same two odd cycles without any repeated edge."
+techniques = ["connectivity", "parity", "matching"]
+evidence = "Written proof at every even n of at least six"
 
 [obstructions."One whole alternating color in each row suffices"]
 status = "Refuted"

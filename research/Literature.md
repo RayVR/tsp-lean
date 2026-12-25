@@ -29,6 +29,9 @@ It recovers the quotas from [arbitrarily long doubled paths](../DoubledProjectio
 The converse uses one cap on a [simple bipartite expansion](../SimpleCoverLift.lean).
 This does not give a structured law on the original graph.
 
+The [mean of opposite projections](../OppositeTours.md) allows doubled connectors in its sufficient law.
+The subset condition does not allow them. No converse from this mean to the subset condition is known here.
+
 The [two-cycle theorem](../OrientationTest.lean) tests one admissible orientation at a single length of two or more.
 The test already implies the unrestricted condition of Definition 1.1.
 The [metric reduction](../TwoCycleReduction.lean) permits repeated edges in the projected walk.
