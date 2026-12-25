@@ -132,6 +132,10 @@ def index_guides(db, guides):
                             "INSERT OR IGNORE INTO mentions VALUES (?,?)",
                             (ref, str(file.relative_to(Path.cwd()))),
                         )
+    db.executescript("""
+        CREATE VIRTUAL TABLE library USING fts5(ref, title, body, tokenize='porter unicode61');
+        INSERT INTO library SELECT ref, title, content FROM sections;
+    """)
 
 
 def index_library(db, modules, guides, folder, lean_digest):
@@ -179,10 +183,8 @@ def index_library(db, modules, guides, folder, lean_digest):
             WHERE source<>target AND part!='type' GROUP BY source,target;
         CREATE INDEX by_neighbor ON neighbors(other);
         CREATE INDEX by_caller ON neighbors(path);
-        CREATE VIRTUAL TABLE library USING fts5(ref, title, body, tokenize='porter unicode61');
         INSERT INTO library SELECT path, module, doc FROM modules;
         INSERT INTO library SELECT path||':'||line, name, doc||char(10)||statement FROM declarations;
-        INSERT INTO library SELECT ref, title, content FROM sections;
     """)
     reading_paths(db)
 

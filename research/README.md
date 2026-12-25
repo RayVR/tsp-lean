@@ -53,6 +53,7 @@ For example, the proofs of `free_star_pairs` and `isolated_repair` use `free_rep
 One selects independent tests. The other finds one label for all changes when no nonzero change keeps the repair.
 
 For other terms, the search uses mathematical vocabulary, word stems, adjacent phrases and techniques.
+The brief can also identify a guide section by its heading or a set of words unique to the section.
 The search can connect a file to a question through a proof or a section of a guide.
 An indirect link shows a possible place to read. It gives no mathematical implication.
 

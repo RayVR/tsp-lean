@@ -75,8 +75,8 @@ The [reduction to uniform squares](../UniformSquares.lean) has different hypothe
 
 [Pelleriti and Pokutta, equation (C.1) and Theorem C.1](https://arxiv.org/pdf/2612.35578#page=42) use one feasible region and a fixed point for each cyclic order.
 Each metric has an affine objective that gives the exact cost at each such point.
-Their lower bound requires no symmetry of the lift.
-The theorem applies to linear and semidefinite formulations for all sufficiently large orders in each class.
+For some `c > 0`, linear and semidefinite formulations have size ≥ `exp(cN)` at the factors below.
+This bound applies to all sufficiently large orders `N` in each class. It needs no symmetry of the lift.
 
 | Metric class | Approximation factor |
 | --- | --- |

@@ -200,6 +200,20 @@ class ResearchTests(unittest.TestCase):
             self.db.execute("SELECT ref FROM sections WHERE ref LIKE 'Elsewhere.md#%'").fetchone()
         )
 
+    def test_guide_lookup_before_the_lean_build(self):
+        with closing(sqlite3.connect(":memory:")) as db:
+            guide = "# Two specified deletions\n\nApply matroid intersection.\n\n## A different result\n"
+            library.index_guides(db, [(Path("Notes.md"), guide)])
+            for phrase in (
+                "two specified deletions",
+                "two prescribed deletions",
+                "matroid intersection",
+            ):
+                self.assertEqual(brief.guide_section(db, phrase)[0], "Two specified deletions")
+        heading = "Two prescribed pairs and the trace bound"
+        self.assertEqual(brief.guide_section(self.db, heading)[0], heading)
+        self.assertIsNone(brief.guide_section(self.db, "four thirds"))
+
     def test_incomplete_guides_cannot_replace_the_index(self):
         modules, _, digest = library.sources()
         with tempfile.TemporaryDirectory(dir=library.INDEX.parent) as folder:

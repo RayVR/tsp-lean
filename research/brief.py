@@ -450,6 +450,29 @@ def module_context(db, path, title=None):
         print(f"\nShared proof dependency\n{a} and {b} ({file}) both use {t}.")
 
 
+def guide_section(db, subject):
+    """Find a heading with all the search words or a unique section with those words."""
+    words = dict.fromkeys(keywords(subject))
+    if len(words) < 2 or not any(word.isalpha() for word in words):
+        return None
+    query = " AND ".join(
+        '("specified" OR "prescribed")' if word in {"specified", "prescribed"} else f'"{word}"'
+        for word in words
+    )
+    for field in ("title", "body"):
+        hits = db.execute(
+            """SELECT title,ref FROM library WHERE ref LIKE '%.md#%' AND library MATCH ?
+               ORDER BY title=? COLLATE NOCASE DESC, bm25(library),ref LIMIT 2""",
+            (f"{field} : ({query})", subject),
+        ).fetchall()
+        if len(hits) == 1:
+            return hits[0]
+        if hits:
+            exact = [hit for hit in hits if hit[0].casefold() == subject.casefold()]
+            return exact[0] if len(exact) == 1 else None
+    return None
+
+
 def show(db, action, subject, indexed, title, basis):
     """Show a brief, mathematical graph or library match for the assignment."""
     if action == "graph":
@@ -495,6 +518,10 @@ def show(db, action, subject, indexed, title, basis):
         if basis:
             print(f"Related through {basis}\n")
         print(brief)
+        if not subject.endswith(".lean"):
+            section = guide_section(db, subject)
+            if section and section[1] not in brief:
+                print(f"\nRelated section · {section[0]} ({section[1]})")
         recent(db, title, files, guide)
     else:
         print("No single question matches this assignment.")
