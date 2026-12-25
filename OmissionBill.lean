@@ -1,5 +1,6 @@
 import OmissionLaw
 import TreeBill
+import ForcedFee
 import CellExchange
 import LevelTrade
 import RecolorMean
@@ -7,9 +8,9 @@ import RecolorMean
 /-!
 # The price of an omission set
 
-After any free connections, the expected cost depends on the two
-complementary sets and the cost of a tree. The same bound applies
-to the component deficit at each set of paid edges.
+The first bound uses prices to connect the two complementary sets.
+The second also uses the forced colors on cuts of size three.
+In a failure one level must satisfy the second bound for all edge orders.
 -/
 
 namespace RailBridge.Paired
@@ -54,16 +55,7 @@ theorem omission_fee (hall : Connected G univ) (hw : ∀ e, 0 ≤ w e)
   simp only [Fintype.sum_bool,mul_add,sum_add_distrib]
   linarith only [ht,hb]
 
-theorem omission_rank (hall : Connected G univ)
-    (hp : p ∈ stdSimplex ℝ I) (hz : ∀ d ∈ D, ∀ i, y i d = false)
-    (hf : ∀ e, (∑ i, if y i e then p i else 0) = if e ∈ D then 0 else 2/3)
-    (A : Finset E) :
-    6 * (∑ i, p i * ∑ b, (repairRank G (color (y i) b) A : ℝ)) ≤
-      2 * (repairRank G ∅ A : ℝ) + 4 * ((repairRank G D A : ℝ) + repairRank G Dᶜ A) := by
-  simpa only [empty_union,fee_paid_set hall] using omission_fee hall
-    (w := fun e => if e ∈ A then 1 else 0) (fun _ => ite_nonneg zero_le_one le_rfl)
-    hp hz hf ∅
-
+open scoped Classical
 variable {g : E → V × V} {M : V → Finset E} {C : V → (E → Bool) → ℝ}
     {u : V} {r : Fin 4 → E} {s : Fin 4} {γ : ℝ} {a b : E}
 
@@ -106,12 +98,25 @@ theorem PairCharges.omission_test
     let L := interior (rootGraph u g) o
     let B := ∑ v, ∑ j : Fin 3, if {P.d v 0,P.d v j.succ} ⊆ D ∨ star g v \ {P.d v 0,P.d v j.succ} ⊆ D
           then 2 * P.a v j else 0
+    let N (e : E) := univ.filter fun f => e ≠ f ∧ ∃ U, (border (manySplit g id M) U \ D.image Sum.inl).card = 3 ∧
+        Sum.inl e ∈ border (manySplit g id M) U \ D.image Sum.inl ∧
+        Sum.inl f ∈ border (manySplit g id M) U \ D.image Sum.inl
+    let R (F : Finset E → ℝ) (α β : E → ℕ) :=
+      let T (e : E) := Dᶜ.filter fun t => α t < α e
+      let S (e : E) := Dᶜ.filter fun t => β t < β e
+      let d (A : Finset E) (e : E) := F A - F (insert e A)
+      ∑ e ∈ Dᶜ, ((d (T e) e - d (T e ∪ N e) e) +
+        (d (D ∪ (S e \ N e)) e - d (D ∪ S e) e))
     ∃ j z F, testRows g u r s j z F ∧
-      (∑ k, (6 * (∑ e ∈ F k, w e) + ((∑ v, C v (z k)) + γ * (2 - 3 * diff (z k a) (z k b))))) ≤
-        3 * (2 * fee L w ∅ + 4 * (fee L w D + fee L w Dᶜ) + B) := by
-  intro L B
+      let cost := ∑ k, (6 * (∑ e ∈ F k, w e) +
+        ((∑ v, C v (z k)) + γ * (2 - 3 * diff (z k a) (z k b))))
+      let bound := 2 * fee L w ∅ + 4 * (fee L w D + fee L w Dᶜ) + B
+      cost ≤ 3 * bound ∧
+      ∀ α β, Function.Injective α → Function.Injective β →
+        0 ≤ R (fee L w) α β ∧ cost + 6 * R (fee L w) α β ≤ 3 * bound := by
+  intro L B N R
   have hall : Connected L univ := interior_connected (root_quartic u hg) o
-  obtain ⟨J,hJ,q,z,hq,he,hroot,hz,hf,hv⟩ :=
+  obtain ⟨J,hJ,q,z,hq,he,hroot,hz,hf,htri,hv⟩ :=
     P.omission_law hg hl hr hi hm hm₀ hm₁ hM hd₀ hc
   have hprice := P.omission_mean hq hz hf hv hab
   choose F hF hle using fun j => repair_over hall hw ∅ (z j)
@@ -121,12 +126,22 @@ theorem PairCharges.omission_test
   have hmean := sum_le_sum (s := univ) fun j _ => mul_le_mul_of_nonneg_left (hle j) (hq.1 j)
   have hfee := omission_fee hall hw hq hz hf ∅
   simp only [empty_union,sum_empty,zero_add] at hmean hfee
-  refine ⟨i,x,H,ht,hcost.trans ?_⟩
+  have hN (i) (_ : 0 < q i) (e) (_ : e ∈ Dᶜ) (hi : z i e = false) : N e ⊆ color (z i) true := by
+    intro f h
+    obtain ⟨_,hne,hc'⟩ := mem_filter.mp h
+    exact mem_filter.mpr ⟨mem_univ _,htri i e f hne hc' hi⟩
+  refine ⟨i,x,H,ht,hcost.trans ?_,fun α β hα hβ => ?_⟩
+  · unfold B
+    linarith only [hprice,hmean,hfee]
+  have hh := forced_fee hall hw hq hz hf hα hβ hN
+  refine ⟨hh.1,?_⟩
+  have hnew : 6 * (∑ j, q j * ∑ c, fee L w (color (z j) c)) + 2 * R (fee L w) α β ≤
+      2 * fee L w ∅ + 4 * (fee L w D + fee L w Dᶜ) := hh.2
   unfold B
-  linarith only [hprice,hmean,hfee]
+  linarith only [hprice,hmean,hnew,hcost]
 
 /-- The same omission set must lose at the optimal prices and at some
-nonempty level of those prices. Keep the signed charge for each pair. -/
+nonempty level. Select the level before the two orders. -/
 theorem BalancedTest.omission_bounds {ρ : ℝ} {H : I → Finset E}
     (h : BalancedTest g u r s w (fun y => (∑ v, C v y) + γ * (2 - 3 * diff (y a) (y b))) ρ p y H)
     (P : PairCharges g u C) (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
@@ -142,25 +157,52 @@ theorem BalancedTest.omission_bounds {ρ : ℝ} {H : I → Finset E}
     let L := interior (rootGraph u g) o
     let B := ∑ v, ∑ j : Fin 3, if {P.d v 0,P.d v j.succ} ⊆ D ∨ star g v \ {P.d v 0,P.d v j.succ} ⊆ D
           then 2 * P.a v j else 0
-    6 * ρ - B ≤ 2 * fee L w ∅ + 4 * (fee L w D + fee L w Dᶜ) ∧
+    let N (e : E) := univ.filter fun f => e ≠ f ∧ ∃ U, (border (manySplit g id M) U \ D.image Sum.inl).card = 3 ∧
+        Sum.inl e ∈ border (manySplit g id M) U \ D.image Sum.inl ∧
+        Sum.inl f ∈ border (manySplit g id M) U \ D.image Sum.inl
+    let R (F : Finset E → ℝ) (α β : E → ℕ) :=
+      let T (e : E) := Dᶜ.filter fun t => α t < α e
+      let S (e : E) := Dᶜ.filter fun t => β t < β e
+      let d (A : Finset E) (e : E) := F A - F (insert e A)
+      ∑ e ∈ Dᶜ, ((d (T e) e - d (T e ∪ N e) e) +
+        (d (D ∪ (S e \ N e)) e - d (D ∪ S e) e))
+    (∀ α β, Function.Injective α → Function.Injective β →
+      6 * ρ - B + 2 * R (fee L w) α β ≤ 2 * fee L w ∅ + 4 * (fee L w D + fee L w Dᶜ)) ∧
     ∃ (t : ℝ) (A : Finset E), 0 ≤ t ∧ (∀ e, e ∈ A ↔ t < w e) ∧ A.Nonempty ∧
-      (6 * ρ - B) * A.card ≤ 2 * (repairRank L ∅ A : ℝ) +
-        4 * ((repairRank L D A : ℝ) + repairRank L Dᶜ A) := by
-  intro L B
+      ∀ α β, Function.Injective α → Function.Injective β →
+        let k (S : Finset E) := (repairRank L S A : ℝ)
+        (6 * ρ - B) * A.card + 2 * R k α β ≤ 2 * k ∅ + 4 * (k D + k Dᶜ) := by
+  intro L B N R
   constructor
-  · obtain ⟨i,x,F,ht,hcost⟩ := P.omission_test hg hl hr hi hm hm₀ hm₁ hM hd₀ hc hab o h.prices.1
-    linarith only [(h.lower i x F ht).trans hcost]
+  · obtain ⟨i,x,F,ht,_,hcost⟩ := P.omission_test hg hl hr hi hm hm₀ hm₁ hM hd₀ hc hab o h.prices.1
+    intro α β hα hβ
+    have heq := (hcost α β hα hβ).2
+    change _ + 6 * R (fee L w) α β ≤ 3 * (2 * fee L w ∅ + 4 * (fee L w D + fee L w Dᶜ) + B) at heq
+    linarith only [h.lower i x F ht,heq]
   letI : Nonempty (Rest u) := ⟨o⟩
   have hall : Connected L univ := interior_connected (root_quartic u hg) o
   have haway (A) : Connected L A ↔ Away g u A :=
     Iff.trans ⟨away_of_interior,fun h' => h'.interior o⟩ rootGraph_away
-  obtain ⟨J,hJ,q,z,hq,he,hroot,hz,hf,hv⟩ :=
+  obtain ⟨J,hJ,q,z,hq,he,hroot,hz,hf,htri,hv⟩ :=
     P.omission_law hg hl hr hi hm hm₀ hm₁ hM hd₀ hc
   have hprice := P.omission_mean hq hz hf hv hab
   obtain ⟨t,A,ht,hA,hne,hlo⟩ := h.alternative_rank hall haway hq he hroot
-  refine ⟨t,A,ht,hA,hne,?_⟩
+  have hN (i) (_ : 0 < q i) (e) (_ : e ∈ Dᶜ) (hi : z i e = false) : N e ⊆ color (z i) true := by
+    intro f h
+    obtain ⟨_,hne,hc'⟩ := mem_filter.mp h
+    exact mem_filter.mpr ⟨mem_univ _,htri i e f hne hc' hi⟩
+  refine ⟨t,A,ht,hA,hne,fun α β hα hβ => ?_⟩
+  intro k
   have hmul := mul_le_mul_of_nonneg_right hprice (Nat.cast_nonneg (α := ℝ) A.card)
-  linarith only [hlo,hmul,omission_rank hall hq hz hf A]
+  have hfee : 6 * (∑ j, q j * ∑ c, k (color (z j) c)) + 2 * R k α β ≤
+      2 * k ∅ + 4 * (k D + k Dᶜ) := by
+    have hk : k = fee L (fun e => if e ∈ A then 1 else 0) :=
+      funext fun S => (fee_paid_set hall A S).symm
+    rw [hk]
+    exact (forced_fee hall (fun _ => ite_nonneg zero_le_one le_rfl) hq hz hf hα hβ hN).2
+  unfold k at hfee ⊢
+  unfold B
+  linarith only [hlo,hmul,hfee]
 
 #print axioms omission_fee
 #print axioms PairCharges.omission_test

@@ -53,15 +53,16 @@ theorem PairCharges.law_on_sets (P : PairCharges g u C)
     (hd₀ : (star g u ∩ D).card = (if s = 0 then 1 else 0) ∨
       (s ≠ 0 ∧ (star g u ∩ D).card = 2 ∧ r 0 ∉ D))
     (hsu : Disjoint S (star g u))
-    (hrows : ∃ q : ℕ, 0 < q ∧ ∃ X : Fin (3*q) → Finset E,
-      (∀ i, EvenState g (X i)) ∧
+    {q : ℕ} (hq : 0 < q) {X : Fin (3*q) → Finset E}
+    (hrows : (∀ i, EvenState g (X i)) ∧
       (∀ a, (∑ i, if a ∈ X i then 1 else 0 : ℕ) =
         q * (if a ∈ D then 0 else if a ∈ S then 1 else 2)) ∧
       (∀ v, (∑ i, if Odd (X i ∩ M v).card then 1 else 0 : ℕ) = 2*q) ∧
       ∀ v, ∀ B ⊆ star g v, B.card = 2 →
         (∑ i, if Odd (X i ∩ B).card then 1 else 0 : ℕ) ≤ 2*q) :
-    ∃ (J : Type) (_ : Fintype J) (p : J → ℝ) (y : J → E → Bool),
-      p ∈ stdSimplex ℝ J ∧ (∀ i, Parity g (y i)) ∧
+    ∃ (p : Fin (3*q) → ℝ) (y : Fin (3*q) → E → Bool),
+      (∀ i e, y i e = true ↔ e ∈ X i) ∧
+      p ∈ stdSimplex ℝ (Fin (3*q)) ∧ (∀ i, Parity g (y i)) ∧
       RootMass s p (fun i => cutState (y i ∘ r)) ∧
       (∀ v (a : Fin 3), sep p y (P.d v 0) (P.d v a.succ) ≤ 2/3 ∧
         (v ≠ u → a = m v → sep p y (P.d v 0) (P.d v a.succ) = 2/3)) ∧
@@ -70,7 +71,7 @@ theorem PairCharges.law_on_sets (P : PairCharges g u C)
         if a ∈ D then 0 else if a ∈ S then 1/3 else 2/3 := by
   have hr' (i) : r i ∈ star g u := hi ▸ mem_image_of_mem r (mem_univ i)
   have hne (v) (a : Fin 3) := (P.inj v).ne (Fin.succ_ne_zero a).symm
-  obtain ⟨q,hq,X,hX,hfreq,hmark,hpair⟩ := hrows
+  obtain ⟨hX,hfreq,hmark,hpair⟩ := hrows
   let y (i : Fin (3*q)) (a : E) := decide (a ∈ X i)
   let p (_ : Fin (3*q)) := (3 * (q:ℝ))⁻¹
   have hp : p ∈ stdSimplex ℝ (Fin (3*q)) := by
@@ -93,7 +94,7 @@ theorem PairCharges.law_on_sets (P : PairCharges g u C)
     simp only [p,y,decide_eq_true_eq]
     rw [hh]
     split_ifs <;> field_simp <;> ring
-  refine ⟨_,inferInstance,p,y,hp,he,?_,fun v a => ?_,fun d hd i => ?_,hrate⟩
+  refine ⟨p,y,by simp [y],hp,he,?_,fun v a => ?_,fun d hd i => ?_,hrate⟩
   · obtain ⟨hs₀,hs₁⟩ := root_counts y r hr D s (by
         intro i
         have := he i u
@@ -173,14 +174,14 @@ theorem PairCharges.selective_law (P : PairCharges g u C)
     obtain ⟨a,ha,heq⟩ := hprotect v hv B hb he
     have had : a ≠ d := by intro h; have hh := hB.2; simp [heq,h] at hh
     exact ⟨a,by simp [heq],mt mem_singleton.mp had,disjoint_right.mp hsk ha⟩
-  obtain ⟨J,hJ,p,y,hp,he,hroot,hsep,hzero',hrate⟩ := P.law_on_sets hr hi s
+  obtain ⟨q,hq,X,hrows⟩ := selective_rates hg hl h6 hn hM (by simp)
+    (by simpa only [sdiff_singleton_eq_erase] using hS) hgood
+  obtain ⟨p,y,_,hp,he,hroot,hsep,hzero',hrate⟩ := P.law_on_sets hr hi s
     (m := m) (M := M) (fun hs => by simp [M,j,hs]) (fun v hv => by simp [M,hv])
-    (D := {d}) (.inl (by by_cases hs : s = 0 <;> simp [d,hs,hf,hr'])) hsu
-    (selective_rates hg hl h6 hn hM (by simp)
-      (by simpa only [sdiff_singleton_eq_erase] using hS) hgood)
+    (D := {d}) (.inl (by by_cases hs : s = 0 <;> simp [d,hs,hf,hr'])) hsu hq hrows
   simp only [mem_singleton] at hrate
   have hzero := hzero' d (mem_singleton_self _)
-  refine ⟨J,hJ,p,y,hp,he,hroot,?_,fun v => ?_,hrate⟩
+  refine ⟨_,inferInstance,p,y,hp,he,hroot,?_,fun v => ?_,hrate⟩
   · have hrf : r k ≠ f := fun h => hf (h ▸ hr' k)
     by_cases hs : s = 0
     · have hnS := disjoint_right.mp hsk (hkeep (by simpa [d,hs] using hr' k))

@@ -173,11 +173,12 @@ theorem PairCharges.weak_rates (P : PairCharges g u C)
     · exact fun h => ⟨fun ha => h.2 (ha ▸ hfd),h.1⟩
     exact fun h => ⟨h.2,fun ha => disjoint_left.mp hsu h.2
       ((mem_insert.mp (hu ha)).resolve_left h.1)⟩
-  obtain ⟨J,hJ,p,y,hp,he,hR,hsep,hzero,hrate⟩ := P.law_on_sets hr' hi' s
+  obtain ⟨n,hn',X,hrows⟩ := selective_rates hg hl h6 hn hM hD (by rwa [heq])
+    (protected_half hg hM h₁ h₂ hdegree hsk hsu hprotect)
+  obtain ⟨p,y,_,hp,he,hR,hsep,hzero,hrate⟩ := P.law_on_sets hr' hi' s
     (m := m) (M := M) (fun hs => by simp [M,j,hs]) (fun v hv => by simp [M,hv])
-    (hroot.imp_right fun h => ⟨h.1,h.2,h₀⟩) hsu (selective_rates hg hl h6 hn hM hD
-      (by rwa [heq]) (protected_half hg hM h₁ h₂ hdegree hsk hsu hprotect))
-  refine ⟨J,hJ,p,y,hp,he,?_,?_,fun v => ?_,fun a ha => ?_⟩
+    (hroot.imp_right fun h => ⟨h.1,h.2,h₀⟩) hsu hn' hrows
+  refine ⟨_,inferInstance,p,y,hp,he,?_,?_,fun v => ?_,fun a ha => ?_⟩
   · have h (i) : cutState (y i ∘ R) = cutState (y i ∘ r) := by
       apply cutState_firstPort (y i ∘ r) _ k
       have h := he i u

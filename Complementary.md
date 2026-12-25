@@ -6334,6 +6334,9 @@ The [cut test for arbitrary omissions](RepairBalance.md#a-choice-of-omissions-at
 Split each vertex at its mark. Keep the link between the two halves.
 After deletion of the omissions, no cut can have size one.
 The [mean cost bound](OmissionBill.lean) includes the signed charges of omitted pairs and the prices to connect the two complementary sets.
+A cut of size three permits at most one physical edge of color zero.
+The [two orders](RepairBalance.md#the-discount-from-cuts-of-size-three) use all these restrictions, also when the cuts overlap.
+In a failure, a single nonempty price level must meet the lower bound for all choices of the orders.
 
 For [two marks at a contracted vertex](RepairBalance.md#the-repair-cost-after-a-contraction), always omit port one.
 The color at port three then gives the difference between ports zero and two.

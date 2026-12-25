@@ -786,6 +786,67 @@ Different sets `D` can use different levels. The optimum has no fixed omission s
 If the two complementary sets connect the interior and `B(D) ≤ 0`, then `2M ≤ ∑ w` suffices.
 The [limit at equal prices](ProofAttempts.md#the-limit-of-the-bound-from-omissions) explains why this condition is restrictive.
 
+### The discount from cuts of size three
+
+Keep the same omissions and the same distribution. Let `U = Dᶜ`.
+Include the links in each cut count after the split and deletion of `D`.
+On a [cut of size three](OmissionRates.lean) each even row uses at most two edges.
+The mean is two. Thus **each row uses two**.
+
+For each physical edge `e ∈ U`, let `N(e)` contain all other physical edges in a cut of size three with `e`.
+If `e` has color zero, all edges of `N(e)` have color one.
+The cut can be at a single half of a vertex. A cut can have a large set on each side.
+No assumption of disjoint cuts is necessary.
+
+Select two orders of `U`. Write `Tₑ,Sₑ` for the edges before `e` in the first and second orders.
+Write `d(A,e) = F(A) − F(A ∪ {e})`.
+The [discount](ForcedFee.lean) is
+
+```text
+R(F) = Σ_{e ∈ U} (d(Tₑ,e) − d(Tₑ ∪ N(e),e)
+              + d(D ∪ (Sₑ ∖ N(e)),e) − d(D ∪ Sₑ,e)).
+```
+
+Each difference is nonnegative by supermodularity.
+For the same [legal triple](OmissionBill.lean), the mean of its three row costs is at most
+
+```text
+2M + 4(F(D) + F(U)) + B(D) − 2R(F).
+```
+
+**Proof.** Let `Z` contain the edges of `U` with color zero in one row.
+
+* Start at `U ∖ Z`. Add the edges of `Z` in the first order.
+  At `e`, the free set contains `Tₑ ∪ N(e)`. Thus the price decrease is at most `d(Tₑ ∪ N(e),e)`.
+  The sum of the decreases is `F(U ∖ Z) − F(U)`.
+* Start at `D`. Add the edges of `Z` in the second order.
+  At `e`, the free set is a subset of `D ∪ (Sₑ ∖ N(e))`.
+  Thus the decrease is `d(D ∪ (Sₑ ∖ N(e)),e)` or more.
+  The sum is `F(D) − F(D ∪ Z)`.
+
+Each edge in `U` has probability `1/3` to be in `Z`.
+Subtract the second mean from the first.
+
+Without the restrictions from `N(e)`, the sums are `M − F(U)` and `F(D)` before the factor `1/3`.
+Each order counts each price decrease one time. Different edges can use the same forced edge.
+
+**One level for all orders.** In a balanced failure there is a nonempty level `A` with
+
+```text
+(6ρ − B(D)) |A| + 2R(k_A) ≤ 2 k_A(∅) + 4(k_A(D) + k_A(U)).
+```
+
+First select the level from the mean deficit of the distribution. Then select the two orders.
+The inequality must hold for all choices at this level.
+A term of the first difference is one if `N(e)` connects the ends of `e` after contraction of the edges in `Tₑ` and `Aᶜ`.
+The ends must be in different parts before addition of `N(e)`.
+The second difference counts a loss of a connection after removal of `N(e)` from `Sₑ`.
+
+Suppose `2 k_A(∅) = |A|` and the state charges are zero.
+The condition `R(k_A) ≥ 2(k_A(D) + k_A(U))` then contradicts the level bound because `6ρ > 1`.
+[Edge frequencies alone](ProofAttempts.md#the-limit-of-the-bound-from-omissions) give no such discount.
+The general problem is to select the omissions and obtain sufficient discounts at all possible levels.
+
 ## The repair cost after a contraction
 
 Use the two marks at `t`. Let `f` be port one. It can meet the root.

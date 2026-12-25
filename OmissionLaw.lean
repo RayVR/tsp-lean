@@ -98,17 +98,26 @@ theorem PairCharges.omission_law
       RootMass s p (fun i => cutState (y i ∘ r)) ∧
       (∀ d ∈ D, ∀ i, y i d = false) ∧
       (∀ a, (∑ i, if y i a then p i else 0) = if a ∈ D then 0 else 2/3) ∧
+      (∀ i e f, e ≠ f → (∃ U, (border (manySplit g id M) U \ D.image Sum.inl).card = 3 ∧
+        Sum.inl e ∈ border (manySplit g id M) U \ D.image Sum.inl ∧
+        Sum.inl f ∈ border (manySplit g id M) U \ D.image Sum.inl) →
+        y i e = false → y i f = true) ∧
       ∀ v, (∑ i, p i * C v (y i)) ≤
         ∑ j : Fin 3, if {P.d v 0,P.d v j.succ} ⊆ D ∨ star g v \ {P.d v 0,P.d v j.succ} ⊆ D
           then 2 * P.a v j else 0 := by
   obtain ⟨q,hq,X,hx,hfreq,hmark⟩ := (omission_rates_iff hl hM D).mp hc
   have hpair (v : V) := odd_rate_pair (p := fun e => if e ∈ D then 0 else 2)
     (v := v) hg hx hfreq (.inr (fun e _ => by by_cases he : e ∈ D <;> simp [he]))
-  obtain ⟨J,hJ,p,y,hp,he,hroot,hsep,hzero,hrate⟩ :=
+  obtain ⟨p,y,hbits,hp,he,hroot,hsep,hzero,hrate⟩ :=
     P.law_on_sets hr hi s (m := m) hm₀ hm₁ (D := D) (S := ∅) hd₀ (by simp)
-      ⟨q,hq,X,hx,by simpa using hfreq,fun v => (hmark v).trans (mul_comm ..),hpair⟩
+      hq (X := X) ⟨hx,by simpa using hfreq,fun v => (hmark v).trans (mul_comm ..),hpair⟩
   simp at hrate
-  refine ⟨J,hJ,p,y,hp,he,hroot,hzero,hrate,fun v => ?_⟩
+  refine ⟨_,inferInstance,p,y,hp,he,hroot,hzero,hrate,?_,fun v => ?_⟩
+  · rintro i e f hne ⟨U,hc',he',hf'⟩ hi
+    apply (hbits i f).mpr
+    exact omission_three_cut hl hM hx hfreq hmark U hc' hne he' hf' i (by
+      intro h
+      simpa [hi] using (hbits i e).mpr h)
   rw [P.mean hp he]
   refine sum_le_sum fun j _ => ?_
   have hv (i) : P.d v i ∈ star g v := P.star_eq v ▸ mem_image_of_mem _ (mem_univ i)

@@ -2521,7 +2521,7 @@ This result bounds the full mean cost. It does not give the same credit in each 
 
 ### The limit of the bound from omissions
 
-Use the [bound for arbitrary omissions](RepairBalance.md#a-choice-of-omissions-at-the-same-prices) with zero state prices.
+Use the [bound for arbitrary omissions](RepairBalance.md#a-choice-of-omissions-at-the-same-prices) with zero state prices, before the discount.
 Give the root edges price zero and each interior edge price one.
 On `n` vertices the total price is `2n − 4`. Each interior tree has price `n − 2`.
 
@@ -2532,6 +2532,15 @@ Thus `D` has degree at most two. Its interior tree must be a Hamiltonian path wi
 
 This restriction applies only to the estimate. The actual repair cost can be lower.
 A negative charge at a turn can also decrease the total price.
+
+**Why edge frequencies alone give no discount.** Write `U = Dᶜ`.
+Give all edges of `D` color zero. Give all edges of `U` color one together with probability `2/3`.
+Give them all color zero with probability `1/3`.
+The mean connection cost is `2(F(D) + F(U))/3 + M/3`, which attains the bound.
+
+This calculation ignores parity, root states and marks. This color choice need not satisfy them.
+On a cut of size three in the split graph after deletion, a legal row uses two of the three edges.
+The [discount from forced colors](RepairBalance.md#the-discount-from-cuts-of-size-three) uses this restriction.
 
 ### What a cheap edge forces
 
