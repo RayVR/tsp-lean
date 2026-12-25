@@ -2,8 +2,7 @@ import RailCutTest
 import RailWalkBudget
 import OpenShore
 import PetersenMarked
-import PairFold
-import RegularGraphPoint
+import DoubledPaths
 
 /-!
 # Edge copies on the Petersen rails
@@ -25,52 +24,17 @@ noncomputable def graph (n : ℕ) : Copy n → Node n × Node n
 
 variable {n : ℕ}
 
+private theorem graph_eq : graph n = Doubled.graph rotor n := by
+  funext e
+  rcases e with ⟨i,t,b⟩ | p <;> rfl
+
 theorem loopless (e : Copy n) : (graph n e).1 ≠ (graph n e).2 := by
-  rcases e with ⟨i,s,b⟩|p
-  · intro he
-    have hh : s.castSucc = s.succ := congrArg (fun v : Node n => v.2) he
-    simp [Fin.ext_iff] at hh
-  · exact fun he => rotor_ne p (congrArg (fun v : Node n => v.1) he)
+  rw [graph_eq]
+  exact Doubled.loopless rotor_ne e
 
 theorem quartic (hn : 1 ≤ n) : Paired.Quartic (graph n) := by
-  let r : Node n := (0,0)
-  obtain ⟨x,hx,hv⟩ := uniform_rail_point hn r rotor rotor_ne rotor_four
-  have hcut (S : Finset (Node n)) :
-      cutWeight x S = 2 / 4 * (boundary (graph n) (fun u => decide (u ∈ S)) : ℝ) := by
-    rw [show (2 : ℝ)/4 = 2 / ((4 : ℕ) : ℝ) by norm_num, ← graphPoint_cut,
-      ← CutObjectives.objective_delta hx.symm,
-      ← CutObjectives.objective_delta (graphPoint_symm _ _),
-      hv _ (CutObjectives.delta_symm _), graphPoint_cost _ _ _ (CutObjectives.delta_symm _),
-      Fintype.sum_sum_type]
-    simp only [portSum, portCity_rails, rails, line_ofFn, Fintype.sum_prod_type,
-      Fintype.sum_bool, graph, Nat.cast_ofNat, sum_add_distrib]
-    ring
-  constructor
-  · intro v
-    have hv' := hcut {v}
-    rw [show cutWeight x {v} = 2 from hx.degree_two _] at hv'
-    have he : (boundary (graph n) (fun i => decide (i ∈ ({v} : Finset _))) : ℝ) = 4 := by
-      linarith
-    have hc : boundary (graph n) (fun i => decide (i ∈ ({v} : Finset _))) = 4 := by
-      exact_mod_cast he
-    simpa only [Paired.star, boundary, jump, mem_singleton, card_filter, ite_not] using hc
-  · intro z hz
-    let S := univ.filter fun i => z i = true
-    have hS (i : Node n) : decide (i ∈ S) = z i := by simp [S]
-    obtain ⟨u,v,huv⟩ := hz
-    have h₁ : S.Nonempty := by
-      cases hu : z u
-      · exact ⟨v,by simp [S]; cases hv' : z v <;> simp_all only [ne_eq, not_true_eq_false]⟩
-      · exact ⟨u,by simp [S,hu]⟩
-    have h₂ : S ≠ univ := by
-      intro h
-      apply huv
-      rw [← hS u, ← hS v, h]
-      simp
-    have hh := hx.subtour S h₁ h₂
-    rw [hcut, show (fun i => decide (i ∈ S)) = z from funext hS] at hh
-    have : (4 : ℝ) ≤ (boundary (graph n) z : ℝ) := by linarith
-    exact_mod_cast this
+  rw [graph_eq]
+  exact Doubled.quartic hn rotor_ne rotor_four
 
 def step (w : Copy n → ℕ) (i : Edge) (s : Fin n) : ℕ :=
   w (.inl (i,s,true)) + w (.inl (i,s,false))
@@ -84,16 +48,8 @@ theorem crossing_eq (w : Copy n → ℕ) (z : Node n → Bool) :
       (∑ i, ∑ s : Fin n,
         if z (i,s.castSucc) ≠ z (i,s.succ) then step w i s else 0) +
       ∑ p, if z (tip n p) ≠ z (tip n (rotor p)) then w (.inr p) else 0 := by
-  rw [crossing, Fintype.sum_sum_type, Fintype.sum_prod_type]
-  apply congrArg (· + ∑ p, if z (tip n p) ≠ z (tip n (rotor p)) then w (.inr p) else 0)
-  apply sum_congr rfl
-  intro i _
-  rw [Fintype.sum_prod_type]
-  apply sum_congr rfl
-  intro s _
-  rw [Fintype.sum_bool]
-  simp only [graph,step]
-  split <;> simp
+  rw [graph_eq]
+  exact Doubled.crossing_eq (R := rotor) w z
 
 theorem Full.cuts {w : Copy n → ℕ} (h : Full w) : RailCuts rotor (step w) := by
   apply rail_cuts_of_cut_test rotor rotor_ne rotor_three

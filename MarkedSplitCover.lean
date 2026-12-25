@@ -14,7 +14,8 @@ namespace RailBridge.Paired
 open Finset
 noncomputable section
 
-private theorem quota_list {J U : Type} [Fintype J] [Fintype U] [DecidableEq U]
+/-- Replace real probabilities by a list of rows with the same upper quotas. -/
+theorem quota_list {J U : Type} [Fintype J] [Fintype U] [DecidableEq U]
     (d : ℕ) (hd : 0 < d) (L : J → U → ℕ) (b : U → ℕ)
     (p : J → ℝ) (hp : ∀ j, 0 ≤ p j) (ht : ∑ j, p j = 1)
     (hv : ∀ u, (∑ j, p j * L j u) ≤ (b u : ℝ) / d) :

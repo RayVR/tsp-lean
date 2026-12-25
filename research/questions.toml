@@ -24,13 +24,14 @@ test = "Use the same root test through removal and restoration. Examine each pri
 guide = "Complementary.md#prices-for-all-half-integral-points"
 terms = "half integral quartic multigraph small atoms half edges degree four tours composition across four edge cuts 4 edge cut four boundary edges James Kurz modular gluing price splice substitution rooted certificates"
 techniques = ["price induction", "decomposition"]
-reduces = ["Root price inequalities", "Connectivity in a degree block"]
+reduces = ["Root price inequalities", "Connectivity in a degree block", "Connected parity cuts"]
 generalizes = ["Short fractional cycles"]
 limits = ["A half-integral optimum always admits a half-integral optimal vertex"]
 proofs = [
   ["PriceAtoms.lean", "RailBridge.Paired.half_tours_of_prices", "Turns the price criterion into a tour distribution."],
   ["PriceAtoms.lean", "RailBridge.Paired.prices_of_atoms", "Reduces the price problem to simple atoms."],
   ["PriceSplice.lean", "RailBridge.Paired.RootedPrices.splice", "Combines price replies across a cut."],
+  ["ParityCutTours.lean", "RailBridge.half_integral_of_parity_cut", "Gives the bound from connected even subsets without port quotas."],
 ]
 analogy = ["ForkSimple.lean", "RailBridge.Paired.atomic_prices_of_simple_comparison", "The induction tests one comparison on a smaller atom."]
 
@@ -178,11 +179,12 @@ analogy = ["CycleSquare.lean", "FractionalCuts.cycleSquare_packing_of_even", "A 
 goal = "For every rotation on a quartic graph with minimum cut four, find connected even subsets. Each edge must occur at most two thirds of the time. Each port must have odd incidence at least two thirds of the time."
 known = "The test is equivalent to tour membership for all common path lengths of at least two. At k below the length, an exact packing also requires even edge totals."
 missing = "A walk law can use a repeated edge for connectivity. The subset law must preserve connectivity without repeats."
-test = "Replace each label by a long doubled path. Test whether the ordinary connected parity-cut law on these graphs gives the required port quotas in the limit."
+test = "For one Euler circuit on a simple bipartite core, alternate two colors. Try to connect the cycles of one color with a subset of the other."
 guide = "SplitTours.md#a-test-on-the-contracted-graph"
 terms = "cap cycles port rotation integral rail triple hull simple split law no repeated edges CPC connected parity cut Kurz exposed rows end exchanges marked path"
 techniques = ["connectivity", "parity", "exchange", "convex decomposition"]
-limits = ["Three tours suffice for integral triples"]
+reduces = ["Connected parity cuts"]
+limits = ["Three tours suffice for integral triples", "Exact equality can replace the connected parity-cut bounds"]
 proofs = [
   ["OddCapEdges.lean", "RailBridge.Subdivision.Triangles.odd_caps_connected", "Extracts a connected subset from one tour."],
   ["SimpleSplit.lean", "RailBridge.Subdivision.Triangles.simple_of_integral_hull", "Forces the quota at every port from general integral hull membership."],
@@ -191,6 +193,25 @@ proofs = [
   ["UniformTripleTours.lean", "RailBridge.Subdivision.Triangles.unbounded_iff_simple", "Removes the dependence on length and on the initial multipliers."],
 ]
 analogy = ["SplitExpansion.lean", "RailBridge.Subdivision.walk_budget_iff_split", "For walks the expansion permits repeated cap edges in one row."]
+
+[questions."Connected parity cuts"]
+goal = "For each nonempty loopless quartic multigraph of minimum cut four, find connected spanning even subsets with probability at most two thirds per edge."
+known = "This is equivalent to tour membership at arbitrarily large lengths for each single cap on a simple bipartite core. The universal row test preserves each fixed multiplier."
+missing = "For arbitrary nonnegative prices, delete vertex-disjoint cycles of total price at least one third of the total. The complement must stay connected."
+test = "Find a maximum price even subset whose complement contains a spanning tree. Try exchanges of the tree and cycles together."
+guide = "SplitTours.md#connected-parity-cuts"
+terms = "Kurz CPC one third parity cut weighted nonseparating cycle packing loopless quartic multigraph edge probability double path single Euler circuit simple bipartite graph odd quota"
+techniques = ["connectivity", "parity", "substitution", "LP duality"]
+reduces = ["Tour mixtures for arbitrary cap cycles"]
+limits = ["Exact equality can replace the connected parity-cut bounds"]
+proofs = [
+  ["ConnectedParityCut.lean", "RailBridge.connected_parity_cut_iff", "Replaces real weights by a finite list of equal weights."],
+  ["DoubledProjection.lean", "RailBridge.Subdivision.Doubled.simple_of_unbounded", "Recovers port quotas in the limit."],
+  ["SimpleCoverLift.lean", "RailBridge.Paired.Quartic.single_cover", "Tests one cap on a simple bipartite expansion with eight vertices per original vertex."],
+  ["ParityCutTours.lean", "RailBridge.fixed_cover_iff_single", "Preserves the multiplier for the two universal row tests."],
+  ["ParityCutTours.lean", "RailBridge.parity_cut_iff_single_tours", "Gives the equivalence to a family of integral triple projections."],
+]
+analogy = ["DoubledLift.lean", "RailBridge.Subdivision.Doubled.cover_iff_simple", "Below the path length each choice of multiplier gives the same row test."]
 
 [questions."First Chvátal–Gomory closure"]
 goal = "Prove all first-round cuts for each projection of real triple weights."
@@ -499,3 +520,12 @@ remains = "Six equal weights work on this family. The choice of a single tour ca
 techniques = ["matching", "parity"]
 evidence = "Lean"
 theorem = "Petersen.six_necessary"
+
+[obstructions."Exact equality can replace the connected parity-cut bounds"]
+status = "Refuted"
+assumptions = "Use connected spanning even subsets on loopless quartic graphs of minimum cut four. Require each edge to have probability exactly two thirds."
+witness = "RingCosts.md#one-copy-of-each-edge"
+failure = "Two odd rims with long doubled paths force the common deletion probability below one third. This also holds after a simple bipartite expansion."
+remains = "A separate lower bound of one third on each deletion probability holds in the example. The universal inequality remains open."
+techniques = ["connectivity", "parity", "substitution"]
+evidence = "Written proof"

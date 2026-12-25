@@ -14,6 +14,17 @@ open Finset FractionalCuts RailMixture LineCore
 
 variable {I : Type} [Fintype I] [DecidableEq I] {k : ℕ} {R : Equiv.Perm (I × Bool)}
 
+/-- One traversal at odd ports and two at even ports give even degrees at the tips. -/
+theorem traversal_even (hR : ∀ p, p.1 ≠ (R p).1) {b : I × Bool → ℕ}
+    (he : ∀ i, Even (∑ p ∈ incident R i, b p)) (p : I × Bool) :
+    Even ((if Odd (∑ e ∈ side R (p.1,false), b e) then 1 else 2) + b p + b (R.symm p)) := by
+  obtain ⟨i,u⟩ := p
+  have h := he i
+  obtain ⟨_, _, hdis, hu, _⟩ := LineCore.split hR i
+  rw [← hu, sum_union hdis, Nat.even_iff] at h
+  rw [add_assoc, ← side_sum_symm hR, Nat.even_iff]
+  cases u <;> simp only [Nat.odd_iff] <;> split <;> omega
+
 theorem walk_budget_of_split {V : Type} [Fintype V] [DecidableEq V]
     {L : I → List V} {x : V → V → ℝ} {r : V}
     (hcover : ∀ v, ∃ i, v ∈ L i) (hL : ∀ i, 2 ≤ (L i).length)
@@ -39,13 +50,7 @@ theorem walk_budget_of_split {V : Type} [Fintype V] [DecidableEq V]
       Fintype.card_fin, smul_eq_mul] at h
     have low : 2 * k ≤ (univ.filter fun j => Odd (z j i)).card := ho i
     omega
-  · rintro j ⟨i,u⟩
-    have h := he j i
-    obtain ⟨_, _, hdis, hu, _⟩ := LineCore.split hR i
-    rw [← hu, sum_union hdis, Nat.even_iff] at h
-    rw [add_assoc, ← side_sum_symm hR, Nat.even_iff]
-    unfold a z
-    cases u <;> simp only [Nat.odd_iff] <;> split <;> omega
+  · exact fun j => traversal_even hR (he j)
   · intro j g hr hg p q
     have h (t : I × Bool) : g t = g (t.1, false) := by
       rcases t with ⟨i,u⟩

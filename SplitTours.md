@@ -50,6 +50,56 @@ A packing has `3k` tours with sum `3kY`. The same tours give the specified mean 
 The [walk test](SplitExpansion.lean) permits two copies of an edge in one row.
 Does each rotation admit a distribution with the three conditions above? This question remains open.
 
+## Connected parity cuts
+
+**The [Lean equivalence](ParityCutTours.lean) has two open sides.**
+
+1. Each nonempty loopless quartic multigraph of minimum cut four satisfies [CPC at one third](ConnectedParityCut.lean).
+2. Use one cap on each simple bipartite core of minimum cut four. Each such rotation gives tour mixtures for arbitrarily large path lengths.
+
+[Kurz, Definition 1.1](https://hexagonmath.org/pdf/2612.07400v1#page=3) requires a distribution on connected spanning even subsets.
+Each edge has probability at most two thirds. Apply this bound to each parallel copy.
+The condition has no port quotas. Real probabilities and [some positive multiplier](ConnectedParityCut.lean) give equivalent tests.
+
+Each universal assertion implies the [half-integral four-thirds bound](ParityCutTours.lean).
+The converse from that bound remains open. The proof can change the graph in each direction.
+
+### How the port quotas follow
+
+Use a rotation as in the first test. Replace each label by a path of length `L ≥ 1`.
+Give each step [two labelled copies](DoubledPaths.lean). Keep one copy of each cap arc.
+The result is quartic with minimum cut four.
+
+Apply the ordinary condition with `3k` rows. Keep the selected cap arcs.
+The [projection](DoubledProjection.lean) gives at most `k + 2⌊k/L⌋` marked rows at each label.
+For `k < L` this gives the full quota.
+If `k` depends on the length, the error in probability is at most `2/(3L)`.
+Thus arbitrarily large lengths give the full quota by the [limit argument](SplitLimit.lean).
+
+For the converse, use one copy of each step in a row with odd incidence at the two ports.
+Each other row takes two copies. At each label, let `k` odd rows omit the first copy.
+Let all other odd rows omit the second. A minimum of `k` rows omit each copy.
+The [expansion](DoubledLift.lean) works for each positive length without a change of multiplier.
+
+For this fixed rotation, CPC on arbitrarily long doubled paths is equivalent to tour membership for all lengths from two onward.
+This equivalence permits parallel edges and multiple caps.
+
+### Why one cap suffices
+
+Start with a loopless quartic multigraph of minimum cut four.
+[Replace each vertex](SimpleCoverLift.lean) by eight vertices of a bipartite graph.
+The result is simple. One Euler circuit gives the cap cycle.
+Contract each group of eight after the test. Each cut of the initial graph has the same selected edges as its inverse image.
+The ordinary cover descends with its row count unchanged.
+
+For each fixed `k ≥ 1`, [the two universal row tests](ParityCutTours.lean) are equivalent at the **same** `k`.
+They are the ordinary cover on all graphs above and the port test on the restricted cores.
+For the tour packing, a multiplier of `2k` suffices for the edge totals.
+
+Keep the inequalities on the edge probabilities.
+The [odd rims with doubled paths](RingCosts.md#one-copy-of-each-edge) exclude equality on all edges, even after a simple bipartite expansion.
+That obstruction concerns edge probabilities. The port test remains open.
+
 ## Why the single uses connect the labels
 
 [Match each tour edge](TripleRailLoads.lean) to a copy in the table.

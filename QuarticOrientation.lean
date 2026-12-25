@@ -65,7 +65,7 @@ private theorem choose_pair (hg : Quartic g) (r : V) :
 variable [Fintype V]
 
 /-- Each edge occurs in one pair at each end. A perfect matching chooses its tail. -/
-private theorem assign_ends (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2) :
+theorem assign_ends (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2) :
     ∃ t h : V × Bool ≃ E,
       (∀ e, g e = ((t.symm e).1,(h.symm e).1) ∨ g e = ((h.symm e).1,(t.symm e).1)) ∧
       ∀ r (S : Finset V), r ∉ S → (border g S).card = 4 →

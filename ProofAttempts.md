@@ -3438,6 +3438,16 @@ At length two, both end exchanges need both end steps.
 The [choice of duplicates](CapRowCounts.lean) protects at least half of the rows with just one outgoing single use at the tail.
 This gives [disjoint choices](EndExchanges.lean) for both ends, including the reserve for mergers.
 
+### Equality in the connected parity-cut bound
+
+**Written obstruction.** Use the [two odd rims](RingCosts.md#one-copy-of-each-edge) with `n ≥ 5` odd and path length `n²`.
+The best common deletion probability is below one third. A separate lower bound of `(n−1)/(2n)` on each deletion probability is possible.
+This difference persists for simple bipartite graphs of minimum cut four.
+
+Take one Euler circuit as the cap cycle. A port law with exact use probability two thirds would give the excluded common deletion probability.
+In the [universal equivalence](SplitTours.md#connected-parity-cuts), the projection keeps only an upper bound.
+The [tour construction](CapRowCounts.lean) supplies missing uses in pairs. Thus exact tour means do not require exact edge means in the port test.
+
 ### Two specified deletions
 
 **Written proof without Lean.** Start with [real triple weights](MetricBounds.md#the-construction) `λ` on `n ≥ 4` cities.

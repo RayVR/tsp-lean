@@ -153,6 +153,8 @@ For each input the proof can use a tour decomposition for a single orientation.
 The mean of three tours can fail. [A family in the tour hull](TriplePackings.md) admits six tours at the first possible multiplier.
 For arbitrary cap cycles, a [finite test](SplitTours.md) characterizes tour membership at all common path lengths of at least two.
 The test uses connected even subsets with a quota at each pair of ports.
+On all such cores, this is [equivalent](ParityCutTours.lean) to the universal [connected parity-cut condition](SplitTours.md#connected-parity-cuts) at one third.
+The equivalence can change the graph. Both assertions remain open.
 The [two-deletion argument](ProofAttempts.md#two-specified-deletions) concerns a different question about fixed triple marginals.
 
 ### Tour hull tests on six to ten cities

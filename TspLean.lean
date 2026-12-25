@@ -412,6 +412,12 @@ import ExchangeCapacity
 import PathExchangeTotals
 import SimpleSplitTours
 import UniformTripleTours
+import ConnectedParityCut
+import DoubledPaths
+import DoubledProjection
+import DoubledLift
+import SimpleCoverLift
+import ParityCutTours
 import CeilingParity
 import SupportedTurn
 import ObstructionPrices

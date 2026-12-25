@@ -32,6 +32,19 @@ theorem LineCore.SplitCover.core {V : Type} [Fintype V] [DecidableEq V]
   obtain ⟨f,he,_,hc,_,hb⟩ := h
   exact ⟨f,he,hc,hb⟩
 
+/-- The incident set counts each edge copy of a loopless rotation once. -/
+theorem rotation_degree {V : Type} [Fintype V] [DecidableEq V]
+    {R : Equiv.Perm (V × Bool)} (hR : ∀ p, p.1 ≠ (R p).1)
+    (f : V × Bool → ℕ) (v : V) :
+    loadDegree (fun p => (p.1,(R p).1)) f v = ∑ p ∈ LineCore.incident R v, f p := by
+  rw [LineCore.incident,sum_filter]
+  apply sum_congr rfl
+  intro p _
+  by_cases h : p.1 = v
+  · have hn : (R p).1 ≠ v := fun he => hR p (h.trans he.symm)
+    simp [h,hn]
+  simp [h]
+
 /-- The edge-copy test is exact for the specified rotation. -/
 theorem walk_budget_iff_core {V : Type} [Fintype V] [DecidableEq V]
     {R : Equiv.Perm (V × Bool)}
@@ -42,14 +55,7 @@ theorem walk_budget_iff_core {V : Type} [Fintype V] [DecidableEq V]
     {m B : ℕ} : WalkPacking x m (2 * B) ↔ B ∈ edgeLoads R m := by
   let g := fun p : V × Bool => (p.1,(R p).1)
   have hd (f : V × Bool → ℕ) (v : V) :
-      loadDegree g f v = ∑ p ∈ LineCore.incident R v, f p := by
-    rw [LineCore.incident,sum_filter]
-    apply sum_congr rfl
-    intro p _
-    by_cases h : p.1 = v
-    · have hn : (R p).1 ≠ v := fun he => hR p (h.trans he.symm)
-      simp [g,h,hn]
-    simp [g,h]
+      loadDegree g f v = ∑ p ∈ LineCore.incident R v, f p := rotation_degree hR f v
   rw [half_edge_loads hx g hR hvalue]
   constructor
   · rintro ⟨a,hb,ha⟩

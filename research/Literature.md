@@ -13,7 +13,10 @@ The [structured law in Section 5.1](https://hexagonmath.org/pdf/2612.07400v1#pag
 The [tour test for cap cycles](../SplitTours.md) requires a quota at each split across the rows.
 Each port has odd incidence with probability at least two thirds.
 The proof also gives an [exact multiplier test](../SimpleSplitTours.lean) with a parity condition on whole edge totals.
-Distinguish a law on one graph from an assertion for all graphs.
+The [universal equivalence](../ParityCutTours.lean) uses the ordinary condition in Definition 1.1.
+It recovers the quotas from [arbitrarily long doubled paths](../DoubledProjection.lean).
+The converse uses one cap on a [simple bipartite expansion](../SimpleCoverLift.lean).
+This does not give a structured law on the original graph.
 
 ## James Kurz on substitution at four edges
 

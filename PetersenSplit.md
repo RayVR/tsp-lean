@@ -125,6 +125,11 @@ For equal lengths of at least two, the [integral triple projection](SplitTours.m
 Its test at `q` below the length forbids repeated cap edges within each row and requires even totals across the rows.
 For variable multiplicity the condition on totals disappears. The restriction within each row remains.
 
+With [two labels on each path step](DoubledPaths.lean), impose a separate bound of `2q` on each copy.
+Forbid repetitions of each copy and each cap edge in a row.
+At `q` below the common length this gives the [same subset test without the condition on totals](DoubledLift.lean).
+The [universal result](SplitTours.md#connected-parity-cuts) needs only one cap on each simple bipartite core.
+
 ### From the core to the cities
 
 Use [the path expansion](RailMatchingWalk.lean).
