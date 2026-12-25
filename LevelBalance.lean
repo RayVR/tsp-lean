@@ -25,22 +25,32 @@ theorem count_repairs (H : I → Finset E) (p : I → ℝ) (P : Finset E) :
   refine sum_congr rfl fun i _ => ?_
   rw [← sum_filter,filter_mem_eq_inter,inter_comm,sum_const,nsmul_eq_mul,mul_comm]
 
+variable {W : Type} {G : E → W × W}
+
+omit [DecidableEq V] in
+theorem rank_bound_of_load (hall : Connected G univ)
+    (hg : ∀ Y, Connected G Y ↔ Away g u Y) (hp : ∀ i, 0 ≤ p i)
+    (ha : ∀ i b, Away g u (color (x i) b ∪ H i))
+    (hb : ∀ e, (∑ i, if e ∈ H i then p i else 0) ≤ ρ) (P : Finset E) :
+    (∑ i, p i * ∑ b, (repairRank G (color (x i) b) P : ℝ)) ≤ ρ * P.card := by
+  have hr (i) : (∑ b, (repairRank G (color (x i) b) P : ℝ)) ≤ ((H i ∩ P).card : ℝ) := by
+    exact_mod_cast repair_rank_pair_le hall (fun b => (hg _).mpr (ha i b)) P
+  refine (sum_le_sum (s := univ) fun i _ =>
+    mul_le_mul_of_nonneg_left (hr i) (hp i)).trans ?_
+  rw [count_repairs]
+  simpa only [sum_const,nsmul_eq_mul,mul_comm ρ] using
+    sum_le_sum (s := P) fun e _ => hb e
+
 namespace BalancedTest
 
-variable {W : Type} {G : E → W × W}
+variable
     (h : BalancedTest g u r s w c ρ p x H) (hall : Connected G univ)
     (hg : ∀ Y, Connected G Y ↔ Away g u Y)
 include h hall hg
 
 theorem rank_bound (P : Finset E) :
     (∑ i, p i * ∑ b, (repairRank G (color (x i) b) P : ℝ)) ≤ ρ * P.card := by
-  have hr (i) : (∑ b, (repairRank G (color (x i) b) P : ℝ)) ≤ ((H i ∩ P).card : ℝ) := by
-    exact_mod_cast repair_rank_pair_le hall (fun b => (hg _).mpr (h.away i b)) P
-  refine (sum_le_sum (s := univ) fun i _ =>
-    mul_le_mul_of_nonneg_left (hr i) (h.mass.1 i)).trans ?_
-  rw [count_repairs]
-  simpa only [sum_const,nsmul_eq_mul,mul_comm ρ] using
-    sum_le_sum (s := P) fun e _ => h.bound e
+  exact rank_bound_of_load hall hg h.mass.1 h.away h.bound P
 
 variable [Fintype W] [DecidableEq W] [Nonempty W]
 

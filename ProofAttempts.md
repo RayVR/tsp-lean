@@ -2374,6 +2374,11 @@ The fixed frequencies satisfy the equalities and the strict decreases. This exam
 The [alternative distribution test](RepairBalance.md#alternative-distributions-at-all-levels) compares the optimum with each mixture that has the specified root masses.
 All edge frequencies can change before a choice of repairs.
 
+The [chain test](RepairBalance.md#a-test-on-nested-sets-without-prices) retains this freedom even for the full list of local constraints.
+A solution for each individual level can use different distributions. This alone gives no bound on the other levels.
+A mixture must meet all the inequalities of one chain at the same time.
+Each chain can use a different mixture.
+
 The [ordinary price tests](OrdinaryLaw.lean) imply the repair budget for each choice of ordinary marks on the smaller atom.
 The same distribution must satisfy all the local bounds for that choice.
 Different choices can give different distributions. An average can lose equality at a mark.

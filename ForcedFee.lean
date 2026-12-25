@@ -15,7 +15,7 @@ noncomputable section
 
 variable {V E I : Type} [DecidableEq E] {a b : E → ℕ} {D : Finset E}
 
-private theorem sum_in_order (f : Finset E → ℝ) (ha : Function.Injective a) (S : Finset E) :
+theorem sum_in_order (f : Finset E → ℝ) (ha : Function.Injective a) (S : Finset E) :
     (∑ e ∈ S, (f (S.filter fun t => a t < a e) - f (insert e (S.filter fun t => a t < a e)))) =
       f ∅ - f S := by
   induction S using Finset.strongInductionOn with
@@ -44,7 +44,7 @@ private theorem sum_in_order (f : Finset E → ℝ) (ha : Function.Injective a) 
 
 variable [Fintype E] {G : E → V × V} {w : E → ℝ} {N : E → Finset E}
 
-private theorem price_drop (hall : Connected G univ) (w : E → ℝ) (e : E)
+theorem price_drop (hall : Connected G univ) (w : E → ℝ) (e : E)
     {S T : Finset E} (h : S ⊆ T) :
     fee G w T - fee G w (insert e T) ≤ fee G w S - fee G w (insert e S) := by
   have hh := fee_union (w := w) hall S T {e} h

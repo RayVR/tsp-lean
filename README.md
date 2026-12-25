@@ -71,6 +71,7 @@ An **atom** is a simple graph of degree four with six or more edges across each 
    [Two successive turns](RepairBalance.md#two-successive-turns) constrain the prices at each level if the rest of the change has small total price.
    In the split graph without links, [each interior triangle](RepairBalance.md#isolated-triangles-in-the-split-graph) is isolated, without a price limit.
    [Joint optimization](RepairBalance.md) gives one distribution and one price vector for all positive price levels of a test that fails.
+   The [same budget](RepairBalance.md#a-test-on-nested-sets-without-prices) reduces to a test on nested sets. Each proper subchain can use a different distribution.
    The [mean fraction of paid edges in monochrome cuts](RepairBalance.md#monochrome-cuts-at-the-same-prices) must be above one third at each nonempty level.
    On average, [more than a third](RepairBalance.md#one-budget-for-all-color-changes) of paid edges can change together without higher repair cost.
    [Individual repair credits](RepairBalance.md#how-many-edges-can-replace-a-repair) have mean total above the repair rate.

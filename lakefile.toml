@@ -756,7 +756,7 @@ roots = [
   "SelectiveRates", "SelectiveLaw", "FlexibleRates", "SelectiveCredit", "MarkedCredit",
   "PinnedTrees", "ForestRates", "TreeRates", "TreeBill", "TreeSaving", "TreeObstruction",
   "WeakRates", "WeakTrees", "StarFloor", "StarSpread",
-  "OmissionRates", "OmissionLaw", "ForcedFee", "OmissionBill",
+  "OmissionRates", "OmissionLaw", "ForcedFee", "OmissionBill", "LevelOrder", "RepairChain",
   "RepairTriangle", "RepairIngleton", "CellExchange", "SwitchDistance", "SwitchExchange", "RootOddCut",
   "RootMass", "LevelTrade", "CriticalCuts", "CriticalMean", "CriticalComparison", "CriticalRoot",
   "CycleRank", "ColorBoundaries", "CyclePrices", "CycleDeficit", "CycleGirth",

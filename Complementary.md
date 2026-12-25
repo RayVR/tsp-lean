@@ -6274,6 +6274,10 @@ The [same distribution](LevelBalance.lean) gives these equalities at all levels.
 For each [alternative distribution](LevelTrade.lean), subtract one sixth of its mean charge from `ρ` to obtain `β`.
 Keep only parity and the specified root masses. If the mean deficit is at most `β |P|` at each level, equality holds throughout.
 
+The [chain test](RepairBalance.md#a-test-on-nested-sets-without-prices) uses these equalities without a price assumption on the sets.
+For a smallest chain that fails, each proper subchain admits a distribution with mean deficit at most `|P|/6` on each member.
+At each retained level an [order bound](LevelOrder.lean) counts pairs that become parallel after contraction of the previous edges.
+
 The [margin](RepairBalance.md#a-common-set-of-costly-colorings) subtracts each row's excess above the minimum for its root state.
 For ordinary prices, the same set of colorings has more than one third of the mass in each affordable distribution with nonpositive mean star charge.
 For two of these colorings, give the comparison different colors in each replacement. Keep the root state of each row.

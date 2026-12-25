@@ -208,6 +208,72 @@ Multiply each mean count by the gap between adjacent prices, with zero as the fi
 The products sum to the mean repair price. The same sum for `β |P|` gives `β`.
 Each gap is positive. Thus a strict decrease at one level needs a strict increase at a different level.
 
+## A test on nested sets without prices
+
+Use the root masses and parity. Add a finite list of inequalities on the means of functions of the coloring.
+These can include all the marks and the comparison. A **legal** distribution satisfies these requirements.
+There is no repair or price in this definition.
+
+A family of edge sets **passes** if one legal distribution has `E[D(P)] ≤ |P|/6` for each member `P`.
+Two families can use different distributions.
+A chain is a family of nonempty sets ordered by inclusion.
+
+The [chain theorem](RepairChain.lean) gives an exact test for one legal distribution with repairs of frequency at most one sixth.
+This test applies to a nonempty edge set and a graph that stays connected after root deletion.
+
+* The empty family must pass.
+* Select a nonempty chain `L` with the restrictions below.
+  If each family `L ∖ {P}` passes, `L` must pass.
+
+One legal distribution `p` and one number `ρ > 1/6` must satisfy
+
+```text
+E_p[D(Q)] ≤ ρ |Q|           for each edge set Q,
+E_p[D(P)] = ρ |P|           for each P in L.
+```
+
+The same distribution must also satisfy the count below for each member of the chain.
+The new distribution for `L` can change all the edge frequencies.
+
+**Proof.** A distribution that meets the repair budget passes each family.
+For the converse, start with a failure. The empty family gives feasibility for the charges.
+Joint optimization gives `p`, `ρ` and prices. The nonempty price levels give a chain.
+
+If that chain passes, the alternative distribution has nonpositive mean charge.
+Some level must have mean deficit `ρ |P|` or more. This contradicts its budget.
+
+Select a smallest subchain that fails. Each deletion gives a family that passes.
+The equalities and the count for `p` apply at each retained level.
+Thus the extension statement excludes this failure.
+
+### A count for each order of contraction
+
+At a level `P` contract the free edges. Select a nonempty set `K ⊆ P` in an arbitrary order.
+Let `r(K)` be the decrease in the component count when all edges of `K` become free.
+Process the edges in order. Count an edge `e` in `B` if it satisfies two conditions.
+
+* It connects two different current components.
+* Some edge `f` between them has separation probability `2/3` or more from `e`.
+
+The edge `f` can be in `P ∖ K`. Contract `e` before the next test.
+
+The [order bound](LevelOrder.lean) gives
+
+```text
+ρ |K| + Σ_{e∈B} Pr_p[x(e) ≠ x(f)] ≤ r(K),
+|K| + 4 |B| < 6 r(K).
+```
+
+To see this, make the edges of `K` free one at a time.
+An edge can decrease the deficit only for its opposite color. It must connect different components.
+If `f` has the opposite color, it connects the two components for that color.
+
+Thus each difference of colors at a counted pair costs one possible decrease.
+The total mean decrease is `ρ |K|` or more. The strict inequality uses `ρ > 1/6`.
+
+For example, select all the edges between three components. If eight or more edges connect them, their rank is at most two.
+Even one counted pair would give `|K| + 4 |B| ≥ 12`. This also excludes such a pair after the first contraction.
+
 ## Monochrome cuts at the same prices
 
 Delete the root. In each row a paid edge is **critical** if a monochrome cut in `P` contains the edge.

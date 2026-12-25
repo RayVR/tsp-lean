@@ -303,6 +303,8 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
 - [Joint optimization](RepairBalance.md) covers all test triples, with no fixed matching or omissions.
   In a failure, [one price vector](ForkSimple.lean) must give positive excess to each alternative triple.
   [Each positive price level](LevelBalance.lean) has the same ratio of mean component deficit to paid edge count.
+  The [chain theorem](RepairChain.lean) reduces the repair budget to a test on nested sets without prices or repairs.
+  A smallest chain that fails must satisfy a [count for each order of contraction](LevelOrder.lean).
   The mean fraction of paid edges in [monochrome cuts of paid edges](RepairBalance.md#monochrome-cuts-at-the-same-prices) is above one third at each nonempty level.
   For a [second distribution](CriticalComparison.lean) it must be above five twelfths at some level.
   [Fixed frequencies on a simple atom](ProofAttempts.md#fixed-frequencies-on-a-simple-atom) can satisfy the component conditions when a different mixture meets the budget.
