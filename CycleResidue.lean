@@ -27,7 +27,8 @@ variable {V W : Type} [AddCommGroup V] [Module 𝔽 V] [Fintype V]
   [AddCommGroup W] [Module 𝔽 W] [Fintype W]
 
 omit [Module 𝔽 W] [Fintype W] in
-private theorem cancel_sum (f : V → W) (ha : ∀ x y, f (x+y) = f x + f y)
+/-- Each fiber has even size. Thus a binary sum that is constant on each fiber is zero. -/
+theorem cancel_sum (f : V → W) (ha : ∀ x y, f (x+y) = f x + f y)
     (hn : ¬Function.Injective f) (g : V → 𝔽) (hg : ∀ x y, f x = f y → g x = g y) :
     ∑ z, g z = 0 := by
   obtain ⟨x,y,hf,hxy⟩ : ∃ x y, f x = f y ∧ x ≠ y := by
@@ -50,10 +51,13 @@ private theorem cancel_sum (f : V → W) (ha : ∀ x y, f (x+y) = f x + f y)
 
 variable [DecidableEq W]
 
-private def paritySum (f : V → W) (a : V → 𝔽) (u : W) : 𝔽 :=
+/-- Sum the binary weights of one fiber. -/
+def paritySum (f : V → W) (a : V → 𝔽) (u : W) : 𝔽 :=
   ∑ x, if f x = u then a x else 0
 
-private theorem translate_sum (h : Fintype.card V = Fintype.card W)
+/-- In equal dimensions the difference of two fiber sums is invariant
+under translation of the two targets and of the weights. -/
+theorem translate_sum (h : Fintype.card V = Fintype.card W)
     (f : V → W) (ha : ∀ x y, f (x+y) = f x + f y)
     (a : V → 𝔽) (hb : ∀ x y, a (x+y) = a x + a y) (u p : W) (d : 𝔽) :
     paritySum f a 0 + paritySum f a u =

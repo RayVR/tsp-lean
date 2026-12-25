@@ -15,6 +15,7 @@ A rule can limit the number of walks, the allowed edges or the stage at which co
 | [Do bounded exchanges suffice?](#some-exchanges-must-change-a-whole-path) | A path of length `L` can require `L−1` deletions in one exchange. | Changes to a complete path meet the edge bounds. |
 | [Can a local law pay for connectivity?](#parity-and-connectivity) | A single terminal or a limit of two exceptional vertices. | The joint partition test permits correlated repairs. |
 | [Do a few samples or a binary basis suffice?](#colors-and-euler-circuits) | Three or five samples in the tests below. A basis change that removes only two obstructions. | The Euler equations on actual bipartite atoms remain open. |
+| [Which comparisons are possible after removal?](#two-distant-comparisons-can-conflict) | Two distant comparisons can conflict. [Fixed frequencies on a simple atom](#fixed-frequencies-on-a-simple-atom) can exceed the budget. | [One comparison](Complementary.md#one-comparison-after-removal) suffices. [Joint optimization](RepairBalance.md) permits mixtures. |
 | [Can a standard construction give the right price?](#cost-before-shortcuts) | Some tree, matching and two-factor laws before shortcuts. | Other distributions and metric shortcuts can cost less. |
 | [Can one transition table give many deletions?](#fixed-transitions-and-excess-deletions) | One table can force a three-edge coloring. A lower bound of six tables fails if excess deletions are possible. | Four tables suffice on the Petersen expansions even when three fail. |
 | [Which choices fail on rings?](#prices-and-repairs-on-a-ring) | A single inactive rail, a fixed matching and equal deletion rates. | One slot can have zero use. Edge bounds permit extra deletions. |
@@ -2254,6 +2255,387 @@ The count for each other split equals or exceeds the count for split one.
 
 Thus the fixed distribution can fail before the comparison of the new edges.
 The price test can select split two and avoid this failure.
+
+### Fixed edge frequencies can exceed the repair budget
+
+The [construction for one comparison](Complementary.md#one-sixth-at-each-nonroot-vertex) controls the local states on a simple atom.
+Its edge frequencies need not work on a graph with parallel edges after removal.
+
+**Written proof.** Remove a nonroot vertex from the complete graph on five vertices.
+Pair the arms to give new edges `e = uA` and `f = BC`. The root is `u`.
+Write the other root edges as `a = uA`, `b = uB` and `c = uC`.
+Write the other interior edges as `p = AB`, `q = AC` and `r = BC`.
+
+Use bits for the colors. Omit the root split `a = b ≠ c = e`.
+Mark `a,p` at vertex `A`. Set their difference probability to `2/3`.
+Let `R` count interior repairs after root deletion. Each even row satisfies
+
+```text
+2R + 2 ≥ a + e + p + q + 2 [a ≠ p].
+```
+
+The four bits at `A` have even sum. A sum of four gives `p = q`, which requires a repair at `A`.
+For a sum of two, only `a ≠ p` needs a proof.
+If `p = q`, the same repair is necessary. If `p ≠ q`, parity gives `a ≠ e` and `b ≠ c`.
+
+The omitted split forces `b = p` and `c = q`. Parity at `B` gives `r = f`.
+Thus one of `B,C` has only one interior color and needs a repair.
+
+Give `a,e,p,q` frequency `2/3` each for bit one. The inequality gives `E[R] ≥ 1`.
+The four interior edges at unit price permit only `4/6` repairs in the mean.
+In fact the required bound on these four frequencies is
+
+```text
+E[a + e + p + q] ≤ 2.
+```
+
+The lower bound of one repair at the fixed frequencies is sharp.
+These three rows also give two differences between `e` and `f`.
+
+| a | b | c | e | p | q | r | f |
+|---|---|---|---|---|---|---|---|
+| 0 | 1 | 1 | 0 | 1 | 1 | 0 | 0 |
+| 1 | 0 | 0 | 1 | 1 | 1 | 1 | 0 |
+| 1 | 1 | 1 | 1 | 0 | 0 | 1 | 0 |
+
+Add `p` to the repair in each row. Each color with the repair connects the three nonroot vertices.
+The comparison test permits a change of edge frequencies.
+The [contraction of a parallel pair](Complementary.md#one-comparison-after-removal) uses that freedom.
+
+### Fixed frequencies on a simple atom
+
+**Written proof.** On the complete graph on five vertices, the minimum possible maximum repair probability depends on a single edge frequency.
+Use root 0. Compare 03 with 01. Omit the root split that pairs 03 with 01.
+
+Give the three splits at vertex 1 equal probabilities. At each of 2, 3 and 4 mark the edges to 0 and 1.
+The marked pair has separation probability `2/3`. Other pairs at nonroot vertices have separation probability at most `2/3`.
+
+Set bits 01 and 02 at zero. Give bit 34 frequency `h ∈ [0,2/3]` for one.
+Give each other bit frequency `2/3`. The optimum is
+
+```text
+ρ(h) = max(1/12, (1/3 + h)/5).
+```
+
+**Lower bound.** At 1 and 2, color one has even degree at most two and mean degree two.
+Thus the degree is two in each row of positive mass.
+Root parity gives equal bits on 03 and 04.
+
+At 3 and 4 each marked bit has mean `2/3`. The separation probability is `2/3`.
+Thus the probability of two zeros is zero.
+
+If 03 is zero, 13 and 14 are one. Thus 12 is zero.
+Bits 12 and 03 have equal means. Thus they agree on the support.
+
+* If 03 is zero, all four edges from `{1,2}` to `{3,4}` are one. Parity gives 34 zero.
+  Color zero must have a repair across this cut. This event has probability `1/3`. Some cross edge has load `1/12` or more.
+* If 34 is one, 03 and 12 are one. Vertices 1 and 2 each send one edge of color one to `{3,4}`.
+  Parity forces these edges to meet the same vertex. That vertex has no edge of color zero.
+  A repair needs a cross edge or 34.
+
+These events are disjoint. Thus the mean repair count on the five interior edges other than 12 is `1/3 + h` or more.
+
+**Attainment.** Read the bits in the sequence `01 02 03 04 12 13 14 23 24 34`.
+Use one of the indicated repairs for the two colors after root deletion.
+
+| Bits | Probability | Repair choices |
+| --- | --- | --- |
+| `0000011110` | `1/3` | 13, 14, 23 or 24 |
+| `0011101011` | `h/2` | 14, 24 or 34 |
+| `0011110101` | `h/2` | 13, 23 or 34 |
+| `0011101100` | `1/3 − h/2` | None |
+| `0011110010` | `1/3 − h/2` | None |
+
+Divide the first mass equally between its four choices. Put `b = min(h, (1/3 + h)/5)`.
+Assign mass `b/2` from each of the next two rows to 34.
+Divide the rest of each mass equally between its other two choices.
+
+Each cross edge has load `1/12 + (h−b)/4`. Edges 34 and 12 have loads `b` and zero.
+
+**Two remedies.** With the two omissions and no other matching edge, `h = 2/3` gives `ρ = 1/5`.
+Include 34 in the matching to get `h = 1/3` and `ρ = 2/15`. The threshold is `h = 1/2`.
+
+For a mixture, give the first three rows repairs 14, 24 and 23 respectively.
+Exchange vertices 2 and 4 in the colorings to make three more rows. Give these rows repairs 34, 12 and 13.
+Each group has two differences. Each set of fixed frequencies forces maximum load `1/5` or more.
+With mass `1/6` on each row, each interior edge has load `1/6`.
+
+**Limit of the component counts.** Use the first group and its optimal repair distribution.
+Give the five interior edges other than 12 price one. Give the other edges price zero.
+The two component counts after contraction of 12 sum to three in each row.
+
+Each paid edge has load `1/5`. If a nonempty set `K` of paid edges becomes free, the mean deficit decreases by `|K|/5` or more.
+A row with its single repair in `K` then has deficit zero.
+
+A rational calculation verifies the rows and all 31 nonempty subsets. This check is external to Lean.
+The six rows rule out a [joint obstruction](RepairBalance.md) for these marks and this test.
+
+The fixed frequencies satisfy the equalities and the strict decreases. This example shows why these conditions alone do not suffice.
+The [alternative distribution test](RepairBalance.md#alternative-distributions-at-all-levels) compares the optimum with each mixture that has the specified root masses.
+All edge frequencies can change before a choice of repairs.
+
+The [chain test](RepairBalance.md#a-test-on-nested-sets-without-prices) retains this freedom even for the full list of local constraints.
+A solution for each individual level can use different distributions. This alone gives no bound on the other levels.
+A mixture must meet all the inequalities of one chain at the same time.
+Each chain can use a different mixture.
+
+The [ordinary price tests](OrdinaryLaw.lean) imply the repair budget for each choice of ordinary marks on the smaller atom.
+The same distribution must satisfy all the local bounds for that choice.
+Different choices can give different distributions. An average can lose equality at a mark.
+For example, a strict separation deficit in one group persists if the other group has zero deficit.
+The [signed inequality](RepairBalance.md#the-loss-for-each-choice-of-mark) retains that loss for each choice in the comparison test.
+
+### What a change of colors must cost
+
+With ordinary prices, use a distribution with the repair budget and nonpositive mean total star charge.
+In a failure, [more than one third of its mass](RepairBalance.md#rows-that-require-a-price-increase) must have equal colors on the comparison and this property.
+
+> Each replacement with the same root state and different comparison colors costs more before the comparison charge.
+
+This restriction includes changes in all colors and repairs. The cost is the sum of the state and repair costs.
+A replacement that keeps the repair set can increase the state cost.
+
+At a contracted vertex a single change can reverse the agreement of the second specified pair.
+[Two independent changes](TwoSwitches.lean) can meet the two targets together.
+The [path inequalities](RepairBalance.md#paths-and-the-signs-of-the-state-prices) give necessary conditions for a failure.
+They do not supply paths of sufficiently low price on each atom.
+
+### Why the forest condition needs a price estimate
+
+If each interior edge has positive price, no such edge is free for contraction.
+The links then give a matching. The forest test with free edges alone always holds.
+
+The [test with paid edges](RepairBalance.md#a-forest-of-agreement-links) applies to a set of total price below `2δ/7`.
+It can also use a larger set after credit for repairs and one omitted edge.
+Here `δ = 6ρ − 1` is the positive gap at the optimum before removal.
+
+The [path bound](RepairBalance.md#a-bound-on-each-path-of-three-edges) replaces a path by one edge and joins its two middle vertices.
+The outer ends must be different. For a triangle, the shortcut would be a loop.
+The edge cut at the outer vertex would have size two, below the minimum of four.
+
+In the graph with split vertices and no links, each interior circuit of price below `3δ/10` is a triangle.
+[Each interior triangle](MarkTriangle.lean) is isolated, without a price limit. All three edges have equal price. One agreement in each row meets all three pair probabilities.
+The [local price obstruction](#an-edge-cannot-replace-a-triangle-at-zero-cost) shows that one new edge can give too small a bound for these three charges.
+For [two successive turns](RepairBalance.md#two-successive-turns), the repair can omit one edge of each color.
+This can give equality of the outer prices when the other edges have small total price.
+If the middle price is lower, the agreement bound applies to the two outer edges.
+
+The turn probabilities apply to the two adjacent pairs. They give no exact probability of agreement for the outer pair.
+The triangle proof uses a third turn. A general proof must also control the cost of longer circuits.
+
+### A limit on exchanges between two rows
+
+The [test for two replacements](RepairBalance.md#a-test-for-two-replacements) also applies when every interior edge has positive price.
+An exchange on a region with equal colors on its boundary keeps the sum of star charges.
+It keeps parity and the union for each color. Keep the root outside the region.
+
+Take two costly colorings. Give the comparison different colors in each replacement.
+At some color and level, each initial row has a connection absent from one or more replacements.
+The missing connections can differ. The union alone gives no count of the missing connections.
+
+An [even exchange](PaidExchange.lean) also permits vertices where all four colors differ between the rows.
+The state charges can increase at these vertices.
+If the rows have no extra state charge in total, a [forest of paid edges](RepairBalance.md#the-same-level-needs-a-forest-of-paid-edges) is necessary.
+Each edge needs a path through an opposite difference. Two paths can use the same edge.
+The forest proof gives no disjoint paths and no exchange through the specified comparison edge by itself.
+
+### Which color changes give a strict repair saving?
+
+Remove [two forests](RepairBalance.md#how-many-edges-can-change-together). On average, more than a third of the paid edges remain.
+The same repair with all zero price edges permits these changes together.
+With the repair edges excluded, more than one sixth remain on average.
+These means give no even change through the comparison edge.
+
+A [monochrome cut](RepairBalance.md#costs-and-credits-in-each-row) gives a strict credit if the change meets the cut but changes no repair in the cut.
+A repair edge that changes color can supply the new connection.
+The remaining repair can then have minimum cost.
+The [packing inequality](RepairBalance.md#a-fractional-packing-of-changes) retains the actual credit and the signed changes of the state charges.
+For a contradiction, the legal changes must give sufficient credit or a sufficient decrease in the state charges.
+
+The [individual credits](RepairBalance.md#how-many-edges-can-replace-a-repair) have mean total above the repair rate.
+A legal change can give a smaller credit than the sum.
+If two alternatives replace the same repair, count its price only one time.
+
+Parity gives another loss. This argument is external to Lean.
+For each even change without root edges, omit one edge of each color present in the change.
+The other edges of the change give the same connections when each initial color is free.
+For a fixed free color, at most one omitted edge lacks that color.
+The even change gives a path around that edge.
+
+The omission cannot decrease the credit. It retains the same connections and can increase the cost of the residual repair.
+The credit of the smaller set is at most the sum of its individual credits.
+This follows from [supermodularity](BridgeExchange.lean) of the completion cost and additivity of the repair price.
+Thus the joint credit is at most the sum less the largest individual credit in each color present.
+
+The [tree construction](RepairBalance.md#joint-credit-for-even-changes) gives a positive lower bound despite this loss.
+It uses one distribution of changes for all initial rows. This independence has a cost for a comparison with an interior edge.
+
+Let the initial separation probability be `2/3`. Let the change include the interior edge with probability `a`.
+The root edge stays fixed. The new separation probability is `2/3 − a/3`.
+
+[Selection by the initial comparison](RepairBalance.md#joint-credit-with-an-exact-comparison) removes this loss.
+The calculation can differ for other pairs.
+Equal edge probabilities in two distributions give no equality of the separation probabilities at the pairs.
+
+**The loss of one boundary.** Order the [turns of a color change](RepairBalance.md#common-boundaries-at-the-turns).
+The change can remove a boundary from the set of choices.
+There can be a different boundary with the same last vertex at the same level.
+Only a loss of the last vertex increases its price.
+Other last vertices can then give a decrease.
+
+In the [comparison obstruction](RepairBalance.md#a-necessary-loss-at-one-turn), one last vertex loses all choices, even at a higher level.
+Different orders can give different vertices.
+
+**The choice of witnesses.** For a fixed set of [binary equations](RepairBalance.md#binary-equations-for-a-repair-budget), one cut can prevent all permitted changes.
+The choice of even sets in those equations matters. A second repair can use different witnesses at the same price.
+To prove that all repairs cost too much, the [cut obstruction](RepairBalance.md#one-cut-test-for-an-even-change) must hold for each selection of permitted prices and witnesses.
+The [signed test](RepairBalance.md#the-signed-cost-of-the-split) also permits an exchange of the two permitted root splits.
+The open step is to select a replacement that avoids the loss and meets the state and repair budgets.
+
+**Choice of independent pairs.** The [parity count](RepairBalance.md#independent-comparisons-with-the-same-repair) gives a set of pairs with all assignments at one repair.
+The size bound is the rank of this repair. It permits a different selection for each row.
+The selection can omit the required comparison. The other pairs can increase the charge.
+
+The same argument [bounds the rank](RepairBalance.md#the-rank-of-the-signed-comparisons) of the signed tests at a joint optimum.
+Keep the value of each test that has its cheaper value. A change in a different charged test then gives a strict improvement.
+Such changes need independent dimensions after contraction of the repair and the free edges.
+A constraint on one edge frequency can prevent these changes.
+The rank bound alone permits many dependent tests.
+
+**The parity of a specified comparison.** A [linear map](RepairBalance.md#a-parity-test-for-a-specified-comparison) gives a sufficient condition for each value with the same repair.
+The count for a given bit can be even for zero solutions or for two solutions.
+Also, the test counts only changes that give all boundaries on the selected space of flows.
+Failure requires this parity to vanish on a [common span](RepairBalance.md#a-common-test-on-the-span-of-the-costly-rows), even for sums above the price limit.
+
+The [subspace theorem](RepairBalance.md#a-change-beyond-a-specified-subspace) permits the exclusion of a specified proper subspace.
+To apply it after the restriction to satisfied tests, the available flows must give all boundaries.
+At the rank limit, failure of this condition gives a [nonzero cut equation](RepairBalance.md#a-cut-equation-at-the-rank-limit).
+The equation can use more than one satisfied pair. The rank bound alone allows this possibility.
+
+**Counts in the two directions.** Use the boundaries of the initial row on the components of the new row.
+The [independent tests on components](RepairBalance.md#independent-tests-on-new-components) can give two positive counts at equal deficits.
+The difference of the counts gives the change in deficit.
+
+A sufficient condition for no increase is `|A(x,y)| ≤ |A(y,x)|` at each level.
+The [two trees](RepairBalance.md#two-trees-on-the-same-parts) give limits on `|A(x,y)|` for each choice of initial spanning sets.
+The existence of a change with this inequality and the required state charges remains open.
+
+### A lower bound on the forest estimate
+
+**Written proof.** Let each interior edge change with probability one third or more in each initial row.
+The distribution can change with the row. Let `M` be the minimum tree price.
+
+The [two forest prices](RepairBalance.md#costs-and-credits-in-each-row) sum to `2(M − w(H))` in a row. The root edges have price zero.
+Thus `E_Y q(Y) ≥ 2(M − w(H))/3`.
+The joint credit satisfies `B(Y) ≤ w(H ∖ Y)`. Thus `E_Y B(Y) ≤ 2w(H)/3`.
+The mean of `q(Y) − B(Y)` for all rows is `2(M − 2ρ)/3` or more.
+
+If `M ≥ 2ρ`, this estimate alone gives no strict repair saving.
+The [bound on new minimum prices](RepairBalance.md#a-comparison-with-new-minimum-repairs) uses the actual repair price change.
+It can detect a reversal of zero cost even when the two forests have positive price on the edges of the change.
+
+### The cost in the opposite direction
+
+The [two complementary changes](RepairBalance.md#joint-credit-with-all-ordinary-charges) can give a positive credit with nonpositive mean charges at all ordinary vertices.
+The new repair can have the same cost.
+
+For a row `x` let `r(x)` be its minimum repair price.
+For a pair `x,y` let `J` be the sum of the four connection prices with one class from each row free.
+The two credits are `r(x) − J` and `r(y) − J`, one for each direction.
+If the two rows have the same minimum repair price, these credits are equal even when positive.
+
+The [necessary bound on the cost of the opposite change](MarkedCredit.lean) includes the decrease of the mean vertex charges.
+For a contradiction, bound this cost from above or select different rows.
+The argument uses independence of the two samples and permits a change of root state.
+The credit argument uses only one mark at each vertex.
+
+The [four-set inequality](RepairBalance.md#half-the-joint-credit-reduces-the-repair-bound) bounds the cost in the opposite direction after payment for new connections.
+Write `L` for the tree price less the repair price of the difference. Write `B` for the initial credit.
+This cost is at most `L + B/2`. Subtract the second discount from this bound.
+Equal positive credits satisfy this inequality if `L ≥ B/2` and the second discount is zero.
+
+### The limit of the bound from two trees
+
+A [direct bound on the two colors](RepairBalance.md#a-direct-bound-on-the-repair-cost) uses only the new rows.
+For ordinary prices and an interior comparison it prevents failures with `5M ≤ 1 + 3w(d)`.
+Here `M` is the minimum tree price after root deletion. The total price is one.
+
+The proof puts a bound on each color. It uses only the edge frequencies after the choice of the two groups.
+For larger `M`, the bound can be above one sixth. The local price conditions apply to the same distribution.
+
+A [second mark](RepairBalance.md#the-repair-cost-after-a-contraction) needs one more specified high frequency at port three.
+The proof for this mark adds a correction for at most two edges.
+This result bounds the full mean cost. It does not give the same credit in each direction of a change.
+
+### The limit of the bound from omissions
+
+Use the [bound for arbitrary omissions](RepairBalance.md#a-choice-of-omissions-at-the-same-prices) with zero state prices, before the discount.
+Give the root edges price zero and each interior edge price one.
+On `n` vertices the total price is `2n − 4`. Each interior tree has price `n − 2`.
+
+The term `2M` alone uses the full budget. Thus each of `D` and `Dᶜ` must connect the interior for the bound to suffice.
+Each must be a tree by the edge count.
+Two omissions in the same half would leave a cut of size one at the link.
+Thus `D` has degree at most two. Its interior tree must be a Hamiltonian path with the two edges at each turn in different halves.
+
+This restriction applies only to the estimate. The actual repair cost can be lower.
+A negative charge at a turn can also decrease the total price.
+
+**Why edge frequencies alone give no discount.** Write `U = Dᶜ`.
+Give all edges of `D` color zero. Give all edges of `U` color one together with probability `2/3`.
+Give them all color zero with probability `1/3`.
+The mean connection cost is `2(F(D) + F(U))/3 + M/3`, which attains the bound.
+
+This calculation ignores parity, root states and marks. This color choice need not satisfy them.
+On a cut of size three in the split graph after deletion, a legal row uses two of the three edges.
+The [discount from forced colors](RepairBalance.md#the-discount-from-cuts-of-size-three) uses this restriction.
+
+For one choice of omissions, the cost can be above the budget at one level and below it at a different level.
+The [mixture test](RepairBalance.md#a-common-level-for-a-mixture-of-omissions) adds the bounds at the same level before comparison with the budget.
+One mixture must work at all levels. The credits for transfers can change with the level.
+
+A [specified even row](RepairBalance.md#how-much-probability-can-one-row-have) can have mass one sixth or more if it meets each remaining cut of size three.
+This statement applies to one row at a time. It does not give six rows of equal mass.
+For example, two rows that miss the same cut of size five can have total mass at most one sixth.
+The other rows contribute at most four edges each to a mean of `10/3`.
+
+The [joint test](RepairBalance.md#which-rows-can-have-mass-together) is exact for specified positions of total mass at most one third.
+Two positions of mass one sixth need four uses in total on each odd cut.
+Even if the joint test holds, the two cost decreases can include the same gain.
+The [bound for a family](RepairBalance.md#the-decrease-for-a-family-of-rows) uses one edge order for all its positions.
+
+**A limit of the estimate without credits.** Keep the unit interior prices and put `M = n − 2`.
+Write `d` for the number of interior edges of `D`. There are `2M − d` live interior edges.
+
+Use a family of `a > 0` positions with total mass one third. Write `T` for the live interior edges.
+Three times the bound on the mean deficit for this group is
+
+```text
+F(∅) + (1/a) Σᵢ (F(Uᵢ) + F(Zᵢ)).
+```
+
+The first term is `M − d` or more. Equality requires that `D` is a forest and `T` is connected.
+For the other terms, `F(S) ≥ M − |T ∖ S|`.
+Equality requires that `T ∖ S` is a forest and `D ∪ S` is connected.
+These conditions refer to the interior.
+
+The sum of `|Uᵢ| + |Zᵢ|` for all positions is `a |T|`.
+Thus the mean of `F(Uᵢ) + F(Zᵢ)` is `d` or more.
+The total is `M` or more. With zero charges, only equality meets the budget.
+
+Thus the union of all `Zᵢ` must be a forest. This is the complement in `T` of the last nested set `Uₐ`.
+The actual cost can be lower. The tests with credits can use the restrictions on sets that move together.
+
+### What a cheap edge forces
+
+Use the prices before removal. Let `δ = 6ρ − 1`.
+If an interior edge in no triangle has price below `δ/5`, [two pairs at one end](RepairBalance.md#a-second-tight-pair-at-a-cheap-edge) must have opposite price signs.
+The two pairs have separation probability two thirds.
+The negative coefficient gives a necessary constraint here.
+
+The bound uses the path through the two marked pairs.
+If the two outer ends coincide, the shortcut has equal ends. The proof needs different ends.
+The bound also gives no second pair when all interior prices are `δ/5` or more.
 
 ### A limit of the fifteen joins at one price
 

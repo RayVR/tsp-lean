@@ -17,21 +17,21 @@ private def pairPrices (a b : Fin 4 → ℝ) (W : ℝ) : Fin 4 → ℝ :=
     min (a 2 + b 3) (a 3 + b 2) - W]
 
 private theorem pairPrices_bound {a b : Fin 4 → ℝ} (ha : PriceBound a)
-    (hb : PriceBound b) (W : ℝ) : PriceBound (pairPrices a b W) := by
+    (hb : b 1 + b 2 + b 3 ≤ 0) (W : ℝ) : PriceBound (pairPrices a b W) := by
   have h2 : pairPrices a b W 0 + 2 * pairPrices a b W 2 ≤ 0 := by
     simp [pairPrices]
-    linarith only [ha.1,hb.1,min_le_left (a 2 + b 2) (a 3 + b 3),
+    linarith only [ha.1,hb,min_le_left (a 2 + b 2) (a 3 + b 3),
       min_le_right (a 2 + b 2) (a 3 + b 3)]
   have h3 : pairPrices a b W 0 + 2 * pairPrices a b W 3 ≤ 0 := by
     simp [pairPrices]
-    linarith only [ha.1,hb.1,min_le_left (a 2 + b 3) (a 3 + b 2),
+    linarith only [ha.1,hb,min_le_left (a 2 + b 3) (a 3 + b 2),
       min_le_right (a 2 + b 3) (a 3 + b 2)]
   constructor
   · simp [pairPrices]
     rcases ha.2 2 3 (by decide) (by decide) (by decide) with h|h
-    · linarith only [h,hb.1,min_le_left (a 2 + b 2) (a 3 + b 3),
+    · linarith only [h,hb,min_le_left (a 2 + b 2) (a 3 + b 3),
         min_le_left (a 2 + b 3) (a 3 + b 2)]
-    · linarith only [h,hb.1,min_le_right (a 2 + b 2) (a 3 + b 3),
+    · linarith only [h,hb,min_le_right (a 2 + b 2) (a 3 + b 3),
         min_le_right (a 2 + b 3) (a 3 + b 2)]
   · intro i j hi hj hij
     fin_cases i <;> fin_cases j <;> first
@@ -70,11 +70,22 @@ private theorem pair_bits (a b : Fin 4 → ℝ) (W : ℝ) (y : Fin 4 → Bool)
 
 #print axioms pair_bits
 
+/-- At one end of the parallel pair the split sum alone suffices.
+The construction never uses state zero at that end. -/
+theorem split_sum_pair {a b : Fin 4 → ℝ} (ha : PriceBound a)
+    (hb : b 1 + b 2 + b 3 ≤ 0) (W : ℝ) :
+    ∃ z, PriceBound z ∧ ∀ y : Fin 4 → Bool, Even (∑ i, (y i).toNat) →
+      ∃ i j : Bool, Even ((y 0).toNat + (y 1).toNat + i.toNat + j.toNat) ∧
+        Even ((y 2).toNat + (y 3).toNat + i.toNat + j.toNat) ∧
+        (if i = j then 3*W else 0) + a (cutState ![y 0,y 1,i,j]) +
+          b (cutState ![y 2,y 3,i,j]) ≤ W + z (cutState y) :=
+  ⟨_,pairPrices_bound ha hb W,pair_bits a b W⟩
+
 variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
     {g : E → Option V × Option V} {u v : V}
 
 omit [Fintype V] [Fintype E] in
-private theorem order_side {S : Finset E} (hc : S.card = 4)
+theorem order_side {S : Finset E} (hc : S.card = 4)
     {a b c d : E} (hs : S = {a,b,c,d}) :
     Function.Injective ![a,b,c,d] ∧ univ.image ![a,b,c,d] = S := by
   have he : univ.image ![a,b,c,d] = S := by
@@ -156,7 +167,7 @@ theorem open_prices_two (hq : Quartic g) (hn : Fintype.card V = 2) : OpenPrices 
   let W := w r + w s
   let e := ![a,b,c,d]
   refine ⟨fun y => pairPrices A B W (cutState (y ∘ e)),
-    ⟨e,h5,h6,_,pairPrices_bound hA hB W,fun _ => rfl⟩,?_⟩
+    ⟨e,h5,h6,_,pairPrices_bound hA hB.1 W,fun _ => rfl⟩,?_⟩
   intro y hy
   have hey : Even (∑ i, ((y ∘ e) i).toNat) :=
     by rw [← h6,sum_image h5.injOn] at hy; exact hy

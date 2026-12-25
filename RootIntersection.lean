@@ -40,7 +40,9 @@ def intersectionCount (g : E → Option V × Option V) : ℕ :=
     if Flow g (fun e => x.val e * y.val e) then 1 else 0
 
 omit [DecidableEq E] in
-private theorem interior_flow (o : V) (x : E → 𝔽) (hx : ∀ e ∈ star g none, x e = 0) :
+/-- A change with zero bits at the root is a flow exactly when
+it is a flow on the graph after root deletion. -/
+theorem interior_flow (o : V) (x : E → 𝔽) (hx : ∀ e ∈ star g none, x e = 0) :
     Flow (interior g o) x ↔ Flow g x := by
   have he (v : V) : ∑ e ∈ star (interior g o) v, x e = ∑ e ∈ star g (some v), x e := by
     rw [star,sum_filter,star,sum_filter]
@@ -62,7 +64,8 @@ theorem interior_card (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2) :
   rw [Fintype.card_option] at he
   omega
 
-private theorem root_cycle_card (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2) (o : V) :
+/-- The dimension of the cycle space after root deletion is the number of other vertices less one. -/
+theorem root_cycle_card (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2) (o : V) :
     Fintype.card (rootCycles g) = 2 ^ (Fintype.card V - 1) := by
   let D := star g none
   have hj : (Uniform.clusters (interior g o) (univ \ D) univ).parts.card = 1 := by

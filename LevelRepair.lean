@@ -100,7 +100,7 @@ def lowerTo (w : E → ℝ) (K : Finset E) (t : ℝ) (e : E) : ℝ :=
   if e ∈ K then t else w e
 
 omit [Fintype E] in
-private theorem savings (w : E → ℝ) (K D : Finset E) (t : ℝ) :
+theorem lowerTo_savings (w : E → ℝ) (K D : Finset E) (t : ℝ) :
     (∑ e ∈ D, w e) - ∑ e ∈ D, lowerTo w K t e = ∑ e ∈ D ∩ K, (w e - t) := by
   rw [← sum_sub_distrib,← filter_mem_eq_inter,sum_filter]
   exact sum_congr rfl (fun e _ => by by_cases he : e ∈ K <;> simp [lowerTo,he])
@@ -145,9 +145,9 @@ theorem Spans.lower (hw : ∀ e, 0 ≤ w e) (ht : 0 ≤ t)
     exact Classical.byContradiction fun hn => disjoint_left.mp hD hd (mem_sdiff.mpr ⟨hk,hn⟩)
   have hsum := sum_le_sum_of_subset_of_nonneg (f := fun e => w e - t) hsub
     (fun e hf _ => sub_nonneg.mpr (hK e (hF hf)).le)
-  have htotal := savings w K univ t
+  have htotal := lowerTo_savings w K univ t
   rw [univ_inter] at htotal
-  linarith only [hcost,htotal,hpay,hsum,savings w K D t]
+  linarith only [hcost,htotal,hpay,hsum,lowerTo_savings w K D t]
 
 #print axioms Spans.lower
 

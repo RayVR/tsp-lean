@@ -68,7 +68,7 @@ theorem PriceBound.rays {z : Fin 4 → ℝ} (hz : PriceBound z) :
 
 #print axioms PriceBound.rays
 
-private theorem read_diff (x : Fin 4 → Bool) (h : Even (∑ i, (x i).toNat))
+theorem stateDiff.read (x : Fin 4 → Bool) (h : Even (∑ i, (x i).toNat))
     (i : Fin 4) (hi : i ≠ 0) :
     stateDiff (cutState x) i = diff (x 0) (x i) := by
   revert hi
@@ -106,7 +106,7 @@ theorem StarPrice.pair_charge {S : Finset E} {C : (E → Bool) → ℝ} (hC : St
     rw [← hr',sum_image hr.injOn] at hv
     rw [he]
     apply (mul_le_mul_of_nonneg_left (h _) (hp j)).trans_eq
-    rw [read_diff (x j ∘ r) hv i hi,read_diff (x j ∘ r) hv k hk]
+    rw [stateDiff.read (x j ∘ r) hv i hi,stateDiff.read (x j ∘ r) hv k hk]
     simp only [Function.comp_apply]
     ring
   have hm' := sum_le_sum (s := univ) fun j _ => hu j

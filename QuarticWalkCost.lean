@@ -31,29 +31,29 @@ private theorem edge_sum_of_star {M : Type} [AddCommMonoid M] (hloop : ∀ e, (g
   simp_rw [hpoint,sum_add_distrib]
   simp
 
+theorem Quartic.regular (hg : Quartic g) (hloop : ∀ e, (g e).1 ≠ (g e).2)
+    (f : V → ℕ) : (∑ e, (f (g e).1 + f (g e).2)) = 4 * ∑ v, f v := by
+  calc
+    (∑ e, (f (g e).1 + f (g e).2)) =
+        ∑ e, ∑ v : V, if e ∈ star g v then f v else 0 := by
+          apply sum_congr rfl
+          intro e _
+          exact edge_sum_of_star hloop f e
+    _ = ∑ v : V, ∑ e, if e ∈ star g v then f v else 0 := by
+          rw [sum_comm]
+    _ = ∑ v : V, 4 * f v := by
+          apply sum_congr rfl
+          intro v _
+          rw [← sum_filter]
+          simp only [filter_mem_eq_inter,univ_inter]
+          rw [sum_const,hg.degree v]
+          norm_num
+    _ = 4 * ∑ v, f v := by rw [mul_sum]
+
 /-- A loopless quartic graph gives a feasible half-integral subtour point. -/
 theorem Quartic.feasible (hg : Quartic g) (hloop : ∀ e, (g e).1 ≠ (g e).2) :
-    SubtourFeasible (graphPoint 4 g) := by
-  apply graphPoint_feasible 4 (by omega) g hloop
-  · intro f
-    calc
-      (∑ e, (f (g e).1 + f (g e).2)) =
-          ∑ e, ∑ v : V, if e ∈ star g v then f v else 0 := by
-            apply sum_congr rfl
-            intro e _
-            exact edge_sum_of_star hloop f e
-      _ = ∑ v : V, ∑ e, if e ∈ star g v then f v else 0 := by
-            rw [sum_comm]
-      _ = ∑ v : V, 4 * f v := by
-            apply sum_congr rfl
-            intro v _
-            rw [← sum_filter]
-            simp only [filter_mem_eq_inter,univ_inter]
-            rw [sum_const,hg.degree v]
-            norm_num
-      _ = 4 * ∑ v, f v := by rw [mul_sum]
-  · intro f hf
-    exact hg.cuts f hf
+    SubtourFeasible (graphPoint 4 g) :=
+  graphPoint_feasible 4 (by omega) g hloop (hg.regular hloop) hg.cuts
 
 omit [DecidableEq D] in
 /-- Each vertex of a connected spanning even walk has degree two or more. -/

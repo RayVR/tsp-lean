@@ -272,6 +272,113 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
 
 ### Root prices and smaller cases
 
+- [One comparison](Complementary.md#one-comparison-after-removal) on a smaller simple atom suffices for the induction.
+  The [count test](ForkQuota.lean) permits independent split choices in two positions.
+  [Circuit exchanges](Complementary.md#exchange-on-a-circuit) bound the coefficient in any failed comparison.
+- [Ordinary price replies](OrdinaryLaw.lean) are equivalent to a distribution that meets the edge budget for each test and choice of marks.
+  In a failure, [each such distribution for the marks from the prices](RepairBalance.md#the-loss-for-each-choice-of-mark) has a deficit on the comparison or the second pair.
+  At the contracted vertex, the monochrome probability limits the loss for each choice of mark.
+- For a failure with ordinary prices, use a distribution that meets the ordinary marks and the repair budget.
+  On [more than one third of the mass](RepairBalance.md#rows-that-require-a-price-increase), each change to different comparison colors increases the cost.
+  The [same set of colorings](RepairBalance.md#a-common-set-of-costly-colorings) satisfies this mass bound for all these distributions.
+  Keep each root state. Give the comparison different colors in each of two replacements.
+  The sum of the state charges or the sum of the deficits at some level must increase.
+  [Only vertices with four differences](ExchangePrice.lean) can change the sum of the state charges in an even exchange.
+  [One level](PaidExchange.lean) gives a bound on graphic rank and a forest of paid edges.
+  Each forest edge has a cut in one row and a path across it in the other.
+- The [change in repair rank](TurnLabels.lean) is the loss of dimension of a space of [common boundaries](TurnBoundary.lean) on the turns.
+  Each vertex order gives the [minimum repair price](TurnPrice.lean) as a sum of individual thresholds.
+  A [necessary loss at one turn](TurnMargin.lean) applies to each replacement of a costly coloring that meets the state price limit.
+  [Paths between turns in one color](TurnPaths.lean) also give the exact change in price.
+  The [independent tests on components](TurnCuts.lean) give [two disjoint trees](TurnForests.lean) on the same parts.
+  Each initial color supplies [more edges than the allowance](TurnLoss.lean) at one level.
+- [Binary flows](TurnFlows.lean) give linear equations for all colors that meet a specified set of boundary tests.
+  The [cut criterion](TurnCircuit.lean) includes the [new repair budget](TurnTargets.lean).
+  A [costly row](CostlySeparation.lean) can use the other permitted root split.
+  With [signed changes](SplitCost.lean), each permitted selection needs a [cut with a nonzero right side](TurnBlock.lean).
+- A [parity count](OddPrescriptions.lean) gives [independent assignments](RepairFreedom.lean) with a fixed repair and root colors.
+  For a repair of rank `k` one can select [one of two pairs](FreeStarPairs.lean) at each of `k` different vertices.
+  Select the pairs before the assignment.
+- Each [space of strict improvements](ImprovementRank.lean) has dimension at most the component count after contraction of the repair and the free edges, less one.
+  The [rank of the charged pairs](SignedRank.lean) is at most this dimension bound plus the rank of the satisfied pairs.
+  A [bound on the signs](ComparisonRank.lean) includes the specified comparison.
+- For an [alternating map](AlternatingTests.lean) the sum of the changes that give injectivity is linear in the initial map.
+  The [parity test](RepairParity.lean) gives a sufficient condition for a specified comparison with a fixed repair.
+  A failure requires [zero parity on one space](ComparisonParity.lean) from the costly rows.
+- Each proper subspace of sufficient codimension [omits a change](SubspacePartner.lean) that keeps the repair.
+  For a disconnected repair the [span of the changes](RootPartners.lean) has dimension above the rank of the repair.
+  The [cut relation](RepairRelation.lean) at this limit uses [only satisfied comparisons](SignedRelation.lean) at a joint optimum.
+- [Path bounds](RepairBalance.md#paths-and-the-signs-of-the-state-prices) apply after a split at each positive pair.
+  After contraction, [two independent changes](TwoSwitches.lean) give two path tests. The paths can overlap.
+- [One price vector before removal](RepairBalance.md#one-price-vector-before-each-removal) gives a lower bound for each pairing, with a refund for each row.
+  [Two inequalities](FreeTurn.lean) apply at each turn of an even set.
+  A [second omission](SwitchBarrier.lean) gives a bound for [two successive turns](PaidTurns.lean).
+  Above the other prices, the two outer edges have equal prices if the rest of the change has small total price.
+  [Agreement links](RepairBalance.md#a-forest-of-agreement-links) give a forest after each permitted contraction.
+  The number of links cannot be more than three times the rank.
+- Before removal, [each path on four vertices](RepairBalance.md#a-bound-on-each-path-of-three-edges) with the middle vertices away from the root gives a price bound.
+  The [monochrome price](StarFloor.lean) at each end of a free interior edge is `6ρ − 1` or more.
+  If no triangle contains this edge, [one end](StarSpread.lean) needs two pairs with opposite signs and exact separation probability two thirds.
+  Each interior circuit of four or more edges that preserves the positive marks has [mean price above `(6ρ − 1)/15`](BypassCircuit.lean).
+  In the split graph without links, each interior circuit below [the total price limit](MarkCircuit.lean) is a triangle.
+  Each interior triangle is isolated. [Its edges have equal price](MarkTriangle.lean). Each pair differs in color with probability two thirds.
+- [Joint optimization](RepairBalance.md) covers all test triples, with no fixed matching or omissions.
+  In a failure, [one price vector](ForkSimple.lean) must give positive excess to each alternative triple.
+  [Each positive price level](LevelBalance.lean) has the same ratio of mean component deficit to paid edge count.
+  The [chain theorem](RepairChain.lean) reduces the repair budget to a test on nested sets without prices or repairs.
+  A smallest chain that fails must satisfy a [count for each order of contraction](LevelOrder.lean).
+  The mean fraction of paid edges in [monochrome cuts of paid edges](RepairBalance.md#monochrome-cuts-at-the-same-prices) is above one third at each nonempty level.
+  For a [second distribution](CriticalComparison.lean) it must be above five twelfths at some level.
+  [Fixed frequencies on a simple atom](ProofAttempts.md#fixed-frequencies-on-a-simple-atom) can satisfy the component conditions when a different mixture meets the budget.
+- A [cheapest repair and its completion](RecolorPrice.lean) have the same cost as a minimum spanning tree.
+  In a failure, the [mean fraction of paid edges that can change together](RecolorMean.lean) is above one third.
+  A [credit](RecolorGain.lean) applies if a change meets a monochrome cut but changes no repair edge in the cut.
+  At each nonempty price level, the mean number of [alternative edges](RepairChoices.lean) is above the mean number of repairs.
+  The [mean total of their individual credits](RecolorLevels.lean) is above the repair rate.
+  Each [minimum tree](TreeChoices.lean) contains a cheapest repair for each coloring.
+  One [distribution of even changes](CommonCredit.lean) gives a mean joint credit of `ρ/6` or more, where `ρ` is the optimal repair rate.
+  The same distribution gives a mean credit of `ρm/6` repairs or more at each level with `m` paid edges.
+  [Two distributions](ComparisonCredit.lean) give separation probability `2/3` on a root edge and an interior edge for each initial row of positive mass.
+  The [tree and that edge](TreeOutside.lean) use at most two thirds of the total price.
+  The mean credit is `ρ/9` or more before payment for the new connections.
+  With [ordinary vertex prices](MarkedCredit.lean), one new distribution gives the comparison and nonpositive mean charges at each vertex.
+  Its two complementary changes give a mean total credit of `ρ/72` or more, with the same fraction at each level.
+  In a failure, the [credit in the opposite direction](RepairBalance.md#joint-credit-with-all-ordinary-charges) must also cover the decrease in mean vertex charge divided by six.
+  For an interior comparison and ordinary prices, [two connected sets](TreeRates.lean) give a direct bound on the mean repair price.
+  It is at most `5M/6 − w(d)/2` for minimum tree price `M` and omitted edge `d` at balanced prices.
+  Before removal, a [nonzero root test](TreeObstruction.lean) can omit an edge of maximum price. Failure then implies `5M > 1 + 3 maxₑ w(e)`.
+  The [second mark after a contraction](WeakRates.lean) uses parity and one more fixed frequency.
+  With `f` at port one, the [bound](WeakTrees.lean) is `6 E r ≤ 5M − 3w(f) + F(R)`.
+  At most two edges suffice to connect `R`. One choice works at all levels.
+- The [cut test for omissions](OmissionRates.lean) is necessary and sufficient at frequency two thirds on all other edges.
+  The [signed charge](OmissionLaw.lean) at a vertex with two omissions is the coefficient of that pair times two.
+  The [triple bound](OmissionBill.lean) adds the minimum tree price times two and the connection costs of the complementary sets times four.
+  The [discount for forced colors](ForcedFee.lean) includes cuts of size three that share edges.
+  A [single price level](RepairBalance.md#the-discount-from-cuts-of-size-three) must satisfy the lower bound for all orders of the edges.
+- A [mixture of omission sets](MixedLevels.lean) has one level for all permitted credits.
+
+  The [transfer bound](CoverLoss.lean) also applies to different matchings and arbitrary reference colors.
+- The [two counts on each cut](CutCapacity.lean) give the probability available for one [specified row](RowCapacity.lean).
+  For the omission law, the row can have mass one sixth or more if it meets each cut of size three.
+  The [deficits for two color assignments](RepairBalance.md#the-decrease-from-a-specified-row) can decrease the repair bound.
+- A [family of rows](PreferredRows.lean) can have total mass one third if and only if it averages two or more uses on each odd cut.
+  The [repair bound](RepairBalance.md#the-decrease-for-a-family-of-rows) uses the actual costs and nested sets from the edge counts.
+- The [total bound](RecolorSigns.lean) on a fractional packing of even changes includes the credits for the changes and the signed state charges.
+- The [triangle inequality](RepairTriangle.lean) bounds the change in the minimum repair price after a reversal.
+  For an ordinary comparison, the [new minimum prices](SwitchDistance.lean) give a second test at the same marks.
+  [Two discounts](CellExchange.lean) decrease the bound on the new repair price. One is half the joint credit or more.
+  The other measures the overlap of connections in the two parts of an initial color.
+  The [test with these discounts](SwitchExchange.lean) can use a different change for each initial row.
+  Omit the comparison edge. Split at the positive marks.
+  An [odd cut at the root](RootOddCut.lean) prevents the other free interior edges from pairing the four root contacts.
+- [Even colorings](Complementary.md#one-sixth-at-each-nonroot-vertex) attain the local pair bounds and one comparison on every atom.
+  The probability of a monochrome star is at most one sixth at each nonroot vertex.
+  A [bound on circuits and shores](Complementary.md#a-repair-bound-from-circuits) also gives the repair budget.
+  A [second condition](Complementary.md#the-boundaries-of-the-color-components) tests disjoint pairs of connected sets with circuits after root addition.
+  A boundary sum of 26 or more for each pair suffices.
+  Each condition gives [a comparison](LiveRoot.lean) with the same split for a nonzero test. The difference count is two.
+  Even with a different choice at each root, [these conditions](Complementary.md#scope-of-the-two-circuit-conditions) cover a strict subclass of the twelve-tour class.
+
 - A [local price test](Complementary.md#remove-a-neighbor-of-the-root) permits vertex removal even without a proper four-edge cut.
   It suffices to test [sparse price levels](Complementary.md#sparse-price-levels) with at most `n−2` different positive edge prices.
 - [A weaker partition test](Complementary.md#a-weaker-partition-test) permits one sixth for each edge between parts after root deletion.

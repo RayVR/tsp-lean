@@ -13,6 +13,32 @@ noncomputable section
 
 variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
 
+omit [Fintype V] in
+theorem trim_order {g : E → V × V} {v : V} {r : Fin 4 → E}
+    (hr : Function.Injective r) (hi : univ.image r = star g v) :
+    let D := {e : E // (g e).1 ≠ (g e).2}
+    ∃ p : Fin 4 → D, Function.Injective p ∧ univ.image p = star (fun d => g d.val) v ∧
+      (∀ i, (p i).val = r i) ∧ ∀ x, extendEdges g x ∘ r = x ∘ p := by
+  intro D
+  have hd (i) : (g (r i)).1 ≠ (g (r i)).2 :=
+    nonloop_of_mem_star (v := v) (hi ▸ mem_image_of_mem r (mem_univ i))
+  let p : Fin 4 → D := fun i => ⟨r i,hd i⟩
+  refine ⟨p,fun _ _ h => hr (congrArg Subtype.val h),?_,fun _ => rfl,fun x => ?_⟩
+  · apply (image_injective (f := Subtype.val) Subtype.val_injective)
+    rw [image_image,star_trim_image]
+    exact hi
+  funext i
+  simp [extendEdges,p,hd]
+
+omit [Fintype V] in
+theorem StarPrice.trim {g : E → V × V} {v : V} {C : (E → Bool) → ℝ}
+    (h : StarPrice (star g v) C) :
+    StarPrice (star (fun d : {e : E // (g e).1 ≠ (g e).2} => g d.val) v)
+      (fun x => C (extendEdges g x)) := by
+  obtain ⟨e,he,hs,z,hz,heq⟩ := h
+  obtain ⟨p,hp,hi,_,hc⟩ := trim_order he hs
+  exact ⟨p,hp,hi,z,hz,fun x => by dsimp only; rw [heq,hc]⟩
+
 theorem OpenPrices.loops {g : E → Option V × Option V}
     (h : OpenPrices (fun d : {e : E // (g e).1 ≠ (g e).2} => g d.val)) :
     OpenPrices g := by
@@ -20,20 +46,8 @@ theorem OpenPrices.loops {g : E → Option V × Option V}
   let G := fun d : D => g d.val
   have hv (v) : (star G v).image Subtype.val = star g v := star_trim_image v
   intro w hw C hC
-  have hC' (v : V) : StarPrice (star G (some v)) (fun x => C v (extendEdges g x)) := by
-    obtain ⟨e,he,hs,z,hz,heq⟩ := hC v
-    have hd (i) : (g (e i)).1 ≠ (g (e i)).2 :=
-      nonloop_of_mem_star (v := some v) (hs ▸ mem_image_of_mem e (mem_univ i))
-    let a : Fin 4 → D := fun i => ⟨e i,hd i⟩
-    refine ⟨a,fun i j hij => he (congrArg Subtype.val hij),?_,z,hz,?_⟩
-    · apply (image_injective (f := Subtype.val) Subtype.val_injective)
-      rw [image_image,hv]
-      exact hs
-    · intro x
-      dsimp only
-      rw [heq]
-      refine congrArg (fun y => z (cutState y)) (funext fun i => ?_)
-      simp [extendEdges,a,hd]
+  have hC' (v : V) : StarPrice (star G (some v)) (fun x => C v (extendEdges g x)) :=
+    (hC v).trim
   obtain ⟨P,hP,hp⟩ := h (fun d => w d.val) (fun d => hw d.val)
     (fun v x => C v (extendEdges g x)) hC'
   refine ⟨fun y => P (y ∘ Subtype.val),?_,?_⟩

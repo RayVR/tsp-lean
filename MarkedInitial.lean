@@ -435,8 +435,24 @@ theorem InitialRates.target (hr : Ports g r)
     simp only [Prod.mk.injEq] <;> simp [flag,CharTwo.add_self_eq_zero] at h1 h2 h3 h7 ⊢ <;> linarith only [h1,h2,h3,h7]
 
 /-- Each double transposition preserves the split into pairs. -/
-private def firstPort : Fin 4 → Fin 4 → Fin 4 :=
+def firstPort : Fin 4 → Fin 4 → Fin 4 :=
   ![![0,1,2,3],![1,0,3,2],![2,3,0,1],![3,2,1,0]]
+
+theorem firstPort_zero : ∀ k, firstPort k 0 = k := by decide
+
+theorem firstPort_injective (j : Fin 4) : Function.Injective (firstPort j) := by
+  exact fun {_ _} h => (show ∀ t i k, firstPort t i = firstPort t k → i = k by decide) j _ _ h
+
+theorem firstPort_image : ∀ t, univ.image (firstPort t) = univ := by decide
+
+theorem cutState_firstPort (x : Fin 4 → Bool) (h : Even (∑ i, (x i).toNat)) (k : Fin 4) :
+    cutState (x ∘ firstPort k) = cutState x := by
+  have key : ∀ a b c d : Bool, Even (∑ i, (![a,b,c,d] i).toNat) →
+      ∀ j, cutState (![a,b,c,d] ∘ firstPort j) = cutState ![a,b,c,d] := by decide
+  have hx : ![x 0,x 1,x 2,x 3] = x := by funext i; fin_cases i <;> rfl
+  have hh := key (x 0) (x 1) (x 2) (x 3)
+  rw [hx] at hh
+  exact hh h k
 
 omit [Fintype V] in
 private theorem port_state (hr : Ports g r) (j : Fin 4) {x : E → ZMod 2} (hx : Legal g x) :
@@ -457,12 +473,8 @@ private theorem port_mean (hr : Ports g r)
     ∃ L : SampleMean E, Samples g L ∧ MarkTarget p L ∧ RootTarget r s L ∧
       PortSeparation g r L := by
   have perm (j : Fin 4) : Ports g (r ∘ firstPort j) := by
-    have hi : ∀ i k, firstPort j i = firstPort j k → i = k :=
-      (show ∀ t i k, firstPort t i = firstPort t k → i = k by decide) j
-    have hfull : univ.image (firstPort j) = univ :=
-      (show ∀ t, univ.image (firstPort t) = univ by decide) j
-    refine ⟨hr.1.comp fun {_ _} he => hi _ _ he,?_⟩
-    rw [← image_image,hfull,hr.2]
+    refine ⟨hr.1.comp (firstPort_injective j),?_⟩
+    rw [← image_image,firstPort_image,hr.2]
   choose L hl hm ht he using fun j => h _ (perm j)
   let M : SampleMean E := (1/4 : ℝ) • ∑ j, L j
   have avg (f) : M f = (∑ j, L j f)/4 := by simp [M,LinearMap.sum_apply]; ring
@@ -490,8 +502,7 @@ private theorem port_mean (hr : Ports g r)
   intro e hne j
   let f (x : E → ZMod 2) := flag (x e + x (r j))
   have hv : L j f = 2/3 := by
-    have h0 : (r ∘ firstPort j) 0 = r j :=
-      congrArg r ((show ∀ t, firstPort t 0 = t by decide) j)
+    have h0 : (r ∘ firstPort j) 0 = r j := congrArg r (firstPort_zero j)
     simpa only [h0] using he j e hne
   have hn (i) (_ : i ∈ (univ : Finset (Fin 4))) : 0 ≤ L i f := by
     rw [← (hl i).const 0]
