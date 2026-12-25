@@ -62,7 +62,8 @@ theorem interior_card (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2) :
   rw [Fintype.card_option] at he
   omega
 
-private theorem root_cycle_card (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2) (o : V) :
+/-- The dimension of the cycle space after root deletion is the number of other vertices less one. -/
+theorem root_cycle_card (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2) (o : V) :
     Fintype.card (rootCycles g) = 2 ^ (Fintype.card V - 1) := by
   let D := star g none
   have hj : (Uniform.clusters (interior g o) (univ \ D) univ).parts.card = 1 := by

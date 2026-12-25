@@ -2492,6 +2492,16 @@ To prove that all repairs cost too much, the [cut obstruction](RepairBalance.md#
 The [signed test](RepairBalance.md#the-signed-cost-of-the-split) also permits an exchange of the two permitted root splits.
 The open step is to select a replacement that avoids the loss and meets the state and repair budgets.
 
+**Choice of independent pairs.** The [parity count](RepairBalance.md#independent-comparisons-with-the-same-repair) gives a set of pairs with all assignments at one repair.
+The size bound is the rank of this repair. It permits a different selection for each row.
+The selection can omit the required comparison. The other pairs can increase the charge.
+
+The same argument [bounds the rank](RepairBalance.md#the-rank-of-the-signed-comparisons) of the signed tests at a joint optimum.
+Keep the value of each test that has its cheaper value. A change in a different charged test then gives a strict improvement.
+Such changes need independent dimensions after contraction of the repair and the free edges.
+A constraint on one edge frequency can prevent these changes.
+The rank bound alone permits many dependent tests.
+
 **Counts in the two directions.** Use the boundaries of the initial row on the components of the new row.
 The [independent tests on components](RepairBalance.md#independent-tests-on-new-components) can give two positive counts at equal deficits.
 The difference of the counts gives the change in deficit.

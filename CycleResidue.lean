@@ -27,7 +27,8 @@ variable {V W : Type} [AddCommGroup V] [Module 𝔽 V] [Fintype V]
   [AddCommGroup W] [Module 𝔽 W] [Fintype W]
 
 omit [Module 𝔽 W] [Fintype W] in
-private theorem cancel_sum (f : V → W) (ha : ∀ x y, f (x+y) = f x + f y)
+/-- Each fiber has even size. Thus a binary sum that is constant on each fiber is zero. -/
+theorem cancel_sum (f : V → W) (ha : ∀ x y, f (x+y) = f x + f y)
     (hn : ¬Function.Injective f) (g : V → 𝔽) (hg : ∀ x y, f x = f y → g x = g y) :
     ∑ z, g z = 0 := by
   obtain ⟨x,y,hf,hxy⟩ : ∃ x y, f x = f y ∧ x ≠ y := by

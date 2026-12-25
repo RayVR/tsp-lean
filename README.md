@@ -68,6 +68,9 @@ An **atom** is a simple graph of degree four with six or more edges across each 
    At one price level the change requires [two disjoint trees on the same parts](RepairBalance.md#two-trees-on-the-same-parts), one of each initial color.
    [Binary equations](RepairBalance.md#binary-equations-for-a-repair-budget) test an even color change and its new repair together.
    The [cut obstruction](RepairBalance.md#the-signed-cost-of-the-split) permits a transfer of budget between vertices and an exchange of permitted root splits.
+   With a repair of rank `k`, [all assignments](RepairBalance.md#independent-comparisons-with-the-same-repair) on selected pairs at `k` different vertices are possible.
+   The root colors and repair stay the same. The proof selects one of two permitted pairs at each of those vertices.
+   The [rank of the charged pairs](RepairBalance.md#the-rank-of-the-signed-comparisons) also limits the possible signs of the optimal prices.
    [An exchange of colors](RepairBalance.md#what-a-single-exchange-must-cost) between two such rows needs a price increase or a forest of paid edges.
    [Paths in a graph with split vertices](RepairBalance.md#paths-and-the-signs-of-the-state-prices) give lower bounds on these same prices.
    With ordinary prices, omit the compared edge and split at the positive marks.

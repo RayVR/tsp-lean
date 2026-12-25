@@ -296,6 +296,12 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
   The [cut criterion](TurnCircuit.lean) includes the [new repair budget](TurnTargets.lean).
   A [costly row](CostlySeparation.lean) can use the other permitted root split.
   With [signed changes](SplitCost.lean), each permitted selection needs a [cut with a nonzero right side](TurnBlock.lean).
+- A [parity count](OddPrescriptions.lean) gives [independent assignments](RepairFreedom.lean) with a fixed repair and root colors.
+  For a repair of rank `k` one can select [one of two pairs](FreeStarPairs.lean) at each of `k` different vertices.
+  Select the pairs before the assignment.
+- Each [space of strict improvements](ImprovementRank.lean) has dimension at most the component count after contraction of the repair and the free edges, less one.
+  The [rank of the charged pairs](SignedRank.lean) is at most this dimension bound plus the rank of the satisfied pairs.
+  A [bound on the signs](ComparisonRank.lean) includes the specified comparison.
 - [Path bounds](RepairBalance.md#paths-and-the-signs-of-the-state-prices) apply after a split at each positive pair.
   After contraction, [two independent changes](TwoSwitches.lean) give two path tests. The paths can overlap.
 - [One price vector before removal](RepairBalance.md#one-price-vector-before-each-removal) gives a lower bound for each pairing, with a refund for each row.

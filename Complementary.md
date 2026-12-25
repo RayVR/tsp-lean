@@ -6314,6 +6314,16 @@ A single cut and one label at each vertex suffice to show inconsistency for a fi
 With [signed vertex charges](RepairBalance.md#the-signed-cost-of-the-split), the costly rows give a cut for each permitted choice.
 This holds even if a row can use the other permitted root split.
 
+One can also keep the actual repair and all four root colors.
+For a repair of rank `k`, offer two pairs at each nonroot vertex.
+A [parity count](RepairBalance.md#independent-comparisons-with-the-same-repair) gives a selection of one pair at each of `k` different vertices.
+Each binary assignment on the selection is possible.
+Each row can have a different selection. The selection can omit the specified pair.
+
+At a joint optimum, consider only changes that keep the cheaper values of the satisfied pairs.
+The [remaining rank of the charged pairs](RepairBalance.md#the-rank-of-the-signed-comparisons) is at most the component count after contraction of the repair and free edges, less one.
+This bound uses the freedom to change the other edge frequencies.
+
 For an [exchange](RepairBalance.md#what-a-single-exchange-must-cost), write `2τ` for the change in the sum of the state charges.
 Only vertices with four differences contribute to `τ`.
 At some level, the sum of the two [connectivity functions](ExchangeRank.lean) exceeds `(6ρ−1−τ)|P|/3`.

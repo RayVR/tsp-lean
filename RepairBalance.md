@@ -2248,6 +2248,121 @@ Then [each choice of even sets](TurnBlock.lean) gives a cut solution with nonzer
 The same rows have this property for each order, each choice of splits and each allocation of the budget.
 The choice of prices and even sets that excludes these cuts in sufficient mass remains open.
 
+### Independent comparisons with the same repair
+
+**Existence theorem.** Start with a loopless quartic graph, an even row `x` and a repair `H` for both colors.
+Let `G` be the graph after root deletion. Let `N` be its vertex count and `c(H)` the number of components of `H`.
+Count isolated vertices. At each nonroot vertex specify two of the three local comparisons.
+
+One can [select different vertices](FreeStarPairs.lean) and one of their two comparisons with these properties.
+
+* The number of selected vertices is no less than the graphic rank `N − c(H)` of `H`.
+* For each binary assignment on the selected comparisons there is an even row with those agreement bits.
+* The four root colors and the repair `H` stay the same.
+
+Each initial row and repair can give a different set of vertices. Select the vertices before the assignment.
+The theorem applies to a fixed repair of arbitrary price. It has no condition on residues or on the graph size.
+
+**Linear form.** Let `K` be a space of binary changes of dimension `m`.
+Give a family of linear tests that distinguish the elements of `K`.
+The [general theorem](RepairFreedom.lean) gives all assignments on a subset `S` of the tests with
+
+```text
+|S| ≥ m − c(H) + 1.
+```
+
+One binary label `p` constant on `H` detects each nonzero change `h ∈ K` that keeps the selected tests unchanged.
+The edge set `h ∩ Δp` cannot be a cut of `G`, even the empty cut.
+
+For the local result use all even changes with zero root bits.
+Their [dimension](RootIntersection.lean) is `N − 1`.
+Use port orders that give the two permitted comparisons at ports `2,0` and `2,1`.
+The [basis of turns](EulerBasis.lean) selects one test at each vertex.
+
+If all these tests give zero, the formula for the marked pairs gives zero there too.
+The change is then constant on each star and hence on all edges. Its root values are zero.
+Thus the tests at the nonroot vertices distinguish all changes, as necessary.
+
+**Proof of the linear form.** Select an origin `o`. Use the space `L` of binary labels constant on `H` and zero at `o`.
+Its dimension is `c(H) − 1`.
+
+At each vertex `v` use the sum `Dᵥ` of two paths to `o`.
+One path uses the first color and `H`. The other uses the second color and `H`.
+
+For `h ∈ K`, apply this map to `p ∈ L`.
+
+```text
+M(h)p(v) = Σᵢ Dᵥ(i) (x(i) + h(i)) Δp(i).
+```
+
+The paths give `M(0)p = p`. Use a linear projection onto `L` to get an endomorphism `A(h)` with `A(0) = I`.
+If `A(h)` is injective, `H` connects each color of `x+h`.
+A disconnected color would give a nonzero label in `L` constant on that color.
+Each coordinate of `M(h)p` would be zero by the evenness of `Dᵥ`.
+
+**Parity argument.** Count pairs `(h,p)` with `A(h)p = 0`.
+An injective map contributes one pair. Each other map contributes an even number.
+Prescribe all tests to be zero. The count is one because this selects only `h = 0`.
+
+Select a [smallest subset of tests](OddPrescriptions.lean) with odd count for some assignment.
+On removal of one test the count is even for each assignment on the other tests.
+Thus a change of one bit keeps the count odd.
+Each assignment on `S` has odd count and permits an injective map.
+
+First count the changes with zero tests on `S`. For some `p` this count is odd.
+The map `h ↦ A(h)p` is affine. A nontrivial kernel of its linear part on those changes would give an even count.
+Thus the tests in `S` together with `A(h)p` distinguish all changes. This gives the dimension bound.
+
+If `h ∩ Δp` is a cut, its intersection with each even set `Dᵥ` has even size.
+This gives `M(h)p = M(0)p` and proves the assertion about the cut.
+
+### The rank of the signed comparisons
+
+This application uses optimality for all changes of colors.
+Select a row of positive mass at a balanced optimum. Include the comparison with coefficient `γ`.
+Use all pairs with nonzero coefficients.
+
+A pair is satisfied if it has the cheaper value.
+Positive coefficients prefer different colors. Negative coefficients prefer equal colors.
+
+Let `P` be the set of edges of positive price.
+Let `k(P)` be the number of parts after contraction of `Pᶜ` less one.
+Write `Dᵢ(P)` for the sum of the two color deficits.
+Use the space of even changes with zero root bits.
+Let `R` be the binary rank of all charged pair tests and let `Rᵢ` be the rank of the satisfied tests in row `i`.
+The [row and mean bounds](SignedRank.lean) are
+
+```text
+R + Dᵢ(P) ≤ k(P) + Rᵢ,
+R + ρ|P| ≤ k(P) + E Rᵢ.
+```
+
+**Proof.** Keep the satisfied tests at zero change.
+Select a complement to the kernel of all tests in this space. Its dimension is `R − Rᵢ`.
+Each nonzero change in the complement decreases the signed charge.
+
+Add all free edges to the repair. The price stays the same.
+If a nonzero change in the complement kept this repair, the row price would decrease.
+Thus the [independent comparisons](#independent-comparisons-with-the-same-repair) must have an empty selection in this space.
+Its dimension is at most `c(H ∪ Pᶜ) − 1`.
+The [contraction inequality](RecolorPrice.lean) gives `c(H ∪ Pᶜ) − 1 ≤ k(P) − Dᵢ(P)`.
+
+One label constant on the repair and the free edges detects all these changes.
+The [same conclusion](ImprovementRank.lean) holds for other paid sets if each charge decrease covers more than six times the increase in connection price.
+The purchased edges and the initial repair need only span the free edges.
+
+Count the positive coefficients `n₊` and negative coefficients `n₋`.
+Each charged pair has separation probability two thirds. Thus `3 E Rᵢ ≤ 2n₊ + n₋`.
+Use `2k(P) ≤ |P|`, `ρ > 1/6` and `|P| > 0`.
+The [count for the actual comparison and star prices](ComparisonRank.lean) gives
+
+```text
+3R < |P| + 2n₊ + n₋.
+```
+
+The rank can be less than the number of charged pairs.
+The selection can omit the specified comparison.
+
 ### A test for two replacements
 
 Select `x,x′ ∈ S`. The two colorings can come from different distributions.
