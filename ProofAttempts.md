@@ -2487,6 +2487,14 @@ In the [comparison obstruction](RepairBalance.md#a-necessary-loss-at-one-turn), 
 Different orders can give different vertices.
 The open step is to select a replacement that avoids the loss and meets the state and repair budgets.
 
+**Counts in the two directions.** Use the boundaries of the initial row on the components of the new row.
+The [independent tests on components](RepairBalance.md#independent-tests-on-new-components) can give two positive counts at equal deficits.
+The difference of the counts gives the change in deficit.
+
+A sufficient condition for no increase is `|A(x,y)| ≤ |A(y,x)|` at each level.
+The [two trees](RepairBalance.md#two-trees-on-the-same-parts) give limits on `|A(x,y)|` for each choice of initial spanning sets.
+The existence of a change with this inequality and the required state charges remains open.
+
 ### A lower bound on the forest estimate
 
 **Written proof.** Let each interior edge change with probability one third or more in each initial row.

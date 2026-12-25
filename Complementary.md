@@ -6303,6 +6303,11 @@ The [change in total price](RepairBalance.md#the-price-at-the-last-vertex) for t
 Keep the root state and give the comparison different colors. Let the total star charge stay the same or decrease.
 For a replacement of a costly coloring with `k ≥ 2` turns, [one threshold](RepairBalance.md#a-necessary-loss-at-one-turn) must increase by more than `(6ρ−1)/(6(k−1))`.
 
+The [sum of path prices](RepairBalance.md#paths-to-previous-turns) can use a different order for each color.
+At one nonempty level, select components of each new color. For one color at a time, put all other components into one part.
+Each initial color gives a [tree on these parts](RepairBalance.md#two-trees-on-the-same-parts).
+For each initial color, the two trees together have [more than `(6ρ−1)|P|/6` edges](RepairBalance.md#what-the-margin-requires-of-the-cuts).
+
 For an [exchange](RepairBalance.md#what-a-single-exchange-must-cost), write `2τ` for the change in the sum of the state charges.
 Only vertices with four differences contribute to `τ`.
 At some level, the sum of the two [connectivity functions](ExchangeRank.lean) exceeds `(6ρ−1−τ)|P|/3`.

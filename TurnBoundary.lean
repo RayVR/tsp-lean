@@ -45,17 +45,18 @@ theorem joint_boundary_iff (z : V → ZMod 2) :
   push_neg at h
   rw [ha e h.1 h.2,zero_mul]
 
-/-- The possible largest positions of nonzero vectors in a space
-count its dimension. The witnesses need no prescribed basis. -/
+/-- The possible last nonzero positions give coordinates for the space.
+Each assignment on these positions extends to a vector of the space. -/
 theorem last_positions {r : V → ℕ} (hr : Function.Injective r)
     (U : Submodule (ZMod 2) (V → ZMod 2)) :
     ∃ A : Finset V, A.card = finrank (ZMod 2) U ∧
-      ∀ v, v ∈ A ↔ ∃ z ∈ U, z v ≠ 0 ∧ ∀ u, z u ≠ 0 → r u ≤ r v := by
+      (∀ v, v ∈ A ↔ ∃ z ∈ U, z v ≠ 0 ∧ ∀ u, z u ≠ 0 → r u ≤ r v) ∧
+      ∀ p : V → ZMod 2, ∃ z ∈ U, ∀ v ∈ A, z v = p v := by
   classical
   let A := univ.filter fun v => ∃ z ∈ U, z v ≠ 0 ∧ ∀ u, z u ≠ 0 → r u ≤ r v
   have hA (v) : v ∈ A ↔ ∃ z ∈ U, z v ≠ 0 ∧ ∀ u, z u ≠ 0 → r u ≤ r v := by simp [A]
-  refine ⟨A,le_antisymm ?_ ?_,hA⟩
-  · choose z hz hn ht using fun v : A => (hA v).mp v.property
+  have hlo : A.card ≤ finrank (ZMod 2) U := by
+    choose z hz hn ht using fun v : A => (hA v).mp v.property
     let f (i : A) : U := ⟨z i,hz i⟩
     have hi : LinearIndependent (ZMod 2) f := by
       rw [Fintype.linearIndependent_iff]
@@ -91,7 +92,13 @@ theorem last_positions {r : V → ℕ} (hr : Function.Injective r)
     have hi' : i ∈ A := (hA i).mpr
       ⟨f.val,f.property,hne,fun u hu => hmax u (by simp [S,hu])⟩
     exact hne (congrFun hf ⟨i,hi'⟩)
-  simpa using LinearMap.finrank_le_finrank_of_injective hi
+  have heq : A.card = finrank (ZMod 2) U :=
+    le_antisymm hlo (by simpa using LinearMap.finrank_le_finrank_of_injective hi)
+  refine ⟨A,heq,hA,fun p => ?_⟩
+  have hdim : finrank (ZMod 2) U = finrank (ZMod 2) (A → ZMod 2) := by simp [heq]
+  obtain ⟨z,hz⟩ := (LinearMap.injective_iff_surjective_of_finrank_eq_finrank hdim).mp
+    hi (fun v : A => p v.val)
+  exact ⟨z.val,z.property,fun v hv => congrFun hz ⟨v,hv⟩⟩
 
 
 variable [DecidableEq V] [Nonempty V]
@@ -113,7 +120,7 @@ theorem turn_counts (hall : Connected G univ) (T : Finset V)
         ∀ P, (∑ b, repairRank G (color x b) P) + (A x P).card =
           (∑ b, repairRank G (color y b) P) + (A y P).card := by
   choose U hu hfull heq using fun P => turn_rank hall P T
-  choose A ha hm using fun x P => last_positions hr (U P x)
+  choose A ha hm _ using fun x P => last_positions hr (U P x)
   refine ⟨A,fun x P v => ?_,fun x P Q hpq v hv => ?_,fun hT x P => ?_,fun x y σ hs P => ?_⟩
   · rw [hm]
     simp only [hu,joint_boundary_iff]

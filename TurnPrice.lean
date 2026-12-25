@@ -16,7 +16,9 @@ noncomputable section
 variable {V E : Type} [Fintype E] [DecidableEq E] {w : E → ℝ}
 
 omit [DecidableEq E] in
-private theorem position_price [DecidableEq V] (hw : ∀ e, 0 ≤ w e)
+/-- When fewer paid edges permit more positions, each position has a first
+price level. Use zero if no level can permit that position. -/
+theorem position_price [DecidableEq V] (hw : ∀ e, 0 ≤ w e)
     {A : Finset E → Finset V} (ha : Antitone A) (v : V) :
     ∃ b : ℝ, 0 ≤ b ∧ ∀ l : ℝ, 0 ≤ l → ∀ P : Finset E, (∀ e, e ∈ P ↔ l < w e) →
       (l < b ↔ v ∈ A ∅ \ A P) := by

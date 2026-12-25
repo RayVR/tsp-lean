@@ -761,6 +761,7 @@ roots = [
   "CoverLoss", "MixedLevels",
   "LevelOrder", "RepairChain",
   "TurnLabels", "TurnBoundary", "TurnPrice", "TurnMargin",
+  "TurnPaths", "TurnCuts", "TurnForests", "TurnLoss",
   "RepairTriangle", "RepairIngleton", "CellExchange", "SwitchDistance", "SwitchExchange", "RootOddCut",
   "RootMass", "LevelTrade", "CriticalCuts", "CriticalMean", "CriticalComparison", "CriticalRoot",
   "CycleRank", "ColorBoundaries", "CyclePrices", "CycleDeficit", "CycleGirth",

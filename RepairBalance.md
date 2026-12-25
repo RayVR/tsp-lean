@@ -1945,6 +1945,84 @@ Sum the counts with the price increments between levels. Each minimum repair att
 Each position can use different edge sets.
 The minimum price formula counts only the last vertices. Two boundaries at the same position give the same credit as one.
 
+### Paths to previous turns
+
+A second [price formula](TurnPaths.lean) uses one color at a time.
+Let `qᵇ(x,v)` be the first level where color `b` connects turn `v` to a previous turn.
+Set this price to zero at the first turn and off `T`.
+Each row and each color can use a different order.
+
+For each change from `x` to `y` with all turns in `T`,
+
+```text
+r(y) − r(x) = Σᵦ Σᵥ (qᵇ(y,v) − qᵇ(x,v)).
+```
+
+**Proof.** Select a level. On each component that misses `T`, all incident nonloop edges change color or all keep their color.
+In fact, the two ends of each nonloop edge of the component have the same rule.
+This includes each free edge.
+
+Interchange the two colors on a component with a change.
+This gives a bijection on the components that miss `T`, with the colors in the count.
+
+For each color, a component that meets `T` has one first turn.
+The other turns of the component have a path to a previous turn of that color.
+Thus the change in the count of prices above the level equals the change in the deficit.
+Sum with the increments of the level. The formula holds even for an empty set of turns.
+
+### Independent tests on new components
+
+Select `P` and `T`. Let `Uˣ` be the space of [common boundaries](#common-boundaries-at-the-turns) in `T` for `x`.
+For each color of `y`, select one component to omit. On the other components `C`, test the parity of `Z ∩ C` for `Z ∈ Uˣ`.
+The component index includes its color.
+
+The [cut theorem](TurnCuts.lean) gives a family `A(x,y)` of components. **For each list of parities on this family, some `Z ∈ Uˣ` gives the full list.**
+The opposite change gives a second family. Their sizes satisfy
+
+```text
+|A(x,y)| = dim Uˣ − dim(Uˣ ∩ Uʸ),
+D(y,P) − D(x,P) = |A(x,y)| − |A(y,x)|.
+```
+
+**Proof.** The parity map has kernel `Uˣ ∩ Uʸ`.
+Each `Z ∈ Uˣ` has even size. In each color this determines the missing parity.
+
+Select independent coordinates of the image. Each assignment to these coordinates has a preimage.
+Subtract the two dimension formulas and use the [rank identity](#common-boundaries-at-the-turns).
+
+For a nonempty subset of `A(x,y)`, use the symmetric difference of its components.
+Its cut contains paid edges of **each initial color**. In fact, select `Z ∈ Uˣ` with odd parity on exactly one component of this subset.
+The intersection of the boundary with the symmetric difference has odd size.
+Each initial color must connect across the cut. No free edge crosses it.
+
+### Two trees on the same parts
+
+Select a new edge color `k`. Keep the members of `A(x,y)` for the other color.
+Give each such component one part. Give the rest of the vertices one more part.
+The omitted component ensures that this part is nonempty.
+
+Each edge between parts has new color `k` and belongs to `P`.
+The [two trees](TurnForests.lean) on these parts have three properties.
+
+* One tree has initial color zero. The other has initial color one.
+* One uses only edges that change color. The other uses only edges that keep their color.
+* For each initial color, select a subset of its edges that preserves its connections with the free edges.
+  Use this subset for the tree of that color.
+
+**Proof.** Each nonempty union of the selected components has a cut with an edge of each initial color.
+Each set that preserves the connections must meet the cut.
+Thus each initial color connects the parts. Select a spanning tree in each color.
+
+In the formal proof the component labels give independent binary variables. Give the remaining part label zero.
+For each initial color the map to edge differences is injective. Select a full set of independent coordinates on the edges.
+Each assignment on these edges extends to the labels.
+One edge can have difference one and all other tree edges difference zero.
+
+Thus each tree edge has a cut of paid edges of its new color.
+The cut meets its tree in that edge alone and meets the other tree.
+For the two choices of `k`, the trees use disjoint edge sets.
+The number of edges in the two trees of each initial color is `|A(x,y)|`.
+
 ## A common set of costly colorings
 
 For an even coloring `x`, write `r(x)` for the minimum repair price and `c(x) = Σᵥ Cᵥ(x)`.
@@ -2016,6 +2094,49 @@ Thus `aʸ(v) > aˣ(v) + d(v)` at some turn. Use `l = aˣ(v)`.
 For `c(y) ≤ c(x)`, the total allowance can be `δ/6` because `m(x) > δ`.
 With `k ≥ 2` turns, one choice is `δ/(6(k−1))` at each turn after the first.
 Such a replacement needs two or more turns.
+
+### What the margin requires of the cuts
+
+Use the same `x,y` as in [the loss at a turn](#a-necessary-loss-at-one-turn).
+Give each edge an allowance `a(e)` with
+
+```text
+c(y) + 6 Σₑ w(e) a(e) < c(x) + m(x).
+```
+
+At one nonempty level `P` the [two trees on the same parts](#two-trees-on-the-same-parts) must satisfy
+
+```text
+|A(x,y)| ≥ D(y,P) − D(x,P) > Σ_{e ∈ P} a(e).
+```
+
+In fact, the repair price increase is greater than the sum of the weighted allowances.
+Sum the deficits and the allowances with the same price increments.
+The [level](TurnLoss.lean) must work for each choice of initial spanning sets.
+If `c(y) ≤ c(x)`, use `a(e) = δ/6`.
+Each initial color then supplies more than `δ |P|/6` edges across its two trees.
+
+**Orders with an edge to a previous turn.** Use an order of `T` with this property.
+Give each turn after the first such an edge `t(v)`.
+A circuit gives this order when each vertex of the circuit is a turn.
+
+The assigned edge gives a path at price zero in its color in each row.
+In the other color write `qˣ(v), qʸ(v)` for the [prices of a path to a previous turn](#paths-to-previous-turns).
+The other color can change with the row. Use price zero at the first turn.
+Write `d(v) = max(0,qʸ(v) − qˣ(v))`. Then
+
+```text
+6 Σᵥ d(v) ≥ c(x) + m(x) − c(y).
+```
+
+At each positive term, set `l = qˣ(v)`.
+In `x` there is a path to a previous turn in the other color with the edges of price at most `l` free.
+In `y` use the component of `v` in the other color with all edges of price **below** `l + d(v)` free.
+It has no earlier turn. Its cut contains `t(v)`.
+
+Each edge of this cut has the new color of `t(v)` and price `l + d(v)` or more.
+The initial path needs an edge of the other initial color on the cut because `d(v) > 0`.
+Thus the [cut at this turn](TurnLoss.lean) contains an edge that changes color and one that keeps its color.
 
 ### A test for two replacements
 
