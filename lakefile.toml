@@ -397,6 +397,8 @@ roots = [
   "CoreFlow",
   "NamesOnPaths",
   "ThetaObstruction",
+  "AlternatingArc",
+  "PeripheralPieces",
   "ThetaValues",
   "FourBitTheta",
   "ClassObstruction",

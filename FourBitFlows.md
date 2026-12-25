@@ -275,3 +275,5 @@ The [matching list obstruction](CommonClasses.md) tests whether one double cover
 Other lists and two different covers can still work.
 For bipartite cubic graphs [six matchings suffice](MatchingPlanarity.md) to detect nonplanarity.
 In this test each edge occurs in two matchings.
+The [test for a pair of Tait colorings](TaitPairs.md) restricts the four bits to two pairs that each give a flow without a zero edge.
+It gives the same planarity criterion for Pfaffian cubic bipartite graphs.

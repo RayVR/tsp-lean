@@ -441,6 +441,22 @@ The [two-cycle construction](MatchingPlanarity.md#the-heawood-graph) gives a lis
 For connected cubic bipartite graphs the two universal tests distinguish [Pfaffian graphs from planar graphs](MatchingSigns.md).
 A pair of covers can generate the same six complements in groups of three.
 
+### Two edge colorings detect each negative sign
+
+**Refuted.** On a [twelve-vertex brace](TaitFlips.md#a-limit-of-the-kempe-test), a balanced list of six has negative permutation product.
+All Tait colorings belong to one Kempe class. Thus two colorings always give positive product.
+The [arc test](AlternatingArc.lean) still excludes a cover for a specified pair.
+The [block equations](TaitPairs.md) decide generation of each pair without a sign hypothesis.
+
+### A shared cycle index on each piece suffices
+
+**Refuted.** At a peripheral flip the odd exterior path test characterizes existence of a cover for some pair of extensions.
+For all extensions, each piece must have a shared cycle index.
+This condition suffices through cycle length eight.
+A [cycle of length ten](PeripheralCovers.md#the-first-possible-length) forces opposite letters at one path and violates parity.
+The [incidence equations](PeripheralPieces.lean) give the missing condition.
+If each pair has a cover, one cover serves all pairs for that flip.
+
 ### Four walks fail on the Petersen graph with long rails
 
 **Result.** [Eight is the minimum](PetersenEight.lean) with equal weights on this family.

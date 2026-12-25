@@ -160,6 +160,18 @@ The [planarity theorem for lists of six](../MatchingPlanarity.md) uses the [stru
 The proof uses the same construction from one perfect matching in all three types of brace.
 It uses [two incompatible cycles](../CommonClasses.md) from the obstruction of Hušek and Šámal.
 
+## Tait colorings and peripheral flips
+
+[belcastro and Haas, Figure 6 and Theorem 4.5](https://arxiv.org/pdf/1209.1730#page=13) give nonplanar cubic bipartite graphs with one Kempe class.
+The [twelve-vertex argument](../TaitFlips.md#a-limit-of-the-kempe-test) compares three tests on one graph.
+It uses connectivity of the graph of disjoint matchings, a negative list and a peripheral flip with an even exterior path.
+The distinction concerns generation by a cycle double cover. Existence of nonplanar graphs with one Kempe class has a precedent.
+
+The [reduction to braces](../TaitPairs.md#reduction-of-the-planarity-question) uses [Giannopoulou and Wiederrecht, Proposition 1.13](https://arxiv.org/pdf/2110.02013#page=6).
+The proposition supplies a conformal subdivision through a specified square.
+The [flip argument](../TaitFlips.md#flips-on-peripheral-cycles) keeps a specified exterior component unchanged.
+The [test for all extensions](../PeripheralCovers.md) uses [arc balance](../AlternatingArc.lean) and [parity at the pieces](../PeripheralPieces.lean).
+
 ## ChiaoWei Wang on two Hamiltonian cycles
 
 [Wang, Theorem 7.5](https://zenodo.org/records/24630526/files/Wang-Fixed-Terminal-Metric-TSP.pdf#page=17) retains the general gap on cubic bipartite supports of arbitrarily large girth.

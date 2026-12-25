@@ -194,6 +194,24 @@ class ResearchTests(unittest.TestCase):
     def test_mathematical_discovery(self):
         queries = [
             (
+                "one cover for all Tait extensions of a peripheral flip",
+                "RailBridge.CycleClasses.peripheral_pieces",
+                "A shared coordinate on each piece suffices",
+                "one peripheral flip",
+            ),
+            (
+                "even exterior path and a pair of Tait colorings",
+                "RailBridge.CycleClasses.tait_arc_obstruction",
+                "One Kempe class gives a cover for each pair",
+                "one peripheral flip",
+            ),
+            (
+                "second bit on an arc of a peripheral cycle",
+                "RailBridge.CycleClasses.arc_balance",
+                "One Kempe class gives a cover for each pair",
+                "one peripheral flip",
+            ),
+            (
                 "contract short cycles without changing the number of walks",
                 "RailBridge.Join.short_cycle_quotient_iff",
                 "Fixed quotient walks lift with square loads of two thirds",
@@ -687,6 +705,12 @@ class ResearchTests(unittest.TestCase):
                 "a peripheral theta in a nonplanar cubic graph",
                 "four bit flow without zero edges",
                 "nine balanced matchings and planarity",
+            ],
+            [
+                "Tait colorings and peripheral flips",
+                "Kempe switches on a cubic graph",
+                "relative permutations in a Tait coloring pair",
+                "parity of pieces for a peripheral flip",
             ],
             [
                 "Signs of six matchings",

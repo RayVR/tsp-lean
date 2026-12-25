@@ -501,6 +501,8 @@ import CoreConnections
 import CoreFlow
 import NamesOnPaths
 import ThetaObstruction
+import AlternatingArc
+import PeripheralPieces
 import ThetaValues
 import FourBitTheta
 import ClassObstruction

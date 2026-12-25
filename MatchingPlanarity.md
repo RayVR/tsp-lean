@@ -231,3 +231,10 @@ The [two-cover criterion](CycleCovers.md) needs one list. The two covers can dif
 For bipartite graphs two copies of one edge coloring give such a list.
 For general bridgeless cubic graphs its existence is the Berge–Fulkerson conjecture.
 The [price inequality](CheaperColor.md) can also use distributions with more than six rows.
+
+## Lists from two colorings
+
+The [test for two Tait colorings](TaitPairs.md) restricts the lists to two partitions of the edges.
+It still detects each nonplanar Pfaffian cubic bipartite graph.
+The remaining graphs after the reductions have no square and one Kempe class.
+For a [peripheral flip](TaitFlips.md) a cover for each pair of extensions implies [one cover for all extensions](PeripheralCovers.md).

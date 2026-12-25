@@ -259,3 +259,5 @@ Thus the permutation product is positive. This proves the first test.
 
 It also proves the second test on non-Pfaffian graphs.
 The [proof for positive signs](MatchingPlanarity.md) needs a different obstruction.
+On a [brace with twelve vertices](TaitFlips.md#a-limit-of-the-kempe-test) the negative list cannot come from two Tait colorings.
+There is still a pair of colorings with no cover.

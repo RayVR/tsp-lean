@@ -506,8 +506,8 @@ analogy = ["RailRigidity.lean", "RailBridge.Subdivision.matching_rigidity", "An 
 [questions."Four-bit flows and planarity"]
 goal = "Test planarity of connected bridgeless cubic graphs by the flows and matching lists that one cycle double cover can realize."
 known = "Four bits suffice by a written proof. Lean proves the construction on a theta. For cubic bipartite graphs a written proof also gives tests with six and with nine perfect matchings."
-missing = "Can the test with six matchings restrict the lists to two edge colorings? The existence of one list differs from generation of each specified list."
-test = "Use a pair of edge colorings to give a four-bit flow. Can some pair always prevent a realization on a nonplanar cubic bipartite graph?"
+missing = "Can the test with six matchings use just two edge colorings? The open implication reduces to non-Pfaffian cubic braces with no square and one Kempe class."
+test = "Use the parity equations for all Tait extensions of a peripheral flip. Test whether these conditions force planarity."
 guide = "FourBitFlows.md#the-obstruction-on-a-theta"
 terms = "planarity nonplanar cubic graphs four bit flow without zero edges peripheral theta three paths double cover class names connected exterior cographic matroid partition completion nine balanced perfect matchings single common cover Hušek Šámal"
 techniques = ["matching", "parity", "binary linear algebra", "connectivity"]
@@ -524,12 +524,12 @@ analogy = ["EightClasses.lean", "RailBridge.CycleClasses.realize", "Three bits a
 [questions."Signs of six matchings"]
 goal = "Test which balanced lists of six perfect matchings on a cubic bipartite graph have a representation by one cycle double cover."
 known = "Lean proves that the product of the six permutation signs must be positive. Written proofs show that positivity for all lists characterizes Pfaffian graphs, and generation for all lists characterizes planar graphs."
-missing = "Can two three-edge-colorings always give a negative list on a non-Pfaffian cubic bipartite graph? A general list of six need not split into two colorings."
-test = "For each perfect matching compare its permutation sign times minus one to the power of the number of complementary cycles. Two different values give two colorings with negative product."
+missing = "Can two three-edge-colorings detect nonplanarity by failure of generation even when their sign is always positive? A negative list need not split into two colorings."
+test = "Compare the block equations with the parity of the six permutations. The test for one Kempe class needs more information than the sign."
 guide = "MatchingSigns.md#why-generation-implies-positive-sign"
 terms = "product of permutation signs Pfaffian bipartite graphs balanced list of six matchings Kasteleyn determinant labels inversion parity one cycle double cover generates complements conformal subdivision trisum brace Heawood alternating cycle"
 techniques = ["matching", "parity", "binary linear algebra"]
-limits = ["Positive permutation sign guarantees generation"]
+limits = ["Positive permutation sign guarantees generation", "Two Tait colorings detect each negative sign"]
 proofs = [
   ["MatchingSigns.lean", "RailBridge.CycleClasses.matching_signs", "Each list from one cycle double cover has positive permutation product."],
   ["ClassSigns.lean", "RailBridge.CycleClasses.six_sign", "Local inversions have even total on a cubic graph."],
@@ -537,6 +537,22 @@ proofs = [
   ["ClassObstruction.lean", "RailBridge.CycleClasses.class_obstruction", "Functions on the class names give a necessary parity test."],
 ]
 analogy = ["ThetaObstruction.lean", "RailBridge.CycleClasses.theta_names_impossible", "Two functions of the names give contradictory sums on the three paths."]
+
+[questions."Tait colorings and peripheral flips"]
+goal = "Decide if a cubic bipartite graph is planar when each pair of proper three-edge-colorings has a cycle double cover that generates the pair."
+known = "Written proofs give a block test and reduce the question to simple non-Pfaffian braces of girth six or more with one Kempe class. For each peripheral flip a cover for each pair of extensions gives one cover for all extensions. Lean proves the arc obstruction and the parity test on incidences."
+missing = "Must one peripheral flip fail the piece equations on each remaining nonplanar graph? A pair with a more general difference could also suffice."
+test = "Use the connectivity of perfect matchings by peripheral flips with one exterior component fixed. Seek a piece with incompatible cycle indices or a parity contradiction across pieces."
+guide = "TaitPairs.md#reduction-of-the-planarity-question"
+terms = "Tait coloring pairs planar peripheral conformal cycle flips arc test exterior path even length Kempe switches one cover for all extensions of a peripheral flip parity of pieces disjoint perfect matching relative permutations"
+techniques = ["matching", "parity", "binary linear algebra", "connectivity"]
+limits = ["One Kempe class gives a cover for each pair", "A shared coordinate on each piece suffices"]
+proofs = [
+  ["AlternatingArc.lean", "RailBridge.CycleClasses.tait_arc_obstruction", "An exterior path of agreement with different end colors excludes a cover under the stated arc condition."],
+  ["AlternatingArc.lean", "RailBridge.CycleClasses.arc_balance", "The change of the second bit on a cycle arc equals a sum from exterior components."],
+  ["PeripheralPieces.lean", "RailBridge.CycleClasses.peripheral_pieces", "Two incidence tests for each path type give a single choice of letters for all pieces."],
+]
+analogy = ["ClassObstruction.lean", "RailBridge.CycleClasses.class_obstruction", "A binary function of the class names gives a test that sums to zero at the vertices."]
 
 [questions."Exclusion of persistent hierarchy gaps"]
 goal = "Exclude a family with the same first moments in both symmetric hierarchies and a strict gap above four thirds at the stated orders."
@@ -839,6 +855,33 @@ assumptions = "Six perfect matchings cover each edge two times. Their six permut
 witness = "MatchingPlanarity.md#the-heawood-graph"
 failure = "On the Heawood graph the product is positive for all lists. A list from one alternating cycle requires two cycles that no single cover generates."
 remains = "The sign test is exact for the Pfaffian property when applied to all lists. Generation of each list is equivalent to planarity."
+techniques = ["matching", "parity", "binary linear algebra"]
+evidence = "Written proof"
+
+[obstructions."Two Tait colorings detect each negative sign"]
+status = "Refuted"
+assumptions = "A cubic bipartite brace admits a balanced list of six matchings with negative permutation product."
+witness = "TaitFlips.md#a-limit-of-the-kempe-test"
+failure = "On twelve vertices, all Tait colorings belong to one Kempe class. They have the same sign, although a general list of six has negative product."
+remains = "A pair with positive product can still exclude a cover."
+techniques = ["matching", "parity"]
+evidence = "Written proof"
+
+[obstructions."One Kempe class gives a cover for each pair"]
+status = "Refuted"
+assumptions = "All Tait colorings of a cubic bipartite brace are equivalent by switches of two colors."
+witness = "TaitFlips.md#a-limit-of-the-kempe-test"
+failure = "A peripheral flip on twelve vertices has an exterior path of length two. The two extensions have no shared cover."
+remains = "Two switches always permit a cover. Three can give failure."
+techniques = ["matching", "parity", "connectivity"]
+evidence = "Written proof"
+
+[obstructions."A shared coordinate on each piece suffices"]
+status = "Refuted"
+assumptions = "All exterior paths of a peripheral flip have odd length. Each piece has a shared cycle index on one side."
+witness = "PeripheralCovers.md#the-first-possible-length"
+failure = "A cycle of length ten forces different letters at a path with two incidences. Thus the parity equations fail."
+remains = "The shared index test suffices through length eight. Odd paths suffice for some pair of extensions at all lengths."
 techniques = ["matching", "parity", "binary linear algebra"]
 evidence = "Written proof"
 
