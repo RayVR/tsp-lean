@@ -343,6 +343,11 @@ import TriangleCoverCuts
 import TriangleGapSequence
 import PetersenOptimal
 import TriangleSharp
+import TriangleArmCuts
+import TriangleArmLaw
+import TriangleArmSlots
+import TriangleArmPorts
+import TriangleArmTours
 import TriangleExactCount
 import WalkSaturation
 import WalkThreshold

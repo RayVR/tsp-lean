@@ -147,6 +147,9 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
   Two copies of each edge cannot give three connected spanning even multigraphs.
   Four copies give a partition into six.
   For each finite range of walk counts, [one graph realizes the exact load formula](BipartiteWalks.md#counts-other-than-multiples-of-three) on the full range.
+- [One distribution on the cubic graph](TriangleArms.md) gives the exact metric test for each triangle expansion with positive path lengths.
+  The [equivalence](TriangleArmTours.lean) holds for each rational factor. It gives a finite list of tours for all metrics.
+  [Mandatory visits to the centers](TriangleArms.md#the-cost-of-mandatory-visits) can increase the optimum.
 - [Six fixed tours and perfect matchings](MetricBounds.md#six-tours-and-perfect-matchings) give equivalent conditions on long triangle expansions.
   Six tours with arbitrary weights suffice for all metrics if and only if six perfect matchings cover each edge two times.
   Five tours imply a three-edge-coloring. The general cover problem remains open.

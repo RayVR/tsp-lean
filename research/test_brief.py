@@ -194,6 +194,18 @@ class ResearchTests(unittest.TestCase):
     def test_mathematical_discovery(self):
         queries = [
             (
+                "exact metric factor for unequal rail lengths in triangle expansions",
+                "RailBridge.Subdivision.triangle_arm_iff",
+                "All triangle centers can stay active at the optimum",
+                "connector probabilities",
+            ),
+            (
+                "mandatory visits to triangle centers and gaps on arms",
+                "RailBridge.Subdivision.TriangleArmLaw.tours",
+                "All triangle centers can stay active at the optimum",
+                "connector probabilities",
+            ),
+            (
                 "one cover for all Tait extensions of a peripheral flip",
                 "RailBridge.CycleClasses.peripheral_pieces",
                 "A shared coordinate on each piece suffices",
@@ -595,6 +607,12 @@ class ResearchTests(unittest.TestCase):
 
     def test_questions(self):
         queries = [
+            [
+                "Exact factor for triangle expansions",
+                "inactive triangle centers",
+                "variable rail lengths with triangle caps",
+                "strict metric factor on half triangle points",
+            ],
             [
                 "Metric four thirds",
                 "shortcut weights",

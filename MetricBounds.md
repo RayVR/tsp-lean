@@ -2846,6 +2846,11 @@ Replace each edge `i` with a rail of `Lᵢ ≥ 1` unit edges.
 Use distinct ports at each triangle. The rails have disjoint city sets.
 The [cut equivalence](TriangleCuts.lean) converts the cubic cut bound of two to the label cut bound of four.
 
+The [edge test for arbitrary lengths](TriangleArms.md) gives the exact metric criterion at each rational factor.
+The [Lean equivalence](TriangleArmTours.lean) permits an omitted step on a rail or at either end.
+It gives one list of tours for all metrics. The list length is free.
+The [four-vertex formula](TriangleArms.md#the-cost-of-mandatory-visits) shows why a walk must have the option to omit a triangle center.
+
 The [strict bound](StrictTriangles.lean) uses one integer `k > 0` for each cubic graph.
 It gives a fixed list of `3kN` Hamiltonian tours.
 For each symmetric metric, the mean tour cost is at most

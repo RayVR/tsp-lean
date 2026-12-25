@@ -12,7 +12,8 @@ namespace RailBridge.Subdivision
 
 open Finset FractionalCuts RailMixture
 
-private theorem fill_path {m l budget : ℕ} (a : Fin m → ℕ)
+/-- Assign the omissions of one rail to distinct rows with zero base count. -/
+theorem fill_path {m l budget : ℕ} (a : Fin m → ℕ)
     (h : ∃ t, l * t ≤ (univ.filter fun j => a j = 0).card ∧
       (∑ j, if a j = 0 then 2 else a j) ≤ budget + 2 * t) :
     ∃ d : Fin m → Fin l → ℕ,

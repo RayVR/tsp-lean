@@ -151,16 +151,16 @@ private theorem path_budget {l m B : ℕ} (hl : 0 < l) (w : Fin m → Fin l → 
 
 /-- Take the minimum on each path. Keep the individual cap counts, even on
 parallel edges. The parity test can then distinguish single and double uses. -/
-theorem port_counts_of_steps (hL : ∀ i, 1 ≤ L i) (hR : ∀ p, p.1 ≠ (R p).1)
-    (w : Fin (3 * k) → ∀ i, Fin (L i) → ℕ) (b : Fin (3 * k) → I × Bool → ℕ)
-    (hw : ∀ i t, (∑ j, w j i t) ≤ 4 * k)
+theorem port_counts_of_steps {rows budget : ℕ} (hL : ∀ i, 1 ≤ L i) (hR : ∀ p, p.1 ≠ (R p).1)
+    (w : Fin rows → ∀ i, Fin (L i) → ℕ) (b : Fin rows → I × Bool → ℕ)
+    (hw : ∀ i t, (∑ j, w j i t) ≤ budget)
     (cut : ∀ j (g : VarCity L → Bool), PathSubtour.Nonconstant g →
       let m := (∑ i, ∑ t : Fin (L i), if g ⟨i,t.castSucc⟩ ≠ g ⟨i,t.succ⟩ then
         w j i t else 0) + ∑ p, if g (varTip L p) ≠ g (varTip L (R p)) then b j p else 0
       2 ≤ m ∧ Even m) :
-    ∃ a : Fin (3 * k) → I → ℕ,
+    ∃ a : Fin rows → I → ℕ,
       (∀ i, ∃ t, L i * t ≤ (univ.filter fun j => a j i = 0).card ∧
-        (∑ j, if a j i = 0 then 2 else a j i) ≤ 4 * k + 2 * t) ∧
+        (∑ j, if a j i = 0 then 2 else a j i) ≤ budget + 2 * t) ∧
       (∀ j p, Even (a j p.1 + b j p + b j (R.symm p))) ∧
       (∀ j (g : I × Bool → Bool),
         (∀ i, 0 < a j i → g (i, false) = g (i, true)) →
@@ -196,25 +196,24 @@ theorem port_counts_of_steps (hL : ∀ i, 1 ≤ L i) (hR : ∀ p, p.1 ≠ (R p).
     omega
   exact hw i
 
-/-- The test permits short paths, different lengths and caps of even order. -/
-theorem walk_budget_iff_ports (hL : ∀ i, 1 ≤ L i)
+/-- A packing at an arbitrary integer budget gives minimum rail counts and cap counts. -/
+theorem port_counts_of_packing {rows q : ℕ} (hL : ∀ i, 1 ≤ L i)
     (hR : ∀ p, p.1 ≠ (R p).1)
     {r : VarCity L} {x : VarCity L → VarCity L → ℝ} (hx : SubtourFeasible x)
-    (hv : VarValue r R x) : WalkBudget x k ↔ PortBudget L R k := by
-  have hlen (i) : 2 ≤ (varRails L i).length := by
-    rw [varRails_length]
-    exact Nat.succ_le_succ (hL i)
-  constructor
-  case mpr =>
-    intro h
-    apply PortBudget.expand _ (varRails_cover L) hlen hx hv
-    simpa only [varRails_length, Nat.add_sub_cancel] using h
-  intro hw
+    (hv : VarValue r R x) (hw : WalkPacking x rows (2 * q)) :
+    ∃ (a : Fin rows → I → ℕ) (b : Fin rows → I × Bool → ℕ),
+      (∀ i, ∃ t, L i * t ≤ (univ.filter fun j => a j i = 0).card ∧
+        (∑ j, if a j i = 0 then 2 else a j i) ≤ 2 * q + 2 * t) ∧
+      (∀ p, (∑ j, b j p) ≤ q) ∧
+      (∀ j p, Even (a j p.1 + b j p + b j (R.symm p))) ∧
+      (∀ j (g : I × Bool → Bool),
+        (∀ i, 0 < a j i → g (i, false) = g (i, true)) →
+        (∀ p, 0 < b j p → g p = g (R p)) → ∀ p s, g p = g s) := by
   let E := (Σ i, Fin (L i)) ⊕ (I × Bool)
   let ends : E → VarCity L × VarCity L := Sum.elim
     (fun e => (⟨e.1,e.2.castSucc⟩, ⟨e.1,e.2.succ⟩))
     (fun p => (varTip L p, varTip L (R p)))
-  let B : E → ℕ := Sum.elim (fun _ => 4 * k) (fun _ => 2 * k)
+  let B : E → ℕ := Sum.elim (fun _ => 2 * q) (fun _ => q)
   have hne (e : E) : (ends e).1 ≠ (ends e).2 := by
     rcases e with ⟨i,t⟩ | p
     · intro h
@@ -222,12 +221,12 @@ theorem walk_budget_iff_ports (hL : ∀ i, 1 ≤ L i)
       simp [ends] at he
     exact fun h => hR p (congrArg Sigma.fst h)
   have hcost (c : VarCity L → VarCity L → ℝ) (hs : ∀ u v, c u v = c v u) :
-      4 * k * objective c x = ∑ e, (B e : ℝ) * c (ends e).1 (ends e).2 := by
+      2 * q * objective c x = ∑ e, (B e : ℝ) * c (ends e).1 (ends e).2 := by
     rw [hv c hs, Fintype.sum_sum_type, Fintype.sum_sigma]
     simp only [B, ends, Sum.elim_inl, Sum.elim_inr, Nat.cast_mul, Nat.cast_ofNat,
       varRails, line_ofFn, portSum, portCity_varRails, ← mul_sum]
     ring
-  obtain ⟨a,hb,hc⟩ := (walk_budget_iff_edge_loads (m := 3 * k) hx ends hne B hcost).mp hw
+  obtain ⟨a,hb,hc⟩ := (walk_budget_iff_edge_loads (m := rows) hx ends hne B hcost).mp hw
   let w := fun j i (t : Fin (L i)) => a j (.inl ⟨i,t⟩)
   let b := fun j p => a j (.inr p)
   have cut (j) (g : VarCity L → Bool) (hg : PathSubtour.Nonconstant g) :
@@ -238,9 +237,28 @@ theorem walk_budget_iff_ports (hL : ∀ i, 1 ≤ L i)
     simp only [E, Fintype.sum_sum_type, Fintype.sum_sigma, ends, Sum.elim_inl,
       Sum.elim_inr] at h
     exact h
-  obtain ⟨d,hd,he,hconn⟩ := port_counts_of_steps hL hR w b (fun i t => hb (.inl ⟨i,t⟩)) cut
+  obtain ⟨d,hd,he,hconn⟩ := port_counts_of_steps (budget := 2 * q) hL hR w b
+    (fun i t => hb (.inl ⟨i,t⟩)) cut
   exact ⟨d,b,hd,fun p => hb (.inr p),he,hconn⟩
 
+/-- The test permits short paths, different lengths and caps of even order. -/
+theorem walk_budget_iff_ports (hL : ∀ i, 1 ≤ L i)
+    (hR : ∀ p, p.1 ≠ (R p).1)
+    {r : VarCity L} {x : VarCity L → VarCity L → ℝ} (hx : SubtourFeasible x)
+    (hv : VarValue r R x) : WalkBudget x k ↔ PortBudget L R k := by
+  constructor
+  · intro hw
+    have h := port_counts_of_packing hL hR hx hv ((walk_budget_scale x k).mp hw)
+    rw [show 2 * (2 * k) = 4 * k by omega] at h
+    exact h
+  intro h
+  have hlen (i) : 2 ≤ (varRails L i).length := by
+    rw [varRails_length]
+    exact Nat.succ_le_succ (hL i)
+  apply PortBudget.expand _ (varRails_cover L) hlen hx hv
+  simpa only [varRails_length, Nat.add_sub_cancel] using h
+
+#print axioms port_counts_of_packing
 #print axioms walk_budget_iff_ports
 
 end RailBridge.Subdivision

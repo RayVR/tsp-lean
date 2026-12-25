@@ -465,6 +465,24 @@ proofs = [
 ]
 analogy = ["Graft/Theorem.lean", "Graft.four_thirds", "Passage to an extreme point keeps the two orders of tight sets."]
 
+[questions."Exact factor for triangle expansions"]
+goal = "Find the sharp uniform metric bound for three-edge-connected cubic graphs with a specified maximum path length."
+known = "For arbitrary positive lengths Lean gives the exact edge test at each rational factor. A distribution on the cubic graph suffices. One list then works for all metrics. A written formula on the complete graph of order four gives the cost of mandatory visits."
+missing = "The best uniform constant requires joint control of the connector probabilities on all three-edge cuts."
+test = "Optimize the tree on the complementary cycles together with the matching distribution. Compare its cost on each three-edge cut with the available arm omissions."
+guide = "TriangleArms.md#the-edge-test"
+terms = "triangle expansion variable unequal arbitrary rail lengths strict metric factor inactive triangle centers mandatory visits path lengths gaps on arms cap triangle worst ratio half triangle edge test"
+techniques = ["matching", "connectivity", "LP duality"]
+limits = ["All triangle centers can stay active at the optimum"]
+proofs = [
+  ["TriangleArmTours.lean", "RailBridge.Subdivision.triangle_arm_iff", "Gives the exact metric criterion at each rational factor."],
+  ["TriangleArmLaw.lean", "RailBridge.Subdivision.triangle_arm_law_of_packing", "Bounds the available rows for omissions on each rail."],
+  ["TriangleArmSlots.lean", "RailBridge.Subdivision.TriangleArmLaw.slots", "Extends the two sets of mandatory omissions without overlap."],
+  ["TriangleArmPorts.lean", "RailBridge.Subdivision.arm_edges", "Returns to triangle edges with no extra arm load."],
+  ["TriangleArmTours.lean", "RailBridge.Subdivision.TriangleArmLaw.tours", "Gives one list for all metrics."],
+]
+analogy = ["TriangleSharp.lean", "RailBridge.Subdivision.uniform_triangle_factor", "With equal lengths, attainment of a lower bound requires Hamiltonian cycle marginals."]
+
 [questions."Fixed tours and matching covers"]
 goal = "How many fixed tours suffice for all symmetric metrics on expansions of connected bridgeless simple cubic graphs? Determine when six tours meet the bound."
 known = "For m edges and equal rail length L ≥ 40m + 13, the six-tour criterion is a double cover by six perfect matchings. A strict probability bound of two fifths suffices."
@@ -619,6 +637,15 @@ proofs = [
   ["ToughExample.lean", "ToughGraph.sharp_outside", "Gives the sharp nonedge mass in a graph of toughness two."],
 ]
 analogy = ["FractionalEndpoints.lean", "HalfCuts.fractional_hamiltonian_path", "One new vertex converts the fixed-end path problem to a separator test."]
+
+[obstructions."All triangle centers can stay active at the optimum"]
+status = "Refuted"
+assumptions = "Use a triangle expansion of the complete graph of order four. Give one star length a and the opposite triangle length b > a."
+witness = "TriangleArms.md#the-cost-of-mandatory-visits"
+failure = "The exact optimum with mandatory visits exceeds the unrestricted optimum for each such pair of lengths."
+remains = "The probability of an inactive center can be as small as the minimum required omission frequency on its incident edges or less."
+techniques = ["connectivity", "LP duality"]
+evidence = "Written proof"
 
 [obstructions."One law works for all port orders on a cubic line graph"]
 status = "Refuted"
