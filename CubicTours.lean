@@ -42,7 +42,7 @@ theorem cubic_tours (hg : G.IsRegularOfDegree 3) (hc : G.Connected)
         (∀ k : ℕ, k < n → (WalkBudget x k ↔ PerfectCover G k)) ∧
         (∀ k : ℕ, 0 < k → (8 * Fintype.card ↥G.edgeSet + 2) * k + 3 ≤ n →
           (EqualTours r x k ↔ PerfectCover G k)) ∧
-        (64 * Fintype.card ↥G.edgeSet + 18 ≤ n →
+        (40 * Fintype.card ↥G.edgeSet + 13 ≤ n →
           (Supported r x 5 ↔ PerfectCover G 1) ∧
           (Supported r x 6 ↔ PerfectCover G 2)) := by
   obtain ⟨d, R, he, ht, hR, htri, hs, hsame⟩ := exists_cubic_darts hg

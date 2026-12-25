@@ -455,6 +455,10 @@ import PortPrices
 import EulerSwitchPrice
 import CheaperColor
 import EulerChangeBound
+import CycleClassParity
+import CycleClassShift
+import EightClasses
+import PairedCycleCovers
 import CeilingParity
 import SupportedTurn
 import ObstructionPrices

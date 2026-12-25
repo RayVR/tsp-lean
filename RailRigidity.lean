@@ -1,247 +1,137 @@
-import RailVertices
+import RailWalkCover
 
 /-!
-# Approximate rigidity of matching mixtures
+# A strict two-fifths bound for at most six rows
 
-A small mixture with a three-eighths cap gives a cover by three or six matchings.
+At each triangle a row has one or three hits. Two disjoint rows give
+three matchings. Otherwise each pair of rows has mass below two fifths.
+This forces six rows and two hits per edge in the list.
 -/
 
 namespace RailBridge.Subdivision
 
 open Finset
 
-noncomputable section
+variable {I J : Type} [Fintype I] [DecidableEq I] [Fintype J] [DecidableEq J]
 
-variable {I J : Type} [Fintype I] [DecidableEq I] [Nonempty I]
-  [Fintype J] [DecidableEq J]
-
-/-- The probability bound gives one of two exact covers with at most six matchings. -/
-theorem matching_rigidity
-    (R : Equiv.Perm (I × Bool)) (D : J → Finset I)
-    (w : J → ℝ) (hw : ∀ j, 0 ≤ w j) (hwsum : ∑ j, w j = 1)
-    (hmatch : ∀ j, Matching R (D j)) (hcard : Fintype.card J ≤ 6)
-    (hcap : ∀ i, (∑ j, w j * if i ∈ D j then 1 else 0) ≤ (3 : ℝ) / 8) :
-    (∃ B : Fin 3 → Finset I, (∀ j, Matching R (B j)) ∧
-      ∀ i, (univ.filter fun j ↦ i ∈ B j).card = 1) ∨
-    (Fintype.card J = 6 ∧
-      ∀ i, (univ.filter fun j ↦ i ∈ D j).card = 2) := by
-  classical
-  let N : I → Finset J := fun i ↦ univ.filter fun j ↦ i ∈ D j
-  let μ : I → ℝ := fun i ↦ ∑ j, w j * if i ∈ D j then 1 else 0
-  have hμN (i : I) : μ i = ∑ j ∈ N i, w j := by
-    simp only [μ, N, sum_filter, mem_univ, if_true]
-    apply sum_congr rfl
-    intro j _
-    by_cases h : i ∈ D j <;> simp [h]
-  have hμcap (i : I) : μ i ≤ (3 : ℝ) / 8 := hcap i
-  have hlocal (p : I × Bool) :
-      μ p.1 + μ (R p).1 + μ (R (R p)).1 = 1 := by
-    unfold μ
-    rw [← sum_add_distrib, ← sum_add_distrib]
-    calc
-      (∑ j, ((w j * (if p.1 ∈ D j then 1 else 0) +
-          w j * (if (R p).1 ∈ D j then 1 else 0)) +
-            w j * (if (R (R p)).1 ∈ D j then 1 else 0))) =
-          ∑ j, w j * (Hits R (D j) p : ℝ) := by
-        apply sum_congr rfl
-        intro j _
-        unfold Hits
-        push_cast
-        ring
-      _ = ∑ j, w j := by
-        apply sum_congr rfl
-        intro j _
-        rw [hmatch j p]
-        simp
-      _ = 1 := hwsum
-  have hμlower (i : I) : (1 : ℝ) / 4 ≤ μ i := by
-    have h := hlocal (i, false)
-    have h₁ := hμcap (R (i, false)).1
-    have h₂ := hμcap (R (R (i, false))).1
+omit [Fintype J] in
+private theorem pair_mass (w : J → ℝ) (h : ∀ j k, j ≠ k → w j + w k < 2/5)
+    (S : Finset J) (hS : 2 ≤ S.card) : ∑ j ∈ S, w j < S.card / 5 := by
+  have hn : S.Nonempty := card_pos.mp (by omega)
+  obtain ⟨a,ha,hm⟩ := S.exists_max_image w hn
+  by_cases hw : w a < 1/5
+  · have hlt := sum_lt_sum_of_nonempty hn fun j hj => (hm j hj).trans_lt hw
+    rw [sum_const,nsmul_eq_mul] at hlt
     linarith
-  have hNpos (i : I) : (N i).Nonempty := by
-    by_cases h : (N i).Nonempty
-    · exact h
-    · exfalso
-      have he : N i = ∅ := not_nonempty_iff_eq_empty.mp h
-      have hlo := hμlower i
-      rw [hμN i, he, sum_empty] at hlo
-      norm_num at hlo
-  by_cases hone : ∃ i, (N i).card = 1
-  · obtain ⟨i₀, hi₀⟩ := hone
-    obtain ⟨j₀, hj₀⟩ := card_eq_one.mp hi₀
-    have hj₀N : j₀ ∈ N i₀ := by rw [hj₀]; simp
-    have hμj₀ : μ i₀ = w j₀ := by rw [hμN, hj₀]; simp
-    have hj₀lo : (1 : ℝ) / 4 ≤ w j₀ := by rw [← hμj₀]; exact hμlower i₀
-    have hj₀hi : w j₀ ≤ (3 : ℝ) / 8 := by rw [← hμj₀]; exact hμcap i₀
-    have hdis : ∃ j, Disjoint (D j₀) (D j) := by
-      by_cases hex : ∃ j, Disjoint (D j₀) (D j)
-      · exact hex
-      · exfalso
-        have hn' (j : J) : ¬Disjoint (D j₀) (D j) := fun h ↦ hex ⟨j, h⟩
-        have hother (j : J) (hne : j ≠ j₀) : w j ≤ (3 : ℝ) / 8 - w j₀ := by
-          obtain ⟨i, hi, hij⟩ := not_disjoint_iff.mp (hn' j)
-          have hsub : ({j₀, j} : Finset J) ⊆ N i := by
-            intro q hq
-            simp only [mem_insert, mem_singleton] at hq
-            rcases hq with rfl | rfl
-            · exact mem_filter.mpr ⟨mem_univ _, hi⟩
-            · exact mem_filter.mpr ⟨mem_univ _, hij⟩
-          have hp : w j₀ + w j ≤ μ i := by
-            calc
-              w j₀ + w j = ∑ q ∈ ({j₀, j} : Finset J), w q := by
-                simp [hne, Ne.symm hne, add_comm]
-              _ ≤ ∑ q ∈ N i, w q :=
-                sum_le_sum_of_subset_of_nonneg hsub (fun q _ _ ↦ hw q)
-              _ = μ i := (hμN i).symm
-          linarith [hμcap i]
-        have hrest := sum_le_sum (s := univ.erase j₀) fun j hj ↦
-          hother j (ne_of_mem_erase hj)
-        simp only [sum_const, nsmul_eq_mul] at hrest
-        have hj₀mem : j₀ ∈ (univ : Finset J) := mem_univ _
-        have hsize : ((univ.erase j₀).card : ℝ) ≤ 5 := by
-          rw [card_erase_of_mem hj₀mem, card_univ]
-          exact_mod_cast (show Fintype.card J - 1 ≤ 5 by omega)
-        have hcoeff : 0 ≤ (3 : ℝ) / 8 - w j₀ := by linarith
-        have hprod := mul_le_mul_of_nonneg_right hsize hcoeff
-        have hsplit := sum_erase_add univ (fun j ↦ w j) hj₀mem
-        rw [hwsum] at hsplit
-        linarith
-    obtain ⟨j₁, hd⟩ := hdis
-    let C := (D j₀ ∪ D j₁)ᶜ
-    have hC : Matching R C := by
-      intro p
-      have h₀ := hmatch j₀ p
-      have h₁ := hmatch j₁ p
-      have hd' := disjoint_left.mp hd
-      have hind (i : I) :
-          (if i ∈ C then 1 else 0) + (if i ∈ D j₀ then 1 else 0) +
-            (if i ∈ D j₁ then 1 else 0) = (1 : ℕ) := by
-        by_cases h₀ : i ∈ D j₀ <;> by_cases h₁ : i ∈ D j₁
-        · exact (hd' h₀ h₁).elim
-        · simp [C, h₀, h₁]
-        · simp [C, h₀, h₁]
-        · simp [C, h₀, h₁]
-      have ha := hind p.1
-      have hb := hind (R p).1
-      have hc := hind (R (R p)).1
-      unfold Hits at h₀ h₁ ⊢
+  have he := card_erase_of_mem ha
+  have hp : (S.erase a).Nonempty := card_pos.mp (by omega)
+  have ht := sum_lt_sum_of_nonempty hp fun j hj => h j a (ne_of_mem_erase hj)
+  have hc : ((S.erase a).card : ℝ) + 1 = S.card := by exact_mod_cast (show
+      (S.erase a).card + 1 = S.card by omega)
+  have he' : (1 : ℝ) ≤ (S.erase a).card := by exact_mod_cast hp.card_pos
+  simp only [sum_add_distrib,sum_const,nsmul_eq_mul] at ht
+  nlinarith [sum_erase_add S w ha]
+
+private theorem disjoint_odd_cover (R : Equiv.Perm (I × Bool)) {A B : Finset I}
+    (ha : ∀ p, Odd (Hits R A p)) (hb : ∀ p, Odd (Hits R B p))
+    (hd : Disjoint A B) : Cover R 1 := by
+  let C := (A ∪ B)ᶜ
+  let D : Fin 3 → Finset I := ![A,B,C]
+  apply cover_of_hits D
+  · intro i
+    have h : i ∈ A → i ∉ B := fun hA => disjoint_left.mp hd hA
+    change (univ.filter fun j : Fin 3 => i ∈ D j).card ≤ 1
+    rw [card_filter,Fin.sum_univ_three]
+    by_cases hA : i ∈ A
+    · simp [Fin.sum_univ_succ,D,C,hA,h hA]
+    by_cases hB : i ∈ B <;> simp [Fin.sum_univ_succ,D,C,hA,hB]
+  · intro j p
+    obtain ⟨u,hu⟩ := ha p
+    obtain ⟨v,hv⟩ := hb p
+    have hi (i : I) : (if i ∈ A then 1 else 0) + (if i ∈ B then 1 else 0) +
+        (if i ∈ C then 1 else 0) = 1 := by
+      have h : i ∈ A → i ∉ B := fun hA => disjoint_left.mp hd hA
+      by_cases hA : i ∈ A
+      · simp [C,hA,h hA]
+      by_cases hB : i ∈ B <;> simp [C,hA,hB]
+    have hs : Hits R A p + Hits R B p + Hits R C p = 3 := by
+      unfold Hits
+      have := hi p.1
+      have := hi (R p).1
+      have := hi (R (R p)).1
       omega
-    let B : Fin 3 → Finset I := ![D j₀, D j₁, C]
-    left
-    refine ⟨B, ?_, ?_⟩
-    · intro j
-      fin_cases j
-      · exact hmatch j₀
-      · exact hmatch j₁
-      · exact hC
-    · intro i
-      have hd' := disjoint_left.mp hd
-      by_cases h₀ : i ∈ D j₀
-      · by_cases h₁ : i ∈ D j₁
-        · exact (hd' h₀ h₁).elim
-        · have he : (univ.filter fun j ↦ i ∈ B j) = {0} := by
-            ext j
-            fin_cases j <;> simp [B, C, h₀, h₁]
-          simp [he]
-      · by_cases h₁ : i ∈ D j₁
-        · have he : (univ.filter fun j ↦ i ∈ B j) = {1} := by
-            ext j
-            fin_cases j <;> simp [B, C, h₀, h₁]
-          simp [he]
-        · have he : (univ.filter fun j ↦ i ∈ B j) = {2} := by
-            ext j
-            fin_cases j <;> simp [B, C, h₀, h₁]
-          simp [he]
-  · right
-    have hcount (p : I × Bool) :
-        (N p.1).card + (N (R p).1).card + (N (R (R p)).1).card =
-          Fintype.card J := by
-      unfold N
-      rw [card_filter, card_filter, card_filter, ← sum_add_distrib, ← sum_add_distrib]
-      calc
-        (∑ j, (((if p.1 ∈ D j then 1 else 0) + if (R p).1 ∈ D j then 1 else 0) +
-          if (R (R p)).1 ∈ D j then 1 else 0)) = ∑ j, 1 := by
-            apply sum_congr rfl
-            intro j _
-            simpa [Hits] using hmatch j p
-        _ = Fintype.card J := by simp
-    have htwo (i : I) : 2 ≤ (N i).card := by
-      have hp := (hNpos i).card_pos
-      have hn : (N i).card ≠ 1 := fun h ↦ hone ⟨i, h⟩
+    fin_cases j <;> simp [D] <;> omega
+
+/-- Odd hits suffice. With no disjoint rows, six rows give a double cover. -/
+theorem matching_rigidity (R : Equiv.Perm (I × Bool)) (D : J → Finset I)
+    (w : J → ℝ) (hw : ∀ j, 0 ≤ w j) (hwsum : ∑ j, w j = 1)
+    (hodd : ∀ j p, Odd (Hits R (D j) p)) (hcard : Fintype.card J ≤ 6)
+    (hcap : ∀ i, (∑ j, w j * if i ∈ D j then 1 else 0) < (2 : ℝ) / 5) :
+    Cover R 1 ∨ Fintype.card J = 6 ∧ Cover R 2 := by
+  by_cases h : ∃ j k, Disjoint (D j) (D k)
+  · obtain ⟨j,k,hd⟩ := h
+    exact .inl (disjoint_odd_cover R (hodd j) (hodd k) hd)
+  have common (j k) := not_disjoint_iff.mp (show ¬Disjoint (D j) (D k) from
+    fun hd => h ⟨j,k,hd⟩)
+  have small (i) (S : Finset J) (hs : ∀ j ∈ S, i ∈ D j) : ∑ j ∈ S, w j < 2/5 := by
+    apply lt_of_le_of_lt _ (hcap i)
+    simp only [mul_ite,mul_one,mul_zero,← sum_filter]
+    exact sum_le_sum_of_subset_of_nonneg
+      (fun j hj => mem_filter.mpr ⟨mem_univ _,hs j hj⟩) (fun j _ _ => hw j)
+  have pair (j k) (hne : j ≠ k) : w j + w k < 2/5 := by
+    obtain ⟨i,hi,hi'⟩ := common j k
+    simpa [hne] using small i {j,k} (by simp [hi,hi'])
+  have hj : Fintype.card J = 6 := by
+    by_cases hh : 2 ≤ Fintype.card J
+    · have ht := pair_mass w pair univ (by simpa using hh)
+      rw [card_univ,hwsum] at ht
+      have h5 : 5 < Fintype.card J := by exact_mod_cast
+          (show (5 : ℝ) < Fintype.card J by linarith)
       omega
-    let i₀ : I := Classical.choice inferInstance
-    have hJlo : 6 ≤ Fintype.card J := by
-      have h := hcount (i₀, false)
-      simp only [Prod.fst] at h
-      have h₀ := htwo i₀
-      have h₁ := htwo (R (i₀, false)).1
-      have h₂ := htwo (R (R (i₀, false))).1
-      omega
-    have hJ : Fintype.card J = 6 := by omega
-    refine ⟨hJ, fun i ↦ ?_⟩
-    have h := hcount (i, false)
-    simp only [Prod.fst] at h
-    have h₀ := htwo i
-    have h₁ := htwo (R (i, false)).1
-    have h₂ := htwo (R (R (i, false))).1
-    change (N i).card = 2
+    have htop : ∀ j, w j ≤ 2/5 := by
+      intro j
+      obtain ⟨i,hi,_⟩ := common j j
+      exact le_of_lt (by simpa using small i {j} (by simp [hi]))
+    have ht := sum_le_sum (s := univ) fun j _ => htop j
+    rw [sum_const,nsmul_eq_mul,card_univ,hwsum] at ht
+    have h1 : (Fintype.card J : ℝ) ≤ 1 := by exact_mod_cast (show Fintype.card J ≤ 1 by omega)
+    linarith
+  refine .inr ⟨hj,?_⟩
+  let e : Fin (3*2) ≃ J := Fintype.equivOfCardEq (by simp [hj])
+  apply cover_of_hits (fun j => D (e j))
+  · intro i
+    let A := univ.filter fun j => i ∈ D j
+    have hc : (univ.filter fun j => i ∈ D (e j)).card = A.card := by
+      rw [card_filter,Equiv.sum_comp e (fun j => if i ∈ D j then 1 else 0)]
+      exact (card_filter _ _).symm
+    rw [hc]
+    by_contra! hn
+    obtain ⟨S,_,hs,he⟩ := exists_subsuperset_card_eq (empty_subset A) (by simp)
+      (show 3 ≤ A.card by omega)
+    have ht := small i S fun j hj => (mem_filter.mp (hs hj)).2
+    have hsc : Sᶜ.card = 3 := by rw [card_compl,hj,he]
+    have hu := pair_mass w pair Sᶜ (by omega)
+    rw [hsc] at hu
+    have := sum_add_sum_compl S w
+    rw [hwsum] at this
+    norm_num at hu
+    linarith
+  · intro j p
+    obtain ⟨t,ht⟩ := hodd (e j) p
     omega
 
-#print axioms RailBridge.Subdivision.matching_rigidity
+omit [Fintype I] in
+/-- A three-matching cover gives a double cover by repetition. -/
+theorem Cover.twice {R : Equiv.Perm (I × Bool)} (h : Cover R 1) : Cover R 2 := by
+  obtain ⟨D,hm,hc⟩ := h
+  let e : Fin (3*2) ≃ Fin (3*1) × Bool := Fintype.equivOfCardEq (by simp)
+  refine ⟨fun j => D (e j).1,fun j => hm _,fun i => ?_⟩
+  rw [card_filter,Equiv.sum_comp e (fun a => if i ∈ D a.1 then 1 else 0),Fintype.sum_prod_type]
+  change (∑ j : Fin (3*1), ∑ _ : Bool, if i ∈ D j then 1 else 0) = 2
+  rw [sum_comm]
+  simp [← card_filter,hc]
 
-/-- The six matchings cover each rail two times. -/
-theorem six_matching_cover
-    (R : Equiv.Perm (I × Bool)) (D : J → Finset I)
-    (w : J → ℝ) (hw : ∀ j, 0 ≤ w j) (hwsum : ∑ j, w j = 1)
-    (hmatch : ∀ j, Matching R (D j)) (hcard : Fintype.card J ≤ 6)
-    (hcap : ∀ i, (∑ j, w j * if i ∈ D j then 1 else 0) ≤ (3 : ℝ) / 8) :
-    ∃ B : Fin 6 → Finset I, (∀ j, Matching R (B j)) ∧
-      ∀ i, (univ.filter fun j ↦ i ∈ B j).card = 2 := by
-  classical
-  rcases matching_rigidity R D w hw hwsum hmatch hcard hcap with h | h
-  · obtain ⟨A, hA, hcover⟩ := h
-    let B : Fin 6 → Finset I := ![A 0, A 0, A 1, A 1, A 2, A 2]
-    refine ⟨B, ?_, ?_⟩
-    · intro j
-      fin_cases j <;> simp [B, hA]
-    · intro i
-      obtain ⟨q, hq⟩ := card_eq_one.mp (hcover i)
-      have hmem (j : Fin 3) : i ∈ A j ↔ j = q := by
-        have he := Finset.ext_iff.mp hq j
-        simpa using he
-      fin_cases q
-      · have he : (univ.filter fun j ↦ i ∈ B j) = {0, 1} := by
-          ext j
-          fin_cases j <;> simp [B, hmem]
-        simp [he]
-      · have he : (univ.filter fun j ↦ i ∈ B j) = {2, 3} := by
-          ext j
-          fin_cases j <;> simp [B, hmem]
-        simp [he]
-      · have he : (univ.filter fun j ↦ i ∈ B j) = {4, 5} := by
-          ext j
-          fin_cases j <;> simp [B, hmem]
-        simp [he]
-  · obtain ⟨hJ, hcover⟩ := h
-    let e : Fin 6 ≃ J := Fintype.equivOfCardEq (by simpa using hJ.symm)
-    let B : Fin 6 → Finset I := fun j ↦ D (e j)
-    refine ⟨B, fun j ↦ hmatch (e j), fun i ↦ ?_⟩
-    have himage : (univ.filter fun j : Fin 6 ↦ i ∈ B j).image e =
-        univ.filter fun j : J ↦ i ∈ D j := by
-      ext j
-      simp only [mem_image, mem_filter, mem_univ, true_and]
-      constructor
-      · rintro ⟨a, ha, rfl⟩
-        exact ha
-      · intro hj
-        exact ⟨e.symm j, by simpa [B] using hj, e.apply_symm_apply j⟩
-    have hc := congrArg Finset.card himage
-    rw [card_image_of_injective _ e.injective] at hc
-    exact hc.trans (hcover i)
-
-#print axioms RailBridge.Subdivision.six_matching_cover
-
-end
+#print axioms matching_rigidity
+#print axioms Cover.twice
 
 end RailBridge.Subdivision

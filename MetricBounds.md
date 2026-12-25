@@ -3445,8 +3445,8 @@ Each tour distribution must work for all symmetric metrics. The list can include
 | Length of each chain | Tour distribution | Equivalent condition on perfect matchings |
 | --- | --- | --- |
 | `n ≥ (8m + 2)k + 3`, `k ≥ 1` | `3k` tours of equal weight | `3k` matchings cover each edge `k` times |
-| `n ≥ 64m + 18` | At most five tours | Three disjoint perfect matchings |
-| `n ≥ 64m + 18` | At most six tours | Six matchings cover each edge two times |
+| `n ≥ 40m + 13` | At most five tours | Three disjoint perfect matchings |
+| `n ≥ 40m + 13` | At most six tours | Six matchings cover each edge two times |
 | `n ≥ C(J)(m + 1)` | Tours with index set `J` | Matchings with index set `J` and each edge probability one third |
 
 The last line permits a change of weights in the converse.
@@ -3471,7 +3471,7 @@ For three squares the only solution is zero on all three.
 Thus no change is possible on a cross edge or a row edge.
 
 Apply the result to the [Petersen graph](PetersenChains.lean).
-For `n ≥ 978` squares on each edge, six fixed tours suffice and five do not, even with arbitrary weights.
+For `n ≥ 613` squares on each edge, six fixed tours suffice and five do not, even with arbitrary weights.
 For `k ≥ 1` and `n ≥ 122k + 3`, a list of `3k` equal weights works if and only if `k` is even.
 With one unit edge on each path there are `60n` cities.
 The same distribution must meet the bound for all metrics.
@@ -3841,6 +3841,10 @@ This gives no lower bound on the cost of tours.
 
 ### Six tours and perfect matchings
 
+The matching double cover is equivalent to a [distance test on two cycle double covers](CycleCovers.md).
+The proof uses [eight even classes for a specified binary flow](EightClasses.lean).
+The choice of the two covers together remains open.
+
 [Wang, Proposition 7.3](https://zenodo.org/records/24630526/files/Wang-Fixed-Terminal-Metric-TSP.pdf#page=15)
 proves the matching criterion for walks on the support.
 This includes the Petersen example and the relation with Berge–Fulkerson.
@@ -3872,8 +3876,8 @@ It suffices to test positive metrics. Add a small positive constant to all off-d
 
 | Tour condition | Equivalent matching condition | Sufficient rail length |
 | --- | --- | --- |
-| [At most five tours](SixTours.lean), arbitrary weights | Three disjoint perfect matchings | `L ≥ 64m + 18` |
-| [At most six tours](SixTours.lean), arbitrary weights | Six perfect matchings that cover each edge two times | `L ≥ 64m + 18` |
+| [At most five tours](SixTours.lean), arbitrary weights | Three disjoint perfect matchings | `L ≥ 40m + 13` |
+| [At most six tours](SixTours.lean), arbitrary weights | Six perfect matchings that cover each edge two times | `L ≥ 40m + 13` |
 | [3k tours of equal weight](MatchedTours.lean), `k ≥ 1` | 3k perfect matchings that cover each edge k times | `L ≥ (8m + 2)k + 3` |
 
 The second row gives the condition in the [Berge–Fulkerson conjecture, Conjecture 1.2](https://math.gsu.edu/gchen/files/2022/Tokar22.pdf#page=2).
@@ -3954,13 +3958,21 @@ Thus in the [resulting distribution of matchings](MatchingMasses.lean) each edge
 At the stated length for equal weights, the bound is strictly below `(k + 1)/(3k)`.
 Thus the count on each edge is at most `k`. The three counts at each vertex sum to `3k`, which forces equality.
 
-For `L ≥ 64m + 18` the probability bound is at most `3/8`.
-The three probabilities at each vertex sum to one. Thus each is `1/4` or more.
+For `L ≥ 40m + 13` the probability bound is strictly below `2/5`.
+The [strict bound](RailRigidity.lean) suffices for six or fewer sets of edges.
+Each set only needs odd degree at each cubic vertex.
 
-If an edge occurs in only one matching, that matching has weight `w ≥ 1/4`.
-If each other matching meets it, their total weight with the first is at most `w + 5(3/8 − w) ≤ 7/8`.
-Thus two matchings are disjoint. Their complement gives a third.
-If each edge occurs two or more times, [six matchings cover each edge two times](RailRigidity.lean).
+If two sets are disjoint, each has degree one at each vertex. The remaining edges give a third perfect matching.
+If all pairs intersect, each pair of weights sums to less than `2/5`.
+Thus five sets cannot suffice. With six sets, no edge occurs in three sets.
+Those three weights would sum to less than `2/5`.
+The other three would sum to less than `3/5` by addition of the three pair bounds.
+
+At each vertex the six sets give six or more incidences. Each of the three edges has at most two.
+Thus each set gives a perfect matching and each edge occurs two times.
+The strict inequality is necessary for the conclusion about five sets.
+Delete one of the [six Petersen matchings](PetersenTours.lean). The other five with equal weights give edge probabilities at most `2/5`.
+The Petersen graph has no three disjoint perfect matchings.
 
 The [support theorem](TourSupportLimit.lean) applies to each finite index set `J`.
 One length `L ≥ C(J)(m + 1)` suffices.
@@ -4006,11 +4018,11 @@ The [tour and walk bounds](PetersenTours.lean) have these consequences.
 | [`3k` connected spanning Eulerian walks](PetersenWalks.lean) with total use at most `4k x` | All positive lengths, possibly different | Possible if and only if `k` is even or the shortest rail has at most `k` steps |
 | Three connected spanning Eulerian walks on the support with at most four uses of each unit edge in total | `L ≥ 4` | No such walks, including at 75 cities |
 | `3k` fixed tours of equal weight for all metrics, odd `k` | `L ≥ 122k + 3` | No such tours, even with arbitrary shortcuts |
-| Fixed tours of arbitrary weights for all metrics | `L ≥ 978` | Six are necessary and sufficient |
+| Fixed tours of arbitrary weights for all metrics | `L ≥ 613` | Six are necessary and sufficient |
 
 The first row gives the [exact threshold](PetersenSplit.md#a-sharp-threshold-for-three-walks) on this family.
 The other rows use equal lengths. Those lengths need not be minimal.
-The last row gives an example on 14,685 cities.
+The last row gives an example on 9,210 cities.
 In that example, the six tours can have equal weights.
 
 At length four, the [three-color condition](PetersenComplements.lean) also fails.

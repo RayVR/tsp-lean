@@ -73,7 +73,7 @@ theorem no_odd_walks {k n : ℕ} (hk : Odd k) (hn : k + 3 ≤ n)
   by_contra! hb
   exact (Nat.not_even_iff_odd.mpr hk) (cover_even (cover_of_rail_cuts hn a ha hb))
 
-theorem six_necessary {n : ℕ} (hn : 978 ≤ n) (r : RailBridge.Subdivision.City Edge n) :
+theorem six_necessary {n : ℕ} (hn : 613 ≤ n) (r : RailBridge.Subdivision.City Edge n) :
     ∃ x, x ∈ Set.extremePoints ℝ {y | SubtourFeasible y} ∧
       (∀ a b, x a b = 0 ∨ x a b = 1 / 2 ∨ x a b = 1) ∧
       Value r rotor x ∧ EqualTours r x 2 ∧ ¬ Supported r x 5 := by
@@ -84,7 +84,7 @@ theorem six_necessary {n : ℕ} (hn : 978 ≤ n) (r : RailBridge.Subdivision.Cit
   refine ⟨x, hext, hhalf, hv,
     Cover.tours rotor_ne rotor_four rotor_three cover_two hv (by decide) (by omega), ?_⟩
   intro h
-  have hu : 64 * Fintype.card Edge + 18 ≤ n := by simpa [Edge] using hn
+  have hu : 40 * Fintype.card Edge + 13 ≤ n := by simpa [Edge] using hn
   have he := (five_tours_iff rotor_ne rotor_four rotor_three rotor_simple hv hu).mp h
   exact (by decide : ¬ Even 1) (cover_even he)
 

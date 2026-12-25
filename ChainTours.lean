@@ -110,7 +110,7 @@ theorem chain_cover_iff [Nonempty B]
     (hx : ∀ c : X → X → ℝ, (∀ u v, c u v = c v u) →
       objective c x = (∑ p, line c (L p)) + portSum r L (squareCaps (chainPerm hn R) t) c / 2) :
     (∀ k, 0 < k → (8 * Fintype.card B + 2) * k + 3 ≤ n → (EqualTours r x k ↔ Cover R k)) ∧
-    (64 * Fintype.card B + 18 ≤ n →
+    (40 * Fintype.card B + 13 ≤ n →
       (Supported r x 5 ↔ Cover R 1) ∧ (Supported r x 6 ↔ Cover R 2)) := by
   obtain ⟨hp, _, he⟩ := chain_realization hn R hR h4 htri t r L hd hcover hL hcard hx
   refine ⟨fun k hk hN => ⟨fun h => EqualTours.cover hR h4 htri hs h hp hk hN, he k hk⟩,

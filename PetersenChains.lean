@@ -38,7 +38,7 @@ theorem square_support (hn : 3 ≤ n) (t : (Edge × Fin n) × Bool → Bool)
       (∀ c : X → X → ℝ, (∀ u v, c u v = c v u) →
         objective c x = (∑ p, line c (L p)) +
           portSum r L (squareCaps (chainPerm (by omega) rotor) t) c / 2) ∧
-      EqualTours r x 2 ∧ (978 ≤ n → ¬ Supported r x 5) ∧
+      EqualTours r x 2 ∧ (613 ≤ n → ¬ Supported r x 5) ∧
       ∀ k, 0 < k → 122 * k + 3 ≤ n → (EqualTours r x k ↔ Even k) := by
   have hn' : 2 ≤ n := by omega
   obtain ⟨x, hx, he, _, _, hu⟩ := square_chain_point hn' rotor rotor_ne rotor_four rotor_three
@@ -55,7 +55,7 @@ theorem square_support (hn : 3 ≤ n) (t : (Edge × Fin n) × Bool → Bool)
 
 /-- One unit edge on each path gives an example on 60n cities.
 The port orders are arbitrary. -/
-theorem six_square_tours (hn : 978 ≤ n) (t : (Edge × Fin n) × Bool → Bool)
+theorem six_square_tours (hn : 613 ≤ n) (t : (Edge × Fin n) × Bool → Bool)
     (r : ((Edge × Fin n) × Bool) × Bool) :
     let L := fun p : (Edge × Fin n) × Bool => [(p, false), (p, true)]
     ∃ x, x ∈ Set.extremePoints ℝ {y | SubtourFeasible y} ∧

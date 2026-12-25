@@ -147,6 +147,9 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
   Six tours with arbitrary weights suffice for all metrics if and only if six perfect matchings cover each edge two times.
   Five tours imply a three-edge-coloring. The general cover problem remains open.
   The equivalence applies to all finite connected bridgeless simple cubic graphs.
+- [Two cycle double covers](CycleCovers.md) with total distance four on each edge are equivalent to a perfect matching double cover.
+  The [proof](PairedCycleCovers.lean) uses three-bit names for the eight classes of each cover.
+  [One cover](CycleCovers.md#the-limit-of-one-cover) with arbitrary random symmetric differences requires a three-edge-coloring for edge probabilities `≥ 2/3`.
 - [Fixed transitions](TransitionTables.md) can give many outcomes per table.
   A Petersen expansion with 133 or more doubled steps on each rail needs four tables under lower bounds on deletions.
   It needs six tables under equality. The [failed arguments](ProofAttempts.md#fixed-transitions-and-excess-deletions) explain why detours matter.

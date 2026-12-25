@@ -381,21 +381,42 @@ proofs = [
 analogy = ["Graft/Theorem.lean", "Graft.four_thirds", "Passage to an extreme point keeps the two orders of tight sets."]
 
 [questions."Fixed tours and matching covers"]
-goal = "Determine when six fixed tours meet the metric bound for all costs on expansions of bridgeless cubic graphs."
-known = "For m edges and equal rail length L ≥ 64m + 18, the six-tour criterion is a double cover by six perfect matchings."
+goal = "Determine when six fixed tours meet the metric bound for all costs on expansions of connected bridgeless simple cubic graphs."
+known = "For m edges and equal rail length L ≥ 40m + 13, the six-tour criterion is a double cover by six perfect matchings. A strict probability bound of two fifths suffices."
 missing = "The existence of a double cover remains open in general. The metric conjecture permits a different tour for each metric."
 test = "Apply a candidate distribution to the rails. Test the matching marginals before a decrease in the size of the support."
 guide = "MetricBounds.md#six-tours-and-perfect-matchings"
-terms = "Berge Fulkerson perfect matching covers cubic graphs rails Petersen fixed mixtures six Hamiltonian tours shortcuts ChiaoWei Wang triangle expansions"
+terms = "Berge Fulkerson perfect matching covers cubic graphs rails Petersen fixed mixtures six Hamiltonian tours shortcuts ChiaoWei Wang triangle expansions odd degree edge sets strict probability two fifths"
 techniques = ["matching", "substitution", "parity"]
+reduces = ["Two cycle double covers"]
 limits = ["Five fixed tours always suffice"]
 proofs = [
   ["CubicTours.lean", "RailBridge.Subdivision.cubic_tours", "Gives the criteria on one expansion of a cubic graph."],
+  ["RailRigidity.lean", "RailBridge.Subdivision.matching_rigidity", "Uses odd degrees and edge probabilities below two fifths for at most six sets."],
   ["TripleMultiplicity.lean", "FractionalCuts.perfect_cover_of_packing", "Six tours with the specified mean would imply a perfect matching double cover."],
   ["SixTours.lean", "RailBridge.Subdivision.six_tours_iff", "Gives the equivalence between at most six tours and a matching double cover with the rail hypotheses."],
   ["SixTours.lean", "RailBridge.Subdivision.five_tours_iff", "Gives the equivalence between at most five tours and three disjoint perfect matchings with the same hypotheses."],
 ]
 analogy = ["TriangleCoverTours.lean", "RailBridge.triangle_weighted_tours", "Weighted matching choices give a fixed tour distribution."]
+
+[questions."Two cycle double covers"]
+goal = "On each connected bridgeless simple cubic graph, find two cycle double covers with total Hamming distance four or more on each edge."
+known = "Each cover uses eight even classes with three-bit names. A matching double cover is equivalent to the joint distance bound. A specified nonzero binary flow gives one cover with those differences."
+missing = "The joint choice of the two flows remains open. A solution of the translation equations for each flow leaves the distances unchanged."
+test = "Select a first flow with three spanning coordinates of degree two. Can the remaining edge counts split into three perfect matchings for some such choice?"
+guide = "CycleCovers.md#the-distance-test"
+terms = "cycle double cover conjecture eight classes circuit covers three bit flow prescribed nowhere zero translation edge names joint Hamming distances symmetric differences random cuts"
+techniques = ["matching", "parity", "binary linear algebra"]
+reduces = ["Fixed tours and matching covers"]
+limits = ["Symmetric differences of one cycle double cover suffice"]
+proofs = [
+  ["PairedCycleCovers.lean", "RailBridge.CycleClasses.cubic_iff_paired", "Gives the equivalence on simple cubic graphs."],
+  ["EightClasses.lean", "RailBridge.CycleClasses.realize", "Preserves the prescribed nonzero three-bit value at each edge."],
+  ["CycleClassShift.lean", "RailBridge.CycleClasses.shifts", "Solves the linear equations for the translations at the vertices."],
+  ["CycleClassParity.lean", "RailBridge.CycleClasses.local_parity", "Counts the nonzero forms at a vertex modulo two."],
+  ["PairedCycleCovers.lean", "RailBridge.CycleClasses.PairedCovers.cover", "Recovers the matchings from the coordinates that agree."],
+]
+analogy = ["RailRigidity.lean", "RailBridge.Subdivision.matching_rigidity", "An incidence count converts odd edge sets to a matching cover."]
 
 [questions."Exclusion of persistent hierarchy gaps"]
 goal = "Exclude a family with the same first moments in both symmetric hierarchies and a strict gap above four thirds at the stated orders."
@@ -630,13 +651,22 @@ evidence = "Written proof"
 
 [obstructions."Five fixed tours always suffice"]
 status = "Refuted"
-assumptions = "Select the tours and weights before the metric. Use a Petersen expansion with rail length ≥ 978."
+assumptions = "Select the tours and weights before the metric. Use a Petersen expansion with rail length ≥ 613."
 witness = "MetricBounds.md#a-test-on-the-petersen-graph"
 failure = "The expansion needs six tours, even with arbitrary weights and shortcuts."
 remains = "Six equal weights work on this family. The choice of a single tour can use the metric."
 techniques = ["matching", "parity"]
 evidence = "Lean"
 theorem = "Petersen.six_necessary"
+
+[obstructions."Symmetric differences of one cycle double cover suffice"]
+status = "Refuted"
+assumptions = "Use the same eight even classes on a cubic graph. Each edge must occur in the random symmetric difference with probability ≥ 2/3."
+witness = "ProofAttempts.md#symmetric-differences-of-one-cycle-double-cover"
+failure = "The class names admit four colors. This gives a three-edge-coloring, which the Petersen graph excludes even with one name for each cycle."
+remains = "Two covers with a joint distance condition give a perfect matching double cover."
+techniques = ["matching", "parity", "binary linear algebra"]
+evidence = "Written proof"
 
 [obstructions."A uniform spanning tree with a minimum join always meets the budget"]
 status = "Refuted"

@@ -407,6 +407,20 @@ The program enumerates even sets, pairs omission masks and checks the selected e
 uv run --no-project --python 3.12.12 --with networkx==3.7 --with numpy==2.5.5 --with scipy==1.18.1 python experiments/vertex_exchange.py
 ```
 
+### Symmetric differences of one cycle double cover
+
+Use eight even classes of one cycle double cover of a cubic graph.
+Each row is the symmetric difference of a subset of these classes.
+The number of rows and the probabilities are arbitrary.
+
+If each edge has probability `≥ 2/3`, the [graph of the names](CycleCovers.md#four-colors-for-the-names) admits four colors.
+The cubic graph then has a three-edge-coloring.
+On the Petersen graph this is false even if each cycle gets its own name.
+The total cycle length is thirty and each cycle has length five or more.
+
+The [two-cover criterion](PairedCycleCovers.lean) permits two different families of classes.
+It requires a joint bound on each edge. The existence of a pair with that bound remains open in general.
+
 ### Four walks fail on the Petersen graph with long rails
 
 **Result.** [Eight is the minimum](PetersenEight.lean) with equal weights on this family.

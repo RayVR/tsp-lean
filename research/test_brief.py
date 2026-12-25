@@ -111,6 +111,10 @@ class ResearchTests(unittest.TestCase):
         self.assertIn((cycles, mean), reductions)
         self.assertIn((mean, "Tour mixtures for arbitrary cap cycles"), reductions)
         self.assertNotIn((mean, half), reductions)
+        covers = "Two cycle double covers"
+        tours = "Fixed tours and matching covers"
+        self.assertIn((covers, tours), reductions)
+        self.assertIn((tours, covers), reductions)
         for (claim,) in self.db.execute("SELECT claim FROM obstructions"):
             title, _ = brief.choose(self.db, claim, True)
             with self.subTest(claim=claim):
@@ -189,6 +193,24 @@ class ResearchTests(unittest.TestCase):
 
     def test_mathematical_discovery(self):
         queries = [
+            (
+                "odd degree edge sets with probabilities below two fifths",
+                "RailBridge.Subdivision.matching_rigidity",
+                "Five fixed tours always suffice",
+                "double cover remains open",
+            ),
+            (
+                "two cycle double covers with a joint Hamming distance bound",
+                "RailBridge.CycleClasses.cubic_iff_paired",
+                "Symmetric differences of one cycle double cover suffice",
+                "joint choice",
+            ),
+            (
+                "eight even classes from a prescribed three bit flow",
+                "RailBridge.CycleClasses.realize",
+                "Symmetric differences of one cycle double cover suffice",
+                "joint choice",
+            ),
             (
                 "cheaper color on one Euler circuit with doubled connectors",
                 "RailBridge.Chords.half_integral_iff_cheaper",
@@ -527,6 +549,12 @@ class ResearchTests(unittest.TestCase):
                 "Pelleriti and Pokutta",
                 "how long do Sherali Adams gaps survive",
                 "exponential semidefinite lift size",
+            ],
+            [
+                "Two cycle double covers",
+                "cycle double cover conjecture",
+                "prescribed three bit flow",
+                "symmetric differences of eight classes",
             ],
             [
                 "Sharp metric strength of inequalities",

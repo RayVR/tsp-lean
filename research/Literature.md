@@ -95,13 +95,26 @@ For `s` support walks and rail length `D > s`, the matching distribution has at 
 The construction from a matching distribution works at each positive length.
 
 The [fixed tour theorem](../CubicTours.lean) permits all shortcuts.
-The [six-tour equivalence](../SixTours.lean) uses rail length `L ≥ 64m + 18` for `m` base edges.
+The [six-tour equivalence](../SixTours.lean) uses rail length `L ≥ 40m + 13` for `m` base edges.
+This length gives an edge probability strictly below [two fifths](../RailRigidity.lean).
 Select the tours and weights before the metric. The metric conjecture permits the choice of a tour after the metric.
 
 The [integral triple construction](../TriplePackings.md) specifies the mean of the tours on the complete graph.
 For `3k` equal weights and `L > k`, this mean is possible if and only if the base graph has a matching cover of multiplicity `k`.
 The [reverse construction](../RailTripleCover.lean) uses `L ≥ 2`.
 It keeps separate counts for the path steps, the pairs at distance two, the direct cap edges and the shortcuts.
+
+## Cycle double covers and matching covers
+
+*A proof of the cycle double cover conjecture*, Lemma 2.2, gives the translation equations for a nonzero three-bit flow.
+[Hušek and Šámal](https://arxiv.org/abs/2607.24724) study the number of covers and describe the flow construction.
+The [translation proof](../EightClasses.lean) uses the two other incident values as the initial pair for each edge end.
+The [local parity identity](../CycleClassParity.lean) proves consistency of the [linear system](../CycleClassShift.lean).
+
+The [distance criterion](../PairedCycleCovers.lean) concerns two covers with a joint constraint.
+The existence of such a pair is equivalent to the existence of six perfect matchings that cover each edge two times.
+The [one-cover obstruction](../CycleCovers.md#the-limit-of-one-cover) concerns symmetric differences of the same eight classes.
+The separate existence of cycle double covers leaves the distance criterion open.
 
 ## ChiaoWei Wang on two Hamiltonian cycles
 
