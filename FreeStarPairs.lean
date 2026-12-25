@@ -23,7 +23,8 @@ variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
     {p : V → Fin 4 → E}
 
 omit [DecidableEq E] in
-private theorem original_flow (h : rootCycles (rootGraph u g)) : Binary.Flow g h.val := by
+/-- A flow after root deletion is also a flow on the original graph. -/
+theorem original_flow (h : rootCycles (rootGraph u g)) : Binary.Flow g h.val := by
   apply flow_stars.mpr
   intro v
   have h' := flow_stars.mp h.property.1 ((Equiv.optionSubtypeNe u).symm v)
@@ -60,6 +61,20 @@ private theorem star_tests (hg : Quartic g) (hl : ∀ i, (g i).1 ≠ (g i).2)
   exact funext fun i => (flat_constant hg hl (fun v => star_flat hp hf v (he v) (hm v))
     i (p u 0)).trans (hz 0)
 
+/-- The dimension after deletion of the root is one less than
+the number of vertices left. -/
+theorem root_cycle_rank (hg : Quartic g) (hl : ∀ i, (g i).1 ≠ (g i).2) (o : Rest u) :
+    finrank 𝔽 (rootCycles (rootGraph u g)) + 1 = Fintype.card (Rest u) := by
+  have hne : ∀ i, (rootGraph u g i).1 ≠ (rootGraph u g i).2 :=
+    fun i => (Equiv.optionSubtypeNe u).symm.injective.ne (hl i)
+  have h := root_cycle_card (root_quartic u hg) hne o
+  rw [Module.card_eq_pow_finrank (K := 𝔽),ZMod.card] at h
+  have hh := (pow_right_strictMono₀ (by decide : (1 : ℕ) < 2)).injective h
+  change finrank 𝔽 (rootCycles (rootGraph u g)) = Fintype.card (Rest u) - 1 at hh
+  haveI : Nonempty (Rest u) := ⟨o⟩
+  have := Fintype.card_pos (α := Rest u)
+  omega
+
 /-- The number of selected vertices is at least the graphic rank
 of H after deletion of the root. At each vertex compare port two
 with port zero or port one. All assignments keep the root bits. -/
@@ -80,16 +95,8 @@ theorem free_star_pairs (hg : Quartic g) (hl : ∀ i, (g i).1 ≠ (g i).2)
   obtain ⟨S,hS,_,hb⟩ := free_repair_tests (fun c => (rootGraph_away.mpr (hH c)).interior o)
     o K a (fun h hh ha => hs h hh (fun v => sub_eq_zero.mp (ha v)))
   refine ⟨j,S,hj,?_,fun b => ?_⟩
-  · have hne : ∀ i, (rootGraph u g i).1 ≠ (rootGraph u g i).2 :=
-      fun i => (Equiv.optionSubtypeNe u).symm.injective.ne (hl i)
-    have hk : finrank 𝔽 K = Fintype.card (Rest u) - 1 := by
-      have h := root_cycle_card (root_quartic u hg) hne o
-      rw [Module.card_eq_pow_finrank (K := 𝔽),ZMod.card] at h
-      exact (pow_right_strictMono₀ (by decide : (1 : ℕ) < 2)).injective h
-    haveI : Nonempty (Rest u) := ⟨o⟩
-    have := Fintype.card_pos (α := Rest u)
-    change finrank 𝔽 K + 1 ≤ (clusters G H univ).parts.card + S.card at hS
-    omega
+  · rw [← root_cycle_rank hg hl o]
+    exact hS
   let t (v : Rest u) : 𝔽 := (b v ^^ (x (p v.val 2) ^^ x (p v.val (j v.val)))).toNat
   obtain ⟨h,hk,ha,hc⟩ := hb t
   have hpar : Parity g (fun i => decide (h i = 1)) :=

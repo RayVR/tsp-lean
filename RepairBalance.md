@@ -2363,6 +2363,141 @@ The [count for the actual comparison and star prices](ComparisonRank.lean) gives
 The rank can be less than the number of charged pairs.
 The selection can omit the specified comparison.
 
+### A parity test for a specified comparison
+
+The [selection theorem](#independent-comparisons-with-the-same-repair) can omit a specified comparison.
+The next test uses that comparison directly.
+It gives a sufficient condition for each value of the comparison at a fixed repair price.
+
+Use the graph `G` after root deletion. Set the repair `F` before the test.
+
+Let `L` be the space of binary vertex labels constant on `F` and zero at an origin.
+Its dimension is `r = c(F) − 1`, where `c(F)` counts the components of `F`.
+Assume `r > 0`. Select a space `K` of even changes of dimension `r` with zero root bits.
+
+For each edge vector `y` use the [linear map](RepairParity.lean) from `K` to the dual of `L` given by
+
+```text
+A(y)h(p) = Σᵢ h(i) y(i) Δp(i).
+```
+
+This is the boundary of the part of `h` in color one, after contraction of `F`.
+The part in color zero gives the same boundary.
+If `A(y)` is onto, `F` connects each color.
+A disconnected color would give a nonzero label in `L` on which each boundary vanishes.
+
+Count a change `h ∈ K` at `y` if `A(y+h)` is onto.
+With these dimensions this is equivalent to injectivity.
+Other changes can also keep the repair.
+
+**One map for all initial colors and tests.** The count is even.
+The binary sum `Z(y)` of the counted changes is [linear in the initial vector](AlternatingTests.lean).
+It is zero on `K` and on the kernel of `A`.
+Each linear test `a` gives two conclusions.
+
+* If `a(Z(y)) = 1`, the count includes each value of `a(h)`.
+* If `A(y)` is onto, a nonzero change in the count has `a(h) = a(Z(y))`.
+
+For the second conclusion omit the zero change. An odd number of changes is left.
+Use `a(h) = h(e) + h(f)` for a specified comparison.
+The first conclusion also applies if `F` cannot repair the initial colors.
+
+**Proof of linearity.** Count the pairs `(h,v) ∈ K × K` with `A(y+h)v = 0`.
+For each `h` in the count the only solution is `v = 0`. Each other `h` contributes an even number.
+
+For fixed `v`, the map `h ↦ A(h)v` has `v` in its kernel because `v` is even.
+For `v = 0` the map is zero. Thus each inner count is even.
+
+Weight each pair by `a(h)`. For fixed `v` the sum is a [fiber sum](CycleResidue.lean) at `A(y)v`.
+In equal dimensions this sum is an affine function of the target.
+Thus `a(Z(y))` is affine in `y`.
+At `y = 0` the count is zero because `A(h)h = 0` and `r > 0`.
+This proves linearity for each coordinate.
+
+### A common test on the span of the costly rows
+
+Use the [same set of costly rows](#a-common-set-of-costly-colorings) of mass above one third.
+Use the repair `F` and space `K` of the parity test.
+Let `c` be the state charge without the comparison. Let `d` be the permitted increase.
+For a costly row `i`, include an initial coloring `y` with these properties.
+
+* The coloring is even and uses a root state permitted for this row.
+* For each `h ∈ K` the inequality `6 w(F) + c(y+h) ≤ 6 w(Hᵢ) + c(xᵢ) + d` holds.
+
+Use the union of the initial colorings for all costly rows.
+On their [binary span together with `K`](ComparisonParity.lean) one must have
+
+```text
+Z(y)(e) = Z(y)(f).
+```
+
+If the equality fails, linearity gives an initial coloring with `a(Z(y)) = 1`.
+One of the counted changes then gives different colors on the specified pair at the permitted cost.
+This contradicts the definition of a costly row.
+The equality also holds on sums that have a different root state or have costs above the individual price limits.
+
+### A change beyond a specified subspace
+
+Let `C` be a space of permitted even changes. The dimension of `C` can be larger than `r`.
+Use the same boundary formula on `C`. Assume `A(x)` is onto.
+For each proper subspace `N` of `C` with codimension `r` or more,
+[some change that is not in `N`](SubspacePartner.lean) keeps the repair.
+
+For `r = 0` the repair connects all vertices.
+
+For `r > 0` select an `r`-dimensional subspace `K` disjoint from `N` and from the kernel of `A(x)`.
+At each stage, add the current span to each of these two subspaces.
+The union of two proper subspaces cannot contain each vector. Select a vector that is not in this union.
+On `K` the map `A(x)` is injective. The even count gives a nonzero change in `K` that keeps the repair.
+
+For the full space of root-free changes the [paths to the origin](RootPartners.lean) give the required surjectivity when `F` repairs `x`.
+On a loopless quartic graph with `n` vertices after root deletion, the changes have dimension `n − 1`.
+Thus the changes that keep the repair span a space with this lower bound on its dimension
+
+```text
+min(n − 1, n − c(F) + 1).
+```
+
+For a disconnected repair this is one more than its graphic rank.
+The dimension bound applies to the span. The proof gives no guarantee that a sum of such changes keeps the repair.
+
+### A cut equation at the rank limit
+
+Use a row `x` of positive mass at the joint optimum. Add edges `U` to its repair `H`.
+Set `F = H ∪ U` and `r = c(F) − 1`.
+Let `S` be the set of satisfied comparisons with nonzero coefficients.
+Let `C` contain all root-free changes that keep the values on `S`, and no others.
+
+Give a linear map `R` on `C` of positive rank `d ≥ r`.
+For each change `h` with `R h ≠ 0` require
+
+```text
+Σ |tⱼ| > 2 w(U ∖ H),
+```
+
+where the sum uses the changed comparisons.
+Here `tⱼ` is the coefficient of `2 − 3 diff`. Include the specified comparison.
+For example, `R` can record each test with `|tⱼ| > 2 w(U ∖ H)`.
+If `U` is free, use all charged tests. Then `d` equals the rank difference in the [row bound](#the-rank-of-the-signed-comparisons).
+
+A [nonzero combination of the satisfied tests](SignedRelation.lean) must satisfy the same cut equation on **all** root-free changes `h`.
+There is a nonconstant label `p` constant on `F` and a binary vector `v` with
+
+```text
+Σᵢ h(i) x(i) Δp(i) = Σⱼ∈S vⱼ (h(aⱼ) + h(bⱼ)).
+```
+
+The right side is nonzero for some `h`. Pair `j` consists of edges `aⱼ,bⱼ`.
+Thus some satisfied test can change at fixed root colors.
+
+**Proof.** Each change with `R h ≠ 0` saves [three times the sum](SignedRank.lean) in state charges.
+Thus none can keep the larger repair.
+The result on subspaces with `N = ker R` shows that `A(x)` on `C` cannot be onto.
+A nonzero label `p ∈ L` then makes the left side zero on `C`.
+
+The [linear alternative](RepairRelation.lean) expresses this functional as a combination of the tests that define `C`.
+The full space gives all boundaries because `F` repairs `x`. Thus the functional is nonzero.
+
 ### A test for two replacements
 
 Select `x,x′ ∈ S`. The two colorings can come from different distributions.

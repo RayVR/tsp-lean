@@ -55,7 +55,7 @@ theorem repair_flow_rows (hx : ∀ b, Connected G (color x b ∪ H)) (o : V) :
 omit [Fintype V] [DecidableEq V] in
 /-- A nonconstant label on a disconnected color makes each flow
 read zero. Thus injectivity suffices for a common repair. -/
-private theorem connected_of_reads {D : V → E → 𝔽} (o : V)
+theorem connected_of_reads {D : I → E → 𝔽} (o : V)
     (hD : ∀ v, Binary.Flow G (D v)) (y : E → 𝔽)
     (h : ∀ p : V → 𝔽, p o = 0 → (∀ i ∈ H, Binary.diff G p i = 0) →
       (∀ v, (∑ i, D v i * y i * Binary.diff G p i) = 0) → p = 0) :
@@ -81,7 +81,9 @@ private theorem connected_of_reads {D : V → E → 𝔽} (o : V)
   have hh (i) : f i = f o := by simpa [p] using congrFun he i
   exact fun i j => (hh i).trans (hh j).symm
 
-private theorem repair_labels (G : E → V × V) (H : Finset E) (o : V) :
+/-- The dimension of labels constant on a repair and zero at the
+origin equals the number of repair components less one. -/
+theorem repair_labels (G : E → V × V) (H : Finset E) (o : V) :
     ∃ L : Submodule 𝔽 (V → 𝔽), finrank 𝔽 L + 1 = (clusters G H univ).parts.card ∧
       ∀ p, p ∈ L ↔ p o = 0 ∧ ∀ i ∈ H, Binary.diff G p i = 0 := by
   obtain ⟨U,hd,hm,_⟩ := component_spaces G
@@ -111,6 +113,15 @@ private theorem repair_labels (G : E → V × V) (H : Finset E) (o : V) :
   have hh := Submodule.finrank_sup_add_finrank_inf_eq L C
   rw [he,hi] at hh
   simpa [hd,hc] using hh.symm
+
+omit [Fintype E] [DecidableEq E] in
+/-- Color reversal is addition in the binary field. -/
+theorem xor_binary_change (y : E → Bool) (h : E → 𝔽) :
+    (fun e => y e ^^ decide (h e = 1)) =
+      fun e => decide (((fun e => ((y e).toNat : 𝔽)) + h) e = 1) := by
+  funext e
+  exact (show ∀ a : Bool, ∀ z : 𝔽, (a ^^ decide (z = 1)) =
+    decide ((a.toNat : 𝔽) + z = 1) by decide) _ _
 
 /-- In any space of changes, at most the number of parts of H
 less one is lost from the dimension bound. The selected tests can
@@ -180,12 +191,7 @@ theorem free_repair_tests [Fintype I] (hx : ∀ b, Connected G (color x b ∪ H)
     exact congrArg Subtype.val hq
   obtain ⟨h,hA,he⟩ := hb b
   refine ⟨h.val,h.property,he,?_⟩
-  let y (i) : 𝔽 := (x i).toNat + h.val i
-  have hc : (fun i => x i ^^ decide (h.val i = 1)) = fun i => decide (y i = 1) := by
-    ext i
-    exact (show ∀ x : Bool, ∀ z : 𝔽, (x ^^ decide (z = 1)) =
-      decide ((x.toNat : 𝔽) + z = 1) by decide) _ _
-  rw [hc]
+  rw [xor_binary_change]
   apply connected_of_reads o hD
   intro p hp he' hz
   let q : L := ⟨p,(hm p).mpr ⟨hp,he'⟩⟩

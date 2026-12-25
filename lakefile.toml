@@ -764,6 +764,8 @@ roots = [
   "TurnPaths", "TurnCuts", "TurnForests", "TurnLoss",
   "TurnFlows", "TurnCircuit", "TurnTargets", "CostlySeparation", "SplitCost", "TurnBlock",
   "OddPrescriptions", "RepairFreedom", "FreeStarPairs", "ImprovementRank", "SignedRank", "ComparisonRank",
+  "AlternatingTests", "RepairParity", "SubspacePartner", "RootPartners", "RepairRelation",
+  "SignedRelation", "ComparisonParity",
   "RepairTriangle", "RepairIngleton", "CellExchange", "SwitchDistance", "SwitchExchange", "RootOddCut",
   "RootMass", "LevelTrade", "CriticalCuts", "CriticalMean", "CriticalComparison", "CriticalRoot",
   "CycleRank", "ColorBoundaries", "CyclePrices", "CycleDeficit", "CycleGirth",

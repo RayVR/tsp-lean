@@ -51,10 +51,13 @@ theorem cancel_sum (f : V → W) (ha : ∀ x y, f (x+y) = f x + f y)
 
 variable [DecidableEq W]
 
-private def paritySum (f : V → W) (a : V → 𝔽) (u : W) : 𝔽 :=
+/-- Sum the binary weights of one fiber. -/
+def paritySum (f : V → W) (a : V → 𝔽) (u : W) : 𝔽 :=
   ∑ x, if f x = u then a x else 0
 
-private theorem translate_sum (h : Fintype.card V = Fintype.card W)
+/-- In equal dimensions the difference of two fiber sums is invariant
+under translation of the two targets and of the weights. -/
+theorem translate_sum (h : Fintype.card V = Fintype.card W)
     (f : V → W) (ha : ∀ x y, f (x+y) = f x + f y)
     (a : V → 𝔽) (hb : ∀ x y, a (x+y) = a x + a y) (u p : W) (d : 𝔽) :
     paritySum f a 0 + paritySum f a u =

@@ -6324,6 +6324,16 @@ At a joint optimum, consider only changes that keep the cheaper values of the sa
 The [remaining rank of the charged pairs](RepairBalance.md#the-rank-of-the-signed-comparisons) is at most the component count after contraction of the repair and free edges, less one.
 This bound uses the freedom to change the other edge frequencies.
 
+A [parity test for the specified comparison](RepairBalance.md#a-parity-test-for-a-specified-comparison) uses a space of even changes with zero root bits.
+Its dimension must be the number of repair components less one.
+Count the changes that give a difference on the pair and all boundaries after contraction of the repair.
+Odd parity gives a separation. The parity of the count is linear in the initial colors.
+A failure requires [zero parity on the span](RepairBalance.md#a-common-test-on-the-span-of-the-costly-rows) of the candidates from all costly rows.
+
+With a disconnected repair, the changes that keep it [span more dimensions](RepairBalance.md#a-change-beyond-a-specified-subspace) than its graphic rank.
+At the [rank limit](RepairBalance.md#a-cut-equation-at-the-rank-limit), a combination of the satisfied comparisons must give the intersection of a cut with one color.
+The equality holds on all root-free changes. The cut has no edge of the repair or the other purchased edges.
+
 For an [exchange](RepairBalance.md#what-a-single-exchange-must-cost), write `2τ` for the change in the sum of the state charges.
 Only vertices with four differences contribute to `τ`.
 At some level, the sum of the two [connectivity functions](ExchangeRank.lean) exceeds `(6ρ−1−τ)|P|/3`.

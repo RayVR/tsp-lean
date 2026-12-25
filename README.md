@@ -71,6 +71,9 @@ An **atom** is a simple graph of degree four with six or more edges across each 
    With a repair of rank `k`, [all assignments](RepairBalance.md#independent-comparisons-with-the-same-repair) on selected pairs at `k` different vertices are possible.
    The root colors and repair stay the same. The proof selects one of two permitted pairs at each of those vertices.
    The [rank of the charged pairs](RepairBalance.md#the-rank-of-the-signed-comparisons) also limits the possible signs of the optimal prices.
+   A [parity test](RepairBalance.md#a-parity-test-for-a-specified-comparison) applies directly to the specified pair.
+   If this test gives one, the same repair permits each value of the comparison.
+   With a disconnected repair, the [changes that keep it](RepairBalance.md#a-change-beyond-a-specified-subspace) span `k + 1` dimensions or more.
    [An exchange of colors](RepairBalance.md#what-a-single-exchange-must-cost) between two such rows needs a price increase or a forest of paid edges.
    [Paths in a graph with split vertices](RepairBalance.md#paths-and-the-signs-of-the-state-prices) give lower bounds on these same prices.
    With ordinary prices, omit the compared edge and split at the positive marks.

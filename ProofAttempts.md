@@ -2502,6 +2502,16 @@ Such changes need independent dimensions after contraction of the repair and the
 A constraint on one edge frequency can prevent these changes.
 The rank bound alone permits many dependent tests.
 
+**The parity of a specified comparison.** A [linear map](RepairBalance.md#a-parity-test-for-a-specified-comparison) gives a sufficient condition for each value with the same repair.
+The count for a given bit can be even for zero solutions or for two solutions.
+Also, the test counts only changes that give all boundaries on the selected space of flows.
+Failure requires this parity to vanish on a [common span](RepairBalance.md#a-common-test-on-the-span-of-the-costly-rows), even for sums above the price limit.
+
+The [subspace theorem](RepairBalance.md#a-change-beyond-a-specified-subspace) permits the exclusion of a specified proper subspace.
+To apply it after the restriction to satisfied tests, the available flows must give all boundaries.
+At the rank limit, failure of this condition gives a [nonzero cut equation](RepairBalance.md#a-cut-equation-at-the-rank-limit).
+The equation can use more than one satisfied pair. The rank bound alone allows this possibility.
+
 **Counts in the two directions.** Use the boundaries of the initial row on the components of the new row.
 The [independent tests on components](RepairBalance.md#independent-tests-on-new-components) can give two positive counts at equal deficits.
 The difference of the counts gives the change in deficit.

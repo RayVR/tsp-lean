@@ -302,6 +302,12 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
 - Each [space of strict improvements](ImprovementRank.lean) has dimension at most the component count after contraction of the repair and the free edges, less one.
   The [rank of the charged pairs](SignedRank.lean) is at most this dimension bound plus the rank of the satisfied pairs.
   A [bound on the signs](ComparisonRank.lean) includes the specified comparison.
+- For an [alternating map](AlternatingTests.lean) the sum of the changes that give injectivity is linear in the initial map.
+  The [parity test](RepairParity.lean) gives a sufficient condition for a specified comparison with a fixed repair.
+  A failure requires [zero parity on one space](ComparisonParity.lean) from the costly rows.
+- Each proper subspace of sufficient codimension [omits a change](SubspacePartner.lean) that keeps the repair.
+  For a disconnected repair the [span of the changes](RootPartners.lean) has dimension above the rank of the repair.
+  The [cut relation](RepairRelation.lean) at this limit uses [only satisfied comparisons](SignedRelation.lean) at a joint optimum.
 - [Path bounds](RepairBalance.md#paths-and-the-signs-of-the-state-prices) apply after a split at each positive pair.
   After contraction, [two independent changes](TwoSwitches.lean) give two path tests. The paths can overlap.
 - [One price vector before removal](RepairBalance.md#one-price-vector-before-each-removal) gives a lower bound for each pairing, with a refund for each row.

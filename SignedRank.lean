@@ -64,32 +64,34 @@ theorem BalancedTest.test_rank (h : BalancedTest g u r s w c ρ q x F)
 variable {a b : J → E} {t : J → ℝ}
 
 omit [Fintype E] [DecidableEq E] in
-private theorem signed_improvement {y : E → Bool} {z : E → 𝔽}
-    (ht : ∀ j, t j ≠ 0)
-    (hs : ∀ j, (0 < t j ↔ y (a j) ≠ y (b j)) → z (a j) = z (b j))
-    (hn : ∃ j, z (a j) ≠ z (b j)) :
+/-- Keep each satisfied test. Each other change saves three
+times the absolute value of the coefficient. -/
+theorem signed_saving {y : E → Bool} {z : E → 𝔽}
+    (hs : ∀ j, t j ≠ 0 → (0 < t j ↔ y (a j) ≠ y (b j)) → z (a j) = z (b j)) :
     let y' e := y e ^^ decide (z e = 1)
-    (∑ j, t j * (2 - 3 * diff (y' (a j)) (y' (b j)))) <
-      ∑ j, t j * (2 - 3 * diff (y (a j)) (y (b j))) := by
+    (∑ j, t j * (2 - 3 * diff (y (a j)) (y (b j)))) -
+      (∑ j, t j * (2 - 3 * diff (y' (a j)) (y' (b j)))) =
+      3 * ∑ j, if z (a j) = z (b j) then 0 else |t j| := by
   intro y'
-  have hlt (j) (hj : z (a j) ≠ z (b j)) :
-      t j * (2 - 3 * diff (y' (a j)) (y' (b j))) <
-        t j * (2 - 3 * diff (y (a j)) (y (b j))) := by
-    have hxor : y' (a j) = y' (b j) ↔ y (a j) ≠ y (b j) :=
-      (show ∀ r s : Bool, ∀ v w : 𝔽, v ≠ w →
-        ((r ^^ decide (v = 1)) = (s ^^ decide (w = 1)) ↔ r ≠ s) by decide) _ _ _ _ hj
-    have hh := mt (hs j) hj
-    by_cases he : y (a j) = y (b j)
-    · have hp : 0 < t j := by simpa [he] using hh
-      rw [diff,if_neg (mt hxor.mp (not_not.mpr he)),diff,if_pos he]
-      linarith
-    have hp : t j ≤ 0 := not_lt.mp fun h => hh (iff_of_true h he)
-    rw [diff,if_pos (hxor.mpr he),diff,if_neg he]
-    linarith [lt_of_le_of_ne hp (ht j)]
-  refine sum_lt_sum (fun j _ => ?_) (hn.elim fun j hj => ⟨j,mem_univ _,hlt j hj⟩)
-  by_cases hj : z (a j) = z (b j)
-  · simp [y',diff,hj]
-  exact (hlt j hj).le
+  rw [← sum_sub_distrib,mul_sum]
+  refine sum_congr rfl fun j _ => ?_
+  by_cases ht : t j = 0
+  · simp [ht]
+  by_cases he : z (a j) = z (b j)
+  · simp [y',diff,he]
+  rw [if_neg he]
+  have hj : z (a j) ≠ z (b j) := he
+  have hxor : y' (a j) = y' (b j) ↔ y (a j) ≠ y (b j) :=
+    (show ∀ r s : Bool, ∀ v w : 𝔽, v ≠ w →
+      ((r ^^ decide (v = 1)) = (s ^^ decide (w = 1)) ↔ r ≠ s) by decide) _ _ _ _ hj
+  have hh := mt (hs j ht) hj
+  by_cases he : y (a j) = y (b j)
+  · have hp : 0 < t j := by simpa [he] using hh
+    rw [diff,if_pos he,diff,if_neg (mt hxor.mp (not_not.mpr he)),abs_of_pos hp]
+    ring
+  have hp : t j ≤ 0 := not_lt.mp fun h => hh (iff_of_true h he)
+  rw [diff,if_neg he,diff,if_pos (hxor.mpr he),abs_of_nonpos hp]
+  ring
 
 /-- Count the rank of the satisfied tests before the average.
 The total rank counts each linear dependency only once. Positive
@@ -122,11 +124,14 @@ theorem BalancedTest.signed_rank (h : BalancedTest g u r s w c ρ q x F)
     refine ⟨hy,?_,?_⟩
     · rw [show y ∘ r = x i ∘ r by ext j; simp [y,hr]]
     rw [hc _ hy,hc _ (h.even i)]
-    apply signed_improvement ht (z := z.val)
-    · exact fun j hj => (hR z j).mp (hs j (mem_filter.mpr ⟨mem_univ _,hj⟩))
-    apply Classical.byContradiction
-    intro hzero
-    exact hn (funext fun j => (hR z j).mpr (by_contra fun h' => hzero ⟨j,h'⟩))
+    have hs' := signed_saving (t := t) (y := x i) (a := a) (b := b) (z := z.val)
+      (fun j _ hj => (hR z j).mp (hs j (mem_filter.mpr ⟨mem_univ _,hj⟩)))
+    apply sub_pos.mp
+    rw [hs']
+    obtain ⟨j,hj⟩ : ∃ j, R z j ≠ 0 := Function.ne_iff.mp hn
+    apply mul_pos (by norm_num)
+    exact sum_pos' (fun _ _ => by split <;> simp [abs_nonneg])
+      ⟨j,mem_univ _,by rw [if_neg (mt (hR z j).mpr hj)]; exact abs_pos.mpr (ht j)⟩
   refine ⟨hrow,?_,?_⟩
   · have hsum (i) :
         q i * ((finrank 𝔽 (LinearMap.range R) : ℝ) + ∑ b, (repairRank G (color (x i) b) P : ℝ)) ≤
