@@ -148,23 +148,22 @@ private theorem core_member (hR : ∀ p, p.1 ≠ (R p).1)
 
 /-- For each path, at most k members omit a step.
 A decrease of two in the quota implies L or more omissions. -/
-theorem PortBudget.project {L : I → ℕ} (hR : ∀ p, p.1 ≠ (R p).1)
-    (h : PortBudget L R k) :
-    ∃ b : Fin (3 * k) → I × Bool → ℕ,
-      (∀ j i, Even (∑ p ∈ incident R i, b j p)) ∧
-      (∀ j, Connected (fun p : I × Bool => (p.1,(R p).1))
-        (univ.filter fun p => 0 < b j p)) ∧
-      (∀ j p, b j p ≤ 2) ∧ (∀ p, (∑ j, b j p) ≤ 2 * k) ∧
-      ∀ i, ∃ t, L i * t ≤ k ∧
-        (∑ j, if Odd (∑ p ∈ side R (i,false), b j p) then 1 else 2) ≤ 4 * k + 2 * t := by
-  obtain ⟨a,b,ha,hb,he,hc⟩ := h
+theorem port_parity_bound {L : I → ℕ} (hR : ∀ p, p.1 ≠ (R p).1)
+    {a : Fin (3 * k) → I → ℕ} {b : Fin (3 * k) → I × Bool → ℕ}
+    (ha : ∀ i, ∃ t, L i * t ≤ (univ.filter fun j => a j i = 0).card ∧
+      (∑ j, if a j i = 0 then 2 else a j i) ≤ 4 * k + 2 * t)
+    (hb : ∀ p, (∑ j, b j p) ≤ 2 * k)
+    (he : ∀ j p, Even (a j p.1 + b j p + b j (R.symm p)))
+    (hc : ∀ j (g : I × Bool → Bool),
+      (∀ i, 0 < a j i → g (i, false) = g (i, true)) →
+      (∀ p, 0 < b j p → g p = g (R p)) → ∀ p q, g p = g q) :
+    (∀ j i, Even (∑ p ∈ incident R i, b j p)) ∧
+    (∀ j, Connected (fun p : I × Bool => (p.1,(R p).1))
+      (univ.filter fun p => 0 < b j p)) ∧
+    ∀ i, ∃ t, L i * t ≤ k ∧
+      (∑ j, if Odd (∑ p ∈ side R (i,false), b j p) then 1 else 2) ≤ 4 * k + 2 * t := by
   have hm (j) := core_member hR (a j) (b j) (he j) (hc j)
-  refine ⟨fun j p => reducedCount (b j p),?_,?_,?_,?_,?_⟩
-  · exact fun j i => (reduced_sum_even_iff _ (b j)).mpr (((hm j).2 i).1)
-  · intro j
-    simpa only [reducedCount_pos_iff] using (hm j).1
-  · exact fun j p => reducedCount_le_two (b j p)
-  · exact fun p => (sum_le_sum fun j _ => reducedCount_le (b j p)).trans (hb p)
+  refine ⟨fun j i => ((hm j).2 i).1,fun j => (hm j).1,?_⟩
   intro i
   obtain ⟨t,ht,hf⟩ := ha i
   refine ⟨t,ht.trans ?_,le_trans (sum_le_sum fun j _ => ?_) hf⟩
@@ -180,11 +179,26 @@ theorem PortBudget.project {L : I → ℕ} (hR : ∀ p, p.1 ≠ (R p).1)
     omega
   · have hs : Even (a j i + ∑ p ∈ side R (i,false), b j p) := by
       simpa [side_sum_symm hR,add_assoc] using he j (i,false)
-    have ho : Odd (∑ p ∈ side R (i,false), reducedCount (b j p)) ↔
-        Odd (∑ p ∈ side R (i,false), b j p) := by
-      simp only [← Nat.not_even_iff_odd, reduced_sum_even_iff]
-    rw [if_congr ho rfl rfl]
     exact parity_price_le hs
+
+/-- Keep the parity and support of every cap count. -/
+theorem PortBudget.project {L : I → ℕ} (hR : ∀ p, p.1 ≠ (R p).1)
+    (h : PortBudget L R k) :
+    ∃ b : Fin (3 * k) → I × Bool → ℕ,
+      (∀ j i, Even (∑ p ∈ incident R i, b j p)) ∧
+      (∀ j, Connected (fun p : I × Bool => (p.1,(R p).1))
+        (univ.filter fun p => 0 < b j p)) ∧
+      (∀ j p, b j p ≤ 2) ∧ (∀ p, (∑ j, b j p) ≤ 2 * k) ∧
+      ∀ i, ∃ t, L i * t ≤ k ∧
+        (∑ j, if Odd (∑ p ∈ side R (i,false), b j p) then 1 else 2) ≤ 4 * k + 2 * t := by
+  obtain ⟨a,b,ha,hb,he,hc⟩ := h
+  obtain ⟨hd,hconn,hload⟩ := port_parity_bound hR ha hb he hc
+  refine ⟨fun j p => reducedCount (b j p),?_,?_,?_,?_,?_⟩
+  · exact fun j i => (reduced_sum_even_iff _ (b j)).mpr (hd j i)
+  · simpa only [reducedCount_pos_iff] using hconn
+  · exact fun j p => reducedCount_le_two (b j p)
+  · exact fun p => (sum_le_sum fun j _ => reducedCount_le (b j p)).trans (hb p)
+  simpa only [← Nat.not_even_iff_odd, reduced_sum_even_iff] using hload
 
 /-- An odd side needs one traversal. An even side needs two. -/
 theorem parity_load (f : Fin (3 * k) → ℕ) :

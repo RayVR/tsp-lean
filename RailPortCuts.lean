@@ -149,6 +149,53 @@ private theorem path_budget {l m B : ℕ} (hl : 0 < l) (w : Fin m → Fin l → 
         split <;> simp
       _ ≤ B + 2 * r := Nat.add_le_add_right (hb t) _
 
+/-- Take the minimum on each path. Keep the individual cap counts, even on
+parallel edges. The parity test can then distinguish single and double uses. -/
+theorem port_counts_of_steps (hL : ∀ i, 1 ≤ L i) (hR : ∀ p, p.1 ≠ (R p).1)
+    (w : Fin (3 * k) → ∀ i, Fin (L i) → ℕ) (b : Fin (3 * k) → I × Bool → ℕ)
+    (hw : ∀ i t, (∑ j, w j i t) ≤ 4 * k)
+    (cut : ∀ j (g : VarCity L → Bool), PathSubtour.Nonconstant g →
+      let m := (∑ i, ∑ t : Fin (L i), if g ⟨i,t.castSucc⟩ ≠ g ⟨i,t.succ⟩ then
+        w j i t else 0) + ∑ p, if g (varTip L p) ≠ g (varTip L (R p)) then b j p else 0
+      2 ≤ m ∧ Even m) :
+    ∃ a : Fin (3 * k) → I → ℕ,
+      (∀ i, ∃ t, L i * t ≤ (univ.filter fun j => a j i = 0).card ∧
+        (∑ j, if a j i = 0 then 2 else a j i) ≤ 4 * k + 2 * t) ∧
+      (∀ j p, Even (a j p.1 + b j p + b j (R.symm p))) ∧
+      (∀ j (g : I × Bool → Bool),
+        (∀ i, 0 < a j i → g (i, false) = g (i, true)) →
+        (∀ p, 0 < b j p → g p = g (R p)) → ∀ p q, g p = g q) := by
+  have hpair (j) : ∀ i s t, s ≠ t →
+      2 ≤ w j i s + w j i t ∧ Even (w j i s + w j i t) := by
+    apply path_intervals (w j)
+    rintro g ⟨i,t,ht⟩ he
+    let c := fun u : VarCity L => g u.1 u.2
+    have htip (p : I × Bool) : c (varTip L p) = false := by
+      rcases p with ⟨e,y⟩
+      cases y
+      · exact (he e).1
+      exact (he e).2
+    have h := cut j c ⟨⟨i,t.castSucc⟩, ⟨i,t.succ⟩, ht⟩
+    simp only [htip, ne_eq, not_true_eq_false, if_false, sum_const_zero, add_zero] at h
+    exact h
+  have hmin (j i) : ∃ s, ∀ t, w j i s ≤ w j i t := by
+    obtain ⟨s, _, hs⟩ := exists_min_image univ (w j i) ⟨⟨0, hL i⟩, mem_univ _⟩
+    exact ⟨s, fun t => hs t (mem_univ _)⟩
+  choose s hsmall using hmin
+  have hp (j) := port_conditions hR (w j) (b j) (s j) (cut j)
+  refine ⟨fun j i => w j i (s j i), ?_, fun j => (hp j).1, fun j => (hp j).2⟩
+  intro i
+  apply path_budget (hL i) (fun j => w j i) (fun j => s j i) (fun j => hsmall j i)
+  · intro j t
+    by_cases he : s j i = t
+    · rw [he]
+    exact Nat.even_add.mp (hpair j i _ _ he).2
+  · intro j t u ht hu
+    by_contra hne
+    have h := (hpair j i t u hne).1
+    omega
+  exact hw i
+
 /-- The test permits short paths, different lengths and caps of even order. -/
 theorem walk_budget_iff_ports (hL : ∀ i, 1 ≤ L i)
     (hR : ∀ p, p.1 ≠ (R p).1)
@@ -191,38 +238,8 @@ theorem walk_budget_iff_ports (hL : ∀ i, 1 ≤ L i)
     simp only [E, Fintype.sum_sum_type, Fintype.sum_sigma, ends, Sum.elim_inl,
       Sum.elim_inr] at h
     exact h
-  have hpair (j) : ∀ i s t, s ≠ t →
-      2 ≤ w j i s + w j i t ∧ Even (w j i s + w j i t) := by
-    apply path_intervals (w j)
-    rintro g ⟨i,t,ht⟩ he
-    let c := fun u : VarCity L => g u.1 u.2
-    have htip (p : I × Bool) : c (varTip L p) = false := by
-      rcases p with ⟨e,y⟩
-      cases y
-      · exact (he e).1
-      exact (he e).2
-    have h := cut j c ⟨⟨i,t.castSucc⟩, ⟨i,t.succ⟩, ht⟩
-    simp only [htip, ne_eq, not_true_eq_false, if_false, sum_const_zero, add_zero] at h
-    exact h
-  have hmin (j i) : ∃ s, ∀ t, w j i s ≤ w j i t := by
-    obtain ⟨s, _, hs⟩ := exists_min_image univ (w j i) ⟨⟨0, hL i⟩, mem_univ _⟩
-    exact ⟨s, fun t => hs t (mem_univ _)⟩
-  choose s hsmall using hmin
-  have hp (j) := port_conditions hR (w j) (b j) (s j) (cut j)
-  refine ⟨fun j i => w j i (s j i), b, ?_, ?_, fun j => (hp j).1, fun j => (hp j).2⟩
-  · intro i
-    apply path_budget (hL i) (fun j => w j i) (fun j => s j i) (fun j => hsmall j i)
-    · intro j t
-      by_cases he : s j i = t
-      · rw [he]
-      exact Nat.even_add.mp (hpair j i _ _ he).2
-    · intro j t u ht hu
-      by_contra hne
-      have h := (hpair j i t u hne).1
-      omega
-    intro t
-    exact hb (.inl ⟨i,t⟩)
-  exact fun p => hb (.inr p)
+  obtain ⟨d,hd,he,hconn⟩ := port_counts_of_steps hL hR w b (fun i t => hb (.inl ⟨i,t⟩)) cut
+  exact ⟨d,b,hd,fun p => hb (.inr p),he,hconn⟩
 
 #print axioms walk_budget_iff_ports
 

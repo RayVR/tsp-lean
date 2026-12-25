@@ -16,9 +16,10 @@ open Finset TourCertificate TSPRealTours RailBridge.Subdivision
 
 variable {V I J : Type} [Fintype V] [DecidableEq V] [Fintype J]
 
-private theorem tour_table (hn : 3 ≤ Fintype.card V) {r : V} {l : List V} (ht : IsTour r l) :
+/-- A tour has degree two and crosses each proper nonempty cut a positive even number of times. -/
+theorem tour_table (hn : 3 ≤ Fintype.card V) {r : V} {l : List V} (ht : IsTour r l) :
     let t := fun u v => pathEdgeCount u v r l r
-    (∀ u v, t u v = t v u) ∧
+    (∀ u v, t u v = t v u) ∧ (∀ u, ∑ v, t u v = 2) ∧
       ∀ z, PathSubtour.Nonconstant z → 2 ≤ railCut t z ∧ Even (railCut t z) := by
   intro t
   have hx := (tourEdge_mem_points hn ht).1
@@ -29,12 +30,11 @@ private theorem tour_table (hn : 3 ≤ Fintype.card V) {r : V} {l : List V} (ht 
   have hd (u) : t u u = 0 := by
     apply Nat.cast_injective (R := ℝ)
     rw [← he,hx.diag_zero,Nat.cast_zero]
-  have hr (u) : Even (∑ v, t u v) := by
+  have hr (u) : ∑ v, t u v = 2 := by
     have h := hx.row_sum u
     simp only [he,← Nat.cast_sum] at h
-    rw [show (∑ v, t u v) = 2 by exact_mod_cast h]
-    exact even_two
-  refine ⟨hs,fun z hz => ⟨?_,railCut_even t hs hd hr z⟩⟩
+    exact_mod_cast h
+  refine ⟨hs,hr,fun z hz => ⟨?_,railCut_even t hs hd (fun u => by rw [hr]; exact even_two) z⟩⟩
   let S := univ.filter fun u => z u = true
   obtain ⟨u,v,huv⟩ := hz
   have hp : S.Nonempty ∧ S ≠ univ := by
@@ -161,7 +161,7 @@ theorem Packed.walk_budget {m : V → V → V → ℕ} {r : V} {k : ℕ}
     simp only [sum_const,card_univ,Fintype.card_fin,smul_eq_mul,← mul_sum]
   obtain ⟨p,hs,hc,he⟩ := replace_edges (fun i : V × Fin k => f i.1) (fun i => g i.1)
     Prod.fst (fun i => hne i.1) univ t w (fun j => (tour_table hn (hl j)).1)
-    (fun j => (tour_table hn (hl j)).2) ht
+    (fun j => (tour_table hn (hl j)).2.2) ht
   refine ⟨p,hs,hc,fun u v => le_of_eq ?_⟩
   have h := ho (edgeInd u v) (ind_symm u v)
   rw [CutObjectives.objective_edge_value hx.symm] at h

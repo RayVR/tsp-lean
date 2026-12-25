@@ -122,7 +122,7 @@ private theorem rise_cast (R : Equiv.Perm (I × Bool)) (i : I) (t : Fin (n+2)) :
 private theorem fall_succ (R : Equiv.Perm (I × Bool)) (i : I) (t : Fin (n+2)) :
     fall R (i,t.succ) = (i,t.castSucc) := by simp only [fall,Fin.cases_succ]
 
-private theorem distinct (hR : ∀ p, p.1 ≠ (R p).1) (v : City I (n+2)) :
+theorem rise_fall_distinct (hR : ∀ p, p.1 ≠ (R p).1) (v : City I (n+2)) :
     v ≠ rise R v ∧ v ≠ fall R v ∧ rise R v ≠ fall R v := by
   obtain ⟨i,t⟩ := v
   induction t using Fin.cases with
@@ -214,8 +214,8 @@ theorem rail_triples (hR : ∀ p, p.1 ≠ (R p).1)
           ∑ p, (c (tip _ p) (tip _ (R p)) + c (inner n p) (tip _ (R p)))) ∧
       ∀ a k, Packed a k (fun i j l => k * m i j l) → WalkBudget x k := by
   obtain ⟨hd,he⟩ := exits_of_mutual hx (rise R) (fall R) (arm_cost hv) (mutual_neighbor R)
-  have ht := directed_triples_weights (rise R) (fall R) (distinct hR) hd he
-  have ho := directed_triples_objective (rise R) (fall R) (distinct hR) hd he
+  have ht := directed_triples_weights (rise R) (fall R) (rise_fall_distinct hR) hd he
+  have ho := directed_triples_objective (rise R) (fall R) (rise_fall_distinct hR) hd he
   choose m hm using directed_integral (rise (n := n) R) (fall R)
   refine ⟨_,m,ht,ht.counts (by decide) (by simpa using hm),hm,?_,?_⟩
   · intro c hs
@@ -223,7 +223,7 @@ theorem rail_triples (hR : ∀ p, p.1 ≠ (R p).1)
     simp only [portSum,portCity_rails,rails,line_ofFn,steps,sum_add_distrib,← mul_sum]
     ring
   intro a k hp
-  exact hp.walk_budget (rail_card r (by omega)) (rise R) (fall R) (fun i => (distinct hR i).2.2)
+  exact hp.walk_budget (rail_card r (by omega)) (rise R) (fall R) (fun i => (rise_fall_distinct hR i).2.2)
     (triangle_counts ht hm _ _ ho) hx (arm_cost hv)
 
 #print axioms FractionalCuts.exits_of_mutual

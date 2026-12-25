@@ -394,6 +394,10 @@ import RailPairings
 import RailTripleSwitch
 import RailTripleCover
 import TripleMultiplicity
+import TripleRailLoads
+import OddCapEdges
+import RailShortcutCuts
+import SimpleSplit
 import CeilingParity
 import SupportedTurn
 import ObstructionPrices
