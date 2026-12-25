@@ -491,6 +491,13 @@ import TurnLists
 import TwoSpareEdges
 import SpareMatchingEdges
 import FourTriangleRepairs
+import CorePartition
+import CoreConnections
+import CoreFlow
+import NamesOnPaths
+import ThetaObstruction
+import ThetaValues
+import FourBitTheta
 import CeilingParity
 import SupportedTurn
 import ObstructionPrices

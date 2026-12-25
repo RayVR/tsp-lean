@@ -127,6 +127,23 @@ The [fixed counts](../TurnLists.lean) keep the multiplier for all even offsets.
 The [distance selection](../TurnCenters.lean) uses two sets of [marked positions](../TurnPositions.lean).
 The proof with no length limit uses a [conditional mean](../SignExtension.lean).
 
+## Planarity and the number of bits
+
+[Hušek and Šámal, Theorem 1.6](https://arxiv.org/pdf/2607.24724#page=2) give a planarity test with five bits for bridgeless cubic graphs.
+They give four bits for three-edge-colorable graphs.
+[Section 3.3](https://arxiv.org/pdf/2607.24724#page=10) reports evidence for four bits in general.
+Their Observation 3.12 uses two cycles on a subdivision of `K₃,₃`.
+The [nine-matching proof](../CommonClasses.md) realizes these two cycles by three groups of matching complements.
+
+The [four-bit proof](../FourBitFlows.md) uses two initial coordinates on three paths and two more coordinates off a connected subgraph.
+It does not require a three-edge-coloring.
+The [Lean proof](../FourBitTheta.lean) starts with the three paths in the form of edge sets with two odd ends.
+It uses [binary completion](../CoreFlow.lean) from the [repair theorem](../RepairLaw.lean).
+
+The written argument for the paths uses [Tutte's theorem on peripheral cycles](https://www.math.uni-hamburg.de/home/diestel/papers/others/BruhnTutte.pdf#page=1) and Mac Lane's planarity criterion.
+The written completion argument uses the [matroid partition theorem](https://csclub.uwaterloo.ca/~krmatthe/CO/446/1.pdf#page=44).
+This comparison does not establish priority.
+
 ## ChiaoWei Wang on two Hamiltonian cycles
 
 [Wang, Theorem 7.5](https://zenodo.org/records/24630526/files/Wang-Fixed-Terminal-Metric-TSP.pdf#page=17) retains the general gap on cubic bipartite supports of arbitrarily large girth.

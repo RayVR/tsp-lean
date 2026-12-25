@@ -421,6 +421,17 @@ The total cycle length is thirty and each cycle has length five or more.
 The [two-cover criterion](PairedCycleCovers.lean) permits two different families of classes.
 It requires a joint bound on each edge. The existence of a pair with that bound remains open in general.
 
+### One cycle double cover for a specified matching list
+
+**Refuted.** On `K₃,₃` the six permutations give a perfect matching double cover.
+Each edge has a different pair of matchings. The nine patterns stay different after complementation.
+A cycle double cover has total length eighteen. Each nonempty class uses four or more edges.
+Thus there are at most four nonempty classes and six pairs of classes.
+
+For each nonplanar connected cubic bipartite graph, [nine matchings](CommonClasses.md) suffice to give a failure.
+The [four-bit theorem](FourBitFlows.md) also excludes a universal translation for nowhere-zero four-bit flows on such graphs.
+The [two-cover test](CycleCovers.md) needs one successful choice of two flows.
+
 ### Four walks fail on the Petersen graph with long rails
 
 **Result.** [Eight is the minimum](PetersenEight.lean) with equal weights on this family.

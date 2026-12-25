@@ -160,6 +160,10 @@ The fifteen edges give total cycle length thirty. Girth five permits at most six
 
 ## What remains open
 
+The [four-bit theorem](FourBitFlows.md) gives a limit on the translation.
+On each nonplanar bridgeless cubic graph some nowhere-zero four-bit flow has no realization by a cycle double cover.
+Even for bipartite graphs a specified [list of matchings](CommonClasses.md) can fail the test with one cover.
+
 Two applications of the translation cannot prove the distance bound without a joint choice of flows.
 The existence of that choice for each bridgeless cubic graph is equivalent to Berge–Fulkerson.
 The [fixed-tour criterion](MetricBounds.md#six-tours-and-perfect-matchings) has the same requirement on these long expansions.

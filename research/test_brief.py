@@ -218,6 +218,18 @@ class ResearchTests(unittest.TestCase):
                 "joint choice",
             ),
             (
+                "four bit flows and planarity of cubic graphs",
+                "RailBridge.CycleClasses.four_bit_theta",
+                "One cycle double cover generates each specified matching list",
+                "six matchings",
+            ),
+            (
+                "completion of a flow off a connected subgraph with a correction in the exterior",
+                "RailBridge.Binary.complete_off_core",
+                "One cycle double cover generates each specified matching list",
+                "six matchings",
+            ),
+            (
                 "eight even classes from a prescribed three bit flow",
                 "RailBridge.CycleClasses.realize",
                 "Symmetric differences of one cycle double cover suffice",
@@ -627,6 +639,12 @@ class ResearchTests(unittest.TestCase):
                 "cycle double cover conjecture",
                 "prescribed three bit flow",
                 "symmetric differences of eight classes",
+            ],
+            [
+                "Four-bit flows and planarity",
+                "a peripheral theta in a nonplanar cubic graph",
+                "four bit flow without zero edges",
+                "nine balanced matchings and planarity",
             ],
             [
                 "Sharp metric strength of inequalities",

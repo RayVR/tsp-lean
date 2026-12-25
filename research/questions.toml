@@ -464,6 +464,24 @@ proofs = [
 ]
 analogy = ["RailRigidity.lean", "RailBridge.Subdivision.matching_rigidity", "An incidence count converts odd edge sets to a matching cover."]
 
+[questions."Four-bit flows and planarity"]
+goal = "Test planarity of connected bridgeless cubic graphs by the flows and matching lists that one cycle double cover can realize."
+known = "Four bits suffice by a written proof. Lean proves the construction on a theta. For bipartite graphs a written proof also gives a test with nine perfect matchings, each edge in three."
+missing = "Do six matchings suffice for the planarity test on bipartite graphs? The existence of a list differs from generation of each specified list."
+test = "Find an alternating cycle of a perfect matching with two paths outside it whose contacts alternate. Require an induced cycle and a connected exterior."
+guide = "FourBitFlows.md#the-obstruction-on-a-theta"
+terms = "planarity nonplanar cubic graphs four bit flow without zero edges peripheral theta three paths double cover class names connected exterior cographic matroid partition completion nine balanced perfect matchings single common cover Hušek Šámal"
+techniques = ["matching", "parity", "binary linear algebra", "connectivity"]
+limits = ["One cycle double cover generates each specified matching list"]
+proofs = [
+  ["FourBitTheta.lean", "RailBridge.CycleClasses.four_bit_theta", "Constructs a nowhere-zero four-bit flow with no realization on the specified three arms."],
+  ["CoreFlow.lean", "RailBridge.Binary.complete_off_core", "Completes a flow off a connected subgraph by two new bits and a correction in the exterior."],
+  ["ThetaObstruction.lean", "RailBridge.CycleClasses.theta_names_impossible", "Two functions of the class names would give different sums at the two ends."],
+  ["ThetaValues.lean", "RailBridge.CycleClasses.theta_bit", "Extends the two initial coordinates by connectivity off the arms."],
+  ["CoreConnections.lean", "RailBridge.Binary.core_connections", "Packs two global connections and a third in the exterior."],
+]
+analogy = ["EightClasses.lean", "RailBridge.CycleClasses.realize", "Three bits always have a realization."]
+
 [questions."Exclusion of persistent hierarchy gaps"]
 goal = "Exclude a family with the same first moments in both symmetric hierarchies and a strict gap above four thirds at the stated orders."
 known = "The metric conjecture is equivalent to exclusion of such a family at linear Sherali–Adams level and square-root Sum-of-Squares order."
@@ -720,6 +738,15 @@ assumptions = "Use the same eight even classes on a cubic graph. Each edge must 
 witness = "ProofAttempts.md#symmetric-differences-of-one-cycle-double-cover"
 failure = "The class names admit four colors. This gives a three-edge-coloring, which the Petersen graph excludes even with one name for each cycle."
 remains = "Two covers with a joint distance condition give a perfect matching double cover."
+techniques = ["matching", "parity", "binary linear algebra"]
+evidence = "Written proof"
+
+[obstructions."One cycle double cover generates each specified matching list"]
+status = "Refuted"
+assumptions = "Six perfect matchings cover each edge of a cubic bipartite graph two times. Each complement must be a symmetric difference of classes of one cover."
+witness = "CommonClasses.md#six-matchings-on-the-complete-bipartite-graph"
+failure = "The six permutations on K₃,₃ give nine different patterns. Four nonempty classes give at most six pairs."
+remains = "A different list works. For nonplanar bipartite cubic graphs nine specified matchings suffice to detect a failure in general."
 techniques = ["matching", "parity", "binary linear algebra"]
 evidence = "Written proof"
 
