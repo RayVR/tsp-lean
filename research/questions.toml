@@ -40,14 +40,15 @@ analogy = ["TripleProjection.lean", "FractionalCuts.triple_projection", "The fra
 
 [questions."Cheaper color on one Euler circuit"]
 goal = "On each simple bipartite quartic graph of minimum cut four, fix one Euler circuit. For each nonnegative edge price table, choose subsets with each vertex in two thirds of them. Change color at the two visits to each selected vertex. Bound the mean cheaper color cost with doubled connectors by two thirds of the total price."
-known = "This is equivalent to the half-integral metric four-thirds bound. A single subset for each signed vertex price table suffices. Three subsets work when a family of edge pairs guarantees connectivity and an even set separates the pairs missed by alternation."
+known = "The test is equivalent to the half-integral metric bound. A single subset for each signed vertex price table suffices. Three subsets suffice for selected pairs of minimum cut three between free groups. Long doubled paths can make six necessary."
 missing = "Control the joint distribution of the changes for arbitrary prices. The minimum can use a different color for each subset."
-test = "Allow an arbitrary number of subsets. Near a tight shore, compare the cost of a correlated choice on a spanning tree with the price of the remaining connections."
+test = "Allow an arbitrary number of subsets. Select a separate connection for each color division. Check the mean cost on cuts that have no usable pairs."
 guide = "CheaperColor.md#why-the-choice-of-color-is-sufficient"
 terms = "cheaper color on one Euler circuit change color at both visits subsets exact probability two thirds doubled connectors price test minimum spanning tree fee independence correlation signed vertex prices quartic simple bipartite"
 techniques = ["Euler circuits", "binary linear algebra", "LP duality", "connectivity"]
 reduces = ["Half-integral four thirds", "Exact quotas at all ports"]
-limits = ["Independent changes at every vertex suffice", "Every row can meet every port"]
+generalizes = ["Prices on pairs between free groups"]
+limits = ["Independent changes at every vertex suffice", "Three subsets suffice for each price table", "Every row can meet every port"]
 proofs = [
   ["EulerChangeBound.lean", "RailBridge.Chords.half_integral_iff_cheaper", "Tests the full metric conjecture on a single cyclic order."],
   ["CheaperColor.lean", "RailBridge.Chords.exact_ports_iff_cheaper", "Converts the price-dependent subset lists to a common law for a fixed circuit."],
@@ -56,6 +57,24 @@ proofs = [
   ["EulerSwitchPrice.lean", "RailBridge.Chords.switch_upper", "Attains the cost with a minimum set of doubled connectors."],
 ]
 analogy = ["PortPrices.lean", "RailBridge.Subdivision.LineCore.exact_ports_iff_prices", "The same signed price argument applies to many circuits."]
+
+[questions."Prices on pairs between free groups"]
+goal = "Contract connected groups of free edges. Suppose the edges between groups occur in parallel pairs. For each Euler circuit and each price table, prove the cheaper color inequality with the exact change probabilities."
+known = "Three subsets suffice if the alternate colors split a pair on each cut of size two in the bridgeless link graph. Extra edges are permitted. A written proof on long paths relates six subsets at one price table to six perfect matchings."
+missing = "Treat the cuts of size two that the alternate colors miss. A mixture of triples with zero sum modulo two can fail."
+test = "Allow larger lists. On long paths, prescribe the probability of a split on each path and vary the change assignments inside the groups."
+guide = "PairedPrices.md#the-three-fees"
+terms = "paired edges link graph free groups parallel pairs minimum cut three two cuts alternating colors split pairs three fees variable connectors heavy even set local circuits three subsets two binary flows prescribed sums spanning support perfect matching covers at one price table"
+techniques = ["connectivity", "parity", "Euler circuits", "binary linear algebra"]
+limits = ["Three subsets suffice for each price table"]
+proofs = [
+  ["SelectedPairs.lean", "RailBridge.Pairs.selected_three_price", "Allows other edges when the selected pairs have minimum cut three."],
+  ["SelectedPairs.lean", "RailBridge.Pairs.selected_pair_price", "Permits cuts of size two that meet the split pairs of the alternate colors."],
+  ["VariableRepairs.lean", "RailBridge.Pairs.three_fees", "Uses one connection for the first set and a second connection for two other sets."],
+  ["VariablePairPrice.lean", "RailBridge.Pairs.variable_pair_price", "Allows a fixed positive cost inside groups if the budget covers it."],
+  ["ThreePairedRows.lean", "RailBridge.Pairs.Doubled.three_iff", "With one local circuit in each group, a nowhere-zero two-bit flow gives the stronger split counts."],
+]
+analogy = ["RailRigidity.lean", "RailBridge.Subdivision.matching_rigidity", "Odd degree sets with small edge probabilities yield the matching covers in the long path obstruction."]
 
 [questions."Exact quotas at all ports"]
 goal = "For every loopless quartic multigraph of minimum cut four with paired ports, find connected even subsets. Require odd incidence at each port with probability two thirds and each edge with probability at most two thirds."
@@ -676,6 +695,15 @@ failure = "From 192 cities onward the mean edge load exceeds two thirds. The lim
 remains = "A different tree distribution or metric shortcuts can change the cost."
 techniques = ["parity", "matching"]
 evidence = "Written proof and exact computation"
+
+[obstructions."Three subsets suffice for each price table"]
+status = "Refuted"
+assumptions = "Use one Euler circuit on a simple bipartite quartic graph with minimum cut four. Use three equal weights. Each vertex must occur in two subsets."
+witness = "ProofAttempts.md#three-subsets-at-a-single-price-table"
+failure = "On doubled paths of length 18 on the Petersen graph, three subsets cost 1082 or more. The allowance is 1080."
+remains = "Six equal weights suffice on this family. A single price table with marks at length 153 excludes five arbitrary weights."
+techniques = ["Euler circuits", "matching", "parity", "connectivity"]
+evidence = "Written proof"
 
 [obstructions."Independent changes at every vertex suffice"]
 status = "Refuted"

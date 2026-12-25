@@ -20,6 +20,11 @@ The [equivalence](PairedCycleCovers.lean) holds for the representation by a rota
 The [simple graph statement](PairedCycleCovers.lean) uses the [rotation at each cubic vertex](CubicDarts.lean).
 The proof also applies to graphs with bridges.
 
+A [single price table on a quartic graph](PricedMatchings.md) gives a further equivalent test for six perfect matchings.
+The test permits six subsets with arbitrary weights.
+For the [three-subset theorem](PairedPrices.md), the link graph can be cubic without a three-edge-coloring.
+That theorem uses different connections in the three rows.
+
 For example, names 001 and 100 give distance two. Names 111 and 110 give distance one.
 These two pairs on the same edge give a total of three and do not satisfy the test.
 

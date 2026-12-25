@@ -212,6 +212,30 @@ class ResearchTests(unittest.TestCase):
                 "joint choice",
             ),
             (
+                "selected pairs between free groups with minimum cut three",
+                "RailBridge.Pairs.selected_three_price",
+                "Three subsets suffice for each price table",
+                "cuts of size two",
+            ),
+            (
+                "alternating colors split pairs on two edge cuts",
+                "RailBridge.Pairs.selected_pair_price",
+                "Three subsets suffice for each price table",
+                "cuts of size two",
+            ),
+            (
+                "three fees on a bridgeless link graph",
+                "RailBridge.Pairs.three_fees",
+                "Three subsets suffice for each price table",
+                "cuts of size two",
+            ),
+            (
+                "prescribed sums on pairs with one local circuit in each group",
+                "RailBridge.Pairs.Doubled.three_iff",
+                "Three subsets suffice for each price table",
+                "cuts of size two",
+            ),
+            (
                 "cheaper color on one Euler circuit with doubled connectors",
                 "RailBridge.Chords.half_integral_iff_cheaper",
                 "Independent changes at every vertex suffice",

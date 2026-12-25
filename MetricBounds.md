@@ -159,6 +159,8 @@ At four thirds an [equivalent price test](CheaperColor.md) uses subsets of the v
 Each vertex must occur in two thirds of the subsets. The choice of subsets can depend on the prices.
 Use the cheaper color with its minimum set of doubled connectors.
 The [obstruction to independence](ProofAttempts.md#independent-changes-on-one-euler-circuit) concerns their joint distribution.
+For [selected pairs](PairedPrices.md) of minimum cut three between free groups, three subsets suffice.
+[One price table](PricedMatchings.md) on long doubled paths can make six subsets necessary.
 
 For the [mean of two opposite projections](OppositeTours.md) the same cost bound holds.
 At length four or more, [doubled connectors](OppositeProjections.lean) can give this mean under explicit count conditions.

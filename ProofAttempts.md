@@ -3443,6 +3443,22 @@ The orientation conjecture remains open.
 The [direct metric test](TwoOddCycles.md#why-the-metric-bound-is-equivalent) permits repeated edges after contraction.
 No implication from the metric bound to the subset bound follows here.
 
+### Three subsets at a single price table
+
+**Written obstruction.** Replace each edge of the Petersen graph by a path of 18 doubled steps.
+Use the [free bipartite blocks](PricedMatchings.md#paths-and-marks) and price each step edge at one.
+The three subsets must contain each vertex two times.
+The color bits then have constant sum modulo two along the Euler circuit.
+
+Each path splits in zero or two rows. If all split in two, their first two bits give a proper three-edge-coloring.
+The Petersen graph has no such coloring. Thus the three rows have 17 or more unsplit paths in total.
+The [cost bound](PricedMatchings.md#why-mixtures-of-triples-can-fail) gives a total of 1082 or more. The allowance is 1080.
+
+The same lower bound applies to mixtures of equal-weight triples with zero sum modulo two.
+For length 153 with marks, even [five arbitrary weights](PricedMatchings.md#arbitrary-weights) fail. Six equal weights suffice.
+The [positive theorem](PairedPrices.md) permits a separate connection in each row.
+Its cut assumption excludes the obstruction.
+
 ### Independent changes on one Euler circuit
 
 The [cheaper color test](CheaperColor.md) prescribes only the probability of a change at each vertex.

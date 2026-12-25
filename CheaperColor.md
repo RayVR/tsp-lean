@@ -136,7 +136,17 @@ No bound on `k` independent of the graph is assumed.
 
 ## Three subsets for paired edges
 
-This part is a written argument. For fixed prices, select disjoint pairs of edges.
+**[Three subsets suffice](PairedPrices.md) if selected pairs connect the free groups with minimum cut three.**
+Count each pair as one link. Other edges are permitted.
+The [proof](SelectedPairs.lean) also permits cuts of size two if the alternate colors split a pair on each such cut.
+It selects a different connection for each subset. It needs no condition on local circuits.
+
+[Long paths](PricedMatchings.md) give a limit. A single price table can make six subsets necessary.
+Even a mixture of triples of the form `V, D, V ∖ D` can fail.
+
+### A fixed family of connections
+
+For fixed prices, select disjoint pairs of edges.
 Assume that each choice of one edge from each pair connects all vertices with the edges of price zero.
 Use the alternating coloring of the Euler circuit.
 Assume that an even edge set `X` separates each monochromatic pair of this coloring.
@@ -147,11 +157,11 @@ The colorings are the alternating one, the division by `X` and their sum modulo 
 The color names can change.
 Each pair has different colors in two of the three divisions.
 
-The mean of the two repaired color costs gives an upper bound for the cheaper total.
+The [mean of the two repaired color costs](PairConnectionPrice.lean) gives an upper bound for the cheaper total.
 The single uses contribute `w(E)/2`.
 In the one division with a monochromatic pair, add two copies of its cheaper edge to the other color.
 Each color meets each pair and can use the free edges for connectivity.
-The added mean cost is at most one third of the sum of the pair minima. This is at most `w(E)/6`.
+The [added mean cost](PairRowPrices.lean) is at most one third of the sum of the pair minima. This is at most `w(E)/6`.
 
 For example, contract the components of the free edges.
 
