@@ -163,6 +163,9 @@ The fifteen edges give total cycle length thirty. Girth five permits at most six
 The [four-bit theorem](FourBitFlows.md) gives a limit on the translation.
 On each nonplanar bridgeless cubic graph some nowhere-zero four-bit flow has no realization by a cycle double cover.
 Even for bipartite graphs a specified [list of matchings](CommonClasses.md) can fail the test with one cover.
+For connected cubic bipartite graphs the [sharp test for six matchings](MatchingPlanarity.md) characterizes planarity.
+The [sign test](MatchingSigns.md) characterizes the Pfaffian property.
+These tests quantify over the lists. On a bipartite graph two copies of one edge coloring give a list that works.
 
 Two applications of the translation cannot prove the distance bound without a joint choice of flows.
 The existence of that choice for each bridgeless cubic graph is equivalent to Berge–Fulkerson.

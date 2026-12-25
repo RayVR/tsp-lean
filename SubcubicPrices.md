@@ -35,6 +35,10 @@ In fact each row has degree at most two, with mean two at each vertex.
 Thus a list of three rows is equivalent to a proper three-edge-coloring.
 A list of six rows is equivalent to a [perfect matching double cover](CycleCovers.md).
 
+For bipartite cubic links, one cycle double cover can generate each specified list of six split sets if and only if the link graph is planar.
+The cover can depend on the list. The [planarity test](MatchingPlanarity.md) uses the [permutation signs](MatchingSigns.md).
+The construction here works also for lists that have no such representation.
+
 The same criterion applies after arbitrary subdivisions of the links.
 The two incident bits at a vertex of degree two always agree.
 The [price inequality alone](PairedPrices.md) can hold with fewer rows. It imposes no condition on the split pairs.

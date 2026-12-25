@@ -144,6 +144,22 @@ The written argument for the paths uses [Tutte's theorem on peripheral cycles](h
 The written completion argument uses the [matroid partition theorem](https://csclub.uwaterloo.ca/~krmatthe/CO/446/1.pdf#page=44).
 This comparison does not establish priority.
 
+## Signs and Pfaffian braces
+
+[Norine and Thomas, Corollary 2.2 and Theorems 2.3 and 2.6](https://thomas.math.gatech.edu/PAP/signs.pdf#page=4) relate the signs of edge colorings to Pfaffian labels.
+Their partial converse can change edge multiplicities and the degree.
+The [test for cubic bipartite graphs](../MatchingSigns.md) uses only six matchings on two copies of each edge.
+The [Lean sign obstruction](../MatchingSigns.lean) uses the [order within each pair](../PairPermutation.lean) and the [local sign formula](../ClassSigns.lean).
+
+The [star argument](../MatchingSigns.md#a-star-in-a-conformal-subdivision) starts with [Little's theorem](https://arxiv.org/pdf/2202.11641#page=13).
+The method for a tight cut around three paths occurs in [Giannopoulou and Wiederrecht, Lemmas 5.7 and 5.8](https://arxiv.org/pdf/2110.02013#page=34).
+Their Proposition 1.13 preserves a specified square.
+The star argument here minimizes the sum of the three lengths at one fixed row branch. It needs no square.
+
+The [planarity theorem for lists of six](../MatchingPlanarity.md) uses the [structure of Pfaffian braces](https://thomas.math.gatech.edu/PAP/pfafsurv.pdf#page=8).
+The proof uses the same construction from one perfect matching in all three types of brace.
+It uses [two incompatible cycles](../CommonClasses.md) from the obstruction of Hušek and Šámal.
+
 ## ChiaoWei Wang on two Hamiltonian cycles
 
 [Wang, Theorem 7.5](https://zenodo.org/records/24630526/files/Wang-Fixed-Terminal-Metric-TSP.pdf#page=17) retains the general gap on cubic bipartite supports of arbitrarily large girth.

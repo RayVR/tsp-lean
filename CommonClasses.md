@@ -99,13 +99,15 @@ This refutes generation of a **specified** list of six.
 The same graph has a different balanced list of six that one cover generates.
 Use two copies of one three-edge-coloring. The three matching complements give the classes.
 
-## The open question
+## The sharp result
 
-Does the condition for six matchings also imply planarity?
+The [six-matching theorem](MatchingPlanarity.md) proves the equivalence with six matchings.
+Its proof uses the [sign of the permutations](MatchingSigns.md) and the structure theorem for Pfaffian braces.
+The argument for nine uses only the two cycles and bipartite edge coloring after the subdivision is available.
 Three cannot suffice. For a list of three, the three complements themselves form a cycle double cover.
 
 The [Berge–Fulkerson problem](CycleCovers.md) requires a balanced list of six on each bridgeless cubic graph.
 The distance test can use two different covers.
 
 For bipartite cubic graphs two copies of one edge coloring give the list.
-Which **specified** lists can use one cover?
+The stronger question for **each specified** list distinguishes planar graphs from all other graphs in the class.

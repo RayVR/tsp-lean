@@ -498,6 +498,10 @@ import NamesOnPaths
 import ThetaObstruction
 import ThetaValues
 import FourBitTheta
+import ClassObstruction
+import ClassSigns
+import PairPermutation
+import MatchingSigns
 import CeilingParity
 import SupportedTurn
 import ObstructionPrices

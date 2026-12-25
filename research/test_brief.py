@@ -230,6 +230,12 @@ class ResearchTests(unittest.TestCase):
                 "six matchings",
             ),
             (
+                "product of the six permutation signs of matchings from one cycle double cover",
+                "RailBridge.CycleClasses.matching_signs",
+                "Positive permutation sign guarantees generation",
+                "two three-edge-colorings",
+            ),
+            (
                 "eight even classes from a prescribed three bit flow",
                 "RailBridge.CycleClasses.realize",
                 "Symmetric differences of one cycle double cover suffice",
@@ -645,6 +651,12 @@ class ResearchTests(unittest.TestCase):
                 "a peripheral theta in a nonplanar cubic graph",
                 "four bit flow without zero edges",
                 "nine balanced matchings and planarity",
+            ],
+            [
+                "Signs of six matchings",
+                "Pfaffian sign test for cubic bipartite graphs",
+                "which lists of six have positive permutation product",
+                "alternating cycle in a Heawood brace",
             ],
             [
                 "Sharp metric strength of inequalities",

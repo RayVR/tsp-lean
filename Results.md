@@ -155,7 +155,11 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
 - [Four bits detect nonplanarity](FourBitFlows.md) in connected bridgeless loopless cubic multigraphs.
   The [Lean proof on a theta](FourBitTheta.lean) uses the [tour repair theorem](RepairLaw.lean) to complete the flow off a connected subgraph.
   The existence of the theta after reduction at small cuts has a written proof.
-  In the bipartite case [nine specified perfect matchings](CommonClasses.md) also give a planarity test.
+  For bipartite graphs [nine specified perfect matchings](CommonClasses.md) give an elementary planarity test.
+- [Six perfect matchings](MatchingPlanarity.md) suffice for the sharp test on connected cubic bipartite multigraphs.
+  Each edge occurs two times. Generation of each list by one cycle double cover is equivalent to planarity.
+  [Positive sign for each list](MatchingSigns.md) is equivalent to the Pfaffian property.
+  Lean proves that [generation implies positive sign](MatchingSigns.lean). The two characterizations have written proofs.
 - [Fixed transitions](TransitionTables.md) can give many outcomes per table.
   A Petersen expansion with 133 or more doubled steps on each rail needs four tables under lower bounds on deletions.
   It needs six tables under equality. The [failed arguments](ProofAttempts.md#fixed-transitions-and-excess-deletions) explain why detours matter.

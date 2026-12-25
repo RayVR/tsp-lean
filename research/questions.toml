@@ -466,9 +466,9 @@ analogy = ["RailRigidity.lean", "RailBridge.Subdivision.matching_rigidity", "An 
 
 [questions."Four-bit flows and planarity"]
 goal = "Test planarity of connected bridgeless cubic graphs by the flows and matching lists that one cycle double cover can realize."
-known = "Four bits suffice by a written proof. Lean proves the construction on a theta. For bipartite graphs a written proof also gives a test with nine perfect matchings, each edge in three."
-missing = "Do six matchings suffice for the planarity test on bipartite graphs? The existence of a list differs from generation of each specified list."
-test = "Find an alternating cycle of a perfect matching with two paths outside it whose contacts alternate. Require an induced cycle and a connected exterior."
+known = "Four bits suffice by a written proof. Lean proves the construction on a theta. For cubic bipartite graphs a written proof also gives tests with six and with nine perfect matchings."
+missing = "Can the test with six matchings restrict the lists to two edge colorings? The existence of one list differs from generation of each specified list."
+test = "Use a pair of edge colorings to give a four-bit flow. Can some pair always prevent a realization on a nonplanar cubic bipartite graph?"
 guide = "FourBitFlows.md#the-obstruction-on-a-theta"
 terms = "planarity nonplanar cubic graphs four bit flow without zero edges peripheral theta three paths double cover class names connected exterior cographic matroid partition completion nine balanced perfect matchings single common cover Hušek Šámal"
 techniques = ["matching", "parity", "binary linear algebra", "connectivity"]
@@ -481,6 +481,23 @@ proofs = [
   ["CoreConnections.lean", "RailBridge.Binary.core_connections", "Packs two global connections and a third in the exterior."],
 ]
 analogy = ["EightClasses.lean", "RailBridge.CycleClasses.realize", "Three bits always have a realization."]
+
+[questions."Signs of six matchings"]
+goal = "Test which balanced lists of six perfect matchings on a cubic bipartite graph have a representation by one cycle double cover."
+known = "Lean proves that the product of the six permutation signs must be positive. Written proofs show that positivity for all lists characterizes Pfaffian graphs, and generation for all lists characterizes planar graphs."
+missing = "Can two three-edge-colorings always give a negative list on a non-Pfaffian cubic bipartite graph? A general list of six need not split into two colorings."
+test = "For each perfect matching compare its permutation sign times minus one to the power of the number of complementary cycles. Two different values give two colorings with negative product."
+guide = "MatchingSigns.md#why-generation-implies-positive-sign"
+terms = "product of permutation signs Pfaffian bipartite graphs balanced list of six matchings Kasteleyn determinant labels inversion parity one cycle double cover generates complements conformal subdivision trisum brace Heawood alternating cycle"
+techniques = ["matching", "parity", "binary linear algebra"]
+limits = ["Positive permutation sign guarantees generation"]
+proofs = [
+  ["MatchingSigns.lean", "RailBridge.CycleClasses.matching_signs", "Each list from one cycle double cover has positive permutation product."],
+  ["ClassSigns.lean", "RailBridge.CycleClasses.six_sign", "Local inversions have even total on a cubic graph."],
+  ["PairPermutation.lean", "RailBridge.CycleClasses.sign_of_pairs", "Converts the inversion count of three ordered pairs to a permutation sign."],
+  ["ClassObstruction.lean", "RailBridge.CycleClasses.class_obstruction", "Functions on the class names give a necessary parity test."],
+]
+analogy = ["ThetaObstruction.lean", "RailBridge.CycleClasses.theta_names_impossible", "Two functions of the names give contradictory sums on the three paths."]
 
 [questions."Exclusion of persistent hierarchy gaps"]
 goal = "Exclude a family with the same first moments in both symmetric hierarchies and a strict gap above four thirds at the stated orders."
@@ -746,7 +763,16 @@ status = "Refuted"
 assumptions = "Six perfect matchings cover each edge of a cubic bipartite graph two times. Each complement must be a symmetric difference of classes of one cover."
 witness = "CommonClasses.md#six-matchings-on-the-complete-bipartite-graph"
 failure = "The six permutations on K₃,₃ give nine different patterns. Four nonempty classes give at most six pairs."
-remains = "A different list works. For nonplanar bipartite cubic graphs nine specified matchings suffice to detect a failure in general."
+remains = "A different list works. Generation of each balanced list of six characterizes planarity on cubic bipartite graphs."
+techniques = ["matching", "parity", "binary linear algebra"]
+evidence = "Written proof"
+
+[obstructions."Positive permutation sign guarantees generation"]
+status = "Refuted"
+assumptions = "Six perfect matchings cover each edge two times. Their six permutation signs have positive product."
+witness = "MatchingPlanarity.md#the-heawood-graph"
+failure = "On the Heawood graph the product is positive for all lists. A list from one alternating cycle requires two cycles that no single cover generates."
+remains = "The sign test is exact for the Pfaffian property when applied to all lists. Generation of each list is equivalent to planarity."
 techniques = ["matching", "parity", "binary linear algebra"]
 evidence = "Written proof"
 

@@ -273,3 +273,5 @@ The [joint distance test](CycleCovers.md) can use different classes for the two 
 
 The [matching list obstruction](CommonClasses.md) tests whether one double cover supplies all complements of a specified list by symmetric differences.
 Other lists and two different covers can still work.
+For bipartite cubic graphs [six matchings suffice](MatchingPlanarity.md) to detect nonplanarity.
+In this test each edge occurs in two matchings.

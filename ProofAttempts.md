@@ -428,9 +428,18 @@ Each edge has a different pair of matchings. The nine patterns stay different af
 A cycle double cover has total length eighteen. Each nonempty class uses four or more edges.
 Thus there are at most four nonempty classes and six pairs of classes.
 
-For each nonplanar connected cubic bipartite graph, [nine matchings](CommonClasses.md) suffice to give a failure.
+For each nonplanar connected cubic bipartite graph, [six matchings](MatchingPlanarity.md) suffice to give a failure.
 The [four-bit theorem](FourBitFlows.md) also excludes a universal translation for nowhere-zero four-bit flows on such graphs.
 The [two-cover test](CycleCovers.md) needs one successful choice of two flows.
+
+### Positive permutation sign guarantees generation
+
+**Refuted.** A balanced list of six perfect matchings has [positive sign](MatchingSigns.lean) if one cycle double cover generates all six complements.
+The Heawood graph is Pfaffian. Thus the sign is positive for each list.
+The [two-cycle construction](MatchingPlanarity.md#the-heawood-graph) gives a list there with no such cover.
+
+For connected cubic bipartite graphs the two universal tests distinguish [Pfaffian graphs from planar graphs](MatchingSigns.md).
+A pair of covers can generate the same six complements in groups of three.
 
 ### Four walks fail on the Petersen graph with long rails
 
