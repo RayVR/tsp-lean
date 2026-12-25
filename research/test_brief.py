@@ -1,0 +1,376 @@
+"""Compare the research briefs with the current Lean index."""
+
+import io
+import json
+import sqlite3
+import sys
+import tempfile
+import unittest
+from contextlib import closing, redirect_stderr, redirect_stdout
+from pathlib import Path
+from unittest.mock import patch
+
+import brief
+import library
+
+
+class ResearchTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.db = sqlite3.connect(library.INDEX.resolve().as_uri() + "?mode=ro", uri=True)
+        cls.addClassCleanup(cls.db.close)
+
+    def test_snapshot(self):
+        modules, _, digest = library.sources()
+        self.assertEqual(self.db.execute("SELECT lean,digest FROM snapshot").fetchone(), digest)
+        contexts = self.db.execute("SELECT path,brief FROM contexts").fetchall()
+        self.assertCountEqual((p for p, _ in contexts), (m.replace(".", "/") + ".lean" for m in modules))
+        self.assertTrue(all(b for _, b in contexts))
+        self.assertEqual(self.db.execute("PRAGMA quick_check").fetchone(), ("ok",))
+
+    def test_reverse_references(self):
+        name = "RailBridge.Paired.free_repair_tests"
+        callers = self.db.execute(
+            "SELECT caller FROM dependencies WHERE callee=? AND part='proof'", (name,)
+        )
+        self.assertTrue(
+            {"RailBridge.Paired.free_star_pairs", "RailBridge.Paired.isolated_repair"}
+            <= {row[0] for row in callers}
+        )
+        line, binders, conclusion, statement = self.db.execute(
+            "SELECT line,binders,conclusion,statement FROM declarations WHERE name=?", (name,)
+        ).fetchone()
+        self.assertGreater(line, 0)
+        self.assertTrue(json.loads(binders))
+        self.assertIn("finrank", conclusion)
+        self.assertIn("∀", statement)
+        self.assertEqual(
+            self.db.execute(
+                "SELECT count(DISTINCT path) FROM declarations WHERE name='main'"
+            ).fetchone(),
+            (3,),
+        )
+
+    def test_star_pairs(self):
+        title, body = self.db.execute(
+            "SELECT title,brief FROM contexts WHERE path='FreeStarPairs.lean'"
+        ).fetchone()
+        for subject in ("FreeStarPairs.lean", "free_star_pairs", "RailBridge.Paired.free_repair_tests"):
+            self.assertEqual(brief.choose(self.db, subject, True)[0], title)
+        for text in (
+            "free_star_pairs",
+            "free_repair_tests",
+            "isolated_repair",
+            "root_outside",
+            "comparison_parity",
+            "Two distant comparisons",
+            "Next test",
+        ):
+            self.assertIn(text, body)
+        with redirect_stdout(io.StringIO()) as output:
+            brief.module_context(self.db, "FreeStarPairs.lean", title)
+        self.assertIn("isolated_repair", output.getvalue())
+
+    def test_guide_path(self):
+        path, via, ref = self.db.execute(
+            "SELECT path,via,ref FROM contexts WHERE path!=via AND title IS NOT NULL LIMIT 1"
+        ).fetchone()
+        self.assertTrue(via.startswith(path + " → "))
+        self.assertIsNotNone(
+            self.db.execute(
+                "SELECT 1 FROM mentions WHERE path=? AND ref=?", (via.split(" → ")[-1], ref)
+            ).fetchone()
+        )
+
+    def test_relations(self):
+        types = {row[0] for row in self.db.execute("SELECT DISTINCT relation FROM relations")}
+        self.assertEqual(
+            types, {"proves", "reduces to", "generalizes", "refutes", "uses the same technique"}
+        )
+        targets = self.db.execute(
+            "SELECT object FROM relations WHERE subject='Metric four thirds' AND relation='reduces to'"
+        )
+        self.assertIn(("Triple projections and tour membership",), targets.fetchall())
+        for (claim,) in self.db.execute("SELECT claim FROM obstructions"):
+            title, _ = brief.choose(self.db, claim, True)
+            with self.subTest(claim=claim):
+                self.assertIsNotNone(
+                    self.db.execute(
+                        "SELECT 1 FROM relations WHERE title=? AND relation='refutes' AND object=?",
+                        (title, claim),
+                    ).fetchone()
+                )
+        self.assertIsNone(
+            self.db.execute(
+                "SELECT theorem FROM obstructions WHERE claim='Fixed edge frequencies preserve the repair budget'"
+            ).fetchone()[0]
+        )
+
+    def test_publication_checks(self):
+        for (ref,) in self.db.execute(
+            "SELECT ref FROM sections WHERE ref LIKE 'research/Literature.md#%' AND parent IS NOT NULL"
+        ):
+            self.assertIsNotNone(
+                self.db.execute("SELECT 1 FROM questions WHERE instr(brief,?)>0", (ref,)).fetchone(), ref
+            )
+        self.assertEqual(
+            self.db.execute(
+                """SELECT path FROM mentions WHERE ref LIKE 'research/Literature.md#%'
+               EXCEPT SELECT path FROM modules"""
+            ).fetchall(),
+            [],
+        )
+
+    def test_assignment_without_a_current_index(self):
+        with tempfile.TemporaryDirectory() as folder:
+            index = Path(folder) / "old.sqlite"
+            with closing(sqlite3.connect(index)) as db:
+                db.executescript(
+                    "CREATE TABLE snapshot(lean,digest); INSERT INTO snapshot VALUES ('x','y');"
+                )
+            with (
+                patch.object(library, "INDEX", index),
+                patch.object(sys, "argv", ["brief.py", "FreeStarPairs.lean"]),
+                redirect_stdout(io.StringIO()) as output,
+                redirect_stderr(io.StringIO()) as errors,
+            ):
+                brief.main()
+            self.assertIn("previous index does not apply", errors.getvalue())
+            self.assertIn("Source records only", output.getvalue())
+            self.assertIn("isolated_repair", output.getvalue())
+
+    def test_changed_files_share_the_same_brief(self):
+        changed = "FreeStarPairs.lean\0RepairFreedom.lean\0"
+        with (
+            patch.object(sys, "argv", ["brief.py"]),
+            patch.object(brief.subprocess, "check_output", side_effect=[changed, "ForkQuota.lean\0"]),
+            patch.object(brief, "recent"),
+            redirect_stdout(io.StringIO()) as output,
+        ):
+            brief.main()
+        self.assertEqual(output.getvalue().count("# Binary changes with a fixed repair"), 1)
+        self.assertIn("# One comparison after removal", output.getvalue())
+
+    def test_ambiguous_name(self):
+        self.assertEqual(brief.choose(self.db, "four_thirds", True), (None, None))
+        with redirect_stdout(io.StringIO()) as output:
+            brief.find(self.db, "four_thirds")
+        self.assertIn("Graft.four_thirds", output.getvalue())
+        self.assertIn("Spine.four_thirds", output.getvalue())
+
+    def test_file_in_a_different_checkout(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder).resolve()
+            file = root / "FreeStarPairs.lean"
+            with (
+                patch.object(sys, "argv", ["brief.py", str(file)]),
+                patch.object(brief, "worktrees", return_value={root: "HEAD"}),
+                redirect_stdout(io.StringIO()) as output,
+                redirect_stderr(io.StringIO()) as errors,
+            ):
+                brief.main()
+            self.assertIn("different checkout", errors.getvalue())
+            self.assertIn("isolated_repair", output.getvalue())
+
+    def test_other_sections(self):
+        guide = """# Two specified deletions
+
+## An application
+
+[Projection](TripleProjection.lean)
+
+## An unrelated result
+"""
+        with (
+            patch.object(
+                brief.subprocess, "check_output", side_effect=["new\n", "Elsewhere.md\0", guide]
+            ),
+            redirect_stdout(io.StringIO()) as output,
+        ):
+            brief.other_sections(
+                self.db,
+                {Path("other"): "new"},
+                "Triple projections and tour membership",
+                ["TripleProjection.lean"],
+            )
+        self.assertIn("Two specified deletions", output.getvalue())
+        self.assertIn("An application", output.getvalue())
+        self.assertNotIn("unrelated result", output.getvalue())
+        self.assertIsNone(
+            self.db.execute("SELECT ref FROM sections WHERE ref LIKE 'Elsewhere.md#%'").fetchone()
+        )
+
+    def test_guide_lookup_before_the_lean_build(self):
+        with closing(sqlite3.connect(":memory:")) as db:
+            guide = "# Two specified deletions\n\nApply matroid intersection.\n\n## A different result\n"
+            library.index_guides(db, [(Path("Notes.md"), guide)])
+            for phrase in (
+                "two specified deletions",
+                "two prescribed deletions",
+                "matroid intersection",
+            ):
+                self.assertEqual(brief.guide_section(db, phrase)[0], "Two specified deletions")
+        heading = "Two prescribed pairs and the trace bound"
+        self.assertEqual(brief.guide_section(self.db, heading)[0], heading)
+        self.assertIsNone(brief.guide_section(self.db, "four thirds"))
+
+    def test_incomplete_guides_cannot_replace_the_index(self):
+        modules, _, digest = library.sources()
+        with tempfile.TemporaryDirectory(dir=library.INDEX.parent) as folder:
+            previous = Path(folder) / "index.sqlite"
+            previous.hardlink_to(library.INDEX)
+            with (
+                patch.object(library, "INDEX", previous),
+                patch.object(
+                    library, "extract", side_effect=AssertionError("The Lean data is current.")
+                ),
+                self.assertRaisesRegex(ValueError, "Missing research references"),
+            ):
+                library.build(modules, [library.LITERATURE], digest, brief.add_contexts)
+            self.assertTrue(previous.samefile(library.INDEX))
+
+    def test_terminology(self):
+        for phrase, title in {
+            "K₅": "Joint repair budget",
+            "λ(2 − 3d)": "One comparison after removal",
+            "⅙ repair": "Joint repair budget",
+            "ap and aq agree": "Binary changes with a fixed repair",
+            "all incoming edges on a seven cycle": "Connectivity in a degree block",
+            "Wang two Hamiltonian cycles": "Metric four thirds",
+            "Wang partition criterion": "Joint repair budget",
+            "two prescribed deletions": "Triple projections and tour membership",
+            "one deletion with specified centers": "Triple projections and tour membership",
+            "Kurz": "Half-integral four thirds",
+            "Kurz modular gluing": "Half-integral four thirds",
+            "composition across four-edge cuts": "Half-integral four thirds",
+            "4-edge cut": "Half-integral four thirds",
+            "four boundary edges": "Half-integral four thirds",
+            "six boundary edges": "Composition across six-edge cuts",
+            "6-edge cut": "Composition across six-edge cuts",
+            "cut hierarchy": "Connectivity in a degree block",
+            "4/3": "Metric four thirds",
+            "Unknown.lean": None,
+            "": None,
+        }.items():
+            with self.subTest(phrase=phrase):
+                self.assertEqual(brief.choose(self.db, phrase, True)[0], title)
+
+    def test_questions(self):
+        queries = [
+            [
+                "Metric four thirds",
+                "shortcut weights",
+                "arbitrary real Held Karp bound",
+                "is a fixed arm proportion too expensive",
+            ],
+            [
+                "Half-integral four thirds",
+                "half integral four thirds",
+                "quartic multigraph tour bound",
+                "reduction for half edges",
+            ],
+            [
+                "Root price inequalities",
+                "root price inequalities",
+                "admissible split sum and median",
+                "fifteen abstract joins",
+            ],
+            [
+                "One comparison after removal",
+                "price of a prescribed comparison",
+                "the surcharge for different colors after splitting off a vertex",
+                "make the two new edges differ",
+            ],
+            [
+                "Binary changes with a fixed repair",
+                "free star pairs",
+                "common detecting label",
+                "even recoloring with fixed root bits",
+            ],
+            [
+                "Joint repair budget",
+                "joint repair optimization",
+                "can a mixture of omissions meet one sixth",
+                "price levels and optimal repair frequencies",
+            ],
+            [
+                "Composition across six-edge cuts",
+                "six-edge cut",
+                "how many interiors cover all exterior boundary colors",
+                "join shores with six ports",
+            ],
+            [
+                "Triple projections and tour membership",
+                "triple projection and tour hull",
+                "is the projected tensor a mixture of Hamiltonian cycles",
+                "matroid intersection for triple marginals",
+            ],
+            [
+                "Tours for integral triples",
+                "unit triples",
+                "one edge per triangle in each of three tours",
+                "permutation layers",
+            ],
+            [
+                "First Chvátal–Gomory closure",
+                "first CG closure",
+                "integer objective rounding",
+                "arbitrary multiplier denominators",
+            ],
+            [
+                "Half-integral faces and tight shores",
+                "half integral face midpoint",
+                "unit edges inside tight shores",
+                "must a grid optimum be an extreme point",
+            ],
+            [
+                "Tight chains and contacts",
+                "tight chains",
+                "opposite contacts at a branch",
+                "ordered blocks and two arms",
+            ],
+            [
+                "Fixed tours and matching covers",
+                "Berge Fulkerson",
+                "how many fixed tours work for all costs",
+                "six perfect matchings on a cubic graph",
+            ],
+            [
+                "Persistent hierarchy gaps",
+                "Pelleriti and Pokutta",
+                "how long do Sherali Adams gaps survive",
+                "exponential semidefinite lift size",
+            ],
+            [
+                "Sharp metric strength of inequalities",
+                "Goemans metric strength",
+                "sharp ratio for clique trees",
+                "worst case for valid inequalities",
+            ],
+            [
+                "Short fractional cycles",
+                "square points",
+                "half valued triangles and one pentagon",
+                "several pentagons",
+            ],
+            [
+                "Separators and fractional Hamiltonicity",
+                "toughness two",
+                "separator condition for a fractional Hamiltonian cycle",
+                "independent set neighborhoods",
+            ],
+            [
+                "Connectivity in a degree block",
+                "mixed cut hierarchies",
+                "Peng and Wu",
+                "connect the children in a degree quotient",
+            ],
+        ]
+        for title, *phrases in queries:
+            for phrase in [title, *phrases]:
+                with self.subTest(phrase=phrase):
+                    self.assertEqual(brief.choose(self.db, phrase, True)[0], title)
+
+
+if __name__ == "__main__":
+    unittest.main()

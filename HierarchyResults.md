@@ -115,6 +115,7 @@ The levels grow linearly for Sherali–Adams and as the square root of the size 
 [The symmetric lift theorem](SymmetricLift.lean) gives an exponential lower bound on the matrix dimension for a class of semidefinite lifts.
 A finite group must act by congruences and realize each even permutation of the city names.
 The theorem has no conclusion for unrestricted lifts.
+For a different model, see [the formulation bounds of Pelleriti and Pokutta](research/Literature.md#nico-pelleriti-and-sebastian-pokutta-on-formulation-size).
 
 ### Relation to the four-thirds conjecture
 

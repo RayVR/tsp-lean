@@ -7,6 +7,10 @@ The half-integral conjecture also remains open.
 
 [Results by question](Results.md) · [Proof attempts and counterexamples](ProofAttempts.md) · [Proof modules by subject](TspLean.lean) · [Compile the proofs](#compile-the-proofs)
 
+**Start a research assignment** with `uv run research/brief.py "triple projections"`.
+Use a question, a declaration or a file path. One example is `FreeStarPairs.lean`.
+The [research guide](research/README.md) explains the briefs, the Lean index and the search for related counterexamples.
+
 ## Main results
 
 For a symmetric metric `c`, the conjecture asks for a tour of cost at most `(4/3)c·x` for each feasible subtour point `x`.

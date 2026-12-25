@@ -2,6 +2,9 @@
 
 [Proof guide](README.md) · [Results by question](Results.md) · [Quartic graphs](Complementary.md)
 
+Compare the quotient assumptions with [Wu and Peng](research/Literature.md#peiwei-wu-and-qian-peng-on-mixed-hierarchies).
+For cubic line graphs, compare the parent laws with [the rooted certificates of Kurz](research/Literature.md#james-kurz-on-substitution-at-four-edges).
+
 | Input | Result |
 | --- | --- |
 | Up to four children per tight quotient | [Recursive construction and metric bound](#recursive-construction-and-metric-bound) |
