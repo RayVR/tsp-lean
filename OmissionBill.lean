@@ -59,7 +59,7 @@ open scoped Classical
 variable {g : E → V × V} {M : V → Finset E} {C : V → (E → Bool) → ℝ}
     {u : V} {r : Fin 4 → E} {s : Fin 4} {γ : ℝ} {a b : E}
 
-private theorem PairCharges.omission_mean (P : PairCharges g u C)
+theorem PairCharges.omission_mean (P : PairCharges g u C)
     (hp : p ∈ stdSimplex ℝ I) (hz : ∀ d ∈ D, ∀ i, y i d = false)
     (hf : ∀ e, (∑ i, if y i e then p i else 0) = if e ∈ D then 0 else 2/3)
     (hv : ∀ v, (∑ i, p i * C v (y i)) ≤

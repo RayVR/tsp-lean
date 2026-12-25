@@ -2547,6 +2547,10 @@ This calculation ignores parity, root states and marks. This color choice need n
 On a cut of size three in the split graph after deletion, a legal row uses two of the three edges.
 The [discount from forced colors](RepairBalance.md#the-discount-from-cuts-of-size-three) uses this restriction.
 
+For one choice of omissions, the cost can be above the budget at one level and below it at a different level.
+The [mixture test](RepairBalance.md#a-common-level-for-a-mixture-of-omissions) adds the bounds at the same level before comparison with the budget.
+One mixture must work at all levels. The credits for transfers can change with the level.
+
 ### What a cheap edge forces
 
 Use the prices before removal. Let `δ = 6ρ − 1`.

@@ -913,6 +913,74 @@ The condition `R(k_A) ≥ 2(k_A(D) + k_A(U))` then contradicts the level bound b
 [Edge frequencies alone](ProofAttempts.md#the-limit-of-the-bound-from-omissions) give no such discount.
 The general problem is to select the omissions and obtain sufficient discounts at all possible levels.
 
+## A common level for a mixture of omissions
+
+Select a finite list of omission sets `Dⱼ` and probabilities `aⱼ`.
+Each group must meet the cut, root and charge conditions of the [omission construction](#a-choice-of-omissions-at-the-same-prices).
+The groups can have different splits and different edge frequencies.
+Let `B` be the weighted mean of their charge bounds `B(Dⱼ)`.
+
+The [mixture theorem](MixedLevels.lean) gives a **single nonempty level** `P` for this mixture in a balanced failure.
+Select the credits below after the choice of `P`.
+
+Select a group. Write `D = Dⱼ`, `U = Dᶜ` and `k(A) = k_P(A)`.
+For `S ⊆ P ∖ D` let
+
+```text
+F(S) = k(U ∖ S) + k(D ∪ S).
+```
+
+This is the sum of the deficits after a transfer of `S` from color one to color zero.
+Credits `v(e)` can be positive, zero or negative. Test only nonempty sets `S` with these two properties.
+
+* Each cut of size three after the split and deletion contains at most one edge of `S`.
+* For each nonempty proper subset `R` of `S`, `F(R) + F(S ∖ R) < F(S) + F(∅)`.
+
+The test is `F(S) + Σ_{e∈S} v(e) ≤ F(∅)`.
+The second property is automatic for a singleton.
+For larger sets the cost must increase strictly across each division into two parts.
+
+Write `Fⱼ,vⱼ` for the choices in group `j`. The same level must satisfy
+
+```text
+(6ρ − B) |P| ≤ 6 Σⱼ aⱼ (Fⱼ(∅) − (1/3) Σ_{e∈P ∖ Dⱼ} vⱼ(e)).
+```
+
+**Proof.** In a row let `Z` contain all paid edges of `U` with color zero.
+Each subset of `Z` has the first property.
+If the test fails on a subset, select a smallest such subset.
+The bounds for its two parts add. Thus it also has the second property, a contradiction.
+
+Each edge of `P ∖ D` has probability one third to be in `Z`.
+This gives the term in parentheses as a bound from above on the mean deficit in that group.
+Apply the level comparison to the full mixture before the choice of credits.
+
+**A test with counts.** Use `b(e) = 1 − v(e)`.
+The sum of `b` on `S` must be no less than the sum of two losses.
+
+* `|S| + k(D ∪ S) − k(D)` counts edges in excess of a forest after contraction of `D` and the free edges.
+* `k(U ∖ S) − k(U)` counts the increase in components after deletion of `S` from `U` after contraction of the free edges.
+
+The [two orders](#the-discount-from-cuts-of-size-three) give such credits.
+Use the gain at `D` less the loss at `U`.
+Include the forced colors in each term.
+The proof there applies to each set that satisfies the first property.
+
+### Arbitrary reference colors
+
+The [general bound](CoverLoss.lean) also applies to groups with different matchings or arbitrary edge frequencies.
+Select a reference coloring for each group at the chosen level. Even degrees are optional for this reference.
+For each direction of transfer use the same test, with one change to the first property.
+Some row of positive mass must transfer all of `S` in this direction.
+
+In the bound replace `1/3` on each edge by its probability of a change from the reference.
+Use the sum of the two reference deficits for `F(∅)`.
+
+To see why the two directions suffice, use `X` and `Y` for one color in the reference and the row.
+Supermodularity gives `k(X) + k(Y) ≤ k(X ∩ Y) + k(X ∪ Y)`.
+Add this for the two colors. The terms on the right give the costs for the two directions.
+Thus the bounds apply when edges change in the two directions at the same time.
+
 ## The repair cost after a contraction
 
 Use the two marks at `t`. Let `f` be port one. It can meet the root.

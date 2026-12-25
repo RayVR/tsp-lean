@@ -6278,6 +6278,9 @@ The [chain test](RepairBalance.md#a-test-on-nested-sets-without-prices) uses the
 For a smallest chain that fails, each proper subchain admits a distribution with mean deficit at most `|P|/6` on each member.
 At each retained level an [order bound](LevelOrder.lean) counts pairs that become parallel after contraction of the previous edges.
 
+The [mixture bound](RepairBalance.md#a-common-level-for-a-mixture-of-omissions) combines the costs of different omissions at one level.
+For each group it counts the edges in excess of a forest in one color and the increase in components in the other color.
+
 The [margin](RepairBalance.md#a-common-set-of-costly-colorings) subtracts each row's excess above the minimum for its root state.
 For ordinary prices, the same set of colorings has more than one third of the mass in each affordable distribution with nonpositive mean star charge.
 For two of these colorings, give the comparison different colors in each replacement. Keep the root state of each row.

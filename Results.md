@@ -333,6 +333,9 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
   The [triple bound](OmissionBill.lean) adds the minimum tree price times two and the connection costs of the complementary sets times four.
   The [discount for forced colors](ForcedFee.lean) includes cuts of size three that share edges.
   A [single price level](RepairBalance.md#the-discount-from-cuts-of-size-three) must satisfy the lower bound for all orders of the edges.
+- A [mixture of omission sets](MixedLevels.lean) has one level for all permitted credits.
+
+  The [transfer bound](CoverLoss.lean) also applies to different matchings and arbitrary reference colors.
 - The [total bound](RecolorSigns.lean) on a fractional packing of even changes includes the credits for the changes and the signed state charges.
 - The [triangle inequality](RepairTriangle.lean) bounds the change in the minimum repair price after a reversal.
   For an ordinary comparison, the [new minimum prices](SwitchDistance.lean) give a second test at the same marks.
