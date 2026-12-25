@@ -386,6 +386,7 @@ import SharpCrowns
 import ValidCliqueTree
 
 -- First closure, integer prices and separation tests.
+import HalfIntegralProjection
 import CeilingParity
 import SupportedTurn
 import ObstructionPrices
