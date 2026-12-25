@@ -2485,6 +2485,11 @@ Other last vertices can then give a decrease.
 
 In the [comparison obstruction](RepairBalance.md#a-necessary-loss-at-one-turn), one last vertex loses all choices, even at a higher level.
 Different orders can give different vertices.
+
+**The choice of witnesses.** For a fixed set of [binary equations](RepairBalance.md#binary-equations-for-a-repair-budget), one cut can prevent all permitted changes.
+The choice of even sets in those equations matters. A second repair can use different witnesses at the same price.
+To prove that all repairs cost too much, the [cut obstruction](RepairBalance.md#one-cut-test-for-an-even-change) must hold for each selection of permitted prices and witnesses.
+The [signed test](RepairBalance.md#the-signed-cost-of-the-split) also permits an exchange of the two permitted root splits.
 The open step is to select a replacement that avoids the loss and meets the state and repair budgets.
 
 **Counts in the two directions.** Use the boundaries of the initial row on the components of the new row.

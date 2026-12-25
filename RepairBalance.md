@@ -2138,6 +2138,116 @@ Each edge of this cut has the new color of `t(v)` and price `l + d(v)` or more.
 The initial path needs an edge of the other initial color on the cut because `d(v) > 0`.
 Thus the [cut at this turn](TurnLoss.lean) contains an edge that changes color and one that keeps its color.
 
+### Binary equations for a repair budget
+
+There is an [exact test](TurnFlows.lean) at arbitrary order. Delete the root to get the graph `G`.
+Select a vertex order. Select nonnegative prices `aᵥ` of sum at most the repair budget.
+Select one even edge set `Dᵥ` in `G` for each vertex.
+
+Use binary arithmetic. Write `Δp(i)` for the sum of the labels at the ends of edge `i`.
+For each vertex `v` after the first, use all labels `p` that satisfy two conditions.
+
+* The label is zero at each previous vertex.
+* Each edge `i` with `wᵢ ≤ aᵥ` has equal labels at its ends.
+
+At the first vertex use only the zero label.
+The coloring `y` admits a repair at or below the limit if and only if some selection satisfies
+
+```text
+Σᵢ Dᵥ(i) y(i) Δp(i) = p(v)
+```
+
+for each vertex and each of its labels. For fixed sets and prices these are linear equations in the colors.
+
+**Proof.** Start with [two witnesses for the last vertex](#the-price-at-the-last-vertex) at level `aᵥ`.
+Their sum `Dᵥ` is even. The terms on free edges are zero. The boundary sum is the label of the last vertex.
+
+For the opposite direction, restrict the labels to those constant on the free edges.
+Use the functional given by the left side less `p(v)`.
+This functional is zero if the previous coordinates are zero. Thus it is a combination of the previous coordinates.
+Add those coefficients to the unit vector at `v`. This gives a boundary with last vertex `v`.
+
+On labels constant on one color and the free edges, the boundary sum is zero.
+For the other color use evenness of `Dᵥ`.
+The [boundary criterion](TurnBoundary.lean) gives the two witnesses.
+Sum the minimum prices of the last vertices to conclude.
+
+### One cut test for an even change
+
+Select an initial coloring `x`. A second graph `J` uses the same edges.
+Use an even change `Y` in `J` with `f ∈ Y ⊆ U`. Thus `y = x + Y`.
+The set `U` can omit the first comparison edge `e` and all root edges.
+
+The [exact budget test](TurnTargets.lean) permits selection of `Y` and the new repair together.
+Select the prices and even sets as above. For each vertex select one permitted label `pᵥ`.
+Use a binary label `z` on `J` and a bit `b`. Use all solutions of
+
+```text
+b [i = f] + Σᵥ Dᵥ(i) Δpᵥ(i) = Δⱼz(i)    for each i in U.
+```
+
+The notation `Δⱼ` uses the ends in `J`. All other differences use `G`.
+There is a change at or below the limit if and only if some choice of prices and even sets gives
+
+```text
+b + Σᵥ (pᵥ(v) − Σᵢ Dᵥ(i) x(i) Δpᵥ(i)) = 0
+```
+
+for each solution.
+
+**Proof.** Add the equations for the change and the condition `Y(f) = 1`.
+A combination of their left sides is zero on all even subsets of `U` if and only if it gives a cut there.
+The [binary linear alternative](TurnCircuit.lean) requires zero on the same combination of right sides.
+The sum of permitted labels is a permitted label. Thus one label at each vertex suffices.
+
+Suppose that the prices and even sets satisfy the equations for the initial coloring.
+The sum after `b` is zero. The only obstruction is a cut solution with `b = 1`.
+This test uses the selected even sets. A different selection can give different equations.
+
+### The signed cost of the split
+
+Use a distribution with the edge budget and root masses. Write `c(x) = Σᵥ Cᵥ(x)`.
+Suppose `γ > 0` and `E c(x) + d ≤ δ` for some `d > 0`.
+For ordinary prices the marks permit `d = δ`.
+Start each row with its actual repair `H`.
+
+The [costly rows](CostlySeparation.lean) have total mass `q` with
+
+```text
+γ ≤ (3γ − d) q,    q > 1/3.
+```
+
+Each has equal colors at `e,f`. Separation costs more than `6w(H) + c(x) + d` in repairs and vertex charges.
+For a nonzero test, separation can use the other permitted split.
+
+**Proof.** In each other row use a separation at or below this limit.
+The costly rows stay unchanged. Thus the root masses stay the same.
+
+The mean comparison charge is `3γq − γ`. The other costs increase by at most `(1−q)d`.
+Comparison with the price lower bound gives the inequalities.
+
+Select a costly row. To construct `J`, split a subset of the vertices at selected pairs.
+A change uses all or none of a star, or uses two edges.
+At a turn, one pair `j` retains its agreement. At a split vertex this must be the selected pair.
+The [change of vertex charge](SplitCost.lean) is
+
+```text
+3 Σₖ≠ⱼ a(v,k) (2 diffₓ(v,k) − 1).
+```
+
+Here `a(v,k)` is the signed pair coefficient.
+Set a maximum `tᵥ` on this expression for each permitted turn.
+Include zero in the bound unless the star contains `f` and an edge excluded by `U`.
+Then a turn is necessary and the limit can be negative.
+
+Omit `e` from `U`. Keep all root edges unchanged for test zero and for a monochrome root.
+For a nonzero test and a permitted root split, `J` can split the root at the prohibited pair.
+
+Suppose `6 Σᵥ aᵥ + Σᵥ tᵥ ≤ 6w(H) + d`.
+Then [each choice of even sets](TurnBlock.lean) gives a cut solution with nonzero right side.
+The same rows have this property for each order, each choice of splits and each allocation of the budget.
+The choice of prices and even sets that excludes these cuts in sufficient mass remains open.
+
 ### A test for two replacements
 
 Select `x,x′ ∈ S`. The two colorings can come from different distributions.

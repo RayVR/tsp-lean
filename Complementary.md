@@ -6308,6 +6308,12 @@ At one nonempty level, select components of each new color. For one color at a t
 Each initial color gives a [tree on these parts](RepairBalance.md#two-trees-on-the-same-parts).
 For each initial color, the two trees together have [more than `(6ρ−1)|P|/6` edges](RepairBalance.md#what-the-margin-requires-of-the-cuts).
 
+For a [joint choice of changes and repairs](RepairBalance.md#one-cut-test-for-an-even-change), give each vertex a price and an even edge set.
+The sum of the prices must fit the budget. A system of binary equations tests the colors.
+A single cut and one label at each vertex suffice to show inconsistency for a fixed choice.
+With [signed vertex charges](RepairBalance.md#the-signed-cost-of-the-split), the costly rows give a cut for each permitted choice.
+This holds even if a row can use the other permitted root split.
+
 For an [exchange](RepairBalance.md#what-a-single-exchange-must-cost), write `2τ` for the change in the sum of the state charges.
 Only vertices with four differences contribute to `τ`.
 At some level, the sum of the two [connectivity functions](ExchangeRank.lean) exceeds `(6ρ−1−τ)|P|/3`.

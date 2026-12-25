@@ -292,6 +292,10 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
   [Paths between turns in one color](TurnPaths.lean) also give the exact change in price.
   The [independent tests on components](TurnCuts.lean) give [two disjoint trees](TurnForests.lean) on the same parts.
   Each initial color supplies [more edges than the allowance](TurnLoss.lean) at one level.
+- [Binary flows](TurnFlows.lean) give linear equations for all colors that meet a specified set of boundary tests.
+  The [cut criterion](TurnCircuit.lean) includes the [new repair budget](TurnTargets.lean).
+  A [costly row](CostlySeparation.lean) can use the other permitted root split.
+  With [signed changes](SplitCost.lean), each permitted selection needs a [cut with a nonzero right side](TurnBlock.lean).
 - [Path bounds](RepairBalance.md#paths-and-the-signs-of-the-state-prices) apply after a split at each positive pair.
   After contraction, [two independent changes](TwoSwitches.lean) give two path tests. The paths can overlap.
 - [One price vector before removal](RepairBalance.md#one-price-vector-before-each-removal) gives a lower bound for each pairing, with a refund for each row.
