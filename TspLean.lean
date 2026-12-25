@@ -40,6 +40,7 @@ import ForkMixture
 import ForkSimple
 import WeakTrees
 import StarSpread
+import SwitchExchange
 import ForkWindow
 import ForkQuota
 import ShoreInsert

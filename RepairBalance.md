@@ -945,6 +945,93 @@ Thus `δ ≤ 4 L(Y) + p(B)` if all changes of positive pairs occur at vertices o
 If `Y` contains all paid edges, then `L(Y) = 0`.
 A reversal of all paid edges exchanges the colors after contraction of the free edges.
 
+### Half the joint credit reduces the repair bound
+
+Use two colorings `x,y` on the graph after root deletion. Let `z = x ⊕ y`.
+Write `Xₐ,Yᵦ` for their color classes and `Eₐᵦ = Xₐ ∩ Yᵦ` for the four cells.
+The [two discounts](CellExchange.lean) for initial color `a` are
+
+```text
+Aₐ(x,y) = F(Xₐ) − F(Xₐ ∪ Y₀) − F(Xₐ ∪ Y₁),
+Iₐ(x,y) = M + F(Xₐ) − F(Eₐ₀) − F(Eₐ₁).
+```
+
+Each is nonnegative by supermodularity. The two cells of `Xₐ` can make some of the same connections.
+The second discount measures this overlap. The first discounts sum to the [credit for the two orientations](#joint-credit-with-all-ordinary-charges).
+
+**Bound.** The choices of `a,b` are independent. Parity and the root test have no role in this inequality.
+
+```text
+r(y) + r(z) + Aₐ(x,y) + Iᵦ(x,y) ≤ M + r(x).
+```
+
+Thus the increase `r(y) − r(x)` is at most `L(z) − (r(x) − J(x,y))/2 − maxᵦ Iᵦ(x,y)`.
+The same result holds at each price level. Use unit prices on its paid edges and zero on the other edges.
+
+**Different colors.** Set `a = 0, b = 1`. Use supermodularity on `Y₀,Z₁` and on `Y₁,Z₀`.
+The intersections are `E₁₀,E₁₁`. The unions are `X₀ ∪ Y₀, X₀ ∪ Y₁`. Add the bounds and interchange the colors for the other case.
+
+**The same color.** Use `a = b = 0`. Write `A,B,C,D` for `E₀₀,E₀₁,E₁₀,E₁₁` and `AB` for a union.
+[Ingleton's inequality for connection prices](RepairIngleton.lean) gives
+
+```text
+F(AB) + F(AC) + F(AD) + F(BC) + F(BD)
+  ≤ F(A) + F(B) + F(ABC) + F(ABD) + F(CD).
+```
+
+The left side is `F(X₀) + r(y) + r(z)`. Substitution gives the result.
+
+**Proof of the price inequality.** At a fixed level, make all cheaper edges free.
+For each set use the [space of binary vertex labels](BinaryAvoidance.lean) constant on its edges and the free edges.
+Its dimension is the component count. Union of edge sets gives intersection of spaces.
+
+Use the same letters for the spaces. Put `U = A + B` and write `d` for dimension.
+
+```text
+d(A ∩ C) + d(B ∩ C) ≤ d(U ∩ C) + d(A ∩ B ∩ C),
+d(A ∩ D) + d(B ∩ D) ≤ d(U ∩ D) + d(A ∩ B ∩ D),
+d(U ∩ C) + d(U ∩ D) ≤ d(U) + d(C ∩ D).
+```
+
+Add these bounds. Use `d(U) + d(A ∩ B) = d(A) + d(B)`.
+Subtract one from each component count. Each side has five terms.
+
+Select a minimum completion for each term on the right.
+Use the number of copies of each edge as its capacity.
+The rank inequalities for all paid sets give the [joint connection bound](JointFee.lean) for the five terms on the left.
+
+**Consequence at the optimum.** Use the two independent samples of the [ordinary comparison theorem](MarkedCredit.lean).
+Let `c ≤ 0` be the mean vertex charge of the new rows. In a failure,
+
+```text
+E[L(x ⊕ y) − maxᵦ Iᵦ(x,y)] ≥ ρ/144 − c/6.
+```
+
+In fact, the mean credit is `ρ/72` or more. The mean repair increase is `−c/6` or more.
+At one nonempty level the same bound holds in counts, with the right side multiplied by the number of paid edges.
+This is the same level as the bound on the credit in the opposite direction.
+The result gives a necessary cost for the changes. A proof that some admissible distribution violates this bound remains open.
+
+**Changes that depend on the row.** Use the [three copies](#a-comparison-with-new-minimum-repairs).
+Each initial row can select its own even change `Y` through `f` without root edges.
+Write `D(x,Y) = maxₐ Aₐ(x,Y) + maxᵦ Iᵦ(x,Y)`. Set
+
+```text
+S = max(D(x,Y), 2(r(x) − r(Y)) + D(Y,x)).
+```
+
+Apply the bound to `x,Y` in each order. The repair increase is at most `L(Y) − S`.
+Let `T(x)` denote the retained charge. Use `A(z)` for the changed pairs in the copy with different comparison colors.
+For total price `W`, the [full test](SwitchExchange.lean) requires
+
+```text
+δ + W ≤ E[T(x) + A(z) + 6 r(x) + (4 − 2d)(L(Y) − S)].
+```
+
+Only parity and the root masses are necessary for the initial distribution.
+The inequality `S ≥ 2 max(0,r(x) − r(Y))` gives the bound for a fixed change.
+The full test also retains the initial repair cost and the signed charges.
+
 ### An odd cut at the root
 
 Do not split the vertices of `B`. Use the ordinary marks at the other vertices.

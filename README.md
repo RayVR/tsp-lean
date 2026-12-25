@@ -78,6 +78,7 @@ An **atom** is a simple graph of degree four with six or more edges across each 
    [Two distributions](RepairBalance.md#joint-credit-with-an-exact-comparison) give separation probability `2/3` on the comparison with an interior edge and give a mean credit of `ρ/9` or more.
    [One new distribution](RepairBalance.md#joint-credit-with-all-ordinary-charges) also gives nonpositive mean charges at all ordinary vertices.
    Its two orientations give a total mean credit of `ρ/72` or more.
+   [Half the joint credit](RepairBalance.md#half-the-joint-credit-reduces-the-repair-bound) reduces the bound on the repair increase after payment for new connections.
    A [direct repair bound](RepairBalance.md#a-direct-bound-on-the-repair-cost) prevents failure here if the minimum tree costs at most one fifth of the total price.
    With [two marks after a contraction](RepairBalance.md#the-repair-cost-after-a-contraction), the bound adds the price to connect a forest.
    At most two more edges suffice. A nonzero test needs at most one.

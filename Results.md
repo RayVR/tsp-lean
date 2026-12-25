@@ -329,6 +329,9 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
   The [total bound](RecolorSigns.lean) on a fractional packing of even changes includes these credits and the signed state charges.
 - The [triangle inequality](RepairTriangle.lean) bounds the change in the minimum repair price after a reversal.
   For an ordinary comparison, the [new minimum prices](SwitchDistance.lean) give a second test at the same marks.
+  [Two discounts](CellExchange.lean) decrease the bound on the new repair price. One is half the joint credit or more.
+  The other measures the overlap of connections in the two parts of an initial color.
+  The [test with these discounts](SwitchExchange.lean) can use a different change for each initial row.
   Omit the comparison edge. Split at the positive marks.
   An [odd cut at the root](RootOddCut.lean) prevents the other free interior edges from pairing the four root contacts.
 - [Even colorings](Complementary.md#one-sixth-at-each-nonroot-vertex) attain the local pair bounds and one comparison on every atom.

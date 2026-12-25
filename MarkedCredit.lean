@@ -2,6 +2,8 @@ import ComparisonCredit
 import SelectiveCredit
 import FlexibleRates
 import LevelFour
+import CellExchange
+import SwitchDistance
 
 /-!
 # One comparison and all ordinary vertex prices
@@ -114,9 +116,9 @@ theorem BalancedTest.marked_credit (h : BalancedTest g u r s w c ρ p x H)
       sum_const,nsmul_eq_mul,mul_comm]
   exact mean_discount h.mass hq hnP (hp t P ht' hP) (fun i hi => (hs i hi).2 t P ht' hP)
 
-/-- In a failed comparison, the cost of the new coloring above the
-same four joint costs has to cover the full credit and the decrease
-of the vertex charges. Some nonempty level pays both terms as well. -/
+/-- A failed comparison needs a large credit in the reverse direction.
+The price of the difference must also pay for half the initial credit
+and the second discount. One level must satisfy the two bounds together. -/
 theorem BalancedTest.reverse_credit {γ : ℝ}
     (h : BalancedTest g u r s w
       (fun y => (∑ v, C v y) + γ * (2 - 3 * diff (y (r k)) (y f))) ρ p x H)
@@ -130,9 +132,15 @@ theorem BalancedTest.reverse_credit {γ : ℝ}
       RootMass s q (fun j => cutState (y j ∘ r)) ∧
       sep q y (r k) f = 2/3 ∧ (∀ v, (∑ j, q j * C v (y j)) ≤ 0) ∧
       let β := ρ/72 - (∑ j, q j * ∑ v, C v (y j))/6
+      let α := ρ/144 - (∑ j, q j * ∑ v, C v (y j))/6
+      let L (F : Finset E → ℝ) (b : I → J → Bool) :=
+        ∑ i, p i * ∑ j, q j * ((∑ a, F (color (fun e => x i e ^^ y j e) a)) +
+          (F ∅ + F (color (x i) (b i j)) - ∑ a, F (color (x i) (b i j) ∩ color (y j) a)))
+      (∀ b, L (fee G w) b ≤ fee G w ∅ - α) ∧
       β ≤ (∑ j, q j * ∑ b, fee G w (color (y j) b)) -
         (∑ i, p i * ∑ j, q j * ∑ b, ∑ a, fee G w (color (x i) a ∪ color (y j) b)) ∧
       ∃ (t : ℝ) (P : Finset E), 0 ≤ t ∧ (∀ a, a ∈ P ↔ t < w a) ∧ P.Nonempty ∧
+        (∀ b, L (fun D => (repairRank G D P : ℝ)) b ≤ repairRank G ∅ P - α * P.card) ∧
         β * P.card ≤ (∑ j, q j * ∑ b, (repairRank G (color (y j) b) P : ℝ)) -
           ∑ i, p i * ∑ j, q j * ∑ b, ∑ a,
             (repairRank G (color (x i) a ∪ color (y j) b) P : ℝ) := by
@@ -148,16 +156,27 @@ theorem BalancedTest.reverse_credit {γ : ℝ}
     simp only [mul_add,sum_add_distrib,mul_left_comm (q _) γ,← mul_sum _ _ γ,
       comparison_mean hq y,hsep]
     ring
-  refine ⟨J,hJ,q,y,hq,hy,hm,hsep,hprice,?_,?_⟩
-  · choose F hF hle using fun j => repair_over hall h.prices.1 ∅ (y j)
-    have hf' := h.floor.alternative hq hy hm (F := F) (fun j b => (hc _).mp (hF j b))
-    rw [h.prices.2,he] at hf'
-    have hmean := sum_le_sum (s := univ) fun j _ => mul_le_mul_of_nonneg_left (hle j) (hq.1 j)
-    simp only [empty_union,sum_empty,zero_add] at hmean
-    linarith only [hf',hmean,hcost]
+  have hf' := h.floor.alternative_fee hall hc hq hy hm
+  simp only [mul_add,sum_add_distrib,mul_left_comm (q _) (6:ℝ),← mul_sum _ _ (6:ℝ),
+    h.prices.2] at hf'
+  simp only [mul_add,sum_add_distrib] at he
+  refine ⟨J,hJ,q,y,hq,hy,hm,hsep,hprice,?_,?_,?_⟩
+  · intro b
+    have hs := mean_half_credit hall h.prices.1 h.mass hq x y b
+    have hm' := sum_le_sum (s := univ) fun i _ => mul_le_mul_of_nonneg_left
+      (free_repair_le hall (fun a => (hc _).mpr (h.away i a)) ∅ w) (h.mass.1 i)
+    simp only [union_empty,sdiff_empty,h.repair_mean] at hm'
+    linarith only [hs,hf',he,hcost,hm']
+  · linarith only [hf',he,hcost]
   obtain ⟨t,P,ht,hp,hne,hl⟩ := h.alternative_rank hall hc hq hy hm
+  simp only [mul_add,sum_add_distrib] at hl
   rw [he] at hl
-  exact ⟨t,P,ht,hp,hne,by linarith only [hl,hcount t P ht hp]⟩
+  refine ⟨t,P,ht,hp,hne,?_,by linarith only [hl,hcount t P ht hp]⟩
+  intro b
+  have hs := mean_half_credit (w := fun e => if e ∈ P then 1 else 0)
+    hall (fun _ => ite_nonneg zero_le_one le_rfl) h.mass hq x y b
+  simp only [fee_paid_set hall] at hs
+  linarith only [hs,hl,hcount t P ht hp,h.rank_bound hall hc P]
 
 #print axioms BalancedTest.marked_credit
 #print axioms BalancedTest.reverse_credit

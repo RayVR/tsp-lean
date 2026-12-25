@@ -14,7 +14,7 @@ noncomputable section
 
 variable {W E : Type} [Fintype E] [DecidableEq E] {G : E → W × W} {w : E → ℝ}
 
-private theorem cross_fee (hall : Connected G univ) (A B : Finset E) :
+theorem cross_fee (hall : Connected G univ) (A B : Finset E) :
     fee G w A + fee G w B ≤ fee G w (A ∩ B) + fee G w (A ∪ B) := by
   have hh := fee_union (w := w) hall (A ∩ B) A B inter_subset_left
   rwa [union_eq_right.mpr inter_subset_right,add_comm (fee G w B)] at hh

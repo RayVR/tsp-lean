@@ -2501,6 +2501,11 @@ For a contradiction, bound this cost from above or select different rows.
 The argument uses independence of the two samples and permits a change of root state.
 The credit argument uses only one mark at each vertex.
 
+The [four-set inequality](RepairBalance.md#half-the-joint-credit-reduces-the-repair-bound) bounds the cost in the opposite direction after payment for new connections.
+Write `L` for the tree price less the repair price of the difference. Write `B` for the initial credit.
+This cost is at most `L + B/2`. Subtract the second discount from this bound.
+Equal positive credits satisfy this inequality if `L ≥ B/2` and the second discount is zero.
+
 ### The limit of the bound from two trees
 
 A [direct bound on the two colors](RepairBalance.md#a-direct-bound-on-the-repair-cost) uses only the new rows.

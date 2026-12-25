@@ -80,6 +80,25 @@ private def kerEquiv (g : E → V × V) (D : Finset E) :
       (P.nonempty_of_mem_parts (P.part_mem.mpr (mem_univ v))).choose_spec
     exact (ker_eq_of_paths f.2 (mem_part.mp hmem).2.2).symm
 
+/-- A union of edge sets imposes the constraints of each set on vertex labels. -/
+theorem component_spaces (g : E → V × V) :
+    ∃ T : Finset E → Submodule (ZMod 2) (V → ZMod 2),
+      (∀ S, Module.finrank (ZMod 2) ↥(T S) = (clusters g S univ).parts.card) ∧
+      ∀ S U, T (S ∪ U) = T S ⊓ T U := by
+  let T (S : Finset E) := LinearMap.ker (incMap g Sᶜ)
+  refine ⟨T, fun S => ?_, fun S U => ?_⟩
+  · dsimp only [T]
+    rw [← (kerEquiv g Sᶜ).finrank_eq, Module.finrank_pi, Fintype.card_coe]
+    simp
+  · have hm (f : V → ZMod 2) (L : Finset E) :
+        f ∈ T L ↔ ∀ e ∈ L, Binary.diff g f e = 0 := by
+      dsimp only [T]
+      rw [LinearMap.mem_ker]
+      exact ⟨fun h e he => congrFun h ⟨e,by simpa using he⟩,
+        fun h => funext fun e => h e.1 (by simpa using e.2)⟩
+    ext f
+    simp [Submodule.mem_inf, hm, or_imp, forall_and]
+
 private def toDual (D : Finset E) (x : E → ZMod 2) :
     Module.Dual (ZMod 2) (↥(univ \ D) → ZMod 2) where
   toFun y := ∑ e : ↥(univ \ D), x e.1 * y e

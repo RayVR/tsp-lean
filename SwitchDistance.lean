@@ -19,61 +19,56 @@ variable {V W E I : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E
     {δ l : ℝ} {Y : E → Bool} {e f : E}
 
 omit [Fintype V] in
-/-- Compare any other choice of colors with the original law.
-The two minimum prices can use different sets of repairs. -/
-theorem TestFloor.reprice {c : (E → Bool) → ℝ} (h : TestFloor g u r s w c δ)
+/-- Use minimum repairs for each coloring with the specified root masses. -/
+theorem TestFloor.alternative_fee {c : (E → Bool) → ℝ} (h : TestFloor g u r s w c δ)
     (hall : Connected G univ) (ha : ∀ D, Connected G D ↔ Away g u D)
-    (b : AffordableTest g u r s p x H) (y : I → E → Bool)
-    (hy : ∀ i, Parity g (y i)) (hr : ∀ i, y i ∘ r = x i ∘ r) :
-    δ ≤ ∑ i, p i * (c (y i) + 6 * ((∑ a, fee G w (color (y i) a)) -
-      ∑ a, fee G w (color (x i) a))) := by
-  choose F hF hc using fun i => repair_over hall h.nonneg ∅ (y i)
+    (hp : p ∈ stdSimplex ℝ I) (hy : ∀ i, Parity g (x i))
+    (hr : RootMass s p (fun i => cutState (x i ∘ r))) :
+    δ + (∑ e, w e) ≤ ∑ i, p i * (c (x i) + 6 * ∑ a, fee G w (color (x i) a)) := by
+  choose F hF hc using fun i => repair_over hall h.nonneg ∅ (x i)
   simp only [sum_empty,zero_add,empty_union] at hc
-  have hu := h.alternative b.mass hy (by simp only [hr]; exact b.root)
-    (fun i a => (ha _).mp (hF i a))
-  have hnew := sum_le_sum (s := univ) fun i _ => mul_le_mul_of_nonneg_left (hc i) (b.mass.1 i)
-  have hold := sum_le_sum (s := univ) fun i _ => mul_le_mul_of_nonneg_left
-    (free_repair_le hall (fun a => (ha _).mpr (b.away i a)) ∅ w) (b.mass.1 i)
-  simp only [union_empty,sdiff_empty] at hold
-  simp only [mul_add,mul_left_comm (p _) (6:ℝ),mul_sub,sum_add_distrib,
-    sum_sub_distrib,← mul_sum]
-  linarith only [hu,hnew,hold,b.price h.nonneg]
+  have hu := h.alternative hp hy hr (fun i a => (ha _).mp (hF i a))
+  have hnew := sum_le_sum (s := univ) fun i _ => mul_le_mul_of_nonneg_left (hc i) (hp.1 i)
+  simp only [mul_add,mul_left_comm (p _) (6:ℝ),sum_add_distrib,← mul_sum]
+  linarith only [hu,hnew]
 
-/-- The first copy uses the original row. The second changes the
-colors. The third uses the version with different colors at e,f.
-The state price keeps its sign, even for negative coefficients. -/
+/-- Each row can use a different change. Use the original row, the new row,
+and the version with different colors at the comparison. Keep all signs
+of the state prices and the full cost of the initial minimum repairs. -/
 theorem TestFloor.switch_distance
     (h : TestFloor g u r s w (fun y => (∑ v, C v y) + l * (2 - 3 * diff (y e) (y f))) δ)
     (hall : Connected G univ) (ha : ∀ D, Connected G D ↔ Away g u D)
-    (b : AffordableTest g u r s p x H) (P : PairCharges g u C)
-    (hY : Parity g Y) (hr : ∀ j, Y (r j) = false) (hef : Y e ≠ Y f)
-    (hc : (∑ i, p i * P.retained Y (x i)) ≤ 0) :
+    (hp : p ∈ stdSimplex ℝ I) (hx : ∀ i, Parity g (x i))
+    (hm : RootMass s p (fun i => cutState (x i ∘ r))) (P : PairCharges g u C)
+    (Y : I → E → Bool) (hY : ∀ i, Parity g (Y i))
+    (hr : ∀ i j, Y i (r j) = false) (hef : ∀ i, Y i e ≠ Y i f) :
     let R (y : E → Bool) := ∑ a, fee G w (color y a)
-    let y (i : I) (d : E) := x i d ^^ Y d
+    let y (i : I) (d : E) := x i d ^^ Y i d
     let z (i : I) := if x i e = x i f then y i else x i
-    δ ≤ ∑ i, p i * (P.changed Y (z i) +
-      (4 - 2 * diff (x i e) (x i f)) * (R (y i) - R (x i))) := by
+    δ + (∑ e, w e) ≤ ∑ i, p i * (P.retained (Y i) (x i) + P.changed (Y i) (z i) +
+      6 * R (x i) + (4 - 2 * diff (x i e) (x i f)) * (R (y i) - R (x i))) := by
   intro R y z
   let c (d : E → Bool) := (∑ v, C v d) + l * (2 - 3 * diff (d e) (d f))
-  have hy (i) : Parity g (y i) := (b.even i).xor hY
+  have hy (i) : Parity g (y i) := (hx i).xor (hY i)
   have ho (i) : y i ∘ r = x i ∘ r := by funext j; simp [y,hr]
   have hz (i) : z i = x i ∨ z i = y i := by unfold z; split <;> simp
   have he (i) : z i e ≠ z i f := by
     by_cases hi : x i e = x i f
-    · simpa [z,hi,y] using hef
+    · simpa [z,hi,y] using hef i
     simp [z,hi]
-  have h₀ := h.charge_gap b
-  have h₁ := h.reprice hall ha b y hy ho
-  have h₂ := h.reprice hall ha b z (fun i => (hz i).elim (fun h => h.symm ▸ b.even i)
-    (fun h => h.symm ▸ hy i)) (fun i => (hz i).elim (fun h => by rw [h])
-      (fun h => by rw [h,ho]))
-  have hrow (i) : c (x i) + (c (y i) + 6 * (R (y i) - R (x i))) +
-      (c (z i) + 6 * (R (z i) - R (x i))) = 3 * (P.retained Y (x i) +
-        (P.changed Y (z i) + (4 - 2 * diff (x i e) (x i f)) * (R (y i) - R (x i)))) := by
-    have hb := PairCharges.three_bits (Y := Y) (y := x i) (hz i) e f l
-    have ht := P.three_prices hY (b.even i) (hz i)
-    simp only [if_neg hef,if_neg (he i),add_zero,mul_zero] at hb
-    have hs : c (x i) + c (y i) + c (z i) = 3 * (P.retained Y (x i) + P.changed Y (z i)) := by
+  have hz' (i) : z i ∘ r = x i ∘ r := (hz i).elim (fun h => by rw [h]) (fun h => by rw [h,ho])
+  have h₀ := h.alternative_fee hall ha hp hx hm
+  have h₁ := h.alternative_fee hall ha hp hy (by simp only [ho]; exact hm)
+  have h₂ := h.alternative_fee hall ha hp (x := z) (fun i => (hz i).elim
+    (fun h => h.symm ▸ hx i) (fun h => h.symm ▸ hy i)) (by simp only [hz']; exact hm)
+  have hrow (i) : (c (x i) + 6 * R (x i)) + (c (y i) + 6 * R (y i)) +
+      (c (z i) + 6 * R (z i)) = 3 * (P.retained (Y i) (x i) + P.changed (Y i) (z i) +
+        6 * R (x i) + (4 - 2 * diff (x i e) (x i f)) * (R (y i) - R (x i))) := by
+    have hb := PairCharges.three_bits (Y := Y i) (y := x i) (hz i) e f l
+    have ht := P.three_prices (hY i) (hx i) (hz i)
+    simp only [if_neg (hef i),if_neg (he i),add_zero,mul_zero] at hb
+    have hs : c (x i) + c (y i) + c (z i) =
+        3 * (P.retained (Y i) (x i) + P.changed (Y i) (z i)) := by
       unfold c y
       linarith only [hb,ht]
     by_cases hi : x i e = x i f
@@ -84,10 +79,9 @@ theorem TestFloor.switch_distance
     simp only [diff,if_neg hi]
     linarith only [hs]
   have hu := sum_congr (s₁ := univ) rfl fun i _ => congrArg (p i * ·) (hrow i)
-  simp only [mul_add,sum_add_distrib,mul_left_comm (p _) (3:ℝ),← mul_sum] at hu ⊢
-  unfold c R at hu
-  simp only [mul_add,sum_add_distrib] at h₀ h₁ h₂ hu
-  linarith only [h₀,h₁,h₂,hu,hc]
+  simp only [mul_left_comm (p _) (3:ℝ),← mul_sum] at hu
+  simp only [c,R,mul_add,sum_add_distrib] at h₀ h₁ h₂ hu ⊢
+  linarith only [h₀,h₁,h₂,hu]
 
 /-- The price of a change is the tree price less the sum of the
 two connection prices of the change. The initial row can reduce
@@ -104,8 +98,17 @@ theorem TestFloor.switch_limit
       (4 - 2 * sep p x e f) * (fee G w ∅ - R Y) + ∑ i, p i * P.changed Y (z i) := by
   intro R z
   let y (i : I) (d : E) := x i d ^^ Y d
-  have hh := h.switch_distance hall ha b P hY hr hef hc
-  dsimp only at hh
+  have hd := h.switch_distance hall ha b.mass b.even b.root P (fun _ => Y)
+    (fun _ => hY) (fun _ => hr) (fun _ => hef)
+  have hold := sum_le_sum (s := univ) fun i _ => mul_le_mul_of_nonneg_left
+    (free_repair_le hall (fun a => (ha _).mpr (b.away i a)) ∅ w) (b.mass.1 i)
+  simp only [union_empty,sdiff_empty] at hold
+  have hh : δ ≤ ∑ i, p i * (P.changed Y (z i) +
+      (4 - 2 * diff (x i e) (x i f)) * (R (y i) - R (x i))) := by
+    dsimp only at hd
+    simp only [mul_add,mul_left_comm (p _) (6:ℝ),sum_add_distrib,← mul_sum] at hd ⊢
+    unfold R y z
+    linarith only [hd,hc,b.price h.nonneg,hold]
   refine (add_le_add hh (le_refl _)).trans ?_
   have hdist (i) : R (y i) + |R (x i) - R Y| ≤ fee G w ∅ := by
     simpa only [R,y,union_empty] using repair_distance hall h.nonneg ∅ (x i) Y
@@ -161,7 +164,7 @@ theorem TestFloor.switch_tree
   · exact le_rfl
   split_ifs <;> first | exact le_max_right _ _ | exact le_max_left _ _
 
-#print axioms TestFloor.reprice
+#print axioms TestFloor.alternative_fee
 #print axioms TestFloor.switch_distance
 #print axioms TestFloor.switch_limit
 #print axioms TestFloor.switch_tree
