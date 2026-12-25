@@ -427,6 +427,9 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
 - [Four thirds on cubic line graphs with arbitrary certified shores](DegreeCuts.md#a-graph-of-triangles-with-arbitrary-four-port-subgraphs) permits a block of unbounded size.
   The [Lean theorem](TriangleSubstitution.lean) assumes a three-edge-connected cubic graph with more than three edges.
   The [repair proof](TriangleRepair.lean) preserves the six uniform odd pairs at each child.
+- For paths as children, the [strict bound for arbitrary ports](CubicLineGraphs.md) is `4/3 − 2/(3n)` for one list and all symmetric metrics.
+  This written proof permits parallel edges and cuts of size two in the cubic graph.
+  The [four disjoint repairs](FourTriangleRepairs.lean) for minimum cut three can omit two specified triangles.
 - The proof covers [open cubic line graphs](DegreeCuts.md#open-cubic-line-graphs) at each depth of a tight cut decomposition.
   [In a block below the root](CubicConnector.lean), three-edge connectivity suffices if the root edge lies in no triangle or square.
   [At the top](TerminalRatio.lean), the same cut bound suffices without a restriction on short cycles.

@@ -2654,6 +2654,17 @@ The cost estimate applies to each metric independently. The common mixture has t
 The two Hamiltonian cycles after contraction are a hypothesis of the proof.
 It gives no such decomposition of an arbitrary four-regular graph.
 
+### Arbitrary port orders on cubic line graphs
+
+Assume the cap graph after contraction is the line graph of a connected bridgeless loopless cubic multigraph.
+Count one cap for each pair of edges at each cubic vertex.
+Each label can have a different port order and a different positive path length.
+The [written proof](CubicLineGraphs.md) gives one list of tours for all symmetric metrics with factor `4/3 − 2/(3n)` on `n` cities.
+
+The [four disjoint repairs](FourTriangleRepairs.lean) omit two specified triangles in the three-edge-connected construction.
+With [parallel pairs](ParallelLineGraphs.md), the order of the ports can affect the law.
+For the port order that preserves the triangles, compare the [bound by the largest path length](StrictTriangles.lean) under its cut hypothesis.
+
 ### Three fixed tours from disjoint repairs
 
 The [three-tour theorem](ThreeTours.lean) chooses three tours before the metric.

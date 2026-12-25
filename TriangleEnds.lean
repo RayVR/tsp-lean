@@ -46,15 +46,16 @@ private theorem majority_at_port
     simp [majority, heq]
   · exact unmarked_color htri hd (i, u i) hi (hodd _) (hodd _)
 
-private theorem connected_of_choice
+/-- A repair at specified ends connects the odd edges when the other ends are active or covered. -/
+theorem connected_of_choice
     (htri : ∀ p, R (R (R p)) = p) (hd : Matching R D)
-    {d : Bool}
+    {A : Finset (I × Bool)}
     (htree : ∀ f : I × Bool → Bool, (∀ p, f p = f (mark R B p)) →
-        (∀ p, p.1 ∉ D ∨ p ∈ F d → f p = f (p.1, !p.2)) → ∀ p q, f p = f q)
+        (∀ p, p.1 ∉ D ∨ p ∈ A → f p = f (p.1, !p.2)) → ∀ p q, f p = f q)
     (H : Finset (I × Bool))
-    (hh : ∀ p ∈ F d, p ∈ H ∨ R (R p) ∈ H)
+    (hh : ∀ p ∈ A, p ∈ H ∨ R (R p) ∈ H)
     (u : I → Bool)
-    (hu : ∀ p ∈ F d, (!p.2) = u p.1 ∨ (p.1, !p.2) ∈ F d) :
+    (hu : ∀ p ∈ A, (!p.2) = u p.1 ∨ (p.1, !p.2) ∈ A) :
     Connected (edge R) ((univ.filter fun p => oddBit R D u p = true) ∪ H) := by
   intro z hz i j
   have hodd : ∀ p, oddBit R D u p = true → z p.1 = z (R p).1 := fun p hp =>

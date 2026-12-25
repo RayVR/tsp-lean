@@ -195,6 +195,24 @@ proofs = [
 ]
 analogy = ["CubicConnector.lean", "CutParityLaw.Triangles.exists_local_cubic_connector", "A matching cover gives a connector for a cubic line graph with a local root condition."]
 
+[questions."Protected ports on cubic line graphs"]
+goal = "On a quartic graph of minimum cut four, specify the port pairs and one root. Can connected even rows protect that root and meet all split and edge bounds?"
+known = "The written proof for line graphs of bridgeless cubic multigraphs works for each port order and gives a strict metric factor for paths. On simple cubic graphs one law works for all orders. With minimum cut three, four disjoint repairs can omit two specified triangles."
+missing = "A uniform pair without doubles at a specified root remains open for arbitrary quartic graphs. The other labels need only their specified split probabilities."
+test = "Allow zero or four odd edges at a nonroot label. Try to couple the two sides of a cut of size four while the exterior root stays free of doubles."
+guide = "CubicLineGraphs.md#four-repairs-that-avoid-two-triangles"
+terms = "four repairs avoid two triangles disjoint connections after two edge deletions cubic line graph arbitrary port orders protected label no doubles prescribed ports cuts of size two bridgeless cubic multigraph parallel pairs strict metric factor four thirds rails"
+techniques = ["matching", "graphic rank", "parity", "decomposition"]
+limits = ["One law works for all port orders on a cubic line graph"]
+proofs = [
+  ["FourTriangleRepairs.lean", "CutParityLaw.Triangles.four_triangle_repairs", "Gives four disjoint repairs for one oriented matching with two protected triangles."],
+  ["FourTriangleRepairs.lean", "CutParityLaw.Triangles.protected_triangle_law", "Bounds the double probability by one twelfth even when the two triangles depend on the sample."],
+  ["SpareMatchingEdges.lean", "CutParityLaw.Triangles.matching_connections", "Connects the cycles in two disjoint ways after the deletion of two specified matching edges."],
+  ["TwoSpareEdges.lean", "RailBridge.two_spare_edges", "Packs two connections at minimum cut four after two deletions."],
+  ["PortLoadTours.lean", "RailBridge.Subdivision.port_load_tours", "Lifts a list of rows to fixed tours with the specified cap bounds."],
+]
+analogy = ["TriangleCoverTours.lean", "RailBridge.triangle_weighted_tours", "A cover of the matching probabilities also gives tours in the natural order."]
+
 [questions."Root price inequalities"]
 goal = "On each simple quartic atom, bound the four root costs D after optimization of even colors and a shared repair."
 known = "Price replies combine across four-edge cuts. In a smallest failure, one root test blocks two or more pairings at each nonroot vertex."
@@ -511,6 +529,15 @@ proofs = [
   ["ToughExample.lean", "ToughGraph.sharp_outside", "Gives the sharp nonedge mass in a graph of toughness two."],
 ]
 analogy = ["FractionalEndpoints.lean", "HalfCuts.fractional_hamiltonian_path", "One new vertex converts the fixed-end path problem to a separator test."]
+
+[obstructions."One law works for all port orders on a cubic line graph"]
+status = "Refuted"
+assumptions = "Allow a bridgeless cubic multigraph. Ask for a probability of two thirds or more of odd incidence at each of the three pairings at each label."
+witness = "ParallelLineGraphs.md#why-the-order-can-matter"
+failure = "An odd ring of parallel pairs forces equal bits at each pair and opposite bits across each link when all links are marked."
+remains = "Each specified order permits a law with a protected label. For simple bridgeless cubic graphs the same law works for all orders."
+techniques = ["matching", "parity"]
+evidence = "Written proof"
 
 [obstructions."Law A can hold at every vertex of every degree block"]
 status = "Refuted"

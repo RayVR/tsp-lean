@@ -3443,6 +3443,19 @@ The orientation conjecture remains open.
 The [direct metric test](TwoOddCycles.md#why-the-metric-bound-is-equivalent) permits repeated edges after contraction.
 No implication from the metric bound to the subset bound follows here.
 
+### One law for all orders on a cubic line graph
+
+The [law for simple cubic graphs](CubicLineGraphs.md) has a uniform odd pair at each label.
+Thus all port orders have split probability `2/3`. The same assertion for multigraphs fails.
+
+**Written obstruction.** Use an [odd ring of parallel pairs](ParallelLineGraphs.md#why-the-order-can-matter).
+Simultaneous orders force one mark in each triangle.
+When all links have marks, the two bits at each parallel pair must agree.
+They must differ across each link. An odd ring precludes these choices.
+
+The [construction for a specified port order](ParallelLineGraphs.md) allows zero or four odd incidences at some labels.
+It protects one label and gives the strict metric bound.
+
 ### Three subsets at a single price table
 
 **Written obstruction.** Replace each edge of the Petersen graph by a path of 18 doubled steps.

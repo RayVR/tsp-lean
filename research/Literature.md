@@ -55,6 +55,11 @@ It accepts three parent laws in one port order. The [price proof](../PriceSplice
 Examine the output law at each child before substitution.
 The question for [six boundary edges](../BoundaryPrices/Six.lean) remains open.
 
+For the [strict bound on cubic line graphs](../CubicLineGraphs.md), specify the four ports at each label before selection of the row law.
+This written proof permits a cut of size two in the cubic graph and doubles on caps away from the protected label.
+The [odd ring](../ParallelLineGraphs.md#why-the-order-can-matter) excludes simultaneous port orders on some multigraphs.
+These statements do not give the three parent laws for an arbitrary inserted graph.
+
 ## Peiwei Wu and Qian Peng on mixed hierarchies
 
 [Wu and Peng, Theorem 2](https://zenodo.org/records/25060020/files/half_integral_tsp_claw_free_and_mixed_hierarchies.pdf#page=2) gives four thirds for a hierarchy of arbitrary depth.

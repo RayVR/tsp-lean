@@ -379,6 +379,17 @@ The [repair law](TriangleRepair.lean) preserves the odd pairs.
 A [common choice](ClosedMean.lean) of the repairs and child responses gives a [connected even walk and a tour](ClosedWalk.lean).
 This proof uses a closed graph. It does not prescribe a law at one exterior vertex.
 
+### Two triangles free of doubles
+
+For each matching in the list and each orientation, specify two triangles.
+[Two disjoint connections](SpareMatchingEdges.lean) between the cycles omit the marks at those triangles.
+Each connection gives two repairs. The [four repairs](FourTriangleRepairs.lean) are disjoint and omit the two triangles.
+Each cap still has probability at most `1/12` of a double.
+
+For paths as children, a [written proof](CubicLineGraphs.md) permits a cut of size two in the cubic graph.
+The row law can protect one label at a time. It gives a strict metric bound for each choice of ports.
+A [ring of parallel pairs](ParallelLineGraphs.md#why-the-order-can-matter) can preclude a single law for all orders.
+
 ## Open cubic line graphs
 
 Let `G` be a finite simple three-edge-connected cubic graph.

@@ -488,6 +488,9 @@ import SignedTurns
 import TurnPositions
 import TurnCenters
 import TurnLists
+import TwoSpareEdges
+import SpareMatchingEdges
+import FourTriangleRepairs
 import CeilingParity
 import SupportedTurn
 import ObstructionPrices

@@ -194,6 +194,18 @@ class ResearchTests(unittest.TestCase):
     def test_mathematical_discovery(self):
         queries = [
             (
+                "four disjoint repairs that avoid two triangles",
+                "CutParityLaw.Triangles.four_triangle_repairs",
+                "One law works for all port orders on a cubic line graph",
+                "specified root remains open",
+            ),
+            (
+                "strict metric bound for arbitrary ports on cubic line graphs",
+                "CutParityLaw.Triangles.protected_triangle_law",
+                "One law works for all port orders on a cubic line graph",
+                "specified root remains open",
+            ),
+            (
                 "odd degree edge sets with probabilities below two fifths",
                 "RailBridge.Subdivision.matching_rigidity",
                 "Five fixed tours always suffice",
@@ -639,6 +651,11 @@ class ResearchTests(unittest.TestCase):
                 "mixed cut hierarchies",
                 "Peng and Wu",
                 "connect the children in a degree quotient",
+            ],
+            [
+                "Protected ports on cubic line graphs",
+                "two disjoint connections after two edge deletions",
+                "protected label on a bridgeless cubic multigraph",
             ],
         ]
         for title, *phrases in queries:
