@@ -976,6 +976,41 @@ The fixed colors and parity of the proposed row are necessary here too.
 The [projection to the graph before the split](OmissionLaw.lean) keeps the reserved mass, root test and bounds on the mean charges.
 A comparison across the omission set has separation probability `2/3` as before.
 
+## Which rows can have mass together?
+
+Keep the same split graph after omissions. Select `n` even sets of live edges, with repetitions permitted.
+Select an integer `r ≥ 0` with `n+r > 0`.
+Give each specified position mass `1/(3(n+r))`. The proof can multiply all counts by the same positive integer.
+
+For each odd cut of size `h`, count all uses `b` of its edges in the specified positions.
+The [exact test](PreferredRows.lean) is
+
+```text
+b + rh ≥ 2n + 3r.
+```
+
+For `r = 0` the specified family has mass one third.
+Each odd cut must have mean use two or more in that family.
+**Two rows can each have mass one sixth** if and only if their total use on each odd cut is four or more.
+Each row must meet each cut of size three.
+On a larger odd cut, a row with no uses needs four or more uses from the other row.
+
+**Proof.** For a live edge `e` let `t(e)` count its specified uses.
+The other `2n + 3r` positions must include `e` `2(n+r) − t(e)` times.
+Thus they must omit it `r + t(e)` times. Deletions stay fixed.
+
+On an odd cut the pattern that includes all live edges has minimum error.
+Its error is `rh + b`. Thus the test is necessary.
+
+On an even cut an odd pattern must change a bit.
+A deleted edge gives the full required error.
+For a live edge `e` the change adds `2n + 3r − 2(r + t(e))` to the minimum error.
+The cut has two or more edges and `b ≥ 2t(e)` by parity in each specified row.
+Thus the error is sufficient. The parity theorem gives the other positions.
+
+The [projection](OmissionLaw.lean) keeps the required mass of the full family, even when different rows have the same projection.
+It also keeps the root test and mean charge bounds.
+
 ## A common level for a mixture of omissions
 
 Select a finite list of omission sets `Dⱼ` and probabilities `aⱼ`.
@@ -1059,6 +1094,37 @@ Here `F(T) = M` since the paid edges then have one color. Thus `R` is the differ
 This gives a target for a choice of row.
 A small deficit for the row helps. A small deficit for the opposite assignment on the live edges also helps.
 The opposite assignment need not satisfy parity.
+
+### The decrease for a family of rows
+
+Use the [joint cut test](#which-rows-can-have-mass-together) in each group before the choice of the level.
+The same level works for the [family](MixedLevels.lean).
+Write `N = 3(n+r)` in one group. For each specified row `i` define `Wᵢ, Zᵢ` as above.
+
+For each specified row, calculate the difference between its bound and its cost.
+Subtract the sum of these differences divided by `N`.
+Count each copy of a row. This subtraction uses the same credits for all the rows of the group.
+
+There is also a formula without credits.
+Let `Uᵢ` contain the edges of `T` in `i` or more of the sets `W₁,…,Wₙ`. Define
+
+```text
+R = Σᵢ (F(∅) + M − F(Uᵢ) − F(Zᵢ)).
+```
+
+The term for this group in the mixture bound is `M/3 + 2 F(∅)/3 − R/N`.
+The sum `R` is nonnegative.
+
+**Proof.** [Order the edges](CoverLoss.lean) by the number of occurrences, largest first.
+The sum of the credits on `Uᵢ` equals `F(∅) − F(Uᵢ)`.
+For each edge, its count in `(Uᵢ)` is the same as in `(Wᵢ)`.
+Thus the sums of the credits on the two lists agree.
+Subtract the credits on each `Wᵢ` from the total `F(∅) − M` to get the credits on `Zᵢ`.
+This gives `R` as the sum of the differences.
+
+For two rows the sets `U₁,U₂` are the union and intersection of `W₁,W₂`.
+Supermodularity gives `F(U₁) + F(U₂) ≥ F(W₁) + F(W₂)`.
+Consequently, the sum of the two individual decreases can be too large.
 
 ### Arbitrary reference colors
 

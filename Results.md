@@ -339,6 +339,8 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
 - The [two counts on each cut](CutCapacity.lean) give the probability available for one [specified row](RowCapacity.lean).
   For the omission law, the row can have mass one sixth or more if it meets each cut of size three.
   The [deficits for two color assignments](RepairBalance.md#the-decrease-from-a-specified-row) can decrease the repair bound.
+- A [family of rows](PreferredRows.lean) can have total mass one third if and only if it averages two or more uses on each odd cut.
+  The [repair bound](RepairBalance.md#the-decrease-for-a-family-of-rows) uses the actual costs and nested sets from the edge counts.
 - The [total bound](RecolorSigns.lean) on a fractional packing of even changes includes the credits for the changes and the signed state charges.
 - The [triangle inequality](RepairTriangle.lean) bounds the change in the minimum repair price after a reversal.
   For an ordinary comparison, the [new minimum prices](SwitchDistance.lean) give a second test at the same marks.

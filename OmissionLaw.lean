@@ -1,6 +1,6 @@
 import OmissionRates
 import SelectiveLaw
-import RowCapacity
+import PreferredRows
 
 /-!
 # State prices with arbitrary omissions
@@ -81,9 +81,9 @@ private theorem omitted_pair (hg : Quartic g) (hx : ∀ i, Parity g (x i))
   rw [he,omitted_rate hz hf _ _ hb,if_neg h']
   norm_num
 
-/-- A prescribed even set on the split graph can carry mass
-(n-k)/(3n) in a distribution with the root and price bounds.
-Only odd cuts that miss the set need the capacity test. -/
+/-- Prescribe a family of even sets on the split graph. An odd cut
+can receive its required coverage from different rows. The price
+and root bounds hold for the complete distribution. -/
 theorem PairCharges.reserve_law
     (P : PairCharges g u C) (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
     (hr : Function.Injective r) (hi : univ.image r = star g u)
@@ -93,11 +93,11 @@ theorem PairCharges.reserve_law
     (hM : ∀ v, M v ⊆ star g v ∧ (M v).card = 2)
     (hd₀ : (star g u ∩ D).card = (if s = 0 then 1 else 0) ∨
       (s ≠ 0 ∧ (star g u ∩ D).card = 2 ∧ r 0 ∉ D))
-    {S : Finset (E ⊕ V)} (hS : EvenState (manySplit g id M) S)
-    (hD : Disjoint S (D.image Sum.inl)) {n k : ℕ} (hn : 0 < n) (hk : k ≤ n)
-    (hc : ∀ U, Disjoint S (border (manySplit g id M) U) →
-      Odd (border (manySplit g id M) U \ D.image Sum.inl).card →
-      2*n+k ≤ k * (border (manySplit g id M) U \ D.image Sum.inl).card) :
+    {n k : ℕ} {S : Fin n → Finset (E ⊕ V)} (hS : ∀ i, EvenState (manySplit g id M) (S i))
+    (hD : ∀ i, Disjoint (S i) (D.image Sum.inl)) (hn : 0 < n+k)
+    (hc : ∀ U, Odd (border (manySplit g id M) U \ D.image Sum.inl).card →
+      2*n+3*k ≤ (border (manySplit g id M) U \ D.image Sum.inl).card * k +
+        ∑ i, (S i ∩ border (manySplit g id M) U).card) :
     ∃ (J : Type) (_ : Fintype J) (p : J → ℝ) (y : J → E → Bool),
       p ∈ stdSimplex ℝ J ∧ (∀ i, Parity g (y i)) ∧
       RootMass s p (fun i => cutState (y i ∘ r)) ∧
@@ -107,13 +107,13 @@ theorem PairCharges.reserve_law
         Sum.inl e ∈ border (manySplit g id M) U \ D.image Sum.inl ∧
         Sum.inl f ∈ border (manySplit g id M) U \ D.image Sum.inl) →
         y i e = false → y i f = true) ∧
-      ((n:ℝ) - k) / (3*n) ≤
-        (∑ i, if y i = (fun e => decide (Sum.inl e ∈ S)) then p i else 0) ∧
+      (∀ f : (E → Bool) → ℝ, (∀ z, 0 ≤ f z) →
+        (∑ i, f (fun e => decide (Sum.inl e ∈ S i))) / (3*((n:ℝ)+k)) ≤ ∑ i, p i * f (y i)) ∧
       ∀ v, (∑ i, p i * C v (y i)) ≤
         ∑ j : Fin 3, if {P.d v 0,P.d v j.succ} ⊆ D ∨ star g v \ {P.d v 0,P.d v j.succ} ⊆ D
           then 2 * P.a v j else 0 := by
   obtain ⟨q,hq,Y,hY,hcount,hpin⟩ :=
-    prescribed_rows (manySplit_loopless hl id M) hS hD hn hk hc
+    preferred_rows (manySplit_loopless hl id M) hS hD hn hc
   let X (i) := univ.filter fun e => Sum.inl e ∈ Y i
   have hx (i) : EvenState g (X i) := manySplit_project_edges _ id M (hY i)
   have hfreq (a) : (∑ i, if a ∈ X i then 1 else 0) = q * (if a ∈ D then 0 else 2) := by
@@ -136,28 +136,14 @@ theorem PairCharges.reserve_law
     exact omission_three_cut hl hM hx hfreq hmark U hc' hne he' hf' i (by
       intro h
       simpa [hi] using (hbits i e).mpr h)
-  · have hle : (∑ i, if Y i = S then p i else 0) ≤
-        ∑ i, if y i = (fun e => decide (Sum.inl e ∈ S)) then p i else 0 := by
-      refine sum_le_sum fun i _ => ?_
-      by_cases h : Y i = S
-      · have hh : y i = (fun e => decide (Sum.inl e ∈ S)) := by
-          funext e
-          apply Bool.eq_iff_iff.mpr
-          simp [hbits,X,h]
-        rw [if_pos h,if_pos hh]
-      rw [if_neg h]
-      exact ite_nonneg (hp.1 _) le_rfl
-    refine le_trans ?_ hle
-    have ht : (((n:ℝ)-k) * q) ≤
-        n * ∑ i, (if Y i = S then (1:ℝ) else 0) := by
-      exact_mod_cast hpin
-    have hn' : (0:ℝ) < n := by exact_mod_cast hn
-    have hq' : (0:ℝ) < q := by exact_mod_cast hq
-    have heq : (∑ i, if Y i = S then p i else 0) =
-        (∑ i, if Y i = S then (1:ℝ) else 0) / (3*q) := by
-      simp only [sum_div,ite_div,one_div,zero_div,hmass]
-    rw [heq,div_le_div_iff₀ (by positivity) (by positivity)]
-    linarith only [ht]
+  · intro f hf
+    have hproj (i) : y i = (fun e => decide (Sum.inl e ∈ Y i)) := by
+      funext e
+      apply Bool.eq_iff_iff.mpr
+      simp [hbits,X]
+    specialize hpin (fun T => f (fun e => decide (Sum.inl e ∈ T))) (fun _ => hf _)
+    simp only [hproj,hmass,← mul_sum]
+    simpa only [div_eq_inv_mul] using hpin
   rw [P.mean hp he]
   refine sum_le_sum fun j _ => ?_
   have hv (i) : P.d v i ∈ star g v := P.star_eq v ▸ mem_image_of_mem _ (mem_univ i)
@@ -208,11 +194,10 @@ theorem PairCharges.omission_law
       ∀ v, (∑ i, p i * C v (y i)) ≤
         ∑ j : Fin 3, if {P.d v 0,P.d v j.succ} ⊆ D ∨ star g v \ {P.d v 0,P.d v j.succ} ⊆ D
           then 2 * P.a v j else 0 := by
-  have hS : EvenState (manySplit g id M) ∅ := by intro f; simp
   obtain ⟨J,hJ,p,y,hp,he,hroot,hz,hf,htri,_,hv⟩ :=
-    P.reserve_law hg hl hr hi hm hm₀ hm₁ hM hd₀ hS (disjoint_empty_left _)
-      (n := 1) (k := 1) (by decide) le_rfl (by
-        intro U _ ho
+    P.reserve_law hg hl hr hi hm hm₀ hm₁ hM hd₀ (S := fun _ : Fin 0 => ∅)
+      (fun i => Fin.elim0 i) (fun i => Fin.elim0 i) (k := 1) (by decide) (by
+        intro U ho
         have := hc U
         rw [Nat.odd_iff] at ho
         omega)

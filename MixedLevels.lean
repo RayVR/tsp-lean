@@ -62,7 +62,8 @@ theorem BalancedTest.mixed_cover (h : BalancedTest g u r s w c ρ p x H)
     (hr : ∀ j, RootMass s (q j) (fun i => cutState (y j i ∘ r)))
     {B : J → ℝ} (hb : ∀ j, (∑ i, q j i * c (y j i)) ≤ B j) :
     ∃ (l : ℝ) (P : Finset E), 0 ≤ l ∧ (∀ e, e ∈ P ↔ l < w e) ∧ P.Nonempty ∧
-      ∀ (z : J → E → Bool) (α : J → ℝ), (∀ j, α j ≤ ∑ i, if y j i = z j then q j i else 0) →
+      ∀ Γ : J → ((E → Bool) → ℝ) → ℝ,
+      (∀ j f, (∀ z, 0 ≤ f z) → Γ j f ≤ ∑ i, q j i * f (y j i)) →
       ∀ (t : J → E → Bool) (v : J → E → ℝ),
         let k (A : Finset E) := (repairRank G A P : ℝ)
         let L (j : J) := ∑ b, k (color (t j) b)
@@ -74,10 +75,10 @@ theorem BalancedTest.mixed_cover (h : BalancedTest g u r s w c ρ p x H)
           F j b S + ∑ e ∈ S, v j e ≤ L j) →
         (6 * ρ - ∑ j, a j * B j) * P.card ≤
           6 * ∑ j, a j * (L j - (∑ e ∈ P, v j e * ∑ i, q j i * diff (t j e) (y j i e)) -
-            α j * max 0 (L j - (∑ b, k (color (z j) b)) -
-              ∑ e ∈ P, v j e * diff (t j e) (z j e))) := by
+            Γ j (fun z => max 0 (L j - (∑ b, k (color z b)) -
+              ∑ e ∈ P, v j e * diff (t j e) (z e)))) := by
   obtain ⟨l,P,hl,hP,hn,hlo⟩ := h.mixed_rank hall hg ha hq he hr hb
-  refine ⟨l,P,hl,hP,hn,fun z α hpin t v => ?_⟩
+  refine ⟨l,P,hl,hP,hn,fun Γ hpin t v => ?_⟩
   intro k L F hv
   refine hlo.trans (mul_le_mul_of_nonneg_left (sum_le_sum fun j _ =>
     mul_le_mul_of_nonneg_left (le_sub_iff_add_le.mpr (le_sub_iff_add_le.mpr ?_))
@@ -92,8 +93,8 @@ variable [Fintype V] {C : V → (E → Bool) → ℝ} {γ : ℝ} {d f : E}
 
 /-- Select a mixture of omission sets. One level tests the whole
 mixture. Each group needs only a cover of sets with at most one
-physical edge on each remaining cut of size three. A prescribed
-row gives a further decrease by its mass times its unused bound. -/
+physical edge on each residual cut of size three. The cost bound
+decreases by the unused amount on each prescribed row. -/
 theorem BalancedTest.mixed_omissions
     (h : BalancedTest g u r s w (fun y => (∑ v, C v y) + γ * (2 - 3 * diff (y d) (y f))) ρ p x H)
     (P : PairCharges g u C) (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
@@ -104,28 +105,30 @@ theorem BalancedTest.mixed_omissions
     (hM : ∀ j v, M j v ⊆ star g v ∧ (M j v).card = 2)
     (hd₀ : ∀ j, (star g u ∩ D j).card = (if s = 0 then 1 else 0) ∨
       (s ≠ 0 ∧ (star g u ∩ D j).card = 2 ∧ r 0 ∉ D j))
-    {Y : J → Finset (E ⊕ V)} (hY : ∀ j, EvenState (manySplit g id (M j)) (Y j))
-    (hD : ∀ j, Disjoint (Y j) ((D j).image Sum.inl)) {n r' : J → ℕ}
-    (hn : ∀ j, 0 < n j) (hr' : ∀ j, r' j ≤ n j)
-    (hc : ∀ j U, Disjoint (Y j) (border (manySplit g id (M j)) U) →
-      Odd (border (manySplit g id (M j)) U \ (D j).image Sum.inl).card →
-      2*n j+r' j ≤ r' j * (border (manySplit g id (M j)) U \ (D j).image Sum.inl).card)
+    {n r' : J → ℕ} {Y : ∀ j, Fin (n j) → Finset (E ⊕ V)}
+    (hY : ∀ j i, EvenState (manySplit g id (M j)) (Y j i))
+    (hD : ∀ j i, Disjoint (Y j i) ((D j).image Sum.inl)) (hn : ∀ j, 0 < n j+r' j)
+    (hc : ∀ j U, Odd (border (manySplit g id (M j)) U \ (D j).image Sum.inl).card →
+      2*n j+3*r' j ≤ (border (manySplit g id (M j)) U \ (D j).image Sum.inl).card * r' j +
+        ∑ i, (Y j i ∩ border (manySplit g id (M j)) U).card)
     (hab : ∀ j, γ = 0 ∨ (d ∈ D j ∧ f ∉ D j) ∨ (d ∉ D j ∧ f ∈ D j)) (o : Rest u) :
     let L := interior (rootGraph u g) o
     let B (j : J) := ∑ v, ∑ i : Fin 3,
       if {P.d v 0,P.d v i.succ} ⊆ D j ∨ star g v \ {P.d v 0,P.d v i.succ} ⊆ D j
         then 2 * P.a v i else 0
     let A (j : J) (U) := border (manySplit g id (M j)) U \ (D j).image Sum.inl
-    let z (j : J) (e : E) := decide (Sum.inl e ∈ Y j)
-    let α (j : J) := ((n j : ℝ) - r' j) / (3*n j)
+    let z (j : J) (i : Fin (n j)) (e : E) := decide (Sum.inl e ∈ Y j i)
+    let N (j : J) := 3*((n j : ℝ) + r' j)
     ∃ (l : ℝ) (Q : Finset E), 0 ≤ l ∧ (∀ e, e ∈ Q ↔ l < w e) ∧ Q.Nonempty ∧
       let k (S : Finset E) := (repairRank L S Q : ℝ)
       let F (j : J) (S : Finset E) := k ((D j)ᶜ \ S) + k (D j ∪ S)
-      let W (j : J) := (Q \ D j) ∩ color (z j) true
-      let Z (j : J) := (Q \ D j) \ W j
-      let R (j : J) := F j ∅ + k ∅ - F j (W j) - F j (Z j)
+      let W (j : J) (i : Fin (n j)) := (Q \ D j) ∩ color (z j i) true
+      let Z (j : J) (i : Fin (n j)) := (Q \ D j) \ W j i
+      let U (j : J) (i : Fin (n j)) :=
+        (Q \ D j).filter fun e => i.val < (univ.filter fun b => e ∈ W j b).card
+      let R (j : J) := ∑ i, (F j ∅ + k ∅ - F j (U j i) - F j (Z j i))
       (6 * ρ - ∑ j, a j * B j) * Q.card ≤
-        6 * ∑ j, a j * (k ∅ / 3 + 2 * F j ∅ / 3 - α j * R j) ∧
+        6 * ∑ j, a j * (k ∅ / 3 + 2 * F j ∅ / 3 - R j / N j) ∧
       ∀ (v : J → E → ℝ),
         (∀ j S, S ⊆ Q \ D j → S.Nonempty →
           (∀ e ∈ S, ∀ e' ∈ S, e ≠ e' → ∀ U, (A j U).card = 3 →
@@ -134,16 +137,16 @@ theorem BalancedTest.mixed_omissions
           F j S + ∑ e ∈ S, v j e ≤ F j ∅) →
         (6 * ρ - ∑ j, a j * B j) * Q.card ≤
           6 * ∑ j, a j * (F j ∅ - (∑ e ∈ Q \ D j, v j e) / 3 -
-            α j * max 0 (F j ∅ - F j (Z j) - ∑ e ∈ Z j, v j e)) := by
+            (∑ i, max 0 (F j ∅ - F j (Z j i) - ∑ e ∈ Z j i, v j e)) / N j) := by
   classical
-  intro L B A z α
+  intro L B A z N
   letI : Nonempty (Rest u) := ⟨o⟩
   have hall : Connected L univ := interior_connected (root_quartic u hg) o
   have haway (S) : Connected L S ↔ Away g u S :=
     Iff.trans ⟨away_of_interior,fun h' => h'.interior o⟩ rootGraph_away
   choose T hT q y hq he hroot hz hf htri hpin hv using fun j =>
     P.reserve_law hg hl hr hi (hm j) (hm₀ j) (hm₁ j) (hM j) (hd₀ j)
-      (hY j) (hD j) (hn j) (hr' j) (hc j)
+      (hY j) (hD j) (hn j) (hc j)
   letI : ∀ j, Fintype (T j) := hT
   have hprice (j) : (∑ i, q j i * ((∑ v, C v (y j i)) +
       γ * (2 - 3 * diff (y j i d) (y j i f)))) ≤ B j :=
@@ -153,41 +156,40 @@ theorem BalancedTest.mixed_omissions
   have ht₀ (j) : color (t j) false = D j := by ext e; simp [t,color]
   have ht₁ (j) : color (t j) true = (D j)ᶜ := by ext e; simp [t,color]
   refine ⟨l,Q,h₀,hQ,hn,?_⟩
-  intro k F W Z R
+  intro k F W Z U R
   refine (and_iff_right_of_imp ?_).mpr ?_
   · intro cover
-    have hy (j) : W j ⊆ Q \ D j := inter_subset_left
-    choose v hv hsum hpos hslack using fun j => row_discount hall Q (D j) (hy j)
+    have hy (j i) : W j i ⊆ Q \ D j := inter_subset_left
+    choose v hv hsum _ hslack using fun j => row_discount hall Q (D j) (hy j)
     apply (cover v (fun j S hs _ _ _ => hv j S hs)).trans_eq
     congr 1
     refine sum_congr rfl fun j _ => congrArg (a j * ·) ?_
-    have hr₀ : 0 ≤ R j := hpos j
-    have hs : F j ∅ - F j (Z j) - (∑ e ∈ Z j, v j e) = R j := hslack j
+    have hs : (∑ i, max 0 (F j ∅ - F j (Z j i) - ∑ e ∈ Z j i, v j e)) = R j := hslack j
     have h₁ : (∑ e ∈ Q \ D j, v j e) = F j ∅ - k ∅ := hsum j
-    rw [hs,max_eq_right hr₀,h₁]
+    rw [hs,h₁]
     ring
   intro v hcredit
-  have hz₀ (j e) (hd : e ∈ D j) : z j e = false :=
-    decide_eq_false (disjoint_right.mp (hD j) (mem_image_of_mem Sum.inl hd))
-  have heq (j) : (∑ e ∈ Q, v j e * diff (t j e) (z j e)) = ∑ e ∈ Z j, v j e := by
-    have hu : Z j = Q.filter fun e => t j e ≠ z j e := by
+  have hz₀ (j i e) (hd : e ∈ D j) : z j i e = false :=
+    decide_eq_false (disjoint_right.mp (hD j i) (mem_image_of_mem Sum.inl hd))
+  have heq (j i) : (∑ e ∈ Q, v j e * diff (t j e) (z j i e)) = ∑ e ∈ Z j i, v j e := by
+    have hu : Z j i = Q.filter fun e => t j e ≠ z j i e := by
       ext e
       by_cases hd : e ∈ D j
-      · simp [Z,W,t,hd,hz₀ j e hd]
-      cases h' : z j e <;> simp [Z,W,t,color,hd,h']
+      · simp [Z,W,t,hd,hz₀ j i e hd]
+      cases h' : z j i e <;> simp [Z,W,t,color,hd,h']
     rw [hu,sum_filter]
     simp [diff,ite_not,mul_ite]
-  have hyz (j) : k (color (z j) true) + k (color (z j) false) = F j (Z j) := by
-    have h₁ : color (z j) true ∪ Qᶜ = (D j)ᶜ \ Z j ∪ Qᶜ := by
+  have hyz (j i) : k (color (z j i) true) + k (color (z j i) false) = F j (Z j i) := by
+    have h₁ : color (z j i) true ∪ Qᶜ = (D j)ᶜ \ Z j i ∪ Qᶜ := by
       ext e
       by_cases hd : e ∈ D j
-      · simp [color,hd,hz₀ j e hd]
+      · simp [color,hd,hz₀ j i e hd]
       by_cases hq' : e ∈ Q <;> simp [Z,W,color,hd,hq']
-    have h₀' : color (z j) false ∪ Qᶜ = D j ∪ Z j ∪ Qᶜ := by
+    have h₀' : color (z j i) false ∪ Qᶜ = D j ∪ Z j i ∪ Qᶜ := by
       ext e
       by_cases hd : e ∈ D j
-      · simp [color,hd,hz₀ j e hd]
-      by_cases hq' : e ∈ Q <;> cases h' : z j e <;> simp [Z,W,color,hd,hq',h']
+      · simp [color,hd,hz₀ j i e hd]
+      by_cases hq' : e ∈ Q <;> cases h' : z j i e <;> simp [Z,W,color,hd,hq',h']
     simp only [F,k,repairRank_eq_fee hall,h₁,h₀']
   have hw (j) : (∑ e ∈ Q, v j e * ∑ i, q j i * diff (t j e) (y j i e)) =
       (∑ e ∈ Q \ D j, v j e) / 3 := by
@@ -201,7 +203,7 @@ theorem BalancedTest.mixed_omissions
     simp only [hflip,sum_sub_distrib,(hq j).2,hf j,if_neg hd]
     simp [hd]
     ring
-  specialize ht z α hpin t v
+  specialize ht (fun j f => (∑ i, f (z j i)) / N j) hpin t v
   simp only [Fintype.sum_bool,ht₀,ht₁,hw,heq] at ht
   dsimp only [k] at hyz
   simp only [hyz] at ht

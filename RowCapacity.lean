@@ -127,45 +127,6 @@ theorem omission_capacity_iff (hl : ∀ e, (g e).1 ≠ (g e).2) (he : EvenState 
   simp only [h₁,h₂ U hU,disjoint_iff_inter_eq_empty.mp hU,card_empty,mul_zero,zero_add] at h
   exact h.1
 
-/-- Append the prescribed copies to the residual list. The new
-list has the original frequencies on every edge. -/
-theorem prescribed_rows (hl : ∀ e, (g e).1 ≠ (g e).2) (he : EvenState g S)
-    (hs : Disjoint S A) (hq : 0 < q) (hr : r ≤ q)
-    (hc : ∀ U : Finset V, Disjoint S (border g U) → Odd (border g U \ A).card →
-      2*q+r ≤ r * (border g U \ A).card) :
-    ∃ a : ℕ, 0 < a ∧ ∃ X : Fin (3*a) → Finset E, (∀ i, EvenState g (X i)) ∧
-      (∀ e, (∑ i, if e ∈ X i then 1 else 0) = a * (if e ∈ A then 0 else 2)) ∧
-      (q-r)*a ≤ q * ∑ i, if X i = S then 1 else 0 := by
-  obtain ⟨a,ha,X,hx,hf⟩ := (omission_capacity_iff hl he hs hq hr).mp hc
-  let T (_ : Fin (a*(q-r))) := S
-  refine ⟨a*q,Nat.mul_pos ha hq,?_⟩
-  have hlen : 3 * (a*q) = a*(q-r) + (2*q+r)*a := by
-    rw [Nat.mul_sub_left_distrib]
-    have := Nat.mul_le_mul_left a hr
-    have heq : 3 * (a*q) + a*r = a*q + (2*q+r)*a := by ring
-    omega
-  rw [hlen]
-  refine ⟨Fin.append T X,?_,?_,?_⟩
-  · intro i
-    refine Fin.addCases ?_ ?_ i
-    · intro j
-      rw [Fin.append_left]
-      exact he
-    intro j
-    rw [Fin.append_right]
-    exact hx j
-  · intro e
-    rw [Fin.sum_univ_add]
-    simp only [Fin.append_left,Fin.append_right,T,sum_const,card_univ,Fintype.card_fin,
-      smul_eq_mul,mul_ite,mul_one,mul_zero]
-    rw [add_comm,hf,mul_assoc]
-    simp [mul_ite]
-  rw [Fin.sum_univ_add]
-  simp only [Fin.append_left,T,if_true,sum_const,card_univ,Fintype.card_fin,smul_eq_mul,mul_one]
-  exact (show (q-r)*(a*q) = q*(a*(q-r)) by ring).le.trans
-    (Nat.mul_le_mul_left q (Nat.le_add_right _ _))
-
-#print axioms prescribed_rows
 #print axioms row_capacity_iff
 #print axioms omission_capacity_iff
 end

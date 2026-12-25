@@ -88,6 +88,7 @@ An **atom** is a simple graph of degree four with six or more edges across each 
    [Cuts of size three](RepairBalance.md#the-discount-from-cuts-of-size-three) give a discount. One price level must satisfy the bound for all edge orders.
    A [mixture of omissions](RepairBalance.md#a-common-level-for-a-mixture-of-omissions) has one level for all choices of transfer credits.
    Each [possible row of the omission law](RepairBalance.md#how-much-probability-can-one-row-have) can have mass one sixth or more. Missed odd cuts give the maximum below the limit of one third.
+   A [family of even rows](RepairBalance.md#which-rows-can-have-mass-together) can have mass one third if and only if each odd cut has mean use two or more.
    [One budget](RepairBalance.md#a-fractional-packing-of-changes) bounds even changes without root edges.
    [Fixed edge frequencies](ProofAttempts.md#fixed-frequencies-on-a-simple-atom) can prevent a solution.
    Each of two bounds suffices for the repair cost. One uses [short circuits and cuts](Complementary.md#a-repair-bound-from-circuits).

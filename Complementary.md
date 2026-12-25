@@ -6285,6 +6285,11 @@ In the omission law each even row that meets all cuts of size three can have [ma
 Use the split graph after deletion of the omissions.
 The [decrease](RepairBalance.md#the-decrease-from-a-specified-row) depends on the deficits for the two assignments of the live colors.
 
+To [specify a family of rows](RepairBalance.md#which-rows-can-have-mass-together), count their total uses on each odd cut.
+Two rows of mass one sixth each need four uses together on each such cut. That condition also suffices.
+If one row has no edges on an odd cut, the other must use four or more.
+Use [one order of the edges](RepairBalance.md#the-decrease-for-a-family-of-rows) for the cost decrease.
+
 The [margin](RepairBalance.md#a-common-set-of-costly-colorings) subtracts each row's excess above the minimum for its root state.
 For ordinary prices, the same set of colorings has more than one third of the mass in each affordable distribution with nonpositive mean star charge.
 For two of these colorings, give the comparison different colors in each replacement. Keep the root state of each row.

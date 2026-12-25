@@ -92,11 +92,12 @@ private theorem transfer_row (hall : Connected G univ) (P : Finset E)
 
 /-- Use a credit for each edge that changes from a reference coloring.
 Only one direction at a time needs a test. The reference coloring need
-not have even degrees. Deduct the unused credit bound on a row
-of known minimum mass. -/
+not have even degrees. Deduct the unused bound on a prescribed
+part of the distribution. -/
 theorem transfer_cover (hall : Connected G univ) (P : Finset E)
-    (hp : p ∈ stdSimplex ℝ I) (x : I → E → Bool) {z : E → Bool} {α : ℝ}
-    (hz : α ≤ ∑ i, if x i = z then p i else 0) (t : E → Bool) (v : E → ℝ) :
+    (hp : p ∈ stdSimplex ℝ I) (x : I → E → Bool)
+    {A : ((E → Bool) → ℝ) → ℝ}
+    (hz : ∀ f, (∀ z, 0 ≤ f z) → A f ≤ ∑ i, p i * f (x i)) (t : E → Bool) (v : E → ℝ) :
     let k (A : Finset E) := (repairRank G A P : ℝ)
     let L := ∑ b, k (color t b)
     let F (b : Bool) (S : Finset E) := k (color t b \ S) + k (color t (!b) ∪ S)
@@ -105,7 +106,7 @@ theorem transfer_cover (hall : Connected G univ) (P : Finset E)
       F b S + ∑ e ∈ S, v e ≤ L) →
     (∑ i, p i * ∑ b, k (color (x i) b)) +
       (∑ e ∈ P, v e * ∑ i, p i * diff (t e) (x i e)) +
-      α * max 0 (L - (∑ b, k (color z b)) - ∑ e ∈ P, v e * diff (t e) (z e)) ≤ L := by
+      A (fun z => max 0 (L - (∑ b, k (color z b)) - ∑ e ∈ P, v e * diff (t e) (z e))) ≤ L := by
   intro k L F h
   have hv : (∑ e ∈ P, v e * ∑ i, p i * diff (t e) (x i e)) =
       ∑ i, p i * ∑ e ∈ P, v e * diff (t e) (x i e) := by
@@ -113,41 +114,49 @@ theorem transfer_cover (hall : Connected G univ) (P : Finset E)
     rw [sum_comm]
     exact sum_congr rfl fun i _ => sum_congr rfl fun e _ => mul_left_comm _ _ _
   let f (y : E → Bool) := (∑ b, k (color y b)) + ∑ e ∈ P, v e * diff (t e) (y e)
-  rw [hv,← sum_add_distrib,sub_sub]
-  simp only [← mul_add]
-  change (∑ i, p i * f (x i)) + α * max 0 (L - f z) ≤ L
-  refine (add_le_add le_rfl (mul_le_mul_of_nonneg_right hz (le_max_left _ _))).trans ?_
-  rw [sum_mul,← sum_add_distrib]
+  rw [hv,← sum_add_distrib]
+  simp only [← mul_add,sub_sub]
+  change (∑ i, p i * f (x i)) + A (fun z => max 0 (L - f z)) ≤ L
+  refine (add_le_add le_rfl (hz _ (fun z => le_max_left _ _))).trans ?_
+  rw [← sum_add_distrib]
   refine (sum_le_sum (s := univ) (g := fun i => p i * L) fun i _ => ?_).trans_eq
     (by rw [← sum_mul,hp.2,one_mul])
   rcases (hp.1 i).eq_or_lt with he|hi
   · simp [← he]
   have hi' : f (x i) ≤ L :=
     transfer_row hall P t (x i) v fun b S hs hn hS => h b S hs hn ⟨i,hi,hS⟩
-  by_cases hh : x i = z
-  · rw [if_pos hh,← hh,max_eq_right (sub_nonneg.mpr hi')]
-    exact le_of_eq (by ring)
-  rw [if_neg hh,zero_mul,add_zero]
-  exact mul_le_mul_of_nonneg_left hi' hi.le
+  rw [max_eq_right (sub_nonneg.mpr hi')]
+  exact le_of_eq (by ring)
 
-/-- Order the edges of Y first. The marginal credits attain equality
-on Y and the full set T. Each subset satisfies the transfer bound. -/
+/-- Process edges in decreasing order of frequency. The credits
+attain equality on each set above a threshold and on T. -/
 private theorem credit_prefix (F : Finset E → ℝ)
     (hf : ∀ A B, F A + F B ≤ F (A ∩ B) + F (A ∪ B))
-    {T Y : Finset E} (hY : Y ⊆ T) :
+    {T : Finset E} {n : ℕ} {t : E → ℕ} (ht : ∀ e, t e ≤ n) :
     ∃ v : E → ℝ, (∀ R ⊆ T, F R + ∑ e ∈ R, v e ≤ F ∅) ∧
-      (∑ e ∈ T, v e) = F ∅ - F T ∧ (∑ e ∈ Y, v e) = F ∅ - F Y := by
+      (∑ e ∈ T, v e) = F ∅ - F T ∧ ∀ i : Fin n,
+        (∑ e ∈ T.filter (fun e => i.val < t e), v e) =
+          F ∅ - F (T.filter (fun e => i.val < t e)) := by
   let b (e : E) := ((Fintype.equivFin E) e).val
   have hb : Function.Injective b := Fin.val_injective.comp (Fintype.equivFin E).injective
   have hlt (e) : b e < Fintype.card E := ((Fintype.equivFin E) e).isLt
-  let a (e : E) := if e ∈ Y then b e else b e + Fintype.card E
+  let a (e : E) := (n - t e) * Fintype.card E + b e
+  have hlt' {e f} (h : t e < t f) : a f < a e := by
+    have := ht f
+    have h' := Nat.mul_le_mul_right (Fintype.card E) (show n - t f + 1 ≤ n - t e by omega)
+    rw [add_mul,one_mul] at h'
+    have := hlt f
+    unfold a
+    omega
   have ha : Function.Injective a := by
     intro e f h
-    apply hb
-    have := hlt e
-    have := hlt f
-    unfold a at h
-    split_ifs at h <;> omega
+    rcases lt_trichotomy (t e) (t f) with hh|hh|hh
+    · exact ((hlt' hh).ne h.symm).elim
+    · apply hb
+      unfold a at h
+      rw [hh] at h
+      omega
+    exact ((hlt' hh).ne h).elim
   let L (R : Finset E) (e) := R.filter fun t => a t < a e
   let v (e) := F (L T e) - F (insert e (L T e))
   refine ⟨v,?_,sum_in_order F ha T,?_⟩
@@ -161,34 +170,34 @@ private theorem credit_prefix (F : Finset E → ℝ)
     rw [hi,insert_union,union_eq_right.mpr hs] at hk
     change F (L T e) - F (insert e (L T e)) ≤ F (L R e) - F (insert e (L R e))
     linarith only [hk]
+  intro i
+  let Y := T.filter fun e => i.val < t e
+  have hY : Y ⊆ T := filter_subset _ _
   rw [← sum_in_order F ha Y]
   refine sum_congr rfl fun e he => ?_
   have heq : L T e = L Y e := by
     refine Subset.antisymm ?_ (filter_subset_filter _ hY)
     intro f hh
-    have hf := (mem_filter.mp hh).2
-    by_cases hn : f ∈ Y
-    · exact mem_filter.mpr ⟨hn,hf⟩
-    simp only [a,if_neg hn,if_pos he] at hf
-    have := hlt e
-    omega
+    obtain ⟨hf,hfe⟩ := mem_filter.mp hh
+    have hle : t e ≤ t f := le_of_not_gt (fun h => (not_le_of_gt (hlt' h)) hfe.le)
+    exact mem_filter.mpr ⟨mem_filter.mpr ⟨hf,lt_of_lt_of_le (mem_filter.mp he).2 hle⟩,hfe⟩
   unfold v
   rw [heq]
 
-/-- For an omission set D, write F(S) for the deficit if the live
-edges in S have color zero. Put the paid edges of color one in Y.
-The unused bound on this row is the sum of the two rank gains
-across the division into Y and its complement. -/
+/-- Sort a family of live sets Y by the number of occurrences
+of each edge. The sum of the unused bounds equals the decrease
+from the actual row costs and these nested sets. -/
 theorem row_discount (hall : Connected G univ) (P D : Finset E)
-    {Y : Finset E} (hY : Y ⊆ P \ D) :
+    {n : ℕ} {Y : Fin n → Finset E} (hY : ∀ i, Y i ⊆ P \ D) :
     let k (A : Finset E) := (repairRank G A P : ℝ)
     let T := P \ D
     let F (S : Finset E) := k (Dᶜ \ S) + k (D ∪ S)
-    let R := F ∅ + k ∅ - F Y - F (T \ Y)
+    let U (i : Fin n) := T.filter fun e => i.val < (univ.filter fun j => e ∈ Y j).card
+    let R := ∑ i, (F ∅ + k ∅ - F (U i) - F (T \ Y i))
     ∃ v : E → ℝ, (∀ S ⊆ T, F S + ∑ e ∈ S, v e ≤ F ∅) ∧
-      (∑ e ∈ T, v e) = F ∅ - k ∅ ∧
-      0 ≤ R ∧ F ∅ - F (T \ Y) - (∑ e ∈ T \ Y, v e) = R := by
-  intro k T F R
+      (∑ e ∈ T, v e) = F ∅ - k ∅ ∧ 0 ≤ R ∧
+      (∑ i, max 0 (F ∅ - F (T \ Y i) - ∑ e ∈ T \ Y i, v e)) = R := by
+  intro k T F U R
   have hk (A B : Finset E) : k A + k B ≤ k (A ∩ B) + k (A ∪ B) := by
     simp only [k,← fee_paid_set hall]
     exact cross_fee hall A B
@@ -206,14 +215,35 @@ theorem row_discount (hall : Connected G univ) (P D : Finset E)
     have hh' : (Dᶜ \ T) ∪ Pᶜ = Pᶜ := by ext; simp [T]; tauto
     simp only [F,k,repairRank_eq_fee hall,hh,hh',empty_union,fee_zero hall (fun _ => zero_le_one),
       add_zero]
-  obtain ⟨v,hv,h₀,h₁⟩ := credit_prefix F hf hY
+  let t (e) := (univ.filter fun i => e ∈ Y i).card
+  have htn (e) : t e ≤ n := (card_le_univ _).trans_eq (Fintype.card_fin _)
+  obtain ⟨v,hv,h₀,h₁⟩ := credit_prefix F hf (T := T) htn
   rw [ht] at h₀
-  have hs := sum_sdiff hY (f := v)
-  have hc := hv (T \ Y) sdiff_subset
+  have hsum : (∑ i, ∑ e ∈ Y i, v e) = ∑ i, ∑ e ∈ U i, v e := by
+    have hfilter (i) : (∑ e ∈ Y i, v e) = ∑ e ∈ T, if e ∈ Y i then v e else 0 := by
+      rw [← sum_filter,filter_mem_eq_inter,inter_eq_right.mpr (hY i)]
+    simp only [hfilter,U,sum_filter]
+    conv_lhs => rw [sum_comm]
+    conv_rhs => rw [sum_comm]
+    refine sum_congr rfl fun e _ => ?_
+    have hcard : (univ.filter fun i : Fin n => i.val < t e).card = t e := by
+      rw [← Fintype.card_subtype]
+      exact Fintype.card_fin_lt_of_le (htn e)
+    rw [← sum_filter,← sum_filter,sum_const,sum_const,hcard]
+  have hs (i) : max 0 (F ∅ - F (T \ Y i) - ∑ e ∈ T \ Y i, v e) =
+      (F ∅ + k ∅ - F (U i) - F (T \ Y i)) + (∑ e ∈ Y i, v e) - ∑ e ∈ U i, v e := by
+    have hc := hv (T \ Y i) sdiff_subset
+    have hsum' : (∑ e ∈ T \ Y i, v e) + (∑ e ∈ Y i, v e) = ∑ e ∈ T, v e :=
+      sum_sdiff (hY i)
+    have hi : (∑ e ∈ U i, v e) = F ∅ - F (U i) := h₁ i
+    rw [max_eq_right (by linarith only [hc])]
+    linarith only [hsum',h₀,hi]
   refine ⟨v,hv,h₀,?_⟩
-  unfold R
-  change (∑ e ∈ T \ Y, v e) + (∑ e ∈ Y, v e) = ∑ e ∈ T, v e at hs
-  constructor <;> linarith only [h₀,h₁,hs,hc]
+  refine (and_iff_right_of_imp ?_).mpr ?_
+  · intro hh
+    rw [← hh]
+    exact sum_nonneg fun _ _ => le_max_left _ _
+  simp only [hs,sum_sub_distrib,sum_add_distrib,hsum,add_sub_cancel_right,R]
 
 #print axioms row_discount
 #print axioms transfer_cover

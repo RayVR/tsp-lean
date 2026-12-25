@@ -2556,6 +2556,33 @@ This statement applies to one row at a time. It does not give six rows of equal 
 For example, two rows that miss the same cut of size five can have total mass at most one sixth.
 The other rows contribute at most four edges each to a mean of `10/3`.
 
+The [joint test](RepairBalance.md#which-rows-can-have-mass-together) is exact for specified positions of total mass at most one third.
+Two positions of mass one sixth need four uses in total on each odd cut.
+Even if the joint test holds, the two cost decreases can include the same gain.
+The [bound for a family](RepairBalance.md#the-decrease-for-a-family-of-rows) uses one edge order for all its positions.
+
+**A limit of the estimate without credits.** Keep the unit interior prices and put `M = n − 2`.
+Write `d` for the number of interior edges of `D`. There are `2M − d` live interior edges.
+
+Use a family of `a > 0` positions with total mass one third. Write `T` for the live interior edges.
+Three times the bound on the mean deficit for this group is
+
+```text
+F(∅) + (1/a) Σᵢ (F(Uᵢ) + F(Zᵢ)).
+```
+
+The first term is `M − d` or more. Equality requires that `D` is a forest and `T` is connected.
+For the other terms, `F(S) ≥ M − |T ∖ S|`.
+Equality requires that `T ∖ S` is a forest and `D ∪ S` is connected.
+These conditions refer to the interior.
+
+The sum of `|Uᵢ| + |Zᵢ|` for all positions is `a |T|`.
+Thus the mean of `F(Uᵢ) + F(Zᵢ)` is `d` or more.
+The total is `M` or more. With zero charges, only equality meets the budget.
+
+Thus the union of all `Zᵢ` must be a forest. This is the complement in `T` of the last nested set `Uₐ`.
+The actual cost can be lower. The tests with credits can use the restrictions on sets that move together.
+
 ### What a cheap edge forces
 
 Use the prices before removal. Let `δ = 6ρ − 1`.
