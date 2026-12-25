@@ -49,18 +49,17 @@ private theorem third_end (ha : Circuit g A) (hn : 3 < A.card)
   rw [← h,card_insert_of_not_mem (by simp [hed,hef]),card_pair hdf] at hn
   omega
 
-theorem Bypass.of_circuit (hl : ∀ e, (g e).1 ≠ (g e).2)
+omit [Fintype V] in
+theorem Bypass.of_arms (hl : ∀ e, (g e).1 ≠ (g e).2)
     (hs : ∀ t v, t ≠ v → (star g t ∩ star g v).card ≤ 1)
-    (ha : Circuit g A) (hn : 3 < A.card) (he : e ∈ A) :
-    ∃ d f i j, Bypass g (g e).1 (g e).2 e d f i j ∧
-      A ∩ star g (g e).1 = {e,d} ∧ A ∩ star g (g e).2 = {e,f} := by
+    (hd' : d ∈ star g (g e).1) (hf' : f ∈ star g (g e).2) (hed : e ≠ d) (hef : e ≠ f)
+    (htri : ∀ a, a ≠ (g e).1 → a ≠ (g e).2 → d ≠ f →
+      (g d = ((g e).1,a) ∨ g d = (a,(g e).1)) →
+      (g f = ((g e).2,a) ∨ g f = (a,(g e).2)) → False) :
+    ∃ i j, Bypass g (g e).1 (g e).2 e d f i j := by
   have het : e ∈ star g (g e).1 := (star_iff hl).mpr (.inl rfl)
   have hev : e ∈ star g (g e).2 := (star_iff hl).mpr (.inr rfl)
   have htv := hl e
-  obtain ⟨d,hed,ht⟩ := next_arm hl ha he het
-  obtain ⟨f,hef,hv⟩ := next_arm hl ha he hev
-  obtain ⟨hd,hd'⟩ := mem_inter.mp (show d ∈ A ∩ star g (g e).1 by simp [ht])
-  obtain ⟨hf,hf'⟩ := mem_inter.mp (show f ∈ A ∩ star g (g e).2 by simp [hv])
   obtain ⟨i,hi⟩ := other_end_of_star hd'
   obtain ⟨j,hj⟩ := other_end_of_star hf'
   have hu (a) (h₁ : a ∈ star g (g e).1) (h₂ : a ∈ star g (g e).2) : e = a :=
@@ -76,14 +75,29 @@ theorem Bypass.of_circuit (hl : ∀ e, (g e).1 ≠ (g e).2)
     refine hu f ?_ hf'
     rcases hj with hj|hj <;> rw [← h,star_iff hl,hj] <;> simp
   have hdf : d ≠ f := fun h => hef (hu f (h ▸ hd') hf')
-  refine ⟨d,f,⟨i.val,hiv⟩,j,⟨htv,i.property,hjt,?_,hi,hj,?_⟩,ht,hv⟩
+  refine ⟨⟨i.val,hiv⟩,j,htv,i.property,hjt,?_,hi,hj,?_⟩
   · intro h
     have heq : i.val = j.val := congrArg Subtype.val h
     rw [heq] at hi
-    exact third_end ha hn he (Prod.eta _).symm hd hf hed hef hdf hi hj
+    exact htri j.val hjt j.property hdf hi hj
   ext a
   exact ⟨fun h => mem_singleton.mpr (hu a (mem_inter.mp h).1 (mem_inter.mp h).2).symm,
     fun h => (mem_singleton.mp h).symm ▸ mem_inter.mpr ⟨het,hev⟩⟩
+
+theorem Bypass.of_circuit (hl : ∀ e, (g e).1 ≠ (g e).2)
+    (hs : ∀ t v, t ≠ v → (star g t ∩ star g v).card ≤ 1)
+    (ha : Circuit g A) (hn : 3 < A.card) (he : e ∈ A) :
+    ∃ d f i j, Bypass g (g e).1 (g e).2 e d f i j ∧
+      A ∩ star g (g e).1 = {e,d} ∧ A ∩ star g (g e).2 = {e,f} := by
+  have het : e ∈ star g (g e).1 := (star_iff hl).mpr (.inl rfl)
+  have hev : e ∈ star g (g e).2 := (star_iff hl).mpr (.inr rfl)
+  obtain ⟨d,hed,ht⟩ := next_arm hl ha he het
+  obtain ⟨f,hef,hv⟩ := next_arm hl ha he hev
+  obtain ⟨hd,hd'⟩ := mem_inter.mp (show d ∈ A ∩ star g (g e).1 by simp [ht])
+  obtain ⟨hf,hf'⟩ := mem_inter.mp (show f ∈ A ∩ star g (g e).2 by simp [hv])
+  obtain ⟨i,j,h⟩ := Bypass.of_arms hl hs hd' hf' hed hef
+    (fun _ _ _ hdf => third_end ha hn he (Prod.eta _).symm hd hf hed hef hdf)
+  exact ⟨d,f,i,j,h,ht,hv⟩
 
 
 private theorem circuit_sum (hl : ∀ e, (g e).1 ≠ (g e).2)

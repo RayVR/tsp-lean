@@ -2514,6 +2514,17 @@ A [second mark](RepairBalance.md#the-repair-cost-after-a-contraction) needs one 
 The proof for this mark adds a correction for at most two edges.
 This result bounds the full mean cost. It does not give the same credit in each direction of a change.
 
+### What a cheap edge forces
+
+Use the prices before removal. Let `δ = 6ρ − 1`.
+If an interior edge in no triangle has price below `δ/5`, [two pairs at one end](RepairBalance.md#a-second-tight-pair-at-a-cheap-edge) must have opposite price signs.
+The two pairs have separation probability two thirds.
+The negative coefficient gives a necessary constraint here.
+
+The bound uses the path through the two marked pairs.
+If the two outer ends coincide, the shortcut has equal ends. The proof needs different ends.
+The bound also gives no second pair when all interior prices are `δ/5` or more.
+
 ### A limit of the fifteen joins at one price
 
 This calculation tests an implication between tables of prices.

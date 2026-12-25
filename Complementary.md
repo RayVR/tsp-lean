@@ -6372,6 +6372,10 @@ The [ordinary induction](ForkAgreement.lean) gives restrictions that hold togeth
 Use the same edge and state prices for each vertex and each pairing.
 The [lower bound after removal](RepairBalance.md#one-price-vector-before-each-removal) permits a different refund in each row.
 
+A [lower bound on the monochrome price](RepairBalance.md#the-monochrome-price-at-each-vertex) uses the two lowest interior arm prices.
+Let `δ = 6ρ − 1`. An interior edge of price below `δ/5` with no triangle requires [two tight pairs](RepairBalance.md#a-second-tight-pair-at-a-cheap-edge) at one end.
+One coefficient is positive and one is negative. Each pair has separation probability two thirds.
+
 An even set that avoids the root gives [two inequalities at each turn](RepairBalance.md#two-bounds-at-each-turn).
 One uses only the positive coefficients away from the turn. The other keeps the signs of all changed coefficients.
 If the other edges are free and the other positive marks stay fixed, [the two arms are free](TurnSupport.lean).

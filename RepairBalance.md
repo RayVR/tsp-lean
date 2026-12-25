@@ -1056,6 +1056,27 @@ If `Z₀ + 2Z₁ ≤ 0` and `E[C'] ≤ 0`, then `Pr(A) > 1/3`.
 The [ordinary tests](OrdinaryLaw.lean) give such a distribution on the smaller graph.
 Different removals can give different distributions.
 
+### The monochrome price at each vertex
+
+At a nonroot vertex select an interior arm `d`. Let `l` be a lower bound on the prices of all other interior arms.
+The [state price bound](StarFloor.lean) applies without a circuit or a condition on the other marks.
+
+```text
+δ + max(l,w_d) ≤ Z₀ + 5w_d.
+```
+
+For an arm of minimum price, set `l` to the second lowest price. Include ties.
+A free arm forces `Z₀ ≥ δ + l`. Each arm with `4w_d < δ` forces a positive mark.
+
+**Proof.** Select a pairing with `Z₀ + 2Z₁ ≤ 0`. The [agreement theorem](ForkAgreement.lean) gives `Z₁ < L < Z₀ + 6μ`.
+Use a triple that passes the smaller test. Take zero refund.
+Its mean increase at restoration is at most `max(Z₀ + 6μ, Z₁) − L`.
+Thus `δ + L ≤ Z₀ + 6μ`.
+
+Two different interior arms contribute to `L`, one from each pair. The two costs are `μ` or more.
+One is `l` or more. Use `L ≥ μ + max(l,μ)` and `μ ≤ w_d` to get the bound.
+
+
 ## Two bounds at each turn
 
 Let `Y` be an even set of edges that avoids the root. It can contain more than one circuit.
@@ -1240,6 +1261,39 @@ The smaller graph passes the test at these prices. The [restored triple](BypassP
 
 The factor five counts six units for the repair minus one unit from the original edge budget.
 The minimum comes from the part of the outer edge budget that the shortcut does not use.
+
+### A second tight pair at a cheap edge
+
+Let `e` be an interior edge. At each end select the pair that contains `e` in the marked split.
+Let `d,f` be the mates of `e` at its two ends `t,v`. If the two outer ends differ, these three edges give a path.
+The proof requires no circuit.
+
+At each of `t,v` write the coefficients as `a,b,c`. Use `a` for the mark and put `c ≤ b ≤ 0`.
+Write `σ = a + b + c`. The monochrome price is `2σ`. Each split has price three times its coefficient less `σ`.
+
+On agreement at this turn the monochrome price and the marked split price are at most `3a − σ`.
+On disagreement the price is at most `3b − σ`.
+Thus the contribution to `(A + 2B)/3` is `a + 2b − σ = b − c`.
+The [path bound](StarSpread.lean) gives
+
+```text
+δ + min(w_d,w_f) ≤ 5w_e + (b_t − c_t) + (b_v − c_v).
+```
+
+Suppose `5w_e < δ`. At one end, `b − c ≥ (δ − 5w_e)/2 > 0`. Thus `c` is negative.
+The [monochrome bound](#the-monochrome-price-at-each-vertex) gives `2σ ≥ δ − 4w_e`.
+At this same end,
+
+```text
+2a ≥ 2δ − 9w_e,       2c ≤ 5w_e − δ.
+```
+
+**Each of these two pairs has separation probability two thirds in the optimal distribution.**
+For a free edge, the mark has coefficient `δ` or more. The other coefficient is at most `−δ/2`.
+
+Thus the vertices with two tight pairs cover all such edges that belong to no triangle.
+If the outer ends coincide, the three edges give a triangle and the path proof does not apply.
+
 
 ## The price of a circuit
 

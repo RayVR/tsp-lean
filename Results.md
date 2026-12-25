@@ -295,6 +295,8 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
   [Agreement links](RepairBalance.md#a-forest-of-agreement-links) give a forest after each permitted contraction.
   The number of links cannot be more than three times the rank.
 - Before removal, [each path on four vertices](RepairBalance.md#a-bound-on-each-path-of-three-edges) with the middle vertices away from the root gives a price bound.
+  The [monochrome price](StarFloor.lean) at each end of a free interior edge is `6ρ − 1` or more.
+  If no triangle contains this edge, [one end](StarSpread.lean) needs two pairs with opposite signs and exact separation probability two thirds.
   Each interior circuit of four or more edges that preserves the positive marks has [mean price above `(6ρ − 1)/15`](BypassCircuit.lean).
   In the split graph without links, each interior circuit below [the total price limit](MarkCircuit.lean) is a triangle.
   Each interior triangle is isolated. [Its edges have equal price](MarkTriangle.lean). Each pair differs in color with probability two thirds.

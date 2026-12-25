@@ -67,6 +67,7 @@ An **atom** is a simple graph of degree four with six or more edges across each 
    With ordinary prices, omit the compared edge and split at the positive marks.
    Some [cut with one or three root edges](RepairBalance.md#an-odd-cut-at-the-root) has no other free interior edge.
    Before removal, [agreement links give a forest](RepairBalance.md#a-forest-of-agreement-links) after each permitted contraction.
+   Each [free interior edge in no triangle](RepairBalance.md#a-second-tight-pair-at-a-cheap-edge) needs two pairs with separation probability two thirds at one end.
    [Two successive turns](RepairBalance.md#two-successive-turns) constrain the prices at each level if the rest of the change has small total price.
    In the split graph without links, [each interior triangle](RepairBalance.md#isolated-triangles-in-the-split-graph) is isolated, without a price limit.
    [Joint optimization](RepairBalance.md) gives one distribution and one price vector for all positive price levels of a test that fails.

@@ -39,6 +39,7 @@ import BandPrices
 import ForkMixture
 import ForkSimple
 import WeakTrees
+import StarSpread
 import ForkWindow
 import ForkQuota
 import ShoreInsert
