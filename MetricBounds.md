@@ -163,6 +163,8 @@ The [obstruction to independence](ProofAttempts.md#independent-changes-on-one-eu
 The [same eighteen tours](TreeCapTours.lean) have mean cost at most `(4/3)(R + W/2) − (W − 16L)/18`.
 Here `R` is the sum of the path costs. The cap costs total `W`, with `L` on the contracted set.
 For [selected pairs](PairedPrices.md) of minimum cut three between free groups, three subsets suffice.
+With all exterior edges paired, a [subcubic link graph](SubcubicPrices.md) permits each list length of its even link sets.
+The split pairs can be specified in each row. The [fixed comparison lemma](TurnLists.lean) preserves the number of rows.
 [One price table](PricedMatchings.md) on long doubled paths can make six subsets necessary.
 
 For the [mean of two opposite projections](OppositeTours.md) the same cost bound holds.

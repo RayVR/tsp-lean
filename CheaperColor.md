@@ -157,6 +157,17 @@ It selects a different connection for each subset. It needs no condition on loca
 [Long paths](PricedMatchings.md) give a limit. A single price table can make six subsets necessary.
 Even a mixture of triples of the form `V, D, V ∖ D` can fail.
 
+### Arbitrary lists of split pairs
+
+If all exterior edges occur in pairs, consider the [link graph](SubcubicPrices.md) with one link for each pair.
+Assume it is bridgeless and has maximum degree three.
+Give a list of even link sets with each link in two thirds of the sets.
+The written proof gives the same number of change sets for each circuit, with those precise split pairs in each row.
+
+The [parity law](ManyPairs/ParityRates.lean) supplies such a list.
+The [fixed comparison theorem](TurnLists.lean) keeps the list length.
+For cubic links, six rows with the split counts are equivalent to a perfect matching double cover.
+
 ### A fixed family of connections
 
 For fixed prices, select disjoint pairs of edges.

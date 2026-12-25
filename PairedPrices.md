@@ -11,6 +11,10 @@ If the link graph has minimum cut three, the graph with two edges for each link 
 The [three-tree theorem](UnpairedPrices.md) then gives a smaller bound with no pair hypothesis.
 The proof below also applies to some cuts of size two in the link graph.
 
+For a [subcubic link graph](SubcubicPrices.md) all cuts of size two are possible if the pairs include all exterior edges.
+That proof keeps any specified list of even link sets with each link in two thirds of the rows.
+It imposes no condition on local circuits.
+
 ## The result
 
 Use the [price test on one Euler circuit](EulerChangeBound.lean). Put `W = w(E)`.
@@ -146,5 +150,6 @@ Correct parity in the set.
 Their joint support contains the third set.
 
 The specified flows constrain the rows more than the three fees require.
+At maximum degree three, the [fixed list argument](SubcubicPrices.md#how-to-keep-the-list-length) removes the local circuit hypothesis for the equivalence.
 The [general price question](CheaperColor.md) allows more than three subsets.
 [Long paths on a cubic graph](PricedMatchings.md) can make six necessary, even at one price table.

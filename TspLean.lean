@@ -483,6 +483,11 @@ import SixColorRepairs
 import SixPortRows
 import PortLoadTours
 import TreeCapTours
+import SignExtension
+import SignedTurns
+import TurnPositions
+import TurnCenters
+import TurnLists
 import CeilingParity
 import SupportedTurn
 import ObstructionPrices

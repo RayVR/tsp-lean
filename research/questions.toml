@@ -64,14 +64,19 @@ analogy = ["PortPrices.lean", "RailBridge.Subdivision.LineCore.exact_ports_iff_p
 
 [questions."Prices on pairs between free groups"]
 goal = "Contract connected groups of free edges. Suppose the edges between groups occur in parallel pairs. For each Euler circuit and each price table, prove the cheaper color inequality with the exact change probabilities."
-known = "Three subsets suffice if the alternate colors split a pair on each cut of size two in the bridgeless link graph. Extra edges are permitted. A written proof on long paths relates six subsets at one price table to six perfect matchings."
-missing = "Treat the cuts of size two that the alternate colors miss. A mixture of triples with zero sum modulo two can fail."
-test = "Allow larger lists. On long paths, prescribe the probability of a split on each path and vary the change assignments inside the groups."
-guide = "PairedPrices.md#the-three-fees"
-terms = "paired edges link graph free groups parallel pairs minimum cut three two cuts alternating colors split pairs three fees variable connectors heavy even set local circuits three subsets two binary flows prescribed sums spanning support perfect matching covers at one price table"
+known = "The written proof for subcubic links keeps each specified list of even link sets with frequency two thirds. It permits all circuits. Six such rows for cubic links are equivalent to a perfect matching double cover. With additional single edges, three subsets suffice if the alternate colors split a pair on each cut of size two in the bridgeless link graph."
+missing = "Treat higher degrees with cuts of size two that the alternate colors miss. The price inequality permits changes to the split counts."
+test = "For degree four, use a tree on the visits. Determine when each tree edge gives a comparison of two trail bits. Test the crossing partitions separately."
+guide = "SubcubicPrices.md#arbitrary-circuits-on-paired-edges-of-a-subcubic-graph"
+terms = "paired edges link graph free groups parallel pairs minimum cut three two cuts alternating colors split pairs three fees variable connectors heavy even set local circuits three subsets two binary flows prescribed sums spanning support perfect matching covers at one price table subcubic arbitrary Euler circuits even offsets fixed list lengths signed comparisons graph degeneracy two prescribed distances two centers marked positions"
 techniques = ["connectivity", "parity", "Euler circuits", "binary linear algebra"]
-limits = ["Three subsets suffice for each price table"]
+limits = ["Three subsets suffice for each price table", "Two independent sets of signed binary forms suffice"]
 proofs = [
+  ["TurnLists.lean", "RailBridge.Signs.fixed_comparisons", "Keeps the multiplier with even offsets on a graph of degeneracy two and maximum degree four."],
+  ["TurnCenters.lean", "RailBridge.Signs.extend_word", "Prescribes two distances with upper bounds on two more."],
+  ["TurnPositions.lean", "RailBridge.Signs.two_marks", "Selects half of two marked sets with controlled rounding."],
+  ["SignedTurns.lean", "RailBridge.Signs.signed_comparisons", "Gives a rational law on all graphs of degeneracy two for fixed signs."],
+  ["SignExtension.lean", "RailBridge.Signs.extend_mean", "Prescribes two mean products and bounds all others."],
   ["SelectedPairs.lean", "RailBridge.Pairs.selected_three_price", "Allows other edges when the selected pairs have minimum cut three."],
   ["SelectedPairs.lean", "RailBridge.Pairs.selected_pair_price", "Permits cuts of size two that meet the split pairs of the alternate colors."],
   ["VariableRepairs.lean", "RailBridge.Pairs.three_fees", "Uses one connection for the first set and a second connection for two other sets."],
@@ -707,6 +712,15 @@ witness = "ProofAttempts.md#three-subsets-at-a-single-price-table"
 failure = "On doubled paths of length 18 on the Petersen graph, three subsets cost 1082 or more. The allowance is 1080."
 remains = "Six equal weights suffice on this family. A single price table with marks at length 153 excludes five arbitrary weights."
 techniques = ["Euler circuits", "matching", "parity", "connectivity"]
+evidence = "Written proof"
+
+[obstructions."Two independent sets of signed binary forms suffice"]
+status = "Refuted"
+assumptions = "Partition distinct binary forms into two independent sets. Specify a target bit for each form. Each test must succeed with probability two thirds."
+witness = "ProofAttempts.md#signed-comparisons-on-two-binary-bases"
+failure = "Eight tests on four bits permit at most five successes per assignment. The required mean is 16/3."
+remains = "The comparison theorem uses two variables in each test and an order of deletion of vertices of degree at most two."
+techniques = ["binary linear algebra", "parity"]
 evidence = "Written proof"
 
 [obstructions."Independent changes at every vertex suffice"]

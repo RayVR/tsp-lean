@@ -18,6 +18,10 @@ The construction and the estimates below are written proofs.
 The [last incidence argument](RailRigidity.lean) has a Lean proof.
 The [six-matching conjecture](CycleCovers.md#the-distance-test) remains open.
 
+The [subcubic link proof](SubcubicPrices.md) gives the sufficient direction for `3k` rows on arbitrary groups with free internal trees.
+It permits different path lengths, arbitrary circuits and all nonnegative wire prices.
+The converse for the price inequality uses the lengths and marks below.
+
 ## Paths and marks
 
 Select a spanning tree `T` of the cubic graph `H`.

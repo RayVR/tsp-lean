@@ -22,6 +22,8 @@ The proof also applies to graphs with bridges.
 
 A [single price table on a quartic graph](PricedMatchings.md) gives a further equivalent test for six perfect matchings.
 The test permits six subsets with arbitrary weights.
+For a [cubic link graph](SubcubicPrices.md), six equal rows with specified split counts are equivalent to the same matching condition.
+This holds for each Euler circuit, even after arbitrary subdivisions.
 For the [three-subset theorem](PairedPrices.md), the link graph can be cubic without a three-edge-coloring.
 That theorem uses different connections in the three rows.
 

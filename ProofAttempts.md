@@ -3458,6 +3458,29 @@ The same lower bound applies to mixtures of equal-weight triples with zero sum m
 For length 153 with marks, even [five arbitrary weights](PricedMatchings.md#arbitrary-weights) fail. Six equal weights suffice.
 The [positive theorem](PairedPrices.md) permits a separate connection in each row.
 Its cut assumption excludes the obstruction.
+The [subcubic result](SubcubicPrices.md) keeps the list length from the even link sets.
+For these graphs it gives six rows.
+
+### Signed comparisons on two binary bases
+
+The [signed comparison theorem](SignedTurns.lean) permits a choice of equality or inequality on each edge of a graph of degeneracy two.
+A partition into two independent sets of binary forms does not suffice for an extension to linear equations.
+
+**Written obstruction.** Use bits `a,b,c,t`. Specify one for each form below except `t`, where the target is zero.
+
+```text
+a, b, c, a+b, b+c, c+a, t, a+b+c+t
+```
+
+The sets `{a,b,b+c,t}` and `{c,a+b,c+a,a+b+c+t}` are bases.
+Each determines all four input bits.
+
+For odd `a+b+c` the first six tests have three successes. The last two give at most two.
+For even `a+b+c` the first six have zero or four successes. The last two give one.
+Thus no assignment has more than five successes. A probability of two thirds on each test needs mean `16/3`.
+
+The [fixed list proof](SubcubicPrices.md#how-to-keep-the-list-length) uses the graph of comparisons.
+This example has a form with four terms. It does not give a counterexample to the price test.
 
 ### Independent changes on one Euler circuit
 

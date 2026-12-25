@@ -212,6 +212,24 @@ class ResearchTests(unittest.TestCase):
                 "joint choice",
             ),
             (
+                "fixed list lengths for split pairs on a subcubic link graph",
+                "RailBridge.Signs.fixed_comparisons",
+                "Three subsets suffice for each price table",
+                "cuts of size two",
+            ),
+            (
+                "signed comparisons on a graph of degeneracy two",
+                "RailBridge.Signs.signed_comparisons",
+                "Two independent sets of signed binary forms suffice",
+                "cuts of size two",
+            ),
+            (
+                "prescribed distances to two centers with even offsets",
+                "RailBridge.Signs.extend_word",
+                "Two independent sets of signed binary forms suffice",
+                "cuts of size two",
+            ),
+            (
                 "selected pairs between free groups with minimum cut three",
                 "RailBridge.Pairs.selected_three_price",
                 "Three subsets suffice for each price table",

@@ -116,6 +116,12 @@ The existence of such a pair is equivalent to the existence of six perfect match
 The [one-cover obstruction](../CycleCovers.md#the-limit-of-one-cover) concerns symmetric differences of the same eight classes.
 The separate existence of cycle double covers leaves the distance criterion open.
 
+The [subcubic price proof](../SubcubicPrices.md) preserves the length of a specified list of even link sets.
+For cubic links the complements are perfect matchings. The [signed comparisons](../SignedTurns.lean) give a rational law.
+The [fixed counts](../TurnLists.lean) keep the multiplier for all even offsets.
+The [distance selection](../TurnCenters.lean) uses two sets of [marked positions](../TurnPositions.lean).
+The proof with no length limit uses a [conditional mean](../SignExtension.lean).
+
 ## ChiaoWei Wang on two Hamiltonian cycles
 
 [Wang, Theorem 7.5](https://zenodo.org/records/24630526/files/Wang-Fixed-Terminal-Metric-TSP.pdf#page=17) retains the general gap on cubic bipartite supports of arbitrarily large girth.
