@@ -29,6 +29,11 @@ It recovers the quotas from [arbitrarily long doubled paths](../DoubledProjectio
 The converse uses one cap on a [simple bipartite expansion](../SimpleCoverLift.lean).
 This does not give a structured law on the original graph.
 
+For the universal problem, [triangle insertions](../ExactPortQuotas.lean) give equality of all port probabilities at two thirds.
+The [edge probabilities](../RingCosts.md#one-copy-of-each-edge) still have upper bounds.
+With repeated edges the [cheaper color test](../CheaperColor.md) is equivalent to the half-integral metric bound.
+The converse from this metric test to the subset law is open.
+
 The [mean of opposite projections](../OppositeTours.md) allows doubled connectors in its sufficient law.
 The subset condition does not allow them. No converse from this mean to the subset condition is known here.
 

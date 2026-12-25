@@ -88,7 +88,7 @@ theorem BridgeSplit.in_hull (h : BridgeSplit R k S T u t) (hk : 0 < k)
 /-- A law of single edges that meets both ports only needs the ordinary edge budget. -/
 theorem opposite_of_ports (hJ : Fintype.card J = 3*k) (hk : 0 < k)
     (hn : 2 ≤ n) (hR : ∀ p, p.1 ≠ (R p).1) (hx : SubtourFeasible x) (hv : Value r R x)
-    (hs : ∀ j, MeetsPorts R (S j))
+    (hs : ∀ j, LineCore.CapComplement R (S j))
     (hc : ∀ j, Connected (fun p => (p.1,(R p).1)) (S j ∪ T j))
     (hb : ∀ p, copies S p + 2 * copies T p ≤ 2*k) (a : City I (n+2)) :
     oppositeMean R n ∈ convexHull ℝ (TourHull.points a) := by

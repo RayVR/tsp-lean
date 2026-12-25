@@ -25,6 +25,10 @@ The metric question uses one cyclic order of the other cities and a matching.
 Each price table can have a different tour. After contraction the walk can use an edge more than one time.
 The matching can join distant positions on the cycle. Thus contraction can give the full quartic problem.
 
+At four thirds the [cheaper color test](CheaperColor.md) gives an equivalent objective on one Euler circuit.
+Choose the vertices where the color changes at each visit. Their inclusion probabilities must equal two thirds.
+Joint choices can depend on the prices. The cheaper of the two colors can use doubled connectors.
+
 The orientation question selects one system of triples before the prices.
 Even on this family, that choice implies the [subset condition](ConnectedParityCut.lean) on all loopless quartic graphs of minimum cut four.
 There is no known converse from the metric bound to this subset problem.

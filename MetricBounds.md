@@ -155,6 +155,11 @@ Even this choice implies the [full connected parity-cut condition](OrientationTe
 It suffices to test [two odd cycles](TwoOddCycles.md) and paths of length two for this implication.
 At length one, the [metric bound alone](TwoCycleReduction.lean) on the same family gives the general half-integral bound.
 
+At four thirds an [equivalent price test](CheaperColor.md) uses subsets of the vertices on one Euler circuit.
+Each vertex must occur in two thirds of the subsets. The choice of subsets can depend on the prices.
+Use the cheaper color with its minimum set of doubled connectors.
+The [obstruction to independence](ProofAttempts.md#independent-changes-on-one-euler-circuit) concerns their joint distribution.
+
 For the [mean of two opposite projections](OppositeTours.md) the same cost bound holds.
 At length four or more, [doubled connectors](OppositeProjections.lean) can give this mean under explicit count conditions.
 These conditions remain open in general.

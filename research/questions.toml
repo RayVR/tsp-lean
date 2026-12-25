@@ -19,16 +19,17 @@ analogy = ["NineTurnSeparation.lean", "NineTurns.proportional_lower", "A dual bo
 
 [questions."Half-integral four thirds"]
 goal = "Prove the tour bound for each subtour point with edge weights 0, 1/2 and 1."
-known = "One integral projection in the first closure meets the cost bound for all metrics. One successful orientation per extreme input implies the full connected parity-cut condition of Kurz."
-missing = "Prove the metric bound with a free matching. The stronger route asks for one admissible orientation per input with its projection in the tour hull."
-test = "Use a triangle and one other odd cycle. Let the tour depend on the prices. Find when a repeated edge after contraction costs less than a change to a connected even subset."
-guide = "TwoOddCycles.md#what-changes-in-a-proof"
-terms = "half integral quartic multigraph small atoms half edges degree four tours composition across four edge cuts 4 edge cut four boundary edges James Kurz modular gluing price splice substitution rooted certificates one admissible orientation for each half integral point outgoing heads integral triple projection simultaneous symmetric metrics walk budget exact packing"
+known = "The cheaper color test on one circuit is equivalent to the metric bound. One projection in the first closure meets the cost bound for all metrics. One successful orientation per extreme input implies the connected parity-cut condition of Kurz."
+missing = "Prove the metric bound with a free matching or control the joint distribution of color changes on one circuit. The stronger route asks for one admissible orientation per input with its projection in the tour hull."
+test = "Allow different subsets for different price tables. Bound the cheaper color after the addition of doubled connectors. Each vertex must occur in two thirds of the subsets."
+guide = "CheaperColor.md#the-test"
+terms = "half integral quartic multigraph small atoms half edges degree four tours composition across four edge cuts 4 edge cut four boundary edges James Kurz modular gluing Kurz reduction rooted certificates one admissible orientation for each half integral point outgoing heads integral triple projection simultaneous symmetric metrics walk budget exact packing"
 techniques = ["orientation", "decomposition", "connectivity"]
-reduces = ["Metric bound on two odd cycles", "One orientation on two odd cycles", "Tours for integral triples", "Root price inequalities", "Connectivity in a degree block", "Connected parity cuts"]
+reduces = ["Cheaper color on one Euler circuit", "Metric bound on two odd cycles", "One orientation on two odd cycles", "Tours for integral triples", "Root price inequalities", "Connectivity in a degree block", "Connected parity cuts"]
 generalizes = ["Short fractional cycles"]
-limits = ["Three tours suffice for integral triples", "A half-integral optimum always admits a half-integral optimal vertex"]
+limits = ["Three tours suffice for integral triples", "Independent changes at every vertex suffice", "A half-integral optimum always admits a half-integral optimal vertex"]
 proofs = [
+  ["EulerChangeBound.lean", "RailBridge.Chords.half_integral_iff_cheaper", "Converts the metric conjecture to a choice of subsets on one Euler circuit."],
   ["HalfIntegralProjection.lean", "FractionalCuts.half_integral_projection", "Gives integral triples and a single cost bound for all metrics."],
   ["QuarticOrientation.lean", "RailBridge.Paired.Quartic.successors", "Orients the quartic graph so that it stays strongly connected after each vertex deletion."],
   ["TripleWalks.lean", "FractionalCuts.Packed.walk_budget", "Turns a tour packing into walks with the same multiplier."],
@@ -36,6 +37,44 @@ proofs = [
   ["OrientationTest.lean", "RailBridge.parity_cut_of_extreme_orientations", "Recovers the full connected parity-cut condition from one successful orientation per extreme point."],
 ]
 analogy = ["TripleProjection.lean", "FractionalCuts.triple_projection", "The fractional construction also gives one projection for all metrics."]
+
+[questions."Cheaper color on one Euler circuit"]
+goal = "On each simple bipartite quartic graph of minimum cut four, fix one Euler circuit. For each nonnegative edge price table, choose subsets with each vertex in two thirds of them. Change color at the two visits to each selected vertex. Bound the mean cheaper color cost with doubled connectors by two thirds of the total price."
+known = "This is equivalent to the half-integral metric four-thirds bound. A single subset for each signed vertex price table suffices. Three subsets work when a family of edge pairs guarantees connectivity and an even set separates the pairs missed by alternation."
+missing = "Control the joint distribution of the changes for arbitrary prices. The minimum can use a different color for each subset."
+test = "Allow an arbitrary number of subsets. Near a tight shore, compare the cost of a correlated choice on a spanning tree with the price of the remaining connections."
+guide = "CheaperColor.md#why-the-choice-of-color-is-sufficient"
+terms = "cheaper color on one Euler circuit change color at both visits subsets exact probability two thirds doubled connectors price test minimum spanning tree fee independence correlation signed vertex prices quartic simple bipartite"
+techniques = ["Euler circuits", "binary linear algebra", "LP duality", "connectivity"]
+reduces = ["Half-integral four thirds", "Exact quotas at all ports"]
+limits = ["Independent changes at every vertex suffice", "Every row can meet every port"]
+proofs = [
+  ["EulerChangeBound.lean", "RailBridge.Chords.half_integral_iff_cheaper", "Tests the full metric conjecture on a single cyclic order."],
+  ["CheaperColor.lean", "RailBridge.Chords.exact_ports_iff_cheaper", "Converts the price-dependent subset lists to a common law for a fixed circuit."],
+  ["CheaperColor.lean", "RailBridge.Chords.port_prices_iff", "Uses one subset for each edge and vertex price table."],
+  ["EulerSwitchPrice.lean", "RailBridge.Chords.switch_lower", "Bounds the cost of one color from the edges used once."],
+  ["EulerSwitchPrice.lean", "RailBridge.Chords.switch_upper", "Attains the cost with a minimum set of doubled connectors."],
+]
+analogy = ["PortPrices.lean", "RailBridge.Subdivision.LineCore.exact_ports_iff_prices", "The same signed price argument applies to many circuits."]
+
+[questions."Exact quotas at all ports"]
+goal = "For every loopless quartic multigraph of minimum cut four with paired ports, find connected even subsets. Require odd incidence at each port with probability two thirds and each edge with probability at most two thirds."
+known = "For subsets this is equivalent to the connected parity-cut assertion. For walks with at most two uses of each edge, the corresponding exact quotas are equivalent to the half-integral metric bound. Triangle insertion forces equality in the two universal problems."
+missing = "Find a law without repeated edges on arbitrary rotations. Equality at the ports does not give equality on the edges."
+test = "Try to contract one more tight shore while all quotas at unchanged labels stay exact. Identify the possible laws on its four boundary edges."
+guide = "CheaperColor.md#why-exact-quotas-are-available"
+terms = "exact quotas odd incidence at all ports simultaneously probability two thirds one triangle insertion tests equality at a specified label contraction extension prescribed marginal subset law edge upper bounds port probabilities"
+techniques = ["substitution", "parity", "connectivity"]
+reduces = ["Connected parity cuts"]
+limits = ["Exact equality can replace the connected parity-cut bounds", "Every row can meet every port"]
+proofs = [
+  ["ExactPortQuotas.lean", "RailBridge.Subdivision.parity_cut_iff_exact_ports", "Tests connected parity cuts with all port probabilities equal to two thirds."],
+  ["ExactPortQuotas.lean", "RailBridge.Subdivision.half_integral_iff_exact_ports", "Gives the metric equivalence for walks."],
+  ["ExactPortQuotas.lean", "RailBridge.Subdivision.exact_port_totals", "Preserves each universal restriction on the multiplier."],
+  ["QuotaInsertion.lean", "RailBridge.Subdivision.Insertion.split_iff_exact", "Tests one equality at a fixed rotation by insertion of a triangle."],
+  ["QuotaContraction.lean", "RailBridge.Subdivision.Insertion.contract_rows", "Keeps all other labels and the multiplier."],
+]
+analogy = ["DoubledProjection.lean", "RailBridge.Subdivision.Doubled.simple_of_unbounded", "Long paths give the port lower bounds without the equalities."]
 
 [questions."Metric bound on two odd cycles"]
 goal = "For each metric, find a tour within four thirds of the value of a point with two fractional cycles. One cycle is a triangle. The unit edges form a matching of cost zero."
@@ -258,7 +297,7 @@ known = "The test is equivalent to tour membership for all common path lengths o
 missing = "A walk law can use a repeated edge for connectivity. The subset law must preserve connectivity without repeats."
 test = "Seek two connected even subsets with connected symmetric difference. At each port, one or both subsets must have odd incidence. Permit larger families if necessary."
 guide = "SplitTours.md#a-test-on-the-contracted-graph"
-terms = "cap cycles port rotation integral rail triple hull simple split law no repeated edges CPC connected parity cut Kurz exposed rows end exchanges marked path Hamiltonian cycle tree of cycles three tours short caps alternating colors"
+terms = "cap cycles port rotation odd incidence at each port integral rail triple hull simple split law no repeated edges CPC connected parity cut Kurz exposed rows end exchanges marked path Hamiltonian cycle tree of cycles three tours short caps alternating colors"
 techniques = ["connectivity", "parity", "exchange", "convex decomposition"]
 reduces = ["Connected parity cuts"]
 limits = ["One whole alternating color in each row suffices", "Three tours suffice for integral triples", "Exact equality can replace the connected parity-cut bounds"]
@@ -279,7 +318,7 @@ test = "Find a maximum price even subset whose complement contains a spanning tr
 guide = "SplitTours.md#connected-parity-cuts"
 terms = "Kurz CPC one third parity cut weighted nonseparating cycle packing loopless quartic multigraph edge probability double path single Euler circuit simple bipartite graph odd quota"
 techniques = ["connectivity", "parity", "substitution", "LP duality"]
-reduces = ["Tour mixtures for arbitrary cap cycles", "One orientation on two odd cycles"]
+reduces = ["Tour mixtures for arbitrary cap cycles", "One orientation on two odd cycles", "Exact quotas at all ports"]
 limits = ["One whole alternating color in each row suffices", "Exact equality can replace the connected parity-cut bounds"]
 proofs = [
   ["ConnectedParityCut.lean", "RailBridge.connected_parity_cut_iff", "Replaces real weights by a finite list of equal weights."],
@@ -607,6 +646,15 @@ failure = "From 192 cities onward the mean edge load exceeds two thirds. The lim
 remains = "A different tree distribution or metric shortcuts can change the cost."
 techniques = ["parity", "matching"]
 evidence = "Written proof and exact computation"
+
+[obstructions."Independent changes at every vertex suffice"]
+status = "Refuted"
+assumptions = "Fix one Euler circuit. Change color at the two visits to each vertex with independent probability two thirds. Use the cheaper color with its minimum set of doubled connectors."
+witness = "ProofAttempts.md#independent-changes-on-one-euler-circuit"
+failure = "In a ring of m bipartite blocks the expected cost exceeds (3m−2)/2. The budget is 4m/3, too small for m ≥ 6."
+remains = "One parity constraint on the changes gives cost m with the same individual probabilities."
+techniques = ["Euler circuits", "parity", "connectivity"]
+evidence = "Written proof for every m ≥ 6"
 
 [obstructions."Every row can meet every port"]
 status = "Refuted"

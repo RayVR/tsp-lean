@@ -15,11 +15,12 @@ open Finset FractionalCuts
 
 variable {I : Type} [DecidableEq I] {R : Equiv.Perm (I × Bool)} {A : Finset (I × Bool)}
 
-private theorem alternating_ports (h : ∀ p, p ∈ A ↔ R p ∉ A) : MeetsPorts R A := by
-  refine fun i => ⟨1,le_rfl,fun b => ?_⟩
-  have hr := h (R.symm (i,b))
-  rw [Equiv.apply_symm_apply] at hr
-  by_cases ha : (i,b) ∈ A <;> simp [hr,ha]
+private theorem alternating_ports (h : ∀ p, p ∈ A ↔ R p ∉ A) : LineCore.CapComplement R A := by
+  have hd (p) : portDegree R A p = 1 := by
+    have hr := h (R.symm p)
+    rw [Equiv.apply_symm_apply] at hr
+    by_cases ha : p ∈ A <;> simp [portDegree,hr,ha]
+  exact ⟨fun p => (hd p).ge,fun i => (hd _).trans (hd _).symm⟩
 
 variable [Fintype I]
 

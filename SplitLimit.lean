@@ -24,10 +24,7 @@ theorem split_limit (M : ℕ)
       (∀ j p, b j p ≤ M) ∧ (∀ p, (∑ j, b j p) ≤ 2 * k) ∧
       ∀ i, ∃ t, n * t ≤ k ∧
         (∑ j, if Odd (∑ p ∈ LineCore.side R (i,false), b j p) then 1 else 2) ≤ 4 * k + 2 * t) :
-    ∃ k : ℕ, 0 < k ∧ ∃ f : Fin (3 * k) → I × Bool → ℕ,
-      (∀ j i, Even (∑ e ∈ LineCore.incident R i, f j e)) ∧ LineCore.OddQuota R f ∧
-      (∀ j, Connected (fun p => (p.1, (R p).1)) (univ.filter fun p => 0 < f j p)) ∧
-      (∀ j p, f j p ≤ M) ∧ (∀ p, (∑ j, f j p) ≤ 2 * k) := by
+    ∃ k : ℕ, 0 < k ∧ ∃ f : Fin (3*k) → I × Bool → ℕ, LineCore.SplitRows R M f := by
   classical
   let Good := {b : I × Bool → Fin (M+1) //
     (∀ i, Even (∑ p ∈ LineCore.incident R i, (b p : ℕ))) ∧

@@ -71,11 +71,11 @@ saves one third of the total after payment for double connections. -/
 theorem opposite_of_prices (hn : 2 ≤ n) (hR : ∀ p, p.1 ≠ (R p).1)
     (hx : SubtourFeasible x) (hv : Value r R x)
     (hall : Connected (fun p => (p.1,(R p).1)) univ)
-    (h : ∀ w : I × Bool → ℝ, (∀ p, 0 ≤ w p) → ∃ A, MeetsPorts R A ∧
+    (h : ∀ w : I × Bool → ℝ, (∀ p, 0 ≤ w p) → ∃ A, LineCore.CapComplement R A ∧
       (∑ p ∈ A, w p) + 2 * fee (fun p => (p.1,(R p).1)) w A ≤ 2/3 * ∑ p, w p)
     (a : City I (n+2)) :
     oppositeMean R n ∈ convexHull ℝ (TourHull.points a) := by
-  obtain ⟨k,hk,S,hs,hb,hr⟩ := (single_price_iff hall (MeetsPorts R)).mp h
+  obtain ⟨k,hk,S,hs,hb,hr⟩ := (single_price_iff hall (LineCore.CapComplement R)).mp h
   obtain ⟨T,hc,ht⟩ := (repair_iff (b := fun _ => 2*k) hall).mp ⟨hb,hr⟩
   exact opposite_of_ports (Fintype.card_fin _) hk hn hR hx hv hs hc ht a
 

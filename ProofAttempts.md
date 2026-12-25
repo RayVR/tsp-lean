@@ -3429,6 +3429,46 @@ The orientation conjecture remains open.
 The [direct metric test](TwoOddCycles.md#why-the-metric-bound-is-equivalent) permits repeated edges after contraction.
 No implication from the metric bound to the subset bound follows here.
 
+### Independent changes on one Euler circuit
+
+The [cheaper color test](CheaperColor.md) prescribes only the probability of a change at each vertex.
+Independence of these changes can cost too much. This is a written counterexample at arbitrary order.
+
+Use `m ≥ 6` blocks. Each block is `K₄,₄` on shores `a₀,…,a₃` and `b₀,…,b₃`, with edges `a₀b₀,a₁b₁` removed.
+Join `b₀,b₁` to `a₀,a₁` of the next block in that order.
+Interchange the two destinations at the last gap. Each of these `2m` external edges has price one. All other prices are zero.
+
+The graph is simple, bipartite and quartic. A cut through a block contains three or more internal edges.
+A singleton loses at most one edge of the complete bipartite graph. Each cut with two or more vertices on each side has size six or more before the deletions.
+
+Each cut in the full graph is even. A nontrivial cut through no block crosses two or more gaps.
+Thus the minimum cut is four.
+
+In each block use the trail `a₀ b₂ a₂ b₀`.
+The remaining edges are connected with only `a₁,b₁` of odd degree. Use an Euler trail from `a₁` to `b₁` on these edges.
+The interchange at the last gap links the two laps into one Euler circuit.
+
+Let `J` be the `4m` vertices on the first trails.
+For each gap the arc between its two external edges contains one trail from each block.
+Each vertex in `J` occurs one time on this arc. The other vertices occur zero or two times.
+The colors at that gap thus differ if and only if `|D ∩ J|` is odd.
+
+With independent inclusion of probability `2/3` the probability of odd parity is
+
+```text
+(1 − (−1/3)^(4m))/2 < 1/2.
+```
+
+With odd parity each color costs `m` after free connections.
+With even parity each gap that a repaired color uses has a cost of two or more.
+Connectivity requires a minimum of `m−1` gaps.
+The expected minimum price thus exceeds `(3m−2)/2 ≥ 4m/3`.
+
+The [three-subset construction](CheaperColor.md#three-subsets-for-paired-edges) meets the bound on this graph.
+There is also a law of cost `m`. Mix the uniform distributions on subsets of `J` of sizes one and `4m−1` to give each vertex probability `2/3`.
+Give each remaining vertex the same probability. The gap parity is odd in each row.
+No obstruction to the general subset test follows.
+
 ### Single edges at every port
 
 The [port test](OppositeTours.md#when-the-single-edges-meet-each-port) has a counterexample for each even `n ≥ 6`.

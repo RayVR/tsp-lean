@@ -1555,6 +1555,11 @@ The [color rule](EulerColumns.lean) gives an even degree in each color at each v
 An even division has zero or two changes at each vertex.
 The rule and color interchange thus give all even divisions.
 
+The [metric test](CheaperColor.md) also includes the empty change set.
+It takes the minimum of the two color costs after the addition of doubled connectors.
+The test prescribes a change probability of two thirds at each vertex.
+[Independence](ProofAttempts.md#independent-changes-on-one-euler-circuit) can violate the bound.
+
 **Common vertices.** A vertex of `D` has edges of the two colors.
 For `v ∉ D`, the colors at the two positions differ if and only if `|N_Q(v) ∩ D|` is odd.
 Thus the common set is `reach(D) = D ∪ {v | |N_Q(v) ∩ D| is odd}`.

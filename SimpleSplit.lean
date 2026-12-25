@@ -20,9 +20,7 @@ variable {I : Type} [Fintype I] [DecidableEq I] {k n : ℕ} {R : Equiv.Perm (I �
 /-- A row is a connected even subset. Each label has odd incidence on its
 first port in at least two thirds of the rows. -/
 def LineCore.SimpleSplit (R : Equiv.Perm (I × Bool)) (f : Fin (3*k) → I × Bool → ℕ) : Prop :=
-    (∀ j i, Even (∑ e ∈ incident R i, f j e)) ∧ OddQuota R f ∧
-    (∀ j, Connected (fun p => (p.1,(R p).1)) (univ.filter fun p => 0 < f j p)) ∧
-    (∀ j p, f j p ≤ 1) ∧ (∀ p, (∑ j, f j p) ≤ 2*k)
+  SplitRows R 1 f
 
 theorem LineCore.SimpleSplit.splitCover {f : Fin (3*k) → I × Bool → ℕ}
     (h : SimpleSplit R f) : SplitCover R k := by

@@ -98,9 +98,13 @@ class ResearchTests(unittest.TestCase):
         cycles = "Metric bound on two odd cycles"
         orientation = "One orientation on two odd cycles"
         parity = "Connected parity cuts"
-        for a, b in ((half, cycles), (orientation, parity)):
+        cheaper = "Cheaper color on one Euler circuit"
+        quotas = "Exact quotas at all ports"
+        for a, b in ((half, cycles), (orientation, parity), (half, cheaper), (parity, quotas)):
             self.assertIn((a, b), reductions)
             self.assertIn((b, a), reductions)
+        self.assertIn((cheaper, quotas), reductions)
+        self.assertNotIn((quotas, cheaper), reductions)
         self.assertIn((half, orientation), reductions)
         self.assertNotIn((orientation, half), reductions)
         mean = "Mean of opposite projections"
@@ -185,6 +189,30 @@ class ResearchTests(unittest.TestCase):
 
     def test_mathematical_discovery(self):
         queries = [
+            (
+                "cheaper color on one Euler circuit with doubled connectors",
+                "RailBridge.Chords.half_integral_iff_cheaper",
+                "Independent changes at every vertex suffice",
+                "joint distribution",
+            ),
+            (
+                "change color at both visits with probability two thirds",
+                "RailBridge.Chords.exact_ports_iff_cheaper",
+                "Independent changes at every vertex suffice",
+                "joint distribution",
+            ),
+            (
+                "odd incidence at all ports with exact probability two thirds",
+                "RailBridge.Subdivision.parity_cut_iff_exact_ports",
+                "Exact equality can replace the connected parity-cut bounds",
+                "without repeated edges",
+            ),
+            (
+                "one triangle tests equality at a specified label",
+                "RailBridge.Subdivision.Insertion.split_iff_exact",
+                "Exact equality can replace the connected parity-cut bounds",
+                "without repeated edges",
+            ),
             (
                 "one admissible orientation for each half integral point",
                 "FractionalCuts.half_integral_projection",

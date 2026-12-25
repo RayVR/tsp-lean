@@ -446,6 +446,15 @@ import BridgePrices
 import PairRankPrices
 import TwoPriceFactors
 import AlternatingBridges
+import PortQuotas
+import QuotaContraction
+import ExactPortQuotas
+import QuotaExtension
+import QuotaInsertion
+import PortPrices
+import EulerSwitchPrice
+import CheaperColor
+import EulerChangeBound
 import CeilingParity
 import SupportedTurn
 import ObstructionPrices

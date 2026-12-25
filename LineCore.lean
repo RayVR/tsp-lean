@@ -122,13 +122,17 @@ theorem cover_of_parities (f : Fin (3 * k) → I × Bool → ℕ)
 
 #print axioms cover_of_parities
 
+/-- The split condition with edge multiplicity bound M in each row.
+M = 1 gives subsets. M = 2 permits repeated edges. -/
+def SplitRows (R : Equiv.Perm (I × Bool)) (M : ℕ) (f : Fin (3*k) → I × Bool → ℕ) : Prop :=
+  (∀ j i, Even (∑ e ∈ incident R i, f j e)) ∧ OddQuota R f ∧
+  (∀ j, Connected (fun p => (p.1,(R p).1)) (univ.filter fun p => 0 < f j p)) ∧
+  (∀ j p, f j p ≤ M) ∧ (∀ p, (∑ j, f j p) ≤ 2*k)
+
 /-- The total budget for each edge is two for each triple.
 Each member spans and has even degree. -/
 def SplitCover (R : Equiv.Perm (I × Bool)) (k : ℕ) : Prop :=
-  ∃ f : Fin (3 * k) → I × Bool → ℕ,
-    (∀ j i, Even (∑ e ∈ incident R i, f j e)) ∧ OddQuota R f ∧
-    (∀ j, Connected (fun p => (p.1, (R p).1)) (univ.filter fun p => 0 < f j p)) ∧
-    (∀ j p, f j p ≤ 2) ∧ (∀ p, (∑ j, f j p) ≤ 2 * k)
+  ∃ f : Fin (3*k) → I × Bool → ℕ, SplitRows R 2 f
 
 include hR htri in
 /-- The two selected edges give a path through the matched label.

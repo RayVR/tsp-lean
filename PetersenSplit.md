@@ -111,6 +111,9 @@ A permutation of the ports gives disjoint cap cycles, with weight one half on ea
 These data give a [subtour point](VariableRails.lean) `x`.
 Contract the paths. Keep the four incident edges at each label in two pairs, one pair for each port.
 
+For the universal question, [equality of all port totals](ExactPortQuotas.lean) suffices at the same multiplier restriction.
+For a fixed rotation, [one triangle insertion](CheaperColor.md#equality-at-one-label) tests equality at one specified label.
+
 **Theorem.** Let `q ≥ 1`. Let each path have more than `q` steps.
 The following conditions are equivalent.
 

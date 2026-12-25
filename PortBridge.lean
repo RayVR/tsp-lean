@@ -1,4 +1,5 @@
 import BridgeSplit
+import CapDeletion
 
 /-!
 # Single edges that meet both ports
@@ -14,17 +15,12 @@ open Finset CapRow
 
 variable {I J : Type} [DecidableEq I] [Fintype J] {R : Equiv.Perm (I × Bool)} {k : ℕ}
 
-/-- At one label the two ports have the same positive number of single uses. -/
-def MeetsPorts (R : Equiv.Perm (I × Bool)) (A : Finset (I × Bool)) : Prop :=
-  ∀ i : I, ∃ d : ℕ, 1 ≤ d ∧ ∀ b : Bool,
-    (if (i,b) ∈ A then 1 else 0) + (if R.symm (i,b) ∈ A then 1 else 0) = d
-
 variable [Fintype I]
 
 /-- Only connectivity and the ordinary edge bound need a joint check.
 The single edges need not connect all labels. -/
 theorem bridge_split_of_ports (hJ : Fintype.card J = 3*k) (S F : J → Finset (I × Bool))
-    (hs : ∀ j, MeetsPorts R (S j))
+    (hs : ∀ j, LineCore.CapComplement R (S j))
     (hc : ∀ j, Connected (fun p => (p.1,(R p).1)) (S j ∪ F j))
     (hb : ∀ p, copies S p + 2 * copies F p ≤ 2*k) :
     ∃ T u t, BridgeSplit R k S T u t := by
@@ -42,7 +38,13 @@ theorem bridge_split_of_ports (hJ : Fintype.card J = 3*k) (S F : J → Finset (I
       simp [h]
     have := hb p
     omega
-  choose d hd hd' using fun j => hs j
+  let d j i := portDegree R (S j) (i,false)
+  have hd (j i) : 1 ≤ d j i := (hs j).1 _
+  have hd' (j i b) :
+      (if (i,b) ∈ S j then 1 else 0) + (if R.symm (i,b) ∈ S j then 1 else 0) = d j i := by
+    cases b
+    · rfl
+    exact ((hs j).2 i).symm
   let u (j i) := 2 - d j i
   let t (i) := (∑ j, u j i) - 2*k
   have hpos (j) (p : I × Bool) : p ∈ S j ∨ R.symm p ∈ S j := by
