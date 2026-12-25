@@ -140,13 +140,13 @@ analogy = ["PriceSplice.lean", "RailBridge.Paired.RootedPrices.splice", "A four-
 [questions."Triple projections and tour membership"]
 goal = "Prove that the edge projection of each feasible real triple system lies in the convex hull of Hamiltonian tours."
 known = "The projection is a mixture of simple two-factors. Exact facet tests give tour membership on six to nine cities."
-missing = "Each sample must have only one cycle. A positive multiplier on the integer triple counts is possible."
+missing = "Each sample must have only one cycle. Permit a positive multiplier that depends on the integer triple counts."
 test = "For a tight shore of an extreme tensor, try to couple the endpoint choices across all exterior tours in one law."
 guide = "MetricBounds.md#what-an-integer-decomposition-would-prove"
 terms = "triple projection lambda real fractional tensor tour hull Hamiltonian membership connected covers scaling decomposition packing sparsity matroid intersection two specified deletions two prescribed deletions two city deletions specified centers prefix counts"
 techniques = ["convex decomposition", "connectivity", "matching"]
 generalizes = ["Tours for integral triples"]
-limits = ["All fractional triple systems are mixtures of integral systems", "Local choices for individual exterior tours suffice"]
+limits = ["All fractional triple systems are mixtures of integral systems", "Local choices for individual exterior tours suffice", "Three tours suffice for integral triples"]
 proofs = [
   ["TripleProjection.lean", "FractionalCuts.triple_projection", "Gives one tensor with the cost bound for all metrics."],
   ["TripleFactors.lean", "FractionalCuts.TripleWeights.two_factors", "Gives two-factors with the required mean."],
@@ -157,17 +157,19 @@ analogy = ["WindowPacking.lean", "FractionalCuts.cycle_windows_packed", "Consecu
 
 [questions."Tours for integral triples"]
 goal = "Decompose the projection of each feasible integral triple system into a distribution of tours."
-known = "These projections satisfy the full first closure. Consecutive triples on a cycle give exact tour counts."
-missing = "The first closure does not supply a connected permutation in each layer."
-test = "Permit zero or two edges of a triangle in one layer. Seek exchanges that decrease the total number of cycles."
-guide = "MetricBounds.md#which-conditions-on-the-tours-remain"
-terms = "unit integer integral triples balanced turns permutation cycles three tours triangle layers common omissions assignment signs"
+known = "These projections satisfy the full first closure. On triangular expansions, the projection belongs to the tour hull. Three tours can be insufficient."
+missing = "Find a positive multiplier for each integral system. A bound of six tours would imply the Berge–Fulkerson conjecture."
+test = "Replace each triangular cap by a longer cycle. Permit changes on different paths in the same row. Keep the direct and shortcut counts."
+guide = "TriplePackings.md#what-the-multiplier-counts"
+terms = "unit integer integral triples balanced turns permutation cycles three tours triangle layers common omissions assignment signs odd multiplier exact packing path exchanges"
 techniques = ["matching", "permutation parity", "connectivity"]
-limits = ["Three tours can always take one edge each from every unit triangle"]
+limits = ["Three tours suffice for integral triples", "Three tours can always take one edge each from every unit triangle"]
 proofs = [
   ["UnitClosure.lean", "FractionalCuts.TripleWeights.unit_first", "Proves all first-round cuts for integral weights."],
   ["TripleCovers.lean", "FractionalCuts.TripleCounts.covers", "Gives permutation covers with the right edge counts."],
   ["ConnectedLayers.lean", "FractionalCuts.packed_iff_cycles", "Identifies the cycle condition for exact packing."],
+  ["RailTripleCover.lean", "RailBridge.Subdivision.triangle_rail_packing", "Gives a distribution for all triangular expansions with equal path lengths of two or more."],
+  ["TripleMultiplicity.lean", "FractionalCuts.cubic_triple_packing", "Identifies the small multipliers with perfect matching covers of the base graph."],
 ]
 analogy = ["CycleSquare.lean", "FractionalCuts.cycleSquare_packing_of_even", "A change between layers joins the two orbits for an even cycle."]
 
@@ -232,6 +234,7 @@ techniques = ["matching", "substitution", "parity"]
 limits = ["Five fixed tours always suffice"]
 proofs = [
   ["CubicTours.lean", "RailBridge.Subdivision.cubic_tours", "Gives the criteria on one expansion of a cubic graph."],
+  ["TripleMultiplicity.lean", "FractionalCuts.perfect_cover_of_packing", "Six tours with the specified mean would imply a perfect matching double cover."],
   ["SixTours.lean", "RailBridge.Subdivision.six_tours_iff", "Gives the equivalence between at most six tours and a matching double cover with the rail hypotheses."],
   ["SixTours.lean", "RailBridge.Subdivision.five_tours_iff", "Gives the equivalence between at most five tours and three disjoint perfect matchings with the same hypotheses."],
 ]
@@ -414,10 +417,20 @@ status = "Refuted"
 assumptions = "Keep the three exterior tours and the joint city budgets of the endpoint table."
 witness = "MetricBounds.md#the-integer-assignment-question"
 failure = "One copy has no joint assignment. Two copies do."
-remains = "The example omits the positive internal triple. The general question of exact tour counts stays open."
+remains = "The example omits the positive internal triple. The obstruction for feasible integral systems uses a different argument."
 techniques = ["matching", "parity"]
 evidence = "Lean"
 theorem = "FractionalCuts.endpoint_assignment_period_two"
+
+[obstructions."Three tours suffice for integral triples"]
+status = "Refuted"
+assumptions = "Use the Petersen graph with one path of length L ≥ 2 for each edge. Keep the mean of the tours equal to the integral triple projection."
+witness = "ProofAttempts.md#odd-multipliers-for-integral-triples"
+failure = "For k < L, a packing into 3k tours would give a perfect matching cover of multiplicity k. Odd k cannot work."
+remains = "The same projection is the mean of six tours. For a general proof, the multiplier can depend on the tensor."
+techniques = ["matching", "parity", "connectivity"]
+evidence = "Lean"
+theorem = "FractionalCuts.petersen_triple_packing"
 
 [obstructions."Three tours can always take one edge each from every unit triangle"]
 status = "Refuted"

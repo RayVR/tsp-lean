@@ -61,6 +61,11 @@ The [fixed tour theorem](../CubicTours.lean) permits all shortcuts.
 The [six-tour equivalence](../SixTours.lean) uses rail length `L ≥ 64m + 18` for `m` base edges.
 Select the tours and weights before the metric. The metric conjecture permits the choice of a tour after the metric.
 
+The [integral triple construction](../TriplePackings.md) specifies the mean of the tours on the complete graph.
+For `3k` equal weights and `L > k`, this mean is possible if and only if the base graph has a matching cover of multiplicity `k`.
+The [reverse construction](../RailTripleCover.lean) uses `L ≥ 2`.
+It keeps separate counts for the path steps, the pairs at distance two, the direct cap edges and the shortcuts.
+
 ## ChiaoWei Wang on two Hamiltonian cycles
 
 [Wang, Theorem 7.5](https://zenodo.org/records/24630526/files/Wang-Fixed-Terminal-Metric-TSP.pdf#page=17) retains the general gap on cubic bipartite supports of arbitrarily large girth.

@@ -2,6 +2,7 @@ import QuarticOrientation
 import UnitClosure
 import PackingBound
 import SharpPaths
+import TripleWalks
 
 /-!
 # One integral triple projection for all metrics on a half-integral point
@@ -12,12 +13,12 @@ For two arcs of total cost `L`, the triangle inequality gives a perimeter of at 
 -/
 
 namespace FractionalCuts
-open Finset RailBridge RailBridge.Paired
+open Finset RailBridge RailBridge.Paired RailBridge.Subdivision
 
 variable {V : Type} [Fintype V] [DecidableEq V]
 
 omit [Fintype V] in
-private theorem directed_integral (f k : V → V) (i j l : V) :
+theorem directed_integral (f k : V → V) (i j l : V) :
     ∃ n : ℕ, 3 * directedTriples f k i j l = n := by
   have hi (a b d : V) : ∃ n : ℕ, directedTurns f k a b d = n := by
     unfold directedTurns
@@ -32,11 +33,14 @@ private theorem directed_integral (f k : V → V) (i j l : V) :
   ring
 
 /-- Each half-integral input admits one projection in the full first closure.
-The same projection has cost at most four thirds of the input cost for each metric. -/
+Its cost is at most four thirds of the input cost for each metric.
+Each exact packing gives a walk budget with the same multiplier. -/
 theorem half_integral_projection {x : V → V → ℝ} (hx : SubtourFeasible x)
     (hh : ∀ i j, ∃ m : ℕ, 2 * x i j = m) (hn : 3 ≤ Fintype.card V) :
-    ∃ U, TripleWeights U ∧ (∀ i j l, ∃ m : ℕ, 3 * U i j l = m) ∧
+    ∃ (U : V → V → V → ℝ) (m : V → V → V → ℕ), TripleWeights U ∧ TripleCounts 1 m ∧
+      (∀ i j l, 3 * U i j l = m i j l) ∧
       HalfCuts.FirstClosure (used U) ∧
+      (∀ (r : V) (k : ℕ), Packed r k (fun i j l => k * m i j l) → WalkBudget x k) ∧
       ∀ c : V → V → ℝ, (∀ i j, c i j = c j i) →
         (∀ i j l, c i l ≤ c i j + c j l) →
         objective c (used U) ≤ 4/3 * objective c x := by
@@ -45,8 +49,16 @@ theorem half_integral_projection {x : V → V → ℝ} (hx : SubtourFeasible x)
   obtain ⟨E,_,g,hg,hl,rfl⟩ := half_quartic hx hh
   obtain ⟨f,k,hd,hdeg,hex,hcost⟩ := hg.successors hl hn
   have hu := directed_triples_weights f k hd hdeg hex
-  have hi := directed_integral f k
-  refine ⟨_,hu,hi,hu.unit_first hn hi,fun c hc ht => ?_⟩
+  choose m hm using directed_integral f k
+  have h1 : TripleCounts 1 m := hu.counts (by decide) (by simpa using hm)
+  refine ⟨_,m,hu,h1,hm,hu.unit_first hn (directed_integral f k),?_,fun c hc ht => ?_⟩
+  · intro r q hp
+    refine hp.walk_budget hn f k (fun i => (hd i).2.2)
+      (triangle_counts hu hm f k (directed_triples_objective f k hd hdeg hex)) hx ?_
+    intro c hc
+    rw [graphPoint_cost 4 g c hc, hcost c hc]
+    push_cast
+    ring
   rw [directed_triples_objective f k hd hdeg hex c hc,graphPoint_cost 4 g c hc,← hcost c hc]
   have hle : (∑ i, (c i (f i) + c i (k i) + c (f i) (k i))) ≤
       2 * ∑ i, (c i (f i) + c i (k i)) := by
@@ -67,8 +79,8 @@ theorem half_four_thirds_of_unit_hull {r : V} (hn : 3 ≤ Fintype.card V)
     {x : V → V → ℝ} (hx : SubtourFeasible x) (hh : ∀ i j, ∃ m : ℕ, 2 * x i j = m)
     (c : V → V → ℝ) (hs : ∀ i j, c i j = c j i) (ht : ∀ i j l, c i l ≤ c i j + c j l) :
     ∃ l, IsTour r l ∧ pathCost c r l r ≤ 4/3 * objective c x := by
-  obtain ⟨U,hu,hi,_,hc⟩ := half_integral_projection hx hh hn
-  obtain ⟨l,hl,hle⟩ := tour_at_most_average (h U hu hi) c hs
+  obtain ⟨U,m,hu,_,hm,_,_,hc⟩ := half_integral_projection hx hh hn
+  obtain ⟨l,hl,hle⟩ := tour_at_most_average (h U hu fun i j l => ⟨m i j l,hm i j l⟩) c hs
   exact ⟨l,hl,hle.trans (hc c hs ht)⟩
 
 open RegularPaths

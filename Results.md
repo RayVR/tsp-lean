@@ -104,6 +104,10 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
   [The facet tests](MetricBounds.md#tour-hull-tests-on-six-to-ten-cities) establish tour hull inclusion for six to nine cities with the published facet descriptions.
   [The reduction to integer triples](AllDenominators.lean) isolates the open question of a mixture of tours.
   [Sums of consecutive triples](WindowPacking.lean) have an exact tour decomposition at each positive denominator.
+- [Three tours can be insufficient](TriplePackings.md) for an integral triple projection in the tour hull.
+  On a triangular expansion with paths of length `L ≥ 2`, let `k < L`.
+  A packing of `k` copies into `3k` tours is equivalent to a [perfect matching cover](TripleMultiplicity.lean) of multiplicity `k` on the base graph.
+  The Petersen graph excludes all odd `k < L`. Six tours give the specified mean for each `L`.
 - [Exact tours and relaxation gaps](HierarchyResults.md) gives the limit of two for the balanced directed family in Watson's question.
   It also compares an exact algorithm with Sherali–Adams and Sum-of-Squares on the same symmetric metrics.
 - [Fractional Hamiltonian cycles](FractionalHamiltonian.lean) exist in graphs of three or more vertices that meet a vertex deletion condition.

@@ -28,7 +28,8 @@ private theorem internal_even {V : Type} [Fintype V] [DecidableEq V]
       rw [Nat.even_add, Nat.even_add]
       tauto
 
-private theorem cut_even {V : Type} [Fintype V] [DecidableEq V]
+/-- A symmetric table with even degrees and no loops has even cut sizes. -/
+theorem railCut_even {V : Type} [Fintype V] [DecidableEq V]
     (m : V → V → ℕ) (hs : ∀ u v, m u v = m v u) (hd : ∀ u, m u u = 0)
     (hr : ∀ u, Even (∑ v, m u v)) (g : V → Bool) : Even (railCut m g) := by
   let S := univ.filter fun u ↦ g u = true
@@ -114,7 +115,7 @@ theorem walk_budget_iff_exact {V : Type} [Fintype V] [DecidableEq V]
     have hdecomp (u v : V) : (∑ j, f j u v) + d u v = m u v := by
       exact Nat.add_sub_of_le (hle u v)
     have hme (g : V → Bool) : Even (railCut m g) :=
-      cut_even m hms hmd (fun u ↦ ⟨4 * k, by rw [hmr]; omega⟩) g
+      railCut_even m hms hmd (fun u ↦ ⟨4 * k, by rw [hmr]; omega⟩) g
     have hdecomp_cut (g : V → Bool) :
         railCut m g = (∑ j, railCut (f j) g) + railCut d g := by
       calc

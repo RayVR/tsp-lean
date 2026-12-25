@@ -3405,13 +3405,25 @@ The [shortcut equations](MetricDetours.lean) also permit a different array of tu
 | Set the use of each arm in proportion to `x`. | At [nine cities](MetricBounds.md#a-fixed-proportion-can-increase-the-factor), arm `7→0` has weight `1/3` in `x` and zero in each optimal array. | The factor increases from `12/11` to `23/21`. Each value is below four thirds. |
 | Decompose all triple systems into unit systems. | [Triple parity](TripleParity.lean) would make an odd degree sum even. A [seven-city example](ProjectionGap.lean) also separates the projections. | The fractional minimizer has a decomposition into six tours. |
 | Keep all triple marginals. | [Three deletions](#two-specified-deletions) can give a parity contradiction. | Two deletions always work. For a half-integral input, [a different choice of triples](HalfIntegralProjection.lean) satisfies all deletions. |
+| Pack an integral triple projection into three tours. | [The Petersen expansion](TripleMultiplicity.lean) excludes all odd multipliers below the path length, with no restriction on how tours use a triangle. | The [same tensor](TriplePackings.md) admits all even multipliers. A tour mixture suffices for the metric bound. |
 | Use one edge of each unit triangle in each of three tours. | [Permutation signs](BalancedParity.lean) rule this out at even order. | One tour can use two edges of a triangle. A second tour can use none. |
 | Fix one cut at a time by exchanges between covers. | [Minimization for a cut](LayerMinimum.lean) can put all departures from that cut in one orbit. The next exchange can increase the first cut count. | A cover must have [one orbit](ConnectedLayers.lean) to be a tour. |
-| Apply the integer theorem for one tour to each member of a fixed list of exterior tours. | The [three-tour example](EndpointParity.lean) has an assignment after duplication and none before duplication. The joint city budgets couple the choices. | Tour-hull membership and exact packing for all triple systems remain open. |
+| Apply the integer theorem for one tour to each member of a fixed list of exterior tours. | The [three-tour example](EndpointParity.lean) has an assignment after duplication and none before duplication. The joint city budgets couple the choices. | A distribution can use more copies. Tour hull inclusion remains open. |
 
 The [denominator distinction](MetricBounds.md#what-an-integer-decomposition-would-prove) matters in a search for counterexamples.
 Failure to split `3qy` into `3q` tours leaves open a split of `3qty` into `3qt` tours for some positive integer `t`.
 The latter suffices for membership.
+
+### Odd multipliers for integral triples
+
+Use a cubic graph with a path of length `L ≥ 2` for each edge and a triangle for each vertex.
+The [projection](RailTriples.lean) uses the triples of successive path cities and one triple at each tip.
+The [packing theorem](RailTripleCover.lean) identifies all possible multipliers below `L` with the perfect matching cover multiplicities of the graph.
+On the Petersen graph, these multiplicities are even. At `L = 2`, the projection needs six equal tours on 45 cities.
+
+The [switches](RailTripleSwitch.lean) use other rows to restore the direct and shortcut edge counts.
+The fixed matching method can fail on [two odd cycles](#prices-and-repairs-on-a-ring).
+That failure concerns a restriction on the matching. It gives no separation from the tour hull.
 
 ### Two specified deletions
 

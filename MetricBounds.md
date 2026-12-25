@@ -150,6 +150,7 @@ This lower bound concerns triple projections. Sharpness for the first closure al
 
 **The open step.** A tour decomposition of each integral triple projection implies the [half-integral tour bound](HalfIntegralProjection.lean).
 For each input the proof can use a tour decomposition for a single orientation.
+The mean of three tours can fail. [A family in the tour hull](TriplePackings.md) admits six tours at the first possible multiplier.
 The [two-deletion argument](ProofAttempts.md#two-specified-deletions) concerns a different question about fixed triple marginals.
 
 ### Tour hull tests on six to ten cities
@@ -4295,15 +4296,17 @@ The triangle of each triple gives `m(T)` copies of each of its three edges.
 The resulting multigraph has multiplicity `3q y(a,b)` at the edge `{a,b}`.
 
 [The exact packing assertion](AllDenominators.lean) requires **`3q` tours** that use all these edge copies.
-The assertion must hold for all positive denominators.
-If it holds, a tour of cost at most `(4/3)(c·x)` exists for each real subtour point and each symmetric metric.
+**This assertion is false.** For each order of 45 or more, an [integral example](TripleMultiplicity.lean) has no such packing at `q = 1`.
+The [Petersen family](TriplePackings.md) admits all even multipliers and excludes all odd multipliers below the path length.
+Thus a failure at one denominator can occur in the tour hull.
 
-The proof has three parts.
+The weaker assertion permits a positive multiplier `t`. The sum of `3qt` tours must equal `3qty`.
+The proof of the metric bound from this assertion has three parts.
 
 1. The [extreme points are rational](ExtremeDenominator.lean).
    The [active equations](TightExtreme.lean) have a trivial kernel, with integer coefficients of absolute value at most one.
    Cramer's rule gives a denominator `q ≤ (n³)!` for the triple weights.
-2. At an extreme point, divide the sum of the tours by `3q`.
+2. At an extreme point, divide the sum of the tours by `3qt`.
    This gives the projected table in the tour hull.
    [Compactness, convexity and linearity](ExtremeHull.lean) extend the inclusion to real tensors.
 3. [One tour costs at most the average](PackingBound.lean). The metric bound on the projection gives the result.
@@ -4326,7 +4329,7 @@ For a fixed vertex set, the two assertions have different bounds.
   If each system can have its own multiplier, the test only needs `q ≤ (n³)!` and `t ≤ F`.
 
 These factorial bounds do not make enumeration practical.
-The two assertions remain open in general.
+Tour hull inclusion remains open in general.
 [For three and four cities](PackingBase.lean), the exact assertion holds for each positive `q`.
 
 A [separation theorem](TourSeparator.lean) gives a different finite test for the tour hull.
@@ -4462,7 +4465,8 @@ Two copies have an assignment. One copy has none.
 
 These budgets force two heavy edges at the first label.
 The [heavy-edge theorem](HeavyStar.lean) then excludes a positive internal triple.
-This obstruction applies to the joint assignment problem. The exact packing assertion stays open.
+This obstruction applies to the joint assignment problem.
+The [failure of exact packing for feasible triples](TriplePackings.md) uses a different argument.
 
 ### Why integral triples do not suffice
 

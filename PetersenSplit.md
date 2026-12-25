@@ -290,6 +290,11 @@ By the matching criterion, `q = 2` would imply the Berge–Fulkerson conjecture 
 
 The existence of covers with variable multiplicity remains open.
 
+The [integral triple construction](TriplePackings.md) specifies a single mean edge table for the tours.
+For paths of length `L ≥ 2`, it belongs to the tour hull on all triangular expansions above.
+For `q < L`, a sum of `3q` tours with this mean exists if and only if the matching cover exists.
+In particular, the [Petersen tensor](TripleMultiplicity.lean) has a six-tour representation and no three-tour representation.
+
 ## A sharp threshold for three walks
 
 The [Petersen theorem](PetersenWalks.lean) gives the full answer for `3q` walks on this family.

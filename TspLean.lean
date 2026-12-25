@@ -386,7 +386,14 @@ import SharpCrowns
 import ValidCliqueTree
 
 -- First closure, integer prices and separation tests.
+import TripleWalks
 import HalfIntegralProjection
+import RailTriples
+import PairingTours
+import RailPairings
+import RailTripleSwitch
+import RailTripleCover
+import TripleMultiplicity
 import CeilingParity
 import SupportedTurn
 import ObstructionPrices
