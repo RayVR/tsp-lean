@@ -350,6 +350,9 @@ import SquareChainBound
 import BipartitePetersen
 import SquareComplement
 import PrescribedCycle
+import OmissionHall
+import ShortCycleLoads
+import CycleQuotient
 import HamiltonianComplement
 import SimpleCaps
 import TreeClique

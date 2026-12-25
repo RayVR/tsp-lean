@@ -73,6 +73,10 @@ Necessity follows because the half point on the new graph satisfies the subtour 
 
 ## Prescribe copies of the Hamiltonian cycle
 
+For a third of the rows the [quotient test](ShortCycleQuotient.md) applies to all complements with cycles of length at most five.
+Three disjoint spanning trees after contraction give three walks, one of which is `H`.
+The next test applies to each fraction in the eight-vertex expansion.
+
 A walk is a connected spanning multigraph with even degrees.
 Count the individual edge copies. Use integers `m,B ≥ 0` with `m ≤ 2B`.
 

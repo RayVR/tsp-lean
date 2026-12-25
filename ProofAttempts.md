@@ -3064,6 +3064,17 @@ The [two-triangle construction](SquareComplement.md#a-limitation-on-the-prescrib
 The upper bound uses one price table. A list that meets all edge budgets attains it.
 For a general expansion, the [test at each walk count](PrescribedCycle.lean) gives the required budget on the original graph.
 
+### Fixed walks on a quotient
+
+The [cycle quotient theorem](ShortCycleQuotient.md) gives mean one on each cycle edge.
+The [three squares](ShortCycleQuotient.md#why-the-exterior-walks-must-vary) can need this full allowance, even with minimum cut eight on the quotient.
+Two opposite vertices have no exterior edges in each row. Thus no choice of square edges gives two thirds for this list.
+The same graph admits a different list at two thirds.
+
+The [hexagon obstruction](ShortCycleQuotient.md#why-pentagons-work) concerns a different restriction.
+With odd degrees at all six vertices, internal connectivity costs seven edges or more in each row.
+It remains possible to connect parts of the cycle through exterior edges.
+
 ## What the three walks must share
 
 **Failure of an independent second assignment.**

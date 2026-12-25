@@ -42,12 +42,12 @@ analogy = ["TripleProjection.lean", "FractionalCuts.triple_projection", "The fra
 goal = "Find walks on simple bipartite quartic graphs of minimum cut four. Use each edge at most two thirds of the time on average. The graph has a Hamiltonian cycle and a complement of disjoint squares."
 known = "This restricted support suffices at each metric ratio and at each fixed walk count. Only one step in four of the Hamiltonian cycle can have positive cost. An exact load formula gives the cost of a prescribed fraction of copies of this cycle."
 missing = "The unrestricted distribution of walks remains open. No fixed positive fraction can always stay on the specified cycle."
-test = "Contract the squares. For three rows with one specified cycle, test for two disjoint connected even sets on the quotient. When that fails, allow all rows to change."
+test = "When the quotient fails the test for a third of the rows, allow changes in all walks. Choose the exterior walks and the square edges together."
 guide = "SquareComplement.md#the-metric-test"
 terms = "prescribed fraction Hamiltonian cycle complement of squares quartic bipartite support eight vertex expansion one step in four free square edges prescribed copies two budgets unrestricted walks load allowance fixed walk count metric ratio"
 techniques = ["substitution", "Euler circuits", "connectivity", "parity"]
 reduces = ["Half-integral four thirds"]
-limits = ["A fixed positive fraction can follow the specified cycle"]
+limits = ["A fixed positive fraction can follow the specified cycle", "Fixed quotient walks lift with square loads of two thirds"]
 proofs = [
   ["SquareComplement.lean", "RailBridge.Join.half_iff_square_complement", "Reduces the metric test at each ratio to one potentially costly step in four."],
   ["PrescribedCycle.lean", "RailBridge.Join.prescribed_cycle_iff", "Gives the exact budget with prescribed copies of the Hamiltonian cycle."],
@@ -57,7 +57,25 @@ proofs = [
   ["CycleAllowance.lean", "RailBridge.Join.expanded_allowance", "Gives the two load limits by groups of two and three."],
   ["CompactThreeParities.lean", "RailBridge.Join.compact_two_parities", "Lifts two walks with one use of each visit step between them."],
 ]
-analogy = ["TwoCycleReduction.lean", "RailBridge.Subdivision.two_cycle_lift", "Another expansion reduces the test to one triangle and one other odd cycle."]
+analogy = ["CycleQuotient.lean", "RailBridge.Join.short_cycle_quotient_iff", "At a third of the rows, contraction of the squares gives an exact test."]
+
+[questions."Walks after contraction of short cycles"]
+goal = "When can quotient walks lift with a mean load of two thirds on each cycle edge? Allow changes in the exterior walks."
+known = "For cycles of length at most five, mean one preserves the walk count under even exterior budgets. Three edge-disjoint spanning trees on the quotient suffice for three walks with one specified connected spanning even subgraph. A Hall test gives the exact budgets for fixed cycle parities and internal connectivity."
+missing = "The choice of exterior walks must permit the required savings. The unrestricted distribution remains open at mean two thirds."
+test = "On each square keep track of the vertices with zero exterior degree. Allow two omissions when the exterior edges already connect the two parts."
+guide = "ShortCycleQuotient.md#the-quotient-theorem"
+terms = "quotient walks cycle contraction short cycles contract squares pentagons Hall omission requests prescribed parity simultaneous correction three spanning trees three walks disjoint shores exterior budgets one use per walk hexagon"
+techniques = ["connectivity", "substitution", "parity", "matching"]
+limits = ["Fixed quotient walks lift with square loads of two thirds", "Internal parity correction at mean one extends to hexagons"]
+proofs = [
+  ["CycleQuotient.lean", "RailBridge.Join.short_cycle_quotient_iff", "Preserves the walk count and all exterior budgets with even degrees."],
+  ["CycleQuotient.lean", "RailBridge.Join.three_with_short_cycles", "Retains one specified connected even subgraph in a list of three."],
+  ["ShortCycleLoads.lean", "RailBridge.Join.short_cycle_loads", "Allows arbitrary simultaneous parity corrections on cycles through length five."],
+  ["OmissionHall.lean", "RailBridge.Join.cycle_omissions_iff", "Counts omission requests for arbitrary lengths and individual edge budgets."],
+  ["CycleQuotient.lean", "RailBridge.Join.three_connections_of_charges", "Pays six units of cut deficits across the parts of a partition."],
+]
+analogy = ["PrescribedCycle.lean", "RailBridge.Join.prescribed_cycle_iff", "The eight-vertex expansion gives an exact test for each fraction of the specified cycle."]
 
 [questions."Cheaper color on one Euler circuit"]
 goal = "On each simple bipartite quartic graph of minimum cut four, fix one Euler circuit. For each nonnegative edge price table, choose subsets with each vertex in two thirds of them. Change color at the two visits to each selected vertex. Bound the mean cheaper color cost with doubled connectors by two thirds of the total price."
@@ -560,7 +578,7 @@ known = "The theorem for triangles and squares includes one pentagon. Some famil
 missing = "The choices at different pentagons must meet one budget without the stronger hypotheses."
 test = "Examine the joint rail counts at two pentagons. Calculate the weighted sum after each parity correction."
 guide = "SquarePoints.md#the-four-thirds-bound-for-square-points"
-terms = "short fractional cycles triangles squares pentagons length five mixed disjoint unit paths"
+terms = "short fractional cycles triangles squares pentagons length five mixed disjoint unit paths several pentagons"
 techniques = ["matching", "parity", "connectivity"]
 limits = ["Two perfect matchings and a doubled connector always meet the budget"]
 proofs = [
@@ -769,6 +787,24 @@ remains = "Six equal weights work on this family. The choice of a single tour ca
 techniques = ["matching", "parity"]
 evidence = "Lean"
 theorem = "Petersen.six_necessary"
+
+[obstructions."Fixed quotient walks lift with square loads of two thirds"]
+status = "Refuted"
+assumptions = "Keep three specified walks on the quotient. Each exterior edge has total load two. The quotient has minimum cut eight."
+witness = "ShortCycleQuotient.md#why-the-exterior-walks-must-vary"
+failure = "In each row two opposite vertices of one square have no exterior edges. This forces four or more edge occurrences on the square."
+remains = "A different choice of exterior walks gives mean load at most two thirds on the same graph."
+techniques = ["parity", "connectivity"]
+evidence = "Written proof"
+
+[obstructions."Internal parity correction at mean one extends to hexagons"]
+status = "Refuted"
+assumptions = "Two rows on the same hexagon. Require internal connectivity. Prescribe odd degree at each vertex in each row."
+witness = "ShortCycleQuotient.md#why-pentagons-work"
+failure = "Each row needs seven or more edges. The total budget is twelve."
+remains = "The exterior edges can connect several parts of a cycle."
+techniques = ["parity", "connectivity"]
+evidence = "Written proof"
 
 [obstructions."A fixed positive fraction can follow the specified cycle"]
 status = "Refuted"

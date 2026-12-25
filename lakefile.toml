@@ -509,6 +509,8 @@ roots = [
   "RotationSupport", "SplitLimit", "SplitMetric", "SplitSuffices",
   "CompactUniformLift", "CompactThreeParities", "RegionParity", "CompactCircuits",
   "CompactExact", "SquareComplement", "CycleAllowance", "PrescribedCycle",
+  "OmissionHall", "ShortCycleLoads",
+  "CycleQuotient",
   "CoreExact", "CoreCosts", "BipartitePetersen", "PortOrientation",
   "UnorderedSplit", "HamiltonianComplement",
   "PetersenFour", "CoreResidues",

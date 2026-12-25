@@ -194,6 +194,30 @@ class ResearchTests(unittest.TestCase):
     def test_mathematical_discovery(self):
         queries = [
             (
+                "contract short cycles without changing the number of walks",
+                "RailBridge.Join.short_cycle_quotient_iff",
+                "Fixed quotient walks lift with square loads of two thirds",
+                "choice of exterior walks",
+            ),
+            (
+                "three walks from three disjoint spanning trees on the quotient",
+                "RailBridge.Join.three_with_short_cycles",
+                "Fixed quotient walks lift with square loads of two thirds",
+                "choice of exterior walks",
+            ),
+            (
+                "Hall condition for omissions on a cycle",
+                "RailBridge.Join.cycle_omissions_iff",
+                "Internal parity correction at mean one extends to hexagons",
+                "choice of exterior walks",
+            ),
+            (
+                "simultaneous parity correction on pentagons",
+                "RailBridge.Join.short_cycle_loads",
+                "Internal parity correction at mean one extends to hexagons",
+                "choice of exterior walks",
+            ),
+            (
                 "Hamiltonian support with a complement of squares and one costly step in four",
                 "RailBridge.Join.half_iff_square_complement",
                 "A fixed positive fraction can follow the specified cycle",
@@ -669,6 +693,12 @@ class ResearchTests(unittest.TestCase):
                 "Pfaffian sign test for cubic bipartite graphs",
                 "which lists of six have positive permutation product",
                 "alternating cycle in a Heawood brace",
+            ],
+            [
+                "Walks after contraction of short cycles",
+                "exterior budgets on quotient walks",
+                "contract squares and pentagons",
+                "omission requests on cycle edges",
             ],
             [
                 "A Hamiltonian cycle and a complement of squares",
