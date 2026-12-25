@@ -29,6 +29,10 @@ It recovers the quotas from [arbitrarily long doubled paths](../DoubledProjectio
 The converse uses one cap on a [simple bipartite expansion](../SimpleCoverLift.lean).
 This does not give a structured law on the original graph.
 
+The [two-cycle theorem](../OrientationTest.lean) tests one admissible orientation at a single length of two or more.
+The test already implies the unrestricted condition of Definition 1.1.
+The [metric reduction](../TwoCycleReduction.lean) permits repeated edges in the projected walk.
+
 ## James Kurz on substitution at four edges
 
 [Kurz, Theorem 5.2(iii)](https://hexagonmath.org/pdf/2612.07400v1#page=13) starts with a structured law that omits each edge with probability one third.
@@ -100,6 +104,10 @@ Give a reference to this result for the [two-cycle reduction](../FundamentalRedu
 The [fixed denominator equivalence](../UniformBound.lean) keeps each positive denominator.
 It suffices to test bipartite supports with one positive weight.
 The [reduction to uniform squares](../UniformSquares.lean) has different hypotheses from the [bounds for unequal squares](../SquarePoints.md#unequal-squares).
+
+In the [two-odd-cycle reduction](../TwoCycleReduction.lean) the two cycles consist of the half edges.
+One is a triangle. The [unique optimum result](../TwoCycleGap.lean) uses `2n+4` cities at denominator two.
+These results make no claim about two prescribed Hamiltonian cycles.
 
 ## Nico Pelleriti and Sebastian Pokutta on formulation size
 

@@ -116,10 +116,10 @@ def fall (R : Equiv.Perm (I × Bool)) (v : City I (n+2)) : City I (n+2) :=
   Fin.cases (motive := fun _ => City I (n+2)) (tip _ (R (v.1,false)))
     (fun t => (v.1,t.castSucc)) v.2
 
-private theorem rise_cast (R : Equiv.Perm (I × Bool)) (i : I) (t : Fin (n+2)) :
+theorem rise_cast (R : Equiv.Perm (I × Bool)) (i : I) (t : Fin (n+2)) :
     rise R (i,t.castSucc) = (i,t.succ) := by simp only [rise,Fin.lastCases_castSucc]
 
-private theorem fall_succ (R : Equiv.Perm (I × Bool)) (i : I) (t : Fin (n+2)) :
+theorem fall_succ (R : Equiv.Perm (I × Bool)) (i : I) (t : Fin (n+2)) :
     fall R (i,t.succ) = (i,t.castSucc) := by simp only [fall,Fin.cases_succ]
 
 theorem rise_fall_distinct (hR : ∀ p, p.1 ≠ (R p).1) (v : City I (n+2)) :
@@ -141,7 +141,7 @@ theorem rise_fall_distinct (hR : ∀ p, p.1 ≠ (R p).1) (v : City I (n+2)) :
       simp [Fin.ext_iff]
       omega
 
-private theorem mutual_neighbor (R : Equiv.Perm (I × Bool)) (v : City I (n+2)) :
+theorem mutual_neighbor (R : Equiv.Perm (I × Bool)) (v : City I (n+2)) :
     ∃ a, (rise R v = a ∨ fall R v = a) ∧ (rise R a = v ∨ fall R a = v) := by
   obtain ⟨i,t⟩ := v
   induction t using Fin.lastCases with
@@ -206,8 +206,8 @@ Any packing of those counts gives the same number of walks on the paths and caps
 theorem rail_triples (hR : ∀ p, p.1 ≠ (R p).1)
     {r : City I (n+2)} {x : City I (n+2) → City I (n+2) → ℝ}
     (hx : SubtourFeasible x) (hv : Value r R x) :
-    ∃ (U : City I (n+2) → City I (n+2) → City I (n+2) → ℝ)
-      (m : City I (n+2) → City I (n+2) → City I (n+2) → ℕ),
+    let U := directedTriples (rise (n := n) R) (fall R)
+    ∃ m : City I (n+2) → City I (n+2) → City I (n+2) → ℕ,
       TripleWeights U ∧ TripleCounts 1 m ∧ (∀ i j l, 3 * U i j l = m i j l) ∧
       (∀ c, (∀ i j, c i j = c j i) →
         3 * objective c (used U) = (∑ i, (2 * steps c i + skips c i)) +
@@ -217,7 +217,7 @@ theorem rail_triples (hR : ∀ p, p.1 ≠ (R p).1)
   have ht := directed_triples_weights (rise R) (fall R) (rise_fall_distinct hR) hd he
   have ho := directed_triples_objective (rise R) (fall R) (rise_fall_distinct hR) hd he
   choose m hm using directed_integral (rise (n := n) R) (fall R)
-  refine ⟨_,m,ht,ht.counts (by decide) (by simpa using hm),hm,?_,?_⟩
+  refine ⟨m,ht,ht.counts (by decide) (by simpa using hm),hm,?_,?_⟩
   · intro c hs
     rw [ho c hs,sum_add_distrib,arm_cost hv c hs,shortcut_cost R c hs,hv c hs]
     simp only [portSum,portCity_rails,rails,line_ofFn,steps,sum_add_distrib,← mul_sum]

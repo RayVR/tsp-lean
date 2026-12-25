@@ -174,6 +174,20 @@ theorem TripleCounts.bounded_multiplier {q : ℕ} {m : V → V → V → ℕ}
       _ = d * ∑ l, m u v l := hedgeP u v
       _ = ∑ l, d * m u v l := by rw [Finset.mul_sum]
 
+/-- Integral triangle counts in the hull admit an exact positive multiplier. -/
+theorem TripleWeights.unit_packing {m : V → V → V → ℕ} {U : V → V → V → ℝ} {r : V}
+    (hu : TripleWeights U) (hi : ∀ i j l, 3 * U i j l = m i j l)
+    (ht : used U ∈ convexHull ℝ (points r)) :
+    ∃ k, 0 < k ∧ Packed r k (fun i j l => k * m i j l) := by
+  have hm : TripleCounts 1 m := hu.counts (by decide) (by simpa using hi)
+  have he : (fun i j l => (m i j l : ℝ) / (3 * (1 : ℕ) : ℝ)) = U := by
+    funext i j l
+    rw [← hi]
+    push_cast
+    ring
+  obtain ⟨q,hq,_,hp⟩ := hm.bounded_multiplier r (by rw [he]; exact ht)
+  exact ⟨q,hq,by simpa only [mul_one] using hp⟩
+
 /-- One factorial multiplier works for each denominator on the fixed vertex set. -/
 theorem TripleCounts.uniform_factorial_packing {q : ℕ} {m : V → V → V → ℕ}
     (hm : TripleCounts q m) (r : V)

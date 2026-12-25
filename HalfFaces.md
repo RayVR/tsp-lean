@@ -329,6 +329,17 @@ For each tour, its strict excess for `c₀` grows in proportion to `N`.
 There are finitely many tours. Thus one threshold for `N` works for all of them.
 The perturbation can change the exact ratio.
 
+### Two odd cycles at denominator two
+
+For a half-integral optimum on `n` cities, the [two-cycle construction](TwoOddCycles.md) uses `2n+4` cities at path length one.
+The old construction uses `4n` cities and prescribes two Hamiltonian cycles.
+The new half edges give a triangle and one other odd cycle.
+The odd cycles force extremality even before any price perturbation.
+
+The [strict gap proof](TwoCycleGap.lean) applies the same contraction and perturbation results.
+A strict violation at a half-integral optimum would persist at a unique half-integral optimum on the larger city set.
+This leaves the [fixed-city obstruction](#why-a-segment-suffices) intact.
+
 ### Real input points
 
 For `ρ ≥ 0`, select an optimal subtour vertex before expansion.

@@ -128,8 +128,8 @@ theorem triangle_rail_packing (n : ℕ) (hR : ∀ p, p.1 ≠ (R p).1)
   obtain ⟨i⟩ := ‹Nonempty I›
   let a : City I (n+2) := (i,0)
   obtain ⟨x,hx,hv⟩ := uniform_rail_point (by omega) a R hR h4
-  obtain ⟨U,m,hu,hm,hi,ho,hw⟩ := rail_triples hR hx hv
-  refine ⟨U,m,hu,hm,hi,ho,fun r => ?_⟩
+  obtain ⟨m,hu,hm,hi,ho,hw⟩ := rail_triples hR hx hv
+  refine ⟨_,m,hu,hm,hi,ho,fun r => ?_⟩
   have hp (k) (hk : Cover R k) : Packed r k (fun i j l => k * m i j l) := by
     obtain ⟨D,hD,hcount⟩ := hk
     obtain ⟨l,hl,hc⟩ := selection_tours hR r

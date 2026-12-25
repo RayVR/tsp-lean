@@ -40,6 +40,11 @@ The same point costs at most four thirds of the input for every symmetric metric
 If one such point lies in the tour hull, its mean cost gives the bound.
 The stronger claim for **every** integral triple system remains open.
 
+There is a limit to the choice of orientation.
+For [one triangle and one other odd cycle](TwoOddCycles.md), fix the path length at two.
+One successful orientation for each such input is [equivalent](OrientationTest.lean) to connected parity cuts on all loopless quartic graphs of minimum cut four.
+The [metric test](TwoCycleReduction.lean) allows a different tour for each price table.
+
 The multiplier can depend on the input.
 The [lower bound for odd multipliers](TripleMultiplicity.lean) concerns exact counts.
 It does not rule out membership in the tour hull.

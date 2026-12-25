@@ -94,14 +94,7 @@ theorem simple_of_unbounded (hR : ∀ p, p.1 ≠ (R p).1)
   apply split_limit (R := R) 1
   intro N _
   obtain ⟨n,hn,r,U,m,hu,hi,ho,ht⟩ := h N
-  have hm : TripleCounts 1 m := hu.counts (by decide) (by simpa using hi)
-  have he : (fun i j l => (m i j l : ℝ) / (3 * (1 : ℕ) : ℝ)) = U := by
-    funext i j l
-    rw [← hi]
-    push_cast
-    ring
-  obtain ⟨q,hq,_,hp⟩ := hm.bounded_multiplier r (by rw [he]; exact ht)
-  rw [mul_one] at hp
+  obtain ⟨q,hq,hp⟩ := hu.unit_packing hi ht
   obtain ⟨b,hd,hc,hb,hs,_,hq'⟩ := odd_projection hR hu hi ho hp
   refine ⟨q,hq,b,hd,hc,hb,hs,fun i => ?_⟩
   obtain ⟨t,ht',hl⟩ := hq' i
@@ -119,8 +112,8 @@ theorem simple_of_integral_hull [Nonempty I] (hR : ∀ p, p.1 ≠ (R p).1)
   intro n
   let r : City I (n+2) := (Classical.arbitrary I,0)
   obtain ⟨x,hx,hv⟩ := uniform_rail_point (by omega) r R hR h4
-  obtain ⟨U,m,hu,_,hi,ho,_⟩ := rail_triples hR hx hv
-  exact ⟨n,le_rfl,r,U,m,hu,hi,ho,h _ (rail_card r (by omega)) r U hu
+  obtain ⟨m,hu,_,hi,ho,_⟩ := rail_triples hR hx hv
+  exact ⟨n,le_rfl,r,_,m,hu,hi,ho,h _ (rail_card r (by omega)) r _ hu
     fun i j l => ⟨m i j l,hi i j l⟩⟩
 
 #print axioms simple_of_packing

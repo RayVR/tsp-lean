@@ -34,9 +34,9 @@ theorem uniform_packing {k : ℕ} (hk : 0 < k) {f : Fin (3*k) → I × Bool → 
         ((∀ p, Even (∑ j, f j p)) → Packed r k (fun i j l => k * m i j l)) := by
   let a : City I (n+2) := (Classical.arbitrary I,0)
   obtain ⟨x,hx,hv⟩ := uniform_rail_point (by omega) a R hR h4
-  obtain ⟨U,m,hu,hm,hi,ho,_⟩ := rail_triples hR hx hv
+  obtain ⟨m,hu,hm,hi,ho,_⟩ := rail_triples hR hx hv
   obtain ⟨b,hb,he⟩ := hf.double
-  refine ⟨U,m,hu,hm,hi,ho,fun r => ?_⟩
+  refine ⟨_,m,hu,hm,hi,ho,fun r => ?_⟩
   have hp := packing_of_simple hR r hu hi ho hb he
   refine ⟨?_,hp,packing_of_simple hR r hu hi ho hf⟩
   refine hp.in_hull (rail_card r (by omega)) (by omega) fun i j l => ?_

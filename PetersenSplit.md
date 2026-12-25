@@ -276,6 +276,10 @@ That theorem treats marked cores and a joint path and tour inequality.
 
 ### From a single cycle to the metric bound
 
+For a direct metric reduction, [two odd cycles](TwoOddCycles.md) and one fixed positive path length also suffice.
+At length one, a zero-cost matching and a triangle leave one long odd cycle.
+The earlier construction below preserves all feasible counts on a simple bipartite core.
+
 Start with a half-integral point on three or more cities.
 The [eight-vertex expansion](CompactExact.lean) gives a bipartite subtour point with all positive entries equal to one half.
 It preserves [all feasible counts](BipartiteWalks.md) at the four-thirds budget in both directions.

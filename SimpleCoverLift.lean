@@ -15,36 +15,34 @@ open Finset CutParityLaw FractionalCuts
 
 variable {V E F : Type} [Fintype E] [Fintype F] {g : E → V × V} {k : ℕ}
 
-/-- Transport a selection on a simple graph across an equality of
-all symmetric edge sums. -/
-private theorem cover_of_sums {d : F → V × V}
-    (hi : Function.Injective fun p => s((d p).1,(d p).2))
-    (hs : ∀ c : V → V → ℕ, (∀ u v, c u v = c v u) →
+/-- Equal totals for every cost give a bijection of the occurrences.
+The labels can have repetitions on each side. -/
+theorem match_totals {a : E → V} {b : F → V}
+    (h : ∀ w : V → ℝ, (∑ e, w (a e)) = ∑ p, w (b p)) :
+    ∃ t : E ≃ F, ∀ e, b (t e) = a e := by
+  classical
+  have hcard (v : V) : Fintype.card {e // a e = v} = Fintype.card {p // b p = v} := by
+    rw [Fintype.card_subtype,Fintype.card_subtype]
+    simpa only [sum_boole,Nat.cast_inj] using h (fun x => if x = v then 1 else 0)
+  let e := fun v => Fintype.equivOfCardEq (hcard v)
+  exact ⟨Equiv.ofFiberEquiv e,Equiv.ofFiberEquiv_map e⟩
+
+/-- An undirected edge table determines the cover test, also for parallel copies. -/
+theorem cover_of_sums {d : F → V × V}
+    (hs : ∀ c : V → V → ℝ, (∀ u v, c u v = c v u) →
       (∑ e, c (g e).1 (g e).2) = ∑ p, c (d p).1 (d p).2)
     (h : SimpleCover d k) : SimpleCover g k := by
-  classical
+  obtain ⟨t,ht⟩ := match_totals (a := fun e => s((g e).1,(g e).2))
+    (b := fun p => s((d p).1,(d p).2))
+    (fun w => hs (fun u v => w s(u,v)) (fun u v => congrArg w Sym2.eq_swap))
   obtain ⟨f,hf,hb,hc⟩ := h
-  let edge := fun p => s((d p).1,(d p).2)
-  let a (j) := Function.extend edge (f j) (fun _ => 0)
-  have ha (j p) : a j (edge p) = f j p := hi.extend_apply _ _ _
-  have hz (j) (e) (he : e ∉ Set.range edge) : a j e = 0 :=
-    Function.extend_apply' _ _ _ he
-  refine ⟨fun j e => a j s((g e).1,(g e).2),?_,?_,fun j z hne => ?_⟩
-  · intro j e
-    by_cases he : s((g e).1,(g e).2) ∈ Set.range edge
-    · obtain ⟨p,hp⟩ := he
-      simpa only [← hp,ha] using hf j p
-    simp [hz j _ he]
-  · intro e
-    by_cases he : s((g e).1,(g e).2) ∈ Set.range edge
-    · obtain ⟨p,hp⟩ := he
-      simpa only [← hp,ha] using hb p
-    simp [fun j => hz j _ he]
-  let c (u v : V) := if z u ≠ z v then a j s(u,v) else 0
-  have heq : crossing g (fun e => a j s((g e).1,(g e).2)) z = crossing d (f j) z := by
-    have hsym (u v) : c u v = c v u := by simp only [c,ne_comm,Sym2.eq_swap]
-    refine (hs c hsym).trans ?_
-    exact sum_congr rfl fun p _ => by simp only [c,show s((d p).1,(d p).2) = edge p from rfl,ha]
+  refine ⟨fun j e => f j (t e),fun j e => hf j _,fun e => hb _,fun j z hne => ?_⟩
+  have heq : crossing g (fun e => f j (t e)) z = crossing d (f j) z := by
+    unfold crossing
+    rw [← t.sum_comp]
+    apply sum_congr rfl
+    intro e _
+    rcases Sym2.eq_iff.mp (ht e) with ⟨h₁,h₂⟩ | ⟨h₁,h₂⟩ <;> simp only [h₁,h₂,ne_comm]
   rw [heq]
   exact hc j z hne
 
@@ -97,15 +95,10 @@ theorem Quartic.single_cover (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2) 
     fun k h => hback k ?_⟩
   · simp [W,CompactVertex,Fintype.card_sigma,mul_comm]
   suffices SimpleCover G k from this.contract
-  apply cover_of_sums hi _ h
+  apply cover_of_sums _ h
   intro c hsym
-  have hsym' (u v : W) : (c u v : ℝ) = c v u := by rw [hsym]
-  have ho := hv (fun i j => (c i j : ℝ)) hsym'
-  rw [graphPoint_cost _ _ _ hsym'] at ho
-  change ((2 : ℝ) / (4 : ℕ)) * (∑ e, (c (G e).1 (G e).2 : ℝ)) =
-    (∑ p, (c p.1 (A p).1 : ℝ)) / 2 at ho
-  apply Nat.cast_injective (R := ℝ)
-  simp only [Nat.cast_sum]
+  have ho := hv c hsym
+  rw [graphPoint_cost _ _ _ hsym] at ho
   norm_num only [Nat.cast_ofNat] at ho
   linarith
 

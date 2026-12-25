@@ -19,13 +19,13 @@ analogy = ["NineTurnSeparation.lean", "NineTurns.proportional_lower", "A dual bo
 
 [questions."Half-integral four thirds"]
 goal = "Prove the tour bound for each subtour point with edge weights 0, 1/2 and 1."
-known = "An orientation of 2x gives integral triples in the first closure. One projection meets the cost bound for all symmetric metrics."
-missing = "For each input, find one admissible orientation whose projection lies in the tour hull. A positive multiplier can depend on the input."
-test = "Determine which pairs of outgoing heads can change. Test the tour condition first where doubled edges force the orientation."
-guide = "TriplePackings.md#one-orientation-per-input"
-terms = "half integral quartic multigraph small atoms half edges degree four tours composition across four edge cuts 4 edge cut four boundary edges James Kurz modular gluing price splice substitution rooted certificates admissible orientation outgoing heads integral triple projection simultaneous symmetric metrics walk budget exact packing"
+known = "One integral projection in the first closure meets the cost bound for all metrics. One successful orientation per extreme input implies the full connected parity-cut condition of Kurz."
+missing = "Prove the metric bound with a free matching. The stronger route asks for one admissible orientation per input with its projection in the tour hull."
+test = "Use a triangle and one other odd cycle. Let the tour depend on the prices. Find when a repeated edge after contraction costs less than a change to a connected even subset."
+guide = "TwoOddCycles.md#what-changes-in-a-proof"
+terms = "half integral quartic multigraph small atoms half edges degree four tours composition across four edge cuts 4 edge cut four boundary edges James Kurz modular gluing price splice substitution rooted certificates one admissible orientation for each half integral point outgoing heads integral triple projection simultaneous symmetric metrics walk budget exact packing"
 techniques = ["orientation", "decomposition", "connectivity"]
-reduces = ["Tours for integral triples", "Root price inequalities", "Connectivity in a degree block", "Connected parity cuts"]
+reduces = ["Metric bound on two odd cycles", "One orientation on two odd cycles", "Tours for integral triples", "Root price inequalities", "Connectivity in a degree block", "Connected parity cuts"]
 generalizes = ["Short fractional cycles"]
 limits = ["Three tours suffice for integral triples", "A half-integral optimum always admits a half-integral optimal vertex"]
 proofs = [
@@ -33,9 +33,47 @@ proofs = [
   ["QuarticOrientation.lean", "RailBridge.Paired.Quartic.successors", "Orients the quartic graph so that it stays strongly connected after each vertex deletion."],
   ["TripleWalks.lean", "FractionalCuts.Packed.walk_budget", "Turns a tour packing into walks with the same multiplier."],
   ["HalfIntegralProjection.lean", "FractionalCuts.half_four_thirds_of_unit_hull", "Shows that the stronger universal claim for integral triples suffices."],
-  ["ParityCutTours.lean", "RailBridge.half_integral_of_parity_cut", "Gives the bound from connected even subsets without port quotas."],
+  ["OrientationTest.lean", "RailBridge.parity_cut_of_extreme_orientations", "Recovers the full connected parity-cut condition from one successful orientation per extreme point."],
 ]
 analogy = ["TripleProjection.lean", "FractionalCuts.triple_projection", "The fractional construction also gives one projection for all metrics."]
+
+[questions."Metric bound on two odd cycles"]
+goal = "For each metric, find a tour within four thirds of the value of a point with two fractional cycles. One cycle is a triangle. The unit edges form a matching of cost zero."
+known = "This test is equivalent to the full half-integral metric bound at any ratio. The lift uses 2n+4 cities. A strict gap at an LP optimum persists at a unique optimum after a change to the metric."
+missing = "Bound the tour cost for every placement of the matching. The walk after contraction can use repeated edges."
+test = "Mark the two occurrences of each label in the long cyclic order. Compare the cost of two copies of a connector with the cost to change a cycle."
+guide = "TwoOddCycles.md#why-the-metric-bound-is-equivalent"
+terms = "one triangle one other odd cycle two fractional cycles half integral metric bound free matching zero cost unit edges fixed path length cyclic order 2n+4 cities unique half integral optimum strict gap positive metric"
+techniques = ["substitution", "perturbation", "Euler circuits"]
+reduces = ["Half-integral four thirds"]
+limits = ["A half-integral optimum always admits a half-integral optimal vertex"]
+proofs = [
+  ["TwoCycleReduction.lean", "RailBridge.Subdivision.half_bound_iff_two_cycles", "Reduces the metric bound to two odd cycles at any fixed positive path length."],
+  ["TwoCycleReduction.lean", "RailBridge.Subdivision.two_cycle_lift", "Preserves every symmetric objective with zero diagonal."],
+  ["TwoCycleGap.lean", "RailBridge.Subdivision.two_cycle_optimum_gap", "Preserves a strict gap at a unique extreme optimum on a larger city set."],
+  ["TriangleInsertion.lean", "RailBridge.Subdivision.Insertion.two_cycles", "Inserts two new labels and a triangle into an Euler circuit."],
+  ["InsertionCuts.lean", "RailBridge.Subdivision.Insertion.four_cut", "Preserves the minimum cut of four."],
+]
+analogy = ["FixedLift/Strict.lean", "FundamentalMatch.half_optimum_gap", "One fractional cycle and two prescribed Hamiltonian cycles use 4n cities at denominator two."]
+
+[questions."One orientation on two odd cycles"]
+goal = "For each point with a triangle, one other odd cycle and paths of length two, choose one admissible orientation with its projection in the tour hull."
+known = "At any fixed length of two or more, this universal claim is equivalent to the full connected parity-cut condition. Only the two cycle directions can vary."
+missing = "Obtain connected even subsets without repeated edges at the required prices. A metric bound alone has no known implication in this direction."
+test = "Give nonnegative prices to the edges of the contracted graph. Seek disjoint cycles of at least one third of the total price whose deletion leaves a connected spanning graph."
+guide = "TwoOddCycles.md#why-the-orientation-still-requires-connected-parity-cuts"
+terms = "one orientation on two odd cycles single successful admissible orientation fixed length two doubled edges force opposite arcs free heads cycle directions tour hull connected parity cuts"
+techniques = ["orientation", "connectivity", "parity", "substitution"]
+reduces = ["Connected parity cuts"]
+limits = ["One whole alternating color in each row suffices", "Exact equality can replace the connected parity-cut bounds", "Three tours suffice for integral triples"]
+proofs = [
+  ["OrientationTest.lean", "RailBridge.parity_cut_iff_one_orientation", "Tests one orientation per input at any one length of two or more."],
+  ["ForcedArcs.lean", "FractionalCuts.mutual_forced", "Forces opposite arcs on a doubled step."],
+  ["CapOrientation.lean", "RailBridge.Subdivision.Triangles.orientation_rotation", "Recovers the same undirected cycles from the free heads."],
+  ["TourOrientation.lean", "RailBridge.Subdivision.Triangles.cover_of_orientation", "Extracts a distribution of connected even subsets from the tours."],
+  ["InsertionCuts.lean", "RailBridge.Subdivision.Insertion.project_cover", "Contracts the new triangle at the same multiplier."],
+]
+analogy = ["ParityCutTours.lean", "RailBridge.parity_cut_iff_single_tours", "The single-cap test uses arbitrarily long paths on a simple bipartite graph."]
 
 [questions."Spanning trees and parity correction"]
 goal = "Choose a tree and a join of its odd vertices. Keep their combined mean load at most two thirds on each quartic edge."
@@ -215,13 +253,13 @@ analogy = ["SplitExpansion.lean", "RailBridge.Subdivision.walk_budget_iff_split"
 
 [questions."Connected parity cuts"]
 goal = "For each nonempty loopless quartic multigraph of minimum cut four, find connected spanning even subsets with probability at most two thirds per edge."
-known = "This is equivalent to tour membership at arbitrarily large lengths for each single cap on a simple bipartite core. The universal row test preserves each fixed multiplier."
+known = "Two equivalent tests suffice. Use one orientation on two odd cycles at length two, or one cap on a simple bipartite core at arbitrarily large lengths."
 missing = "For arbitrary nonnegative prices, delete vertex-disjoint cycles of total price at least one third of the total. The complement must stay connected."
 test = "Find a maximum price even subset whose complement contains a spanning tree. Try exchanges of the tree and cycles together."
 guide = "SplitTours.md#connected-parity-cuts"
 terms = "Kurz CPC one third parity cut weighted nonseparating cycle packing loopless quartic multigraph edge probability double path single Euler circuit simple bipartite graph odd quota"
 techniques = ["connectivity", "parity", "substitution", "LP duality"]
-reduces = ["Tour mixtures for arbitrary cap cycles"]
+reduces = ["Tour mixtures for arbitrary cap cycles", "One orientation on two odd cycles"]
 limits = ["One whole alternating color in each row suffices", "Exact equality can replace the connected parity-cut bounds"]
 proofs = [
   ["ConnectedParityCut.lean", "RailBridge.connected_parity_cut_iff", "Replaces real weights by a finite list of equal weights."],

@@ -21,15 +21,15 @@ A named question and the proofs in its record have a brief before the first Lean
 ## Coordinate work on one claim
 
 Give each researcher the same brief. Add one claim with its quantifiers.
-For example, select a root test and admissible prices on the smaller atom.
-Let `d` equal one for different colors and zero for equal colors.
-For each positive `λ`, can a triple have nonpositive total excess after the charge `λ(2 − 3d)`?
+For example, use [one triangle and one other odd cycle](../TwoOddCycles.md).
+The unit edges give a perfect matching of cost zero.
+For each symmetric metric, can a tour cost at most two thirds of the total cost of the cycle edges?
 
-- For an upper bound, let the choice of triple depend on the prices.
-- For a counterexample, find one set of prices that gives positive excess to each permitted triple.
-- For a proof by binary changes, distinguish a pair that the proof selects from the specified pair.
-- For a proof from a different field, identify the hypothesis that the two statements share.
-- For a review, check the order of the choices before and after restoration.
+- For an upper bound, use a different tour for each metric if necessary.
+- For a counterexample, give one metric and a strict lower bound for all tours.
+- For a proof on the contracted graph, an edge can have more than one use.
+- For a review, identify each step that needs a connected even subset without repeats.
+  This restriction can imply the [full connected parity-cut condition](../OrientationTest.lean).
 
 Add the result to [the mathematical records](questions.toml).
 Update the proof guide when the scope of a theorem or a counterexample changes.
@@ -157,7 +157,7 @@ Without an index, a recorded declaration still selects its question.
 An unknown qualified name cannot select a question by its individual words.
 
 For each major theorem, add a query in ordinary mathematical language to the [tests](test_brief.py).
-Check the theorem, the closest obstruction and the missing implication in the same brief.
+Make sure that the same brief gives the theorem, the most relevant obstruction and the missing implication.
 Use a positive statement of each target in the graph. Keep the negation if a proof excludes a family.
 
 For an obstruction, give the implication, status, assumptions, witness, failure, remaining scope, techniques and source.

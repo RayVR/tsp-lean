@@ -422,6 +422,14 @@ import FactorShore
 import FactorSelection
 import FactorRows
 import FactorPorts
+import ForcedArcs
+import CapOrientation
+import TourOrientation
+import TriangleInsertion
+import InsertionCuts
+import TwoCycleReduction
+import OrientationTest
+import TwoCycleGap
 import CeilingParity
 import SupportedTurn
 import ObstructionPrices

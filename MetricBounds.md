@@ -6,6 +6,7 @@
 | --- | --- |
 | Does the same projection work for stronger relaxations? | [Sharp factors](#which-worst-case-factors-survive-the-degree-equations) concern the listed inequalities. They do not imply a tour. |
 | Can the projection satisfy the full first closure? | [Yes for each half-integral input](#integral-triples-for-half-integral-inputs). A choice of directions gives integral triple weights. |
+| What input family suffices at denominator two? | [One triangle, one other odd cycle and a matching of cost zero](TwoOddCycles.md) suffice for any metric ratio. |
 | What is equivalent to a metric tour bound at fixed `x`? | [Shortcut weights](#a-tour-bound-equivalent-to-the-existence-of-shortcut-weights) can depend on the point. |
 | What changes if `x` minimizes the metric cost? | [Walks at an optimum](#walks-at-a-fixed-subtour-optimum) need a bound only on the tight cuts. |
 | How far can the input class shrink? | [Uniform bipartite points](#a-single-positive-edge-weight-on-a-bipartite-graph) and [unequal squares](#a-common-light-weight-on-all-squares) give two reductions. |
@@ -150,6 +151,10 @@ This lower bound concerns triple projections. Sharpness for the first closure al
 
 **The open step.** A tour decomposition of each integral triple projection implies the [half-integral tour bound](HalfIntegralProjection.lean).
 For each input the proof can use a tour decomposition for a single orientation.
+Even this choice implies the [full connected parity-cut condition](OrientationTest.lean).
+It suffices to test [two odd cycles](TwoOddCycles.md) and paths of length two for this implication.
+At length one, the [metric bound alone](TwoCycleReduction.lean) on the same family gives the general half-integral bound.
+
 The mean of three tours can fail. [A family in the tour hull](TriplePackings.md) admits six tours at the first possible multiplier.
 For arbitrary cap cycles, a [finite test](SplitTours.md) characterizes tour membership at all common path lengths of at least two.
 The test uses connected even subsets with a quota at each pair of ports.

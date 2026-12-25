@@ -94,6 +94,15 @@ class ResearchTests(unittest.TestCase):
         self.assertIn((metric, exclusion), reductions)
         self.assertIn((exclusion, metric), reductions)
         self.assertIn(("Half-integral four thirds", "Tours for integral triples"), reductions)
+        half = "Half-integral four thirds"
+        cycles = "Metric bound on two odd cycles"
+        orientation = "One orientation on two odd cycles"
+        parity = "Connected parity cuts"
+        for a, b in ((half, cycles), (orientation, parity)):
+            self.assertIn((a, b), reductions)
+            self.assertIn((b, a), reductions)
+        self.assertIn((half, orientation), reductions)
+        self.assertNotIn((orientation, half), reductions)
         for (claim,) in self.db.execute("SELECT claim FROM obstructions"):
             title, _ = brief.choose(self.db, claim, True)
             with self.subTest(claim=claim):
@@ -183,6 +192,30 @@ class ResearchTests(unittest.TestCase):
                 "FractionalCuts.Packed.walk_budget",
                 "Three tours suffice for integral triples",
                 "one admissible orientation",
+            ),
+            (
+                "one triangle and an odd cycle with a free matching",
+                "RailBridge.Subdivision.half_bound_iff_two_cycles",
+                "A half-integral optimum always admits",
+                "every placement of the matching",
+            ),
+            (
+                "unique half integral optimum with a strict gap",
+                "RailBridge.Subdivision.two_cycle_optimum_gap",
+                "A half-integral optimum always admits",
+                "every placement of the matching",
+            ),
+            (
+                "one orientation on two odd cycles at length two",
+                "RailBridge.parity_cut_iff_one_orientation",
+                "One whole alternating color",
+                "without repeated edges",
+            ),
+            (
+                "doubled edges force opposite arcs",
+                "FractionalCuts.mutual_forced",
+                "One whole alternating color",
+                "without repeated edges",
             ),
             (
                 "two distinct Hamilton cycles",
@@ -363,6 +396,16 @@ class ResearchTests(unittest.TestCase):
                 "half integral four thirds",
                 "quartic multigraph tour bound",
                 "reduction for half edges",
+            ],
+            [
+                "Metric bound on two odd cycles",
+                "two odd cycles and a zero cost matching",
+                "zero cost matching",
+            ],
+            [
+                "One orientation on two odd cycles",
+                "can the cycle directions change in an admissible orientation",
+                "path length two and connected parity cuts",
             ],
             [
                 "Root price inequalities",

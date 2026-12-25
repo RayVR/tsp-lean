@@ -122,6 +122,11 @@ The condition has no port quotas. Real probabilities and [some positive multipli
 Each universal assertion implies the [half-integral four-thirds bound](ParityCutTours.lean).
 The converse from that bound remains open. The proof can change the graph in each direction.
 
+The [two-cycle theorem](OrientationTest.lean) gives another equivalent test at **one fixed length**, for example two.
+Use one triangle and one other odd cycle. Permit a single successful orientation for each input.
+The [proof](TwoOddCycles.md) extracts only the ordinary subset condition on the contracted graph.
+For this conclusion the [single uses](CapOrientation.lean) already suffice at a fixed length.
+
 ### How the port quotas follow
 
 Use a rotation as in the first test. Replace each label by a path of length `L ≥ 1`.

@@ -3414,6 +3414,21 @@ The [denominator distinction](MetricBounds.md#what-an-integer-decomposition-woul
 Failure to split `3qy` into `3q` tours leaves open a split of `3qty` into `3qt` tours for some positive integer `t`.
 The latter suffices for membership.
 
+### The cost of one successful orientation
+
+**Lean reduction.** It suffices to select a single orientation of each half-integral input for the projection proof.
+The [two-cycle theorem](OrientationTest.lean) gives a limit to the benefit of this choice.
+Even on extreme points with one triangle, one other odd cycle and paths of length two, it requires the universal connected parity-cut theorem.
+
+Each doubled step [forces both directions](ForcedArcs.lean).
+The remaining choices can reverse the caps. They preserve the undirected edges.
+The [single uses of each tour](TourOrientation.lean) give a connected even subset with the required edge bounds.
+The [insertion](InsertionCuts.lean) projects these subsets onto the original graph.
+
+The orientation conjecture remains open.
+The [direct metric test](TwoOddCycles.md#why-the-metric-bound-is-equivalent) permits repeated edges after contraction.
+No implication from the metric bound to the subset bound follows here.
+
 ### Odd multipliers for integral triples
 
 Use a cubic graph with a path of length `L ≥ 2` for each edge and a triangle for each vertex.
