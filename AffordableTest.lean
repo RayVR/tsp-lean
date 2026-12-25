@@ -43,13 +43,8 @@ theorem AffordableTest.reply (h : AffordableTest g u r s p x H) {w : E → ℝ}
     (hw : ∀ e, 0 ≤ w e) {c : (E → Bool) → ℝ} (hc : (∑ i, p i * c (x i)) ≤ 0) :
     ∃ j y F, testRows g u r s j y F ∧
       (∑ k, (6 * (∑ e ∈ F k, w e) + c (y k))) ≤ 3 * ∑ e, w e := by
-  let f (z : E → Bool) (D : Finset E) := 6 * (∑ e ∈ D, w e) + c z
-  obtain ⟨a,_,ht,ha⟩ := h.root.select h.mass (fun i => f (x i) (H i))
-  obtain ⟨j,y,F,hy,hy'⟩ := test_of_independent (x := x ∘ a) (H := H ∘ a)
-    (fun _ => h.even _) (fun _ => h.away _) ht f
-  refine ⟨j,y,F,hy,(hy'.trans ha).trans ?_⟩
-  simp only [f,mul_add,sum_add_distrib,mul_left_comm (p _) 6,← mul_sum]
-  linarith only [hc,h.price hw]
+  obtain ⟨j,y,F,hy,hy'⟩ := h.root.select_test h.mass h.even h.away w c
+  exact ⟨j,y,F,hy,hy'.trans (by linarith only [hc,h.price hw])⟩
 
 /-- Price all edge and charge constraints in one finite alternative. -/
 theorem affordable_iff (g : E → V × V) (u : V) (r : Fin 4 → E) (s : Fin 4)

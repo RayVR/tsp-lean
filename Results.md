@@ -326,6 +326,9 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
   The [second mark after a contraction](WeakRates.lean) uses parity and one more fixed frequency.
   With `f` at port one, the [bound](WeakTrees.lean) is `6 E r ≤ 5M − 3w(f) + F(R)`.
   At most two edges suffice to connect `R`. One choice works at all levels.
+- The [cut test for omissions](OmissionRates.lean) is necessary and sufficient at frequency two thirds on all other edges.
+  The [signed charge](OmissionLaw.lean) at a vertex with two omissions is the coefficient of that pair times two.
+  The [triple bound](OmissionBill.lean) adds the minimum tree price times two and the connection costs of the complementary sets times four.
   The [total bound](RecolorSigns.lean) on a fractional packing of even changes includes these credits and the signed state charges.
 - The [triangle inequality](RepairTriangle.lean) bounds the change in the minimum repair price after a reversal.
   For an ordinary comparison, the [new minimum prices](SwitchDistance.lean) give a second test at the same marks.

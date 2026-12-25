@@ -18,41 +18,48 @@ variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
     {g : E → V × V} {u : V} {r : Fin 4 → E} {f : E} {C : V → (E → Bool) → ℝ}
 
 omit [Fintype V] in
+theorem PairCharges.mean {J : Type} [Fintype J] {p : J → ℝ} {y : J → E → Bool}
+    (P : PairCharges g u C) (hp : p ∈ stdSimplex ℝ J) (hy : ∀ i, Parity g (y i))
+    (v : V) : (∑ i, p i * C v (y i)) =
+      ∑ j, P.a v j * (2 - 3 * sep p y (P.d v 0) (P.d v j.succ)) := by
+  simp only [fun i => P.read v (y i) (hy i),mul_sum]
+  rw [sum_comm]
+  refine sum_congr rfl fun j _ => ?_
+  simp only [sep,rate,mul_left_comm (p _) (P.a v j),← mul_sum,mul_sub,
+    mul_left_comm (p _) (3:ℝ),sum_sub_distrib,← sum_mul,hp.2,one_mul]
+
+omit [Fintype V] in
 theorem pair_mean_nonpos {J : Type} [Fintype J] {p : J → ℝ} {y : J → E → Bool}
     (P : PairCharges g u C) (hp : p ∈ stdSimplex ℝ J) (hy : ∀ i, Parity g (y i))
     (v : V) (h : ∀ j : Fin 3, sep p y (P.d v 0) (P.d v j.succ) ≤ 2/3 ∧
       (0 < P.a v j → sep p y (P.d v 0) (P.d v j.succ) = 2/3)) :
     (∑ i, p i * C v (y i)) ≤ 0 := by
-  simp only [fun i => P.read v (y i) (hy i),mul_sum]
-  rw [sum_comm]
+  rw [PairCharges.mean P hp hy]
   refine sum_nonpos fun j _ => ?_
-  have he : (∑ i, p i * (P.a v j * (2 - 3 * diff (y i (P.d v 0)) (y i (P.d v j.succ))))) =
-      P.a v j * (2 - 3 * sep p y (P.d v 0) (P.d v j.succ)) := by
-    simp only [sep,rate,mul_left_comm (p _) (P.a v j),← mul_sum,mul_sub,
-      mul_left_comm (p _) (3:ℝ),sum_sub_distrib,← sum_mul,hp.2,one_mul]
-  rw [he]
   rcases le_or_gt (P.a v j) 0 with hj|hj
   · exact mul_nonpos_of_nonpos_of_nonneg hj (by linarith [(h j).1])
   rw [(h j).2 hj]
   norm_num
 
+omit [Fintype V] in
 /-- Convert edge counts to one distribution. A marked pair has
 exact separation, and an omitted edge has constant color. -/
 theorem PairCharges.law_on_sets (P : PairCharges g u C)
-    (hg : Quartic g) (hl : ∀ a, (g a).1 ≠ (g a).2)
-    (h6 : SixCuts g) (hn : 4 ≤ Fintype.card V)
     (hr : Function.Injective r) (hi : univ.image r = star g u)
     (s : Fin 4) {m : V → Fin 3} {M : V → Finset E}
-    (hm : ∀ v, M v ⊆ star g v ∧ (M v).card = 2)
     (hm₀ : s ≠ 0 → M u = {r 0,r s})
     (hm₁ : ∀ v, v ≠ u → M v = {P.d v 0,P.d v (m v).succ})
-    {D S : Finset E} (hD : D.card ≤ 2)
+    {D S : Finset E}
     (hd₀ : (star g u ∩ D).card = (if s = 0 then 1 else 0) ∨
       (s ≠ 0 ∧ (star g u ∩ D).card = 2 ∧ r 0 ∉ D))
     (hsu : Disjoint S (star g u))
-    (hS : ∀ v, ((S \ D) ∩ star g v).card = 0 ∨ Odd ((S \ D) ∩ star g v).card)
-    (hkeep : ∀ v B, B = M v ∨ B = star g v \ M v → ∀ d ∈ B, d ∈ D →
-      ∃ a ∈ B, a ∉ D ∧ a ∉ S) :
+    (hrows : ∃ q : ℕ, 0 < q ∧ ∃ X : Fin (3*q) → Finset E,
+      (∀ i, EvenState g (X i)) ∧
+      (∀ a, (∑ i, if a ∈ X i then 1 else 0 : ℕ) =
+        q * (if a ∈ D then 0 else if a ∈ S then 1 else 2)) ∧
+      (∀ v, (∑ i, if Odd (X i ∩ M v).card then 1 else 0 : ℕ) = 2*q) ∧
+      ∀ v, ∀ B ⊆ star g v, B.card = 2 →
+        (∑ i, if Odd (X i ∩ B).card then 1 else 0 : ℕ) ≤ 2*q) :
     ∃ (J : Type) (_ : Fintype J) (p : J → ℝ) (y : J → E → Bool),
       p ∈ stdSimplex ℝ J ∧ (∀ i, Parity g (y i)) ∧
       RootMass s p (fun i => cutState (y i ∘ r)) ∧
@@ -63,7 +70,7 @@ theorem PairCharges.law_on_sets (P : PairCharges g u C)
         if a ∈ D then 0 else if a ∈ S then 1/3 else 2/3 := by
   have hr' (i) : r i ∈ star g u := hi ▸ mem_image_of_mem r (mem_univ i)
   have hne (v) (a : Fin 3) := (P.inj v).ne (Fin.succ_ne_zero a).symm
-  obtain ⟨q,hq,X,hX,hfreq,hmark,hpair⟩ := selective_rates hg hl h6 hn hm hD hS hkeep
+  obtain ⟨q,hq,X,hX,hfreq,hmark,hpair⟩ := hrows
   let y (i : Fin (3*q)) (a : E) := decide (a ∈ X i)
   let p (_ : Fin (3*q)) := (3 * (q:ℝ))⁻¹
   have hp : p ∈ stdSimplex ℝ (Fin (3*q)) := by
@@ -166,10 +173,11 @@ theorem PairCharges.selective_law (P : PairCharges g u C)
     obtain ⟨a,ha,heq⟩ := hprotect v hv B hb he
     have had : a ≠ d := by intro h; have hh := hB.2; simp [heq,h] at hh
     exact ⟨a,by simp [heq],mt mem_singleton.mp had,disjoint_right.mp hsk ha⟩
-  obtain ⟨J,hJ,p,y,hp,he,hroot,hsep,hzero',hrate⟩ := P.law_on_sets hg hl h6 hn hr hi s
-    (m := m) hM (fun hs => by simp [M,j,hs]) (fun v hv => by simp [M,hv])
-    (D := {d}) (by simp) (.inl (by by_cases hs : s = 0 <;> simp [d,hs,hf,hr']))
-    hsu (by simpa only [sdiff_singleton_eq_erase] using hS) hgood
+  obtain ⟨J,hJ,p,y,hp,he,hroot,hsep,hzero',hrate⟩ := P.law_on_sets hr hi s
+    (m := m) (M := M) (fun hs => by simp [M,j,hs]) (fun v hv => by simp [M,hv])
+    (D := {d}) (.inl (by by_cases hs : s = 0 <;> simp [d,hs,hf,hr'])) hsu
+    (selective_rates hg hl h6 hn hM (by simp)
+      (by simpa only [sdiff_singleton_eq_erase] using hS) hgood)
   simp only [mem_singleton] at hrate
   have hzero := hzero' d (mem_singleton_self _)
   refine ⟨J,hJ,p,y,hp,he,hroot,?_,fun v => ?_,hrate⟩

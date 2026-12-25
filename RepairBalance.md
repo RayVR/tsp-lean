@@ -725,6 +725,67 @@ Test zero gives `5M > 1` and `m < 5k` at some such level.
 No frequency is fixed in the optimization that gives the lower bound.
 Only the alternative distribution uses the two groups.
 
+## A choice of omissions at the same prices
+
+Let `D` be a set of edges. Give each edge of `D` color zero in all rows.
+Give each other edge color one with probability `2/3`.
+At each vertex, prescribe a pair with separation probability `2/3`.
+Split the vertex into that pair and the opposite pair, with a link between them.
+
+**Exact cut test.** Delete `D` from the split graph. Keep all the links.
+[The frequencies are possible](OmissionRates.lean) if and only if no cut has size one.
+The graph can be disconnected. Each remaining edge and each link must occur in some even row.
+This proves necessity.
+
+For sufficiency, use the odd pattern inequalities on each cut.
+
+Let the pattern have a single bit one. On a deleted edge its error is one.
+On a live edge its error is `1/3`. A second live edge gives error `2/3`.
+Three or more specified ones cost one or more.
+The [cut theorem](ManyPairs/LocalLaw.lean) gives the rows.
+
+**Root and prices.** For test zero, omit one root edge.
+For a nonzero test, mark `{r(0),r(s)}` at the root and omit no root edge, or omit two that exclude `r(0)`.
+For the comparison, put a single one of its two edges in `D`.
+The comparison then has mean charge zero for each scalar price.
+
+At each other vertex with no omission, mark the positive coefficient if there is one.
+All other coefficients there must be nonpositive.
+At a vertex with an omission, the [signed cost](OmissionLaw.lean) needs no sign assumption.
+
+* For one omission, each of the three pairs has separation `2/3`. The mean charge is zero.
+* Two omissions must be in different halves. Their pair has separation zero. The other two have separation `2/3`.
+  Thus the mean charge is the coefficient of their pair times two.
+
+By parity, opposite pairs have equal separation.
+Write `B(D)` for the sum of the contributions at the vertices with omissions. It bounds the total mean charge from above.
+
+**A legal triple.** Let `F(A)` be the price to connect the graph after root deletion with the edges of `A` free.
+Write `M = F(∅)`. The [bound on the mean cost per row](OmissionBill.lean) in a legal triple is
+
+```text
+2M + 4(F(D) + F(Dᶜ)) + B(D).
+```
+
+For color one, start at `F(Dᶜ)`. Each edge of `Dᶜ` has color zero with probability `1/3`.
+The mean increase is at most `(M − F(Dᶜ))/3`.
+
+For color zero, start with `D` free. Each other edge has color one with probability `2/3`.
+The mean cost is at most `2F(D)/3`.
+The proof uses the [forest charges](TreeBill.lean) for each color and then selects a triple.
+
+In a balanced failure, the bound must be `6ρ` or more for **each** admissible `D`.
+At some nonempty level `A` of the same prices, write `k_A(S)` for the deficit with `S ∪ Aᶜ` free.
+Then
+
+```text
+(6ρ − B(D)) |A| ≤ 2 k_A(∅) + 4(k_A(D) + k_A(Dᶜ)).
+```
+
+Different sets `D` can use different levels. The optimum has no fixed omission set.
+If the two complementary sets connect the interior and `B(D) ≤ 0`, then `2M ≤ ∑ w` suffices.
+The [limit at equal prices](ProofAttempts.md#the-limit-of-the-bound-from-omissions) explains why this condition is restrictive.
+
 ## The repair cost after a contraction
 
 Use the two marks at `t`. Let `f` be port one. It can meet the root.

@@ -170,6 +170,20 @@ theorem BalancedTest.root_mass (h : BalancedTest g u r s w c ρ p x H) :
   obtain ⟨j,y,F,hy,hc⟩ := h.select (fun a _ => f (cutState (a ∘ r)))
   exact ⟨j,hy.1,by simpa only [hy.2.2.2] using hc⟩
 
+/-- Choose a legal triple for a given distribution and charge. -/
+theorem RootMass.select_test (hr : RootMass s q (fun i => cutState (y i ∘ r)))
+    (hq : q ∈ stdSimplex ℝ J) (hy : ∀ j, Parity g (y j))
+    (ha : ∀ j b, Away g u (color (y j) b ∪ F j)) (w : E → ℝ) (c : (E → Bool) → ℝ) :
+    ∃ l z D, testRows g u r s l z D ∧
+      (∑ k, (6 * (∑ e ∈ D k, w e) + c (z k))) ≤
+        3 * (6 * (∑ j, q j * ∑ e ∈ F j, w e) + ∑ j, q j * c (y j)) := by
+  let f (z : E → Bool) (D : Finset E) := 6 * (∑ e ∈ D, w e) + c z
+  obtain ⟨b,_,ht,hb⟩ := hr.select hq (fun j => f (y j) (F j))
+  obtain ⟨l,z,D,hz,hc⟩ := test_of_independent (x := y ∘ b) (H := F ∘ b)
+    (fun _ => hy _) (fun _ => ha _) ht f
+  refine ⟨l,z,D,hz,(hc.trans hb).trans ?_⟩
+  simp only [f,mul_add,sum_add_distrib,mul_left_comm (q _) 6,← mul_sum,le_refl]
+
 /-- The same price vector bounds any alternative distribution with
 the prescribed root frequencies. The other state charges can change. -/
 theorem TestFloor.alternative {δ : ℝ} (h : TestFloor g u r s w c δ)
@@ -177,13 +191,8 @@ theorem TestFloor.alternative {δ : ℝ} (h : TestFloor g u r s w c δ)
     (hr : RootMass s q (fun i => cutState (y i ∘ r)))
     (ha : ∀ j b, Away g u (color (y j) b ∪ F j)) :
     δ + (∑ e, w e) ≤ 6 * (∑ j, q j * ∑ e ∈ F j, w e) + ∑ j, q j * c (y j) := by
-  let f (z : E → Bool) (D : Finset E) := 6 * (∑ e ∈ D, w e) + c z
-  obtain ⟨b,_,ht,hb⟩ := hr.select hq (fun j => f (y j) (F j))
-  obtain ⟨l,z,D,hz,hc⟩ := test_of_independent (x := y ∘ b) (H := F ∘ b)
-    (fun _ => hy _) (fun _ => ha _) ht f
-  have hh := (h.lower l z D hz).trans (hc.trans hb)
-  simp only [f,mul_add,sum_add_distrib,mul_left_comm (q _) 6,← mul_sum] at hh
-  linarith only [hh]
+  obtain ⟨l,z,D,hz,hc⟩ := hr.select_test hq hy ha w c
+  linarith only [(h.lower l z D hz).trans hc]
 
 #print axioms RootMass.select
 #print axioms BalancedTest.root_mass

@@ -2519,6 +2519,20 @@ A [second mark](RepairBalance.md#the-repair-cost-after-a-contraction) needs one 
 The proof for this mark adds a correction for at most two edges.
 This result bounds the full mean cost. It does not give the same credit in each direction of a change.
 
+### The limit of the bound from omissions
+
+Use the [bound for arbitrary omissions](RepairBalance.md#a-choice-of-omissions-at-the-same-prices) with zero state prices.
+Give the root edges price zero and each interior edge price one.
+On `n` vertices the total price is `2n − 4`. Each interior tree has price `n − 2`.
+
+The term `2M` alone uses the full budget. Thus each of `D` and `Dᶜ` must connect the interior for the bound to suffice.
+Each must be a tree by the edge count.
+Two omissions in the same half would leave a cut of size one at the link.
+Thus `D` has degree at most two. Its interior tree must be a Hamiltonian path with the two edges at each turn in different halves.
+
+This restriction applies only to the estimate. The actual repair cost can be lower.
+A negative charge at a turn can also decrease the total price.
+
 ### What a cheap edge forces
 
 Use the prices before removal. Let `δ = 6ρ − 1`.

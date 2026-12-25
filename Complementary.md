@@ -6330,6 +6330,11 @@ The [two groups of forest edges](ForestRates.lean) have odd degree at each verte
 The mean repair cost is at most `5M/6 − w(d)/2`, where `M` is the minimum tree price and `d` is the omission.
 The same bound holds at each price level in units of edges.
 
+The [cut test for arbitrary omissions](RepairBalance.md#a-choice-of-omissions-at-the-same-prices) gives a choice at the same prices.
+Split each vertex at its mark. Keep the link between the two halves.
+After deletion of the omissions, no cut can have size one.
+The [mean cost bound](OmissionBill.lean) includes the signed charges of omitted pairs and the prices to connect the two complementary sets.
+
 For [two marks at a contracted vertex](RepairBalance.md#the-repair-cost-after-a-contraction), always omit port one.
 The color at port three then gives the difference between ports zero and two.
 Keep the two highest prices in the protected set out of the first tree.

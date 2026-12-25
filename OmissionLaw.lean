@@ -1,0 +1,137 @@
+import OmissionRates
+import SelectiveLaw
+
+/-!
+# State prices with arbitrary omissions
+
+One omitted edge fixes its separation from each other edge.
+The opposite pair at a star has the same separation by parity.
+Thus each local charge at a vertex with an omission has a known mean.
+-/
+
+namespace RailBridge.Paired
+open Finset Uniform
+noncomputable section
+
+variable {V E I : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
+    [Fintype I] {g : E → V × V} {M : V → Finset E} {C : V → (E → Bool) → ℝ}
+    {u : V} {r : Fin 4 → E} {s : Fin 4} {p : I → ℝ} {x : I → E → Bool} {D : Finset E}
+
+omit [Fintype E] in
+theorem omitted_rate
+    (hz : ∀ d ∈ D, ∀ i, x i d = false)
+    (hf : ∀ a, (∑ i, if x i a then p i else 0) = if a ∈ D then 0 else 2/3)
+    (a b : E) (h : a ∈ D ∨ b ∈ D) :
+    sep p x a b = if a ∈ D ∧ b ∈ D then 0 else 2/3 := by
+  rcases h with ha|hb
+  · simp only [sep,rate,hz a ha,ha,true_and,← hf]
+    refine sum_congr rfl fun i _ => ?_
+    cases he : x i b <;> simp [diff,he]
+  simp only [sep,rate,hz b hb,hb,and_true,← hf]
+  refine sum_congr rfl fun i _ => ?_
+  cases he : x i a <;> simp [diff,he]
+
+omit [Fintype V] in
+private theorem opposite_sep (hx : ∀ i, Parity g (x i)) {v : V} {a b c d : E}
+    (hab : a ≠ b) (hcd : c ≠ d) (hs : {a,b} ⊆ star g v)
+    (hc : star g v \ {a,b} = {c,d}) :
+    sep p x a b = sep p x c d := by
+  unfold sep rate
+  refine sum_congr rfl fun i _ => congrArg (p i * ·) ?_
+  have he := hx i v
+  rw [← sum_sdiff hs,hc,sum_pair hab,sum_pair hcd] at he
+  revert he
+  cases ha : x i a <;> cases hb : x i b <;> cases hc' : x i c <;> cases hd : x i d <;>
+    norm_num [diff,ha,hb,hc',hd,Nat.even_iff]
+
+omit [Fintype V] in
+private theorem omitted_pair (hg : Quartic g) (hx : ∀ i, Parity g (x i))
+    (hz : ∀ d ∈ D, ∀ i, x i d = false)
+    (hf : ∀ a, (∑ i, if x i a then p i else 0) = if a ∈ D then 0 else 2/3)
+    {v : V} (ht : ¬ Disjoint (star g v) D) {a b : E} (hab : a ≠ b) (hs : {a,b} ⊆ star g v) :
+    2 - 3 * sep p x a b =
+      if {a,b} ⊆ D ∨ star g v \ {a,b} ⊆ D then (2:ℝ) else 0 := by
+  obtain ⟨c,d,hcd,hc⟩ := card_eq_two.mp
+    (show (star g v \ {a,b}).card = 2 by rw [card_sdiff hs,hg.degree,card_pair hab])
+  have he := opposite_sep (p := p) hx hab hcd hs hc
+  rw [hc]
+  simp only [insert_subset_iff,singleton_subset_iff]
+  by_cases h : a ∈ D ∧ b ∈ D
+  · rw [omitted_rate hz hf a b (.inl h.1)]
+    simp [h]
+  by_cases h' : c ∈ D ∧ d ∈ D
+  · rw [he,omitted_rate hz hf c d (.inl h'.1)]
+    simp [h']
+  rw [if_neg (not_or.mpr ⟨h,h'⟩)]
+  by_cases ha : a ∈ D ∨ b ∈ D
+  · rw [omitted_rate hz hf _ _ ha,if_neg h]
+    norm_num
+  obtain ⟨e,hv,hd⟩ := not_disjoint_iff.mp ht
+  have hh : e ∈ star g v \ {a,b} := mem_sdiff.mpr ⟨hv,by
+    simp only [mem_insert,mem_singleton]
+    rintro (rfl|rfl)
+    · exact ha (.inl hd)
+    · exact ha (.inr hd)⟩
+  rw [hc,mem_insert,mem_singleton] at hh
+  have hb : c ∈ D ∨ d ∈ D := by
+    rcases hh with rfl|rfl
+    · exact .inl hd
+    · exact .inr hd
+  rw [he,omitted_rate hz hf _ _ hb,if_neg h']
+  norm_num
+
+/-- No restriction on the number or positions of the omissions.
+Only vertices without an omission need a bound on the signs of the prices.
+Each covered pair contributes twice its signed coefficient. -/
+theorem PairCharges.omission_law
+    (P : PairCharges g u C) (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
+    (hr : Function.Injective r) (hi : univ.image r = star g u)
+    {m : V → Fin 3} (hm : ∀ v, Disjoint (star g v) D → ∀ j, j ≠ m v → P.a v j ≤ 0)
+    (hm₀ : s ≠ 0 → M u = {r 0,r s})
+    (hm₁ : ∀ v, v ≠ u → M v = {P.d v 0,P.d v (m v).succ})
+    (hM : ∀ v, M v ⊆ star g v ∧ (M v).card = 2)
+    (hd₀ : (star g u ∩ D).card = (if s = 0 then 1 else 0) ∨
+      (s ≠ 0 ∧ (star g u ∩ D).card = 2 ∧ r 0 ∉ D))
+    (hc : ∀ U, (border (manySplit g id M) U \ D.image Sum.inl).card ≠ 1) :
+    ∃ (J : Type) (_ : Fintype J) (p : J → ℝ) (y : J → E → Bool),
+      p ∈ stdSimplex ℝ J ∧ (∀ i, Parity g (y i)) ∧
+      RootMass s p (fun i => cutState (y i ∘ r)) ∧
+      (∀ d ∈ D, ∀ i, y i d = false) ∧
+      (∀ a, (∑ i, if y i a then p i else 0) = if a ∈ D then 0 else 2/3) ∧
+      ∀ v, (∑ i, p i * C v (y i)) ≤
+        ∑ j : Fin 3, if {P.d v 0,P.d v j.succ} ⊆ D ∨ star g v \ {P.d v 0,P.d v j.succ} ⊆ D
+          then 2 * P.a v j else 0 := by
+  obtain ⟨q,hq,X,hx,hfreq,hmark⟩ := (omission_rates_iff hl hM D).mp hc
+  have hpair (v : V) := odd_rate_pair (p := fun e => if e ∈ D then 0 else 2)
+    (v := v) hg hx hfreq (.inr (fun e _ => by by_cases he : e ∈ D <;> simp [he]))
+  obtain ⟨J,hJ,p,y,hp,he,hroot,hsep,hzero,hrate⟩ :=
+    P.law_on_sets hr hi s (m := m) hm₀ hm₁ (D := D) (S := ∅) hd₀ (by simp)
+      ⟨q,hq,X,hx,by simpa using hfreq,fun v => (hmark v).trans (mul_comm ..),hpair⟩
+  simp at hrate
+  refine ⟨J,hJ,p,y,hp,he,hroot,hzero,hrate,fun v => ?_⟩
+  rw [P.mean hp he]
+  refine sum_le_sum fun j _ => ?_
+  have hv (i) : P.d v i ∈ star g v := P.star_eq v ▸ mem_image_of_mem _ (mem_univ i)
+  have hs : {P.d v 0,P.d v j.succ} ⊆ star g v := by simp [insert_subset_iff,hv]
+  have hne := (P.inj v).ne (Fin.succ_ne_zero j).symm
+  by_cases hd : Disjoint (star g v) D
+  · have hnot : ¬ ({P.d v 0,P.d v j.succ} ⊆ D ∨ star g v \ {P.d v 0,P.d v j.succ} ⊆ D) := by
+      rintro (h|h)
+      · exact disjoint_left.mp hd (hv 0) (h (mem_insert_self _ _))
+      have hcard : (star g v \ {P.d v 0,P.d v j.succ}).card = 2 := by
+        rw [card_sdiff hs,hg.degree,card_pair hne]
+      obtain ⟨e,he'⟩ := card_pos.mp (show 0 < _ by rw [hcard]; decide)
+      exact disjoint_left.mp hd (mem_sdiff.mp he').1 (h he')
+    rw [if_neg hnot]
+    rcases le_or_gt (P.a v j) 0 with hn|hn
+    · exact mul_nonpos_of_nonpos_of_nonneg hn (by linarith [(hsep v j).1])
+    have hu : v ≠ u := by intro h; simp [h,P.root] at hn
+    have hj : j = m v := by_contra fun h => not_le_of_gt hn (hm v hd j h)
+    rw [(hsep v j).2 hu hj]
+    norm_num
+  rw [omitted_pair hg he hzero hrate hd hne hs]
+  split <;> simp [mul_comm]
+
+#print axioms PairCharges.omission_law
+end
+end RailBridge.Paired
