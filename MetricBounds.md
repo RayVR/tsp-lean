@@ -159,6 +159,9 @@ At four thirds an [equivalent price test](CheaperColor.md) uses subsets of the v
 Each vertex must occur in two thirds of the subsets. The choice of subsets can depend on the prices.
 Use the cheaper color with its minimum set of doubled connectors.
 The [obstruction to independence](ProofAttempts.md#independent-changes-on-one-euler-circuit) concerns their joint distribution.
+[Three trees after contraction](UnpairedPrices.md) give three fixed subsets without an edge pair hypothesis.
+The [same eighteen tours](TreeCapTours.lean) have mean cost at most `(4/3)(R + W/2) − (W − 16L)/18`.
+Here `R` is the sum of the path costs. The cap costs total `W`, with `L` on the contracted set.
 For [selected pairs](PairedPrices.md) of minimum cut three between free groups, three subsets suffice.
 [One price table](PricedMatchings.md) on long doubled paths can make six subsets necessary.
 

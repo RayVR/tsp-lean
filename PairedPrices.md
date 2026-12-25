@@ -7,6 +7,9 @@ If the link graph has minimum cut three, [three subsets suffice](SelectedPairs.l
 The Euler circuit is arbitrary. A group can have more than one local circuit.
 
 Each group needs internal connections of price zero. Other edges can have positive prices.
+If the link graph has minimum cut three, the graph with two edges for each link has minimum cut six.
+The [three-tree theorem](UnpairedPrices.md) then gives a smaller bound with no pair hypothesis.
+The proof below also applies to some cuts of size two in the link graph.
 
 ## The result
 

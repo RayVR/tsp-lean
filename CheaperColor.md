@@ -134,6 +134,19 @@ For sufficiency, the [reduction to simple bipartite graphs](SplitSuffices.lean) 
 These implications give the [equivalence in Lean](EulerChangeBound.lean).
 No bound on `k` independent of the graph is assumed.
 
+## Three subsets without pairs
+
+Suppose that contraction of a set `K` leaves three disjoint spanning trees.
+One choice of `D` gives a [mean cheaper cost](UnpairedPrices.lean) for `V,D,V ∖ D` of at most
+`(11w(E) + 16w(K))/18`. Minimum cut six after contraction suffices.
+Each vertex occurs in two of the three sets.
+The [eighteen fixed tours](UnpairedPrices.md) use the same changes for all metrics.
+
+For general prices, one even set `X` gives another sufficient condition.
+Let `C` be the minimum spanning tree cost. Write `B(X) = fee(X) + fee(E ∖ X)`.
+If `2C + 4B(X) ≤ w(E)`, take `D` to be the changes of `X`.
+The [repair triangle](ChangeTriangle.lean) gives the bound.
+
 ## Three subsets for paired edges
 
 **[Three subsets suffice](PairedPrices.md) if selected pairs connect the free groups with minimum cut three.**

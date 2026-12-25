@@ -476,6 +476,13 @@ import EvenThirds
 import VariableRepairs
 import VariablePairPrice
 import SelectedPairs
+import ChangeTriangle
+import ThreeTreeFlow
+import UnpairedPrices
+import SixColorRepairs
+import SixPortRows
+import PortLoadTours
+import TreeCapTours
 import CeilingParity
 import SupportedTurn
 import ObstructionPrices

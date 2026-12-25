@@ -40,11 +40,11 @@ analogy = ["TripleProjection.lean", "FractionalCuts.triple_projection", "The fra
 
 [questions."Cheaper color on one Euler circuit"]
 goal = "On each simple bipartite quartic graph of minimum cut four, fix one Euler circuit. For each nonnegative edge price table, choose subsets with each vertex in two thirds of them. Change color at the two visits to each selected vertex. Bound the mean cheaper color cost with doubled connectors by two thirds of the total price."
-known = "The test is equivalent to the half-integral metric bound. A single subset for each signed vertex price table suffices. Three subsets suffice for selected pairs of minimum cut three between free groups. Long doubled paths can make six necessary."
+known = "The test is equivalent to the half-integral metric bound. A single subset for each signed vertex price table suffices. Three disjoint spanning trees after free contraction give mean cost at most 11/18 and eighteen fixed tours. Long doubled paths can make six subsets necessary."
 missing = "Control the joint distribution of the changes for arbitrary prices. The minimum can use a different color for each subset."
-test = "Allow an arbitrary number of subsets. Select a separate connection for each color division. Check the mean cost on cuts that have no usable pairs."
+test = "Allow larger lists when no cheap contraction leaves three trees. Compare the repair ranks on all paid sets. Use lists other than mixtures of triples with zero sum modulo two."
 guide = "CheaperColor.md#why-the-choice-of-color-is-sufficient"
-terms = "cheaper color on one Euler circuit change color at both visits subsets exact probability two thirds doubled connectors price test minimum spanning tree fee independence correlation signed vertex prices quartic simple bipartite"
+terms = "cheaper color on one Euler circuit change color at both visits subsets exact probability two thirds doubled connectors price test minimum spanning tree fee independence correlation signed vertex prices quartic simple bipartite three disjoint spanning trees after contraction minimum cut six free edges eighteen fixed tours cap edges repair triangle six colors eleven eighteenths"
 techniques = ["Euler circuits", "binary linear algebra", "LP duality", "connectivity"]
 reduces = ["Half-integral four thirds", "Exact quotas at all ports"]
 generalizes = ["Prices on pairs between free groups"]
@@ -52,6 +52,10 @@ limits = ["Independent changes at every vertex suffice", "Three subsets suffice 
 proofs = [
   ["EulerChangeBound.lean", "RailBridge.Chords.half_integral_iff_cheaper", "Tests the full metric conjecture on a single cyclic order."],
   ["CheaperColor.lean", "RailBridge.Chords.exact_ports_iff_cheaper", "Converts the price-dependent subset lists to a common law for a fixed circuit."],
+  ["TreeCapTours.lean", "RailBridge.Chords.three_tree_tours", "Gives eighteen fixed tours from three disjoint spanning trees after contraction."],
+  ["UnpairedPrices.lean", "RailBridge.Chords.six_cut_price", "Gives eleven eighteenths at minimum cut six after free contraction."],
+  ["SixColorRepairs.lean", "RailBridge.Paired.six_color_repairs", "Uses a single tree and two copies of a common connection for six colors."],
+  ["ChangeTriangle.lean", "RailBridge.Chords.change_triangle", "Bounds two cheaper costs by one tree and the repairs of one coloring."],
   ["CheaperColor.lean", "RailBridge.Chords.port_prices_iff", "Uses one subset for each edge and vertex price table."],
   ["EulerSwitchPrice.lean", "RailBridge.Chords.switch_lower", "Bounds the cost of one color from the edges used once."],
   ["EulerSwitchPrice.lean", "RailBridge.Chords.switch_upper", "Attains the cost with a minimum set of doubled connectors."],
@@ -400,12 +404,12 @@ proofs = [
 analogy = ["Graft/Theorem.lean", "Graft.four_thirds", "Passage to an extreme point keeps the two orders of tight sets."]
 
 [questions."Fixed tours and matching covers"]
-goal = "Determine when six fixed tours meet the metric bound for all costs on expansions of connected bridgeless simple cubic graphs."
+goal = "How many fixed tours suffice for all symmetric metrics on expansions of connected bridgeless simple cubic graphs? Determine when six tours meet the bound."
 known = "For m edges and equal rail length L ≥ 40m + 13, the six-tour criterion is a double cover by six perfect matchings. A strict probability bound of two fifths suffices."
 missing = "The existence of a double cover remains open in general. The metric conjecture permits a different tour for each metric."
 test = "Apply a candidate distribution to the rails. Test the matching marginals before a decrease in the size of the support."
 guide = "MetricBounds.md#six-tours-and-perfect-matchings"
-terms = "Berge Fulkerson perfect matching covers cubic graphs rails Petersen fixed mixtures six Hamiltonian tours shortcuts ChiaoWei Wang triangle expansions odd degree edge sets strict probability two fifths"
+terms = "number of fixed tours for all metric costs Berge Fulkerson perfect matching covers cubic graphs rails Petersen fixed mixtures six Hamiltonian tours shortcuts ChiaoWei Wang triangle expansions odd degree edge sets strict probability two fifths"
 techniques = ["matching", "substitution", "parity"]
 reduces = ["Two cycle double covers"]
 limits = ["Five fixed tours always suffice"]

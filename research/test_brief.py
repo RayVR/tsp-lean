@@ -236,6 +236,24 @@ class ResearchTests(unittest.TestCase):
                 "cuts of size two",
             ),
             (
+                "eighteen fixed tours from three disjoint spanning trees after contraction",
+                "RailBridge.Chords.three_tree_tours",
+                "Three subsets suffice for each price table",
+                "joint distribution",
+            ),
+            (
+                "eleven eighteenths at minimum cut six after contraction of free edges",
+                "RailBridge.Chords.six_cut_price",
+                "Three subsets suffice for each price table",
+                "joint distribution",
+            ),
+            (
+                "one tree for the repair of six colors",
+                "RailBridge.Paired.six_color_repairs",
+                "Three subsets suffice for each price table",
+                "joint distribution",
+            ),
+            (
                 "cheaper color on one Euler circuit with doubled connectors",
                 "RailBridge.Chords.half_integral_iff_cheaper",
                 "Independent changes at every vertex suffice",

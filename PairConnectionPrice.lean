@@ -28,7 +28,7 @@ def Connects (R : Equiv.Perm (I × Bool)) (u v : J → I × Bool) (F : Finset (I
 def changes (R : Equiv.Perm (I × Bool)) (x : I × Bool → 𝔽) : Finset I :=
   univ.filter fun i => change R x (i,false) = 1
 
-private theorem fixed_sign (hr : Single R) (hU : Columns R U) {x : I × Bool → 𝔽}
+theorem fixed_sign (hr : Single R) (hU : Columns R U) {x : I × Bool → 𝔽}
     (hx : balanced R x) (p q : I × Bool) :
     x p + code U (changes R x) (R p) = x q + code U (changes R x) (R q) := by
   refine hr.constant (fun a => x a + code U (changes R x) (R a)) (fun a => ?_) p q
