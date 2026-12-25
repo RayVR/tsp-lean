@@ -61,7 +61,7 @@ theorem PairCharges.law_on_sets (P : PairCharges g u C)
       ∀ v, ∀ B ⊆ star g v, B.card = 2 →
         (∑ i, if Odd (X i ∩ B).card then 1 else 0 : ℕ) ≤ 2*q) :
     ∃ (p : Fin (3*q) → ℝ) (y : Fin (3*q) → E → Bool),
-      (∀ i e, y i e = true ↔ e ∈ X i) ∧
+      ((∀ i e, y i e = true ↔ e ∈ X i) ∧ (∀ i, p i = (3 * (q:ℝ))⁻¹)) ∧
       p ∈ stdSimplex ℝ (Fin (3*q)) ∧ (∀ i, Parity g (y i)) ∧
       RootMass s p (fun i => cutState (y i ∘ r)) ∧
       (∀ v (a : Fin 3), sep p y (P.d v 0) (P.d v a.succ) ≤ 2/3 ∧
@@ -94,7 +94,7 @@ theorem PairCharges.law_on_sets (P : PairCharges g u C)
     simp only [p,y,decide_eq_true_eq]
     rw [hh]
     split_ifs <;> field_simp <;> ring
-  refine ⟨p,y,by simp [y],hp,he,?_,fun v a => ?_,fun d hd i => ?_,hrate⟩
+  refine ⟨p,y,⟨by simp [y],fun _ => rfl⟩,hp,he,?_,fun v a => ?_,fun d hd i => ?_,hrate⟩
   · obtain ⟨hs₀,hs₁⟩ := root_counts y r hr D s (by
         intro i
         have := he i u

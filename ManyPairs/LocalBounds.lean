@@ -84,6 +84,68 @@ theorem odd_other_pair {x : V} {X B : Finset E} (hsub : B ⊆ star g x)
 
 #print axioms odd_other_pair
 
+omit [Fintype E] in
+/-- Even counts on a set imply all odd pattern inequalities there. -/
+theorem LocalParity.of_rows (hp : ∀ e, p e ≤ k) {B : Finset E}
+    {q : ℕ} (hq : 0 < q) (X : Fin (k * q) → Finset E)
+    (he : ∀ i, Even (X i ∩ B).card)
+    (hf : ∀ e, (∑ i, if e ∈ X i then 1 else 0) = q * p e) :
+    LocalParity k p B := by
+  intro d hodd
+  let dist (i : Fin (k * q)) : ℕ :=
+    ∑ e ∈ B,
+      if d e then (if e ∈ X i then 0 else 1) else (if e ∈ X i then 1 else 0)
+  have hpos (i : Fin (k * q)) : 1 ≤ dist i := by
+    by_contra hn
+    have hz : dist i = 0 := by omega
+    have hsame (e : E) (heS : e ∈ B) : d e = decide (e ∈ X i) := by
+      have ht := (Finset.sum_eq_zero_iff.mp hz) e heS
+      by_cases hd : d e <;> by_cases hx : e ∈ X i <;> simp [dist,hd,hx] at ht ⊢
+    have hrow : (∑ e ∈ B, (d e).toNat) = (X i ∩ B).card := by
+      calc
+        _ = ∑ e ∈ B, if e ∈ X i then 1 else 0 := by
+          apply sum_congr rfl
+          intro e heS
+          rw [hsame e heS]
+          by_cases hx : e ∈ X i <;> simp [hx]
+        _ = _ := by
+          rw [inter_comm,← sum_filter,filter_mem_eq_inter,card_eq_sum_ones]
+    have hrowOdd : Odd (X i ∩ B).card := hrow ▸ hodd
+    exact (Nat.not_even_iff_odd.mpr hrowOdd) (he i)
+  have hdist : (∑ i, dist i) =
+      q * ∑ e ∈ B, if d e then k - p e else p e := by
+    rw [sum_comm,mul_sum]
+    apply sum_congr rfl
+    intro e heS
+    cases hd : d e with
+    | false =>
+      simp only [dist,hd,Bool.false_eq_true,if_false]
+      exact hf e
+    | true =>
+      simp only [dist,hd,if_true]
+      have hall :
+          (∑ i, if e ∈ X i then 0 else 1) +
+            (∑ i, if e ∈ X i then 1 else 0) = k * q := by
+        rw [← sum_add_distrib]
+        simp only [ite_add_ite,zero_add,add_zero,ite_self,sum_const,card_univ,
+          Fintype.card_fin,nsmul_eq_mul]
+        norm_num
+      rw [hf e] at hall
+      have hle : q * p e ≤ k * q := by
+        simpa only [Nat.mul_comm k q] using Nat.mul_le_mul_left q (hp e)
+      calc
+        (∑ i, if e ∈ X i then 0 else 1) = k * q - q * p e := by omega
+        _ = q * (k - p e) := by
+          rw [Nat.mul_sub_left_distrib,Nat.mul_comm q k]
+  have hs := sum_le_sum (s := univ) fun i _ => hpos i
+  rw [sum_const,card_univ,Fintype.card_fin,nsmul_eq_mul,hdist] at hs
+  have hs' : q * k ≤ q *
+      (∑ e ∈ B, if d e then k - p e else p e) := by
+    calc
+      q * k = (k * q) * 1 := by ring
+      _ ≤ q * (∑ e ∈ B, if d e then k - p e else p e) := hs
+  exact Nat.le_of_mul_le_mul_left hs' hq
+
 omit [Fintype V] [Fintype J] [DecidableEq J] in
 theorem local_necessary
     (hg : Quartic g) (hp : ∀ e, p e ≤ k)
@@ -96,60 +158,7 @@ theorem local_necessary
       ∀ j, PairTriangle k p (M j) (z j) ∧
         PairTriangle k p (star g (v j) \ M j) (z j) := by
   constructor
-  · intro x d hodd
-    let dist (i : Fin (k * q)) : ℕ :=
-      ∑ e ∈ star g x,
-        if d e then (if e ∈ X i then 0 else 1) else (if e ∈ X i then 1 else 0)
-    have hpos (i : Fin (k * q)) : 1 ≤ dist i := by
-      by_contra hn
-      have hz : dist i = 0 := by omega
-      have hsame (e : E) (heS : e ∈ star g x) : d e = decide (e ∈ X i) := by
-        have ht := (Finset.sum_eq_zero_iff.mp hz) e heS
-        by_cases hd : d e <;> by_cases hx : e ∈ X i <;> simp [dist,hd,hx] at ht ⊢
-      have hrow : (∑ e ∈ star g x, (d e).toNat) = (X i ∩ star g x).card := by
-        calc
-          _ = ∑ e ∈ star g x, if e ∈ X i then 1 else 0 := by
-            apply sum_congr rfl
-            intro e heS
-            rw [hsame e heS]
-            by_cases hx : e ∈ X i <;> simp [hx]
-          _ = _ := by
-            rw [inter_comm,← sum_filter,filter_mem_eq_inter,card_eq_sum_ones]
-      have hrowOdd : Odd (X i ∩ star g x).card := hrow ▸ hodd
-      exact (Nat.not_even_iff_odd.mpr hrowOdd) (CycleMidpoint.degree_even (he i) x)
-    have hdist : (∑ i, dist i) =
-        q * ∑ e ∈ star g x, if d e then k - p e else p e := by
-      rw [sum_comm,mul_sum]
-      apply sum_congr rfl
-      intro e heS
-      cases hd : d e with
-      | false =>
-        simp only [dist,hd,Bool.false_eq_true,if_false]
-        exact hf e
-      | true =>
-        simp only [dist,hd,if_true]
-        have hall :
-            (∑ i, if e ∈ X i then 0 else 1) +
-              (∑ i, if e ∈ X i then 1 else 0) = k * q := by
-          rw [← sum_add_distrib]
-          simp only [ite_add_ite,zero_add,add_zero,ite_self,sum_const,card_univ,
-            Fintype.card_fin,nsmul_eq_mul]
-          norm_num
-        rw [hf e] at hall
-        have hle : q * p e ≤ k * q := by
-          simpa only [Nat.mul_comm k q] using Nat.mul_le_mul_left q (hp e)
-        calc
-          (∑ i, if e ∈ X i then 0 else 1) = k * q - q * p e := by omega
-          _ = q * (k - p e) := by
-            rw [Nat.mul_sub_left_distrib,Nat.mul_comm q k]
-    have hs := sum_le_sum (s := univ) fun i _ => hpos i
-    rw [sum_const,card_univ,Fintype.card_fin,nsmul_eq_mul,hdist] at hs
-    have hs' : q * k ≤ q *
-        (∑ e ∈ star g x, if d e then k - p e else p e) := by
-      calc
-        q * k = (k * q) * 1 := by ring
-        _ ≤ q * (∑ e ∈ star g x, if d e then k - p e else p e) := hs
-    exact Nat.le_of_mul_le_mul_left hs' hq
+  · exact fun x => LocalParity.of_rows hp hq X (fun i => CycleMidpoint.degree_even (he i) x) hf
   · intro j
     have hM := pair_triangle_of_rows (k := k) (p := p) (z₀ := z j)
       (hm j).2 hq X hf (ho j)
