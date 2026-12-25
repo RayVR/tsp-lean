@@ -3438,6 +3438,32 @@ At length two, both end exchanges need both end steps.
 The [choice of duplicates](CapRowCounts.lean) protects at least half of the rows with just one outgoing single use at the tail.
 This gives [disjoint choices](EndExchanges.lean) for both ends, including the reserve for mergers.
 
+### One whole alternating color in each row
+
+**Written obstruction with a direct check.** In the complete bipartite graph with parts `0123` and `abcd`, use this Euler circuit.
+
+```text
+0 a 2 c 0 b 2 d 1 a 3 c 1 b 3 d 0
+```
+
+Color successive edges alternately. Each color gives two disjoint four-cycles.
+If a connected even subset contains one whole color, the other selected edges must form an even subset of the other color.
+It must contain at least one of those four-cycles for connectivity.
+Thus each such row has at least twelve edges. The sum of the edge bounds gives a mean of at most `32/3`.
+
+Without the restriction, delete one cycle in each row.
+
+| Deleted cycle | Retained edges |
+| --- | ---: |
+| `1 b 2 c 3 d 1` | 10 |
+| `0 b 3 a 2 d 0` | 10 |
+| `0 a 1 c 0` | 12 |
+
+The cycles partition the edges. Their complements are connected and even.
+At each visit the two adjacent edges belong to different deleted cycles.
+Thus two rows have odd incidence at that port and each edge occurs twice.
+The [tree proof](SplitTours.md#three-tours-from-a-tree-of-cycles) needs a Hamiltonian color and permits two rows to change both colors.
+
 ### Equality in the connected parity-cut bound
 
 **Written obstruction.** Use the [two odd rims](RingCosts.md#one-copy-of-each-edge) with `n ≥ 5` odd and path length `n²`.

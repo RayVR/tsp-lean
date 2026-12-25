@@ -50,6 +50,64 @@ A packing has `3k` tours with sum `3kY`. The same tours give the specified mean 
 The [walk test](SplitExpansion.lean) permits two copies of an edge in one row.
 Does each rotation admit a distribution with the three conditions above? This question remains open.
 
+## Three tours from a tree of cycles
+
+Select one edge at each port. Thus the selected edges alternate with the other edges on each cap.
+Suppose the selected edges give a Hamiltonian cycle `A` on the labels.
+The other edges give a second factor `B` of degree two.
+
+Contract each cycle of `B`. Remove loops and identify parallel edges in the quotient only.
+If the result is a tree, **[three tours give the exact mean](FactorPorts.lean)** at each length `L ≥ 2`.
+
+There is no bound on the number of cycles of `B`.
+The tree condition holds automatically for one or two cycles of `B`.
+The [three connected even subsets](FactorRows.lean) also give the ordinary parity-cut bound for this graph.
+That conclusion holds without a port condition on `A`.
+
+### How to divide the Hamiltonian cycle
+
+Root the tree. Put a child and all its descendants on one side of a cut.
+The edges across the cut run between the child and its parent. They all belong to `A`.
+There are four or more. Thus `A` makes two or more visits to this side.
+
+Select a Boolean label that distinguishes two visits and is constant along the interior edges of `A`.
+Give the vertices on the other side label zero.
+The [branch proof](FactorShore.lean) finds an edge with different labels in the child's cycle of `B`.
+If none existed, all the visits would have the same label at entry.
+
+Select a set `D` of these edges. Start at the leaves.
+At each child, make the number of selected edges across its Boolean cut odd.
+The edge in the child's cycle changes this parity. The other choices that remain cannot change it.
+
+The [selection proof](FactorSelection.lean) uses at most one edge of each cycle of `B`.
+Thus `B ∖ D` connects the same components as `B`.
+
+Select a subset `X` of `A` with the same degree parities as `D`.
+This is possible because `A` is connected.
+Each Boolean cut has an odd number of edges from `X` and an odd number from `A ∖ X`.
+Thus each connects the child to its parent. Use the three rows below.
+
+1. `A`
+2. `X ∪ (B ∖ D)`
+3. `(A ∖ X) ∪ (B ∖ D)`
+
+Each row is connected, spanning and even. Each edge occurs zero or two times.
+At a port the first row has one edge. The last two rows have opposite parities there.
+Thus the [packing theorem](SimpleSplitTours.lean) applies at multiplier one.
+
+The last two rows can omit edges of each factor.
+The [four-by-four example](ProofAttempts.md#one-whole-alternating-color-in-each-row) shows why each row cannot always keep all edges of one color.
+
+## A second result for short caps
+
+Require three or more edges in each cap.
+Add the values `⌊length/4⌋` of the caps. The [matching proof](CapSeparation.lean) gives the row test if the sum is at most one.
+The limit is two if each cut with two or more labels on each side has six or more edges.
+
+After [matching deletion](CapDeletion.lean) each row uses each edge at most once.
+Thus the same proof gives [exact tour means](FactorPorts.lean) for all lengths from two onward.
+The number of triangles has no limit. This proof gives no bound of three tours.
+
 ## Connected parity cuts
 
 **The [Lean equivalence](ParityCutTours.lean) has two open sides.**

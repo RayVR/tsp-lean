@@ -164,7 +164,7 @@ theorem cut_of_no_cover (hR : ∀ p, p.1 ≠ (R p).1)
     (h4 : ∀ f : I → Bool, PathSubtour.Nonconstant f →
       4 ≤ (univ.filter fun p : I × Bool => f p.1 ≠ f (R p).1).card)
     (h2 : ∀ p, R (R p) ≠ p)
-    (hb : ¬ ∃ k, 0 < k ∧ SplitCover R k) :
+    (hb : ¬ ∃ k, 0 < k ∧ ∃ f : Fin (3*k) → I × Bool → ℕ, SimpleSplit R f) :
     ∃ f : I → Bool, PathSubtour.Nonconstant f ∧
       (∀ p, f p.1 = f (R p).1 ∨ f (R.symm p).1 = f p.1) ∧
       ∀ p, (∃ n : ℕ, Odd n ∧ (R ^ n) p = p) →
@@ -183,17 +183,25 @@ theorem cut_of_no_cover (hR : ∀ p, p.1 ≠ (R p).1)
   obtain ⟨q,hq,hne⟩ := hF.full_port p hp
   exact ⟨q,hq,fun b => ⟨he _ (hne b).1,by simpa using (he _ (hne b).2).symm⟩⟩
 
+/-- One unit of change capacity suffices with four-edge cuts.
+If each larger cut has at least six edges, two units suffice. -/
 theorem cover_of_cycle_lengths (hR : ∀ p, p.1 ≠ (R p).1)
     (h4 : ∀ f : I → Bool, PathSubtour.Nonconstant f →
       4 ≤ (univ.filter fun p : I × Bool => f p.1 ≠ f (R p).1).card)
-    (h6 : SixCuts (fun p => (p.1,(R p).1))) (hn : 4 ≤ Fintype.card I)
+    (h2 : ∀ e, R (R e) ≠ e)
     {V : Type} [Fintype V] [DecidableEq V]
     (site : I × Bool → V) (hs : ∀ i j, site i = site j ↔ R.SameCycle i j)
-    (hl : (∑ v, (univ.filter fun p => site p = v).card / 4) ≤ 2) :
-    ∃ k, 0 < k ∧ SplitCover R k := by
+    (hl : (∑ v, (univ.filter fun p => site p = v).card / 4) ≤ 1 ∨
+      (∑ v, (univ.filter fun p => site p = v).card / 4) ≤ 2 ∧
+        SixCuts (fun p => (p.1,(R p).1))) :
+    ∃ k, 0 < k ∧ ∃ f : Fin (3*k) → I × Bool → ℕ, SimpleSplit R f := by
   by_contra hb
-  obtain ⟨f,hf,h,_⟩ := cut_of_no_cover hR h4 (TightChain.rotation_no_two hn hR h4 h6) hb
-  have hd := (six_changes hR h6 hf h).trans (change_capacity site hs h)
+  obtain ⟨f,hf,h,_⟩ := cut_of_no_cover hR h4 h2 hb
+  have hd := change_capacity site hs h
+  rcases hl with h1|⟨h2',h6⟩
+  · have := h4 f hf
+    omega
+  have := six_changes hR h6 hf h
   omega
 
 #print axioms cut_of_no_cover

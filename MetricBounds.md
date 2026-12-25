@@ -1716,6 +1716,9 @@ It gives a tour mixture for all metrics.
 For example, the test permits two cycles of length five or seven, or one cycle of length eleven.
 The number of triangles has no limit.
 
+The retained sets give [tour mixtures with the exact triple mean](SplitTours.md#a-second-result-for-short-caps) on equal paths of length at least two.
+At minimum cut four, a sum of at most one also suffices if each cap has length at least three.
+
 **Limit of arbitrary matching choice.** The [eight-label example](CapChoice.lean) has port cycles of lengths five and eleven.
 Their label sequences are `(4,7,0,3,1)` and `(3,6,5,0,2,1,7,6,4,5,2)`.
 It has six or more edges across each cut with two or more labels on each side.
@@ -2658,6 +2661,10 @@ The [point proof](RailPoint.lean) also checks cuts that divide paths.
 The cost bound itself needs no fourth cross edge. The paths can also share vertices.
 
 #### How to split the reserve
+
+There is also a [three-tour result for a tree of cycles](SplitTours.md#three-tours-from-a-tree-of-cycles).
+It requires a switch at each label. There can be arbitrarily many cycles of `B`.
+For the integral triples on equal paths the result gives the exact mean before any choice of metric.
 
 Select an [even set on each cycle](EvenExtension.lean) of `B` that contains all straight labels on that cycle.
 Their union `T` has even size. Select subsets `P ⊆ A` and `Q ⊆ B` with boundary `T`.

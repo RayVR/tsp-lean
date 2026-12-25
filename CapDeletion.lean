@@ -3,7 +3,7 @@ import ThirdsPoint
 import PortHalfRound
 import FactorBits
 import IntegralLoads
-import LineCore
+import SimpleSplit
 
 /-!
 # A split cover from deletions on the port cycles
@@ -26,18 +26,15 @@ def CapComplement (R : Equiv.Perm (I × Bool)) (F : Finset (I × Bool)) : Prop :
   (∀ p, 1 ≤ portDegree R F p) ∧
   ∀ i, portDegree R F (i,false) = portDegree R F (i,true)
 
-/-- A change of a row can keep all port parities.
-The initial rows give the odd quotas. The new rows supply connectivity. -/
-theorem cover_of_port_parities (hR : ∀ p, p.1 ≠ (R p).1)
+/-- If the port parities stay the same, the rows keep even degrees and the odd quotas. -/
+theorem port_parities (hR : ∀ p, p.1 ≠ (R p).1)
     {k : ℕ} (F : Fin (3*k) → Finset (I × Bool))
     (hp : ∀ j, CapComplement R (F j))
     (hu : ∀ p, (∑ j, useArc (F j) p) ≤ k*2)
     (f : Fin (3*k) → I × Bool → ℕ)
-    (ha : ∀ j p, Odd (f j p + f j (R.symm p)) ↔ Odd (portDegree R (F j) p))
-    (hc : ∀ j, Connected (fun p => (p.1,(R p).1)) (univ.filter fun p => 0 < f j p))
-    (hb : ∀ j p, f j p ≤ 2) (hl : ∀ p, (∑ j, f j p) ≤ k*2) :
-    SplitCover R k := by
-  refine ⟨f,?_,?_,hc,hb,by simpa [Nat.mul_comm] using hl⟩
+    (ha : ∀ j p, Odd (f j p + f j (R.symm p)) ↔ Odd (portDegree R (F j) p)) :
+    (∀ j i, Even (∑ e ∈ incident R i, f j e)) ∧ OddQuota R f := by
+  constructor
   · intro j i
     obtain ⟨_,_,hd,hm,_⟩ := split hR i
     rw [← hm, sum_union hd, side_sum_symm hR, side_sum_symm hR]
@@ -67,8 +64,10 @@ theorem complement_list (hR : ∀ p, p.1 ≠ (R p).1)
     (hp : ∀ j, CapComplement R (F j))
     (hc : ∀ j, Connected (fun p => (p.1,(R p).1)) (F j))
     (hu : ∀ p, (∑ j, useArc (F j) p) ≤ k*2) :
-    SplitCover R k := by
-  refine cover_of_port_parities hR F hp hu (fun j => useArc (F j)) (fun _ _ => Iff.rfl) ?_ ?_ hu
+    SimpleSplit R (fun j => useArc (F j)) := by
+  obtain ⟨he,ho⟩ :=
+    port_parities hR F hp hu (fun j => useArc (F j)) (fun _ _ => Iff.rfl)
+  refine ⟨he,ho,?_,?_,by simpa only [Nat.mul_comm k] using hu⟩
   · intro j
     change Connected _ (univ.filter fun p => 0 < useArc (F j) p)
     rw [show (univ.filter fun p => 0 < useArc (F j) p) = F j by
@@ -84,7 +83,7 @@ theorem split_of_cap_price (hR : ∀ p, p.1 ≠ (R p).1)
     (ht : ∀ w : I × Bool → ℝ, (∀ p, 0 ≤ w p) →
       ∃ F, CapComplement R F ∧ Connected (fun p => (p.1,(R p).1)) F ∧
         3 * (∑ p ∈ F, w p) ≤ 2 * ∑ p, w p) :
-    ∃ k, 0 < k ∧ SplitCover R k := by
+    ∃ k, 0 < k ∧ ∃ f : Fin (3*k) → I × Bool → ℕ, SimpleSplit R f := by
   classical
   let S := {F : Finset (I × Bool) //
     CapComplement R F ∧ Connected (fun p => (p.1,(R p).1)) F}
@@ -97,7 +96,7 @@ theorem split_of_cap_price (hR : ∀ p, p.1 ≠ (R p).1)
       simp only [useArc,Nat.cast_ite,Nat.cast_one,Nat.cast_zero,ite_mul,
         one_mul,zero_mul,← sum_filter,filter_mem_eq_inter,univ_inter,Nat.cast_ofNat,← mul_sum]
       linarith)
-  exact ⟨k,hk,complement_list hR (fun j => (f j).1) (fun j => (f j).2.1)
+  exact ⟨k,hk,_,complement_list hR (fun j => (f j).1) (fun j => (f j).2.1)
     (fun j => (f j).2.2) hf⟩
 
 #print axioms split_of_cap_price

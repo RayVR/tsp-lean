@@ -64,8 +64,8 @@ theorem exact_rows :
     decide +kernel
   · decide +kernel
 
-theorem cover : SplitCover R 1 :=
-  complement_list strict.1 rows exact_rows.1 exact_rows.2.1
+theorem cover : SimpleSplit R (k := 1) (fun j => useArc (rows j)) :=
+  complement_list (k := 1) strict.1 rows exact_rows.1 exact_rows.2.1
     (fun p => (exact_rows.2.2 p).le)
 
 #print axioms strict

@@ -110,6 +110,8 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
   The Petersen graph excludes all odd `k < L`. Six tours give the specified mean for each `L`.
 - For [arbitrary cap cycles](SplitTours.md), a packing at `k < L` is equivalent to a [split cover without repeated edges](SimpleSplitTours.lean) with even edge totals.
   For a fixed rotation, tour mixtures at arbitrarily large lengths imply [one common multiplier](UniformTripleTours.lean) at all lengths `L ≥ 2`.
+- A [Hamiltonian cycle and a tree of cycles](SplitTours.md#three-tours-from-a-tree-of-cycles) give [three tours with the exact triple mean](FactorPorts.lean) for each such length.
+  The Hamiltonian cycle must use one edge at each port. The other factor can have any number of cycles.
 - [Connected parity cuts at one third](SplitTours.md#connected-parity-cuts) on all loopless quartic graphs of minimum cut four have an [equivalent tour test](ParityCutTours.lean).
   One cap on each simple bipartite core suffices. Either universal assertion would imply the half-integral bound.
 - [Exact tours and relaxation gaps](HierarchyResults.md) gives the limit of two for the balanced directed family in Watson's question.

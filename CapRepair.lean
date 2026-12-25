@@ -132,13 +132,15 @@ theorem cover_of_change [Nonempty I]
     simp only [Fintype.sum_sum_type,L,Sum.elim_inl,Sum.elim_inr,Nat.cast_ofNat,← mul_sum]
     simp only [sum_add_distrib] at h
     linarith only [h])
-  refine ⟨k,hk',cover_of_port_parities hR (fun i => (f i).val.1)
+  obtain ⟨he,ho⟩ := port_parities hR (fun i => (f i).val.1)
     (fun i => (f i).property.1) (fun p => hf (.inl p))
     (fun i => rowUse (cycleChoice K (f i).val.1) (f i).val.2 true)
-    (fun i => choice_parity hk _ _) ?_ (fun i => rowUse_le _ _ _) (fun p => hf (.inr p))⟩
-  intro i
-  rw [rowUse_set]
-  exact (f i).property.2
+    (fun i => choice_parity hk _ _)
+  refine ⟨k,hk',_,he,ho,?_,fun _ => rowUse_le _ _ _,fun p => ?_⟩
+  · intro i
+    rw [rowUse_set]
+    exact (f i).property.2
+  simpa only [Nat.mul_comm k] using hf (.inr p)
 
 #print axioms cover_of_change
 end

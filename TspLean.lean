@@ -418,6 +418,10 @@ import DoubledProjection
 import DoubledLift
 import SimpleCoverLift
 import ParityCutTours
+import FactorShore
+import FactorSelection
+import FactorRows
+import FactorPorts
 import CeilingParity
 import SupportedTurn
 import ObstructionPrices

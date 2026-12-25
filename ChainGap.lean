@@ -74,7 +74,8 @@ theorem chain_gap (hn : 4 ≤ Fintype.card I) (hx : SubtourFeasible x)
   obtain ⟨Q,hQ,hw,h4,h6,ho,hl⟩ := strict_chain_split hn hy
     (fun i w => hcut _ (ht i w)) hs
   suffices hb : ¬ ∃ k, 0 < k ∧ SplitCover Q k by
-    obtain ⟨f,hf,he,ha⟩ := cut_of_no_cover hQ h4 (rotation_no_two hn hQ h4 h6) hb
+    obtain ⟨f,hf,he,ha⟩ := cut_of_no_cover hQ h4 (rotation_no_two hn hQ h4 h6)
+      (by rintro ⟨k,hk,_,h⟩; exact hb ⟨k,hk,h.splitCover⟩)
     haveI : Nonempty I := ⟨r.1⟩
     have ht' : ¬ TriangleCharges Q := fun h =>
       hb (cover_of_triangle_charges hQ h4 (rotation_no_two hn hQ h4 h6) h)
@@ -117,8 +118,10 @@ theorem short_cycle_chain_tours (hn : 4 ≤ Fintype.card I) (hx : SubtourFeasibl
     (site : I × Bool → V) (hs : ∀ i j, site i = site j ↔ R.SameCycle i j)
     (hl : (∑ v, (univ.filter fun p => site p = v).card / 4) ≤ 2) :
     ∃ k, 0 < k ∧ WalkBudget x k ∧ EqualTours r x k := by
-  obtain ⟨k,hk,h⟩ := cover_of_cycle_lengths hR (rotation_four hx hw) h6 hn site hs hl
-  have hb := walk_budget_of_chain_split hx hi ht hw h
+  have h4 := rotation_four hx hw
+  obtain ⟨k,hk,_,h⟩ := cover_of_cycle_lengths hR h4 (rotation_no_two hn hR h4 h6)
+    site hs (.inr ⟨hl,h6⟩)
+  have hb := walk_budget_of_chain_split hx hi ht hw h.splitCover
   have hc : 3 ≤ Fintype.card (Σ i, W i) := by
     have hh := Fintype.card_le_of_injective (fun i => (⟨i,⊥⟩ : Σ i, W i))
       (fun _ _ h => congrArg Sigma.fst h)
