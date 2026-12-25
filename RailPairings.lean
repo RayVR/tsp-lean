@@ -164,7 +164,7 @@ theorem Selection.cost (h : Selection R D S) (d : I → Bool)
   · cases hd : d i <;> by_cases hp : (i,false) ∈ S <;> simp [hi,hp,hd,change]
 
 omit [Fintype I] [DecidableEq I] in
-private theorem step_degrees (w : City I (n+2) → ℝ) (i : I) :
+theorem step_degrees (w : City I (n+2) → ℝ) (i : I) :
     steps (fun u v => w u + w v) i + (w (tip _ (i,false)) + w (tip _ (i,true))) =
       2 * ∑ t, w (i,t) := by
   rw [steps,sum_add_distrib,two_mul]
@@ -178,7 +178,7 @@ private theorem step_degrees (w : City I (n+2) → ℝ) (i : I) :
   ring
 
 omit [Fintype I] [DecidableEq I] in
-private theorem skip_degrees (w : City I (n+2) → ℝ) (i : I) :
+theorem skip_degrees (w : City I (n+2) → ℝ) (i : I) :
     skips (fun u v => w u + w v) i + (w (tip _ (i,false)) + w (inner n (i,false))) +
       (w (tip _ (i,true)) + w (inner n (i,true))) = 2 * ∑ t, w (i,t) := by
   rw [skips,sum_add_distrib,two_mul]

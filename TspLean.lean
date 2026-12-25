@@ -398,6 +398,14 @@ import TripleRailLoads
 import OddCapEdges
 import RailShortcutCuts
 import SimpleSplit
+import EdgePriceSum
+import FreePairExchanges
+import CapRowCounts
+import CapRowPrice
+import CapRowDegree
+import CapRowJoin
+import PathExchanges
+import CapExchangeTours
 import CeilingParity
 import SupportedTurn
 import ObstructionPrices
