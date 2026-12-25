@@ -3222,6 +3222,7 @@ The example rules out that conversion of a given list. A different distribution 
 [One price test](PriceAtoms.lean) suffices for the half-integral four-thirds bound.
 It applies to simple four-regular graphs with six or more edges in each proper cut.
 The test remains open on these graphs.
+Compare its root requirements with [the degree-cut algorithms](research/Literature.md#degree-cut-algorithms-and-the-root-test).
 
 ### The two price inequalities
 

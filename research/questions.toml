@@ -1,0 +1,469 @@
+[questions."Metric four thirds"]
+goal = "Use three or more cities. For each subtour point x and symmetric metric c, find a tour of cost at most (4/3)c·x."
+known = "A test on shortcut weights is equivalent to the bound at fixed x. Uniform bipartite inputs suffice at each denominator."
+missing = "The shortcut weights must give a mixture of tours with the required edge counts."
+test = "Try to turn a separating tour objective into a violation of the shortcut equations."
+guide = "MetricBounds.md#a-tour-bound-equivalent-to-the-existence-of-shortcut-weights"
+terms = "4/3 general conjecture real subtour Held Karp approximation ratio shortcut detours arm proportions all metrics two Hamiltonian cycles girth uniform bipartite fixed denominator"
+techniques = ["LP duality", "substitution"]
+reduces = ["Triple projections and tour membership", "Persistent hierarchy gaps"]
+generalizes = ["Half-integral four thirds"]
+limits = ["Fixed arm proportions preserve the best shortcut factor"]
+proofs = [
+  ["MetricDetours.lean", "FractionalCuts.metric_detours_iff", "Gives the exact shortcut test for a fixed point."],
+  ["UniformBound.lean", "RailBridge.Join.fixed_denominator_iff", "Reduces each denominator to uniform weights on bipartite graphs."],
+  ["UniformSquares.lean", "FundamentalMatch.metric_iff_uniform_squares", "Reduces the metric problem to squares with the same light weight."],
+]
+analogy = ["NineTurnSeparation.lean", "NineTurns.proportional_lower", "A dual bound separates a fixed use of the arms from the optimum."]
+
+[questions."Half-integral four thirds"]
+goal = "Prove the tour bound for each subtour point with edge weights 0, 1/2 and 1."
+known = "Two price inequalities on simple quartic atoms suffice. A smallest failure needs an obstruction on a smaller simple atom."
+missing = "A price reply must give the specified comparison and pay for one repair that serves the two colors."
+test = "Use the same root test through removal and restoration. Examine each price quantifier before a change of pairing."
+guide = "Complementary.md#prices-for-all-half-integral-points"
+terms = "half integral quartic multigraph small atoms half edges degree four tours four edge cuts James Kurz substitution rooted certificates"
+techniques = ["price induction", "decomposition"]
+reduces = ["Root price inequalities", "Connectivity in a degree block"]
+generalizes = ["Short fractional cycles"]
+limits = ["A half-integral optimum always admits a half-integral optimal vertex"]
+proofs = [
+  ["PriceAtoms.lean", "RailBridge.Paired.half_tours_of_prices", "Turns the price criterion into a tour distribution."],
+  ["PriceAtoms.lean", "RailBridge.Paired.prices_of_atoms", "Reduces the price problem to simple atoms."],
+  ["PriceSplice.lean", "RailBridge.Paired.RootedPrices.splice", "Combines price replies across a cut."],
+]
+analogy = ["ForkSimple.lean", "RailBridge.Paired.atomic_prices_of_simple_comparison", "The induction tests one comparison on a smaller atom."]
+
+[questions."Connectivity in a degree block"]
+goal = "Connect the children of each degree block with the required parent law and mean edge use at most two thirds."
+known = "Parity alone is possible at all orders. The odd edges have probability one half. A partition test gives the cost of connectivity for a fixed law."
+missing = "One joint law must also connect the children. The probability of a double edge must be at most 1/12 on each internal edge."
+test = "Compare the parent states of a rooted three-color certificate with laws A, B and C in one port order. Examine each child law."
+guide = "DegreeCuts.md#parity-on-arbitrary-degree-blocks"
+terms = "degree block mixed hierarchies quotient doubly connected children Peiwei Wu Qian Peng cubic line graphs root connector parent laws parity ports three colors"
+techniques = ["decomposition", "parity", "graphic rank"]
+limits = ["Law A can hold at every vertex of every degree block"]
+proofs = [
+  ["DegreeParity.lean", "CutParityLaw.degree_parity", "Supplies the parity conditions at arbitrary order."],
+  ["ParityRepairs.lean", "RailBridge.parity_repairs_iff", "Gives the exact test for connectivity by double edges with a fixed law."],
+  ["ParityConnector.lean", "CutParityLaw.connector_of_parity_rules", "Turns a family of affordable rules into a connector."],
+  ["BipartiteDepth.lean", "CutParityLaw.mixed_block_ratio", "Gives the stronger metric ratio for the listed classes of quotients."],
+]
+analogy = ["CubicConnector.lean", "CutParityLaw.Triangles.exists_local_cubic_connector", "A matching cover gives a connector for a cubic line graph with a local root condition."]
+
+[questions."Root price inequalities"]
+goal = "On each simple quartic atom, bound the four root costs D after optimization of even colors and a shared repair."
+known = "Price replies combine across four-edge cuts. In a smallest failure, one root test blocks two or more pairings at each nonroot vertex."
+missing = "Prove D₁ + D₂ + D₃ ≤ 0 and D₀ + 2 median(D₁,D₂,D₃) ≤ 0 for all admissible prices."
+test = "Search for an inequality that uses graph connectivity and excludes the abstract price table for fifteen joins."
+guide = "Complementary.md#the-two-price-inequalities"
+terms = "root price inequalities all states split sum median signed vertex charges abstract table fifteen joins"
+techniques = ["LP duality", "price induction"]
+reduces = ["One comparison after removal"]
+limits = ["All fifteen price tests imply the original root test"]
+proofs = [
+  ["PriceEnvelope.lean", "RailBridge.Paired.price_bound_iff", "Characterizes admissible state prices by a pointwise upper bound."],
+  ["StarBalance.lean", "RailBridge.Paired.StarPrice.coordinates", "Bounds a star charge by nonnegative coefficients on pair tests."],
+  ["OrdinaryLaw.lean", "RailBridge.Paired.rooted_prices_iff_affordable", "Gives the equivalence of root prices and joint frequency bounds."],
+  ["ForkAgreement.lean", "RailBridge.Paired.simultaneous_failure", "For one test, each passing triple on a blocked split has two or more agreements with the required cheap connections."],
+]
+analogy = ["ChargePrices.lean", "RailBridge.Paired.IndependentMarks.prices", "Independent marked rows give the required price inequalities."]
+
+[questions."One comparison after removal"]
+goal = "For each admissible removal, pay for separation of the two new edges in one root test."
+known = "In a smallest failure, all ordinary tests pass on the smaller atom. At zero edge prices the comparison also has a reply."
+missing = "For each positive λ, some triple must have nonpositive total excess after the charge λ(2 − 3d) in each row. Here d records different colors."
+test = "Bound the cost of two differences at the same prices. The split rows can use different permitted splits in the count test."
+guide = "Complementary.md#one-comparison-after-removal"
+terms = "prescribed comparison vertex deletion splitting off removal separation surcharge priced different colors scalar penalty lambda λ 2/3 smaller atom split rows fork split one vertex"
+techniques = ["price induction", "convexity", "parity"]
+reduces = ["Joint repair budget"]
+limits = ["Two distant comparisons can hold together", "Fixed edge frequencies preserve the repair budget"]
+proofs = [
+  ["ForkSimple.lean", "RailBridge.Paired.atomic_prices_of_simple_comparison", "Reduces the price criterion to one comparison on a smaller simple atom."],
+  ["ForkQuota.lean", "RailBridge.Paired.comparison_iff", "Gives the equivalence between the scalar tests and a count of two or more differences."],
+  ["CompareBalance.lean", "RailBridge.Paired.unpriced_comparison", "Gives the comparison at zero edge prices."],
+  ["ForkGraph.lean", "RailBridge.Paired.Arms.four_cut", "Gives the positions of the new edges at a nontrivial four-edge cut."],
+]
+analogy = ["ForkTests.lean", "RailBridge.Paired.Arms.refund_gap", "The same restoration also recovers a repair cost."]
+
+[questions."Binary changes with a fixed repair"]
+goal = "Determine when an even color change can separate a specified pair with the root colors and repair fixed."
+known = "Start with a repaired coloring of a loopless quartic graph. A repair of graphic rank k gives independent choices at k different vertices. The proof selects the pairs."
+missing = "The selected comparisons need not include the specified pair. A dimension bound alone does not select that pair."
+test = "Test the kernel of the specified comparison against the dimension hypothesis of root_outside. If that fails, examine the shared detecting label."
+guide = "RepairBalance.md#independent-comparisons-with-the-same-repair"
+terms = "binary linear algebra determinant shattering freedom free star pairs isolated repair detecting label xor root cycle space parity rank prescribed pair even recoloring root bits"
+techniques = ["binary linear algebra", "parity", "connectivity"]
+limits = ["Two distant comparisons can hold together", "Any fixed repair permits a prescribed comparison"]
+proofs = [
+  ["FreeStarPairs.lean", "RailBridge.Paired.free_star_pairs", "Selects local comparisons with all assignments possible."],
+  ["RepairFreedom.lean", "RailBridge.Paired.free_repair_tests", "Supplies the independent tests and one detecting label."],
+  ["RootPartners.lean", "RailBridge.Paired.root_outside", "Finds a change outside a proper subspace of dimension at most the repair rank."],
+  ["ComparisonParity.lean", "RailBridge.Paired.TestFloor.comparison_parity", "Tests the specified comparison on the span of candidate colorings."],
+]
+analogy = ["ImprovementRank.lean", "RailBridge.Paired.isolated_repair", "Uses free_repair_tests when only the zero change works. One label detects the full space."]
+
+[questions."Joint repair budget"]
+goal = "Keep each repair probability at most 1/6 with the required root masses, local marks and comparison."
+known = "The induction gives the budget for ordinary marks. At a constrained optimum, one distribution attains equality at each positive price level."
+missing = "Minimize over all admissible distributions. Prove the budget with the comparison and the second mark if contraction adds one."
+test = "Optimize omissions and matchings together. Compare the mean charge with the same dual prices at each level."
+guide = "RepairBalance.md#joint-optimization-of-the-repair-costs"
+terms = "joint optimization balanced prices repair cost budget probability K5 complete graph on five vertices rho ρ 1/6 one sixth optimal frequencies omissions matching mixture edge load level deficits paid edges Wang partition criterion"
+techniques = ["LP duality", "graphic rank", "connectivity"]
+limits = ["Fixed edge frequencies preserve the repair budget", "Any fixed repair permits a prescribed comparison"]
+proofs = [
+  ["OrdinaryLaw.lean", "RailBridge.Paired.rooted_prices_iff_affordable", "Gives the distribution criterion for ordinary prices."],
+  ["TestBalance.lean", "RailBridge.Paired.balance_test", "Gives a distribution and a shared price test."],
+  ["LevelBalance.lean", "RailBridge.Paired.BalancedTest.level_eq", "Gives equality at all positive price levels."],
+  ["RootBalance.lean", "RailBridge.Paired.balanced_obstruction", "Gives the same load on all edges of positive price at a failure."],
+]
+analogy = ["AffordableTest.lean", "RailBridge.Paired.affordable_iff", "The finite alternative converts joint linear constraints into price tests."]
+
+[questions."Composition across six-edge cuts"]
+goal = "Join the root tests across a shore of boundary size six without an increase in the price."
+known = "For fixed prices and boundary colors, three interiors suffice if the cut meets neither the root nor the repair."
+missing = "The two sides must have compatible boundary probabilities that satisfy the vertex prices."
+test = "Select the boundary law from the prices. Examine its marginals before use of the three interior representatives."
+guide = "Complementary.md#three-interior-choices-at-a-six-edge-cut"
+terms = "six edge cut composition gluing shore six ports interface representatives boundary assignments price law exterior"
+techniques = ["decomposition", "connectivity", "price induction"]
+limits = ["Uniform even boundary words suffice on a six-edge cut"]
+proofs = [
+  ["BoundaryPrices/Six.lean", "RailBridge.ShorePrice.six_representatives", "Keeps the cost bound for each exterior."],
+  ["BoundaryPrices/Six.lean", "RailBridge.ShorePrice.six_counts", "Limits the two color counts to two and four."],
+  ["BranchRows/SixPrices.lean", "RailBridge.Branch.Generic.six_rooted", "Proves the root prices for expansions by complete bipartite blocks."],
+]
+analogy = ["PriceSplice.lean", "RailBridge.Paired.RootedPrices.splice", "A four-edge cut admits a composition of root prices."]
+
+[questions."Triple projections and tour membership"]
+goal = "Prove that the edge projection of each feasible real triple system lies in the convex hull of Hamiltonian tours."
+known = "The projection is a mixture of simple two-factors. Exact facet tests give tour membership on six to nine cities."
+missing = "Each sample must have only one cycle. A positive multiplier on the integer triple counts is possible."
+test = "For a tight shore of an extreme tensor, try to couple the endpoint choices across all exterior tours in one law."
+guide = "MetricBounds.md#what-an-integer-decomposition-would-prove"
+terms = "triple projection lambda real fractional tensor tour hull Hamiltonian membership connected covers scaling decomposition packing sparsity matroid intersection two specified deletions two prescribed deletions two city deletions specified centers prefix counts"
+techniques = ["convex decomposition", "connectivity", "matching"]
+generalizes = ["Tours for integral triples"]
+limits = ["All fractional triple systems are mixtures of integral systems", "Local choices for individual exterior tours suffice"]
+proofs = [
+  ["TripleProjection.lean", "FractionalCuts.triple_projection", "Gives one tensor with the cost bound for all metrics."],
+  ["TripleFactors.lean", "FractionalCuts.TripleWeights.two_factors", "Gives two-factors with the required mean."],
+  ["AllDenominators.lean", "FractionalCuts.triple_hull_iff_scaled", "Gives a test with a different multiplier for each integer system."],
+  ["TightExtreme.lean", "FractionalCuts.extreme_tripleWeights_has_tight_cut", "Finds a tight shore at each extreme tensor on five or more cities."],
+]
+analogy = ["WindowPacking.lean", "FractionalCuts.cycle_windows_packed", "Consecutive triples on a cycle give an exact decomposition."]
+
+[questions."Tours for integral triples"]
+goal = "Decompose the projection of each feasible integral triple system into a distribution of tours."
+known = "These projections satisfy the full first closure. Consecutive triples on a cycle give exact tour counts."
+missing = "The first closure does not supply a connected permutation in each layer."
+test = "Permit zero or two edges of a triangle in one layer. Seek exchanges that decrease the total number of cycles."
+guide = "MetricBounds.md#which-conditions-on-the-tours-remain"
+terms = "unit integer integral triples balanced turns permutation cycles three tours triangle layers common omissions assignment signs"
+techniques = ["matching", "permutation parity", "connectivity"]
+limits = ["Three tours can always take one edge each from every unit triangle"]
+proofs = [
+  ["UnitClosure.lean", "FractionalCuts.TripleWeights.unit_first", "Proves all first-round cuts for integral weights."],
+  ["TripleCovers.lean", "FractionalCuts.TripleCounts.covers", "Gives permutation covers with the right edge counts."],
+  ["ConnectedLayers.lean", "FractionalCuts.packed_iff_cycles", "Identifies the cycle condition for exact packing."],
+]
+analogy = ["CycleSquare.lean", "FractionalCuts.cycleSquare_packing_of_even", "A change between layers joins the two orbits for an even cycle."]
+
+[questions."First Chvátal–Gomory closure"]
+goal = "Prove all first-round cuts for each projection of real triple weights."
+known = "All multiplier denominators through seven work. Integral unordered triple weights suffice for each denominator."
+missing = "For general weights, show that each integer objective admits a subtour point at or below the floor of the projected cost."
+test = "Try two correlated assignments for the rounding of one integer objective. Keep the triple marginals fractional."
+guide = "MetricBounds.md#the-first-chvátalgomory-closure"
+terms = "first Chvatal Gomory closure CG cuts rounding tree metrics arbitrary multiplier denominators laminar splits integer objectives"
+techniques = ["rounding", "uncrossing", "matching"]
+reduces = ["Triple projections and tour membership"]
+limits = ["All fractional triple systems are mixtures of integral systems"]
+proofs = [
+  ["FirstClosure.lean", "HalfCuts.first_iff_trees", "Gives the equivalent test with laminar splits."],
+  ["BoundedClosure.lean", "HalfCuts.first_iff_bounded_four", "Limits the diameter of the integer metric to four."],
+  ["Sevenths.lean", "HalfCuts.sevenths", "Covers multiplier denominator seven."],
+  ["UnitClosure.lean", "FractionalCuts.TripleWeights.unit_rounding", "Rounds the objective for integral triple weights."],
+]
+analogy = ["OmittedPairs.lean", "FractionalCuts.assignment_mean", "Two assignments give a feasible mean if all shared omissions use one vertex."]
+
+[questions."Half-integral faces and tight shores"]
+goal = "Find a simpler half-integral violation on the same cities."
+known = "A tight shore without a unit edge permits a midpoint split. A uniform mixture leaves a unit edge in each nonsingleton proper tight shore."
+missing = "The theorem leaves points with unit edges. These points need not be vertices."
+test = "Find a split that keeps one chosen unit edge and all tight cuts. Examine the grid and the new cut bounds."
+guide = "CycleMidpoint.md#statement-and-limits"
+terms = "midpoint dyadic face extreme vertex half integral hull fixed cities support shore unit edges segment convexity"
+techniques = ["convex decomposition", "tight cuts"]
+limits = ["A half-integral optimum always admits a half-integral optimal vertex"]
+proofs = [
+  ["CycleMidpoint/ShoreLift.lean", "FractionalCuts.midpoint_of_tight_shore_without_units", "Gives the local split."],
+  ["CycleMidpoint/Dyadic.lean", "CycleMidpoint.uniform_unit_shores", "Iterates splits with a uniform distribution."],
+  ["CycleMidpoint/Dyadic.lean", "CycleMidpoint.unit_shore_violation", "Keeps a strict violation on the same cities."],
+]
+analogy = ["HalfFace14.lean", "HalfFace14.middle_not_half_extreme_hull", "The tight equalities on a segment also show where the next decomposition fails."]
+
+[questions."Tight chains and contacts"]
+goal = "Extend the tour bound from ordered chains and two sides with two arms each to more branches of tight cuts."
+known = "Correlated assignments and parity corrections give a walk budget for the chain and the two-sided layout."
+missing = "At a new split, the distributions of contacts must keep the inherited budgets on each side."
+test = "Follow each contact marginal through a second split. The two sides can use different pairs."
+guide = "Spine.md#two-orders-across-a-tight-cut"
+terms = "tight chains spine graft branches arms laminar contacts port orders prism parity correction two sides"
+techniques = ["matching", "decomposition", "parity"]
+limits = ["Both sides can always use the same contact pair"]
+proofs = [
+  ["Spine/Assignment.lean", "Spine.assignment", "Selects two lists with the same totals."],
+  ["Spine/Theorem.lean", "Spine.four_thirds", "Gives the bound for an ordered sequence of tight blocks."],
+  ["Graft/Theorem.lean", "Graft.walks", "Gives the walk budget across two sides."],
+]
+analogy = ["Graft/Theorem.lean", "Graft.four_thirds", "Passage to an extreme point keeps the two orders of tight sets."]
+
+[questions."Fixed tours and matching covers"]
+goal = "Determine when six fixed tours meet the metric bound for all costs on expansions of bridgeless cubic graphs."
+known = "For m edges and equal rail length L ≥ 64m + 18, the six-tour criterion is a double cover by six perfect matchings."
+missing = "The existence of a double cover remains open in general. The metric conjecture permits a different tour for each metric."
+test = "Apply a candidate distribution to the rails. Test the matching marginals before a decrease in the size of the support."
+guide = "MetricBounds.md#six-tours-and-perfect-matchings"
+terms = "Berge Fulkerson perfect matching covers cubic graphs rails Petersen fixed mixtures six Hamiltonian tours shortcuts ChiaoWei Wang triangle expansions"
+techniques = ["matching", "substitution", "parity"]
+limits = ["Five fixed tours always suffice"]
+proofs = [
+  ["CubicTours.lean", "RailBridge.Subdivision.cubic_tours", "Gives the criteria on one expansion of a cubic graph."],
+  ["SixTours.lean", "RailBridge.Subdivision.six_tours_iff", "Gives the equivalence between at most six tours and a matching double cover with the rail hypotheses."],
+  ["SixTours.lean", "RailBridge.Subdivision.five_tours_iff", "Gives the equivalence between at most five tours and three disjoint perfect matchings with the same hypotheses."],
+]
+analogy = ["TriangleCoverTours.lean", "RailBridge.triangle_weighted_tours", "Weighted matching choices give a fixed tour distribution."]
+
+[questions."Persistent hierarchy gaps"]
+goal = "Can the two symmetric hierarchies share first moments with a strict gap above four thirds at the stated orders?"
+known = "The metric conjecture is equivalent to exclusion of such a family at linear Sherali–Adams level and square-root Sum-of-Squares order."
+missing = "Gaps that approach four thirds from below give no strict violation. The constant in the growth bounds must work for the full family."
+test = "Examine a candidate lower bound above four thirds on one input. Verify the two lifts with the same first moments."
+guide = "HierarchyResults.md#symmetric-metrics"
+terms = "LP SDP hierarchy gaps semidefinite Sherali Adams Sum of Squares SOS moment relaxations exact machine prism parity lifts exponential formulation lower bounds"
+techniques = ["moment matrices", "parity", "substitution"]
+reduces = ["Metric four thirds"]
+limits = ["A fast exact algorithm forces the two hierarchies to be exact"]
+proofs = [
+  ["SymmetricLimits.lean", "SymmetricLimits.four_thirds_iff_no_shared", "Gives the equivalence with the metric conjecture."],
+  ["RoundRates.lean", "RoundRates.simultaneous", "Gives joint lower bounds for graphic metrics."],
+  ["ParityMachine.lean", "XorTour.simultaneous", "Gives an exact algorithm and a positive relative gap on one input."],
+  ["SymmetricLift.lean", "DoubleOrder.symmetric_lift_gap", "Gives a metric gap for small semidefinite lifts with the specified group action."],
+]
+analogy = ["PrismBounds.lean", "PrismBounds.simultaneous", "A prism gives witnesses for the two hierarchies and an exact machine."]
+
+[questions."Sharp metric strength of inequalities"]
+goal = "Find the sharp cost ratio for the full first closure relative to the subtour optimum on symmetric metrics."
+known = "The sharp factors are 8/7 for clique trees and 10/9 for half-integral cuts. Each comparison keeps the degree equations."
+missing = "A factor for one family does not give a sharp bound for the intersection. A shared feasible point and a lower bound must agree."
+test = "Price the same metrics against the full closure. Compare the lower bound for triple projections with one for all feasible points."
+guide = "MetricBounds.md#which-worst-case-factors-survive-the-degree-equations"
+terms = "Goemans metric strength sharp ratio valid inequalities clique tree handles comb crowns worst case degree equations"
+techniques = ["LP duality", "metric construction"]
+limits = ["Half-integral, domino and comb cuts imply all thirds"]
+proofs = [
+  ["MetricCliqueTrees.lean", "FractionalCuts.metric_cliques", "Gives the metric upper bound for clique trees."],
+  ["SharpCliqueTrees.lean", "CliqueChain.cliques_approach", "Gives a family of chains that violates each smaller factor."],
+  ["HalfStrength.lean", "HalfCuts.sharp", "Gives the sharp example for half-integral cuts."],
+]
+analogy = ["SharpIntersection.lean", "FractionalCuts.joint_sharp", "Chains and regular paths give two lower bounds for a joint system."]
+
+[questions."Short fractional cycles"]
+goal = "Extend the half-integral tour construction to disjoint fractional cycles with more than one pentagon and arbitrary unit paths."
+known = "The theorem for triangles and squares includes one pentagon. Some families with many pentagons satisfy stronger cut or circuit conditions."
+missing = "The choices at different pentagons must meet one budget without the stronger hypotheses."
+test = "Examine the joint rail counts at two pentagons. Calculate the weighted sum after each parity correction."
+guide = "SquarePoints.md#the-four-thirds-bound-for-square-points"
+terms = "short fractional cycles triangles squares pentagons length five mixed disjoint unit paths"
+techniques = ["matching", "parity", "connectivity"]
+limits = ["Two perfect matchings and a doubled connector always meet the budget"]
+proofs = [
+  ["MixedFourThirds.lean", "SquareAxes.Mixed.four_thirds", "Gives a tour bound for half-weight triangles and squares."],
+  ["PentFourThirds.lean", "SquareAxes.OnePentagon.four_thirds", "Includes one pentagon with the triangles and squares."],
+  ["PentFourThirds.lean", "SquareAxes.OnePentagon.exact_walks", "Gives exact walk counts for some positive multiplier."],
+]
+analogy = ["SquareFourThirds.lean", "SquareAxes.Point.exact_walks", "An exact decomposition also suffices on square points."]
+
+[questions."Separators and fractional Hamiltonicity"]
+goal = "Determine which separator hypotheses suffice for a graph to support a triple projection."
+known = "After deletion of s vertices, at most 1 + floor(s/2) components suffice for a fractional Hamiltonian cycle. Triple support requires more."
+missing = "Toughness two does not imply triple support. Local neighborhoods constrain the triple weights."
+test = "Compare the separator inequality and the independent-set neighborhood bound on the same candidate support."
+guide = "MetricBounds.md#fractional-paths-with-fixed-ends"
+terms = "separator toughness support fractional Hamiltonian cycle prescribed endpoints deletion independent sets neighbors"
+techniques = ["LP duality", "connectivity", "vertex deletion"]
+limits = ["Every graph of toughness two supports a triple projection"]
+proofs = [
+  ["FractionalHamiltonian.lean", "HalfCuts.fractional_hamiltonian", "Gives a fractional Hamiltonian cycle from the separator hypothesis."],
+  ["TripleNeighbors.lean", "FractionalCuts.TripleWeights.neighbor_obstruction", "Gives the necessary neighborhood test."],
+  ["ToughExample.lean", "ToughGraph.sharp_outside", "Gives the sharp nonedge mass in a graph of toughness two."],
+]
+analogy = ["FractionalEndpoints.lean", "HalfCuts.fractional_hamiltonian_path", "One new vertex converts the fixed-end path problem to a separator test."]
+
+[obstructions."Law A can hold at every vertex of every degree block"]
+status = "Refuted"
+assumptions = "In the complement of a seven-cycle, use arcs i → i + 2 and i → i + 3. Law A gives each incident pair probability 1/6."
+witness = "DegreeCuts.md#why-the-child-laws-need-flexibility"
+failure = "Each compatible sample has at most two vertices with two outgoing or two incoming edges. Law A requires a mean of 7/3."
+remains = "Different children may have different laws in the admissible triangle."
+techniques = ["parity", "finite enumeration"]
+evidence = "Lean"
+theorem = "SevenTurnObstruction.no_uniform_A"
+
+[obstructions."A fast exact algorithm forces the two hierarchies to be exact"]
+status = "Refuted"
+assumptions = "Use the same symmetric prism metric for the exact machine and for bounded levels of the two hierarchies."
+witness = "HierarchyResults.md#one-input-for-the-exact-algorithm-and-the-lower-bounds"
+failure = "The machine returns an optimum of 4p + 1. The two relaxation minima are 4p in the stated ranges."
+remains = "Half-integral cuts and the first closure give the tour optimum on this family."
+techniques = ["moment matrices", "parity"]
+evidence = "Lean"
+theorem = "PrismBounds.simultaneous"
+
+[obstructions."Half-integral, domino and comb cuts imply all thirds"]
+status = "Refuted"
+assumptions = "Use the twisted prism on 17m + 1 cities with positive integer m."
+witness = "MetricBounds.md#a-separation-between-halves-and-thirds"
+failure = "A feasible point costs 179m/9. The minimum with thirds is 20m."
+remains = "The full first closure and the tour optimum agree on these metrics."
+techniques = ["metric construction", "rounding"]
+evidence = "Lean"
+theorem = "TwistedPrism.linear_gap"
+
+[obstructions."Two perfect matchings and a doubled connector always meet the budget"]
+status = "Refuted before shortcuts"
+assumptions = "Use the symmetric difference of two perfect matchings. Add two copies of each edge in a set that connects the union."
+witness = "SquarePoints.md#a-limit-of-the-two-matching-construction"
+failure = "On the 50-city example the cost is ≥ 23,600 against a budget of 23,533⅓."
+remains = "An explicit tour costs only 17,650. The example tests the construction before shortcuts."
+techniques = ["matching", "connectivity"]
+evidence = "Lean"
+theorem = "RailJunction.matching_obstruction"
+
+[obstructions."Every graph of toughness two supports a triple projection"]
+status = "Refuted"
+assumptions = "Use zero projected weight on each nonedge of the 42-vertex graph."
+witness = "MetricBounds.md#support-on-a-graph-with-toughness-two"
+failure = "Ten independent vertices violate the neighborhood bound. Each projection puts weight ≥ 14/3 on nonedges."
+remains = "A fractional Hamiltonian cycle needs only the weaker separator hypothesis."
+techniques = ["vertex deletion", "LP duality"]
+evidence = "Lean"
+theorem = "ToughGraph.outside_weight"
+
+[obstructions."All fifteen price tests imply the original root test"]
+status = "Refuted for abstract tables"
+assumptions = "Keep the interior prices fixed. Join two of the six exposed ends in each of the fifteen ways."
+witness = "ProofAttempts.md#a-limit-of-the-fifteen-joins-at-one-price"
+failure = "All fifteen joins pass. The admissible neighbor charge (2,2,−1,−1) gives an initial split sum of one."
+remains = "The existence of a graph that gives this table remains open."
+techniques = ["price induction", "finite enumeration"]
+evidence = "Exact table calculation"
+
+[obstructions."Two distant comparisons can hold together"]
+status = "Refuted"
+assumptions = "Use even colors on K₅. Give three states at root 0 equal mass. Mark (01,13), (02,23), (03,34) and (04,34). Require separation probability ≥ 2/3 on these marks and on (02,13) and (01,23)."
+witness = "ProofAttempts.md#two-distant-comparisons-can-conflict"
+failure = "On the five-city example, the six bounds make two root bits agree in each row. This occurs in only two states."
+remains = "The question for one more comparison remains open."
+techniques = ["binary parity", "price induction"]
+evidence = "Lean and written construction"
+theorem = "RailBridge.Paired.two_star_sep_eq_zero"
+
+[obstructions."Any fixed repair permits a prescribed comparison"]
+status = "Refuted"
+assumptions = "Add pq and st to K₃,₄. Make the root blue and use only edge ap for the repair."
+witness = "ProofAttempts.md#one-repair-and-one-prescribed-comparison"
+failure = "If ap and aq agree, their color cannot connect a to b after root deletion."
+remains = "A different repair or a comparison that the proof selects can work."
+techniques = ["parity", "connectivity"]
+evidence = "Written proof"
+
+[obstructions."Fixed edge frequencies preserve the repair budget"]
+status = "Refuted"
+assumptions = "On K₅ compare 03 with 01 and omit their root split. Give the splits at vertex 1 equal mass. At 2, 3 and 4 mark the edges to 0 and 1. Use the usual mark bounds. Set bits 01 and 02 to zero. Give bit 34 frequency h ∈ [0,2/3] and all other bits frequency 2/3."
+witness = "ProofAttempts.md#fixed-frequencies-on-a-simple-atom"
+failure = "The optimum is max(1/12, (1/3 + h)/5). At h = 2/3 the optimum is 1/5."
+remains = "A mixture of two omission choices gives 1/6 on each interior edge."
+techniques = ["LP duality", "convex decomposition"]
+evidence = "Written proof and six explicit rows"
+
+[obstructions."Uniform even boundary words suffice on a six-edge cut"]
+status = "Refuted"
+assumptions = "Give two cut edges at one nonroot vertex price 2 for equal colors and −1 for different colors."
+witness = "ProofAttempts.md#equal-probabilities-on-a-six-edge-cut-can-violate-a-vertex-price"
+failure = "On a two-city shore of K₅ the mean is 1/2. Exclusion of the monochrome words gives 2/5."
+remains = "The choice of boundary law can use the prices."
+techniques = ["parity", "price induction"]
+evidence = "Written count of all 32 even words"
+
+[obstructions."All fractional triple systems are mixtures of integral systems"]
+status = "Refuted"
+assumptions = "Keep all triple weights. Each positive triple of the eight-city system meets the three marks an odd number of times."
+witness = "MetricBounds.md#why-integral-triples-do-not-suffice"
+failure = "Eight odd counts have even sum. The marked vertices require nine incidences."
+remains = "The projected edge table of this example is a mixture of 19 tours."
+techniques = ["parity", "convex decomposition"]
+evidence = "Lean and an exact tour certificate"
+theorem = "TripleParity.tensor_not_integral_hull"
+
+[obstructions."Local choices for individual exterior tours suffice"]
+status = "Refuted"
+assumptions = "Keep the three exterior tours and the joint city budgets of the endpoint table."
+witness = "MetricBounds.md#the-integer-assignment-question"
+failure = "One copy has no joint assignment. Two copies do."
+remains = "The example omits the positive internal triple. The general question of exact tour counts stays open."
+techniques = ["matching", "parity"]
+evidence = "Lean"
+theorem = "FractionalCuts.endpoint_assignment_period_two"
+
+[obstructions."Three tours can always take one edge each from every unit triangle"]
+status = "Refuted"
+assumptions = "Use an even number n ≥ 4 of cities. Require one edge of each triangle in each of three tours."
+witness = "ProofAttempts.md#projection-and-tour-assembly"
+failure = "The signs of three full cycles contradict the pairwise transition identities."
+remains = "One layer can use two edges of a triangle and a second layer can use none."
+techniques = ["permutation parity"]
+evidence = "Lean"
+theorem = "FractionalCuts.no_three_balanced_triangle_covers"
+
+[obstructions."Fixed arm proportions preserve the best shortcut factor"]
+status = "Refuted"
+assumptions = "Require arm weights proportional to the initial subtour point at the optimum."
+witness = "MetricBounds.md#a-fixed-proportion-can-increase-the-factor"
+failure = "On nine cities the factor increases from 12/11 to 23/21."
+remains = "The two factors are below four thirds. Arms on the support alone attain 12/11."
+techniques = ["LP duality"]
+evidence = "Lean"
+theorem = "NineTurns.least_balanced_factor"
+
+[obstructions."A half-integral optimum always admits a half-integral optimal vertex"]
+status = "Refuted"
+assumptions = "Keep the same cities and metric. Use a vertex of the subtour polytope."
+witness = "ProofAttempts.md#a-half-integral-point-can-be-alone-on-an-edge"
+failure = "A 14-city optimal segment has a half-integral midpoint and no half-integral optimal vertex."
+remains = "A midpoint split need not end at vertices. An expansion can change the city set."
+techniques = ["tight cuts", "convex decomposition"]
+evidence = "Lean"
+theorem = "HalfFace14.no_half_optimal_extreme"
+
+[obstructions."Both sides can always use the same contact pair"]
+status = "Refuted"
+assumptions = "Keep the specified means for first assignments on the two sides of the six-city prism."
+witness = "ProofAttempts.md#why-a-common-pair-can-be-impossible"
+failure = "One side needs contacts on opposite levels. The other side needs the same level."
+remains = "Three rows can use two different pairs and their parity sum."
+techniques = ["matching", "parity"]
+evidence = "Written proof"
+
+[obstructions."Five fixed tours always suffice"]
+status = "Refuted"
+assumptions = "Select the tours and weights before the metric. Use a Petersen expansion with rail length ≥ 978."
+witness = "MetricBounds.md#a-test-on-the-petersen-graph"
+failure = "The expansion needs six tours, even with arbitrary weights and shortcuts."
+remains = "Six equal weights work on this family. The choice of a single tour can use the metric."
+techniques = ["matching", "parity"]
+evidence = "Lean"
+theorem = "Petersen.six_necessary"

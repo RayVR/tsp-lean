@@ -3,6 +3,8 @@
 [Proof guide](README.md) · [Results by question](Results.md) · [Quartic graphs](Complementary.md)
 
 The general metric conjecture and the half-integral conjecture remain open.
+Use [a research brief](research/README.md) to check the assumptions, witness and scope of a related obstruction.
+For example, `uv run research/brief.py "two distant comparisons"` shows why two specified comparisons can conflict.
 A counterexample to a rule can have an optimal tour at the subtour value.
 A rule can limit the number of walks, the allowed edges or the stage at which costs must decrease.
 

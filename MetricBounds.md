@@ -328,6 +328,9 @@ They do not give the same reductions for signed costs with support triangles.
 [Carr and Vempala, Section 3.1](https://digital.library.unt.edu/ark:/67531/metadc725045/m2/1/high_res_d/7891.pdf#page=8)
 reduce the metric problem to cubic extreme points with a unit matching and a Hamiltonian cycle of fractional edges.
 
+[Wang, Theorem 7.5](https://zenodo.org/records/24630526/files/Wang-Fixed-Terminal-Metric-TSP.pdf#page=17) also gives a reduction with two specified Hamiltonian cycles.
+See the [comparison of hypotheses](research/Literature.md#chiaowei-wang-on-two-hamiltonian-cycles) for the roles of girth, denominators and squares.
+
 [The Lean equivalence](FundamentalReduction.lean) uses a subclass with two specified Hamiltonian cycles.
 Let `t` be a real factor and `b` a natural number.
 Consider the metric bound with factor `t` for all real subtour points on three or more cities.

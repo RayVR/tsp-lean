@@ -4,6 +4,7 @@ The [induction](ForkSimple.lean) for the half-integral four-thirds bound has a n
 One set of prices must give positive excess to **each** test triple on a smaller simple atom.
 The same prices must attain equality on an optimal distribution of triples.
 Can these two properties hold together at a repair rate above one sixth? This question remains open.
+Compare [Wang’s partition test for a fixed law](research/Literature.md#chiaowei-wang-on-finite-certificates-and-the-repair-budget) with the joint choice of colors and repairs.
 
 ## The test on the smaller graph
 

@@ -1,0 +1,90 @@
+# Scope checks before publication
+
+Compare the hypotheses and the outputs before a claim of priority.
+These notes compare statements in the cited versions. Priority and the correctness of the external proofs remain open for review.
+Each section links to the applicable local proofs.
+
+## James Kurz on substitution at four edges
+
+[Kurz, Theorem 5.2(iii)](https://hexagonmath.org/pdf/2612.07400v1#page=13) starts with a structured law that omits each edge with probability one third.
+The inserted graph needs a rooted three-color certificate for each of the two cross pairings.
+After root deletion, the complement of each color must connect the remaining vertices.
+
+For a simple three-edge-connected cubic graph, [Theorem 5.4](https://hexagonmath.org/pdf/2612.07400v1#page=14) supplies all three pairings at each root of its line graph.
+[Theorem 5.6](https://hexagonmath.org/pdf/2612.07400v1#page=16) uses a perfect matching with specified intersections at the three-edge cuts and the selected pairs.
+
+Compare the [open cubic connector](../CubicConnector.lean) at a root edge in no triangle or square.
+It accepts three parent laws in one port order. The [price proof](../PriceSplice.lean) uses two colors with the same repair.
+Examine the output law at each child before substitution.
+The question for [six boundary edges](../BoundaryPrices/Six.lean) remains open.
+
+## Peiwei Wu and Qian Peng on mixed hierarchies
+
+[Wu and Peng, Theorem 2](https://zenodo.org/records/25060020/files/half_integral_tsp_claw_free_and_mixed_hierarchies.pdf#page=2) gives four thirds for a hierarchy of arbitrary depth.
+The allowed quotients are doubled cycles, degree quotients of order at most seven and the complete bipartite graph `K₄,₄`.
+The order includes the exterior vertex. The result permits arbitrary nonnegative costs on edge copies.
+
+Compare the [mixed block bound](../BipartiteDepth.lean) of `4/3 − 2/(3n)` for symmetric metrics with its own quotient hypotheses.
+[Parity on arbitrary degree blocks](../DegreeParity.lean) leaves the cost of connectivity open.
+Give the exterior root, the admissible quotients and the joint law at the children.
+The number of children alone does not prove inclusion of one class in the other.
+
+## Degree-cut algorithms and the root test
+
+[Kurz, Theorem 2.1](https://hexagonmath.org/pdf/2612.07400v1#page=3) gives the factor `187/128` for degree-cut graphs of order `n ≥ 5`.
+[Wu and Peng, Theorems 1.3 and 1.4](https://zenodo.org/records/25062180/files/half-integral-metric-tsp.pdf#page=2) concern quartic supports with no nontrivial cut below six.
+They give an expected factor of `5841/4000` and a deterministic factor of `13/9` for bipartite supports.
+These factors come from the [degree-cut paper](https://doi.org/10.5281/zenodo.25062180). The [hierarchy paper](https://doi.org/10.5281/zenodo.25060020) has different hypotheses.
+
+Compare the [reduction to atoms](../PriceAtoms.lean) and the [comparison after removal](../ForkSimple.lean).
+The root test also asks for a [reply to signed state prices](../PriceEnvelope.lean).
+Examine the root state, the two specified edges and the repair in the same sample.
+
+## ChiaoWei Wang on finite certificates and the repair budget
+
+[Wang, Theorem 4.2](https://zenodo.org/records/24630526/files/Wang-Fixed-Terminal-Metric-TSP.pdf#page=6) tests marked cores on at most `2K` vertices for path support excess at most `K`.
+[Theorem 5.1](https://zenodo.org/records/24630526/files/Wang-Fixed-Terminal-Metric-TSP.pdf#page=9) fixes the law of the odd edges.
+For each partition, the residual capacity must cover the mean component deficit after contraction.
+Nonnegative residuals and these inequalities suffice for that law.
+
+Compare the [one-color repair test](../ParityRepairs.lean) with the [joint optimum](../TestBalance.lean).
+The [comparison problem](../CompareBalance.lean) requires two colors to connect after root deletion with the same repair.
+Identify which distribution is fixed before the prices and which choices can change together.
+
+## ChiaoWei Wang on walks and fixed tours
+
+[Wang, Proposition 7.3](https://zenodo.org/records/24630526/files/Wang-Fixed-Terminal-Metric-TSP.pdf#page=15) uses a triangle expansion of a connected bridgeless simple cubic graph.
+For `s` support walks and rail length `D > s`, the matching distribution has at most `s` samples and edge marginals `1/3`.
+The construction from a matching distribution works at each positive length.
+
+The [fixed tour theorem](../CubicTours.lean) permits all shortcuts.
+The [six-tour equivalence](../SixTours.lean) uses rail length `L ≥ 64m + 18` for `m` base edges.
+Select the tours and weights before the metric. The metric conjecture permits the choice of a tour after the metric.
+
+## ChiaoWei Wang on two Hamiltonian cycles
+
+[Wang, Theorem 7.5](https://zenodo.org/records/24630526/files/Wang-Fixed-Terminal-Metric-TSP.pdf#page=17) retains the general gap on cubic bipartite supports of arbitrarily large girth.
+Two specified unions of matchings are Hamiltonian cycles.
+Give a reference to this result for the [two-cycle reduction](../FundamentalReduction.lean).
+
+The [fixed denominator equivalence](../UniformBound.lean) keeps each positive denominator.
+It suffices to test bipartite supports with one positive weight.
+The [reduction to uniform squares](../UniformSquares.lean) has different hypotheses from the [bounds for unequal squares](../SquarePoints.md#unequal-squares).
+
+## Nico Pelleriti and Sebastian Pokutta on formulation size
+
+[Pelleriti and Pokutta, equation (C.1) and Theorem C.1](https://arxiv.org/pdf/2612.35578#page=42) use one feasible region and a fixed point for each cyclic order.
+Each metric has an affine objective that gives the exact cost at each such point.
+Their lower bound requires no symmetry of the lift.
+The theorem applies to linear and semidefinite formulations for all sufficiently large orders in each class.
+
+| Metric class | Approximation factor |
+| --- | --- |
+| Symmetric `(1,2)` with at most four neighbors at distance one | 1.0088 |
+| Shortest paths in connected graphs of maximum degree three | 1.00588 |
+| Shortest paths in connected cubic graphs, even order | 1.00353 |
+
+The [symmetric lift proof](../SymmetricLift.lean) fixes a metric before the lift.
+The hypothesis is a group action by congruences that realizes all even relabelings.
+The [hierarchy results](../RoundRates.lean) apply to two relaxations at specified orders.
+Give the quantifiers on metrics, lifts and first moments before a comparison with the [gap equivalence](../SymmetricLimits.lean).
