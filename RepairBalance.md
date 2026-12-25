@@ -725,6 +725,74 @@ Test zero gives `5M > 1` and `m < 5k` at some such level.
 No frequency is fixed in the optimization that gives the lower bound.
 Only the alternative distribution uses the two groups.
 
+## The repair cost after a contraction
+
+Use the two marks at `t`. Let `f` be port one. It can meet the root.
+The [choice of omissions](LowMatching.lean) always includes `f`.
+A second omission at the root can give the correct root masses.
+No nonroot vertex has two omissions.
+
+The root comparison edge `e` retains frequency `2/3`.
+
+Use the pair of ports zero and one as the mark at `t`.
+Keep port three at frequency `2/3`.
+As port one always has color zero, parity gives the identity
+
+```text
+[y₀ ≠ y₂] = y₃.
+```
+
+This gives the [other mark](WeakRates.lean) separation probability `2/3`. The comparison also has separation probability `2/3`.
+The third pair has separation probability at most `2/3`.
+Each mean vertex charge is nonpositive, even if the first two coefficients at `t` are positive.
+
+Put the mate of each omission at each nonroot end in `K`. Include port three of `t` in `K`.
+The first tree can omit two specified edges of `K`. Give priority to the two highest prices.
+Let `Z` contain the rest. A set of size zero or one has no remainder.
+
+| Root test | Position of `f` | Maximum size of `K` | Maximum size of `Z` |
+| --- | --- | ---: | ---: |
+| Zero | At the root | 2 | 0 |
+| Zero | Interior | 4 | 2 |
+| Nonzero | All | 3 | 1 |
+
+Let `T` be the forest from the [exchange](ForestRates.lean) with `d = f`.
+Remove `Z` before the division into groups. Write `R = {f} ∪ (T ∖ Z)`.
+The set `R ∪ Z` is connected. Thus `F(R) ≤ w(Z)`.
+The [two frequency bounds](TreeBill.lean) give
+
+```text
+6 E r(y) ≤ 5M − 3w(f) + F(R).
+```
+
+**Proof.** Let `Y` be the random edge set of a color. Give the edges of `H` for free.
+If each edge of `U` has probability at most `a` of omission from `Y`, then
+
+```text
+E [F(H ∪ Y) − F(H ∪ U ∪ Y)] ≤ a [F(H) − F(H ∪ U)].
+```
+
+Use the decreases in `F` as the edges of `U` enter in a fixed sequence.
+Supermodularity bounds the decrease from each edge when `Y` is also free.
+An edge in `Y` gives zero. Use the mean of the sum.
+
+Color zero contains `f`. Each edge of `T ∖ Z` has probability at most `1/2` of omission from this color.
+After this set is free, the edges of `T ∩ Z` have omission probability at most `2/3`.
+Thus the mean for color zero is at most `(M − w(f) − F(R))/2 + 2F(R)/3`.
+The mean for color one is at most `M/3` as before. This proves the bound.
+
+**One choice at all levels.** In a [failure](WeakTrees.lean), `1 + 3w(f) < 5M + w(Z)`.
+At each level `P`, the same law gives
+
+```text
+6 E D(y,P) + 3 [f ∈ P] ≤ 5k + rank(R,P)
+                        ≤ 5k + max(0, |K ∩ P| − 2).
+```
+
+Here `rank(R,P)` counts connections after the edges in `R` and all edges in `Pᶜ` become free.
+A nonempty level must have `m + 3 [f ∈ P] < 5k + max(0, |K ∩ P| − 2)`.
+The bound on the cost alone can be above the budget, even with `Z` empty.
+
 
 ## Rows that require a price increase
 

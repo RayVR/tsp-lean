@@ -2499,7 +2499,7 @@ If the two rows have the same minimum repair price, these credits are equal even
 The [necessary bound on the cost of the opposite change](MarkedCredit.lean) includes the decrease of the mean vertex charges.
 For a contradiction, bound this cost from above or select different rows.
 The argument uses independence of the two samples and permits a change of root state.
-The proof for a second marked pair at a contracted vertex remains open.
+The credit argument uses only one mark at each vertex.
 
 ### The limit of the bound from two trees
 
@@ -2509,6 +2509,10 @@ Here `M` is the minimum tree price after root deletion. The total price is one.
 
 The proof puts a bound on each color. It uses only the edge frequencies after the choice of the two groups.
 For larger `M`, the bound can be above one sixth. The local price conditions apply to the same distribution.
+
+A [second mark](RepairBalance.md#the-repair-cost-after-a-contraction) needs one more specified high frequency at port three.
+The proof for this mark adds a correction for at most two edges.
+This result bounds the full mean cost. It does not give the same credit in each direction of a change.
 
 ### A limit of the fifteen joins at one price
 

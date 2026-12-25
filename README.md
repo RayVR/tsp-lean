@@ -78,6 +78,8 @@ An **atom** is a simple graph of degree four with six or more edges across each 
    [One new distribution](RepairBalance.md#joint-credit-with-all-ordinary-charges) also gives nonpositive mean charges at all ordinary vertices.
    Its two orientations give a total mean credit of `ρ/72` or more.
    A [direct repair bound](RepairBalance.md#a-direct-bound-on-the-repair-cost) prevents failure here if the minimum tree costs at most one fifth of the total price.
+   With [two marks after a contraction](RepairBalance.md#the-repair-cost-after-a-contraction), the bound adds the price to connect a forest.
+   At most two more edges suffice. A nonzero test needs at most one.
    [One budget](RepairBalance.md#a-fractional-packing-of-changes) bounds even changes without root edges.
    [Fixed edge frequencies](ProofAttempts.md#fixed-frequencies-on-a-simple-atom) can prevent a solution.
    Each of two bounds suffices for the repair cost. One uses [short circuits and cuts](Complementary.md#a-repair-bound-from-circuits).

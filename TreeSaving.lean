@@ -59,13 +59,17 @@ theorem SparseLevels.singleton_fee (h : SparseLevels G w) (hall : Connected G un
 /-- One distribution gives a bound at each price level. -/
 theorem SparseLevels.tree_rank_bound (h : SparseLevels G w) (hall : Connected G univ)
     (hq : q ∈ stdSimplex ℝ J) (hT : Connected G (insert d T))
-    (hU : Connected G (Tᶜ.erase d))
-    (hy : ∀ a, (∑ j, if y j a then q j else 0) =
-      if a = d then 0 else if a ∈ T then 1/2 else 2/3)
+    {A B : Finset E} (hA : insert d T ⊆ A) (hU : Connected G (A \ insert d T))
+    (hy : ∀ a ∈ A, (∑ j, if y j a then q j else 0) =
+      if a = d then 0 else if a ∈ T \ B then 1/2 else 2/3)
     {t : ℝ} (ht : 0 ≤ t) {P : Finset E} (hp : ∀ a, a ∈ P ↔ t < w a) :
     6 * (∑ j, q j * ∑ b, (repairRank G (color (y j) b) P : ℝ)) +
-      (if d ∈ P then 3 else 0) ≤ 5 * repairRank G ∅ P := by
-  have h₁ := tree_fee_bound hall (w := fun _ => 1) (fun _ => zero_le_one) hq hT hU hy Pᶜ
+      (if d ∈ P then 3 else 0) ≤ 5 * (repairRank G ∅ P : ℝ) +
+        repairRank G (insert d (T \ B)) P := by
+  have h₁ := tree_fee_bound hall (w := fun _ => 1) (fun _ => zero_le_one) hq hT hA hU hy Pᶜ
+  have he : (insert d Pᶜ ∪ (T \ B)) = Pᶜ ∪ insert d (T \ B) := by
+    rw [insert_union,union_insert]
+  rw [he] at h₁
   simp only [repairRank_eq_fee hall,empty_union,union_empty,union_comm _ Pᶜ]
   by_cases hd : d ∈ P
   · obtain ⟨f,hf,h'⟩ := h.cut (ht.trans_lt ((hp d).mp hd))

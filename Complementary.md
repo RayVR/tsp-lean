@@ -6330,6 +6330,13 @@ The [two groups of forest edges](ForestRates.lean) have odd degree at each verte
 The mean repair cost is at most `5M/6 − w(d)/2`, where `M` is the minimum tree price and `d` is the omission.
 The same bound holds at each price level in units of edges.
 
+For [two marks at a contracted vertex](RepairBalance.md#the-repair-cost-after-a-contraction), always omit port one.
+The color at port three then gives the difference between ports zero and two.
+Keep the two highest prices in the protected set out of the first tree.
+The [bound](WeakTrees.lean) adds one sixth of the price to connect the forest.
+
+At each level with `j` protected edges above the threshold, at most `max(0,j − 2)` paid edges suffice.
+
 For [all even changes with no root edge](RepairBalance.md#a-fractional-packing-of-changes), the mean prices of the two forests give a single bound.
 Their total is `2(M − ρ) < 2/3`, where `M` is the minimum tree cost.
 

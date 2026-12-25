@@ -321,6 +321,9 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
   For an interior comparison and ordinary prices, [two connected sets](TreeRates.lean) give a direct bound on the mean repair price.
   It is at most `5M/6 − w(d)/2` for minimum tree price `M` and omitted edge `d` at balanced prices.
   Before removal, a [nonzero root test](TreeObstruction.lean) can omit an edge of maximum price. Failure then implies `5M > 1 + 3 maxₑ w(e)`.
+  The [second mark after a contraction](WeakRates.lean) uses parity and one more fixed frequency.
+  With `f` at port one, the [bound](WeakTrees.lean) is `6 E r ≤ 5M − 3w(f) + F(R)`.
+  At most two edges suffice to connect `R`. One choice works at all levels.
   The [total bound](RecolorSigns.lean) on a fractional packing of even changes includes these credits and the signed state charges.
 - The [triangle inequality](RepairTriangle.lean) bounds the change in the minimum repair price after a reversal.
   For an ordinary comparison, the [new minimum prices](SwitchDistance.lean) give a second test at the same marks.

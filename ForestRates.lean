@@ -119,9 +119,10 @@ theorem pinned_halves {g : E → Option V × Option V} [Fintype V] (hg : Quartic
     (h6 : SixCuts g) (hn : 4 ≤ Fintype.card (Option V)) (o : V)
     {K : Finset E} (hk : K.card ≤ 2) (d : E) :
     ∃ T, Connected (interior g o) (insert d T) ∧ Connected (interior g o) (Tᶜ.erase d) ∧
-      Disjoint T K ∧ Disjoint T (star g none) ∧ ∃ l : E → Bool,
-        ∀ b v, ((color l b ∩ T).erase d ∩ star g v).card = 0 ∨
-          Odd ((color l b ∩ T).erase d ∩ star g v).card := by
+      Disjoint T K ∧ Disjoint T (star g none) ∧
+      ∀ R ⊆ T, ∃ l : E → Bool,
+        ∀ b v, ((color l b ∩ R).erase d ∩ star g v).card = 0 ∨
+          Odd ((color l b ∩ R).erase d ∩ star g v).card := by
   obtain ⟨A,hA,hB,hAk,hAe⟩ := pinned_tree hg h6 hn o hk
   obtain ⟨T,ht,hT,hU⟩ := reserve_omission hA hB d
   have hk' := hAk.mono_left ht
@@ -137,19 +138,20 @@ theorem pinned_halves {g : E → Option V × Option V} [Fintype V] (hg : Quartic
     refine disjoint_left.mpr fun a ha => ?_
     have hh := hn' a ha
     rcases hm : g a with ⟨_|i,_|j⟩ <;> simp [star,interior,hm] at hh ⊢
-  obtain ⟨l,hl⟩ := forest_halves he _ (erase_subset d T)
-  refine ⟨T,hT,hU,hk',hu,l,fun b v => ?_⟩
+  refine ⟨T,hT,hU,hk',hu,fun R hr => ?_⟩
+  obtain ⟨l,hl⟩ := forest_halves he _ ((erase_subset d R).trans hr)
+  refine ⟨l,fun b v => ?_⟩
   cases v with
   | none =>
     left
     exact card_eq_zero.mpr (disjoint_iff_inter_eq_empty.mp
-      (hu.mono_left ((erase_subset _ _).trans inter_subset_right)))
+      ((hu.mono_left hr).mono_left ((erase_subset _ _).trans inter_subset_right)))
   | some v =>
-    have eq : (color l b ∩ T).erase d ∩ star g (some v) =
-        color l b ∩ T.erase d ∩ star (interior g o) v := by
+    have eq : (color l b ∩ R).erase d ∩ star g (some v) =
+        color l b ∩ R.erase d ∩ star (interior g o) v := by
       ext a
-      by_cases ha : a ∈ T
-      · have hh := hn' a ha
+      by_cases ha : a ∈ R
+      · have hh := hn' a (hr ha)
         rcases hm : g a with ⟨_|i,_|j⟩ <;>
           simp [star,interior,hm,ha,and_comm,and_left_comm,and_assoc] at hh ⊢
       simp [ha]
