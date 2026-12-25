@@ -5,6 +5,7 @@
 | Question | Result and scope |
 | --- | --- |
 | Does the same projection work for stronger relaxations? | [Sharp factors](#which-worst-case-factors-survive-the-degree-equations) concern the listed inequalities. They do not imply a tour. |
+| Can the projection satisfy the full first closure? | [Yes for each half-integral input](#integral-triples-for-half-integral-inputs). A choice of directions gives integral triple weights. |
 | What is equivalent to a metric tour bound at fixed `x`? | [Shortcut weights](#a-tour-bound-equivalent-to-the-existence-of-shortcut-weights) can depend on the point. |
 | What changes if `x` minimizes the metric cost? | [Walks at an optimum](#walks-at-a-fixed-subtour-optimum) need a bound only on the tight cuts. |
 | How far can the input class shrink? | [Uniform bipartite points](#a-single-positive-edge-weight-on-a-bipartite-graph) and [unequal squares](#a-common-light-weight-on-all-squares) give two reductions. |
@@ -93,6 +94,63 @@ If removal of `s` vertices leaves `q ≥ 2` components in the support, then [`s 
 A simple two-factor can contain more than one cycle.
 A convex decomposition of each such `y` into Hamiltonian cycles would imply the four-thirds conjecture.
 The results above do not supply that decomposition.
+
+### Integral triples for half-integral inputs
+
+Let `x` be a half-integral subtour point on three or more cities.
+[One choice of integral triple weights](HalfIntegralProjection.lean) gives a projection `y` in the full first Chvátal–Gomory closure.
+The same `y` satisfies `c·y ≤ (4/3)(c·x)` for each symmetric metric.
+The result includes points with no unit edges and points with many tight cuts.
+The construction selects the triples from `x`. A given fractional tensor can have different triple weights.
+
+**The orientation.** Give each edge `ij` a multiplicity of `2x(i,j)`.
+The [multigraph](PairBase.lean) has degree four. Each nontrivial cut has four or more edges.
+The [orientation](QuarticOrientation.lean) gives each city two incoming and two outgoing arcs.
+After each single city deletion, each remaining city has a directed path to each other city.
+
+[Berg's theorem for Eulerian graphs](https://doi.org/10.1002/jgt.20158) gives such an orientation.
+For a partition `A,B` of the cities other than `v` into two nonempty parts, add the two cut sizes.
+Their sum is `4 + 2e(A,B) ≥ 8`. Thus two or more edges connect the parts after the deletion.
+The Lean proof uses a direct argument for degree four.
+
+1. At each city `v`, consider shores that exclude `v` and have four boundary edges, two of them at `v`.
+   Nested shores give the same pair at `v`.
+   If two incomparable shores share an edge at `v`, [their two differences](EvenPairing.lean) have total boundary size below eight.
+   Each difference needs four or more edges. Thus the pairs coincide or are disjoint.
+2. Divide the four edges at each city into two pairs. Keep each pair from a tight shore.
+   If there is no such pair, all three partitions are possible.
+   Each edge belongs to two pairs, one at each end.
+   [Two perfect matchings](DoubleChoice.lean) assign one tail and one head to each pair and to each edge.
+3. Let `S` be a nonempty proper set of the other cities with no exit after the deletion of `v`.
+   Before deletion, cut balance gives two or more exits from `S`.
+   All exits enter `v`, which has only two incoming arcs. Thus the boundary of `S` has size four.
+   The cut at `S ∪ {v}` permits at most two edges between `v` and `S`.
+   These two edges are a pair at `v`. One must point from `v` to `S`, a contradiction.
+
+**The projection.** Each city and its two successors give [one triple](DirectedTriples.lean).
+The successors differ because a single deletion cannot remove the two exits of a surviving city.
+Each city occurs in one triple as a tail and in two triples as a head.
+
+Each proper set of two or more cities has two or more different exit tails.
+If only one city has exits, its deletion removes all exits from the rest of the set.
+This contradicts the orientation property and proves the internal triple bound.
+
+Let `s` count the edges that connect the two successors of each city.
+The arm counts are `2x`. The triangle inequality gives
+
+```text
+3y = 2x + s
+c·s ≤ 2(c·x)
+```
+
+The [integer triple theorem](#all-first-round-cuts-for-integral-triple-weights) gives the full first closure.
+The [three-column metrics](SharpPaths.lean) have half-integral subtour optima.
+For each factor below four thirds, [one such metric](HalfIntegralProjection.lean) excludes all triple projections at that factor, even with real weights.
+This lower bound concerns triple projections. Sharpness for the first closure alone does not follow.
+
+**The open step.** A tour decomposition of each integral triple projection implies the [half-integral tour bound](HalfIntegralProjection.lean).
+For each input the proof can use a tour decomposition for a single orientation.
+The [two-deletion argument](ProofAttempts.md#two-specified-deletions) concerns a different question about fixed triple marginals.
 
 ### Tour hull tests on six to ten cities
 

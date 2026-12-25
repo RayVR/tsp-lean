@@ -323,7 +323,7 @@ roots = [
   "LargeGroups", "RerootLevels", "RadiusPruning", "SharpRadii",
   "CompleteRadii", "CeilingProfile",
   "OmittedPairs", "OppositeCost", "DoubleChoice", "AssignmentDefect",
-  "UnitClosure",
+  "UnitClosure", "QuarticOrientation", "HalfIntegralProjection",
   "EndCycle", "ForcedPrice", "ObstructionPrices", "FractionalEndpoints",
   "SupportedTurn",
   "CommonCeiling", "CeilingParity",

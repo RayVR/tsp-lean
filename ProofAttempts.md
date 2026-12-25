@@ -3402,6 +3402,7 @@ The [shortcut equations](MetricDetours.lean) also permit a different array of tu
 | Infer tour membership from known inequalities. | The [facet calculations](MetricBounds.md#tour-hull-tests-on-six-to-ten-cities) cover a fixed list at each size. At ten cities completeness of the cited list is conjectural. | Exact primal and dual checks for the listed rows. They give no conclusion at arbitrary order. |
 | Set the use of each arm in proportion to `x`. | At [nine cities](MetricBounds.md#a-fixed-proportion-can-increase-the-factor), arm `7→0` has weight `1/3` in `x` and zero in each optimal array. | The factor increases from `12/11` to `23/21`. Each value is below four thirds. |
 | Decompose all triple systems into unit systems. | [Triple parity](TripleParity.lean) would make an odd degree sum even. A [seven-city example](ProjectionGap.lean) also separates the projections. | The fractional minimizer has a decomposition into six tours. |
+| Keep all triple marginals. | [Three deletions](#two-specified-deletions) can give a parity contradiction. | Two deletions always work. For a half-integral input, [a different choice of triples](HalfIntegralProjection.lean) satisfies all deletions. |
 | Use one edge of each unit triangle in each of three tours. | [Permutation signs](BalancedParity.lean) rule this out at even order. | One tour can use two edges of a triangle. A second tour can use none. |
 | Fix one cut at a time by exchanges between covers. | [Minimization for a cut](LayerMinimum.lean) can put all departures from that cut in one orbit. The next exchange can increase the first cut count. | A cover must have [one orbit](ConnectedLayers.lean) to be a tour. |
 | Apply the integer theorem for one tour to each member of a fixed list of exterior tours. | The [three-tour example](EndpointParity.lean) has an assignment after duplication and none before duplication. The joint city budgets couple the choices. | Tour-hull membership and exact packing for all triple systems remain open. |
@@ -3409,6 +3410,130 @@ The [shortcut equations](MetricDetours.lean) also permit a different array of tu
 The [denominator distinction](MetricBounds.md#what-an-integer-decomposition-would-prove) matters in a search for counterexamples.
 Failure to split `3qy` into `3q` tours leaves open a split of `3qty` into `3qt` tours for some positive integer `t`.
 The latter suffices for membership.
+
+### Two specified deletions
+
+**Written proof without Lean.** Start with [real triple weights](MetricBounds.md#the-construction) `λ` on `n ≥ 4` cities.
+Select two different cities `a,b`.
+There is a distribution on sets of `n` triples with inclusion probabilities `λ(T)`.
+In each sample, the deletion of `a` or `b` gives `n − 3` surviving triples.
+For each deletion, each set of `s ≥ 2` surviving cities contains at most `s − 2` of these triples.
+
+At each of the two cities, select an order for its incident triples.
+For these orders the distribution can also control all prefix counts.
+For each prefix the count in each sample is the floor or ceiling of its mass.
+With the shared triples first, the pair count is `floor(3y(a,b))` or `ceil(3y(a,b))`.
+
+The deletion constraints correspond to [sparsity matroids](https://arxiv.org/pdf/math/0703921#page=30).
+The argument below proves integrality directly, as in [Edmonds's intersection theorem](https://math.mit.edu/~goemans/18453S17/matroid-intersect-notes.pdf#page=7).
+
+**The polytope.** Use one variable `z(T)` for each triple, with bounds zero and one and total sum `n`.
+For each `r ∈ {a,b}`, let `Dᵣ` contain the triples that avoid `r`.
+Set `z(Dᵣ) = n − 3`. Add the prefix bounds above on the other triples.
+
+For each nonempty family `X ⊆ Dᵣ`, let `V(X)` be the union of its triples.
+Write `z(X)` for the sum of its coordinates. Use this inequality for each such family.
+
+```text
+z(X) ≤ f(X) = |V(X)| − 2.
+```
+
+These inequalities are equivalent to the internal bounds after deletion.
+The point `λ` satisfies them because `V(X)` excludes `r`.
+The degree equations give total mass `n` and mass three at each chosen city.
+The internal bound on a single triple gives `λ(T) ≤ 1`.
+
+**Integral blocks.** At a vertex of this polytope, fix one of the two cities.
+If two tight families intersect, their intersection is tight.
+Indeed, `f(X ∩ Y) + f(X ∪ Y) ≤ f(X) + f(Y)` when the intersection contains a triple.
+Additivity of the weights gives equality in this inequality and in the bounds for the union and intersection.
+
+The full family `Dᵣ` is tight.
+For each triple in it, select the smallest tight family that contains the triple.
+Group triples with the same smallest family into a block.
+Each tight family `X` is the disjoint union of the blocks for families `Y ⊆ X`.
+In order of increasing family size, subtract the masses of the blocks for `Y ⊊ X` from `f(X)`.
+Thus each block has integral mass.
+
+At the incident triples, end a block at each tight prefix. The full prefix has mass three.
+This gives two partitions of all triples, one for each chosen city.
+Each block has integral mass. Each tight constraint other than a coordinate bound is a sum of block equations on one side.
+
+**Integrality.** Use the two partitions as the sides of a bipartite multigraph.
+For each fractional coordinate, connect its two blocks with one edge.
+A block cannot have only one edge because its mass is integral.
+If a fractional coordinate exists, discard isolated vertices.
+The minimum degree of two or more gives a cycle, possibly two parallel edges.
+
+Use signs `+, −, +, −, …` on the cycle.
+Change the coordinates by a small amount with these signs or with all signs reversed.
+Each change keeps all tight constraints at equality. The other inequalities have positive slack.
+This gives two different points of the polytope with midpoint `z`, which contradicts extremality.
+The convex combination of integral vertices that gives `λ` supplies the distribution.
+
+**A forest option.** For `n ≥ 5`, a forest requirement can replace the prefix bounds at one or two cities.
+For each incident triple, connect its other two cities.
+Use the same inequalities `z(X) ≤ f(X)` on nonempty families of incident triples.
+These are the forest inequalities because `V(X)` includes the chosen city.
+
+For `V(X) = V`, use `λ(X) ≤ 3 ≤ n − 2`. For smaller vertex sets use the internal bounds.
+
+Use the family of all incident triples as the top family of mass three.
+Its intersection with each smaller tight family is that smaller family. Thus the same block argument applies.
+At four cities the three edges give a triangle.
+
+**Why three deletions can fail.** In the [eight-city system](TripleParity.lean), mark the first three cities.
+Each positive triple contains one or three marks. A triple of zero weight has zero inclusion probability.
+Thus each triple in a sample of positive probability survives two or zero of the three deletions.
+
+The sum of survivor counts is even, regardless of the sample size.
+The three deletion tests need `3 × 5 = 15` survivors in total.
+
+### One deletion with specified centers
+
+**Written proof without Lean.** Give each triple `T` three weights `w(T,i) ≥ 0`, one for each possible center `i ∈ T`.
+Their sum is `λ(T)`. Each city has total center weight one.
+The [balanced turns](BalancedTurns.lean) supply such weights for a real subtour point.
+
+Keep the deletion constraints at `a` and the bounds of one on individual triples.
+Replace the second deletion by a requirement of one triple at each center.
+Use coordinates `(T,i)`. Each triple constraint uses the sum for its three centers.
+
+The blocks on the first side contain all copies of each member triple.
+Use a block for each incident triple at its bound of one. Group the other incident triples in one block.
+Use the center classes as the second partition. Their masses are one.
+
+The same cycle proof gives a distribution on sets of triples with all marginals `w(T,i)`.
+Draw two arcs from each center to its other cities.
+After deletion of each `v ≠ a`, all surviving cities have a directed path to `a`.
+If the set `S` of cities without a path is nonempty, all its center triples lie in `S ∪ {v}`.
+That set excludes `a`. Its internal bound of `|S| − 1` rules out those `|S|` triples.
+
+The number of incoming arcs at a city other than `a` can vary.
+For example, set `w(T,i) = λ(T)/3` in the eight-city system above.
+Two incoming arcs at all cities in each sample would give degree three at all cities.
+This contradicts [triple parity](TripleParity.lean).
+Thus one deletion does not give the degree hypothesis of the [integer triple theorem](UnitClosure.lean).
+
+### Which arm marginals admit integral triples?
+
+**Written consequence of the orientation theorem.** Let `x` be a real subtour point on four or more cities.
+Each integral system must satisfy all triple constraints and have one triple at each center.
+Draw two arcs from each center to its other cities.
+A distribution with arc probabilities `x(i,j)` exists if and only if `x` belongs to the convex hull of half-integral subtour points.
+
+For a half-integral point, use the [orientation](QuarticOrientation.lean) and its reversal with equal probabilities.
+Each direction gives integral triples. Each edge has `2x(i,j)` copies in total.
+The reversal gives the required marginals. Convex combinations give the result on the hull.
+
+In the other direction, each sample has two incoming and two outgoing arcs at each city.
+The internal triple bound gives two or more exit tails on each proper shore of two or more cities.
+A singleton has two outgoing arcs. Cut balance gives four or more arcs across each cut.
+Half the undirected arc counts give a half-integral subtour point. Their mean is `x`.
+
+The [endpoints of the 14-city segment](HalfFaces.md#two-cuts-prevent-the-changes-on-14-cities) are extreme and fail half-integrality.
+Thus the requirement on arm probabilities excludes some real inputs.
+This leaves the first closure question open for general fractional triple weights.
 
 ## Geometric certificates on road data
 

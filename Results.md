@@ -99,6 +99,8 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
   One construction satisfies the Chvátal–Gomory cuts with multiplier denominators two through seven.
   Its cost is at most four thirds of the subtour cost for each symmetric metric.
   For [integral triple weights](MetricBounds.md#all-first-round-cuts-for-integral-triple-weights), the projection belongs to the full first closure.
+  [Each half-integral input](MetricBounds.md#integral-triples-for-half-integral-inputs) admits such a projection at the sharp factor of four thirds.
+  [Tour hull inclusion for integral triples](HalfIntegralProjection.lean) would prove the half-integral conjecture.
   [The facet tests](MetricBounds.md#tour-hull-tests-on-six-to-ten-cities) establish tour hull inclusion for six to nine cities with the published facet descriptions.
   [The reduction to integer triples](AllDenominators.lean) isolates the open question of a mixture of tours.
   [Sums of consecutive triples](WindowPacking.lean) have an exact tour decomposition at each positive denominator.
