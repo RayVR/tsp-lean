@@ -608,17 +608,18 @@ analogy = ["SharpIntersection.lean", "FractionalCuts.joint_sharp", "Chains and r
 
 [questions."Short fractional cycles"]
 goal = "Extend the half-integral tour construction to disjoint fractional cycles with more than one pentagon and arbitrary unit paths."
-known = "The theorem for triangles and squares includes one pentagon. Some families with many pentagons satisfy stronger cut or circuit conditions."
-missing = "The choices at different pentagons must meet one budget without the stronger hypotheses."
-test = "Examine the joint rail counts at two pentagons. Calculate the weighted sum after each parity correction."
+known = "The theorem for triangles and squares includes one pentagon. A written proof permits two pentagons with triangles, or at most two pentagons in each block after contraction."
+missing = "The joint distribution of sides must meet one budget for three or more pentagons in a block. The case of two pentagons with arbitrary squares also remains open."
+test = "Coordinate the complementary choices at different pentagons. Check the mean component deficit on each price level. Independent choices can fail for all matching distributions."
 guide = "SquarePoints.md#the-four-thirds-bound-for-square-points"
-terms = "short fractional cycles triangles squares pentagons length five mixed disjoint unit paths several pentagons"
+terms = "short fractional cycles triangles squares pentagons length five mixed disjoint unit paths several pentagons two pentagons and triangles component deficit after contraction"
 techniques = ["matching", "parity", "connectivity"]
-limits = ["Two perfect matchings and a doubled connector always meet the budget"]
+limits = ["Independent fair choices suffice for each matching distribution on three pentagons", "A suitable matching distribution always permits independent choices", "Two perfect matchings and a doubled connector always meet the budget"]
 proofs = [
   ["MixedFourThirds.lean", "SquareAxes.Mixed.four_thirds", "Gives a tour bound for half-weight triangles and squares."],
   ["PentFourThirds.lean", "SquareAxes.OnePentagon.four_thirds", "Includes one pentagon with the triangles and squares."],
   ["PentFourThirds.lean", "SquareAxes.OnePentagon.exact_walks", "Gives exact walk counts for some positive multiplier."],
+  ["JointRankLaw.lean", "RailBridge.joint_rank_iff", "Converts the component bound to one distribution of connectors for the two pentagons."],
 ]
 analogy = ["SquareFourThirds.lean", "SquareAxes.Point.exact_walks", "An exact decomposition also suffices on square points."]
 
@@ -685,6 +686,24 @@ remains = "The full first closure and the tour optimum agree on these metrics."
 techniques = ["metric construction", "rounding"]
 evidence = "Lean"
 theorem = "TwistedPrism.linear_gap"
+
+[obstructions."Independent fair choices suffice for each matching distribution on three pentagons"]
+status = "Refuted for doubled connections"
+assumptions = "Use a perfect matching of the cubic expansion. Each edge has probability one third. Choose the two parity solutions independently and uniformly at each pentagon."
+witness = "PentagonRanks.md#a-limit-for-three-words"
+failure = "Three pentagons and three triangles give mean component deficit 5/8 on six paid sides. The capacity is 1/2."
+remains = "A different tree at each pentagon meets this partition bound. Other distributions and the unrestricted tour bound remain possible."
+techniques = ["matching", "parity", "connectivity"]
+evidence = "Written proof"
+
+[obstructions."A suitable matching distribution always permits independent choices"]
+status = "Refuted for doubled connections"
+assumptions = "Use one or two copies of each path. Each path has probability one third of a second copy. Choose complementary side sets independently with equal probability."
+witness = "PentagonRanks.md#why-the-cap-choices-must-communicate"
+failure = "On a ring of r pairs of squares or pentagons the mean component deficit exceeds 3r/4 − 1. For r ≥ 12 this exceeds the capacity 2r/3."
+remains = "A joint distribution with the same individual marginals gives twelve walks on rings of ordered bundles of arbitrary sizes."
+techniques = ["matching", "parity", "connectivity"]
+evidence = "Written proof"
 
 [obstructions."Two perfect matchings and a doubled connector always meet the budget"]
 status = "Refuted before shortcuts"

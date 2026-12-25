@@ -194,6 +194,12 @@ class ResearchTests(unittest.TestCase):
     def test_mathematical_discovery(self):
         queries = [
             (
+                "component deficit after contraction for two pentagons and triangles",
+                "RailBridge.joint_rank_iff",
+                "Independent fair choices suffice for each matching distribution on three pentagons",
+                "joint distribution of sides",
+            ),
+            (
                 "exact metric factor for unequal rail lengths in triangle expansions",
                 "RailBridge.Subdivision.triangle_arm_iff",
                 "All triangle centers can stay active at the optimum",
@@ -758,6 +764,7 @@ class ResearchTests(unittest.TestCase):
                 "Short fractional cycles",
                 "square points",
                 "half valued triangles and one pentagon",
+                "two pentagons and triangles",
                 "several pentagons",
             ],
             [

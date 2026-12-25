@@ -633,6 +633,12 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
   The [examples with four-cycles](FiveCirculant.lean) start with the complete bipartite graph with five vertices on each side.
 - [Four thirds for one pentagon with triangles and squares](SquarePoints.md#one-pentagon-with-triangles-and-squares) holds for disjoint fractional cycles of weight one half.
   The [proof](PentFourThirds.lean) permits arbitrary unit paths and requires no other cut condition.
+- [Two pentagons with triangles](PentagonRanks.md) permit arbitrary unit paths. The written proof gives one list of tours for all metrics.
+  It also permits more pentagons if each block after contraction uses at most two.
+  A [ring with three pentagons](PentagonRanks.md#a-limit-for-three-words) excludes arbitrary matching distributions in this method.
+- [Twelve walks on a ring of ordered bundles](PentagonRanks.md#ordered-bundles-of-paths) permit arbitrary sizes, path lengths and reversals of bundle order.
+  In the written proof the choices at the cycles are dependent.
+  [Independent choices](PentagonRanks.md#why-the-cap-choices-must-communicate) can fail for all matching distributions, even on a ring of squares.
 - [Three tours for cycles of arbitrary length](SquarePoints.md#omit-one-arc-in-each-cycle) follow from a connected set of unit edges and three side colors.
   The [complete bipartite construction](BipartiteLabels.lean) gives `2p` cycles of length `p` for each `p ≥ 3`, with a specified port order.
   [Three-edge cuts](TightLabels.lean) can replace the colors if more tours are available.

@@ -6,6 +6,7 @@
 | --- | --- |
 | Disjoint half-weight squares | The theorem below permits arbitrary unit paths. |
 | Half-weight triangles and squares | [Mixed cycles](#triangles-and-squares) also permit [one pentagon](#one-pentagon-with-triangles-and-squares). |
+| Half-weight triangles and two pentagons | The [written proof](PentagonRanks.md) uses the rank test after contraction. |
 | Longer cycles | [Expansions](#expansions-by-longer-cycles) use additional hypotheses. |
 | Unequal squares | [Special classes](#unequal-squares) have constructions. The [common light weight reduction](MetricBounds.md#a-common-light-weight-on-all-squares) leaves the general bound open. |
 | Two perfect matchings as a construction | [A 50-city example](#a-limit-of-the-two-matching-construction) exceeds the budget before shortcuts. |
@@ -478,6 +479,19 @@ Only pentagon sides can be in the cut. Feasibility requires four or more, but th
 This proof uses one pentagon. Consider two pentagons with unit edges between cities of equal index.
 Suppose each pentagon omits side `40` and the unit edge between the two copies of `0` has two copies.
 The path rule omits side `01` on each pentagon. This isolates the two cities of index `0`.
+
+### Two pentagons with triangles
+
+The [two-pentagon theorem](PentagonRanks.md) permits arbitrary triangles and unit path lengths.
+It uses a fair choice between two complementary sets of sides at each pentagon.
+The [joint rank test](JointRankLaw.lean) assigns the remaining capacity to connections.
+The proof also works with more pentagons if each block after contraction uses at most two.
+
+The [ring obstruction](PentagonRanks.md#a-limit-for-three-words) applies to the choice of the matching distribution.
+Each path still has the correct probability of a second copy.
+For [rings of pairs](PentagonRanks.md#why-the-cap-choices-must-communicate), no such distribution suffices with independent choices of sides.
+The [twelve-walk construction](PentagonRanks.md#ordered-bundles-of-paths) uses dependent choices. It also permits longer cycles on these rings.
+Additional squares remain open for the general two-pentagon theorem.
 
 ## Omit one arc in each cycle
 
