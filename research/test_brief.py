@@ -294,6 +294,11 @@ class ResearchTests(unittest.TestCase):
                 "price levels and optimal repair frequencies",
             ],
             [
+                "Tour mixtures for arbitrary cap cycles",
+                "odd incidence at each port",
+                "cap cycles and the simple split law",
+            ],
+            [
                 "Composition across six-edge cuts",
                 "six-edge cut",
                 "how many interiors cover all exterior boundary colors",

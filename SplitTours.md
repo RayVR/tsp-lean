@@ -1,0 +1,124 @@
+# Tour mixtures for arbitrary cap cycles
+
+[Integral triples](TriplePackings.md) · [Walks](PetersenSplit.md#the-split-criterion-for-arbitrary-cap-cycles) · [Proof limits](ProofAttempts.md#single-uses-on-arbitrary-cap-cycles)
+
+**One finite test controls all path lengths from two onward.**
+Keep the same cap cycles and pairs of ports when the paths change length.
+If the projections admit tour mixtures at arbitrarily large lengths, one multiplier works at all lengths.
+The [Lean proof](UniformTripleTours.lean) permits a different distribution and root at each length in the hypothesis.
+
+## A test on the contracted graph
+
+Give each label two ports. A permutation of the ports defines directed cycles, or caps.
+Each arc connects ports of different labels. Count parallel edges separately.
+
+The graph on the labels has degree four and minimum cut four.
+At each label put the two edges of each port in a pair.
+
+For a positive integer `k`, use `3k` rows. Each row selects a subset of the cap edges.
+Ignore direction for degrees and connectivity. Apply the [three conditions](SimpleSplit.lean).
+
+* Each subset is connected, spanning and even. Each edge has multiplicity zero or one in each row.
+* Each edge occurs in a maximum of `2k` rows.
+* At each label a minimum of `2k` rows use one edge at each port.
+
+A path is **unmarked** in a row if it has one edge at each port. All other paths are **marked**.
+The two ports always have the same parity. A marked path can use two edges at one port and none at the other.
+
+Replace each label by a path of the same length `L ≥ 2`. Its two tips are its ports.
+Use one triple for each three successive cities on a path.
+At each tip use the triple of that tip, its inner neighbor and the next tip on its cap.
+The [integral triple system](RailTriples.lean) gives this edge table `3Y`.
+
+| Edge | Copies |
+| --- | ---: |
+| Each path step | 2 |
+| Each skip of one path city | 1 |
+| Each direct cap edge from tip to next tip | 1 |
+| Each shortcut from inner neighbor to next tip | 1 |
+
+A packing has `3k` tours with sum `3kY`. The same tours give the specified mean for all symmetric costs.
+
+| Hypothesis | Conclusion in Lean |
+| --- | --- |
+| `k < L` | A packing is [equivalent](SimpleSplitTours.lean) to the row test with **even total on each edge**. |
+| The row test holds with even totals | The [same multiplier](SimpleSplitTours.lean) gives a packing for all `L ≥ 2`. |
+| The row test holds | [Two copies of each row](UniformTripleTours.lean) give a packing at multiplier `2k` for each length and root. |
+| The projection belongs to the tour hull for arbitrarily large `L` | [Some positive multiplier](UniformTripleTours.lean) satisfies the row test. |
+| The projection is outside the hull at one length | It is [outside the hull at all sufficiently large lengths](UniformTripleTours.lean) for the same rotation. |
+
+The [walk test](SplitExpansion.lean) permits two copies of an edge in one row.
+Does each rotation admit a distribution with the three conditions above? This question remains open.
+
+## Why the single uses connect the labels
+
+[Match each tour edge](TripleRailLoads.lean) to a copy in the table.
+For each arc count the direct and shortcut uses together. A tour can use zero, one or two.
+Across all rows the total is `2k`. Keep only the single uses.
+Each arc has an even total of `2k` or less.
+
+Let a cut of the labels have no single use. Color each path by its label side.
+Each used arc across the cut meets its head tip two times. This accounts for all tour incidences there.
+
+Change the color of each such head tip. All tour edges have ends of the same color.
+Each path has an interior city with its initial color. The two colors persist.
+This contradicts [tour connectivity](OddCapEdges.lean).
+
+[Replace each shortcut](RailShortcutCuts.lean) by the end step and direct arc.
+This preserves connectivity and parity. Each step has total load `4k`.
+The [path estimate](RailSplitNecessary.lean) bounds the number of marked rows at each label by `k + 2⌊k/L⌋`.
+It gives the full quota when `k < L`.
+
+For different multipliers the normalized error is a maximum of `2/(3L)`.
+The [finite limit argument](SplitLimit.lean) gives a rational law on the same finite set of possible rows.
+The proof uses no bound on the multipliers of the given tour mixtures.
+
+## How the row test gives tours
+
+For each arc of even frequency `a`, use two copies in `(2k−a)/2` rows that omit it.
+Select only rows with an unmarked head path. A minimum of `2k−a` rows qualify.
+Write `u` for the unmarked indicator, `b` for the new count and `p⁻` for the preceding arc.
+The [direct and shortcut indicators](CapRowCounts.lean) satisfy
+
+```text
+x(p) + y(p) = b(p)
+x(p) − y(p) = u − b(p⁻).
+```
+
+Here `u` refers to the tail path. Write its unmarked count as `2k+2t`.
+The direct count at each end is `k+t`. The shortcut count is `k−t`.
+Use the [end step](CapRowPrice.lean) with indicator `1−y(p)`, interior steps with `u` and skips with `1−u`.
+The [degree equations](CapRowDegree.lean) give degree two at each city.
+
+A marked path has two strands. They meet if an end has no single uses.
+If each end has single uses, an [exchange at the lower end](CapRowJoin.lean) can connect components.
+For the first three path cities `a,b,c` and the next cap tip `q`, replace `bq,ac` by `aq,bc`.
+[Select the mergers](CapExchangeTours.lean) before the other exchanges.
+
+In an unmarked path, exchange adjacent cities when all three steps around that pair occur.
+Include the next cap tip at each end of the list of cities.
+[Disjoint triples of steps](PathExchanges.lean) permit separate choices.
+Each [exchange](FreePairExchanges.lean) keeps the middle edge.
+
+Use `t` exchanges at each position. Add one lower exchange for each actual merger.
+The [sum of the price changes](PathExchangeTotals.lean) cancels the discrepancies for each symmetric cost.
+
+### Why the two ends fit at length two
+
+Let `m` count the marked rows with single uses at the two ports of this path.
+Select `t+m` rows at the lower end and `t` at the other end.
+Each selection needs the two end steps and its own direct edge.
+
+In an unmarked row with one outgoing single use, a duplicate on the other outgoing arc can prevent the only exchange.
+For each arc, select its duplicates from the other rows first.
+A maximum of half of the specified set then receives a duplicate.
+Each arc has only one tail. The choice for one arc puts no restriction on the others.
+
+The [two end counts](EndExchanges.lean) give a minimum of `t+m` choices at each end and `2t+m` in their union.
+These bounds permit disjoint selections.
+When the path has interior positions, [select the end rows first](SpacedExchanges.lean).
+
+A single interior position has a minimum of `3t+m` choices.
+With two or more interior positions, each has a minimum of `5t+m` choices.
+Exclude the end rows and the previous two positions. [A minimum of t choices remain](ExchangeCapacity.lean).
+The [tour construction](SimpleSplitTours.lean) releases excess reservations after the mergers.

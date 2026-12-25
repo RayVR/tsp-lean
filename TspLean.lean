@@ -406,6 +406,12 @@ import CapRowDegree
 import CapRowJoin
 import PathExchanges
 import CapExchangeTours
+import SpacedExchanges
+import EndExchanges
+import ExchangeCapacity
+import PathExchangeTotals
+import SimpleSplitTours
+import UniformTripleTours
 import CeilingParity
 import SupportedTurn
 import ObstructionPrices

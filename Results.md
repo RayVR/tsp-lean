@@ -108,6 +108,8 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
   On a triangular expansion with paths of length `L ≥ 2`, let `k < L`.
   A packing of `k` copies into `3k` tours is equivalent to a [perfect matching cover](TripleMultiplicity.lean) of multiplicity `k` on the base graph.
   The Petersen graph excludes all odd `k < L`. Six tours give the specified mean for each `L`.
+- For [arbitrary cap cycles](SplitTours.md), a packing at `k < L` is equivalent to a [split cover without repeated edges](SimpleSplitTours.lean) with even edge totals.
+  For a fixed rotation, tour mixtures at arbitrarily large lengths imply [one common multiplier](UniformTripleTours.lean) at all lengths `L ≥ 2`.
 - [Exact tours and relaxation gaps](HierarchyResults.md) gives the limit of two for the balanced directed family in Watson's question.
   It also compares an exact algorithm with Sherali–Adams and Sum-of-Squares on the same symmetric metrics.
 - [Fractional Hamiltonian cycles](FractionalHamiltonian.lean) exist in graphs of three or more vertices that meet a vertex deletion condition.

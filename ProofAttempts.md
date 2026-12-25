@@ -3425,6 +3425,19 @@ The [switches](RailTripleSwitch.lean) use other rows to restore the direct and s
 The fixed matching method can fail on [two odd cycles](#prices-and-repairs-on-a-ring).
 That failure concerns a restriction on the matching. It gives no separation from the tour hull.
 
+### Single uses on arbitrary cap cycles
+
+The [walk test](SplitExpansion.lean) allows a repeated cap edge to connect two components.
+The removal of double uses can disconnect a walk. For example, a doubled spanning tree loses every edge.
+This example concerns one row. It does not rule out a different distribution.
+
+In a [packing of the integral projection](SplitTours.md), each double use fills both incidences at the head tip.
+The [cut argument](OddCapEdges.lean) therefore keeps the single uses connected.
+The [converse](SimpleSplitTours.lean) requires only the row quotas and even totals on each arc.
+At length two, both end exchanges need both end steps.
+The [choice of duplicates](CapRowCounts.lean) protects at least half of the rows with just one outgoing single use at the tail.
+This gives [disjoint choices](EndExchanges.lean) for both ends, including the reserve for mergers.
+
 ### Two specified deletions
 
 **Written proof without Lean.** Start with [real triple weights](MetricBounds.md#the-construction) `λ` on `n ≥ 4` cities.

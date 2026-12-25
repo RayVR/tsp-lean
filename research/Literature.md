@@ -4,6 +4,17 @@ Compare the hypotheses and the outputs before a claim of priority.
 These notes compare statements in the cited versions. Priority and the correctness of the external proofs remain open for review.
 Each section links to the applicable local proofs.
 
+## James Kurz on connected even subsets
+
+[Kurz, Definition 1.1](https://hexagonmath.org/pdf/2612.07400v1#page=3) asks for a law on connected spanning even subsets of a quartic graph with minimum cut four.
+For `CPC(1/3)` each edge has probability at most two thirds.
+The [structured law in Section 5.1](https://hexagonmath.org/pdf/2612.07400v1#page=12) restricts omissions at a split in each row.
+
+The [tour test for cap cycles](../SplitTours.md) requires a quota at each split across the rows.
+Each port has odd incidence with probability at least two thirds.
+The proof also gives an [exact multiplier test](../SimpleSplitTours.lean) with a parity condition on whole edge totals.
+Distinguish a law on one graph from an assertion for all graphs.
+
 ## James Kurz on substitution at four edges
 
 [Kurz, Theorem 5.2(iii)](https://hexagonmath.org/pdf/2612.07400v1#page=13) starts with a structured law that omits each edge with probability one third.

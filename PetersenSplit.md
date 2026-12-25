@@ -121,6 +121,10 @@ The paths can have different lengths.
 A walk here is a connected spanning even multigraph. It can repeat edges.
 The edge bound is the same for every metric.
 
+For equal lengths of at least two, the [integral triple projection](SplitTours.md) specifies an exact mean for tours.
+Its test at `q` below the length forbids repeated cap edges within each row and requires even totals across the rows.
+For variable multiplicity the condition on totals disappears. The restriction within each row remains.
+
 ### From the core to the cities
 
 Use [the path expansion](RailMatchingWalk.lean).

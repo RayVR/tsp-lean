@@ -151,6 +151,8 @@ This lower bound concerns triple projections. Sharpness for the first closure al
 **The open step.** A tour decomposition of each integral triple projection implies the [half-integral tour bound](HalfIntegralProjection.lean).
 For each input the proof can use a tour decomposition for a single orientation.
 The mean of three tours can fail. [A family in the tour hull](TriplePackings.md) admits six tours at the first possible multiplier.
+For arbitrary cap cycles, a [finite test](SplitTours.md) characterizes tour membership at all common path lengths of at least two.
+The test uses connected even subsets with a quota at each pair of ports.
 The [two-deletion argument](ProofAttempts.md#two-specified-deletions) concerns a different question about fixed triple marginals.
 
 ### Tour hull tests on six to ten cities

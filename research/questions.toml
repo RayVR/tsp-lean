@@ -138,7 +138,7 @@ proofs = [
 analogy = ["PriceSplice.lean", "RailBridge.Paired.RootedPrices.splice", "A four-edge cut admits a composition of root prices."]
 
 [questions."Triple projections and tour membership"]
-goal = "Prove that the edge projection of each feasible real triple system lies in the convex hull of Hamiltonian tours."
+goal = "Prove that the edge projection of each feasible real triple system lies in the tour hull. Express the projected tensor as a convex combination of Hamiltonian cycles."
 known = "The projection is a mixture of simple two-factors. Exact facet tests give tour membership on six to nine cities."
 missing = "Each sample must have only one cycle. Permit a positive multiplier that depends on the integer triple counts."
 test = "For a tight shore of an extreme tensor, try to couple the endpoint choices across all exterior tours in one law."
@@ -157,12 +157,13 @@ analogy = ["WindowPacking.lean", "FractionalCuts.cycle_windows_packed", "Consecu
 
 [questions."Tours for integral triples"]
 goal = "Decompose the projection of each feasible integral triple system into a distribution of tours."
-known = "These projections satisfy the full first closure. On triangular expansions, the projection belongs to the tour hull. Three tours can be insufficient."
+known = "These projections satisfy the full first closure. Triangular expansions admit tours. A finite test now covers arbitrary cap cycles. Three tours can be insufficient."
 missing = "Find a positive multiplier for each integral system. A bound of six tours would imply the Berge–Fulkerson conjecture."
-test = "Replace each triangular cap by a longer cycle. Permit changes on different paths in the same row. Keep the direct and shortcut counts."
+test = "For each integral system choose one center per triple and two successors per city. Determine when a connected set of arms can give the prescribed shortcuts."
 guide = "TriplePackings.md#what-the-multiplier-counts"
 terms = "unit integer integral triples balanced turns permutation cycles three tours triangle layers common omissions assignment signs odd multiplier exact packing path exchanges"
 techniques = ["matching", "permutation parity", "connectivity"]
+generalizes = ["Tour mixtures for arbitrary cap cycles"]
 limits = ["Three tours suffice for integral triples", "Three tours can always take one edge each from every unit triangle"]
 proofs = [
   ["UnitClosure.lean", "FractionalCuts.TripleWeights.unit_first", "Proves all first-round cuts for integral weights."],
@@ -172,6 +173,24 @@ proofs = [
   ["TripleMultiplicity.lean", "FractionalCuts.cubic_triple_packing", "Identifies the small multipliers with perfect matching covers of the base graph."],
 ]
 analogy = ["CycleSquare.lean", "FractionalCuts.cycleSquare_packing_of_even", "A change between layers joins the two orbits for an even cycle."]
+
+[questions."Tour mixtures for arbitrary cap cycles"]
+goal = "For every rotation on a quartic graph with minimum cut four, find connected even subsets. Each edge must occur at most two thirds of the time. Each port must have odd incidence at least two thirds of the time."
+known = "The test is equivalent to tour membership for all common path lengths of at least two. At k below the length, an exact packing also requires even edge totals."
+missing = "A walk law can use a repeated edge for connectivity. The subset law must preserve connectivity without repeats."
+test = "Replace each label by a long doubled path. Test whether the ordinary connected parity-cut law on these graphs gives the required port quotas in the limit."
+guide = "SplitTours.md#a-test-on-the-contracted-graph"
+terms = "cap cycles port rotation integral rail triple hull simple split law no repeated edges CPC connected parity cut Kurz exposed rows end exchanges marked path"
+techniques = ["connectivity", "parity", "exchange", "convex decomposition"]
+limits = ["Three tours suffice for integral triples"]
+proofs = [
+  ["OddCapEdges.lean", "RailBridge.Subdivision.Triangles.odd_caps_connected", "Extracts a connected subset from one tour."],
+  ["SimpleSplit.lean", "RailBridge.Subdivision.Triangles.simple_of_integral_hull", "Forces the quota at every port from general integral hull membership."],
+  ["EndExchanges.lean", "RailBridge.Subdivision.Triangles.CapRow.end_counts", "Reserves both end exchanges even at length two."],
+  ["SimpleSplitTours.lean", "RailBridge.Subdivision.Triangles.packing_iff_simple", "Gives the exact test at k below the length."],
+  ["UniformTripleTours.lean", "RailBridge.Subdivision.Triangles.unbounded_iff_simple", "Removes the dependence on length and on the initial multipliers."],
+]
+analogy = ["SplitExpansion.lean", "RailBridge.Subdivision.walk_budget_iff_split", "For walks the expansion permits repeated cap edges in one row."]
 
 [questions."First Chvátal–Gomory closure"]
 goal = "Prove all first-round cuts for each projection of real triple weights."

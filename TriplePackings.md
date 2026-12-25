@@ -22,6 +22,7 @@ The [tour hull test](ScaledPacking.lean) requires one positive multiplier.
 | Does some fixed odd multiplier work? | [No](TripleMultiplicity.lean). For each `d ≥ 2` and `n ≥ 15(d+1)`, one system on `n` cities excludes all odd `k < d`. |
 | Can this occur in the tour hull? | [Yes](TripleMultiplicity.lean). On `15(L+1)` cities, one system admits all even multipliers and excludes all odd `k < L`. |
 | Does multiplier two suffice in the hull? | An affirmative answer would imply the Berge–Fulkerson conjecture for connected bridgeless simple cubic graphs. |
+| What replaces the perfect matching test on arbitrary cap cycles? | A [connected even subset test](SplitTours.md) controls all path lengths. The fixed multiplier test also requires even edge totals. |
 
 The order bound of 45 is sufficient for failure. The proof gives no minimum order.
 The general question of tour hull membership remains open.
