@@ -6281,6 +6281,10 @@ At each retained level an [order bound](LevelOrder.lean) counts pairs that becom
 The [mixture bound](RepairBalance.md#a-common-level-for-a-mixture-of-omissions) combines the costs of different omissions at one level.
 For each group it counts the edges in excess of a forest in one color and the increase in components in the other color.
 
+In the omission law each even row that meets all cuts of size three can have [mass one sixth or more](RepairBalance.md#how-much-probability-can-one-row-have).
+Use the split graph after deletion of the omissions.
+The [decrease](RepairBalance.md#the-decrease-from-a-specified-row) depends on the deficits for the two assignments of the live colors.
+
 The [margin](RepairBalance.md#a-common-set-of-costly-colorings) subtracts each row's excess above the minimum for its root state.
 For ordinary prices, the same set of colorings has more than one third of the mass in each affordable distribution with nonpositive mean star charge.
 For two of these colorings, give the comparison different colors in each replacement. Keep the root state of each row.

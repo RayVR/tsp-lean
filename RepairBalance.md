@@ -913,6 +913,69 @@ The condition `R(k_A) ≥ 2(k_A(D) + k_A(U))` then contradicts the level bound b
 [Edge frequencies alone](ProofAttempts.md#the-limit-of-the-bound-from-omissions) give no such discount.
 The general problem is to select the omissions and obtain sufficient discounts at all possible levels.
 
+## How much probability can one row have?
+
+Work on the split graph with the specified edges omitted. All live edges and links have frequency `2/3`.
+Each cut has size zero or two or more. Select **one even set** that uses only live edges.
+The set gives a row. A missed cut has no edge of this row.
+
+For `0 ≤ α ≤ 1/3` rational, [mass `α` or more](RowCapacity.lean) is possible for this row if and only if
+each missed odd cut of size `h` satisfies
+
+```text
+3α(h − 1) ≤ h − 3.
+```
+
+Thus a row that can occur with positive mass can have mass `1/6` or more.
+There is no restriction on the number of vertices. The list length can be a multiple of six.
+
+| Smallest missed odd cut | Maximum mass with limit one third |
+| ---: | ---: |
+| 3 | 0 |
+| 5 | 1/6 |
+| 7 | 2/9 |
+| None | 1/3 |
+
+**Necessity.** On a missed odd cut, the row contributes zero.
+Each other row uses at most `h − 1` edges. The mean must be `2h/3`.
+
+**Sufficiency.** Write `α = (n − k)/(3n)` with `0 ≤ k ≤ n` and `n > 0`.
+Use `n − k` copies of the row per `3n` positions.
+The proof can multiply all the counts by the same positive integer.
+
+Use the symmetric difference with this row in each other position.
+The changes have even degrees. Their denominator is `2n + k`.
+
+A live edge in the specified row must change `n` times. A live edge that is not in that row must change `2n` times.
+An omitted edge cannot change. The next cut test gives the remaining positions.
+
+### A cut test for the changes
+
+The [general test](CutCapacity.lean) also works for initial frequencies `0, 1/3, 2/3, 1`.
+The specified row must have the fixed colors.
+Count `l` edges with initial change frequency `1/3` and `h` with frequency `2/3` on a cut.
+The exact conditions on this cut are
+
+```text
+h odd               n l + k h ≥ 2n + k,
+h even and l > 0    n l + k h ≥ 2n.
+```
+
+The pattern of minimum error selects the `h` edges. Its error is `n l + k h`.
+If `h` is even, an odd pattern must change one choice or more.
+The smallest increase is `k` if `l > 0`. If `l = 0` and `h` is even, the bound holds automatically.
+The [parity theorem](ManyPairs/ParityRates.lean) constructs a single list for all cuts.
+
+For the omission law, `l` counts the edges of the specified row on the cut.
+This count is even. Two such edges suffice in each inequality.
+At `l = 0` only the missed odd cuts remain. The inequality then gives the stated limit.
+
+For arbitrary feasible initial frequencies in thirds, mass `1/6` fails if and only if some cut has `l = 0, h = 3`.
+The fixed colors and parity of the proposed row are necessary here too.
+
+The [projection to the graph before the split](OmissionLaw.lean) keeps the reserved mass, root test and bounds on the mean charges.
+A comparison across the omission set has separation probability `2/3` as before.
+
 ## A common level for a mixture of omissions
 
 Select a finite list of omission sets `Dⱼ` and probabilities `aⱼ`.
@@ -965,6 +1028,37 @@ The [two orders](#the-discount-from-cuts-of-size-three) give such credits.
 Use the gain at `D` less the loss at `U`.
 Include the forced colors in each term.
 The proof there applies to each set that satisfies the first property.
+
+### The decrease from a specified row
+
+Select one row in each group before the level test. Use a mass `αⱼ` from the [cut test](#how-much-probability-can-one-row-have).
+
+In one group write `T = P ∖ D`. Let `W` be the edges of `T` with color one in the specified row.
+Put `Z = T ∖ W`. Subtract this quantity from the bound in parentheses for that group.
+
+```text
+α max(0, F(∅) − F(Z) − Σ_{e∈Z} v(e)).
+```
+
+The expression after `α` is the difference between the row bound and the actual deficit.
+The row has probability `α` or more. All other rows satisfy the first bound.
+
+**A formula without credits.** Put `M = k(∅)`. The [same level](MixedLevels.lean) also satisfies
+
+```text
+R = F(∅) + M − F(W) − F(Z) ≥ 0,
+(6ρ − B) |P| ≤ 6 Σⱼ aⱼ (M/3 + 2 Fⱼ(∅)/3 − αⱼ Rⱼ).
+```
+
+The [credit proof](CoverLoss.lean) orders `W` before `Z`.
+Give each edge the decrease in `F` when it enters the set of previous edges.
+By supermodularity these credits satisfy the test on each subset.
+Their sums on `W` and `T` equal `F(∅) − F(W)` and `F(∅) − M`.
+Here `F(T) = M` since the paid edges then have one color. Thus `R` is the difference for this row.
+
+This gives a target for a choice of row.
+A small deficit for the row helps. A small deficit for the opposite assignment on the live edges also helps.
+The opposite assignment need not satisfy parity.
 
 ### Arbitrary reference colors
 

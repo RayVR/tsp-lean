@@ -2551,6 +2551,11 @@ For one choice of omissions, the cost can be above the budget at one level and b
 The [mixture test](RepairBalance.md#a-common-level-for-a-mixture-of-omissions) adds the bounds at the same level before comparison with the budget.
 One mixture must work at all levels. The credits for transfers can change with the level.
 
+A [specified even row](RepairBalance.md#how-much-probability-can-one-row-have) can have mass one sixth or more if it meets each remaining cut of size three.
+This statement applies to one row at a time. It does not give six rows of equal mass.
+For example, two rows that miss the same cut of size five can have total mass at most one sixth.
+The other rows contribute at most four edges each to a mean of `10/3`.
+
 ### What a cheap edge forces
 
 Use the prices before removal. Let `δ = 6ρ − 1`.
