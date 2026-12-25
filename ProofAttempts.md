@@ -2477,6 +2477,16 @@ The root edge stays fixed. The new separation probability is `2/3 − a/3`.
 The calculation can differ for other pairs.
 Equal edge probabilities in two distributions give no equality of the separation probabilities at the pairs.
 
+**The loss of one boundary.** Order the [turns of a color change](RepairBalance.md#common-boundaries-at-the-turns).
+The change can remove a boundary from the set of choices.
+There can be a different boundary with the same last vertex at the same level.
+Only a loss of the last vertex increases its price.
+Other last vertices can then give a decrease.
+
+In the [comparison obstruction](RepairBalance.md#a-necessary-loss-at-one-turn), one last vertex loses all choices, even at a higher level.
+Different orders can give different vertices.
+The open step is to select a replacement that avoids the loss and meets the state and repair budgets.
+
 ### A lower bound on the forest estimate
 
 **Written proof.** Let each interior edge change with probability one third or more in each initial row.

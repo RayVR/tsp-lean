@@ -286,6 +286,9 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
   [Only vertices with four differences](ExchangePrice.lean) can change the sum of the state charges in an even exchange.
   [One level](PaidExchange.lean) gives a bound on graphic rank and a forest of paid edges.
   Each forest edge has a cut in one row and a path across it in the other.
+- The [change in repair rank](TurnLabels.lean) is the loss of dimension of a space of [common boundaries](TurnBoundary.lean) on the turns.
+  Each vertex order gives the [minimum repair price](TurnPrice.lean) as a sum of individual thresholds.
+  A [necessary loss at one turn](TurnMargin.lean) applies to each replacement of a costly coloring that meets the state price limit.
 - [Path bounds](RepairBalance.md#paths-and-the-signs-of-the-state-prices) apply after a split at each positive pair.
   After contraction, [two independent changes](TwoSwitches.lean) give two path tests. The paths can overlap.
 - [One price vector before removal](RepairBalance.md#one-price-vector-before-each-removal) gives a lower bound for each pairing, with a refund for each row.

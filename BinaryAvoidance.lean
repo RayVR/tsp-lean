@@ -84,19 +84,20 @@ private def kerEquiv (g : E → V × V) (D : Finset E) :
 theorem component_spaces (g : E → V × V) :
     ∃ T : Finset E → Submodule (ZMod 2) (V → ZMod 2),
       (∀ S, Module.finrank (ZMod 2) ↥(T S) = (clusters g S univ).parts.card) ∧
+      (∀ f S, f ∈ T S ↔ ∀ e ∈ S, Binary.diff g f e = 0) ∧
       ∀ S U, T (S ∪ U) = T S ⊓ T U := by
   let T (S : Finset E) := LinearMap.ker (incMap g Sᶜ)
-  refine ⟨T, fun S => ?_, fun S U => ?_⟩
+  have hm (f : V → ZMod 2) (L : Finset E) :
+      f ∈ T L ↔ ∀ e ∈ L, Binary.diff g f e = 0 := by
+    dsimp only [T]
+    rw [LinearMap.mem_ker]
+    exact ⟨fun h e he => congrFun h ⟨e,by simpa using he⟩,
+      fun h => funext fun e => h e.1 (by simpa using e.2)⟩
+  refine ⟨T, fun S => ?_, hm, fun S U => ?_⟩
   · dsimp only [T]
     rw [← (kerEquiv g Sᶜ).finrank_eq, Module.finrank_pi, Fintype.card_coe]
     simp
-  · have hm (f : V → ZMod 2) (L : Finset E) :
-        f ∈ T L ↔ ∀ e ∈ L, Binary.diff g f e = 0 := by
-      dsimp only [T]
-      rw [LinearMap.mem_ker]
-      exact ⟨fun h e he => congrFun h ⟨e,by simpa using he⟩,
-        fun h => funext fun e => h e.1 (by simpa using e.2)⟩
-    ext f
+  · ext f
     simp [Submodule.mem_inf, hm, or_imp, forall_and]
 
 private def toDual (D : Finset E) (x : E → ZMod 2) :

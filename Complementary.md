@@ -6295,6 +6295,14 @@ For ordinary prices, the same set of colorings has more than one third of the ma
 For two of these colorings, give the comparison different colors in each replacement. Keep the root state of each row.
 If the sum of star charges does not increase, [some nonempty level](ComparisonMargin.lean) has a deficit increase above `(6ρ−1)|P|/3`.
 
+For one replacement, let `T` be the vertices where some incident edges change color and some keep their color.
+Use [common boundaries](RepairBalance.md#common-boundaries-at-the-turns) in `T`. Each color must connect the vertices of a boundary in pairs.
+Order `T`. At each vertex after the first, calculate the lowest level where it can be last in the boundary.
+The [change in total price](RepairBalance.md#the-price-at-the-last-vertex) for these vertices is the change in the minimum repair price.
+
+Keep the root state and give the comparison different colors. Let the total star charge stay the same or decrease.
+For a replacement of a costly coloring with `k ≥ 2` turns, [one threshold](RepairBalance.md#a-necessary-loss-at-one-turn) must increase by more than `(6ρ−1)/(6(k−1))`.
+
 For an [exchange](RepairBalance.md#what-a-single-exchange-must-cost), write `2τ` for the change in the sum of the state charges.
 Only vertices with four differences contribute to `τ`.
 At some level, the sum of the two [connectivity functions](ExchangeRank.lean) exceeds `(6ρ−1−τ)|P|/3`.

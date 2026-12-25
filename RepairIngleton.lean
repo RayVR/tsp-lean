@@ -45,7 +45,7 @@ theorem repair_rank_ingleton (hall : Connected G univ) (P A B C D : Finset E) :
         repairRank G (B ∪ C) P + repairRank G (B ∪ D) P ≤
       repairRank G A P + repairRank G B P + repairRank G (A ∪ B ∪ C) P +
         repairRank G (A ∪ B ∪ D) P + repairRank G (C ∪ D) P := by
-  obtain ⟨T,hd,hu⟩ := Uniform.component_spaces G
+  obtain ⟨T,hd,_,hu⟩ := Uniform.component_spaces G
   let U (S : Finset E) := T (S ∪ Pᶜ)
   have hv (S L : Finset E) : U S ⊓ U L = U (S ∪ L) := by
     simp only [U,← hu]

@@ -62,6 +62,9 @@ An **atom** is a simple graph of degree four with six or more edges across each 
    On the smaller atom, [each ordinary choice of marks](RepairBalance.md#ordinary-tests-and-the-edge-budget) has a distribution that meets the repair budget.
    In a failure, the [comparison and the contracted vertex](RepairBalance.md#the-loss-for-each-choice-of-mark) must give a mean charge equal to the gap or more.
    [One set of costly colorings](RepairBalance.md#a-common-set-of-costly-colorings) has more than one third of the mass for each such distribution with ordinary prices.
+   In each vertex order, the [minimum repair price](RepairBalance.md#the-price-at-the-last-vertex) is a sum of connection thresholds.
+   Consider a costly row and a replacement that preserves parity and the root state.
+   If the replacement separates the comparison without extra state cost, [one threshold must increase](RepairBalance.md#a-necessary-loss-at-one-turn) above its allowance.
    [An exchange of colors](RepairBalance.md#what-a-single-exchange-must-cost) between two such rows needs a price increase or a forest of paid edges.
    [Paths in a graph with split vertices](RepairBalance.md#paths-and-the-signs-of-the-state-prices) give lower bounds on these same prices.
    With ordinary prices, omit the compared edge and split at the positive marks.

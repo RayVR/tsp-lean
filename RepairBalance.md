@@ -1872,6 +1872,79 @@ These restrictions enter the [induction before removal](ForkAgreement.lean).
 Triangles and longer circuits above the price limit remain possible.
 The open problem is to control the repair cost in these configurations.
 
+## Common boundaries at the turns
+
+Delete the root. Work on the connected interior graph. Give each edge a color and a nonnegative price.
+No parity condition on the colors is necessary in this section.
+
+At level `l ≥ 0`, give each color all edges of price at most `l`.
+The paid set `P` contains the other edges. The deficit `D(x,P)` is the sum of the two component counts less two.
+
+Select two colorings `x,y`.
+At a **turn**, some incident edges change color and some keep their color. Ignore loops.
+Let `T` be a set of vertices that contains all turns. The set can be larger.
+
+A **common boundary** in `T` is a vertex set `Z ⊆ T`.
+Each color must contain an edge set with odd vertex set `Z`.
+Each color can also use the free edges. The two sets of edges can differ.
+
+Thus each component of each color with the free edges must contain an even number of vertices of `Z`.
+The [boundary theorem](TurnBoundary.lean) also proves the converse.
+These boundaries give a binary vector space with symmetric difference as addition. Write `d(x,P,T)` for its dimension.
+
+**Exact identity.** The [rank theorem](TurnLabels.lean) gives
+
+```text
+D(x,P) + d(x,P,T) = D(y,P) + d(y,P,T).
+```
+
+It applies to each paid set, even without prices.
+For `T` equal to the full vertex set of the interior graph, the sum is the number of interior vertices less one.
+
+**Proof.** Give each component a binary label. Add the two labels at each vertex.
+The space `Lˣ` of these sums has dimension `D(x,P) + 1`.
+The only ambiguity is the addition of one constant to all labels. This follows from connectivity.
+
+Let `K` be the space of vertex functions that vanish on `T`.
+For a sum in `K` the two labels agree on `T`.
+
+At each other vertex where all incident edges change color, put each label in the position of the other label.
+The new labels satisfy the constraints of `y`. The sum stays the same.
+The same exchange reverses the operation. Thus `Lˣ ∩ K = Lʸ ∩ K`.
+
+The boundaries in `T` for the two colors are the orthogonal complement of `Lˣ + K`.
+Orthogonality to `K` restricts their support to `T`.
+Orthogonality to each component label gives the even counts.
+The dimension formula for a sum of subspaces gives the identity.
+
+### The price at the last vertex
+
+Order `T`. Find the lowest level where `v` can be last in a boundary for the two colors.
+Use this test at each vertex `v` after the first.
+Write `aˣ(v)` for that level. Use price zero at the first vertex and at vertices not in `T`.
+For existence, make all edges free and use the pair of `v` and the first vertex.
+
+The [price theorem](TurnPrice.lean) gives two formulas for the minimum repair price `r`.
+
+```text
+r(y) − r(x) = Σᵥ (aʸ(v) − aˣ(v))       for T that contains all turns,
+r(x) = Σᵥ aˣ(v)                          for T equal to all vertices.
+```
+
+**Proof.** At a fixed level count the possible last vertices of nonempty common boundaries.
+This count is [the dimension](TurnBoundary.lean).
+Select one vector for each possible last vertex. The last nonzero positions give linear independence.
+
+The projection of the full space onto these positions is injective. Each nonzero vector has a last position.
+
+As the level increases, a possible last vertex stays possible.
+Thus the increase in deficit from `x` to `y` equals the increase in the number of individual prices above the level.
+For the full vertex set, each deficit is equal to that count.
+Sum the counts with the price increments between levels. Each minimum repair attains the deficit at each level.
+
+Each position can use different edge sets.
+The minimum price formula counts only the last vertices. Two boundaries at the same position give the same credit as one.
+
 ## A common set of costly colorings
 
 For an even coloring `x`, write `r(x)` for the minimum repair price and `c(x) = Σᵥ Cᵥ(x)`.
@@ -1912,6 +1985,37 @@ The three terms after `γ` on the left are nonnegative.
 
 Ordinary prices give an affordable distribution with `E c ≤ 0`.
 After contraction the bound on `E c + E m` still holds. The second mark can prevent `E c ≤ 0`.
+
+### A necessary loss at one turn
+
+Let `x ∈ S`. Select a replacement `y` with parity, the same root state and different colors on the comparison.
+Use the [set of all turns](#common-boundaries-at-the-turns) `T` for this change and order it.
+Give each turn after the first a nonnegative allowance `d(v)`. Suppose that
+
+```text
+c(y) + 6 Σᵥ d(v) < c(x) + m(x).
+```
+
+Some turn `v` and price `l ≥ 0` must satisfy [two conditions](TurnMargin.lean).
+
+1. In `x` there is a common boundary in `T` with last vertex `v` at level `l`.
+2. In `y` there is **no** such boundary at level `l + d(v)`.
+
+The new row can select a different boundary and different edge sets.
+This conclusion holds in each order. The turn and the level can change with the order.
+
+**Proof.** The equality of the two costs with the reduced charges gives
+
+```text
+6 Σᵥ (aʸ(v) − aˣ(v)) = c(x) + m(x) − c(y) − m(y).
+```
+
+Here `aˣ,aʸ` are the [individual prices](#the-price-at-the-last-vertex). The comparison gives `m(y) ≤ 0`.
+Thus `aʸ(v) > aˣ(v) + d(v)` at some turn. Use `l = aˣ(v)`.
+
+For `c(y) ≤ c(x)`, the total allowance can be `δ/6` because `m(x) > δ`.
+With `k ≥ 2` turns, one choice is `δ/(6(k−1))` at each turn after the first.
+Such a replacement needs two or more turns.
 
 ### A test for two replacements
 
