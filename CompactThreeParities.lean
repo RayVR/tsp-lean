@@ -95,6 +95,42 @@ theorem compact_three_parities (S : Fin 3 → Finset (Fin 4))
   rw [Fin.sum_univ_three]
   exact h e
 
+/- The first column can use visit edges 1 and 11. The second can use 5 and 6.
+Each column can use the two squares. -/
+private def pairLoad (q : Fin 8) (j : Fin 2) (e : Fin 14) : ℕ :=
+  let a : Fin 8 → Fin 2 → ℕ :=
+    ![![3742,5365], ![5775,5817], ![6812,5809], ![3734,5373],
+      ![3743,5364], ![5774,5717], ![6813,5725], ![3735,5372]]
+  if (a q j).testBit e.val then 1 else 0
+
+private theorem pair_valid :
+    ∀ q j, (∀ v, Odd (loadDegree compactEdge (pairLoad q j) v) ↔
+      ∃ p ∈ terminalPattern q, compactPort p = v) ∧
+      Connected compactEdge (univ.filter fun e => 0 < pairLoad q j e) := by
+  simp only [Connected]
+  decide +kernel
+
+/-- Reserve one use of each step of the Hamiltonian cycle.
+Two more rows can prescribe their terminal parities independently. -/
+theorem compact_two_parities (S : Fin 2 → Finset (Fin 4))
+    (hS : ∀ j, Even (S j).card) :
+    ∃ f : Fin 2 → Fin 14 → ℕ,
+      (∀ j v, Odd (loadDegree compactEdge (f j) v) ↔
+        ∃ p ∈ S j, compactPort p = v) ∧
+      (∀ j, Connected compactEdge (univ.filter fun e => 0 < f j e)) ∧
+      ∀ e, (∑ j, f j e) ≤ if visitStep e then 1 else 2 := by
+  let q := fun j => terminalCode (S j)
+  refine ⟨fun j => pairLoad (q j) j, ?_, fun j => (pair_valid _ j).2, ?_⟩
+  · intro j v
+    have hpat : terminalPattern (q j) = S j := terminalPattern_code _ (hS j)
+    exact ((pair_valid _ j).1 v).trans (by rw [hpat])
+  have hb : ∀ a b e, pairLoad a 0 e + pairLoad b 1 e ≤
+      if visitStep e then 1 else 2 := by decide +kernel
+  intro e
+  rw [Fin.sum_univ_two]
+  exact hb _ _ _
+
+#print axioms compact_two_parities
 #print axioms compact_three_parities
 
 end

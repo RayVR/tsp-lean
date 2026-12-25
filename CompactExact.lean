@@ -1,4 +1,5 @@
 import CompactThreeParities
+import CompactCircuits
 import RegionParity
 import UniformWalkLift
 import SingleRotation
@@ -39,7 +40,7 @@ private theorem compact_groups {k : ℕ} (S : Fin (3 * k) → Finset (Fin 4))
   simp_rw [hf]
   exact (sum_le_sum (s := univ) (fun i _ => hb i e)).trans_eq (by simp [mul_comm])
 
-private theorem compact_loads {m B : ℕ} (h : 2 * m ≤ 3 * B)
+theorem compact_loads {m B : ℕ} (h : 2 * m ≤ 3 * B)
     (S : Fin m → Finset (Fin 4)) (hS : ∀ j, Even (S j).card) :
     ∃ f : Fin m → Fin 14 → ℕ,
       (∀ j v, Odd (loadDegree compactEdge (f j) v) ↔
@@ -76,7 +77,8 @@ private theorem compact_loads {m B : ℕ} (h : 2 * m ≤ 3 * B)
     _ = _ := by simp
   omega
 
-/-- The expansion preserves every count at or above the four-thirds budget. -/
+/-- The expansion has a Hamiltonian cycle and a complement of squares.
+It preserves each count at or above the four-thirds budget. -/
 theorem compact_walk_iff {V : Type} [Fintype V] [DecidableEq V]
     (hn : 3 ≤ Fintype.card V) {x : V → V → ℝ}
     (hx : SubtourFeasible x)
@@ -87,12 +89,19 @@ theorem compact_walk_iff {V : Type} [Fintype V] [DecidableEq V]
       Function.Surjective p ∧ SubtourFeasible y ∧
       (∀ i j, y i j = 0 ∨ y i j = 1 / 2) ∧
       (∀ i j, z i = z j → y i j = 0) ∧
+      (∃ (H S : Equiv.Perm W) (a : W → Fin 4),
+        (∀ f : W → Bool, (∀ u, f u = f (H u)) → ∀ u v, f u = f v) ∧
+        (∀ u, S (S (S (S u))) = u ∧ S (S u) ≠ u) ∧
+        (∀ u, a (H u) = a u + 1 ∧ a (S u) = a u + 1 ∧
+          p (S u) = p u ∧ (a u ≠ 3 → p (H u) = p u)) ∧
+        ∀ c, (∀ i j, c i j = c j i) →
+          objective c y = (∑ u, (c u (H u) + c u (S u))) / 2) ∧
       (∀ c : V → V → ℝ, (∀ i j, c i j = c j i) → (∀ i, c i i = 0) →
         objective (fun i j => c (p i) (p j)) y = objective c x) ∧
       ∀ m B : ℕ, 2 * m ≤ 3 * B → (WalkPacking y m (2 * B) ↔ WalkPacking x m (2 * B)) := by
   letI : Nonempty V := Fintype.card_pos_iff.mp (by omega)
-  obtain ⟨R,hR,_,hv⟩ := half_support_single_rotation hx hden
-  obtain ⟨t,hG,hy,hu,hz⟩ := compact_rotation R hR (rotation_cut hx R hv)
+  obtain ⟨R,hR,hs,hv⟩ := half_support_single_rotation hx hden
+  obtain ⟨t,ht,hG,hy,hu,hz⟩ := compact_rotation R hR (rotation_cut hx R hv)
   let d := fun e : V × Bool => (e.1,(R e).1)
   let W := Σ _ : V, CompactVertex
   let p : W → V := Sigma.fst
@@ -110,8 +119,11 @@ theorem compact_walk_iff {V : Type} [Fintype V] [DecidableEq V]
     rw [hyg _ (fun _ _ => hs _ _), hv c hs]
     simp only [G,p,d,Fintype.sum_sum_type,Fintype.sum_sigma,expansion,external,
       Sum.elim_inl,Sum.elim_inr,hz,sum_const_zero,add_zero]
+  obtain ⟨H,S,a,hH,hS,ha,hHS⟩ := compact_circuits hs ht
   refine ⟨W, inferInstance, inferInstance, p, y, (fun w => w.2.2),
-    by simp [W,CompactVertex]; ring, hp,hy,hu,hz,hcost,?_⟩
+    by simp [W,CompactVertex]; ring, hp,hy,hu,hz,⟨H,S,a,hH,hS,ha,?_⟩,hcost,?_⟩
+  · intro c hc
+    exact (hyg c hc).trans (congrArg (· / 2) (hHS (fun _ => c) (fun _ => hc)))
   intro m B hbudget
   refine ⟨walk_contract_of_cost hx hy p hp hcost, ?_⟩
   intro hw

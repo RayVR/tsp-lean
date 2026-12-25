@@ -90,6 +90,10 @@ The four vertices of degree three are the terminals.
 Attach incoming edges to the two terminals in one class and outgoing edges to the two in the other.
 Parallel edges have distinct terminals. Each edge has weight one half.
 
+The [visit order](CompactCircuits.lean) gives a Hamiltonian cycle. Its complement consists of squares.
+Thus even the example on 360 vertices has this property.
+The [two-budget theorem](SquareComplement.md#prescribe-copies-of-the-hamiltonian-cycle) gives an exact test with prescribed copies of the cycle.
+
 A nontrivial cut that splits no block has four or more edges by the subtour constraints.
 A cut that splits a block crosses three or more internal edges.
 All cuts have even size. Thus this cut has four or more edges.

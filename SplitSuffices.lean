@@ -28,7 +28,7 @@ theorem half_rotation_lift {V : Type} [Fintype V] [DecidableEq V]
         4 ≤ (univ.filter fun p : I × Bool ↦ g p.1 ≠ g (R p).1).card) ∧
       (∀ m B : ℕ, 2 * m ≤ 3 * B → (B ∈ edgeLoads R m ↔ WalkPacking x m (2 * B))) ∧
       (∀ k, CoreCover R k ↔ WalkBudget x k) := by
-  obtain ⟨I,hI,dI,_,y,z,hcard,_,hy,hu,hz,_,hpush⟩ := Join.compact_walk_iff hn hx hd
+  obtain ⟨I,hI,dI,_,y,z,hcard,_,hy,hu,hz,_,_,hpush⟩ := Join.compact_walk_iff hn hx hd
   letI : Fintype I := hI
   letI : DecidableEq I := dI
   letI : Nonempty I := Fintype.card_pos_iff.mp (by omega)

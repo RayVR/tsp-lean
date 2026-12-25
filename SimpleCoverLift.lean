@@ -78,7 +78,7 @@ theorem Quartic.single_cover (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2) 
         4 ≤ (univ.filter fun p : W × Bool => z p.1 ≠ z (A p).1).card) ∧
       ∀ k, SimpleCover (fun p => (p.1,(A p).1)) k → SimpleCover g k := by
   obtain ⟨R,hR,h4,hback⟩ := hg.rotation_cover hl
-  obtain ⟨t,_,hy,hu,hz⟩ := compact_rotation R hR h4
+  obtain ⟨t,_,_,hy,hu,hz⟩ := compact_rotation R hR h4
   let d := fun e : V × Bool => (e.1,(R e).1)
   let W := Σ _ : V, CompactVertex
   letI : Nonempty W := ⟨⟨Classical.arbitrary V,compactPort 0⟩⟩

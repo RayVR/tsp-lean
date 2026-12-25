@@ -25,7 +25,7 @@ test = "Allow different subsets for different price tables. Bound the cheaper co
 guide = "CheaperColor.md#the-test"
 terms = "half integral quartic multigraph small atoms half edges degree four tours composition across four edge cuts 4 edge cut four boundary edges James Kurz modular gluing Kurz reduction rooted certificates one admissible orientation for each half integral point outgoing heads integral triple projection simultaneous symmetric metrics walk budget exact packing"
 techniques = ["orientation", "decomposition", "connectivity"]
-reduces = ["Cheaper color on one Euler circuit", "Metric bound on two odd cycles", "One orientation on two odd cycles", "Tours for integral triples", "Root price inequalities", "Connectivity in a degree block", "Connected parity cuts"]
+reduces = ["Cheaper color on one Euler circuit", "A Hamiltonian cycle and a complement of squares", "Metric bound on two odd cycles", "One orientation on two odd cycles", "Tours for integral triples", "Root price inequalities", "Connectivity in a degree block", "Connected parity cuts"]
 generalizes = ["Short fractional cycles"]
 limits = ["Three tours suffice for integral triples", "Independent changes at every vertex suffice", "A half-integral optimum always admits a half-integral optimal vertex"]
 proofs = [
@@ -37,6 +37,27 @@ proofs = [
   ["OrientationTest.lean", "RailBridge.parity_cut_of_extreme_orientations", "Recovers the full connected parity-cut condition from one successful orientation per extreme point."],
 ]
 analogy = ["TripleProjection.lean", "FractionalCuts.triple_projection", "The fractional construction also gives one projection for all metrics."]
+
+[questions."A Hamiltonian cycle and a complement of squares"]
+goal = "Find walks on simple bipartite quartic graphs of minimum cut four. Use each edge at most two thirds of the time on average. The graph has a Hamiltonian cycle and a complement of disjoint squares."
+known = "This restricted support suffices at each metric ratio and at each fixed walk count. Only one step in four of the Hamiltonian cycle can have positive cost. An exact load formula gives the cost of a prescribed fraction of copies of this cycle."
+missing = "The unrestricted distribution of walks remains open. No fixed positive fraction can always stay on the specified cycle."
+test = "Contract the squares. For three rows with one specified cycle, test for two disjoint connected even sets on the quotient. When that fails, allow all rows to change."
+guide = "SquareComplement.md#the-metric-test"
+terms = "prescribed fraction Hamiltonian cycle complement of squares quartic bipartite support eight vertex expansion one step in four free square edges prescribed copies two budgets unrestricted walks load allowance fixed walk count metric ratio"
+techniques = ["substitution", "Euler circuits", "connectivity", "parity"]
+reduces = ["Half-integral four thirds"]
+limits = ["A fixed positive fraction can follow the specified cycle"]
+proofs = [
+  ["SquareComplement.lean", "RailBridge.Join.half_iff_square_complement", "Reduces the metric test at each ratio to one potentially costly step in four."],
+  ["PrescribedCycle.lean", "RailBridge.Join.prescribed_cycle_iff", "Gives the exact budget with prescribed copies of the Hamiltonian cycle."],
+  ["SquareComplement.lean", "RailBridge.Join.fixed_walks_iff_square_complement", "Preserves the required walk count at four thirds."],
+  ["CompactExact.lean", "RailBridge.Join.compact_walk_iff", "Keeps the objective after projection and all walk budgets at and above four thirds."],
+  ["CompactCircuits.lean", "RailBridge.Join.compact_circuits", "Identifies the two permutations of the expanded vertices."],
+  ["CycleAllowance.lean", "RailBridge.Join.expanded_allowance", "Gives the two load limits by groups of two and three."],
+  ["CompactThreeParities.lean", "RailBridge.Join.compact_two_parities", "Lifts two walks with one use of each visit step between them."],
+]
+analogy = ["TwoCycleReduction.lean", "RailBridge.Subdivision.two_cycle_lift", "Another expansion reduces the test to one triangle and one other odd cycle."]
 
 [questions."Cheaper color on one Euler circuit"]
 goal = "On each simple bipartite quartic graph of minimum cut four, fix one Euler circuit. For each nonnegative edge price table, choose subsets with each vertex in two thirds of them. Change color at the two visits to each selected vertex. Bound the mean cheaper color cost with doubled connectors by two thirds of the total price."
@@ -748,6 +769,15 @@ remains = "Six equal weights work on this family. The choice of a single tour ca
 techniques = ["matching", "parity"]
 evidence = "Lean"
 theorem = "Petersen.six_necessary"
+
+[obstructions."A fixed positive fraction can follow the specified cycle"]
+status = "Refuted"
+assumptions = "Specify a Hamiltonian cycle with a complement of squares in a simple bipartite quartic graph. Require mean edge load at most two thirds."
+witness = "SquareComplement.md#a-limitation-on-the-prescribed-fraction"
+failure = "For two triangles with paths of length L the expansion admits a maximum fraction 1/(L + 3). The upper bound uses just one price table."
+remains = "All rows can change. The test still includes all half-integral inputs."
+techniques = ["substitution", "parity", "connectivity"]
+evidence = "Written proof with the two-budget equivalence in Lean"
 
 [obstructions."Symmetric differences of one cycle double cover suffice"]
 status = "Refuted"

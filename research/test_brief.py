@@ -194,6 +194,18 @@ class ResearchTests(unittest.TestCase):
     def test_mathematical_discovery(self):
         queries = [
             (
+                "Hamiltonian support with a complement of squares and one costly step in four",
+                "RailBridge.Join.half_iff_square_complement",
+                "A fixed positive fraction can follow the specified cycle",
+                "unrestricted distribution",
+            ),
+            (
+                "edge budgets with prescribed copies of the Hamiltonian cycle",
+                "RailBridge.Join.prescribed_cycle_iff",
+                "A fixed positive fraction can follow the specified cycle",
+                "unrestricted distribution",
+            ),
+            (
                 "four disjoint repairs that avoid two triangles",
                 "CutParityLaw.Triangles.four_triangle_repairs",
                 "One law works for all port orders on a cubic line graph",
@@ -657,6 +669,12 @@ class ResearchTests(unittest.TestCase):
                 "Pfaffian sign test for cubic bipartite graphs",
                 "which lists of six have positive permutation product",
                 "alternating cycle in a Heawood brace",
+            ],
+            [
+                "A Hamiltonian cycle and a complement of squares",
+                "Hamiltonian quartic graph with square complement",
+                "prescribed fraction of a Hamiltonian cycle",
+                "eight vertex expansion and fixed walk counts",
             ],
             [
                 "Sharp metric strength of inequalities",

@@ -65,7 +65,7 @@ theorem bipartite_rails [Nonempty I] (hn : 2 ≤ n)
   classical
   obtain ⟨r⟩ : Nonempty (City I n) := inferInstance
   obtain ⟨x,hx,hv⟩ := uniform_rail_point (n := n) (by omega) r R hR h4
-  obtain ⟨W,hW,dW,π,y,z,hc,hπ,hy,hu,hb,hpush,_⟩ :=
+  obtain ⟨W,hW,dW,π,y,z,hc,hπ,hy,hu,hb,_,hpush,_⟩ :=
     Join.compact_walk_iff (rail_card r hn) hx (uniform_rail_half hn hx hv)
   letI : Fintype W := hW
   letI : DecidableEq W := dW

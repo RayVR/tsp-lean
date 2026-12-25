@@ -348,6 +348,8 @@ import WalkSaturation
 import WalkThreshold
 import SquareChainBound
 import BipartitePetersen
+import SquareComplement
+import PrescribedCycle
 import HamiltonianComplement
 import SimpleCaps
 import TreeClique

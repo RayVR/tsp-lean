@@ -7,6 +7,7 @@
 | Does the same projection work for stronger relaxations? | [Sharp factors](#which-worst-case-factors-survive-the-degree-equations) concern the listed inequalities. They do not imply a tour. |
 | Can the projection satisfy the full first closure? | [Yes for each half-integral input](#integral-triples-for-half-integral-inputs). A choice of directions gives integral triple weights. |
 | What input family suffices at denominator two? | [One triangle, one other odd cycle and a matching of cost zero](TwoOddCycles.md) suffice for any metric ratio. |
+| Does a Hamiltonian support suffice? | [Yes, with a complement of squares](SquareComplement.md). Only one eighth of the support edges can have positive cost. The [walk version](PrescribedCycle.lean) gives the cost of each prescribed copy of that cycle. |
 | What is equivalent to a metric tour bound at fixed `x`? | [Shortcut weights](#a-tour-bound-equivalent-to-the-existence-of-shortcut-weights) can depend on the point. |
 | What changes if `x` minimizes the metric cost? | [Walks at an optimum](#walks-at-a-fixed-subtour-optimum) need a bound only on the tight cuts. |
 | How far can the input class shrink? | [Uniform bipartite points](#a-single-positive-edge-weight-on-a-bipartite-graph) and [unequal squares](#a-common-light-weight-on-all-squares) give two reductions. |

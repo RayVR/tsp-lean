@@ -36,6 +36,10 @@ def compactEdge (e : Fin 14) : CompactVertex × CompactVertex :=
 def compactPort (p : Fin 4) : CompactVertex :=
   ![(0, false), (1, false), (0, true), (1, true)] p
 
+/-- The two visits use paths with edge indices 6,8,1 and 11,13,5. -/
+def visitStep (e : Fin 14) : Bool :=
+  decide (e = 6 ∨ e = 8 ∨ e = 1 ∨ e = 11 ∨ e = 13 ∨ e = 5)
+
 private theorem compact_edge_loopless (e : Fin 14) :
     (compactEdge e).1 ≠ (compactEdge e).2 := by
   fin_cases e <;> decide
@@ -227,6 +231,7 @@ theorem compact_rotation {V : Type} [Fintype V] [DecidableEq V]
     (h4 : ∀ f : V → Bool, PathSubtour.Nonconstant f →
       4 ≤ (univ.filter fun p : V × Bool ↦ f p.1 ≠ f (R p).1).card) :
     ∃ t : V × Bool → Fin 4 × Fin 4,
+      (∀ p, t p = (if p.2 then 1 else 0, if (R p).2 then 3 else 2)) ∧
       let G := expansion (fun p : V × Bool => (p.1, (R p).1)) t
         (fun _ ↦ CompactVertex) (fun _ ↦ Fin 14)
         (fun _ ↦ compactEdge) (fun _ ↦ compactPort)
@@ -311,7 +316,7 @@ theorem compact_rotation {V : Type} [Fintype V] [DecidableEq V]
       intro i j
       simpa [show (2 : ℝ) / 4 = 1 / 2 by norm_num] using
         graphPoint_simple 4 G hGloop hGunique i j
-  refine ⟨t,hGloop,hy,hhalf,?_⟩
+  refine ⟨t,fun _ => rfl,hGloop,hy,hhalf,?_⟩
   intro i j hij
   change graphPoint 4 G i j = 0
   unfold graphPoint

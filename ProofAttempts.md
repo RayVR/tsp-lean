@@ -3057,6 +3057,13 @@ One contact stays at `a`. The two at `b` move back to `a`.
 This leaves `b` isolated.
 The LP value is less than the cost of the initial point. The example tests this price formula only.
 
+## Prescribed copies of a Hamiltonian cycle
+
+Even on a simple bipartite quartic graph with a complement of squares, no fixed positive fraction of the walks can always equal the given cycle.
+The [two-triangle construction](SquareComplement.md#a-limitation-on-the-prescribed-fraction) has maximum fraction `1/(L + 3)` for each integer `L ≥ 2`.
+The upper bound uses one price table. A list that meets all edge budgets attains it.
+For a general expansion, the [test at each walk count](PrescribedCycle.lean) gives the required budget on the original graph.
+
 ## What the three walks must share
 
 **Failure of an independent second assignment.**
