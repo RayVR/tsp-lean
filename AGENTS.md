@@ -14,5 +14,7 @@ Before publication, compare the statements in the [source notes](research/Litera
 Give each researcher on the same question the same brief.
 Add the claim to prove or refute, with its quantifiers.
 When a result changes the question, update its [record](research/questions.toml) and the proof guide.
+For each major theorem, add a [test](research/test_brief.py) with an ordinary mathematical question.
+Check that the brief gives the theorem, its closest obstruction and the open implication.
 Identify the source as a Lean proof, a written argument, an exact certificate or an experiment.
 If a construction fails, give the precise scope of the failure.

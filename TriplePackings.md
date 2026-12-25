@@ -27,6 +27,23 @@ The [tour hull test](ScaledPacking.lean) requires one positive multiplier.
 The order bound of 45 is sufficient for failure. The proof gives no minimum order.
 The general question of tour hull membership remains open.
 
+## One orientation per input
+
+For the half-integral bound, seek **one admissible orientation for each input**.
+Orient every edge of `2x` once. Require two distinct heads at each tail.
+Each vertex must have two incoming arcs. After each vertex deletion the directed graph must stay strongly connected.
+The [orientation theorem](QuarticOrientation.lean) gives these conditions.
+
+Each tail and its two heads give a triple.
+The [projection theorem](HalfIntegralProjection.lean) gives integral triple counts and a point in the first Chvátal–Gomory closure.
+The same point costs at most four thirds of the input for every symmetric metric.
+If one such point lies in the tour hull, its mean cost gives the bound.
+The stronger claim for **every** integral triple system remains open.
+
+The multiplier can depend on the input.
+The [lower bound for odd multipliers](TripleMultiplicity.lean) concerns exact counts.
+It does not rule out membership in the tour hull.
+
 ## Why a packing gives walks
 
 Let `x` be a half-integral subtour point.

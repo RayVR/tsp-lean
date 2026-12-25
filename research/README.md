@@ -5,7 +5,8 @@ Run one command from the repository root. Use a file, a declaration or a questio
 ```sh
 uv run research/brief.py FreeStarPairs.lean
 uv run research/brief.py free_repair_tests
-uv run research/brief.py "price of separation after removal"
+uv run research/brief.py "one admissible orientation for each half integral point"
+uv run research/brief.py FractionalCuts.Packed.walk_budget
 ```
 
 The brief gives the goal, the known result, the open implication and a test that could change the answer.
@@ -149,8 +150,15 @@ Some sections have no obstruction record.
 
 Use the statement as the subject of a question.
 Give its goal, known result, missing implication, next test and guide section.
-Include three or four declarations and a proof with the same technique.
+Include three to five declarations and a proof with the same technique.
 Use each full Lean name and its source file.
+With a current index, a declaration query gives the statement first.
+Without an index, a recorded declaration still selects its question.
+An unknown qualified name cannot select a question by its individual words.
+
+For each major theorem, add a query in ordinary mathematical language to the [tests](test_brief.py).
+Check the theorem, the closest obstruction and the missing implication in the same brief.
+Use a positive statement of each target in the graph. Keep the negation if a proof excludes a family.
 
 For an obstruction, give the implication, status, assumptions, witness, failure, remaining scope, techniques and source.
 Include the theorem name when Lean proves the exclusion.

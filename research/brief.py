@@ -303,12 +303,15 @@ def choose(db, subject, indexed):
         table = "declarations" if indexed else "proofs"
         hits = db.execute(
             f"""SELECT DISTINCT name,path FROM {table}
-                WHERE name=:q OR substr(name, -length(:q)-1)='.'||:q LIMIT 2""",
+                WHERE name=:q OR substr(name, -length(:q)-1)='.'||:q
+                ORDER BY name=:q DESC LIMIT 2""",
             {"q": subject},
         ).fetchall()
-        if len(hits) > 1:
+        if len(hits) > 1 and (hits[0][0] != subject or hits[1][0] == subject):
             return None, None
         name, path = hits[0] if hits else (None, None)
+        if not hits and ("." in subject or "_" in subject) and not any(map(str.isspace, subject)):
+            return None, None
     if path:
         direct = db.execute(
             "SELECT title FROM proofs WHERE path=? AND (? IS NULL OR name=?) ORDER BY analogy,title LIMIT 1",
@@ -341,13 +344,13 @@ def proof(db, subject):
     hits = db.execute(
         """
         SELECT name, path, line, kind, statement, doc FROM declarations
-        WHERE name=? OR substr(name,-length(?)-1)='.'||? ORDER BY name,path
+        WHERE name=:q OR substr(name,-length(:q)-1)='.'||:q ORDER BY name=:q DESC,name,path
     """,
-        (subject, subject, subject),
+        {"q": subject},
     ).fetchall()
     if not hits:
         return False
-    if len(hits) > 1:
+    if len(hits) > 1 and (hits[0][0] != subject or hits[1][0] == subject):
         print("Multiple declarations")
         for name, path, line, *_ in hits:
             print(f"- {name} ({path}:{line})")
@@ -515,10 +518,13 @@ def show(db, action, subject, indexed, title, basis):
         return
     if title:
         brief, guide = db.execute("SELECT brief,guide FROM questions WHERE title=?", (title,)).fetchone()
+        exact = indexed and not subject.endswith(".lean") and proof(db, subject)
+        if exact:
+            print()
         if basis:
             print(f"Related through {basis}\n")
         print(brief)
-        if not subject.endswith(".lean"):
+        if not exact and not subject.endswith(".lean"):
             section = guide_section(db, subject)
             if section and section[1] not in brief:
                 print(f"\nRelated section · {section[0]} ({section[1]})")

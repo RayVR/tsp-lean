@@ -4,13 +4,14 @@ known = "A test on shortcut weights is equivalent to the bound at fixed x. Unifo
 missing = "The shortcut weights must give a mixture of tours with the required edge counts."
 test = "Try to turn a separating tour objective into a violation of the shortcut equations."
 guide = "MetricBounds.md#a-tour-bound-equivalent-to-the-existence-of-shortcut-weights"
-terms = "4/3 general conjecture real subtour Held Karp approximation ratio shortcut detours arm proportions all metrics two Hamiltonian cycles girth uniform bipartite fixed denominator"
+terms = "4/3 general conjecture real subtour Held Karp approximation ratio shortcut detours arm proportions all metrics two Hamiltonian cycles two distinct Hamilton cycles girth uniform bipartite fixed denominator"
 techniques = ["LP duality", "substitution"]
-reduces = ["Triple projections and tour membership", "Persistent hierarchy gaps"]
+reduces = ["Triple projections and tour membership", "Exclusion of persistent hierarchy gaps"]
 generalizes = ["Half-integral four thirds"]
 limits = ["Fixed arm proportions preserve the best shortcut factor"]
 proofs = [
   ["MetricDetours.lean", "FractionalCuts.metric_detours_iff", "Gives the exact shortcut test for a fixed point."],
+  ["FundamentalReduction.lean", "FundamentalMatch.metric_iff_two_cycles", "Reduces the metric bound to a family with two distinct Hamilton cycles."],
   ["UniformBound.lean", "RailBridge.Join.fixed_denominator_iff", "Reduces each denominator to uniform weights on bipartite graphs."],
   ["UniformSquares.lean", "FundamentalMatch.metric_iff_uniform_squares", "Reduces the metric problem to squares with the same light weight."],
 ]
@@ -18,22 +19,39 @@ analogy = ["NineTurnSeparation.lean", "NineTurns.proportional_lower", "A dual bo
 
 [questions."Half-integral four thirds"]
 goal = "Prove the tour bound for each subtour point with edge weights 0, 1/2 and 1."
-known = "Two price inequalities on simple quartic atoms suffice. A smallest failure needs an obstruction on a smaller simple atom."
-missing = "A price reply must give the specified comparison and pay for one repair that serves the two colors."
-test = "Use the same root test through removal and restoration. Examine each price quantifier before a change of pairing."
-guide = "Complementary.md#prices-for-all-half-integral-points"
-terms = "half integral quartic multigraph small atoms half edges degree four tours composition across four edge cuts 4 edge cut four boundary edges James Kurz modular gluing price splice substitution rooted certificates"
-techniques = ["price induction", "decomposition"]
-reduces = ["Root price inequalities", "Connectivity in a degree block", "Connected parity cuts"]
+known = "An orientation of 2x gives integral triples in the first closure. One projection meets the cost bound for all symmetric metrics."
+missing = "For each input, find one admissible orientation whose projection lies in the tour hull. A positive multiplier can depend on the input."
+test = "Determine which pairs of outgoing heads can change. Test the tour condition first where doubled edges force the orientation."
+guide = "TriplePackings.md#one-orientation-per-input"
+terms = "half integral quartic multigraph small atoms half edges degree four tours composition across four edge cuts 4 edge cut four boundary edges James Kurz modular gluing price splice substitution rooted certificates admissible orientation outgoing heads integral triple projection simultaneous symmetric metrics walk budget exact packing"
+techniques = ["orientation", "decomposition", "connectivity"]
+reduces = ["Tours for integral triples", "Root price inequalities", "Connectivity in a degree block", "Connected parity cuts"]
 generalizes = ["Short fractional cycles"]
-limits = ["A half-integral optimum always admits a half-integral optimal vertex"]
+limits = ["Three tours suffice for integral triples", "A half-integral optimum always admits a half-integral optimal vertex"]
 proofs = [
-  ["PriceAtoms.lean", "RailBridge.Paired.half_tours_of_prices", "Turns the price criterion into a tour distribution."],
-  ["PriceAtoms.lean", "RailBridge.Paired.prices_of_atoms", "Reduces the price problem to simple atoms."],
-  ["PriceSplice.lean", "RailBridge.Paired.RootedPrices.splice", "Combines price replies across a cut."],
+  ["HalfIntegralProjection.lean", "FractionalCuts.half_integral_projection", "Gives integral triples and a single cost bound for all metrics."],
+  ["QuarticOrientation.lean", "RailBridge.Paired.Quartic.successors", "Orients the quartic graph so that it stays strongly connected after each vertex deletion."],
+  ["TripleWalks.lean", "FractionalCuts.Packed.walk_budget", "Turns a tour packing into walks with the same multiplier."],
+  ["HalfIntegralProjection.lean", "FractionalCuts.half_four_thirds_of_unit_hull", "Shows that the stronger universal claim for integral triples suffices."],
   ["ParityCutTours.lean", "RailBridge.half_integral_of_parity_cut", "Gives the bound from connected even subsets without port quotas."],
 ]
-analogy = ["ForkSimple.lean", "RailBridge.Paired.atomic_prices_of_simple_comparison", "The induction tests one comparison on a smaller atom."]
+analogy = ["TripleProjection.lean", "FractionalCuts.triple_projection", "The fractional construction also gives one projection for all metrics."]
+
+[questions."Spanning trees and parity correction"]
+goal = "Choose a tree and a join of its odd vertices. Keep their combined mean load at most two thirds on each quartic edge."
+known = "Odd cut inequalities give an exact test for a join with specified mean edge counts. The choice of tree law matters."
+missing = "Choose the tree distribution and the conditional join costs together to meet the budget."
+test = "On a ring of pairs, vary the tree law with the edge prices. Compare the new cost with the minimum join for a uniform tree."
+guide = "TreeJoins.md#what-a-tree-estimate-controls"
+terms = "tree distribution minimum parity correction uniform spanning tree odd vertices T join maximum entropy ring pairs odd cut"
+techniques = ["parity", "matching", "convex decomposition"]
+limits = ["A uniform spanning tree with a minimum join always meets the budget"]
+proofs = [
+  ["TerminalJoin.lean", "FractionalCuts.terminal_join", "Constructs a join distribution with the specified means."],
+  ["MetricOddJoin.lean", "FractionalCuts.odd_tour_law", "Adds a parity correction to a connected graph and takes shortcuts."],
+  ["MetricOddJoin.lean", "FractionalCuts.odd_cut_tour", "Bounds a tour cost by the graph and its odd cut allowance."],
+]
+analogy = ["FactorSelection.lean", "RailBridge.FactorTree.two_parts", "Two parts of a cycle correct the same odd vertices."]
 
 [questions."Connectivity in a degree block"]
 goal = "Connect the children of each degree block with the required parent law and mean edge use at most two thirds."
@@ -64,6 +82,7 @@ reduces = ["One comparison after removal"]
 limits = ["All fifteen price tests imply the original root test"]
 proofs = [
   ["PriceEnvelope.lean", "RailBridge.Paired.price_bound_iff", "Characterizes admissible state prices by a pointwise upper bound."],
+  ["PriceSplice.lean", "RailBridge.Paired.RootedPrices.splice", "Combines price replies across a four-edge cut."],
   ["StarBalance.lean", "RailBridge.Paired.StarPrice.coordinates", "Bounds a star charge by nonnegative coefficients on pair tests."],
   ["OrdinaryLaw.lean", "RailBridge.Paired.rooted_prices_iff_affordable", "Gives the equivalence of root prices and joint frequency bounds."],
   ["ForkAgreement.lean", "RailBridge.Paired.simultaneous_failure", "For one test, each passing triple on a blocked split has two or more agreements with the required cheap connections."],
@@ -177,18 +196,18 @@ analogy = ["CycleSquare.lean", "FractionalCuts.cycleSquare_packing_of_even", "A 
 
 [questions."Tour mixtures for arbitrary cap cycles"]
 goal = "For every rotation on a quartic graph with minimum cut four, find connected even subsets. Each edge must occur at most two thirds of the time. Each port must have odd incidence at least two thirds of the time."
-known = "The test is equivalent to tour membership for all common path lengths of at least two. At k below the length, an exact packing also requires even edge totals."
+known = "The test is equivalent to tour membership for all common path lengths of at least two. A Hamiltonian cycle and a tree of cycles give three tours."
 missing = "A walk law can use a repeated edge for connectivity. The subset law must preserve connectivity without repeats."
-test = "For one Euler circuit on a simple bipartite core, alternate two colors. Try to connect the cycles of one color with a subset of the other."
+test = "Seek two connected even subsets with connected symmetric difference. At each port, one or both subsets must have odd incidence. Permit larger families if necessary."
 guide = "SplitTours.md#a-test-on-the-contracted-graph"
-terms = "cap cycles port rotation integral rail triple hull simple split law no repeated edges CPC connected parity cut Kurz exposed rows end exchanges marked path"
+terms = "cap cycles port rotation integral rail triple hull simple split law no repeated edges CPC connected parity cut Kurz exposed rows end exchanges marked path Hamiltonian cycle tree of cycles three tours short caps alternating colors"
 techniques = ["connectivity", "parity", "exchange", "convex decomposition"]
 reduces = ["Connected parity cuts"]
-limits = ["Three tours suffice for integral triples", "Exact equality can replace the connected parity-cut bounds"]
+limits = ["One whole alternating color in each row suffices", "Three tours suffice for integral triples", "Exact equality can replace the connected parity-cut bounds"]
 proofs = [
   ["OddCapEdges.lean", "RailBridge.Subdivision.Triangles.odd_caps_connected", "Extracts a connected subset from one tour."],
-  ["SimpleSplit.lean", "RailBridge.Subdivision.Triangles.simple_of_integral_hull", "Forces the quota at every port from general integral hull membership."],
-  ["EndExchanges.lean", "RailBridge.Subdivision.Triangles.CapRow.end_counts", "Reserves both end exchanges even at length two."],
+  ["FactorPorts.lean", "RailBridge.Subdivision.Triangles.three_of_tree", "Gives three tours for a Hamiltonian alternating color when the other cycles contract to a tree."],
+  ["FactorPorts.lean", "RailBridge.Subdivision.Triangles.hull_of_short_caps", "Gives tour membership from a bound on the lengths of the caps."],
   ["SimpleSplitTours.lean", "RailBridge.Subdivision.Triangles.packing_iff_simple", "Gives the exact test at k below the length."],
   ["UniformTripleTours.lean", "RailBridge.Subdivision.Triangles.unbounded_iff_simple", "Removes the dependence on length and on the initial multipliers."],
 ]
@@ -203,9 +222,10 @@ guide = "SplitTours.md#connected-parity-cuts"
 terms = "Kurz CPC one third parity cut weighted nonseparating cycle packing loopless quartic multigraph edge probability double path single Euler circuit simple bipartite graph odd quota"
 techniques = ["connectivity", "parity", "substitution", "LP duality"]
 reduces = ["Tour mixtures for arbitrary cap cycles"]
-limits = ["Exact equality can replace the connected parity-cut bounds"]
+limits = ["One whole alternating color in each row suffices", "Exact equality can replace the connected parity-cut bounds"]
 proofs = [
   ["ConnectedParityCut.lean", "RailBridge.connected_parity_cut_iff", "Replaces real weights by a finite list of equal weights."],
+  ["FactorRows.lean", "RailBridge.FactorTree.tree_rows", "Gives three connected even subsets if a Hamiltonian cycle links the other cycles as a tree."],
   ["DoubledProjection.lean", "RailBridge.Subdivision.Doubled.simple_of_unbounded", "Recovers port quotas in the limit."],
   ["SimpleCoverLift.lean", "RailBridge.Paired.Quartic.single_cover", "Tests one cap on a simple bipartite expansion with eight vertices per original vertex."],
   ["ParityCutTours.lean", "RailBridge.fixed_cover_iff_single", "Preserves the multiplier for the two universal row tests."],
@@ -280,11 +300,11 @@ proofs = [
 ]
 analogy = ["TriangleCoverTours.lean", "RailBridge.triangle_weighted_tours", "Weighted matching choices give a fixed tour distribution."]
 
-[questions."Persistent hierarchy gaps"]
-goal = "Can the two symmetric hierarchies share first moments with a strict gap above four thirds at the stated orders?"
+[questions."Exclusion of persistent hierarchy gaps"]
+goal = "Exclude a family with the same first moments in both symmetric hierarchies and a strict gap above four thirds at the stated orders."
 known = "The metric conjecture is equivalent to exclusion of such a family at linear Sherali–Adams level and square-root Sum-of-Squares order."
 missing = "Gaps that approach four thirds from below give no strict violation. The constant in the growth bounds must work for the full family."
-test = "Examine a candidate lower bound above four thirds on one input. Verify the two lifts with the same first moments."
+test = "Test whether one of the two lifts rules out a strict violation with the specified first moments."
 guide = "HierarchyResults.md#symmetric-metrics"
 terms = "LP SDP hierarchy gaps semidefinite Sherali Adams Sum of Squares SOS moment relaxations exact machine prism parity lifts exponential formulation lower bounds"
 techniques = ["moment matrices", "parity", "substitution"]
@@ -520,6 +540,24 @@ remains = "Six equal weights work on this family. The choice of a single tour ca
 techniques = ["matching", "parity"]
 evidence = "Lean"
 theorem = "Petersen.six_necessary"
+
+[obstructions."A uniform spanning tree with a minimum join always meets the budget"]
+status = "Refuted"
+assumptions = "Use a uniform spanning tree on a ring with an even number of pairs. Add a minimum join with unit costs."
+witness = "TreeJoins.md#a-ring-of-pairs"
+failure = "From 192 cities onward the mean edge load exceeds two thirds. The limit is 27/40."
+remains = "A different tree distribution or metric shortcuts can change the cost."
+techniques = ["parity", "matching"]
+evidence = "Written proof and exact computation"
+
+[obstructions."One whole alternating color in each row suffices"]
+status = "Refuted"
+assumptions = "Alternate colors on a specified Euler circuit. Require every connected even subset to include one entire color."
+witness = "ProofAttempts.md#one-whole-alternating-color-in-each-row"
+failure = "On one circuit of K₄,₄ each such row has at least 12 edges. The edge bound permits a mean of at most 32/3."
+remains = "Three unrestricted rows meet the edge and port quotas on the same circuit."
+techniques = ["connectivity", "parity"]
+evidence = "Written proof and direct check"
 
 [obstructions."Exact equality can replace the connected parity-cut bounds"]
 status = "Refuted"

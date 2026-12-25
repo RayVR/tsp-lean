@@ -87,10 +87,13 @@ class ResearchTests(unittest.TestCase):
         self.assertEqual(
             types, {"proves", "reduces to", "generalizes", "refutes", "uses the same technique"}
         )
-        targets = self.db.execute(
-            "SELECT object FROM relations WHERE subject='Metric four thirds' AND relation='reduces to'"
-        )
-        self.assertIn(("Triple projections and tour membership",), targets.fetchall())
+        reductions = set(self.db.execute("SELECT subject,object FROM relations WHERE relation='reduces to'"))
+        metric = "Metric four thirds"
+        exclusion = "Exclusion of persistent hierarchy gaps"
+        self.assertIn((metric, "Triple projections and tour membership"), reductions)
+        self.assertIn((metric, exclusion), reductions)
+        self.assertIn((exclusion, metric), reductions)
+        self.assertIn(("Half-integral four thirds", "Tours for integral triples"), reductions)
         for (claim,) in self.db.execute("SELECT claim FROM obstructions"):
             title, _ = brief.choose(self.db, claim, True)
             with self.subTest(claim=claim):
@@ -151,12 +154,104 @@ class ResearchTests(unittest.TestCase):
         self.assertEqual(output.getvalue().count("# Binary changes with a fixed repair"), 1)
         self.assertIn("# One comparison after removal", output.getvalue())
 
+    def test_exact_declaration_first(self):
+        for name in (
+            "FractionalCuts.half_integral_projection",
+            "FractionalCuts.Packed.walk_budget",
+            "FractionalCuts.directed_integral",
+        ):
+            title, basis = brief.choose(self.db, name, True)
+            self.assertEqual(title, "Half-integral four thirds")
+            with patch.object(brief, "recent"), redirect_stdout(io.StringIO()) as output:
+                brief.show(self.db, "brief", name, True, title, basis)
+            body = output.getvalue()
+            self.assertTrue(body.startswith(f"theorem {name} ("), body[:120])
+            self.assertIn("Used by", body)
+            self.assertIn("# Half-integral four thirds", body)
+            self.assertEqual(brief.choose(self.db, name, False)[0], None if basis else title)
+
+    def test_mathematical_discovery(self):
+        queries = [
+            (
+                "one admissible orientation for each half integral point",
+                "FractionalCuts.half_integral_projection",
+                "Three tours suffice for integral triples",
+                "one admissible orientation",
+            ),
+            (
+                "exact tour packing to a walk budget",
+                "FractionalCuts.Packed.walk_budget",
+                "Three tours suffice for integral triples",
+                "one admissible orientation",
+            ),
+            (
+                "two distinct Hamilton cycles",
+                "FundamentalMatch.metric_iff_two_cycles",
+                "Fixed arm proportions",
+                "mixture of tours",
+            ),
+            (
+                "tree distribution minimum parity correction",
+                "FractionalCuts.terminal_join",
+                "A uniform spanning tree",
+                "conditional join costs",
+            ),
+            (
+                "a Hamiltonian alternating color and a tree of cycles",
+                "RailBridge.Subdivision.Triangles.three_of_tree",
+                "One whole alternating color",
+                "without repeats",
+            ),
+            (
+                "simple split for short caps",
+                "RailBridge.Subdivision.Triangles.hull_of_short_caps",
+                "One whole alternating color",
+                "without repeats",
+            ),
+            (
+                "connected parity cuts on a single Euler circuit",
+                "RailBridge.parity_cut_iff_single_tours",
+                "One whole alternating color",
+                "complement must stay connected",
+            ),
+            (
+                "packing integral triples with odd multipliers",
+                "FractionalCuts.cubic_triple_packing",
+                "Three tours suffice",
+                "positive multiplier",
+            ),
+            (
+                "strict hierarchy gaps above four thirds",
+                "SymmetricLimits.four_thirds_iff_no_shared",
+                "A fast exact algorithm",
+                "strict violation",
+            ),
+        ]
+        with closing(sqlite3.connect(":memory:")) as source:
+            library.index_guides(source, [(library.LITERATURE, library.LITERATURE.read_text())])
+            brief.add_records(source)
+            for query, theorem, obstruction, missing in queries:
+                for db, indexed in ((source, False), (self.db, True)):
+                    with self.subTest(query=query, indexed=indexed):
+                        title, basis = brief.choose(db, query, indexed)
+                        self.assertIsNotNone(title)
+                        with patch.object(brief, "recent"), redirect_stdout(io.StringIO()) as output:
+                            brief.show(db, "brief", query, indexed, title, basis)
+                        body = output.getvalue()
+                        self.assertIn(theorem, body)
+                        self.assertIn(obstruction, body)
+                        self.assertIn(missing, body.partition("\nOpen\n")[2].partition("\nProofs\n")[0])
+
     def test_ambiguous_name(self):
         self.assertEqual(brief.choose(self.db, "four_thirds", True), (None, None))
         with redirect_stdout(io.StringIO()) as output:
             brief.find(self.db, "four_thirds")
         self.assertIn("Graft.four_thirds", output.getvalue())
         self.assertIn("Spine.four_thirds", output.getvalue())
+        with redirect_stdout(io.StringIO()) as output:
+            brief.find(self.db, "main")
+        self.assertIn("Multiple declarations", output.getvalue())
+        self.assertEqual(output.getvalue().count("- main ("), 3)
 
     def test_file_in_a_different_checkout(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -341,7 +436,7 @@ class ResearchTests(unittest.TestCase):
                 "six perfect matchings on a cubic graph",
             ],
             [
-                "Persistent hierarchy gaps",
+                "Exclusion of persistent hierarchy gaps",
                 "Pelleriti and Pokutta",
                 "how long do Sherali Adams gaps survive",
                 "exponential semidefinite lift size",

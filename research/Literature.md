@@ -4,6 +4,17 @@ Compare the hypotheses and the outputs before a claim of priority.
 These notes compare statements in the cited versions. Priority and the correctness of the external proofs remain open for review.
 Each section links to the applicable local proofs.
 
+## Berg and Jordán on orientations
+
+[Berg and Jordán](https://doi.org/10.1002/jgt.20158) prove that a weakly four-connected Eulerian graph has a two-connected Eulerian orientation.
+Weak four-connectivity requires minimum cut four and minimum cut two after each vertex deletion.
+In a quartic graph, partition the vertices other than the deleted vertex into two nonempty shores.
+Each shore has four or more boundary edges before deletion.
+The deleted vertex accounts for four incidences in total. Thus two or more edges join the shores after deletion.
+
+The [orientation](../QuarticOrientation.lean) has this precedent.
+Compare the [integral triples and one bound for all metrics](../HalfIntegralProjection.lean) and the [conversion to walks at the same multiplier](../TripleWalks.lean).
+
 ## James Kurz on connected even subsets
 
 [Kurz, Definition 1.1](https://hexagonmath.org/pdf/2612.07400v1#page=3) asks for a law on connected spanning even subsets of a quartic graph with minimum cut four.
