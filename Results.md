@@ -483,6 +483,9 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
   The [proof](DegreeParity.lean) does not bound the cost of connectivity.
 - The [T-join theorem](TreeJoins.md#parity-correction-on-odd-cuts) gives exact mean edge multiplicities from the odd cut inequalities.
   Each connected spanning multigraph and feasible correction give one tour distribution for all symmetric metrics.
+- The [affine price estimate](AdaptivePrices.md) gives `51/80` on each tight cut at denominator two.
+  Larger cut prices can depend on the full sample. The [proof](CutReflection.lean) assumes the projection law and basis exchange.
+  The construction of the law is a written proof. A [quadratic price](QuadraticCut.lean) gives a ratio of `7/9` or more on each nonconstant tight cut.
 - [Uniform trees with minimum parity correction](TreeJoins.md) need more than two thirds on average from 192 cities onward.
   This result applies to rings with an even number of vertex pairs.
   The limit before shortcuts is `27/40`. A square-free example needs more than `8/3` at one vertex.

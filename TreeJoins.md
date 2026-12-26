@@ -45,6 +45,13 @@ It gives no lower bound for all tree distributions.
 
 ## Parity correction on odd cuts
 
+For the [dual cost estimate](AdaptivePrices.md) select a maximum entropy tree off the root.
+Add a uniform pair of root edges independently of the tree.
+Mean edge use is one half. Each odd cut needs capacity one in that sample.
+The [affine bound](CutReflection.lean) gives a saving of `7/240` times the mean price on four-edge cuts.
+An [unrestricted quadratic price](QuadraticCut.lean) already prevents this proof cut by cut.
+This tree law differs from the uniform spanning tree on the full graph.
+
 The [T-join theorem](TerminalJoin.lean) applies to each finite graph.
 Set the entries of a symmetric nonnegative table `z` to zero on the diagonal and on missing edges.
 Let `S` be the set of terminals. Require

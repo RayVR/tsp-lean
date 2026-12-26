@@ -244,19 +244,38 @@ analogy = ["BridgePrices.lean", "RailBridge.single_price_iff", "For any allowed 
 
 [questions."Spanning trees and parity correction"]
 goal = "Choose a tree and a join of its odd vertices. Keep their combined mean load at most two thirds on each quartic edge."
-known = "Odd cut inequalities give an exact test for a join with specified mean edge counts. The choice of tree law matters."
+known = "Odd cut inequalities give an exact test for a join with specified mean edge counts. For a tree with two root edges, affine prices on tight cuts permit a saving of 7/240 per unit of mean price."
 missing = "Choose the tree distribution and the conditional join costs together to meet the budget."
-test = "On a ring of pairs, vary the tree law with the edge prices. Compare the new cost with the minimum join for a uniform tree."
+test = "Change the tree law with the edge prices. Compare the full optimum with the bound for affine prices on tight cuts."
 guide = "TreeJoins.md#what-a-tree-estimate-controls"
 terms = "tree distribution minimum parity correction uniform spanning tree odd vertices T join maximum entropy ring pairs odd cut"
 techniques = ["parity", "matching", "convex decomposition"]
-limits = ["A uniform spanning tree with a minimum join always meets the budget"]
+limits = ["A uniform spanning tree with a minimum join always meets the budget", "The individual tight cut estimate extends to quadratic prices"]
 proofs = [
   ["TerminalJoin.lean", "FractionalCuts.terminal_join", "Constructs a join distribution with the specified means."],
   ["MetricOddJoin.lean", "FractionalCuts.odd_tour_law", "Adds a parity correction to a connected graph and takes shortcuts."],
   ["MetricOddJoin.lean", "FractionalCuts.odd_cut_tour", "Bounds a tour cost by the graph and its odd cut allowance."],
+  ["CutReflection.lean", "CutLaw.reflection_prices", "Pays affine prices on tight cuts and arbitrary prices on larger cuts for a projection law."],
 ]
 analogy = ["FactorSelection.lean", "RailBridge.FactorTree.two_parts", "Two parts of a cycle correct the same odd vertices."]
+
+[questions."Odd cut prices after a sample"]
+goal = "For each nonnegative edge price on a quartic graph of minimum cut four, choose a connected law with half marginals. Pay the full mean cost of a minimum join within one sixth of total price."
+known = "For a projection law the odd share of each affine tight cut price is at most 51/80. The law has a written construction. Lean proves the estimate from the reflection identity and basis exchange. Larger cuts permit arbitrary dependence on the sample."
+missing = "Control the full adaptive optimum. A quadratic price can exceed the allowance on a single cut. The edge capacities couple the different cuts."
+test = "Use the shared edge capacities to bound the advantage of nonlinear prices. Change the law with the edge costs if the advantage exceeds the affine reserve."
+guide = "AdaptivePrices.md#the-statement"
+terms = "odd cut price information observation observe one edge indicator inclusion parity affine nonnegative quadratic deviation covariance projection law determinant determinantal maximum entropy after sample Bernoulli single tight cut dual packing adaptive score nonlinear basis exchange"
+techniques = ["parity", "LP duality", "exchange"]
+limits = ["The individual tight cut estimate extends to quadratic prices", "Two edge observations preserve the individual odd cut allowance"]
+proofs = [
+  ["CutReflection.lean", "CutLaw.reflection_prices", "Bounds the mean cost with a reserve of 7/240 times the mean tight cut price."],
+  ["AffinePrices.lean", "CutLaw.affine_event", "Converts a covariance bound into an estimate for all affine prices on the bases."],
+  ["AdaptivePrices.lean", "CutLaw.fixed_prices", "Handles fixed prices at all denominators with the stated trial polynomials."],
+  ["AdaptivePrices.lean", "CutLaw.observed_prices", "Allows different observations on different cuts, with a bound of 35/54."],
+  ["QuadraticCut.lean", "CutLaw.Trials.quadratic", "Gives the lower bound of 7/9 for the squared deviation of each nonconstant tight cut count."],
+]
+analogy = ["LevelTrade.lean", "RailBridge.Paired.level_sums", "Sums inequalities for all price levels to bound a signed linear function."]
 
 [questions."Connectivity in a degree block"]
 goal = "Connect the children of each degree block with the required parent law and mean edge use at most two thirds."
@@ -1292,6 +1311,24 @@ failure = "From 192 cities onward the mean edge load exceeds two thirds. The lim
 remains = "A different tree distribution or metric shortcuts can change the cost."
 techniques = ["parity", "matching"]
 evidence = "Written proof and exact computation"
+
+[obstructions."The individual tight cut estimate extends to quadratic prices"]
+status = "Refuted"
+assumptions = "One sure crossing and three independent trials give a nonconstant count K with mean two."
+witness = "AdaptivePrices.md#a-quadratic-price-fails-on-every-nonconstant-tight-cut"
+failure = "The price (K−2)² puts 7/9 or more of its mean on odd rows. The allowance is 2/3."
+remains = "The affine estimate holds. An argument for the joint optimum can use shared edge capacities."
+techniques = ["parity", "LP duality"]
+evidence = "Lean proof"
+
+[obstructions."Two edge observations preserve the individual odd cut allowance"]
+status = "Refuted"
+assumptions = "On the complete bipartite graph with four vertices per side, observe two edges at a vertex opposite the root."
+witness = "AdaptivePrices.md#a-quadratic-price-fails-on-every-nonconstant-tight-cut"
+failure = "Conditional on absence of the root edge and one specified tree edge, the odd probability is 3/4."
+remains = "One observation suffices for the bound. A violation on one cut can leave other edge budgets unused."
+techniques = ["parity"]
+evidence = "Written proof"
 
 [obstructions."Three subsets suffice for each price table"]
 status = "Refuted"

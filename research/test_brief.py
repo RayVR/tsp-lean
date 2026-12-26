@@ -707,6 +707,24 @@ class ResearchTests(unittest.TestCase):
                 "conditional join costs",
             ),
             (
+                "affine prices on tight cuts after a tree sample",
+                "CutLaw.reflection_prices",
+                "individual tight cut estimate extends to quadratic prices",
+                "full adaptive optimum",
+            ),
+            (
+                "observe one edge to price an odd cut",
+                "CutLaw.observed_prices",
+                "Two edge observations",
+                "full adaptive optimum",
+            ),
+            (
+                "quadratic deviation of the tight cut count",
+                "CutLaw.Trials.quadratic",
+                "7/9",
+                "full adaptive optimum",
+            ),
+            (
                 "a Hamiltonian alternating color and a tree of cycles",
                 "RailBridge.Subdivision.Triangles.three_of_tree",
                 "One whole alternating color",

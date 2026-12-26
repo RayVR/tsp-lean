@@ -148,6 +148,11 @@ The conditional conclusion is a single tour distribution for all symmetric metri
 Its mean cost is at most `(4/3 − 2/(3n))c·x` on `n` cities.
 The missing step is a construction on arbitrary atoms.
 
+An alternative uses a tree off one root and a pair of root edges.
+The [odd cut bound](AdaptivePrices.md) permits affine prices on four-edge cuts and unrestricted prices on larger cuts.
+A [quadratic price](QuadraticCut.lean) exceeds the individual allowance on each nonconstant four-edge cut in this law.
+The full cost of parity correction remains open.
+
 ### Limits of the constructions
 
 The [record of proof attempts](ProofAttempts.md) gives the failed step, its evidence and the remaining scope of each method.

@@ -228,6 +228,17 @@ import SixPorts.Count
 import SixPorts.Law
 import TerminalSearch.TwoPrices
 import TreeParity
+import CutProducts
+import CutTrials
+import ObservedCut
+import AdaptivePrices
+import CutBonus
+import CutSpectrum
+import GreedyRows
+import AffinePrices
+import CutBlock
+import CutReflection
+import QuadraticCut
 import UniformRank.Root
 import UniformRank.TwoMarkPrice
 import PriceEnvelope

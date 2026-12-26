@@ -4,6 +4,19 @@ Compare the hypotheses and the outputs before a claim of priority.
 These notes compare statements in the cited versions. Priority and the correctness of the external proofs remain open for review.
 Each section links to the applicable local proofs.
 
+## Projection laws and odd cut prices
+
+[Lyons, Section 2](https://arxiv.org/pdf/math/0204325#page=8) describes determinantal laws on bases.
+[Borcea, Brändén and Liggett, Theorem 4.9](https://arxiv.org/pdf/0707.2340#page=24) give conditional negative association for strongly Rayleigh measures.
+[Karlin, Klein and Oveis Gharan, Fact 3.19](https://arxiv.org/pdf/1908.00227#page=13) use independent trials for the distribution of a count.
+Compare the [fixed and single observation estimates](../AdaptivePrices.lean).
+
+The [affine estimate](../CutReflection.lean) uses changes of two determinants in the same eigenbasis.
+The second determinant gives the probability that the sample contains all four edges.
+The [quadratic obstruction](../QuadraticCut.lean) concerns individual cuts.
+The [maximum entropy lower bound](https://arxiv.org/pdf/2311.01950#page=2) concerns the complete algorithm with an optimal correction.
+The choice of the tree law and the allowed dependence of the prices on the sample matter in this comparison.
+
 ## Berg and Jordán on orientations
 
 [Berg and Jordán](https://doi.org/10.1002/jgt.20158) prove that a weakly four-connected Eulerian graph has a two-connected Eulerian orientation.

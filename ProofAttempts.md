@@ -1950,6 +1950,21 @@ The wheel itself has a solution. Give equal probability to the six paths
 `vad, vbd, vacd, vbcd, vcad, vcbd`.
 Each edge occurs two times. Each complement is connected. The last row needs different probabilities.
 
+## A quadratic price on a tight cut
+
+Let `K` count the sampled edges of a four-edge cut.
+Suppose `K` has the law of one sure success and three independent trials with mean total count two.
+The [affine estimate](AdaptivePrices.md) allows the price of this cut to depend on all edge indicators in a projection law.
+
+Try the quadratic price `(K−2)²`.
+The [Lean proof](QuadraticCut.lean) puts at least `7/9` of its mean on odd counts.
+For a nonconstant count this exceeds the `2/3` allowance for a single cut.
+The [equality example](AdaptivePrices.md#a-quadratic-price-fails-on-every-nonconstant-tight-cut) also gives a failure with only two edge observations.
+
+The packing still has to respect the capacities of shared edges.
+The calculation gives no lower bound above the full budget.
+The next question is whether the law can depend on the prices and pay the joint optimum.
+
 ## Cost before shortcuts
 
 The first four rows apply to fixed constructions on edge copies.

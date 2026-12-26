@@ -9165,6 +9165,11 @@ Then `E[h] = d/n` and `x(δ(S)) = d/2`. This gives the stated factor.
 The [tree distribution with two reserved edges](ProofAttempts.md#why-equal-mass-on-tree-partitions-can-cost-too-much) can fail on a full quartic graph before shortcuts.
 The problem is the correlation of the corrections across nested cuts.
 
+For a [different law](AdaptivePrices.md), select a tree off a fixed root and add two root edges.
+The [fixed price theorem](AdaptivePrices.lean) permits arbitrary subtour marginals.
+At half marginals the [affine price theorem](CutReflection.lean) permits each tight cut to use all edge indicators.
+The [quadratic obstruction](QuadraticCut.lean) separates this result from the full cost of parity correction.
+
 ### Each sign of the pair price is necessary
 
 Write `Bᵢ = 2 − 3δᵢ`. A [price vector](PriceEnvelope.lean) passes the two tests if and only if it has this upper bound.
