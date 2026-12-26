@@ -2,7 +2,7 @@
 
 [Short fractional cycles](SquarePoints.md#one-pentagon-with-triangles-and-squares) · [Rank test](JointRankLaw.lean) · [Results](Results.md)
 
-**Theorem (written proof).** Let `x` be a feasible subtour point.
+**Theorem.** Let `x` be a feasible subtour point on three or more cities.
 Its fractional edges form disjoint triangles and at most two pentagons. Each fractional edge has value one half.
 Allow unit paths of arbitrary positive lengths.
 There is one finite list of tours with mean cost at most `(4/3)c·x` for each symmetric metric `c`.
@@ -13,6 +13,41 @@ The proof here also permits one or two squares as replacements for pentagons.
 
 The two pentagons can disconnect under the [fixed path rule](SquarePoints.md#the-walk-on-the-five-cities).
 Reserve capacity on each side. Use this capacity to connect the selected components.
+
+## The Lean proof
+
+[Two pentagons](TwoPentagons.lean) uses the permutation of the path ends.
+Each orbit has length three or five. Ten ends are outside triangles.
+The input gives the disjoint paths and the point by its value on all symmetric costs.
+Subtour feasibility [implies the cut bound](RailNecessaryCut.lean) and excludes a side within one path.
+
+For a fixed permutation there is a positive integer `n` that works for all path lengths.
+The proof gives `3n` tours for all symmetric metrics and `3n` connected even walks with total edge counts `4n x`.
+The exact counts apply to the walks before shortcuts.
+The [last step](CycleExpansion.lean) assigns unused counts without a change to `n`.
+The [general statement](CapPairTours.lean) permits two specified cycles of length four or five.
+It also constructs the point from the paths and the cut bound.
+
+The formal proof uses the original [distribution of retained sides](CapWordMixture.lean).
+It needs no auxiliary trees. Each port retains one or two sides and each side has mean use `2/3`.
+Thus the probability of one side at a port is `2/3`.
+After [contraction of the triangles](CapPairFold.lean), the two words have [equal binary boundaries](CapPairParity.lean).
+
+The [mean deficit bound](CapWordAverage.lean) is `t/6` for `t` labels.
+It permits dependent change sets and even empty change sets.
+Only the two final bits are independent and fair.
+
+* Use [binary label functions](CapWordRanks.lean) that are constant on each selected component.
+  If one word [visits all labels](CapWordSpanning.lean), a nonzero boundary decreases the sum of two dimensions.
+* The [cut bound](CapWordCuts.lean) limits the [labels exclusive to each word](CapWordOverlap.lean).
+  If each word has an exclusive label, use the [marks on shared labels](CapWordBoundary.lean).
+  A mark records an odd number of changes at that label.
+  The [rank estimate](CapSharedRank.lean) and the [sum over four choices](CapExclusiveBudget.lean) cover this case.
+* The estimates hold after [each further contraction](CapWordQuotient.lean).
+  The [connector theorem](CapWordCompletion.lean) meets all side budgets with one distribution.
+  [Lift the connections](CapPairRows.lean) to the original paths to obtain a [split cover](CapPairCover.lean).
+
+The next sections give a separate written argument. The extension to several blocks and the ring results are written proofs.
 
 ## Match the paths
 

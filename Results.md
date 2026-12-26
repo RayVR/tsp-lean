@@ -633,8 +633,9 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
   The [examples with four-cycles](FiveCirculant.lean) start with the complete bipartite graph with five vertices on each side.
 - [Four thirds for one pentagon with triangles and squares](SquarePoints.md#one-pentagon-with-triangles-and-squares) holds for disjoint fractional cycles of weight one half.
   The [proof](PentFourThirds.lean) permits arbitrary unit paths and requires no other cut condition.
-- [Two pentagons with triangles](PentagonRanks.md) permit arbitrary unit paths. The written proof gives one list of tours for all metrics.
-  It also permits more pentagons if each block after contraction uses at most two.
+- [Two pentagons with triangles](TwoPentagons.lean) permit arbitrary unit paths. One list of tours serves all symmetric metrics.
+  The [Lean proof](PentagonRanks.md#the-lean-proof) gives exact walk counts with a multiplier independent of the path lengths.
+  The [written extension](PentagonRanks.md#arbitrarily-many-caps-in-separate-blocks) permits two pentagons per block after contraction.
   A [ring with three pentagons](PentagonRanks.md#a-limit-for-three-words) excludes arbitrary matching distributions in this method.
 - [Twelve walks on a ring of ordered bundles](PentagonRanks.md#ordered-bundles-of-paths) permit arbitrary sizes, path lengths and reversals of bundle order.
   In the written proof the choices at the cycles are dependent.

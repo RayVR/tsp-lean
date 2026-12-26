@@ -608,18 +608,19 @@ analogy = ["SharpIntersection.lean", "FractionalCuts.joint_sharp", "Chains and r
 
 [questions."Short fractional cycles"]
 goal = "Extend the half-integral tour construction to disjoint fractional cycles with more than one pentagon and arbitrary unit paths."
-known = "The theorem for triangles and squares includes one pentagon. A written proof permits two pentagons with triangles, or at most two pentagons in each block after contraction."
+known = "Lean proves the bound for triangles and squares with one pentagon. For two pentagons with triangles, one multiplier works for all unit path lengths. A written proof permits two pentagons per block after contraction."
 missing = "The joint distribution of sides must meet one budget for three or more pentagons in a block. The case of two pentagons with arbitrary squares also remains open."
 test = "Coordinate the complementary choices at different pentagons. Check the mean component deficit on each price level. Independent choices can fail for all matching distributions."
 guide = "SquarePoints.md#the-four-thirds-bound-for-square-points"
-terms = "short fractional cycles triangles squares pentagons length five mixed disjoint unit paths several pentagons two pentagons and triangles component deficit after contraction"
+terms = "short fractional cycles triangles squares pentagons length five mixed disjoint unit paths several pentagons two pentagons and triangles component deficit after contraction fixed number of tours for all path lengths"
 techniques = ["matching", "parity", "connectivity"]
 limits = ["Independent fair choices suffice for each matching distribution on three pentagons", "A suitable matching distribution always permits independent choices", "Two perfect matchings and a doubled connector always meet the budget"]
 proofs = [
   ["MixedFourThirds.lean", "SquareAxes.Mixed.four_thirds", "Gives a tour bound for half-weight triangles and squares."],
   ["PentFourThirds.lean", "SquareAxes.OnePentagon.four_thirds", "Includes one pentagon with the triangles and squares."],
-  ["PentFourThirds.lean", "SquareAxes.OnePentagon.exact_walks", "Gives exact walk counts for some positive multiplier."],
-  ["JointRankLaw.lean", "RailBridge.joint_rank_iff", "Converts the component bound to one distribution of connectors for the two pentagons."],
+  ["TwoPentagons.lean", "RailBridge.CapWord.two_pentagon_tours", "Gives fixed tours and exact walk counts for two pentagons with triangles."],
+  ["CapWordAverage.lean", "RailBridge.CapWord.two_word_deficit", "Bounds the mean component deficit by one sixth of the number of labels."],
+  ["CapWordCompletion.lean", "RailBridge.CapWord.connected_choices", "Meets all connector budgets with one distribution."],
 ]
 analogy = ["SquareFourThirds.lean", "SquareAxes.Point.exact_walks", "An exact decomposition also suffices on square points."]
 

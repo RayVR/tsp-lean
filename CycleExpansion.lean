@@ -30,6 +30,25 @@ private theorem half_entries {W E : Type} [Fintype W] [DecidableEq W] [Fintype E
   simp only [portSum,Nat.cast_add,Nat.cast_mul,Nat.cast_ofNat,Nat.cast_sum,he]
   ring
 
+/-- Fill unused capacity without a change to the number of walks. -/
+theorem exact_of_budget {W E : Type} [Fintype W] [DecidableEq W] [Fintype E]
+    (r : W) (L : E → List W) (C : Equiv.Perm (E × Bool))
+    {x : W → W → ℝ} (hx : SubtourFeasible x)
+    (hval : ∀ c : W → W → ℝ, (∀ a b, c a b = c b a) →
+        objective c x = (∑ e, line c (L e)) + portSum r L C c / 2)
+    {n : ℕ} (hn : 0 < n) (hw : WalkBudget x n) :
+    ∃ F : Fin (3*n) → W → W → ℕ,
+      (∀ j u v, F j u v = F j v u) ∧
+      (∀ j g, PathSubtour.Nonconstant g → 2 ≤ railCut (F j) g ∧ Even (railCut (F j) g)) ∧
+      ∀ u v, ((∑ j, F j u v : ℕ) : ℝ) = 4 * n * x u v := by
+  apply (walk_budget_iff_exact hn hx ?_).mp hw
+  intro a b
+  obtain ⟨m,hm⟩ := half_entries r L C hx hval a b
+  refine ⟨2*n*m,?_⟩
+  push_cast
+  rw [← hm]
+  ring
+
 /-- A metric tour bound gives one list of walks with the required edge counts. -/
 theorem expansion_of_bound {W E : Type} [Fintype W] [DecidableEq W] [Fintype E] [DecidableEq E]
     (C : Equiv.Perm (E × Bool))
@@ -59,14 +78,7 @@ theorem expansion_of_bound {W E : Type} [Fintype W] [DecidableEq W] [Fintype E] 
     rw [hval c cs]
     exact hm c cs cz ct)
   have hp : 0 < 2 * q := by omega
-  refine ⟨x,hx,hval,2*q,hp,hw.equalTours hcard r hp,?_⟩
-  apply (walk_budget_iff_exact hp hx ?_).mp hw
-  intro a b
-  obtain ⟨m,hm⟩ := hden a b
-  refine ⟨4*q*m,?_⟩
-  push_cast
-  rw [← hm]
-  ring
+  exact ⟨x,hx,hval,2*q,hp,hw.equalTours hcard r hp,exact_of_budget r L C hx hval hp hw⟩
 
 variable {V E : Type} {k : ℕ} [NeZero k]
     [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
@@ -178,6 +190,7 @@ theorem cycle_expansion (hk : 4 ≤ k)
   exact expansion_of_bound C hd h4 r L hall hdisj hcover hL hcard
     (cycle_four_thirds p C hC hk hi hn hg hsep hcut r L hcover hL)
 
+#print axioms exact_of_budget
 #print axioms expansion_of_bound
 #print axioms cycle_expansion
 

@@ -194,8 +194,14 @@ class ResearchTests(unittest.TestCase):
     def test_mathematical_discovery(self):
         queries = [
             (
+                "fixed number of tours for two pentagons and triangles for all path lengths",
+                "RailBridge.CapWord.two_pentagon_tours",
+                "Independent fair choices suffice for each matching distribution on three pentagons",
+                "joint distribution of sides",
+            ),
+            (
                 "component deficit after contraction for two pentagons and triangles",
-                "RailBridge.joint_rank_iff",
+                "RailBridge.CapWord.two_word_deficit",
                 "Independent fair choices suffice for each matching distribution on three pentagons",
                 "joint distribution of sides",
             ),

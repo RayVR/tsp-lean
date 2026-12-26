@@ -6,7 +6,7 @@
 | --- | --- |
 | Disjoint half-weight squares | The theorem below permits arbitrary unit paths. |
 | Half-weight triangles and squares | [Mixed cycles](#triangles-and-squares) also permit [one pentagon](#one-pentagon-with-triangles-and-squares). |
-| Half-weight triangles and two pentagons | The [written proof](PentagonRanks.md) uses the rank test after contraction. |
+| Half-weight triangles and two pentagons | The [Lean proof](PentagonRanks.md#the-lean-proof) uses the rank test after contraction. |
 | Longer cycles | [Expansions](#expansions-by-longer-cycles) use additional hypotheses. |
 | Unequal squares | [Special classes](#unequal-squares) have constructions. The [common light weight reduction](MetricBounds.md#a-common-light-weight-on-all-squares) leaves the general bound open. |
 | Two perfect matchings as a construction | [A 50-city example](#a-limit-of-the-two-matching-construction) exceeds the budget before shortcuts. |
@@ -482,10 +482,11 @@ The path rule omits side `01` on each pentagon. This isolates the two cities of 
 
 ### Two pentagons with triangles
 
-The [two-pentagon theorem](PentagonRanks.md) permits arbitrary triangles and unit path lengths.
+The [two-pentagon theorem](TwoPentagons.lean) permits arbitrary triangles and unit path lengths.
+For a fixed permutation of the path ends, the [number of walks](PentagonRanks.md#the-lean-proof) can stay fixed.
 It uses a fair choice between two complementary sets of sides at each pentagon.
 The [joint rank test](JointRankLaw.lean) assigns the remaining capacity to connections.
-The proof also works with more pentagons if each block after contraction uses at most two.
+The [written proof for several blocks](PentagonRanks.md#arbitrarily-many-caps-in-separate-blocks) permits two pentagons per block after contraction.
 
 The [ring obstruction](PentagonRanks.md#a-limit-for-three-words) applies to the choice of the matching distribution.
 Each path still has the correct probability of a second copy.
