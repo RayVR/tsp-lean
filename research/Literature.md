@@ -90,6 +90,12 @@ The [cut packing](../CutPacking.lean) uses a metric split theorem.
 The [comparison](../HammingTargets.lean) needs only bounds on steps. [Matrix rank](../HammingRank.lean) excludes domination on the full space.
 The equalities do not establish priority or the conjectured ratio.
 
+[The laminar dual for asymmetric TSP](https://theory.epfl.ch/osven/ExtendedAbstractATSP.pdf#page=4) is a related use of nested cuts.
+Here the [packing](../LaminarPacking.lean) gives bounds on all city pairs for symmetric costs.
+The [old support theorem](../LaminarPrices.lean) gives equality on positive entries of a specified optimum.
+The [labels on the laminar family](../ClusterBits.lean) give the [two-bit LP formula](../LaminarBits.lean).
+
+
 ## Cut counts and projected demands
 
 [Karger, Lemma 3.2](https://cgi.di.uoa.gr/~vassilis/co/co-papers/karger00.pdf#page=8) counts cuts by their boundaries on a spanning tree.

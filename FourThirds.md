@@ -39,6 +39,9 @@ For `h > 2` and each metric minimized at the specified point, the LP optimum rem
 The tour bound has an additive error relative to the cost of the specified point.
 A proof at factor `4/3` must control this error.
 
+If the labels can use the metric, [two data bits](LaminarBits.lean) and one parity bit suffice for the LP optimum.
+The [comparison with three rows on the LP side](TwoBitComparison.lean) is equivalent to the full comparison.
+
 ## Why the starting city and the size agree
 
 The two definitions apply to each finite linearly ordered set with two or more elements.

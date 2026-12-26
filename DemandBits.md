@@ -24,7 +24,7 @@ For fixed accuracy `ε > 0`, set `h ≥ 4/ε`.
 This needs only `⌈h log₂ n⌉` data bits. The cities and the denominator of `x` stay the same.
 Select the labels for `x` before the choice of `c`. Then select the lengths for `c`.
 
-For example, take a half-integral point that does not minimize the metric.
+For example, use a half-integral point that does not minimize the metric.
 The first row uses the cost of that point. The equality in the last row needs optimality.
 
 The result concerns dimension. The number of matrices can be exponential.
@@ -32,7 +32,7 @@ The result concerns dimension. The number of matrices can be exponential.
 ## The projection
 
 A column of the full [target](TourTensor.lean) has demand `eᵥ` at each nonroot city.
-The root balances the sum. Apply the linear map `eᵥ ↦ dᵥ` to every column below the parity bit.
+The root balances the sum. Apply the linear map `eᵥ ↦ dᵥ` to each column below the parity bit.
 Use the same map on the inputs to the steps. In the smaller space use **all** inputs of `k` bits.
 
 A shore `S` is **silent** if its labels sum to zero.
@@ -120,6 +120,36 @@ For fixed `0 < ε < 1/2` select `t` with `2tε < 1`.
 This proves the logarithmic order in `n` for the stated uniform guarantee.
 Different subtour points can use different labels.
 This lower bound needs a common set of labels for all costs.
+
+## Two bits after the metric is known
+
+**Theorem in Lean.** For each symmetric metric, [two data bits suffice](LaminarBits.lean) for the exact LP optimum.
+The target has one parity row and two data rows. Each city gets a nonzero pair of bits.
+The [upper bound](HammingLength.lean) holds for all balanced labels. The metric selects the labels that attain it.
+
+Use a [packing of cuts](CutPacking.lean) of total price `B/2`, where `B` is the LP minimum.
+Represent each cut by its shore without the root.
+
+* [Make the positive shores laminar](LaminarPacking.lean). Minimize the sum of price times shore size at the same total price.
+  If two positive shores overlap without inclusion, move equal mass from each to its difference with the other.
+  The price on each pair can only decrease. The sum of price times shore size decreases strictly.
+* Include each singleton as a constraint on the labels. This keeps the family laminar.
+* [Select the labels](ClusterBits.lean) from the top down.
+  Start with sum zero on all cities. Inside a set, split off a maximal proper member of the family.
+  Each smaller member lies in one part. Give each part a nonzero sum.
+  Zero splits into two equal nonzero pairs. Each nonzero pair splits into the other two pairs.
+  Continue to singletons.
+* Each positive shore has a nonzero sum in one of the two rows.
+  The [two bit tests for that shore](HammingCuts.lean) retain its full price.
+
+[One bit fails](OneDemand.lean) on all odd orders `n ≥ 3` with the unit metric.
+Balance requires an even number of active cities. Partition these cities into pairs.
+For each pair use the step at each of the two inputs. The total price is two per pair.
+
+Thus the value of **each** short group length is at most `n−1`. The LP minimum is `n` by degree two.
+
+The [general comparison](TwoBitComparison.lean) can use a target with only three rows on the LP side.
+The tour side keeps its full target. The two bits can vary with the original length.
 
 ## What remains for four thirds
 

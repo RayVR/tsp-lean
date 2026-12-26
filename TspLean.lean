@@ -298,6 +298,8 @@ import SingleHeight
 import HammingTargets
 import HammingRank
 import ProjectionLoss
+import OneDemand
+import TwoBitComparison
 import MetricEmbedding
 import PathShortcut
 import PathSelector

@@ -620,6 +620,36 @@ class ResearchTests(unittest.TestCase):
                 "cost of a representation",
             ),
             (
+                "how many data bits per city retain the exact subtour LP optimum after the metric is known",
+                "RailBridge.Transport.two_bit_hamming",
+                "One data bit suffices",
+                "full tour length",
+            ),
+            (
+                "three rows on the LP side of the binary length comparison",
+                "RailBridge.Transport.comparison_two_bits",
+                "One data bit suffices",
+                "full tour length",
+            ),
+            (
+                "one data bit fails at odd order for the unit metric",
+                "RailBridge.Transport.one_bit_loss",
+                "One data bit suffices",
+                "full tour length",
+            ),
+            (
+                "nonzero sums on every proper member of a laminar family with two bits",
+                "RailBridge.Transport.laminar_labels",
+                "One data bit suffices",
+                "full tour length",
+            ),
+            (
+                "laminar cut packing with bounds on all city pairs",
+                "RailBridge.Transport.laminar_packing",
+                "One data bit suffices",
+                "full tour length",
+            ),
+            (
                 "disjoint paths on four cities with each city an endpoint half the time",
                 "PathMinimum.four_paths",
                 "All cuts can pay for each merge of path blocks",

@@ -132,6 +132,9 @@ $$
 
 Only the step matrices have upper bounds. Only one matrix has a lower bound.
 The [comparison theorem](HammingTargets.lean) works at each size and each nonnegative factor.
+The [two-bit theorem](DemandBits.md#two-bits-after-the-metric-is-known) reduces the LP side to three rows.
+Select the two data bits at each city after the mean prices are known.
+The [equivalent comparison](TwoBitComparison.lean) leaves the tour side unchanged.
 
 * A tour bound for `c_L` and the Hamming maximum give the required `H`.
 * For the converse use an exact tour length for `c`. Then `c_L ≤ c`. Thus `H(T) ≤ c·x`.

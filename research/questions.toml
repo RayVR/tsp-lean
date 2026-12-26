@@ -166,7 +166,7 @@ test = "Use the full uniform average of the inputs on each pair. Seek nonnegativ
 guide = "Hamming.md#the-open-comparison"
 terms = "binary matrix group seminorm length affine maps Hamming linear bit tests same space target mean step prices geometry local parity global connectivity transport normed abelian group subtour LP optimum Held Karp tour optimum projections rank one pointwise domination"
 techniques = ["binary linear algebra", "LP duality", "parity"]
-reduces = ["Metric four thirds"]
+reduces = ["Metric four thirds", "Two data bits for the subtour LP"]
 limits = ["The Hamming length can stay below the original length on all matrices"]
 proofs = [
   ["HammingTargets.lean", "SymmetricLimits.four_thirds_iff_hamming", "The open comparison has no tour, input metric or LP point."],
@@ -206,6 +206,25 @@ proofs = [
   ["HammingCuts.lean", "RailBridge.Transport.project_packing", "Each detected cut retains its full price."],
 ]
 analogy = ["SubtourConnection.lean", "FractionalCuts.subtour_connection", "A cheap spanning tree records a family of cuts by their boundaries."]
+
+[questions."Two data bits for the subtour LP"]
+goal = "Choose balanced labels after the metric is known. Retain the full LP price with the fewest data bits. Compare this value to the tour price on the full binary space."
+known = "Two data bits and one parity bit suffice. Each city has one of three nonzero labels. At odd order the unit metric excludes one data bit. A laminar cut packing gives a construction."
+missing = "Bound the full tour length by four thirds of the two-bit value. The exact LP result does not compress the tour side."
+test = "Compare all representations of the full demand with the two-bit demands on a laminar family. Check the price of a zero sum across two different branches."
+guide = "DemandBits.md#two-bits-after-the-metric-is-known"
+terms = "two data bits per city after metric known adaptive labels three nonzero values exact subtour LP optimum Held Karp target laminar dual cut packing all pairs one bit odd order unit metric parity three rows Hamming"
+techniques = ["binary linear algebra", "LP duality", "parity"]
+reduces = ["Binary lengths for the tour and subtour optima"]
+limits = ["One data bit suffices after the metric is known"]
+proofs = [
+  ["LaminarBits.lean", "RailBridge.Transport.two_bit_hamming", "There are nonzero two-bit demands with the full LP optimum."],
+  ["TwoBitComparison.lean", "RailBridge.Transport.comparison_two_bits", "Three rows on the LP side suffice for the general comparison."],
+  ["OneDemand.lean", "RailBridge.Transport.one_bit_loss", "At odd order the unit metric gives a strict loss for all one-bit demands."],
+  ["LaminarPacking.lean", "RailBridge.Transport.laminar_packing", "The packed price satisfies the bound on each pair of cities."],
+  ["ClusterBits.lean", "RailBridge.Transport.laminar_labels", "The sum can be nonzero on each proper member of a laminar family."],
+]
+analogy = ["LaminarPrices.lean", "TightPrice.exists_laminar_prices", "The related support theorem gives equality on the support of an optimum."]
 
 [questions."Metric extensions and deletion"]
 goal = "Change the city set of a metric instance without loss in the four-thirds bound. Keep the denominator for half-integral points."
@@ -1276,6 +1295,15 @@ failure = "Equal sums on distinct sets that exclude the root give a nonempty sil
 remains = "With a fixed additive allowance proportional to the subtour cost, logarithmically many bits suffice. The labels can also vary with the cost."
 techniques = ["binary linear algebra", "parity"]
 evidence = "Lean proofs in ProjectionLoss.lean"
+
+[obstructions."One data bit suffices after the metric is known"]
+status = "Refuted"
+assumptions = "The metric can select a single balanced data bit per city. Keep the extra parity row."
+witness = "DemandBits.md#two-bits-after-the-metric-is-known"
+failure = "At odd order one data bit makes a city inactive. Pairs of active cities cost at most n−1 in the unit metric."
+remains = "Two data bits give the full LP optimum."
+techniques = ["binary linear algebra", "parity"]
+evidence = "Lean proof in OneDemand.lean"
 
 [obstructions."A homomorphism supplies balanced labels on the cyclic group"]
 status = "Refuted"
