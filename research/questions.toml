@@ -2,13 +2,13 @@
 goal = "Use three or more cities. For each subtour point x and symmetric metric c, find a tour of cost at most (4/3)c·x."
 known = "Shortcut weights give an exact test at fixed x. At each denominator it also suffices to partition p² cities into p open paths on p cities each at selected orders."
 missing = "The shortcut weights must give a mixture of tours with the required edge counts. The alternative path test needs disjoint paths within an additive allowance."
-test = "Try a weighted partition into paths with free ends. One extra unit for each city is available for integer distances up to p+1."
+test = "Construct disjoint paths with free ends. A fractional cover alone can lose a factor close to 4/3 even with the prescribed edge frequencies."
 guide = "MetricBounds.md#a-tour-bound-equivalent-to-the-existence-of-shortcut-weights"
 terms = "4/3 general conjecture real subtour Held Karp approximation ratio shortcut detours arm proportions all metrics two Hamiltonian cycles two distinct Hamilton cycles girth uniform bipartite fixed denominator"
 techniques = ["LP duality", "substitution"]
 reduces = ["Triple projections and tour membership", "Exclusion of persistent hierarchy gaps", "Open paths on square orders"]
 generalizes = ["Half-integral four thirds"]
-limits = ["Fixed arm proportions preserve the best shortcut factor"]
+limits = ["Fixed arm proportions preserve the best shortcut factor", "The additive allowance pays for disjoint paths from a fractional cover"]
 proofs = [
   ["MetricDetours.lean", "FractionalCuts.metric_detours_iff", "Gives the exact shortcut test for a fixed point."],
   ["FundamentalReduction.lean", "FundamentalMatch.metric_iff_two_cycles", "Reduces the metric bound to a family with two distinct Hamilton cycles."],
@@ -20,22 +20,42 @@ analogy = ["NineTurnSeparation.lean", "NineTurns.proportional_lower", "A dual bo
 
 [questions."Open paths on square orders"]
 goal = "For each q ≥ 2 select one positive multiple p of q. Partition p² cities into p paths of p cities each. Pay at most (4/3) f·x + p² for integer distances from 1 to p+1. Use uniform bipartite supports and all sufficiently large denominators."
-known = "This is equivalent to the general metric conjecture. Denominator two alone gives the half-integral conjecture. A rotation of edges at one root repeats a strict cost gap without a change of denominator."
-missing = "A low cost partition must cover each city once. A fractional collection of short paths needs a disjoint extraction with a bound on the loss."
-test = "Try to combine two paths at a time. Charge the endpoint connections over all scales. Check whether the final number of components and the total cost meet the allowance."
+known = "This is equivalent to the general metric conjecture. Denominator two gives the half-integral conjecture. A rotation at one root repeats a strict cost gap. For paths on four cities a single law works for all metrics."
+missing = "A low cost partition must cover each city one time. The loss from a fractional cover can exceed the entire allowance. The sum of the costs at all path lengths must fit the target."
+test = "Construct disjoint paths directly. At each merge use the endpoint probabilities conditional on the current partition. Bound the total cost as the fraction of components tends to zero."
 guide = "EqualPaths.md#the-path-test"
-terms = "open path partitions price of disjoint paths equal lengths square number of cities free endpoints disconnected linear forest constant additive error per city approximate tour periodic metric cyclic lifts sparse sizes amplification integer distances layer projections repeats a strict cost gap"
+terms = "open path partitions price of disjoint paths equal lengths square number of cities free endpoints disconnected linear forest sublinear components constant additive error per city approximate tour periodic metric cyclic lifts sparse sizes amplification integer distances layer projections repeats a strict cost gap fractional path cover extraction rounding loss exact frequencies three rails windows subset tours common root"
 techniques = ["substitution", "decomposition", "metric shortcuts"]
 reduces = ["Metric four thirds"]
-limits = ["An arbitrary cyclic cover multiplies the minimum tour cost"]
+limits = ["The additive allowance pays for disjoint paths from a fractional cover", "An arbitrary cyclic cover multiplies the minimum tour cost"]
 proofs = [
   ["EqualPaths.lean", "RailBridge.Layers.metric_iff_paths", "Equates the general bound with path partitions on selected square orders."],
   ["EqualPaths.lean", "RailBridge.Layers.fixed_iff_paths", "Preserves each denominator, including two."],
   ["SparseMetric.lean", "RailBridge.Layers.metric_iff_sparse", "An approximate bound at one period and one price scale for each accuracy and orbit count suffices."],
   ["CyclicLift.lean", "RailBridge.Layers.point_feasible", "Moves the root ends of edges of total weight one and keeps all cut inequalities."],
   ["LayerMetric.lean", "RailBridge.Layers.price_lower", "A tour must pay for all layers, with no symmetry condition on the tour."],
+  ["PathDiscount.lean", "PathMinimum.four_paths", "Gives disjoint paths on four cities with a cost saving for all metrics."],
 ]
 analogy = ["PathPieces.lean", "PathMinimum.tour_of_pieces", "A partition with arbitrary orientations needs only one extra edge for each path."]
+
+[questions."Endpoint probabilities for disjoint paths"]
+goal = "Join paths across an even number of blocks. Select one city in each block with a prescribed probability. Keep the expected cost within the four-thirds bound as the path order increases."
+known = "For any real subtour point on 4k cities, one law gives disjoint paths on four cities. Each city is an endpoint with probability one half. The mean cost is at most the objective minus one quarter of the price of the squared weights. At denominator two this gives seven eighths."
+missing = "The connection cost must fit the total budget for unbounded path lengths. The next pairing can affect the endpoint law conditional on the new blocks."
+test = "After the first two matches, optimize the next odd terminal cuts jointly with the endpoint law. Compare the price of the connections with the saving on the first pairs."
+guide = "FourCityPaths.md#the-cost-theorem"
+terms = "four city paths partition four vertices disjoint paths exposed endpoints probability half seven eighths all symmetric metrics square edge weight saving merge pairs choose one city each block parity terminal links odd cuts matching"
+techniques = ["matching", "parity", "metric shortcuts"]
+limits = ["All cuts can pay for each merge of path blocks", "The additive allowance pays for disjoint paths from a fractional cover"]
+proofs = [
+  ["PathDiscount.lean", "PathMinimum.four_paths", "One distribution gives the cost saving and endpoint probabilities for all metrics."],
+  ["PathDiscount.lean", "PathMinimum.four_paths_fixed", "At denominator d the factor is at most 1 − 1/(4d)."],
+  ["FourCityPaths.lean", "PathMinimum.law_of_pairs", "Permits a bias at each pair after the first matching."],
+  ["PathPairs.lean", "PathMinimum.pair_terminals", "Replaces the pair edges by terminal links without loss on the required cuts."],
+  ["PathSelector.lean", "PathMinimum.selector_law", "Pairs arbitrary blocks with one selected city in each."],
+  ["PathShortcut.lean", "PathMinimum.shortcut_join", "Pairs odd vertices for all symmetric metrics at once."],
+]
+analogy = ["MatchingDecomposition.lean", "OddMatching.Point.mixture", "The odd cut conditions give the first matching with edge probabilities x/2."]
 
 [questions."Half-integral four thirds"]
 goal = "Prove the tour bound for each subtour point with edge weights 0, 1/2 and 1."
@@ -835,6 +855,24 @@ proofs = [
   ["ToughExample.lean", "ToughGraph.sharp_outside", "Gives the sharp nonedge mass in a graph of toughness two."],
 ]
 analogy = ["FractionalEndpoints.lean", "HalfCuts.fractional_hamiltonian_path", "One new vertex converts the fixed-end path problem to a separator test."]
+
+[obstructions."The additive allowance pays for disjoint paths from a fractional cover"]
+status = "Refuted"
+assumptions = "Use the square order test at denominator two. A fractional cover can even use only support edges, with endpoint weight 2/p and edge weights (1−1/p)x."
+witness = "RailWindows.md#what-the-fractional-cover-loses"
+failure = "On repeated layers with three rails the ratio of the integral and fractional optima tends to 4/3. The loss divided by p² has no upper bound."
+remains = "Use the difference between the target and the fractional cost, or construct disjoint paths directly. The examples meet the tour bound."
+techniques = ["substitution", "metric shortcuts"]
+evidence = "Written proof and exact checks of the constructions"
+
+[obstructions."All cuts can pay for each merge of path blocks"]
+status = "Refuted"
+assumptions = "At each doubling give each block terminal links of total weight two. Require capacity two across cuts of all nonempty proper sets of cities."
+witness = "FourCityPaths.md#what-the-next-merge-must-preserve"
+failure = "On N cities at unit distance the singleton tests force a capacity cost of at least (N−b)/2 per stage with b blocks."
+remains = "Only cuts with an odd number of terminals need this bound. A cost proof must also control the endpoint law as the blocks change."
+techniques = ["parity", "matching"]
+evidence = "Written proof"
 
 [obstructions."An arbitrary cyclic cover multiplies the minimum tour cost"]
 status = "Refuted"

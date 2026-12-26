@@ -253,6 +253,20 @@ The [equal path test](../EqualPaths.lean) minimizes cost relative to a subtour p
 The path order grows with the number of cities.
 The [periodic reduction](../SparseMetric.lean) allows an additive error and preserves the denominator.
 Subtracting the distances from a constant can violate the triangle inequality and changes the ratio.
+The [four-city theorem](../PathDiscount.lean) compares one law for all symmetric metrics with the given subtour point.
+It also specifies endpoint probabilities.
+
+## Fractional paths and tours through one root
+
+[Traub and Vygen, Figure 2.2 and Proposition 2.24](https://www.or.uni-bonn.de/tspbook/book.pdf#page=49) give the envelope example for the subtour bound.
+The [path example](../RailWindows.md) uses these sites with the end triangles at zero distance.
+It has a simple bipartite support with three long cycles.
+The calculation gives the two path costs and a fractional witness with specified edge and endpoint frequencies.
+
+[Faigle, Fekete, Hochstättler and Kern](https://www.ibr.cs.tu-bs.de/users/fekete/hp/publications/PDF/1998-On_Approximately_Fair_Cost_Allocation_in_Euclidean_TSP_Games.pdf#page=1) study cost allocations in traveling salesman games.
+For each subset of customers, the cost bound is the minimum tour cost from the depot through that subset.
+The [limit on repeated layers](../RailWindows.md#why-the-two-costs-can-differ-in-the-limit) uses the dual fractional cover with the depot as root.
+The [layer metric](../LayerMetric.lean) gives the integral lower bound before any path deletion.
 
 ## Nico Pelleriti and Sebastian Pokutta on formulation size
 

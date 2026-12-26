@@ -274,6 +274,11 @@ import LayerMetric
 import SparseMetric
 import PathPieces
 import EqualPaths
+import PathShortcut
+import PathSelector
+import PathPairs
+import FourCityPaths
+import PathDiscount
 import UniformSquares
 import FundamentalReduction
 import PairTotals

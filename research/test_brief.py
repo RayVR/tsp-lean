@@ -197,6 +197,24 @@ class ResearchTests(unittest.TestCase):
     def test_mathematical_discovery(self):
         queries = [
             (
+                "disjoint paths on four cities with each city an endpoint half the time",
+                "PathMinimum.four_paths",
+                "All cuts can pay for each merge of path blocks",
+                "The connection cost",
+            ),
+            (
+                "choose one city in each block with prescribed probabilities and pair them",
+                "PathMinimum.selector_law",
+                "All cuts can pay for each merge of path blocks",
+                "The connection cost",
+            ),
+            (
+                "fractional path cover rounding loss on three rails with exact edge frequencies",
+                "RailBridge.Layers.fixed_iff_paths",
+                "The additive allowance pays for disjoint paths from a fractional cover",
+                "A low cost partition",
+            ),
+            (
                 "partition a square number of cities into disjoint open paths of equal lengths",
                 "RailBridge.Layers.metric_iff_paths",
                 "An arbitrary cyclic cover multiplies the minimum tour cost",

@@ -27,6 +27,10 @@ There is no prescribed start, end, direction or order of the paths. The additive
 At `d = 2` it gives the half-integral conjecture. The tests at all sufficiently large denominators give the general conjecture.
 The two conjectures remain open.
 
+For paths on four cities, [one distribution](FourCityPaths.md) works for all symmetric metrics.
+Its factor is `7/8` at denominator two. The construction gives disjoint paths directly.
+A [fractional cover with exact edge and endpoint frequencies](RailWindows.md) can cost close to three quarters of the minimum for disjoint paths.
+
 One possible set of side lengths is the set of factorials.
 The theorem gives no cutoff for a finite check.
 The divisibility condition matters in the proof. An unbounded set of odd side lengths would give vacuous tests on bipartite graphs.
