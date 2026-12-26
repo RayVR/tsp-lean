@@ -295,6 +295,8 @@ import PlaneTargets
 import JoinTests
 import HeightTests
 import SingleHeight
+import HammingTargets
+import HammingRank
 import MetricEmbedding
 import PathShortcut
 import PathSelector

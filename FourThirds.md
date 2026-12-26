@@ -26,6 +26,14 @@ The half-integral statement adds one condition. Each entry of `2x` must be a nat
 For three or more cities the cut on two cities gives `x(i,j) ≤ 1`.
 Thus the possible edge weights are `0, 1/2, 1`.
 
+## A common space for the two optima
+
+The [binary matrix formulation](Hamming.md) uses the same target and the same step costs for each optimum.
+All group seminorms give the tour optimum. Nonnegative sums of binary linear tests give the LP optimum.
+The [general equivalence](HammingTargets.lean) asks for retention of three quarters of the target length.
+The half-integral test keeps the specified point in the price bound.
+A proof of either comparison still has to establish the bound for all inputs.
+
 ## Why the starting city and the size agree
 
 The two definitions apply to each finite linearly ordered set with two or more elements.
@@ -69,6 +77,7 @@ This file shows the statements and checks the axioms of the reductions.
 ```lean
 import PlaneTargets
 import HeightTests
+import HammingTargets
 
 #print SymmetricLimits.FourThirdsBound
 #print SymmetricLimits.HalfIntegralBound
@@ -86,6 +95,8 @@ import HeightTests
 #print axioms SymmetricLimits.half_integral_iff_class_joins
 #print axioms SymmetricLimits.four_thirds_iff_repair_heights
 #print axioms SymmetricLimits.half_integral_iff_repair_heights
+#print axioms SymmetricLimits.four_thirds_iff_hamming
+#print axioms SymmetricLimits.half_integral_iff_mean_length
 ```
 
 Use `lake --wfail build` for the full project.

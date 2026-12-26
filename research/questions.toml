@@ -1,12 +1,12 @@
 [questions."Metric four thirds"]
 goal = "For each finite ordered set of at least two cities, subtour point x and symmetric metric c, find a tour of cost at most (4/3)c·x."
-known = "The two-city case is exact. Shortcut weights give an exact test at fixed x. A single cyclic group with repeated shifts suffices. The plane test uses paths of unit steps between collinear marks."
-missing = "The shortcut weights must give a mixture of tours with the required edge counts. Alternatively, one map to cyclic labels must bound all integer height drops."
-test = "Select the labels before the height functions. Seek a transport between consecutive classes that preserves the budget when small parts combine."
+known = "Two maxima on one binary space give the exact tour and subtour values. Shortcut weights also give an exact test at fixed x. A single cyclic group with repeated shifts suffices."
+missing = "The Hamming comparison must retain three quarters of one target length. The shortcut weights must give a mixture of tours with the required edge counts in the alternative formulation."
+test = "Use the mean prices on binary steps. Seek a weighted sum of linear bits with the required value on the target. Allow larger prices on other matrices."
 guide = "FourThirds.md#what-counts-as-a-proof"
 terms = "4/3 general conjecture Lean definition formal statement proof target all symmetric metrics real subtour Held Karp approximation ratio shortcut detours arm proportions all metrics two Hamiltonian cycles two distinct Hamilton cycles girth uniform bipartite fixed denominator"
 techniques = ["LP duality", "substitution"]
-reduces = ["Triple projections and tour membership", "Exclusion of persistent hierarchy gaps", "Open paths on square orders", "Integer boxes and open walks", "Local assignments and neighborhoods", "Cyclic labels and unit distances", "Cyclic translations and plane tours", "Parity joins for prescribed classes", "One chain of repair tests"]
+reduces = ["Triple projections and tour membership", "Exclusion of persistent hierarchy gaps", "Open paths on square orders", "Integer boxes and open walks", "Local assignments and neighborhoods", "Cyclic labels and unit distances", "Cyclic translations and plane tours", "Parity joins for prescribed classes", "One chain of repair tests", "Binary lengths for the tour and subtour optima"]
 generalizes = ["Half-integral four thirds"]
 limits = ["Fixed arm proportions preserve the best shortcut factor", "The additive allowance pays for disjoint paths from a fractional cover"]
 proofs = [
@@ -158,6 +158,32 @@ proofs = [
 ]
 analogy = ["FlagPrices.lean", "RailBridge.Interface.pays_iff_flag", "A flag of subspaces controls the price at one interface."]
 
+[questions."Binary lengths for the tour and subtour optima"]
+goal = "For each group seminorm L on the binary matrices, find a weighted Hamming length H. Bound H on each step by its mean L price and retain three quarters of the target length."
+known = "The two maxima on the same matrix space are the tour optimum and the subtour LP optimum. One parity bit enforces even degree. Each city coordinate connects a city to the root. The comparison is exact at each size."
+missing = "Retain three quarters on one target with upper bounds only on the step matrices. For half-integral points, compare the target to the mean cost on the specified point."
+test = "Use the full uniform average of the inputs on each pair. Seek nonnegative linear bit weights that preserve the value on the target. Allow growth on all matrices outside the steps."
+guide = "Hamming.md#the-open-comparison"
+terms = "binary matrix group seminorm length affine maps Hamming linear bit tests same space target mean step prices geometry local parity global connectivity transport normed abelian group subtour LP optimum Held Karp tour optimum projections rank one pointwise domination"
+techniques = ["binary linear algebra", "LP duality", "parity"]
+reduces = ["Metric four thirds"]
+limits = ["The Hamming length can stay below the original length on all matrices"]
+proofs = [
+  ["HammingTargets.lean", "SymmetricLimits.four_thirds_iff_hamming", "The open comparison has no tour, input metric or LP point."],
+  ["HammingTargets.lean", "SymmetricLimits.half_integral_iff_mean_length", "Tests the length on one feasible half-integral point at a time."],
+  ["TourTensor.lean", "RailBridge.Transport.exact_length", "A binary group seminorm attains the tour optimum."],
+  ["HammingCuts.lean", "RailBridge.Transport.exact_hamming", "Weighted linear bits attain the subtour value on the same target."],
+  ["AffineAverage.lean", "RailBridge.Transport.mean_tour", "A uniform input suffices for all affine maps with balanced increments."],
+  ["HammingLength.lean", "RailBridge.Transport.Hamming.bound", "The mean of the active cuts bounds each Hamming test at factor one."],
+  ["HammingRank.lean", "RailBridge.Transport.no_global_domination", "Pointwise domination fails for matrix rank from seven cities on."],
+  ["HammingRank.lean", "RailBridge.Transport.rank_comparison", "The step constraints permit the full target length on the same family."],
+  ["BinaryTransport.lean", "RailBridge.Transport.block_length", "One bit tests parity. The other bits impose prescribed boundaries."],
+  ["BinaryLength.lean", "RailBridge.Transport.length_exists", "The minimum word cost extends to a group seminorm."],
+  ["CutPacking.lean", "RailBridge.Transport.cut_packing", "Any nonnegative LP lower bound has a cut packing with that value."],
+  ["RankLength.lean", "RailBridge.Transport.rank_target", "Deleting the root gives an identity submatrix."],
+]
+analogy = ["ClassJoins.lean", "RailBridge.SharedJoins.toggle_flow", "The extra parity equation records the total degree independently of all class joins."]
+
 [questions."Metric extensions and deletion"]
 goal = "Change the city set of a metric instance without loss in the four-thirds bound. Keep the denominator for half-integral points."
 known = "A projection to any subset of two or more cities retains the denominator and dominates the restriction. Insertion at zero cost needs exactly one unit available on shortest paths through the new city at one optimum. A unique half-integral optimum needs one common endpoint."
@@ -221,12 +247,12 @@ analogy = ["MatchingDecomposition.lean", "OddMatching.Point.mixture", "The odd c
 [questions."Half-integral four thirds"]
 goal = "Prove the tour bound when twice each edge weight is integral. From three cities the weights are 0, 1/2 and 1."
 known = "The cheaper color test on one circuit and the cyclic label test at denominator two each give an equivalence. One projection in the first closure meets the cost bound for all metrics. One successful orientation per extreme input implies the connected parity-cut condition of Kurz."
-missing = "Prove the metric bound by a common labeling or control the joint distribution of color changes on one circuit. The stronger route asks for one admissible orientation per input with its projection in the tour hull."
-test = "Allow different subsets for different price tables. Bound the cheaper color after the addition of doubled connectors. Each vertex must occur in two thirds of the subsets."
+missing = "Bound the binary target by four thirds of the mean step cost on the specified point. Prove the metric bound by a common labeling or by a joint distribution of color changes as alternatives. The stronger route asks for one admissible orientation per input with its projection in the tour hull."
+test = "Use the four incident edge copies at each vertex. Control their mean binary step prices and retain a full response at the target. For the circuit test allow different subsets for different price tables."
 guide = "FourThirds.md#why-the-starting-city-and-the-size-agree"
 terms = "half integral four thirds formal Lean definition statement proof target twice each edge weight integer quartic multigraph tour bound small atoms half edges degree four tours composition across four edge cuts 4 edge cut four boundary edges James Kurz modular gluing Kurz reduction rooted certificates one admissible orientation for each half integral point outgoing heads integral triple projection simultaneous symmetric metrics walk budget exact packing"
 techniques = ["orientation", "decomposition", "connectivity"]
-reduces = ["Cheaper color on one Euler circuit", "A Hamiltonian cycle and a complement of squares", "Metric bound on two odd cycles", "One orientation on two odd cycles", "Tours for integral triples", "Root price inequalities", "Connectivity in a degree block", "Connected parity cuts", "Spanning trees and parity correction", "Integer boxes and open walks", "Local assignments and neighborhoods", "Cyclic labels and unit distances", "Cyclic translations and plane tours", "Parity joins for prescribed classes", "One chain of repair tests"]
+reduces = ["Cheaper color on one Euler circuit", "A Hamiltonian cycle and a complement of squares", "Metric bound on two odd cycles", "One orientation on two odd cycles", "Tours for integral triples", "Root price inequalities", "Connectivity in a degree block", "Connected parity cuts", "Spanning trees and parity correction", "Integer boxes and open walks", "Local assignments and neighborhoods", "Cyclic labels and unit distances", "Cyclic translations and plane tours", "Parity joins for prescribed classes", "One chain of repair tests", "Binary lengths for the tour and subtour optima"]
 generalizes = ["Short fractional cycles", "Path bundles in unrelated orders"]
 limits = ["Three tours suffice for integral triples", "Independent changes at every vertex suffice", "A half-integral optimum always admits a half-integral optimal vertex"]
 proofs = [
@@ -1209,6 +1235,15 @@ failure = "All individual levels pass with height bound 1/(2d). At budget 4/(3d)
 remains = "A mixture of square cycles and doubled trees attains the bound. The initial law and heights may vary with the chain."
 techniques = ["parity", "LP duality"]
 evidence = "Lean proof of the single level equivalence in SingleHeight.lean and written sharp family for all d at least two"
+
+[obstructions."The Hamming length can stay below the original length on all matrices"]
+status = "Refuted"
+assumptions = "For a binary group seminorm require pointwise domination and retention of three quarters of one target length."
+witness = "Hamming.md#why-pointwise-domination-fails"
+failure = "Matrix rank gives target length at least n−1. A weighted sum of linear bits bounded by one on the rank-one matrices has value at most four everywhere."
+remains = "Constrain only steps. In the same example the Hamming length can reach n on the target."
+techniques = ["binary linear algebra", "LP duality"]
+evidence = "Lean proofs in RankLength.lean and HammingRank.lean"
 
 [obstructions."A homomorphism supplies balanced labels on the cyclic group"]
 status = "Refuted"

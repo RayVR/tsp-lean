@@ -76,6 +76,20 @@ For a class of two, the [component test](../ClassJoins.lean) puts the two vertic
 Larger classes can split into even groups. The [projection](../JoinProjection.lean) needs only this weaker condition.
 The [equivalences](../JoinTests.lean) use the price of a subtour point as the benchmark.
 
+## Binary transport and cut prices
+
+[Petrache and Züst, Definition 1.1](https://arxiv.org/pdf/1707.03485#page=2) give transport with coefficients in a normed abelian group.
+In the [binary construction](../BinaryTransport.lean), the group on one edge has one parity bit and a vector of data bits.
+Give an odd parity coefficient norm one and a nonzero even coefficient norm two.
+An even coefficient is the sum of two odd coefficients. Thus this norm gives the cost in copies.
+The [tour target](../TourTensor.lean) prescribes the boundary for each bit. The [affine bound](../AffineTours.lean) applies to arbitrary balanced demands.
+
+[Goemans and Bertsimas, Theorem 1](https://www.mit.edu/~dbertsim/papers/ApproximationAlgorithms/Survivable%20networks%2C%20LP%20relaxations%20and%20the%20parsimonious%20property.pdf#page=5) give the parsimonious property for metric costs.
+The [cut packing](../CutPacking.lean) uses a metric split theorem.
+[Two linear bits for each cut](../HammingCuts.lean) give the full subtour value on the same matrix as the tour optimum.
+The [comparison](../HammingTargets.lean) needs only bounds on steps. [Matrix rank](../HammingRank.lean) excludes domination on the full space.
+The equalities do not establish priority or the conjectured ratio.
+
 ## Filtrations and the price of compatibility
 
 The [Gaussian model](https://github.com/lsernau/abc-lean/blob/main/src/New/Model/Gaussian/Model/Basic.lean) uses filtrations for joint information.

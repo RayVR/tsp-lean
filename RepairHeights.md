@@ -164,3 +164,4 @@ Many incomparable states can have the same minimum cover cost.
 Thus a level can keep alternatives.
 The proof uses finite separation and an integral of monotone functions.
 It needs no arithmetic height bound.
+The [binary length comparison](Hamming.md) uses the same matrix for the exact tour and LP optima.

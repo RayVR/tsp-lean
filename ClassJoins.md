@@ -16,6 +16,7 @@ The price bound in the test remains open.
 
 The [height test](RepairHeights.md) replaces the joins and the prices with a law of even sets and monotone heights.
 The choices can change with each chain of tests.
+The [binary length formula](Hamming.md) uses a root demand for each city. One parity bit suffices for even degree.
 
 ## The test
 

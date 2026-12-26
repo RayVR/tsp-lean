@@ -536,6 +536,48 @@ class ResearchTests(unittest.TestCase):
                 "same heights must pay",
             ),
             (
+                "compare Hamming lengths with all binary group seminorms for four thirds",
+                "SymmetricLimits.four_thirds_iff_hamming",
+                "The Hamming length can stay below",
+                "Retain three quarters",
+            ),
+            (
+                "half integral four thirds from mean step prices on a binary matrix",
+                "SymmetricLimits.half_integral_iff_mean_length",
+                "The Hamming length can stay below",
+                "Retain three quarters",
+            ),
+            (
+                "the exact tour optimum as a binary group length",
+                "RailBridge.Transport.exact_length",
+                "The Hamming length can stay below",
+                "Retain three quarters",
+            ),
+            (
+                "the subtour LP optimum as a sum of linear bit tests on the same target",
+                "RailBridge.Transport.exact_hamming",
+                "The Hamming length can stay below",
+                "Retain three quarters",
+            ),
+            (
+                "bound affine maps by a tour with the uniform mean input",
+                "RailBridge.Transport.mean_tour",
+                "The Hamming length can stay below",
+                "Retain three quarters",
+            ),
+            (
+                "can a weighted Hamming length stay below matrix rank everywhere",
+                "RailBridge.Transport.no_global_domination",
+                "The Hamming length can stay below",
+                "Retain three quarters",
+            ),
+            (
+                "do the step constraints retain the full target for matrix rank",
+                "RailBridge.Transport.rank_comparison",
+                "The Hamming length can stay below",
+                "Retain three quarters",
+            ),
+            (
                 "disjoint paths on four cities with each city an endpoint half the time",
                 "PathMinimum.four_paths",
                 "All cuts can pay for each merge of path blocks",
