@@ -503,6 +503,8 @@ roots = [
   "ResidueTours",
   "NetworkTours",
   "ExpanderTours",
+  "PackingNetworks",
+  "CurrentPacking",
   "CyclicBoundaries", "RewiredLayers", "LayerExpansion",
   "CyclicCurrent",
   "CurrentProjection",

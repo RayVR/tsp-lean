@@ -130,6 +130,16 @@ The [perimeter bound](../ResidueChain.lean) selects different increments for the
 The [price filtration](../ResidueLevels.lean) controls the extra forest cost on the same cities.
 The [tour bound](../ResidueTours.lean) has an additive error relative to the value of a feasible point.
 
+## A common set of exceptions for vector currents
+
+[Blackwell](https://msp.org/pjm/1956/6-1/pjm-v6-n1-p01-s.pdf#page=4) uses distance to a convex set and a separating hyperplane in a repeated game with vector payoffs.
+For the negative orthant the displacement from the nearest point is the positive part of each entry.
+The [square estimate](../CurrentPacking.lean) uses this elementary argument with an edge for each entry.
+
+The [single current theorem](../CyclicCurrent.lean) supplies a deterministic reply for each price table.
+Set all coordinates to zero on the edges above the margin. Mark their ends.
+The [unweighted test](../PackingNetworks.lean) then has the same set of exceptions in all coordinates.
+
 ## Expansion from two full cycles
 
 [Friedman, Theorem 1.2](https://arxiv.org/pdf/cs/0405020#page=3) gives spectral bounds for the model of independent full cycles.

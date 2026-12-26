@@ -764,6 +764,30 @@ class ResearchTests(unittest.TestCase):
                 "tour ratio on expander families remains open",
             ),
             (
+                "half integral four thirds as an unweighted vector equation on quartic expanders",
+                "SymmetricLimits.half_integral_iff_packings",
+                "A vector of currents can omit all exceptions",
+                "common assignment is open",
+            ),
+            (
+                "general four thirds without prices using one vector of currents on each edge",
+                "SymmetricLimits.four_thirds_iff_packings",
+                "A vector of currents can omit all exceptions",
+                "common assignment is open",
+            ),
+            (
+                "bound the number of current coordinates by the squared positive excess",
+                "RailBridge.Residues.pack_of_tours",
+                "A vector of currents can omit all exceptions",
+                "common assignment is open",
+            ),
+            (
+                "how does one coordinate of an unweighted vector give the network lower bound",
+                "RailBridge.Residues.CurrentPacking.network",
+                "A vector of currents can omit all exceptions",
+                "common assignment is open",
+            ),
+            (
                 "disjoint paths on four cities with each city an endpoint half the time",
                 "PathMinimum.four_paths",
                 "All cuts can pay for each merge of path blocks",

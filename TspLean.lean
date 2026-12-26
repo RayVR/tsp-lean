@@ -304,6 +304,7 @@ import TourBits
 import ResidueTours
 import NetworkTours
 import ExpanderTours
+import PackingNetworks
 import MetricEmbedding
 import PathShortcut
 import PathSelector

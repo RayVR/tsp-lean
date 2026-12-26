@@ -12,6 +12,8 @@ All assignments contribute. All factors are positive.
 For the general conjecture use all integer denominators above a fixed nonnegative cutoff.
 The [proof](NetworkTours.lean) works with finite graphs. The inequality remains open.
 
+The [test without prices](CurrentPacking.md) uses one bounded vector on each edge. It implies this lower bound.
+
 ## The network
 
 Fix an [expansion factor](ExpanderTours.md) `K ≥ 1`.

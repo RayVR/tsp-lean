@@ -47,6 +47,13 @@ For arbitrarily large `h` test the perimeters at each price level and the total 
 The [pointwise equivalence](ResidueTours.lean) permits a height budget of `(4/3 + 1/h)c·x`.
 The joint choice of increments and initial labels remains open.
 
+## A test without prices
+
+The [unweighted test](CurrentPacking.md) assigns a vector of residues to each edge.
+All edges use the same set of allowed vectors.
+The signed sums equal the vector of twos at all but a small fraction of vertices.
+The [equivalences](PackingNetworks.lean) use no metric. The open step is a common assignment on each graph.
+
 ## Expanders
 
 An [asymptotic bound on expander families](ExpanderTours.md) gives the exact conjecture.
@@ -108,6 +115,7 @@ import PlaneTargets
 import HeightTests
 import HammingTargets
 import ResidueTours
+import PackingNetworks
 import ExpanderTours
 
 #print SymmetricLimits.FourThirdsBound
@@ -131,6 +139,8 @@ import ExpanderTours
 #print axioms RailBridge.Residues.tour_iff_heights
 #print axioms SymmetricLimits.half_integral_iff_networks
 #print axioms SymmetricLimits.four_thirds_iff_networks
+#print axioms SymmetricLimits.four_thirds_iff_packings
+#print axioms SymmetricLimits.half_integral_iff_packings
 #print axioms SymmetricLimits.half_integral_iff_expanders
 #print axioms SymmetricLimits.four_thirds_iff_expanders
 ```

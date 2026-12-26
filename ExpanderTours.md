@@ -31,6 +31,8 @@ $$
 **Open.** The construction gives no bound on the tour ratio for the expander families themselves.
 A proof for only one fixed expansion rate would give no result for slower expansion.
 
+The [unweighted test](CurrentPacking.md) permits the same expander restriction. It has no metric or edge prices.
+
 ## Why one cycle fails
 
 Start with a simple bipartite graph on `n` cities of degree and minimum cut `2d`.

@@ -1,16 +1,17 @@
 [questions."Metric four thirds"]
 goal = "For each finite ordered set of at least two cities, subtour point x and symmetric metric c, find a tour of cost at most (4/3)c·x."
-known = "Two maxima on one binary space give the exact tour and subtour values. Shortcut weights also give an exact test at fixed x. A single cyclic group with repeated shifts suffices."
-missing = "The Hamming comparison must retain three quarters of one target length. The shortcut weights must give a mixture of tours with the required edge counts in the alternative formulation."
-test = "Use the mean prices on binary steps. Seek a weighted sum of linear bits with the required value on the target. Allow larger prices on other matrices."
+known = "The test by vectors of currents has no input prices. Asymptotic tour bounds on expanders suffice. Two maxima on one binary space give the exact tour and subtour values."
+missing = "A common assignment of bounded currents is open. The Hamming comparison must retain three quarters of one target length. The shortcut weights must give a mixture of tours with the required edge counts in the alternative formulation."
+test = "Assign bounded vectors on simple bipartite expanders of degree and minimum cut 2d. A small set of vertex errors can be common to all coordinates."
 guide = "FourThirds.md#what-counts-as-a-proof"
 terms = "4/3 general conjecture Lean definition formal statement proof target all symmetric metrics real subtour Held Karp approximation ratio shortcut detours arm proportions all metrics two Hamiltonian cycles two distinct Hamilton cycles girth uniform bipartite fixed denominator"
 techniques = ["LP duality", "substitution"]
-reduces = ["Triple projections and tour membership", "Exclusion of persistent hierarchy gaps", "Open paths on square orders", "Integer boxes and open walks", "Local assignments and neighborhoods", "Cyclic labels and unit distances", "Cyclic translations and plane tours", "Parity joins for prescribed classes", "One chain of repair tests", "Binary lengths for the tour and subtour optima", "Two circles and the cost of a tour", "A positive partition function for tours", "Asymptotic tour bounds on expanders"]
+reduces = ["Triple projections and tour membership", "Exclusion of persistent hierarchy gaps", "Open paths on square orders", "Integer boxes and open walks", "Local assignments and neighborhoods", "Cyclic labels and unit distances", "Cyclic translations and plane tours", "Parity joins for prescribed classes", "One chain of repair tests", "Binary lengths for the tour and subtour optima", "Two circles and the cost of a tour", "A positive partition function for tours", "Asymptotic tour bounds on expanders", "One vector of currents on each edge"]
 generalizes = ["Half-integral four thirds"]
 limits = ["Fixed arm proportions preserve the best shortcut factor", "The additive allowance pays for disjoint paths from a fractional cover"]
 proofs = [
   ["SymmetricLimits.lean", "SymmetricLimits.FourThirdsBound", "Defines the open statement. A proof of this type must have no additional hypotheses."],
+  ["PackingNetworks.lean", "SymmetricLimits.four_thirds_iff_packings", "The test has no prices. Choose simultaneous vectors on the edges of expander families."],
   ["MetricDetours.lean", "FractionalCuts.metric_detours_iff", "Gives the exact shortcut test for a fixed point."],
   ["DigitTargets.lean", "SymmetricLimits.four_thirds_iff_shifts", "The same list of translations works at all residues. There is no additive error."],
   ["PlaneTargets.lean", "SymmetricLimits.four_thirds_iff_plane", "Only marks on one line need visits. Transit uses Euclidean unit edges."],
@@ -274,7 +275,7 @@ analogy = ["SilentCuts.lean", "RailBridge.Transport.projected_tour", "A binary p
 goal = "On large simple bipartite expanders of degree and minimum cut 2d, bound a sum of local products from below. Use one residue per edge and permit incorrect boundary equations."
 known = "The test at d = 2 is equivalent to half-integral four thirds. All sufficiently large denominators give the general conjecture. The alphabet and price range stay fixed as the graph grows. One incorrect equation loses at most one projected tour."
 missing = "The lower bound must hold for the joint sum. Local marginals need not come from a common law."
-test = "Remove the edge prices. Seek a bounded list of currents that meet all equations except on a small common vertex set."
+test = "Use the vector theorem to seek a single assignment that supplies a term for each price table. Test the bound on edges of small cuts."
 guide = "NetworkCurrents.md#the-network"
 terms = "tensor contraction vertex model positive partition function sum of products local weights soft constraints modular current boundary equations incidence flow group residue parity zero odd even two copies unweighted defects incorrect vertices local marginals cyclic lift pressure"
 techniques = ["parity", "connectivity", "substitution"]
@@ -296,7 +297,7 @@ analogy = ["JoinProjection.lean", "RailBridge.SharedJoins.projected_tour", "Bina
 goal = "Prove four thirds with arbitrarily small error on sufficiently large simple bipartite expander families of degree and minimum cut 2d. The threshold may depend on the expansion rate and the error."
 known = "At degree four the asymptotic bound is equivalent to exact half-integral four thirds. The bounds for all sufficiently large even degrees give general four thirds. Two cyclic orders preserve any strict gap at all multiples of the original order with a fixed expansion rate."
 missing = "The tour ratio on expander families remains open. A single lower bound on the expansion rate would miss some families."
-test = "Find a probability law on a bounded list of currents. Permit errors at a small common set of vertices and a small margin in the capacity of each edge."
+test = "Use the unweighted vector test. Determine which changes to the coordinates can enlarge all small components at low cost."
 guide = "ExpanderTours.md#the-theorem"
 terms = "uniform edge expansion rate expander families asymptotic tour ratio simple bipartite regular quartic graphs small error epsilon fixed gap two cyclic orders conjugate Hamilton cycles copies root edges shifts lift minimum cut"
 techniques = ["connectivity", "substitution"]
@@ -311,6 +312,25 @@ proofs = [
   ["ExpanderTours.lean", "RailBridge.Layers.networks_of_expanders", "A small ratio error fits in the exponent of the local partition function."],
 ]
 analogy = ["LayerMetric.lean", "RailBridge.Layers.price_lower", "A tour projects to a tour in each layer."]
+
+[questions."One vector of currents on each edge"]
+goal = "Give each edge of a simple bipartite expander one vector of residues. Bound the sum of copy counts on each edge. At all but a small fraction of vertices the signed sum must be the vector of twos."
+known = "The unweighted test is equivalent to half-integral four thirds at degree four and to general four thirds at all sufficiently large even degrees. The same finite alphabet works at all large orders. The square estimate gives a polynomial bound on the number of coordinates from a tour bound."
+missing = "The common assignment is open. The edge capacities must hold on the full graph and one small set of exceptions must work for all coordinates."
+test = "Use the cycles of a factor in one coordinate. Can changes along other colors remove the small closed components with the necessary capacity at each edge?"
+guide = "CurrentPacking.md#the-test"
+terms = "unweighted no edge prices vector currents one vector equation error common exceptions finite alphabet positive excess squared distance approachability deterministic reply capacities quartic bipartite expansion signed sum packing dimension"
+techniques = ["parity", "connectivity", "LP duality"]
+limits = ["A vector of currents can omit all exceptions"]
+proofs = [
+  ["PackingNetworks.lean", "SymmetricLimits.half_integral_iff_packings", "The quartic unweighted test is equivalent to the half-integral conjecture."],
+  ["PackingNetworks.lean", "SymmetricLimits.four_thirds_iff_packings", "Use all sufficiently large even degrees for the general statement."],
+  ["CurrentPacking.lean", "RailBridge.Residues.pack_of_tours", "Price the next coordinate by the positive excess of the previous ones. Clear edges above the margin."],
+  ["CurrentPacking.lean", "RailBridge.Residues.CurrentPacking", "One set of exceptions works for all coordinates with a hard capacity on each edge."],
+  ["PackingNetworks.lean", "RailBridge.Residues.CurrentPacking.network", "For each price table one coordinate gives the full network lower bound."],
+  ["CyclicCurrent.lean", "RailBridge.Residues.current_of_tours", "The reply to one table has at most a single exception at the root."],
+]
+analogy = ["ExpanderTours.lean", "RailBridge.Layers.networks_of_expanders", "The same normalization pays for a small error in the tour ratio."]
 
 [questions."Metric extensions and deletion"]
 goal = "Change the city set of a metric instance without loss in the four-thirds bound. Keep the denominator for half-integral points."
@@ -374,17 +394,18 @@ analogy = ["MatchingDecomposition.lean", "OddMatching.Point.mixture", "The odd c
 
 [questions."Half-integral four thirds"]
 goal = "Prove the tour bound when twice each edge weight is integral. From three cities the weights are 0, 1/2 and 1."
-known = "The cheaper color test on one circuit and the cyclic label test at denominator two each give an equivalence. One projection in the first closure meets the cost bound for all metrics. One successful orientation per extreme input implies the connected parity-cut condition of Kurz."
-missing = "Bound the binary target by four thirds of the mean step cost on the specified point. Prove the metric bound by a common labeling or by a joint distribution of color changes as alternatives. The stronger route asks for one admissible orientation per input with its projection in the tour hull."
-test = "Use the four incident edge copies at each vertex. Control their mean binary step prices and retain a full response at the target. For the circuit test allow different subsets for different price tables."
+known = "A vector equation without prices on quartic expanders suffices. The cheaper color test on one circuit also gives an equivalence. One projection in the first closure meets the cost bound for all metrics. One successful orientation per extreme input implies the connected parity-cut condition of Kurz."
+missing = "The vector equations must hold together at most vertices. Bound the binary target by four thirds of the mean step cost on the specified point. Prove the metric bound by a common labeling or by a joint distribution of color changes as alternatives. The stronger route asks for one admissible orientation per input with its projection in the tour hull."
+test = "On quartic expanders seek a simultaneous assignment of residue vectors. The mean number of copies per edge can exceed two thirds by a small amount."
 guide = "FourThirds.md#why-the-starting-city-and-the-size-agree"
 terms = "half integral four thirds formal Lean definition statement proof target twice each edge weight integer quartic multigraph tour bound small atoms half edges degree four tours composition across four edge cuts 4 edge cut four boundary edges James Kurz modular gluing Kurz reduction rooted certificates one admissible orientation for each half integral point outgoing heads integral triple projection simultaneous symmetric metrics walk budget exact packing"
 techniques = ["orientation", "decomposition", "connectivity"]
-reduces = ["Cheaper color on one Euler circuit", "A Hamiltonian cycle and a complement of squares", "Metric bound on two odd cycles", "One orientation on two odd cycles", "Tours for integral triples", "Root price inequalities", "Connectivity in a degree block", "Connected parity cuts", "Spanning trees and parity correction", "Integer boxes and open walks", "Local assignments and neighborhoods", "Cyclic labels and unit distances", "Cyclic translations and plane tours", "Parity joins for prescribed classes", "One chain of repair tests", "Binary lengths for the tour and subtour optima", "Two circles and the cost of a tour", "A positive partition function for tours", "Asymptotic tour bounds on expanders"]
+reduces = ["Cheaper color on one Euler circuit", "A Hamiltonian cycle and a complement of squares", "Metric bound on two odd cycles", "One orientation on two odd cycles", "Tours for integral triples", "Root price inequalities", "Connectivity in a degree block", "Connected parity cuts", "Spanning trees and parity correction", "Integer boxes and open walks", "Local assignments and neighborhoods", "Cyclic labels and unit distances", "Cyclic translations and plane tours", "Parity joins for prescribed classes", "One chain of repair tests", "Binary lengths for the tour and subtour optima", "Two circles and the cost of a tour", "A positive partition function for tours", "Asymptotic tour bounds on expanders", "One vector of currents on each edge"]
 generalizes = ["Short fractional cycles", "Path bundles in unrelated orders"]
 limits = ["Three tours suffice for integral triples", "Independent changes at every vertex suffice", "A half-integral optimum always admits a half-integral optimal vertex"]
 proofs = [
   ["FourThirds.lean", "SymmetricLimits.HalfIntegralBound", "Defines the open statement with no choice of start or lower bound of three cities."],
+  ["PackingNetworks.lean", "SymmetricLimits.half_integral_iff_packings", "Each edge has a capacity near two thirds. A small common set of exceptions is possible."],
   ["EulerChangeBound.lean", "RailBridge.Chords.half_integral_iff_cheaper", "Converts the metric conjecture to a choice of subsets on one Euler circuit."],
   ["DigitTargets.lean", "SymmetricLimits.half_integral_iff_shifts", "A single cyclic group suffices for the transport test."],
   ["PlaneTargets.lean", "SymmetricLimits.half_integral_iff_plane", "Tests the bound on collinear marks with prices in a unit distance graph."],
@@ -1426,6 +1447,15 @@ failure = "Half the copies in a consecutive interval have exactly 2d edges out. 
 remains = "Two full cycles preserve both expansion and all projected edge costs for d at least two."
 techniques = ["connectivity", "substitution"]
 evidence = "Written cut count and proof for two cycles in LayerExpansion.lean"
+
+[obstructions."A vector of currents can omit all exceptions"]
+status = "Refuted"
+assumptions = "At each vertex the sum in each coordinate must be two modulo 2s. Take s at least three and permit arbitrarily large orders."
+witness = "CurrentPacking.md#why-common-coordinates-matter"
+failure = "The sum of all currents vanishes in each coordinate. The graph order need not be divisible by s, even at a fixed positive expansion rate."
+remains = "A small common set of exceptions suffices in the equivalent unweighted problem."
+techniques = ["parity", "connectivity"]
+evidence = "Written expander family in NetworkCurrents.md and Lean cancellation in CyclicCurrent.lean"
 
 [obstructions."A homomorphism supplies balanced labels on the cyclic group"]
 status = "Refuted"
