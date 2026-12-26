@@ -1977,6 +1977,17 @@ It leaves the joint quadratic test open.
 The [six-tree proof](SixTreeLaw.lean) keeps all half marginals and the uniform root pair.
 It changes the dependence and gives a partition of all edge copies into joins on every cycle-cut graph.
 
+## One prescribed path in a third of the trees
+
+The four-edge test for [three tours](ReserveOmission.lean) can fail to give the prescribed frequency with half marginals.
+On [two triangles with an alternating cycle](OnePath.md#a-six-edge-cut-that-prevents-the-prescribed-frequency), the frequency of this path is at most one quarter.
+The argument uses no repair costs.
+The example is a written construction. Lean proves the [general frequency inequality](PathFrequency.lean).
+
+The [converse](ReserveTrees.lean) pays the full repair cost when the complement meets all four-edge and six-edge cuts.
+The [extreme point restriction](OnePath.md#limit-at-an-extreme-point) rules out the four-edge test on a fractional extreme input.
+The test still applies on [individual blocks](ReserveJoin.lean). Different prescribed pairs can use common internal edges.
+
 ## Cost before shortcuts
 
 The first four rows apply to fixed constructions on edge copies.

@@ -51,6 +51,12 @@ Every edge copy belongs to three initial rows and one join.
 The [proof](SixTreeTours.md) selects two complementary trees twice, with a different prescribed part each time.
 The [three-tour result](SixTreeCycles.lean) can omit a specified edge before shortcuts.
 
+The [one-path test](OnePath.md) gives an exact answer for a prescribed internal path.
+Use it in a third of the rows. Its complement after closure must meet all cuts of size four or six.
+The [necessity proof](PathFrequency.lean) uses no joins.
+The [converse](ReserveTrees.lean) gives half marginals, uniform root pairs and a repair rate of one sixth.
+The length of this list can vary.
+
 For a general graph, fix a finite family of initial rows.
 Allow every joint law of an initial row and a valid join, with half marginals on initial edges.
 One can restrict each join to an edge set. Removal of two copies preserves parity and cannot increase nonnegative cost.

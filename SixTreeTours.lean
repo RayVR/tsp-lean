@@ -18,7 +18,7 @@ variable {V E U : Type} [Fintype E] [Fintype U] [DecidableEq U] [Nontrivial U]
 
 /-- The three tours use no more than twice the total cost of all
 edge copies other than the specified root edge. -/
-theorem TripleRows.three_tours (h : TripleRows g a 1 0) (d : Fin 4) (b : Option V → U)
+theorem Omits.three_tours {d : Fin 4} (h : Omits g a d) (b : Option V → U)
     (hb : Function.Surjective b) (r : U) :
     ∃ l : Fin 3 → List U, (∀ i, IsTour r (l i)) ∧
     ∀ c : U → U → ℝ, (∀ i j, c i j = c j i) → (∀ i, c i i = 0) →
@@ -26,7 +26,7 @@ theorem TripleRows.three_tours (h : TripleRows g a 1 0) (d : Fin 4) (b : Option 
       (∑ i, pathCost c r (l i) r) + 2 * c (b (some (a d))) (b none) ≤
         4 * objective c (graphPoint 4 (fun e =>
           (b (close g a e).1,b (close g a e).2))) := by
-  obtain ⟨W,hc,he,_,_,hg,ha⟩ := h.omit_edge d
+  obtain ⟨W,hc,he,_,_,hg,ha⟩ := h
   choose l ht hl using fun i => copies_tour (close g a) (W i) (hc i) (he i) b hb r
   refine ⟨l,ht,?_⟩
   intro c hs hz htri
@@ -51,7 +51,7 @@ theorem TripleRows.three_tours (h : TripleRows g a 1 0) (d : Fin 4) (b : Option 
   simp only [hg,Nat.cast_ofNat,← sum_mul]
   ring
 
-#print axioms TripleRows.three_tours
+#print axioms Omits.three_tours
 
 end
 end CutParityLaw.Six

@@ -31,6 +31,11 @@ For two trees this supplies the [connected extension](../SixTreeExchange.lean).
 Compare the choice of six parities, the [permutation of the rows](../SixTreePorts.lean) and the [substitution](../SixTreeBlocks.lean).
 Those steps must also preserve the two triples and the repair counts.
 
+The [single path argument](../OnePath.md) uses a different hypothesis on the quotient.
+Compare the [fractional shares](../PathReserve.lean) with the [prescribed first tour](../FirstTour.lean).
+The [exact frequency test](../PathFrequency.lean) also enforces [uniform initial pairs and repair rates](../ReserveTrees.lean).
+The [three boundary laws](../TripleCorners.lean) require only separate paths. Two paths can use common internal edges.
+
 ## Berg and Jordán on orientations
 
 [Berg and Jordán](https://doi.org/10.1002/jgt.20158) prove that a weakly four-connected Eulerian graph has a two-connected Eulerian orientation.

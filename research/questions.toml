@@ -245,15 +245,16 @@ analogy = ["BridgePrices.lean", "RailBridge.single_price_iff", "For any allowed 
 
 [questions."Spanning trees and parity correction"]
 goal = "For a quartic graph of minimum cut four, choose a tree off a root and two root edges with half marginals. Give each edge repair probability at most one sixth."
-known = "Lean gives six equally likely rows on every cycle-cut point. Each initial root pair occurs once. The joins partition the edge copies. Two prescribed splits of a pair of trees keep the same list size through nested path decompositions."
-missing = "Control the conditional join costs on blocks without two spanning paths. Only the total repair bound is necessary. A split into two triples can fail."
+known = "Lean gives six equally likely rows on each cycle-cut point. Each initial root pair occurs once. The joins partition the edge copies. A separate result uses one path whose complement meets all cuts of size four or six."
+missing = "Control the conditional join costs on blocks without two spanning paths when the single path test also fails. Only the total repair bound is necessary. A split into two triples can fail."
 test = "Select two complementary trees off the root and complementary root pairs. Try to vary this split with the prices so the common odd set has a join within one sixth of total price."
 guide = "TreeJoins.md#choose-the-tree-and-join-together"
-terms = "tree distribution minimum parity correction uniform spanning tree odd vertices T join maximum entropy ring pairs odd cut six correlated rooted trees half marginals uniform root pairs partition joins cycle cuts one sixth repair dependence multiple symmetric exchange"
+terms = "tree distribution minimum parity correction uniform spanning tree odd vertices T join maximum entropy ring pairs odd cut six correlated rooted trees half marginals uniform root pairs partition joins cycle cuts one sixth repair dependence multiple symmetric exchange partition the joins of six trees at nested cuts"
 techniques = ["parity", "matching", "convex decomposition", "exchange"]
 limits = ["Shared capacities suffice for the fixed maximum entropy law", "A uniform spanning tree with a minimum join always meets the budget", "Three walks always suffice on a simple bipartite quartic graph"]
 proofs = [
   ["SixTreeLaw.lean", "CutParityLaw.Six.cycle_tree_law", "Keeps every edge marginal at one half and uses each pair of root edges once."],
+  ["PathFrequency.lean", "CutParityLaw.Six.rooted_list_iff", "Gives the exact cut test for one prescribed path in a third of the initial trees."],
   ["SixTreeRoots.lean", "CutParityLaw.Six.Top.correlated", "Partitions the repairs among six trees and uses each edge twice in each repaired triple."],
   ["SixTreeExchange.lean", "RailBridge.connected_extension", "Prescribes the split of one tree and completes both parts from the other."],
   ["SixTreeBlocks.lean", "CutParityLaw.Six.substitute", "Keeps all six rows through arbitrary depth with two divisions at each internal block."],
@@ -261,6 +262,24 @@ proofs = [
   ["MetricOddJoin.lean", "FractionalCuts.odd_tour_law", "Adds a parity correction to a connected graph and takes shortcuts."],
 ]
 analogy = ["DisjointCompletions.lean", "RailBridge.disjoint_completions", "Two sets can divide a common reserve when one edge can replace each loss."]
+
+[questions."One prescribed path in the initial trees"]
+goal = "Choose half marginals on the initial trees. Pay for each repair with probability one sixth. Allow the first row to vary when no single path works."
+known = "Lean gives an exact test for a prescribed path in a third of the rows. Its complement after closure must meet each cut of size four or six. The same test suffices for all repairs. The four-edge test alone gives three tours with an omission."
+missing = "A fixed path can have frequency at most one quarter. The four-edge test on the full graph excludes fractional extreme points. It remains open how to supply the same boundary requests without a spanning path."
+test = "At one repeated vertex of the first walk, divide its four spare edges into two pairs. Can the reserve connect only the other vertices and still pay for each even request?"
+guide = "OnePath.md#what-one-path-gives"
+terms = "one prescribed path in one third of initial trees exact frequency test half marginals four edge and six edge cuts avoid disconnected complement reserve parity correction uniform root pairs independent separate overlapping paths substitution three boundary laws repeated visits unused root edge saves omission"
+techniques = ["parity", "convex decomposition", "substitution", "connectivity"]
+limits = ["The four-edge test alone permits frequency one third", "Three walks always suffice on a simple bipartite quartic graph"]
+proofs = [
+  ["PathFrequency.lean", "CutParityLaw.Six.rooted_list_iff", "Characterizes a fixed path in one third of the initial trees with the full repair law."],
+  ["ReserveTrees.lean", "CutParityLaw.Six.LeavesTwo.rooted_list", "Gives a common list with uniform root pairs and repair marginals of one sixth."],
+  ["ReserveOmission.lean", "CutParityLaw.Six.LeavesTwo.three_tours", "Permits an omission of one of the two root edges in the complement."],
+  ["ReserveJoin.lean", "CutParityLaw.Six.Starts.split", "Restores all requests at the parent from the child pairs on one path."],
+  ["TripleCorners.lean", "CutParityLaw.Six.shore_of_paths", "Obtains all three boundary laws from separate paths on two divisions."],
+]
+analogy = ["TreeMarginals.lean", "RailBridge.round_packing", "Combine the row ranks and preserve each column sum. A signed price controls the mean reserve."]
 
 [questions."Three tours at nested cuts"]
 goal = "Specify a positive edge before the metric. Find three fixed tours with total cost at most four times the half-integral objective minus twice the chosen edge cost."
@@ -276,6 +295,7 @@ proofs = [
   ["TripleTurns.lean", "CutParityLaw.Six.TripleRows.omit_edge", "Omits one root edge and uses each other copy twice in total before shortcuts."],
   ["TripleJoin.lean", "CutParityLaw.Six.join_triples", "Adds the child turns modulo two with any one path decomposition."],
   ["TripleQuotient.lean", "CutParityLaw.Six.TrianglesAt.split", "Permits one decomposition at internal splits of odd size or with a singleton child."],
+  ["ReserveJoin.lean", "CutParityLaw.Six.Starts.split", "Transmits a fixed pair through one path at each split. The complementary edges can be disconnected."],
   ["SixTreeQuotient.lean", "CutParityLaw.Six.Ordered.split", "Gives the stronger six rows on binary splits or quotients with two distinct divisions."],
 ]
 analogy = ["PathMix.lean", "CutParityLaw.PathPair.mix", "Solves the two incidence equations with prescribed child turns."]
@@ -1342,6 +1362,15 @@ failure = "On the chain with 30000 blocks the mean packing exceeds the total rep
 remains = "Six correlated trees retain the uniform root pair and pay for all joins on this class. The joint quadratic restriction remains open."
 techniques = ["parity", "LP duality", "convex decomposition"]
 evidence = "Written proof"
+
+[obstructions."The four-edge test alone permits frequency one third"]
+status = "Refuted"
+assumptions = "Select a Hamiltonian cycle whose complement meets each four-edge cut. Require half marginals on the internal trees."
+witness = "OnePath.md#a-six-edge-cut-that-prevents-the-prescribed-frequency"
+failure = "On two triangles with an alternating cycle of length six, that cycle uses a full six-edge cut. The forest bound gives frequency at most one quarter."
+remains = "Three tours with a prescribed omission still exist. A different first row or a mixture of paths could meet the repair budget."
+techniques = ["connectivity", "convex decomposition"]
+evidence = "Written example with a Lean proof of the frequency bound"
 
 [obstructions."Three walks always suffice on a simple bipartite quartic graph"]
 status = "Refuted"

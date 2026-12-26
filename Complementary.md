@@ -80,6 +80,11 @@ Then `x = (y + 3(H/3))/4`.
 Thus if `x` is extreme, `x = y`.
 The marks allow fractional extreme points.
 
+With no marks the [one-path proof](OnePath.md) gives a prescribed omission at the root.
+Its [boundary responses](ReserveJoin.lean) also apply to quotients at arbitrary depth.
+This use on a quotient needs no support tour of the full graph.
+The [tree law](PathFrequency.lean) tests cuts of size six as well.
+
 For example, take two triangles `a₀a₁a₂` and `b₀b₁b₂` of weight one half and three unit edges `aᵢbᵢ`.
 Each triangle that a cut divides contributes one.
 Apart from singletons and their complements, the only tight shores are unit pairs and their complements.

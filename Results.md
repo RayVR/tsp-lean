@@ -479,6 +479,11 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
   [Three fixed tours](SixTreeCycles.lean) save twice the cost of any one prescribed positive edge in total.
   For the three walks, [one decomposition at an internal split](TripleQuotient.lean) suffices with an odd number of children or a singleton child.
   Each child must accept triangles. The general [turn equation](TripleJoin.lean) also admits other splits.
+- [One path](OnePath.md) can occur in one third of the initial trees with half marginals under an [exact cut test](PathFrequency.lean).
+  Its complement after closure must meet each cut of size four or six.
+  The same test gives [uniform root pairs and repair marginals of one sixth](ReserveTrees.lean).
+  The four-edge test alone gives [three tours](ReserveOmission.lean) that can omit one of the two other root edges before shortcuts.
+  The [substitution](ReserveJoin.lean) also gives [three boundary laws](TripleCorners.lean) from separate paths on two divisions.
 - [A cut test for real weights](DegreeCuts.md#a-cut-test-for-real-weights) gives four thirds for a class of subtour points with entries at most `2/3`.
   The [proof](ResidualBound.lean) chooses a two-factor with adjusted costs and connects its cycles.
 - On [simple quartic graphs](LongGraphTour.lean) with `n ≥ 6`, a cut condition gives `4/3 − 2/n` for the half-weight point.

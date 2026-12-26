@@ -654,6 +654,11 @@ At a split with an odd number of children or a singleton child, [one decompositi
 Every child must accept the three pairs on any three of its pins.
 The [turn equation](TripleJoin.lean) specifies which other child requests also suffice.
 
+The [one-path construction](OnePath.md#use-in-a-block) permits common edges in the paths for different pin pairs.
+Use both pairs of each of two divisions. The complement of each closed path must meet each four-edge cut.
+This gives the [three boundary laws](TripleCorners.lean).
+For a single pair the [substitution](ReserveJoin.lean) needs only the local pairs of one path at each split.
+
 The [Lean rule](PathLaws.lean) gives two connected samples.
 The four mixed samples use [one common rank bound](PathSampleRank.lean).
 The [recursive theorem](PathQuotient.lean) uses one order of the root pins for all three laws.

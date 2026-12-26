@@ -722,6 +722,36 @@ class ResearchTests(unittest.TestCase):
                 "conditional join costs",
             ),
             (
+                "one prescribed path in a third of the initial trees",
+                "CutParityLaw.Six.rooted_list_iff",
+                "The four-edge test alone",
+                "without a spanning path",
+            ),
+            (
+                "six edge cut test for a path with half marginals",
+                "CutParityLaw.Six.LeavesTwo.rooted_list",
+                "The four-edge test alone",
+                "at most one quarter",
+            ),
+            (
+                "one spanning path with disconnected complement and a root edge omission",
+                "CutParityLaw.Six.LeavesTwo.three_tours",
+                "Three walks always suffice",
+                "fractional extreme points",
+            ),
+            (
+                "separate overlapping paths give three boundary laws",
+                "CutParityLaw.Six.shore_of_paths",
+                "The four-edge test alone",
+                "without a spanning path",
+            ),
+            (
+                "substitution along a single path through the children",
+                "CutParityLaw.Six.Starts.split",
+                "Three walks always suffice",
+                "incompatible division",
+            ),
+            (
                 "three fixed tours that save twice the cost of a positive edge",
                 "CutParityLaw.Six.cycle_three_tours",
                 "Three walks always suffice",

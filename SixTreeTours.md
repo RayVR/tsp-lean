@@ -24,7 +24,7 @@ The tree and the root pair can be dependent.
 
 **Three tours in Lean.** Select an arbitrary edge copy `d = uv` before the metric.
 There are [three connected even spanning walks](TripleTurns.lean) with aggregate multiplicity zero on `d` and two on each other copy.
-Each walk stays connected off the chosen root `u`. It has degree two there.
+Each walk has degree two at the root `u`. It stays connected after deletion of `u`.
 For a unit edge, the omission applies to one of its two copies.
 
 [Shortcut each walk](SixTreeTours.lean). For all symmetric metrics `c`, the same three tours satisfy
@@ -182,7 +182,12 @@ This gives the parity condition for triangles. More general lists remain possibl
 The example has a Hamiltonian cycle with a complement of squares.
 The six-tree question without the two triples stays open in general.
 
+[One path](OnePath.md) can suffice even if its complement is disconnected.
+To use a given path in one third of the initial trees, test its complement on all cuts of size four or six.
+This [test](PathFrequency.lean) is necessary before repair and sufficient with all repairs.
+For three tours with a prescribed omission, only the four-edge test is necessary for the construction.
+
 The general half-integral bound remains open.
-Can a block without two spanning paths supply a law with half marginals and a repair rate of at most one sixth?
+Can a block without a spanning path supply a law with half marginals and a repair rate of at most one sixth?
 The [joint price obstruction](AdaptivePrices.md#shared-capacities-on-a-chain) shows why a fixed law can be too expensive even on cycle cuts.
 The construction above chooses the dependence and pays for actual joins.

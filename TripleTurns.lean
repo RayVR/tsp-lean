@@ -120,20 +120,22 @@ private theorem positive {p : Pattern} (h : (∑ j, (parity p j).toNat) = 2) :
     decide +revert
   simp [corner,hp]
 
-/-- Use every internal edge twice and any three root edges twice.
+/-- Use every internal edge twice and three specified root edges twice.
 Each walk connects all vertices even after deletion of the root. -/
-theorem TripleRows.omit_edge (h : TripleRows g a 1 0) (d : Fin 4) :
+def Omits (g : E → V × V) (a : Fin 4 → V) (d : Fin 4) : Prop :=
     ∃ W : Fin 3 → E ⊕ Fin 4 → ℕ,
       (∀ i, Connected (close g a) (univ.filter fun e => 0 < W i e)) ∧
       (∀ i z, Even (crossing (close g a) (W i) z)) ∧
       (∀ i, Connected g (univ.filter fun e => 0 < W i (.inl e))) ∧
       (∀ i, (∑ j, W i (.inr j)) = 2) ∧
       (∀ e, (∑ i, W i (.inl e)) = 2) ∧
-      ∀ j, (∑ i, W i (.inr j)) = if j = d then 0 else 2 := by
-  let p : Pattern := (0,false)
-  have hp : p.1 < 3 := by decide
+      ∀ j, (∑ i, W i (.inr j)) = if j = d then 0 else 2
+
+theorem omit_of_pair (p : Pattern) (hp : p.1 < 3) (d : Fin 4)
+    (h : ∀ f : Fin 4 → Bool, (∑ j, bit (f j)) = 0 → turn p f = 1 →
+      FillsThree g a (layout p f (parity p d))) : Omits g a d := by
   obtain ⟨q,_,hf,ht,hk,hj⟩ := choose_pair p hp d
-  obtain ⟨r,W,hr,hL,hw⟩ := h p hp _ hf ht (fun _ => rfl) (parity p d)
+  obtain ⟨r,W,hr,hL,hw⟩ := h _ hf ht
   have he (x : Fin 3) : (∑ j, (parity (r x) j).toNat) = 2 := by
     simp_rw [hr]
     exact hk _
@@ -142,6 +144,12 @@ theorem TripleRows.omit_edge (h : TripleRows g a 1 0) (d : Fin 4) :
     fun i => (hw _).connected,fun i => he _,hL,?_⟩
   intro j
   simpa only [closedCopies,hr,layout] using hj j
+
+/-- All triangles allow an arbitrary omission at the root. -/
+theorem TripleRows.omit_edge (h : TripleRows g a 1 0) (d : Fin 4) : Omits g a d := by
+  let p : Pattern := (0,false)
+  have hp : p.1 < 3 := by decide
+  exact omit_of_pair p hp d fun f hf ht => h p hp f hf ht (fun _ => rfl) _
 
 #print axioms TripleRows.omit_edge
 

@@ -37,6 +37,11 @@ For [three fixed tours](SixTreeCycles.lean), one decomposition can also suffice 
 Each child must accept a triangle on any three pins.
 An odd number of children or a singleton child then [suffices](TripleQuotient.lean).
 
+There is also a [test with separate paths](OnePath.md#use-in-a-block).
+For each pair in two divisions, select a path whose complement after closure meets each four-edge cut.
+The paths need no common decomposition. They give the [three laws](TripleCorners.lean).
+For one prescribed pair the [recursive test](ReserveJoin.lean) needs only the requests along one such path.
+
 ## What to check
 
 One [realization of the quotient cuts](PathQuotient.lean) suffices.

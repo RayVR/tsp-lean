@@ -55,12 +55,13 @@ theorem top_of_paths {I B : Type} [Fintype I] [Fintype B] [DecidableEq I] [Decid
   ⟨A.root,A.pair,fun _ _ hf _ => attach A hu hn hs _ hf⟩
 
 /-- At half marginals connectivity forces the tree size in each row. -/
-private theorem tree_size [Fintype V] (hsize : Fintype.card E + 2 = 2 * Fintype.card V)
-    {H J : Row → E → ℕ} (hl : ∀ e, Loads (fun x => H x e) (fun x => J x e))
-    (hc : ∀ x, Connected g (univ.filter fun e => 0 < H x e)) (x : Row) :
+theorem tree_size [Fintype V] {I : Type} [Fintype I] {m : ℕ}
+    (hsize : Fintype.card E + 2 = 2 * Fintype.card V) (hn : Fintype.card I = 2 * m)
+    {H : I → E → ℕ} (hl : ∀ e, (∑ x, H x e) = m)
+    (hc : ∀ x, Connected g (univ.filter fun e => 0 < H x e)) (x : I) :
     (∑ e, H x e) + 1 = Fintype.card V := by
   classical
-  have hle (y : Row) : Fintype.card V ≤ (∑ e, H y e) + 1 := by
+  have hle (y : I) : Fintype.card V ≤ (∑ e, H y e) + 1 := by
     have h := connected_rank (S := ∅) (F := univ.filter fun e => 0 < H y e)
       (ends := g) (by simpa using hc y) id (by simp)
     simp only [image_id,card_univ] at h
@@ -72,13 +73,11 @@ private theorem tree_size [Fintype V] (hsize : Fintype.card E + 2 = 2 * Fintype.
   apply le_antisymm _ (hle x)
   apply le_of_not_gt
   intro hx
-  have hlt : (∑ _ : Row, Fintype.card V) < ∑ y, ((∑ e, H y e) + 1) :=
+  have hlt : (∑ _ : I, Fintype.card V) < ∑ y, ((∑ e, H y e) + 1) :=
     sum_lt_sum (fun y _ => hle y) ⟨x,mem_univ _,hx⟩
   rw [sum_add_distrib,sum_comm] at hlt
-  have hs (e : E) : (∑ y, H y e) = 3 := (hl e).2.1
-  simp only [hs,sum_const,nsmul_eq_mul,card_univ,Row,Fintype.card_prod,Fintype.card_fin,
-    Fintype.card_bool,Nat.cast_id] at hlt
-  omega
+  simp only [hl,sum_const,nsmul_eq_mul,card_univ,hn,Nat.cast_id] at hlt
+  nlinarith only [hlt,congrArg (· * m) hsize]
 
 private def roots (p q : Pattern) (x : Row) (i : Fin 4) :=
   tree (parity p i) (parity q i ^^ !parity p i) (parity q i) x
@@ -89,6 +88,25 @@ private theorem root_pairs (p q : Pattern) (hp : p.1 < 3) (hq : q.1 < 3)
     ∀ i j, i ≠ j → (∑ x, (roots p q x i).toNat * (roots p q x j).toNat) = 1 := by
   simp only [turn,Fin.sum_univ_four,Fintype.sum_prod_type,Fin.sum_univ_three,Fintype.sum_bool] at ht ⊢
   decide +revert
+
+/-- Adjust the join at the root for any choice of initial edges there. -/
+theorem toggle {H J : E → ℕ} {p : Pattern} (h : Fills g a p (H + J)) (b : Fin 4 → Bool)
+    (z : Option V → Bool) :
+    Even (crossing (close g a) (Sum.elim H (fun i => (b i).toNat) +
+      Sum.elim J (fun i => (b i ^^ parity p i).toNat)) z) := by
+  apply (Nat.even_add.mp (show Even (crossing (close g a) _ z +
+      crossing (close g a) (closedCopies (H + J) p) z) from ?_)).mpr (h.close_even z)
+  rw [crossing,crossing,← sum_add_distrib]
+  apply Finset.even_sum
+  intro e _
+  split
+  · cases e with
+    | inl d => exact ⟨H d + J d,rfl⟩
+    | inr j =>
+      change Even ((b j).toNat + (b j ^^ parity p j).toNat + (parity p j).toNat)
+      exact (show ∀ a b : Bool, Even (a.toNat + (a ^^ b).toNat + b.toNat) by
+        simp only [Nat.even_iff]; decide) _ _
+  · simp
 
 /-- Six rooted one-trees have half marginals and use every root pair once.
 Their six joins partition the edge copies. Each repaired triple uses every edge twice. -/
@@ -108,27 +126,13 @@ theorem Top.correlated [Fintype V] (h : Top g a)
   let T (x : Row) := Sum.elim (H x) (fun i => (b x i).toNat)
   let D (x : Row) := Sum.elim (J x) (fun i => (b x i ^^ parity (r x) i).toNat)
   obtain ⟨htwo,hpairs⟩ := root_pairs p q hp hq ht
-  refine ⟨T,D,?_,hc,tree_size hsize hL hc,htwo,hpairs,?_⟩
+  refine ⟨T,D,?_,hc,tree_size hsize (m := 3) (by simp [Row]) (fun e => (hL e).2.1) hc,
+    htwo,hpairs,fun x => toggle (hw x) (b x)⟩
   · rintro (e|j)
     · exact hL e
     change Loads (fun x => (b x j).toNat) (fun x => (b x j ^^ parity (r x) j).toNat)
     simp_rw [hr]
     exact counts _ _ _ _ (fun he => by simp [he]) (fun _ => rfl)
-  intro x z
-  have h₀ := (hw x).close_even z
-  apply (Nat.even_add.mp (show Even (crossing (close g a) (T x + D x) z +
-      crossing (close g a) (closedCopies (H x + J x) (r x)) z) from ?_)).mpr h₀
-  rw [crossing,crossing,← sum_add_distrib]
-  apply Finset.even_sum
-  intro e _
-  split
-  · cases e with
-    | inl d => exact ⟨H x d + J x d,rfl⟩
-    | inr j =>
-      change Even ((b x j).toNat + (b x j ^^ parity (r x) j).toNat + (parity (r x) j).toNat)
-      exact (show ∀ a b : Bool, Even (a.toNat + (a ^^ b).toNat + b.toNat) by
-        simp only [Nat.even_iff]; decide) _ _
-  · simp
 
 #print axioms Top.correlated
 

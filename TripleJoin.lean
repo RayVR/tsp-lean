@@ -19,6 +19,36 @@ variable {I B : Type} [Fintype I] [Fintype B] [DecidableEq I] [DecidableEq B]
     {c : ∀ i, Fin 4 → U i} {G : ∀ i, D i → U i × U i}
     {u : Fin 4 → I × Fin 4} {e : B → (I × Fin 4) × (I × Fin 4)}
 
+omit [DecidableEq I] [DecidableEq B] in
+/-- Combine three connected rows. Each child sees the parity of the
+number of copies at each of its pins. -/
+theorem join_rows (hu : Function.Bijective (pinList u e))
+    {w : Fin 3 → Fin 4 → Bool} {v : I → Fin 3 → Fin 4 → Bool}
+    (r : Fin 3 → Pattern) (n : Fin 3 → B → ℕ)
+    (hr : ∀ x j, parity (r x) j = w x j)
+    (hs : ∀ i, FillsThree (G i) (c i) (v i))
+    (hn : ∀ b, (∑ x, n x b) = 2)
+    (hc : ∀ x, Connected (lower e) (univ.filter fun b => 0 < n x b))
+    (hp : ∀ x j, v (u j).1 x (u j).2 = parity (r x) j)
+    (hd : ∀ x b, (v (e b).1.1 x (e b).1.2).toNat = n x b % 2 ∧
+      (v (e b).2.1 x (e b).2.2).toNat = n x b % 2) :
+    FillsThree (join G c e) (locate c ∘ u) w := by
+  choose t Y hτ hY hfill using hs
+  refine ⟨r,fun x => copies (fun i => Y i x) (n x),hr,?_,?_⟩
+  · rintro (⟨i,d⟩|b)
+    · exact hY i d
+    exact hn b
+  intro x
+  have hp' (j : Fin 4) : parity (t (u j).1 x) (u j).2 = parity (r x) j := by
+    rw [hτ,hp]
+  have hd' (b : B) : (parity (t (e b).1.1 x) (e b).1.2).toNat = n x b % 2 ∧
+      (parity (t (e b).2.1 x) (e b).2.2).toNat = n x b % 2 := by
+    rw [hτ,hτ]
+    exact hd x b
+  obtain ⟨hl,he'⟩ := join_walk (fun i => hfill i x) (hc x) (fun w => pins (r x) (w ∘ u))
+    (pin_balance hu _ (fun i => t i x) _ hp' hd')
+  exact ⟨hl,he'⟩
+
 /-- The parent turn is the sum of the child turns. Only a zero turn
 requires agreement on the division at a cut. -/
 theorem join_triples (A : PathPair u e) (hu : Function.Bijective (pinList u e))
@@ -28,28 +58,19 @@ theorem join_triples (A : PathPair u e) (hu : Function.Bijective (pinList u e))
   intro f hf ht s
   obtain ⟨F,v,he,hz,hv,hb⟩ := A.mix hu f hf z ht.symm
   obtain ⟨r,hr⟩ := patterns A.root f hf
-  choose t Y hτ hY hfill using fun i => hs i (A.child i) (A.pairs i) (v i) (he i)
-    (hz i) (fun _ => rfl) s
   obtain ⟨H,J,hcount,hconn,hm⟩ := path_connection A F v hb
   let n (i) := H (triple s i) + J (triple s i)
-  refine ⟨r ∘ triple s,fun x => copies (fun i => Y i x) (n x),fun i => hr _,?_,?_⟩
-  · rintro (⟨i,d⟩|b)
-    · exact hY i d
-    exact (hcount b).triple_sum s
-  intro x
-  have hc : Connected (lower e) (univ.filter fun b => 0 < n x b) := by
+  refine join_rows hu (v := fun i => layout (A.child i) (v i) s)
+    (r ∘ triple s) n (fun i => hr _) (fun i => hs i (A.child i) (A.pairs i) (v i) (he i)
+      (hz i) (fun _ => rfl) s) (fun b => (hcount b).triple_sum s) ?_ ?_ (fun x => hm (triple s x))
+  · intro x
     apply connected_mono (hconn (triple s x))
     intro b h
     exact mem_filter.mpr ⟨mem_univ _,Nat.add_pos_left (mem_filter.mp h).2 _⟩
-  have hp (j : Fin 4) : parity (t (u j).1 x) (u j).2 = parity (r (triple s x)) j := by
-    rw [hτ,hr,layout,A.pins,hv]
-  have hd (b : B) : (parity (t (e b).1.1 x) (e b).1.2).toNat = n x b % 2 ∧
-      (parity (t (e b).2.1 x) (e b).2.2).toNat = n x b % 2 := by
-    rw [hτ,hτ]
-    exact hm (triple s x) b
-  obtain ⟨hl,he'⟩ := join_walk (fun i => hfill i x) hc (fun w => pins (r (triple s x)) (w ∘ u))
-    (pin_balance hu _ (fun i => t i x) _ hp hd)
-  exact ⟨hl,he'⟩
+  intro x j
+  change mask (parity (A.child (u j).1) (u j).2) (v (u j).1 (u j).2) (triple s x) =
+    parity (r (triple s x)) j
+  rw [hr,A.pins,hv]
 
 /-- An odd number of children needs only triangles at the children.
 No path division has to agree across any cut. -/

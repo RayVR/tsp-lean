@@ -62,7 +62,7 @@ theorem rooted_three_tours [Nontrivial V] (hl : ∀ e, (g e).1 ≠ (g e).2) (o :
     · simp [← h,hl d,(hl d).symm]
   obtain ⟨j,hj⟩ := p.surjective ⟨d,hm⟩
   obtain ⟨b,hb,he⟩ := root_prices g hl o p
-  obtain ⟨l,hL,hh⟩ := hp.three_tours j b hb r
+  obtain ⟨l,hL,hh⟩ := (hp.omit_edge j).three_tours b hb r
   refine ⟨l,hL,?_⟩
   intro c hs hz ht
   have hc := hh c hs hz ht
