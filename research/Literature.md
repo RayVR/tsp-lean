@@ -107,6 +107,8 @@ For a cubic graph the two-bit flow condition is a three-edge-coloring.
 The [three-walk criterion](../KleinWalks.md) also permits two cycles of degree four or five among the triangles.
 [Necessity](../KleinWalks.lean) uses the long-path quota for any cycle lengths and at least two steps per path.
 [Sufficiency](../CapFlowCover.lean) for the two short cycles permits paths of zero steps.
+For [three short cycles](../ThreeColorWords.md) a written proof uses an exact check.
+With four squares and eight triangles [a flow can exist without three walks](../KleinNecklace.lean).
 The specified number of equal-weight walks and the order of the quantifiers matter in this comparison.
 
 The [fixed tour theorem](../CubicTours.lean) permits all shortcuts.

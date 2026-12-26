@@ -8,6 +8,7 @@
 | Half-weight triangles and squares | [Mixed cycles](#triangles-and-squares) also permit [one pentagon](#one-pentagon-with-triangles-and-squares). |
 | Half-weight triangles and two pentagons | The [Lean proof](PentagonRanks.md#the-lean-proof) uses the rank test after contraction. |
 | Triangles with up to three squares or pentagons in total | [Three caps](ThreeCaps.md) uses a written argument and an exact certificate. |
+| Three walks from a flow | [Three short cycles](ThreeColorWords.md) suffice with triangles. [Four squares](KleinNecklace.lean) can fail. |
 | Longer cycles | [Expansions](#expansions-by-longer-cycles) use additional hypotheses. |
 | Unequal squares | [Special classes](#unequal-squares) have constructions. The [common light weight reduction](MetricBounds.md#a-common-light-weight-on-all-squares) leaves the general bound open. |
 | Two perfect matchings as a construction | [A 50-city example](#a-limit-of-the-two-matching-construction) exceeds the budget before shortcuts. |

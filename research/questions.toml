@@ -692,9 +692,9 @@ analogy = ["RepairLaw.lean", "RailBridge.repair_counts_iff", "Packs simultaneous
 
 [questions."Three walks from a Klein flow"]
 goal = "Determine when a nowhere-zero two-bit flow on the graph of cycles gives three connected even walks with aggregate counts 4x."
-known = "Lean proves sufficiency for two short cycles and triangles, even with paths of zero steps. Two pentagons alone always pass. With at least two steps per path, three walks require a flow for arbitrary cycles."
-missing = "For three short cycles, can some flow always give connected rows when a flow exists? A failure for a fixed flow leaves the choice of flow open."
-test = "Fix a flow and try translations on three short words after triangle contraction. If all fail, test the other flows and the permitted circuit partitions."
+known = "Lean proves sufficiency for two short cycles and triangles, even with paths of zero steps. Two pentagons alone always pass. A written proof with an exact check extends sufficiency to three short cycles. Four squares with triangles can fail for all flows."
+missing = "Which changes of circuit partition permit three walks? The choice of flow alone cannot resolve the four-square obstruction."
+test = "For paths of zero steps, change the pairs of visits at shared cities. Apply the three-side request test after the changes."
 guide = "KleinWalks.md#the-criterion"
 terms = "two-bit flow two bits nowhere zero four flow Klein group three walks three exact walks pentagons alone arbitrary port order Petersen retained rows at least two steps path necessity three rows two short words colors translations doubled sides all adjacent colors"
 techniques = ["binary linear algebra", "parity", "connectivity"]
@@ -708,13 +708,31 @@ proofs = [
 ]
 analogy = ["BinaryAvoidance.lean", "RailBridge.Uniform.marked_boundary", "Integrates each flow coordinate around the cycles."]
 
+[questions."Three short cycles and a passage obstruction"]
+goal = "Decide when a change of path parities permits the four-thirds bound with a larger number of rows."
+known = "For three short cycles and triangles, each two-bit flow gives three walks by a written proof with an exact check. Lean proves a tree condition for arbitrary cycles. Four squares and eight triangles exclude all mixtures of flow rows. A written six-walk construction applies to chains with specified orders."
+missing = "Can a law with odd passage use the required path and side budgets on several overlapping cuts at once?"
+test = "Select the path parities before the internal choices of sides. Test one distribution on all bundles and on their common boundary."
+guide = "ThreeColorWords.md#four-squares-can-exclude-all-choices-of-flow"
+terms = "three short cycles translation two requests three prescribed sides spanning trees four squares chain eight triangles all flows fail separate flows mixture obstruction Petersen fragment paired ports six walks on pentagons odd passage probability"
+techniques = ["parity", "connectivity", "binary linear algebra"]
+limits = ["A flow suffices for three walks on four squares with triangles", "Fixed path parities suffice on four pentagons"]
+proofs = [
+  ["KleinNecklace.lean", "RailBridge.CapWord.Necklace.obstruction", "Excludes all three-walk budgets in a feasible family that admits a flow."],
+  ["KleinNecklace.lean", "RailBridge.CapWord.Necklace.no_flow_mixture", "Excludes separate two-bit flows in all rows of a finite probability law."],
+  ["KleinBarrier.lean", "RailBridge.CapWord.Klein.passage_cost", "Bounds total use in a row with even passage across a chain of arbitrary length."],
+  ["PetersenPole.lean", "Petersen.equal_ports", "Forces equal values within each pair of terminals of the Petersen fragment."],
+  ["KleinRequests.lean", "RailBridge.CapWord.Klein.walks_of_requests", "Constructs three walks from trees with up to three requests per group of cycles."],
+]
+analogy = ["PortKleinFlow.lean", "RailBridge.CapWord.Klein.read_rows", "Reads a flow from two specified rows of a long-path split."]
+
 [questions."Short fractional cycles"]
 goal = "Extend the half-integral tour construction to disjoint fractional cycles with more than one pentagon and arbitrary unit paths."
 known = "Lean covers triangles and squares with one pentagon. Two pentagons with triangles permit two visits at one city. A two-bit flow gives three walks. A written proof and exact certificate give 12k walks from 3k retained rows for three caps. A choice of triangulation permits five labels per block."
 missing = "The joint distribution of sides must allow a change of path parities for larger blocks. Two pentagons with arbitrary squares remain open."
 test = "Try to connect the residual block of four simple words after all two-run and three-run contractions. Allow correlated choices of the four complements."
 guide = "SquarePoints.md#the-four-thirds-bound-for-square-points"
-terms = "short fractional cycles triangles squares pentagons length five mixed disjoint unit paths several pentagons two pentagons and triangles component deficit after contraction two short words with different binary boundaries return identification parallel sides fixed number of tours for all path lengths integral repair connectors 3k retained rows 12k walks three pentagons three labels four vertices parity correlated caps doubled triangle doubled cycle two visits at one city zero length paths shared vertex overlapping cycles circuit partition of the doubled support"
+terms = "short fractional cycles half valued cycles triangles squares one pentagon pentagons length five mixed disjoint unit paths several pentagons two pentagons and triangles component deficit after contraction two short words with different binary boundaries return identification parallel sides fixed number of tours for all path lengths integral repair connectors 3k retained rows 12k walks three pentagons three labels four vertices parity correlated caps doubled triangle doubled cycle two visits at one city zero length paths shared vertex overlapping cycles circuit partition of the doubled support"
 techniques = ["matching", "parity", "connectivity"]
 limits = ["Fixed path parities suffice on four pentagons", "Independent fair choices suffice for each matching distribution on three pentagons", "A suitable matching distribution always permits independent choices", "Two perfect matchings and a doubled connector always meet the budget"]
 proofs = [
@@ -843,6 +861,16 @@ failure = "Replace an edge of the Petersen graph by two new vertices with four p
 remains = "More walks suffice for the tour bound. Necessity for shorter paths requires a separate argument."
 techniques = ["matching", "parity", "connectivity"]
 evidence = "Written proof"
+
+[obstructions."A flow suffices for three walks on four squares with triangles"]
+status = "Refuted before shortcuts"
+assumptions = "Use four squares, eight triangles and at least two steps on each of the twenty paths."
+witness = "ThreeColorWords.md#four-squares-can-exclude-all-choices-of-flow"
+failure = "Two equal values on the terminals of a Petersen fragment force all four passages even in each row. Two passages must be empty in the same row."
+remains = "Six walks can have odd passage. The four-thirds bound holds on the example."
+techniques = ["parity", "connectivity", "binary linear algebra"]
+evidence = "Lean"
+theorem = "RailBridge.CapWord.Necklace.obstruction"
 
 [obstructions."Fixed path parities suffice on four pentagons"]
 status = "Refuted before shortcuts"

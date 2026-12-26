@@ -362,5 +362,7 @@ The result uses the [integral repair theorem in Lean](RepairLaw.lean).
 The three-word certificate and the argument for many blocks are outside Lean.
 The [two-cap theorem](TwoPentagons.lean) has a Lean proof.
 
+The [three-walk criterion](ThreeColorWords.md) gives a smaller list when a two-bit flow exists.
+Four squares with triangles can exclude a mixture of such rows.
 The open problem is the choice of path parities when more words meet in a block.
 The link obstruction rules out a theorem that accepts each distribution of changes.

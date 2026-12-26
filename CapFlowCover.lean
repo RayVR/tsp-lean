@@ -16,11 +16,31 @@ noncomputable section
 variable {E I J : Type} [Fintype E] [DecidableEq E] {R : Equiv.Perm (E × Bool)}
     {U : Word I (E × Bool)} {W : Word J (E × Bool)}
 
+/-- Set the additive constant on each triangle to avoid the zero color.
+All other cycles retain their colors. -/
+theorem triangle_shift (x : E × Bool → Tint) (hx : ∀ p, x p ≠ x (R p)) :
+    ∃ a : E × Bool → Tint, (∀ p, a p = a (R p)) ∧
+      ∀ p ∈ trianglePorts R, x p + a p ≠ 0 := by
+  let a := fun p => if p ∈ trianglePorts R then x p + x (R p) + x (R (R p)) else 0
+  refine ⟨a,?_,?_⟩
+  · intro p
+    have he : R p ∈ trianglePorts R ↔ p ∈ trianglePorts R :=
+      ⟨fun h => by simpa using trianglePorts_symm h,trianglePorts_apply⟩
+    unfold a
+    by_cases hp : p ∈ trianglePorts R
+    · rw [if_pos hp,if_pos (he.mpr hp),(mem_filter.mp hp).2]
+      ac_rfl
+    rw [if_neg hp,if_neg (mt he.mp hp)]
+  intro p hp
+  unfold a
+  rw [if_pos hp,← add_assoc,← add_assoc,twice,zero_add,Ne,clear]
+  exact hx _
+
 private theorem translate (h : Pair R U W) (x : E × Bool → Tint)
     (t u : Tint) (hx : ∀ p, x p ≠ x (R p)) :
     ∃ s : E × Bool → Tint, (∀ p, s p = s (R p)) ∧ (∀ i, s (U.pos i) = t) ∧
       (∀ j, s (W.pos j) = u) ∧ ∀ p ∈ trianglePorts R, x p + s p ≠ 0 := by
-  let a := fun p => x p + x (R p) + x (R (R p))
+  obtain ⟨a,ha,hn⟩ := triangle_shift x hx
   let s := Function.extend (port U W) (Sum.elim (fun _ => t) (fun _ => u)) a
   have hl (i) : s (U.pos i) = t := h.inj.extend_apply _ _ (.inl i)
   have hr (j) : s (W.pos j) = u := h.inj.extend_apply _ _ (.inr j)
@@ -30,9 +50,7 @@ private theorem translate (h : Pair R U W) (x : E × Bool → Tint)
   refine ⟨s,?_,hl,hr,?_⟩
   · intro p
     by_cases hp : p ∈ trianglePorts R
-    · rw [he p hp,he _ (trianglePorts_apply hp)]
-      simp only [a,(mem_filter.mp hp).2]
-      ac_rfl
+    · rw [he p hp,he _ (trianglePorts_apply hp),ha]
     obtain ⟨i|j,rfl⟩ := (h.range p).mpr hp
     · change s (U.pos i) = s (R (U.pos i))
       rw [← h.left,hl,hl]
@@ -40,17 +58,16 @@ private theorem translate (h : Pair R U W) (x : E × Bool → Tint)
     rw [← h.right,hr,hr]
   intro p hp
   rw [he p hp]
-  unfold a
-  rw [← add_assoc,← add_assoc,twice,zero_add,Ne,clear]
-  exact hx _
+  exact hn p hp
 
-private theorem triangle_links {c : E × Bool → Tint}
+/-- Two of the three sides suffice in each row. -/
+theorem triangle_links {c : E × Bool → Tint}
     (hc : ∀ p, c p ≠ c (R p)) (ht : ∀ p ∈ trianglePorts R, c p ≠ 0)
     (b : E × Bool → Fin 3) (r : Fin 3) {f : E → Bool}
-    (hf : ∀ p, 0 < useSide (c p) (b p) r → f p.1 = f (R p).1) :
+    (hf : ∀ p ∈ trianglePorts R, 0 < useSide (c p) (b p) r → f p.1 = f (R p).1) :
     ∀ p ∈ trianglePorts R, f p.1 = f (R p).1 := by
   have he (p) (hp : p ∈ trianglePorts R) (ha : c p ≠ color r) : f p.1 = f (R p).1 :=
-    hf p (by simp [useSide,ht p hp,ha])
+    hf p hp (by simp [useSide,ht p hp,ha])
   intro p hp
   by_cases ha : c p = color r
   · have h₁ := he _ (trianglePorts_apply hp) (by rw [← ha]; exact (hc p).symm)
@@ -97,7 +114,7 @@ theorem Pair.three_iff (h : Pair R U W)
   have hc (p) : c p ≠ c (R p) := by
     simp only [c,he p,ne_eq,add_left_inj]
     exact hn p
-  obtain ⟨g,hq'⟩ := hq.lift f (triangle_links hc ha B r hF)
+  obtain ⟨g,hq'⟩ := hq.lift f (triangle_links hc ha B r (fun p _ => hF p))
   rw [← hq',← hq']
   refine hg r g ?_ ?_ _ _
   · intro i hi

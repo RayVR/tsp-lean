@@ -266,6 +266,30 @@ class ResearchTests(unittest.TestCase):
                 "joint distribution of sides",
             ),
             (
+                "four squares and eight triangles with a flow but no three walks",
+                "RailBridge.CapWord.Necklace.obstruction",
+                "A flow suffices for three walks on four squares with triangles",
+                "odd passage",
+            ),
+            (
+                "separate flows in a mixture of rows on a chain of squares",
+                "RailBridge.CapWord.Necklace.no_flow_mixture",
+                "A flow suffices for three walks on four squares with triangles",
+                "odd passage",
+            ),
+            (
+                "three prescribed sides per group of cycles in spanning trees",
+                "RailBridge.CapWord.Klein.walks_of_requests",
+                "A flow suffices for three walks on four squares with triangles",
+                "odd passage",
+            ),
+            (
+                "two bit flow for three short cycles and triangles",
+                "three walks by a written proof with an exact check",
+                "A flow suffices for three walks on four squares with triangles",
+                "odd passage",
+            ),
+            (
                 "when does a two-bit flow give three exact walks on two short cycles",
                 "RailBridge.CapWord.Pair.three_walks_iff",
                 "A pair of pentagons with triangles always admits three walks",

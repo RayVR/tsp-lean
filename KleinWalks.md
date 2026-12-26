@@ -185,8 +185,12 @@ Thus the [four-side bound](CycleExpansion.lean) holds.
 The [general tour theorem](PentagonRanks.md) applies.
 The construction of this obstruction is a written argument.
 
-## Open question
+## Three and four short cycles
 
-Do three short cycles and arbitrary triangles always permit three walks when a flow exists?
-First select one flow. If its colors fail, try a different flow before a conclusion about three walks.
-The [three-cap result](ThreeCaps.md) with more walks uses different distributions of path parities.
+The [three-cycle proof](ThreeColorWords.md) gives three walks for each flow.
+It uses an exact finite check on two words and the edges that can connect them.
+The [three-cap theorem](ThreeCaps.md) permits more walks without a flow.
+
+In Lean, [four squares with eight triangles](KleinNecklace.lean) can have a flow with no three walks.
+Even a different flow for each row of a mixture cannot suffice there.
+The [six-walk construction](PassageWalks.md) changes the path parities.

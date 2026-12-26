@@ -379,6 +379,10 @@ import CapReturns
 import PortKleinFlow
 import CapFlowCover
 import KleinWalks
+import KleinBarrier
+import PetersenPole
+import KleinNecklace
+import KleinRequests
 import TwoCycleFlow
 import CubicSigns
 import CubicSignCount

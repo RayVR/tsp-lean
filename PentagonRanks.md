@@ -11,6 +11,8 @@ There is one finite list of tours with mean cost at most `(4/3)c·x` for each sy
 
 The [two-bit flow test](KleinWalks.md) gives **three walks** with aggregate counts `4x`.
 Two pentagons alone always pass. With triangles, the test is necessary if all paths have two or more steps.
+The [flow criterion for three short cycles](ThreeColorWords.md) has a written proof with an exact check.
+For four squares and triangles, [a flow can fail to give three walks](KleinNecklace.lean).
 
 The [three-cap theorem](ThreeCaps.md) extends the general `12k` construction to three pentagons.
 It uses a written proof with an exact finite check.

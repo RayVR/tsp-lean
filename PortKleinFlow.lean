@@ -45,6 +45,22 @@ private theorem integrate_bit {I : Type} [Fintype I] [DecidableEq I] (P : Equiv.
     exact (show ∀ a b : ZMod 2, a - b = a + b by decide) a b
   simpa [diff,g,hh,mul_add,mul_ite,sum_add_distrib,Equiv.apply_eq_iff_eq_symm_apply] using h
 
+omit [Fintype E] [DecidableEq E] in
+/-- A side potential gives conservation for each union of cycles. -/
+theorem conserved {z : E → Tint} {c : E × Bool → Tint}
+    (hc : ∀ p, c p + c (R.symm p) = z p.1) :
+    ∀ S : Finset (E × Bool), (∀ p, p ∈ S ↔ R p ∈ S) → ∑ p ∈ S, z p.1 = 0 := by
+  intro S hs
+  have he : (∑ p ∈ S, c (R.symm p)) = ∑ p ∈ S, c p := by
+    apply sum_bij' (fun p _ => R.symm p) (fun p _ => R p)
+    · intro p hp
+      exact (hs _).mpr (by simpa using hp)
+    · exact fun p hp => (hs p).mp hp
+    · intros; simp
+    · intros; simp
+    · intros; rfl
+  simp_rw [← hc,sum_add_distrib,he,twice]
+
 /-- Side differences give exactly the conservation equations. -/
 theorem potentials :
     KleinFlow R ↔ ∃ (z : E → Tint) (c : E × Bool → Tint),
@@ -59,41 +75,36 @@ theorem potentials :
       simpa [Prod.snd_sum] using congrArg Prod.snd (hz S hs))
     exact ⟨z,fun p => (a p,b p),hn,fun p => Prod.ext (ha p) (hb p)⟩
   rintro ⟨z,c,hn,hc⟩
-  refine ⟨z,hn,?_⟩
-  intro S hs
-  have he : (∑ p ∈ S, c (R.symm p)) = ∑ p ∈ S, c p := by
-    apply sum_bij' (fun p _ => R.symm p) (fun p _ => R p)
-    · intro p hp
-      exact (hs _).mpr (by simpa using hp)
-    · exact fun p hp => (hs p).mp hp
-    · intros; simp
-    · intros; simp
-    · intros; rfl
-  simp_rw [← hc,sum_add_distrib,he,twice]
+  exact ⟨z,hn,conserved hc⟩
 
 variable {f : Fin 3 → E × Bool → ℕ}
 
 omit [Fintype E] in
-private theorem quota_ne (h : OddQuota (k := 1) R f) (e : E) :
-    ((∑ p ∈ side R (e,false), f 0 p : ℕ) : ZMod 2) ≠ 0 ∨
-    ((∑ p ∈ side R (e,false), f 1 p : ℕ) : ZMod 2) ≠ 0 := by
+private theorem quota_ne (h : OddQuota (k := 1) R f) (e : E) (i j : Fin 3) (hij : i ≠ j) :
+    ((∑ p ∈ side R (e,false), f i p : ℕ) : ZMod 2) ≠ 0 ∨
+    ((∑ p ∈ side R (e,false), f j p : ℕ) : ZMod 2) ≠ 0 := by
   by_contra! hn
   rw [ZMod.eq_zero_iff_even,ZMod.eq_zero_iff_even] at hn
-  let S := univ.filter fun j : Fin 3 => Odd (∑ p ∈ side R (e,false), f j p)
+  let S := univ.filter fun r : Fin 3 => Odd (∑ p ∈ side R (e,false), f r p)
   have hs : 2 ≤ S.card := h e
-  have hu : S ⊆ {2} := by
-    intro j hj
-    have ho := (mem_filter.mp hj).2
-    rcases (show ∀ j : Fin 3, j = 0 ∨ j = 1 ∨ j = 2 by decide) j with rfl | rfl | rfl
+  obtain ⟨s,hi,hj⟩ := third i j hij
+  have hu : S ⊆ {s} := by
+    intro r hr
+    have ho := (mem_filter.mp hr).2
+    rcases one_of i j s hij hi hj r with rfl | rfl | rfl
     · exact (Nat.not_even_iff_odd.mpr ho hn.1).elim
     · exact (Nat.not_even_iff_odd.mpr ho hn.2).elim
     simp
   exact (by decide : ¬ (2 : ℕ) ≤ 1) (hs.trans ((card_le_card hu).trans (by simp)))
 
-/-- Two of the three rows suffice to read a nonzero path value.
-This direction has no condition on cycle size or number. -/
-theorem necessary (hR : ∀ p, p.1 ≠ (R p).1) (hs : SplitCover R 1) : KleinFlow R := by
-  obtain ⟨f,he,ho,_⟩ := hs
+/-- Read a two-bit flow from any two different rows. Its first bit
+records the parity of the specified row at every port. -/
+theorem read_rows (hR : ∀ p, p.1 ≠ (R p).1) (hf : SplitRows (k := 1) R 2 f)
+    (i j : Fin 3) (hij : i ≠ j) :
+    ∃ z : E → Tint, (∀ e, z e ≠ 0) ∧
+      (∀ S : Finset (E × Bool), (∀ p, p ∈ S ↔ R p ∈ S) → ∑ p ∈ S, z p.1 = 0) ∧
+      ∀ p, (f i p : ZMod 2) + f i (R.symm p) = (z p.1).1 := by
+  obtain ⟨he,ho,_⟩ := hf
   let z (j : Fin 3) (e : E) : ZMod 2 := ∑ p ∈ side R (e,false), f j p
   have hh (j : Fin 3) (p : E × Bool) :
       (f j p : ZMod 2) + f j (R.symm p) = z j p.1 := by
@@ -106,12 +117,22 @@ theorem necessary (hR : ∀ p, p.1 ≠ (R p).1) (hs : SplitCover R 1) : KleinFlo
     obtain ⟨_,_,hd,hu,_⟩ := split hR e
     rw [← hu,sum_union hd,← ZMod.eq_zero_iff_even,Nat.cast_add] at hm
     exact ((show ∀ a b : ZMod 2, a + b = 0 → b = a by decide) _ _ hm).trans hz.symm
-  refine potentials.mpr ⟨fun e => (z 0 e,z 1 e), fun p => (f 0 p,f 1 p),?_,
-    fun p => Prod.ext (hh 0 p) (hh 1 p)⟩
-  intro e he
-  rcases quota_ne ho e with h | h
-  · exact h (by simpa [z] using congrArg Prod.fst he)
-  exact h (by simpa [z] using congrArg Prod.snd he)
+  let v := fun e => (z i e,z j e)
+  let a := fun p => ((f i p,f j p) : Tint)
+  have hc (p) : a p + a (R.symm p) = v p.1 :=
+    Prod.ext (hh i p) (hh j p)
+  refine ⟨v,?_,conserved (c := a) hc,hh i⟩
+  intro e hv
+  rcases quota_ne ho e i j hij with h | h
+  · exact h (by simpa [v,z] using congrArg Prod.fst hv)
+  exact h (by simpa [v,z] using congrArg Prod.snd hv)
+
+/-- Two of the three rows suffice to read a nonzero path value.
+This direction has no condition on cycle size or number. -/
+theorem necessary (hR : ∀ p, p.1 ≠ (R p).1) (hs : SplitCover R 1) : KleinFlow R := by
+  obtain ⟨_,hf⟩ := hs
+  obtain ⟨z,hz,hc,_⟩ := read_rows hR hf 0 1 (by decide)
+  exact ⟨z,hz,hc⟩
 
 #print axioms necessary
 
