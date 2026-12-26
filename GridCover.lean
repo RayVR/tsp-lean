@@ -59,5 +59,32 @@ theorem cover_tour [DecidableEq V] {B : ℝ} (hB : 0 ≤ B)
 
 #print axioms cover_tour
 
+/-- Only the projected walks must visit all the vertices.
+Apply shortcuts in the price on the image. -/
+theorem projected_cover [DecidableEq V] {W : Type} {w : W → W → ℝ} {B : ℝ}
+    (p : W → V) (hB : 0 ≤ B) (hn : ∀ i j, 0 ≤ c i j)
+    (ht : ∀ i j k, c i k ≤ c i j + c j k) (hb : ∀ i j, c i j ≤ B)
+    (hw : ∀ i j, c (p i) (p j) ≤ w i j)
+    {P : List (List W)} (hP : ∀ v, ∃ i ∈ P.flatten, p i = v) (r : V) :
+    ∃ l, IsTour r l ∧ pathCost c r l r ≤
+      (P.map (listCost w)).sum + (P.length : ℝ) * B := by
+  have hc (v : V) : v ∈ (P.map (List.map p)).flatten := by
+    rw [← List.map_flatten,List.mem_map]
+    exact hP v
+  have hm (l : List W) : listCost c (l.map p) = listCost (fun i j => c (p i) (p j)) l := by
+    induction l with
+    | nil => rfl
+    | cons i l ih =>
+      cases l with
+      | nil => rfl
+      | cons j l => exact congrArg (c (p i) (p j) + ·) ih
+  obtain ⟨l,hl,he⟩ := cover_tour hB hn ht hb (fun i j => (le_refl (c i j))) hc r
+  rw [List.length_map,List.map_map] at he
+  have hh : listCost c ∘ List.map p = listCost (fun i j => c (p i) (p j)) := funext hm
+  rw [hh] at he
+  exact ⟨l,hl,he.trans (add_le_add (cover_mono hw P) le_rfl)⟩
+
+#print axioms projected_cover
+
 end
 end RailBridge.Layers

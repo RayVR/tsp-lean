@@ -32,6 +32,14 @@ The [base tour](../GridPaths.lean) then meets the path test.
 This argument requires neither a plane projection nor an estimate for the number of unit distances.
 The [box test](../BoxCovers.lean) and [equivalences](../GridTargets.lean) refer to the [general](../SymmetricLimits.lean) and [half-integral](../FourThirds.lean) statements.
 
+The [neighborhood test](../NetCover.lean) adds a gap in the distances.
+The [support copies](../SupportCopies.lean) give the [external partners](../TurnPorts.lean) at each group.
+[Offsets](../PortOffsets.lean) on [separate axes](../DistanceAxes.lean) give [shortest paths](../ShortestTurns.lean) of two or three steps.
+The [projection](../NetProjection.lean) and [cost allowance](../NetMargin.lean) give a [base tour](../NetSites.lean) and [two equivalences](../NetTargets.lean).
+[One deletion from each cycle](../OpenAssignment.lean) gives paths from a [partial assignment](../LocalAssignment.lean).
+The [assignment equivalences](../AssignmentTargets.lean) need no estimate from the unit distance problem.
+See the [quantifiers and the limitation on short cycles](../NetCovers.md).
+
 ## Projection laws and odd cut prices
 
 [Lyons, Section 2](https://arxiv.org/pdf/math/0204325#page=8) describes determinantal laws on bases.

@@ -212,6 +212,36 @@ class ResearchTests(unittest.TestCase):
                 "Prove the metric bound",
             ),
             (
+                "partial assignment with distinct ends and no short directed cycles",
+                "SymmetricLimits.four_thirds_iff_assignment",
+                "Opening arbitrary short cycles",
+                "The assignment must earn",
+            ),
+            (
+                "half integral local matching with distinct starts and a minimum cycle length",
+                "SymmetricLimits.half_integral_iff_assignment",
+                "Opening arbitrary short cycles",
+                "The assignment must earn",
+            ),
+            (
+                "open walks can cover neighborhoods with a fee for each walk",
+                "SymmetricLimits.four_thirds_iff_net",
+                "Opening arbitrary short cycles",
+                "The assignment must earn",
+            ),
+            (
+                "half integral neighborhood covers with long edges in an induced matching",
+                "SymmetricLimits.half_integral_iff_net",
+                "Opening arbitrary short cycles",
+                "The assignment must earn",
+            ),
+            (
+                "price of opening cycles in a partial assignment",
+                "RailBridge.Layers.LocalAssignment.paths",
+                "Opening arbitrary short cycles",
+                "The assignment must earn",
+            ),
+            (
                 "integer box embedding with open walks that can overlap",
                 "SymmetricLimits.four_thirds_iff_box",
                 "Unit translations dominate",

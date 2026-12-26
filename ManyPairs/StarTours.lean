@@ -80,7 +80,7 @@ theorem half_star_tours (hx : SubtourFeasible x)
     obtain ⟨d,hde,hd⟩ := parallel_copy hl hn
     exact h.single_no_parallel he ⟨d,by rw [h.covers_all]; exact mem_univ _,hde,hd⟩
   have hdle : (∑ e ∈ D, (p (g e).1 + p (g e).2)) ≤ ∑ e ∈ D, w e :=
-    sum_le_sum fun e _ => hlo _ _ (positive_copy hl e)
+    sum_le_sum fun e _ => hlo _ _ (positive_copy (k := 4) hl e)
   refine ((sum_le_sum fun i _ => hcost i c cs cz ct).trans_eq
     (search_price hd w (fun e _ => hf e))).trans ?_
   apply mul_le_mul_of_nonneg_left _ (Nat.cast_nonneg _)

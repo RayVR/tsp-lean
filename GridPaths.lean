@@ -60,7 +60,7 @@ theorem GridTest.base_tour (H : GridTest d) (hd : 0 < d) (q : ℕ) (hq : 2 ≤ q
   have hm : 0 < Fintype.card I := by rw [hcard]; positivity
   haveI : Nonempty I := Fintype.card_pos_iff.mp hm
   haveI : Nontrivial V := Fintype.one_lt_card_iff_nontrivial.mp (by rw [hv]; nlinarith)
-  obtain ⟨σ,hσ,horb⟩ := grid_cycle (show 2 ≤ s*s by nlinarith) (h^3)
+  obtain ⟨σ,hσ,_,horb⟩ := grid_cycle (show 2 ≤ s*s by nlinarith) (h^3)
   obtain ⟨S,_,_,hS⟩ := half_neighbors hx r hd hu
   let y := point σ r S x
   have hy : SubtourFeasible y := point_feasible hx hS horb

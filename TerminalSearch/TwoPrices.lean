@@ -53,8 +53,8 @@ theorem half_two_prices (hx : SubtourFeasible x)
     by_cases hi : (g e).1 ∈ S
     · by_cases hj : (g e).2 ∈ S
       · exact hflat _ hi _ hj
-      exact hf _ _ (h1 _) (h1 _) (positive_copy hl e) (.inr (.inr hj))
-    exact hf _ _ (h1 _) (h1 _) (positive_copy hl e) (.inr (.inl hi))
+      exact hf _ _ (h1 _) (h1 _) (positive_copy (k := 4) hl e) (.inr (.inr hj))
+    exact hf _ _ (h1 _) (h1 _) (positive_copy (k := 4) hl e) (.inr (.inl hi))
   obtain ⟨q,hq,L,hL,h⟩ := half_tier_tours hx hh T ht hmin hconn o
   refine ⟨q,hq,L,hL,?_⟩
   intro c cs cz ct b B hb hB hk hn ho

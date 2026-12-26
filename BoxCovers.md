@@ -40,6 +40,8 @@ The same slow function limits the dimension and the ratio of box sites to cities
 The proof also permits `g(N) = 0` up to a specified size.
 
 The [cover test](BoxCovers.lean) is open. The dimension can increase with `N`.
+The [neighborhood test](NetCovers.md) can omit visits and replace the limit on the number of walks by a fee.
+A [partial assignment](AssignmentTargets.lean) also suffices.
 
 ## How to use a cover
 

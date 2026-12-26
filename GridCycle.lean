@@ -91,20 +91,21 @@ private theorem carry_constant {I J : Type} [Fintype I] [DecidableEq I]
 
 theorem grid_cycle {n : ℕ} (hn : 2 ≤ n) (k : ℕ) :
     ∃ σ : Equiv.Perm (Fin k → Fin n), (∀ i j, Nat.dist (i j).val (σ i j).val ≤ 2) ∧
+      (∀ j : Fin k, j.val = 0 → ∀ i, i j ≠ σ i j) ∧
       ∀ f : (Fin k → Fin n) → Bool, (∀ i, f i = f (σ i)) → ∀ i j, f i = f j := by
   induction k with
   | zero =>
-    refine ⟨Equiv.refl _,fun _ j => Fin.elim0 j,fun f _ i j => ?_⟩
+    refine ⟨Equiv.refl _,fun _ j => Fin.elim0 j,fun j => Fin.elim0 j,fun f _ i j => ?_⟩
     exact congrArg f (Subsingleton.elim i j)
   | succ k ih =>
     obtain ⟨σ,hd,hs⟩ := short_cycle n hn
-    obtain ⟨τ,ht,hu⟩ := ih
+    obtain ⟨τ,ht,_,hu⟩ := ih
     let a : Fin n := ⟨0,by omega⟩
     let e := Fin.consEquiv (n := k) (fun _ => Fin n)
     let ρ := carry σ τ a
     let d := e.symm.trans (ρ.trans e)
     have he (p) : d (e p) = e (ρ p) := by simp [d]
-    refine ⟨d,?_,?_⟩
+    refine ⟨d,?_,?_,?_⟩
     · intro i j
       obtain ⟨⟨b,w⟩,rfl⟩ := e.surjective i
       rw [he]
@@ -114,6 +115,23 @@ theorem grid_cycle {n : ℕ} (hn : 2 ≤ n) (k : ℕ) :
         by_cases hb : b = a
         · simpa [e,ρ,carry,hb] using ht w j
         simp [e,ρ,carry,hb]
+    · intro j hj i
+      have hz : j = 0 := Fin.ext hj
+      subst j
+      obtain ⟨⟨b,w⟩,rfl⟩ := e.surjective i
+      rw [he]
+      suffices b ≠ σ b by simpa [e,ρ,carry] using this
+      intro hfix
+      let f (u : Fin n) := decide (u = b)
+      have heq (u) : f u = f (σ u) := by
+        have hiff : σ u = b ↔ u = b := by
+          conv => lhs; rhs; rw [hfix]
+          exact σ.injective.eq_iff
+        simp [f,hiff]
+      haveI : Nontrivial (Fin n) := Fintype.one_lt_card_iff_nontrivial.mp
+        (by simpa using hn)
+      obtain ⟨u,hu⟩ := exists_ne b
+      simpa [f,hu] using hs f heq u b
     intro f h i j
     have hc := carry_constant σ τ a hs hu (f ∘ e) (fun p => by
       simp only [Function.comp_apply]

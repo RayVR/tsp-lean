@@ -37,6 +37,8 @@ The [equivalences](FourThirds.lean) prove that the formulations agree.
 * On [two cities](PositiveMetrics.lean), the single edge has weight two. The tour uses it in each direction. The costs agree.
 
 These equivalences connect the statements to [path partitions](EqualPaths.md) and [covers in integer boxes](BoxCovers.md).
+An alternative [local test](NetCovers.md) permits cycles and omissions.
+The [Lean equivalences](AssignmentTargets.lean) need a minimum cycle length and a bound on the total reward.
 At denominator two the tests are equivalent to the half-integral statement.
 The full statement follows from tests at all denominators above a specified cutoff.
 A proof only at denominator two leaves the general statement open.
@@ -59,12 +61,14 @@ Reject placeholders, additional hypotheses and new axioms.
 This file shows the statements and checks the axioms of the reductions.
 
 ```lean
-import GridTargets
+import AssignmentTargets
 
 #print SymmetricLimits.FourThirdsBound
 #print SymmetricLimits.HalfIntegralBound
 #print axioms SymmetricLimits.four_thirds_iff_box
 #print axioms SymmetricLimits.half_integral_iff_box
+#print axioms SymmetricLimits.four_thirds_iff_assignment
+#print axioms SymmetricLimits.half_integral_iff_assignment
 ```
 
 Use `lake --wfail build` for the full project.

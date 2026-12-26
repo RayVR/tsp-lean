@@ -59,7 +59,7 @@ theorem graphPoint_simple {X A : Type} [DecidableEq X] [Fintype A]
   have hc : S.card = 0 ∨ S.card = 1 := by omega
   rcases hc with hc | hc <;> simp [hc]
 
-private theorem port_edge_unique {k : ℕ} {V E : Type}
+theorem port_edge_unique {k : ℕ} {V E : Type}
     [Fintype E] [DecidableEq E] [DecidableEq V]
     (g : E → V × V) (t : E → Fin k × Fin k)
     (hports : ∀ v (q : Fin k → ℕ),

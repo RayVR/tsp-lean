@@ -57,7 +57,7 @@ theorem half_tier_bound (hx : SubtourFeasible x)
   have hd (i j : V) : d i j = d j i := by
     unfold d tierPrice
     rw [propext (hs j i),add_comm]
-  have hprice := hw p hm hp w (fun e h => hk _ _ (positive_copy hl e) (mem_filter.mp h).2)
+  have hprice := hw p hm hp w (fun e h => hk _ _ (positive_copy (k := 4) hl e) (mem_filter.mp h).2)
   simp only [P,mem_filter,mem_univ,true_and] at hprice
   refine ((sum_le_sum fun i _ => hcost i c cs cz ct).trans_eq
     (tier_price_sum hr hf w)).trans ?_

@@ -6,13 +6,14 @@ test = "Construct disjoint paths with free ends. A fractional cover alone can lo
 guide = "FourThirds.md#what-counts-as-a-proof"
 terms = "4/3 general conjecture Lean definition formal statement proof target all symmetric metrics real subtour Held Karp approximation ratio shortcut detours arm proportions all metrics two Hamiltonian cycles two distinct Hamilton cycles girth uniform bipartite fixed denominator"
 techniques = ["LP duality", "substitution"]
-reduces = ["Triple projections and tour membership", "Exclusion of persistent hierarchy gaps", "Open paths on square orders", "Integer boxes and open walks"]
+reduces = ["Triple projections and tour membership", "Exclusion of persistent hierarchy gaps", "Open paths on square orders", "Integer boxes and open walks", "Local assignments and neighborhoods"]
 generalizes = ["Half-integral four thirds"]
 limits = ["Fixed arm proportions preserve the best shortcut factor", "The additive allowance pays for disjoint paths from a fractional cover"]
 proofs = [
   ["SymmetricLimits.lean", "SymmetricLimits.FourThirdsBound", "Defines the open statement. A proof of this type must have no additional hypotheses."],
   ["MetricDetours.lean", "FractionalCuts.metric_detours_iff", "Gives the exact shortcut test for a fixed point."],
   ["GridTargets.lean", "SymmetricLimits.four_thirds_iff_box", "Reduces the general statement to integral covers at all sufficiently large denominators."],
+  ["AssignmentTargets.lean", "SymmetricLimits.four_thirds_iff_assignment", "Permits omissions and cycles of sufficient length in a local assignment."],
   ["FundamentalReduction.lean", "FundamentalMatch.metric_iff_two_cycles", "Reduces the metric bound to a family with two distinct Hamilton cycles."],
   ["UniformBound.lean", "RailBridge.Join.fixed_denominator_iff", "Reduces each denominator to uniform weights on bipartite graphs."],
   ["EqualPaths.lean", "RailBridge.Layers.metric_iff_paths", "Removes all connections between paths in the test at selected square orders."],
@@ -38,6 +39,28 @@ proofs = [
   ["GridPaths.lean", "RailBridge.Layers.GridTest.base_tour", "Finds one base tour at the required price."],
 ]
 analogy = ["LayerMetric.lean", "RailBridge.Layers.price_lower", "Each layer gives a tour after projection and shortcuts."]
+
+[questions."Local assignments and neighborhoods"]
+goal = "For arbitrarily large r and s, set R = rs. Match distinct starts to distinct ends at distance below R. Obtain reward NR − (4/3)c·y − Nr. Exclude directed cycles shorter than s."
+known = "This is equivalent to half-integral four thirds at denominator two. All sufficiently large denominators give the general statement. The long support edges form an induced matching. All two-step turns and all turns of three steps through a long middle edge are shortest paths."
+missing = "The assignment must earn the reward while it excludes short cycles. The alternative cover needs only one visit within distance r of each city. It pays R for each walk and permits error 2Nr."
+test = "Project the cities to cyclic labels modulo s. Count reward only on steps that advance by one. Test whether one common choice of labels permits a fractional matching with sufficient reward."
+guide = "NetCovers.md#the-assignment-test"
+terms = "partial local assignment rewards directed girth successor distinct ends matching short cycles box neighborhoods induced long edges two scales geodesic turns shortest paths open walks fees cover nearby points omit cities net radius"
+techniques = ["substitution", "metric shortcuts", "decomposition"]
+reduces = ["Metric four thirds", "Open paths on square orders"]
+limits = ["Opening arbitrary short cycles fits the allowance", "The additive allowance pays for disjoint paths from a fractional cover"]
+proofs = [
+  ["AssignmentTargets.lean", "SymmetricLimits.four_thirds_iff_assignment", "Gives a local assignment test for the general conjecture."],
+  ["AssignmentTargets.lean", "SymmetricLimits.half_integral_iff_assignment", "At denominator two the same test suffices for all half-integral inputs."],
+  ["NetTargets.lean", "SymmetricLimits.four_thirds_iff_net", "Permits a fee for each walk and visits to neighborhoods."],
+  ["NetTargets.lean", "SymmetricLimits.half_integral_iff_net", "Gives the neighborhood test for the half-integral case."],
+  ["LocalAssignment.lean", "RailBridge.Layers.LocalAssignment.paths", "Loses at most R/s for each city when the cycles open."],
+  ["NetSites.lean", "RailBridge.Layers.NetAt.base_tour", "Recovers a tour on the base cities from one visit to each group."],
+  ["ShortestTurns.lean", "RailBridge.Layers.port_turns", "Forces the local shortest paths on the support."],
+  ["OpenAssignment.lean", "RailBridge.Layers.open_cycles", "Counts the necessary deletions by minimal nonempty closed sets."],
+]
+analogy = ["GridCover.lean", "RailBridge.Layers.cover_tour", "A uniform fee for each walk pays for the steps between the walks in the image."]
 
 [questions."Metric extensions and deletion"]
 goal = "Change the city set of a metric instance without loss in the four-thirds bound. Keep the denominator for half-integral points."
@@ -107,12 +130,13 @@ test = "Allow different subsets for different price tables. Bound the cheaper co
 guide = "FourThirds.md#why-the-starting-city-and-the-size-agree"
 terms = "half integral four thirds formal Lean definition statement proof target twice each edge weight integer quartic multigraph small atoms half edges degree four tours composition across four edge cuts 4 edge cut four boundary edges James Kurz modular gluing Kurz reduction rooted certificates one admissible orientation for each half integral point outgoing heads integral triple projection simultaneous symmetric metrics walk budget exact packing"
 techniques = ["orientation", "decomposition", "connectivity"]
-reduces = ["Cheaper color on one Euler circuit", "A Hamiltonian cycle and a complement of squares", "Metric bound on two odd cycles", "One orientation on two odd cycles", "Tours for integral triples", "Root price inequalities", "Connectivity in a degree block", "Connected parity cuts", "Spanning trees and parity correction", "Integer boxes and open walks"]
+reduces = ["Cheaper color on one Euler circuit", "A Hamiltonian cycle and a complement of squares", "Metric bound on two odd cycles", "One orientation on two odd cycles", "Tours for integral triples", "Root price inequalities", "Connectivity in a degree block", "Connected parity cuts", "Spanning trees and parity correction", "Integer boxes and open walks", "Local assignments and neighborhoods"]
 generalizes = ["Short fractional cycles", "Path bundles in unrelated orders"]
 limits = ["Three tours suffice for integral triples", "Independent changes at every vertex suffice", "A half-integral optimum always admits a half-integral optimal vertex"]
 proofs = [
   ["FourThirds.lean", "SymmetricLimits.HalfIntegralBound", "Defines the open statement with no choice of start or lower bound of three cities."],
   ["EulerChangeBound.lean", "RailBridge.Chords.half_integral_iff_cheaper", "Converts the metric conjecture to a choice of subsets on one Euler circuit."],
+  ["AssignmentTargets.lean", "SymmetricLimits.half_integral_iff_assignment", "An assignment can omit vertices and contain cycles of sufficient length."],
   ["EqualPaths.lean", "RailBridge.Layers.fixed_iff_paths", "At denominator two, disjoint open paths with an additive allowance give an equivalent test."],
   ["HalfIntegralProjection.lean", "FractionalCuts.half_integral_projection", "Gives integral triples and a single cost bound for all metrics."],
   ["QuarticOrientation.lean", "RailBridge.Paired.Quartic.successors", "Orients the quartic graph so that it stays strongly connected after each vertex deletion."],
@@ -995,6 +1019,15 @@ failure = "The full exchange would give a second optimum. For opposite sides of 
 remains = "A star with one unit of weight on shortest paths suffices for one city. A triangle also suffices for the real problem."
 techniques = ["metric shortcuts", "substitution"]
 evidence = "Lean proof in FullExchange.lean and written example"
+
+[obstructions."Opening arbitrary short cycles fits the allowance"]
+status = "Refuted"
+assumptions = "Allow cycles of all lengths in the local assignment. Retain the successors except for deletions. Pay R = rs for each resulting walk."
+witness = "NetCovers.md#why-short-cycles-matter"
+failure = "One cycle in each group of 4d−1 cities costs at most two for each city. The fees alone exceed the target as s increases with fixed r and base."
+remains = "Change successors or exclude cycles shorter than s before the deletions."
+techniques = ["metric shortcuts", "decomposition"]
+evidence = "Written argument on the box construction"
 
 [obstructions."Unit translations dominate the sum of the projection prices"]
 status = "Refuted"

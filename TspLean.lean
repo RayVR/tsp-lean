@@ -284,7 +284,7 @@ import CyclicLift
 import LayerMetric
 import SparseMetric
 import PathPieces
-import GridTargets
+import AssignmentTargets
 import MetricEmbedding
 import PathShortcut
 import PathSelector

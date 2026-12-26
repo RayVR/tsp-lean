@@ -1,4 +1,5 @@
 import ManyPairs.Weights
+import SupportCopies
 
 /-!
 # Half-integral points with a connected set of search edges
@@ -16,14 +17,6 @@ variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
     {g : E → V × V} {x c z : V → V → ℝ}
 
 omit [Fintype V] [DecidableEq E] in
-theorem positive_copy (hl : ∀ e, (g e).1 ≠ (g e).2) (e : E) :
-    0 < graphPoint 4 g (g e).1 (g e).2 := by
-  unfold graphPoint
-  apply mul_pos (by norm_num)
-  exact sum_pos' (fun _ _ => edgeInd_nonneg _ _ _ _)
-    ⟨e,mem_univ _,by simp [edgeInd,hl e]⟩
-
-omit [Fintype V] [DecidableEq E] in
 theorem parallel_copy (hl : ∀ e, (g e).1 ≠ (g e).2) {e : E}
     (hx : graphPoint 4 g (g e).1 (g e).2 ≠ 1/2) :
     ∃ d, d ≠ e ∧ (g d = g e ∨ g d = (g e).swap) := by
@@ -38,21 +31,6 @@ theorem parallel_copy (hl : ∀ e, (g e).1 ≠ (g e).2) {e : E}
       fun h => hn ⟨d,hde,Or.inr (Prod.ext h.2.symm h.1.symm)⟩
     rw [edgeInd,if_neg h₁,if_neg h₂,add_zero]
   simp
-
-omit [Fintype V] [DecidableEq E] in
-theorem support_copy {i j : V} (hij : 0 < graphPoint 4 g i j) :
-    ∃ e, g e = (i,j) ∨ g e = (j,i) := by
-  refine Classical.byContradiction fun hn => hij.ne' ?_
-  unfold graphPoint
-  rw [sum_eq_zero,mul_zero]
-  intro e _
-  have h₁ : ¬ (i = (g e).1 ∧ j = (g e).2) :=
-    fun h => hn ⟨e,Or.inl (Prod.ext h.1.symm h.2.symm)⟩
-  have h₂ : ¬ (i = (g e).2 ∧ j = (g e).1) :=
-    fun h => hn ⟨e,Or.inr (Prod.ext h.2.symm h.1.symm)⟩
-  rw [edgeInd,if_neg h₁,if_neg h₂,add_zero]
-
-#print axioms support_copy
 
 /-- Search on the edges of R. The table z pays for price changes on those edges.
 Outside R, the excess above twice the base price can reduce the total charge. -/
@@ -93,10 +71,10 @@ theorem half_price_bound [Nontrivial V] (hx : SubtourFeasible x)
     · exact ⟨e,by simpa [w,h] using hh⟩
     exact ⟨e,by simpa [w,h] using hh.trans_eq (cs i j)⟩
   obtain ⟨X,F,he,hc,hcost⟩ := four_price_walk hg.cuts A ha w p hb hw
-    (fun e he => hz _ _ (positive_copy hl e) (mem_filter.mp he).2) ht hr' (by
+    (fun e he => hz _ _ (positive_copy (k := 4) hl e) (mem_filter.mp he).2) ht hr' (by
       intro e he
       have hR := (mem_filter.mp he).2
-      rcases hp _ _ (positive_copy hl e) hR with hj|⟨hj,hk⟩
+      rcases hp _ _ (positive_copy (k := 4) hl e) hR with hj|⟨hj,hk⟩
       · exact Or.inl hj
       refine Or.inr ⟨hj,hk.imp_right ?_⟩
       intro hhalf
@@ -106,7 +84,7 @@ theorem half_price_bound [Nontrivial V] (hx : SubtourFeasible x)
       · rwa [h]
       rw [h]
       exact (rs _ _).mp hR)
-    (fun e hn => hout _ _ (positive_copy hl e)
+    (fun e hn => hout _ _ (positive_copy (k := 4) hl e)
       (fun hr => hn (mem_filter.mpr ⟨mem_univ _,hr⟩)))
   obtain ⟨l,htour,hle⟩ := parity_completion_tour o he hc
   refine ⟨l,htour,?_⟩
@@ -152,7 +130,7 @@ theorem half_parallel_tour [Nontrivial V] (hx : SubtourFeasible x)
     (fun _ _ => True) (fun _ _ => Iff.rfl) (by
       obtain ⟨E,_,g,hg,hl,rfl⟩ := half_quartic hx hh
       exact fun f hf => connected_of_four_cuts hg.cuts f
-        (fun e _ => hf _ _ (positive_copy hl e) trivial))
+        (fun e _ => hf _ _ (positive_copy (k := 4) hl e) trivial))
     (fun _ _ => rfl) (fun _ _ _ _ => le_rfl) hb ht.2 hr
     (fun i j hij _ => hprice i j hij) (by simp)
   have hz : objective (fun _ _ => 0) x = 0 := by simp [objective]
@@ -199,7 +177,7 @@ theorem price_shift_tour [Nontrivial V] (hx : SubtourFeasible x)
     intro e _
     rw [show d (g e).1 (g e).2 = _ from if_neg (hl e)]
     unfold s
-    linarith only [hprice _ _ (positive_copy hl e)]
+    linarith only [hprice _ _ (positive_copy (k := 4) hl e)]
   have hn := hd (fun _ => 1)
   simp only [sum_const,card_univ,smul_eq_mul,mul_one] at hn
   have hl' : 3 * ((X.card : ℝ) + 2 * F.card) + 2 ≤ 4 * Fintype.card V := by
