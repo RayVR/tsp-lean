@@ -194,6 +194,12 @@ class ResearchTests(unittest.TestCase):
     def test_mathematical_discovery(self):
         queries = [
             (
+                "three pentagons with triangles and four vertices after contraction",
+                "12k walks from 3k retained rows for three caps",
+                "Fixed path parities suffice on four pentagons",
+                "change of path parities",
+            ),
+            (
                 "integral repair for two pentagons gives 12k walks from 3k retained rows",
                 "RailBridge.CapWord.Pair.tours",
                 "Independent fair choices suffice for each matching distribution on three pentagons",

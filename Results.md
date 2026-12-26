@@ -638,8 +638,10 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
   The [proof](PentFourThirds.lean) permits arbitrary unit paths and requires no other cut condition.
 - [Two pentagons with triangles](TwoPentagons.lean) permit arbitrary unit paths. One list of tours serves all symmetric metrics.
   The [Lean proof](PentagonRanks.md#the-lean-proof) gives `12k` walks from `3k` retained rows, with exact counts for all path lengths.
-  The [written extension](PentagonRanks.md#arbitrarily-many-caps-in-separate-blocks) permits two pentagons per block after contraction.
-  A [ring with three pentagons](PentagonRanks.md#a-limit-for-three-words) excludes arbitrary matching distributions in this method.
+- [Three pentagons with triangles](ThreeCaps.md) use the same `12k` walks. Any of the three pentagons can be a square.
+  The written proof and [exact certificate](experiments/three_caps.py) also permit arbitrarily many caps with a [block condition](ThreeCaps.md#arbitrarily-many-caps).
+  Each pair of bits is independent. The parity of all three controls the repair cost.
+  [Four links](ThreeCaps.md#a-sharp-obstruction-on-four-or-more-links) can require different path parities.
 - [Twelve walks on a ring of ordered bundles](PentagonRanks.md#ordered-bundles-of-paths) permit arbitrary sizes, path lengths and reversals of bundle order.
   In the written proof the choices at the cycles are dependent.
   [Independent choices](PentagonRanks.md#why-the-cap-choices-must-communicate) can fail for all matching distributions, even on a ring of squares.

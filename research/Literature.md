@@ -89,6 +89,10 @@ Examine the root state, the two specified edges and the repair in the same sampl
 For each partition, the residual capacity must cover the mean component deficit after contraction.
 Nonnegative residuals and these inequalities suffice for that law.
 
+The [integral partition test](../RepairLaw.lean) assigns connectors to fixed finite lists.
+The [three-cap argument](../ThreeCaps.md) selects the law before the partition test.
+Its [certificate](../experiments/three_caps.py) uses integer inequalities for all three-word patterns.
+
 Compare the [one-color repair test](../ParityRepairs.lean) with the [joint optimum](../TestBalance.lean).
 The [comparison problem](../CompareBalance.lean) requires two colors to connect after root deletion with the same repair.
 Identify which distribution is fixed before the prices and which choices can change together.

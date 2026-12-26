@@ -7,6 +7,8 @@ Its fractional edges form disjoint triangles and at most two pentagons. Each fra
 Allow unit paths of arbitrary positive lengths.
 There is one finite list of tours with mean cost at most `(4/3)c·x` for each symmetric metric `c`.
 
+The [three-cap theorem](ThreeCaps.md) extends the result to three pentagons with the same number of walks.
+It uses a written proof with an exact finite check.
 A block condition below permits an arbitrary number of pentagons.
 The theorem with [one pentagon](PentFourThirds.lean) also permits arbitrary squares.
 The proof here also permits one or two squares as replacements for pentagons.
@@ -233,6 +235,9 @@ This completes (1).
 
 ## Arbitrarily many caps in separate blocks
 
+The [stronger block test](ThreeCaps.md#arbitrarily-many-caps) permits three caps or three labels in each block.
+The two-cap argument below uses only independent choices.
+
 Use the graph after contraction of paths and triangles. Delete loops for the block test.
 Suppose each biconnected block uses sides from at most two caps.
 Parallel edges count as a circuit of length two.
@@ -285,6 +290,9 @@ E[D] = n/2 − 1 + 2^(−n) > n/6 = h/12.
 For three pentagons the values are `5/8` and `1/2`.
 This violates a necessary partition inequality for the specified law.
 It does not contradict the tour bound.
+
+For three caps, [joint choices](ThreeCaps.md#select-the-parity-before-prices) solve this problem with every retained list.
+For four or more, the [parity obstruction](ThreeCaps.md#a-sharp-obstruction-on-four-or-more-links) survives all choices with the specified changes.
 
 For this price set, put ports `1,2` at the same end of each tree.
 The two paid sides then differ with probability `2/3` by the matching marginal of the incident virtual edge.

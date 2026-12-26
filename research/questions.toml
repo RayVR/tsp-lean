@@ -625,13 +625,13 @@ analogy = ["SharpIntersection.lean", "FractionalCuts.joint_sharp", "Chains and r
 
 [questions."Short fractional cycles"]
 goal = "Extend the half-integral tour construction to disjoint fractional cycles with more than one pentagon and arbitrary unit paths."
-known = "Lean proves the bound for triangles and squares with one pentagon. For two pentagons with triangles, 3k retained rows give 12k walks for all path lengths. A written proof permits two pentagons per block after contraction."
-missing = "The joint distribution of sides must meet one budget for three or more pentagons in a block. The case of two pentagons with arbitrary squares also remains open."
-test = "Coordinate the complementary choices at different pentagons. Check the mean component deficit on each price level. Independent choices can fail for all matching distributions."
+known = "Lean covers triangles and squares with one pentagon, and two pentagons with triangles. A written proof and exact certificate give 12k walks from 3k retained rows for three caps. Each block can use three caps or have at most three labels."
+missing = "The joint distribution of sides must allow a change of path parities for larger blocks. Two pentagons with arbitrary squares remain open."
+test = "Choose the path distribution to make split links frequent enough on a doubled cycle. Keep one distribution for the entire chain of price levels."
 guide = "SquarePoints.md#the-four-thirds-bound-for-square-points"
-terms = "short fractional cycles triangles squares pentagons length five mixed disjoint unit paths several pentagons two pentagons and triangles component deficit after contraction fixed number of tours for all path lengths integral repair connectors 3k retained rows 12k walks"
+terms = "short fractional cycles triangles squares pentagons length five mixed disjoint unit paths several pentagons two pentagons and triangles component deficit after contraction fixed number of tours for all path lengths integral repair connectors 3k retained rows 12k walks three pentagons three labels four vertices parity correlated caps doubled triangle doubled cycle"
 techniques = ["matching", "parity", "connectivity"]
-limits = ["Independent fair choices suffice for each matching distribution on three pentagons", "A suitable matching distribution always permits independent choices", "Two perfect matchings and a doubled connector always meet the budget"]
+limits = ["Fixed path parities suffice on four pentagons", "Independent fair choices suffice for each matching distribution on three pentagons", "A suitable matching distribution always permits independent choices", "Two perfect matchings and a doubled connector always meet the budget"]
 proofs = [
   ["MixedFourThirds.lean", "SquareAxes.Mixed.four_thirds", "Gives a tour bound for half-weight triangles and squares."],
   ["PentFourThirds.lean", "SquareAxes.OnePentagon.four_thirds", "Includes one pentagon with the triangles and squares."],
@@ -705,12 +705,21 @@ techniques = ["metric construction", "rounding"]
 evidence = "Lean"
 theorem = "TwistedPrism.linear_gap"
 
+[obstructions."Fixed path parities suffice on four pentagons"]
+status = "Refuted before shortcuts"
+assumptions = "Preserve the parities from a list of retained sides in every row. Permit arbitrary dependence of the choices."
+witness = "ThreeCaps.md#a-sharp-obstruction-on-four-or-more-links"
+failure = "On a cycle of four doubled links the probability of odd links must be at least one third. A valid list gives zero."
+remains = "The three-cap certificate works for every retained list. Other path distributions remain possible on larger blocks."
+techniques = ["matching", "parity", "connectivity"]
+evidence = "Written proof"
+
 [obstructions."Independent fair choices suffice for each matching distribution on three pentagons"]
 status = "Refuted for doubled connections"
 assumptions = "Use a perfect matching of the cubic expansion. Each edge has probability one third. Choose the two parity solutions independently and uniformly at each pentagon."
 witness = "PentagonRanks.md#a-limit-for-three-words"
 failure = "Three pentagons and three triangles give mean component deficit 5/8 on six paid sides. The capacity is 1/2."
-remains = "A different tree at each pentagon meets this partition bound. Other distributions and the unrestricted tour bound remain possible."
+remains = "Pairwise independent bits with a prescribed parity solve all three caps, including this distribution."
 techniques = ["matching", "parity", "connectivity"]
 evidence = "Written proof"
 

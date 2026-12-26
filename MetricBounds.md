@@ -3208,6 +3208,10 @@ With `p ≥ 3` components, the cut bounds would give `4p ≤ 2 · 5`, a contradi
 This includes one square or pentagon with an arbitrary number of triangles.
 The lower bound of four on label cuts remains necessary.
 
+The [three-cap result](ThreeCaps.md) uses a different condition on the blocks after contraction of triangles.
+It permits up to three squares or pentagons in each block, or at most three labels.
+The proof uses [integral connector counts](RepairLaw.lean) and an [exact test on cyclic words](experiments/three_caps.py).
+
 ### Successive connections of cap cycles
 
 Start with the triangle edges `T`. Let `A` contain all edges that the proof can use for connectivity.
