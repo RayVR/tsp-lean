@@ -65,6 +65,17 @@ The [plane theorem](../PlaneTargets.lean) applies to tours of marks.
 The [proof guide](../ShiftTours.md) gives the scope of the projection and the limitation of linear labels.
 No bound on the number of unit pairs or claim of priority for the geometric construction is necessary.
 
+## Prescribed classes and common edges
+
+[Theorem 2.19 of the TSP book](https://www.dm.uni-bonn.de/tspbook/book.pdf#page=45) gives the Edmonds–Johnson cut test for the minimum price of one parity join.
+The [joint test](../ClassJoins.md) prices a list of joins after cancellation of pairs of uses down to one or two.
+[Individual optima](../ClassJoins.md#why-individual-minima-fail) can exceed the budget.
+
+The [Steiner Multicycle problem](https://lirias.kuleuven.be/retrieve/d0528521-4f35-451b-8f4b-6ef95956e49d#page=1) puts each terminal set on one cycle.
+For a class of two, the [component test](../ClassJoins.lean) puts the two vertices in one component of an even multigraph.
+Larger classes can split into even groups. The [projection](../JoinProjection.lean) needs only this weaker condition.
+The [equivalences](../JoinTests.lean) use the price of a subtour point as the benchmark.
+
 ## Projection laws and odd cut prices
 
 [Lyons, Section 2](https://arxiv.org/pdf/math/0204325#page=8) describes determinantal laws on bases.

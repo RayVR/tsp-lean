@@ -43,6 +43,7 @@ The [unit distance test](CyclicLabels.md) asks for one set of cyclic labels.
 For fixed labels, a [fractional assignment](CyclicTargets.lean) suffices.
 The [translation and plane tests](ShiftTours.md) use no additive allowance.
 The [plane theorem](PlaneTargets.lean) measures distance by the number of Euclidean unit steps on the specified set.
+The [parity join test](ClassJoins.md) uses prescribed classes. It permits a disconnected union and arbitrary nonnegative edge prices.
 At denominator two the tests are equivalent to the half-integral statement.
 The full statement follows from tests at all denominators above a specified cutoff.
 A proof only at denominator two leaves the general statement open.
@@ -66,6 +67,7 @@ This file shows the statements and checks the axioms of the reductions.
 
 ```lean
 import PlaneTargets
+import JoinTests
 
 #print SymmetricLimits.FourThirdsBound
 #print SymmetricLimits.HalfIntegralBound
@@ -79,6 +81,8 @@ import PlaneTargets
 #print axioms SymmetricLimits.half_integral_iff_shifts
 #print axioms SymmetricLimits.four_thirds_iff_plane
 #print axioms SymmetricLimits.half_integral_iff_plane
+#print axioms SymmetricLimits.four_thirds_iff_class_joins
+#print axioms SymmetricLimits.half_integral_iff_class_joins
 ```
 
 Use `lake --wfail build` for the full project.

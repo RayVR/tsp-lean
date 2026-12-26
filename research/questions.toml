@@ -6,7 +6,7 @@ test = "Select the labels before the height functions. Seek a transport between 
 guide = "FourThirds.md#what-counts-as-a-proof"
 terms = "4/3 general conjecture Lean definition formal statement proof target all symmetric metrics real subtour Held Karp approximation ratio shortcut detours arm proportions all metrics two Hamiltonian cycles two distinct Hamilton cycles girth uniform bipartite fixed denominator"
 techniques = ["LP duality", "substitution"]
-reduces = ["Triple projections and tour membership", "Exclusion of persistent hierarchy gaps", "Open paths on square orders", "Integer boxes and open walks", "Local assignments and neighborhoods", "Cyclic labels and unit distances", "Cyclic translations and plane tours"]
+reduces = ["Triple projections and tour membership", "Exclusion of persistent hierarchy gaps", "Open paths on square orders", "Integer boxes and open walks", "Local assignments and neighborhoods", "Cyclic labels and unit distances", "Cyclic translations and plane tours", "Parity joins for prescribed classes"]
 generalizes = ["Half-integral four thirds"]
 limits = ["Fixed arm proportions preserve the best shortcut factor", "The additive allowance pays for disjoint paths from a fractional cover"]
 proofs = [
@@ -116,6 +116,27 @@ proofs = [
 ]
 analogy = ["LabelDistances.lean", "RailBridge.Layers.optimal_heights", "A cap larger than the entire budget forces an advance on each step."]
 
+[questions."Parity joins for prescribed classes"]
+goal = "On each simple bipartite graph of degree and minimum cut 2d, select a V-join and a join for each prescribed class of even size. Pay at most 4/(3d) times the total price."
+known = "At denominator two this test is equivalent to half-integral four thirds. All denominators above one fixed cutoff suffice for general four thirds. One even size for each number of classes suffices. The union can be disconnected."
+missing = "The joins must share enough edges to meet the joint bound. Three uses cost one copy. Two uses cost two copies."
+test = "Optimize the even set first. Price the extra edges that make the indicator of each class orthogonal to the space of component labels. Allow the joins to change together."
+guide = "ClassJoins.md#the-test"
+terms = "disconnected union parity joins prescribed terminal classes T join even component counts common edges triple use compression projection odd vertices binary linear equations Steiner multicycle four thirds"
+techniques = ["binary linear algebra", "parity", "substitution"]
+reduces = ["Metric four thirds"]
+limits = ["Individual minimum parity joins meet the joint budget"]
+proofs = [
+  ["JoinTests.lean", "SymmetricLimits.four_thirds_iff_class_joins", "Tests the general conjecture with one positive even size for each number of classes."],
+  ["JoinTests.lean", "SymmetricLimits.half_integral_iff_class_joins", "Uses only quartic bipartite graphs for the half-integral test."],
+  ["JoinProjection.lean", "RailBridge.SharedJoins.projected_tour", "A disconnected union gives one tour on each layer."],
+  ["ClassJoins.lean", "RailBridge.SharedJoins.within_of_space", "An even intersection with each class in each component suffices."],
+  ["ClassJoins.lean", "RailBridge.SharedJoins.Within.space", "Extracts the component criterion from any list of joins."],
+  ["ClassJoins.lean", "RailBridge.SharedJoins.hasOdd_iff", "The parity equations use only one star at a time."],
+  ["JoinTests.lean", "RailBridge.SharedJoins.classes_of_paths", "The tour bound implies the test for all even sizes."],
+]
+analogy = ["BinaryAvoidance.lean", "RailBridge.Uniform.marked_boundary", "Orthogonality to all component labels gives an edge set with the prescribed boundary."]
+
 [questions."Metric extensions and deletion"]
 goal = "Change the city set of a metric instance without loss in the four-thirds bound. Keep the denominator for half-integral points."
 known = "A projection to any subset of two or more cities retains the denominator and dominates the restriction. Insertion at zero cost needs exactly one unit available on shortest paths through the new city at one optimum. A unique half-integral optimum needs one common endpoint."
@@ -184,7 +205,7 @@ test = "Allow different subsets for different price tables. Bound the cheaper co
 guide = "FourThirds.md#why-the-starting-city-and-the-size-agree"
 terms = "half integral four thirds formal Lean definition statement proof target twice each edge weight integer quartic multigraph tour bound small atoms half edges degree four tours composition across four edge cuts 4 edge cut four boundary edges James Kurz modular gluing Kurz reduction rooted certificates one admissible orientation for each half integral point outgoing heads integral triple projection simultaneous symmetric metrics walk budget exact packing"
 techniques = ["orientation", "decomposition", "connectivity"]
-reduces = ["Cheaper color on one Euler circuit", "A Hamiltonian cycle and a complement of squares", "Metric bound on two odd cycles", "One orientation on two odd cycles", "Tours for integral triples", "Root price inequalities", "Connectivity in a degree block", "Connected parity cuts", "Spanning trees and parity correction", "Integer boxes and open walks", "Local assignments and neighborhoods", "Cyclic labels and unit distances", "Cyclic translations and plane tours"]
+reduces = ["Cheaper color on one Euler circuit", "A Hamiltonian cycle and a complement of squares", "Metric bound on two odd cycles", "One orientation on two odd cycles", "Tours for integral triples", "Root price inequalities", "Connectivity in a degree block", "Connected parity cuts", "Spanning trees and parity correction", "Integer boxes and open walks", "Local assignments and neighborhoods", "Cyclic labels and unit distances", "Cyclic translations and plane tours", "Parity joins for prescribed classes"]
 generalizes = ["Short fractional cycles", "Path bundles in unrelated orders"]
 limits = ["Three tours suffice for integral triples", "Independent changes at every vertex suffice", "A half-integral optimum always admits a half-integral optimal vertex"]
 proofs = [
@@ -1076,6 +1097,15 @@ failure = "The full exchange would give a second optimum. For opposite sides of 
 remains = "A star with one unit of weight on shortest paths suffices for one city. A triangle also suffices for the real problem."
 techniques = ["metric shortcuts", "substitution"]
 evidence = "Lean proof in FullExchange.lean and written example"
+
+[obstructions."Individual minimum parity joins meet the joint budget"]
+status = "Refuted"
+assumptions = "Use the unique minimum join for each terminal pair and the unique minimum V-join."
+witness = "ClassJoins.md#why-individual-minima-fail"
+failure = "On complete bipartite graphs the separate minima cost 6d. The allowance is at most 88d/15 even at denominator two."
+remains = "Joint choices can pay for three uses with one copy. The example permits a disconnected solution of cost at most 22d/5."
+techniques = ["parity", "matching"]
+evidence = "Written family for all d at least two"
 
 [obstructions."A homomorphism supplies balanced labels on the cyclic group"]
 status = "Refuted"

@@ -285,6 +285,7 @@ import LayerMetric
 import SparseMetric
 import PathPieces
 import PlaneTargets
+import JoinTests
 import MetricEmbedding
 import PathShortcut
 import PathSelector

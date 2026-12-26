@@ -374,6 +374,30 @@ class ResearchTests(unittest.TestCase):
                 "A tour after deletion",
             ),
             (
+                "general four thirds with parity joins for prescribed terminal classes",
+                "SymmetricLimits.four_thirds_iff_class_joins",
+                "Individual minimum parity joins",
+                "The joins must share",
+            ),
+            (
+                "half integral bound on a disconnected union of parity joins",
+                "SymmetricLimits.half_integral_iff_class_joins",
+                "Individual minimum parity joins",
+                "The joins must share",
+            ),
+            (
+                "project a disconnected union of joins to a tour",
+                "RailBridge.SharedJoins.projected_tour",
+                "Individual minimum parity joins",
+                "The joins must share",
+            ),
+            (
+                "component labels orthogonal to each prescribed terminal class",
+                "RailBridge.SharedJoins.within_of_space",
+                "Individual minimum parity joins",
+                "The joins must share",
+            ),
+            (
                 "disjoint paths on four cities with each city an endpoint half the time",
                 "PathMinimum.four_paths",
                 "All cuts can pay for each merge of path blocks",
