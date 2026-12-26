@@ -11,7 +11,8 @@ namespace RailBridge
 
 open Equiv
 
-private theorem fin_rotate_constant {n : ℕ} (hn : 2 ≤ n) (f : Fin n → Bool)
+/-- A binary color that agrees along a cyclic order is constant. -/
+theorem fin_rotate_constant {n : ℕ} (hn : 2 ≤ n) (f : Fin n → Bool)
     (hf : ∀ i, f i = f (finRotate n i)) : ∀ i j, f i = f j := by
   have hmove (i : Fin n) : finRotate n i ≠ i := by
     rw [← Equiv.Perm.mem_support]
@@ -86,6 +87,7 @@ theorem cluster_order {X V : Type*} [Fintype X] [DecidableEq X]
     have hc := fin_rotate_constant (hcard v) b hb (e v fi) (e v fj)
     simpa [b, fi, fj, v, pack] using hc
 
+#print axioms fin_rotate_constant
 #print axioms RailBridge.cluster_order
 
 end RailBridge

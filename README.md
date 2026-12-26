@@ -19,6 +19,7 @@ A half-integral point has edge weights in `{0, 1/2, 1}`.
 | Question | What the proof gives | Where to start |
 | --- | --- | --- |
 | What would prove four thirds for real weights? | An exact test with shortcut weights, and a reduction to unequal squares. | [Metric bounds](MetricBounds.md) · [Shortcut theorem](MetricDetours.lean) |
+| Can the test omit all connections between paths? | Yes. At selected orders `p²`, partition the cities into `p` paths of `p` cities each. Allow one extra unit for each city with integer distances up to `p+1`. | [Exact statement](EqualPaths.md) · [Lean](EqualPaths.lean) |
 | How small a family suffices for the half-integral bound? | A triangle, one other odd cycle and a matching of cost zero suffice. The point is extreme. | [Proof](TwoOddCycles.md) · [Lean](TwoCycleReduction.lean) |
 | Can one price test on subsets replace the half-integral conjecture? | Yes. Change color at each visit to a selected vertex. Use the cheaper color with doubled connectors. Each vertex must have probability two thirds. | [Proof](CheaperColor.md) · [Lean](EulerChangeBound.lean) |
 | How hard is the choice of one orientation? | On the same two cycles with paths of length two, the test is equivalent to the full connected parity-cut condition. | [Proof](TwoOddCycles.md#why-the-orientation-still-requires-connected-parity-cuts) · [Lean](OrientationTest.lean) |

@@ -38,6 +38,7 @@ An atom here is a simple quartic graph with six or more edges across each cut wi
 | Input | Conclusion | Reference |
 | --- | --- | --- |
 | All simple bipartite supports with weights `1/h` on the edges | Equivalent metric bound at denominator `h`. At `h = 2`, the graphs can have proper four-edge cuts. | [UniformBound](UniformBound.lean) |
+| These supports on `p²` cities, with distances in `1,…,p+1` between distinct cities | The exact bound is equivalent to a [path partition with an additive allowance](EqualPaths.md#the-path-test). Test one positive multiple `p` of each integer `q ≥ 2`. | [EqualPaths](EqualPaths.lean) and [SparseMetric](SparseMetric.lean) |
 | A bipartite quotient with a small side of size below `d/2` for each cut of size `d < 12` | A construction of tours through these blocks at arbitrary depth. | [BipartiteRatio](BipartiteRatio.lean) and [BipartiteDepth](BipartiteDepth.lean) |
 | A bipartite atom, with two marked edges at each vertex | A first factor can separate the marks. A second flow can give a connected overlap. | [BipartiteMarks](BipartiteMarks.lean) and [SpanningMarks](SpanningMarks.lean) |
 | The same class of atoms with a fixed first factor | One choice of the second flow passes each two-part test before root deletion. | [ThreeSymbols](ThreeSymbols.lean) |

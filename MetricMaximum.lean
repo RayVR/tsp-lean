@@ -25,7 +25,8 @@ private theorem continuous_cost_objective (x : V → V → ℝ) :
   unfold objective
   fun_prop
 
-private theorem metric_edge_bound {x : V → V → ℝ} (hx : SubtourFeasible x)
+/-- The cost of a feasible point is at least twice each distance. -/
+theorem metric_edge_bound {x : V → V → ℝ} (hx : SubtourFeasible x)
     (c : V → V → ℝ) (hc0 : ∀ a, c a a = 0)
     (hcs : ∀ a b, c a b = c b a)
     (hct : ∀ a b d, c a d ≤ c a b + c b d) (a b : V) :
@@ -159,6 +160,7 @@ theorem metric_maximum
   rw [hval u.val, mul_comm (m c)]
   exact mul_le_mul_of_nonneg_left (hu.symm.trans_le (hmax hE)) hDx.le
 
+#print axioms metric_edge_bound
 #print axioms metric_maximum
 
 end

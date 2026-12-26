@@ -269,6 +269,11 @@ import ParityQuotient
 
 -- Equivalent forms of the metric bound and tests at fixed optima.
 import UniformBound
+import CyclicLift
+import LayerMetric
+import SparseMetric
+import PathPieces
+import EqualPaths
 import UniformSquares
 import FundamentalReduction
 import PairTotals

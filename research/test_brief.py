@@ -93,6 +93,9 @@ class ResearchTests(unittest.TestCase):
         self.assertIn((metric, "Triple projections and tour membership"), reductions)
         self.assertIn((metric, exclusion), reductions)
         self.assertIn((exclusion, metric), reductions)
+        paths = "Open paths on square orders"
+        self.assertIn((metric, paths), reductions)
+        self.assertIn((paths, metric), reductions)
         self.assertIn(("Half-integral four thirds", "Tours for integral triples"), reductions)
         half = "Half-integral four thirds"
         cycles = "Metric bound on two odd cycles"
@@ -193,6 +196,24 @@ class ResearchTests(unittest.TestCase):
 
     def test_mathematical_discovery(self):
         queries = [
+            (
+                "partition a square number of cities into disjoint open paths of equal lengths",
+                "RailBridge.Layers.metric_iff_paths",
+                "An arbitrary cyclic cover multiplies the minimum tour cost",
+                "A low cost partition",
+            ),
+            (
+                "approximate tour bound with additive error per city for periodic integer distances",
+                "RailBridge.Layers.metric_iff_sparse",
+                "An arbitrary cyclic cover multiplies the minimum tour cost",
+                "A low cost partition",
+            ),
+            (
+                "a cyclic lift that repeats a strict cost gap without changing the denominator",
+                "RailBridge.Layers.price_lower",
+                "An arbitrary cyclic cover multiplies the minimum tour cost",
+                "A low cost partition",
+            ),
             (
                 "a cubic line graph with a triangle or square at the root at arbitrary depth",
                 "CutParityLaw.Triangles.root_parity_rule",

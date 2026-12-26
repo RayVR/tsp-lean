@@ -245,6 +245,15 @@ In the [two-odd-cycle reduction](../TwoCycleReduction.lean) the two cycles consi
 One is a triangle. The [unique optimum result](../TwoCycleGap.lean) uses `2n+4` cities at denominator two.
 These results make no claim about two prescribed Hamiltonian cycles.
 
+## Jingyang Zhao and Mingyu Xiao on path partitions
+
+[Zhao and Xiao](https://arxiv.org/abs/2311.11332) study maximum weight packings of disjoint paths of a fixed order in complete graphs.
+Their metric path objective compares a packing with an optimum packing.
+The [equal path test](../EqualPaths.lean) minimizes cost relative to a subtour point.
+The path order grows with the number of cities.
+The [periodic reduction](../SparseMetric.lean) allows an additive error and preserves the denominator.
+Subtracting the distances from a constant can violate the triangle inequality and changes the ratio.
+
 ## Nico Pelleriti and Sebastian Pokutta on formulation size
 
 [Pelleriti and Pokutta, equation (C.1) and Theorem C.1](https://arxiv.org/pdf/2612.35578#page=42) use one feasible region and a fixed point for each cyclic order.

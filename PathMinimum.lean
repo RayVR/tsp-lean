@@ -179,7 +179,7 @@ private theorem listCost_cons_of_head (c : V → V → ℝ) (u v : V) (l : List 
       rfl
 
 omit [Fintype V] [DecidableEq V] in
-private theorem listCost_append (c : V → V → ℝ) (p q : List V) (u v : V)
+theorem listCost_append (c : V → V → ℝ) (p q : List V) (u v : V)
     (hp : p.getLast? = some u) (hq : q.head? = some v) :
     listCost c (p ++ q) = listCost c p + c u v + listCost c q := by
   induction p with
@@ -385,7 +385,7 @@ theorem best_union_le (c : V → V → ℝ) {A B : Finset V} {a u v b : V}
     nlinarith
 
 omit [Fintype V] [DecidableEq V] in
-private theorem pathCost_of_head_last (c : V → V → ℝ) (x a b z : V) (l : List V)
+theorem pathCost_of_head_last (c : V → V → ℝ) (x a b z : V) (l : List V)
     (hhead : l.head? = some a) (hlast : l.getLast? = some b) :
     pathCost c x l z = c x a + listCost c l + c b z := by
   induction l generalizing x a with
@@ -484,6 +484,8 @@ theorem exists_tour_le_best (c : V → V → ℝ) {C : Finset V} {r a b : V}
     nlinarith
 
 #print axioms best
+#print axioms listCost_append
+#print axioms pathCost_of_head_last
 #print axioms best_singleton
 #print axioms best_symm
 #print axioms best_union_le

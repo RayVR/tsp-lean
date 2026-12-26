@@ -1,21 +1,41 @@
 [questions."Metric four thirds"]
 goal = "Use three or more cities. For each subtour point x and symmetric metric c, find a tour of cost at most (4/3)c·x."
-known = "A test on shortcut weights is equivalent to the bound at fixed x. Uniform bipartite inputs suffice at each denominator."
-missing = "The shortcut weights must give a mixture of tours with the required edge counts."
-test = "Try to turn a separating tour objective into a violation of the shortcut equations."
+known = "Shortcut weights give an exact test at fixed x. At each denominator it also suffices to partition p² cities into p open paths on p cities each at selected orders."
+missing = "The shortcut weights must give a mixture of tours with the required edge counts. The alternative path test needs disjoint paths within an additive allowance."
+test = "Try a weighted partition into paths with free ends. One extra unit for each city is available for integer distances up to p+1."
 guide = "MetricBounds.md#a-tour-bound-equivalent-to-the-existence-of-shortcut-weights"
 terms = "4/3 general conjecture real subtour Held Karp approximation ratio shortcut detours arm proportions all metrics two Hamiltonian cycles two distinct Hamilton cycles girth uniform bipartite fixed denominator"
 techniques = ["LP duality", "substitution"]
-reduces = ["Triple projections and tour membership", "Exclusion of persistent hierarchy gaps"]
+reduces = ["Triple projections and tour membership", "Exclusion of persistent hierarchy gaps", "Open paths on square orders"]
 generalizes = ["Half-integral four thirds"]
 limits = ["Fixed arm proportions preserve the best shortcut factor"]
 proofs = [
   ["MetricDetours.lean", "FractionalCuts.metric_detours_iff", "Gives the exact shortcut test for a fixed point."],
   ["FundamentalReduction.lean", "FundamentalMatch.metric_iff_two_cycles", "Reduces the metric bound to a family with two distinct Hamilton cycles."],
   ["UniformBound.lean", "RailBridge.Join.fixed_denominator_iff", "Reduces each denominator to uniform weights on bipartite graphs."],
+  ["EqualPaths.lean", "RailBridge.Layers.metric_iff_paths", "Removes all connections between paths in the test at selected square orders."],
   ["UniformSquares.lean", "FundamentalMatch.metric_iff_uniform_squares", "Reduces the metric problem to squares with the same light weight."],
 ]
 analogy = ["NineTurnSeparation.lean", "NineTurns.proportional_lower", "A dual bound separates a fixed use of the arms from the optimum."]
+
+[questions."Open paths on square orders"]
+goal = "For each q ≥ 2 select one positive multiple p of q. Partition p² cities into p paths of p cities each. Pay at most (4/3) f·x + p² for integer distances from 1 to p+1. Use uniform bipartite supports and all sufficiently large denominators."
+known = "This is equivalent to the general metric conjecture. Denominator two alone gives the half-integral conjecture. A rotation of edges at one root repeats a strict cost gap without a change of denominator."
+missing = "A low cost partition must cover each city once. A fractional collection of short paths needs a disjoint extraction with a bound on the loss."
+test = "Try to combine two paths at a time. Charge the endpoint connections over all scales. Check whether the final number of components and the total cost meet the allowance."
+guide = "EqualPaths.md#the-path-test"
+terms = "open path partitions price of disjoint paths equal lengths square number of cities free endpoints disconnected linear forest constant additive error per city approximate tour periodic metric cyclic lifts sparse sizes amplification integer distances layer projections repeats a strict cost gap"
+techniques = ["substitution", "decomposition", "metric shortcuts"]
+reduces = ["Metric four thirds"]
+limits = ["An arbitrary cyclic cover multiplies the minimum tour cost"]
+proofs = [
+  ["EqualPaths.lean", "RailBridge.Layers.metric_iff_paths", "Equates the general bound with path partitions on selected square orders."],
+  ["EqualPaths.lean", "RailBridge.Layers.fixed_iff_paths", "Preserves each denominator, including two."],
+  ["SparseMetric.lean", "RailBridge.Layers.metric_iff_sparse", "An approximate bound at one period and one price scale for each accuracy and orbit count suffices."],
+  ["CyclicLift.lean", "RailBridge.Layers.point_feasible", "Moves the root ends of edges of total weight one and keeps all cut inequalities."],
+  ["LayerMetric.lean", "RailBridge.Layers.price_lower", "A tour must pay for all layers, with no symmetry condition on the tour."],
+]
+analogy = ["PathPieces.lean", "PathMinimum.tour_of_pieces", "A partition with arbitrary orientations needs only one extra edge for each path."]
 
 [questions."Half-integral four thirds"]
 goal = "Prove the tour bound for each subtour point with edge weights 0, 1/2 and 1."
@@ -30,6 +50,7 @@ generalizes = ["Short fractional cycles", "Path bundles in unrelated orders"]
 limits = ["Three tours suffice for integral triples", "Independent changes at every vertex suffice", "A half-integral optimum always admits a half-integral optimal vertex"]
 proofs = [
   ["EulerChangeBound.lean", "RailBridge.Chords.half_integral_iff_cheaper", "Converts the metric conjecture to a choice of subsets on one Euler circuit."],
+  ["EqualPaths.lean", "RailBridge.Layers.fixed_iff_paths", "At denominator two, disjoint open paths with an additive allowance give an equivalent test."],
   ["HalfIntegralProjection.lean", "FractionalCuts.half_integral_projection", "Gives integral triples and a single cost bound for all metrics."],
   ["QuarticOrientation.lean", "RailBridge.Paired.Quartic.successors", "Orients the quartic graph so that it stays strongly connected after each vertex deletion."],
   ["TripleWalks.lean", "FractionalCuts.Packed.walk_budget", "Turns a tour packing into walks with the same multiplier."],
@@ -814,6 +835,15 @@ proofs = [
   ["ToughExample.lean", "ToughGraph.sharp_outside", "Gives the sharp nonedge mass in a graph of toughness two."],
 ]
 analogy = ["FractionalEndpoints.lean", "HalfCuts.fractional_hamiltonian_path", "One new vertex converts the fixed-end path problem to a separator test."]
+
+[obstructions."An arbitrary cyclic cover multiplies the minimum tour cost"]
+status = "Refuted"
+assumptions = "Use a simple bipartite quartic graph. Require that the cover preserve the price of each support edge and the minimum cut of four."
+witness = "EqualPaths.md#why-an-arbitrary-cyclic-cover-fails"
+failure = "On two copies of K₄,₄ with two Hamiltonian cycles across the shores, the optimum is 18. A cyclic cover has optimum 16m+2 for m ≥ 2."
+remains = "Move only ends at a common root. A sum of projected costs multiplies the tour lower bound by the number of layers."
+techniques = ["substitution", "metric shortcuts"]
+evidence = "Written proof"
 
 [obstructions."The triangle replacement test works in each square port order"]
 status = "Refuted"

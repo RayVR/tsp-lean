@@ -2310,6 +2310,19 @@ Each such point has a [positive integral denominator](SubtourDenominator.lean).
 Select a multiple of that denominator larger than `b`.
 This argument uses unbounded denominators.
 
+#### An exact bound from approximate path costs
+
+At the same denominator, [open paths on square orders](EqualPaths.md) give another equivalent test.
+For each `q ≥ 2` select a positive multiple `p` of `q` before the graph and metric.
+Use `p²` cities and integer distances from `1` to `p+1` between distinct cities.
+The goal is `p` disjoint paths of `p` cities each at total cost at most `ρ c·x + p²`.
+
+A [cyclic copy construction](CyclicLift.lean) moves edges of total weight one to the next root.
+A [sum of projected distances](LayerMetric.lean) repeats a strict cost gap in each layer.
+This absorbs the error from integer distances, the path allowance and the [cost of closure](PathPieces.lean).
+See the [periodic test](SparseMetric.lean) and the [path test](EqualPaths.lean).
+The test is open at four thirds, also for denominator two.
+
 ### Gluing across two or four cut crossings
 
 Use a fixed list of two or four cut edges. Count each occurrence as a different contact.
