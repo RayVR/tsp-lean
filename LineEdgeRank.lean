@@ -62,7 +62,8 @@ theorem two_color_rank (hR : ∀ p, p.1 ≠ (R p).1)
     rcases e₁ : b.val.1 with _|v <;> rcases e₂ : (R b.val).1 with _|w <;>
       simp [edge,Paired.interior,e₁,e₂] at h1 h2 hx ⊢
     exact hx
-  have hd' := open_rank R none hR htri h3 (fun _ => Equiv.refl _) hsize hk hd hfreq s P' F he
+  have hd' := open_rank R none hR htri h3 (fun _ => Equiv.refl _) hsize hk hd hfreq s
+    Prod.snd (fun _ => rfl) P' F he
   simp_rw [heq] at hd'
   refine hd'.trans ?_
   simp only [sum_const,nsmul_eq_mul]

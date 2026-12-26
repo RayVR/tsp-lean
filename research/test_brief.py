@@ -194,6 +194,24 @@ class ResearchTests(unittest.TestCase):
     def test_mathematical_discovery(self):
         queries = [
             (
+                "a cubic line graph with a triangle or square at the root at arbitrary depth",
+                "CutParityLaw.Triangles.root_parity_rule",
+                "Independent bits off a marked root always give uniform child pairs",
+                "The general degree block",
+            ),
+            (
+                "opposite pair counts and cancellation on a strip of squares",
+                "CutParityLaw.Triangles.opposite_count",
+                "Independent bits off a marked root always give uniform child pairs",
+                "The general degree block",
+            ),
+            (
+                "repair cost for correlated marks on a cubic line graph",
+                "CutParityLaw.Triangles.open_rank",
+                "Independent bits off a marked root always give uniform child pairs",
+                "The general degree block",
+            ),
+            (
                 "two different root divisions with arbitrary child port orders",
                 "CutParityLaw.PathPair.connector",
                 "A Hamiltonian decomposition gives two divisions at each vertex",

@@ -63,9 +63,13 @@ theorem line_edge_law {k : ℕ} {D : Fin (3*k) → Finset (Option V)}
     EdgeLaw (edge R) A B C (incidence R none) (cornerState s) := by
   have hdist := distinct_marks hR htri h3 hsize hd
   obtain ⟨t,ht,htp⟩ := root_law hk htri hd hfreq hdist none s
+    Prod.snd (fun _ => rfl) (fun _ => rfl)
   choose m hmp he using fun i : V =>
-    root_child_law hk htri hd hfreq hdist none s (some i) (by simp)
-      (fun hs => hsep hs (some i) (by simp))
+    root_child_law hk htri hd hfreq none s (some i) (by simp) Prod.snd
+      (fun _ => rfl) (by
+        rw [Fintype.sum_prod_type]
+        exact sum_eq_zero fun j _ => separate_sign (hd j) none s (some i)
+          (hdist j (some i)) (fun hs => hsep hs (some i) (by simp) j))
   let x := fun z : Fin (3*k) × (Option V → Bool) => rootBit R (D z.1) none s z.2
   have hr : ∀ z j, parity (t z) j = x z (incidence R none j) :=
     fun z j => (htp z j).trans (rootPorts_eq_incidence ..)

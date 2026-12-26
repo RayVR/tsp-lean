@@ -219,10 +219,10 @@ analogy = ["FactorSelection.lean", "RailBridge.FactorTree.two_parts", "Two parts
 
 [questions."Connectivity in a degree block"]
 goal = "Connect the children of each degree block with the required parent law and mean edge use at most two thirds."
-known = "Parity alone is possible at all orders. A partition test gives the cost of connectivity for a fixed law. One Hamiltonian decomposition suffices at the top. Two different divisions at the root suffice at arbitrary depth."
+known = "Parity is possible at all orders. A partition test gives the cost of connectivity. One Hamiltonian decomposition suffices at the top. Two different divisions at the root suffice at arbitrary depth. A written proof covers all roots of cubic line graphs with no bridges in the cubic graph."
 missing = "One joint law must also connect the children. The probability of a double edge must be at most 1/12 on each internal edge."
-test = "Try to supply a second law at a forced root. Check the laws at the children of a cubic line graph when a triangle or square contains the root edge."
-generalizes = ["Divisions at the root of a degree block"]
+test = "Try to supply a second law at a forced root outside cubic line graphs. Seek cancellation across different choices of a spanning subgraph."
+generalizes = ["Divisions at the root of a degree block", "Root laws for cubic line graphs"]
 guide = "DegreeCuts.md#parity-on-arbitrary-degree-blocks"
 terms = "degree block mixed cut hierarchies quotient doubly connected children Peiwei Wu Qian Peng cubic line graphs root connector parent laws parity ports three colors"
 techniques = ["decomposition", "parity", "graphic rank"]
@@ -234,6 +234,24 @@ proofs = [
   ["BipartiteDepth.lean", "CutParityLaw.mixed_block_ratio", "Gives the stronger metric ratio for the listed classes of quotients."],
 ]
 analogy = ["CubicConnector.lean", "CutParityLaw.Triangles.exists_local_cubic_connector", "A matching cover gives a connector for a cubic line graph with a local root condition."]
+
+[questions."Root laws for cubic line graphs"]
+goal = "Supply the three boundary laws at every root of a cubic line graph with arbitrary child orders."
+known = "A written proof works at every root of a connected loopless bridgeless cubic multigraph. Lean proves the sign test, the count identity and the repair cost for correlated choices. A triangle needs one extra coupling. On a strip of squares the signs alternate."
+missing = "The general degree block need not have a partition into triangles. The choice of the correlations in the graph argument still needs a Lean proof."
+test = "Find a larger class of cells where the two cross divisions cancel across different matching rows, without a cost increase."
+guide = "CubicRoots.md#the-result-and-its-status"
+terms = "root edge on a triangle or square cubic line graph at arbitrary depth opposite pair counts cross divisions signs coupled marks correlated matching cover cancellation two links ladder strip root laws internal substitution"
+techniques = ["matching", "parity", "graphic rank", "decomposition"]
+limits = ["Independent bits off a marked root always give uniform child pairs", "A Hamiltonian decomposition gives two divisions at each vertex"]
+proofs = [
+  ["RootConnector.lean", "CutParityLaw.Triangles.root_parity_rule", "Converts balanced cross divisions into a connected rule for a specified root law."],
+  ["RootChildLaw.lean", "CutParityLaw.Triangles.opposite_count", "The two opposite pairs of possible marks have the same count."],
+  ["RootChildLaw.lean", "CutParityLaw.Triangles.opposite_cancel", "Cancels the contributions of the two events even across different matchings."],
+  ["RootRank.lean", "CutParityLaw.Triangles.open_rank", "Bounds repair by one twelfth for correlated choices with reversal symmetry."],
+  ["TriangleUniformPorts.lean", "CutParityLaw.Triangles.balanced_ports", "A zero mean sign gives all six pairs with equal probabilities."],
+]
+analogy = ["PathLaws.lean", "CutParityLaw.PathPair.connector", "Two Hamiltonian divisions handle closed strips without a consistency condition on the signs."]
 
 [questions."Protected ports on cubic line graphs"]
 goal = "On a quartic graph of minimum cut four, specify the port pairs and one root. Can connected even rows protect that root and meet all split and edge bounds?"
@@ -848,6 +866,15 @@ assumptions = "Allow a bridgeless cubic multigraph. Ask for a probability of two
 witness = "ParallelLineGraphs.md#why-the-order-can-matter"
 failure = "An odd ring of parallel pairs forces equal bits at each pair and opposite bits across each link when all links are marked."
 remains = "Each specified order permits a law with a protected label. For simple bridgeless cubic graphs the same law works for all orders."
+techniques = ["matching", "parity"]
+evidence = "Written proof"
+
+[obstructions."Independent bits off a marked root always give uniform child pairs"]
+status = "Refuted"
+assumptions = "Use the root cross law on a triangular prism. At an unmarked root couple its two marks. At a marked root use independent choices on the other marks."
+witness = "CubicRoots.md#a-triangle-at-the-root"
+failure = "On a triangle through the root the three division masses at a child are 1/3, 1/2 and 1/6."
+remains = "Couple the external mark at the third vertex to the marked root. The two biases cancel."
 techniques = ["matching", "parity"]
 evidence = "Written proof"
 

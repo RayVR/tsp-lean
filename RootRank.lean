@@ -10,6 +10,7 @@ import ThreeRoot
 Each remote internal dart is available with a probability of one third.
 Each nonremote internal dart uses the root matching with a probability of one third.
 A cut of three labels gives two nonremote internal darts that change color.
+Correlated bits suffice when a reversal of all bits reverses the new bits.
 -/
 
 namespace CutParityLaw.Triangles
@@ -28,9 +29,11 @@ theorem open_rank {I : Type} [Fintype I] [DecidableEq I] {k : ℕ} {D : Fin (3*k
       3 ≤ (univ.filter fun i => f (i,false) ≠ f (i,true)).card)
     (ρ : Child r → Equiv.Perm (Fin 4))
     (hsize : 3 < Fintype.card I) (hk : 0 < k) (hd : ∀ j, Matching R (D j))
-    (hfreq : ∀ i, (univ.filter fun j => i ∈ D j).card = k) (s : Fin 3) :
+    (hfreq : ∀ i, (univ.filter fun j => i ∈ D j).card = k) (s : Fin 3)
+    (φ : Fin (3*k) × (I → Bool) → I → Bool)
+    (hc : ∀ x, φ (x.1, fun i => !x.2 i) = fun i => !φ x i) :
     PartitionBounds (fun _ : Fin (3*k) × (I → Bool) => lower (openWire R r ρ))
-      (fun x => univ.filter fun p : Inner R r => rootBit R (D x.1) r s x.2 p.1 = true) law
+      (fun x => univ.filter fun p : Inner R r => rootBit R (D x.1) r s (φ x) p.1 = true) law
       (fun _ => 1/12) := by
   haveI : Nonempty (Child r) := by
     by_contra h
@@ -50,11 +53,11 @@ theorem open_rank {I : Type} [Fintype I] [DecidableEq I] {k : ℕ} {D : Fin (3*k
     rw [← Finset.add_sum_erase _ _ (mem_univ r), hf, zero_add, ← himg,
       Finset.sum_image (fun _ _ _ _ h => Subtype.ext h)]
   let S (x : Fin (3*k) × (I → Bool)) : Finset (Inner R r) :=
-    univ.filter fun p : Inner R r => rootBit R (D x.1) r s x.2 p.1 = true
+    univ.filter fun p : Inner R r => rootBit R (D x.1) r s (φ x) p.1 = true
   let A (x : Fin (3*k) × (I → Bool)) : Finset (Inner R r) :=
     univ.filter fun p : Inner R r =>
       if remote R r p.1 = true then
-        available R (D x.1) (shift R (D x.1) r s x.2) p.1 = true
+        available R (D x.1) (shift R (D x.1) r s (φ x)) p.1 = true
       else r ∈ D x.1
   let a (i : Child r) : ℕ :=
     2 * (univ.filter fun b : Bool => remote R r (i.1, b) = false).card
@@ -66,7 +69,9 @@ theorem open_rank {I : Type} [Fintype I] [DecidableEq I] {k : ℕ} {D : Fin (3*k
     refine le_of_eq ?_
     by_cases hrem : remote R r e.1 = true
     · rw [← available_mean hk hfreq R e.1
-        (fun x => shift R (D x.1) r s x.2) (fun x i => shift_compl x.2 i)]
+        (fun x => shift R (D x.1) r s (φ x)) (fun x i => by
+          dsimp only
+          rw [hc x, shift_compl])]
       refine sum_congr rfl fun x _ => ?_
       simp [A, hrem]
     · rw [← mark_mass hk hfreq r]
@@ -128,22 +133,22 @@ theorem open_rank {I : Type} [Fintype I] [DecidableEq I] {k : ℕ} {D : Fin (3*k
       · exact ⟨v.1, by rw [hzc v, hv]⟩
     · exact ⟨u.1, by rw [hzc u, hu]⟩
   have hz_root : ∀ p : I × Bool, p.1 ≠ r → (R p).1 ≠ r →
-      rootBit R (D x.1) r s x.2 p = true → z p.1 = z (R p).1 := by
+      rootBit R (D x.1) r s (φ x) p = true → z p.1 = z (R p).1 := by
     intro p hp₁ hp₂ hbit
     let e : Inner R r := ⟨p, hp₁, hp₂⟩
     have he : e ∈ S x := mem_filter.mpr ⟨mem_univ e, hbit⟩
     have heq := hs e he
     rw [hzc ⟨p.1, hp₁⟩, hzc ⟨(R p).1, hp₂⟩]
     simpa [lower, openWire, e] using heq
-  let o : I → Bool := shift R (D x.1) r s x.2
+  let o : I → Bool := shift R (D x.1) r s (φ x)
   have hz : ∀ p, remote R r p = true → oddBit R (D x.1) o p = true → z p.1 = z (R p).1 := by
     intro p hrem hodd
     have hparts : p.1 ≠ r ∧ (R p).1 ≠ r ∧ (R (R p)).1 ≠ r := by
       simpa [remote] using hrem
     apply hz_root p hparts.1 hparts.2.1
-    rw [rootBit_remote (hd x.1) r s x.2 hrem]
+    rw [rootBit_remote (hd x.1) r s (φ x) hrem]
     exact hodd
-  obtain ⟨p₁, hp₁⟩ := one_outside hR htri h3 hsize (hd x.1) r s x.2 z hzr hnz hz_root
+  obtain ⟨p₁, hp₁⟩ := one_outside hR htri h3 hsize (hd x.1) r s (φ x) z hzr hnz hz_root
   have h3cut : 3 ≤ (univ.filter fun i =>
       (remote R r (i, false) && majority R z (i, false)) ≠
         (remote R r (i, true) && majority R z (i, true))).card :=

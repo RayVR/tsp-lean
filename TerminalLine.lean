@@ -42,7 +42,10 @@ theorem root_uniform {I : Type} [Fintype I] [DecidableEq I]
   obtain ⟨k, hk, D, hd, hfreq⟩ :=
     exists_matching_cover R hR (four_of_min_cut htri h3 (by decide)) htri
   obtain ⟨Ω, hΩ, μ, a, t, S, hr⟩ :=
-    root_parity_rule R r hR htri h3 hsize hk hd hfreq 0 (fun h => (h rfl).elim) ρ
+    root_parity_rule R r hR htri h3 hsize hk hd hfreq 0 Prod.snd
+      (fun _ => rfl) (fun _ => rfl)
+      (fun i _ => sum_eq_zero fun j _ => separate_sign (hd j) r 0 i
+        (distinct_marks hR htri h3 hsize hd j i) (fun h => (h rfl).elim)) ρ
   letI : Fintype Ω := hΩ
   exact hr.rule
 

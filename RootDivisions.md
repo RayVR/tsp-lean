@@ -224,5 +224,6 @@ It does not give a counterexample to the metric bound or to a second law at the 
 
 For one decomposition, the local claim supplies A and one aligned law.
 At a forced root the second law remains open in general.
+The [written construction for cubic line graphs](CubicRoots.md) works even at the forced root above.
 At a root that represents a real city only A is necessary.
 A general degree block can also lack a Hamiltonian decomposition.

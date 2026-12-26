@@ -110,12 +110,16 @@ theorem root_law {I : Type} [Fintype I] [DecidableEq I]
     (hfreq : ∀ i, (univ.filter fun j => i ∈ D j).card = k)
     (hdist : ∀ j i, i ∉ D j →
       (mark R (D j) (i, false)).1 ≠ (mark R (D j) (i, true)).1)
-    (r : I) (s : Fin 3) :
+    (r : I) (s : Fin 3)
+    (φ : Fin (3*k) × (I → Bool) → I → Bool)
+    (hc : ∀ x, φ (x.1, fun i => !x.2 i) = fun i => !φ x i)
+    (hzero : s = 0 → φ = Prod.snd) :
     ∃ t : Fin (3 * k) × (I → Bool) → Pattern,
       Projects law t (corner s) ∧
-        ∀ x q, parity (t x) q = rootPorts R (D x.1) r s x.2 r q := by
+        ∀ x q, parity (t x) q = rootPorts R (D x.1) r s (φ x) r q := by
   by_cases hs : s = 0
-  · subst s
+  · obtain rfl := hzero hs
+    subst s
     obtain ⟨t, ht, hp⟩ := uniform_ports hk htri hd hfreq hdist r
     refine ⟨t, ht, fun x q => ?_⟩
     rw [hp x q]
@@ -124,7 +128,7 @@ theorem root_law {I : Type} [Fintype I] [DecidableEq I]
       simp [shift]
     fin_cases q <;> simp [ports, rootPorts, rootBit, hshift]
   · let t : Fin (3 * k) × (I → Bool) → Pattern := fun x =>
-      rootPattern R (D x.1) r s x.2
+      rootPattern R (D x.1) r s (φ x)
     have hmark : ∑ x : Fin (3 * k) × (I → Bool),
         law x * (if r ∈ D x.1 then (1 : ℝ) else 0) = 1 / 3 :=
       mark_mass hk hfreq r
@@ -168,9 +172,11 @@ theorem root_law {I : Type} [Fintype I] [DecidableEq I]
       · simp [hr, ha3.symm]
       · simp [hr, ham.symm]
     refine ⟨t, pattern_law ?_ ?_, fun x =>
-      rootPattern_parity R (D x.1) r s hs htri (hd x.1) (hdist x.1 r) x.2⟩
+      rootPattern_parity R (D x.1) r s hs htri (hd x.1) (hdist x.1 r) (φ x)⟩
     · intro j o
-      by_cases hr : r ∈ D j <;> simp [t, rootPattern, hr, odd_compl]
+      have h := hc (j,o)
+      dsimp only at h
+      by_cases hr : r ∈ D j <;> simp [t, rootPattern, hr, h, odd_compl]
     · intro a b
       simp only [mul_ite, mul_one, mul_zero] at h3 hmain hzero
       have h12 : s = 1 ∨ s = 2 := by

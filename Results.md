@@ -459,6 +459,8 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
 - The proof covers [open cubic line graphs](DegreeCuts.md#open-cubic-line-graphs) at each depth of a tight cut decomposition.
   [In a block below the root](CubicConnector.lean), three-edge connectivity suffices if the root edge lies in no triangle or square.
   [At the top](TerminalRatio.lean), the same cut bound suffices without a restriction on short cycles.
+  The [written extension](CubicRoots.md) covers every root of every connected loopless bridgeless cubic multigraph at arbitrary depth.
+  The [sign test](RootChildLaw.lean) permits cancellation between distinct matchings.
   One valid decomposition at one root gives four thirds.
   [Two edges can replace the root](DegreeCuts.md#two-edges-in-place-of-the-root). The bound then decreases by one sixth of their total cost.
   If [each tight quotient passes the block test](CubicRatio.lean), the bound is `4/3 − 2/(3n)`.

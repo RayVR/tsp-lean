@@ -8,7 +8,7 @@ For cubic line graphs, compare the parent laws with [the rooted certificates of 
 | Input | Result |
 | --- | --- |
 | Up to four children per tight quotient | [Recursive construction and metric bound](#recursive-construction-and-metric-bound) |
-| A cubic line graph | [Root and cut conditions](#open-cubic-line-graphs) |
+| A cubic line graph | [All roots, written proof](CubicRoots.md) · [Lean conditions](#open-cubic-line-graphs) |
 | A Hamiltonian decomposition | [One division at the top, two at arbitrary depth](RootDivisions.md) |
 | A bipartite block with a condition on small cuts | [Top block](#bipartite-blocks-at-the-top) or [internal block](#bipartite-blocks-at-any-depth) |
 | An arbitrary degree block | [Parity at the ports](#parity-on-arbitrary-degree-blocks) leaves the cost of connectivity open. |
@@ -393,6 +393,9 @@ A [ring of parallel pairs](ParallelLineGraphs.md#why-the-order-can-matter) can p
 
 ## Open cubic line graphs
 
+The [written extension](CubicRoots.md) permits any root of a connected bridgeless cubic multigraph without loops.
+The next theorem gives the graph assumptions in the full Lean proof.
+
 Let `G` be a finite simple three-edge-connected cubic graph.
 Select a root edge `r` that lies in [no triangle or square](ClearRoot.lean).
 Short cycles elsewhere in the graph are permitted.
@@ -414,11 +417,16 @@ This gives state 4 with total probability `1/3`.
 If the matching omits `r`, one fair bit for the two root marks gives the required cross pair.
 Complement symmetry keeps the probability of each odd edge at `1/2`.
 
-For B and C the [matching cover](CubicConnector.lean) must satisfy a separation condition.
+For B and C the [earlier matching proof](CubicConnector.lean) uses a separation condition.
 If `r` is unmarked, each unmarked child must have an end with a mark different from the two root marks.
 The condition on short cycles at `r` suffices.
-A [permutation of the fair bits](RootChildLaw.lean) then gives law A at each child.
+A [change of a free bit](RootChildLaw.lean) then gives law A at each child.
 For input A alone, the proof permits short cycles at the root.
+
+The [more general rule](RootConnector.lean) allows correlations that reverse under complementation.
+The two cross divisions at each child need equal counts over the entire cover.
+Their counts can differ in a single matching.
+The [count identity](RootChildLaw.lean) permits cancellation along an arbitrarily long strip of squares.
 
 ### Which graph conditions suffice
 

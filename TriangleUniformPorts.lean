@@ -129,18 +129,6 @@ theorem flipAt_ne {a b : I} (h : b ≠ a) (o : I → Bool) :
     flipAt a o b = o b := by
   simp [flipAt, h]
 
-private def flipFamily {J : Type} (a : J → I) : Equiv.Perm (J × (I → Bool)) where
-  toFun x := (x.1, flipAt (a x.1) x.2)
-  invFun x := (x.1, flipAt (a x.1) x.2)
-  left_inv x := by
-    apply Prod.ext
-    · rfl
-    · exact (flipAt (a x.1)).left_inv x.2
-  right_inv x := by
-    apply Prod.ext
-    · rfl
-    · exact (flipAt (a x.1)).right_inv x.2
-
 theorem odd_flip_mark (hD : Matching R D) (o : I → Bool) (p : I × Bool) :
     oddBit R D (flipAt (mark R D p).1 o) p = !oddBit R D o p := by
   have hm := mark_mem hD p
@@ -173,6 +161,56 @@ theorem pattern_law [Fintype I] {k : ℕ}
   simp_rw [hd,hm s b] at h
   simpa [f,mul_ite] using (mul_left_cancel₀ (show (2 : ℝ) ≠ 0 by norm_num) h).symm
 
+/-- A matched label gives zero. A cross division gives one of two opposite signs. -/
+def crossSign (D : Finset I) (i : I) (a b : Bool) : ℝ :=
+  if i ∈ D then 0 else if a = b then 1 else -1
+
+/-- Opposite signs cancel, even when they come from different matchings. -/
+theorem balanced_ports [Fintype I] {k : ℕ} {D : Fin (3*k) → Finset I}
+    (hk : 0 < k) (hfreq : ∀ i, (univ.filter fun j => i ∈ D j).card = k) (i : I)
+    (z : Fin (3*k) × (I → Bool) → Fin 4 → Bool)
+    (hp : ∀ x, (z x 0 ≠ z x 1) = (z x 2 ≠ z x 3))
+    (hne : ∀ x, ∃ q, z x 0 ≠ z x q)
+    (he : ∀ x, z x 0 = z x 1 ↔ i ∈ D x.1)
+    (hc : ∀ j o q, z (j, fun a => !o a) q = !z (j,o) q)
+    (hsign : ∑ x, crossSign (D x.1) i (z x 0) (z x 2) = 0) :
+    ∃ t : Fin (3*k) × (I → Bool) → Pattern,
+      Projects law t (corner 0) ∧ ∀ x q, parity (t x) q = z x q := by
+  let t := fun x => encode (z x)
+  let d (s : Fin 4) (x : Fin (3*k) × (I → Bool)) : ℝ :=
+    if (t x).1 = s then 1 else 0
+  have h₂ : ∑ x, law x * d 2 x = 1/3 := by
+    refine Eq.trans ?_ (mark_mass hk hfreq i)
+    refine sum_congr rfl fun x _ => ?_
+    by_cases hi : i ∈ D x.1 <;> simp [d,t,encode,he,hi]
+    split <;> simp +decide
+  have h₀₁ : ∑ x, law x * d 1 x = ∑ x, law x * d 0 x := by
+    have h x : d 1 x - d 0 x = crossSign (D x.1) i (z x 0) (z x 2) := by
+      by_cases hi : i ∈ D x.1 <;> simp [d,t,encode,he,hi,crossSign]
+      split <;> simp +decide
+    rw [← sub_eq_zero, ← sum_sub_distrib]
+    simp only [← mul_sub, h, law, ← mul_sum, hsign, mul_zero]
+  have hs (x) : d 0 x + d 1 x + d 2 x = 1 ∧ d 3 x = 0 := by
+    simp only [d,t,encode]
+    split <;> first | simp +decide; done | split <;> simp +decide
+  have hsum : ∑ x, law x * d 0 x + ∑ x, law x * d 1 x + ∑ x, law x * d 2 x = 1 := by
+    rw [← sum_add_distrib,← sum_add_distrib]
+    simp only [← mul_add,(fun x => (hs x).1),mul_one,total_law hk]
+  refine ⟨t,pattern_law ?_ ?_,fun x => encode_parity (z x) (hp x) (hne x)⟩
+  · intro j o
+    simp only [t,encode,hc,
+      show ∀ a b : Bool, ((!a) = (!b)) = (a = b) from by decide]
+  intro s b
+  change (∑ x, law x * d s x) = _
+  fin_cases s <;> simp +decide [corner,show ∀ x, d 3 x = 0 from fun x => (hs x).2] <;>
+    linarith
+
+theorem flip_zero [Fintype I] (a : I) (f : (I → Bool) → ℝ)
+    (h : ∀ o, f (flipAt a o) = - f o) : ∑ o, f o = 0 := by
+  have he := Equiv.sum_comp (flipAt a) f
+  simp_rw [h, sum_neg_distrib] at he
+  linarith
+
 theorem uniform_ports {I : Type} [Fintype I] [DecidableEq I]
     {R : Equiv.Perm (I × Bool)} {k : ℕ} {D : Fin (3 * k) → Finset I}
     (hk : 0 < k) (htri : ∀ p, R (R (R p)) = p)
@@ -184,56 +222,25 @@ theorem uniform_ports {I : Type} [Fintype I] [DecidableEq I]
     ∃ t : Fin (3 * k) × (I → Bool) → Pattern,
       Projects law t (corner 0) ∧
         ∀ x q, parity (t x) q = ports R (D x.1) x.2 i q := by
-  classical
-  let t : Fin (3 * k) × (I → Bool) → Pattern := fun x =>
-    encode (ports R (D x.1) x.2 i)
-  have ht (x : Fin (3 * k) × (I → Bool)) (q : Fin 4) :
-      parity (t x) q = ports R (D x.1) x.2 i q := by
-    apply encode_parity
-    · exact ports_pair htri (hd x.1) x.2 i
-    · exact ports_nonconstant htri (hd x.1) x.2 i
-  let d (s : Fin 4) (x : Fin (3*k) × (I → Bool)) : ℝ :=
-    if (t x).1 = s then 1 else 0
-  have h₂ : ∑ x, law x * d 2 x = 1/3 := by
-    refine Eq.trans ?_ (mark_mass hk hfreq i)
-    apply sum_congr rfl
-    rintro ⟨j,o⟩ _
-    have he : ports R (D j) o i 0 = ports R (D j) o i 1 ↔ i ∈ D j := by
-      exact not_iff_not.mp (odd_pair htri (hd j) o (i,false))
-    by_cases hi : i ∈ D j <;> simp [d,t,encode,he,hi]
-    split <;> simp +decide
-  have h₀₁ : ∑ x, law x * d 0 x = ∑ x, law x * d 1 x := by
-    let a (j) := (mark R (D j) (i,false)).1
-    rw [← Equiv.sum_comp (flipFamily a) (fun x => law x * d 0 x)]
-    apply sum_congr rfl
-    rintro ⟨j,o⟩ _
-    change law (j,o) * d 0 (j,flipAt (a j) o) = _
-    have he (v) : ports R (D j) v i 0 = ports R (D j) v i 1 ↔ i ∈ D j :=
-      not_iff_not.mp (odd_pair htri (hd j) v (i,false))
-    by_cases hi : i ∈ D j
-    · simp [d,t,encode,he,hi]
-    have h₀ : ports R (D j) (flipAt (a j) o) i 0 = !ports R (D j) o i 0 :=
-      odd_flip_mark (hd j) o (i,false)
-    have h₁ : ports R (D j) (flipAt (a j) o) i 2 = ports R (D j) o i 2 :=
-      odd_flip_ne o (i,true) (hdist j i hi)
-    simp only [d,t,encode,he,hi,↓reduceIte]
-    rw [h₀,h₁]
-    cases ports R (D j) o i 0 <;> cases ports R (D j) o i 2 <;> simp +decide
-  have hs (x) : d 0 x + d 1 x + d 2 x = 1 ∧ d 3 x = 0 := by
-    simp only [d,t,encode]
-    split <;> first | simp +decide; done | split <;> simp +decide
-  have hsum : ∑ x, law x * d 0 x + ∑ x, law x * d 1 x + ∑ x, law x * d 2 x = 1 := by
-    rw [← sum_add_distrib,← sum_add_distrib]
-    simp only [← mul_add,(fun x => (hs x).1),mul_one,total_law hk]
-  refine ⟨t,pattern_law ?_ ?_,ht⟩
-  · intro j o
-    simp only [t,encode,ports_eq_incidence,odd_compl,
-      show ∀ a b : Bool, ((!a) = (!b)) = (a = b) from by decide]
-  intro s b
-  change (∑ x, law x * d s x) = _
-  fin_cases s <;> simp +decide [corner,show ∀ x, d 3 x = 0 from fun x => (hs x).2] <;>
-    linarith
+  apply balanced_ports hk hfreq i (fun x => ports R (D x.1) x.2 i)
+    (fun x => ports_pair htri (hd x.1) x.2 i)
+    (fun x => ports_nonconstant htri (hd x.1) x.2 i)
+    (fun x => not_iff_not.mp (odd_pair htri (hd x.1) x.2 (i,false)))
+    (fun j o q => by simp only [ports_eq_incidence,odd_compl])
+  rw [Fintype.sum_prod_type]
+  refine sum_eq_zero fun j _ => ?_
+  let a := (mark R (D j) (i,false)).1
+  refine flip_zero a _ fun o => ?_
+  by_cases hi : i ∈ D j
+  · simp [crossSign,hi]
+  have h₀ : ports R (D j) (flipAt a o) i 0 = !ports R (D j) o i 0 :=
+    odd_flip_mark (hd j) o (i,false)
+  have h₁ : ports R (D j) (flipAt a o) i 2 = ports R (D j) o i 2 :=
+    odd_flip_ne o (i,true) (hdist j i hi)
+  simp only [crossSign,hi,↓reduceIte,h₀,h₁]
+  cases ports R (D j) o i 0 <;> cases ports R (D j) o i 2 <;> simp
 
+#print axioms balanced_ports
 #print axioms uniform_ports
 
 end
