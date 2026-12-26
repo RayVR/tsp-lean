@@ -284,7 +284,7 @@ import CyclicLift
 import LayerMetric
 import SparseMetric
 import PathPieces
-import AssignmentTargets
+import LabelTargets
 import MetricEmbedding
 import PathShortcut
 import PathSelector

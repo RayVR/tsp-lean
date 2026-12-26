@@ -212,6 +212,36 @@ class ResearchTests(unittest.TestCase):
                 "Prove the metric bound",
             ),
             (
+                "cyclic labels and integer heights on unit distance pairs",
+                "SymmetricLimits.four_thirds_iff_labels",
+                "Fractional labels preserve",
+                "One common labeling",
+            ),
+            (
+                "half integral projection to cyclic labels for the height drop",
+                "SymmetricLimits.half_integral_iff_labels",
+                "Fractional labels preserve",
+                "One common labeling",
+            ),
+            (
+                "maximum height drop equals minimum assignment price on the lattice",
+                "RailBridge.Layers.optimal_heights",
+                "Fractional labels preserve",
+                "One common labeling",
+            ),
+            (
+                "fractional assignment with one common labeling for all cities",
+                "SymmetricLimits.four_thirds_iff_cyclic",
+                "Fractional labels preserve",
+                "One common labeling",
+            ),
+            (
+                "half integral TSP via a doubly stochastic matrix with cyclic labels",
+                "SymmetricLimits.half_integral_iff_cyclic",
+                "Fractional labels preserve",
+                "One common labeling",
+            ),
+            (
                 "partial assignment with distinct ends and no short directed cycles",
                 "SymmetricLimits.four_thirds_iff_assignment",
                 "Opening arbitrary short cycles",

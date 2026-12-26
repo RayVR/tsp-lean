@@ -7,6 +7,7 @@
 **Theorems in Lean.** Each test below is equivalent to the half-integral conjecture at denominator `d = 2`.
 For the general conjecture, use all positive integer denominators above a fixed cutoff of choice.
 The two existence questions remain open.
+The [cyclic label test](CyclicLabels.md) permits a fractional assignment. Its equivalent price test uses unit distances.
 
 A partial assignment can omit cities. It can have many components.
 Each selected arc earns a reward. Each city can start one arc and end one arc.

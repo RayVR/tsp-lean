@@ -480,6 +480,8 @@ roots = [
   "TurnPorts", "PortOffsets", "ShortestTurns", "DistanceAxes",
   "NetCover", "NetProjection", "NetMargin", "NetSites", "NetTargets",
   "OpenAssignment", "LocalAssignment", "AssignmentTargets",
+  "PermutationCost", "PathLabels", "CyclicAssignment", "CyclicTargets",
+  "IntegralAssignment", "UnitSteps", "LabelDistances", "LabelTargets",
   "FullExchange", "GeodesicMass", "StarInsertion", "MetricEmbedding",
   "PathShortcut", "PathSelector", "PathPairs",
   "FourCityPaths", "PathDiscount",

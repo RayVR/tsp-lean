@@ -1,17 +1,18 @@
 [questions."Metric four thirds"]
 goal = "For each finite ordered set of at least two cities, subtour point x and symmetric metric c, find a tour of cost at most (4/3)c·x."
-known = "The two-city case is exact. Shortcut weights give an exact test at fixed x. Open walks on integer points in the maximum norm also suffice."
-missing = "The shortcut weights must give a mixture of tours with the required edge counts. The alternative path test needs disjoint paths within an additive allowance."
-test = "Construct disjoint paths with free ends. A fractional cover alone can lose a factor close to 4/3 even with the prescribed edge frequencies."
+known = "The two-city case is exact. Shortcut weights give an exact test at fixed x. A projection to cyclic labels permits a fractional assignment and an equivalent unit distance test."
+missing = "The shortcut weights must give a mixture of tours with the required edge counts. Alternatively, one map to cyclic labels must bound all integer height drops."
+test = "Select the labels before the height functions. Seek a transport between consecutive classes that preserves the budget when small parts combine."
 guide = "FourThirds.md#what-counts-as-a-proof"
 terms = "4/3 general conjecture Lean definition formal statement proof target all symmetric metrics real subtour Held Karp approximation ratio shortcut detours arm proportions all metrics two Hamiltonian cycles two distinct Hamilton cycles girth uniform bipartite fixed denominator"
 techniques = ["LP duality", "substitution"]
-reduces = ["Triple projections and tour membership", "Exclusion of persistent hierarchy gaps", "Open paths on square orders", "Integer boxes and open walks", "Local assignments and neighborhoods"]
+reduces = ["Triple projections and tour membership", "Exclusion of persistent hierarchy gaps", "Open paths on square orders", "Integer boxes and open walks", "Local assignments and neighborhoods", "Cyclic labels and unit distances"]
 generalizes = ["Half-integral four thirds"]
 limits = ["Fixed arm proportions preserve the best shortcut factor", "The additive allowance pays for disjoint paths from a fractional cover"]
 proofs = [
   ["SymmetricLimits.lean", "SymmetricLimits.FourThirdsBound", "Defines the open statement. A proof of this type must have no additional hypotheses."],
   ["MetricDetours.lean", "FractionalCuts.metric_detours_iff", "Gives the exact shortcut test for a fixed point."],
+  ["LabelTargets.lean", "SymmetricLimits.four_thirds_iff_labels", "Asks for one projection that bounds every admissible height drop."],
   ["GridTargets.lean", "SymmetricLimits.four_thirds_iff_box", "Reduces the general statement to integral covers at all sufficiently large denominators."],
   ["AssignmentTargets.lean", "SymmetricLimits.four_thirds_iff_assignment", "Permits omissions and cycles of sufficient length in a local assignment."],
   ["FundamentalReduction.lean", "FundamentalMatch.metric_iff_two_cycles", "Reduces the metric bound to a family with two distinct Hamilton cycles."],
@@ -44,11 +45,11 @@ analogy = ["LayerMetric.lean", "RailBridge.Layers.price_lower", "Each layer give
 goal = "For arbitrarily large r and s, set R = rs. Match distinct starts to distinct ends at distance below R. Obtain reward NR − (4/3)c·y − Nr. Exclude directed cycles shorter than s."
 known = "This is equivalent to half-integral four thirds at denominator two. All sufficiently large denominators give the general statement. The long support edges form an induced matching. All two-step turns and all turns of three steps through a long middle edge are shortest paths."
 missing = "The assignment must earn the reward while it excludes short cycles. The alternative cover needs only one visit within distance r of each city. It pays R for each walk and permits error 2Nr."
-test = "Project the cities to cyclic labels modulo s. Count reward only on steps that advance by one. Test whether one common choice of labels permits a fractional matching with sufficient reward."
+test = "Use the equivalent fractional test with one set of cyclic labels. Bound the transport cost between consecutive classes."
 guide = "NetCovers.md#the-assignment-test"
 terms = "partial local assignment rewards directed girth successor distinct ends matching short cycles box neighborhoods induced long edges two scales geodesic turns shortest paths open walks fees cover nearby points omit cities net radius"
 techniques = ["substitution", "metric shortcuts", "decomposition"]
-reduces = ["Metric four thirds", "Open paths on square orders"]
+reduces = ["Metric four thirds", "Open paths on square orders", "Cyclic labels and unit distances"]
 limits = ["Opening arbitrary short cycles fits the allowance", "The additive allowance pays for disjoint paths from a fractional cover"]
 proofs = [
   ["AssignmentTargets.lean", "SymmetricLimits.four_thirds_iff_assignment", "Gives a local assignment test for the general conjecture."],
@@ -56,11 +57,36 @@ proofs = [
   ["NetTargets.lean", "SymmetricLimits.four_thirds_iff_net", "Permits a fee for each walk and visits to neighborhoods."],
   ["NetTargets.lean", "SymmetricLimits.half_integral_iff_net", "Gives the neighborhood test for the half-integral case."],
   ["LocalAssignment.lean", "RailBridge.Layers.LocalAssignment.paths", "Loses at most R/s for each city when the cycles open."],
+  ["CyclicAssignment.lean", "RailBridge.Layers.CyclicAssignment.local_assignment", "Rounds the fractional assignment at fixed labels without loss."],
   ["NetSites.lean", "RailBridge.Layers.NetAt.base_tour", "Recovers a tour on the base cities from one visit to each group."],
   ["ShortestTurns.lean", "RailBridge.Layers.port_turns", "Forces the local shortest paths on the support."],
   ["OpenAssignment.lean", "RailBridge.Layers.open_cycles", "Counts the necessary deletions by minimal nonempty closed sets."],
 ]
 analogy = ["GridCover.lean", "RailBridge.Layers.cover_tour", "A uniform fee for each walk pays for the steps between the walks in the image."]
+
+[questions."Cyclic labels and unit distances"]
+goal = "Select one cyclic label h(i) modulo s for each city in the box. Bound the total drop from each label to the next by (4/3)c·y + Nr for all admissible integer heights."
+known = "For fixed labels the maximum drop equals the minimum cost of a doubly stochastic assignment. Heights change by at most one at unit distance. The two tests are equivalent to half-integral four thirds at denominator two and to the general statement at all sufficiently large denominators."
+missing = "One common labeling must work for all heights. The number of labels stays fixed for arbitrarily large orders. The scales r and s must exceed each requested threshold."
+test = "Find distributions of labels and transport plans together. When small parts combine, rotate the labels on each part to make the external steps advance. Charge only the additional cost of the changes."
+guide = "CyclicLabels.md#the-question"
+terms = "cyclic labels projection unit distances lattice integer heights Lipschitz potential discrepancy neighboring pairs height drop fractional assignment common labeling Birkhoff doubly stochastic matrix Hall integral dual prices cone transport consecutive classes permutation cost"
+techniques = ["LP duality", "matching", "metric shortcuts"]
+reduces = ["Local assignments and neighborhoods", "Metric four thirds"]
+limits = ["Fractional labels preserve the largest height drop", "Opening arbitrary short cycles fits the allowance", "The additive allowance pays for disjoint paths from a fractional cover"]
+proofs = [
+  ["LabelTargets.lean", "SymmetricLimits.four_thirds_iff_labels", "Reduces the full conjecture to integer heights on unit distance pairs."],
+  ["LabelTargets.lean", "SymmetricLimits.half_integral_iff_labels", "At denominator two this tests all half-integral instances."],
+  ["LabelDistances.lean", "RailBridge.Layers.optimal_heights", "Attains the exact assignment price by a maximum of cones on the lattice."],
+  ["CyclicTargets.lean", "SymmetricLimits.four_thirds_iff_cyclic", "A common map permits an ordinary fractional assignment."],
+  ["CyclicTargets.lean", "SymmetricLimits.half_integral_iff_cyclic", "A real matrix also suffices in the half-integral case."],
+  ["CyclicAssignment.lean", "RailBridge.Layers.CyclicAssignment.local_assignment", "Rounds after the labels fix the prices. Cycles of retained arcs have length divisible by the modulus."],
+  ["IntegralAssignment.lean", "RailBridge.Layers.integral_assignment", "Finds integral dual prices with a tight permutation by Hall's theorem."],
+  ["PermutationCost.lean", "RailBridge.Layers.perm_le_fractional", "Uses Birkhoff's theorem to bound one price table."],
+  ["UnitSteps.lean", "RailBridge.Layers.unit_lipschitz", "Extends bounds on lattice neighbors to all pairs."],
+  ["PathLabels.lean", "RailBridge.Layers.cycle_multiple", "Sums increments around each closed set."],
+]
+analogy = ["PrefixAssignment.lean", "TightChain.exists_prefix_assignment", "A common chain of tight cuts fixes the support before the assignment rounds."]
 
 [questions."Metric extensions and deletion"]
 goal = "Change the city set of a metric instance without loss in the four-thirds bound. Keep the denominator for half-integral points."
@@ -124,19 +150,20 @@ analogy = ["MatchingDecomposition.lean", "OddMatching.Point.mixture", "The odd c
 
 [questions."Half-integral four thirds"]
 goal = "Prove the tour bound when twice each edge weight is integral. From three cities the weights are 0, 1/2 and 1."
-known = "The cheaper color test on one circuit is equivalent to the metric bound. One projection in the first closure meets the cost bound for all metrics. One successful orientation per extreme input implies the connected parity-cut condition of Kurz."
-missing = "Prove the metric bound with a free matching or control the joint distribution of color changes on one circuit. The stronger route asks for one admissible orientation per input with its projection in the tour hull."
+known = "The cheaper color test on one circuit and the cyclic label test at denominator two each give an equivalence. One projection in the first closure meets the cost bound for all metrics. One successful orientation per extreme input implies the connected parity-cut condition of Kurz."
+missing = "Prove the metric bound by a common labeling or control the joint distribution of color changes on one circuit. The stronger route asks for one admissible orientation per input with its projection in the tour hull."
 test = "Allow different subsets for different price tables. Bound the cheaper color after the addition of doubled connectors. Each vertex must occur in two thirds of the subsets."
 guide = "FourThirds.md#why-the-starting-city-and-the-size-agree"
 terms = "half integral four thirds formal Lean definition statement proof target twice each edge weight integer quartic multigraph small atoms half edges degree four tours composition across four edge cuts 4 edge cut four boundary edges James Kurz modular gluing Kurz reduction rooted certificates one admissible orientation for each half integral point outgoing heads integral triple projection simultaneous symmetric metrics walk budget exact packing"
 techniques = ["orientation", "decomposition", "connectivity"]
-reduces = ["Cheaper color on one Euler circuit", "A Hamiltonian cycle and a complement of squares", "Metric bound on two odd cycles", "One orientation on two odd cycles", "Tours for integral triples", "Root price inequalities", "Connectivity in a degree block", "Connected parity cuts", "Spanning trees and parity correction", "Integer boxes and open walks", "Local assignments and neighborhoods"]
+reduces = ["Cheaper color on one Euler circuit", "A Hamiltonian cycle and a complement of squares", "Metric bound on two odd cycles", "One orientation on two odd cycles", "Tours for integral triples", "Root price inequalities", "Connectivity in a degree block", "Connected parity cuts", "Spanning trees and parity correction", "Integer boxes and open walks", "Local assignments and neighborhoods", "Cyclic labels and unit distances"]
 generalizes = ["Short fractional cycles", "Path bundles in unrelated orders"]
 limits = ["Three tours suffice for integral triples", "Independent changes at every vertex suffice", "A half-integral optimum always admits a half-integral optimal vertex"]
 proofs = [
   ["FourThirds.lean", "SymmetricLimits.HalfIntegralBound", "Defines the open statement with no choice of start or lower bound of three cities."],
   ["EulerChangeBound.lean", "RailBridge.Chords.half_integral_iff_cheaper", "Converts the metric conjecture to a choice of subsets on one Euler circuit."],
   ["AssignmentTargets.lean", "SymmetricLimits.half_integral_iff_assignment", "An assignment can omit vertices and contain cycles of sufficient length."],
+  ["LabelTargets.lean", "SymmetricLimits.half_integral_iff_labels", "Tests integer heights after one choice of cyclic labels."],
   ["EqualPaths.lean", "RailBridge.Layers.fixed_iff_paths", "At denominator two, disjoint open paths with an additive allowance give an equivalent test."],
   ["HalfIntegralProjection.lean", "FractionalCuts.half_integral_projection", "Gives integral triples and a single cost bound for all metrics."],
   ["QuarticOrientation.lean", "RailBridge.Paired.Quartic.successors", "Orients the quartic graph so that it stays strongly connected after each vertex deletion."],
@@ -1019,6 +1046,15 @@ failure = "The full exchange would give a second optimum. For opposite sides of 
 remains = "A star with one unit of weight on shortest paths suffices for one city. A triangle also suffices for the real problem."
 techniques = ["metric shortcuts", "substitution"]
 evidence = "Lean proof in FullExchange.lean and written example"
+
+[obstructions."Fractional labels preserve the largest height drop"]
+status = "Refuted"
+assumptions = "Average each city's label uniformly before the height functions maximize the mean drop. Use two or more labels."
+witness = "CyclicLabels.md#why-the-order-of-choice-matters"
+failure = "The mean drop is zero by cyclic cancellation for all fixed heights. Cones of height one give drop N for each integral labeling of distinct lattice points. At mutual distance R the maximum is NR."
+remains = "Select one integral label for each city. A fractional assignment can then use the common prices without loss."
+techniques = ["LP duality", "matching"]
+evidence = "Written comparison of the order of choices"
 
 [obstructions."Opening arbitrary short cycles fits the allowance"]
 status = "Refuted"

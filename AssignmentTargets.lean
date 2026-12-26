@@ -22,6 +22,13 @@ def AssignmentTest (d : ℕ) (g : ℕ → ℕ) : Prop :=
 
 variable {d : ℕ} {g : ℕ → ℕ}
 
+theorem NetBox.labels_le {W A : Type} [Fintype W] [DecidableEq W] [Fintype A]
+    {u : W → A → ℕ} {y : W → W → ℝ} {r s n : ℕ}
+    (h : NetBox d g r s n u y) (hr : 0 < r) : s ≤ Fintype.card W := by
+  refine le_trans ?_ h.axes
+  rw [h.dimension]
+  exact (Nat.le_mul_of_pos_left _ hr).trans (Nat.le_self_pow (by decide) _)
+
 /-- A tour can lose all steps of length at least R. -/
 theorem PathTest.assignment (H : PathTest (4/3) d) (hd : 0 < d) (g : ℕ → ℕ) :
     AssignmentTest d g := by
@@ -29,12 +36,8 @@ theorem PathTest.assignment (H : PathTest (4/3) d) (hd : 0 < d) (g : ℕ → ℕ
   refine ⟨t,t,0,le_rfl,le_rfl,?_⟩
   intro W A _ _ _ u y h
   obtain ⟨a,l,hl,hc⟩ := H.box_tour hd h.size u h.feasible h.uniform h.bipartite
-  have hs : t ≤ Fintype.card W := by
-    refine le_trans ?_ h.axes
-    rw [h.dimension,sq]
-    have hk : t ≤ t*t := Nat.le_mul_of_pos_left _ (by omega)
-    exact hk.trans (Nat.le_mul_of_pos_right _ (by omega))
-  exact LocalAssignment.of_tour hs hl (hc.trans (le_add_of_nonneg_right (by positivity)))
+  exact LocalAssignment.of_tour (h.labels_le (by omega)) hl
+    (hc.trans (le_add_of_nonneg_right (by positivity)))
 
 /-- Open the cycles. The allowance per city pays for the lost reward. -/
 theorem AssignmentTest.net (H : AssignmentTest d g) : NetCover d g := by

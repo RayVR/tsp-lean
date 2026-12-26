@@ -66,7 +66,8 @@ theorem open_cycles (hc : ∀ T ⊆ P, T.Nonempty → (∀ v ∈ T, f v ∈ T) �
     exact not_nonempty_iff_eq_empty.mp fun h => hn ⟨T,
       mem_filter.mpr ⟨mem_powerset.mpr ht,h,hf⟩⟩
 
-private theorem first_vertex {U : Finset V} (hU : U.Nonempty)
+/-- A finite acyclic partial successor map leaves some vertex without a predecessor. -/
+theorem first_vertex {U : Finset V} (hU : U.Nonempty)
     (hsub : P ⊆ U) (hfree : ∀ T ⊆ P, (∀ i ∈ T, f i ∈ T) → T = ∅) :
     ∃ v ∈ U, ∀ i ∈ P, f i ≠ v := by
   by_contra! hn

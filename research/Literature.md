@@ -40,6 +40,16 @@ The [projection](../NetProjection.lean) and [cost allowance](../NetMargin.lean) 
 The [assignment equivalences](../AssignmentTargets.lean) need no estimate from the unit distance problem.
 See the [quantifiers and the limitation on short cycles](../NetCovers.md).
 
+## Cyclic labels and integer heights
+
+A [label on each vertex](../PathLabels.lean) permits a [fractional assignment](../CyclicAssignment.lean).
+For fixed labels the [permutation price bound](../PermutationCost.lean) applies [Birkhoff's theorem](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Convex/Birkhoff.html).
+The [two conjectures](../CyclicTargets.lean) require existence of a suitable labeling.
+The [integral dual proof](../IntegralAssignment.lean) increases prices on deficient sets and applies [Hall's theorem](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Combinatorics/Hall/Basic.html).
+[Unit steps](../UnitSteps.lean) and [cones at the dual prices](../LabelDistances.lean) give the exact maximum of the height drop.
+The [unit distance test](../LabelTargets.lean) uses the maximum norm.
+The [guide](../CyclicLabels.md) distinguishes this test from counts of pairs at unit distance in the plane.
+
 ## Projection laws and odd cut prices
 
 [Lyons, Section 2](https://arxiv.org/pdf/math/0204325#page=8) describes determinantal laws on bases.

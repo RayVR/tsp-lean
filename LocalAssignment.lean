@@ -62,15 +62,14 @@ theorem LocalAssignment.of_tour (hs : s ≤ Fintype.card V) {a : V} {l : List V}
       rw [sum_filter]
       exact sum_le_sum fun i _ => by split <;> linarith
 
-/-- Each vertex pays at most δ for the passage from an assignment
-to a path cover if the fee R is at most s times δ. -/
-theorem LocalAssignment.paths [Nonempty V] (h : LocalAssignment c s R B)
+/-- Each vertex pays at most δ for the arcs lost when the cycles open. -/
+theorem LocalAssignment.acyclic (h : LocalAssignment c s R B)
     (hc : ∀ i j, 0 ≤ c i j) {δ : ℝ} (hδ : 0 ≤ δ) (hR : R ≤ s * δ) :
-    ∃ L : List (List V), (∀ v, v ∈ L.flatten) ∧
-      (L.map (listCost c)).sum + L.length * R ≤ B + Fintype.card V * δ := by
+    ∃ (Q : Finset V) (f : V → V), Set.InjOn f Q ∧
+      (∀ T ⊆ Q, (∀ i ∈ T, f i ∈ T) → T = ∅) ∧
+      (Fintype.card V : ℝ) * R - (B + Fintype.card V * δ) ≤ ∑ i ∈ Q, (R - c i (f i)) := by
   obtain ⟨P,f,hi,_,hs,hb⟩ := h
   obtain ⟨Q,hq,hsize,hfree⟩ := open_cycles hs
-  obtain ⟨L,hL,hcost⟩ := assignment_paths c R (hi.mono hq) hfree
   have hfee : (∑ i ∈ P \ Q, (R - c i (f i))) ≤ Fintype.card V * δ := calc
     _ ≤ ∑ _i ∈ P \ Q, R := sum_le_sum fun i _ => sub_le_self _ (hc _ _)
     _ = ((P \ Q).card : ℝ) * R := by rw [sum_const,nsmul_eq_mul]
@@ -82,9 +81,19 @@ theorem LocalAssignment.paths [Nonempty V] (h : LocalAssignment c s R B)
         exact hsize.trans (card_le_univ P)
       exact mul_le_mul_of_nonneg_right (by exact_mod_cast hle) hδ
   rw [← sum_sdiff hq] at hb
-  exact ⟨L,hL,by linarith only [hcost,hb,hfee]⟩
+  exact ⟨Q,f,hi.mono hq,hfree,by linarith only [hb,hfee]⟩
+
+/-- The fee for each path replaces the missing successor at its end. -/
+theorem LocalAssignment.paths [Nonempty V] (h : LocalAssignment c s R B)
+    (hc : ∀ i j, 0 ≤ c i j) {δ : ℝ} (hδ : 0 ≤ δ) (hR : R ≤ s * δ) :
+    ∃ L : List (List V), (∀ v, v ∈ L.flatten) ∧
+      (L.map (listCost c)).sum + L.length * R ≤ B + Fintype.card V * δ := by
+  obtain ⟨Q,f,hi,hfree,hb⟩ := h.acyclic hc hδ hR
+  obtain ⟨L,hL,hcost⟩ := assignment_paths c R hi hfree
+  exact ⟨L,hL,by linarith only [hcost,hb]⟩
 
 #print axioms LocalAssignment.of_tour
+#print axioms LocalAssignment.acyclic
 #print axioms LocalAssignment.paths
 
 end
