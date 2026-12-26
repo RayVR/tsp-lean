@@ -194,6 +194,24 @@ class ResearchTests(unittest.TestCase):
     def test_mathematical_discovery(self):
         queries = [
             (
+                "sharp frequency of single passage through a region of triangles with two terminals",
+                "RailBridge.Paired.parity_interval_iff",
+                "Short paths suffice for single passage in each row",
+                "one square",
+            ),
+            (
+                "deletion from two-edge cuts between two terminals preserves connectivity",
+                "RailBridge.Uniform.terminal_deletions",
+                "Short paths suffice for single passage in each row",
+                "one square",
+            ),
+            (
+                "prescribed odd degree vertices and edge probabilities between one third and two thirds",
+                "RailBridge.Paired.parity_interval_iff",
+                "Short paths suffice for single passage in each row",
+                "one square",
+            ),
+            (
                 "three pentagons with triangles and four vertices after contraction",
                 "12k walks from 3k retained rows for three caps",
                 "Fixed path parities suffice on four pentagons",

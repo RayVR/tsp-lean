@@ -2851,6 +2851,11 @@ The [Lean equivalence](TriangleArmTours.lean) permits an omitted step on a rail 
 It gives one list of tours for all metrics. The list length is free.
 The [four-vertex formula](TriangleArms.md#the-cost-of-mandatory-visits) shows why a walk must have the option to omit a triangle center.
 
+At `4/3` a [region with two terminals](TriangleTerminals.md) has an exact replacement by two triangles.
+For a three-edge-connected closure and internal path lengths at most four, one path suffices.
+The test allows zero uses of the replacement edge. It can change the number of walks.
+This is a written proof with Lean lemmas on [edge probabilities](ParityInterval.lean) and [connectivity](TerminalCuts.lean).
+
 The [strict bound](StrictTriangles.lean) uses one integer `k > 0` for each cubic graph.
 It gives a fixed list of `3kN` Hamiltonian tours.
 For each symmetric metric, the mean tour cost is at most

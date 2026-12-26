@@ -61,6 +61,11 @@ This gives the same port bits. The [two inequalities](EulerSwitchPrice.lean) giv
 
 ## Why exact quotas are available
 
+For one fixed exterior, [replacement of regions of triangles](TriangleTerminals.md#consequences) gives a related result for walks.
+All simultaneous substitutions on specified unit edges are possible if and only if one law uses each such edge once or twice.
+Here the probability of one use must be `2/3` at each specified edge.
+The proof uses the sharp interval for each finite region and a limit over lengths.
+
 The [split criterion](SplitSuffices.lean) tests walks with a mean edge load of at most two thirds.
 It also requires odd incidence at each port with probability two thirds or more.
 The [exact quota theorem](ExactPortQuotas.lean) gives equality at all ports at the same time in the universal problem.

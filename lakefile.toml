@@ -530,6 +530,8 @@ roots = [
   "TriangleLocalBound", "TriangleWalkBound", "TriangleParity", "TriangleRailCost",
   "TriangleIncidence", "TriangleFullConnector", "TriangleHamiltonian", "TriangleSharp",
   "TriangleArmCuts", "TriangleArmLaw",
+  "ParityInterval",
+  "TerminalCuts",
   "TriangleArmSlots", "TriangleArmPorts",
   "TriangleArmTours",
   "CapWordRanks",

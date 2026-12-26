@@ -678,6 +678,18 @@ It keeps the counts on the initial edges. The same lower bound follows.
 
 ## Parity and connectivity
 
+### Short paths and single passage through triangles
+
+A bound on each path length does not suffice for single passage in all rows.
+In the [two-chain example](TriangleTerminals.md#why-the-two-numbers-matter) all lengths are one.
+Two pairs on each chain give a sharp upper bound of `6/7` on the probability of odd passage.
+Increasing the number of pairs gives a limit of `2/3`.
+
+All paths in one part of a two-edge cut class have the same parity.
+Two gaps in that part would isolate cities. Thus the **sum** of the lengths and arm counts matters.
+The [replacement test](TriangleTerminals.md#the-graph-and-the-test) also gives sufficiency.
+For a three-edge-connected closure each part has one edge, and lengths at most four suffice.
+
 ### Small cuts in the paid subgraph
 
 The [terminal search](Complementary.md#a-search-with-groups-of-terminals) uses an even set `Z` of edges of the paid graph `H`.

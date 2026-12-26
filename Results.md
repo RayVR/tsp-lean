@@ -150,6 +150,9 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
 - [One distribution on the cubic graph](TriangleArms.md) gives the exact metric test for each triangle expansion with positive path lengths.
   The [equivalence](TriangleArmTours.lean) holds for each rational factor. It gives a finite list of tours for all metrics.
   [Mandatory visits to the centers](TriangleArms.md#the-cost-of-mandatory-visits) can increase the optimum.
+- [A region of triangles with two terminals](TriangleTerminals.md) has an exact replacement by two triangles at `4/3`.
+  Two inequalities characterize the exterior distributions that admit an extension.
+  This written proof uses Lean lemmas on [edge probabilities](ParityInterval.lean) and [deletions on two-edge cuts](TerminalCuts.lean).
 - [Six fixed tours and perfect matchings](MetricBounds.md#six-tours-and-perfect-matchings) give equivalent conditions on long triangle expansions.
   Six tours with arbitrary weights suffice for all metrics if and only if six perfect matchings cover each edge two times.
   Five tours imply a three-edge-coloring. The general cover problem remains open.

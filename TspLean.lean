@@ -345,6 +345,8 @@ import PetersenOptimal
 import TriangleSharp
 import TriangleArmCuts
 import TriangleArmLaw
+import ParityInterval
+import TerminalCuts
 import TriangleArmSlots
 import TriangleArmPorts
 import TriangleArmTours

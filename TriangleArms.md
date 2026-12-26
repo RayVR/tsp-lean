@@ -18,6 +18,10 @@ The test uses only the graph before expansion. The number of variables is the sa
 Each feasible distribution also gives **one finite list of tours for all metrics**, with equal weights.
 There is no specified limit on the list length.
 
+For a [region with two terminals](TriangleTerminals.md), two numbers give the exact test at `4/3`.
+Two triangles suffice for the same test on each exterior distribution.
+The terminal result is a written proof with Lean lemmas on [parity](ParityInterval.lean) and [connectivity](TerminalCuts.lean).
+
 ## The edge test
 
 Use a [pattern](TrianglePatterns.lean) with three sets `D,A,F`.
