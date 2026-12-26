@@ -57,6 +57,10 @@ They sum to zero. Use the pairs `{y,z}, {z,x}, {x,y}` on the three incident edge
 The sum of each pair gives the value of its edge.
 The same translation of the three names at the vertex keeps those sums.
 
+This is the construction in [Kintali, equation (5.2)](https://arxiv.org/pdf/2607.14140#page=8) with a different choice of origin.
+Add `y` to each name. The pairs become `{0,x}, {x,z}, {0,z}` because `x + y = z`.
+Thus the two formulas have the same solutions after a change of the vertex translation.
+
 For an edge `e = uv`, let `f(e)` be its flow value.
 Let `g(u,e)` be the next value in the cyclic order at `u`.
 The two ends agree on the pair if the translations `t` and one bit `b` for each edge satisfy
@@ -68,6 +72,8 @@ t(u) + t(v) + b(e) f(e) = g(u,e) + g(v,e).
 The [linear system](CycleClassShift.lean) has a solution.
 To check consistency, use an arbitrary linear functional that vanishes on the left side.
 Its edge forms `a,b,c` at each vertex sum to zero. Each vanishes on its own flow value.
+Thus a change of origin by `y` adds `(a+b+c)(y) = 0` to the local test.
+An exchange of the two names on `e` adds `a(f(e)) = 0` for its form `a`.
 
 The [local identity](CycleClassParity.lean) gives
 
@@ -85,6 +91,10 @@ The functional vanishes on the right side, which proves consistency.
 
 This proof uses a specified nonzero flow as input. The converse above constructs the two flows from the matchings.
 The equations for one cover impose no relation to a second cover.
+
+For two specified flows `f,g` the distance sum on `e` is `wt(f(e)) + wt(g(e))`.
+Here `wt` counts the one bits. A translation or an exchange of the two names preserves this sum.
+The [source comparison](research/Literature.md#cycle-double-covers-and-matching-covers) separates this choice of flows from the proof for one flow.
 
 ## The limit of one cover
 

@@ -308,6 +308,12 @@ class ResearchTests(unittest.TestCase):
                 "double cover remains open",
             ),
             (
+                "local tester parity and compatible triangles",
+                "RailBridge.CycleClasses.local_parity",
+                "Symmetric differences of one cycle double cover suffice",
+                "joint choice",
+            ),
+            (
                 "two cycle double covers with a joint Hamming distance bound",
                 "RailBridge.CycleClasses.cubic_iff_paired",
                 "Symmetric differences of one cycle double cover suffice",
@@ -757,6 +763,8 @@ class ResearchTests(unittest.TestCase):
             [
                 "Two cycle double covers",
                 "cycle double cover conjecture",
+                "Kintali",
+                "arXiv 2607.14140",
                 "prescribed three bit flow",
                 "symmetric differences of eight classes",
             ],

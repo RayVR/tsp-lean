@@ -116,14 +116,29 @@ It keeps separate counts for the path steps, the pairs at distance two, the dire
 ## Cycle double covers and matching covers
 
 *A proof of the cycle double cover conjecture*, Lemma 2.2, gives the translation equations for a nonzero three-bit flow.
+[Kintali, *Three-Bit Flows and Cycle Covers. Part I*](https://arxiv.org/abs/2607.14140) gives a scalar proof of the same step.
+The input is a fixed nowhere-zero three-bit flow on a loopless cubic multigraph.
+
+| Step in the paper | Corresponding result in this library |
+| --- | --- |
+| [Proposition 6.2](https://arxiv.org/pdf/2607.14140#page=10) | The [edge equation](../CycleClassShift.lean) permits a reversal of each pair. |
+| [Lemma 7.3](https://arxiv.org/pdf/2607.14140#page=12) | A tester vector gives an [edge linear form](../CycleClassShift.lean) by the binary dot product. |
+| [Lemma 8.1](https://arxiv.org/pdf/2607.14140#page=14) | The [local parity identity](../CycleClassParity.lean) evaluates the contribution of the three edge testers at a vertex. |
+| [Theorem 9.1](https://arxiv.org/pdf/2607.14140#page=15) | [`shifts`](../CycleClassShift.lean) gives compatible translations for the specified flow. |
+| [Lemma 10.1](https://arxiv.org/pdf/2607.14140#page=16) and [Theorem 10.2](https://arxiv.org/pdf/2607.14140#page=17) | [`realize` and `DoubleCover.even`](../EightClasses.lean) give eight even classes with the specified edge differences. |
+
+The [change of coordinates](../CycleCovers.md#the-translation-of-a-specified-flow) identifies the two local label conventions.
+The translation step is a formal proof of a known result.
+[Proposition 3.1](https://arxiv.org/pdf/2607.14140#page=5) and [Theorem 11.1](https://arxiv.org/pdf/2607.14140#page=18) also treat arbitrary bridgeless multigraphs.
+The Lean results above take the cubic rotation and the flow as inputs.
+
 [Hušek and Šámal](https://arxiv.org/abs/2607.24724) study the number of covers and describe the flow construction.
-The [translation proof](../EightClasses.lean) uses the two other incident values as the initial pair for each edge end.
-The [local parity identity](../CycleClassParity.lean) proves consistency of the [linear system](../CycleClassShift.lean).
+The [four-bit characterization](../FourBitFlows.md) concerns a different quantifier. It tests all flows of dimension four on one graph.
 
 The [distance criterion](../PairedCycleCovers.lean) concerns two covers with a joint constraint.
 The existence of such a pair is equivalent to the existence of six perfect matchings that cover each edge two times.
 The [one-cover obstruction](../CycleCovers.md#the-limit-of-one-cover) concerns symmetric differences of the same eight classes.
-The separate existence of cycle double covers leaves the distance criterion open.
+The theorem for one flow leaves the choice of the two flows open.
 
 [Mohar](https://www.sfu.ca/~mohar/Problems/P9BergeFulkersonConjecture.html) describes cycle double covers as dual to the Berge–Fulkerson problem.
 The [classical line graph criterion](https://dspace.library.uvic.ca/bitstreams/aa26b7ee-b785-4bc7-9e49-3f7eee5fcb49/download#page=30) relates three and four edge colors when the cubic input has even size.
