@@ -2,6 +2,9 @@
 
 [Tour and LP optima](Hamming.md) · [Dimension](DemandBits.md) · [Theorem in Lean](TourBits.lean) · [Open goals](FourThirds.md)
 
+The [two circle theorem](ResidueLabels.md) permits a small relative error and uses modular increments.
+For fixed accuracy it has a fixed alphabet at all orders.
+
 ## The separation
 
 **Theorem in Lean.** For each number `k` of data bits, there is one metric `c` with distances one and two between distinct cities.

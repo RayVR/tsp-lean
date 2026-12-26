@@ -77,7 +77,7 @@ theorem LocalAssignment.cyclic {k : ℕ} (ha : LocalAssignment c k R B)
     CyclicAssignment c s R (B + Fintype.card V * δ) := by
   classical
   obtain ⟨Q,f,hi,hfree,hb⟩ := ha.acyclic hc hδ hR
-  obtain ⟨h,hh⟩ := path_labels s hfree
+  obtain ⟨h,hh⟩ := path_increments (fun _ => (1 : ZMod s)) hfree
   let e := Equiv.Set.imageOfInjOn f (↑Q : Set V) hi
   let σ := e.extendSubtype
   have he (i) (hi : i ∈ Q) : σ i = f i := e.extendSubtype_apply_of_mem _ hi

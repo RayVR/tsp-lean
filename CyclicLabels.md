@@ -11,6 +11,9 @@ For the general conjecture, use all positive integers `d` above a fixed cutoff.
 The tests are open. The equivalences do not give the labels.
 The [cyclic group test](ShiftTours.md) removes the additive error and the cap on heights.
 
+With [prescribed increments](ResidueLabels.md) the height test applies to real distances on the same cities.
+The increments can vary by city. Two residues modulo `h²` suffice for an error of `(4/h)c·x`.
+
 Use the [box input](NetCovers.md#scales-and-input) with `N` cities at positions `uᵢ` and subtour point `y`.
 The distance `c(i,j)` is the maximum coordinate difference. Set
 

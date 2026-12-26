@@ -301,6 +301,7 @@ import ProjectionLoss
 import OneDemand
 import TwoBitComparison
 import TourBits
+import ResidueTours
 import MetricEmbedding
 import PathShortcut
 import PathSelector

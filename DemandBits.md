@@ -161,6 +161,9 @@ It allows arbitrary affine maps at the cities.
 The same half-integral points have [common tours](PairedCover.lean) for all metrics with a factor that tends to one.
 Thus a loss in exact price need not obstruct four thirds.
 
+With a metric and a fixed error, [two circles](ResidueLabels.md) suffice at all orders.
+The labels are residues modulo `h²`. The additive tour error is at most `(4/h)c·x`.
+
 ## What remains for four thirds
 
 The [open comparison](Hamming.md#the-open-comparison) concerns two lengths on the same space.

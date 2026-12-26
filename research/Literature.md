@@ -116,6 +116,20 @@ The [balanced cycles](../LaneChoices.lean) depend on the labels. The metric and 
 The [common tours](../PairedCover.lean) use a separate construction from disjoint classes of arcs.
 
 
+## Residue sums and the price of a connection
+
+[Goemans and Williamson](https://math.mit.edu/~goemans/PAPERS/GoemansWilliamson-1995-AGeneralApproximationTechniqueForConstrainedForestProblems.pdf#page=13) use a forest with component sizes divisible by a fixed integer.
+[Manthey](https://arxiv.org/pdf/cs/0609103#page=5) uses such forests for cycle covers with a prescribed set of lengths.
+A constant unit increment modulo `q` in a [permutation](../PathLabels.lean) forces each cycle length to be a multiple of `q`.
+
+The [finite transport dual](https://arxiv.org/pdf/1905.07547#page=6) uses functions of Lipschitz constant one.
+For [prescribed increments](../ResidueHeights.lean), the initial labels give a separate transport problem for each label.
+The [proof](../AssignmentPrices.lean) uses row and column prices and the finite alternative.
+
+The [perimeter bound](../ResidueChain.lean) selects different increments for the cities.
+The [price filtration](../ResidueLevels.lean) controls the extra forest cost on the same cities.
+The [tour bound](../ResidueTours.lean) has an additive error relative to the value of a feasible point.
+
 ## Filtrations and the price of compatibility
 
 The [Gaussian model](https://github.com/lsernau/abc-lean/blob/main/src/New/Model/Gaussian/Model/Basic.lean) uses filtrations for joint information.

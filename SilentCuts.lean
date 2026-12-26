@@ -31,7 +31,7 @@ private theorem silent {t : E → I → 𝔽}
 
 variable [Nontrivial V]
 
-private theorem double_forest (r : V)
+theorem double_forest (r : V)
     (he : ∀ f : V → 𝔽, ∑ e, (f (g e).1 + f (g e).2) = 0)
     (F : Finset (V × V))
     (hc : ∀ f : V → Bool, (∀ e, f (g e).1 = f (g e).2) →

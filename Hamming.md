@@ -20,6 +20,9 @@ The [dimension theorem](DemandBits.md) uses `⌈h log₂ n⌉` data bits for a f
 It gives a tour loss of at most `(4/h)c·x`.
 For `h > 2` and optimal `x` it retains the full LP value.
 
+For an error of the same size, [two residues per city](ResidueLabels.md) can use the metric.
+Their group has size `h⁴` independent of the city count.
+
 ## The matrices
 
 Use the field with two elements. Let `V` be the cities and `r` the root.

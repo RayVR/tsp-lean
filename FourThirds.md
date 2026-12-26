@@ -42,6 +42,11 @@ A proof at factor `4/3` must control this error.
 If the labels can use the metric, [two data bits](LaminarBits.lean) and one parity bit suffice for the LP optimum.
 The [comparison with three rows on the LP side](TwoBitComparison.lean) is equivalent to the full comparison.
 
+The [two circle test](ResidueLabels.md) keeps the cities and uses an alphabet of size `h⁴` for each fixed accuracy.
+For arbitrarily large `h` test the perimeters at each price level and the total rise for all real heights.
+The [pointwise equivalence](ResidueTours.lean) permits a height budget of `(4/3 + 1/h)c·x`.
+The joint choice of increments and initial labels remains open.
+
 ## Why the starting city and the size agree
 
 The two definitions apply to each finite linearly ordered set with two or more elements.
@@ -86,6 +91,7 @@ This file shows the statements and checks the axioms of the reductions.
 import PlaneTargets
 import HeightTests
 import HammingTargets
+import ResidueTours
 
 #print SymmetricLimits.FourThirdsBound
 #print SymmetricLimits.HalfIntegralBound
@@ -105,6 +111,7 @@ import HammingTargets
 #print axioms SymmetricLimits.half_integral_iff_repair_heights
 #print axioms SymmetricLimits.four_thirds_iff_hamming
 #print axioms SymmetricLimits.half_integral_iff_mean_length
+#print axioms RailBridge.Residues.tour_iff_heights
 ```
 
 Use `lake --wfail build` for the full project.

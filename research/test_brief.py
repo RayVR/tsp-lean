@@ -674,6 +674,36 @@ class ResearchTests(unittest.TestCase):
                 "Control the relative error",
             ),
             (
+                "two residues per city for a fixed error in the cost of a tour at all orders",
+                "RailBridge.Residues.height_interval",
+                "A lower bound on cycle length pays for the connection on the same cities",
+                "The same increments must pass",
+            ),
+            (
+                "two circles with small perimeter at each level of a chain of partitions",
+                "RailBridge.Residues.nested_labels",
+                "A lower bound on cycle length pays for the connection on the same cities",
+                "The same increments must pass",
+            ),
+            (
+                "a forest to reconnect cycles with zero component sums at all price thresholds",
+                "RailBridge.Residues.connection",
+                "A lower bound on cycle length pays for the connection on the same cities",
+                "The same increments must pass",
+            ),
+            (
+                "real heights and fractional assignment for prescribed group increments",
+                "RailBridge.Residues.heights_iff_assignment",
+                "A lower bound on cycle length pays for the connection on the same cities",
+                "The same increments must pass",
+            ),
+            (
+                "when do perimeters and heights recover the exact tour budget",
+                "RailBridge.Residues.tour_iff_heights",
+                "A lower bound on cycle length pays for the connection on the same cities",
+                "The same increments must pass",
+            ),
+            (
                 "disjoint paths on four cities with each city an endpoint half the time",
                 "PathMinimum.four_paths",
                 "All cuts can pay for each merge of path blocks",

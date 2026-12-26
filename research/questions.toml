@@ -6,7 +6,7 @@ test = "Use the mean prices on binary steps. Seek a weighted sum of linear bits 
 guide = "FourThirds.md#what-counts-as-a-proof"
 terms = "4/3 general conjecture Lean definition formal statement proof target all symmetric metrics real subtour Held Karp approximation ratio shortcut detours arm proportions all metrics two Hamiltonian cycles two distinct Hamilton cycles girth uniform bipartite fixed denominator"
 techniques = ["LP duality", "substitution"]
-reduces = ["Triple projections and tour membership", "Exclusion of persistent hierarchy gaps", "Open paths on square orders", "Integer boxes and open walks", "Local assignments and neighborhoods", "Cyclic labels and unit distances", "Cyclic translations and plane tours", "Parity joins for prescribed classes", "One chain of repair tests", "Binary lengths for the tour and subtour optima"]
+reduces = ["Triple projections and tour membership", "Exclusion of persistent hierarchy gaps", "Open paths on square orders", "Integer boxes and open walks", "Local assignments and neighborhoods", "Cyclic labels and unit distances", "Cyclic translations and plane tours", "Parity joins for prescribed classes", "One chain of repair tests", "Binary lengths for the tour and subtour optima", "Two circles and the cost of a tour"]
 generalizes = ["Half-integral four thirds"]
 limits = ["Fixed arm proportions preserve the best shortcut factor", "The additive allowance pays for disjoint paths from a fractional cover"]
 proofs = [
@@ -248,6 +248,28 @@ proofs = [
 ]
 analogy = ["LaminarBits.lean", "RailBridge.Transport.two_bit_hamming", "On the LP side two data bits suffice for the exact optimum."]
 
+[questions."Two circles and the cost of a tour"]
+goal = "For arbitrarily large h find two increments modulo h² and two initial residues per city. Keep one perimeter small at each level. Bound the rise for all real heights by (4/3 + 1/h)c·x."
+known = "The price filtration gives balanced increments with the required perimeters on the same cities. For any such increments, the height optimum lies between the tour minimum and that minimum less (4/h)c·x. The alphabet has size h⁴ for all orders."
+missing = "The same increments must pass the perimeter and height tests. A fractional matrix can use only pairs that respect the initial labels."
+test = "Select the initial labels and increments together. At each price level one of the two coordinates suffices. Try the constant increment on a cyclic lift where a small component must meet the root."
+guide = "ResidueLabels.md#two-measurements-of-the-same-increments"
+terms = "two circles fixed alphabet independent city count adaptive modular residues perimeter perimeters winding turns real heights prescribed increments fractional doubly stochastic assignment cost minimum tour pass price filtration chain partitions constant size approximate price reconnect cycles all thresholds"
+techniques = ["connectivity", "LP duality", "parity"]
+limits = ["A lower bound on cycle length pays for the connection on the same cities"]
+proofs = [
+  ["ResidueTours.lean", "RailBridge.Residues.height_interval", "Two residues give an error at most (4/h)c·x at all orders for each metric."],
+  ["ResidueTours.lean", "RailBridge.Residues.tour_iff_heights", "Use arbitrarily large h, with an allowance of (c·x)/h in the height test."],
+  ["ResidueChain.lean", "RailBridge.Residues.nested_labels", "Two alternating coordinates give a small perimeter at each level of a chain."],
+  ["ResidueLevels.lean", "RailBridge.Residues.connection", "A forest of cost at most (2/h)c·x connects each graph with zero component sums."],
+  ["ResidueHeights.lean", "RailBridge.Residues.heights_iff_assignment", "For prescribed group increments, the height and fractional assignment bounds agree."],
+  ["ResidueAssignment.lean", "RailBridge.Residues.assignment_tour", "Double the forest and shortcut to a tour."],
+  ["ResidueCount.lean", "RailBridge.Residues.perimeter_mono", "A merger cannot increase the sum of the positive representatives."],
+  ["AssignmentPrices.lean", "RailBridge.Residues.perm_of_prices", "Row and column prices give a permutation within budget."],
+  ["PathLabels.lean", "RailBridge.Layers.tour_increments", "A tour admits all balanced prescriptions in an abelian group."],
+]
+analogy = ["SilentCuts.lean", "RailBridge.Transport.projected_tour", "A binary projection can precede the metric with a logarithmic number of data bits."]
+
 [questions."Metric extensions and deletion"]
 goal = "Change the city set of a metric instance without loss in the four-thirds bound. Keep the denominator for half-integral points."
 known = "A projection to any subset of two or more cities retains the denominator and dominates the restriction. Insertion at zero cost needs exactly one unit available on shortest paths through the new city at one optimum. A unique half-integral optimum needs one common endpoint."
@@ -316,7 +338,7 @@ test = "Use the four incident edge copies at each vertex. Control their mean bin
 guide = "FourThirds.md#why-the-starting-city-and-the-size-agree"
 terms = "half integral four thirds formal Lean definition statement proof target twice each edge weight integer quartic multigraph tour bound small atoms half edges degree four tours composition across four edge cuts 4 edge cut four boundary edges James Kurz modular gluing Kurz reduction rooted certificates one admissible orientation for each half integral point outgoing heads integral triple projection simultaneous symmetric metrics walk budget exact packing"
 techniques = ["orientation", "decomposition", "connectivity"]
-reduces = ["Cheaper color on one Euler circuit", "A Hamiltonian cycle and a complement of squares", "Metric bound on two odd cycles", "One orientation on two odd cycles", "Tours for integral triples", "Root price inequalities", "Connectivity in a degree block", "Connected parity cuts", "Spanning trees and parity correction", "Integer boxes and open walks", "Local assignments and neighborhoods", "Cyclic labels and unit distances", "Cyclic translations and plane tours", "Parity joins for prescribed classes", "One chain of repair tests", "Binary lengths for the tour and subtour optima"]
+reduces = ["Cheaper color on one Euler circuit", "A Hamiltonian cycle and a complement of squares", "Metric bound on two odd cycles", "One orientation on two odd cycles", "Tours for integral triples", "Root price inequalities", "Connectivity in a degree block", "Connected parity cuts", "Spanning trees and parity correction", "Integer boxes and open walks", "Local assignments and neighborhoods", "Cyclic labels and unit distances", "Cyclic translations and plane tours", "Parity joins for prescribed classes", "One chain of repair tests", "Binary lengths for the tour and subtour optima", "Two circles and the cost of a tour"]
 generalizes = ["Short fractional cycles", "Path bundles in unrelated orders"]
 limits = ["Three tours suffice for integral triples", "Independent changes at every vertex suffice", "A half-integral optimum always admits a half-integral optimal vertex"]
 proofs = [
@@ -1335,6 +1357,15 @@ failure = "Equal lane sums and equal prefix sums give a unit permutation with ze
 remains = "The loss can be small relative to the LP value. The same points satisfy four thirds with one list of tours for all metrics."
 techniques = ["binary linear algebra", "parity", "connectivity"]
 evidence = "Lean proof in TourBits.lean"
+
+[obstructions."A lower bound on cycle length pays for the connection on the same cities"]
+status = "Refuted"
+assumptions = "Use the unit increment at all cities modulo h² for h greater than four. Require the cost of a tour to exceed the assignment by at most (4/h)c·x."
+witness = "ResidueLabels.md#why-large-cycles-alone-fail"
+failure = "Two zero distance classes of h² cities each give a free assignment. A tour and the LP each cost two."
+remains = "The metric can select the increments. A small perimeter on one circle at each level suffices."
+techniques = ["connectivity", "parity"]
+evidence = "Written example for all h greater than four"
 
 [obstructions."A homomorphism supplies balanced labels on the cyclic group"]
 status = "Refuted"
