@@ -84,6 +84,11 @@ The [finite geometry at four ends](../BoundaryFlags.md#the-space-at-four-ends) n
 The [price theorem](../FlagPrices.lean) uses linear spans and [finite duality](../CostCoupling.lean).
 It invokes no arithmetic height theorem.
 
+The [global height test](../ClassHeights.lean) uses upper families of binary labels and [minimum cover levels](../RepairFiltration.lean).
+The [integral of each drop](../RepairArea.lean) bounds the total price, even if the heights have no additivity.
+[Individual levels](../SingleHeight.lean) at the full state recover the fractional cover inequalities.
+The [two equivalences](../HeightTests.lean) let the initial law change with the chain.
+
 [Bodlaender, Cygan, Kratsch and Nederlof](https://arxiv.org/abs/1211.1505) use rank to reduce families of partial solutions.
 The [matching connectivity matrix](https://arxiv.org/abs/1709.02311) tests whether two perfect matchings give one cycle.
 The [trace product](../BoundaryPrices/Product.lean) tests two colors with a common repair.

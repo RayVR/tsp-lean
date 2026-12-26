@@ -14,6 +14,9 @@ The union can have many components.
 For general four thirds use all integer denominators `d` above a fixed nonnegative cutoff.
 The price bound in the test remains open.
 
+The [height test](RepairHeights.md) replaces the joins and the prices with a law of even sets and monotone heights.
+The choices can change with each chain of tests.
+
 ## The test
 
 For each number `n ≥ 3` of classes select one positive even size `m`.

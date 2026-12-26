@@ -506,6 +506,36 @@ class ResearchTests(unittest.TestCase):
                 "Pay for visibility and the last connection",
             ),
             (
+                "one chain of repair heights for the general four thirds conjecture",
+                "SymmetricLimits.four_thirds_iff_repair_heights",
+                "Heights chosen separately",
+                "same heights must pay",
+            ),
+            (
+                "half integral four thirds with a filtration of class obstructions",
+                "SymmetricLimits.half_integral_iff_repair_heights",
+                "Heights chosen separately",
+                "same heights must pay",
+            ),
+            (
+                "does one initial law for each chain give repair heights for all upper families",
+                "RailBridge.SharedJoins.accounts_iff_chains",
+                "Heights chosen separately",
+                "same heights must pay",
+            ),
+            (
+                "which filtration controls the mean minimum cover price",
+                "RailBridge.Height.chain_for_price",
+                "Heights chosen separately",
+                "same heights must pay",
+            ),
+            (
+                "do isolated height levels give the fractional cover inequalities",
+                "RailBridge.Height.separate_iff",
+                "Heights chosen separately",
+                "same heights must pay",
+            ),
+            (
                 "disjoint paths on four cities with each city an endpoint half the time",
                 "PathMinimum.four_paths",
                 "All cuts can pay for each merge of path blocks",
