@@ -15,9 +15,9 @@ noncomputable section
 
 open Layers SharedJoins FractionalCuts
 
-/-- The alphabet and all allowed edge prices can stay fixed as the order grows. -/
+/-- Fix the expansion factor first. The alphabet and the price range can then stay fixed as the order grows. -/
 def NetworkBound (d : ℕ) : Prop :=
-  ∀ t : ℕ, 2 ≤ t → ∃ (s : ℕ) (_ : NeZero (2*s)), t ≤ s ∧ ∃ N : ℕ,
+  ∀ K t : ℕ, 2 ≤ t → ∃ (s : ℕ) (_ : NeZero (2*s)), t ≤ s ∧ ∃ N : ℕ,
     ∀ (V E : Type) [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E],
       3 ≤ Fintype.card V → N ≤ Fintype.card V →
       ∀ (g : E → V × V),
@@ -25,6 +25,7 @@ def NetworkBound (d : ℕ) : Prop :=
         (∃ z : V → Bool, ∀ e, z (g e).1 ≠ z (g e).2) →
         (∀ q : V → ℕ, (∑ e, (q (g e).1 + q (g e).2)) = 2*d * ∑ v, q v) →
         (∀ f : V → Bool, PathSubtour.Nonconstant f → 2*d ≤ boundary g f) →
+        Expands g K →
       ∀ w : E → ℕ, (∀ e, 1 ≤ w e ∧ w e ≤ s) →
         (2*(s:ℝ))⁻¹ ^ (Fintype.card V + 4 * ∑ e, w e) ≤ network g d s w (2*(s:ℝ))⁻¹
 
@@ -32,10 +33,10 @@ variable {d s : ℕ}
 
 /-- In the forward direction take any scale and all orders at least that scale. -/
 theorem networks_of_paths (hd : 0 < d) (H : PathTest (4/3) d) : NetworkBound d := by
-  intro t ht
+  intro _ t ht
   haveI : NeZero (2*t) := ⟨by omega⟩
   refine ⟨t,inferInstance,le_rfl,t,?_⟩
-  intro V E _ _ _ _ hv hn g hi hz hr hc w _
+  intro V E _ _ _ _ hv hn g hi hz hr hc _ w _
   obtain ⟨hconn,r,hb⟩ := graph_budget hd H hv hi hz hr hc
   exact network_of_tours hd hn r hconn hb w
 

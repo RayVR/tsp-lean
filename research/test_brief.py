@@ -734,6 +734,36 @@ class ResearchTests(unittest.TestCase):
                 "The lower bound must hold for the joint sum",
             ),
             (
+                "asymptotic four thirds for quartic expander families with small ratio error",
+                "SymmetricLimits.half_integral_iff_expanders",
+                "A common root shift preserves uniform expansion",
+                "tour ratio on expander families remains open",
+            ),
+            (
+                "general conjecture from expander families at all large even degrees",
+                "SymmetricLimits.four_thirds_iff_expanders",
+                "A common root shift preserves uniform expansion",
+                "tour ratio on expander families remains open",
+            ),
+            (
+                "how can two cyclic orders give uniform edge expansion",
+                "RailBridge.Layers.expanding_cycles",
+                "A common root shift preserves uniform expansion",
+                "tour ratio on expander families remains open",
+            ),
+            (
+                "how do separate cyclic shifts preserve the minimum cut",
+                "RailBridge.Layers.rewire_cut",
+                "A common root shift preserves uniform expansion",
+                "tour ratio on expander families remains open",
+            ),
+            (
+                "asymptotic tour ratio on expanders implies the positive partition function",
+                "RailBridge.Layers.networks_of_expanders",
+                "A common root shift preserves uniform expansion",
+                "tour ratio on expander families remains open",
+            ),
+            (
                 "disjoint paths on four cities with each city an endpoint half the time",
                 "PathMinimum.four_paths",
                 "All cuts can pay for each merge of path blocks",

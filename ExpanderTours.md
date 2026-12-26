@@ -1,0 +1,116 @@
+# Four thirds on expander families
+
+[The two conjectures](FourThirds.md) · [Asymptotic test](ExpanderTours.lean) · [Graph construction](JoinTests.lean) · [Local equation test](NetworkCurrents.md)
+
+## The theorem
+
+**Lean equivalence.** A proof of an asymptotic tour bound on expanders would give the exact bound on all inputs.
+Each expansion rate and each error in the ratio can have a different order threshold.
+
+Select an integer `d ≥ 2`. Use simple bipartite graphs of degree and minimum cut `2d`.
+The subtour point has value `1/d` on graph edges and zero elsewhere.
+
+For each integer `K ≥ 1` and real `ε > 0` select a threshold `N₀`.
+Use all such graphs with `N ≥ max(3,N₀)` vertices that satisfy
+
+$$
+ \min(|U|,|V\setminus U|)\le K|\delta(U)|\qquad(U\subseteq V).
+$$
+
+For each symmetric metric on the cities, ask for a tour of cost at most
+
+$$
+ \left(\frac43+\varepsilon\right)\frac1d\sum_{uv\in E}c(u,v).
+$$
+
+* At `d = 2` this [test](ExpanderTours.lean) is equivalent to the half-integral conjecture.
+* For general four thirds use all denominators above a fixed positive integer.
+* The same restriction to expanders applies to the [sum of local products](NetworkWeights.lean).
+  Set `K` before the alphabet size. Select the order threshold last.
+
+**Open.** The construction gives no bound on the tour ratio for the expander families themselves.
+A proof for only one fixed expansion rate would give no result for slower expansion.
+
+## Why one cycle fails
+
+Start with a simple bipartite graph on `n` cities of degree and minimum cut `2d`.
+Make `m` copies. Select a root and `d` incident edges.
+Move the root end of each selected edge in copy `i` to the root in the next copy.
+
+**Written obstruction.** Use even `m`. Take `m/2` consecutive copies.
+Their boundary has `2d` edges. The smaller side has `mn/2` vertices.
+Thus `K ≥ mn/(4d)`.
+
+The [single cycle](CyclicLift.lean) keeps the minimum cut.
+
+## Two cyclic orders
+
+Select two full cycles `σ, τ` on the set of copies. For a Boolean function `f`, let `bσ(f)` count indices with `f(i) ≠ f(σi)`.
+For each `m ≥ 2` the [count in Lean](CyclicBoundaries.lean) gives a choice with
+
+$$
+ \min(|f^{-1}(0)|,|f^{-1}(1)|)\le32\big(b_\sigma(f)+b_\tau(f)\big)
+ \qquad\text{for all }f .
+$$
+
+Use `σ` as the first cycle. For `1 ≤ k ≤ m/2` let `A` be the family of `k`-sets with at most `ℓ = ⌊k/32⌋` changes.
+At `ℓ = 0` this family is empty. For `ℓ > 0` set `j = 2ℓ+1`.
+
+The changes and one bit at a fixed position specify the set.
+
+Encode two members of `A` and a marked position.
+A `j`-set contains the two sets of changes and the marked position.
+Its three subsets and two bits specify the data. Thus
+
+$$
+ m|A|^2\le {m\choose j} 2^{3j+2}\le {m\choose k}.
+$$
+
+For the last inequality use $2\binom{m}{a-1}\le\binom{m}{a}$ for `j < a ≤ 4j+2`.
+Indeed `3(4j+2) ≤ m`. From that index to `k` the coefficients cannot decrease.
+
+For a uniform permutation the image of each `k`-set has the uniform law on `k`-sets.
+The probability that some member of `A` has its image in `A`, is at most `1/m`.
+The number of sizes is `⌊m/2⌋ < m`. Conjugate `σ` by a permutation that avoids all these events to obtain `τ`.
+
+## The graph and its projections
+
+Use `σ` for one selected edge and `τ` for the other `d−1` edges.
+All other edges stay in their copies.
+The [edge map](RewiredLayers.lean) preserves simplicity, the two colors and all degrees.
+
+Let `Bᵢ` count cut edges with initial index `i`. Write `Rᵢ` for the color of the root in copy `i`.
+Let `Jᵢ` count selected edges with a change of root color after the move.
+
+* A constant copy gives `Bᵢ = Jᵢ`.
+* A split copy had a minimum of `2d` cut edges. Only `d` edges can move. Thus `Bᵢ ≥ d ≥ Jᵢ`.
+
+If the root colors differ, each of the `d` full cycles contributes a minimum of two changes.
+If they agree, the moves keep each contribution fixed. Each nontrivial cut then splits a copy.
+The two cases give the minimum cut bound `2d`.
+
+Write `B = ∑ Bᵢ`. Some root color occurs at all but at most `32B` indices.
+At most `B/d` copies split.
+Thus at most `33nB` vertices can have the other color.
+This gives [expansion with `K = 33n`](LayerExpansion.lean) for all `m`.
+
+For copy `i` retain its cities and send all other vertices to its root.
+Sum the resulting metrics across the copies.
+Only the initial copy contributes to each edge cost, even after a move.
+The [graph cost](JoinTests.lean) is `m` times the initial graph cost.
+Each tour projects to a [tour in each copy](LayerMetric.lean) after shortcuts.
+
+Thus each strict gap on the initial graph persists at all these orders with the same expansion factor.
+The reduction from arbitrary inputs to simple bipartite supports uses the [uniform point theorem](EqualPaths.lean).
+
+## How the formal proof uses a small error
+
+The [proof in Lean](ExpanderTours.lean) also treats the local equation test.
+For a fixed alphabet scale `s` use `ε = 1/(6sd)` and `N ≥ 2s` vertices.
+Each edge weight is at most `s` and there are `dN` edges.
+The error in the exponent is at most `3ε·sdN = N/2`.
+One incorrect root equation costs at most `s ≤ N/2`.
+One assignment supplies the full [lower bound](CurrentNetwork.lean).
+
+The [converse](NetworkTours.lean) applies the equation test at `K = 33n`.
+Its proof uses the same projections. It also permits a small number of incorrect vertex equations.

@@ -47,6 +47,14 @@ For arbitrarily large `h` test the perimeters at each price level and the total 
 The [pointwise equivalence](ResidueTours.lean) permits a height budget of `(4/3 + 1/h)c·x`.
 The joint choice of increments and initial labels remains open.
 
+## Expanders
+
+An [asymptotic bound on expander families](ExpanderTours.md) gives the exact conjecture.
+Fix an expansion rate and a positive error in the ratio.
+The [equivalences](ExpanderTours.lean) require a bound only above a size threshold that can depend on both.
+The statement at degree four gives the half-integral conjecture.
+The statement at all sufficiently large even degrees gives general four thirds.
+
 ## A positive partition function
 
 The [local product test](NetworkCurrents.md) has one residue on each edge of a simple bipartite graph.
@@ -100,7 +108,7 @@ import PlaneTargets
 import HeightTests
 import HammingTargets
 import ResidueTours
-import NetworkTours
+import ExpanderTours
 
 #print SymmetricLimits.FourThirdsBound
 #print SymmetricLimits.HalfIntegralBound
@@ -123,6 +131,8 @@ import NetworkTours
 #print axioms RailBridge.Residues.tour_iff_heights
 #print axioms SymmetricLimits.half_integral_iff_networks
 #print axioms SymmetricLimits.four_thirds_iff_networks
+#print axioms SymmetricLimits.half_integral_iff_expanders
+#print axioms SymmetricLimits.four_thirds_iff_expanders
 ```
 
 Use `lake --wfail build` for the full project.

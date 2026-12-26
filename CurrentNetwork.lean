@@ -68,8 +68,17 @@ theorem one_defect {z : E → ZMod (2*s)} {r : V} (hz : ∀ v, v ≠ r → curre
   · split <;> decide
   exact fun _ _ h => if_pos (hz _ h)
 
-/-- One permitted assignment gives the lower bound by itself.
-A single exceptional vertex costs at most s in the exponent. -/
+/-- One assignment can supply the whole lower bound. -/
+theorem network_of_energy {z : E → ZMod (2*s)}
+    (he : energy g d w z ≤ Fintype.card V + 4 * ∑ e, w e) :
+    (2*(s:ℝ))⁻¹ ^ (Fintype.card V + 4 * ∑ e, w e) ≤ network g d s w (2*(s:ℝ))⁻¹ := by
+  have h₀ : 1 < 2*(s:ℝ) := by exact_mod_cast (show 1 < 2*s by have := NeZero.pos (2*s); omega)
+  rw [network_eq]
+  exact (pow_le_pow_of_le_one (by positivity) (inv_lt_one_of_one_lt₀ h₀).le he).trans
+    (single_le_sum (f := fun y : E → ZMod (2*s) => (2*(s:ℝ))⁻¹ ^ energy g d w y)
+      (fun _ _ => by positivity) (mem_univ z))
+
+/-- A single exceptional vertex costs at most s in the exponent. -/
 theorem network_of_tours (hd : 0 < d) (hs : s ≤ Fintype.card V)
     (r : V) (hc : Connected g univ) (ht : TourBudget g r (fun _ => 4/3 * (1/d))) (w : E → ℕ) :
     (2*(s:ℝ))⁻¹ ^ (Fintype.card V + 4 * ∑ e, w e) ≤ network g d s w (2*(s:ℝ))⁻¹ := by
@@ -85,11 +94,7 @@ theorem network_of_tours (hd : 0 < d) (hs : s ≤ Fintype.card V)
   have he : energy g d w z ≤ Fintype.card V + 4 * ∑ e, w e := by
     refine Nat.add_le_add ?_ hcost
     exact (Nat.mul_le_mul_left s (one_defect hz)).trans (by simpa)
-  have h₀ : 1 < 2*(s:ℝ) := by exact_mod_cast (show 1 < 2*s by have := NeZero.pos (2*s); omega)
-  rw [network_eq]
-  exact (pow_le_pow_of_le_one (by positivity) (inv_lt_one_of_one_lt₀ h₀).le he).trans
-    (single_le_sum (f := fun y : E → ZMod (2*s) => (2*(s:ℝ))⁻¹ ^ energy g d w y)
-      (fun _ _ => by positivity) (mem_univ z))
+  exact network_of_energy he
 
 #print axioms network_of_tours
 

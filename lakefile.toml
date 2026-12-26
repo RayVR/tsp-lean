@@ -502,6 +502,8 @@ roots = [
   "TourBits",
   "ResidueTours",
   "NetworkTours",
+  "ExpanderTours",
+  "CyclicBoundaries", "RewiredLayers", "LayerExpansion",
   "CyclicCurrent",
   "CurrentProjection",
   "CurrentNetwork",

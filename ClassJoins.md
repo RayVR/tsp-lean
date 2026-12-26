@@ -74,6 +74,7 @@ Start with a [uniform bipartite point](EqualPaths.md) on `n` cities.
 Use `m` layers and one root city.
 At each root move one unit of incident weight to the next layer, in the same way in all layers.
 The [cyclic lift](CyclicLift.lean) keeps the denominator, bipartition and cut lower bounds.
+The [proof in Lean](JoinTests.lean) now permits [two cyclic orders](ExpanderTours.md) to preserve expansion as well.
 Give all copies of a city the same class.
 
 Project one layer to the initial cities. Map **all** other layers to the root.

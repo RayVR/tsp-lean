@@ -14,8 +14,10 @@ The [proof](NetworkTours.lean) works with finite graphs. The inequality remains 
 
 ## The network
 
+Fix an [expansion factor](ExpanderTours.md) `K ≥ 1`.
 For arbitrarily large integers `s ≥ 2`, select an order threshold `N₀`.
 Use each simple bipartite graph of degree and minimum cut `2d` on `N ≥ max(3,N₀)` vertices.
+Require the smaller side of every cut to have at most `K` times the number of cut edges.
 Select a direction for each edge. Give each edge an integer weight `1 ≤ wₑ ≤ s`.
 
 Set `b = 1/(2s)`. Put one residue `zₑ` modulo `2s` on each edge.
@@ -78,13 +80,14 @@ Thus at most one vertex fails. For `N ≥ s` a single term of the sum gives the 
 Start with a [uniform bipartite point](EqualPaths.md) on `n ≥ 3` cities with positive entries `1/d`.
 If the claimed bound fails, use a [normalized metric](MetricMaximum.lean) with `c·x = 1` and a tour lower bound `T > 4/3`.
 
-Make `m` copies with a [cyclic shift](CyclicLift.lean) of half the root edges.
+Use `d ≥ 2` and fix `K = 33n`. For general four thirds the denominator cutoff can be at least one.
+Make `m` copies. Move half the root edges by [two cyclic orders](LayerExpansion.lean).
 The graph has `N = mn` vertices and `dN` edges.
 Select `m` with `mn ≥ max(3,N₀)`.
 For each layer keep its cities and send all other vertices to its root.
 
 Give an edge `e` the sum `pₑ` of its projected distances.
-The [cost identity](LayerMetric.lean) gives `∑pₑ = dm` and `0 ≤ pₑ ≤ 1`.
+The [cost identity](JoinTests.lean) gives `∑pₑ = dm` and `0 ≤ pₑ ≤ 1`.
 
 ### One incorrect vertex costs at most one tour
 
@@ -126,11 +129,13 @@ The choice of `m` can follow the price scale and alphabet.
 **Written obstruction.** If all vertices pass, `s` divides `N` by cancellation of all boundary terms.
 For each `s ≥ 3` there are arbitrarily large inputs with `s ∤ N`.
 
-Take two copies of the residues modulo `m` with `m ≥ 2d` and `m ≡ 1` modulo `s`.
+Use `d ≥ 2`. Choose `a` from `2d, 2d+1` with `s ∤ 2a`. The possible values of `2a` differ by two.
+Take two copies of the residues modulo `a`.
 Join left `i` to right `i+j` for `0 ≤ j < 2d`.
 Each pair of consecutive shifts `2a,2a+1` gives a Hamiltonian cycle.
 Thus the graph is simple and bipartite, with degree and minimum cut `2d`.
-Its order `2m` is two modulo `s`.
+Apply the [two cyclic orders](ExpanderTours.md#the-graph-and-its-projections) with arbitrarily large `m ≡ 1` modulo `s`.
+The order `2am` is nonzero modulo `s`. The same factor `K = 33(4d+2)` works for all these graphs.
 
 Even the local marginal conditions can miss this problem.
 At each vertex use the uniform law on ordered pairs of distinct incident edges.

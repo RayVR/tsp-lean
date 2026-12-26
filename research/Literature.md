@@ -130,6 +130,16 @@ The [perimeter bound](../ResidueChain.lean) selects different increments for the
 The [price filtration](../ResidueLevels.lean) controls the extra forest cost on the same cities.
 The [tour bound](../ResidueTours.lean) has an additive error relative to the value of a feasible point.
 
+## Expansion from two full cycles
+
+[Friedman, Theorem 1.2](https://arxiv.org/pdf/cs/0405020#page=3) gives spectral bounds for the model of independent full cycles.
+At degree four it uses two cycles. Expansion from two cycles has this precedent.
+The [finite count](../CyclicBoundaries.lean) gives a direct bound at each order, with no spectral estimate.
+
+The [change of root edges](../RewiredLayers.lean) keeps the cost of every edge under projection.
+The [expansion factor](../LayerExpansion.lean) depends on the order of the original graph.
+The [equivalences](../ExpanderTours.lean) use asymptotic bounds on simple bipartite graphs of degree and minimum cut `2d`.
+
 ## Local products and prescribed boundaries
 
 [Jaeger, Linial, Payan and Tarsi](https://www.sciencedirect.com/science/article/pii/009589569290016Q) use the difference of outgoing and incoming group sums as the boundary.
