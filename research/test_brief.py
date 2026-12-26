@@ -788,6 +788,36 @@ class ResearchTests(unittest.TestCase):
                 "common assignment is open",
             ),
             (
+                "twelve fixed tours for bipartite quartic graphs with many ten edge cuts and six disjoint balanced shores",
+                "RailBridge.Paired.Ten.ten_cut_tours",
+                "Any pair of factors works at width ten",
+                "Arbitrary balanced matching cuts remain open",
+            ),
+            (
+                "split all ten edge cuts with a common endpoint into two colors",
+                "RailBridge.Paired.Ten.split_cuts",
+                "Any pair of factors works at width ten",
+                "Arbitrary balanced matching cuts remain open",
+            ),
+            (
+                "why six marks suffice for missed ten edge cuts of one color",
+                "RailBridge.Paired.Ten.marks",
+                "Any pair of factors works at width ten",
+                "Arbitrary balanced matching cuts remain open",
+            ),
+            (
+                "why a missed cut below twelve has eight vertices on each side",
+                "RailBridge.Paired.Ten.missed_size",
+                "Any pair of factors works at width ten",
+                "Arbitrary balanced matching cuts remain open",
+            ),
+            (
+                "forced pairs agree at a shared vertex of two ten edge cuts",
+                "RailBridge.Paired.Ten.pairs_agree",
+                "Any pair of factors works at width ten",
+                "Arbitrary balanced matching cuts remain open",
+            ),
+            (
                 "disjoint paths on four cities with each city an endpoint half the time",
                 "PathMinimum.four_paths",
                 "All cuts can pay for each merge of path blocks",

@@ -247,6 +247,8 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
 
 - [Complementary even subgraphs](Complementary.md) give a common connector test for the half-integral four-thirds bound.
   [Twelve tours of equal weight](QuarticWide.lean) suffice for a quartic graph with minimum cut four and width twelve between cycles.
+  The [bipartite theorem](TenCutTours.lean) permits width ten with at most six disjoint balanced shores with ten independent cut edges.
+  [Rings of blocks](TenCutTours.md#arbitrarily-many-disjoint-cyclic-shores) can have unbounded numbers of other disjoint cyclic shores of width ten.
 - The [connector bound](CubicInflation.lean) holds for all connected bridgeless cubic cores without loops.
   Replace vertices with triangles and edges with doubled paths of different lengths.
   At a specified core edge, the [two endpoint triangles](Complementary.md#two-edge-cuts-and-a-specified-core-edge) have zero connector budget.

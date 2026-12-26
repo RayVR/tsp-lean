@@ -16,7 +16,7 @@ noncomputable section
 variable {V D : Type} [Fintype V] [DecidableEq V]
     [Fintype D] [DecidableEq D] {g : D → V × V}
 
-private theorem edge_sum_of_star {M : Type} [AddCommMonoid M] (hloop : ∀ e, (g e).1 ≠ (g e).2)
+theorem edge_sum_of_star {M : Type} [AddCommMonoid M] (hloop : ∀ e, (g e).1 ≠ (g e).2)
     (f : V → M) (e : D) :
     f (g e).1 + f (g e).2 =
       ∑ v : V, if e ∈ star g v then f v else 0 := by

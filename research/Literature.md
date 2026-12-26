@@ -217,6 +217,17 @@ The choice of the tree law and the allowed dependence of the prices on the sampl
 The [joint packing](../AdaptivePrices.md#shared-capacities-on-a-chain) uses the same graph with the root pair independent of the tree.
 Only the tight cut prices have an information restriction.
 
+## Ten-edge cuts and the choice of factors
+
+[König's theorem, Theorem 1](https://www.csa.iisc.ac.in/~arpita/DS14/KonigEC.pdf#page=1) supplies the edge colors of a regular bipartite graph.
+The [pair lemma](../TenCutPairs.lean) specifies which edges must have different colors after vertex splits.
+The [resulting factors](../TenCutColors.lean) and [minimal shores](../TenCutMarks.lean) give the [twelve tours](../TenCutTours.lean).
+The disjoint [region theorem](../CircuitFactors/Regions.lean) also permits prescribed lists but needs a separate test on unions.
+
+[Morgenstern, Theorem 4.13(b)](https://www.cs.ubc.ca/sites/default/files/tr/1991/TR-91-11.pdf) gives bipartite quartic graphs of large girth with the Ramanujan eigenvalue bound.
+The [two ring constructions](../TenCutTours.md#arbitrarily-many-disjoint-cyclic-shores) use them only to distinguish the sufficient tests.
+The Lean proof needs no spectral or girth theorem.
+
 ## Six trees and three tours on cycle cuts
 
 [Jin, Klein and Williamson, Theorem 1](https://arxiv.org/pdf/2211.04639#page=4) give four thirds on half-integral cycle-cut instances.

@@ -332,6 +332,25 @@ proofs = [
 ]
 analogy = ["ExpanderTours.lean", "RailBridge.Layers.networks_of_expanders", "The same normalization pays for a small error in the tour ratio."]
 
+[questions."Twelve tours across ten-edge cuts"]
+goal = "Give twelve tours for each quartic bipartite graph with minimum cut sizes four, six, eight and ten for smaller sides of sizes one, two, three and four or more. The same list must meet four thirds for all symmetric metrics."
+known = "The bound holds with at most six disjoint balanced shores bounded by a matching of size ten. All ten-edge cuts with a shared endpoint admit simultaneous splits if both sides have eight or more vertices. Only matching cuts can then cost two extra units."
+missing = "Arbitrary balanced matching cuts remain open. A factor choice for disjoint regions must also control the cuts of their unions."
+test = "Contract a balanced shore to expose its ten ends. Can one preserve different colors at every nested interface, or average the repair ranks over choices of the two factors?"
+guide = "TenCutTours.md#which-cuts-count"
+terms = "twelve fixed tours mean all metrics ten edge cuts width ten disjoint balanced shores twenty distinct ends minimum cut six marks each color split all forced pairs common endpoint prescribed pairing complementary two factors bipartite quartic cyclic shores color misses matching boundary"
+techniques = ["parity", "connectivity", "decomposition"]
+limits = ["Any pair of factors works at width ten"]
+proofs = [
+  ["TenCutTours.lean", "RailBridge.Paired.Ten.ten_cut_tours", "One list of twelve tours suffices for the full metric cone under the cut and packing hypotheses."],
+  ["TenCutColors.lean", "RailBridge.Paired.Ten.split_cuts", "Split all requested pairs in one coloring."],
+  ["TenCutMarks.lean", "RailBridge.Paired.Ten.marks", "One mark in each minimal missed shore pays for all the missed cuts of size ten."],
+  ["TenCutSizes.lean", "RailBridge.Paired.Ten.missed_size", "Only sides with eight or more vertices can miss one color on a cut below twelve."],
+  ["TenCutPairs.lean", "RailBridge.Paired.Ten.pairs_agree", "Two different pairs at a common vertex of large cuts must be disjoint."],
+  ["QuarticWide.lean", "RailBridge.wide_factor_tours", "It suffices to rule out missed cuts below twelve for one choice of factors."],
+]
+analogy = ["CircuitFactors/Regions.lean", "RailBridge.Paired.split_regions", "Prescribe three links in each of several disjoint regions. This also covers some families with unbounded numbers of matching cuts."]
+
 [questions."Metric extensions and deletion"]
 goal = "Change the city set of a metric instance without loss in the four-thirds bound. Keep the denominator for half-integral points."
 known = "A projection to any subset of two or more cities retains the denominator and dominates the restriction. Insertion at zero cost needs exactly one unit available on shortest paths through the new city at one optimum. A unique half-integral optimum needs one common endpoint."
@@ -401,7 +420,7 @@ guide = "FourThirds.md#why-the-starting-city-and-the-size-agree"
 terms = "half integral four thirds formal Lean definition statement proof target twice each edge weight integer quartic multigraph tour bound small atoms half edges degree four tours composition across four edge cuts 4 edge cut four boundary edges James Kurz modular gluing Kurz reduction rooted certificates one admissible orientation for each half integral point outgoing heads integral triple projection simultaneous symmetric metrics walk budget exact packing"
 techniques = ["orientation", "decomposition", "connectivity"]
 reduces = ["Cheaper color on one Euler circuit", "A Hamiltonian cycle and a complement of squares", "Metric bound on two odd cycles", "One orientation on two odd cycles", "Tours for integral triples", "Root price inequalities", "Connectivity in a degree block", "Connected parity cuts", "Spanning trees and parity correction", "Integer boxes and open walks", "Local assignments and neighborhoods", "Cyclic labels and unit distances", "Cyclic translations and plane tours", "Parity joins for prescribed classes", "One chain of repair tests", "Binary lengths for the tour and subtour optima", "Two circles and the cost of a tour", "A positive partition function for tours", "Asymptotic tour bounds on expanders", "One vector of currents on each edge"]
-generalizes = ["Short fractional cycles", "Path bundles in unrelated orders"]
+generalizes = ["Short fractional cycles", "Path bundles in unrelated orders", "Twelve tours across ten-edge cuts"]
 limits = ["Three tours suffice for integral triples", "Independent changes at every vertex suffice", "A half-integral optimum always admits a half-integral optimal vertex"]
 proofs = [
   ["FourThirds.lean", "SymmetricLimits.HalfIntegralBound", "Defines the open statement with no choice of start or lower bound of three cities."],
@@ -1456,6 +1475,15 @@ failure = "The sum of all currents vanishes in each coordinate. The graph order 
 remains = "A small common set of exceptions suffices in the equivalent unweighted problem."
 techniques = ["parity", "connectivity"]
 evidence = "Written expander family in NetworkCurrents.md and Lean cancellation in CyclicCurrent.lean"
+
+[obstructions."Any pair of factors works at width ten"]
+status = "Refuted"
+assumptions = "Use six copies of each factor with disjoint doubled connectors in a bipartite quartic graph. All cuts with at least four vertices per side have size ten or more."
+witness = "TenCutTours.md#why-the-choice-matters"
+failure = "On a ring of m blocks one factor misses all 5m links. Six copies need at least 6(m−1) links, more than 5m for m above six."
+remains = "A different pair gives twelve tours on these rings. The open problem allows a choice of factors."
+techniques = ["parity", "connectivity"]
+evidence = "Written infinite family and the disjoint region theorem in CircuitFactors/Regions.lean"
 
 [obstructions."A homomorphism supplies balanced labels on the cyclic group"]
 status = "Refuted"

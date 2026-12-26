@@ -62,6 +62,10 @@ The [equivalences](ExpanderTours.lean) require a bound only above a size thresho
 The statement at degree four gives the half-integral conjecture.
 The statement at all sufficiently large even degrees gives general four thirds.
 
+At degree four an [exact theorem](TenCutTours.lean) gives twelve tours on a class of bipartite graphs.
+The [cut hypotheses](TenCutTours.md#which-cuts-count) allow unbounded numbers of cyclic shores of width ten.
+An expansion bound alone does not give those hypotheses.
+
 ## A positive partition function
 
 The [local product test](NetworkCurrents.md) has one residue on each edge of a simple bipartite graph.

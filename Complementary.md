@@ -9766,6 +9766,18 @@ The number of marks is even. Each vertex occurs in at most one selected region.
 Sum the red marks in the region. Their number is one plus the number of path edges, hence odd.
 Each red interior edge contributes two. Thus one specified edge is red and the other is blue.
 
+## Ten-edge cuts in bipartite graphs
+
+At width ten, the [pair lemma](TenCutPairs.lean) handles all cuts with eight or more vertices on each side.
+Use the [size bounds](TenCutTours.md#which-cuts-count) on smaller cuts.
+A [single pair of factors](TenCutColors.lean) puts each color on each such cut with two edges at one vertex.
+The [small shore count](TenCutSizes.lean) excludes smaller sides on a missed cut below twelve.
+
+The remaining cuts of size ten have twenty distinct ends and balanced sides.
+[Six marks per color](TenCutMarks.lean) suffice if no seven of these shores are pairwise disjoint.
+The [twelve tours](TenCutTours.lean) use the same weights for all metrics.
+The [two rings](TenCutTours.md#arbitrarily-many-disjoint-cyclic-shores) separate this result from the cyclic shore count and from arbitrary factor selection.
+
 ## Six-edge cuts with a common endpoint
 
 Let `G` be an atom. In this section, a six-edge cut is large if each side has four or more vertices.
