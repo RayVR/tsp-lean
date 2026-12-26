@@ -121,6 +121,17 @@ The existence of such a pair is equivalent to the existence of six perfect match
 The [one-cover obstruction](../CycleCovers.md#the-limit-of-one-cover) concerns symmetric differences of the same eight classes.
 The separate existence of cycle double covers leaves the distance criterion open.
 
+[Mohar](https://www.sfu.ca/~mohar/Problems/P9BergeFulkersonConjecture.html) describes cycle double covers as dual to the Berge–Fulkerson problem.
+The [classical line graph criterion](https://dspace.library.uvic.ca/bitstreams/aa26b7ee-b785-4bc7-9e49-3f7eee5fcb49/download#page=30) relates three and four edge colors when the cubic input has even size.
+Lemma 2.2 credits Jaeger, Seymour and Kotzig.
+The [corner count](../CornerBijection.lean) treats each even set of signs and counts the colorings.
+The [row equations](../MatchingExtensionCount.lean) give the same count for completions.
+
+The [prescribed pair reduction](https://itsdavis.com/solved-conjectures/results/berge-fulkerson/prescribed-pair/) gives NP-completeness with one difference circuit, large girth and high cyclic edge connectivity.
+It uses a center at each label.
+The [one-edge construction](../MatchingExtensions.md#one-common-edge) limits the intersection to a single edge and proves that each individual row extends.
+It makes no claim about the complexity for that restriction.
+
 The [subcubic price proof](../SubcubicPrices.md) preserves the length of a specified list of even link sets.
 For cubic links the complements are perfect matchings. The [signed comparisons](../SignedTurns.lean) give a rational law.
 The [fixed counts](../TurnLists.lean) keep the multiplier for all even offsets.

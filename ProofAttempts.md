@@ -421,6 +421,18 @@ The total cycle length is thirty and each cycle has length five or more.
 The [two-cover criterion](PairedCycleCovers.lean) permits two different families of classes.
 It requires a joint bound on each edge. The existence of a pair with that bound remains open in general.
 
+### Two matchings that each extend
+
+**Refuted.** A perfect matching double cover can contain either of two specified perfect matchings and no such cover can contain the pair.
+The [examples of order `8k+6`](MatchingExtensions.md#one-common-edge) are simple Hamiltonian cubic graphs.
+The two matchings have one common edge. Their symmetric difference is one circuit.
+Each cut that has a cycle on each side has size four or more.
+All nontrivial cuts of the remaining four-row multigraph also have size four or more.
+
+The [parity constraint](MatchingExtensions.md#the-parity-constraint) on the crossing graph excludes the pair for all positive `k`.
+Disjoint perfect matchings always extend together.
+The [joint distance test](CycleCovers.md) leaves all six matchings free.
+
 ### One cycle double cover for a specified matching list
 
 **Refuted.** On `K₃,₃` the six permutations give a perfect matching double cover.

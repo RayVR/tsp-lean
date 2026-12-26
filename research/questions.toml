@@ -521,6 +521,23 @@ proofs = [
 ]
 analogy = ["RailRigidity.lean", "RailBridge.Subdivision.matching_rigidity", "An incidence count converts odd edge sets to a matching cover."]
 
+[questions."Extension of two prescribed perfect matchings"]
+goal = "Choose two perfect matchings that extend to a six-row double cover of a connected bridgeless cubic graph."
+known = "For split triangles the count is 2^(n/2 + 1) times the number of Tait colorings of the cubic input. A single difference circuit gives a parity test on the crossing graph."
+missing = "The choice of an extendible pair remains open. Individual extensions and cuts of size four in the remaining graph do not suffice."
+test = "Vary the two rows together. For a single circuit test the parity of the number of neighbors of a different color at each chord."
+guide = "MatchingExtensions.md#an-exact-count"
+terms = "prescribed pair of perfect matchings one common edge one difference circuit completion count four remaining rows Tait coloring signed corner colorings even signs cubic flow translations extending two matchings"
+techniques = ["matching", "binary linear algebra", "parity"]
+limits = ["Two individually extendible matchings extend together"]
+proofs = [
+  ["MatchingExtensionCount.lean", "RailBridge.CubicSigns.completion_count", "Counts the four remaining rows for each partition at the centers."],
+  ["CornerBijection.lean", "RailBridge.CubicSigns.cornerEquiv", "Recovers a Tait coloring and the vertex labels from the corner colors."],
+  ["CubicSigns.lean", "RailBridge.CubicSigns.signs_iff", "Gives all even sign vectors for nonzero forms in arbitrary dimension."],
+  ["CubicSignCount.lean", "RailBridge.CubicSigns.sign_count", "Counts translations with each prescribed sign pattern."],
+]
+analogy = ["CycleClassShift.lean", "RailBridge.CycleClasses.shifts", "A translation for a three-bit flow makes the pairs of names agree at the two ends."]
+
 [questions."Four-bit flows and planarity"]
 goal = "Test planarity of connected bridgeless cubic graphs by the flows and matching lists that one cycle double cover can realize."
 known = "Four bits suffice by a written proof. Lean proves the construction on a theta. For cubic bipartite graphs a written proof also gives tests with six and with nine perfect matchings."
@@ -886,6 +903,15 @@ failure = "The class names admit four colors. This gives a three-edge-coloring, 
 remains = "Two covers with a joint distance condition give a perfect matching double cover."
 techniques = ["matching", "parity", "binary linear algebra"]
 evidence = "Written proof"
+
+[obstructions."Two individually extendible matchings extend together"]
+status = "Refuted"
+assumptions = "Two perfect matchings have one common edge and one difference circuit on a simple Hamiltonian cubic graph. Each extends to six rows."
+witness = "MatchingExtensions.md#one-common-edge"
+failure = "The crossing graph has two nonadjacent vertices joined to all vertices of disjoint four-vertex paths. The two required odd counts cannot occur."
+remains = "Disjoint perfect matchings extend. A different choice of the first two rows can work."
+techniques = ["matching", "parity"]
+evidence = "Written proof for all orders 8k + 6 with k positive"
 
 [obstructions."One cycle double cover generates each specified matching list"]
 status = "Refuted"

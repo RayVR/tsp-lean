@@ -365,6 +365,12 @@ import CapPairRows
 import CapPairCover
 import CapPairTours
 import TwoPentagons
+import CubicSigns
+import CubicSignCount
+import SignedCorners
+import CornerBijection
+import CornerSlots
+import MatchingExtensionCount
 import TriangleExactCount
 import WalkSaturation
 import WalkThreshold

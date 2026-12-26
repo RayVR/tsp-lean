@@ -160,6 +160,12 @@ The fifteen edges give total cycle length thirty. Girth five permits at most six
 
 ## What remains open
 
+Prescribing the first two matchings can prevent a solution even on a Hamiltonian cubic graph.
+In a [family with one common edge](MatchingExtensions.md#one-common-edge), each matching extends by itself.
+The [exact count for triangles](MatchingExtensions.md#an-exact-count) also tests the choice of two rows.
+The [translation for a prescribed bit on each edge](CubicSigns.lean) has just one parity constraint.
+For the four remaining matching indices the [coloring of the triangles](CornerBijection.lean) is a distinct requirement.
+
 The [four-bit theorem](FourBitFlows.md) gives a limit on the translation.
 On each nonplanar bridgeless cubic graph some nowhere-zero four-bit flow has no realization by a cycle double cover.
 Even for bipartite graphs a specified [list of matchings](CommonClasses.md) can fail the test with one cover.

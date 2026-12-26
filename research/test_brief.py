@@ -296,6 +296,18 @@ class ResearchTests(unittest.TestCase):
                 "joint choice",
             ),
             (
+                "count the four remaining rows for two prescribed perfect matchings",
+                "RailBridge.CubicSigns.completion_count",
+                "Two individually extendible matchings extend together",
+                "choice of an extendible pair",
+            ),
+            (
+                "even signs on a cubic flow from translations at the vertices",
+                "RailBridge.CubicSigns.signs_iff",
+                "Two individually extendible matchings extend together",
+                "choice of an extendible pair",
+            ),
+            (
                 "four bit flows and planarity of cubic graphs",
                 "RailBridge.CycleClasses.four_bit_theta",
                 "One cycle double cover generates each specified matching list",
@@ -729,6 +741,12 @@ class ResearchTests(unittest.TestCase):
                 "cycle double cover conjecture",
                 "prescribed three bit flow",
                 "symmetric differences of eight classes",
+            ],
+            [
+                "Extension of two prescribed perfect matchings",
+                "prescribed pair of perfect matchings",
+                "one common edge and one difference circuit",
+                "signed corner colorings",
             ],
             [
                 "Four-bit flows and planarity",

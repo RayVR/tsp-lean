@@ -157,6 +157,9 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
 - [Two cycle double covers](CycleCovers.md) with total distance four on each edge are equivalent to a perfect matching double cover.
   The [proof](PairedCycleCovers.lean) uses three-bit names for the eight classes of each cover.
   [One cover](CycleCovers.md#the-limit-of-one-cover) with arbitrary random symmetric differences requires a three-edge-coloring for edge probabilities `≥ 2/3`.
+- [Two prescribed perfect matchings](MatchingExtensions.md) give an exact count for a family of cubic graphs.
+  The [four remaining rows](MatchingExtensionCount.lean) have `2^(n/2 + 1)` choices per Tait coloring of the input of order `n`.
+  In a [different family with one common edge](MatchingExtensions.md#one-common-edge), each matching extends by itself. The pair cannot extend.
 - [Four bits detect nonplanarity](FourBitFlows.md) in connected bridgeless loopless cubic multigraphs.
   The [Lean proof on a theta](FourBitTheta.lean) uses the [tour repair theorem](RepairLaw.lean) to complete the flow off a connected subgraph.
   The existence of the theta after reduction at small cuts has a written proof.
