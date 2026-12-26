@@ -148,7 +148,7 @@ theorem seventeen_packing {V : Type} [Fintype V] [DecidableEq V]
       objective c x = (∑ i, line c (L i)) + portSum r L rotor c / 2) :
     WalkPacking x 30 (2 * (17 : ℝ)) := by
   obtain ⟨a, b, _, ha, hb, he, hc⟩ := seventeen_walks
-  refine walk_budget_of_steps hcover (fun i => by rw [hL i]) hx hv a b
+  refine walk_budget_of_steps hcover (fun i => by simp [hL i]) hx hv a b
     (fun j e => a j e.1) ?_ ?_ he (fun _ _ => rfl) (fun _ _ h => h) ?_ hc
   · intro e
     exact (ha e.1).le

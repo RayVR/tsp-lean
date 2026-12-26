@@ -106,7 +106,7 @@ theorem gap_expansion (hd : ∀ z : E × Bool, z.1 ≠ (C z).1) (r : W) (L : E �
         ∀ u v, ((∑ j, F j u v : ℕ) : ℝ) = 4 * t * x u v := by
   letI : Nontrivial W := Fintype.one_lt_card_iff_nontrivial.mp (by omega)
   have hb := gap_metric C M hs p hp ht hm r L hcover hL
-  have h4 := CyclePorts.four_of_bound C r L hdisj hcover hL hb
+  have h4 := CyclePorts.four_of_bound C r L hdisj hcover (fun i => Nat.le_of_succ_le (hL i)) hb
   exact CyclePorts.expansion_of_bound C hd h4 r L hall hdisj hcover hL hcard hb
 
 #print axioms gap_metric

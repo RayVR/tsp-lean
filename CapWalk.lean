@@ -61,12 +61,12 @@ theorem fixed_walk [Fintype V] [DecidableEq V] [Nontrivial V]
   have heven (f : V → ZMod 2) :
       (∑ e, (f (ends e).1 + f (ends e).2)) = 0 := by
     have two : ∀ a : ZMod 2, a + a = 0 := by decide
-    have hall := sum_railEdges_parity L f hL r Finset.univ
+    have hall := sum_railEdges_parity L f (fun i => Nat.le_of_succ_le (hL i)) r Finset.univ
     simp only [mem_univ, if_true] at hall
     have hcap : (∑ e ∈ S, (f (link e).1 + f (link e).2)) =
         ∑ i ∈ T, (f ((L i).headD r) + f ((L i).getLast?.getD r)) := by
       exact hs f
-    rw [total (fun x y => f x + f y), hall, sum_railEdges_parity L f hL r,
+    rw [total (fun x y => f x + f y), hall, sum_railEdges_parity L f (fun i => Nat.le_of_succ_le (hL i)) r,
       hcap, two, add_zero, add_assoc, add_comm (∑ i ∈ Tᶜ, _), sum_add_sum_compl, two]
   have connected (f : V → Bool) (hf : ∀ e, f (ends e).1 = f (ends e).2) :
       ∀ i j, f i = f j := by

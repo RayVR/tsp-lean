@@ -248,6 +248,12 @@ class ResearchTests(unittest.TestCase):
                 "joint distribution of sides",
             ),
             (
+                "two pentagons with a shared vertex and paths of zero length",
+                "RailBridge.CapWord.two_pentagon_tours",
+                "Fixed path parities suffice on four pentagons",
+                "joint distribution of sides",
+            ),
+            (
                 "fixed number of tours for two pentagons and triangles for all path lengths",
                 "RailBridge.CapWord.two_pentagon_tours",
                 "Independent fair choices suffice for each matching distribution on three pentagons",

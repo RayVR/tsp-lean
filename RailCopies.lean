@@ -71,16 +71,17 @@ theorem sum_railEdges [Fintype I] [DecidableEq I]
     _ = ∑ i ∈ S, line c (L i) := by simp
 
 private theorem sum_adjacent_endpoints (f : V → ZMod 2) (r : V) : ∀ K : List V,
-    2 ≤ K.length →
+    1 ≤ K.length →
     (∑ j : Fin (K.length - 1),
       (f (K.get ⟨j, by omega⟩) + f (K.get ⟨j + 1, by omega⟩))) =
       f (K.headD r) + f (K.getLast?.getD r) := by
   intro K hK
+  have twice : ∀ z : ZMod 2, z + z = 0 := by decide
   induction K with
   | nil => simp at hK
   | cons a K ih =>
       cases K with
-      | nil => simp at hK
+      | nil => simp [twice]
       | cons b K =>
           change (∑ j : Fin (K.length + 1),
             (f ((a :: b :: K).get ⟨j, by
@@ -92,34 +93,20 @@ private theorem sum_adjacent_endpoints (f : V → ZMod 2) (r : V) : ∀ K : List
           rw [Fin.sum_univ_succ]
           simp only [List.get_cons_zero, Fin.val_zero, zero_add, List.get_cons_succ,
             Fin.val_succ, List.headD_cons]
-          by_cases hlen : 2 ≤ (b :: K).length
-          · have hsum : (∑ x : Fin K.length,
-                (f ((b :: K).get ⟨x.val, by simp; exact Nat.lt.step x.isLt⟩) +
-                  f (K.get ⟨x.val, x.isLt⟩))) =
-                f ((b :: K).headD r) + f ((b :: K).getLast?.getD r) := by
-                simpa using ih hlen
-            rw [hsum]
-            have hdouble (z : ZMod 2) : z + z = 0 := by
-              calc
-                z + z = 2 * z := by ring
-                _ = 0 := by
-                  have htwo : (2 : ZMod 2) = 0 := by decide
-                  rw [htwo, zero_mul]
-            change f a + f b + (f b + f ((b :: K).getLast?.getD r)) =
-              f a + f ((b :: K).getLast?.getD r)
-            rw [show f a + f b + (f b + f ((b :: K).getLast?.getD r)) =
-              f a + (f b + f b) + f ((b :: K).getLast?.getD r) by ring]
-            rw [hdouble]
-            simp
-          · have hKnil : K = [] := by
-              cases K <;> simp_all
-            subst K
-            simp
+          have hsum : (∑ x : Fin K.length,
+              (f ((b :: K).get ⟨x.val, by simp; exact Nat.lt.step x.isLt⟩) +
+                f (K.get ⟨x.val, x.isLt⟩))) =
+              f ((b :: K).headD r) + f ((b :: K).getLast?.getD r) := by
+            simpa using ih (by simp)
+          rw [hsum]
+          change f a + f b + (f b + f ((b :: K).getLast?.getD r)) =
+            f a + f ((b :: K).getLast?.getD r)
+          rw [add_assoc, ← add_assoc (f b), twice, zero_add]
 
 /-- Internal rail vertices cancel in each parity sum. -/
 theorem sum_railEdges_parity [Fintype I] [DecidableEq I]
     (L : I → List V) (f : V → ZMod 2)
-    (hL : ∀ i, 2 ≤ (L i).length) (r : V) (S : Finset I) :
+    (hL : ∀ i, 1 ≤ (L i).length) (r : V) (S : Finset I) :
     (∑ e : RailEdge L, if e.1 ∈ S then
       f (railEnds L e).1 + f (railEnds L e).2 else 0) =
       ∑ i ∈ S, (f ((L i).headD r) + f ((L i).getLast?.getD r)) := by

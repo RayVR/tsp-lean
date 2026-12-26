@@ -30,7 +30,7 @@ def portSum (r : V) (L : I → List V) (C : Equiv.Perm (I × Bool)) (c : V → V
   ∑ j, c (portCity r L j) (portCity r L (C j))
 
 omit [Fintype I] [DecidableEq I] [Nonempty I] [Fintype V] [DecidableEq V] [Nontrivial V] in
-theorem portCity_mem (r : V) (L : I → List V) (hL : ∀ i, 2 ≤ (L i).length)
+theorem portCity_mem (r : V) (L : I → List V) {n : ℕ} (hL : ∀ i, n.succ ≤ (L i).length)
     (j : I × Bool) : portCity r L j ∈ L j.1 := by
   unfold portCity
   split

@@ -25,9 +25,10 @@ theorem traversal_even (hR : ∀ p, p.1 ≠ (R p).1) {b : I × Bool → ℕ}
   rw [add_assoc, ← side_sum_symm hR, Nat.even_iff]
   cases u <;> simp only [Nat.odd_iff] <;> split <;> omega
 
+/-- A path can have zero steps. Its two visits then use the same city. -/
 theorem walk_budget_of_split {V : Type} [Fintype V] [DecidableEq V]
     {L : I → List V} {x : V → V → ℝ} {r : V}
-    (hcover : ∀ v, ∃ i, v ∈ L i) (hL : ∀ i, 2 ≤ (L i).length)
+    (hcover : ∀ v, ∃ i, v ∈ L i) (hL : ∀ i, 1 ≤ (L i).length)
     (hR : ∀ p, p.1 ≠ (R p).1)
     (hx : SubtourFeasible x)
     (hv : ∀ c : V → V → ℝ, (∀ u v, c u v = c v u) →

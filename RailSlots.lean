@@ -84,7 +84,7 @@ def PortBudget (length : I → ℕ) (R : Equiv.Perm (I × Bool)) (k : ℕ) : Pro
 
 theorem PortBudget.expand {L : I → List V} {r : V} {x : V → V → ℝ}
     (h : PortBudget (fun i => (L i).length - 1) R k)
-    (hcover : ∀ v, ∃ i, v ∈ L i) (hL : ∀ i, 2 ≤ (L i).length)
+    (hcover : ∀ v, ∃ i, v ∈ L i) (hL : ∀ i, 1 ≤ (L i).length)
     (hx : SubtourFeasible x)
     (hv : ∀ c : V → V → ℝ, (∀ u v, c u v = c v u) →
       objective c x = (∑ i, line c (L i)) + portSum r L R c / 2) :

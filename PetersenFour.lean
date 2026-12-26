@@ -68,7 +68,7 @@ theorem four_packing {V : Type} [Fintype V] [DecidableEq V]
       objective c x = (∑ i, RailMixture.line c (L i)) + portSum r L rotor c / 2) :
     WalkPacking x 4 (2 * (↑(3 : ℕ) : ℝ)) := by
   obtain ⟨a,b,ha,hr,hb,he,hc⟩ := four_walks
-  refine walk_budget_of_steps hcover hL hx hv a b (fun j e => a j e.1)
+  refine walk_budget_of_steps hcover (fun i => Nat.le_of_succ_le (hL i)) hx hv a b (fun j e => a j e.1)
     (fun e => hr _) hb he (fun _ _ => rfl) (fun _ _ h => h) ?_ hc
   intro j e f _ hz
   exact ((ha j e.1).ne' hz).elim

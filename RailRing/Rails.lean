@@ -85,7 +85,7 @@ private theorem no_loops (h : Rails L) (r : V) (u : Word n) (e : RailEdge L ⊕ 
 
 private theorem even_ends (h : Rails L) (r : V) (u : Word n) (g : V → ZMod 2) :
     (∑ e, (g (ends r L u e).1 + g (ends r L u e).2)) = 0 := by
-  have hrail := sum_railEdges_parity L g h.length r univ
+  have hrail := sum_railEdges_parity L g (fun i => Nat.le_of_succ_le (h.length i)) r univ
   simp only [mem_univ, if_true] at hrail
   rw [Fintype.sum_sum_type]
   simp only [ends, Sum.elim_inl, Sum.elim_inr, hrail]

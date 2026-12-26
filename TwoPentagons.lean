@@ -141,14 +141,15 @@ private theorem five_pair (hR : ∀ p, p.1 ≠ (R p).1)
   simpa [S] using (show a ∈ univ.image (port U W) ↔ a ∈ S by rw [hall])
 
 /-- Two pentagons and triangles permit a single multiplier for all
-path lengths. The tours serve all symmetric metrics. -/
+nonnegative path lengths. A path with one city identifies the two visits.
+The tours serve all symmetric metrics. -/
 theorem two_pentagon_tours
     (hc : ∀ p, R (R (R p)) = p ∨ (R ^ 5) p = p)
     (hn : ((trianglePorts R)ᶜ).card = 10) :
     ∃ n : ℕ, 0 < n ∧ ∀ {V : Type} [Fintype V] [DecidableEq V],
       3 ≤ Fintype.card V → ∀ (r : V) (L : E → List V) (x : V → V → ℝ),
       (∀ e f, e ≠ f → (L e).Disjoint (L f)) →
-      (∀ v, ∃ e, v ∈ L e) → (∀ e, 2 ≤ (L e).length) →
+      (∀ v, ∃ e, v ∈ L e) → (∀ e, 1 ≤ (L e).length) →
       SubtourFeasible x →
       (∀ c : V → V → ℝ, (∀ a b, c a b = c b a) →
         objective c x = (∑ e, line c (L e)) + portSum r L R c / 2) →

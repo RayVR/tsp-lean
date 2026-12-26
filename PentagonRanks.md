@@ -5,6 +5,8 @@
 **Theorem.** Let `x` be a feasible subtour point on three or more cities.
 Its fractional edges form disjoint triangles and at most two pentagons. Each fractional edge has value one half.
 Allow unit paths of arbitrary positive lengths.
+
+The [circuit test](#two-visits-at-one-city) also permits two visits at the same city.
 There is one finite list of tours with mean cost at most `(4/3)c·x` for each symmetric metric `c`.
 
 The [three-cap theorem](ThreeCaps.md) extends the result to three pentagons with the same number of walks.
@@ -19,11 +21,11 @@ Reserve capacity on each side. Use this capacity to connect the selected compone
 ## The Lean proof
 
 [Two pentagons](TwoPentagons.lean) uses the permutation of the path ends.
-Each orbit has length three or five. Ten ends are outside triangles.
+Each orbit has length three or five. Ten ends belong to the pentagons.
 The input gives the disjoint paths and the point by its value on all symmetric costs.
-Subtour feasibility [implies the cut bound](RailNecessaryCut.lean) and excludes a side within one path.
+Subtour feasibility [implies the cut bound](RailNecessaryCut.lean) and excludes a side between two ends of the same path.
 
-For a fixed permutation, take a list of `3k` retained rows with `k > 0`.
+For a fixed permutation, use a list of `3k` retained rows with `k > 0`.
 In each row one or two sides meet each port. The port degrees agree at the two ends of each path.
 Each side occurs in `2k` rows.
 
@@ -33,10 +35,10 @@ The [last step](CycleExpansion.lean) assigns unused counts before shortcuts.
 The same `12k` tours serve all symmetric metrics.
 
 The [general statement](CapPairTours.lean) permits two specified cycles of length four or five.
-It also constructs the point from the paths and the cut bound.
+For paths with one or more steps it also constructs the point from the paths and the cut bound.
 
 The formal proof uses the [distribution of retained sides](CapWordMixture.lean).
-It requires no auxiliary trees. Each port retains one or two sides and each side has mean use `2/3`.
+It needs no auxiliary trees. Each port retains one or two sides and each side has mean use `2/3`.
 Thus the probability of one side at a port is `2/3`.
 After [contraction of the triangles](CapPairFold.lean), the two words have [equal binary boundaries](CapPairParity.lean).
 The connector theorem also applies when the boundaries differ.
@@ -48,19 +50,66 @@ Only the two final bits are independent and fair.
 * Use [binary label functions](CapWordRanks.lean) that are constant on each selected component.
   If one word [visits all labels](CapWordSpanning.lean), a nonzero boundary decreases the sum of two dimensions.
 * The [cut bound](CapWordCuts.lean) limits the [labels exclusive to each word](CapWordOverlap.lean).
-  If the second word misses `a`, the first word exits `a` twice.
+  If the second word misses `a`, the first word has two exits from `a`.
   With at most five positions there is a [return](CapReturn.lean) `a x a`.
-  Merge `a,x`. The mean cost is at most `1/6`. The second word now visits all labels.
-  A separate bound for equal boundaries uses [marks on shared labels](CapWordBoundary.lean).
+  Merge `a,x`. The mean cost is at most `1/6`. The second word then visits all labels.
+  A second bound for equal boundaries uses [marks on shared labels](CapWordBoundary.lean).
   A mark records an odd number of changes at that label.
   See the [rank estimate](CapSharedRank.lean) and the [sum over four choices](CapExclusiveBudget.lean).
 * The estimates hold after [each further contraction](CapWordQuotient.lean).
   The [integral partition test](RepairLaw.lean) assigns connectors to the four choices of each row.
   The [connector theorem](CapWordCompletion.lean) uses each side as a connector in at most `k` choices.
   A side thus has `6k` initial uses and at most `2k` additional uses.
-  [Lift the connections](CapPairRows.lean) to the original paths to obtain a [split cover](CapPairCover.lean).
+  [Lift the connections](CapPairRows.lean) to the given paths for a [split cover](CapPairCover.lean).
 
-The next sections give a separate written argument. The extension to several blocks and the ring results are written proofs.
+The next sections give a second written argument. The extension to several blocks and the ring results are written proofs.
+
+## Two visits at one city
+
+A feasible half-integral point can have four half edges at a city.
+The cycles can meet there.
+At such a city the two visits can have different pairs of sides.
+
+**Circuit test.** Form the multigraph with multiplicities `2x`.
+Partition its edge copies into closed trails, with no repeated edge copy on a trail.
+Use each trail of length two as a unit edge. Use the other trails as cycles on their visits.
+
+* If the other lengths are three and five with exactly two pentagons, the Lean theorem above applies.
+* Use [triangles and squares](MixedFourThirds.lean) with an [optional pentagon](PentFourThirds.lean).
+* The [three-cap test](ThreeCaps.md) and [contraction test](CapContractions.md) apply to these same visits under their respective hypotheses.
+
+Only one such partition is necessary. The transfer from the multigraph description is a written argument.
+The [split cover lift](RailMatchingWalk.lean) and the [two-pentagon theorem](TwoPentagons.lean) permit paths of zero steps in Lean.
+
+**Proof.** The multigraph has degree four. Unit edges from the trails of length two have degree at most two.
+A cycle of such edges is a connected component. Connectivity then implies that the point is a tour.
+
+If no such cycle exists, the unit edges give disjoint paths. Include a path with one city for each isolated vertex.
+
+The internal cities of each path have no other visits.
+Each end has one visit to the other trails. A city on a path of zero steps has two visits.
+Use these visits as the two ports. The two visits can belong to one trail or to different trails.
+
+The sum of the path costs plus half the sum of the side costs is `c·x` for each symmetric cost table.
+Each nonconstant cut of the paths crosses four or more sides by subtour feasibility.
+This gives the required input for [two pentagons](TwoPentagons.lean).
+
+For a theorem that needs distinct ports, replace a path of zero steps by two copies of its city with one unit edge.
+Repeat this for each such path. The permutation of ports stays the same.
+The [four-side bound](PermutationPoint.lean) gives feasibility for the new point.
+Its fractional cycles are vertex-disjoint.
+
+Identify the two copies again in each walk and discard the new edge.
+Identification preserves connectivity and even degrees. Sum multiplicities for equal pairs of cities.
+This gives the same bounds with the same number of walks.
+Exact aggregate counts stay exact. The [cost projection](UniformWalkLift.lean) also preserves the walk budget in Lean.
+
+Metric shortcuts after identification give tours for the initial cities.
+
+A useful special case has no paths of positive length.
+In a simple quartic graph of minimum cut four, give each edge weight one half.
+It suffices to partition the edges into triangles and two pentagons.
+Each city then has two visits. No choice of a matching in the given graph is necessary.
 
 ## Match the paths
 
@@ -107,13 +156,13 @@ E[D] ≤ h/12.                                                   (1)
 ```
 
 Each nonloop belongs to `P`, so `h ≤ |P|`.
-In each row take a partition constant on selected sides and on the complement of `P`.
+In each row use a partition constant on selected sides and on the complement of `P`.
 It has at most `D+1` parts.
 
-List the equally weighted rows. Take a multiple of twelve rows, with repetitions if necessary.
+List the equally weighted rows. Use a multiple of twelve rows, with repetitions if necessary.
 For `12k` rows, (1) bounds the sum of the partition deficits by `k |P|`.
 The [integral partition test](RepairLaw.lean) supplies a set of connectors for each row.
-Each side occurs in at most `k` sets. The test requires no more repetitions.
+Each side occurs in at most `k` sets. The test needs no more repetitions.
 
 Use **two copies** of each connector. This preserves parity and gives mean side use at most `1/2 + 2/12 = 2/3`.
 The path steps have mean use `4/3`.
@@ -134,11 +183,11 @@ Each label has two or more occurrences.
 
 For `t ≥ 3` each word is nonconstant. A label is *exclusive* if only one word contains it.
 
-One word cannot have two exclusive labels. They require four or more positions and their union would have boundary at most two.
+One word cannot have two exclusive labels. They need four or more positions and their union would have boundary at most two.
 
 A *single run* is a position where the label differs from each neighbor.
 The two neighbors can agree with each other.
-Isolation requires no change at this occurrence, an event of probability `1/3`.
+Isolation needs no change at this occurrence, an event of probability `1/3`.
 For fixed changes, isolation permits at most one value for the fair bit of each incident word.
 
 An exclusive label has isolation probability at most `1/6`.
@@ -163,7 +212,7 @@ The exceptions are the remaining shared labels. Each has isolation probability a
   Two exclusive labels imply two labels and four boundary sides in each word. Each label then has a single run.
   Thus the total is at most `1/4 + 1/6 + 1/12`.
 * With two exceptions `A,B`, each has two or more positions in each word.
-  The third label `C` requires two positions, one on each word.
+  The third label `C` needs two positions, one on each word.
 
   In each word the consecutive pairs `AA` and `BB` and the single `C` give three runs.
   For fixed changes, a label is eligible if some choices isolate it.
@@ -210,7 +259,7 @@ After contraction of `V` they are parallel. A change at a single run gives `λ' 
 Thus `4 E[D] ≤ 4 − 2/3 − 2/3 ≤ h/3`.
 
 If each word omits one label, the labels are `X,A,B` on `U` and `Y,A,B` on `V`.
-Since `X` requires two positions, `A` or `B` has only one position in `U`.
+Since `X` needs two positions, `A` or `B` has only one position in `U`.
 If this occurrence has a change, the two odd vertices of the selected part of `U` are `A,B`.
 The degree at `X` is even by exclusivity.
 
@@ -269,7 +318,7 @@ The proof uses no bound on the number of blocks.
 The assertion for **each** matching distribution on **each** expansion fails for three pentagons.
 This refers to the connectors in (1) with independent fair choices.
 
-Take `n ≥ 3` pentagons and `n` triangles. Use indices modulo `n`.
+Use `n ≥ 3` pentagons and `n` triangles. Use indices modulo `n`.
 Join port `3` of pentagon `i` to port `1` of pentagon `i+1`.
 Join ports `4,0` of pentagon `i` and port `2` of pentagon `i+1` to the three ports of triangle `i`.
 Use unit paths of arbitrary positive lengths.

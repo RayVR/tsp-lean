@@ -55,7 +55,7 @@ theorem port_load_tours (r : V)
     rw [hh p,hh q]
     apply hc j (fun i => g (i,false))
     exact fun t ht => (hh t).symm.trans ((hf t (mem_filter.mp ht).2).trans (hh (R t)))
-  choose l hl hcost using fun j => tour_of_steps r hcover hL (a j) (f j)
+  choose l hl hcost using fun j => tour_of_steps r hcover (fun i => Nat.le_of_succ_le (hL i)) (a j) (f j)
     (fun e => a j e.1) (ha j) (fun _ => rfl) (fun _ => id)
     (fun e _ _ hz => False.elim ((hp j e.1).ne' hz)) (hcon j)
   have hload (i) : (∑ j, a j i) ≤ 4*k := by

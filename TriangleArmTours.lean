@@ -77,7 +77,7 @@ theorem TriangleArmLaw.tours (hL : ∀ i, 1 ≤ L i)
     change i = u at hef
     subst u
     exact congrArg (Sigma.mk i) ((hd i).2.2.2 j s t hez hfz)
-  choose l hl hcost using fun j => tour_of_steps r (varRails_cover L) hlen
+  choose l hl hcost using fun j => tour_of_steps r (varRails_cover L) (fun i => Nat.le_of_succ_le (hlen i))
     (a j) (b j) (fun e => d e.1 j e.2) (he j) (fun e => (hd e.1).2.1 j e.2)
     (fun e => (hd e.1).2.2.1 j e.2) (unique j) (hc j)
   refine ⟨l, hl, ?_⟩

@@ -17,7 +17,7 @@ private theorem rail_cut_value
     (C : Equiv.Perm (E × Bool)) (r : W) (L : E → List W)
     (hdisj : ∀ e f, e ≠ f → (L e).Disjoint (L f))
     (hcover : ∀ v, ∃ e, v ∈ L e)
-    (hL : ∀ e, 2 ≤ (L e).length)
+    (hL : ∀ e, 1 ≤ (L e).length)
     (g : E → Bool) (hg : PathSubtour.Nonconstant g) :
     ∃ P : Finset W, P.Nonempty ∧ P ≠ univ ∧
       (∑ e, line (delta P) (L e)) + portSum r L C (delta P) / 2 =
@@ -65,7 +65,7 @@ theorem four_of_feasible
     (C : Equiv.Perm (E × Bool)) (r : W) (L : E → List W)
     (hdisj : ∀ e f, e ≠ f → (L e).Disjoint (L f))
     (hcover : ∀ v, ∃ e, v ∈ L e)
-    (hL : ∀ e, 2 ≤ (L e).length) {x : W → W → ℝ} (hx : SubtourFeasible x)
+    (hL : ∀ e, 1 ≤ (L e).length) {x : W → W → ℝ} (hx : SubtourFeasible x)
     (hv : ∀ c : W → W → ℝ, (∀ a b, c a b = c b a) →
       objective c x = (∑ e, line c (L e)) + portSum r L C c / 2)
     (g : E → Bool) (hg : PathSubtour.Nonconstant g) :
@@ -112,7 +112,7 @@ theorem four_of_bound [DecidableEq E]
     (C : Equiv.Perm (E × Bool)) (r : W) (L : E → List W)
     (hdisj : ∀ e f, e ≠ f → (L e).Disjoint (L f))
     (hcover : ∀ v, ∃ e, v ∈ L e)
-    (hL : ∀ e, 2 ≤ (L e).length)
+    (hL : ∀ e, 1 ≤ (L e).length)
     (hm : ∀ c : W → W → ℝ, (∀ u v, c u v = c v u) → (∀ u, c u u = 0) →
       (∀ u v z, c u z ≤ c u v + c v z) →
       ∃ l, IsTour r l ∧ pathCost c r l r ≤

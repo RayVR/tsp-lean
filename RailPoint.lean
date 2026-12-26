@@ -73,31 +73,31 @@ def component (L : I → List V) (v : V) : I :=
   if h : ∃ i, v ∈ L i then Classical.choose h else Classical.choice inferInstance
 
 omit [Fintype V] [DecidableEq V] [Fintype I] [DecidableEq I] [Nonempty I] in
-private theorem rail_ne_nil {L : I → List V} (hL : ∀ i, 2 ≤ (L i).length)
+private theorem rail_ne_nil {L : I → List V} {n : ℕ} (hL : ∀ i, n.succ ≤ (L i).length)
     (i : I) : L i ≠ [] := by
   intro h
   simpa [h] using hL i
 
 omit [Fintype V] [DecidableEq V] [Fintype I] [DecidableEq I] [Nonempty I] in
-private theorem H_eq_head (r : V) (L : I → List V) (hL : ∀ i, 2 ≤ (L i).length)
+private theorem H_eq_head (r : V) (L : I → List V) {n : ℕ} (hL : ∀ i, n.succ ≤ (L i).length)
     (i : I) : H r L i = (L i).head (rail_ne_nil hL i) := by
   obtain ⟨a, l, h⟩ := List.exists_cons_of_ne_nil (rail_ne_nil hL i)
   simp [H, h]
 
 omit [Fintype V] [DecidableEq V] [Fintype I] [DecidableEq I] [Nonempty I] in
-private theorem D_eq_last (r : V) (L : I → List V) (hL : ∀ i, 2 ≤ (L i).length)
+private theorem D_eq_last (r : V) (L : I → List V) {n : ℕ} (hL : ∀ i, n.succ ≤ (L i).length)
     (i : I) : D r L i = (L i).getLast (rail_ne_nil hL i) := by
   rw [D, List.getLast?_eq_getLast_of_ne_nil (rail_ne_nil hL i)]
   simp
 
 omit [Fintype V] [DecidableEq V] [Fintype I] [DecidableEq I] [Nonempty I] in
-theorem H_mem (r : V) (L : I → List V) (hL : ∀ i, 2 ≤ (L i).length)
+theorem H_mem (r : V) (L : I → List V) {n : ℕ} (hL : ∀ i, n.succ ≤ (L i).length)
     (i : I) : H r L i ∈ L i := by
   rw [H_eq_head r L hL]
   exact List.head_mem _
 
 omit [Fintype V] [DecidableEq V] [Fintype I] [DecidableEq I] [Nonempty I] in
-theorem D_mem (r : V) (L : I → List V) (hL : ∀ i, 2 ≤ (L i).length)
+theorem D_mem (r : V) (L : I → List V) {n : ℕ} (hL : ∀ i, n.succ ≤ (L i).length)
     (i : I) : D r L i ∈ L i := by
   rw [D_eq_last r L hL]
   exact List.getLast_mem _

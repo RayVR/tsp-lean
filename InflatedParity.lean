@@ -41,7 +41,7 @@ theorem inflated_even (r : V) (hL : ∀ i, 2 ≤ (L i).length)
     rw [Fintype.sum_prod_type]
     simp only [Fintype.sum_bool, Bool.true_eq_false, and_false, ↓reduceIte,
       and_true, zero_add]
-    simpa only [mem_compl] using sum_railEdges_parity L f hL r Dᶜ
+    simpa only [mem_compl] using sum_railEdges_parity L f (fun i => Nat.le_of_succ_le (hL i)) r Dᶜ
   rw [hleft, hright, htwo]
 
 omit [DecidableEq I] in

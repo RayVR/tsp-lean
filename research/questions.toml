@@ -675,17 +675,17 @@ analogy = ["RepairLaw.lean", "RailBridge.repair_counts_iff", "Packs simultaneous
 
 [questions."Short fractional cycles"]
 goal = "Extend the half-integral tour construction to disjoint fractional cycles with more than one pentagon and arbitrary unit paths."
-known = "Lean covers triangles and squares with one pentagon, and two pentagons with triangles. A written proof and exact certificate give 12k walks from 3k retained rows for three caps. A choice of triangulation permits five labels per block."
+known = "Lean covers triangles and squares with one pentagon. The proof for two pentagons with triangles permits two visits at one city. A written proof and exact certificate give 12k walks from 3k retained rows for three caps. A choice of triangulation permits five labels per block."
 missing = "The joint distribution of sides must allow a change of path parities for larger blocks. Two pentagons with arbitrary squares remain open."
 test = "Try to connect the residual block of four simple words after all two-run and three-run contractions. Allow correlated choices of the four complements."
 guide = "SquarePoints.md#the-four-thirds-bound-for-square-points"
-terms = "short fractional cycles triangles squares pentagons length five mixed disjoint unit paths several pentagons two pentagons and triangles component deficit after contraction two short words with different binary boundaries return identification parallel sides fixed number of tours for all path lengths integral repair connectors 3k retained rows 12k walks three pentagons three labels four vertices parity correlated caps doubled triangle doubled cycle"
+terms = "short fractional cycles triangles squares pentagons length five mixed disjoint unit paths several pentagons two pentagons and triangles component deficit after contraction two short words with different binary boundaries return identification parallel sides fixed number of tours for all path lengths integral repair connectors 3k retained rows 12k walks three pentagons three labels four vertices parity correlated caps doubled triangle doubled cycle two visits at one city zero length paths shared vertex overlapping cycles circuit partition of the doubled support"
 techniques = ["matching", "parity", "connectivity"]
 limits = ["Fixed path parities suffice on four pentagons", "Independent fair choices suffice for each matching distribution on three pentagons", "A suitable matching distribution always permits independent choices", "Two perfect matchings and a doubled connector always meet the budget"]
 proofs = [
   ["MixedFourThirds.lean", "SquareAxes.Mixed.four_thirds", "Gives a tour bound for half-weight triangles and squares."],
   ["PentFourThirds.lean", "SquareAxes.OnePentagon.four_thirds", "Includes one pentagon with the triangles and squares."],
-  ["TwoPentagons.lean", "RailBridge.CapWord.two_pentagon_tours", "Gives fixed tours and exact walk counts for two pentagons with triangles."],
+  ["TwoPentagons.lean", "RailBridge.CapWord.two_pentagon_tours", "Gives fixed tours and exact walk counts for two pentagons with triangles. Paths of zero steps permit shared cities."],
   ["CapWordAverage.lean", "RailBridge.CapWord.two_word_deficit", "Bounds the mean component deficit by one sixth of the number of labels, even with different binary boundaries."],
   ["CapPairTours.lean", "RailBridge.CapWord.Pair.tours", "Converts 3k retained rows into 12k walks without further repetition."],
 ]

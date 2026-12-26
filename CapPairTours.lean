@@ -5,7 +5,7 @@ import CycleExpansion
 /-!
 # Fixed tours for triangles and two short cycles
 
-Use the same multiplier for all positive path lengths on a fixed
+Use the same multiplier for all nonnegative path lengths on a fixed
 port permutation. All the walks can have exact total edge counts.
 -/
 
@@ -18,7 +18,7 @@ variable {E I J V : Type} [Fintype E] [DecidableEq E]
     [Fintype V] [DecidableEq V] {R : Equiv.Perm (E × Bool)}
     {U : Word I (E × Bool)} {W : Word J (E × Bool)}
 
-/-- Each retained row gives four walks for all positive path lengths.
+/-- Each retained row gives four walks for all nonnegative path lengths.
 The connectors need no additional copies of the rows. -/
 theorem Pair.tours (h : Pair R U W)
     (hs : Fintype.card I ≤ 5) (ht : Fintype.card J ≤ 5)
@@ -30,7 +30,7 @@ theorem Pair.tours (h : Pair R U W)
     let n := 4*k
     ∀ {V : Type} [Fintype V] [DecidableEq V],
       3 ≤ Fintype.card V → ∀ (r : V) (L : E → List V) (x : V → V → ℝ),
-      (∀ v, ∃ e, v ∈ L e) → (∀ e, 2 ≤ (L e).length) →
+      (∀ v, ∃ e, v ∈ L e) → (∀ e, 1 ≤ (L e).length) →
       SubtourFeasible x →
       (∀ c : V → V → ℝ, (∀ a b, c a b = c b a) →
         objective c x = (∑ e, line c (L e)) + portSum r L R c / 2) →
@@ -67,7 +67,7 @@ theorem Pair.expansion (h : Pair R U W)
   letI : Nonempty E := ⟨(hl r).choose⟩
   obtain ⟨x,hx,hval⟩ := exists_factor_point r L hall hd hl hn R hR h4
   obtain ⟨k,hk,S,hp,hu⟩ := retained_rows hR h4 h2
-  exact ⟨x,hx,hval,4*k,by positivity,h.tours hs ht hR h4 hk S hp hu hv r L x hl hn hx hval⟩
+  exact ⟨x,hx,hval,4*k,by positivity,h.tours hs ht hR h4 hk S hp hu hv r L x hl (fun e => Nat.le_of_succ_le (hn e)) hx hval⟩
 
 #print axioms Pair.tours
 #print axioms Pair.expansion

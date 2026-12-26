@@ -644,6 +644,7 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
   The [proof](PentFourThirds.lean) permits arbitrary unit paths and requires no other cut condition.
 - [Two pentagons with triangles](TwoPentagons.lean) permit arbitrary unit paths. One list of tours serves all symmetric metrics.
   The [Lean proof](PentagonRanks.md#the-lean-proof) gives `12k` walks from `3k` retained rows, with exact counts for all path lengths.
+  The [circuit test](PentagonRanks.md#two-visits-at-one-city) permits two visits at the same city and paths of zero steps.
 - [Three pentagons with triangles](ThreeCaps.md) use the same `12k` walks. Any of the three pentagons can be a square.
   The written proof and [exact certificate](experiments/three_caps.py) also permit arbitrarily many caps with a [block condition](ThreeCaps.md#arbitrarily-many-caps).
   Each pair of bits is independent. The parity of all three controls the repair cost.

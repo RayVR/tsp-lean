@@ -252,9 +252,7 @@ theorem walk_budget_iff_ports (hL : ∀ i, 1 ≤ L i)
     rw [show 2 * (2 * k) = 4 * k by omega] at h
     exact h
   intro h
-  have hlen (i) : 2 ≤ (varRails L i).length := by
-    rw [varRails_length]
-    exact Nat.succ_le_succ (hL i)
+  have hlen (i) : 1 ≤ (varRails L i).length := by simp [varRails_length]
   apply PortBudget.expand _ (varRails_cover L) hlen hx hv
   simpa only [varRails_length, Nat.add_sub_cancel] using h
 

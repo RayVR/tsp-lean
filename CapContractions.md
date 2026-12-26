@@ -2,7 +2,8 @@
 
 [Three short cycles](ThreeCaps.md) · [Exact repair of a return](CapReturn.lean) · [Representative sides](CapRepresentatives.lean)
 
-Let `x` be a feasible half-integral subtour point. Its half edges form disjoint cycles.
+Let `x` be a feasible half-integral subtour point whose half edges form vertex-disjoint cycles.
+For cycles that meet at cities, first use the [circuit test](PentagonRanks.md#two-visits-at-one-city).
 The unit edges give paths that pair the ports of these cycles.
 If the point itself is a tour, the metric bound holds directly.
 

@@ -33,7 +33,7 @@ theorem port_threshold (L : Edge → ℕ) (hL : ∀ i, 1 ≤ L i) (k : ℕ) :
   intro h
   by_cases he : Even k
   · exact hp.mp (walk_budget_of_split (varRails_cover L)
-      (by intro i; rw [varRails_length]; exact Nat.succ_le_succ (hL i)) rotor_ne hx hv
+      (by simp [varRails_length]) rotor_ne hx hv
       ((split_cover_iff_even k).mpr he))
   obtain ⟨i,hi⟩ := h.resolve_left he
   exact Short.short_budget (Nat.not_even_iff_odd.mp he) L i hi

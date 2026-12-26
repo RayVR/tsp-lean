@@ -6,6 +6,7 @@ import FactorCuts
 # Multiplicities along paths
 
 Each rail edge can have its own integer multiplicity. Its parity agrees with the base rail value.
+A path with one city has no steps. Its two port counts enter the degree of that city.
 -/
 
 namespace RailBridge.Subdivision
@@ -46,7 +47,7 @@ private theorem cut_counts (d : RailEdge L → ℕ) (b : I × Bool → ℕ)
     ← railCut_edge_sum (portCity r L) (fun p => portCity r L (R p))]
   simp only [railCut, counts, sum_add_distrib]
 
-private theorem parity_counts (hL : ∀ i, 2 ≤ (L i).length)
+private theorem parity_counts (hL : ∀ i, 1 ≤ (L i).length)
     (a : I → ℕ) (b : I × Bool → ℕ) (d : RailEdge L → ℕ)
     (he : ∀ p, Even (a p.1 + b p + b (R.symm p)))
     (hpar : ∀ e, (d e : ZMod 2) = (a e.1 : ZMod 2)) (g : V → Bool) :
@@ -89,7 +90,7 @@ private theorem parity_counts (hL : ∀ i, 2 ≤ (L i).length)
   exact twice _
 
 private theorem step_cuts (hcover : ∀ v, ∃ i, v ∈ L i)
-    (hL : ∀ i, 2 ≤ (L i).length)
+    (hL : ∀ i, 1 ≤ (L i).length)
     (a : I → ℕ) (b : I × Bool → ℕ) (d : RailEdge L → ℕ)
     (he : ∀ p, Even (a p.1 + b p + b (R.symm p)))
     (hpar : ∀ e, (d e : ZMod 2) = (a e.1 : ZMod 2))
@@ -213,7 +214,7 @@ private theorem counts_load {x : V → V → ℝ}
 
 /-- Variable step multiplicities give a walk budget. -/
 theorem walk_budget_of_steps {x : V → V → ℝ}
-    (hcover : ∀ v, ∃ i, v ∈ L i) (hL : ∀ i, 2 ≤ (L i).length)
+    (hcover : ∀ v, ∃ i, v ∈ L i) (hL : ∀ i, 1 ≤ (L i).length)
     (hx : SubtourFeasible x)
     (hv : ∀ c : V → V → ℝ, (∀ u v, c u v = c v u) →
       objective c x = (∑ i, line c (L i)) + portSum r L R c / 2)
@@ -257,7 +258,7 @@ private theorem counts_price_aux {E : Type} [Fintype E]
 /-- The port test gives a single tour for all symmetric metrics.
 The step and cap counts give an upper bound on the tour cost. -/
 theorem tour_of_steps [Nontrivial V] (r : V)
-    (hcover : ∀ v, ∃ i, v ∈ L i) (hL : ∀ i, 2 ≤ (L i).length)
+    (hcover : ∀ v, ∃ i, v ∈ L i) (hL : ∀ i, 1 ≤ (L i).length)
     (a : I → ℕ) (b : I × Bool → ℕ) (d : RailEdge L → ℕ)
     (he : ∀ p, Even (a p.1 + b p + b (R.symm p)))
     (hpar : ∀ e, (d e : ZMod 2) = (a e.1 : ZMod 2))

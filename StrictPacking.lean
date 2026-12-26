@@ -41,7 +41,7 @@ theorem strict_packing_of_cover
   let b := fun q => multiCap R (D (e q).1) (event q)
   let d := fun q (w : RailEdge K) => scheduledStep (D (e q).1) (event q w.1) w.1 w.2
   have hle := Nat.mul_le_mul_left (2 * k) hN
-  apply walk_budget_of_steps hcover hL hx hv a b d
+  apply walk_budget_of_steps hcover (fun i => Nat.le_of_succ_le (hL i)) hx hv a b d
   · intro w
     calc
       _ = ∑ js : Fin (3 * k) × Fin N,

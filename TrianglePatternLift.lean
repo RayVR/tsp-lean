@@ -43,7 +43,7 @@ theorem TrianglePattern.tour (hn : 0 < n) (hsize : 3 ≤ Fintype.card (City I n)
       pathCost c r l r ≤ ((Fintype.card I * (n + 2) + D.card * n + 2 * F.card : ℕ) : ℝ) := by
   letI : Nontrivial (City I n) := Fintype.one_lt_card_iff_nontrivial.mp (by omega)
   obtain ⟨d,hpar,hs,hm,hprice⟩ := triangle_pattern_steps hn h htri
-  have hL : ∀ i : I, 2 ≤ (rails n i).length := by
+  have hL : ∀ i : I, 1 ≤ (rails n i).length := by
     intro i
     rw [rails_length]
     omega

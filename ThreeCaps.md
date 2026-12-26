@@ -6,9 +6,11 @@
 
 **Theorem (written proof with an exact finite check).**
 Let `x` be a feasible half-integral subtour point on three or more cities.
-Its half edges form triangles and at most three other cycles. Each other cycle is a square or a pentagon.
+Suppose the half edges form vertex-disjoint cycles of lengths three through five.
+At most three of the cycles have length four or five.
 Then one list of tours has mean cost at most `(4/3)c·x` for all symmetric metrics `c`.
 
+The [circuit test](PentagonRanks.md#two-visits-at-one-city) permits cycles that meet at cities.
 A *cap* is a square or pentagon. The unit paths between ports can have arbitrary positive lengths.
 Each list of `3k` retained rows gives **`12k` connected even walks** with total counts `16k x` before shortcuts.
 One value of `k` works for all path lengths with the same permutation of path ends.
