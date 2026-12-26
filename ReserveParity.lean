@@ -39,13 +39,26 @@ on the second request. -/
 def Starts (g : E → V × V) (a : Fin 4 → V) (p : Pattern) : Prop :=
   ∀ f : Fin 4 → Bool, (∑ j, bit (f j)) = 0 → FillsThree g a (layout p f false)
 
-theorem Ready.starts {M : E → ℕ} {w : E → ℝ} (h : Ready g a p M w) :
-    Starts g a p := by
+/-- The first internal row is fixed. The other rows can depend on the
+request. This permits a fixed first walk with a repeated vertex. -/
+def Prescribes (g : E → V × V) (a : Fin 4 → V) (p : Pattern) (M : E → ℕ) : Prop :=
+  ∀ f : Fin 4 → Bool, (∑ j, bit (f j)) = 0 →
+    ∃ (r : Fin 3 → Pattern) (W : Fin 3 → E → ℕ),
+      (∀ i j, parity (r i) j = layout p f false i j) ∧ W 0 = M ∧
+      (∀ e, (∑ i, W i e) = 2) ∧ ∀ i, Fills g a (r i) (W i)
+
+theorem Ready.prescribes {M : E → ℕ} {w : E → ℝ} (h : Ready g a p M w) :
+    Prescribes g a p M := by
   intro f hf
-  obtain ⟨H,R,h,_,_⟩ := h
-  obtain ⟨r,J,hr,_,hs,he⟩ := h.repair f hf
-  exact ⟨r,fun i => H i + J i,hr,fun e => by
+  obtain ⟨H,R,h,h₀,_⟩ := h
+  obtain ⟨r,J,hr,hJ,hs,he⟩ := h.repair f hf
+  exact ⟨r,fun i => H i + J i,hr,by simp only [hJ,add_zero,h₀],fun e => by
     simp only [Pi.add_apply,sum_add_distrib,hs,h.loads],he⟩
+
+theorem Prescribes.starts {M : E → ℕ} (h : Prescribes g a p M) : Starts g a p := by
+  intro f hf
+  obtain ⟨r,W,hr,_,hs,he⟩ := h f hf
+  exact ⟨r,W,hr,hs,he⟩
 
 variable [DecidableEq E] {T L : Finset E}
 
@@ -59,7 +72,7 @@ private theorem cast_crossing (g : E → V × V) (T : Finset E) (z : V → Bool)
   by_cases h : e ∈ T <;> cases z (g e).1 <;> cases z (g e).2 <;>
     simp [bit,h,CharTwo.add_self_eq_zero]
 
-private theorem split_reserve [Fintype V] (ht : Connected g T) (A : Finset E)
+theorem split_reserve [Fintype V] (ht : Connected g T) (A : Finset E)
     (a : Fin 4 → V) (q : Pattern) :
     ∃ D ⊆ T, ∀ z, Even (crossing g (fun e => (decide (e ∈ A)).toNat +
       (decide (e ∈ D)).toNat) z + pins q (z ∘ a)) := by
@@ -99,7 +112,7 @@ private theorem split_reserve [Fintype V] (ht : Connected g T) (A : Finset E)
   exact CharTwo.add_self_eq_zero (target (bit ∘ z))
 
 omit [DecidableEq E] in
-private theorem third_parity {r : Fin 3 → Pattern} {f : Fin 4 → Bool}
+theorem third_parity {r : Fin 3 → Pattern} {f : Fin 4 → Bool}
     (hr : ∀ i j, parity (r i) j = layout p f false i j)
     (W : Fin 3 → E → ℕ) (hW : ∀ e, (∑ i, W i e) = 2) (z : V → Bool)
     (h₀ : Even (crossing g (W 0) z + pins (r 0) (z ∘ a)))
@@ -181,7 +194,7 @@ theorem Reserve.first_row [Fintype V] {w : E → ℝ} (h : Reserve g L w)
   rwa [hp]
 
 #print axioms Reserve.first_row
-#print axioms Ready.starts
+#print axioms Ready.prescribes
 
 end
 end CutParityLaw.Six

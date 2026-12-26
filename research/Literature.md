@@ -36,6 +36,11 @@ Compare the [fractional shares](../PathReserve.lean) with the [prescribed first 
 The [exact frequency test](../PathFrequency.lean) also enforces [uniform initial pairs and repair rates](../ReserveTrees.lean).
 The [three boundary laws](../TripleCorners.lean) require only separate paths. Two paths can use common internal edges.
 
+The [first trail with one repeated vertex](../OneRepeat.md) uses the [integral repair theorem](../RepairLaw.lean).
+Compare the [length test](../ShortVisit.lean) and the [cut test](../OneRepeat.lean).
+The [division of the incident edges](../VisitSplit.lean) precedes the [rank bound](../VisitRank.lean).
+The [exchange of two rows](../VisitChildren.lean) gives the [recursive step](../VisitBlocks.lean).
+
 ## Berg and Jordán on orientations
 
 [Berg and Jordán](https://doi.org/10.1002/jgt.20158) prove that a weakly four-connected Eulerian graph has a two-connected Eulerian orientation.

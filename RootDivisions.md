@@ -42,6 +42,10 @@ For each pair in two divisions, select a path whose complement after closure mee
 The paths need no common decomposition. They give the [three laws](TripleCorners.lean).
 For one prescribed pair the [recursive test](ReserveJoin.lean) needs only the requests along one such path.
 
+On a simple quotient with no nontrivial four-edge cut, each path can also be a [trail with one repeated vertex](OneRepeat.md).
+At a repeated child the [exchange](VisitChildren.lean) permits a pair as the first request.
+Thus the [six-pair condition](VisitBlocks.lean) passes to the parent.
+
 ## What to check
 
 One [realization of the quotient cuts](PathQuotient.lean) suffices.

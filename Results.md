@@ -484,6 +484,10 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
   The same test gives [uniform root pairs and repair marginals of one sixth](ReserveTrees.lean).
   The four-edge test alone gives [three tours](ReserveOmission.lean) that can omit one of the two other root edges before shortcuts.
   The [substitution](ReserveJoin.lean) also gives [three boundary laws](TripleCorners.lean) from separate paths on two divisions.
+- [One repeated vertex](OneRepeat.md) is possible on a simple quartic block with no nontrivial four-edge cut.
+  The [first trail](ShortVisit.lean) has at most as many edges as there are internal vertices.
+  It works for all eight even boundary requests.
+  The [six-pair property](VisitBlocks.lean) passes to a parent with one such trail per pair.
 - [A cut test for real weights](DegreeCuts.md#a-cut-test-for-real-weights) gives four thirds for a class of subtour points with entries at most `2/3`.
   The [proof](ResidualBound.lean) chooses a two-factor with adjusted costs and connects its cycles.
 - On [simple quartic graphs](LongGraphTour.lean) with `n ≥ 6`, a cut condition gives `4/3 − 2/n` for the half-weight point.

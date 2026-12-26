@@ -659,6 +659,10 @@ Use both pairs of each of two divisions. The complement of each closed path must
 This gives the [three boundary laws](TripleCorners.lean).
 For a single pair the [substitution](ReserveJoin.lean) needs only the local pairs of one path at each split.
 
+The [length test](OneRepeat.md) permits one repeated child on a simple block with no nontrivial four-edge cut.
+If each child accepts all six pairs, it can [exchange rows](VisitChildren.lean) at a repeated visit.
+One short trail for each pair then gives the parent the [same property](VisitBlocks.lean).
+
 The [Lean rule](PathLaws.lean) gives two connected samples.
 The four mixed samples use [one common rank bound](PathSampleRank.lean).
 The [recursive theorem](PathQuotient.lean) uses one order of the root pins for all three laws.

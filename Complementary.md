@@ -84,6 +84,8 @@ With no marks the [one-path proof](OnePath.md) gives a prescribed omission at th
 Its [boundary responses](ReserveJoin.lean) also apply to quotients at arbitrary depth.
 This use on a quotient needs no support tour of the full graph.
 The [tree law](PathFrequency.lean) tests cuts of size six as well.
+The [one-repeat proof](OneRepeat.md) allows a single failure of the four-edge test at a repeated vertex.
+It places the reserve on the other vertices and gives three rows for each request.
 
 For example, take two triangles `a₀a₁a₂` and `b₀b₁b₂` of weight one half and three unit edges `aᵢbᵢ`.
 Each triangle that a cut divides contributes one.

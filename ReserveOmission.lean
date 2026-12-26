@@ -47,7 +47,7 @@ variable [Fintype V] [DecidableEq V]
 theorem LeavesTwo.starts (hc : LeavesTwo g a L p 6)
     (hr : RegularShore g a) (hp : p.1 < 3)
     (hL : Fills g a p (fun e => (decide (e ∈ L)).toNat)) : Starts g a p :=
-  ((hc.unpriced (path_connected hL) hr hp).first_row hL).starts
+  ((hc.unpriced (path_connected hL) hr hp).first_row hL).prescribes.starts
 
 /-- The same three tours save twice the price of an unused pin in every metric. -/
 theorem LeavesTwo.three_tours (hc : LeavesTwo g a L p 6)

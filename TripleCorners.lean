@@ -81,17 +81,22 @@ theorem shore_of_triples (hA : TripleRows g a 1 0)
   simp only [← mul_sum,← Nat.cast_sum,hw]
   ring
 
+/-- Two divisions of the four pins suffice. Each of their pairs can
+have its own first walk. -/
+theorem shore_of_pairs (h : ∀ k : Fin 4, k < 2 → ∀ s : Bool, Starts g a (k,s)) : Shore g a :=
+  shore_of_triples (triple_of_both (by decide : (0 : Fin 4) < 3) (h 0 (by decide)) 1)
+    (fun k hk => triple_of_both (by omega) (h k hk) 0)
+
 /-- Prescribe each of four pairs separately. The paths can share edges. -/
 theorem shore_of_paths [Fintype V] [DecidableEq V] [DecidableEq E]
     (hr : RegularShore g a)
     (h : ∀ k : Fin 4, k < 2 → ∀ s : Bool, ∃ L : Finset E,
       Fills g a (k,s) (fun e => (decide (e ∈ L)).toNat) ∧ LeavesTwo g a L (k,s) 6) :
     Shore g a := by
-  have hh (k : Fin 4) (hk : k < 2) (s : Bool) : Starts g a (k,s) := by
-    obtain ⟨L,hL,hc⟩ := h k hk s
-    exact hc.starts hr (show k < 3 by omega) hL
-  exact shore_of_triples (triple_of_both (by decide : (0 : Fin 4) < 3) (hh 0 (by decide)) 1)
-    (fun k hk => triple_of_both (by omega) (hh k hk) 0)
+  apply shore_of_pairs
+  intro k hk s
+  obtain ⟨L,hL,hc⟩ := h k hk s
+  exact hc.starts hr (show k < 3 by omega) hL
 
 #print axioms triple_corners
 #print axioms shore_of_triples

@@ -17,7 +17,7 @@ local notation "𝔽" => ZMod 2
 variable {I B : Type} [Fintype I] [Fintype B] [DecidableEq I] [DecidableEq B]
     {u : Fin 4 → I × Fin 4} {e : B → (I × Fin 4) × (I × Fin 4)}
 
-private theorem assigned (hu : Function.Bijective (pinList u e)) {p : Pattern}
+theorem row_pins (hu : Function.Bijective (pinList u e)) {p : Pattern}
     {W : B → ℕ} (h : Fills (lower e) (Prod.fst ∘ u) p W) :
     ∃ v : I → Fin 4 → Bool, (∀ i, (∑ j, bit (v i j)) = 0) ∧
       (∀ j, v (u j).1 (u j).2 = parity p j) ∧
@@ -50,53 +50,52 @@ private theorem assigned (hu : Function.Bijective (pinList u e)) {p : Pattern}
   · simp [S,h₁]
   simp [S,show W b % 2 = 0 by omega]
 
-variable {H : Fin 3 → B → ℕ} {R : B → ℕ} {p : Pattern}
+variable {M : B → ℕ} {p : Pattern}
 
 /-- The second set of pin labels can depend on the requested parity.
 The first set is fixed. -/
-theorem Responds.pins (h : Responds (lower e) (Prod.fst ∘ u) p H R)
+theorem Prescribes.pins (h : Prescribes (lower e) (Prod.fst ∘ u) p M)
     (hu : Function.Bijective (pinList u e)) (q : I → Pattern)
     (hp : ∀ j, parity (q (u j).1) (u j).2 = parity p j)
-    (hq : ∀ b, (parity (q (e b).1.1) (e b).1.2).toNat = H 0 b ∧
-      (parity (q (e b).2.1) (e b).2.2).toNat = H 0 b)
+    (hq : ∀ b, (parity (q (e b).1.1) (e b).1.2).toNat = M b ∧
+      (parity (q (e b).2.1) (e b).2.2).toNat = M b)
     (f : Fin 4 → Bool) (hf : (∑ j, bit (f j)) = 0) :
-    ∃ (r : Fin 3 → Pattern) (J : Fin 3 → B → ℕ) (v : I → Fin 4 → Bool),
-      (∀ x j, parity (r x) j = layout p f false x j) ∧ J 0 = 0 ∧
-      (∀ b, (∑ x, J x b) = R b) ∧
-      (∀ x, Connected (lower e) (univ.filter fun b => 0 < (H x + J x) b)) ∧
+    ∃ (r : Fin 3 → Pattern) (W : Fin 3 → B → ℕ) (v : I → Fin 4 → Bool),
+      (∀ x j, parity (r x) j = layout p f false x j) ∧ W 0 = M ∧
+      (∀ b, (∑ x, W x b) = 2) ∧
+      (∀ x, Connected (lower e) (univ.filter fun b => 0 < W x b)) ∧
       (∀ i, (∑ j, bit (v i j)) = 0) ∧
       (∀ x j, layout (q (u j).1) (v (u j).1) false x (u j).2 = parity (r x) j) ∧
       ∀ x b, (layout (q (e b).1.1) (v (e b).1.1) false x (e b).1.2).toNat =
-          (H x + J x) b % 2 ∧
+          W x b % 2 ∧
         (layout (q (e b).2.1) (v (e b).2.1) false x (e b).2.2).toNat =
-          (H x + J x) b % 2 := by
-  obtain ⟨r,J,hr,h₀,hJ,hw⟩ := h.repair f hf
-  obtain ⟨v,he,hv,hb⟩ := assigned hu (hw 1)
-  refine ⟨r,J,v,hr,h₀,hJ,fun x => (hw x).connected,he,?_,?_⟩
+          W x b % 2 := by
+  obtain ⟨r,W,hr,h₀,hW,hw⟩ := h f hf
+  obtain ⟨v,he,hv,hb⟩ := row_pins hu (hw 1)
+  refine ⟨r,W,v,hr,h₀,hW,fun x => (hw x).connected,he,?_,?_⟩
   · intro x j
     have hh : v (u j).1 (u j).2 = f j := by
       rw [hv,hr]
       exact (show ∀ a b : Bool, mask a b (triple false 1) = b by decide) _ _
     rw [hr,layout,layout,hp,hh]
   intro x b
-  have hs : (∑ i, (H i + J i) b) = 2 := by
-    simp only [Pi.add_apply,sum_add_distrib,hJ,h.loads]
-  have heq (s t : Bool) (h₁ : s.toNat = H 0 b) (h₂ : t.toNat = (H 1 + J 1) b % 2) :
-      (mask s t (triple false x)).toNat = (H x + J x) b % 2 := by
+  have hs := hW b
+  have heq (s t : Bool) (h₁ : s.toNat = M b) (h₂ : t.toNat = W 1 b % 2) :
+      (mask s t (triple false x)).toNat = W x b % 2 := by
     rw [Fin.sum_univ_three] at hs
     have hm : ∀ x : Fin 3, ∀ s t : Bool, mask s t (triple false x) =
         if x = 0 then s else if x = 1 then t else s ^^ t := by decide
     rw [hm]
     split_ifs with hx hy
-    · rw [hx,h₀,add_zero,h₁,Nat.mod_eq_of_lt (by have := h.simple 0 b; omega)]
+    · rw [hx,h₀,← h₁]
+      cases s <;> rfl
     · rw [hy,h₂]
     rw [show x = 2 by omega]
-    rw [h₀,add_zero] at hs
-    simp only [Pi.add_apply] at hs h₂ ⊢
+    rw [h₀] at hs
     cases s <;> cases t <;> simp at h₁ h₂ ⊢ <;> omega
   exact ⟨heq _ _ (hq b).1 (hb b).1,heq _ _ (hq b).2 (hb b).2⟩
 
-#print axioms Responds.pins
+#print axioms Prescribes.pins
 
 end
 end CutParityLaw.Six

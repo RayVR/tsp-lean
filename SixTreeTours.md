@@ -186,6 +186,8 @@ The six-tree question without the two triples stays open in general.
 To use a given path in one third of the initial trees, test its complement on all cuts of size four or six.
 This [test](PathFrequency.lean) is necessary before repair and sufficient with all repairs.
 For three tours with a prescribed omission, only the four-edge test is necessary for the construction.
+The [one-repeat theorem](OneRepeat.md) also permits a first walk with a repeated vertex on a simple block.
+It gives three completed walks. Its proof does not enforce half marginals on the initial trees.
 
 The general half-integral bound remains open.
 Can a block without a spanning path supply a law with half marginals and a repair rate of at most one sixth?

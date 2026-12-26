@@ -46,7 +46,7 @@ private theorem incidence (hl : ∀ e, (g e).1 ≠ (g e).2) (a : Fin 4 → V)
   rw [sum_eq_single (a j) (by intro v _ hv; simp [Ne.symm hv]) (by simp)]
   simp
 
-private theorem incidence_pins (hl : ∀ e, (g e).1 ≠ (g e).2) (a : Fin 4 → V)
+theorem incidence_pins (hl : ∀ e, (g e).1 ≠ (g e).2) (a : Fin 4 → V)
     (m : E → ℕ) (p : Pattern) (z : V → Bool) :
     (∑ v, if z v then crossing g m (fun u => decide (u = v)) +
         pins p ((fun u => decide (u = v)) ∘ a) else 0) =

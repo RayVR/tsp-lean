@@ -1988,6 +1988,15 @@ The [converse](ReserveTrees.lean) pays the full repair cost when the complement 
 The [extreme point restriction](OnePath.md#limit-at-an-extreme-point) rules out the four-edge test on a fractional extreme input.
 The test still applies on [individual blocks](ReserveJoin.lean). Different prescribed pairs can use common internal edges.
 
+## A reserve outside the repeated vertices
+
+For [one repeated vertex](OneRepeat.md), its incident edges need no share of the reserve.
+The two remaining rows can accept the required degrees there before the parity repair.
+
+For two repeated vertices the [ordinary vertices can be disconnected](OneRepeat.md#two-repeated-vertices-can-disconnect-the-reserve).
+This occurs even in a simple quartic graph with no nontrivial four-edge cut.
+The same root pair admits a different first trail. The example only rules out the specified location of the reserve for the first choice.
+
 ## Cost before shortcuts
 
 The first four rows apply to fixed constructions on edge copies.

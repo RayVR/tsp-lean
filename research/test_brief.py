@@ -746,6 +746,24 @@ class ResearchTests(unittest.TestCase):
                 "without a spanning path",
             ),
             (
+                "a short spanning trail that visits one vertex twice",
+                "CutParityLaw.Six.short_visit",
+                "The reserve can always avoid two repeated vertices",
+                "disconnect the reserve",
+            ),
+            (
+                "exchange two rows at a repeated child",
+                "CutParityLaw.Six.child_pair",
+                "The reserve can always avoid two repeated vertices",
+                "general blocks",
+            ),
+            (
+                "six pairs through nested cuts with a short trail per pair",
+                "CutParityLaw.Six.visit_block",
+                "The reserve can always avoid two repeated vertices",
+                "general blocks",
+            ),
+            (
                 "substitution along a single path through the children",
                 "CutParityLaw.Six.Starts.split",
                 "Three walks always suffice",

@@ -442,6 +442,16 @@ import ReservePins
 import ReserveJoin
 import PathCounts
 import PathFrequency
+import VisitPairs
+import VisitSplit
+import VisitClasses
+import VisitRank
+import VisitPack
+import VisitRows
+import OneRepeat
+import ShortVisit
+import VisitChildren
+import VisitBlocks
 import ReserveOmission
 import PathReserve
 import PathTransport

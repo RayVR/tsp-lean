@@ -266,8 +266,8 @@ analogy = ["DisjointCompletions.lean", "RailBridge.disjoint_completions", "Two s
 [questions."One prescribed path in the initial trees"]
 goal = "Choose half marginals on the initial trees. Pay for each repair with probability one sixth. Allow the first row to vary when no single path works."
 known = "Lean gives an exact test for a prescribed path in a third of the rows. Its complement after closure must meet each cut of size four or six. The same test suffices for all repairs. The four-edge test alone gives three tours with an omission."
-missing = "A fixed path can have frequency at most one quarter. The four-edge test on the full graph excludes fractional extreme points. It remains open how to supply the same boundary requests without a spanning path."
-test = "At one repeated vertex of the first walk, divide its four spare edges into two pairs. Can the reserve connect only the other vertices and still pay for each even request?"
+missing = "A fixed path can have frequency at most one quarter. The four-edge test on the full graph excludes fractional extreme points. The three-row construction permits one repeated vertex. The full tree law without a spanning path remains open."
+test = "Can two paths cover each other's failures on six-edge cuts? Preserve the mean repair and initial loads across the two choices."
 guide = "OnePath.md#what-one-path-gives"
 terms = "one prescribed path in one third of initial trees exact frequency test half marginals four edge and six edge cuts avoid disconnected complement reserve parity correction uniform root pairs independent separate overlapping paths substitution three boundary laws repeated visits unused root edge saves omission"
 techniques = ["parity", "convex decomposition", "substitution", "connectivity"]
@@ -280,6 +280,24 @@ proofs = [
   ["TripleCorners.lean", "CutParityLaw.Six.shore_of_paths", "Obtains all three boundary laws from separate paths on two divisions."],
 ]
 analogy = ["TreeMarginals.lean", "RailBridge.round_packing", "Combine the row ranks and preserve each column sum. A signed price controls the mean reserve."]
+
+[questions."A first walk with a repeated vertex"]
+goal = "Supply three connected rows for every even request at the root. Permit a first trail that visits internal vertices more than once."
+known = "Lean permits one repeated vertex on any simple quartic block with no nontrivial four-edge cut. One short trail works for all eight requests. At a repeated child, exchange two rows. Six admissible pairs at the children suffice at every depth."
+missing = "Suitable trails need not exist in general blocks. Two repeated vertices can disconnect the reserve on the other vertices. The three-walk statement fails on some composite graphs."
+test = "When the reserve has several components, can an exchange of edges at the repeated vertices correct their parities and connect the two rows?"
+guide = "OneRepeat.md#the-result"
+terms = "first walk repeat visit one vertex twice short spanning trail degree four same eight even boundary requests quartic atom repeated child exchange two rows swap six pairs through nested cuts ordinary vertices rank reserve two colors forbidden pairs length test"
+techniques = ["parity", "connectivity", "exchange", "substitution"]
+limits = ["The reserve can always avoid two repeated vertices", "Three walks always suffice on a simple bipartite quartic graph"]
+proofs = [
+  ["ShortVisit.lean", "CutParityLaw.Six.short_visit", "Uses at most as many internal edges as there are internal vertices."],
+  ["OneRepeat.lean", "CutParityLaw.Six.one_repeat", "Permits the only failure of the four-edge test at a repeated vertex."],
+  ["VisitRank.lean", "CutParityLaw.Six.visit_rank", "Bounds three component deficits with zero extra capacity at the repeated vertex."],
+  ["VisitChildren.lean", "CutParityLaw.Six.child_pair", "Permits an exchange of two rows at a repeated child."],
+  ["VisitBlocks.lean", "CutParityLaw.Six.visit_block", "Passes the six-pair property to the parent with one short trail per pair."],
+]
+analogy = ["ReserveJoin.lean", "CutParityLaw.Six.Starts.split", "Pass the same three requests through an actual partition into tight sets."]
 
 [questions."Three tours at nested cuts"]
 goal = "Specify a positive edge before the metric. Find three fixed tours with total cost at most four times the half-integral objective minus twice the chosen edge cost."
@@ -1371,6 +1389,15 @@ failure = "On two triangles with an alternating cycle of length six, that cycle 
 remains = "Three tours with a prescribed omission still exist. A different first row or a mixture of paths could meet the repair budget."
 techniques = ["connectivity", "convex decomposition"]
 evidence = "Written example with a Lean proof of the frequency bound"
+
+[obstructions."The reserve can always avoid two repeated vertices"]
+status = "Refuted"
+assumptions = "Prescribe a spanning trail between two pins in a simple quartic block with no nontrivial four-edge cut. Only two vertices repeat."
+witness = "OneRepeat.md#two-repeated-vertices-can-disconnect-the-reserve"
+failure = "On ten vertices, deletion of the root and the two repeated vertices disconnects the remaining vertices."
+remains = "The same pair admits a different trail. A parity repair can also use edges at the repeated vertices."
+techniques = ["connectivity", "parity"]
+evidence = "Written construction"
 
 [obstructions."Three walks always suffice on a simple bipartite quartic graph"]
 status = "Refuted"

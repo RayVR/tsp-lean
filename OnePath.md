@@ -181,5 +181,8 @@ The [first-tour argument](Complementary.md#three-tours-with-a-prescribed-first-t
 The path test here is most useful **on a quotient**.
 Substitution preserves the exact responses.
 
-Can a first walk with repeated visits give the same responses on a block without a spanning path?
+The [next theorem](OneRepeat.md) permits a repeated vertex.
+On a simple quartic block with no nontrivial four-edge cut, the first trail can have as many edges as there are internal vertices.
+The [exchange at a child](VisitChildren.lean) preserves the six-pair property through nested cuts.
+The same choice of a reserve can [fail at two repeats](OneRepeat.md#two-repeated-vertices-can-disconnect-the-reserve).
 The [obstruction to three walks](BipartiteWalks.md) concerns general graphs. The question for longer lists is open.
