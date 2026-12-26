@@ -98,13 +98,14 @@ theorem border_difference (g : E → V × V) (ha : A ⊆ C) :
     by_cases h₃ : (g e).1 ∈ A <;> by_cases h₄ : (g e).2 ∈ A <;> simp_all
 
 /-- No subset receives more prescribed heads than its total capacity. -/
-theorem Allowed.capacity (h : Allowed g z r C T) (hg : Quartic g)
+theorem boundary_capacity (ht : T ⊆ border g C) (h : T = ∅ ∨ Large g C ∧ T.card = 5)
+    (hg : Quartic g)
     (hl : ∀ e, (g e).1 ≠ (g e).2) (hw : CutBound g) (ha : A ⊆ C) :
     (inside g A).card + (T ∩ border g A).card ≤ 2 * A.card := by
   have hd := paid_counts hg hl A
   suffices 2 * (T ∩ border g A).card ≤ (border g A).card by omega
-  have hsub := card_le_card (inter_subset_inter h.subset (show border g A ⊆ border g A from Subset.rfl))
-  rcases h with ⟨_,rfl⟩|⟨⟨⟨hc,hc',he⟩,_⟩,_,ht,_⟩
+  have hsub := card_le_card (inter_subset_inter ht (show border g A ⊆ border g A from Subset.rfl))
+  rcases h with rfl|⟨⟨hc,hc',he⟩,ht'⟩
   · simp
   have hco {W : Finset V} (hs : W ⊆ C) : 4 ≤ Wᶜ.card :=
     (show 4 ≤ Cᶜ.card by omega).trans (card_le_card (fun _ h =>
@@ -119,7 +120,7 @@ theorem Allowed.capacity (h : Allowed g z r C T) (hg : Quartic g)
   have := border_difference g ha
   omega
 
-#print axioms Allowed.capacity
+#print axioms boundary_capacity
 
 end
 end RailBridge.Paired.Ten

@@ -158,4 +158,5 @@ The inner cut fails the required split. The two shores `A ∪ X` and `X ∪ B` c
 This graph has twelve tours by the [disjoint region construction](CircuitFactors/Regions.lean).
 Split three of the five links to the next block at each block.
 The two full gaps of each large cut then contain each color.
-The missing step is a joint boundary choice at crossing cuts, with no restriction to a ring.
+The [joint choice theorem](TenCutBoundaries.md) applies to crossing cuts with distinct endpoints, including this example.
+It retains each mixed choice that also avoids the traces of halves on the two sides.

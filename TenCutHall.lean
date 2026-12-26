@@ -18,8 +18,9 @@ open Uniform
 variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
     {g : E → V × V} {z : V → Bool} {r : V} {C X A : Finset V} {F T : Finset E}
 
-private theorem ordinary_count (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
-    (hw : CutBound g) (hc : Allowed g z r C T) (P : Finpartition C)
+theorem ordinary_count (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
+    (hw : CutBound g) (ht : T ⊆ border g C) (hc : T = ∅ ∨ Large g C ∧ T.card = 5)
+    (P : Finpartition C)
     (hf : F ⊆ inside g C ∪ T) (u : Finset V → ℕ)
     (hu : ∀ X ∈ P.parts, u X = 2 * X.card ∨ (F ∩ contacts g X).card ≤ u X) :
     F.card ≤ ∑ X ∈ P.parts, u X := by
@@ -57,13 +58,13 @@ private theorem ordinary_count (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2
     apply mem_union_right
     rcases mem_union.mp (hf he) with h|h
     · exact mem_union_left _ (by simpa only [mem_inside,h₁,h₂] using h)
-    exact mem_union_right _ (mem_inter.mpr ⟨h,by simpa only [mem_border,h₁,h₂] using hc.subset h⟩)
+    exact mem_union_right _ (mem_inter.mpr ⟨h,by simpa only [mem_border,h₁,h₂] using ht h⟩)
   rw [← sum_sdiff hp]
   exact (card_le_card hsub).trans ((card_union_le _ _).trans
-    (Nat.add_le_add hB ((card_union_le _ _).trans ((hc.capacity hg hl hw ha).trans_eq hall))))
+    (Nat.add_le_add hB ((card_union_le _ _).trans ((boundary_capacity ht hc hg hl hw ha).trans_eq hall))))
 
 omit [Fintype V] in
-private theorem load_count (hl : ∀ e, (g e).1 ≠ (g e).2) (P : Finpartition C)
+theorem load_count (hl : ∀ e, (g e).1 ≠ (g e).2) (P : Finpartition C)
     (ht : T ⊆ border g C) (hf : F ⊆ inside g C ∪ T) :
     (∑ X ∈ P.parts, load g F X) + (F ∩ border g C).card = 2 * F.card := by
   have hc : F ∩ inside g C ∪ F ∩ border g C = F := by
@@ -83,15 +84,19 @@ theorem hall_count (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
     (hw : CutBound g) (hn : Nested g r) (hc : Allowed g z r C T)
     (P : Finpartition C) (hp : ∀ X ∈ P.parts, Child g z r X)
     (hf : F ⊆ inside g C ∪ T) :
-    F.card ≤ ∑ X ∈ P.parts, used g z F X := by
+    F.card ≤ ∑ X ∈ P.parts, used (accepts g z) F X := by
   by_contra! hbad
   have hslot (X) (h : X ∈ P.parts) := child_slots hg hl (hp X h) F
   obtain ⟨X,hx,hr,hgap,b,hport⟩ :
-      ∃ X ∈ P.parts, Relevant g z r X ∧ load g F X + 3 ≤ 2 * used g z F X ∧
+      ∃ X ∈ P.parts, Relevant g z r X ∧ load g F X + 3 ≤ 2 * used (accepts g z) F X ∧
         ∃ b, F ∩ border g X = ports g z X b := by
     by_contra h
     apply not_le.mpr hbad
-    apply ordinary_count hg hl hw hc P hf
+    have hh : T = ∅ ∨ Large g C ∧ T.card = 5 := by
+      rcases hc with h|h
+      · exact .inl h.2
+      exact .inr ⟨h.1.1,h.2.2.1⟩
+    apply ordinary_count hg hl hw hc.subset hh P hf
     intro X hx
     rcases (hslot X hx).2.2 with h₁|h₁|h₁
     · exact .inl h₁
@@ -108,13 +113,13 @@ theorem hall_count (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
   have hb := card_le_card hs
   have hd := load_count hl P hc.subset hf
   let R := P.parts.erase X
-  have hrest (Y) (hy : Y ∈ R) : load g F Y ≤ 2 * used g z F Y :=
+  have hrest (Y) (hy : Y ∈ R) : load g F Y ≤ 2 * used (accepts g z) F Y :=
     (hslot Y (mem_of_mem_erase hy)).1
   have hsum := sum_le_sum hrest
   have h₁ : (∑ Y ∈ R, load g F Y) + load g F X = ∑ Y ∈ P.parts, load g F Y :=
     sum_erase_add _ _ hx
-  have h₂ : (∑ Y ∈ R, 2 * used g z F Y) + 2 * used g z F X =
-      2 * ∑ Y ∈ P.parts, used g z F Y := by
+  have h₂ : (∑ Y ∈ R, 2 * used (accepts g z) F Y) + 2 * used (accepts g z) F X =
+      2 * ∑ Y ∈ P.parts, used (accepts g z) F Y := by
     rw [mul_sum]
     exact sum_erase_add _ _ hx
   have hall := (sum_eq_sum_iff_of_le hrest).mp (by omega)

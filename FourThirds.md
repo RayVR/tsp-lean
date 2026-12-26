@@ -65,6 +65,7 @@ The statement at all sufficiently large even degrees gives general four thirds.
 At degree four an [exact theorem](TenCutTours.lean) gives twelve tours on a class of bipartite graphs.
 The [cut hypotheses](TenCutTours.md#which-cuts-count) allow unbounded numbers of cyclic shores of width ten.
 The [laminar theorem](NestedCutTours.md) also permits arbitrarily many disjoint shores with a matching boundary.
+The [boundary theorem](TenCutBoundaries.md) permits crossings if all major cuts have distinct endpoints.
 An expansion bound alone does not give those hypotheses.
 
 ## A positive partition function

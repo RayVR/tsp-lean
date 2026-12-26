@@ -334,9 +334,9 @@ analogy = ["ExpanderTours.lean", "RailBridge.Layers.networks_of_expanders", "The
 
 [questions."Twelve tours across ten-edge cuts"]
 goal = "Give twelve tours for each quartic bipartite graph with minimum cut sizes four, six, eight and ten for smaller sides of sizes one, two, three and four or more. The same list must meet four thirds for all symmetric metrics."
-known = "The bound holds with at most six disjoint balanced shores bounded by a matching of size ten. All ten-edge cuts with a shared endpoint admit simultaneous splits if both sides have eight or more vertices. Only matching cuts can then cost two extra units. A separate laminar theorem permits unlimited disjoint shores."
-missing = "Arbitrary balanced matching cuts remain open. Selections must control crossing ten-edge cuts beyond the laminar case."
-test = "Can the laminar extension select a common count of incoming ports along a cycle of crossing cuts?"
+known = "The bound holds with at most six disjoint balanced shores bounded by a matching of size ten. All ten-edge cuts with a shared endpoint admit simultaneous splits if both sides have eight or more vertices. Only matching cuts can then cost two extra units. There is no limit for a laminar family or when each major cut has distinct endpoints."
+missing = "A common choice for arbitrary crossings with repeated endpoints remains open."
+test = "Combine the four reserved slots for matching boundaries with the pair constraints at repeated endpoints."
 guide = "TenCutTours.md#which-cuts-count"
 terms = "twelve fixed tours mean all metrics ten edge cuts width ten disjoint balanced shores twenty distinct ends minimum cut six marks each color split all forced pairs common endpoint prescribed pairing complementary two factors bipartite quartic cyclic shores color misses matching boundary"
 techniques = ["parity", "connectivity", "decomposition"]
@@ -354,8 +354,8 @@ analogy = ["CircuitFactors/Regions.lean", "RailBridge.Paired.split_regions", "Pr
 [questions."Prescribed heads on nested cuts of size ten"]
 goal = "Use five incoming edges on a ten-edge boundary of a quartic bipartite graph. Preserve both classes on the incoming ports at all smaller balanced boundaries. Select a simultaneous choice through crossing cuts."
 known = "Under the cut size bounds each legal boundary choice extends when large ten-edge cuts are laminar. Two complementary factors then meet each large cut. One list of twelve tours works for all symmetric metrics, without a limit on disjoint shores or depth."
-missing = "The common choice through crossing cuts is open. A fixed legal choice at a parent can force a monochromatic child."
-test = "Keep the count of incoming edges on each bundle of five between crossing shores. Can a nonextreme count and a mixed choice at the parent suffice throughout the family?"
+missing = "Crossings with repeated endpoints remain open. The protected choices suffice when each major cut has distinct endpoints. A fixed legal choice at a parent can force a monochromatic child."
+test = "Can the extension retain the prescribed pairs at vertices with two cut edges on a large boundary?"
 guide = "NestedCutTours.md#result"
 terms = "laminar nested ten edge cuts of size ten prescribed heads extension boundary incoming five ports balanced orientation parent child assignment slots simultaneous Hall count loss obstruction forces two crossing large cuts common twelve tours bipartite quartic complementary factors unbounded depth inclusion tree"
 techniques = ["decomposition", "parity", "connectivity"]
@@ -368,9 +368,39 @@ proofs = [
   ["TenCutBranch.lean", "RailBridge.Paired.Ten.no_single_conflict", "The two groups of stars give crossing cuts."],
   ["TenCutSlots.lean", "RailBridge.Paired.Ten.child_slots", "A child with a slot deficit uses at least three units of the incidence difference."],
   ["TenCutAssign.lean", "RailBridge.Paired.Ten.assign_heads", "Fill all slots and form the next boundary choices."],
-  ["TenCutHeads.lean", "RailBridge.Paired.Ten.Allowed.capacity", "Each subset can receive its prescribed heads."],
+  ["TenCutHeads.lean", "RailBridge.Paired.Ten.boundary_capacity", "Each subset can receive its prescribed heads."],
 ]
 analogy = ["TenCutColors.lean", "RailBridge.Paired.Ten.split_cuts", "Another matching argument handles crossing ten-edge cuts with repeated endpoints."]
+
+[questions."Twelve tours across crossing ten-edge cuts with distinct endpoints"]
+goal = "Give a pair of complementary factors through all large cuts of size ten in a quartic bipartite graph. Use the size bounds four, six, eight and ten. Permit arbitrary crossings and repeated endpoints."
+known = "If all ten-edge cuts with five or more vertices on each side have distinct endpoints, twelve tours give four thirds for all symmetric metrics. At a chosen cut 246 or more of the 252 direction choices extend. A protected choice avoids constant colors and the traces of halves."
+missing = "Joint choices with repeated endpoints remain open. A small corner can arise when a vertex moves across a cut without a change in size."
+test = "Separate the cuts that can move by a small set of vertices from those with distinct endpoints. Can one choice of directions split all requests in a group of such cuts?"
+guide = "TenCutBoundaries.md#result"
+terms = "extend protected boundary choices across crossing major cuts size ten matching cuts five incoming directions 246 of 252 choices protected prescribed boundary simultaneous extension half traces nonconstant links common list twelve tours quartic bipartite arbitrary crossings unlimited disjoint shores two complementary factors four reserved slots Hall inequality intermediate two shores slack count"
+techniques = ["parity", "decomposition", "connectivity"]
+limits = ["Every mixed choice extends across crossing ten-edge cuts", "Any pair of factors works at width ten"]
+proofs = [
+  ["MatchingCuts/Tours.lean", "RailBridge.Paired.Ten.matching_tours", "Twelve tours work for all symmetric metrics under the size and endpoint hypotheses."],
+  ["MatchingCuts/Tours.lean", "RailBridge.Paired.Ten.matching_responses", "At a chosen cut 246 or more of the 252 choices extend."],
+  ["MatchingCuts/Join.lean", "RailBridge.Paired.Ten.solve_matching", "Each protected choice extends through all smaller cuts."],
+  ["MatchingCuts/Slack.lean", "RailBridge.Paired.Ten.reserved_hall", "One assignment can meet all four reservations at each major child."],
+  ["MatchingCuts/Five.lean", "RailBridge.Paired.Ten.five_choices", "A nonconstant direction count leaves five or more choices on the links."],
+  ["MatchingCuts/Boundary.lean", "RailBridge.Paired.Ten.prescribed_factors", "Join the two responses and control cuts across the initial boundary."],
+  ["MatchingCuts/Corners.lean", "RailBridge.Paired.Ten.corner_size", "Distinct endpoints keep nonempty corners large."],
+  ["MatchingCuts/Crossing.lean", "RailBridge.Paired.Ten.crossing", "Each of the four corner boundaries has size ten."],
+  ["MatchingCuts/Halves.lean", "RailBridge.Paired.Ten.Half.unique", "All halves give one unordered partition."],
+  ["MatchingCuts/Parts.lean", "RailBridge.Paired.Ten.direct_parts", "Without a half, maximal proper subshores are disjoint."],
+  ["MatchingCuts/Coverage.lean", "RailBridge.Paired.Ten.two_sides_cover", "The two colors on internal links certify cuts that cross a split."],
+  ["MatchingCuts/Splice.lean", "RailBridge.Paired.Ten.solve_split", "Combine two solvable halves with the prescribed outer heads."],
+  ["MatchingCuts/Quotas.lean", "RailBridge.Paired.Ten.four_quota", "Require one to three heads on four common ports."],
+  ["MatchingCuts/Reservations.lean", "RailBridge.Paired.Ten.reserve_two", "Four reserved slots protect two partitions of ten."],
+  ["MatchingCuts/Slots.lean", "RailBridge.Paired.Ten.short_slots", "The only tight losses use four or six selected ports."],
+  ["MatchingCuts/Middle.lean", "RailBridge.Paired.Ten.Active.enough", "Two intermediate cuts rule out a single exceptional child."],
+  ["MatchingCuts/Assign.lean", "RailBridge.Paired.Ten.assign_reserved", "All children receive compatible boundary choices."],
+]
+analogy = ["TenCutTree.lean", "RailBridge.Paired.Ten.nested_heads", "The laminar result needs only the two port classes."]
 
 [questions."Metric extensions and deletion"]
 goal = "Change the city set of a metric instance without loss in the four-thirds bound. Keep the denominator for half-integral points."
@@ -1511,7 +1541,7 @@ status = "Refuted"
 assumptions = "At a balanced ten-edge boundary with five ports of each class prescribe five incoming edges with mixed classes. Demand the same property on each smaller balanced boundary."
 witness = "NestedCutTours.md#a-legal-choice-that-cannot-extend"
 failure = "In a ring of four blocks, the five incoming edges at a mixed outer boundary force five heads from one class at an inner cut."
-remains = "A joint choice still gives twelve tours in the example. The extension holds in full when the large cuts are laminar."
+remains = "The laminar extension permits all mixed choices. With distinct endpoints on all major cuts, the protected choices suffice even for crossings."
 techniques = ["parity", "decomposition"]
 evidence = "Written construction with the spectral estimate in TenCutTours.md"
 

@@ -236,6 +236,17 @@ A failure of the [Hall inequalities](../TenCutHall.lean) would give [crossing cu
 This gives the [extension theorem](../TenCutTree.lean) for an arbitrary laminar family of large ten-edge cuts.
 The [four blocks](../NestedCutTours.md#a-legal-choice-that-cannot-extend) use the same graph family from Morgenstern as the examples above.
 
+## Crossing cuts and choices of direction
+
+[Dinitz, Karzanov and Lomonosov, Theorem on cycle](https://www.alexander-karzanov.net/ScannedOld/76_cactus_transl.pdf) describe the cycles that represent crossing global minimum cuts.
+Here the minimum cut has size four. The cuts of interest have size ten.
+The [corner bound](../MatchingCuts/Corners.lean) permits [uncrossing](../MatchingCuts/Crossing.lean) at size ten under the distinct endpoint hypothesis.
+The [five links](../MatchingCuts/Five.lean) reflect the same half-size count.
+
+The [reservation rule](../MatchingCuts/Reservations.lean) and [Hall bound](../MatchingCuts/Slack.lean) impose the extra direction and color requirements.
+The [extension](../MatchingCuts/Join.lean) gives [246 or more choices and twelve tours](../MatchingCuts/Tours.lean).
+The number counts sufficient boundary choices. Sharpness remains open.
+
 ## Six trees and three tours on cycle cuts
 
 [Jin, Klein and Williamson, Theorem 1](https://arxiv.org/pdf/2211.04639#page=4) give four thirds on half-integral cycle-cut instances.

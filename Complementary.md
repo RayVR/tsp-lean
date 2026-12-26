@@ -9784,6 +9784,13 @@ The [Hall inequality](TenCutHall.lean) permits a simultaneous choice on all chil
 Thus [twelve tours](NestedCutTours.lean) suffice at arbitrary depth.
 A [crossing example](NestedCutTours.md#a-legal-choice-that-cannot-extend) forces a bad inner choice from legal outer data.
 
+The [boundary theorem](TenCutBoundaries.md) permits arbitrary crossings when all major cuts have distinct endpoints.
+A major cut has size ten and five or more vertices on each side.
+Protect the incoming set from the two class choices and from a split into halves on each side.
+[The common choice](MatchingCuts/Tours.lean) has 246 or more possibilities.
+[Four reserved slots](MatchingCuts/Reservations.lean) at a child suffice for a [simultaneous assignment](MatchingCuts/Slack.lean).
+The case with repeated endpoints and arbitrary crossings remains open.
+
 ## Six-edge cuts with a common endpoint
 
 Let `G` be an atom. In this section, a six-edge cut is large if each side has four or more vertices.

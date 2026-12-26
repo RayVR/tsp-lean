@@ -31,16 +31,20 @@ private theorem comparable_child (hn : Nested g r) (ha : Child g z r A)
   · exact .inr h₁
   exact (disjoint_left.mp h₁ hv hw).elim
 
-omit [DecidableEq E] in
-private theorem children (hn : Nested g r) (z : V → Bool) (hC : 1 < C.card) :
-    ∃ P : Finpartition C, (∀ X ∈ P.parts, X ⊂ C ∧ Child g z r X) ∧
-      ∀ A, A ⊂ C → Relevant g z r A → ∃ X ∈ P.parts, A ⊆ X := by
+/-- Maximal proper members partition the region. Include singletons in the family. -/
+theorem child_partition (R : Finset V → Prop) (hC : 1 < C.card)
+    (hpos : ∀ X, R X → 0 < X.card)
+    (hu : ∀ X Y, X ⊂ C → Y ⊂ C → R X → R Y → ¬ Disjoint X Y →
+      (X ∪ Y) ⊂ C ∧ R (X ∪ Y)) :
+    ∃ P : Finpartition C, (∀ X ∈ P.parts, X ⊂ C ∧ (X.card = 1 ∨ R X)) ∧
+      (∀ A, A ⊂ C → R A → ∃ X ∈ P.parts, A ⊆ X) ∧
+      ∀ X ∈ P.parts, ∀ A, A ⊂ C → R A → X ⊆ A → A ⊆ X := by
   classical
-  let B := univ.filter fun X => X ⊂ C ∧ Child g z r X
+  let B := univ.filter fun X => X ⊂ C ∧ (X.card = 1 ∨ R X)
   let D := B.filter fun X => ∀ Y ∈ B, X ⊆ Y → Y ⊆ X
-  have hd (X) (hx : X ∈ D) : X ⊂ C ∧ Child g z r X :=
+  have hd (X) (hx : X ∈ D) : X ⊂ C ∧ (X.card = 1 ∨ R X) :=
     (mem_filter.mp (mem_filter.mp hx).1).2
-  have cover (A) (ha : A ⊂ C) (h : Child g z r A) : ∃ X ∈ D, A ⊆ X := by
+  have cover (A) (ha : A ⊂ C) (h : A.card = 1 ∨ R A) : ∃ X ∈ D, A ⊆ X := by
     have hm : A ∈ B := mem_filter.mpr ⟨mem_univ _,ha,h⟩
     obtain ⟨X,hx,hbig⟩ := exists_max_image (B.filter fun X => A ⊆ X) Finset.card
       ⟨A,mem_filter.mpr ⟨hm,Subset.rfl⟩⟩
@@ -58,17 +62,46 @@ private theorem children (hn : Nested g r) (z : V → Bool) (hC : 1 < C.card) :
     have h' := singleton_subset_iff.mp hxv
     refine ⟨X,⟨hx,h'⟩,?_⟩
     rintro Y ⟨hy,hyv⟩
-    rcases comparable_child hn (hd Y hy).2 (hd X hx).2 hyv h' with h|h
-    · exact Subset.antisymm h ((mem_filter.mp hy).2 X (mem_filter.mp hx).1 h)
-    exact Subset.antisymm ((mem_filter.mp hx).2 Y (mem_filter.mp hy).1 h) h
+    rcases (hd Y hy).2 with h|hh
+    · obtain ⟨u,rfl⟩ := card_eq_one.mp h
+      have hs := singleton_subset_iff.mpr (mem_singleton.mp hyv ▸ h' : u ∈ X)
+      exact Subset.antisymm hs ((mem_filter.mp hy).2 X (mem_filter.mp hx).1 hs)
+    rcases (hd X hx).2 with h|ht
+    · obtain ⟨u,rfl⟩ := card_eq_one.mp h
+      have hs := singleton_subset_iff.mpr (mem_singleton.mp h' ▸ hyv : u ∈ Y)
+      exact Subset.antisymm ((mem_filter.mp hx).2 Y (mem_filter.mp hy).1 hs) hs
+    obtain ⟨hs,hr⟩ := hu X Y (hd X hx).1 (hd Y hy).1 ht hh
+      (fun h => disjoint_left.mp h h' hyv)
+    have hj : X ∪ Y ∈ B := mem_filter.mpr ⟨mem_univ _,hs,.inr hr⟩
+    exact Subset.antisymm (subset_union_right.trans ((mem_filter.mp hx).2 _ hj subset_union_left))
+      (subset_union_left.trans ((mem_filter.mp hy).2 _ hj subset_union_right))
   have hne : ∅ ∉ D := by
     intro h
     rcases (hd _ h).2 with h|h
     · simp at h
-    have := h.1.1
+    have := hpos _ h
     simp at this
   exact ⟨Finpartition.ofExistsUnique D (fun X hx => (hd X hx).1.1) hv hne,
-    hd,fun A ha h => cover A ha (.inr h)⟩
+    hd,fun A ha h => cover A ha (.inr h),fun X hx A ha h =>
+      (mem_filter.mp hx).2 A (mem_filter.mpr ⟨mem_univ _,ha,.inr h⟩)⟩
+
+omit [DecidableEq E] in
+private theorem children (hn : Nested g r) (z : V → Bool) (hC : 1 < C.card) :
+    ∃ P : Finpartition C, (∀ X ∈ P.parts, X ⊂ C ∧ Child g z r X) ∧
+      ∀ A, A ⊂ C → Relevant g z r A → ∃ X ∈ P.parts, A ⊆ X := by
+  have hpos (X) (h : Relevant g z r X) : 0 < X.card :=
+    (by decide : 0 < 8).trans_le h.1.1
+  suffices hu : ∀ X Y, X ⊂ C → Y ⊂ C → Relevant g z r X → Relevant g z r Y →
+      ¬ Disjoint X Y → (X ∪ Y) ⊂ C ∧ Relevant g z r (X ∪ Y) by
+    obtain ⟨P,hp,ha,_⟩ := child_partition _ hC hpos hu
+    exact ⟨P,hp,ha⟩
+  intro X Y hx hy ha hb hd
+  obtain ⟨v,hv,hv'⟩ := not_disjoint_iff.mp hd
+  rcases comparable_child hn (.inr ha) (.inr hb) hv hv' with h|h
+  · rw [union_eq_right.mpr h]
+    exact ⟨hy,hb⟩
+  rw [union_eq_left.mpr h]
+  exact ⟨hx,ha⟩
 
 variable [Nontrivial V]
 

@@ -161,6 +161,6 @@ A missed ten-edge cut must have cycles on each side. The majority proof shows th
 Thus each color meets such a cut. The [width theorem for chosen factors](QuarticWide.lean) gives twelve tours.
 
 This obstruction applies to a fixed pair. The tour bound holds here for arbitrary ring lengths.
-The open step is to select the factors or a distribution of them for arbitrary balanced matching cuts.
 The [laminar theorem](NestedCutTours.md) handles arbitrary numbers of these cuts when large ten-edge cuts do not cross.
-A choice for disjoint regions must also control cuts of unions of those regions.
+The [boundary theorem](TenCutBoundaries.md) permits crossings if all major cuts have distinct endpoints.
+The open step is a joint choice with repeated endpoints and arbitrary crossings.
