@@ -297,6 +297,7 @@ import HeightTests
 import SingleHeight
 import HammingTargets
 import HammingRank
+import ProjectionLoss
 import MetricEmbedding
 import PathShortcut
 import PathSelector

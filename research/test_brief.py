@@ -578,6 +578,48 @@ class ResearchTests(unittest.TestCase):
                 "Retain three quarters",
             ),
             (
+                "how many demand bits preserve the tour and subtour optima on one projection",
+                "RailBridge.Transport.projected_optima",
+                "A fixed projection on few bits",
+                "cost of a representation",
+            ),
+            (
+                "one projection with logarithmic dimension for all costs on a fixed subtour point",
+                "RailBridge.Transport.projected_tour",
+                "A fixed projection on few bits",
+                "cost of a representation",
+            ),
+            (
+                "exact LP loss from the lightest silent cut of the balanced labels",
+                "RailBridge.Transport.hamming_loss_iff",
+                "A fixed projection on few bits",
+                "cost of a representation",
+            ),
+            (
+                "lower bound on the number of demand bits from equal sums on two subsets",
+                "RailBridge.Transport.projection_lower",
+                "A fixed projection on few bits",
+                "cost of a representation",
+            ),
+            (
+                "positive value for all cut metrics needs how many bits",
+                "RailBridge.Transport.exact_dimension",
+                "A fixed projection on few bits",
+                "cost of a representation",
+            ),
+            (
+                "one binary label assignment for all light cuts",
+                "RailBridge.Transport.light_cut_labels",
+                "A fixed projection on few bits",
+                "cost of a representation",
+            ),
+            (
+                "count cuts of bounded weight at a subtour point with one tree",
+                "RailBridge.Transport.light_cut_count",
+                "A fixed projection on few bits",
+                "cost of a representation",
+            ),
+            (
                 "disjoint paths on four cities with each city an endpoint half the time",
                 "PathMinimum.four_paths",
                 "All cuts can pay for each merge of path blocks",

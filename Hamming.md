@@ -16,6 +16,10 @@ The equalities hold for each symmetric metric on a finite set of two or more cit
 A metric can give distance zero to two distinct cities.
 The proofs give the maxima. The comparison at factor `4/3` remains open.
 
+The [dimension theorem](DemandBits.md) uses `⌈h log₂ n⌉` data bits for a fixed subtour point `x`.
+It gives a tour loss of at most `(4/h)c·x`.
+For `h > 2` and optimal `x` it retains the full LP value.
+
 ## The matrices
 
 Use the field with two elements. Let `V` be the cities and `r` the root.

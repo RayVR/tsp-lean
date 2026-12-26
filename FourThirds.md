@@ -34,6 +34,11 @@ The [general equivalence](HammingTargets.lean) asks for retention of three quart
 The half-integral test keeps the specified point in the price bound.
 A proof of either comparison still has to establish the bound for all inputs.
 
+The [projection theorem](DemandBits.md) uses a logarithmic number of rows for fixed accuracy on the same cities.
+For `h > 2` and each metric minimized at the specified point, the LP optimum remains exact.
+The tour bound has an additive error relative to the cost of the specified point.
+A proof at factor `4/3` must control this error.
+
 ## Why the starting city and the size agree
 
 The two definitions apply to each finite linearly ordered set with two or more elements.

@@ -90,6 +90,18 @@ The [cut packing](../CutPacking.lean) uses a metric split theorem.
 The [comparison](../HammingTargets.lean) needs only bounds on steps. [Matrix rank](../HammingRank.lean) excludes domination on the full space.
 The equalities do not establish priority or the conjectured ratio.
 
+## Cut counts and projected demands
+
+[Karger, Lemma 3.2](https://cgi.di.uoa.gr/~vassilis/co/co-papers/karger00.pdf#page=8) counts cuts by their boundaries on a spanning tree.
+The [finite count](../LightCuts.lean) uses one tree of low cost for the selected family of cuts.
+The price of an edge is the number of selected cuts between its ends.
+A binomial sum gives the strict bound `< nʰ` at integer threshold `h` on a subtour point.
+
+The [labels](../CutSignals.lean) detect all those cuts at once.
+The [forest cost](../SilentCuts.lean) and [LP price loss](../SilentPrices.lean) apply to the same projection.
+The [dimension bound](../ProjectionLoss.lean) uses two distinct sets with equal sums of labels.
+
+
 ## Filtrations and the price of compatibility
 
 The [Gaussian model](https://github.com/lsernau/abc-lean/blob/main/src/New/Model/Gaussian/Model/Basic.lean) uses filtrations for joint information.

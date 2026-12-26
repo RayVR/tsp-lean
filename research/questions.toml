@@ -160,7 +160,7 @@ analogy = ["FlagPrices.lean", "RailBridge.Interface.pays_iff_flag", "A flag of s
 
 [questions."Binary lengths for the tour and subtour optima"]
 goal = "For each group seminorm L on the binary matrices, find a weighted Hamming length H. Bound H on each step by its mean L price and retain three quarters of the target length."
-known = "The two maxima on the same matrix space are the tour optimum and the subtour LP optimum. One parity bit enforces even degree. Each city coordinate connects a city to the root. The comparison is exact at each size."
+known = "The two maxima on the same matrix space are the tour optimum and the subtour LP optimum. One parity bit enforces even degree. Each city coordinate connects a city to the root. The comparison is exact at each size. At fixed accuracy a logarithmic number of demand bits suffices."
 missing = "Retain three quarters on one target with upper bounds only on the step matrices. For half-integral points, compare the target to the mean cost on the specified point."
 test = "Use the full uniform average of the inputs on each pair. Seek nonnegative linear bit weights that preserve the value on the target. Allow growth on all matrices outside the steps."
 guide = "Hamming.md#the-open-comparison"
@@ -183,6 +183,29 @@ proofs = [
   ["RankLength.lean", "RailBridge.Transport.rank_target", "Deleting the root gives an identity submatrix."],
 ]
 analogy = ["ClassJoins.lean", "RailBridge.SharedJoins.toggle_flow", "The extra parity equation records the total degree independently of all class joins."]
+
+[questions."The number of demand bits for a tour"]
+goal = "Find a low dimensional projection of the binary tour target. Control the loss on the original cities for all metrics."
+known = "At a fixed subtour point, h log₂ n bits rounded up give a tour loss at most (4/h)c·x. For h > 2 this keeps the LP optimum for each metric minimized at x. The logarithmic order is necessary at fixed small error."
+missing = "Bound the cost of a representation of the projected target. A dimension bound alone does not give the factor four thirds."
+test = "For each zero sum, compare the price of the steps inside the two shores with the cost of a connection. Permit a change of the labels with the metric."
+guide = "DemandBits.md#one-projection-for-all-prices"
+terms = "how many demand bits logarithmic dimension projection compression fixed labels small cuts projected optimum cost LP loss balanced labels bit count light cuts count cuts of bounded weight at a subtour point with one tree silent shores Karger group length lower bound symmetric difference Held Karp"
+techniques = ["binary linear algebra", "LP duality", "parity", "connectivity"]
+limits = ["A fixed projection on few bits keeps all cut metrics"]
+proofs = [
+  ["SilentPrices.lean", "RailBridge.Transport.projected_optima", "One demand keeps the LP optimum and controls tour loss on the full cone of optimal costs."],
+  ["SilentCuts.lean", "RailBridge.Transport.projected_tour", "A single projection has a tour guarantee for all metrics at the specified point."],
+  ["ProjectionLoss.lean", "RailBridge.Transport.hamming_loss_iff", "The lightest silent cut gives the exact loss constant on the LP side."],
+  ["ProjectionLoss.lean", "RailBridge.Transport.projection_lower", "A collision of subset sums forces a loss on a cut of weight at most 4t."],
+  ["ProjectionLoss.lean", "RailBridge.Transport.exact_dimension", "Positive value for each cut metric requires n−1 data bits."],
+  ["CutSignals.lean", "RailBridge.Transport.light_cut_labels", "A common label assignment detects all light cuts."],
+  ["LightCuts.lean", "RailBridge.Transport.light_cut_count", "The number of cuts with weight at most h is less than n to the power h."],
+  ["SilentCuts.lean", "RailBridge.Transport.silent_cut_tour", "Only silent shores need a capacity for a forest."],
+  ["SilentPrices.lean", "RailBridge.Transport.tight_hamming", "Only the cuts of weight two matter at an optimum."],
+  ["HammingCuts.lean", "RailBridge.Transport.project_packing", "Each detected cut retains its full price."],
+]
+analogy = ["SubtourConnection.lean", "FractionalCuts.subtour_connection", "A cheap spanning tree records a family of cuts by their boundaries."]
 
 [questions."Metric extensions and deletion"]
 goal = "Change the city set of a metric instance without loss in the four-thirds bound. Keep the denominator for half-integral points."
@@ -1244,6 +1267,15 @@ failure = "Matrix rank gives target length at least n−1. A weighted sum of lin
 remains = "Constrain only steps. In the same example the Hamming length can reach n on the target."
 techniques = ["binary linear algebra", "LP duality"]
 evidence = "Lean proofs in RankLength.lean and HammingRank.lean"
+
+[obstructions."A fixed projection on few bits keeps all cut metrics"]
+status = "Refuted"
+assumptions = "Use balanced binary demands on the same cities for all symmetric metrics. Require a positive projected length for each proper cut metric."
+witness = "DemandBits.md#why-the-logarithm-is-necessary"
+failure = "Equal sums on distinct sets that exclude the root give a nonempty silent shore. All short lengths vanish for its cut metric."
+remains = "With a fixed additive allowance proportional to the subtour cost, logarithmically many bits suffice. The labels can also vary with the cost."
+techniques = ["binary linear algebra", "parity"]
+evidence = "Lean proofs in ProjectionLoss.lean"
 
 [obstructions."A homomorphism supplies balanced labels on the cyclic group"]
 status = "Refuted"
