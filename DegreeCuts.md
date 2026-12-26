@@ -649,6 +649,11 @@ At the top, one decomposition into two paths gives law A.
 At arbitrary depth, two different divisions at the root suffice.
 There are no restrictions on the path divisions at the children.
 
+For a hierarchy of these splits, [six rooted trees and three fixed tours](SixTreeTours.md) give exact aggregate counts.
+At a split with an odd number of children or a singleton child, [one decomposition](TripleQuotient.lean) can suffice for three tours.
+Every child must accept the three pairs on any three of its pins.
+The [turn equation](TripleJoin.lean) specifies which other child requests also suffice.
+
 The [Lean rule](PathLaws.lean) gives two connected samples.
 The four mixed samples use [one common rank bound](PathSampleRank.lean).
 The [recursive theorem](PathQuotient.lean) uses one order of the root pins for all three laws.

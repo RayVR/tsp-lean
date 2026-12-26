@@ -38,6 +38,7 @@ A half-integral point has edge weights in `{0, 1/2, 1}`.
 | Which fractional cycles have a direct construction? | Triangles and squares with one pentagon, or triangles with at most three squares or pentagons in total. | [Cycle families](SquarePoints.md) · [One pentagon](PentFourThirds.lean) · [Three caps, exact check](ThreeCaps.md) |
 | Can the fractional cycles be arbitrarily long? | Yes for path bundles on simple three-edge-connected cubic graphs. One multiplier works for all widths, orders and lengths. | [Proof](BundleTours.md) · [Lean](BundleTours.lean) |
 | When do Hamiltonian decompositions give four thirds at nested cuts? | One division at the top and two at each lower path block suffice. The child orders are arbitrary. | [Proof](RootDivisions.md) · [Lean](PathQuotient.lean) |
+| When do three fixed tours save twice a chosen edge cost in total? | On cycle-cut points, choose any positive edge. At internal splits with odd child count or a singleton child, one decomposition suffices if each child accepts triangles. | [Proof](SixTreeTours.md) · [Lean](SixTreeCycles.lean) · [Substitution](TripleQuotient.lean) |
 | Which roots of cubic line graphs allow substitution? | All roots for connected bridgeless cubic multigraphs without loops, in a written proof. | [Proof](CubicRoots.md) · [Lean rule for balanced signs](RootConnector.lean) |
 | How do tight cuts combine? | A tour bound for specified blocks at arbitrary depth. | [Block hypotheses](DegreeCuts.md) · [Four children](FourBlockRatio.lean) |
 | Which real points have a bound at unequal prices? | For `n ≥ 3` and at most four positive entries in each row, use a base price `b ≥ 0`. Unit edges can have higher prices. Edges of positive weight at most `1/4` can have lower prices. The tour saves `2b/3` from the four-thirds bound. | [Price conditions](Complementary.md#real-points-with-at-most-four-neighbors-at-each-city) · [Lean theorem](ManyPairs/RealTours.lean) |
@@ -149,9 +150,10 @@ Its mean cost is at most `(4/3 − 2/(3n))c·x` on `n` cities.
 The missing step is a construction on arbitrary atoms.
 
 An alternative uses a tree off one root and a pair of root edges.
-The [odd cut bound](AdaptivePrices.md) permits affine prices on four-edge cuts and unrestricted prices on larger cuts.
-A [quadratic price](QuadraticCut.lean) exceeds the individual allowance on each nonconstant four-edge cut in this law.
-The full cost of parity correction remains open.
+On every cycle-cut point, [six trees](SixTreeLaw.lean) use each pair once and each edge three times.
+Their six joins partition the edges. The rule for general quartic graphs remains open.
+The [affine bound](AdaptivePrices.md) is a separate price estimate.
+A [joint packing](AdaptivePrices.md#shared-capacities-on-a-chain) exceeds the repair budget for the fixed maximum entropy law.
 
 ### Limits of the constructions
 

@@ -16,6 +16,83 @@ noncomputable section
 
 variable {V E : Type} [Fintype V] [DecidableEq V] [Nontrivial V] [Fintype E]
 
+omit [Nontrivial V] in
+/-- A bijection restores the actual edge copies. Only the order of the two
+ends of a root edge can change. -/
+theorem root_labels (g : E → V × V)
+    (hl : ∀ e, (g e).1 ≠ (g e).2) (o : V)
+    (p : Fin 4 ≃ ↥(rim g (univ.erase o))) :
+    let S := univ.erase o
+    let G := close (core g S) (near g S ∘ p)
+    ∃ (b : Option ↥S → V) (d : (↥(body g S) ⊕ Fin 4) ≃ E),
+      Function.Surjective b ∧ (∀ e, d (.inl e) = e.val) ∧ (∀ j, d (.inr j) = (p j).val) ∧
+      ∀ e, ((g (d e)).1 = b (G e).1 ∧ (g (d e)).2 = b (G e).2) ∨
+        ((g (d e)).1 = b (G e).2 ∧ (g (d e)).2 = b (G e).1) := by
+  classical
+  intro S G
+  let b : Option ↥S → V
+    | none => o
+    | some v => v.1
+  have hb : Function.Surjective b := by
+    intro v
+    by_cases hv : v = o
+    · exact ⟨none,hv.symm⟩
+    exact ⟨some ⟨v,by simp [S,hv]⟩,rfl⟩
+  have h (e : E) : e ∈ rim g S ↔ e ∉ body g S := by
+    by_cases h₁ : (g e).1 = o <;> by_cases h₂ : (g e).2 = o
+    · exact (hl e (h₁.trans h₂.symm)).elim
+    all_goals simp [S,h₁,h₂]
+  let d := (Equiv.sumCongr (Equiv.refl ↥(body g S))
+    (p.trans (Equiv.subtypeEquivRight h))).trans (Equiv.sumCompl (· ∈ body g S))
+  refine ⟨b,d,hb,fun _ => rfl,fun _ => rfl,?_⟩
+  rintro (e|j)
+  · exact .inl ⟨rfl,rfl⟩
+  have hh := (mem_rim _).mp (p j).property
+  by_cases he : (g (p j)).1 ∈ S
+  · have hout : (g (p j)).2 ∉ S := fun hin => hh (iff_of_true he hin)
+    exact .inl ⟨(near_left (p j) he).symm,show (g (p j)).2 = o by simpa [S] using hout⟩
+  have hin : (g (p j)).2 ∈ S := by tauto
+  exact .inr ⟨show (g (p j)).1 = o by simpa [S] using he,(near_right (p j) hin).symm⟩
+
+omit [Nontrivial V] in
+/-- Restore the root and preserve the objective and the cost of each root edge.
+The vertex map does not depend on the metric. -/
+theorem root_prices (g : E → V × V)
+    (hl : ∀ e, (g e).1 ≠ (g e).2) (o : V)
+    (p : Fin 4 ≃ ↥(rim g (univ.erase o))) :
+    let S := univ.erase o
+    let a := near g S ∘ p
+    let G := close (core g S) a
+    ∃ b : Option ↥S → V, Function.Surjective b ∧
+      ∀ c : V → V → ℝ, (∀ i j, c i j = c j i) →
+        objective c (graphPoint 4 (fun e => (b (G e).1,b (G e).2))) = objective c (graphPoint 4 g) ∧
+        (∀ j, c (b (some (a j))) (b none) = c (g (p j)).1 (g (p j)).2) ∧
+        (∑ j, c (b (some (a j))) (b none)) =
+          ∑ e, if (g e).1 = o ∨ (g e).2 = o then c (g e).1 (g e).2 else 0 := by
+  classical
+  intro S a G
+  obtain ⟨b,d,hb,_,hd,hg⟩ := root_labels g hl o p
+  refine ⟨b,hb,?_⟩
+  intro c hsym
+  let w (e : E) := c (g e).1 (g e).2
+  have he (e) : c (b (G e).1) (b (G e).2) = w (d e) := by
+    unfold w
+    rcases hg e with ⟨h₁,h₂⟩|⟨h₁,h₂⟩ <;> rw [h₁,h₂]
+    exact hsym _ _
+  have hnear (j) : c (b (some (a j))) (b none) = w (p j) := (he (.inr j)).trans (by rw [hd])
+  refine ⟨?_,hnear,?_⟩
+  · rw [graphPoint_cost 4 _ c hsym,graphPoint_cost 4 g c hsym]
+    simp_rw [he]
+    rw [Equiv.sum_comp d w]
+  simp_rw [hnear]
+  rw [Equiv.sum_comp p (fun e : ↥(rim g S) => w e.val),
+    ← sum_subtype (rim g S) (fun _ => Iff.rfl), ← sum_filter]
+  congr 1
+  ext e
+  by_cases h₁ : (g e).1 = o <;> by_cases h₂ : (g e).2 = o
+  · exact (hl e (h₁.trans h₂.symm)).elim
+  all_goals simp [S,h₁,h₂]
+
 /-- A `Terminal` graph on the complement of one root gives the metric tour bound. -/
 theorem terminal_rooted_four_thirds (g : E → V × V)
     (hl : ∀ e, (g e).1 ≠ (g e).2) (o : V)
@@ -28,84 +105,11 @@ theorem terminal_rooted_four_thirds (g : E → V × V)
       (4 / 3) * objective c (graphPoint 4 g) -
         (1 / 6) * ∑ e, if (g e).1 = o ∨ (g e).2 = o
           then c (g e).1 (g e).2 else 0 := by
-  classical
-  let S := univ.erase o
-  obtain ⟨p, hp⟩ := h
-  let b : Option ↥S → V
-    | none => o
-    | some v => v.1
-  have hb : Function.Surjective b := by
-    intro v
-    by_cases hv : v = o
-    · exact ⟨none, hv.symm⟩
-    · exact ⟨some ⟨v, by simp [S, hv]⟩, rfl⟩
-  obtain ⟨l, hlTour, hcost⟩ := hp.four_thirds b hb r c hsym hz ht
-  refine ⟨l, hlTour, hcost.trans_eq ?_⟩
-  let w (e : E) := c (g e).1 (g e).2
-  have hbody_rim : body g S ∪ rim g S = univ := by
-    ext e
-    by_cases h₁ : (g e).1 = o <;> by_cases h₂ : (g e).2 = o
-    · exact (hl e (h₁.trans h₂.symm)).elim
-    · simp [body, rim, S, h₁, h₂]
-    · simp [body, rim, S, h₁, h₂]
-    · simp [body, rim, S, h₁, h₂]
-  have hdisj : Disjoint (body g S) (rim g S) := by
-    apply disjoint_left.mpr
-    intro e heBody heRim
-    exact (mem_rim _).mp heRim (iff_of_true ((mem_body _).mp heBody).1
-      ((mem_body _).mp heBody).2)
-  have hsum : (∑ e : ↥(body g S), w e) + (∑ e : ↥(rim g S), w e) = ∑ e, w e := by
-    rw [← sum_subtype (body g S) (fun _ => Iff.rfl),
-      ← sum_subtype (rim g S) (fun _ => Iff.rfl), ← sum_union hdisj, hbody_rim]
-  have hnear (e : ↥(rim g S)) :
-      c (b (some (near g S e))) (b none) = w e := by
-    change c (near g S e).val o = c (g e).1 (g e).2
-    by_cases he : (g e).1 ∈ S
-    · rw [show (near g S e).val = (g e).1 from near_left e he]
-      have hroot : (g e).2 = o := by
-        have hn := (mem_rim _).mp e.property
-        have hout : (g e).2 ∉ S := fun hin => hn (iff_of_true he hin)
-        simpa [S] using hout
-      rw [hroot]
-    · have hin : (g e).2 ∈ S := by
-        have hn := (mem_rim _).mp e.property
-        by_cases hout : (g e).2 ∈ S
-        · exact hout
-        · exact (hn (iff_of_false he hout)).elim
-      rw [show (near g S e).val = (g e).2 from near_right e hin]
-      have hroot : (g e).1 = o := by simpa [S] using he
-      rw [hroot, hsym]
-  have hrim : (∑ j, c (b (some ((near g S ∘ p) j))) (b none)) =
-      ∑ e : ↥(rim g S), w e := by
-    change (∑ j, c (near g S (p j)).val o) = _
-    calc
-      (∑ j, c (near g S (p j)).val o) =
-          ∑ e : ↥(rim g S), c (near g S e).val o :=
-        Equiv.sum_comp p (fun e => c (near g S e).val o)
-      _ = _ := by
-        apply sum_congr rfl
-        intro e _
-        exact hnear e
-  have hroot_sum : (∑ e : ↥(rim g S), w e) =
-      ∑ e, if (g e).1 = o ∨ (g e).2 = o then w e else 0 := by
-    rw [← sum_subtype (rim g S) (fun _ => Iff.rfl), ← sum_filter]
-    congr 1
-    ext e
-    by_cases h₁ : (g e).1 = o <;> by_cases h₂ : (g e).2 = o
-    · exact (hl e (h₁.trans h₂.symm)).elim
-    · simp [mem_rim, S, h₁, h₂]
-    · simp [mem_rim, S, h₁, h₂]
-    · simp [mem_rim, S, h₁, h₂]
-  have hlift :
-      (∑ d, c
-        (b (close (core g S) (near g S ∘ p) d).1)
-        (b (close (core g S) (near g S ∘ p) d).2)) = ∑ e, w e := by
-    rw [Fintype.sum_sum_type]
-    change (∑ e : ↥(body g S), c (g e).1 (g e).2) +
-      ∑ j, c (b (some ((near g S ∘ p) j))) (b none) = _
-    rw [hrim]
-    exact hsum
-  rw [graphPoint_cost 4 _ c hsym, graphPoint_cost 4 g c hsym, hlift, hrim, hroot_sum]
+  obtain ⟨p,hp⟩ := h
+  obtain ⟨b,hb,he⟩ := root_prices g hl o p
+  obtain ⟨l,hL,hcost⟩ := hp.four_thirds b hb r c hsym hz ht
+  obtain ⟨ho,_,hr⟩ := he c hsym
+  exact ⟨l,hL,hcost.trans_eq (by rw [ho,hr])⟩
 
 /-- Each ordered shore gets the same tour bound from `terminal_rooted_four_thirds`. -/
 theorem OrderedShore.rooted_four_thirds (g : E → V × V)

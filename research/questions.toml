@@ -65,7 +65,7 @@ test = "Allow different subsets for different price tables. Bound the cheaper co
 guide = "CheaperColor.md#the-test"
 terms = "half integral quartic multigraph small atoms half edges degree four tours composition across four edge cuts 4 edge cut four boundary edges James Kurz modular gluing Kurz reduction rooted certificates one admissible orientation for each half integral point outgoing heads integral triple projection simultaneous symmetric metrics walk budget exact packing"
 techniques = ["orientation", "decomposition", "connectivity"]
-reduces = ["Cheaper color on one Euler circuit", "A Hamiltonian cycle and a complement of squares", "Metric bound on two odd cycles", "One orientation on two odd cycles", "Tours for integral triples", "Root price inequalities", "Connectivity in a degree block", "Connected parity cuts"]
+reduces = ["Cheaper color on one Euler circuit", "A Hamiltonian cycle and a complement of squares", "Metric bound on two odd cycles", "One orientation on two odd cycles", "Tours for integral triples", "Root price inequalities", "Connectivity in a degree block", "Connected parity cuts", "Spanning trees and parity correction"]
 generalizes = ["Short fractional cycles", "Path bundles in unrelated orders"]
 limits = ["Three tours suffice for integral triples", "Independent changes at every vertex suffice", "A half-integral optimum always admits a half-integral optimal vertex"]
 proofs = [
@@ -76,6 +76,7 @@ proofs = [
   ["TripleWalks.lean", "FractionalCuts.Packed.walk_budget", "Turns a tour packing into walks with the same multiplier."],
   ["HalfIntegralProjection.lean", "FractionalCuts.half_four_thirds_of_unit_hull", "Shows that the stronger universal claim for integral triples suffices."],
   ["OrientationTest.lean", "RailBridge.parity_cut_of_extreme_orientations", "Recovers the full connected parity-cut condition from one successful orientation per extreme point."],
+  ["SixTreeCycles.lean", "CutParityLaw.Six.cycle_three_tours", "Gives three fixed tours with a prescribed saving on all cycle-cut points."],
 ]
 analogy = ["TripleProjection.lean", "FractionalCuts.triple_projection", "The fractional construction also gives one projection for all metrics."]
 
@@ -243,31 +244,51 @@ proofs = [
 analogy = ["BridgePrices.lean", "RailBridge.single_price_iff", "For any allowed sets, one price inequality replaces all connector rank inequalities."]
 
 [questions."Spanning trees and parity correction"]
-goal = "Choose a tree and a join of its odd vertices. Keep their combined mean load at most two thirds on each quartic edge."
-known = "Odd cut inequalities give an exact test for a join with specified mean edge counts. For a tree with two root edges, affine prices on tight cuts permit a saving of 7/240 per unit of mean price."
-missing = "Choose the tree distribution and the conditional join costs together to meet the budget."
-test = "Change the tree law with the edge prices. Compare the full optimum with the bound for affine prices on tight cuts."
-guide = "TreeJoins.md#what-a-tree-estimate-controls"
-terms = "tree distribution minimum parity correction uniform spanning tree odd vertices T join maximum entropy ring pairs odd cut"
-techniques = ["parity", "matching", "convex decomposition"]
-limits = ["A uniform spanning tree with a minimum join always meets the budget", "The individual tight cut estimate extends to quadratic prices"]
+goal = "For a quartic graph of minimum cut four, choose a tree off a root and two root edges with half marginals. Give each edge repair probability at most one sixth."
+known = "Lean gives six equally likely rows on every cycle-cut point. Each initial root pair occurs once. The joins partition the edge copies. Two prescribed splits of a pair of trees keep the same list size through nested path decompositions."
+missing = "Control the conditional join costs on blocks without two spanning paths. Only the total repair bound is necessary. A split into two triples can fail."
+test = "Select two complementary trees off the root and complementary root pairs. Try to vary this split with the prices so the common odd set has a join within one sixth of total price."
+guide = "TreeJoins.md#choose-the-tree-and-join-together"
+terms = "tree distribution minimum parity correction uniform spanning tree odd vertices T join maximum entropy ring pairs odd cut six correlated rooted trees half marginals uniform root pairs partition joins cycle cuts one sixth repair dependence multiple symmetric exchange"
+techniques = ["parity", "matching", "convex decomposition", "exchange"]
+limits = ["Shared capacities suffice for the fixed maximum entropy law", "A uniform spanning tree with a minimum join always meets the budget", "Three walks always suffice on a simple bipartite quartic graph"]
 proofs = [
+  ["SixTreeLaw.lean", "CutParityLaw.Six.cycle_tree_law", "Keeps every edge marginal at one half and uses each pair of root edges once."],
+  ["SixTreeRoots.lean", "CutParityLaw.Six.Top.correlated", "Partitions the repairs among six trees and uses each edge twice in each repaired triple."],
+  ["SixTreeExchange.lean", "RailBridge.connected_extension", "Prescribes the split of one tree and completes both parts from the other."],
+  ["SixTreeBlocks.lean", "CutParityLaw.Six.substitute", "Keeps all six rows through arbitrary depth with two divisions at each internal block."],
   ["TerminalJoin.lean", "FractionalCuts.terminal_join", "Constructs a join distribution with the specified means."],
   ["MetricOddJoin.lean", "FractionalCuts.odd_tour_law", "Adds a parity correction to a connected graph and takes shortcuts."],
-  ["MetricOddJoin.lean", "FractionalCuts.odd_cut_tour", "Bounds a tour cost by the graph and its odd cut allowance."],
-  ["CutReflection.lean", "CutLaw.reflection_prices", "Pays affine prices on tight cuts and arbitrary prices on larger cuts for a projection law."],
 ]
-analogy = ["FactorSelection.lean", "RailBridge.FactorTree.two_parts", "Two parts of a cycle correct the same odd vertices."]
+analogy = ["DisjointCompletions.lean", "RailBridge.disjoint_completions", "Two sets can divide a common reserve when one edge can replace each loss."]
+
+[questions."Three tours at nested cuts"]
+goal = "Specify a positive edge before the metric. Find three fixed tours with total cost at most four times the half-integral objective minus twice the chosen edge cost."
+known = "Lean covers every cycle-cut point and larger path quotients. At an internal split, one Hamiltonian decomposition suffices with an odd number of children or a singleton child. Each child must accept every triangle on three pins."
+missing = "An even number of children can force a turn of zero at a child with an incompatible division. General blocks can lack a path decomposition. More than three rows can be necessary."
+test = "At each cut allow a triangle or an aligned triple. Can local choices of the decomposition make the sum of child turns agree with the required parent turn?"
+guide = "SixTreeTours.md#when-one-decomposition-suffices"
+terms = "three fixed tours cycle cut point specified positive edge prescribed omission omit root edge saving cost use every other copy twice three connected even walks internal split odd number of children singleton one path decomposition triangle on three pins parity turn"
+techniques = ["parity", "decomposition", "exchange", "binary linear algebra"]
+limits = ["Three walks always suffice on a simple bipartite quartic graph", "A Hamiltonian decomposition gives two divisions at each vertex", "Law A can hold at every vertex of every degree block"]
+proofs = [
+  ["SixTreeCycles.lean", "CutParityLaw.Six.cycle_three_tours", "Selects the same three tours for every symmetric metric after the edge choice."],
+  ["TripleTurns.lean", "CutParityLaw.Six.TripleRows.omit_edge", "Omits one root edge and uses each other copy twice in total before shortcuts."],
+  ["TripleJoin.lean", "CutParityLaw.Six.join_triples", "Adds the child turns modulo two with any one path decomposition."],
+  ["TripleQuotient.lean", "CutParityLaw.Six.TrianglesAt.split", "Permits one decomposition at internal splits of odd size or with a singleton child."],
+  ["SixTreeQuotient.lean", "CutParityLaw.Six.Ordered.split", "Gives the stronger six rows on binary splits or quotients with two distinct divisions."],
+]
+analogy = ["PathMix.lean", "CutParityLaw.PathPair.mix", "Solves the two incidence equations with prescribed child turns."]
 
 [questions."Odd cut prices after a sample"]
-goal = "For each nonnegative edge price on a quartic graph of minimum cut four, choose a connected law with half marginals. Pay the full mean cost of a minimum join within one sixth of total price."
-known = "For a projection law the odd share of each affine tight cut price is at most 51/80. The law has a written construction. Lean proves the estimate from the reflection identity and basis exchange. Larger cuts permit arbitrary dependence on the sample."
-missing = "Control the full adaptive optimum. A quadratic price can exceed the allowance on a single cut. The edge capacities couple the different cuts."
-test = "Use the shared edge capacities to bound the advantage of nonlinear prices. Change the law with the edge costs if the advantage exceeds the affine reserve."
+goal = "Determine what the affine price estimate proves for a projection law with half marginals."
+known = "Lean bounds the odd share of each affine tight cut price by 51/80 from a reflection identity and basis exchange. The law has a written construction. A price of this type supported only on odd outcomes must vanish."
+missing = "The fixed law fails for the full adaptive optimum by a written packing. The general tour problem needs a different law or another construction."
+test = "Treat the affine result as a separate inequality. For four thirds, choose the tree and the join together as in the six-tree proof."
 guide = "AdaptivePrices.md#the-statement"
 terms = "odd cut price information observation observe one edge indicator inclusion parity affine nonnegative quadratic deviation covariance projection law determinant determinantal maximum entropy after sample Bernoulli single tight cut dual packing adaptive score nonlinear basis exchange"
 techniques = ["parity", "LP duality", "exchange"]
-limits = ["The individual tight cut estimate extends to quadratic prices", "Two edge observations preserve the individual odd cut allowance"]
+limits = ["Shared capacities suffice for the fixed maximum entropy law", "The individual tight cut estimate extends to quadratic prices", "Two edge observations preserve the individual odd cut allowance"]
 proofs = [
   ["CutReflection.lean", "CutLaw.reflection_prices", "Bounds the mean cost with a reserve of 7/240 times the mean tight cut price."],
   ["AffinePrices.lean", "CutLaw.affine_event", "Converts a covariance bound into an estimate for all affine prices on the bases."],
@@ -774,7 +795,7 @@ analogy = ["FourTriangleRepairs.lean", "CutParityLaw.Triangles.four_triangle_rep
 goal = "Use Hamiltonian decompositions to obtain the three parent laws at nested cuts with arbitrary child orders."
 known = "Lean gives law A and the aligned law from one decomposition. Two different root divisions in one realization of the quotient cuts suffice at arbitrary depth. At the top one division suffices. A binary exchange avoids the single unavailable division at the exceptional child."
 missing = "A forced root can have only one division from Hamiltonian decompositions. A second boundary law at such a root and blocks without a Hamiltonian decomposition remain open in general."
-test = "Try to replace the second path by a union of a path and one cycle. Use the rank bound on the four mixed samples. Check the distributions at the children as well as the cost."
+test = "For the tour bound, try the three-row turn rule before a second boundary law. A triangle at the parent needs no agreement at children with turn one."
 guide = "RootDivisions.md#the-result-in-lean"
 terms = "one Hamiltonian decomposition at the top two different root divisions arbitrary child port orders nested tight cuts degree block prescribed turns child exception six samples one realization quotient cut table substitution at arbitrary depth fixed pairing Hamilton cycles forced child"
 techniques = ["decomposition", "parity", "graphic rank", "binary linear algebra"]
@@ -785,6 +806,7 @@ proofs = [
   ["PathSampleRank.lean", "CutParityLaw.PathPair.mixed_rank", "Bounds the total component deficit of six samples for each paid set."],
   ["PathQuotient.lean", "CutParityLaw.PathPair.terminalCutRule", "Uses one Hamiltonian decomposition at the top."],
   ["PathQuotient.lean", "CutParityLaw.Chosen.split_of_paths", "Preserves the recursive certificate with one realization of the quotient cuts."],
+  ["TripleQuotient.lean", "CutParityLaw.Six.TrianglesAt.split", "Avoids a second division for three tours under the stated child conditions."],
 ]
 analogy = ["BundleRepair.lean", "RailBridge.Bundle.four_choices", "Rank submodularity pays for four complementary choices on two spanning orders."]
 
@@ -1312,12 +1334,31 @@ remains = "A different tree distribution or metric shortcuts can change the cost
 techniques = ["parity", "matching"]
 evidence = "Written proof and exact computation"
 
+[obstructions."Shared capacities suffice for the fixed maximum entropy law"]
+status = "Refuted"
+assumptions = "Select a maximum entropy tree off the root with half marginals and an independent uniform root pair. Allow four indicators per tight cut price."
+witness = "AdaptivePrices.md#shared-capacities-on-a-chain"
+failure = "On the chain with 30000 blocks the mean packing exceeds the total repair budget by at least 1013/3072. Each edge meets its capacity."
+remains = "Six correlated trees retain the uniform root pair and pay for all joins on this class. The joint quadratic restriction remains open."
+techniques = ["parity", "LP duality", "convex decomposition"]
+evidence = "Written proof"
+
+[obstructions."Three walks always suffice on a simple bipartite quartic graph"]
+status = "Refuted"
+assumptions = "Require three connected even spanning walks with total load at most two per edge. Allow arbitrary multiplicities."
+witness = "BipartiteWalks.md#the-threshold"
+failure = "On 360 vertices three walks fail even without a prescribed omission. Six walks with total load four per edge suffice."
+remains = "The obstruction leaves open the existence of a law with half marginals and repair probability at most one sixth."
+techniques = ["parity", "matching", "substitution"]
+evidence = "Lean proof"
+theorem = "Petersen.bipartite_threshold"
+
 [obstructions."The individual tight cut estimate extends to quadratic prices"]
 status = "Refuted"
 assumptions = "One sure crossing and three independent trials give a nonconstant count K with mean two."
 witness = "AdaptivePrices.md#a-quadratic-price-fails-on-every-nonconstant-tight-cut"
 failure = "The price (K−2)² puts 7/9 or more of its mean on odd rows. The allowance is 2/3."
-remains = "The affine estimate holds. An argument for the joint optimum can use shared edge capacities."
+remains = "The affine estimate holds. The joint quadratic question differs from the unrestricted joint optimum."
 techniques = ["parity", "LP duality"]
 evidence = "Lean proof"
 

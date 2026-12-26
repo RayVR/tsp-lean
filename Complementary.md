@@ -9169,6 +9169,8 @@ For a [different law](AdaptivePrices.md), select a tree off a fixed root and add
 The [fixed price theorem](AdaptivePrices.lean) permits arbitrary subtour marginals.
 At half marginals the [affine price theorem](CutReflection.lean) permits each tight cut to use all edge indicators.
 The [quadratic obstruction](QuadraticCut.lean) separates this result from the full cost of parity correction.
+A [written joint packing](AdaptivePrices.md#shared-capacities-on-a-chain) exceeds the full budget for this law.
+On the same class of cycle-cut points, a [different law](SixTreeLaw.lean) has uniform root pairs and pays for the six joins exactly.
 
 ### Each sign of the pair price is necessary
 

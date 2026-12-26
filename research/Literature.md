@@ -16,6 +16,20 @@ The second determinant gives the probability that the sample contains all four e
 The [quadratic obstruction](../QuadraticCut.lean) concerns individual cuts.
 The [maximum entropy lower bound](https://arxiv.org/pdf/2311.01950#page=2) concerns the complete algorithm with an optimal correction.
 The choice of the tree law and the allowed dependence of the prices on the sample matter in this comparison.
+The [joint packing](../AdaptivePrices.md#shared-capacities-on-a-chain) uses the same graph with the root pair independent of the tree.
+Only the tight cut prices have an information restriction.
+
+## Six trees and three tours on cycle cuts
+
+[Jin, Klein and Williamson, Theorem 1](https://arxiv.org/pdf/2211.04639#page=4) give four thirds on half-integral cycle-cut instances.
+Compare the [six trees and joins](../SixTreeLaw.lean) and [three fixed tours with a prescribed saving](../SixTreeCycles.lean).
+The [internal rule](../TripleQuotient.lean) also permits larger quotients.
+The assumption at each child concerns three connected rows with specified boundary parities.
+
+[Woodall's exchange theorem](https://doi.org/10.1016/0095-8956(74)90067-7) gives a simultaneous exchange for two bases.
+For two trees this supplies the [connected extension](../SixTreeExchange.lean).
+Compare the choice of six parities, the [permutation of the rows](../SixTreePorts.lean) and the [substitution](../SixTreeBlocks.lean).
+Those steps must also preserve the two triples and the repair counts.
 
 ## Berg and Jordán on orientations
 

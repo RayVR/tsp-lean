@@ -247,5 +247,6 @@ Interior connectivity forces a sum of two or more, above the budget `4/3`.
 
 This arrangement excludes that division. The other two divisions stay available.
 
-The unresolved step for the recursive argument is to supply two permitted divisions at a root with only one division from path decompositions.
+The unresolved step for the three boundary laws is to supply two permitted divisions at a root with only one path division.
+For the tour bound, the [triangle test](SixTreeTours.md#when-one-decomposition-suffices) can avoid the second division at internal splits.
 For the half-integral conjecture, an arbitrary degree block need not even have one decomposition into two spanning paths.

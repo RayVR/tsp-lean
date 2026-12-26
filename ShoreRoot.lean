@@ -34,11 +34,11 @@ theorem Shore.terminal (h : Shore g a) : Terminal g a := by
   obtain ⟨m,hm,hcost⟩ := h c hc
   exact ⟨m,fun p _ => hm p,hcost 0⟩
 
-private def closedCopies (m : E → ℕ) (p : Pattern) : E ⊕ Fin 4 → ℕ
+def closedCopies (m : E → ℕ) (p : Pattern) : E ⊕ Fin 4 → ℕ
   | .inl e => m e
   | .inr j => (parity p j).toNat
 
-private theorem Fills.close_even {p : Pattern} {m : E → ℕ} (hm : Fills g a p m)
+theorem Fills.close_even {p : Pattern} {m : E → ℕ} (hm : Fills g a p m)
     (z : Option V → Bool) : Even (crossing (close g a) (closedCopies m p) z) := by
   let f (v : V) := z (some v) ^^ z none
   have h (x y b : Bool) : ((x ^^ b) ≠ (y ^^ b)) ↔ x ≠ y := by
@@ -48,7 +48,7 @@ private theorem Fills.close_even {p : Pattern} {m : E → ℕ} (hm : Fills g a p
   rw [crossing,Fintype.sum_sum_type]
   simpa only [close,closedCopies,crossing,pins,Function.comp_def,f,h,hd] using hm.even f
 
-private theorem Fills.close_connected {p : Pattern} {m : E → ℕ} (hm : Fills g a p m)
+theorem Fills.close_connected {p : Pattern} {m : E → ℕ} (hm : Fills g a p m)
     (hp : 0 < corner 0 p.1 p.2) :
     Connected (close g a) (univ.filter fun e => 0 < closedCopies m p e) := by
   have hne : p.1 ≠ 3 := by

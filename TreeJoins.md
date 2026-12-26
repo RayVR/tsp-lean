@@ -43,6 +43,25 @@ Their [cycle-cut construction](https://doi.org/10.1007/s10107-025-02193-5) gives
 The [lower bound of `11/8 − o(1)`](https://arxiv.org/pdf/2311.01950#page=2) concerns the specified maximum entropy algorithm.
 It gives no lower bound for all tree distributions.
 
+## Choose the tree and join together
+
+For a cycle-cut point fix any root.
+The [six-tree law](SixTreeLaw.lean) uses every pair of root edges once.
+Every edge copy belongs to three initial rows and one join.
+The [proof](SixTreeTours.md) selects two complementary trees twice, with a different prescribed part each time.
+The [three-tour result](SixTreeCycles.lean) can omit a specified edge before shortcuts.
+
+For a general graph, fix a finite family of initial rows.
+Allow every joint law of an initial row and a valid join, with half marginals on initial edges.
+One can restrict each join to an edge set. Removal of two copies preserves parity and cannot increase nonnegative cost.
+The feasible mean repair vectors form a compact convex set `Q`.
+
+Suppose that for each nonnegative price table `w` some such law has repair cost at most `w(E)/6`.
+Then one law has repair probability at most `1/6` on every edge.
+Otherwise the constant vector `1/6` lies outside the sum of `Q` and the nonnegative orthant.
+Strict separation gives a nonnegative price table that violates the assumption.
+The converse follows by summation. This written argument requires the freedom to mix the laws.
+
 ## Parity correction on odd cuts
 
 For the [dual cost estimate](AdaptivePrices.md) select a maximum entropy tree off the root.
@@ -50,6 +69,7 @@ Add a uniform pair of root edges independently of the tree.
 Mean edge use is one half. Each odd cut needs capacity one in that sample.
 The [affine bound](CutReflection.lean) gives a saving of `7/240` times the mean price on four-edge cuts.
 An [unrestricted quadratic price](QuadraticCut.lean) already prevents this proof cut by cut.
+Even with shared capacities, a [written packing](AdaptivePrices.md#shared-capacities-on-a-chain) exceeds the full budget for this fixed law.
 This tree law differs from the uniform spanning tree on the full graph.
 
 The [T-join theorem](TerminalJoin.lean) applies to each finite graph.

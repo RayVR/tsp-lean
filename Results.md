@@ -474,6 +474,11 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
   Two different divisions at the root give all three laws at arbitrary depth.
   The [proof](PathLaws.lean) permits all child orders. Four mixed samples share the repair budget.
   A single [realization of the quotient cuts](PathQuotient.lean) suffices.
+- On [cycle-cut points](SixTreeTours.md), [six trees](SixTreeLaw.lean) use each edge copy three times and each root pair once.
+  Their joins partition the edges. Each repaired triple uses every copy twice.
+  [Three fixed tours](SixTreeCycles.lean) save twice the cost of any one prescribed positive edge in total.
+  For the three walks, [one decomposition at an internal split](TripleQuotient.lean) suffices with an odd number of children or a singleton child.
+  Each child must accept triangles. The general [turn equation](TripleJoin.lean) also admits other splits.
 - [A cut test for real weights](DegreeCuts.md#a-cut-test-for-real-weights) gives four thirds for a class of subtour points with entries at most `2/3`.
   The [proof](ResidualBound.lean) chooses a two-factor with adjusted costs and connects its cycles.
 - On [simple quartic graphs](LongGraphTour.lean) with `n ≥ 6`, a cut condition gives `4/3 − 2/n` for the half-weight point.
@@ -486,6 +491,7 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
 - The [affine price estimate](AdaptivePrices.md) gives `51/80` on each tight cut at denominator two.
   Larger cut prices can depend on the full sample. The [proof](CutReflection.lean) assumes the projection law and basis exchange.
   The construction of the law is a written proof. A [quadratic price](QuadraticCut.lean) gives a ratio of `7/9` or more on each nonconstant tight cut.
+  A [written packing on a chain](AdaptivePrices.md#shared-capacities-on-a-chain) exceeds the full budget even with shared edge capacities.
 - [Uniform trees with minimum parity correction](TreeJoins.md) need more than two thirds on average from 192 cities onward.
   This result applies to rings with an even number of vertex pairs.
   The limit before shortcuts is `27/40`. A square-free example needs more than `8/3` at one vertex.

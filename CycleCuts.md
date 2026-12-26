@@ -11,6 +11,10 @@ The [four-thirds proof for all square points](SquarePoints.md) permits these pat
 
 The results below compare the hypotheses. They make no claim of priority.
 
+On the full cycle-cut class, [six rooted trees](SixTreeLaw.lean) have half marginals and their joins partition the edge copies.
+[Three fixed tours](SixTreeCycles.lean) save twice the cost of any one prescribed positive edge in total.
+The [construction](SixTreeTours.md) uses the disjoint split in the test below.
+
 ## An exact test
 
 Multiply the subtour point by two. Replace each unit step by two edges and each half edge by one edge.

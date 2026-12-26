@@ -26,7 +26,7 @@ private theorem at_socket (i : P.parts) (e : E) (h : e ∈ rim g i) :
       (near g i ⟨e, h⟩).val := by
   simp only [locate, socket, mergeVertices, Function.comp_apply, Equiv.apply_symm_apply]
 
-private theorem at_parent (j : Fin 4) :
+theorem at_parent (j : Fin 4) :
     mergeVertices P (locate (fun i : P.parts => near g i ∘ d i) (parentEnd r d j)) =
       near g S (r j) := by
   apply Subtype.ext
@@ -51,7 +51,7 @@ private theorem at_link (b : ↥(between g P)) :
   exact ⟨near_left _ (cell_mem P (core g S (assembly g P (.inr b))).1),
     near_right _ (cell_mem P (core g S (assembly g P (.inr b))).2)⟩
 
-private theorem at_edge (e : (Σ i : P.parts, ↥(body g i)) ⊕ ↥(between g P)) :
+theorem at_edge (e : (Σ i : P.parts, ↥(body g i)) ⊕ ↥(between g P)) :
     let j := join (fun i : P.parts => core g i) (fun i : P.parts => near g i ∘ d i) (partLink d)
     ((core g S (Equiv.ofBijective _ (assembled g P) e)).1 = mergeVertices P (j e).1 ∧
       (core g S (Equiv.ofBijective _ (assembled g P) e)).2 = mergeVertices P (j e).2) ∨

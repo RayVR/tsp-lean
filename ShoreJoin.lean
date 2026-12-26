@@ -36,6 +36,23 @@ def copies (y : ∀ i, E i → ℕ) (d : B → ℕ) : (Σ i, E i) ⊕ B → ℕ
   | .inl ⟨i,j⟩ => y i j
   | .inr b => d b
 
+theorem join_connected {y : ∀ i, E i → ℕ} {n : B → ℕ}
+    (hy : ∀ i, Connected (g i) (univ.filter fun b => 0 < y i b))
+    (hc : Connected (lower e) (univ.filter fun b => 0 < n b)) :
+    Connected (join g a e) (univ.filter fun b => 0 < copies y n b) := by
+  intro z hz p q
+  let f (i : I) := z ⟨i,a i 0⟩
+  have hi (i : I) (v : V i) : z ⟨i,v⟩ = f i := by
+    apply hy i (fun w => z ⟨i,w⟩) _ v (a i 0)
+    intro d hd
+    exact hz (.inl ⟨i,d⟩) (mem_filter.mpr ⟨mem_univ _,(mem_filter.mp hd).2⟩)
+  have hb (b) (hp : b ∈ univ.filter fun d => 0 < n d) :
+      f (lower e b).1 = f (lower e b).2 := by
+    change f (e b).1.1 = f (e b).2.1
+    rw [← hi _ (a _ (e b).1.2),← hi _ (a _ (e b).2.2)]
+    exact hz (.inr b) (mem_filter.mpr ⟨mem_univ _,(mem_filter.mp hp).2⟩)
+  exact (hi p.1 p.2).trans ((hc f hb p.1 q.1).trans (hi q.1 q.2).symm)
+
 theorem join_walk {y : ∀ i, E i → ℕ} {n : B → ℕ} {p : I → Pattern}
     (hy : ∀ i, Fills (g i) (a i) (p i) (y i))
     (hc : Connected (lower e) (univ.filter fun b => 0 < n b))
@@ -43,19 +60,7 @@ theorem join_walk {y : ∀ i, E i → ℕ} {n : B → ℕ} {p : I → Pattern}
     (hp : ∀ f, Even ((∑ i, pins (p i) (fun j => f (i,j))) + (crossing e n f + δ f))) :
     Connected (join g a e) (univ.filter fun b => 0 < copies y n b) ∧
     ∀ z, Even (crossing (join g a e) (copies y n) z + δ (z ∘ locate a)) := by
-  constructor
-  · intro z hz p q
-    let f (i : I) := z ⟨i,a i 0⟩
-    have hi (i : I) (v : V i) : z ⟨i,v⟩ = f i := by
-      apply (hy i).connected (fun w => z ⟨i,w⟩) _ v (a i 0)
-      intro d hd
-      exact hz (.inl ⟨i,d⟩) (mem_filter.mpr ⟨mem_univ _,(mem_filter.mp hd).2⟩)
-    have hb (b) (hp : b ∈ univ.filter fun d => 0 < n d) :
-        f (lower e b).1 = f (lower e b).2 := by
-      change f (e b).1.1 = f (e b).2.1
-      rw [← hi _ (a _ (e b).1.2),← hi _ (a _ (e b).2.2)]
-      exact hz (.inr b) (mem_filter.mpr ⟨mem_univ _,(mem_filter.mp hp).2⟩)
-    exact (hi p.1 p.2).trans ((hc f hb p.1 q.1).trans (hi q.1 q.2).symm)
+  refine ⟨join_connected (fun i => (hy i).connected) hc, ?_⟩
   intro z
   let f := z ∘ locate a
   have he := hp f

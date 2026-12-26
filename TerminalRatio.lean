@@ -121,26 +121,6 @@ theorem TerminalRoot.terminal {E : Type} [Fintype E] {g : E → V × V}
       exact hx.degree_two o
     exact terminal_of_cut_rule hl hx hT P hchild hrule
 
-private theorem subtourFeasible_nontrivial (hx : SubtourFeasible x) (v : V) :
-    Nontrivial V := by
-  by_contra h
-  rw [not_nontrivial_iff_subsingleton] at h
-  have hcompl : ({v} : Finset V)ᶜ = ∅ := by
-    ext w
-    simp [Subsingleton.elim w v]
-  have hd := hx.degree_two v
-  simp [degree, cutWeight, crossWeight, hcompl] at hd
-
-private theorem half_integral_graph (hx : SubtourFeasible x)
-    (hh : ∀ i j, ∃ m : ℕ, 2 * x i j = (m : ℝ)) :
-    ∃ (E : Type) (_ : Fintype E) (g : E → V × V),
-      x = graphPoint 4 g ∧ ∀ e, (g e).1 ≠ (g e).2 := by
-  have hscale (i j) : ∃ m : ℕ, ((4 : ℕ) : ℝ) * x i j = 2 * (m : ℝ) := by
-    obtain ⟨m, hm⟩ := hh i j
-    exact ⟨m, by push_cast; linarith⟩
-  obtain ⟨E, _, g, hl, _, _, rfl⟩ := graph_representation hx 4 (by decide) hscale
-  exact ⟨E, _, g, rfl, hl⟩
-
 /-- One `TerminalRoot` gives the metric bound of `4 / 3`. -/
 theorem terminal_root_ratio (hx : SubtourFeasible x)
     (hh : ∀ i j, ∃ m : ℕ, 2 * x i j = (m : ℝ))

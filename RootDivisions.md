@@ -32,6 +32,11 @@ The [mixed theorem](BipartiteDepth.lean) gives the latter bound when each tight 
 It includes the new path test, small blocks, and classes of cubic and bipartite blocks.
 There is no size bound in the path test.
 
+For a hierarchy of binary splits and path decompositions, [six rooted trees](SixTreeTours.md) keep the same list size at every depth.
+For [three fixed tours](SixTreeCycles.lean), one decomposition can also suffice at an internal split.
+Each child must accept a triangle on any three pins.
+An odd number of children or a singleton child then [suffices](TripleQuotient.lean).
+
 ## What to check
 
 One [realization of the quotient cuts](PathQuotient.lean) suffices.
@@ -224,6 +229,7 @@ It does not give a counterexample to the metric bound or to a second law at the 
 
 For one decomposition, the local claim supplies A and one aligned law.
 At a forced root the second law remains open in general.
+The [three-row rule](SixTreeTours.md#when-one-decomposition-suffices) can avoid this law when the parent needs only a triangle.
 The [written construction for cubic line graphs](CubicRoots.md) works even at the forced root above.
 At a root that represents a real city only A is necessary.
 A general degree block can also lack a Hamiltonian decomposition.

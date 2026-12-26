@@ -141,7 +141,7 @@ theorem Chosen.orderedShore {E : Type} [Fintype E] {g : E → V × V}
         hrule (parentEnd r d) (partLink d) (quotient_cuts_of_part g P r d)
           ⟨h3, hu, hr, ht, fun σ hw => hn (ordered_of_connector r d hd σ hw)⟩
 
-private theorem subtourFeasible_nontrivial (hx : SubtourFeasible x) (v : V) :
+theorem subtourFeasible_nontrivial (hx : SubtourFeasible x) (v : V) :
     Nontrivial V := by
   by_contra h
   rw [not_nontrivial_iff_subsingleton] at h
@@ -151,7 +151,7 @@ private theorem subtourFeasible_nontrivial (hx : SubtourFeasible x) (v : V) :
   have hd := hx.degree_two v
   simp [degree, cutWeight, crossWeight, hcompl] at hd
 
-private theorem half_integral_graph (hx : SubtourFeasible x)
+theorem half_integral_graph (hx : SubtourFeasible x)
     (hh : ∀ i j, ∃ m : ℕ, 2 * x i j = (m : ℝ)) :
     ∃ (E : Type) (_ : Fintype E) (g : E → V × V),
       x = graphPoint 4 g ∧ ∀ e, (g e).1 ≠ (g e).2 := by

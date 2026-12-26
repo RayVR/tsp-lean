@@ -110,6 +110,9 @@ class ResearchTests(unittest.TestCase):
         self.assertNotIn((quotas, cheaper), reductions)
         self.assertIn((half, orientation), reductions)
         self.assertNotIn((orientation, half), reductions)
+        trees = "Spanning trees and parity correction"
+        self.assertIn((half, trees), reductions)
+        self.assertNotIn((trees, half), reductions)
         mean = "Mean of opposite projections"
         self.assertIn((cycles, mean), reductions)
         self.assertIn((mean, "Tour mixtures for arbitrary cap cycles"), reductions)
@@ -705,6 +708,48 @@ class ResearchTests(unittest.TestCase):
                 "FractionalCuts.terminal_join",
                 "A uniform spanning tree",
                 "conditional join costs",
+            ),
+            (
+                "six correlated trees with half marginals and uniform root pairs",
+                "CutParityLaw.Six.cycle_tree_law",
+                "Shared capacities suffice for the fixed maximum entropy law",
+                "blocks without two spanning paths",
+            ),
+            (
+                "partition the joins of six trees at nested cuts",
+                "CutParityLaw.Six.Top.correlated",
+                "Three walks always suffice",
+                "conditional join costs",
+            ),
+            (
+                "three fixed tours that save twice the cost of a positive edge",
+                "CutParityLaw.Six.cycle_three_tours",
+                "Three walks always suffice",
+                "incompatible division",
+            ),
+            (
+                "omit one root edge and use every other copy twice",
+                "CutParityLaw.Six.TripleRows.omit_edge",
+                "Three walks always suffice",
+                "More than three rows",
+            ),
+            (
+                "one decomposition at an internal split with an odd number of children",
+                "CutParityLaw.Six.TrianglesAt.split",
+                "A Hamiltonian decomposition gives two divisions",
+                "incompatible division",
+            ),
+            (
+                "three pairs on three pins and the sum of child turns",
+                "CutParityLaw.Six.join_triples",
+                "Law A can hold at every vertex",
+                "incompatible division",
+            ),
+            (
+                "maximum entropy with shared edge capacities for tight cut prices",
+                "CutLaw.reflection_prices",
+                "Shared capacities suffice for the fixed maximum entropy law",
+                "full adaptive optimum",
             ),
             (
                 "affine prices on tight cuts after a tree sample",

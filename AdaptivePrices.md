@@ -35,12 +35,14 @@ E[Σ_C B y_C] + (7/240) Σ_{|C|=4} E[y_C] ≤ w(E)/6.
 The mean cost of `H` is `w(E)/2`. The combined allowance is `2w(E)/3`.
 This is four thirds of the half-integral cost.
 
-**What remains open.** A different packing of odd cuts can be optimal in each row.
-The bound above permits a price on an even cut. It uses capacity but pays zero.
-An unrestricted optimum can set these prices to zero and spend the capacity elsewhere.
+**Limit of the estimate.** An optimum can set each cut price to zero on every even outcome.
+For such an affine price, `E[y_C] = E[B y_C] ≤ (51/80) E[y_C]`.
+Nonnegativity forces the price to vanish on each row of positive probability.
 
 The [join theorem](TreeJoins.md#parity-correction-on-odd-cuts) needs the full optimum.
-A proof can change the law of `H` with the edge costs.
+The [joint obstruction](#shared-capacities-on-a-chain) costs more than the budget for the fixed law.
+The affine theorem is an independent estimate for a restricted class of prices.
+The [six-tree construction](SixTreeTours.md) changes the law and pays for the joins on the full cycle-cut class.
 
 The [Lean theorem](CutReflection.lean) assumes basis exchange, half marginals, a nonempty crossing and a reflection with a nonnegative cut block.
 It proves the determinant estimates and the resulting budget. The construction of this law below is a written proof.
@@ -273,5 +275,107 @@ The latter edge is missing with probability `1/2`. Degree one and absence of tha
 Thus the conditional odd probability is `3/4`. This failure needs only two edge observations.
 
 These calculations apply to a single cut. The four incident edge budgets can have slack.
-A proof can use the shared capacities or change the tree distribution.
-The [maximum entropy lower bound](https://arxiv.org/pdf/2311.01950#page=2) limits the fixed algorithm.
+The [maximum entropy lower bound](https://arxiv.org/pdf/2311.01950#page=2) limits a specified algorithm.
+
+## Shared capacities on a chain
+
+**Written proof.** For the root convention above, the maximum value of an odd cut packing can be more than `w(E)/6`.
+Each price on a four-edge cut uses at most four edge indicators. Larger cuts may use the full sample.
+The joint question for quadratic prices stays open.
+
+Use the [graph and point of Jin, Klein and Williamson, Definitions 2 and 3](https://arxiv.org/pdf/2311.01950#page=4).
+Give each edge copy cost one. Use `k ≥ 3` blocks, each with two columns of two vertices.
+A rung joins the vertices of each column. In each block double the two horizontal edges.
+Between blocks use a single horizontal edge on each row.
+
+Join `a` to the two vertices of the first column and `b` to the two vertices of the last.
+Double `ab`. These `4k + 2` vertices give `8k + 4` edge copies.
+A connector is a pair of single edges between blocks or at an end.
+
+This is a [cycle-cut instance](https://arxiv.org/pdf/2311.01950#page=3).
+For a direct decomposition, merge each doubled pair in a block. The two rungs join its two parts.
+Merge these parts. The blocks and `a,b` form a doubled cycle.
+
+Delete `b`. Each tree with positive probability takes one copy of each doubled horizontal edge.
+It cannot use two copies. The mean count is one.
+Each block must then have one rung. Two would close a cycle and the mean count is one.
+
+Each connector off the root has one selected edge since the tree must cross it and the mean is one.
+All such choices give trees. The independent fair choices give the uniform law on this support and maximize entropy.
+
+Omit the last column. The root pair then has no effect on the argument.
+Each of the first `N = 2k − 1` columns has one odd vertex.
+The row bit or its fixed complement is the sum modulo two of the adjacent connector and rung choices.
+In order the underlying bits are
+
+```text
+left connector, first rung choice, next connector, second rung choice, …, last rung choice.
+```
+
+The first bit and the `N` sums give the full string.
+Thus the row bits are independent and fair, as in [Claim 5](https://arxiv.org/pdf/2311.01950#page=5).
+
+### A packing in each row
+
+Partition the row bits into maximal constant runs.
+
+1. Give the singleton of each of the `N` odd vertices price `1/2`.
+2. For each run of odd length, add `1/2` to the price of the cut around its odd vertices.
+
+An edge with two priced endpoints lies in one run and pays only two singleton prices.
+An edge with one priced endpoint pays at most one singleton price and one run price.
+Other edges pay nothing.
+
+A run of odd length `r` has `3(r−1)/2` internal copies. Its cut has size `r+3`.
+Only a singleton gives a tight cut.
+Its price uses its row bit and at most two neighbors. Four underlying edge indicators give those bits.
+
+In an infinite fair string a position starts an odd run with probability `(1/2) Σ_{j≥0} 2^{−(2j+1)} = 1/3`.
+Truncation loses at most two runs. The two contributions have mean `≥ 2N/3 − 1`.
+
+Use disjoint groups of eleven consecutive bits. Use this string or its complement as the test in each group.
+
+```text
+1 00 11 0 11 00 1
+```
+
+If the test succeeds, give the cut around all ten vertices of columns four through eight price `1/2`.
+The shore contains five odd vertices. Its boundary gaps have opposite parity. Thus the cut has six edge copies.
+
+At each gap the row changes between runs of length two.
+Each boundary edge pays one singleton price and no run price. Thus `1/2` of capacity remains.
+The groups use disjoint boundary gaps. Each priced cut has odd parity and each edge meets its capacity.
+
+The mean additional price per group is `(1/2) · 2/2¹¹ = 1/2048`.
+Each join must cross each priced cut. This gives the bound
+
+```text
+mean minimum join cost ≥ 2N/3 − 1 + floor(N/11)/2048.
+budget                 = (2N+4)/3.
+```
+
+At `k = 30000` the difference above the budget is `1013/3072`.
+This concerns parity correction before shortcuts.
+
+### The same marginals with a different law
+
+**Written construction on the chain.** Select one edge of each connector. Use the two end connectors too.
+Alternate the selected row from a fair initial bit.
+Alternate the rung position from an independent fair bit.
+Select one fair copy of each doubled edge. This includes `ab`.
+
+Each edge has marginal one half. Deletion of `b` gives a tree.
+The two special vertices have degree two. The connector bit and the rung bit change in each block.
+Their two initial values change at the next block.
+Thus all `2k` odd vertices lie on one common fair row.
+
+* With probability `2/3`, pair them in the blocks. Select a fair copy of each required edge.
+* With probability `1/3`, pair them across the gaps. Join the two remaining ends through `a,b` with a fair copy of `ab`.
+
+Each doubled horizontal copy has repair probability `(2/3)(1/2)(1/2) = 1/6`.
+Each single edge and each copy of `ab` have repair probability `(1/3)(1/2) = 1/6`.
+The rungs have zero repair probability.
+
+This rule also changes the root pair distribution.
+The [Lean construction](SixTreeLaw.lean) retains a uniform root pair and half marginals on each cycle-cut graph.
+The tree and the pair can be dependent.

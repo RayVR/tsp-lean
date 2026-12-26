@@ -1961,9 +1961,21 @@ The [Lean proof](QuadraticCut.lean) puts at least `7/9` of its mean on odd count
 For a nonconstant count this exceeds the `2/3` allowance for a single cut.
 The [equality example](AdaptivePrices.md#a-quadratic-price-fails-on-every-nonconstant-tight-cut) also gives a failure with only two edge observations.
 
-The packing still has to respect the capacities of shared edges.
-The calculation gives no lower bound above the full budget.
-The next question is whether the law can depend on the prices and pay the joint optimum.
+The calculation above tests one cut. The following construction tests all shared edge capacities at once.
+
+## Shared capacities and the fixed tree law
+
+**Written proof.** Use the [chain of doubled horizontal edges](AdaptivePrices.md#shared-capacities-on-a-chain) with `30000` blocks.
+The tree off the root maximizes entropy at half marginals. The root pair is uniform and independent.
+Singletons and odd runs use the basic capacity.
+Six-edge cuts at specified pairs of changes use the slack.
+The expected lower bound for the join exceeds the full budget by `1013/3072`.
+Each price on a four-edge cut needs at most four indicators.
+
+The failure concerns this tree law before shortcuts.
+It leaves the joint quadratic test open.
+The [six-tree proof](SixTreeLaw.lean) keeps all half marginals and the uniform root pair.
+It changes the dependence and gives a partition of all edge copies into joins on every cycle-cut graph.
 
 ## Cost before shortcuts
 
