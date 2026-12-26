@@ -26,7 +26,7 @@ guide = "CheaperColor.md#the-test"
 terms = "half integral quartic multigraph small atoms half edges degree four tours composition across four edge cuts 4 edge cut four boundary edges James Kurz modular gluing Kurz reduction rooted certificates one admissible orientation for each half integral point outgoing heads integral triple projection simultaneous symmetric metrics walk budget exact packing"
 techniques = ["orientation", "decomposition", "connectivity"]
 reduces = ["Cheaper color on one Euler circuit", "A Hamiltonian cycle and a complement of squares", "Metric bound on two odd cycles", "One orientation on two odd cycles", "Tours for integral triples", "Root price inequalities", "Connectivity in a degree block", "Connected parity cuts"]
-generalizes = ["Short fractional cycles"]
+generalizes = ["Short fractional cycles", "Path bundles in unrelated orders"]
 limits = ["Three tours suffice for integral triples", "Independent changes at every vertex suffice", "A half-integral optimum always admits a half-integral optimal vertex"]
 proofs = [
   ["EulerChangeBound.lean", "RailBridge.Chords.half_integral_iff_cheaper", "Converts the metric conjecture to a choice of subsets on one Euler circuit."],
@@ -673,6 +673,24 @@ proofs = [
 ]
 analogy = ["SharpIntersection.lean", "FractionalCuts.joint_sharp", "Chains and regular paths give two lower bounds for a joint system."]
 
+[questions."Path bundles in unrelated orders"]
+goal = "Extend the four-thirds substitution at a uniform pair to a degree block with fewer restrictions on its root."
+known = "Lean gives one multiplier for every bundle size, path order and nonnegative length on a simple three-edge-connected cubic graph. A written proof allows any specified split at each new label. All but at most one receive uniform pairs. Two distinct divisions at the root with two spanning paths each suffice for the three input laws."
+missing = "Can a block with only one root division from Hamiltonian decompositions accept a second division for the other input law? Arbitrary degree blocks need not have two spanning paths."
+test = "Keep one uniform pair law and one law aligned with the paths. Try to meet the second division by a connected repair on a partition into a path and cycles."
+guide = "BundleTours.md#four-thirds-for-path-bundles-in-unrelated-orders"
+terms = "arbitrary permutations order of paths at the two ends cubic graph path bundles unbounded widths long odd fractional cycles uniform six pairs of odd sides twelve rows four choices integral connectors binary matrix partitions independent classes prescribed binary sum exchange parity two spanning trees Berman Thomason Hamiltonian cycles arbitrary order of ports"
+techniques = ["parity", "binary linear algebra", "graphic rank", "substitution"]
+limits = ["Law A can hold at every vertex of every degree block", "A fixed exterior division works for every order of two paths"]
+proofs = [
+  ["BundleTours.lean", "RailBridge.Bundle.cubic_bundle_tours", "Uses one multiplier for all widths, permutations and path lengths over a fixed cubic graph."],
+  ["BundleCover.lean", "RailBridge.Bundle.UniformPairs.expand", "Inserts both orders at every uniform pair. Two copies of the exterior list suffice."],
+  ["BundleRepair.lean", "RailBridge.Bundle.pack", "Connects twelve rows with at most one repair per internal side."],
+  ["BinaryPairExchange.lean", "RailBridge.Binary.pair_parity", "Counts partitions of dependent binary columns into two independent classes at a fixed sum."],
+  ["GraphicPairExchange.lean", "RailBridge.Binary.tree_exchange", "Exchanges sides between two trees with the same boundary and a nonempty set of changes."],
+]
+analogy = ["FourTriangleRepairs.lean", "CutParityLaw.Triangles.four_triangle_repairs", "Four disjoint choices preserve odd pairs on the exterior."]
+
 [questions."Contractions and representative sides"]
 goal = "Meet the four-thirds bound on arbitrarily long fractional cycles by a sequence of contractions. Choose the path parities before the side choices."
 known = "A written proof gives 12k walks from a cubic matching cover of 3k rows. It includes blocks with five labels for cycles of lengths three to five. Lean gives an exact partition test on representative sides."
@@ -812,6 +830,15 @@ witness = "ParallelLineGraphs.md#why-the-order-can-matter"
 failure = "An odd ring of parallel pairs forces equal bits at each pair and opposite bits across each link when all links are marked."
 remains = "Each specified order permits a law with a protected label. For simple bridgeless cubic graphs the same law works for all orders."
 techniques = ["matching", "parity"]
+evidence = "Written proof"
+
+[obstructions."A fixed exterior division works for every order of two paths"]
+status = "Refuted for a connected interior"
+assumptions = "The exterior gives each of 02 and 13 probability one third. The empty and full sets each have probability one sixth."
+witness = "BundleTours.md#limits"
+failure = "Put ports 0 and 2 at one label and the others at the second. The two internal sides need a positive even total, above the allowed mean of four thirds."
+remains = "A uniform exterior pair permits either order. A law aligned with the two spanning paths also works."
+techniques = ["parity", "connectivity", "substitution"]
 evidence = "Written proof"
 
 [obstructions."Law A can hold at every vertex of every degree block"]

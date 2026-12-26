@@ -251,3 +251,6 @@ On three vertices the graph has no triangle. On four vertices the test needs fiv
 Thus the operations need not start, even for four squares.
 The [square theorem](MixedFourThirds.lean) already proves the bound on this input.
 The obstruction concerns the proposed contractions only.
+
+The [bundle theorem](BundleTours.md#what-the-result-adds) covers another family on which no operation can start.
+It permits arbitrarily long odd caps and extreme points with a positive metric gap.

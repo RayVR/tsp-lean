@@ -635,6 +635,10 @@ This proves the [two remaining rules](PartnerRule.lean).
 
 ## Two decompositions into paths
 
+The [bundle argument](BundleTours.md#further-substitution-with-prescribed-pairs) gives a stronger written criterion.
+Two different root divisions suffice. It uses a fresh path decomposition for each requested law if necessary.
+The [Lean criterion below](PathQuotient.lean) also tests the states at each child.
+
 Remove the root. Split the internal edges into two paths. Each path has one visit to each child.
 The four root edges supply their ends.
 Each split gives a pair of ports and its complement at the root and at each child.

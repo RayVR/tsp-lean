@@ -464,6 +464,9 @@ The [construction with coordinated choices](#ordered-bundles-of-paths) below res
 
 ## Ordered bundles of paths
 
+For three intervals at each cap on a cubic graph, [unrelated orders](BundleTours.md) are possible.
+The [Lean theorem](BundleTours.lean) gives one multiplier for all widths and lengths, under its exterior cut hypothesis.
+
 **Theorem (written proof).** Use `m ≥ 2` caps in cyclic order.
 Join consecutive caps by a nonempty bundle of paths of arbitrary positive lengths.
 For `m = 2` the two bundles have the same pair of caps.

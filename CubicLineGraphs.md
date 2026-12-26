@@ -48,6 +48,10 @@ The label `r` is **protected**. For simple `H` the law at `r` works for all port
 In fact the odd pair is uniform at each label. Doubles are possible away from `r`.
 For a multigraph, specify the orders first. The [parallel pair proof](ParallelLineGraphs.md) needs that freedom.
 
+For a simple graph, each uniform pair also permits [two paths through a set of new labels](BundleTours.md).
+The [Lean construction](BundleCover.lean) retains each exterior count and repeats the list twice.
+It proves the factor `4/3` after this substitution.
+
 ## From a protected label to the strict bound
 
 Write `m` for the number of paths and `L` for their total length. Thus `n = L + m`.

@@ -60,6 +60,17 @@ This written proof permits a cut of size two in the cubic graph and doubles on c
 The [odd ring](../ParallelLineGraphs.md#why-the-order-can-matter) excludes simultaneous port orders on some multigraphs.
 These statements do not give the three parent laws for an arbitrary inserted graph.
 
+## Two trees and prescribed degrees
+
+[Cameron and Edmonds, Theorem 5](https://www.numdam.org/article/AIF_1999__49_3_815_0.pdf#page=9) give Berman's even count of ordered partitions into two spanning trees with prescribed degrees.
+[Corollary 5.2](https://www.numdam.org/article/AIF_1999__49_3_815_0.pdf#page=10) treats Hamiltonian decompositions with a specified division of the four edges at one vertex.
+These results already supply the path exchange in the [bundle construction](../BundleTours.md#a-binary-exchange).
+
+The [binary identity](../BinaryPairExchange.lean) counts partitions into two independent sets with a prescribed binary sum.
+It also applies to dependent binary column families whose size is less than twice their rank.
+For graphs the [exchange](../GraphicPairExchange.lean) preserves degree parities. Theorem 5 preserves the degrees themselves.
+The tour application uses the nonempty boundary of the exchanged edges, the [four-choice bound](../BundleRepair.lean) and the [integral repair theorem](../RepairPack.lean).
+
 ## Peiwei Wu and Qian Peng on mixed hierarchies
 
 [Wu and Peng, Theorem 2](https://zenodo.org/records/25060020/files/half_integral_tsp_claw_free_and_mixed_hierarchies.pdf#page=2) gives four thirds for a hierarchy of arbitrary depth.

@@ -194,6 +194,30 @@ class ResearchTests(unittest.TestCase):
     def test_mathematical_discovery(self):
         queries = [
             (
+                "path bundles on a cubic graph in arbitrary orders and unbounded widths",
+                "RailBridge.Bundle.cubic_bundle_tours",
+                "Law A can hold at every vertex of every degree block",
+                "only one root division",
+            ),
+            (
+                "substitution at a uniform pair of odd sides with two unrelated orders",
+                "RailBridge.Bundle.UniformPairs.expand",
+                "A fixed exterior division works for every order of two paths",
+                "only one root division",
+            ),
+            (
+                "binary matrix partitions into independent classes with prescribed binary sum",
+                "RailBridge.Binary.pair_parity",
+                "Law A can hold at every vertex of every degree block",
+                "only one root division",
+            ),
+            (
+                "exchange between two spanning trees preserving degree parity",
+                "RailBridge.Binary.tree_exchange",
+                "A fixed exterior division works for every order of two paths",
+                "only one root division",
+            ),
+            (
                 "adjacent square port pairs and unequal path lengths in a chain",
                 "RailBridge.Subdivision.adjacent_square_weighted_price",
                 "The triangle replacement test works in each square port order",

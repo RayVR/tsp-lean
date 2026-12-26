@@ -283,7 +283,7 @@ theorem Flow.minimal_iff (hf : Flow g x) (hs : x s = 1) :
     exact (show ∀ a b : ZMod 2, a+b=0 → b=a by decide) _ _ (h0 e)
 
 /-- In a forest, the edge count plus the component count equals the vertex count. -/
-private theorem card_of_no_flow [Fintype V] [DecidableEq V] {D : Finset E}
+theorem card_of_no_flow [Fintype V] [DecidableEq V] {D : Finset E}
     (h : ∀ w, Flow g w → (∀ e ∉ D, w e = 0) → ∀ e, w e = 0) :
     D.card + (Uniform.clusters g D univ).parts.card = Fintype.card V := by
   classical

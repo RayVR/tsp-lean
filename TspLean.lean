@@ -383,6 +383,17 @@ import KleinBarrier
 import PetersenPole
 import KleinNecklace
 import KleinRequests
+import BinaryPairExchange
+import GraphicPairExchange
+import BundleRepair
+import BundleParity
+import BundleRows
+import BundleCoupling
+import BundleIntervals
+import BundleRotation
+import BundleCover
+import BundleExterior
+import BundleTours
 import TwoCycleFlow
 import CubicSigns
 import CubicSignCount

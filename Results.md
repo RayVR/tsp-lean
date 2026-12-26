@@ -659,6 +659,10 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
 - [A choice of path parities](CapContractions.md#five-labels-in-a-block) extends the short cycle test to five labels in a block.
   The written proof also gives [contractions on arbitrarily long cycles](CapContractions.md#the-operations).
   The [representative side theorem](CapRepresentatives.lean) characterizes the six selections for one operation.
+- [Path bundles in unrelated orders](BundleTours.md) give four thirds on a simple three-edge-connected cubic graph.
+  One [multiplier](BundleTours.lean) works for all positive widths, both permutations and all nonnegative path lengths.
+  The [binary exchange](BinaryPairExchange.lean) and [four choices](BundleRepair.lean) give a [substitution at uniform pairs](BundleCover.lean).
+  An [infinite family](BundleTours.md#what-the-result-adds) consists of extreme points with a positive gap where the contraction rules cannot start.
 - [Twelve walks on a ring of ordered bundles](PentagonRanks.md#ordered-bundles-of-paths) permit arbitrary sizes, path lengths and reversals of bundle order.
   In the written proof the choices at the cycles are dependent.
   [Independent choices](PentagonRanks.md#why-the-cap-choices-must-communicate) can fail for all matching distributions, even on a ring of squares.
