@@ -284,7 +284,7 @@ import CyclicLift
 import LayerMetric
 import SparseMetric
 import PathPieces
-import EqualPaths
+import GridTargets
 import PathShortcut
 import PathSelector
 import PathPairs
@@ -301,7 +301,6 @@ import HullBudget
 import SupportTours
 import NineTurnSeparation
 import SupportGeodesics
-import PositiveMetrics
 import PairPartial
 import SubtourSubset
 
@@ -436,21 +435,8 @@ import SixTreeLaw
 import TreeMarginals
 import ReserveParity
 import ReserveList
-import TripleCorners
 import ReserveTrees
-import ReservePins
-import ReserveJoin
-import PathCounts
 import PathFrequency
-import VisitPairs
-import VisitSplit
-import VisitClasses
-import VisitRank
-import VisitPack
-import VisitRows
-import OneRepeat
-import ShortVisit
-import VisitChildren
 import VisitBlocks
 import ReserveOmission
 import PathReserve
@@ -653,7 +639,6 @@ import EuclideanParity
 import ParityMachine
 import DirectedParity
 import WatsonLimit
-import SymmetricLimits
 import DirectedSequence
 import CoverBound
 import StripGap

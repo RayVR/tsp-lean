@@ -27,6 +27,10 @@ There is no prescribed start, end, direction or order of the paths. The additive
 At `d = 2` it gives the half-integral conjecture. The tests at all sufficiently large denominators give the general conjecture.
 The two conjectures remain open.
 
+The [integer box test](BoxCovers.md) permits walks of different lengths, repeated cities and overlap.
+It uses a maximum norm metric and a bound on the number of walks.
+The [Lean statements](GridTargets.lean) give both implications for each conjecture.
+
 For paths on four cities, [one distribution](FourCityPaths.md) works for all symmetric metrics.
 Its factor is `7/8` at denominator two. The construction gives disjoint paths directly.
 A [fractional cover with exact edge and endpoint frequencies](RailWindows.md) can cost close to three quarters of the minimum for disjoint paths.

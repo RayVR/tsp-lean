@@ -4,6 +4,20 @@ Compare the hypotheses and the outputs before a claim of priority.
 These notes compare statements in the cited versions. Priority and the correctness of the external proofs remain open for review.
 Each section links to the applicable local proofs.
 
+## Distance coordinates and lattice projections
+
+[Metric embeddings, Lecture 2, Theorem 2.1](https://web.stanford.edu/class/cs369m/cs369mlecture2.pdf#page=1) gives the isometric map by distances to all points.
+The [coordinates in one copy](../GridDistance.lean) use this map.
+[Sawin, pages 1 and 2](https://arxiv.org/pdf/2605.20579#page=1) studies plane projections of lattice points with many pairs at unit distance.
+The common idea is to repeat local differences by translations.
+
+The [box reduction](../BoxCovers.md) keeps the maximum norm in the full coordinate space.
+A [cycle of translations](../GridCycle.lean) limits the cost of the [modified support edges](../GridLift.lean).
+The [sum of the metric projections](../GridCover.lean) pays for a tour through all the walks.
+The [base tour](../GridPaths.lean) then meets the path test.
+This argument requires neither a plane projection nor an estimate for the number of unit distances.
+The [box test](../BoxCovers.lean) and [equivalences](../GridTargets.lean) refer to the [general](../SymmetricLimits.lean) and [half-integral](../FourThirds.lean) statements.
+
 ## Projection laws and odd cut prices
 
 [Lyons, Section 2](https://arxiv.org/pdf/math/0204325#page=8) describes determinantal laws on bases.

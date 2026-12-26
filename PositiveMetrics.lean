@@ -17,7 +17,8 @@ noncomputable section
 
 variable {V : Type} [Fintype V] [DecidableEq V]
 
-private theorem two_city_tour (hn : Fintype.card V = 2)
+/-- On two cities the tour has exactly the cost of the subtour point. -/
+theorem two_city_tour (hn : Fintype.card V = 2)
     (r : V) {x : V → V → ℝ} (hx : SubtourFeasible x)
     (c : V → V → ℝ) (hs : ∀ i j, c i j = c j i) :
     ∃ l, IsTour r l ∧ pathCost c r l r = objective c x := by

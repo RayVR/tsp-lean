@@ -200,6 +200,36 @@ class ResearchTests(unittest.TestCase):
     def test_mathematical_discovery(self):
         queries = [
             (
+                "formal statement of the general 4/3 conjecture for all symmetric metrics",
+                "SymmetricLimits.FourThirdsBound",
+                "Fixed arm proportions",
+                "The shortcut weights",
+            ),
+            (
+                "formal definition of the half integral four thirds conjecture",
+                "SymmetricLimits.HalfIntegralBound",
+                "Three tours suffice",
+                "Prove the metric bound",
+            ),
+            (
+                "integer box embedding with open walks that can overlap",
+                "SymmetricLimits.four_thirds_iff_box",
+                "Unit translations dominate",
+                "The integral cover",
+            ),
+            (
+                "half integral four thirds on integer points in the maximum norm",
+                "SymmetricLimits.half_integral_iff_box",
+                "Unit translations dominate",
+                "The integral cover",
+            ),
+            (
+                "translated copies in a grid of slowly growing dimension",
+                "RailBridge.Layers.GridTest.base_tour",
+                "Unit translations dominate",
+                "The integral cover",
+            ),
+            (
                 "disjoint paths on four cities with each city an endpoint half the time",
                 "PathMinimum.four_paths",
                 "All cuts can pay for each merge of path blocks",

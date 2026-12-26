@@ -25,15 +25,14 @@ variable [Fintype I]
 def price (r : V) (c : V → V → ℝ) (p q : I × V) : ℝ :=
   ∑ i, c (project r i p) (project r i q)
 
-/-- The diameter of the new cost table is at most twice the original diameter. -/
-theorem price_le (hd : ∀ a, c a a = 0) (hb : ∀ a b, 2 * c a b ≤ 1) (r : V) (p q : I × V) :
-    price r c p q ≤ 1 := by
+theorem price_eq (hd : ∀ a, c a a = 0) (r : V) (p q : I × V) :
+    price r c p q = if p.1 = q.1 then c p.2 q.2 else c p.2 r + c r q.2 := by
   by_cases h : p.1 = q.1
-  · unfold price
-    rw [sum_eq_single_of_mem p.1 (mem_univ _)]
-    · linarith [hb (project r p.1 p) (project r p.1 q)]
+  · rw [if_pos h,price,sum_eq_single_of_mem p.1 (mem_univ _)]
+    · simp [project,h]
     · intro i _ hi
       simp [project,← h,hi.symm,hd]
+  rw [if_neg h]
   have he (i : I) :
       c (project r i p) (project r i q) =
         (if p.1 = i then c p.2 r else 0) + (if q.1 = i then c r q.2 else 0) := by
@@ -44,7 +43,14 @@ theorem price_le (hd : ∀ a, c a a = 0) (hb : ∀ a b, 2 * c a b ≤ 1) (r : V)
   unfold price
   simp_rw [he, sum_add_distrib]
   simp
-  linarith [hb p.2 r, hb r q.2]
+
+/-- The diameter of the new cost table is at most twice the original diameter. -/
+theorem price_le (hd : ∀ a, c a a = 0) (hb : ∀ a b, 2 * c a b ≤ 1) (r : V) (p q : I × V) :
+    price r c p q ≤ 1 := by
+  rw [price_eq hd]
+  split
+  · linarith [hb p.2 q.2]
+  linarith [hb p.2 r,hb r q.2]
 
 private theorem price_path (r : V) (c : V → V → ℝ) (a : I × V) (l : List (I × V)) (b : I × V) :
     pathCost (price r c) a l b =

@@ -1,22 +1,43 @@
 [questions."Metric four thirds"]
-goal = "Use three or more cities. For each subtour point x and symmetric metric c, find a tour of cost at most (4/3)c·x."
-known = "Shortcut weights give an exact test at fixed x. At each denominator it also suffices to partition p² cities into p open paths on p cities each at selected orders."
+goal = "For each finite ordered set of at least two cities, subtour point x and symmetric metric c, find a tour of cost at most (4/3)c·x."
+known = "The two-city case is exact. Shortcut weights give an exact test at fixed x. Open walks on integer points in the maximum norm also suffice."
 missing = "The shortcut weights must give a mixture of tours with the required edge counts. The alternative path test needs disjoint paths within an additive allowance."
 test = "Construct disjoint paths with free ends. A fractional cover alone can lose a factor close to 4/3 even with the prescribed edge frequencies."
-guide = "MetricBounds.md#a-tour-bound-equivalent-to-the-existence-of-shortcut-weights"
-terms = "4/3 general conjecture real subtour Held Karp approximation ratio shortcut detours arm proportions all metrics two Hamiltonian cycles two distinct Hamilton cycles girth uniform bipartite fixed denominator"
+guide = "FourThirds.md#what-counts-as-a-proof"
+terms = "4/3 general conjecture Lean definition formal statement proof target all symmetric metrics real subtour Held Karp approximation ratio shortcut detours arm proportions all metrics two Hamiltonian cycles two distinct Hamilton cycles girth uniform bipartite fixed denominator"
 techniques = ["LP duality", "substitution"]
-reduces = ["Triple projections and tour membership", "Exclusion of persistent hierarchy gaps", "Open paths on square orders"]
+reduces = ["Triple projections and tour membership", "Exclusion of persistent hierarchy gaps", "Open paths on square orders", "Integer boxes and open walks"]
 generalizes = ["Half-integral four thirds"]
 limits = ["Fixed arm proportions preserve the best shortcut factor", "The additive allowance pays for disjoint paths from a fractional cover"]
 proofs = [
+  ["SymmetricLimits.lean", "SymmetricLimits.FourThirdsBound", "Defines the open statement. A proof of this type must have no additional hypotheses."],
   ["MetricDetours.lean", "FractionalCuts.metric_detours_iff", "Gives the exact shortcut test for a fixed point."],
+  ["GridTargets.lean", "SymmetricLimits.four_thirds_iff_box", "Reduces the general statement to integral covers at all sufficiently large denominators."],
   ["FundamentalReduction.lean", "FundamentalMatch.metric_iff_two_cycles", "Reduces the metric bound to a family with two distinct Hamilton cycles."],
   ["UniformBound.lean", "RailBridge.Join.fixed_denominator_iff", "Reduces each denominator to uniform weights on bipartite graphs."],
   ["EqualPaths.lean", "RailBridge.Layers.metric_iff_paths", "Removes all connections between paths in the test at selected square orders."],
   ["UniformSquares.lean", "FundamentalMatch.metric_iff_uniform_squares", "Reduces the metric problem to squares with the same light weight."],
 ]
 analogy = ["NineTurnSeparation.lean", "NineTurns.proportional_lower", "A dual bound separates a fixed use of the arms from the optimum."]
+
+[questions."Integer boxes and open walks"]
+goal = "Cover N distinct integer points in D dimensions by at most N/D open walks. Use the maximum norm. Pay at most (4/3)c·x + N/4 for a uniform bipartite subtour point with support distances at most √D."
+known = "The test at denominator two is equivalent to half-integral four thirds. All sufficiently large denominators give the general equivalence. The same function g(N) can bound D and the ratio of box sites to cities. It can tend to infinity arbitrarily slowly."
+missing = "The integral cover must meet both bounds. The walks can overlap and repeat vertices. The projection argument permits large distances between copies."
+test = "For each dimension and density, group nearby points. Bound both the number of walks and their total cost after the groups combine. A sublinear cost error suffices at each fixed dimension and density."
+guide = "BoxCovers.md#the-reduction"
+terms = "graph embedding metric embedding integer lattice grid maximum norm infinity distance coordinates projections unit distance Erdős translated copies sites volume density slow growth dimension integral cover overlapping open walks repeated points different lengths"
+techniques = ["substitution", "metric shortcuts"]
+reduces = ["Metric four thirds", "Open paths on square orders"]
+limits = ["Unit translations dominate the sum of the projection prices", "The additive allowance pays for disjoint paths from a fractional cover", "An arbitrary cyclic cover multiplies the minimum tour cost"]
+proofs = [
+  ["GridTargets.lean", "SymmetricLimits.four_thirds_iff_box", "Tests the general conjecture on integer boxes."],
+  ["GridTargets.lean", "SymmetricLimits.half_integral_iff_box", "Tests the half-integral conjecture on the same boxes at denominator two."],
+  ["BoxCovers.lean", "RailBridge.Layers.BoxCover", "Defines the open cover statement with bounds on dimension, volume and support lengths."],
+  ["GridCover.lean", "RailBridge.Layers.cover_tour", "Closes the walks in the sum of the projection metrics."],
+  ["GridPaths.lean", "RailBridge.Layers.GridTest.base_tour", "Finds one base tour at the required price."],
+]
+analogy = ["LayerMetric.lean", "RailBridge.Layers.price_lower", "Each layer gives a tour after projection and shortcuts."]
 
 [questions."Open paths on square orders"]
 goal = "For each q ≥ 2 select one positive multiple p of q. Partition p² cities into p paths of p cities each. Pay at most (4/3) f·x + p² for integer distances from 1 to p+1. Use uniform bipartite supports and all sufficiently large denominators."
@@ -58,17 +79,18 @@ proofs = [
 analogy = ["MatchingDecomposition.lean", "OddMatching.Point.mixture", "The odd cut conditions give the first matching with edge probabilities x/2."]
 
 [questions."Half-integral four thirds"]
-goal = "Prove the tour bound for each subtour point with edge weights 0, 1/2 and 1."
+goal = "Prove the tour bound when twice each edge weight is integral. From three cities the weights are 0, 1/2 and 1."
 known = "The cheaper color test on one circuit is equivalent to the metric bound. One projection in the first closure meets the cost bound for all metrics. One successful orientation per extreme input implies the connected parity-cut condition of Kurz."
 missing = "Prove the metric bound with a free matching or control the joint distribution of color changes on one circuit. The stronger route asks for one admissible orientation per input with its projection in the tour hull."
 test = "Allow different subsets for different price tables. Bound the cheaper color after the addition of doubled connectors. Each vertex must occur in two thirds of the subsets."
-guide = "CheaperColor.md#the-test"
-terms = "half integral quartic multigraph small atoms half edges degree four tours composition across four edge cuts 4 edge cut four boundary edges James Kurz modular gluing Kurz reduction rooted certificates one admissible orientation for each half integral point outgoing heads integral triple projection simultaneous symmetric metrics walk budget exact packing"
+guide = "FourThirds.md#why-the-starting-city-and-the-size-agree"
+terms = "half integral four thirds formal Lean definition statement proof target twice each edge weight integer quartic multigraph small atoms half edges degree four tours composition across four edge cuts 4 edge cut four boundary edges James Kurz modular gluing Kurz reduction rooted certificates one admissible orientation for each half integral point outgoing heads integral triple projection simultaneous symmetric metrics walk budget exact packing"
 techniques = ["orientation", "decomposition", "connectivity"]
-reduces = ["Cheaper color on one Euler circuit", "A Hamiltonian cycle and a complement of squares", "Metric bound on two odd cycles", "One orientation on two odd cycles", "Tours for integral triples", "Root price inequalities", "Connectivity in a degree block", "Connected parity cuts", "Spanning trees and parity correction"]
+reduces = ["Cheaper color on one Euler circuit", "A Hamiltonian cycle and a complement of squares", "Metric bound on two odd cycles", "One orientation on two odd cycles", "Tours for integral triples", "Root price inequalities", "Connectivity in a degree block", "Connected parity cuts", "Spanning trees and parity correction", "Integer boxes and open walks"]
 generalizes = ["Short fractional cycles", "Path bundles in unrelated orders"]
 limits = ["Three tours suffice for integral triples", "Independent changes at every vertex suffice", "A half-integral optimum always admits a half-integral optimal vertex"]
 proofs = [
+  ["FourThirds.lean", "SymmetricLimits.HalfIntegralBound", "Defines the open statement with no choice of start or lower bound of three cities."],
   ["EulerChangeBound.lean", "RailBridge.Chords.half_integral_iff_cheaper", "Converts the metric conjecture to a choice of subsets on one Euler circuit."],
   ["EqualPaths.lean", "RailBridge.Layers.fixed_iff_paths", "At denominator two, disjoint open paths with an additive allowance give an equivalent test."],
   ["HalfIntegralProjection.lean", "FractionalCuts.half_integral_projection", "Gives integral triples and a single cost bound for all metrics."],
@@ -934,6 +956,15 @@ proofs = [
   ["ToughExample.lean", "ToughGraph.sharp_outside", "Gives the sharp nonedge mass in a graph of toughness two."],
 ]
 analogy = ["FractionalEndpoints.lean", "HalfCuts.fractional_hamiltonian_path", "One new vertex converts the fixed-end path problem to a separator test."]
+
+[obstructions."Unit translations dominate the sum of the projection prices"]
+status = "Refuted"
+assumptions = "Translate the distance coordinates by one unit. Project each copy to itself and all other copies to the same base root."
+witness = "BoxCovers.md#the-open-step"
+failure = "Two copies of the same nonroot city at adjacent sites have distance one. The sum of their projection prices is at least two."
+remains = "A translation step of three times the base distance bound suffices. The box volume divided by the number of cities is independent of the number of copies."
+techniques = ["substitution", "metric shortcuts"]
+evidence = "Written calculation and Lean proof for the larger step"
 
 [obstructions."The additive allowance pays for disjoint paths from a fractional cover"]
 status = "Refuted"

@@ -47,7 +47,8 @@ theorem pieces_cost (hn : ∀ a b, 0 ≤ c a b) (hB : 0 ≤ B)
     · simp [he]
     linarith [h.2,ih.2 he]
 
-private theorem close_cost (c : V → V → ℝ) (a : V) (l : List V) :
+/-- Closing a nonempty list adds the cost of its last step to the start. -/
+theorem close_cost (c : V → V → ℝ) (a : V) (l : List V) :
     ∃ b, pathCost c a l a = listCost c (a :: l) + c b a := by
   have h := pathCost_of_head_last c a a _ a (a :: l) rfl
     (List.getLast?_eq_getLast_of_ne_nil (by simp))

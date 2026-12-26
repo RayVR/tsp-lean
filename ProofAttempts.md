@@ -10,6 +10,7 @@ A rule can limit the number of walks, the allowed edges or the stage at which co
 
 | Question | Restriction that fails | What remains possible |
 | --- | --- | --- |
+| [Can the translated copies use unit spacing?](BoxCovers.md#the-open-step) | Copies of the same nonroot city at adjacent sites have distance one. Their total projection price is at least two. | Use a step of three times the base distance bound. The ratio of box sites to cities stays constant as the number of copies increases. |
 | [Do half-integral vertices suffice by convexity?](#a-half-integral-point-can-be-alone-on-an-edge) | The optimal face can have no half-integral vertex. | An [expansion](#what-changes-on-a-larger-graph) gives a half-integral optimal vertex on four times as many cities. |
 | [Can more copies reduce the denominator?](#copies-do-not-reduce-the-denominator) | The examples require a multiple of the initial denominator. | A change to the distances or the target cost can change this test. |
 | [Does a cyclic cover multiply the tour minimum?](EqualPaths.md#why-an-arbitrary-cyclic-cover-fails) | Two Hamiltonian cycles survive, but the minimum is `16m+2` in place of `18m`. | [Move only ends at one root](CyclicLift.lean). A sum of projected costs gives a separate bound for each layer. |

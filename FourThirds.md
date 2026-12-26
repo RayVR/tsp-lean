@@ -1,0 +1,71 @@
+# The two open statements in Lean
+
+[General statement](SymmetricLimits.lean) · [Half-integral statement](FourThirds.lean) · [Geometric reduction](BoxCovers.md)
+
+## What counts as a proof
+
+| Scope | Required theorem type |
+| --- | --- |
+| All symmetric metric instances | `SymmetricLimits.FourThirdsBound` |
+| All half-integral instances | `SymmetricLimits.HalfIntegralBound` |
+
+**The two types are open propositions.** A definition gives the goal.
+To use an equivalence, first prove the statement on the other side.
+
+The general goal requires a tour for each feasible subtour point `x` and each symmetric metric `c` on the same finite set.
+The cost of the tour must be `≤ (4/3)c·x`.
+Different metrics can give different tours.
+
+The [feasibility conditions](FractionalCuts.lean) are symmetry, a zero diagonal, nonnegative entries, degree two and cut weight `≥ 2` on each nonempty proper set.
+The objective takes half the sum on ordered pairs. Thus each unordered pair contributes one term.
+The [tour](RealTourExchange.lean) consists of a start city and a list of all other cities without repeats.
+The path cost includes the return to the start.
+
+The metric can give distance zero to different cities.
+The half-integral statement adds one condition. Each entry of `2x` must be a natural number.
+For three or more cities the cut on two cities gives `x(i,j) ≤ 1`.
+Thus the possible edge weights are `0, 1/2, 1`.
+
+## Why the starting city and the size agree
+
+The two definitions apply to each finite linearly ordered set with two or more elements.
+Most reductions use three or more cities, decidable equality and a specified start.
+The [equivalences](FourThirds.lean) prove that the formulations agree.
+
+* A finite set admits a linear order. The cut weights stay the same.
+* [Rotation](TourArcs.lean) moves the start to the specified city and keeps the cost.
+* On [two cities](PositiveMetrics.lean), the single edge has weight two. The tour uses it in each direction. The costs agree.
+
+These equivalences connect the statements to [path partitions](EqualPaths.md) and [covers in integer boxes](BoxCovers.md).
+At denominator two the tests are equivalent to the half-integral statement.
+The full statement follows from tests at all denominators above a specified cutoff.
+A proof only at denominator two leaves the general statement open.
+
+## How to check a claim
+
+In a file that imports the candidate theorem, add the applicable line.
+Replace `candidate` with its fully qualified name.
+
+```lean
+example : SymmetricLimits.FourThirdsBound := candidate
+example : SymmetricLimits.HalfIntegralBound := candidate
+```
+
+Use no local hypotheses. Check the dependencies of the theorem with `#print axioms candidate`.
+Check the [axioms](https://lean-lang.org/doc/reference/latest/Axioms/index.html) against the standard foundations.
+For example, the two [geometric equivalences](GridTargets.lean) use only `propext`, `Classical.choice` and `Quot.sound`.
+Reject placeholders, additional hypotheses and new axioms.
+
+This file shows the statements and checks the axioms of the reductions.
+
+```lean
+import GridTargets
+
+#print SymmetricLimits.FourThirdsBound
+#print SymmetricLimits.HalfIntegralBound
+#print axioms SymmetricLimits.four_thirds_iff_box
+#print axioms SymmetricLimits.half_integral_iff_box
+```
+
+Use `lake --wfail build` for the full project.
+The build checks the declarations in the project. A definition can give an open goal without a proof.

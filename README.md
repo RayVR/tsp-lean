@@ -4,6 +4,7 @@ Lean 4.19.0 and Mathlib 4.19.0
 
 **The metric four-thirds conjecture remains open.** The library proves bounds for specified families and gives exact reformulations for arbitrary subtour points.
 The half-integral conjecture also remains open.
+The [two statements in Lean](FourThirds.md) give the exact type to check for a proof of either conjecture.
 
 [Results by question](Results.md) · [Proof attempts and counterexamples](ProofAttempts.md) · [Proof modules by subject](TspLean.lean) · [Compile the proofs](#compile-the-proofs)
 
@@ -19,6 +20,7 @@ A half-integral point has edge weights in `{0, 1/2, 1}`.
 | Question | What the proof gives | Where to start |
 | --- | --- | --- |
 | What would prove four thirds for real weights? | An exact test with shortcut weights, and a reduction to unequal squares. | [Metric bounds](MetricBounds.md) · [Shortcut theorem](MetricDetours.lean) |
+| Can a geometric test suffice? | Yes. Cover integer points in the maximum norm with open walks. The dimension and the ratio of sites to cities can grow arbitrarily slowly. | [Box covers](BoxCovers.md) · [Lean](GridTargets.lean) |
 | Can the test omit all connections between paths? | Yes. At selected orders `p²`, partition the cities into `p` paths of `p` cities each. Allow one extra unit for each city with integer distances up to `p+1`. | [Exact statement](EqualPaths.md) · [Lean](EqualPaths.lean) |
 | How much do disjoint paths on four cities cost? | One distribution works for all metrics. Its factor is `≤ 7/8` for half-integral points. Each city is an endpoint with probability `1/2`. | [Proof](FourCityPaths.md) · [Lean](PathDiscount.lean) · [Fractional obstruction](RailWindows.md) |
 | How small a family suffices for the half-integral bound? | A triangle, one other odd cycle and a matching of cost zero suffice. The point is extreme. | [Proof](TwoOddCycles.md) · [Lean](TwoCycleReduction.lean) |

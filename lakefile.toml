@@ -475,6 +475,7 @@ roots = [
   "CyclicLift",
   "LayerMetric", "SparseMetric",
   "PathPieces", "EqualPaths",
+  "FourThirds", "GridCycle", "GridDistance", "GridLift", "GridCover", "GridPaths", "BoxCovers", "GridTargets",
   "PathShortcut", "PathSelector", "PathPairs",
   "FourCityPaths", "PathDiscount",
   "JoinPathRegion", "JoinPathPoint", "RailPatterns", "RailPatternMass",

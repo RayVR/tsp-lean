@@ -7,9 +7,11 @@
 Let `x` satisfy the symmetric subtour constraints. Let `c` be a symmetric metric.
 The four-thirds conjecture asks for a tour of cost at most `(4/3)c·x`.
 The general and half-integral conjectures remain open.
+See the [exact statements and proof checks](FourThirds.md).
 
 | Question | Result | Limit |
 | --- | --- | --- |
+| Can one metric on integer points suffice? | [Open walks in a box](BoxCovers.md) give [equivalent tests](GridTargets.lean) for both statements. The walks can overlap. | The test needs an integral cover with a bound on the number of walks. The dimension can increase with the order. |
 | Can the costs vary while the tour distribution stays fixed? | [Shortcut weights](#shortcut-weights-and-support) give an exact test at fixed `x`. | The test needs a feasible array. |
 | Can all weights be equal on the support? | [Uniform bipartite points](#which-bipartite-result-applies) suffice at each denominator. | The denominator is unbounded in the general problem. |
 | Can the half-integral test use two odd cycles? | [Yes](TwoOddCycles.md). One triangle and one other odd cycle suffice for any ratio. At length one this needs only `2n+4` cities. | The matching can join distant positions. |

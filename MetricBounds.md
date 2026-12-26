@@ -4,6 +4,8 @@
 
 | Question | Result and scope |
 | --- | --- |
+| Which Lean types express the conjectures? | [The two statements](FourThirds.md) include all finite orders from two. The metric can give distance zero to different cities. |
+| Can a reduction restrict both the metric and the output? | [Integer boxes](BoxCovers.md) suffice. The open walks can have different lengths and common vertices. The [equivalences](GridTargets.lean) use the maximum norm. |
 | Does the same projection work for stronger relaxations? | [Sharp factors](#which-worst-case-factors-survive-the-degree-equations) concern the listed inequalities. They do not imply a tour. |
 | Can the projection satisfy the full first closure? | [Yes for each half-integral input](#integral-triples-for-half-integral-inputs). A choice of directions gives integral triple weights. |
 | What input family suffices at denominator two? | [One triangle, one other odd cycle and a matching of cost zero](TwoOddCycles.md) suffice for any metric ratio. |
