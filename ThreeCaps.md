@@ -111,6 +111,7 @@ The deficit decreases by at most one.
 A decrease is possible only when the selection contains no side of this pair.
 The probability is at most `(1/3)(1/2) = 1/6` since a change at `x` excludes this event.
 Thus (1) after the merger implies (1) before it, for each law with fair individual bits.
+The Lean lemma [`return_average`](CapReturn.lean) applies to arbitrary finite choices and words of any length.
 
 Repeat this operation in each projection.
 When there is no return, the positions of each label in a word form a single cyclic interval.
@@ -122,6 +123,7 @@ A constant word has no effect.
 
 For one label the deficit is zero. For more labels the cut bound gives two or more active words at each label.
 With two active words, each word thus visits all `t` labels.
+The Lean theorem [`two_word_deficit`](CapWordAverage.lean) also handles repeated labels without equal binary boundaries.
 
 On two labels the deficit is at most `1/4` in mean by independence.
 Let `3 ≤ t ≤ 5`. Let `r` be graphic rank and `S,T` the complementary selections on the first cycle.

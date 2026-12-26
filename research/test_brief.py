@@ -212,6 +212,12 @@ class ResearchTests(unittest.TestCase):
                 "joint distribution of sides",
             ),
             (
+                "two short words with different binary boundaries after contraction",
+                "RailBridge.CapWord.two_word_deficit",
+                "Fixed path parities suffice on four pentagons",
+                "joint distribution of sides",
+            ),
+            (
                 "component deficit after contraction for two pentagons and triangles",
                 "RailBridge.CapWord.two_word_deficit",
                 "Independent fair choices suffice for each matching distribution on three pentagons",

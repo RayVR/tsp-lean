@@ -26,17 +26,20 @@ Subtour feasibility [implies the cut bound](RailNecessaryCut.lean) and excludes 
 For a fixed permutation, take a list of `3k` retained rows with `k > 0`.
 In each row one or two sides meet each port. The port degrees agree at the two ends of each path.
 Each side occurs in `2k` rows.
+
 The [tour theorem](CapPairTours.lean) gives **`12k` walks** for all path lengths.
 The connected even walks have total edge counts `16k x`.
 The [last step](CycleExpansion.lean) assigns unused counts before shortcuts.
 The same `12k` tours serve all symmetric metrics.
+
 The [general statement](CapPairTours.lean) permits two specified cycles of length four or five.
 It also constructs the point from the paths and the cut bound.
 
-The formal proof uses the original [distribution of retained sides](CapWordMixture.lean).
-It needs no auxiliary trees. Each port retains one or two sides and each side has mean use `2/3`.
+The formal proof uses the [distribution of retained sides](CapWordMixture.lean).
+It requires no auxiliary trees. Each port retains one or two sides and each side has mean use `2/3`.
 Thus the probability of one side at a port is `2/3`.
 After [contraction of the triangles](CapPairFold.lean), the two words have [equal binary boundaries](CapPairParity.lean).
+The connector theorem also applies when the boundaries differ.
 
 The [mean deficit bound](CapWordAverage.lean) is `t/6` for `t` labels.
 It permits dependent change sets and even empty change sets.
@@ -45,9 +48,12 @@ Only the two final bits are independent and fair.
 * Use [binary label functions](CapWordRanks.lean) that are constant on each selected component.
   If one word [visits all labels](CapWordSpanning.lean), a nonzero boundary decreases the sum of two dimensions.
 * The [cut bound](CapWordCuts.lean) limits the [labels exclusive to each word](CapWordOverlap.lean).
-  If each word has an exclusive label, use the [marks on shared labels](CapWordBoundary.lean).
+  If the second word misses `a`, the first word exits `a` twice.
+  With at most five positions there is a [return](CapReturn.lean) `a x a`.
+  Merge `a,x`. The mean cost is at most `1/6`. The second word now visits all labels.
+  A separate bound for equal boundaries uses [marks on shared labels](CapWordBoundary.lean).
   A mark records an odd number of changes at that label.
-  The [rank estimate](CapSharedRank.lean) and the [sum over four choices](CapExclusiveBudget.lean) cover this case.
+  See the [rank estimate](CapSharedRank.lean) and the [sum over four choices](CapExclusiveBudget.lean).
 * The estimates hold after [each further contraction](CapWordQuotient.lean).
   The [integral partition test](RepairLaw.lean) assigns connectors to the four choices of each row.
   The [connector theorem](CapWordCompletion.lean) uses each side as a connector in at most `k` choices.
@@ -100,11 +106,14 @@ The required inequality is
 E[D] ≤ h/12.                                                   (1)
 ```
 
-Since each nonloop belongs to `P`, `h ≤ |P|`. In each row, a partition constant on selected sides and on the complement of `P` has at most `D+1` parts.
+Each nonloop belongs to `P`, so `h ≤ |P|`.
+In each row take a partition constant on selected sides and on the complement of `P`.
+It has at most `D+1` parts.
+
 List the equally weighted rows. Take a multiple of twelve rows, with repetitions if necessary.
 For `12k` rows, (1) bounds the sum of the partition deficits by `k |P|`.
 The [integral partition test](RepairLaw.lean) supplies a set of connectors for each row.
-Each side occurs in at most `k` sets. The test needs no further repetitions.
+Each side occurs in at most `k` sets. The test requires no more repetitions.
 
 Use **two copies** of each connector. This preserves parity and gives mean side use at most `1/2 + 2/12 = 2/3`.
 The path steps have mean use `4/3`.

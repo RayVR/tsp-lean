@@ -14,8 +14,6 @@ namespace RailBridge.CapWord
 open Finset
 noncomputable section
 
-local notation "𝔽" => ZMod 2
-
 variable {V I J L A : Type} {U : Word I V} {W : Word J V}
     {X : L → I → Bool} {Y : L → J → Bool}
 
@@ -23,9 +21,6 @@ variable {V I J L A : Type} {U : Word I V} {W : Word J V}
 def ends (U : Word I V) (W : Word J V) : I ⊕ J → V × V
   | .inl i => (U.pos i, U.pos (U.next i))
   | .inr j => (W.pos j, W.pos (W.next j))
-
-def fold (U : Word I V) (q : V → A) : Word I A :=
-  ⟨q ∘ U.pos,U.next,U.cyclic⟩
 
 variable [Fintype I] [Fintype J] [Fintype V] [DecidableEq V]
 
@@ -44,14 +39,6 @@ theorem Cuts.connected (h : Cuts U W) : Connected (ends U W) univ := by
     refine sum_eq_zero (fun j _ => ?_)
     simp [S,hb j]
   omega
-
-theorem Cuts.fold [DecidableEq A] (h : Cuts U W) {q : V → A} (hq : Function.Surjective q) :
-    Cuts (CapWord.fold U q) (CapWord.fold W q) := by
-  rintro S ⟨v,hv⟩ ⟨w,hw⟩
-  obtain ⟨a,rfl⟩ := hq v
-  obtain ⟨b,rfl⟩ := hq w
-  have hh := h (univ.filter (fun u => q u ∈ S)) ⟨a,by simp [hv]⟩ ⟨b,by simp [hw]⟩
-  simpa [exits,CapWord.fold] using hh
 
 theorem sum_exits (U : Word I V) :
     ∑ v, exits U {v} = ∑ i, if U.pos i ≠ U.pos (U.next i) then 1 else 0 := by
@@ -107,7 +94,6 @@ private theorem refine_labels {T : Type} [Fintype T] [Nonempty V] (g : T → V �
 theorem paid_deficit [Nonempty V] [Nonempty I] [Nonempty J]
     (hc : Cuts U W) (hs : Fintype.card I ≤ 5) (ht : Fintype.card J ≤ 5)
     (h : Rates U X) (h' : Rates W Y)
-    (hb : ∀ r p, boundary U (X r) p = boundary W (Y r) p)
     (P : Finset (I ⊕ J)) (g : L × Bool × Bool → V → V)
     (hg : ∀ r, Respects U W (X r) (Y r) (fun b c => g (r,b,c)))
     (hf : ∀ e ∉ P, ∀ r, g r (ends U W e).1 = g r (ends U W e).2) :
@@ -135,7 +121,7 @@ theorem paid_deficit [Nonempty V] [Nonempty I] [Nonempty J]
         (fun b c => f (r,b,c)) := fun b c =>
       ⟨fun i hi => hfg _ _ _ ((hg r b c).1 i hi),fun j hj => hfg _ _ _ ((hg r b c).2 j hj)⟩
     simp_rw [Fintype.sum_prod_type]
-    exact (two_word_deficit he hs ht h h' (fun r p => hb r (p ∘ q)) hg').trans
+    exact (two_word_deficit he hs ht h h' hg').trans
       (Nat.mul_le_mul_right _ hh)
 
 end

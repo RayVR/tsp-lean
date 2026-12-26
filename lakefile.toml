@@ -535,6 +535,7 @@ roots = [
   "CapWordRanks",
   "CapWordSpanning",
   "CapWordCuts",
+  "CapReturn",
   "CapWordOverlap",
   "CapWordBoundary",
   "CapSharedRank",

@@ -351,6 +351,7 @@ import TriangleArmTours
 import CapWordRanks
 import CapWordSpanning
 import CapWordCuts
+import CapReturn
 import CapWordOverlap
 import CapWordBoundary
 import CapSharedRank

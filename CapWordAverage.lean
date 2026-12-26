@@ -1,4 +1,5 @@
 import CapExclusiveBudget
+import CapReturn
 
 /-!
 # The mean component deficit on two short words
@@ -57,7 +58,8 @@ private theorem some_marks (h : Rates U X) (hU : Side U K i) (hW : Side W K j)
   have := h.marks_at hv hu
   omega
 
-private theorem mean_exclusive (h : Rates U X) (h' : Rates W Y)
+/-- The shared boundary also yields the bound directly under the side hypotheses. -/
+theorem mean_exclusive (h : Rates U X) (h' : Rates W Y)
     (hU : Side U K i) (hW : Side W K j) (hne : U.pos i ≠ W.pos j)
     (hall : ∀ w, w ∈ K ∨ w = U.pos i ∨ w = W.pos j)
     (hk : K.card + 2 = Fintype.card V)
@@ -136,12 +138,53 @@ private theorem mean_spanning [Nonempty J] [Nontrivial V] (hc : Cuts U W)
     sum_le_sum fun r _ => by split_ifs <;> first | decide | tauto
   interval_cases hcard : Fintype.card V <;> omega
 
-/-- Two independent choices on two words give mean deficit at most t/6
-on t labels. No condition on the dependence between the two change sets is necessary. -/
+/-- A label missing from the second word has two exits in the first.
+Merge a return there. The second word spans the remaining labels. -/
+private theorem mean_return [Nonempty I] [Nonempty J] [Nontrivial V]
+    (hc : Cuts U W) (hs : Fintype.card I ≤ 5) (ht : Fintype.card J ≤ 5)
+    (h : Rates U X) (h' : Rates W Y) {a : V} (ha : ∀ j, W.pos j ≠ a)
+    (hg : ∀ r, Respects U W (X r) (Y r) (g r)) :
+    3 * (∑ r, ∑ b, ∑ c, deficit (g r b c)) ≤ 2 * Fintype.card V * Fintype.card L := by
+  obtain ⟨v,hv⟩ := exists_ne a
+  have he := hc {a} (singleton_nonempty _) ⟨v,by simpa⟩
+  have hz : exits W {a} = 0 := by simp [exits,ha]
+  obtain ⟨k,hk,hl,hr⟩ := return_at hs (U := U) (a := a) (by omega)
+  let A := {w : V // w ≠ a}
+  let q := merge hk
+  have hq : Function.Surjective (fold W q).pos := by
+    rintro ⟨w,hw⟩
+    obtain ⟨j,rfl⟩ := only_missing hc hs ha w hw
+    exact ⟨j,by simp [fold,q,merge,hw]⟩
+  obtain ⟨p,hp,hd⟩ := return_average hk hl hr (X := X)
+    (b := fun (_ : L) (d : Bool × Bool) => d.1) (h k)
+    (by intro r z; simp only [Fintype.sum_prod_type, Fintype.sum_bool]; cases z <;> simp)
+    (fun r d => g r d.1 d.2) (fun r d => (hg r d.1 d.2).1)
+  have hm : 3 * (∑ r, ∑ b, ∑ c, deficit (p r (b,c))) ≤
+      2 * Fintype.card A * Fintype.card L := by
+    cases subsingleton_or_nontrivial A with
+    | inl hA =>
+      have hzero (f : A → A) : deficit f = 0 :=
+        Nat.sub_eq_zero_of_le ((card_le_univ _).trans (Fintype.card_le_one_iff_subsingleton.mpr hA))
+      simp [hzero]
+    | inr hA =>
+      have hh (r) : Respects (fold W q) (fold U q) (Y r) (X r) (fun c b => p r (b,c)) :=
+        fun c b => ⟨fun j hj => hp r (b,c) _ _ ((hg r b c).2 j hj),
+          fun i hi => hp r (b,c) _ _ ((hg r b c).1 i hi)⟩
+      refine le_trans (le_of_eq ?_) (mean_spanning (hc.fold (merge_surjective hk)).swap ht hq h' hh)
+      exact congrArg (3 * ·) (sum_congr rfl fun r _ => sum_comm)
+  simp only [Fintype.sum_prod_type,Fintype.card_prod,Fintype.card_bool] at hd
+  have hcard : Fintype.card V = Fintype.card A + 1 := by
+    have := Fintype.card_pos (α := V)
+    simp only [A,Fintype.card_subtype_compl,Fintype.card_subtype_eq]
+    omega
+  rw [hcard,mul_add,add_mul]
+  omega
+
+/-- Two independent fair choices on short words give mean deficit at most t/6
+on t labels. The two binary boundaries can differ. -/
 theorem two_word_deficit [Nonempty I] [Nonempty J]
     (hc : Cuts U W) (hs : Fintype.card I ≤ 5) (ht : Fintype.card J ≤ 5)
     (h : Rates U X) (h' : Rates W Y)
-    (hb : ∀ r p, boundary U (X r) p = boundary W (Y r) p)
     (hg : ∀ r, Respects U W (X r) (Y r) (g r)) :
     3 * (∑ r, ∑ b, ∑ c, deficit (g r b c)) ≤ 2 * Fintype.card V * Fintype.card L := by
   cases subsingleton_or_nontrivial V with
@@ -158,8 +201,10 @@ theorem two_word_deficit [Nonempty I] [Nonempty J]
       have he := mean_spanning hc.swap ht hW h' hs'
       refine le_trans (le_of_eq ?_) he
       exact congrArg (3 * ·) (sum_congr rfl fun r _ => sum_comm)
-    obtain ⟨K,i,j,a,b,c,d,e⟩ := two_exclusive hc hs ht hU hW
-    exact mean_exclusive h h' a b c d e hb hg
+    unfold Function.Surjective at hW
+    push_neg at hW
+    obtain ⟨a,ha⟩ := hW
+    exact mean_return hc hs ht h h' ha hg
 
 #print axioms two_word_deficit
 

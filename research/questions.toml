@@ -629,14 +629,14 @@ known = "Lean covers triangles and squares with one pentagon, and two pentagons 
 missing = "The joint distribution of sides must allow a change of path parities for larger blocks. Two pentagons with arbitrary squares remain open."
 test = "Choose the path distribution to make split links frequent enough on a doubled cycle. Keep one distribution for the entire chain of price levels."
 guide = "SquarePoints.md#the-four-thirds-bound-for-square-points"
-terms = "short fractional cycles triangles squares pentagons length five mixed disjoint unit paths several pentagons two pentagons and triangles component deficit after contraction fixed number of tours for all path lengths integral repair connectors 3k retained rows 12k walks three pentagons three labels four vertices parity correlated caps doubled triangle doubled cycle"
+terms = "short fractional cycles triangles squares pentagons length five mixed disjoint unit paths several pentagons two pentagons and triangles component deficit after contraction two short words with different binary boundaries return identification parallel sides fixed number of tours for all path lengths integral repair connectors 3k retained rows 12k walks three pentagons three labels four vertices parity correlated caps doubled triangle doubled cycle"
 techniques = ["matching", "parity", "connectivity"]
 limits = ["Fixed path parities suffice on four pentagons", "Independent fair choices suffice for each matching distribution on three pentagons", "A suitable matching distribution always permits independent choices", "Two perfect matchings and a doubled connector always meet the budget"]
 proofs = [
   ["MixedFourThirds.lean", "SquareAxes.Mixed.four_thirds", "Gives a tour bound for half-weight triangles and squares."],
   ["PentFourThirds.lean", "SquareAxes.OnePentagon.four_thirds", "Includes one pentagon with the triangles and squares."],
   ["TwoPentagons.lean", "RailBridge.CapWord.two_pentagon_tours", "Gives fixed tours and exact walk counts for two pentagons with triangles."],
-  ["CapWordAverage.lean", "RailBridge.CapWord.two_word_deficit", "Bounds the mean component deficit by one sixth of the number of labels."],
+  ["CapWordAverage.lean", "RailBridge.CapWord.two_word_deficit", "Bounds the mean component deficit by one sixth of the number of labels, even with different binary boundaries."],
   ["CapPairTours.lean", "RailBridge.CapWord.Pair.tours", "Converts 3k retained rows into 12k walks without further repetition."],
 ]
 analogy = ["RepairLaw.lean", "RailBridge.repair_counts_iff", "The integral partition criterion assigns connectors to the existing list of rows."]

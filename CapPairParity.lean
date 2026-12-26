@@ -5,6 +5,7 @@ import CapPairFold
 
 The incident counts on the two ports of a path agree. The sum of their
 values in the binary field is zero. Triangle sides vanish on contraction.
+The connector theorem also applies without this equality.
 -/
 
 namespace RailBridge.CapWord
@@ -58,7 +59,6 @@ theorem Pair.complete [DecidableEq I] [DecidableEq J] [Nonempty I] [Nonempty J]
   have hx : Rates (fold U (fun a => q a.1)) X := change_rates F hp hu U h.left
   have hy : Rates (fold W (fun a => q a.1)) Y := change_rates F hp hu W h.right
   exact connected_choices (Fintype.card_fin (3*k)) (h.cuts hq h4) hs ht hx hy
-    (fun a => h.boundary_eq hq (hp a))
 
 #print axioms Pair.complete
 
