@@ -151,6 +151,16 @@ Thus the value of **each** short group length is at most `n−1`. The LP minimum
 The [general comparison](TwoBitComparison.lean) can use a target with only three rows on the LP side.
 The tour side keeps its full target. The two bits can vary with the original length.
 
+## Tour prices after the metric is known
+
+**Theorem in Lean.** For each `k`, [one metric](TourBits.md) has LP optimum `n` and tour minimum `≥ n+1`.
+All balanced labels of `k` data bits give projected lengths `≤ n`.
+The [proof](TourBits.lean) gives a lower bound of logarithmic order along a sequence of sizes.
+It allows arbitrary affine maps at the cities.
+
+The same half-integral points have [common tours](PairedCover.lean) for all metrics with a factor that tends to one.
+Thus a loss in exact price need not obstruct four thirds.
+
 ## What remains for four thirds
 
 The [open comparison](Hamming.md#the-open-comparison) concerns two lengths on the same space.

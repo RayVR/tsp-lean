@@ -300,6 +300,7 @@ import HammingRank
 import ProjectionLoss
 import OneDemand
 import TwoBitComparison
+import TourBits
 import MetricEmbedding
 import PathShortcut
 import PathSelector

@@ -226,6 +226,28 @@ proofs = [
 ]
 analogy = ["LaminarPrices.lean", "TightPrice.exists_laminar_prices", "The related support theorem gives equality on the support of an optimum."]
 
+[questions."Tour prices with labels chosen for the metric"]
+goal = "Select the labels after the metric is known. Determine how many data bits retain the exact tour price or a given fraction of it."
+known = "For each bit budget k, one metric with distances one and two has an optimal half-integral point of cost n. All projected lengths are at most n. Each tour costs at least n+1. The same point has a list of tours with factor below four thirds for all metrics."
+missing = "Control the relative error with labels that depend on the metric. A lower bound on the dimension for exact prices gives no fixed relative loss."
+test = "On a graph of unit edges, detect the connected sets of small order. Bound the remaining number of components by their sizes."
+guide = "TourBits.md#the-separation"
+terms = "exact tour price adaptive projection number of bits after the metric is known separation logarithmic lower bound balanced labels two cycles disjoint classes connect permutation covers list of tours for all metrics sign odd order three changes of lane prefix sums"
+techniques = ["binary linear algebra", "parity", "connectivity"]
+limits = ["A constant number of data bits retains the exact tour price"]
+proofs = [
+  ["TourBits.lean", "RailBridge.Lanes.adaptive_gap", "One metric excludes all choices of k data bits even with arbitrary affine maps."],
+  ["TourBits.lean", "RailBridge.Lanes.size_bound", "The number of cities is at most two to the power 6k+14."],
+  ["PairedCover.lean", "RailBridge.Lanes.linked_tours", "If s disjoint arc classes each connect the opposite cover, the factor is 1+2/s."],
+  ["OrbitLength.lean", "RailBridge.Transport.BalancedOn.bound", "A permutation suffices when the demand sums to zero on each cycle."],
+  ["LaneChoices.lean", "RailBridge.Lanes.city_choice", "Two equalities of labels give a cover of unit cost per city."],
+  ["OddRotations.lean", "RailBridge.Lanes.no_cycle", "The signs exclude a full cycle after subdivision."],
+  ["LaneMetric.lean", "RailBridge.Lanes.tour_lower", "Each tour uses an edge of cost two."],
+  ["LaneBalance.lean", "RailBridge.Lanes.route_balanced", "Two equalities suffice for the prescribed three changes."],
+  ["LaneClock.lean", "RailBridge.Lanes.clock_links", "Each letter supplies a separate way to connect the lanes."],
+]
+analogy = ["LaminarBits.lean", "RailBridge.Transport.two_bit_hamming", "On the LP side two data bits suffice for the exact optimum."]
+
 [questions."Metric extensions and deletion"]
 goal = "Change the city set of a metric instance without loss in the four-thirds bound. Keep the denominator for half-integral points."
 known = "A projection to any subset of two or more cities retains the denominator and dominates the restriction. Insertion at zero cost needs exactly one unit available on shortest paths through the new city at one optimum. A unique half-integral optimum needs one common endpoint."
@@ -1304,6 +1326,15 @@ failure = "At odd order one data bit makes a city inactive. Pairs of active citi
 remains = "Two data bits give the full LP optimum."
 techniques = ["binary linear algebra", "parity"]
 evidence = "Lean proof in OneDemand.lean"
+
+[obstructions."A constant number of data bits retains the exact tour price"]
+status = "Refuted"
+assumptions = "Select balanced labels after the metric and the optimal half-integral point. Permit arbitrary affine maps and short group seminorms."
+witness = "TourBits.md#three-changes-of-lane"
+failure = "Equal lane sums and equal prefix sums give a unit permutation with zero sums on its cycles. The sign excludes a tour of unit steps."
+remains = "The loss can be small relative to the LP value. The same points satisfy four thirds with one list of tours for all metrics."
+techniques = ["binary linear algebra", "parity", "connectivity"]
+evidence = "Lean proof in TourBits.lean"
 
 [obstructions."A homomorphism supplies balanced labels on the cyclic group"]
 status = "Refuted"

@@ -135,6 +135,7 @@ The [comparison theorem](HammingTargets.lean) works at each size and each nonneg
 The [two-bit theorem](DemandBits.md#two-bits-after-the-metric-is-known) reduces the LP side to three rows.
 Select the two data bits at each city after the mean prices are known.
 The [equivalent comparison](TwoBitComparison.lean) leaves the tour side unchanged.
+The [separation](TourBits.md) excludes a fixed number of bits on the tour side for exact recovery, even after the metric is known.
 
 * A tour bound for `c_L` and the Hamming maximum give the required `H`.
 * For the converse use an exact tour length for `c`. Then `c_L ≤ c`. Thus `H(T) ≤ c·x`.

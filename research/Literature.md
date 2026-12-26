@@ -107,6 +107,14 @@ The [labels](../CutSignals.lean) detect all those cuts at once.
 The [forest cost](../SilentCuts.lean) and [LP price loss](../SilentPrices.lean) apply to the same projection.
 The [dimension bound](../ProjectionLoss.lean) uses two distinct sets with equal sums of labels.
 
+## Direction and the sign of a permutation
+
+[Spielman, directed to undirected Hamiltonian cycles](https://www.cs.yale.edu/homes/spielman/366/NP3.pdf#page=38) replaces a vertex by a path of three vertices.
+The [direction argument](../OddRotations.lean) uses this subdivision to retain a constraint on the sign of a permutation.
+The [price separation](../TourBits.lean) also uses two covers with an odd order for the first and for their relative permutation.
+The [balanced cycles](../LaneChoices.lean) depend on the labels. The metric and the two covers are fixed.
+The [common tours](../PairedCover.lean) use a separate construction from disjoint classes of arcs.
+
 
 ## Filtrations and the price of compatibility
 

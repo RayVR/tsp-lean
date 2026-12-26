@@ -650,6 +650,30 @@ class ResearchTests(unittest.TestCase):
                 "full tour length",
             ),
             (
+                "can a constant number of bits retain the exact tour price after the metric is known",
+                "RailBridge.Lanes.adaptive_gap",
+                "A constant number of data bits retains the exact tour price",
+                "Control the relative error",
+            ),
+            (
+                "one list of tours for two permutation covers with disjoint classes that connect the cycles",
+                "RailBridge.Lanes.linked_tours",
+                "A constant number of data bits retains the exact tour price",
+                "Control the relative error",
+            ),
+            (
+                "why does a permutation with balanced cycles bound all affine lengths",
+                "RailBridge.Transport.BalancedOn.bound",
+                "A constant number of data bits retains the exact tour price",
+                "Control the relative error",
+            ),
+            (
+                "why does odd order exclude a full cycle of unit steps after subdivision",
+                "RailBridge.Lanes.no_cycle",
+                "A constant number of data bits retains the exact tour price",
+                "Control the relative error",
+            ),
+            (
                 "disjoint paths on four cities with each city an endpoint half the time",
                 "PathMinimum.four_paths",
                 "All cuts can pay for each merge of path blocks",

@@ -71,12 +71,12 @@ private theorem tour_of_cycle (p : Equiv.Perm V) (h : p.IsCycleOn Set.univ) (a :
   obtain ⟨n,_,hn⟩ := hc.exists_pow_eq (mem_univ i) (mem_univ j)
   exact hn ▸ (hpow n).symm
 
-/-- One Hamiltonian permutation represents the edge counts of the specified tour. -/
-theorem cycle_of_tour (ht : IsTour r l) :
+/-- The arcs of the tour form one permutation cycle. -/
+theorem tour_cycle_arcs (ht : IsTour r l) :
     ∃ p : Equiv.Perm V, p.IsCycleOn Set.univ ∧
-      ∀ i j, pathEdgeCount i j r l r = permEdge p i j := by
+      (arcs r l r).toFinset = univ.image (fun u => (u,p u)) := by
   obtain ⟨p,hp,hc,_⟩ := exists_perm_of_isTour r l ht
-  refine ⟨p,?_,fun i j => graph_count p ht ?_ i j⟩
+  refine ⟨p,?_,?_⟩
   · refine ⟨⟨Set.mapsTo_univ _ _,p.injective.injOn,?_⟩,?_⟩
     · intro x _
       obtain ⟨i,hi⟩ := p.surjective x
@@ -88,6 +88,13 @@ theorem cycle_of_tour (ht : IsTour r l) :
     simpa [SameCycle.rfl] using he
   · ext ⟨u,v⟩
     simp [hp]
+
+/-- One Hamiltonian permutation represents the edge counts of the specified tour. -/
+theorem cycle_of_tour (ht : IsTour r l) :
+    ∃ p : Equiv.Perm V, p.IsCycleOn Set.univ ∧
+      ∀ i j, pathEdgeCount i j r l r = permEdge p i j := by
+  obtain ⟨p,hp,hg⟩ := tour_cycle_arcs ht
+  exact ⟨p,hp,graph_count p ht hg⟩
 
 theorem point_iff_cycle (hn : 3 ≤ Fintype.card V) {x : V → V → ℝ} :
     x ∈ TourHull.points r ↔ ∃ p : Equiv.Perm V, p.IsCycleOn Set.univ ∧
