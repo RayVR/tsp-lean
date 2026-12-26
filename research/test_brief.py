@@ -704,6 +704,36 @@ class ResearchTests(unittest.TestCase):
                 "The same increments must pass",
             ),
             (
+                "positive partition function on quartic graphs for the half integral conjecture",
+                "SymmetricLimits.half_integral_iff_networks",
+                "All local vertex equations can be exact at arbitrary orders",
+                "The lower bound must hold for the joint sum",
+            ),
+            (
+                "tensor contraction of local weights for general four thirds",
+                "SymmetricLimits.four_thirds_iff_networks",
+                "All local vertex equations can be exact at arbitrary orders",
+                "The lower bound must hold for the joint sum",
+            ),
+            (
+                "why can one incorrect vertex equation cost at most one projected tour",
+                "RailBridge.Residues.projection_error",
+                "All local vertex equations can be exact at arbitrary orders",
+                "The lower bound must hold for the joint sum",
+            ),
+            (
+                "what size must a closed set of correct vertices have in a modular current",
+                "RailBridge.Residues.multiple_on",
+                "All local vertex equations can be exact at arbitrary orders",
+                "The lower bound must hold for the joint sum",
+            ),
+            (
+                "how much can the largest term lose in a sum of positive local products",
+                "RailBridge.Residues.of_network",
+                "All local vertex equations can be exact at arbitrary orders",
+                "The lower bound must hold for the joint sum",
+            ),
+            (
                 "disjoint paths on four cities with each city an endpoint half the time",
                 "PathMinimum.four_paths",
                 "All cuts can pay for each merge of path blocks",

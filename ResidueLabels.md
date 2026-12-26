@@ -161,3 +161,6 @@ For `B = (4/3)c·x` the joint choice remains open.
 A proof for each half-integral point would settle the [half-integral statement](FourThirds.lean).
 The [general statement](SymmetricLimits.lean) needs all feasible points.
 Neither the construction of increments nor assignment duality alone supplies this bound.
+
+With a change of graph, [one residue per edge](NetworkCurrents.md) and the same request at each vertex suffice.
+This test permits errors in the boundary equations.

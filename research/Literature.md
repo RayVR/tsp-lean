@@ -130,6 +130,23 @@ The [perimeter bound](../ResidueChain.lean) selects different increments for the
 The [price filtration](../ResidueLevels.lean) controls the extra forest cost on the same cities.
 The [tour bound](../ResidueTours.lean) has an additive error relative to the value of a feasible point.
 
+## Local products and prescribed boundaries
+
+[Jaeger, Linial, Payan and Tarsi](https://www.sciencedirect.com/science/article/pii/009589569290016Q) use the difference of outgoing and incoming group sums as the boundary.
+Their group connectivity condition asks for nonzero edge values for all balanced requests.
+The [cyclic current](../CyclicCurrent.lean) permits zero. It charges one copy for odd values and two for even nonzero values.
+Each vertex requests two modulo `2s`.
+
+[Forney and Vontobel](https://arxiv.org/abs/1102.0316) describe sums of products on graphs with variables on edges.
+The [positive sum](../CurrentNetwork.lean) uses a vertex factor for a wrong boundary.
+The [projection](../CurrentProjection.lean) bounds the loss from each error.
+The [test](../NetworkWeights.lean) and [tour equivalences](../NetworkTours.lean) have no requirement that the order be a multiple of `s`.
+
+[Ruozzi](https://arxiv.org/abs/1202.6035) gives a lower bound for binary log-supermodular models.
+Here even a two-edge restriction can violate that condition.
+Orient both edges out. Fix all other values at zero. Give each variable the ordered values zero and two.
+The two mixed entries have weight one. The two diagonal entries have weight `bˢ < 1` for `s ≥ 2`.
+
 ## Filtrations and the price of compatibility
 
 The [Gaussian model](https://github.com/lsernau/abc-lean/blob/main/src/New/Model/Gaussian/Model/Basic.lean) uses filtrations for joint information.

@@ -302,6 +302,7 @@ import OneDemand
 import TwoBitComparison
 import TourBits
 import ResidueTours
+import NetworkTours
 import MetricEmbedding
 import PathShortcut
 import PathSelector

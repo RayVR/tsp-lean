@@ -47,6 +47,14 @@ For arbitrarily large `h` test the perimeters at each price level and the total 
 The [pointwise equivalence](ResidueTours.lean) permits a height budget of `(4/3 + 1/h)c·x`.
 The joint choice of increments and initial labels remains open.
 
+## A positive partition function
+
+The [local product test](NetworkCurrents.md) has one residue on each edge of a simple bipartite graph.
+Each vertex equation can be incorrect at a price. Each term in the sum is positive.
+The [Lean equivalences](NetworkTours.lean) give the half-integral statement at denominator two.
+For the general statement use all integer denominators above a fixed cutoff.
+The lower bound on the sum remains open.
+
 ## Why the starting city and the size agree
 
 The two definitions apply to each finite linearly ordered set with two or more elements.
@@ -92,6 +100,7 @@ import PlaneTargets
 import HeightTests
 import HammingTargets
 import ResidueTours
+import NetworkTours
 
 #print SymmetricLimits.FourThirdsBound
 #print SymmetricLimits.HalfIntegralBound
@@ -112,6 +121,8 @@ import ResidueTours
 #print axioms SymmetricLimits.four_thirds_iff_hamming
 #print axioms SymmetricLimits.half_integral_iff_mean_length
 #print axioms RailBridge.Residues.tour_iff_heights
+#print axioms SymmetricLimits.half_integral_iff_networks
+#print axioms SymmetricLimits.four_thirds_iff_networks
 ```
 
 Use `lake --wfail build` for the full project.

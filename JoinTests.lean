@@ -33,11 +33,15 @@ def ClassTest (d n m : ℕ) : Prop :=
 
 variable {d n m : ℕ}
 
-/-- A tour bound supplies all even multiplicities, including a single pair per class. -/
-theorem classes_of_paths (hd : 0 < d) (H : PathTest (4/3) d) (n : ℕ) (hm : Even m) :
-    ClassTest d n m := by
+/-- On a simple regular bipartite graph a tour bound gives constant edge budgets. -/
+theorem graph_budget (hd : 0 < d) (H : PathTest (4/3) d)
+    {V E : Type} [Fintype V] [Fintype E] (hv : 3 ≤ Fintype.card V)
+    {g : E → V × V} (hi : Function.Injective (fun e => s((g e).1,(g e).2)))
+    (hz : ∃ z : V → Bool, ∀ e, z (g e).1 ≠ z (g e).2)
+    (hreg : ∀ q : V → ℕ, (∑ e, (q (g e).1 + q (g e).2)) = 2*d * ∑ v, q v)
+    (hcut : ∀ f : V → Bool, PathSubtour.Nonconstant f → 2*d ≤ boundary g f) :
+    Connected g univ ∧ ∃ r, TourBudget g r (fun _ => 4/3 * (1/d)) := by
   classical
-  intro V E K _ _ _ _ hv _ L hL g hi hz hreg hcut w hw
   obtain ⟨z,hz⟩ := hz
   have hl (e) : (g e).1 ≠ (g e).2 := fun h => hz e (congrArg z h)
   have hx := graphPoint_feasible (2*d) (by omega) g hl hreg hcut
@@ -63,6 +67,14 @@ theorem classes_of_paths (hd : 0 < d) (H : PathTest (4/3) d) (n : ℕ) (hm : Eve
     rw [← mul_sum, mul_assoc,← he,← graphPoint_cost _ _ _ cs]
     exact (uniform_iff_paths (by norm_num : (0 : ℝ) ≤ 4/3) hd).mpr H V hv r _ hx hu z hb
       c cs cd cn ct
+  exact ⟨hall,r,ht⟩
+
+/-- A tour bound supplies all even multiplicities, including a single pair per class. -/
+theorem classes_of_paths (hd : 0 < d) (H : PathTest (4/3) d) (n : ℕ) (hm : Even m) :
+    ClassTest d n m := by
+  classical
+  intro V E K _ _ _ _ hv _ L hL g hi hz hreg hcut w hw
+  obtain ⟨hall,r,ht⟩ := graph_budget hd H hv hi hz hreg hcut
   rw [mul_sum]
   exact within_of_tour r hall (b := fun _ => 4/3 * (1/d)) (fun _ => by positivity) ht
     (fun i => (hL i).symm ▸ hm) w hw
@@ -94,11 +106,21 @@ private theorem uniform_simple {V E : Type} [DecidableEq V] [Fintype E]
 def JoinTest (d : ℕ) : Prop :=
   ∀ n : ℕ, 3 ≤ n → ∃ m, 2 ≤ m ∧ Even m ∧ ClassTest d n m
 
-theorem paths_of_classes (hd : 0 < d) (H : JoinTest d) : PathTest (4/3) d := by
-  apply (uniform_iff_paths (by norm_num) hd).mp
-  intro V _ _ hn r x hx hu z hz c cs cd cn ct
-  haveI : Nontrivial V := Fintype.one_lt_card_iff_nontrivial.mp (by omega)
-  obtain ⟨m,hm,_,ht⟩ := H _ hn
+/-- A cyclic lift gives a simple graph. The sum of its projected edge prices
+is the order of the lift times the denominator times the initial objective. -/
+theorem graph_of_layers (hd : 0 < d) (hm : 2 ≤ m)
+    {V : Type} [Fintype V] [DecidableEq V] [Nontrivial V]
+    (r : V) {x : V → V → ℝ} (hx : SubtourFeasible x)
+    (hu : ∀ i j, x i j = 0 ∨ x i j = 1 / (d : ℝ))
+    {z : V → Bool} (hz : ∀ i j, z i = z j → x i j = 0)
+    {c : V → V → ℝ} (cs : ∀ i j, c i j = c j i) (cd : ∀ i, c i i = 0) :
+    ∃ (E : Type) (_ : Fintype E) (g : E → (Fin m × V) × (Fin m × V)),
+      Function.Injective (fun e => s((g e).1,(g e).2)) ∧
+      (∃ z : Fin m × V → Bool, ∀ e, z (g e).1 ≠ z (g e).2) ∧
+      (∀ q : Fin m × V → ℕ, (∑ e, (q (g e).1 + q (g e).2)) = 2*d * ∑ v, q v) ∧
+      (∀ f : Fin m × V → Bool, PathSubtour.Nonconstant f → 2*d ≤ boundary g f) ∧
+      1 / (d : ℝ) * (∑ e, price r c (g e).1 (g e).2) =
+        (Fintype.card (Fin m) : ℝ) * objective c x := by
   haveI : NeZero m := ⟨by omega⟩
   haveI : NeZero (2*d) := ⟨by omega⟩
   obtain ⟨S,_,_,hS⟩ := half_neighbors hx r hd hu
@@ -123,6 +145,25 @@ theorem paths_of_classes (hd : 0 < d) (H : JoinTest d) : PathTest (4/3) d := by
     have hp := positive_copy (k := 2*d) hl e
     rw [← he] at hp
     simp [y,point,hz _ _ h] at hp
+  refine ⟨E,inferInstance,g,hi,⟨fun i => z i.2,hb⟩,hr,hcut,?_⟩
+  let C : Fin m × V → Fin m × V → ℝ := price r c
+  have hs (i j) : C i j = C j i := sum_congr rfl fun _ _ => cs _ _
+  have hprice : objective C y = (Fintype.card (Fin m) : ℝ) * objective c x :=
+    price_value _ _ _ _ cd
+  rw [he,graphPoint_cost _ _ C hs] at hprice
+  rw [show 2 / (↑(2*d : ℕ) : ℝ) = 1 / (d : ℝ) by push_cast; field_simp] at hprice
+  exact hprice
+
+#print axioms graph_budget
+#print axioms graph_of_layers
+
+theorem paths_of_classes (hd : 0 < d) (H : JoinTest d) : PathTest (4/3) d := by
+  apply (uniform_iff_paths (by norm_num) hd).mp
+  intro V _ _ hn r x hx hu z hz c cs cd cn ct
+  haveI : Nontrivial V := Fintype.one_lt_card_iff_nontrivial.mp (by omega)
+  obtain ⟨m,hm,_,ht⟩ := H _ hn
+  haveI : NeZero m := ⟨by omega⟩
+  obtain ⟨E,_,g,hi,hb,hr,hcut,hprice⟩ := graph_of_layers hd hm r hx hu hz cs cd
   have hsize : 3 ≤ Fintype.card (Fin m × V) := by
     rw [Fintype.card_prod,Fintype.card_fin]
     exact hn.trans (Nat.le_mul_of_pos_left _ (by omega))
@@ -130,14 +171,9 @@ theorem paths_of_classes (hd : 0 < d) (H : JoinTest d) : PathTest (4/3) d := by
     rw [card_filter,Fintype.sum_prod_type]
     simp
   let C : Fin m × V → Fin m × V → ℝ := price r c
-  have hs (i j) : C i j = C j i := sum_congr rfl fun _ _ => cs _ _
-  have hw := ht _ _ V hsize rfl Prod.snd hL g hi ⟨fun i => z i.2,hb⟩ hr hcut
+  have hw := ht _ _ V hsize rfl Prod.snd hL g hi hb hr hcut
     (fun e => C (g e).1 (g e).2) (fun _ => sum_nonneg fun _ _ => cn _ _)
   apply Within.project (g := g) r c cs cd ct
-  have hprice : objective C y = (Fintype.card (Fin m) : ℝ) * objective c x :=
-    price_value _ _ _ _ cd
-  rw [he,graphPoint_cost _ _ C hs] at hprice
-  rw [show 2 / (↑(2*d : ℕ) : ℝ) = 1 / (d : ℝ) by push_cast; field_simp] at hprice
   rwa [mul_left_comm,← hprice,← mul_assoc]
 
 theorem paths_iff_classes (hd : 0 < d) : PathTest (4/3) d ↔ JoinTest d :=
