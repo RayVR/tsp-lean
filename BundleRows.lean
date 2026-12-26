@@ -73,7 +73,8 @@ private theorem half_choices {S A₀ : Finset E} (h : Connected g S)
     by_cases hj : j = 0
     · subst j
       exact ⟨A₀,ha,fun _ => rfl,fun v => by simp [he]⟩
-    obtain ⟨X,hX,hZ⟩ := hit_boundary h a (p j) (hp j hj)
+    obtain ⟨X,hX,hZ⟩ := hit_boundary h a (fun v => p j v + if v = a then 1 else 0)
+      (by simp [sum_add_distrib,hp j hj,CharTwo.add_self_eq_zero])
     exact ⟨X,hX,fun he => (hj he).elim,fun v => by simpa [hj] using hZ v⟩
   choose A hA h0 hhit using hq
   refine ⟨A,h0 0 rfl,hA,?_⟩

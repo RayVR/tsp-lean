@@ -41,9 +41,8 @@ private theorem hit_sum (g : E → V × V) (S : Finset E) :
     star_boundary (g := g) (fun e => if e ∈ S then 1 else 0) (fun _ => 1)
 
 theorem hit_boundary {S : Finset E} (h : Connected g S)
-    (a : V) (z : V → 𝔽) (hz : ∑ v, z v = 1) :
-    ∃ A ⊆ S, ∀ v, hit g A v = z v + if v = a then 1 else 0 := by
-  let q (v : V) := z v + if v = a then 1 else 0
+    (a : V) (q : V → 𝔽) (hz : ∑ v, q v = 0) :
+    ∃ A ⊆ S, ∀ v, hit g A v = q v := by
   have hq (u : V → 𝔽) (hu : ∀ e ∈ univ \ Sᶜ, Binary.diff g u e = 0) :
       ∑ v, q v * u v = 0 := by
     have he := Turns.label_const h u
@@ -52,7 +51,7 @@ theorem hit_boundary {S : Finset E} (h : Connected g S)
       _ = (∑ v, q v) * u a := by
         rw [sum_mul]
         exact sum_congr rfl fun v _ => by rw [he v a]
-      _ = 0 := by simp [q,sum_add_distrib,hz,CharTwo.add_self_eq_zero]
+      _ = 0 := by rw [hz,zero_mul]
   obtain ⟨y,hy,hb⟩ := marked_boundary (g := g) Sᶜ q hq
   refine ⟨selected y, ?_, ?_⟩
   · intro e he
@@ -65,11 +64,11 @@ theorem hit_boundary {S : Finset E} (h : Connected g S)
   unfold hit
   simp_rw [he]
   rw [← star_value,hb]
-  simp [q]
+  simp
 
 variable [Nonempty V]
 
-private theorem exchanged {L : Finset E} (hl : Connected g L) (hr : Connected g Lᶜ)
+theorem exchanged {L : Finset E} (hl : Connected g L) (hr : Connected g Lᶜ)
     (hs : L.card + 1 = Fintype.card V) (ht : Lᶜ.card + 1 = Fintype.card V)
     (hn : 2 ≤ Fintype.card V) :
     ∃ T, Connected g T ∧ Connected g Tᶜ ∧

@@ -35,11 +35,11 @@ namespace PathPair
 
 variable (A D : PathPair u e)
 
-def sample (x : Fin 3 × Bool) : Finset B :=
-  univ.filter fun b => combineBit (decide (b ∈ A.edges)) (decide (b ∈ D.edges)) x
+def sample (F : Finset B) (x : Fin 3 × Bool) : Finset B :=
+  univ.filter fun b => combineBit (decide (b ∈ A.edges)) (decide (b ∈ F)) x
 
 theorem sample_connected (x : Fin 3 × Bool) (hx : x.1 ≠ 2) :
-    Connected (lower e) (A.sample D x) := by
+    Connected (lower e) (A.sample D.edges x) := by
   rcases x with ⟨k,b⟩
   have h : k = 0 ∨ k = 1 := by change k ≠ 2 at hx; omega
   rcases h with rfl | rfl <;> cases b
@@ -49,15 +49,15 @@ theorem sample_connected (x : Fin 3 × Bool) (hx : x.1 ≠ 2) :
   · simpa [sample,combineBit,compl_eq_univ_sdiff,sdiff_eq_filter] using D.other
 
 theorem residual (b : B) :
-    b ∈ A.sample D (2,false) ↔ b ∉ A.sample D (2,true) := by
+    b ∈ A.sample D.edges (2,false) ↔ b ∉ A.sample D.edges (2,true) := by
   simp [sample,combineBit]
 
-theorem half (b : B) :
-    (∑ x, if b ∈ A.sample D x then (1/6:ℝ) else 0) = 1/2 := by
+theorem half (F : Finset B) (b : B) :
+    (∑ x, if b ∈ A.sample F x then (1/6:ℝ) else 0) = 1/2 := by
   have he (k : Fin 3) :
-      (∑ s, if b ∈ A.sample D (k,s) then (1/6:ℝ) else 0) = 1/6 := by
+      (∑ s, if b ∈ A.sample F (k,s) then (1/6:ℝ) else 0) = 1/6 := by
     let z := if k = 0 then decide (b ∈ A.edges)
-      else if k = 1 then decide (b ∈ D.edges) else decide (b ∈ A.edges) ^^ decide (b ∈ D.edges)
+      else if k = 1 then decide (b ∈ F) else decide (b ∈ A.edges) ^^ decide (b ∈ F)
     simp only [sample,mem_filter,mem_univ,true_and,combineBit]
     change (∑ s, if Bool.xor z s = true then (1/6:ℝ) else 0) = _
     cases z <;> simp [Fintype.sum_bool]
@@ -69,9 +69,9 @@ theorem incidence (x : Fin 3 × Bool) :
     (∀ j, parity (combine (A.child (u j).1) (D.child (u j).1) x) (u j).2 =
       parity (combine A.root D.root x) j) ∧
     (∀ b, (parity (combine (A.child (e b).1.1) (D.child (e b).1.1) x) (e b).1.2 = true ↔
-        b ∈ A.sample D x) ∧
+        b ∈ A.sample D.edges x) ∧
       (parity (combine (A.child (e b).2.1) (D.child (e b).2.1) x) (e b).2.2 = true ↔
-        b ∈ A.sample D x)) := by
+        b ∈ A.sample D.edges x)) := by
   constructor
   · intro j
     rw [parity_combine _ _ (A.pairs _) (D.pairs _),parity_combine _ _ A.pair D.pair,
@@ -97,7 +97,7 @@ theorem rule (hu : Function.Bijective (pinList u e))
     (fun _ => by norm_num) (by norm_num [Fintype.sum_prod_type,Fintype.sum_bool])
     (combine_projects _ _ A.pair D.pair hroot)
     (fun i => combine_projects _ _ (A.pairs i) (D.pairs i) (hchild i))
-    (A.half D) (two_free_rank hr _ (A.sample_connected D) (A.residual D)) (A.incidence D)
+    (A.half D.edges) (two_free_rank hr _ (A.sample_connected D) (A.residual D)) (A.incidence D)
 
 #print axioms rule
 

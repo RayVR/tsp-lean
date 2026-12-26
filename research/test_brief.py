@@ -194,6 +194,36 @@ class ResearchTests(unittest.TestCase):
     def test_mathematical_discovery(self):
         queries = [
             (
+                "two different root divisions with arbitrary child port orders",
+                "CutParityLaw.PathPair.connector",
+                "A Hamiltonian decomposition gives two divisions at each vertex",
+                "A second boundary law",
+            ),
+            (
+                "one Hamiltonian decomposition at the top of a tight cut hierarchy",
+                "CutParityLaw.PathPair.terminalCutRule",
+                "A Hamiltonian decomposition gives two divisions at each vertex",
+                "A second boundary law",
+            ),
+            (
+                "one realization of the quotient cuts at arbitrary depth",
+                "CutParityLaw.Chosen.split_of_paths",
+                "A Hamiltonian decomposition gives two divisions at each vertex",
+                "A second boundary law",
+            ),
+            (
+                "prescribed turns at children and the parity at the root",
+                "CutParityLaw.PathPair.rule_of_turns",
+                "Law A can hold at every vertex of every degree block",
+                "A second boundary law",
+            ),
+            (
+                "six samples with a rank bound on the four mixed samples",
+                "CutParityLaw.PathPair.mixed_rank",
+                "Law A can hold at every vertex of every degree block",
+                "A second boundary law",
+            ),
+            (
                 "path bundles on a cubic graph in arbitrary orders and unbounded widths",
                 "RailBridge.Bundle.cubic_bundle_tours",
                 "Law A can hold at every vertex of every degree block",

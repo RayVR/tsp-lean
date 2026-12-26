@@ -219,9 +219,10 @@ analogy = ["FactorSelection.lean", "RailBridge.FactorTree.two_parts", "Two parts
 
 [questions."Connectivity in a degree block"]
 goal = "Connect the children of each degree block with the required parent law and mean edge use at most two thirds."
-known = "Parity alone is possible at all orders. The odd edges have probability one half. A partition test gives the cost of connectivity for a fixed law."
+known = "Parity alone is possible at all orders. A partition test gives the cost of connectivity for a fixed law. One Hamiltonian decomposition suffices at the top. Two different divisions at the root suffice at arbitrary depth."
 missing = "One joint law must also connect the children. The probability of a double edge must be at most 1/12 on each internal edge."
-test = "Compare the parent states of a rooted three-color certificate with laws A, B and C in one port order. Examine each child law."
+test = "Try to supply a second law at a forced root. Check the laws at the children of a cubic line graph when a triangle or square contains the root edge."
+generalizes = ["Divisions at the root of a degree block"]
 guide = "DegreeCuts.md#parity-on-arbitrary-degree-blocks"
 terms = "degree block mixed cut hierarchies quotient doubly connected children Peiwei Wu Qian Peng cubic line graphs root connector parent laws parity ports three colors"
 techniques = ["decomposition", "parity", "graphic rank"]
@@ -675,7 +676,7 @@ analogy = ["SharpIntersection.lean", "FractionalCuts.joint_sharp", "Chains and r
 
 [questions."Path bundles in unrelated orders"]
 goal = "Extend the four-thirds substitution at a uniform pair to a degree block with fewer restrictions on its root."
-known = "Lean gives one multiplier for every bundle size, path order and nonnegative length on a simple three-edge-connected cubic graph. A written proof allows any specified split at each new label. All but at most one receive uniform pairs. Two distinct divisions at the root with two spanning paths each suffice for the three input laws."
+known = "Lean gives one multiplier for every bundle size, path order and nonnegative length on a simple three-edge-connected cubic graph. The path rule allows an arbitrary split at each new label. Two distinct divisions at the root with two spanning paths each suffice for the three input laws."
 missing = "Can a block with only one root division from Hamiltonian decompositions accept a second division for the other input law? Arbitrary degree blocks need not have two spanning paths."
 test = "Keep one uniform pair law and one law aligned with the paths. Try to meet the second division by a connected repair on a partition into a path and cycles."
 guide = "BundleTours.md#four-thirds-for-path-bundles-in-unrelated-orders"
@@ -690,6 +691,24 @@ proofs = [
   ["GraphicPairExchange.lean", "RailBridge.Binary.tree_exchange", "Exchanges sides between two trees with the same boundary and a nonempty set of changes."],
 ]
 analogy = ["FourTriangleRepairs.lean", "CutParityLaw.Triangles.four_triangle_repairs", "Four disjoint choices preserve odd pairs on the exterior."]
+
+[questions."Divisions at the root of a degree block"]
+goal = "Use Hamiltonian decompositions to obtain the three parent laws at nested cuts with arbitrary child orders."
+known = "Lean gives law A and the aligned law from one decomposition. Two different root divisions in one realization of the quotient cuts suffice at arbitrary depth. At the top one division suffices. A binary exchange avoids the single unavailable division at the exceptional child."
+missing = "A forced root can have only one division from Hamiltonian decompositions. A second boundary law at such a root and blocks without a Hamiltonian decomposition remain open in general."
+test = "Try to replace the second path by a union of a path and one cycle. Use the rank bound on the four mixed samples. Check the distributions at the children as well as the cost."
+guide = "RootDivisions.md#the-result-in-lean"
+terms = "one Hamiltonian decomposition at the top two different root divisions arbitrary child port orders nested tight cuts degree block prescribed turns child exception six samples one realization quotient cut table substitution at arbitrary depth fixed pairing Hamilton cycles forced child"
+techniques = ["decomposition", "parity", "graphic rank", "binary linear algebra"]
+limits = ["A Hamiltonian decomposition gives two divisions at each vertex", "Law A can hold at every vertex of every degree block"]
+proofs = [
+  ["PathLaws.lean", "CutParityLaw.PathPair.connector", "Allows all child orders with two different divisions at the root."],
+  ["PathMix.lean", "CutParityLaw.PathPair.rule_of_turns", "Prescribes the turns independently subject to parity and the unavailable division."],
+  ["PathSampleRank.lean", "CutParityLaw.PathPair.mixed_rank", "Bounds the total component deficit of six samples for each paid set."],
+  ["PathQuotient.lean", "CutParityLaw.PathPair.terminalCutRule", "Uses one Hamiltonian decomposition at the top."],
+  ["PathQuotient.lean", "CutParityLaw.Chosen.split_of_paths", "Preserves the recursive certificate with one realization of the quotient cuts."],
+]
+analogy = ["BundleRepair.lean", "RailBridge.Bundle.four_choices", "Rank submodularity pays for four complementary choices on two spanning orders."]
 
 [questions."Contractions and representative sides"]
 goal = "Meet the four-thirds bound on arbitrarily long fractional cycles by a sequence of contractions. Choose the path parities before the side choices."
@@ -830,6 +849,15 @@ witness = "ParallelLineGraphs.md#why-the-order-can-matter"
 failure = "An odd ring of parallel pairs forces equal bits at each pair and opposite bits across each link when all links are marked."
 remains = "Each specified order permits a law with a protected label. For simple bridgeless cubic graphs the same law works for all orders."
 techniques = ["matching", "parity"]
+evidence = "Written proof"
+
+[obstructions."A Hamiltonian decomposition gives two divisions at each vertex"]
+status = "Refuted"
+assumptions = "A simple quartic graph with all nontrivial cuts of size six or more has a Hamiltonian decomposition."
+witness = "RootDivisions.md#a-forced-division"
+failure = "A Hamiltonian cubic graph has an edge in no Hamiltonian cycle. Its label has a forced division in each Hamiltonian decomposition of the line graph."
+remains = "A different division can have a connected rule without a Hamiltonian decomposition. A forced child is permitted when the parent has two divisions."
+techniques = ["decomposition", "line graph", "parity"]
 evidence = "Written proof"
 
 [obstructions."A fixed exterior division works for every order of two paths"]

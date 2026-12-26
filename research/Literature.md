@@ -71,6 +71,16 @@ It also applies to dependent binary column families whose size is less than twic
 For graphs the [exchange](../GraphicPairExchange.lean) preserves degree parities. Theorem 5 preserves the degrees themselves.
 The tour application uses the nonempty boundary of the exchanged edges, the [four-choice bound](../BundleRepair.lean) and the [integral repair theorem](../RepairPack.lean).
 
+## Hamiltonian decompositions of line graphs
+
+[Bryant, Herke, Maenhaut and Smith](https://arxiv.org/pdf/2012.00988#page=1) state Kotzig's criterion.
+A cubic graph has a Hamiltonian cycle if and only if its line graph has a Hamiltonian decomposition.
+The [division at a label](../RootDivisions.md#why-the-root-condition-matters) also depends on which edges can occur in the cycle.
+
+Compare the [connector for two root divisions](../PathLaws.lean).
+The [forced division](../RootDivisions.md#a-forced-division) prevents a second decomposition with a different division at that vertex.
+It does not exclude a second boundary law.
+
 ## Peiwei Wu and Qian Peng on mixed hierarchies
 
 [Wu and Peng, Theorem 2](https://zenodo.org/records/25060020/files/half_integral_tsp_claw_free_and_mixed_hierarchies.pdf#page=2) gives four thirds for a hierarchy of arbitrary depth.

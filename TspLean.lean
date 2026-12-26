@@ -394,6 +394,13 @@ import BundleRotation
 import BundleCover
 import BundleExterior
 import BundleTours
+import PathTurns
+import PathPins
+import PathSampleRank
+import PathMix
+import PathSwap
+import PathLaws
+import PathTransport
 import TwoCycleFlow
 import CubicSigns
 import CubicSignCount

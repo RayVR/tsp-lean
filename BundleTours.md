@@ -187,7 +187,7 @@ The [walk proof](RailMatchingWalk.lean) permits lengths of zero. The [exact coun
 
 ## Further substitution with prescribed pairs
 
-**Written extension.** Each new label can specify straight or crossed incidences.
+**[Extension in Lean](RootDivisions.md).** Each new label can specify straight or crossed incidences.
 A straight pair contains the two edges of the same order. A crossed pair contains one from each order.
 Count the exterior edges at the ends of each path.
 
@@ -230,7 +230,8 @@ For each input law use the applicable paths in the preceding argument.
 Each child receives A or one of its two permitted alternatives. The child orders stay fixed.
 
 The [substitution theorem](ShoreSubstitution.lean) then applies at arbitrary depth.
-The [path criterion](DegreeCuts.md#two-decompositions-into-paths) has an additional condition on the two divisions at each child.
+The [path criterion](PathQuotient.lean) requires two divisions at the root in one realization.
+One division suffices at the top.
 
 ## Limits
 

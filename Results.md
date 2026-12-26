@@ -466,8 +466,10 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
   The [graph theorem](BipartiteRatio.lean) covers simple bipartite graphs of degree four with a cut condition.
   Each cut of size `d < 12` must have a side of size below `d/2`.
   The [recursive theorem](DegreeCuts.md#bipartite-blocks-at-any-depth) combines these blocks with cubic line graphs at each depth.
-- [Two decompositions into paths](DegreeCuts.md#two-decompositions-into-paths) give the three boundary laws at a tight cut.
-  Four of the six samples connect all children. The two remaining samples share the full repair budget.
+- [One Hamiltonian decomposition](RootDivisions.md) gives the uniform law at the top.
+  Two different divisions at the root give all three laws at arbitrary depth.
+  The [proof](PathLaws.lean) permits all child orders. Four mixed samples share the repair budget.
+  A single [realization of the quotient cuts](PathQuotient.lean) suffices.
 - [A cut test for real weights](DegreeCuts.md#a-cut-test-for-real-weights) gives four thirds for a class of subtour points with entries at most `2/3`.
   The [proof](ResidualBound.lean) chooses a two-factor with adjusted costs and connects its cycles.
 - On [simple quartic graphs](LongGraphTour.lean) with `n ≥ 6`, a cut condition gives `4/3 − 2/n` for the half-weight point.

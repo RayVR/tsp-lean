@@ -9,6 +9,7 @@ For cubic line graphs, compare the parent laws with [the rooted certificates of 
 | --- | --- |
 | Up to four children per tight quotient | [Recursive construction and metric bound](#recursive-construction-and-metric-bound) |
 | A cubic line graph | [Root and cut conditions](#open-cubic-line-graphs) |
+| A Hamiltonian decomposition | [One division at the top, two at arbitrary depth](RootDivisions.md) |
 | A bipartite block with a condition on small cuts | [Top block](#bipartite-blocks-at-the-top) or [internal block](#bipartite-blocks-at-any-depth) |
 | An arbitrary degree block | [Parity at the ports](#parity-on-arbitrary-degree-blocks) leaves the cost of connectivity open. |
 | Real weights with additional cut conditions | [A test for the cost of a cycle repair](#a-cut-test-for-real-weights) |
@@ -635,9 +636,18 @@ This proves the [two remaining rules](PartnerRule.lean).
 
 ## Two decompositions into paths
 
-The [bundle argument](BundleTours.md#further-substitution-with-prescribed-pairs) gives a stronger written criterion.
-Two different root divisions suffice. It uses a fresh path decomposition for each requested law if necessary.
-The [Lean criterion below](PathQuotient.lean) also tests the states at each child.
+The [new criterion](RootDivisions.md) tests one realization of the quotient cuts.
+At the top, one decomposition into two paths gives law A.
+At arbitrary depth, two different divisions at the root suffice.
+There are no restrictions on the path divisions at the children.
+
+The [Lean rule](PathLaws.lean) gives two connected samples.
+The four mixed samples use [one common rank bound](PathSampleRank.lean).
+The [recursive theorem](PathQuotient.lean) uses one order of the root pins for all three laws.
+
+### Two connected samples and their complements
+
+The following earlier argument gives four connected samples under a stronger assumption.
 
 Remove the root. Split the internal edges into two paths. Each path has one visit to each child.
 The four root edges supply their ends.
@@ -677,10 +687,10 @@ The [sum of the two ranks](TwoFreeRank.lean) for complementary samples is at mos
 After multiplication by `1/6`, this gives the repair budget `|P|/12`.
 The mean edge load is at most `1/2 + 2/12 = 2/3`.
 
-The [recursive test](PathQuotient.lean) requires the splits for each child port order.
-This test permits short cycles and cuts of size four.
+This [test on the child orders](OpenPaths.lean) permits short cycles and cuts of size four.
 Each split needs two connected paths.
 A Hamiltonian cycle alone does not supply this hypothesis.
+The [forced child example](RootDivisions.md#different-tests-on-the-same-block) distinguishes the two tests.
 
 ## Five connections in six samples
 
