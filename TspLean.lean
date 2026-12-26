@@ -306,6 +306,7 @@ import NetworkTours
 import ExpanderTours
 import PackingNetworks
 import TenCutTours
+import NestedCutTours
 import MetricEmbedding
 import PathShortcut
 import PathSelector

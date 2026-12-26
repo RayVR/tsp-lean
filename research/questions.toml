@@ -334,13 +334,13 @@ analogy = ["ExpanderTours.lean", "RailBridge.Layers.networks_of_expanders", "The
 
 [questions."Twelve tours across ten-edge cuts"]
 goal = "Give twelve tours for each quartic bipartite graph with minimum cut sizes four, six, eight and ten for smaller sides of sizes one, two, three and four or more. The same list must meet four thirds for all symmetric metrics."
-known = "The bound holds with at most six disjoint balanced shores bounded by a matching of size ten. All ten-edge cuts with a shared endpoint admit simultaneous splits if both sides have eight or more vertices. Only matching cuts can then cost two extra units."
-missing = "Arbitrary balanced matching cuts remain open. A factor choice for disjoint regions must also control the cuts of their unions."
-test = "Contract a balanced shore to expose its ten ends. Can one preserve different colors at every nested interface, or average the repair ranks over choices of the two factors?"
+known = "The bound holds with at most six disjoint balanced shores bounded by a matching of size ten. All ten-edge cuts with a shared endpoint admit simultaneous splits if both sides have eight or more vertices. Only matching cuts can then cost two extra units. A separate laminar theorem permits unlimited disjoint shores."
+missing = "Arbitrary balanced matching cuts remain open. Selections must control crossing ten-edge cuts beyond the laminar case."
+test = "Can the laminar extension select a common count of incoming ports along a cycle of crossing cuts?"
 guide = "TenCutTours.md#which-cuts-count"
 terms = "twelve fixed tours mean all metrics ten edge cuts width ten disjoint balanced shores twenty distinct ends minimum cut six marks each color split all forced pairs common endpoint prescribed pairing complementary two factors bipartite quartic cyclic shores color misses matching boundary"
 techniques = ["parity", "connectivity", "decomposition"]
-limits = ["Any pair of factors works at width ten"]
+limits = ["Any pair of factors works at width ten", "Every mixed choice extends across crossing ten-edge cuts"]
 proofs = [
   ["TenCutTours.lean", "RailBridge.Paired.Ten.ten_cut_tours", "One list of twelve tours suffices for the full metric cone under the cut and packing hypotheses."],
   ["TenCutColors.lean", "RailBridge.Paired.Ten.split_cuts", "Split all requested pairs in one coloring."],
@@ -350,6 +350,27 @@ proofs = [
   ["QuarticWide.lean", "RailBridge.wide_factor_tours", "It suffices to rule out missed cuts below twelve for one choice of factors."],
 ]
 analogy = ["CircuitFactors/Regions.lean", "RailBridge.Paired.split_regions", "Prescribe three links in each of several disjoint regions. This also covers some families with unbounded numbers of matching cuts."]
+
+[questions."Prescribed heads on nested cuts of size ten"]
+goal = "Use five incoming edges on a ten-edge boundary of a quartic bipartite graph. Preserve both classes on the incoming ports at all smaller balanced boundaries. Select a simultaneous choice through crossing cuts."
+known = "Under the cut size bounds each legal boundary choice extends when large ten-edge cuts are laminar. Two complementary factors then meet each large cut. One list of twelve tours works for all symmetric metrics, without a limit on disjoint shores or depth."
+missing = "The common choice through crossing cuts is open. A fixed legal choice at a parent can force a monochromatic child."
+test = "Keep the count of incoming edges on each bundle of five between crossing shores. Can a nonextreme count and a mixed choice at the parent suffice throughout the family?"
+guide = "NestedCutTours.md#result"
+terms = "laminar nested ten edge cuts of size ten prescribed heads extension boundary incoming five ports balanced orientation parent child assignment slots simultaneous Hall count loss obstruction forces two crossing large cuts common twelve tours bipartite quartic complementary factors unbounded depth inclusion tree"
+techniques = ["decomposition", "parity", "connectivity"]
+limits = ["Every mixed choice extends across crossing ten-edge cuts"]
+proofs = [
+  ["NestedCutTours.lean", "RailBridge.Paired.Ten.nested_tours", "Twelve tours apply with arbitrary depth and no limit on disjoint shores."],
+  ["TenCutTree.lean", "RailBridge.Paired.Ten.nested_heads", "Extend any mixed choice of five incoming edges through the inclusion tree."],
+  ["TenCutFactors.lean", "RailBridge.Paired.Ten.nested_factors", "The endpoint class of each head gives a pair of factors through all large cuts."],
+  ["TenCutHall.lean", "RailBridge.Paired.Ten.hall_count", "A loss at one child forces all other stars outside it to be full or empty."],
+  ["TenCutBranch.lean", "RailBridge.Paired.Ten.no_single_conflict", "The two groups of stars give crossing cuts."],
+  ["TenCutSlots.lean", "RailBridge.Paired.Ten.child_slots", "A child with a slot deficit uses at least three units of the incidence difference."],
+  ["TenCutAssign.lean", "RailBridge.Paired.Ten.assign_heads", "Fill all slots and form the next boundary choices."],
+  ["TenCutHeads.lean", "RailBridge.Paired.Ten.Allowed.capacity", "Each subset can receive its prescribed heads."],
+]
+analogy = ["TenCutColors.lean", "RailBridge.Paired.Ten.split_cuts", "Another matching argument handles crossing ten-edge cuts with repeated endpoints."]
 
 [questions."Metric extensions and deletion"]
 goal = "Change the city set of a metric instance without loss in the four-thirds bound. Keep the denominator for half-integral points."
@@ -1484,6 +1505,15 @@ failure = "On a ring of m blocks one factor misses all 5m links. Six copies need
 remains = "A different pair gives twelve tours on these rings. The open problem allows a choice of factors."
 techniques = ["parity", "connectivity"]
 evidence = "Written infinite family and the disjoint region theorem in CircuitFactors/Regions.lean"
+
+[obstructions."Every mixed choice extends across crossing ten-edge cuts"]
+status = "Refuted"
+assumptions = "At a balanced ten-edge boundary with five ports of each class prescribe five incoming edges with mixed classes. Demand the same property on each smaller balanced boundary."
+witness = "NestedCutTours.md#a-legal-choice-that-cannot-extend"
+failure = "In a ring of four blocks, the five incoming edges at a mixed outer boundary force five heads from one class at an inner cut."
+remains = "A joint choice still gives twelve tours in the example. The extension holds in full when the large cuts are laminar."
+techniques = ["parity", "decomposition"]
+evidence = "Written construction with the spectral estimate in TenCutTours.md"
 
 [obstructions."A homomorphism supplies balanced labels on the cyclic group"]
 status = "Refuted"

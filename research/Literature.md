@@ -228,6 +228,14 @@ The disjoint [region theorem](../CircuitFactors/Regions.lean) also permits presc
 The [two ring constructions](../TenCutTours.md#arbitrarily-many-disjoint-cyclic-shores) use them only to distinguish the sufficient tests.
 The Lean proof needs no spectral or girth theorem.
 
+## Nested ten-edge cuts and prescribed heads
+
+[Hall's theorem](https://doi.org/10.1112/jlms/s1-10.37.26) gives distinct representatives from a family of finite sets.
+The [assignment](../TenCutAssign.lean) uses slots for edge heads, with one reserved slot for each of two port classes.
+A failure of the [Hall inequalities](../TenCutHall.lean) would give [crossing cuts](../TenCutBranch.lean) of the same size.
+This gives the [extension theorem](../TenCutTree.lean) for an arbitrary laminar family of large ten-edge cuts.
+The [four blocks](../NestedCutTours.md#a-legal-choice-that-cannot-extend) use the same graph family from Morgenstern as the examples above.
+
 ## Six trees and three tours on cycle cuts
 
 [Jin, Klein and Williamson, Theorem 1](https://arxiv.org/pdf/2211.04639#page=4) give four thirds on half-integral cycle-cut instances.

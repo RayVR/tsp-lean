@@ -818,6 +818,36 @@ class ResearchTests(unittest.TestCase):
                 "Arbitrary balanced matching cuts remain open",
             ),
             (
+                "twelve tours for laminar cuts of size ten with no limit on depth",
+                "RailBridge.Paired.Ten.nested_tours",
+                "Every mixed choice extends across crossing ten-edge cuts",
+                "The common choice through crossing cuts is open",
+            ),
+            (
+                "extend any five prescribed incoming heads through nested ten edge cuts",
+                "RailBridge.Paired.Ten.nested_heads",
+                "Every mixed choice extends across crossing ten-edge cuts",
+                "The common choice through crossing cuts is open",
+            ),
+            (
+                "two complementary factors through all large nested ten edge cuts",
+                "RailBridge.Paired.Ten.nested_factors",
+                "Every mixed choice extends across crossing ten-edge cuts",
+                "The common choice through crossing cuts is open",
+            ),
+            (
+                "Hall count for slots at a parent of many children on a ten edge boundary",
+                "RailBridge.Paired.Ten.hall_count",
+                "Every mixed choice extends across crossing ten-edge cuts",
+                "The common choice through crossing cuts is open",
+            ),
+            (
+                "why does a single child slot conflict force two crossing large cuts",
+                "RailBridge.Paired.Ten.no_single_conflict",
+                "Every mixed choice extends across crossing ten-edge cuts",
+                "The common choice through crossing cuts is open",
+            ),
+            (
                 "disjoint paths on four cities with each city an endpoint half the time",
                 "PathMinimum.four_paths",
                 "All cuts can pay for each merge of path blocks",

@@ -9778,6 +9778,12 @@ The remaining cuts of size ten have twenty distinct ends and balanced sides.
 The [twelve tours](TenCutTours.lean) use the same weights for all metrics.
 The [two rings](TenCutTours.md#arbitrarily-many-disjoint-cyclic-shores) separate this result from the cyclic shore count and from arbitrary factor selection.
 
+For [laminar large cuts](NestedCutTours.md), the count of six disappears.
+The [Hall inequality](TenCutHall.lean) permits a simultaneous choice on all children of a shore.
+[Recursion](TenCutTree.lean) gives one pair that meets each large ten-edge cut.
+Thus [twelve tours](NestedCutTours.lean) suffice at arbitrary depth.
+A [crossing example](NestedCutTours.md#a-legal-choice-that-cannot-extend) forces a bad inner choice from legal outer data.
+
 ## Six-edge cuts with a common endpoint
 
 Let `G` be an atom. In this section, a six-edge cut is large if each side has four or more vertices.

@@ -162,4 +162,5 @@ Thus each color meets such a cut. The [width theorem for chosen factors](Quartic
 
 This obstruction applies to a fixed pair. The tour bound holds here for arbitrary ring lengths.
 The open step is to select the factors or a distribution of them for arbitrary balanced matching cuts.
+The [laminar theorem](NestedCutTours.md) handles arbitrary numbers of these cuts when large ten-edge cuts do not cross.
 A choice for disjoint regions must also control cuts of unions of those regions.
