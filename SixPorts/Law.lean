@@ -40,19 +40,21 @@ theorem mass_zero {Ω : Type} [Fintype Ω] (μ : Ω → ℝ) (b : Ω → Bool)
         norm_num
 
 /-- A mixture of rows with price zero for each marked comparison and for each stub in `T`,
-and with the value zero on each stub that is not in `T`. -/
+and with the value zero on each stub that is not in `T`.
+Each internal pin also has mean price zero. -/
 theorem select_stubs {V : Type} [Fintype V] [DecidableEq V] (G : Ports V) (h : G.Regular)
     (T : Finset (Fin 6)) (hT : T.card = 0 ∨ T.card = 3) :
     ∃ (I : Type) (_ : Fintype I) (μ : I → ℝ) (R : I → G.rows),
       (∀ i, 0 ≤ μ i) ∧ (∑ i, μ i = 1) ∧
       (∀ v, ∑ i, μ i * zeroPay (G.d v (R i)) = 0) ∧
       (∀ j, j ∈ T → ∑ i, μ i * zeroPay (G.x (R i) j) = 0) ∧
+      (∀ p, G.rev p ≠ p → ∑ i, μ i * zeroPay ((R i).val p) = 0) ∧
       ∀ i j, j ∉ T → G.x (R i) j = 0 := by
   obtain ⟨Ω, hΩ, μ, X, hμ, htot, hrev, heven, hmass⟩ :=
     CutParityLaw.two_thirds_darts (G.site T) (G.revD T) (G.revD_involutive T)
       (site_ne_site_revD h T) (split_degree h T hT) (no_bridge h T hT)
   choose R hRpin hRd using fun w => exists_readout G T (X w) (hrev w) (heven w)
-  refine ⟨Ω, hΩ, μ, R, hμ, htot, ?_, ?_, ?_⟩
+  refine ⟨Ω, hΩ, μ, R, hμ, htot, ?_, ?_, ?_, ?_⟩
   · intro v
     simp only [hRd]
     exact mass_zero μ (fun w => X w (Sum.inr (Sum.inl (v, false)))) htot (hmass _)
@@ -62,6 +64,9 @@ theorem select_stubs {V : Type} [Fintype V] [DecidableEq V] (G : Ports V) (h : G
       rw [G.x_apply, hRpin, pinBit_stub_mem G T (X w) j hj]
     simp only [e]
     exact mass_zero μ (fun w => X w (Sum.inr (Sum.inr (⟨j, hj⟩, false)))) htot (hmass _)
+  · intro p hp
+    simp only [hRpin, pinBit_link G T _ p hp]
+    exact mass_zero μ (fun w => X w (Sum.inl ⟨p,hp⟩)) htot (hmass _)
   · intro w j hj
     rw [G.x_apply, hRpin, pinBit_stub_not_mem G T (X w) j hj, Bool.toNat_false,
       Nat.cast_zero]
@@ -90,10 +95,10 @@ theorem exists_marked {V : Type} [Fintype V] [DecidableEq V] (G : Ports V) (h : 
   -- Three pivot positions: each even word is `place t w + G.x k` with `k` in the kernel.
   obtain ⟨t, hspan⟩ := exists_pivot_span G.x G.d G.y G.exists_row G.x_even
   -- The first mixture has boundary word zero.
-  obtain ⟨I, _, μ, R, hμ, htotal, hprice, -, hzero⟩ := G.select_stubs h ∅ (Or.inl Finset.card_empty)
+  obtain ⟨I, _, μ, R, hμ, htotal, hprice, -, -, hzero⟩ := G.select_stubs h ∅ (Or.inl Finset.card_empty)
   have hzero' : ∀ i, G.x (R i) = 0 := fun i => funext fun j => hzero i j (by simp)
   -- The second mixture has its boundary letters at the positions of `t`.
-  obtain ⟨J, _, ν, S, hν, htotal', hprice', hpay, hsupp⟩ :=
+  obtain ⟨J, _, ν, S, hν, htotal', hprice', hpay, -, hsupp⟩ :=
     G.select_stubs h (Finset.univ.map t) (Or.inr (by simp))
   have hs : ∀ j, (∑ k, G.x (S j) (t k)) = 0 := fun j =>
     even_restrict t (G.x (S j)) (hsupp j) (G.x_even (S j))
@@ -127,7 +132,7 @@ private theorem pay_eq (b : ZMod 2) (t : ℝ) :
     ring
 
 /-- The price of a bit is `2 - 3 * p`, where `p` is the weight of the value 1. -/
-private theorem pay_sum {J : Type} [Fintype J] (ν : J → ℝ) (hν : ∑ j, ν j = 1)
+theorem pay_sum {J : Type} [Fintype J] (ν : J → ℝ) (hν : ∑ j, ν j = 1)
     (b : J → ZMod 2) :
     ∑ j, ν j * zeroPay (b j) = 2 - 3 * ∑ j, (if b j = 1 then ν j else 0) :=
   calc ∑ j, ν j * zeroPay (b j)

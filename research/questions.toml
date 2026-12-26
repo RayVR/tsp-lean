@@ -630,11 +630,33 @@ proofs = [
 ]
 analogy = ["BoundaryPrices/Product.lean", "RailBridge.ShorePrice.exists_product_representative", "A linear form also preserves the cheapest action against a fixed exterior."]
 
+[questions."Six ports and visible rows"]
+goal = "Select a law on six ports that meets the marked comparisons and pays for all internal connections."
+known = "For six distinct ports on an atom, a partition into two triples gives six minority pairs. One new edge per visible row connects each color internally. The edges can be disjoint. A separate law on the same pairs meets all marked comparisons."
+missing = "Pay for visibility and the last connection in the same law. The specified internal frequencies of the comparison law prevent full internal connectivity."
+test = "Allow a split that the exterior can connect. Test the two color deficits for each set of paid edges before any repair."
+guide = "SixPortRepairs.md#what-one-sixth-pays-for"
+terms = "six ports visible rows parity visibility triples boundary patterns minority pair majority color internal cuts six rows distinct repairs one sixth 1/6 probability per edge marked comparisons six stubs"
+techniques = ["connectivity", "decomposition", "matching", "parity"]
+limits = ["The minority pair law pays for full internal connectivity", "Uniform even boundary words suffice on a six-edge cut"]
+proofs = [
+  ["BoundaryPrices/SixRows.lean", "RailBridge.ShorePrice.Triples.law", "Preserves arbitrary real row probabilities with one sixth per minority pair."],
+  ["BoundaryPrices/SixRows.lean", "RailBridge.ShorePrice.Triples.six_rows", "Assigns disjoint new repairs to six visible rows."],
+  ["SixPorts/PairLaw.lean", "RailBridge.Trail.Ports.pair_law", "The same six minority pairs admit the marked probabilities and all pair upper bounds."],
+  ["BoundaryPrices/Atom.lean", "RailBridge.ShorePrice.atom_triples", "Selects the triples from a quartic atom with distinct port vertices."],
+  ["BoundaryPrices/Interior.lean", "RailBridge.ShorePrice.Local.exits", "Any exit of a single internal cut suffices for each unfinished row."],
+  ["BoundaryPrices/Conflicts.lean", "RailBridge.ShorePrice.Triples.demand", "At most four indices can need a change in a set of five edges."],
+  ["BoundaryPrices/Internal.lean", "RailBridge.ShorePrice.ThreeInside.triples", "The triples exclude all conflicts at internal cuts of size three."],
+  ["BoundaryPrices/Triples.lean", "RailBridge.ShorePrice.major_four", "At most four choices can require an edge of the same cut."],
+  ["SixPorts/Law.lean", "RailBridge.Trail.Ports.six_port_law", "Gives the distinct uniform law on all even words."],
+]
+analogy = ["RepairRectangles.lean", "RailBridge.Interface.route_iff_rectangles", "The same capacity argument treats joint assignment of left and right actions."]
+
 [questions."Repair capacities on a cut"]
 goal = "Keep the laws of the two partial rows and cap the probability of each new repair edge."
 known = "On a clean six-edge cut one more edge suffices whenever a set of new internal edges works. Four families of capacity tests are exact for repairs on the left. They also apply on the right if each exterior accepts a split."
 missing = "Pay for visibility and the remaining split in one edge budget. The local laws must also satisfy the vertex prices."
-test = "Select a minority pair in one of two triples of ports. Use the minimum internal cuts to select the triples."
+test = "Start with the six minority pairs. Subtract the initial visibility loads before the capacity tests."
 guide = "CutRepairs.md#one-more-edge-suffices"
 terms = "repair capacities on a cut extra edge upper bounds prescribed marginal laws one more repair edge clean six edge cut eliminate conflicts capacity split Hall inequalities blocked rectangle network flow resource subspace joint law"
 techniques = ["decomposition", "connectivity", "LP duality"]
@@ -655,7 +677,7 @@ analogy = ["BoundaryPrices/SixFlags.lean", "RailBridge.ShorePrice.six_prices", "
 goal = "Join the root tests across a shore of boundary size six without an increase in the price."
 known = "On a clean cut with fixed colors, two prices and a split give the exact coupling cost. One price suffices if the larger color misses a root edge. Three interiors suffice at fixed prices without marginal constraints."
 missing = "Pay for the coupling and local repairs within the vertex and edge budgets. The two sides must have compatible boundary probabilities that satisfy the vertex prices."
-test = "Choose a boundary law to avoid the smallest internal cuts. Include the cost of visibility in the capacity test."
+test = "Use the six minority pairs with the exterior split test. Compare the savings with the internal cost of visibility."
 guide = "BoundaryFlags.md#the-two-prices-on-six-edges"
 terms = "6 edge cut gluing six boundary edges shore six ports interface representatives interiors that cover exterior boundary colors boundary assignments price law two split prices charges root accepts one split ban all"
 techniques = ["decomposition", "connectivity", "price induction"]
@@ -1452,6 +1474,15 @@ failure = "Each pair can use the two opposite assignments with equal probabiliti
 remains = "On a tree conditional sampling gives a joint law. A single cut has an exact weighted flag test."
 techniques = ["decomposition", "parity"]
 evidence = "Written proof"
+
+[obstructions."The minority pair law pays for full internal connectivity"]
+status = "Refuted"
+assumptions = "Each internal edge has the minority color with probability two thirds and repair probability at most one sixth."
+witness = "SixPortRepairs.md#the-half-edge-shortfall"
+failure = "On n vertices the majority color has at most n minus three halves edges in the mean after repair. Connectivity needs n minus one."
+remains = "The six boundary probabilities allow different internal frequencies. A compatible exterior can also connect the two components of a split."
+techniques = ["connectivity", "parity"]
+evidence = "Written edge count for the frequencies of the Lean comparison law"
 
 [obstructions."Rectangle capacities suffice for arbitrary repair resources"]
 status = "Refuted"

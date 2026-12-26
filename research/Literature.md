@@ -100,6 +100,12 @@ The [subspace test](../SubspaceRepairs.lean) uses bilinear compatibility to redu
 For a clean cut of size six, [visibility and parity](../BoundaryPrices/ManyEdges.lean) reduce a set of new edges to at most one.
 [Four conflict types](../BoundaryPrices/OneEdge.lean) suffice for capacity tests on the shore without the root.
 
+[Hall's theorem](https://doi.org/10.1112/jlms/s1-10.37.26) supplies distinct representatives.
+The [choice of triples](../BoundaryPrices/Internal.lean) excludes three-edge cuts that split the majority ends equally.
+[The count of four choices](../BoundaryPrices/Triples.lean) and the [symmetric difference argument](../BoundaryPrices/Conflicts.lean) verify Hall's condition.
+[The real law](../BoundaryPrices/SixRows.lean) permits several visible actions with the same minority pair.
+The [vertex law](../SixPorts/PairLaw.lean) uses the [earlier split graph](../SixPorts/Law.lean) but has no visibility premise or conclusion.
+
 ## Projection laws and odd cut prices
 
 [Lyons, Section 2](https://arxiv.org/pdf/math/0204325#page=8) describes determinantal laws on bases.

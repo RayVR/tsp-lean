@@ -482,6 +482,30 @@ class ResearchTests(unittest.TestCase):
                 "Pay for visibility",
             ),
             (
+                "do six visible rows admit distinct repair edges on the shore",
+                "RailBridge.ShorePrice.Triples.six_rows",
+                "The minority pair law pays for full internal connectivity",
+                "Pay for visibility and the last connection",
+            ),
+            (
+                "one sixth repair probability after visibility at six ports for arbitrary row probabilities",
+                "RailBridge.ShorePrice.Triples.law",
+                "The minority pair law pays for full internal connectivity",
+                "Pay for visibility and the last connection",
+            ),
+            (
+                "can six minority pairs meet all marked comparisons at the ports",
+                "RailBridge.Trail.Ports.pair_law",
+                "The minority pair law pays for full internal connectivity",
+                "Pay for visibility and the last connection",
+            ),
+            (
+                "how to partition six distinct ports into two triples on a quartic atom",
+                "RailBridge.ShorePrice.atom_triples",
+                "The minority pair law pays for full internal connectivity",
+                "Pay for visibility and the last connection",
+            ),
+            (
                 "disjoint paths on four cities with each city an endpoint half the time",
                 "PathMinimum.four_paths",
                 "All cuts can pay for each merge of path blocks",

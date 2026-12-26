@@ -2871,6 +2871,18 @@ For one such entry, use `4a,−2a,−2a` on the rows with `4a` at its row. Use z
 
 The test compares the nine charges before a connectivity test. It does not exclude a change to the exterior colors.
 
+## Six minority pairs do not fix the internal frequencies
+
+On a six-edge shore the [pair law](SixPorts/PairLaw.lean) gives all marked comparisons.
+The probability of the minority color is two thirds on each internal edge.
+For full internal connectivity the other color then [lacks half an edge](SixPortRepairs.md#the-half-edge-shortfall) in the mean.
+This calculation includes the full one-sixth repair allowance.
+
+The [disjoint repair theorem](BoundaryPrices/SixRows.lean) starts with visible components.
+Each must have an end of its own color.
+The comparison law does not supply this hypothesis for free.
+A common law can use other internal frequencies or keep a split for the exterior.
+
 ## Equal probabilities on a six-edge cut can violate a vertex price
 
 [Separate tests of the two split prices](BoundaryFlags.md#why-the-prices-must-vary-together) can also fail.

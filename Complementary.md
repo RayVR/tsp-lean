@@ -3599,6 +3599,17 @@ The root price test has the same answer with or without the tables.
 The bound applies to the number of interiors for one assignment.
 It gives no bound on the time to find them or on the minimum price itself.
 
+### Six minority pairs and the last connection
+
+[Two triples](SixPortRepairs.md) select six boundary patterns.
+On a clean six-edge cut of an atom with six distinct interior ports, use one visible row of each type.
+[Pairwise disjoint repairs](BoundaryPrices/SixRows.lean) then connect the full shore in each color.
+The choice of triples uses the [internal cuts of size three](BoundaryPrices/Internal.lean).
+
+[The marked comparisons](SixPorts/PairLaw.lean) admit the same six boundary patterns.
+The internal frequencies from that construction [leave a shortfall](SixPortRepairs.md#the-half-edge-shortfall) of half an edge in the mean.
+The two proofs do not give one common law for the full repair cost.
+
 ### Uniform boundary words on a six-edge shore
 
 Let `S` be a loopless multigraph. Six distinct vertices have one external half-edge, or stub, each.

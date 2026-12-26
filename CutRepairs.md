@@ -29,6 +29,7 @@ This proves [the extraction theorem](BoundaryPrices/ManyEdges.lean).
 
 Apply this argument on each outcome of a joint law.
 The two local marginals stay fixed. The probability of use of each new edge cannot increase.
+For a variable boundary law, [six choices](SixPortRepairs.md) give an upper bound of one sixth on each new edge.
 The Lean theorem `six_extract` gives the equivalence for all upper bounds simultaneously.
 
 ## A flow test for the capacities

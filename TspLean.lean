@@ -217,6 +217,8 @@ import BoundaryPrices.SixFlags
 import BoundaryPrices.Flags
 import BoundaryPrices.OneEdge
 import BoundaryPrices.ManyEdges
+import BoundaryPrices.SixRows
+import BoundaryPrices.Atom
 import BoundaryPrices.Restriction
 import BoundaryPrices.Tables
 import BoundaryPrices.Laminar
@@ -230,6 +232,7 @@ import SixPorts.Sides
 import SixPorts.Split
 import SixPorts.Count
 import SixPorts.Law
+import SixPorts.PairLaw
 import TerminalSearch.TwoPrices
 import TreeParity
 import CutProducts
