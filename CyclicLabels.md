@@ -9,6 +9,7 @@ Can one projection of the cities to a cycle make transport between consecutive c
 **Theorems in Lean.** The two tests below are equivalent to the half-integral four-thirds conjecture at denominator `d = 2`.
 For the general conjecture, use all positive integers `d` above a fixed cutoff.
 The tests are open. The equivalences do not give the labels.
+The [cyclic group test](ShiftTours.md) removes the additive error and the cap on heights.
 
 Use the [box input](NetCovers.md#scales-and-input) with `N` cities at positions `uᵢ` and subtour point `y`.
 The distance `c(i,j)` is the maximum coordinate difference. Set
@@ -18,7 +19,7 @@ R = rs,           B = (4/3)c·y + Nr.
 ```
 
 For each requested lower bound on the two scales, select `r,s` and the size threshold before the input.
-The number `s` of labels can stay fixed for arbitrarily large `N`.
+The number `s` of labels can stay fixed for arbitrarily large `N`. Only multiples of `s` are necessary.
 For each input select a map `h` from the cities to the residues modulo `s`.
 
 ## A fractional assignment

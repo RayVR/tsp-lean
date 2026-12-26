@@ -63,7 +63,11 @@ theorem NetAt.base_tour [Nontrivial V] (H : NetAt d g r s n)
       4/3 * objective (fun i j => (f i j : ℝ)) x + Fintype.card V := by
   let D := (r*s)^2
   have hD' : 0 < D := by unfold D; omega
-  obtain ⟨b,hb',hsize⟩ := site_count hg n ((a+2)*(4*(3*(4*B)))) D hD'
+  obtain ⟨b₀,hb₀,hsize⟩ := site_count hg n ((a+2)*(4*(3*(4*B)))) D hD'
+  let b := b₀*s
+  have hs : 0 < s := Nat.pos_of_mul_pos_left (a := r) (by omega)
+  have hbase : b₀ ≤ b := Nat.le_mul_of_pos_right _ hs
+  have hb' := hb₀.trans hbase
   let I := Fin D → Fin b
   let W := PortSite (I × V) (2*d)
   have hi : Fintype.card I = b^D := by simp [I,Fintype.card_fun]
@@ -78,7 +82,11 @@ theorem NetAt.base_tour [Nontrivial V] (H : NetAt d g r s n)
     rw [hw,← hi]
     exact (Nat.le_mul_of_pos_right _ Fintype.card_pos).trans
       (Nat.le_mul_of_pos_right _ (by omega))
-  obtain ⟨hw₁,hw₂,hw₃,hw₄,hw₅⟩ := hsize b le_rfl _ hle
+  have hmul : s ∣ Fintype.card W := by
+    rw [hw,hi]
+    exact dvd_mul_of_dvd_left (dvd_mul_of_dvd_left
+      (dvd_pow (dvd_mul_left s b₀) hD'.ne') _) _
+  obtain ⟨hw₁,hw₂,hw₃,hw₄,hw₅⟩ := hsize b hbase _ hle
   rw [mul_assoc (a+2),mul_assoc 4] at hw₅
   obtain ⟨label,tag,ht,htag,hzero⟩ := distance_axes o hD
   have hl : Function.Surjective label := fun v => (ht v).imp fun _ h => h.1
@@ -130,7 +138,7 @@ theorem NetAt.base_tour [Nontrivial V] (H : NetAt d g r s n)
       (by positivity : (0:ℝ) ≤ 4*a))
     have h₁ : 4*a*(2*B) ≤ r*s := by nlinarith
     exact_mod_cast h₁
-  obtain ⟨l,hlo,hlc⟩ := H.project hd hr (by omega : r+2 ≤ a+2) hw₁ hw₂
+  obtain ⟨l,hlo,hlc⟩ := H.project hd hr (by omega : r+2 ≤ a+2) hw₁ hw₂ hmul
     (Fintype.card_fin D) (by simpa only [Fintype.card_fin] using hw₃)
     (by simpa only [Fintype.card_fin] using hw₄)
     (by simpa only [Fintype.card_fin] using hw₅)

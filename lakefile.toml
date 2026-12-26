@@ -482,6 +482,8 @@ roots = [
   "OpenAssignment", "LocalAssignment", "AssignmentTargets",
   "PermutationCost", "PathLabels", "CyclicAssignment", "CyclicTargets",
   "IntegralAssignment", "UnitSteps", "LabelDistances", "LabelTargets",
+  "BalancedDigits", "DigitDistance", "DigitSteps", "DigitHeights", "DigitTargets",
+  "LineTips", "PlaneSteps", "PlaneDistance", "PlaneTargets",
   "FullExchange", "GeodesicMass", "StarInsertion", "MetricEmbedding",
   "PathShortcut", "PathSelector", "PathPairs",
   "FourCityPaths", "PathDiscount",

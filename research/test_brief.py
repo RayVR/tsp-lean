@@ -212,6 +212,42 @@ class ResearchTests(unittest.TestCase):
                 "Prove the metric bound",
             ),
             (
+                "repeated shifts in one cyclic group for four thirds",
+                "SymmetricLimits.four_thirds_iff_shifts",
+                "A homomorphism supplies",
+                "The classes must have",
+            ),
+            (
+                "half integral transport between equal classes of residues",
+                "SymmetricLimits.half_integral_iff_shifts",
+                "A homomorphism supplies",
+                "The classes must have",
+            ),
+            (
+                "all cities collinear in a Euclidean unit distance graph",
+                "SymmetricLimits.four_thirds_iff_plane",
+                "A homomorphism supplies",
+                "The classes must have",
+            ),
+            (
+                "half integral TSP on collinear marks with transit points in the plane",
+                "SymmetricLimits.half_integral_iff_plane",
+                "A homomorphism supplies",
+                "The classes must have",
+            ),
+            (
+                "signed digits preserve maximum norm on one cyclic group",
+                "RailBridge.Digits.encode_isometry",
+                "A homomorphism supplies",
+                "The classes must have",
+            ),
+            (
+                "plane unit steps double cyclic graph distances between marked points",
+                "RailBridge.UnitPlane.base_distance",
+                "A homomorphism supplies",
+                "The classes must have",
+            ),
+            (
                 "cyclic labels and integer heights on unit distance pairs",
                 "SymmetricLimits.four_thirds_iff_labels",
                 "Fractional labels preserve",

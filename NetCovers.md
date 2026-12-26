@@ -22,7 +22,7 @@ Select a function `g` on the natural numbers that tends to infinity at an arbitr
 For each integer threshold `t ≥ 3`, select integers `r,s ≥ t` and a size threshold `N₀`.
 Set `R = rs` and `D = R²`. These choices must work for **all** inputs below.
 
-* Use `N ≥ max(3,N₀)` distinct integer points in `{0,…,L−1}ᴰ`.
+* Use `N ≥ max(3,N₀)` distinct integer points in `{0,…,L−1}ᴰ`. Use only multiples of `s` for `N`.
 * Use `D ≤ min(N,g(N))` and `Lᴰ ≤ N g(N)`.
 * Charge the maximum coordinate difference `c`. For each pair use `c ≤ 2` or `c ≥ r`.
 * Use a feasible subtour point `y` with bipartite support. Each positive entry is `1/d`.
@@ -123,7 +123,8 @@ Replacement of one port by a center adds one. Replacement of the two adds two.
 These identities give the [shortest paths](ShortestTurns.lean). No two ports in the same group are adjacent.
 
 The box side is `L = 48KBb`. The ratio `Lᴰ/N` is independent of `b`.
-Select `b` such that the size, dimension and volume bounds hold. This is where the order of the quantifiers matters.
+Select a multiple `b` of `s` such that the size, dimension and volume bounds hold.
+Thus `s` divides `N`. This also permits [consecutive labels on a full tour](ShiftTours.md). This is where the order of the quantifiers matters.
 
 ### The base tour
 

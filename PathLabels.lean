@@ -46,5 +46,33 @@ theorem cycle_multiple (h : V → ZMod s) (hf : Set.InjOn f P)
 #print axioms path_labels
 #print axioms cycle_multiple
 
+/-- If the order is a multiple of the modulus, each step of a tour
+advances a label. There is no exceptional step at the end. -/
+theorem tour_labels [Fintype V] (c : V → V → ℝ) {a : V} {l : List V}
+    (hl : IsTour a l) (hs : s ∣ Fintype.card V) :
+    ∃ (h : V → ZMod s) (σ : Equiv.Perm V), (∀ i, h (σ i) = h i + 1) ∧
+      (∑ i, c i (σ i)) = pathCost c a l a := by
+  obtain ⟨σ,hconn,he⟩ := tour_successor c hl
+  have hfree (T : Finset V) (ht : T ⊆ univ.erase a) (hc : ∀ i ∈ T, σ i ∈ T) : T = ∅ := by
+    by_contra hn
+    have h := hconn T (nonempty_iff_ne_empty.mpr hn) hc
+    have ha : a ∈ T := by rw [h]; exact mem_univ _
+    exact (mem_erase.mp (ht ha)).1 rfl
+  obtain ⟨h,hh⟩ := path_labels s hfree
+  refine ⟨h,σ,?_,he⟩
+  have hzero : (∑ i, (h i + 1)) = ∑ i, h (σ i) := by
+    rw [sum_add_distrib,sum_const,nsmul_eq_mul,mul_one,card_univ,
+      (ZMod.natCast_zmod_eq_zero_iff_dvd _ _).mpr hs,add_zero,Equiv.sum_comp σ]
+  have hpart := sum_congr (s₁ := univ.erase a) rfl hh
+  intro i
+  by_cases hia : i = a
+  · subst i
+    rw [← sum_erase_add _ _ (mem_univ a),← sum_erase_add univ (fun j => h (σ j)) (mem_univ a),
+      hpart] at hzero
+    exact (add_left_cancel hzero).symm
+  exact hh i (mem_erase.mpr ⟨hia,mem_univ _⟩)
+
+#print axioms tour_labels
+
 end
 end RailBridge.Layers

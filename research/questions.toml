@@ -1,17 +1,19 @@
 [questions."Metric four thirds"]
 goal = "For each finite ordered set of at least two cities, subtour point x and symmetric metric c, find a tour of cost at most (4/3)c·x."
-known = "The two-city case is exact. Shortcut weights give an exact test at fixed x. A projection to cyclic labels permits a fractional assignment and an equivalent unit distance test."
+known = "The two-city case is exact. Shortcut weights give an exact test at fixed x. A single cyclic group with repeated shifts suffices. The plane test uses paths of unit steps between collinear marks."
 missing = "The shortcut weights must give a mixture of tours with the required edge counts. Alternatively, one map to cyclic labels must bound all integer height drops."
 test = "Select the labels before the height functions. Seek a transport between consecutive classes that preserves the budget when small parts combine."
 guide = "FourThirds.md#what-counts-as-a-proof"
 terms = "4/3 general conjecture Lean definition formal statement proof target all symmetric metrics real subtour Held Karp approximation ratio shortcut detours arm proportions all metrics two Hamiltonian cycles two distinct Hamilton cycles girth uniform bipartite fixed denominator"
 techniques = ["LP duality", "substitution"]
-reduces = ["Triple projections and tour membership", "Exclusion of persistent hierarchy gaps", "Open paths on square orders", "Integer boxes and open walks", "Local assignments and neighborhoods", "Cyclic labels and unit distances"]
+reduces = ["Triple projections and tour membership", "Exclusion of persistent hierarchy gaps", "Open paths on square orders", "Integer boxes and open walks", "Local assignments and neighborhoods", "Cyclic labels and unit distances", "Cyclic translations and plane tours"]
 generalizes = ["Half-integral four thirds"]
 limits = ["Fixed arm proportions preserve the best shortcut factor", "The additive allowance pays for disjoint paths from a fractional cover"]
 proofs = [
   ["SymmetricLimits.lean", "SymmetricLimits.FourThirdsBound", "Defines the open statement. A proof of this type must have no additional hypotheses."],
   ["MetricDetours.lean", "FractionalCuts.metric_detours_iff", "Gives the exact shortcut test for a fixed point."],
+  ["DigitTargets.lean", "SymmetricLimits.four_thirds_iff_shifts", "The same list of translations works at all residues. There is no additive error."],
+  ["PlaneTargets.lean", "SymmetricLimits.four_thirds_iff_plane", "Only marks on one line need visits. Transit uses Euclidean unit edges."],
   ["LabelTargets.lean", "SymmetricLimits.four_thirds_iff_labels", "Asks for one projection that bounds every admissible height drop."],
   ["GridTargets.lean", "SymmetricLimits.four_thirds_iff_box", "Reduces the general statement to integral covers at all sufficiently large denominators."],
   ["AssignmentTargets.lean", "SymmetricLimits.four_thirds_iff_assignment", "Permits omissions and cycles of sufficient length in a local assignment."],
@@ -88,6 +90,32 @@ proofs = [
 ]
 analogy = ["PrefixAssignment.lean", "TightChain.exists_prefix_assignment", "A common chain of tight cuts fixes the support before the assignment rounds."]
 
+[questions."Cyclic translations and plane tours"]
+goal = "For a marked subset of one cyclic group, partition the marks into equal classes. Bound the total minimum transport from each class to the next by (4/3)c·y."
+known = "The test is equivalent to half-integral four thirds at denominator two. All sufficiently large denominators give general four thirds. Each residue has the same shifts. The plane version uses graph distances on collinear marks. No additive allowance is necessary."
+missing = "The classes must have a common cyclic order and transport within budget. The marking can break all shift symmetries. A homomorphism cannot always give the labels."
+test = "Allow separate offsets on different parts of the group. Combine the classes without a cost increase on unchanged pairs. Control the price of the steps across parts."
+guide = "ShiftTours.md#the-cyclic-test"
+terms = "repeated shifts translation invariant cyclic group residue classes signed balanced digits one dimensional projection embedding maximum norm shortest graph distance unit pairs Euclidean plane collinear marked points cities transit vertices upper circles intersection equal transport Erdős"
+techniques = ["metric shortcuts", "matching", "LP duality", "substitution"]
+reduces = ["Metric four thirds", "Cyclic labels and unit distances"]
+limits = ["A homomorphism supplies balanced labels on the cyclic group", "Fractional labels preserve the largest height drop", "Unit translations dominate the sum of the projection prices"]
+proofs = [
+  ["DigitTargets.lean", "SymmetricLimits.four_thirds_iff_shifts", "Tests the general conjecture by integer functions on one cyclic group."],
+  ["DigitTargets.lean", "SymmetricLimits.half_integral_iff_shifts", "Tests half-integral four thirds by the same translations."],
+  ["PlaneTargets.lean", "SymmetricLimits.four_thirds_iff_plane", "Reduces the general case to tours of collinear marks with unit graph prices."],
+  ["PlaneTargets.lean", "SymmetricLimits.half_integral_iff_plane", "Only weight one half on the simple bipartite support is necessary."],
+  ["DigitDistance.lean", "RailBridge.Digits.encode_isometry", "Signed digits preserve all distances in the box."],
+  ["PlaneDistance.lean", "RailBridge.UnitPlane.base_distance", "All Euclidean unit pairs give twice the cyclic distance between base points."],
+  ["DigitHeights.lean", "RailBridge.Digits.ShiftBound.perm", "Extracts a permutation with no exceptional arcs."],
+  ["DigitHeights.lean", "RailBridge.Digits.ShiftBound.balanced", "Proves that each class has the same size."],
+  ["DigitSteps.lean", "RailBridge.Digits.shifts_card", "The number of shifts depends only on the number of digits."],
+  ["BalancedDigits.lean", "RailBridge.Digits.cube_injective", "Prevents shorter routes from a carry between digits."],
+  ["LineTips.lean", "RailBridge.UnitPlane.base_tip", "The unit circle centered at each new point meets precisely the two prescribed base points."],
+  ["PlaneSteps.lean", "RailBridge.UnitPlane.extend", "Lifts integer heights along each subdivision."],
+]
+analogy = ["LabelDistances.lean", "RailBridge.Layers.optimal_heights", "A cap larger than the entire budget forces an advance on each step."]
+
 [questions."Metric extensions and deletion"]
 goal = "Change the city set of a metric instance without loss in the four-thirds bound. Keep the denominator for half-integral points."
 known = "A projection to any subset of two or more cities retains the denominator and dominates the restriction. Insertion at zero cost needs exactly one unit available on shortest paths through the new city at one optimum. A unique half-integral optimum needs one common endpoint."
@@ -154,14 +182,16 @@ known = "The cheaper color test on one circuit and the cyclic label test at deno
 missing = "Prove the metric bound by a common labeling or control the joint distribution of color changes on one circuit. The stronger route asks for one admissible orientation per input with its projection in the tour hull."
 test = "Allow different subsets for different price tables. Bound the cheaper color after the addition of doubled connectors. Each vertex must occur in two thirds of the subsets."
 guide = "FourThirds.md#why-the-starting-city-and-the-size-agree"
-terms = "half integral four thirds formal Lean definition statement proof target twice each edge weight integer quartic multigraph small atoms half edges degree four tours composition across four edge cuts 4 edge cut four boundary edges James Kurz modular gluing Kurz reduction rooted certificates one admissible orientation for each half integral point outgoing heads integral triple projection simultaneous symmetric metrics walk budget exact packing"
+terms = "half integral four thirds formal Lean definition statement proof target twice each edge weight integer quartic multigraph tour bound small atoms half edges degree four tours composition across four edge cuts 4 edge cut four boundary edges James Kurz modular gluing Kurz reduction rooted certificates one admissible orientation for each half integral point outgoing heads integral triple projection simultaneous symmetric metrics walk budget exact packing"
 techniques = ["orientation", "decomposition", "connectivity"]
-reduces = ["Cheaper color on one Euler circuit", "A Hamiltonian cycle and a complement of squares", "Metric bound on two odd cycles", "One orientation on two odd cycles", "Tours for integral triples", "Root price inequalities", "Connectivity in a degree block", "Connected parity cuts", "Spanning trees and parity correction", "Integer boxes and open walks", "Local assignments and neighborhoods", "Cyclic labels and unit distances"]
+reduces = ["Cheaper color on one Euler circuit", "A Hamiltonian cycle and a complement of squares", "Metric bound on two odd cycles", "One orientation on two odd cycles", "Tours for integral triples", "Root price inequalities", "Connectivity in a degree block", "Connected parity cuts", "Spanning trees and parity correction", "Integer boxes and open walks", "Local assignments and neighborhoods", "Cyclic labels and unit distances", "Cyclic translations and plane tours"]
 generalizes = ["Short fractional cycles", "Path bundles in unrelated orders"]
 limits = ["Three tours suffice for integral triples", "Independent changes at every vertex suffice", "A half-integral optimum always admits a half-integral optimal vertex"]
 proofs = [
   ["FourThirds.lean", "SymmetricLimits.HalfIntegralBound", "Defines the open statement with no choice of start or lower bound of three cities."],
   ["EulerChangeBound.lean", "RailBridge.Chords.half_integral_iff_cheaper", "Converts the metric conjecture to a choice of subsets on one Euler circuit."],
+  ["DigitTargets.lean", "SymmetricLimits.half_integral_iff_shifts", "A single cyclic group suffices for the transport test."],
+  ["PlaneTargets.lean", "SymmetricLimits.half_integral_iff_plane", "Tests the bound on collinear marks with prices in a unit distance graph."],
   ["AssignmentTargets.lean", "SymmetricLimits.half_integral_iff_assignment", "An assignment can omit vertices and contain cycles of sufficient length."],
   ["LabelTargets.lean", "SymmetricLimits.half_integral_iff_labels", "Tests integer heights after one choice of cyclic labels."],
   ["EqualPaths.lean", "RailBridge.Layers.fixed_iff_paths", "At denominator two, disjoint open paths with an additive allowance give an equivalent test."],
@@ -285,7 +315,7 @@ known = "This test is equivalent to the full half-integral metric bound at any r
 missing = "Bound the tour cost for every placement of the matching. The walk after contraction can use repeated edges."
 test = "Mark the two occurrences of each label in the long cyclic order. Compare the cost of two copies of a connector with the cost to change a cycle."
 guide = "TwoOddCycles.md#why-the-metric-bound-is-equivalent"
-terms = "one triangle one other odd cycle two fractional cycles half integral metric bound free matching zero cost unit edges fixed path length cyclic order 2n+4 cities unique half integral optimum strict gap positive metric"
+terms = "one triangle one other odd cycle two fractional cycles half integral metric bound free matching zero cost matching unit edges fixed path length cyclic order 2n+4 cities unique half integral optimum strict gap positive metric"
 techniques = ["substitution", "perturbation", "Euler circuits"]
 reduces = ["Half-integral four thirds", "Mean of opposite projections"]
 limits = ["A half-integral optimum always admits a half-integral optimal vertex"]
@@ -1046,6 +1076,15 @@ failure = "The full exchange would give a second optimum. For opposite sides of 
 remains = "A star with one unit of weight on shortest paths suffices for one city. A triangle also suffices for the real problem."
 techniques = ["metric shortcuts", "substitution"]
 evidence = "Lean proof in FullExchange.lean and written example"
+
+[obstructions."A homomorphism supplies balanced labels on the cyclic group"]
+status = "Refuted"
+assumptions = "Label each mark by a homomorphism to the residues modulo s plus a constant. The shift test has D = s⁴ and base 2L+1."
+witness = "ShiftTours.md#a-limit-of-linear-projections"
+failure = "For arbitrarily large L divisible by s the order of the group is one modulo s. The only homomorphism is zero. Admissible consecutive marks exist at each fixed denominator for all sufficiently large s."
+remains = "A nonlinear map works on the example. The existence of balanced labels with low transport cost remains open in general."
+techniques = ["matching", "metric shortcuts"]
+evidence = "Written construction and Lean proof of equal class sizes"
 
 [obstructions."Fractional labels preserve the largest height drop"]
 status = "Refuted"

@@ -57,6 +57,7 @@ It has no factor for the number of steps of the walks. -/
 theorem NetAt.project (H : NetAt d g r s n) (hd : 0 < d) (hr : 3 ≤ r) (hK : r+2 ≤ K)
     (hw : 3 ≤ Fintype.card (PortSite V (2*d)))
     (hn : n ≤ Fintype.card (PortSite V (2*d)))
+    (hm : s ∣ Fintype.card (PortSite V (2*d)))
     (ha : Fintype.card A = (r*s)^2)
     (hsize : Fintype.card A ≤ Fintype.card (PortSite V (2*d)))
     (hg : Fintype.card A ≤ g (Fintype.card (PortSite V (2*d))))
@@ -96,7 +97,7 @@ theorem NetAt.project (H : NetAt d g r s n) (hd : 0 < d) (hr : 3 ≤ r) (hK : r+
     refine .inr ⟨le_of_not_gt (fun h => h₁ (port_close hu hK h)),?_⟩
     exact (port_bounds i j).1.trans (hstep _ _ h₂.1)
   obtain ⟨P,hP,hprice⟩ := H _ A w y
-    ⟨hw,hn,ha,hsize,hg,⟨_,hvol,port_range hk hL⟩,port_injective hk hu ht m,
+    ⟨hw,hn,hm,ha,hsize,hg,⟨_,hvol,port_range hk hL⟩,port_injective hk hu ht m,
       hy,hy',⟨a,ha'⟩,hsep,hedge,hturn⟩
   have hcover (v) : ∃ i ∈ P.flatten, i.1 = v := by
     obtain ⟨i,hi,hv⟩ := hP ⟨v,.inr ⟨0,by omega⟩⟩

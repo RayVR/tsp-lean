@@ -28,15 +28,14 @@ def LocalAssignment (c : V → V → ℝ) (s : ℕ) (R B : ℝ) : Prop :=
 
 variable [DecidableEq V] {c : V → V → ℝ} {s : ℕ} {R B : ℝ}
 
-/-- A tour supplies the assignment after removal of the steps
-with nonpositive reward. -/
-theorem LocalAssignment.of_tour (hs : s ≤ Fintype.card V) {a : V} {l : List V}
-    (hl : IsTour a l) (hb : pathCost c a l a ≤ B) : LocalAssignment c s R B := by
+/-- A tour gives a single cycle with exactly the same price. -/
+theorem tour_successor (c : V → V → ℝ) {a : V} {l : List V} (hl : IsTour a l) :
+    ∃ σ : Equiv.Perm V, (∀ T : Finset V, T.Nonempty → (∀ i ∈ T, σ i ∈ T) → T = univ) ∧
+      (∑ i, c i (σ i)) = pathCost c a l a := by
   classical
   obtain ⟨σ,hσ,hconn,_⟩ := exists_perm_of_isTour a l hl
-  let P := univ.filter fun i => c i (σ i) < R
-  refine ⟨P,σ,σ.injective.injOn,fun i hi => (mem_filter.mp hi).2,?_,?_⟩
-  · intro T _ ht hclosed
+  refine ⟨σ,?_,?_⟩
+  · intro T ht hclosed
     have hmap : T.image σ = T := eq_of_subset_of_card_le
       (image_subset_iff.mpr hclosed) (card_image_of_injective T σ.injective).ge
     have hmem (i) : σ i ∈ T ↔ i ∈ T := by
@@ -44,15 +43,24 @@ theorem LocalAssignment.of_tour (hs : s ≤ Fintype.card V) {a : V} {l : List V}
       simp [mem_image,σ.injective.eq_iff]
     have hc := hconn (fun i => decide (i ∈ T)) (fun i => by simp [hmem])
     obtain ⟨i,hi⟩ := ht
-    have he : T = univ := eq_univ_of_forall fun j => by simpa [hi] using hc j i
-    rwa [he,card_univ]
-  have hsum : (∑ i, c i (σ i)) = pathCost c a l a := by
-    rw [← sum_arcs_eq_pathCost c a l hl]
-    have he : (arcs a l a).toFinset = univ.image fun i => (i,σ i) := by
-      ext ⟨i,j⟩
-      simp [hσ]
-    rw [he,sum_image]
-    exact fun _ _ _ _ h => congrArg Prod.fst h
+    exact eq_univ_of_forall fun j => by simpa [hi] using hc j i
+  rw [← sum_arcs_eq_pathCost c a l hl]
+  have he : (arcs a l a).toFinset = univ.image fun i => (i,σ i) := by
+    ext ⟨i,j⟩
+    simp [hσ]
+  rw [he,sum_image]
+  exact fun _ _ _ _ h => congrArg Prod.fst h
+
+/-- A tour supplies the assignment after removal of the steps
+with nonpositive reward. -/
+theorem LocalAssignment.of_tour (hs : s ≤ Fintype.card V) {a : V} {l : List V}
+    (hl : IsTour a l) (hb : pathCost c a l a ≤ B) : LocalAssignment c s R B := by
+  classical
+  obtain ⟨σ,hconn,hsum⟩ := tour_successor c hl
+  let P := univ.filter fun i => c i (σ i) < R
+  refine ⟨P,σ,σ.injective.injOn,fun i hi => (mem_filter.mp hi).2,?_,?_⟩
+  · intro T _ ht hc
+    rwa [hconn T ht hc,card_univ]
   calc
     _ ≤ ∑ i, (R - c i (σ i)) := by
       rw [sum_sub_distrib,hsum,sum_const,card_univ,nsmul_eq_mul]

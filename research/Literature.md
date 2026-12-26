@@ -50,6 +50,21 @@ The [integral dual proof](../IntegralAssignment.lean) increases prices on defici
 The [unit distance test](../LabelTargets.lean) uses the maximum norm.
 The [guide](../CyclicLabels.md) distinguishes this test from counts of pairs at unit distance in the plane.
 
+## Cyclic translations and Euclidean unit pairs
+
+[Sawin, page 1](https://arxiv.org/pdf/2605.20579#page=1) explains how a projection repeats a short list of lattice differences at many positions.
+The [cyclic test](../DigitTargets.lean) uses [signed digits](../BalancedDigits.lean) and a [distance in one cyclic group](../DigitDistance.lean).
+The [same shifts](../DigitSteps.lean) act on each residue.
+A bound for [integer heights](../DigitHeights.lean) gives a permutation with equal label classes and no exceptional step.
+
+[Gervacio and Maehara](https://animorepository.dlsu.edu.ph/faculty_research/14113/) study the minimum number of subdivisions for a unit distance representation.
+Here each edge receives one new vertex.
+The [circle intersections](../LineTips.lean) give precisely the intended incidences in the [plane graph](../PlaneSteps.lean).
+The [graph metric](../PlaneDistance.lean) on the collinear marks preserves the shift distances up to a common factor of two.
+The [plane theorem](../PlaneTargets.lean) applies to tours of marks.
+The [proof guide](../ShiftTours.md) gives the scope of the projection and the limitation of linear labels.
+No bound on the number of unit pairs or claim of priority for the geometric construction is necessary.
+
 ## Projection laws and odd cut prices
 
 [Lyons, Section 2](https://arxiv.org/pdf/math/0204325#page=8) describes determinantal laws on bases.
