@@ -8,6 +8,9 @@ With alternating pairs, the same graph can have single passage in each row.
 
 The theorem below gives the exact test for a chain of arbitrary length.
 All path lengths can differ. At most two triangles and one square suffice for the same test.
+An internal piece here has a nonterminal vertex.
+With [two paths directly between squares](SquareRuns.md), use all consecutive intervals.
+There is then no fixed bound on the number of squares in an equivalent chain.
 This is a written proof. Lean verifies the local price inequality for unequal lengths.
 It also gives the probability bound for four equal lengths from the local hypotheses.
 
@@ -366,4 +369,5 @@ Each factor is positive by the first equality. Each is three modulo four.
 But the only positive divisors of `289` are `1,17,289`, all one modulo four.
 Thus three fractional cycles can be necessary among these replacements.
 
-The case of a square internal to a piece with no such division at its ports remains open.
+The [shared path theorem](SquareRuns.md#no-fixed-number-of-squares) gives the limit of this compression.
+It permits parallel pairs as internal pieces. A square inside a piece without this division at its ports needs a different argument.

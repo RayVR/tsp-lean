@@ -348,6 +348,9 @@ import TriangleArmLaw
 import ParityInterval
 import TerminalCuts
 import SquareTerminalBound
+import SquareRunRank
+import SquareRunAllocation
+import SquareRunThreshold
 import TriangleArmSlots
 import TriangleArmPorts
 import TriangleArmTours

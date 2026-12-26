@@ -6,8 +6,10 @@ At the factor `4/3`, **two numbers suffice for a region with two terminals**.
 They specify which distributions of exterior walks admit an extension.
 Two triangles can replace the region. For some regions a path suffices.
 
-For [a chain with squares](SquareTerminals.md), the order of the four ports also matters.
+For [separated squares](SquareTerminals.md), the order of the four ports also matters.
 Two triangles and one square suffice for that class. A [sharp example](SquareTerminals.md#at-most-three-fractional-cycles) needs all three.
+For [consecutive squares with shared paths](SquareRuns.md), both numbers still suffice.
+The number of squares in an exact replacement by a chain can be arbitrarily large.
 
 This is a written proof. Lean proves the parity and connectivity lemmas below.
 The number of walks can change.

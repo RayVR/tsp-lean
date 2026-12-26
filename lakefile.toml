@@ -533,6 +533,8 @@ roots = [
   "ParityInterval",
   "TerminalCuts",
   "SquareTerminalBound",
+  "SquareRunRank",
+  "SquareRunAllocation", "SquareRunThreshold",
   "TriangleArmSlots", "TriangleArmPorts",
   "TriangleArmTours",
   "CapWordRanks",

@@ -153,9 +153,13 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
 - [A region of triangles with two terminals](TriangleTerminals.md) has an exact replacement by two triangles at `4/3`.
   Two inequalities characterize the exterior distributions that admit an extension.
   This written proof uses Lean lemmas on [edge probabilities](ParityInterval.lean) and [deletions on two-edge cuts](TerminalCuts.lean).
-- [Chains with a square at each junction](SquareTerminals.md) have an exact replacement by at most two triangles and one square.
+- [Chains of separated squares](SquareTerminals.md) have an exact replacement by at most two triangles and one square.
   The [local price inequality](SquareTerminalBound.lean) allows unequal lengths. The construction is a written proof.
   At length four the maximum probability of single passage can be `26/27` with adjacent ports and one with alternating ports.
+- [Consecutive squares with shared paths](SquareRuns.md) need an inequality for each interval.
+  At length four a pair of squares can lower the sharp probability to `20/21`.
+  No fixed number of squares suffices for an exact replacement by a chain.
+  The proof uses [rank](SquareRunRank.lean), [allocation](SquareRunAllocation.lean) and [arithmetic](SquareRunThreshold.lean) lemmas in Lean.
 - [Six fixed tours and perfect matchings](MetricBounds.md#six-tours-and-perfect-matchings) give equivalent conditions on long triangle expansions.
   Six tours with arbitrary weights suffice for all metrics if and only if six perfect matchings cover each edge two times.
   Five tours imply a three-edge-coloring. The general cover problem remains open.

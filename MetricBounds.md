@@ -2856,7 +2856,9 @@ For a three-edge-connected closure and internal path lengths at most four, one p
 The test allows zero uses of the replacement edge. It can change the number of walks.
 This is a written proof with Lean lemmas on [edge probabilities](ParityInterval.lean) and [connectivity](TerminalCuts.lean).
 The [test for chains of triangles and squares](SquareTerminals.md) includes a [price for adjacent port pairs](SquareTerminalBound.lean).
-The full test is a written theorem. It permits unequal lengths and uses at most two triangles and one square for the replacement.
+With a nonterminal vertex in each internal piece, at most two triangles and one square suffice for the replacement.
+For [squares with shared paths](SquareRuns.md), apply the price test to each interval.
+No fixed number of squares suffices for an equivalent chain. Both results are written theorems.
 
 The [strict bound](StrictTriangles.lean) uses one integer `k > 0` for each cubic graph.
 It gives a fixed list of `3kN` Hamiltonian tours.

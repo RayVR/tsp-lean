@@ -484,7 +484,7 @@ analogy = ["QuotaInsertion.lean", "RailBridge.Subdivision.Insertion.split_iff_ex
 
 [questions."Adjacent and alternating ports in square chains"]
 goal = "Give the exact four-thirds replacement test for a region with two terminals, triangles and prescribed square port orders."
-known = "A written theorem treats arbitrary chains with a square at each junction. Two triangles and one square suffice and can be necessary. Lean verifies the local weighted price and the bound 26/27 at length four."
+known = "If each internal piece has a nonterminal vertex, two triangles and one square suffice and can be necessary. Lean verifies the local weighted price and the bound 26/27 at length four. Shared paths need interval inequalities."
 missing = "The proof needs two pairs from separate pieces. The case of a square inside one piece remains open."
 test = "Delete the square vertex in its layer between two consecutive separating cuts. Test the side prices when two components remain."
 guide = "SquareTerminals.md#the-two-inequalities"
@@ -497,6 +497,23 @@ proofs = [
   ["SquareTerminalBound.lean", "RailBridge.Subdivision.adjacent_square_bound", "Sums the row prices to bound the probability of odd passage."],
 ]
 analogy = ["TerminalCuts.lean", "RailBridge.Uniform.terminal_deletions", "Delete one edge from each separating pair to keep the interior connected."]
+
+[questions."Shared paths between consecutive squares"]
+goal = "Preserve the full exterior law of a chain of squares with shared paths of arbitrary positive lengths."
+known = "A written proof gives the exact test on all consecutive intervals. With shared paths of length four, two squares can force 20/21. No fixed number of squares suffices for an equivalent chain. Lean verifies the rank, allocation and arithmetic bounds."
+missing = "The lower bound concerns exact replacement by another chain. Can a region with a different structure preserve all these exterior laws with a bounded number of fractional cycles?"
+test = "Compare a single interval at its sharp threshold with a region that has a square inside a piece. For a one-way transfer, force single passage with probability 2/3."
+guide = "SquareRuns.md#the-two-numbers"
+terms = "shared paths between consecutive adjacent squares interval inequalities allocate intact path capacity in a run two terminal chains probability 20/21 sharp gap above two fifths no fixed number of squares exact replacement ordinary pair"
+techniques = ["substitution", "connectivity", "parity"]
+generalizes = ["Adjacent and alternating ports in square chains"]
+limits = ["Separate prices at squares suffice with shared paths"]
+proofs = [
+  ["SquareRunRank.lean", "RailBridge.Subdivision.square_run_rank", "Bounds the joint side price by the number of components on the even paths."],
+  ["SquareRunAllocation.lean", "RailBridge.Subdivision.square_chain_allocation", "Allocates the intact path capacity from the interval inequalities."],
+  ["SquareRunThreshold.lean", "RailBridge.Subdivision.square_chain_gap", "Gives the sharp gap above two fifths at a tight interval and the equality restriction."],
+]
+analogy = ["SquareTerminalBound.lean", "RailBridge.Subdivision.adjacent_square_weighted_price", "Prices a single square when its four paths lead to triangles."]
 
 [questions."Exact factor for triangle expansions"]
 goal = "Find the sharp uniform metric bound for three-edge-connected cubic graphs with a specified maximum path length."
@@ -712,9 +729,18 @@ status = "Refuted"
 assumptions = "Join two copies of the complete graph of order four with one edge missing in each. Identify one terminal of each copy. Give the four paths at that square length four and the other paths length one."
 witness = "SquareTerminals.md#sharp-examples-and-compression"
 failure = "Adjacent pairs limit odd passage to 26/27. Alternating ports permit one in each row. The ordinary two-edge cut bounds agree."
-remains = "A local inequality at each adjacent square and a count of possible breaks give an exact test for chains of pieces."
+remains = "The local bounds suffice if each internal piece has a nonterminal vertex. With shared paths apply the interval test."
 techniques = ["substitution", "connectivity", "parity"]
 evidence = "Lean price inequality and written proof"
+
+[obstructions."Separate prices at squares suffice with shared paths"]
+status = "Refuted"
+assumptions = "Join two squares of adjacent order with two paths. Give each outer pair one triangle at the other end. Set all six lengths to four."
+witness = "SquareRuns.md#examples"
+failure = "Each local test permits 26/27. The joint price limits single passage to 20/21 because an intact path can serve only one square."
+remains = "The inequalities for all consecutive intervals suffice. A family with increasing length needs an unbounded number of squares for exact replacement by chains."
+techniques = ["substitution", "connectivity", "parity"]
+evidence = "Written proof with Lean rank, allocation and threshold lemmas"
 
 [obstructions."The contraction rules can start on each collection of four squares"]
 status = "Refuted"

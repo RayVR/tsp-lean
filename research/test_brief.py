@@ -206,6 +206,24 @@ class ResearchTests(unittest.TestCase):
                 "square inside one piece",
             ),
             (
+                "why do two squares with shared paths limit single passage to 20/21",
+                "RailBridge.Subdivision.square_run_rank",
+                "Separate prices at squares suffice with shared paths",
+                "a region with a different structure",
+            ),
+            (
+                "allocate intact path capacity in a run of consecutive squares",
+                "RailBridge.Subdivision.square_chain_allocation",
+                "Separate prices at squares suffice with shared paths",
+                "a region with a different structure",
+            ),
+            (
+                "why is there no fixed number of squares for exact replacement of a chain",
+                "RailBridge.Subdivision.square_chain_gap",
+                "Separate prices at squares suffice with shared paths",
+                "a region with a different structure",
+            ),
+            (
                 "six connected selections in pairs on representative sides of long cycles",
                 "RailBridge.CapWord.representative_pairs_iff",
                 "The contraction rules can start on each collection of four squares",
