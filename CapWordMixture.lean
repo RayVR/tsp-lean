@@ -1,5 +1,6 @@
 import CapWordCompletion
 import CapRepair
+import IntegralLoads
 
 /-!
 # A uniform list of changes for the rank bound

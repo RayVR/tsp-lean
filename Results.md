@@ -637,7 +637,7 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
 - [Four thirds for one pentagon with triangles and squares](SquarePoints.md#one-pentagon-with-triangles-and-squares) holds for disjoint fractional cycles of weight one half.
   The [proof](PentFourThirds.lean) permits arbitrary unit paths and requires no other cut condition.
 - [Two pentagons with triangles](TwoPentagons.lean) permit arbitrary unit paths. One list of tours serves all symmetric metrics.
-  The [Lean proof](PentagonRanks.md#the-lean-proof) gives exact walk counts with a multiplier independent of the path lengths.
+  The [Lean proof](PentagonRanks.md#the-lean-proof) gives `12k` walks from `3k` retained rows, with exact counts for all path lengths.
   The [written extension](PentagonRanks.md#arbitrarily-many-caps-in-separate-blocks) permits two pentagons per block after contraction.
   A [ring with three pentagons](PentagonRanks.md#a-limit-for-three-words) excludes arbitrary matching distributions in this method.
 - [Twelve walks on a ring of ordered bundles](PentagonRanks.md#ordered-bundles-of-paths) permit arbitrary sizes, path lengths and reversals of bundle order.

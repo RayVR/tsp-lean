@@ -163,10 +163,10 @@ theorem two_pentagon_tours
     letI : Nontrivial E := Fintype.one_lt_card_iff_nontrivial.mp (by omega)
     have hR := CyclePorts.loopless_of_four R h4
     obtain ⟨U,W,hw⟩ := five_pair hR hc hn
-    obtain ⟨n,hpos,h⟩ := hw.tours (by simp) (by simp) hR h4 (no_two hR hc)
-    refine ⟨n,hpos,?_⟩
+    obtain ⟨k,hk,S,hp,hu⟩ := retained_rows hR h4 (no_two hR hc)
+    refine ⟨4*k,by positivity,?_⟩
     intro V _ _ hv r L x _ hl hd hx he
-    exact h hv r L x hl hd hx he
+    exact hw.tours (by simp) (by simp) hR h4 hk S hp hu hv r L x hl hd hx he
   refine ⟨1,by decide,?_⟩
   intro V _ _ _ r L x hd hl hs hx he
   exact (h4 (CyclePorts.four_of_feasible R r L hd hl hs hx he)).elim

@@ -1,19 +1,16 @@
 import CapWordQuotient
-import IntegralLoads
 
 /-!
-# A finite list of connected choices for two short words
+# Integral connections for two short words
 
-Each change row has four choices of sides. Repeat the entire list a
-positive number of times. Double the connectors in each copy.
-The mean side multiplicity is at most two thirds.
+Use the four choices for each change row once. The integral repair
+theorem assigns connectors directly to these rows.
 -/
 
 namespace RailBridge.CapWord
 
 open Finset
 noncomputable section
-local notation "𝔽" => ZMod 2
 
 variable {V I J L : Type} [Fintype I] [Fintype J] [Fintype L]
     {U : Word I V} {W : Word J V} {X : L → I → Bool} {Y : L → J → Bool}
@@ -37,12 +34,16 @@ theorem selected_count [DecidableEq I] [DecidableEq J] (X : L → I → Bool) (Y
 variable [DecidableEq I] [DecidableEq J] [Fintype V] [DecidableEq V]
     [Nonempty I] [Nonempty J] [Nonempty V]
 
-omit [DecidableEq I] [DecidableEq J] in
-theorem partitions (hc : Cuts U W) (hs : Fintype.card I ≤ 5) (ht : Fintype.card J ≤ 5)
+/-- For 3k change rows, each side connects at most k of the 12k choices. -/
+theorem connectors {k : ℕ} (hk : Fintype.card L = 3*k)
+    (hc : Cuts U W) (hs : Fintype.card I ≤ 5) (ht : Fintype.card J ≤ 5)
     (h : Rates U X) (h' : Rates W Y)
     (hb : ∀ r p, boundary U (X r) p = boundary W (Y r) p) :
-    PartitionBounds (fun _ => ends U W) (selected X Y) (fun _ => 1)
-      (fun _ => (Fintype.card L : ℝ) / 3) := by
+    ∃ F : L × Bool × Bool → Finset (I ⊕ J),
+      (∀ r, Connected (ends U W) (selected X Y r ∪ F r)) ∧
+      ∀ e, copies F e ≤ k := by
+  apply (repair_counts_iff (g := fun _ => ends U W) (S := selected X Y)
+    (b := fun _ => k) (fun _ => hc.connected)).mp
   intro P g hg
   have he (r) : Respects U W (X r) (Y r) (fun b c => g (r,b,c)) := by
     intro b c
@@ -52,51 +53,24 @@ theorem partitions (hc : Cuts U W) (hs : Fintype.card I ≤ 5) (ht : Fintype.car
     intro j hj
     exact hg (r,b,c) (.inr j) (.inl (by simp [selected,hj]))
   have hp := paid_deficit hc hs ht h h' hb P g he (fun e hP r => hg r e (.inr hP))
-  have hr : (3 : ℝ) * (∑ r, (deficit (g r) : ℝ)) ≤ P.card * (Fintype.card L : ℝ) := by
-    exact_mod_cast hp
-  simpa only [deficit,one_mul,sum_const,nsmul_eq_mul,← mul_div_assoc,le_div_iff₀
-    (by norm_num : (0 : ℝ) < 3),mul_comm (3 : ℝ)] using hr
+  rw [hk, mul_left_comm P.card] at hp
+  simpa only [sum_const, smul_eq_mul, deficit] using Nat.le_of_mul_le_mul_left hp (by decide)
 
-/-- The whole list repeats 3k times. Each side has at most k times
-the number of change rows as its total count of double connections. -/
-theorem connectors (hc : Cuts U W) (hs : Fintype.card I ≤ 5) (ht : Fintype.card J ≤ 5)
+/-- A side has six uses per unit of k before repair and at most eight after repair. -/
+theorem connected_choices {k : ℕ} (hk : Fintype.card L = 3*k)
+    (hc : Cuts U W) (hs : Fintype.card I ≤ 5) (ht : Fintype.card J ≤ 5)
     (h : Rates U X) (h' : Rates W Y)
     (hb : ∀ r p, boundary U (X r) p = boundary W (Y r) p) :
-    ∃ k : ℕ, 0 < k ∧ ∃ F : Fin (3*k) → L × Bool × Bool → Finset (I ⊕ J),
-      (∀ a r, Connected (ends U W) (selected X Y r ∪ F a r)) ∧
-      ∀ e, (∑ a, ∑ r, if e ∈ F a r then 1 else 0) ≤ k * Fintype.card L := by
-  classical
-  let C := {F : L × Bool × Bool → Finset (I ⊕ J) //
-    ∀ r, Connected (ends U W) (selected X Y r ∪ F r)}
-  let load (F : C) (e : I ⊕ J) : ℕ := ∑ r, if e ∈ F.val r then 1 else 0
-  have hl (F : C) (e) : (load F e : ℝ) = Use (fun _ => 1) F.val e := by
-    unfold load Use
-    simp only [Nat.cast_sum, Nat.cast_ite, Nat.cast_one, Nat.cast_zero]
-  obtain ⟨k,hk,f,hf⟩ := uniform_load 3 (by decide) load (fun _ => Fintype.card L) (by
-    intro w hw
-    obtain ⟨F,hF,hwF⟩ := joint_fee (fun _ => hc.connected) (fun _ => zero_le_one)
-      (partitions hc hs ht h h' hb) w hw
-    refine ⟨⟨F,hF⟩,?_⟩
-    simp_rw [hl]
-    rw [use_price]
-    simpa only [Nat.cast_ofNat] using hwF)
-  exact ⟨k,hk,fun a => (f a).val,fun a => (f a).property,hf⟩
-
-/-- A common list of connected rows has total load at most two thirds
-on each side. The additions do not change any degree parity. -/
-theorem connected_choices (hc : Cuts U W) (hs : Fintype.card I ≤ 5) (ht : Fintype.card J ≤ 5)
-    (h : Rates U X) (h' : Rates W Y)
-    (hb : ∀ r p, boundary U (X r) p = boundary W (Y r) p) :
-    ∃ k : ℕ, 0 < k ∧ ∃ F : Fin (3*k) → L × Bool × Bool → Finset (I ⊕ J),
-      (∀ a r, Connected (ends U W) (selected X Y r ∪ F a r)) ∧
-      ∀ e, (∑ a, ∑ r, ((if e ∈ selected X Y r then 1 else 0) +
-        2 * (if e ∈ F a r then 1 else 0))) ≤ 8 * (k * Fintype.card L) := by
-  obtain ⟨k,hk,F,hF,he⟩ := connectors hc hs ht h h' hb
-  refine ⟨k,hk,F,hF,fun e => ?_⟩
-  simp only [sum_add_distrib,← mul_sum,selected_count,sum_const,card_univ,Fintype.card_fin,
-    smul_eq_mul]
-  have := he e
-  nlinarith
+    ∃ F : L × Bool × Bool → Finset (I ⊕ J),
+      (∀ r, Connected (ends U W) (selected X Y r ∪ F r)) ∧
+      ∀ e, (∑ r, ((if e ∈ selected X Y r then 1 else 0) +
+        2 * (if e ∈ F r then 1 else 0))) ≤ 8*k := by
+  obtain ⟨F,hF,he⟩ := connectors hk hc hs ht h h' hb
+  refine ⟨F,hF,fun e => ?_⟩
+  rw [sum_add_distrib, selected_count, hk, ← mul_sum]
+  have hl := he e
+  unfold copies at hl
+  omega
 
 #print axioms connected_choices
 

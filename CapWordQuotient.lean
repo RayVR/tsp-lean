@@ -1,5 +1,5 @@
 import CapWordAverage
-import JointRankLaw
+import RepairLaw
 
 /-!
 # The simultaneous partition bound for short words

@@ -49,15 +49,15 @@ theorem Pair.complete [DecidableEq I] [DecidableEq J] [Nonempty I] [Nonempty J]
     (hp : ∀ a, CapComplement R (F a)) (hu : ∀ p, (∑ a, useArc (F a) p) = 2*k) :
     let X := fun a i => decide (U.pos i ∈ F a)
     let Y := fun a j => decide (W.pos j ∈ F a)
-    ∃ m : ℕ, 0 < m ∧ ∃ T : Fin (3*m) → Fin (3*k) × Bool × Bool → Finset (I ⊕ J),
-      (∀ s r, Connected (ends (fold U (fun a => q a.1)) (fold W (fun a => q a.1)))
-        (selected X Y r ∪ T s r)) ∧
-      ∀ e, (∑ s, ∑ r, ((if e ∈ selected X Y r then 1 else 0) +
-        2 * (if e ∈ T s r then 1 else 0))) ≤ 8 * (m * (3*k)) := by
+    ∃ T : Fin (3*k) × Bool × Bool → Finset (I ⊕ J),
+      (∀ r, Connected (ends (fold U (fun a => q a.1)) (fold W (fun a => q a.1)))
+        (selected X Y r ∪ T r)) ∧
+      ∀ e, (∑ r, ((if e ∈ selected X Y r then 1 else 0) +
+        2 * (if e ∈ T r then 1 else 0))) ≤ 8*k := by
   intro X Y
   have hx : Rates (fold U (fun a => q a.1)) X := change_rates F hp hu U h.left
   have hy : Rates (fold W (fun a => q a.1)) Y := change_rates F hp hu W h.right
-  simpa only [Fintype.card_fin] using connected_choices (h.cuts hq h4) hs ht hx hy
+  exact connected_choices (Fintype.card_fin (3*k)) (h.cuts hq h4) hs ht hx hy
     (fun a => h.boundary_eq hq (hp a))
 
 #print axioms Pair.complete

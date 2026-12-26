@@ -485,7 +485,7 @@ The path rule omits side `01` on each pentagon. This isolates the two cities of 
 The [two-pentagon theorem](TwoPentagons.lean) permits arbitrary triangles and unit path lengths.
 For a fixed permutation of the path ends, the [number of walks](PentagonRanks.md#the-lean-proof) can stay fixed.
 It uses a fair choice between two complementary sets of sides at each pentagon.
-The [joint rank test](JointRankLaw.lean) assigns the remaining capacity to connections.
+The [integral repair test](RepairLaw.lean) gives [`12k` walks from `3k` retained rows](CapPairTours.lean).
 The [written proof for several blocks](PentagonRanks.md#arbitrarily-many-caps-in-separate-blocks) permits two pentagons per block after contraction.
 
 The [ring obstruction](PentagonRanks.md#a-limit-for-three-words) applies to the choice of the matching distribution.

@@ -625,11 +625,11 @@ analogy = ["SharpIntersection.lean", "FractionalCuts.joint_sharp", "Chains and r
 
 [questions."Short fractional cycles"]
 goal = "Extend the half-integral tour construction to disjoint fractional cycles with more than one pentagon and arbitrary unit paths."
-known = "Lean proves the bound for triangles and squares with one pentagon. For two pentagons with triangles, one multiplier works for all unit path lengths. A written proof permits two pentagons per block after contraction."
+known = "Lean proves the bound for triangles and squares with one pentagon. For two pentagons with triangles, 3k retained rows give 12k walks for all path lengths. A written proof permits two pentagons per block after contraction."
 missing = "The joint distribution of sides must meet one budget for three or more pentagons in a block. The case of two pentagons with arbitrary squares also remains open."
 test = "Coordinate the complementary choices at different pentagons. Check the mean component deficit on each price level. Independent choices can fail for all matching distributions."
 guide = "SquarePoints.md#the-four-thirds-bound-for-square-points"
-terms = "short fractional cycles triangles squares pentagons length five mixed disjoint unit paths several pentagons two pentagons and triangles component deficit after contraction fixed number of tours for all path lengths"
+terms = "short fractional cycles triangles squares pentagons length five mixed disjoint unit paths several pentagons two pentagons and triangles component deficit after contraction fixed number of tours for all path lengths integral repair connectors 3k retained rows 12k walks"
 techniques = ["matching", "parity", "connectivity"]
 limits = ["Independent fair choices suffice for each matching distribution on three pentagons", "A suitable matching distribution always permits independent choices", "Two perfect matchings and a doubled connector always meet the budget"]
 proofs = [
@@ -637,9 +637,9 @@ proofs = [
   ["PentFourThirds.lean", "SquareAxes.OnePentagon.four_thirds", "Includes one pentagon with the triangles and squares."],
   ["TwoPentagons.lean", "RailBridge.CapWord.two_pentagon_tours", "Gives fixed tours and exact walk counts for two pentagons with triangles."],
   ["CapWordAverage.lean", "RailBridge.CapWord.two_word_deficit", "Bounds the mean component deficit by one sixth of the number of labels."],
-  ["CapWordCompletion.lean", "RailBridge.CapWord.connected_choices", "Meets all connector budgets with one distribution."],
+  ["CapPairTours.lean", "RailBridge.CapWord.Pair.tours", "Converts 3k retained rows into 12k walks without further repetition."],
 ]
-analogy = ["SquareFourThirds.lean", "SquareAxes.Point.exact_walks", "An exact decomposition also suffices on square points."]
+analogy = ["RepairLaw.lean", "RailBridge.repair_counts_iff", "The integral partition criterion assigns connectors to the existing list of rows."]
 
 [questions."Separators and fractional Hamiltonicity"]
 goal = "Determine which separator hypotheses suffice for a graph to support a triple projection."

@@ -21,10 +21,13 @@ Each orbit has length three or five. Ten ends are outside triangles.
 The input gives the disjoint paths and the point by its value on all symmetric costs.
 Subtour feasibility [implies the cut bound](RailNecessaryCut.lean) and excludes a side within one path.
 
-For a fixed permutation there is a positive integer `n` that works for all path lengths.
-The proof gives `3n` tours for all symmetric metrics and `3n` connected even walks with total edge counts `4n x`.
-The exact counts apply to the walks before shortcuts.
-The [last step](CycleExpansion.lean) assigns unused counts without a change to `n`.
+For a fixed permutation, take a list of `3k` retained rows with `k > 0`.
+In each row one or two sides meet each port. The port degrees agree at the two ends of each path.
+Each side occurs in `2k` rows.
+The [tour theorem](CapPairTours.lean) gives **`12k` walks** for all path lengths.
+The connected even walks have total edge counts `16k x`.
+The [last step](CycleExpansion.lean) assigns unused counts before shortcuts.
+The same `12k` tours serve all symmetric metrics.
 The [general statement](CapPairTours.lean) permits two specified cycles of length four or five.
 It also constructs the point from the paths and the cut bound.
 
@@ -44,7 +47,9 @@ Only the two final bits are independent and fair.
   A mark records an odd number of changes at that label.
   The [rank estimate](CapSharedRank.lean) and the [sum over four choices](CapExclusiveBudget.lean) cover this case.
 * The estimates hold after [each further contraction](CapWordQuotient.lean).
-  The [connector theorem](CapWordCompletion.lean) meets all side budgets with one distribution.
+  The [integral partition test](RepairLaw.lean) assigns connectors to the four choices of each row.
+  The [connector theorem](CapWordCompletion.lean) uses each side as a connector in at most `k` choices.
+  A side thus has `6k` initial uses and at most `2k` additional uses.
   [Lift the connections](CapPairRows.lean) to the original paths to obtain a [split cover](CapPairCover.lean).
 
 The next sections give a separate written argument. The extension to several blocks and the ring results are written proofs.
@@ -94,15 +99,15 @@ E[D] ≤ h/12.                                                   (1)
 ```
 
 Since each nonloop belongs to `P`, `h ≤ |P|`. In each row, a partition constant on selected sides and on the complement of `P` has at most `D+1` parts.
-Thus (1) gives the [joint partition bounds](JointFee.lean) with capacity `1/12` on each side.
-The [joint rank theorem](JointRankLaw.lean) gives a distribution of edge sets that connect the rows.
-The mean use of each side for this purpose is at most `1/12`.
+List the equally weighted rows. Take a multiple of twelve rows, with repetitions if necessary.
+For `12k` rows, (1) bounds the sum of the partition deficits by `k |P|`.
+The [integral partition test](RepairLaw.lean) supplies a set of connectors for each row.
+Each side occurs in at most `k` sets. The test needs no further repetitions.
 
 Use **two copies** of each connector. This preserves parity and gives mean side use at most `1/2 + 2/12 = 2/3`.
 The path steps have mean use `4/3`.
 
-The finite constraints have rational coefficients, so a rational solution exists.
-Clear denominators. Use an Euler tour and fixed shortcuts in each walk. The same list works for all metrics.
+Use an Euler tour and fixed shortcuts in each walk. The same list works for all metrics.
 
 ## Two short words
 

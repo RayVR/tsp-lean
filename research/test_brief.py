@@ -194,6 +194,12 @@ class ResearchTests(unittest.TestCase):
     def test_mathematical_discovery(self):
         queries = [
             (
+                "integral repair for two pentagons gives 12k walks from 3k retained rows",
+                "RailBridge.CapWord.Pair.tours",
+                "Independent fair choices suffice for each matching distribution on three pentagons",
+                "joint distribution of sides",
+            ),
+            (
                 "fixed number of tours for two pentagons and triangles for all path lengths",
                 "RailBridge.CapWord.two_pentagon_tours",
                 "Independent fair choices suffice for each matching distribution on three pentagons",
