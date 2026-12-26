@@ -94,6 +94,12 @@ For [six clean cut edges](../BoundaryPrices/SixFlags.lean) one split and two pri
 The [written tree argument](../BoundaryFlags.md#a-tree-of-pieces) uses all incident prices in one local minimum.
 The [Lean theorem for one interface](../BoundaryTolls.lean) allows an exterior that bans all splits.
 
+The [minimum cut theorem of Ford and Fulkerson](https://www.cs.yale.edu/homes/lans/readings/routing/ford-max_flow-1956.pdf#page=1) explains the flow test for product resources.
+The [rectangle proof](../RepairRectangles.lean) uses the dual prices and a finite sum on their levels.
+The [subspace test](../SubspaceRepairs.lean) uses bilinear compatibility to reduce the family of rectangles.
+For a clean cut of size six, [visibility and parity](../BoundaryPrices/ManyEdges.lean) reduce a set of new edges to at most one.
+[Four conflict types](../BoundaryPrices/OneEdge.lean) suffice for capacity tests on the shore without the root.
+
 ## Projection laws and odd cut prices
 
 [Lyons, Section 2](https://arxiv.org/pdf/math/0204325#page=8) describes determinantal laws on bases.

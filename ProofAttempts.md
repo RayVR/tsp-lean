@@ -2875,6 +2875,9 @@ The test compares the nine charges before a connectivity test. It does not exclu
 
 [Separate tests of the two split prices](BoundaryFlags.md#why-the-prices-must-vary-together) can also fail.
 This second example uses abstract menus. It does not establish a lower bound on a graph.
+A [two-action obstruction](CutRepairs.md#why-the-product-condition-matters) also limits the use of capacity inequalities on rectangles.
+The [flow test](RepairRectangles.lean) holds for resources that serve a product of two action sets.
+The [single-edge theorem](BoundaryPrices/ManyEdges.lean) needs no such condition.
 The [joint test](BoundaryPrices/Flags.lean) allows the probability of each boundary assignment to vary.
 
 Select a vertex other than the root. Specify two incident edges on a six-edge cut.

@@ -35,6 +35,7 @@ See the [exact statements and proof checks](FourThirds.md).
 | Can the number of half-edges decrease? | The [midpoint proof](CycleMidpoint.md) removes at least four half edges per split. | The [uniform mean](CycleMidpoint/Dyadic.lean) leaves a unit edge in each nonsingleton tight shore. A tour bound on those points remains open. |
 | What must hold on a general quartic atom? | [Root prices](#price-tests-on-atoms) give a sufficient condition. | The two inequalities remain open. |
 | What does a cut cost at specified local marginals? | [Weighted flags](BoundaryFlags.md) give the exact minimum with [joint choice of the boundary law](BoundaryPrices/Flags.lean). Two prices suffice for [six clean edges](BoundaryPrices/SixFlags.lean). | The sum of the adjusted local minima must meet the tour budget. |
+| Can a clean six-edge cut need several new repairs? | [One edge suffices](BoundaryPrices/ManyEdges.lean) if a set of new internal edges works. [Four conflict types](CutRepairs.md) test the left capacities. | The test includes right repairs if each exterior accepts a split. The initial repairs have a separate cost. |
 | How many tours are necessary? | [Split covers and walk counts](#split-covers-and-walk-counts) include lower bounds for fixed counts. | Six walks can suffice when three do not. |
 | Do stronger relaxations suffice? | [A common projection](#projections-and-relaxation-gaps) has sharp cost bounds for specified relaxations. | Membership in the tour hull needs its own proof. |
 

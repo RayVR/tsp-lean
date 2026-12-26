@@ -215,6 +215,8 @@ import BoundaryPrices.Repair
 import BoundaryPrices.Local
 import BoundaryPrices.SixFlags
 import BoundaryPrices.Flags
+import BoundaryPrices.OneEdge
+import BoundaryPrices.ManyEdges
 import BoundaryPrices.Restriction
 import BoundaryPrices.Tables
 import BoundaryPrices.Laminar

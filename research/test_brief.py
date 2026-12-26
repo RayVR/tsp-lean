@@ -458,6 +458,30 @@ class ResearchTests(unittest.TestCase):
                 "Pay for the coupling",
             ),
             (
+                "can one more repair edge on a clean six edge cut preserve the two marginal laws",
+                "RailBridge.ShorePrice.six_extract",
+                "Rectangle capacities suffice for arbitrary repair resources",
+                "Pay for visibility",
+            ),
+            (
+                "which capacity tests on a cut pay for a split conflict with one more repair edge",
+                "RailBridge.ShorePrice.six_capacity",
+                "Rectangle capacities suffice for arbitrary repair resources",
+                "Pay for visibility",
+            ),
+            (
+                "how do subspaces test repair capacities for compatible joint laws on a cut",
+                "RailBridge.Interface.route_iff_subspaces",
+                "Rectangle capacities suffice for arbitrary repair resources",
+                "Pay for visibility",
+            ),
+            (
+                "what Hall conditions on blocked rectangles suffice for a joint repair law",
+                "RailBridge.Interface.route_iff_rectangles",
+                "Rectangle capacities suffice for arbitrary repair resources",
+                "Pay for visibility",
+            ),
+            (
                 "disjoint paths on four cities with each city an endpoint half the time",
                 "PathMinimum.four_paths",
                 "All cuts can pay for each merge of path blocks",

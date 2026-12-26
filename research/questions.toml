@@ -252,7 +252,7 @@ known = "For cycles of length at most five, mean one preserves the walk count un
 missing = "The choice of exterior walks must permit the required savings. The unrestricted distribution remains open at mean two thirds."
 test = "On each square keep track of the vertices with zero exterior degree. Allow two omissions when the exterior edges already connect the two parts."
 guide = "ShortCycleQuotient.md#the-quotient-theorem"
-terms = "quotient walks cycle contraction short cycles contract squares pentagons Hall omission requests prescribed parity simultaneous correction three spanning trees three walks disjoint shores exterior budgets one use per walk hexagon"
+terms = "quotient walks cycle contraction short cycles contract squares pentagons Hall condition for cycle omissions omission requests prescribed parity simultaneous correction three spanning trees three walks disjoint shores exterior budgets one use per walk hexagon"
 techniques = ["connectivity", "substitution", "parity", "matching"]
 limits = ["Fixed quotient walks lift with square loads of two thirds", "Internal parity correction at mean one extends to hexagons"]
 proofs = [
@@ -610,7 +610,7 @@ analogy = ["AffordableTest.lean", "RailBridge.Paired.affordable_iff", "The finit
 goal = "Compute the minimum price of compatible partial tours with specified state marginals. Use the same prices for all states on the cut."
 known = "A single filtration gives the exact optimum for a bilinear test. A flag for each boundary assignment permits joint choice of the crossing probabilities. The local actions need no global completion in advance."
 missing = "Bound the sum of the adjusted local minima by the tour budget. A tree of pieces needs a single action for all incident flags."
-test = "Allow a local action to use one additional edge to remove a conflict. Test the edge capacities and the state laws together."
+test = "Test one subspace and the sets of permitted resources for each interface in a tree."
 guide = "BoundaryFlags.md#the-common-filtration"
 terms = "weighted flag filtrations subspace dimension span dual bilinear vector covector partial tours noncancellative geometry four pins state marginals compatibility optimal transport partial tours joint law interface prices local actions crossing probabilities"
 techniques = ["binary linear algebra", "LP duality", "connectivity", "decomposition"]
@@ -630,11 +630,32 @@ proofs = [
 ]
 analogy = ["BoundaryPrices/Product.lean", "RailBridge.ShorePrice.exists_product_representative", "A linear form also preserves the cheapest action against a fixed exterior."]
 
+[questions."Repair capacities on a cut"]
+goal = "Keep the laws of the two partial rows and cap the probability of each new repair edge."
+known = "On a clean six-edge cut one more edge suffices whenever a set of new internal edges works. Four families of capacity tests are exact for repairs on the left. They also apply on the right if each exterior accepts a split."
+missing = "Pay for visibility and the remaining split in one edge budget. The local laws must also satisfy the vertex prices."
+test = "Select a minority pair in one of two triples of ports. Use the minimum internal cuts to select the triples."
+guide = "CutRepairs.md#one-more-edge-suffices"
+terms = "repair capacities on a cut extra edge upper bounds prescribed marginal laws one more repair edge clean six edge cut eliminate conflicts capacity split Hall inequalities blocked rectangle network flow resource subspace joint law"
+techniques = ["decomposition", "connectivity", "LP duality"]
+limits = ["Rectangle capacities suffice for arbitrary repair resources", "Uniform even boundary words suffice on a six-edge cut"]
+proofs = [
+  ["BoundaryPrices/ManyEdges.lean", "RailBridge.ShorePrice.six_extract", "One edge suffices with the same local laws and all upper bounds."],
+  ["BoundaryPrices/ManyEdges.lean", "RailBridge.ShorePrice.six_one_suffices", "Keeps at most one edge of a specified successful repair."],
+  ["BoundaryPrices/OneEdge.lean", "RailBridge.ShorePrice.six_capacity", "Tests four types of conflicts by the available edges on each side."],
+  ["SubspaceRepairs.lean", "RailBridge.Interface.route_iff_subspaces", "Uses a subspace in each test when a linear form detects compatibility."],
+  ["RepairRectangles.lean", "RailBridge.Interface.route_iff_rectangles", "Gives the exact capacity inequalities for product resources."],
+  ["SplitRepairs.lean", "RailBridge.Interface.route_iff_splits", "Contains each nonempty blocked rectangle in one of four split conflicts."],
+  ["CouplingCaps.lean", "RailBridge.Interface.withinCaps_iff", "Replaces the simultaneous budgets with all nonnegative price vectors."],
+  ["BoundaryPrices/ManyEdges.lean", "RailBridge.ShorePrice.trace_all", "A visible trace survives a set of new edges if it survives each edge."],
+]
+analogy = ["BoundaryPrices/SixFlags.lean", "RailBridge.ShorePrice.six_prices", "Two prices for a preferred split test the minimum joint cost."]
+
 [questions."Composition across six-edge cuts"]
 goal = "Join the root tests across a shore of boundary size six without an increase in the price."
 known = "On a clean cut with fixed colors, two prices and a split give the exact coupling cost. One price suffices if the larger color misses a root edge. Three interiors suffice at fixed prices without marginal constraints."
 missing = "Pay for the coupling and local repairs within the vertex and edge budgets. The two sides must have compatible boundary probabilities that satisfy the vertex prices."
-test = "For each incompatible split, find the repair edges that remove it. Compare the mass that needs a change with the available edge capacities."
+test = "Choose a boundary law to avoid the smallest internal cuts. Include the cost of visibility in the capacity test."
 guide = "BoundaryFlags.md#the-two-prices-on-six-edges"
 terms = "6 edge cut gluing six boundary edges shore six ports interface representatives interiors that cover exterior boundary colors boundary assignments price law two split prices charges root accepts one split ban all"
 techniques = ["decomposition", "connectivity", "price induction"]
@@ -1431,6 +1452,15 @@ failure = "Each pair can use the two opposite assignments with equal probabiliti
 remains = "On a tree conditional sampling gives a joint law. A single cut has an exact weighted flag test."
 techniques = ["decomposition", "parity"]
 evidence = "Written proof"
+
+[obstructions."Rectangle capacities suffice for arbitrary repair resources"]
+status = "Refuted"
+assumptions = "Two uniform laws on two actions. One resource serves the two diagonal cells and the other serves only the upper right cell."
+witness = "CutRepairs.md#why-the-product-condition-matters"
+failure = "Each capacity is one half. Each rectangle has sufficient capacity. Equal marginals force the diagonal and overload the first resource."
+remains = "The capacity test is exact if each resource serves a Cartesian product. The example concerns abstract menus only."
+techniques = ["LP duality", "decomposition"]
+evidence = "Written counterexample and Lean proof for products"
 
 [obstructions."Separate split prices suffice for all menus"]
 status = "Refuted"

@@ -3464,6 +3464,8 @@ The [flag theorem](BoundaryFlags.md#the-two-prices-on-six-edges) adds prescribed
 [Two prices](BoundaryPrices/SixFlags.lean) give the exact cost of compatibility at a fixed clean assignment.
 A [test across all assignments](BoundaryPrices/Flags.lean) permits a joint choice of the boundary probabilities.
 The representative theorem below concerns fixed prices without those marginal conditions.
+[One new edge](CutRepairs.md) suffices if a set of new internal edges can resolve a conflict.
+The [capacity theorem](BoundaryPrices/OneEdge.lean) tests the remaining budgets after the local repairs.
 
 Set the prices in [the two price inequalities](Complementary.md#the-two-price-inequalities).
 Use a shore without the root. Its cut has six edges.

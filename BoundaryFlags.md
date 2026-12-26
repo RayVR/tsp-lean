@@ -18,6 +18,9 @@ The tests include the possibility that **no** compatible law exists.
 The open problem is to pay for the actions and the cost of compatibility at the same time.
 The price test alone supplies no uniform four-thirds bound.
 
+For a clean cut of size six, a [single new edge](BoundaryPrices/ManyEdges.lean) suffices if a set of new internal edges works.
+The [capacity tests](CutRepairs.md) give exact conditions for a common law with upper bounds on edge use.
+
 ## The space at four ends
 
 On four ends, the even binary vectors modulo the all-ones vector form a plane over `𝔽₂`.
