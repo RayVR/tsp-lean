@@ -606,16 +606,46 @@ proofs = [
 ]
 analogy = ["AffordableTest.lean", "RailBridge.Paired.affordable_iff", "The finite alternative converts joint linear constraints into price tests."]
 
+[questions."Weighted flags for partial tours"]
+goal = "Compute the minimum price of compatible partial tours with specified state marginals. Use the same prices for all states on the cut."
+known = "A single filtration gives the exact optimum for a bilinear test. A flag for each boundary assignment permits joint choice of the crossing probabilities. The local actions need no global completion in advance."
+missing = "Bound the sum of the adjusted local minima by the tour budget. A tree of pieces needs a single action for all incident flags."
+test = "Allow a local action to use one additional edge to remove a conflict. Test the edge capacities and the state laws together."
+guide = "BoundaryFlags.md#the-common-filtration"
+terms = "weighted flag filtrations subspace dimension span dual bilinear vector covector partial tours noncancellative geometry four pins state marginals compatibility optimal transport partial tours joint law interface prices local actions crossing probabilities"
+techniques = ["binary linear algebra", "LP duality", "connectivity", "decomposition"]
+limits = ["Local pair laws always give a global law on a cycle", "Separate split prices suffice for all menus"]
+proofs = [
+  ["FlagPrices.lean", "RailBridge.Interface.optimal_flag", "One finite weighted flag attains the price of an optimal coupling."],
+  ["BoundaryPrices/Flags.lean", "RailBridge.ShorePrice.all_boundary_prices", "Determines the boundary probabilities jointly with both sets of local actions."],
+  ["BoundaryPrices/Flags.lean", "RailBridge.ShorePrice.flag_prices", "Uses a flag at an arbitrary cut with a fixed crossing repair and colors."],
+  ["BoundaryPrices/Flags.lean", "RailBridge.ShorePrice.valid_iff_pairing", "A binary linear form tests both colors after root deletion."],
+  ["FlagPrices.lean", "RailBridge.Interface.pays_iff_flag", "Detects infeasibility as well as excess cost."],
+  ["CostCoupling.lean", "RailBridge.Interface.optimal_prices", "Bounded state prices give an optimal law and dual certificate."],
+  ["FlagPrices.lean", "RailBridge.Interface.span_prices", "The span of high price vectors gives the common filtration."],
+  ["FlagPrices.lean", "RailBridge.Interface.space_count", "A flag in dimension d has at most d + 1 distinct subspaces."],
+  ["BoundaryPrices/Flags.lean", "RailBridge.ShorePrice.flag_size", "Bounds the number of subspaces in terms of active ends."],
+  ["MenuPrices.lean", "RailBridge.Interface.Pays.menus", "Compatible pairs bound the expected adjusted minima."],
+  ["BoundaryPrices/Product.lean", "RailBridge.ShorePrice.traceForm_iff", "Shared traces have odd count only when trivial."],
+]
+analogy = ["BoundaryPrices/Product.lean", "RailBridge.ShorePrice.exists_product_representative", "A linear form also preserves the cheapest action against a fixed exterior."]
+
 [questions."Composition across six-edge cuts"]
 goal = "Join the root tests across a shore of boundary size six without an increase in the price."
-known = "For fixed prices and boundary colors, three interiors suffice if the cut meets neither the root nor the repair."
-missing = "The two sides must have compatible boundary probabilities that satisfy the vertex prices."
-test = "Select the boundary law from the prices. Examine its marginals before use of the three interior representatives."
-guide = "Complementary.md#three-interior-choices-at-a-six-edge-cut"
-terms = "6 edge cut gluing six boundary edges shore six ports interface representatives boundary assignments price law exterior"
+known = "On a clean cut with fixed colors, two prices and a split give the exact coupling cost. One price suffices if the larger color misses a root edge. Three interiors suffice at fixed prices without marginal constraints."
+missing = "Pay for the coupling and local repairs within the vertex and edge budgets. The two sides must have compatible boundary probabilities that satisfy the vertex prices."
+test = "For each incompatible split, find the repair edges that remove it. Compare the mass that needs a change with the available edge capacities."
+guide = "BoundaryFlags.md#the-two-prices-on-six-edges"
+terms = "6 edge cut gluing six boundary edges shore six ports interface representatives interiors that cover exterior boundary colors boundary assignments price law two split prices charges root accepts one split ban all"
 techniques = ["decomposition", "connectivity", "price induction"]
-limits = ["Uniform even boundary words suffice on a six-edge cut"]
+limits = ["Uniform even boundary words suffice on a six-edge cut", "Separate split prices suffice for all menus"]
 proofs = [
+  ["BoundaryPrices/SixFlags.lean", "RailBridge.ShorePrice.six_prices", "Two prices per split give the exact optimum with arbitrary local state probabilities."],
+  ["BoundaryPrices/SixFlags.lean", "RailBridge.ShorePrice.six_one_price", "A different color at the root removes the charge for all splits."],
+  ["BoundaryPrices/SixFlags.lean", "RailBridge.ShorePrice.six_split_iff", "The two local rows clash precisely at a common split."],
+  ["BoundaryPrices/SixFlags.lean", "RailBridge.ShorePrice.accepts_split", "The exterior accepts a split unless the root has the larger color on all its edges."],
+  ["BoundaryTolls.lean", "RailBridge.Interface.pays_iff_two", "One preferred split and two charges suffice for arbitrary split menus."],
+  ["BoundaryTolls.lean", "RailBridge.Interface.pays_iff_one", "One charge suffices if each exterior accepts some split."],
   ["BoundaryPrices/Six.lean", "RailBridge.ShorePrice.six_representatives", "Keeps the cost bound for each exterior."],
   ["BoundaryPrices/Six.lean", "RailBridge.ShorePrice.six_counts", "Limits the two color counts to two and four."],
   ["BranchRows/SixPrices.lean", "RailBridge.Branch.Generic.six_rooted", "Proves the root prices for expansions by complete bipartite blocks."],
@@ -1392,6 +1422,24 @@ failure = "The optimum is max(1/12, (1/3 + h)/5). At h = 2/3 the optimum is 1/5.
 remains = "A mixture of two omission choices gives 1/6 on each interior edge."
 techniques = ["LP duality", "convex decomposition"]
 evidence = "Written proof and six explicit rows"
+
+[obstructions."Local pair laws always give a global law on a cycle"]
+status = "Refuted"
+assumptions = "Each node of a triangle sends a common bit to its neighbors. Each edge needs distinct bits and each end is uniform."
+witness = "BoundaryFlags.md#a-tree-of-pieces"
+failure = "Each pair can use the two opposite assignments with equal probabilities. No assignment works on the complete triangle."
+remains = "On a tree conditional sampling gives a joint law. A single cut has an exact weighted flag test."
+techniques = ["decomposition", "parity"]
+evidence = "Written proof"
+
+[obstructions."Separate split prices suffice for all menus"]
+status = "Refuted"
+assumptions = "For abstract split menus test the price for all splits and the price for one split on separate axes."
+witness = "BoundaryFlags.md#why-the-prices-must-vary-together"
+failure = "A split of cost zero, a second of cost one and an unsplit action of cost two need a mean of 3/2. Each axis gives only one."
+remains = "The joint test is exact. One price suffices if the exterior accepts some split. The example makes no claim on realizability in a quartic atom."
+techniques = ["LP duality", "connectivity"]
+evidence = "Written example and the Lean two-price formula"
 
 [obstructions."Uniform even boundary words suffice on a six-edge cut"]
 status = "Refuted"

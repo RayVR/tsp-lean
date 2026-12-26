@@ -3460,6 +3460,11 @@ uv run --no-project --python 3.12 --with networkx --with scipy --with sympy pyth
 
 ### Three interior choices at a six-edge cut
 
+The [flag theorem](BoundaryFlags.md#the-two-prices-on-six-edges) adds prescribed local state laws.
+[Two prices](BoundaryPrices/SixFlags.lean) give the exact cost of compatibility at a fixed clean assignment.
+A [test across all assignments](BoundaryPrices/Flags.lean) permits a joint choice of the boundary probabilities.
+The representative theorem below concerns fixed prices without those marginal conditions.
+
 Set the prices in [the two price inequalities](Complementary.md#the-two-price-inequalities).
 Use a shore without the root. Its cut has six edges.
 No edge of the cut touches the root or belongs to the shared repair.

@@ -76,6 +76,24 @@ For a class of two, the [component test](../ClassJoins.lean) puts the two vertic
 Larger classes can split into even groups. The [projection](../JoinProjection.lean) needs only this weaker condition.
 The [equivalences](../JoinTests.lean) use the price of a subtour point as the benchmark.
 
+## Filtrations and the price of compatibility
+
+The [Gaussian model](https://github.com/lsernau/abc-lean/blob/main/src/New/Model/Gaussian/Model/Basic.lean) uses filtrations for joint information.
+The [seed theorem](https://github.com/lsernau/abc-lean/blob/main/src/New/Seed/Main.lean) concerns a functional with distances that violate the tree condition.
+The [finite geometry at four ends](../BoundaryFlags.md#the-space-at-four-ends) needs only subspaces of a binary plane.
+The [price theorem](../FlagPrices.lean) uses linear spans and [finite duality](../CostCoupling.lean).
+It invokes no arithmetic height theorem.
+
+[Bodlaender, Cygan, Kratsch and Nederlof](https://arxiv.org/abs/1211.1505) use rank to reduce families of partial solutions.
+The [matching connectivity matrix](https://arxiv.org/abs/1709.02311) tests whether two perfect matchings give one cycle.
+The [trace product](../BoundaryPrices/Product.lean) tests two colors with a common repair.
+The [flag test](../BoundaryPrices/Flags.lean) has prescribed state marginals and variable boundary assignments.
+For [six clean cut edges](../BoundaryPrices/SixFlags.lean) one split and two prices suffice.
+
+[Wainwright and Jordan, Proposition 4](https://people.eecs.berkeley.edu/~jordan/sail/readings/wainwright-jordan-fnt.pdf#page=84) give the equality of local and global marginal polytopes on a tree.
+The [written tree argument](../BoundaryFlags.md#a-tree-of-pieces) uses all incident prices in one local minimum.
+The [Lean theorem for one interface](../BoundaryTolls.lean) allows an exterior that bans all splits.
+
 ## Projection laws and odd cut prices
 
 [Lyons, Section 2](https://arxiv.org/pdf/math/0204325#page=8) describes determinantal laws on bases.

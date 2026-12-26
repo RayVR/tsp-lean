@@ -34,6 +34,7 @@ See the [exact statements and proof checks](FourThirds.md).
 | Do optima on all finer grids imply an optimal tour at the same cost? | [No, on 14 cities](HalfFaces.md#the-optimum-on-each-grid). Each grid of denominator two or more gives 21. Tours cost 22 or more. | [Lean verifies](HalfFace14.lean) the same test for existence on all finite sets of copies. |
 | Can the number of half-edges decrease? | The [midpoint proof](CycleMidpoint.md) removes at least four half edges per split. | The [uniform mean](CycleMidpoint/Dyadic.lean) leaves a unit edge in each nonsingleton tight shore. A tour bound on those points remains open. |
 | What must hold on a general quartic atom? | [Root prices](#price-tests-on-atoms) give a sufficient condition. | The two inequalities remain open. |
+| What does a cut cost at specified local marginals? | [Weighted flags](BoundaryFlags.md) give the exact minimum with [joint choice of the boundary law](BoundaryPrices/Flags.lean). Two prices suffice for [six clean edges](BoundaryPrices/SixFlags.lean). | The sum of the adjusted local minima must meet the tour budget. |
 | How many tours are necessary? | [Split covers and walk counts](#split-covers-and-walk-counts) include lower bounds for fixed counts. | Six walks can suffice when three do not. |
 | Do stronger relaxations suffice? | [A common projection](#projections-and-relaxation-gaps) has sharp cost bounds for specified relaxations. | Membership in the tour hull needs its own proof. |
 

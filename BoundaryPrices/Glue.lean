@@ -109,41 +109,54 @@ theorem star_right {v} (hv : v ∉ S) (e) (he : e ∈ star g v) :
   have hb' : (g e).2 ≠ v := fun h => hv (h ▸ hb)
   simp [Paired.star,ha',hb'] at he
 
-theorem Local.parity (h : Local g u S r) (hs : Same g S r s) (hv : Parity g s.x) :
+theorem Local.star_even (h : Local g u S r) {v} (hmem : v ∈ S) :
+    Even (∑ e ∈ star g v, (r.x e).toNat) := by
+  have he := h.1 true {v} (singleton_subset_iff.mpr hmem)
+  have hb : border g {v} = star g v := by
+    ext e
+    simp [Paired.star,ne_eq]
+  have hc : color r.x true ∩ star g v = (star g v).filter fun e => r.x e := by
+    ext e
+    simp [color,and_comm]
+  rw [hb,hc,card_eq_sum_ones,sum_filter] at he
+  have heq (e : E) : (if r.x e then 1 else 0 : ℕ) = (r.x e).toNat := by
+    cases r.x e <;> rfl
+  simpa only [heq] using he
+
+theorem Local.parity (h : Local g u S r) (hs : Same g S r s)
+    (hv : ∀ v ∉ S, Even (∑ e ∈ star g v, (s.x e).toNat)) :
     Parity g (glue g S r s).x := by
   intro v
   by_cases hmem : v ∈ S
   · rw [sum_congr rfl (fun e he => congrArg Bool.toNat (hs.star_left hmem e he))]
-    have he := h.1 true {v} (singleton_subset_iff.mpr hmem)
-    have hb : border g {v} = star g v := by
-      ext e
-      simp [Paired.star,ne_eq]
-    have hc : color r.x true ∩ star g v = (star g v).filter fun e => r.x e := by
-      ext e
-      simp [color,and_comm]
-    rw [hb,hc,card_eq_sum_ones,sum_filter] at he
-    have heq (e : E) : (if r.x e then 1 else 0 : ℕ) = (r.x e).toNat := by
-      cases r.x e <;> rfl
-    simpa only [heq] using he
+    exact h.star_even hmem
   · rw [sum_congr rfl (fun e he =>
       congrArg Bool.toNat (star_right (r := r) (s := s) hmem e he))]
-    exact hv v
+    exact hv v hmem
 
 variable [Fintype V] {A : Bool → Finset E} {p : Bool → E}
 
-theorem valid_iff_fits (hl : Local g u S r) (hs : Same g S r s) (hv : Valid g u s)
+theorem valid_iff_fits (hl : Local g u S r) (hs : Same g S r s)
+    (hv : ∀ v ∉ S, Even (∑ e ∈ star g v, (s.x e).toNat))
+    (ho : ∀ b, Visible g u Sᶜ (s.edges b) (A b))
     (ha : ∀ b, active g u S (s.edges b) = A b) (hp : ∀ b, p b ∈ A b) :
     Valid g u (glue g S r s) ↔ ∀ b, Fits g u S (r.edges b) (s.edges b) (A b) (p b) := by
-  refine (and_iff_right (hl.parity hs hv.1)).trans ?_
+  refine (and_iff_right (hl.parity hs hv)).trans ?_
   apply forall_congr'
   intro b
   have hi := hl.2 b
   rw [hs.active,ha] at hi
-  have ho : Visible g u Sᶜ (s.edges b) (A b) := by
-    rw [← ha,← active_compl]
-    exact visible_of_away (hv.2 b) (p := p b) (by rw [active_compl,ha]; exact hp b)
   exact away_iff_trace (glue_inside b) (glue_outside b)
-    ((glue_same.active b).trans (ha b)) (hp b) hi ho
+    ((glue_same.active b).trans (ha b)) (hp b) hi (ho b)
+
+/-- Both menus can consist entirely of local actions. -/
+theorem local_iff_fits (hl : Local g u S r) (hs : Same g S r s) (hr : Local g u Sᶜ s)
+    (ha : ∀ b, active g u S (s.edges b) = A b) (hp : ∀ b, p b ∈ A b) :
+    Valid g u (glue g S r s) ↔ ∀ b, Fits g u S (r.edges b) (s.edges b) (A b) (p b) := by
+  apply valid_iff_fits hl hs (fun _ h => hr.star_even (mem_compl.mpr h)) _ ha hp
+  intro b
+  rw [← ha,← active_compl]
+  exact hr.2 b
 
 /-- The fixed exterior adds the same amount to every interior bill. -/
 theorem price_glue (hs : Same g S r s) (w : E → ℝ) (C : V → (E → Bool) → ℝ)
@@ -210,8 +223,13 @@ theorem represents_of_fits
   have hf (j) (hj : j ∈ R) :
       Valid g u (glue g S j s) ↔
         ∀ b, Fits g u S (j.edges b) ((glue g S r s).edges b) (A b) (p b) := by
+    have ho (b : Bool) : Visible g u Sᶜ ((glue g S r s).edges b) (A b) := by
+      rw [← ha b,← hd.active b,← active_compl]
+      apply visible_of_away (hv.2 b) (p := p b)
+      rw [active_compl,hd.active b,ha]
+      exact hp b
     rw [← valid_iff_fits (hl j hj).1 ((hl j hj).2.trans hd.symm)
-      hv (fun b => (hd.active b).trans (ha b)) hp,glue_absorb]
+      (fun v _ => hv.1 v) ho (fun b => (hd.active b).trans (ha b)) hp,glue_absorb]
   obtain ⟨j,hj,hfit,hbill⟩ := h _ hd hv _ hr ((hf r hr).mp hv)
   refine ⟨j,hj,(hf j (hk _ hj)).mpr hfit,?_⟩
   rw [price_glue ((hl j (hk _ hj)).2.trans hs.symm) w C hc,

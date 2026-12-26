@@ -17,6 +17,30 @@ variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
 the color remain active and there are at least two such edges. -/
 def width (A X : Finset E) := A.card - if X ⊆ A ∧ 2 ≤ X.card then 2 else 1
 
+/-- The possible traces at one color after the parity test. -/
+def traceDomain (A X : Finset E) (o : E) := allowed A (if X ⊆ A then X else ∅) o
+
+omit [Fintype V] [DecidableEq V] [Fintype E] in
+theorem domain_card {A X : Finset E} {o : E} (ho : o ∈ A) :
+    (traceDomain A X o).card ≤ 2 ^ width A X := by
+  unfold traceDomain width
+  by_cases h : X ⊆ A ∧ 2 ≤ X.card
+  · rw [if_pos h.1,if_pos h]
+    exact card_allowed_le_parity ho h.1 h.2
+  rw [if_neg h]
+  exact card_allowed_le ho
+
+theorem trace_mem_domain {r : Row E} {A T : Finset E} {o : E} {b : Bool}
+    (hu : u ∉ S) (hl : Local g u S r) (hs : Same g S r d)
+    (ht : Trace g u S (r.edges b) A o T) :
+    T ∈ traceDomain A (color d.x b ∩ border g S) o := by
+  refine mem_allowed.mpr ⟨ht.erase_subset,?_⟩
+  split
+  · rename_i h
+    rw [← hs.own b]
+    exact ht.even_own hu (hl.1 b) subset_union_left (by rwa [hs.own b])
+  · simp
+
 /-- This bound allows the two colors to use the same crossing repair set.
 It also allows the cut to contain edges at the root. -/
 theorem repaired_representatives (hu : u ∉ S)
@@ -30,24 +54,11 @@ theorem repaired_representatives (hu : u ∉ S)
   classical
   choose p hpa using hp
   let X (b) := color d.x b ∩ border g S
-  let D (b) := allowed (A b) (if X b ⊆ A b then X b else ∅) (p b)
+  let D (b) := traceDomain (A b) (X b) (p b)
   let P (r : Row E) (b) := Trace g u S (r.edges b) (A b) (p b)
-  have hd (b) : (D b).card ≤ 2 ^ width (A b) (X b) := by
-    by_cases h : X b ⊆ A b ∧ 2 ≤ (X b).card
-    · unfold D width
-      rw [if_pos h.1,if_pos h]
-      exact card_allowed_le_parity (hpa b) h.1 h.2
-    · unfold width
-      rw [if_neg h]
-      exact card_allowed_le (hpa b)
-  have hD (r) (hr : r ∈ R) (b T) (ht : P r b T) : T ∈ D b := by
-    refine mem_allowed.mpr ⟨ht.erase_subset,?_⟩
-    split
-    · rename_i h
-      have heq : color r.x b ∩ border g S = X b := (hl _ hr).2.own b
-      rw [← heq]
-      exact ht.even_own hu ((hl _ hr).1.1 b) subset_union_left (by rwa [heq])
-    · simp
+  have hd (b) : (D b).card ≤ 2 ^ width (A b) (X b) := domain_card (hpa b)
+  have hD (r) (hr : r ∈ R) (b T) (ht : P r b T) : T ∈ D b :=
+    trace_mem_domain hu (hl _ hr).1 (hl _ hr).2 ht
   obtain ⟨K,hK,hcard,hbest⟩ := exists_product_representative D (fun _ => allowed_empty _ _ _)
     (fun _ _ h _ h' => allowed_xor h h') P (fun _ _ => trace_empty)
     (fun _ _ _ _ h h' => h.xor h') (bill g S w C) R

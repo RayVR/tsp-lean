@@ -213,6 +213,8 @@ import BoundaryPrices.Product
 import BoundaryPrices.Bits
 import BoundaryPrices.Repair
 import BoundaryPrices.Local
+import BoundaryPrices.SixFlags
+import BoundaryPrices.Flags
 import BoundaryPrices.Restriction
 import BoundaryPrices.Tables
 import BoundaryPrices.Laminar

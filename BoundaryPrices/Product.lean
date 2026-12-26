@@ -69,6 +69,58 @@ private theorem common_sum_ne_zero_iff
     intro hzero
     exact zero_ne_one (hzero.symm.trans hsum)
 
+/-- The product of the two indicator vectors of traces over the binary field. -/
+def traceVector {E : Type} (D : Bool → Finset (Finset E))
+    (P : Bool → Finset E → Prop) : (↑(D false) × ↑(D true)) → ZMod 2 :=
+  fun T => if P false T.1.1 ∧ P true T.2.1 then 1 else 0
+
+/-- The exterior reads the interior vector by the binary dot product. -/
+def traceForm {E : Type} (D : Bool → Finset (Finset E))
+    (Q : Bool → Finset E → Prop) : ((↑(D false) × ↑(D true)) → ZMod 2) →ₗ[ZMod 2] ZMod 2 :=
+  { toFun := fun x => dotProduct x (traceVector D Q)
+    map_add' := fun x y => add_dotProduct x y _
+    map_smul' := fun a x => smul_dotProduct a x _ }
+
+/-- A nonzero value excludes any nonempty shared trace in each color. -/
+theorem traceForm_iff {E : Type} [DecidableEq E]
+    (D : Bool → Finset (Finset E))
+    (hD0 : ∀ b, ∅ ∈ D b)
+    (hDxor : ∀ b S, S ∈ D b → ∀ T, T ∈ D b → S ∆ T ∈ D b)
+    (P Q : Bool → Finset E → Prop) (hP0 : ∀ b, P b ∅)
+    (hPxor : ∀ b S T, P b S → P b T → P b (S ∆ T))
+    (hQ0 : ∀ b, Q b ∅)
+    (hQxor : ∀ b S T, Q b S → Q b T → Q b (S ∆ T)) :
+    traceForm D Q (traceVector D P) ≠ 0 ↔
+      ∀ b T, T ∈ D b → P b T → Q b T → T = ∅ := by
+  have hfactor : traceForm D Q (traceVector D P) =
+      (∑ T : ↑(D false), if P false T ∧ Q false T then (1 : ZMod 2) else 0) *
+      (∑ T : ↑(D true), if P true T ∧ Q true T then (1 : ZMod 2) else 0) := by
+    change (∑ T : ↑(D false) × ↑(D true),
+      (if P false T.1.1 ∧ P true T.2.1 then (1 : ZMod 2) else 0) *
+      if Q false T.1.1 ∧ Q true T.2.1 then 1 else 0) = _
+    rw [Fintype.sum_prod_type,Fintype.sum_mul_sum]
+    refine sum_congr rfl fun S _ => sum_congr rfl fun T _ => ?_
+    by_cases hPS : P false S
+    · by_cases hPT : P true T
+      · by_cases hQS : Q false S
+        · by_cases hQT : Q true T <;> simp [hPS,hPT,hQS,hQT]
+        · simp [hPS,hPT,hQS]
+      · simp [hPS,hPT]
+    · simp [hPS]
+  rw [hfactor,mul_ne_zero_iff,
+    common_sum_ne_zero_iff (D false) (hD0 false) (hDxor false)
+      (P false) (Q false) (hP0 false) (hPxor false) (hQ0 false) (hQxor false),
+    common_sum_ne_zero_iff (D true) (hD0 true) (hDxor true)
+      (P true) (Q true) (hP0 true) (hPxor true) (hQ0 true) (hQxor true)]
+  constructor
+  · rintro ⟨hfalse,htrue⟩ b
+    cases b
+    · exact hfalse
+    · exact htrue
+  exact fun h => ⟨h false,h true⟩
+
+#print axioms traceForm_iff
+
 /-- A bounded family preserves the least cost for each pair of exterior trace families. -/
 theorem exists_product_representative
     {E ι : Type} [Fintype E] [DecidableEq E] [DecidableEq ι]
@@ -91,53 +143,15 @@ theorem exists_product_representative
             c j ≤ c i := by
   classical
   let W := (↑(D false) × ↑(D true)) → ZMod 2
-  let signature : ι → W := fun i T =>
-    if P i false T.1.1 ∧ P i true T.2.1 then 1 else 0
+  let signature : ι → W := fun i => traceVector D (P i)
   obtain ⟨R',hR'R,hcard,hrep⟩ :=
     BoundaryRank.exists_weighted_representative_linear
       (K := ZMod 2) signature c R
   refine ⟨R',hR'R,?_,?_⟩
   · simpa [W,Module.finrank_pi,Fintype.card_prod,Fintype.card_coe] using hcard
   · intro Q hQ0 hQxor i hiR hi
-    let exterior : W := fun T =>
-      if Q false T.1.1 ∧ Q true T.2.1 then 1 else 0
-    let L : W →ₗ[ZMod 2] ZMod 2 :=
-      { toFun := fun x => dotProduct x exterior
-        map_add' := fun x y => add_dotProduct x y exterior
-        map_smul' := fun a x => smul_dotProduct a x exterior }
-    have hL (k : ι) : L (signature k) ≠ 0 ↔
-        ∀ b T, T ∈ D b → P k b T → Q b T → T = ∅ := by
-      have hfactor : L (signature k) =
-          (∑ T : ↑(D false),
-            if P k false T ∧ Q false T then (1 : ZMod 2) else 0) *
-          (∑ T : ↑(D true),
-            if P k true T ∧ Q true T then (1 : ZMod 2) else 0) := by
-        change (∑ T : ↑(D false) × ↑(D true),
-          (if P k false T.1.1 ∧ P k true T.2.1 then (1 : ZMod 2) else 0) *
-          if Q false T.1.1 ∧ Q true T.2.1 then 1 else 0) = _
-        rw [Fintype.sum_prod_type,Fintype.sum_mul_sum]
-        refine sum_congr rfl fun S _ => sum_congr rfl fun T _ => ?_
-        by_cases hPS : P k false S
-        · by_cases hPT : P k true T
-          · by_cases hQS : Q false S
-            · by_cases hQT : Q true T <;> simp [hPS,hPT,hQS,hQT]
-            · simp [hPS,hPT,hQS]
-          · simp [hPS,hPT]
-        · simp [hPS]
-      rw [hfactor,mul_ne_zero_iff,
-        common_sum_ne_zero_iff (D false) (hD0 false) (hDxor false)
-          (P k false) (Q false) (hP0 k false) (hPxor k false)
-          (hQ0 false) (hQxor false),
-        common_sum_ne_zero_iff (D true) (hD0 true) (hDxor true)
-          (P k true) (Q true) (hP0 k true) (hPxor k true)
-          (hQ0 true) (hQxor true)]
-      constructor
-      · rintro ⟨hfalse,htrue⟩ b
-        cases b
-        · exact hfalse
-        · exact htrue
-      · intro h
-        exact ⟨h false,h true⟩
+    let L := traceForm D Q
+    have hL (k : ι) := traceForm_iff D hD0 hDxor (P k) Q (hP0 k) (hPxor k) hQ0 hQxor
     have hLi : L (signature i) ≠ 0 := (hL i).mpr hi
     obtain ⟨j,hjR',hLj,hcost⟩ := hrep L i hiR hLi
     exact ⟨j,hjR',(hL j).mp hLj,hcost⟩

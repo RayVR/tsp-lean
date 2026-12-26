@@ -2873,6 +2873,10 @@ The test compares the nine charges before a connectivity test. It does not exclu
 
 ## Equal probabilities on a six-edge cut can violate a vertex price
 
+[Separate tests of the two split prices](BoundaryFlags.md#why-the-prices-must-vary-together) can also fail.
+This second example uses abstract menus. It does not establish a lower bound on a graph.
+The [joint test](BoundaryPrices/Flags.lean) allows the probability of each boundary assignment to vary.
+
 Select a vertex other than the root. Specify two incident edges on a six-edge cut.
 For example, use a two-vertex shore in the complete graph on five vertices.
 Each vertex of this shore has three edges in the cut.
