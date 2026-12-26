@@ -23,6 +23,10 @@ For each biconnected block one of these conditions must hold.
 The same `12k` walks suffice. The block test applies before the price contractions.
 The [contraction rule](#arbitrarily-many-caps) below also applies to other blocks.
 
+The [triangulation method](CapContractions.md) gives a choice of the initial path parities.
+It permits [five labels in a block](CapContractions.md#five-labels-in-a-block) for these lengths.
+The result below instead works for each retained list.
+
 The sum of the three bits modulo two can be fixed without loss of pairwise independence.
 
 A doubled triangle shows why this matters. Let the two sides of each link always agree.

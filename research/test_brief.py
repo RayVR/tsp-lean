@@ -194,6 +194,30 @@ class ResearchTests(unittest.TestCase):
     def test_mathematical_discovery(self):
         queries = [
             (
+                "adjacent square port pairs and unequal path lengths in a chain",
+                "RailBridge.Subdivision.adjacent_square_weighted_price",
+                "The triangle replacement test works in each square port order",
+                "square inside one piece",
+            ),
+            (
+                "why does the order of square ports limit single passage to 26/27",
+                "RailBridge.Subdivision.adjacent_square_bound",
+                "The triangle replacement test works in each square port order",
+                "square inside one piece",
+            ),
+            (
+                "six connected selections in pairs on representative sides of long cycles",
+                "RailBridge.CapWord.representative_pairs_iff",
+                "The contraction rules can start on each collection of four squares",
+                "four words with no parallel sides",
+            ),
+            (
+                "triangulation and five labels in each block after contractions",
+                "RailBridge.CapWord.representative_pairs_iff",
+                "The contraction rules can start on each collection of four squares",
+                "four words with no parallel sides",
+            ),
+            (
                 "sharp frequency of single passage through a region of triangles with two terminals",
                 "RailBridge.Paired.parity_interval_iff",
                 "Short paths suffice for single passage in each row",

@@ -153,6 +153,9 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
 - [A region of triangles with two terminals](TriangleTerminals.md) has an exact replacement by two triangles at `4/3`.
   Two inequalities characterize the exterior distributions that admit an extension.
   This written proof uses Lean lemmas on [edge probabilities](ParityInterval.lean) and [deletions on two-edge cuts](TerminalCuts.lean).
+- [Chains with a square at each junction](SquareTerminals.md) have an exact replacement by at most two triangles and one square.
+  The [local price inequality](SquareTerminalBound.lean) allows unequal lengths. The construction is a written proof.
+  At length four the maximum probability of single passage can be `26/27` with adjacent ports and one with alternating ports.
 - [Six fixed tours and perfect matchings](MetricBounds.md#six-tours-and-perfect-matchings) give equivalent conditions on long triangle expansions.
   Six tours with arbitrary weights suffice for all metrics if and only if six perfect matchings cover each edge two times.
   Five tours imply a three-edge-coloring. The general cover problem remains open.
@@ -645,6 +648,9 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
   The written proof and [exact certificate](experiments/three_caps.py) also permit arbitrarily many caps with a [block condition](ThreeCaps.md#arbitrarily-many-caps).
   Each pair of bits is independent. The parity of all three controls the repair cost.
   [Four links](ThreeCaps.md#a-sharp-obstruction-on-four-or-more-links) can require different path parities.
+- [A choice of path parities](CapContractions.md#five-labels-in-a-block) extends the short cycle test to five labels in a block.
+  The written proof also gives [contractions on arbitrarily long cycles](CapContractions.md#the-operations).
+  The [representative side theorem](CapRepresentatives.lean) characterizes the six selections for one operation.
 - [Twelve walks on a ring of ordered bundles](PentagonRanks.md#ordered-bundles-of-paths) permit arbitrary sizes, path lengths and reversals of bundle order.
   In the written proof the choices at the cycles are dependent.
   [Independent choices](PentagonRanks.md#why-the-cap-choices-must-communicate) can fail for all matching distributions, even on a ring of squares.

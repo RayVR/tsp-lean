@@ -678,6 +678,25 @@ It keeps the counts on the initial edges. The same lower bound follows.
 
 ## Parity and connectivity
 
+### One square can change the replacement test
+
+The [triangle formula](TriangleTerminals.md) depends on the path lengths and cuts.
+At a square the cyclic order also matters.
+In the [simple example](SquareTerminals.md#sharp-examples-and-compression), each path to the square has length four.
+Alternating ports permit single passage in each row.
+Adjacent pairs give a [price inequality](SquareTerminalBound.lean) with sharp upper bound `26/27`.
+
+The [chain theorem](SquareTerminals.md) adds a constraint at each adjacent square.
+It assumes two pairs of incident paths from consecutive pieces.
+It leaves open the case of one square internal to a piece.
+
+### A contraction can have no first operation
+
+On the [four squares of a complete bipartite graph](CapContractions.md#a-limit-of-the-operations), no two sides are parallel.
+No three words meet the four-side cut condition on their joint support.
+One representative side for each word cannot meet the partition test.
+The [bound for squares](MixedFourThirds.lean) applies to this input. Only the proposed operations fail.
+
 ### Short paths and single passage through triangles
 
 A bound on each path length does not suffice for single passage in all rows.

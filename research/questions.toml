@@ -468,8 +468,8 @@ analogy = ["Graft/Theorem.lean", "Graft.four_thirds", "Passage to an extreme poi
 [questions."Two terminals in a region of triangles"]
 goal = "Which exterior walk laws admit substitution of a region with two terminals at four thirds? Find sharp tests for more cycles."
 known = "For triangles, two linear inequalities give the exact test. Two triangles can replace the region for all exterior laws. The full proof is written. Lean proves the parity and connectivity lemmas."
-missing = "The test for a region with one square in addition to the triangles is open. The four ports can have two different pairs."
-test = "At the square, prescribe the parity at its four incident paths. Check whether each choice permits a connected row at the two bounds."
+missing = "The test with one square internal to a piece remains open. The chain result treats a square at the junction of two pieces."
+test = "Remove the square vertex between consecutive separating pairs. Count the parts that still need a connection through the square."
 guide = "TriangleTerminals.md#the-graph-and-the-test"
 terms = "two terminals triangle region sharp maximum single passage frequency exterior law substitute unit edge replacement path lengths two-edge cuts disjoint gaps nested shores deletion connectivity parity polytope edge probabilities one third two thirds prescribed odd degree vertices"
 techniques = ["substitution", "parity", "connectivity"]
@@ -481,6 +481,22 @@ proofs = [
   ["TriangleArmLaw.lean", "RailBridge.Subdivision.triangle_arm_law_of_packing", "Counts gaps at steps and arms for a closed triangle expansion."],
 ]
 analogy = ["QuotaInsertion.lean", "RailBridge.Subdivision.Insertion.split_iff_exact", "One triangle insertion imposes an exact port quota in a split cover."]
+
+[questions."Adjacent and alternating ports in square chains"]
+goal = "Give the exact four-thirds replacement test for a region with two terminals, triangles and prescribed square port orders."
+known = "A written theorem treats arbitrary chains with a square at each junction. Two triangles and one square suffice and can be necessary. Lean verifies the local weighted price and the bound 26/27 at length four."
+missing = "The proof needs two pairs from separate pieces. The case of a square inside one piece remains open."
+test = "Delete the square vertex in its layer between two consecutive separating cuts. Test the side prices when two components remain."
+guide = "SquareTerminals.md#the-two-inequalities"
+terms = "square chain sharp maximum single passage unequal path lengths port order adjacent pairs alternating price bound 26/27 exact replacement junction square arms two triangles four ports order matters"
+techniques = ["substitution", "connectivity", "parity"]
+limits = ["The triangle replacement test works in each square port order"]
+proofs = [
+  ["SquareTerminalBound.lean", "RailBridge.Subdivision.adjacent_square_weighted_price", "Prices each row for arbitrary lengths at the four ports."],
+  ["SquareTerminalBound.lean", "RailBridge.Subdivision.adjacent_square_price", "Gives the row inequality for a common length."],
+  ["SquareTerminalBound.lean", "RailBridge.Subdivision.adjacent_square_bound", "Sums the row prices to bound the probability of odd passage."],
+]
+analogy = ["TerminalCuts.lean", "RailBridge.Uniform.terminal_deletions", "Delete one edge from each separating pair to keep the interior connected."]
 
 [questions."Exact factor for triangle expansions"]
 goal = "Find the sharp uniform metric bound for three-edge-connected cubic graphs with a specified maximum path length."
@@ -640,11 +656,28 @@ proofs = [
 ]
 analogy = ["SharpIntersection.lean", "FractionalCuts.joint_sharp", "Chains and regular paths give two lower bounds for a joint system."]
 
+[questions."Contractions and representative sides"]
+goal = "Meet the four-thirds bound on arbitrarily long fractional cycles by a sequence of contractions. Choose the path parities before the side choices."
+known = "A written proof gives 12k walks from a cubic matching cover of 3k rows. It includes blocks with five labels for cycles of lengths three to five. Lean gives an exact partition test on representative sides."
+missing = "An operation on four words with no parallel sides must allow fewer representatives than a spanning tree."
+test = "Try to use two sides of one word when their joint bits keep enough connections. Compare with the four squares on eight labels."
+guide = "CapContractions.md#the-operations"
+terms = "contractions representative sides three pairs six selections partition test triangulation noncrossing chords five labels in each block five vertices three runs arbitrary length fractional cycles compressed words"
+techniques = ["matching", "connectivity", "parity"]
+limits = ["The contraction rules can start on each collection of four squares", "Fixed path parities suffice on four pentagons"]
+proofs = [
+  ["CapRepresentatives.lean", "RailBridge.CapWord.representative_pairs_iff", "Gives the exact partition test for six connected selections and arbitrary changes of complement on the three pairs."],
+  ["CapReturn.lean", "RailBridge.CapWord.return_repair_iff", "Assigns the omitted rows on two parallel sides with a shared change rate."],
+  ["ThreeConnections.lean", "RailBridge.Paired.shared_connections", "Packs connected sets with an integral bound on copies of each edge."],
+  ["RationalSplitCover.lean", "RailBridge.Subdivision.exists_matching_cover", "Supplies the matching cover on the cubic expansion."],
+]
+analogy = ["RepairLaw.lean", "RailBridge.repair_counts_iff", "Packs simultaneous repairs on a list of rows."]
+
 [questions."Short fractional cycles"]
 goal = "Extend the half-integral tour construction to disjoint fractional cycles with more than one pentagon and arbitrary unit paths."
-known = "Lean covers triangles and squares with one pentagon, and two pentagons with triangles. A written proof and exact certificate give 12k walks from 3k retained rows for three caps. Each block can use three caps or have at most three labels."
+known = "Lean covers triangles and squares with one pentagon, and two pentagons with triangles. A written proof and exact certificate give 12k walks from 3k retained rows for three caps. A choice of triangulation permits five labels per block."
 missing = "The joint distribution of sides must allow a change of path parities for larger blocks. Two pentagons with arbitrary squares remain open."
-test = "Choose the path distribution to make split links frequent enough on a doubled cycle. Keep one distribution for the entire chain of price levels."
+test = "Try to connect the residual block of four simple words after all two-run and three-run contractions. Allow correlated choices of the four complements."
 guide = "SquarePoints.md#the-four-thirds-bound-for-square-points"
 terms = "short fractional cycles triangles squares pentagons length five mixed disjoint unit paths several pentagons two pentagons and triangles component deficit after contraction two short words with different binary boundaries return identification parallel sides fixed number of tours for all path lengths integral repair connectors 3k retained rows 12k walks three pentagons three labels four vertices parity correlated caps doubled triangle doubled cycle"
 techniques = ["matching", "parity", "connectivity"]
@@ -673,6 +706,24 @@ proofs = [
   ["ToughExample.lean", "ToughGraph.sharp_outside", "Gives the sharp nonedge mass in a graph of toughness two."],
 ]
 analogy = ["FractionalEndpoints.lean", "HalfCuts.fractional_hamiltonian_path", "One new vertex converts the fixed-end path problem to a separator test."]
+
+[obstructions."The triangle replacement test works in each square port order"]
+status = "Refuted"
+assumptions = "Join two copies of the complete graph of order four with one edge missing in each. Identify one terminal of each copy. Give the four paths at that square length four and the other paths length one."
+witness = "SquareTerminals.md#sharp-examples-and-compression"
+failure = "Adjacent pairs limit odd passage to 26/27. Alternating ports permit one in each row. The ordinary two-edge cut bounds agree."
+remains = "A local inequality at each adjacent square and a count of possible breaks give an exact test for chains of pieces."
+techniques = ["substitution", "connectivity", "parity"]
+evidence = "Lean price inequality and written proof"
+
+[obstructions."The contraction rules can start on each collection of four squares"]
+status = "Refuted"
+assumptions = "Use four edge-disjoint squares on the complete bipartite graph with four labels in each class."
+witness = "CapContractions.md#a-limit-of-the-operations"
+failure = "There is no parallel pair. Each triple has a label of degree two. One representative per word cannot meet the partition test."
+remains = "The square theorem gives the metric bound. The limit concerns only these operations."
+techniques = ["matching", "connectivity"]
+evidence = "Written proof"
 
 [obstructions."Short paths suffice for single passage in each row"]
 status = "Refuted"

@@ -2855,6 +2855,8 @@ At `4/3` a [region with two terminals](TriangleTerminals.md) has an exact replac
 For a three-edge-connected closure and internal path lengths at most four, one path suffices.
 The test allows zero uses of the replacement edge. It can change the number of walks.
 This is a written proof with Lean lemmas on [edge probabilities](ParityInterval.lean) and [connectivity](TerminalCuts.lean).
+The [test for chains of triangles and squares](SquareTerminals.md) includes a [price for adjacent port pairs](SquareTerminalBound.lean).
+The full test is a written theorem. It permits unequal lengths and uses at most two triangles and one square for the replacement.
 
 The [strict bound](StrictTriangles.lean) uses one integer `k > 0` for each cubic graph.
 It gives a fixed list of `3kN` Hamiltonian tours.
@@ -3216,6 +3218,8 @@ The lower bound of four on label cuts remains necessary.
 The [three-cap result](ThreeCaps.md) uses a different condition on the blocks after contraction of triangles.
 It permits up to three squares or pentagons in each block, or at most three labels.
 The proof uses [integral connector counts](RepairLaw.lean) and an [exact test on cyclic words](experiments/three_caps.py).
+The [triangulation argument](CapContractions.md) expands the second alternative to five labels with a choice of path parities.
+It also permits contractions on longer words. The [partition test for representative sides](CapRepresentatives.lean) is exact for six selections in pairs.
 
 ### Successive connections of cap cycles
 

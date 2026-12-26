@@ -347,6 +347,7 @@ import TriangleArmCuts
 import TriangleArmLaw
 import ParityInterval
 import TerminalCuts
+import SquareTerminalBound
 import TriangleArmSlots
 import TriangleArmPorts
 import TriangleArmTours
@@ -354,6 +355,7 @@ import CapWordRanks
 import CapWordSpanning
 import CapWordCuts
 import CapReturn
+import CapRepresentatives
 import CapWordOverlap
 import CapWordBoundary
 import CapSharedRank

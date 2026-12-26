@@ -488,6 +488,8 @@ For a fixed permutation of the path ends, the [number of walks](PentagonRanks.md
 It uses a fair choice between two complementary sets of sides at each pentagon.
 The [integral repair test](RepairLaw.lean) gives [`12k` walks from `3k` retained rows](CapPairTours.lean).
 The [written proof with a finite check](ThreeCaps.md) permits three caps per block or at most three labels per block.
+The [choice of a triangulation](CapContractions.md#five-labels-in-a-block) increases the label limit to five.
+This extension selects the path parities before the side choices.
 The same number of walks suffices for these blocks.
 
 The [ring obstruction](PentagonRanks.md#a-limit-for-three-words) applies to the choice of the matching distribution.

@@ -245,6 +245,7 @@ This completes (1).
 ## Arbitrarily many caps in separate blocks
 
 The [stronger block test](ThreeCaps.md#arbitrarily-many-caps) permits three caps or three labels in each block.
+With a choice of path parities, [five labels also suffice](CapContractions.md#five-labels-in-a-block).
 The two-cap argument below uses only independent choices.
 
 Use the graph after contraction of paths and triangles. Delete loops for the block test.
