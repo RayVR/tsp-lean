@@ -103,6 +103,12 @@ Identify which distribution is fixed before the prices and which choices can cha
 For `s` support walks and rail length `D > s`, the matching distribution has at most `s` samples and edge marginals `1/3`.
 The construction from a matching distribution works at each positive length.
 
+For a cubic graph the two-bit flow condition is a three-edge-coloring.
+The [three-walk criterion](../KleinWalks.md) also permits two cycles of degree four or five among the triangles.
+[Necessity](../KleinWalks.lean) uses the long-path quota for any cycle lengths and at least two steps per path.
+[Sufficiency](../CapFlowCover.lean) for the two short cycles permits paths of zero steps.
+The specified number of equal-weight walks and the order of the quantifiers matter in this comparison.
+
 The [fixed tour theorem](../CubicTours.lean) permits all shortcuts.
 The [six-tour equivalence](../SixTours.lean) uses rail length `L ≥ 40m + 13` for `m` base edges.
 This length gives an edge probability strictly below [two fifths](../RailRigidity.lean).

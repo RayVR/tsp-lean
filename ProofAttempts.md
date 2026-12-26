@@ -3710,6 +3710,15 @@ At length two, both end exchanges need both end steps.
 The [choice of duplicates](CapRowCounts.lean) protects at least half of the rows with just one outgoing single use at the tail.
 This gives [disjoint choices](EndExchanges.lean) for both ends, including the reserve for mergers.
 
+### Three retained rows and three walks
+
+Three exact walks need not come from a retained list of length three.
+For two pentagons in [Petersen order](KleinWalks.md#a-flow-can-exist-without-three-retained-rows), the list would give a three-edge-coloring.
+The [flow test](KleinWalks.lean) still gives three walks. A zero side color permits a doubled side.
+Conversely, [triangles can exclude the flow](KleinWalks.md#triangles-can-exclude-a-flow) regardless of port order.
+With at least two steps per path this excludes three walks before shortcuts.
+The four-thirds bound with more walks still holds.
+
 ### One whole alternating color in each row
 
 **Written obstruction with a direct check.** In the complete bipartite graph with parts `0123` and `abcd`, use this Euler circuit.

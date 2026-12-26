@@ -1,4 +1,5 @@
 import CapPairTours
+import TwoCycleFlow
 import RailNecessaryCut
 
 /-!
@@ -171,6 +172,35 @@ theorem two_pentagon_tours
   refine ⟨1,by decide,?_⟩
   intro V _ _ _ r L x hd hl hs hx he
   exact (h4 (CyclePorts.four_of_feasible R r L hd hl hs hx he)).elim
+
+/-- With two pentagons alone no flow hypothesis is necessary.
+All orders of the five paths and all nonnegative lengths are allowed. -/
+theorem two_pentagons_three (hE : Fintype.card E = 5) (hc : ∀ p, (R ^ 5) p = p)
+    {V : Type} [Fintype V] [DecidableEq V] (hV : 3 ≤ Fintype.card V)
+    (r : V) (L : E → List V) {x : V → V → ℝ}
+    (hd : ∀ e f, e ≠ f → (L e).Disjoint (L f))
+    (hl : ∀ v, ∃ e, v ∈ L e) (hn : ∀ e, 1 ≤ (L e).length)
+    (hx : SubtourFeasible x)
+    (hv : ∀ c : V → V → ℝ, (∀ a b, c a b = c b a) →
+      objective c x = (∑ e, line c (L e)) + portSum r L R c / 2) :
+    ThreeWalks x ∧ EqualTours r x 1 := by
+  letI : Nontrivial E := Fintype.one_lt_card_iff_nontrivial.mp (by omega)
+  have h4 := CyclePorts.four_of_feasible R r L hd hl hn hx hv
+  have hR := CyclePorts.loopless_of_four R h4
+  have h₅ (p) : R (R (R p)) = p ∨ (R ^ 5) p = p := Or.inr (hc p)
+  have ht (p) : p ∉ trianglePorts R := by
+    intro hp
+    apply no_two hR h₅ p
+    have hh : R (R (R (R (R p)))) = p := hc p
+    rwa [(mem_filter.mp hp).2] at hh
+  have hcard : ((trianglePorts R)ᶜ).card = 10 := by
+    have he : (trianglePorts R)ᶜ = univ := eq_univ_of_forall fun p => mem_compl.mpr (ht p)
+    rw [he,card_univ,Fintype.card_prod,Fintype.card_bool,hE]
+  obtain ⟨U,W,h⟩ := five_pair hR h₅ hcard
+  have hw := h.three_walks r L hd hl hx hv (by simp) (by simp) hn (h.flow ht hR h4)
+  exact ⟨hw,hw.budget.equalTours hV r (by decide)⟩
+
+#print axioms two_pentagons_three
 
 #print axioms two_pentagon_tours
 

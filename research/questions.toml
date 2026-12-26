@@ -690,9 +690,27 @@ proofs = [
 ]
 analogy = ["RepairLaw.lean", "RailBridge.repair_counts_iff", "Packs simultaneous repairs on a list of rows."]
 
+[questions."Three walks from a Klein flow"]
+goal = "Determine when a nowhere-zero two-bit flow on the graph of cycles gives three connected even walks with aggregate counts 4x."
+known = "Lean proves sufficiency for two short cycles and triangles, even with paths of zero steps. Two pentagons alone always pass. With at least two steps per path, three walks require a flow for arbitrary cycles."
+missing = "For three short cycles, can some flow always give connected rows when a flow exists? A failure for a fixed flow leaves the choice of flow open."
+test = "Fix a flow and try translations on three short words after triangle contraction. If all fail, test the other flows and the permitted circuit partitions."
+guide = "KleinWalks.md#the-criterion"
+terms = "two-bit flow two bits nowhere zero four flow Klein group three walks three exact walks pentagons alone arbitrary port order Petersen retained rows at least two steps path necessity three rows two short words colors translations doubled sides all adjacent colors"
+techniques = ["binary linear algebra", "parity", "connectivity"]
+limits = ["Three walks require three retained rows", "A pair of pentagons with triangles always admits three walks"]
+proofs = [
+  ["KleinWalks.lean", "RailBridge.CapWord.Pair.three_walks_iff", "Characterizes three walks for two short cycles with triangles and at least two steps per path."],
+  ["KleinWalks.lean", "RailBridge.CapWord.Pair.three_walks", "Constructs exact walks for nonnegative path lengths."],
+  ["TwoPentagons.lean", "RailBridge.CapWord.two_pentagons_three", "Gives three walks and three fixed tours for two pentagons alone in any order."],
+  ["KleinWalks.lean", "RailBridge.CapWord.flow_of_budget", "Requires a flow for all cycle lengths if every path has at least two steps."],
+  ["CapReturns.lean", "RailBridge.CapWord.Klein.connect", "Translates two short words without an assumption on the color sums at labels."],
+]
+analogy = ["BinaryAvoidance.lean", "RailBridge.Uniform.marked_boundary", "Integrates each flow coordinate around the cycles."]
+
 [questions."Short fractional cycles"]
 goal = "Extend the half-integral tour construction to disjoint fractional cycles with more than one pentagon and arbitrary unit paths."
-known = "Lean covers triangles and squares with one pentagon. The proof for two pentagons with triangles permits two visits at one city. A written proof and exact certificate give 12k walks from 3k retained rows for three caps. A choice of triangulation permits five labels per block."
+known = "Lean covers triangles and squares with one pentagon. Two pentagons with triangles permit two visits at one city. A two-bit flow gives three walks. A written proof and exact certificate give 12k walks from 3k retained rows for three caps. A choice of triangulation permits five labels per block."
 missing = "The joint distribution of sides must allow a change of path parities for larger blocks. Two pentagons with arbitrary squares remain open."
 test = "Try to connect the residual block of four simple words after all two-run and three-run contractions. Allow correlated choices of the four complements."
 guide = "SquarePoints.md#the-four-thirds-bound-for-square-points"
@@ -807,6 +825,24 @@ remains = "The full first closure and the tour optimum agree on these metrics."
 techniques = ["metric construction", "rounding"]
 evidence = "Lean"
 theorem = "TwistedPrism.linear_gap"
+
+[obstructions."Three walks require three retained rows"]
+status = "Refuted"
+assumptions = "Take two pentagons in Petersen order with paths between equal labels."
+witness = "KleinWalks.md#a-flow-can-exist-without-three-retained-rows"
+failure = "Three retained rows would give three edge colors on the Petersen graph. The two-bit flow still gives three exact walks."
+remains = "A translation can create zero colors and place two uses together in one row."
+techniques = ["matching", "parity", "connectivity"]
+evidence = "Written proof"
+
+[obstructions."A pair of pentagons with triangles always admits three walks"]
+status = "Refuted before shortcuts"
+assumptions = "Give each path at least two steps. Keep the aggregate walk counts at most 4x."
+witness = "KleinWalks.md#triangles-can-exclude-a-flow"
+failure = "Replace an edge of the Petersen graph by two new vertices with four parallel links between them. The outer links must have equal flow values."
+remains = "More walks suffice for the tour bound. Necessity for shorter paths requires a separate argument."
+techniques = ["matching", "parity", "connectivity"]
+evidence = "Written proof"
 
 [obstructions."Fixed path parities suffice on four pentagons"]
 status = "Refuted before shortcuts"

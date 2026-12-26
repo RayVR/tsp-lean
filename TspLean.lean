@@ -373,6 +373,13 @@ import CapPairRows
 import CapPairCover
 import CapPairTours
 import TwoPentagons
+import CapColors
+import CapTranslations
+import CapReturns
+import PortKleinFlow
+import CapFlowCover
+import KleinWalks
+import TwoCycleFlow
 import CubicSigns
 import CubicSignCount
 import SignedCorners

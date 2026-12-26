@@ -266,6 +266,24 @@ class ResearchTests(unittest.TestCase):
                 "joint distribution of sides",
             ),
             (
+                "when does a two-bit flow give three exact walks on two short cycles",
+                "RailBridge.CapWord.Pair.three_walks_iff",
+                "A pair of pentagons with triangles always admits three walks",
+                "choice of flow",
+            ),
+            (
+                "three walks for two pentagons alone in arbitrary port order",
+                "RailBridge.CapWord.two_pentagons_three",
+                "Three walks require three retained rows",
+                "choice of flow",
+            ),
+            (
+                "translate colors on two short words to connect all three rows",
+                "RailBridge.CapWord.Klein.connect",
+                "Three walks require three retained rows",
+                "choice of flow",
+            ),
+            (
                 "two pentagons with a shared vertex and paths of zero length",
                 "RailBridge.CapWord.two_pentagon_tours",
                 "Fixed path parities suffice on four pentagons",

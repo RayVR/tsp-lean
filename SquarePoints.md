@@ -485,6 +485,8 @@ The path rule omits side `01` on each pentagon. This isolates the two cities of 
 
 The [two-pentagon theorem](TwoPentagons.lean) permits arbitrary triangles and unit path lengths.
 The [circuit test](PentagonRanks.md#two-visits-at-one-city) permits two visits at a city on a path of zero steps.
+The [two-bit flow test](KleinWalks.md) gives three exact walks, always for two pentagons alone.
+It is necessary for three walks when all paths have at least two steps.
 For a fixed permutation of the path ends, the [number of walks](PentagonRanks.md#the-lean-proof) can stay fixed.
 It uses a fair choice between two complementary sets of sides at each pentagon.
 The [integral repair test](RepairLaw.lean) gives [`12k` walks from `3k` retained rows](CapPairTours.lean).

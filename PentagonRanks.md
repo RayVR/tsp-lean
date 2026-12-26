@@ -9,7 +9,10 @@ Allow unit paths of arbitrary positive lengths.
 The [circuit test](#two-visits-at-one-city) also permits two visits at the same city.
 There is one finite list of tours with mean cost at most `(4/3)c·x` for each symmetric metric `c`.
 
-The [three-cap theorem](ThreeCaps.md) extends the result to three pentagons with the same number of walks.
+The [two-bit flow test](KleinWalks.md) gives **three walks** with aggregate counts `4x`.
+Two pentagons alone always pass. With triangles, the test is necessary if all paths have two or more steps.
+
+The [three-cap theorem](ThreeCaps.md) extends the general `12k` construction to three pentagons.
 It uses a written proof with an exact finite check.
 A block condition below permits an arbitrary number of pentagons.
 The theorem with [one pentagon](PentFourThirds.lean) also permits arbitrary squares.
@@ -110,6 +113,37 @@ A useful special case has no paths of positive length.
 In a simple quartic graph of minimum cut four, give each edge weight one half.
 It suffices to partition the edges into triangles and two pentagons.
 Each city then has two visits. No choice of a matching in the given graph is necessary.
+
+### An extreme point with a shared city
+
+Use the pentagon orders `v A B C D` and `v B′ C′ D′ A′`.
+Join each letter to its primed copy by a unit path of two or more steps.
+The four paths have disjoint interiors. The fifth path is the single city `v`.
+Give each pentagon side weight one half.
+
+The [three-walk theorem](TwoPentagons.lean) applies to this family.
+The following extremality and gap arguments are written proofs.
+
+Each degree is two. Two path steps across a cut suffice for feasibility.
+One step implies a split pentagon because the pentagons share `v`.
+With no such step, the pentagons see the same five labels. Each supplies one or more units.
+
+In a strict convex decomposition the zero and unit entries stay fixed.
+The degree equations imply alternating changes on the pentagons. They start with `t` and `−t` at `v`.
+The shore of the complete C and D paths is tight.
+The four sides `BC, Dv, B′C′, D′A′` all change by `t`. Tightness gives `4t = 0`.
+Thus the point is extreme.
+
+Use the shortest-path metric with length one on the support.
+The subtour optimum on `n` cities is `n` by the degrees.
+A tour of this cost would use all unit paths in full. Each has an internal city of degree two.
+
+At `v` it must use two sides from the same pentagon. One from each would leave three unpaired ends on each.
+The two induced pairings would agree on `AD, BC` or on `AB, CD`.
+This gives two components.
+
+The walk `v A A′ v D D′ C′ C B B′ v` uses the four complete paths and has length `n+1`.
+Shortcut the second visit to `v`. The tour optimum is `n+1`. The smallest member has gap `14/13`.
 
 ## Match the paths
 
