@@ -33,7 +33,7 @@ private theorem scaled_cut {d : ℕ} {w : V → V → ℝ}
   simp_rw [Finset.mul_sum, hm, Nat.cast_sum]
 
 omit [Fintype V] [DecidableEq V] in
-private theorem scaled_sum {d : ℕ} {w : V → V → ℝ}
+theorem scaled_sum {d : ℕ} {w : V → V → ℝ}
     (hscaled : NatScaled d w) (u : V) (S : Finset V) :
     ∃ k : ℕ, (d : ℝ) * ∑ v ∈ S, w u v = k := by
   choose m hm using hscaled
@@ -41,7 +41,7 @@ private theorem scaled_sum {d : ℕ} {w : V → V → ℝ}
   simp_rw [Finset.mul_sum, hm, Nat.cast_sum]
 
 omit [Fintype V] in
-private theorem scaled_cross_self_even {d : ℕ} {w : V → V → ℝ}
+theorem scaled_cross_self_even {d : ℕ} {w : V → V → ℝ}
     (hsym : ∀ u v, w u v = w v u) (hdiag : ∀ u, w u u = 0)
     (hscaled : NatScaled d w) (U : Finset V) :
     ∃ k : ℕ, (d : ℝ) * crossWeight w U U = 2 * k := by

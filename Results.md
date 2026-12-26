@@ -12,6 +12,7 @@ See the [exact statements and proof checks](FourThirds.md).
 | Question | Result | Limit |
 | --- | --- | --- |
 | Can one metric on integer points suffice? | [Open walks in a box](BoxCovers.md) give [equivalent tests](GridTargets.lean) for both statements. The walks can overlap. | The test needs an integral cover with a bound on the number of walks. The dimension can increase with the order. |
+| Can a projection keep the half-integral condition? | [Deletion to any subset](SubtourSubset.lean) of two or more cities keeps each denominator valid. [Insertion at zero cost](MetricEmbedding.md) has an exact test. | A unique half-integral optimum needs a common endpoint for one unit of weight through each new city. The [single price for restoration](MetricEmbedding.md#a-price-reduction-that-fails) fails. |
 | Can the costs vary while the tour distribution stays fixed? | [Shortcut weights](#shortcut-weights-and-support) give an exact test at fixed `x`. | The test needs a feasible array. |
 | Can all weights be equal on the support? | [Uniform bipartite points](#which-bipartite-result-applies) suffice at each denominator. | The denominator is unbounded in the general problem. |
 | Can the half-integral test use two odd cycles? | [Yes](TwoOddCycles.md). One triangle and one other odd cycle suffice for any ratio. At length one this needs only `2n+4` cities. | The matching can join distant positions. |

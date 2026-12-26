@@ -285,6 +285,7 @@ import LayerMetric
 import SparseMetric
 import PathPieces
 import GridTargets
+import MetricEmbedding
 import PathShortcut
 import PathSelector
 import PathPairs
@@ -302,7 +303,6 @@ import SupportTours
 import NineTurnSeparation
 import SupportGeodesics
 import PairPartial
-import SubtourSubset
 
 -- Tight chains, blocks and boundary laws.
 import OddSuffixWalks

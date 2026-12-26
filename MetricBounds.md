@@ -6,6 +6,7 @@
 | --- | --- |
 | Which Lean types express the conjectures? | [The two statements](FourThirds.md) include all finite orders from two. The metric can give distance zero to different cities. |
 | Can a reduction restrict both the metric and the output? | [Integer boxes](BoxCovers.md) suffice. The open walks can have different lengths and common vertices. The [equivalences](GridTargets.lean) use the maximum norm. |
+| When can a metric extension keep the subtour cost? | [One unit on shortest paths](MetricEmbedding.md) at a single optimum suffices for one new city and is necessary. A unique half-integral optimum needs a common endpoint. |
 | Does the same projection work for stronger relaxations? | [Sharp factors](#which-worst-case-factors-survive-the-degree-equations) concern the listed inequalities. They do not imply a tour. |
 | Can the projection satisfy the full first closure? | [Yes for each half-integral input](#integral-triples-for-half-integral-inputs). A choice of directions gives integral triple weights. |
 | What input family suffices at denominator two? | [One triangle, one other odd cycle and a matching of cost zero](TwoOddCycles.md) suffice for any metric ratio. |
@@ -318,11 +319,13 @@ A strict violation stays strict.
 The [Lean proof](SplitPoint.lean) starts with one feasible point `x`.
 Remove a city. Set `z(i,j) ≥ x(i,j)` on the other cities and limit each row sum of `z` to two.
 
-[Maximize the total edge weight](SplitMaximum.lean) subject to these lower and upper bounds.
 Keep the inequalities `z(E(S)) ≤ |S| − 1` for each nonempty proper subset `S`.
-At a maximum, each pair of deficient rows belongs to a common tight shore.
+[Increase each pair once](SplitMaximum.lean) to its limit under these bounds.
+Each tight constraint stays tight. Thus each pair of deficient rows has a common tight shore at the end.
 [The cut inequalities for unions and differences](SplitPair.lean) give equality in all row bounds.
 The same subtour point works for all symmetric metrics. Its cost is at most `c·x` by the triangle inequality.
+The [projection to any subset](SubtourSubset.lean) of two or more cities also keeps each denominator valid.
+The [converse test](MetricEmbedding.md#the-exact-test-for-one-new-city) gives the exact condition for insertion at zero cost.
 
 If two distinct cities have zero distance, remove one of them and apply the bound for the smaller set.
 [Add the city adjacent to its match](InsertDuplicate.lean) at zero cost.

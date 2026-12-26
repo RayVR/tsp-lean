@@ -39,6 +39,27 @@ proofs = [
 ]
 analogy = ["LayerMetric.lean", "RailBridge.Layers.price_lower", "Each layer gives a tour after projection and shortcuts."]
 
+[questions."Metric extensions and deletion"]
+goal = "Change the city set of a metric instance without loss in the four-thirds bound. Keep the denominator for half-integral points."
+known = "A projection to any subset of two or more cities retains the denominator and dominates the restriction. Insertion at zero cost needs exactly one unit available on shortest paths through the new city at one optimum. A unique half-integral optimum needs one common endpoint."
+missing = "A tour after deletion must extend at the required price. For a larger embedding, separate tests for new cities do not give a joint construction."
+test = "Control the number of discounts in the projected tour or the surplus above the guaranteed saving. For simultaneous insertion, seek compatible subdivisions on one optimum."
+guide = "MetricEmbedding.md#the-decision"
+terms = "metric extension deletion removal insert new city zero cost free insertion hub star common endpoint geodesic geodesics shortest paths unique optimum disjoint edges full exchange two opt subset projection preserve denominator subdivision diverted weight positive support noncontractive embedding"
+techniques = ["metric shortcuts", "substitution"]
+limits = ["One hub price pays for restoration after a city deletion", "A free hub can combine disjoint edges at a unique optimum"]
+proofs = [
+  ["SubtourSubset.lean", "FractionalCuts.subtour_on_subset", "Projects onto any subset of two or more cities for all metrics and denominators."],
+  ["SplitPoint.lean", "FractionalCuts.exists_subdivision", "Expresses a given point as a subdivision of one unit of weight."],
+  ["FullExchange.lean", "FractionalCuts.full_exchange", "Exchanges the full common weight of two disjoint edges by a mixture of two pairings."],
+  ["GeodesicMass.lean", "FractionalCuts.free_insertion_iff", "Tests insertion at zero cost by the weight of shortest paths at one optimum."],
+  ["StarInsertion.lean", "FractionalCuts.unique_insertion_iff", "At a unique optimum, only a star or triangle needs a test."],
+  ["StarInsertion.lean", "FractionalCuts.star_insertion_iff", "Gives the exact common endpoint test for a unique half-integral optimum."],
+  ["MetricEmbedding.lean", "FractionalCuts.support_isometry", "Keeps distances on the support of a unique optimum."],
+  ["MetricEmbedding.lean", "FractionalCuts.embedding_star", "Tests each new city at the same optimum in a larger extension."],
+]
+analogy = ["FractionalSubdivision.lean", "FractionalCuts.objective_subdivide", "The exact sum of the excesses gives the change in cost."]
+
 [questions."Open paths on square orders"]
 goal = "For each q ≥ 2 select one positive multiple p of q. Partition p² cities into p paths of p cities each. Pay at most (4/3) f·x + p² for integer distances from 1 to p+1. Use uniform bipartite supports and all sufficiently large denominators."
 known = "This is equivalent to the general metric conjecture. Denominator two gives the half-integral conjecture. A rotation at one root repeats a strict cost gap. For paths on four cities a single law works for all metrics."
@@ -327,8 +348,8 @@ known = "Lean covers every cycle-cut point and larger path quotients. At an inte
 missing = "An even number of children can force a turn of zero at a child with an incompatible division. General blocks can lack a path decomposition. More than three rows can be necessary."
 test = "At each cut allow a triangle or an aligned triple. Can local choices of the decomposition make the sum of child turns agree with the required parent turn?"
 guide = "SixTreeTours.md#when-one-decomposition-suffices"
-terms = "three fixed tours cycle cut point specified positive edge prescribed omission omit root edge saving cost use every other copy twice three connected even walks internal split odd number of children singleton one path decomposition triangle on three pins parity turn"
-techniques = ["parity", "decomposition", "exchange", "binary linear algebra"]
+terms = "three fixed tours cycle cut point specified positive edge prescribed omission omit root edge saving cost use every other copy twice three connected even walks internal split odd number of children singleton one path decomposition triangle on three pins parity turn single path through child blocks"
+techniques = ["parity", "decomposition", "exchange", "binary linear algebra", "substitution"]
 limits = ["Three walks always suffice on a simple bipartite quartic graph", "A Hamiltonian decomposition gives two divisions at each vertex", "Law A can hold at every vertex of every degree block"]
 proofs = [
   ["SixTreeCycles.lean", "CutParityLaw.Six.cycle_three_tours", "Selects the same three tours for every symmetric metric after the edge choice."],
@@ -956,6 +977,24 @@ proofs = [
   ["ToughExample.lean", "ToughGraph.sharp_outside", "Gives the sharp nonedge mass in a graph of toughness two."],
 ]
 analogy = ["FractionalEndpoints.lean", "HalfCuts.fractional_hamiltonian_path", "One new vertex converts the fixed-end path problem to a separator test."]
+
+[obstructions."One hub price pays for restoration after a city deletion"]
+status = "Refuted"
+assumptions = "After deletion of a city with distances f, offer travel through a hub at lengths f(i)−t/2. All lengths must be nonnegative."
+witness = "MetricEmbedding.md#a-price-reduction-that-fails"
+failure = "The Petersen metric has tour cost eleven. Each deletion gives a tour of cost at most min(9,11−2t). The increase exceeds 4t/3."
+remains = "A proof can control the actual price saving or the number of discounted pairs in a chosen tour."
+techniques = ["metric shortcuts", "substitution"]
+evidence = "Written proof"
+
+[obstructions."A free hub can combine disjoint edges at a unique optimum"]
+status = "Refuted"
+assumptions = "Two disjoint positive pairs at a unique optimum must have shortest paths through the same new city."
+witness = "MetricEmbedding.md#when-the-optimum-is-unique"
+failure = "The full exchange would give a second optimum. For opposite sides of a unit square the two diagonal inequalities already contradict the two equalities."
+remains = "A star with one unit of weight on shortest paths suffices for one city. A triangle also suffices for the real problem."
+techniques = ["metric shortcuts", "substitution"]
+evidence = "Lean proof in FullExchange.lean and written example"
 
 [obstructions."Unit translations dominate the sum of the projection prices"]
 status = "Refuted"

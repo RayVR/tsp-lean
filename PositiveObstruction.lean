@@ -49,7 +49,7 @@ theorem positive_of_smaller_four_thirds
   have hcard : Fintype.card W + 1 = Fintype.card V := by
     rw [← Fintype.card_option, Fintype.card_congr e]
   have htwo : 2 ≤ Fintype.card W := by omega
-  obtain ⟨z, hz, _, hcost⟩ :=
+  obtain ⟨z, hz, _, _, hcost⟩ :=
     fractional_metric_deletion htwo (HalfCuts.subtourFeasible_relabel e hx)
   have hprice := hcost (fun u w ↦ c (e u) (e w))
     (fun _ _ ↦ hs _ _) (fun _ _ _ ↦ ht _ _ _)

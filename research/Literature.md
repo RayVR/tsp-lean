@@ -4,6 +4,20 @@ Compare the hypotheses and the outputs before a claim of priority.
 These notes compare statements in the cited versions. Priority and the correctness of the external proofs remain open for review.
 Each section links to the applicable local proofs.
 
+## Metric extensions and deletion
+
+[Goemans and Bertsimas, Theorem 5](https://www.mit.edu/~dbertsim/papers/ApproximationAlgorithms/Survivable%20networks%2C%20LP%20relaxations%20and%20the%20parsimonious%20property.pdf#page=8) give monotonicity of the Held–Karp value under deletion.
+The [subset theorem](../SubtourSubset.lean) starts from one point and gives one projection for all metrics.
+The [finite construction](../SplitMaximum.lean) keeps the denominators of the point valid.
+[Tight sets](../SplitPair.lean) force full degrees.
+[Subdivision](../FractionalSubdivision.lean) and its [converse](../SplitPoint.lean) give an exact cost difference.
+
+The [one-city test](../GeodesicMass.lean) uses one unit of weight on shortest paths at a single optimum.
+The [exchange](../FullExchange.lean) on two pairs uses [cut inequalities](../FractionalCuts.lean) and [even scaled cuts](../FixedLift/Contract.lean).
+It gives a [star test](../StarInsertion.lean) at a unique half-integral optimum.
+The [necessary conditions for larger extensions](../MetricEmbedding.lean) use the same optimum for each new city.
+See [the proof and the Petersen obstruction](../MetricEmbedding.md) for the scope of the transfer.
+
 ## Distance coordinates and lattice projections
 
 [Metric embeddings, Lecture 2, Theorem 2.1](https://web.stanford.edu/class/cs369m/cs369mlecture2.pdf#page=1) gives the isometric map by distances to all points.

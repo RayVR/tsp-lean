@@ -245,11 +245,12 @@ theorem exists_dominating_subtour
     (hn₀ : ∀ i j, 0 ≤ z₀ i j) (hr₀ : ∀ i, ∑ j, z₀ i j ≤ 2)
     (hdef₀ : ∀ A : Finset W, A.Nonempty → A ≠ univ →
       2 ≤ 2 * (A.card : ℝ) - crossWeight z₀ A A) :
-    ∃ z : W → W → ℝ, (∀ i j, z₀ i j ≤ z i j) ∧ SubtourFeasible z := by
-  obtain ⟨z, hlower, hs, hd, hn, hr, hdef, hpair⟩ :=
+    ∃ z : W → W → ℝ, (∀ i j, z₀ i j ≤ z i j) ∧ SubtourFeasible z ∧
+      ∀ d, PairMeanCost.NatScaled d z₀ → PairMeanCost.NatScaled d z := by
+  obtain ⟨z, hlower, hs, hd, hn, hr, hdef, hscale, hpair⟩ :=
     split_maximum z₀ hs₀ hd₀ hn₀ hr₀ hdef₀
   have hrow := rows_eq_two_of_pair_tight hcard z hs hd hn hr hdef hpair
-  refine ⟨z, hlower, ⟨hs, hd, hn, ?_, ?_⟩⟩
+  refine ⟨z, hlower, ⟨hs, hd, hn, ?_, ?_⟩, hscale⟩
   · intro i
     have he : degree z i = ∑ j, z i j := by
       simp only [degree, cutWeight, crossWeight, sum_singleton]
@@ -260,53 +261,6 @@ theorem exists_dominating_subtour
     exact hdef A hA hAproper
 
 #print axioms exists_dominating_subtour
-
-omit [DecidableEq W] in
-/-- The metric shortcut bounds the cost of the symmetric table. -/
-theorem split_price
-    (c : W → W → ℝ) (p q : W → ℝ)
-    (z₀ z : W → W → ℝ)
-    (hc : ∀ i j, c i j ≤ p i + p j)
-    (hlower : ∀ i j, z₀ i j ≤ z i j)
-    (hs₀ : ∀ i j, z₀ i j = z₀ j i) (hs : ∀ i j, z i j = z j i)
-    (hrow : ∀ i, ∑ j, (z i j - z₀ i j) = q i) :
-    objective c z ≤ objective c z₀ + ∑ i, p i * q i := by
-  let w : W → W → ℝ := fun i j ↦ z i j - z₀ i j
-  have hwn : ∀ i j, 0 ≤ w i j := fun i j ↦ sub_nonneg.mpr (hlower i j)
-  have hws : ∀ i j, w i j = w j i := by
-    intro i j
-    dsimp [w]
-    rw [hs i j, hs₀ i j]
-  have hwrow : ∀ i, ∑ j, w i j = q i := hrow
-  have hsplit : objective c z = objective c z₀ + objective c w := by
-    unfold objective
-    dsimp [w]
-    simp_rw [mul_sub, sum_sub_distrib]
-    ring
-  have hbound : objective c w ≤ objective (fun i j ↦ p i + p j) w := by
-    unfold objective
-    apply mul_le_mul_of_nonneg_left _ (by norm_num : (0 : ℝ) ≤ 1 / 2)
-    apply sum_le_sum
-    intro i _
-    apply sum_le_sum
-    intro j _
-    exact mul_le_mul_of_nonneg_right (hc i j) (hwn i j)
-  have hpotential : objective (fun i j ↦ p i + p j) w = ∑ i, p i * q i := by
-    have hleft : (∑ i, ∑ j, p i * w i j) = ∑ i, p i * q i := by
-      simp_rw [← mul_sum, hwrow]
-    have hright : (∑ i, ∑ j, p j * w i j) = ∑ i, p i * q i := by
-      rw [sum_comm]
-      simpa only [hws] using hleft
-    unfold objective
-    simp only [add_mul, sum_add_distrib, hleft, hright]
-    ring
-  calc
-    objective c z = objective c z₀ + objective c w := hsplit
-    _ ≤ objective c z₀ + objective (fun i j ↦ p i + p j) w :=
-      add_le_add_left hbound _
-    _ = objective c z₀ + ∑ i, p i * q i := by rw [hpotential]
-
-#print axioms split_price
 
 end
 

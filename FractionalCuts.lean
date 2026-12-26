@@ -437,7 +437,7 @@ private lemma cutWeight_twoOptDelta_eq_neg_two {a a' b b' : V} {U : Finset V}
   rcases hsep with ⟨ha, ha', hb, hb'⟩ | ⟨hb, hb', ha, ha'⟩ <;>
     simp [ha, ha', hb, hb'] <;> norm_num
 
-private lemma cutWeight_twoOptDelta_nonneg {a a' b b' : V} {U : Finset V}
+lemma cutWeight_twoOptDelta_nonneg {a a' b b' : V} {U : Finset V}
     (hnsep : ¬ Separates U a a' b b') :
     0 ≤ cutWeight (twoOptDelta a a' b b') U := by
   rw [cutWeight_twoOptDelta, cutWeight_edgeInd, cutWeight_edgeInd,
@@ -467,47 +467,36 @@ private lemma objective_twoOptDelta {c : V → V → ℝ} (hc : ∀ u v, c u v =
   rw [hsum a a' b b', hsum a b a' b']
   ring
 
-/-- An unblocked disjoint pair of positive edges allows a fractional 2-opt step. -/
-private lemma twoOpt_feasible_step {c x : V → V → ℝ}
+/-- A minimum cut that separates the two new pairs, with a specified side. -/
+lemma minimum_twoOpt_cut {x : V → V → ℝ} (hx : SubtourFeasible x)
+    {a a' b b' : V} (hab : a ≠ b) (hab' : a ≠ b') (ha'b : a' ≠ b) (ha'b' : a' ≠ b') :
+    ∃ U : Finset V, a ∈ U ∧ a' ∈ U ∧ b ∉ U ∧ b' ∉ U ∧
+      ∀ T, Separates T a a' b b' → cutWeight x U ≤ cutWeight x T := by
+  classical
+  let B : Finset (Finset V) :=
+    Finset.univ.filter fun U => a ∈ U ∧ a' ∈ U ∧ b ∉ U ∧ b' ∉ U
+  have hB_ne : B.Nonempty := by
+    exact ⟨{a, a'}, by simp [B, hab.symm, ha'b.symm, hab'.symm, ha'b'.symm]⟩
+  obtain ⟨U, hU, hm⟩ := Finset.exists_min_image B (cutWeight x) hB_ne
+  obtain ⟨ha, ha', hb, hb'⟩ := (Finset.mem_filter.mp hU).2
+  refine ⟨U, ha, ha', hb, hb', ?_⟩
+  rintro T (hs | ⟨ht, ht', hu, hu'⟩)
+  · exact hm T (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hs⟩)
+  · rw [← cutWeight_compl hx.symm T]
+    exact hm Tᶜ (by simp [B, ht, ht', hu, hu'])
+
+/-- A specified exchange is feasible if all cuts that lose weight have enough slack. -/
+lemma twoOpt_step {c x : V → V → ℝ}
     (hc : ∀ u v, c u v = c v u) (hx : SubtourFeasible x)
     {a a' b b' : V}
     (haa' : a ≠ a') (hab : a ≠ b) (hab' : a ≠ b')
     (ha'b : a' ≠ b) (ha'b' : a' ≠ b') (hbb' : b ≠ b')
-    (hxab : 0 < x a b) (hxa'b' : 0 < x a' b')
-    (hnoblock : ∀ U : Finset V, IsTightCut x U → ¬ Separates U a a' b b') :
-    ∃ ε : ℝ, 0 < ε ∧
-      SubtourFeasible (fun u v => x u v + ε * twoOptDelta a a' b b' u v) ∧
+    {ε : ℝ} (hε : 0 ≤ ε) (hε_ab : ε ≤ x a b) (hε_a'b' : ε ≤ x a' b')
+    (hε_cut : ∀ U, Separates U a a' b b' → 2 + 2 * ε ≤ cutWeight x U) :
+    SubtourFeasible (fun u v => x u v + ε * twoOptDelta a a' b b' u v) ∧
       objective c (fun u v => x u v + ε * twoOptDelta a a' b b' u v) - objective c x =
         ε * (c a a' + c b b' - c a b - c a' b') := by
-  classical
-  let B : Finset (Finset V) :=
-    Finset.univ.filter fun U => U.Nonempty ∧ U ≠ Finset.univ ∧ Separates U a a' b b'
-  have hB_ne : B.Nonempty := by
-    refine ⟨{a, a'}, Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_, ?_, ?_⟩⟩
-    · exact ⟨a, by simp⟩
-    · intro h
-      have hb : b ∈ ({a, a'} : Finset V) := by
-        rw [h]
-        exact Finset.mem_univ b
-      simp [hab.symm, ha'b.symm] at hb
-    · refine Or.inl ⟨by simp, by simp, ?_, ?_⟩
-      · simp [hab.symm, ha'b.symm]
-      · simp [hab'.symm, ha'b'.symm]
-  obtain ⟨U₀, hU₀_mem, hU₀_min⟩ :=
-    Finset.exists_min_image B (fun U => (cutWeight x U - 2) / 2) hB_ne
-  have hU₀_slack : 0 < (cutWeight x U₀ - 2) / 2 := by
-    obtain ⟨hU₀_ne, hU₀_univ, hU₀_sep⟩ := (Finset.mem_filter.mp hU₀_mem).2
-    have hge : 2 ≤ cutWeight x U₀ := hx.subtour U₀ hU₀_ne hU₀_univ
-    have hne : cutWeight x U₀ ≠ 2 := fun heq =>
-      hnoblock U₀ ⟨hU₀_ne, hU₀_univ, heq⟩ hU₀_sep
-    linarith [lt_of_le_of_ne hge hne.symm]
-  let ε : ℝ := min (min (x a b) (x a' b')) ((cutWeight x U₀ - 2) / 2)
-  have hε_pos : 0 < ε := lt_min (lt_min hxab hxa'b') hU₀_slack
-  have hε_ab : ε ≤ x a b := le_trans (min_le_left _ _) (min_le_left _ _)
-  have hε_a'b' : ε ≤ x a' b' := le_trans (min_le_left _ _) (min_le_right _ _)
-  have hε_cut : ∀ U ∈ B, ε ≤ (cutWeight x U - 2) / 2 := fun U hU =>
-    le_trans (min_le_right _ _) (hU₀_min U hU)
-  refine ⟨ε, hε_pos, ?_, ?_⟩
+  refine ⟨?_, ?_⟩
   · refine ⟨?_, ?_, ?_, ?_, ?_⟩
     · intro u v
       unfold twoOptDelta
@@ -576,14 +565,38 @@ private lemma twoOpt_feasible_step {c x : V → V → ℝ}
     · intro U hUne hUuniv
       rw [cutWeight_linear]
       by_cases hsep : Separates U a a' b b'
-      · have hU_B : U ∈ B := Finset.mem_filter.mpr ⟨Finset.mem_univ U, hUne, hUuniv, hsep⟩
-        rw [cutWeight_twoOptDelta_eq_neg_two hsep]
-        linarith [hε_cut U hU_B]
+      · rw [cutWeight_twoOptDelta_eq_neg_two hsep]
+        linarith [hε_cut U hsep]
       · have hge := hx.subtour U hUne hUuniv
         have hdn := cutWeight_twoOptDelta_nonneg hsep
         nlinarith
   · rw [objective_linear, objective_twoOptDelta hc]
     ring
+
+/-- An unblocked disjoint pair of positive edges allows a fractional 2-opt step. -/
+private lemma twoOpt_feasible_step {c x : V → V → ℝ}
+    (hc : ∀ u v, c u v = c v u) (hx : SubtourFeasible x)
+    {a a' b b' : V}
+    (haa' : a ≠ a') (hab : a ≠ b) (hab' : a ≠ b')
+    (ha'b : a' ≠ b) (ha'b' : a' ≠ b') (hbb' : b ≠ b')
+    (hxab : 0 < x a b) (hxa'b' : 0 < x a' b')
+    (hnoblock : ∀ U : Finset V, IsTightCut x U → ¬ Separates U a a' b b') :
+    ∃ ε : ℝ, 0 < ε ∧
+      SubtourFeasible (fun u v => x u v + ε * twoOptDelta a a' b b' u v) ∧
+      objective c (fun u v => x u v + ε * twoOptDelta a a' b b' u v) - objective c x =
+        ε * (c a a' + c b b' - c a b - c a' b') := by
+  obtain ⟨U, ha, ha', hb, hb', hm⟩ := minimum_twoOpt_cut hx hab hab' ha'b ha'b'
+  have hu : U ≠ Finset.univ := fun h => hb (h.symm ▸ Finset.mem_univ b)
+  have hs : 2 < cutWeight x U :=
+    lt_of_le_of_ne (hx.subtour _ ⟨a, ha⟩ hu) fun h =>
+      hnoblock U ⟨⟨a, ha⟩, hu, h.symm⟩ (.inl ⟨ha, ha', hb, hb'⟩)
+  let ε := min (min (x a b) (x a' b')) ((cutWeight x U - 2) / 2)
+  have hp : 0 < ε := lt_min (lt_min hxab hxa'b') (by linarith)
+  refine ⟨ε, hp, twoOpt_step hc hx haa' hab hab' ha'b ha'b' hbb' hp.le
+    ((min_le_left _ _).trans (min_le_left _ _)) ((min_le_left _ _).trans (min_le_right _ _)) ?_⟩
+  intro T hT
+  have : ε ≤ (cutWeight x U - 2) / 2 := min_le_right _ _
+  linarith [hm T hT]
 
 end TwoOptStep
 

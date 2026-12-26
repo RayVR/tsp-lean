@@ -1,30 +1,49 @@
 import SplitPair
+import FractionalSubdivision
 
 /-!
-# Fractional deletion of one metric vertex
+# Fractional deletion and the converse to subdivision
 
-One subtour point on `Option W` gives a dominating subtour point on `W`.
-For each symmetric metric, the objective cannot increase.
+Each feasible point with one additional city comes from the subdivision
+of one unit of weight on the other cities. The representation keeps every
+denominator of the point. Its choice is independent of the metric.
 -/
 
 namespace FractionalCuts
 
-open Finset
-
+open Finset PairMeanCost
 noncomputable section
 
 variable {W : Type} [Fintype W] [DecidableEq W]
 
-/-- Remove `none` from one fractional metric instance. -/
-theorem fractional_metric_deletion
+omit [Fintype W] [DecidableEq W] in
+private theorem scaled_diff {d : ℕ} {x y : W → W → ℝ} (hx : NatScaled d x)
+    (hy : NatScaled d y) (hle : ∀ i j, y i j ≤ x i j) :
+    NatScaled d (fun i j => x i j - y i j) := by
+  apply natScaled_of_int (fun i j => sub_nonneg.mpr (hle i j))
+  intro i j
+  obtain ⟨a,ha⟩ := hx i j
+  obtain ⟨b,hb⟩ := hy i j
+  exact ⟨(a : ℤ)-b,by simp [mul_sub,ha,hb]⟩
+
+omit [DecidableEq W] in
+theorem scaled_subdivide {d : ℕ} {z w : W → W → ℝ} (hz : NatScaled d z)
+    (hw : NatScaled d w) (hle : ∀ i j, w i j ≤ z i j) :
+    NatScaled d (subdivide z w) := by
+  rintro (_ | i) (_ | j)
+  · exact ⟨0,by simp [subdivide]⟩
+  · exact scaled_sum hw j univ
+  · exact scaled_sum hw i univ
+  · exact scaled_diff hz hw hle i j
+
+/-- The choice of the old point and of its one unit of diverted weight
+works for all symmetric costs and all denominators at the same time. -/
+theorem exists_subdivision
     (hcard : 2 ≤ Fintype.card W) {x : Option W → Option W → ℝ}
     (hx : SubtourFeasible x) :
-    ∃ z : W → W → ℝ, SubtourFeasible z ∧
-      (∀ i j, x (some i) (some j) ≤ z i j) ∧
-      ∀ c : Option W → Option W → ℝ,
-        (∀ a b, c a b = c b a) →
-        (∀ a b d, c a d ≤ c a b + c b d) →
-        objective (fun i j ↦ c (some i) (some j)) z ≤ objective c x := by
+    ∃ z w : W → W → ℝ, SubtourFeasible z ∧ (∀ i j, w i j = w j i) ∧
+      (∀ i j, 0 ≤ w i j) ∧ (∀ i j, w i j ≤ z i j) ∧ (∑ i, ∑ j, w i j) = 2 ∧
+      subdivide z w = x ∧ ∀ d, NatScaled d x → NatScaled d z ∧ NatScaled d w := by
   let z₀ : W → W → ℝ := fun i j ↦ x (some i) (some j)
   have hs₀ : ∀ i j, z₀ i j = z₀ j i := fun i j ↦ hx.symm _ _
   have hd₀ : ∀ i, z₀ i i = 0 := fun i ↦ hx.diag_zero _
@@ -49,53 +68,53 @@ theorem fractional_metric_deletion
     have hcardS : S.card = A.card := card_image_of_injective A (Option.some_injective W)
     rw [hcardS] at hc
     simpa [S, z₀, crossWeight] using hc
-  obtain ⟨z, hlower, hz⟩ :=
+  obtain ⟨z, hlower, hz, hscale⟩ :=
     exists_dominating_subtour hcard z₀ hs₀ hd₀ hn₀ hr₀ hdef₀
-  refine ⟨z, hz, hlower, ?_⟩
-  intro c hs ht
-  have hc : ∀ i j, c (some i) (some j) ≤ c none (some i) + c none (some j) := by
-    intro i j
-    have h := ht (some i) none (some j)
-    rw [hs (some i) none] at h
-    exact h
-  have hrow : ∀ i, ∑ j, (z i j - z₀ i j) = x (some i) none := by
-    intro i
+  let w := fun i j => z i j - z₀ i j
+  have hrow (i) : ∑ j, w i j = x (some i) none := by
     have hxrow := hx.row_sum (some i)
     rw [Fintype.sum_option] at hxrow
-    rw [sum_sub_distrib, hz.row_sum]
-    dsimp [z₀]
+    unfold w z₀
+    rw [sum_sub_distrib,hz.row_sum]
     linarith
-  have hp := split_price (fun i j ↦ c (some i) (some j))
-    (fun i ↦ c none (some i)) (fun i ↦ x (some i) none)
-    z₀ z hc hlower hs₀ hz.symm hrow
-  have heq : objective c x =
-      objective (fun i j ↦ c (some i) (some j)) z₀ +
-        ∑ i, c none (some i) * x (some i) none := by
-    unfold objective
-    rw [Fintype.sum_option]
-    simp_rw [Fintype.sum_option]
-    rw [hx.diag_zero]
-    simp only [mul_zero, zero_add]
-    have hstar : (∑ i, c none (some i) * x none (some i)) =
-        ∑ i, c none (some i) * x (some i) none := by
-      apply sum_congr rfl
-      intro i _
-      rw [hx.symm none (some i)]
-    rw [hstar]
-    rw [sum_add_distrib]
-    dsimp [z₀]
-    have hother : (∑ i, c (some i) none * x (some i) none) =
-        ∑ i, c none (some i) * x (some i) none := by
-      apply sum_congr rfl
-      intro i _
-      rw [hs (some i) none]
-    rw [hother]
-    ring
-  rw [heq]
-  exact hp
+  have hsum : ∑ i, ∑ j, w i j = 2 := by
+    have h := hx.row_sum none
+    rw [Fintype.sum_option,hx.diag_zero,zero_add] at h
+    simpa only [hrow,hx.symm (some _) none] using h
+  refine ⟨z,w,hz,fun i j => by simp [w,hz.symm,hs₀],
+    fun i j => sub_nonneg.mpr (hlower i j),fun i j => sub_le_self _ (hn₀ i j),hsum,?_,?_⟩
+  · funext i j
+    cases i <;> cases j <;> simp only [subdivide,hrow,hx.diag_zero,hx.symm none]
+    simp [w,z₀]
+  intro d hd
+  have h₀ : NatScaled d z₀ := fun i j => hd (some i) (some j)
+  exact ⟨hscale d h₀,scaled_diff (hscale d h₀) h₀ hlower⟩
 
+/-- Remove the city none. All old weights are lower bounds, all
+denominators persist and each symmetric metric gives the cost bound. -/
+theorem fractional_metric_deletion
+    (hcard : 2 ≤ Fintype.card W) {x : Option W → Option W → ℝ}
+    (hx : SubtourFeasible x) :
+    ∃ z : W → W → ℝ, SubtourFeasible z ∧
+      (∀ i j, x (some i) (some j) ≤ z i j) ∧
+      (∀ d, NatScaled d x → NatScaled d z) ∧
+      ∀ c : Option W → Option W → ℝ,
+        (∀ a b, c a b = c b a) →
+        (∀ a b d, c a d ≤ c a b + c b d) →
+        objective (fun i j ↦ c (some i) (some j)) z ≤ objective c x := by
+  obtain ⟨z,w,hz,hs,hn,_,_,rfl,hd⟩ := exists_subdivision hcard hx
+  refine ⟨z,hz,fun i j => sub_le_self _ (hn i j),fun d h => (hd d h).1,?_⟩
+  intro c hc ht
+  rw [objective_subdivide z w hs c hc]
+  apply le_add_of_nonneg_right
+  unfold objective
+  refine mul_nonneg (by norm_num) (sum_nonneg fun i _ => sum_nonneg fun j _ => ?_)
+  have h := ht (some i) none (some j)
+  rw [hc (some i) none] at h
+  exact mul_nonneg (sub_nonneg.mpr h) (hn i j)
+
+#print axioms exists_subdivision
 #print axioms fractional_metric_deletion
 
 end
-
 end FractionalCuts
