@@ -272,6 +272,10 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
   The three marked edges of the new piece have distinct colors and six distinct ends.
   The [seven binary sums](TripleLines/SevenCuts.lean) pay for [all three splits](TripleLines/FactorPrice.lean).
   With six connected initial rows, [eighteen tours](TripleLines/FactorRank.lean) give `11/9` for all symmetric metrics.
+* [Bipartite blocks with six ports](SixBlocks/README.md) can have cycles away from the ports.
+  The internal cut bounds rise from three to twelve. The quotient has minimum cut six.
+  [Twelve tours](SixBlocks/Network.lean) save one sixth of the cost of all links and one selected edge per block.
+  With at most `m` internal edges per block, `12m` tours give `4/3 − 1/(3m)` for every symmetric metric.
 - A [twisted lift](Rungs.md) of a simple bridgeless cubic base on `n` vertices gives [one tour list](Rungs/Tours.lean) for all metrics.
   Set `m = max{32,n}`. The ratio is `4/3 − 8/(3m)` or less.
   Minimum cut three on the base gives `5/4`. A [cover of the two-edge cuts](Rungs/Cover.lean) also suffices.

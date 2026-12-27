@@ -156,3 +156,7 @@ The [eighteen-tour bound](FactorRank.lean) applies.
 The proof uses the paths to cover all the new cities.
 If a row also has cycles, those cycles and the paths can compete for the same repair edges.
 A proof for general six-edge cuts must control their joint cost.
+
+The [network theorem](../SixBlocks/README.md) allows cycles away from the six links under internal cut bounds on bipartite blocks.
+It preserves the repair capacities of the quotient and leaves one spare internal edge per block.
+It does not require the six factors of a proper coloring.

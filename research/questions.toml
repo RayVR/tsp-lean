@@ -297,7 +297,7 @@ analogy = ["JoinProjection.lean", "RailBridge.SharedJoins.projected_tour", "Bina
 goal = "Prove four thirds with arbitrarily small error on sufficiently large simple bipartite expander families of degree and minimum cut 2d. The threshold may depend on the expansion rate and the error."
 known = "At degree four the asymptotic bound is equivalent to exact half-integral four thirds. The bounds for all sufficiently large even degrees give general four thirds. Two cyclic orders preserve any strict gap at all multiples of the original order with a fixed expansion rate."
 missing = "The tour ratio on expander families remains open. A single lower bound on the expansion rate would miss some families."
-test = "Use the unweighted vector test. Determine which changes to the coordinates can enlarge all small components at low cost."
+test = "The joint cubic cut test fails on some expanders. Can a choice of complementary rows on a quotient cover more general bipartite blocks with low internal cuts?"
 guide = "ExpanderTours.md#the-theorem"
 terms = "uniform edge expansion rate expander families asymptotic tour ratio simple bipartite regular quartic graphs small error epsilon fixed gap two cyclic orders conjugate Hamilton cycles copies root edges shifts lift minimum cut"
 techniques = ["connectivity", "substitution"]
@@ -445,11 +445,32 @@ proofs = [
 ]
 analogy = ["ManyPairs/ParityRates.lean", "RailBridge.Paired.weighted_parity_set", "A parity join has price at most that of any fractional odd-cut cover."]
 
+[questions."Prescribed colors on six-port blocks"]
+goal = "Extend the three complementary pairs across a network of blocks and pay for the added components from internal edges."
+known = "A bipartite block with six ports accepts any three even boundary prescriptions. Its internal cuts need three, five, seven, nine, eleven and then twelve edges as the smaller side grows. The rank bound leaves one spare edge per block. Minimum cut six on the quotient gives twelve tours with savings on all links and one selected internal edge per block. At most m internal edges per block give a uniform margin of 1/(3m) below four thirds."
+missing = "Remove the internal cut bounds while retaining a repair law on the whole network. Arbitrary boundary prescriptions can be too strong on small blocks."
+test = "Can the two connected colors on the quotient always lift across a bipartite six-port block if each color meets the boundary? Check a fixed two-edge minority and allow three different extensions."
+guide = "SixBlocks/README.md#networks-of-minimum-cut-six"
+terms = "six port bipartite blocks network arbitrary even prescriptions minority colors exceptional city internal cut test twelve tours savings links quotient component deficit rank projection boundary expansion one spare edge per block"
+techniques = ["matching", "connectivity", "parity", "substitution"]
+limits = ["Repeat one interior for a fixed even boundary prescription", "A coloring always meets both cubic cut conditions on bipartite expanders"]
+proofs = [
+  ["SixBlocks/Network.lean", "RailBridge.SixBlock.network_tours", "Twelve tours save on all links and one chosen internal edge per block."],
+  ["SixBlocks/Network.lean", "RailBridge.SixBlock.uniform_network", "A uniform margin below four thirds depends only on the largest block."],
+  ["SixBlocks/PortParity.lean", "RailBridge.SixBlock.Separated.extend_three", "Extend three even boundary prescriptions with distinct exceptional cities."],
+  ["SixBlocks/InternalPrice.lean", "RailBridge.SixBlock.internal_price", "The six rows together leave one spare internal edge per block."],
+  ["SixBlocks/Lift.lean", "RailBridge.SixBlock.lift_rank", "The increase of twice the quotient rank is at most the sum of the internal allowances."],
+  ["SixBlocks/Tours.lean", "RailBridge.SixBlock.lift_budget", "Preserve repair capacities on a quotient with disconnected rows."],
+  ["SixBlocks/CutProjection.lean", "RailBridge.SixBlock.expands", "Majority at six ports preserves expansion for bounded block orders."],
+  ["SixBlocks/Response.lean", "RailBridge.SixBlock.Separated.responds", "Each block can supply the internal allowance even with cycles away from the ports."],
+]
+analogy = ["BranchRows/SixPrices.lean", "RailBridge.Branch.Generic.six_tours", "The six-regular network of copies of the complete bipartite graph on three plus three cities uses a law on boundary colors."]
+
 [questions."Repeated joins with six links"]
 goal = "Retain a common tour bound when the host already has disconnected factors and the three new pairs of paths can disagree."
 known = "On a new piece use six Hamiltonian factors, three disjoint selected edges of distinct colors and a lower bound of four on all nonsingleton cuts in each cubic triple. This preserves four spare edges on the host. It also preserves the stronger bound of three times the sum of deficits by the number of paid edges. Six connected initial rows suffice for eighteen tours at 11/9 at arbitrary depth."
 missing = "Permit cycles away from the links in the new piece and pay for their repair together with the three lost connections."
-test = "Can a cut bound on unions of components after deletion pay for the lost connections with no charge to the host?"
+test = "A cut test on bipartite six-port blocks now pays for cycles without a host charge. Can it retain four spare edges or the stronger three-copy budget?"
 guide = "TripleLines/README.md#eighteen-tours-at-eleven-ninths"
 terms = "repeated six link joins three losses per step eighteen tours eleven ninths 11/9 arbitrary depth host disconnected factors new piece Hamiltonian cycles three disjoint selected edges of distinct colors seven binary sums cuts union rank three copies repair component deficit"
 techniques = ["connectivity", "parity", "binary linear algebra", "substitution"]
@@ -1694,6 +1715,15 @@ failure = "Replace each internal vertex on three paths of m steps by a diamond. 
 remains = "A strict improvement that depends on order is possible. Five fourths holds with minimum cut three on the base."
 techniques = ["decomposition", "parity"]
 evidence = "Written proof for all m at least two"
+
+[obstructions."Repeat one interior for a fixed even boundary prescription"]
+status = "Refuted"
+assumptions = "Join two balanced bipartite blocks on six links. Prescribe two red links at left ports of the first block and four blue links. Repeat one complementary even extension three times."
+witness = "SixBlocks/README.md#why-the-interiors-must-have-a-choice"
+failure = "The sums of red degrees on the two classes differ by two. Some city has degree zero in one color. The four edges at this city isolate it in three rows. Twice the sum of deficits exceeds four."
+remains = "The links retain the same colors in all pairs. Under the internal cut bounds three different extensions can move the exceptional city and pay for all repairs."
+techniques = ["parity", "connectivity", "substitution"]
+evidence = "Written degree count. The positive result is in SixBlocks/PortParity.lean and SixBlocks/InternalPrice.lean."
 
 [obstructions."Hamiltonian factors reconnect the same paths after each join"]
 status = "Refuted"

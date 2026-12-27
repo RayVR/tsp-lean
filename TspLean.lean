@@ -311,6 +311,7 @@ import MatchingCuts.Tours
 import TripleLines.Tours
 import TripleLines.JoinedTours
 import TripleLines.FactorRank
+import SixBlocks.Network
 import Rungs.Tours
 import Rungs.Composition
 import MetricEmbedding

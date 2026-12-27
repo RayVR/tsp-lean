@@ -118,3 +118,7 @@ It applies to the requirement of full internal connectivity in each row.
 The open problem allows different internal frequencies or a split that the exterior connects.
 For the full price criterion the cost of visibility and the cost of all subsequent repairs must fit the same edge capacities.
 The [test for joint compatibility](BoundaryFlags.md) allows the two sides to select the boundary law together.
+
+For bipartite blocks with the [internal cut bounds](SixBlocks/README.md), three complementary pairs give frequency `1/2` before repair.
+The [joint estimate](SixBlocks/InternalPrice.lean) includes cycles away from the links.
+At minimum cut six on the quotient, [twelve tours](SixBlocks/Network.lean) save on every link.

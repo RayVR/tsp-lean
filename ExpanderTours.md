@@ -46,6 +46,13 @@ A single six-edge cut does not give those hypotheses.
 The [price estimate](TripleLines/Repeated.lean) gives [eleven ninths](TripleLines/FactorRank.lean) on this family.
 The ring does not give a uniform expansion bound as the number of pieces increases.
 
+**[Networks of bounded blocks](SixBlocks/README.md#expanders-on-which-every-coloring-fails-the-joint-test).**
+Start with a six-regular quotient of minimum cut six and expansion parameter `K`.
+Replace each vertex by a bipartite block with the [internal cut bounds](SixBlocks/Separation.lean).
+If each block has at most `a` cities, the new [expansion parameter](SixBlocks/CutProjection.lean) is at most `a(K+1)`.
+[The tour ratio](SixBlocks/Network.lean) is at most `4/3 − 1/(3(2a−3))`.
+These bounds apply even when three even shores of width six prevent every proper coloring from passing both cubic tests.
+
 The [unweighted test](CurrentPacking.md) permits the same expander restriction. It has no metric or edge prices.
 
 ## Why one cycle fails

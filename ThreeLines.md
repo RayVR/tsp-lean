@@ -39,6 +39,11 @@ Twelve tours suffice even when the paths on the two sides disagree.
 [Repeated joins](TripleLines/README.md) preserve four spare edges under different conditions.
 Six connected factors on each piece and the stated cubic cut bounds give [eighteen tours at `11/9`](TripleLines/FactorRank.lean).
 
+A [network of bipartite blocks](SixBlocks/README.md) permits cycles away from the six ports.
+The proof uses internal cut bounds and minimum cut six on the quotient.
+It selects three interiors for the same boundary colors.
+This gives [twelve tours](SixBlocks/Network.lean) even on [expander families](SixBlocks/README.md#expanders-on-which-every-coloring-fails-the-joint-test) where every proper coloring fails the joint test.
+
 ## The common bound
 
 There are six factors, one for each unordered color pair.

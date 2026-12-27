@@ -82,22 +82,20 @@ theorem SixRows.tours (ht : SixRows g p) (r : V)
 
 #print axioms SixRows.tours
 
-theorem SixRows.twelve (ht : SixRows g p) (r : V)
-    (Z : Finset E) (hz : Z.card ≤ 4) :
+/-- An unused repair edge saves one sixth of its metric cost.
+The result permits any set of such edges. -/
+theorem twelve_saved (hall : Connected g univ) (heven : ∀ j b, EvenState g (color (p j) b))
+    (r : V) (Z : Finset E) (hz : ∀ P : Finset E,
+      2 * (∑ i : Fin 3 × Bool, repairRank g (color (p i.1) i.2) P) ≤ (P \ Z).card) :
     ∃ l : Fin 2 × Fin 3 × Bool → List V, (∀ i, IsTour r (l i)) ∧
       ∀ c : V → V → ℝ, (∀ i j, c i j = c j i) → (∀ i, c i i = 0) →
       (∀ i j, 0 ≤ c i j) → (∀ i j k, c i k ≤ c i j + c j k) →
       (∑ i, pathCost c r (l i) r) / 12 ≤
         4 / 3 * objective c (graphPoint 4 g) - (∑ e ∈ Z, c (g e).1 (g e).2) / 6 := by
   let z (e) := if e ∈ Z then 0 else 1
-  have h (P : Finset E) : 2 * P.card ≤ 2 * (∑ e ∈ P, z e) + 4 * 2 := by
-    have hs : (∑ e ∈ P, z e) = (P \ Z).card := by
-      rw [sdiff_eq_filter,card_filter]
-      simp [z]
-    have := card_sdiff_add_card_inter P Z
-    have := card_le_card (show P ∩ Z ⊆ Z from inter_subset_right)
-    omega
-  obtain ⟨l,hl,hc⟩ := ht.tours r 2 z h
+  obtain ⟨l,hl,hc⟩ := paired_tours hall heven r 2 z (by
+    intro P
+    simpa [sdiff_eq_filter,card_filter,z] using hz P)
   refine ⟨l,hl,fun c cs cz cn ct => ?_⟩
   have hs := hc c cs cz cn ct
   let w (e : E) := c (g e).1 (g e).2
@@ -111,6 +109,22 @@ theorem SixRows.twelve (ht : SixRows g p) (r : V)
   unfold w at hs
   push_cast
   linarith only [hs]
+
+#print axioms twelve_saved
+
+theorem SixRows.twelve (ht : SixRows g p) (r : V)
+    (Z : Finset E) (hz : Z.card ≤ 4) :
+    ∃ l : Fin 2 × Fin 3 × Bool → List V, (∀ i, IsTour r (l i)) ∧
+      ∀ c : V → V → ℝ, (∀ i j, c i j = c j i) → (∀ i, c i i = 0) →
+      (∀ i j, 0 ≤ c i j) → (∀ i j k, c i k ≤ c i j + c j k) →
+      (∑ i, pathCost c r (l i) r) / 12 ≤
+        4 / 3 * objective c (graphPoint 4 g) - (∑ e ∈ Z, c (g e).1 (g e).2) / 6 := by
+  refine twelve_saved (connected_of_four_cuts ht.cuts) ht.even r Z fun P => ?_
+  have := card_sdiff_add_card_inter P Z
+  have := card_le_card (show P ∩ Z ⊆ Z from inter_subset_right)
+  have h : (∑ i : Fin 3 × Bool, repairRank g (color (p i.1) i.2) P) = 0 ∨
+      2 * (∑ i : Fin 3 × Bool, repairRank g (color (p i.1) i.2) P) + 4 ≤ P.card := ht.rank P
+  omega
 
 theorem SixRows.strict (ht : SixRows g p) (heven : Even (Fintype.card V))
     (hsize : Fintype.card E ≤ 2 * Fintype.card V) (r : V) :

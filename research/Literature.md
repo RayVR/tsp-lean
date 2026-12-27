@@ -305,6 +305,11 @@ The application pays for changes in connectivity at successive joins.
 The [prime examples](../TripleLines/README.md#a-family-with-three-losses-at-each-join) use four cyclic matchings.
 Each pair forms a Hamiltonian cycle before the join.
 
+**Networks with six ports.** For copies of `K₃,₃`, the [root price theorem](../BranchRows/SixPrices.lean) uses a law on the port colors.
+The [internal rank estimate](../SixBlocks/InternalPrice.lean) allows any three even color choices under stronger internal cut bounds.
+The estimate [preserves a quotient budget](../SixBlocks/Tours.lean) even for disconnected rows.
+The [constant boundary example](../SixBlocks/README.md#limits) shows why the same estimate cannot cover `K₃,₃` directly.
+
 ## Six trees and three tours on cycle cuts
 
 [Jin, Klein and Williamson, Theorem 1](https://arxiv.org/pdf/2211.04639#page=4) give four thirds on half-integral cycle-cut instances.
