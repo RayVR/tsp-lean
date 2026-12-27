@@ -352,6 +352,8 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
   [Two return paths](FactorSwaps/ReturnConflict.lean) force a [joint bound](FactorSwaps/JointCount.lean) for six-cycles and ten-cycles.
   A [quotient test](ShoreSums/Partitions.lean) uses strict majorities and internal cuts.
   [Trees with no limit on six-edge shores](ShoreSums/README.md#trees-with-six-exits-and-six-cycles) satisfy this test by a written construction.
+* [Nine exits for each additional shore](ShoreSums/NineExits.md) give [`3047/2286`](ShoreSums/NineTours.lean) at girth eight with a proper four-coloring.
+  A [quotient certificate](ShoreSums/Spanning.lean) applies to a [network of triangles](ShoreSums/NineExits.md#a-network-of-triangles) with local cut bounds.
 - A [twisted lift](Rungs.md) of a simple bridgeless cubic base on `n` vertices gives [one tour list](Rungs/Tours.lean) for all metrics.
   Set `m = max{32,n}`. The ratio is `4/3 − 8/(3m)` or less.
   Minimum cut three on the base gives `5/4`. A [cover of the two-edge cuts](Rungs/Cover.lean) also suffices.

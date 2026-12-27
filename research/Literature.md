@@ -273,6 +273,10 @@ A [strict majority in each block](../ShoreSums/Transfer.lean) transfers a partit
 The [tree construction](../ShoreSums/README.md#trees-with-six-exits-and-six-cycles) uses the same theorem of Morgenstern.
 The examples with three blocks also satisfy the [six-port condition](../SixBlocks/Separation.lean).
 
+At girth eight [four thresholds](../FactorContacts/LabelRank.lean) give a [sum at scale nine](../ShoreSums/NineTours.lean).
+Nine connected spanning sets with two uses of each link suffice in the [quotient test](../ShoreSums/Spanning.lean).
+A [network of triangles](../ShoreSums/NineExits.md#a-network-of-triangles) realizes equality for arbitrarily many blocks.
+
 ## Nested ten-edge cuts and prescribed heads
 
 [Hall's theorem](https://doi.org/10.1112/jlms/s1-10.37.26) gives distinct representatives from a family of finite sets.

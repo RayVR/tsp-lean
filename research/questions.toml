@@ -445,6 +445,24 @@ proofs = [
 ]
 analogy = ["ManyPairs/ParityRates.lean", "RailBridge.Paired.weighted_parity_set", "A parity join has price at most that of any fractional odd-cut cover."]
 
+[questions."Nine exits and the quotient partition"]
+goal = "Extend the distribution of tours to networks of blocks with no lower bound of nine on the mean cut size after the first shore."
+known = "At girth eight Lean proves 3047/2286 with a proper four-coloring. For m disjoint sets of four or more vertices, the sum of the boundaries plus one twelfth of the omitted order must cover 9(m−1). Nine connected spanning sets in the quotient with at most two uses of each link suffice with the block tests."
+missing = "Allow four parts of width six to cover the graph. The quotient can still have three disjoint spanning trees."
+test = "Select the colors for the links on the quotient. Can a block of arbitrary even degree accept all three even prescriptions at once with a common repair bound?"
+guide = "ShoreSums/NineExits.md#the-result"
+terms = "nine exits additional shore girth eight total boundary sum 3047 2286 bipartite quartic graph four coloring three six edge shores equality covering graph nine connected spanning sets quotient certificate two uses each link network of triangles last threshold contact estimates weights seventeen fifteen"
+techniques = ["connectivity", "parity", "convex decomposition", "decomposition"]
+limits = ["The boundary sum at scale nine holds for all six-edge shores", "The boundary sum at scale ten holds on any network of six-edge shores"]
+proofs = [
+  ["ShoreSums/NineTours.lean", "RailBridge.FactorSwap.nine_sum_tours", "Nine exits for each set after the first give 3047/2286 with one distribution for all metrics."],
+  ["ShoreSums/NineTours.lean", "RailBridge.FactorSwap.bipartite_nine_sum", "A bipartition supplies the coloring at girth eight."],
+  ["ShoreSums/Spanning.lean", "RailBridge.FactorSwap.nine_sum_of_blocks", "Nine connected spanning sets with at most two uses of each link certify the quotient with the local cuts."],
+  ["ShoreSums/NineCost.lean", "RailBridge.FactorSwap.mean_nine_vertex", "The price of a vertex in the complement is at most 990 units in the mean."],
+  ["FactorContacts/LabelRank.lean", "RailBridge.FactorSwap.four_thresholds", "Retain the partition at each threshold to bound its cost by different sums."],
+]
+analogy = ["SixBlocks/Response.lean", "RailBridge.SixBlock.Separated.responds", "Six ports accept three prescribed boundary colors with an interior repair bound."]
+
 [questions."A boundary sum for disjoint shores"]
 goal = "Give tour distributions at girth six on quartic graphs with a proper four-coloring, even for many shores of width six."
 known = "Lean proves 1333/1000 if 1999 times the number of disjoint large shores after the first is at most 200 times their total boundary plus the omitted order. Large means four or more cities. A block test transfers a partition estimate on the quotient. A color exchange gives two incompatible returns, which reduces the mean price for six factors to 102 units."
@@ -2190,6 +2208,15 @@ failure = "A tree of blocks with six leaves gives six disjoint shores with eight
 remains = "The common label count uses relations between the factors. It proves the tour bound for the whole family, with any number of leaves."
 techniques = ["uncrossing", "connectivity", "decomposition"]
 evidence = "Written proof for the family of trees. Lean proves the positive theorem for five disjoint shores."
+
+[obstructions."The boundary sum at scale nine holds for all six-edge shores"]
+status = "Refuted"
+assumptions = "Use four large quartic bipartite blocks of high girth. Put two links between each two blocks."
+witness = "ShoreSums/NineExits.md#four-parts-with-six-exits"
+failure = "Four disjoint sets cover the graph. Each has six exits. The required sum is 27 and the total is 24."
+remains = "The six-port theorem gives twelve tours for these blocks. The new test also covers networks with degrees six and twelve when the links form triples on triangles."
+techniques = ["connectivity", "decomposition"]
+evidence = "Written proof with the local cut estimates. Lean proves the tour theorem under the sum hypothesis."
 
 [obstructions."The boundary sum at scale ten holds on any network of six-edge shores"]
 status = "Refuted"

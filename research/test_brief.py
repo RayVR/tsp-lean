@@ -1670,6 +1670,24 @@ class ResearchTests(unittest.TestCase):
                 "Choose the rows and their vertex weights together",
             ),
             (
+                "nine exits for each additional shore at girth eight with a proper coloring",
+                "RailBridge.FactorSwap.nine_sum_tours",
+                "The boundary sum at scale nine holds",
+                "Allow four parts of width six",
+            ),
+            (
+                "bipartite quartic graph where three shores with six exits cover the graph at girth eight",
+                "RailBridge.FactorSwap.bipartite_nine_sum",
+                "The boundary sum at scale nine holds",
+                "Allow four parts of width six",
+            ),
+            (
+                "nine connected spanning sets in the quotient with two uses of each link",
+                "RailBridge.FactorSwap.nine_sum_of_blocks",
+                "The boundary sum at scale nine holds",
+                "Allow four parts of width six",
+            ),
+            (
                 "tour bound from the total boundary of disjoint six edge shores at girth six",
                 "RailBridge.FactorSwap.ten_sum_tours",
                 "The boundary sum at scale ten holds",

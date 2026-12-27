@@ -69,7 +69,7 @@ private theorem charge_vertex (hg : Quartic g) (hp : Proper g k)
     exact charge_one hF ha (by omega) (card_le_card (filter_subset _ _)) (by omega)
   exact charge_high hF (by omega) (ports_le hg _ _) (missed_le hp hv)
 
-private theorem conditional_sum (hG : Girth g 8) (hl : ∀ e, (g e).1 ≠ (g e).2)
+theorem conditional_sum (hG : Girth g 8) (hl : ∀ e, (g e).1 ≠ (g e).2)
     (L : Finset V) (v : V) :
     let p := (portsTo g L v).card
     let h := (portsTo g (near g L 2) v).card

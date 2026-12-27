@@ -81,13 +81,14 @@ def metCount (g : E → V × V) (D : Finset E) (k : E → Fin 4) :=
 
 def upperCost (p : ℕ) := 10 * sideCost 6 p + 5 * sideCost 4 p + 5 * sideCost 3 p
 
-/-- Leave the threshold-two partition available for different estimates of its cost. -/
-theorem last_partition (hg : Quartic g) (hp : Proper g k) (hl : ∀ e, (g e).1 ≠ (g e).2)
-    (h8 : ∀ A : Finset V, 4 ≤ A.card → 4 ≤ Aᶜ.card → 8 ≤ (border g A).card) (D : Finset E) :
+/-- Successive merges use three, two, three halves and one label
+for each unit decrease in the number of groups. -/
+theorem four_thresholds (g : E → V × V) (D : Finset E) (k : E → Fin 4) :
     let L := large g D
-    ∃ d, Separated L (labels g D k) 2 d ∧
-      80 * metCount g D k ≤ 240 * largeCount g D + 160 + 80 * (L.image d).card +
-        ∑ v ∈ Lᶜ, upperCost (portsTo g L v).card := by
+    let l := labels g D k
+    ∃ a b c d, Separated L l 6 a ∧ Separated L l 4 b ∧ Separated L l 3 c ∧ Separated L l 2 d ∧
+      2 * metCount g D k ≤ 6 * largeCount g D + 2 * (L.image a).card +
+        (L.image b).card + (L.image c).card + 2 * (L.image d).card := by
   let L := large g D
   let l := labels g D k
   obtain ⟨a,ha,ha'⟩ := separate L l 6 (cell g D)
@@ -100,6 +101,17 @@ theorem last_partition (hg : Quartic g) (hp : Proper g k) (hl : ∀ e, (g e).1 �
     have h2 : metCount g D k ≤ labelCount L l d := final_bill _ _ _
     have h3 : (L.image (cell g D)).card = largeCount g D := large_image g D
     omega
+  exact ⟨a,b,c,d,ha,hb,hc,hd,htel⟩
+
+/-- Leave the threshold-two partition available for different estimates of its cost. -/
+theorem last_partition (hg : Quartic g) (hp : Proper g k) (hl : ∀ e, (g e).1 ≠ (g e).2)
+    (h8 : ∀ A : Finset V, 4 ≤ A.card → 4 ≤ Aᶜ.card → 8 ≤ (border g A).card) (D : Finset E) :
+    let L := large g D
+    ∃ d, Separated L (labels g D k) 2 d ∧
+      80 * metCount g D k ≤ 240 * largeCount g D + 160 + 80 * (L.image d).card +
+        ∑ v ∈ Lᶜ, upperCost (portsTo g L v).card := by
+  let L := large g D
+  obtain ⟨a,b,c,d,ha,hb,hc,hd,htel⟩ := four_thresholds g D k
   have ha8 := threshold_bound ha hg hp hl h8 (by decide) le_rfl
   have hb8 := threshold_bound hb hg hp hl h8 (by decide) (by decide)
   have hc8 := threshold_bound hc hg hp hl h8 (by decide) (by decide)

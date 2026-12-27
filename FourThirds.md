@@ -147,6 +147,10 @@ Let `o` count the vertices in the complement of the union.
 If `1999(m−1) ≤ 200T + o`, the [tour ratio](ShoreSums/TenTours.lean) is at most `1333/1000`.
 A [local test](ShoreSums/Partitions.lean) suffices on a [tree with arbitrarily many six-edge cuts](ShoreSums/README.md#trees-with-six-exits-and-six-cycles).
 
+At girth eight the [weaker sum](ShoreSums/NineExits.md) `9(m−1) ≤ T + o/12` gives [`3047/2286`](ShoreSums/NineTours.lean).
+Three shores with six exits each can cover the graph.
+The [quotient certificate](ShoreSums/Spanning.lean) uses nine connected spanning edge sets with at most two uses of each link and local cut tests.
+
 A [change of rows](Rungs.md) handles all twisted lifts of simple bridgeless cubic graphs.
 It uses [one parity join](Rungs/Switch.lean) and [one exceptional matched pair](Rungs/Connect.lean).
 For minimum cut three on the base, [each edge has rate five eighths](Rungs/Lists.lean) before shortcuts.

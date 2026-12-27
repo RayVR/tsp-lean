@@ -279,3 +279,6 @@ If $p=0$, this gives $i\ge2s+2$. If $p>0$, the local estimate gives $i\ge2s+p$.
 For $6\le s<200$ the same estimate gives $i\ge12$.
 For larger $s$ the spectral estimate gives $i>12$.
 Thus the example satisfies the six-port hypothesis on the internal cuts.
+
+The [sum at scale nine](NineExits.md) gives equality for the three-part partition.
+At girth eight this also applies to networks of many triangles, with six or twelve links at each block.
