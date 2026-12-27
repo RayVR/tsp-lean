@@ -968,6 +968,36 @@ class ResearchTests(unittest.TestCase):
                 "Remove the tree restriction",
             ),
             (
+                "can bipartite expanders always satisfy both cubic cut conditions with one coloring",
+                "RailBridge.PairRank.expander_conflict",
+                "A coloring always meets both cubic cut conditions on bipartite expanders",
+                "Extend the substitution to a general six-edge shore",
+            ),
+            (
+                "three even shores of width six obstruct every proper coloring",
+                "RailBridge.PairRank.no_wide_partition",
+                "A coloring always meets both cubic cut conditions on bipartite expanders",
+                "Extend the substitution to a general six-edge shore",
+            ),
+            (
+                "different paths for three complementary pairs through a substitution",
+                "RailBridge.PairRank.SixRows.extend",
+                "A coloring always meets both cubic cut conditions on bipartite expanders",
+                "Extend the substitution to a general six-edge shore",
+            ),
+            (
+                "strict tour bound after two insertions where every coloring fails",
+                "RailBridge.PairRank.series_strict",
+                "A coloring always meets both cubic cut conditions on bipartite expanders",
+                "Extend the substitution to a general six-edge shore",
+            ),
+            (
+                "insert a complete bipartite block along three edges with mixed bits",
+                "RailBridge.PairRank.SixRows.insert_three",
+                "A coloring always meets both cubic cut conditions on bipartite expanders",
+                "Extend the substitution to a general six-edge shore",
+            ),
+            (
                 "disjoint paths on four cities with each city an endpoint half the time",
                 "PathMinimum.four_paths",
                 "All cuts can pay for each merge of path blocks",

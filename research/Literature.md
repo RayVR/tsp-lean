@@ -279,6 +279,9 @@ It does not need a theorem about Gaussian filtrations.
 
 [König's theorem](https://www.csa.iisc.ac.in/~arpita/DS14/KonigEC.pdf#page=1) supplies a proper four-coloring in the regular bipartite setting.
 The [triple hypotheses](../TripleLines/Count.lean) are additional.
+[Three even shores](../TripleLines/Series.lean) can exclude every coloring with both hypotheses.
+The [substitution proof](../TripleLines/Passage.lean) retains the reserve through the use of all six labels at each city.
+It needs no proper coloring inside the new piece.
 The [rank gain](../TripleLines/Six.lean) pays for even parts of width six.
 The [reserve](../TripleLines/Budget.lean) supplies the hypotheses of [integral repair](../RepairLaw.lean).
 The [tours](../TripleLines/Tours.lean), [split prices](../TripleLines/Root.lean) and [composition](../TripleLines/Splice.lean) use this same inequality.

@@ -114,10 +114,13 @@ theorem four_spare (hp : Proper g k) (hw : WideTriples g k) (u : V)
 #print axioms four_spare
 
 /-- Four edges can be left out of the repair budget on each nonzero test. -/
-def Reserve (g : E → V × V) (k : E → Fin 4) : Prop :=
+def Spare (g : E → V × V) (p : Fin 3 → E → Bool) : Prop :=
   ∀ {Y : Type} [DecidableEq Y] (P : Finset E) (f : Fin 3 × Bool → V → Y),
-    (∀ i e, e ∈ color (cut k i.1) i.2 ∨ e ∉ P → f i (g e).1 = f i (g e).2) →
+    (∀ i e, e ∈ color (p i.1) i.2 ∨ e ∉ P → f i (g e).1 = f i (g e).2) →
     (∑ i, deficit (f i)) = 0 ∨ 2 * (∑ i, deficit (f i)) + 4 ≤ P.card
+
+/-- Each division of the four colors into two pairs gives a complementary pair of rows. -/
+def Reserve (g : E → V × V) (k : E → Fin 4) : Prop := Spare g (cut k)
 
 theorem WideTriples.reserve (hw : WideTriples g k) (hp : Proper g k) (u : V) :
     Reserve g k := by

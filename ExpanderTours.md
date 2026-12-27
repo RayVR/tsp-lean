@@ -31,6 +31,13 @@ $$
 **Open.** The construction gives no bound on the tour ratio for the expander families themselves.
 A proof for only one fixed expansion rate would give no result for slower expansion.
 
+**[A test at degree four](ThreeLines.md#the-expander-test).**
+Even when all cuts with at least two cities on each side have size at least six, the two cubic cut conditions can fail for every coloring.
+[Two insertions](TripleLines/Expanders.lean) force this conflict and increase `K` by at most three.
+Starting with a graph that meets those conditions, choose three edges of distinct colors.
+The [strict tour bound](TripleLines/Series.lean) survives both insertions by a separate choice of paths for each complementary pair.
+The [written construction](ThreeLines.md#initial-graphs-of-unbounded-order) gives unbounded orders with `K ≤ 103`.
+
 The [unweighted test](CurrentPacking.md) permits the same expander restriction. It has no metric or edge prices.
 
 ## Why one cycle fails

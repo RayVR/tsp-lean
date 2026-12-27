@@ -73,6 +73,10 @@ The [bound on six deficits](TripleLines/Budget.lean) survives [four-edge joins](
 It gives [`6n` tours with ratio `4/3 − 2/(3n)`](TripleLines/Tours.lean) and the [sum of the root split prices](TripleLines/Root.lean).
 The median test and the general half-integral bound remain open.
 
+[Three even shores of width six](ThreeLines.md#the-expander-test) can preclude every such coloring on simple bipartite expanders.
+[Three complementary pairs](TripleLines/Passage.lean) can use different paths through a new block.
+The [two insertions](TripleLines/Series.lean) that cause the conflict still preserve the strict tour bound.
+
 A [change of rows](Rungs.md) handles all twisted lifts of simple bridgeless cubic graphs.
 It uses [one parity join](Rungs/Switch.lean) and [one exceptional matched pair](Rungs/Connect.lean).
 For minimum cut three on the base, [each edge has rate five eighths](Rungs/Lists.lean) before shortcuts.

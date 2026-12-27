@@ -203,7 +203,7 @@ private theorem blockCutSix_three_values (a₀ a₁ a₂ b₀ b₁ b₂ : Bool)
   simp only [PathSubtour.Nonconstant]
   decide +kernel
 
-private theorem blockCutSix_three (f : Hub → Bool)
+theorem blockCutSix_three (f : Hub → Bool)
     (hf : PathSubtour.Nonconstant f) :
     3 ≤ ∑ j : Cell, jump (f (corners j).1) (f (corners j).2) := by
   rw [hubValuesSix_eq f] at hf ⊢
@@ -218,7 +218,7 @@ private theorem blockCutSix_ports_values (a₀ a₁ a₂ b₀ b₁ b₂ c : Bool
   revert a₀ a₁ a₂ b₀ b₁ b₂ c
   decide +kernel
 
-private theorem blockCutSix_ports (f : Hub → Bool) (c : Bool)
+theorem blockCutSix_ports (f : Hub → Bool) (c : Bool)
     (hf : 2 ≤ (univ.filter fun v => f v ≠ c).card) :
     6 ≤ (∑ j : Cell, jump (f (corners j).1) (f (corners j).2)) +
       ∑ v : Hub, jump (f v) c := by

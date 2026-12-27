@@ -258,6 +258,10 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
   The [tour theorem](TripleLines/Tours.lean) gives twelve tours that save one sixth of the cost of four specified edges.
   A list of `6n` tours gives `4/3 − 2/(3n)` for all symmetric metrics.
   The [family with six-edge cuts](ThreeLines.md#a-family-with-six-edge-cuts) is a written proof.
+- [Three complementary pairs](TripleLines/Rows.lean) suffice without a common coloring.
+  [Insertion along selected edges](TripleLines/Passage.lean) preserves the four spare edges.
+  Two [complete bipartite blocks](TripleLines/Series.lean) give the strict ratio on graphs where no coloring meets both cubic cut conditions.
+  [Expansion and the six-edge condition](TripleLines/Expanders.lean) persist. The [unbounded family](ThreeLines.md#initial-graphs-of-unbounded-order) has a written proof.
 - A [twisted lift](Rungs.md) of a simple bridgeless cubic base on `n` vertices gives [one tour list](Rungs/Tours.lean) for all metrics.
   Set `m = max{32,n}`. The ratio is `4/3 − 8/(3m)` or less.
   Minimum cut three on the base gives `5/4`. A [cover of the two-edge cuts](Rungs/Cover.lean) also suffices.
