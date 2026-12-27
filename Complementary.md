@@ -3684,6 +3684,10 @@ It gives a strict uniform margin for bounded block orders. Its conclusion concer
 The [expansion](BranchRows/SixGraph.lean) is a [simple](BranchRows/SixSimple.lean) quartic atom.
 At each root, [`six_rooted`](BranchRows/SixPrices.lean) gives the two price inequalities with allowance `1/6`.
 The result includes the rings with three links at each interface and the networks with paired links.
+
+The [joint repair test](CubicLinks/README.md#a-limit-at-four-blocks) for cubic blocks gives a reason to vary these colors.
+One color on all twelve links of the four-block graph would require eighteen links for the six fixed factors.
+With sufficient links, the [protected star](CubicLinks/Root.lean) gives the split inequality on a network of cubic Kotzig graphs.
 There is no condition on the size of the base or on the number of branches.
 
 For `n` vertices of the expansion, [`six_tours`](BranchRows/SixPrices.lean) gives **one tour law for all symmetric metrics**.

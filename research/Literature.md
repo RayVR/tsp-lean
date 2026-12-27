@@ -547,6 +547,13 @@ For two regions with internal budgets, [the exact join test](../LinkOrder/Join.l
 The test permits doubled connectors. The [six visible rows](../BoundaryPrices/SixRows.lean) use prescribed port laws and internal repairs.
 Neither result gives the general connected subset requirement of Definition 1.1.
 
+[Cycle double covers and spanning minors I](https://www.sciencedirect.com/science/article/pii/S0095895605000997) uses the Kotzig condition.
+Each pair of colors in a proper coloring of a regular graph gives a Hamiltonian cycle.
+[Cycle Double Covers via Kotzig Graphs](https://arxiv.org/abs/1701.05844) uses a spanning subgraph of a cubic graph with conditions on the links between components.
+The [joint repair proof](../CubicLinks/README.md) uses cubic Kotzig graphs in a quartic graph.
+A perfect matching between blocks supplies the fourth color.
+The partition test counts links for disjoint repairs of six factors. The walks meet all turn quotas before metric shortcuts.
+
 The [mean of opposite projections](../OppositeTours.md) allows doubled connectors in its sufficient law.
 The subset condition does not allow them. No converse from this mean to the subset condition is known here.
 

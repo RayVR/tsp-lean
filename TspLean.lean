@@ -319,6 +319,8 @@ import LinkPairs.Triples
 import LinkPairs.Monochrome
 import LinkCuts.Walks
 import LinkOrder.Walks
+import CubicLinks.Tours
+import CubicLinks.Root
 import SixBlocks.Insertion
 import SixBlocks.JunctionTours
 import SixBlocks.PairTours

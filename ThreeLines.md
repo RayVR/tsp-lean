@@ -29,6 +29,10 @@ The mean cost saves one sixth of the cost on the four specified cap edges.
 The [sum of the three split prices](TripleLines/Root.lean) is nonpositive for all admissible prices at each root.
 The [median inequality](Complementary.md#the-two-price-inequalities) is open for these graphs.
 
+The [proof after root deletion](TripleLines/Root.lean) only needs protection of the four edges at the root.
+The [cubic block theorem](CubicLinks/Root.lean) uses this weaker hypothesis.
+One color can contain all links, so deletion of that color disconnects the graph.
+
 All three conclusions extend to repeated joins across four-edge cuts.
 Use the same color on each port in the two contractions.
 Each contraction has four distinct colors at its new vertex. Thus a permutation of the names suffices at each join.

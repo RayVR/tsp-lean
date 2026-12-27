@@ -43,6 +43,8 @@ For a [simple quotient](../LinkCuts/README.md), lower bounds of eight, twelve an
 The [orientation theorem](../LinkCuts/Balance.lean) applies to an arbitrary partition into connected blocks.
 The [order theorem](../LinkOrder/Network.lean) removes the degree limit and permits one of the three links to be protected.
 [Six available links](../LinkOrder/Walks.lean) also join regions with internal budgets for all turns.
+The [cubic block theorem](../CubicLinks/README.md) permits failure of the internal test on each side.
+It includes two copies of $K_{3,3}$ with a perfect matching between them.
 
 [Unequal blocks](../PortStars/README.md) permit unbounded numbers of ports.
 The new test uses a separated core and three disjoint reserves.

@@ -4,7 +4,8 @@ import TripleLines.Budget
 # The split inequality for all prices
 
 Add the root as a singleton and its four edges to the paid set.
-The four spare edges pay the full cost of this change.
+Only these four edges need protection. A reserve of four edges
+on each nonzero test gives this protection at every root.
 -/
 
 namespace RailBridge.PairRank
@@ -16,7 +17,10 @@ open Paired Uniform
 variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
     {g : E → Option V × Option V} {k : E → Fin 4} {w : E → ℝ}
 
-theorem Reserve.root_rank (ht : Reserve g k) (hg : Quartic g) (hp : Proper g k) (r : V) :
+theorem root_rank_of_protected (hg : Quartic g) (hp : Proper g k) (r : V)
+    (ht : ∀ {Y : Type} [DecidableEq Y] (P : Finset E) (f : Fin 3 × Bool → Option V → Y),
+      (∀ i e, e ∈ color (cut k i.1) i.2 ∨ e ∉ P → f i (g e).1 = f i (g e).2) →
+      2 * (∑ i, deficit (f i)) ≤ (P \ Paired.star g none).card) :
     EdgeRank (interior g r) (fun _ : Fin 3 => 1/3) (cut k) := by
   intro P f hf
   let Q := P ∪ Paired.star g none
@@ -39,12 +43,23 @@ theorem Reserve.root_rank (ht : Reserve g k) (hg : Quartic g) (hp : Proper g k) 
     · exact (ha i).1 _ h
     exact (ha i).2 _ _ (hflat e (mem_compl.mpr h)))
   simp only [hcount] at hb
-  have hc : Q.card ≤ P.card + 4 := (card_union_le _ _).trans_eq (by rw [hg.degree])
-  have h : 2 * (∑ i, deficit (f i)) ≤ P.card := by omega
+  have h : 2 * (∑ i, deficit (f i)) ≤ P.card :=
+    hb.trans (card_le_card (fun e he =>
+      (mem_union.mp (mem_sdiff.mp he).1).resolve_right (mem_sdiff.mp he).2))
   have h' : (2:ℝ) * (∑ i, ((deficit (f i) : ℕ) : ℝ)) ≤ P.card := by exact_mod_cast h
   rw [← mul_sum,sum_const,nsmul_eq_mul]
   unfold deficit at h'
   linarith only [h']
+
+theorem Reserve.root_rank (ht : Reserve g k) (hg : Quartic g) (hp : Proper g k) (r : V) :
+    EdgeRank (interior g r) (fun _ : Fin 3 => 1/3) (cut k) := by
+  apply root_rank_of_protected hg hp r
+  intro Y _ P f hf
+  have hb := ht P f hf
+  have he := card_sdiff_add_card_inter P (Paired.star g none)
+  have hc : (P ∩ Paired.star g none).card ≤ 4 :=
+    (card_le_card inter_subset_right).trans_eq (hg.degree _)
+  omega
 
 theorem Reserve.split_prices (ht : Reserve g k) (hg : Quartic g) (hp : Proper g k) (r : V)
     (hw : ∀ e, 0 ≤ w e)
@@ -57,6 +72,7 @@ theorem Reserve.split_prices (ht : Reserve g k) (hg : Quartic g) (hp : Proper g 
   rw [← mul_sum] at hcost
   exact split_of_repair hp hH (w := w) (by linarith only [hcost]) C hC
 
+#print axioms root_rank_of_protected
 #print axioms Reserve.root_rank
 #print axioms Reserve.split_prices
 

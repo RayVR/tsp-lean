@@ -170,5 +170,8 @@ The [two-city example](../PortStars/Substitution.md#a-limit-on-arbitrary-prescri
 The theorem gives no automatic internal budget from minimum cut alone.
 
 Can one share the price between shores when one internal budget depends on the connectivity in the other shore?
+[Joint repairs on cubic blocks](../CubicLinks/README.md) give one positive case.
+Each of the three internal color pairs must connect each block.
+The [internal budget fails](../CubicLinks/Separate.lean) in each block with more than four cities.
 The [four-edge join proof](../TurnJoins/README.md#why-the-repair-budget-survives) pays for this dependence with a reserve after root deletion.
 The general half-integral conjecture remains open.

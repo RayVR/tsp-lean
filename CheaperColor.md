@@ -21,6 +21,7 @@ Two temporary edges replace the four links on each shore. One remote comparison 
 Each vertex occurs in eight sets. The mean cost is at most two thirds of the total price less one sixth of the protected price.
 The [simple quotient theorem](LinkCuts/README.md) gives the same conclusion with an internal cut test and three lower bounds on available links.
 The [order theorem](LinkOrder/README.md) permits nested cuts when each new block can select a pair to the current region.
+The [joint repair theorem](CubicLinks/README.md) allows exterior paths to pay for internal deficits in cubic blocks.
 
 ## The test
 

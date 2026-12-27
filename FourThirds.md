@@ -156,6 +156,11 @@ A selection of two links with ends in one class at a block can reduce the price 
 The [order theorem](LinkOrder/Network.lean) drops the degree limit for a network of triples. Only two links in each triple must be available.
 A [simple quotient with nested cuts](LinkOrder/README.md#a-simple-quotient-with-nested-cuts) can start with the dense subgraph alone.
 
+[Joint repairs on cubic blocks](CubicLinks/README.md) permit a deficit on each side of the same cut.
+Each pair of internal colors must give a Hamiltonian cycle in each block.
+For two such blocks of equal order six or more, an arbitrary perfect matching suffices for all turns.
+The [root proof](CubicLinks/Root.lean) gives the split inequality if the partition test permits deletion of the link at the root.
+
 The [tour theorem](FactorSwaps/SixTours.lean) needs no girth hypothesis for a bipartite quartic graph.
 A proper edge coloring in four colors and girth six or more also suffice.
 The [joint count](FactorSwaps/LargeRows.lean) uses [uncrossing](FactorSwaps/Uncross.lean) for components that meet large free parts.

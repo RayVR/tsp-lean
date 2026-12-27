@@ -1670,6 +1670,48 @@ class ResearchTests(unittest.TestCase):
                 "Choose the rows and their vertex weights together",
             ),
             (
+                "twelve walks with all turns for two cubic Kotzig graphs and an arbitrary perfect matching",
+                "RailBridge.CubicLinks.two_blocks",
+                "A joint repair budget gives an internal budget on each side of a cut",
+                "Share the link budget",
+            ),
+            (
+                "exact partition test for joint repairs on cubic blocks with exterior connectivity",
+                "RailBridge.CubicLinks.Blocks.budget_iff",
+                "A joint repair budget gives an internal budget on each side of a cut",
+                "Share the link budget",
+            ),
+            (
+                "the internal repair budget fails in each cubic block of order above four",
+                "RailBridge.CubicLinks.Blocks.no_internal_budget",
+                "A joint repair budget gives an internal budget on each side of a cut",
+                "Share the link budget",
+            ),
+            (
+                "network of cubic blocks with no cut vertex in the quotient",
+                "RailBridge.CubicLinks.network",
+                "A joint repair budget gives an internal budget on each side of a cut",
+                "Share the link budget",
+            ),
+            (
+                "three split prices on cubic blocks after exclusion of the link at the root",
+                "RailBridge.CubicLinks.Blocks.split_prices",
+                "A joint repair budget gives an internal budget on each side of a cut",
+                "Share the link budget",
+            ),
+            (
+                "twelve tours on a network of cubic Kotzig graphs",
+                "RailBridge.CubicLinks.Blocks.tours",
+                "A joint repair budget gives an internal budget on each side of a cut",
+                "Share the link budget",
+            ),
+            (
+                "protection of the star at a specified root for the sum of the three split prices",
+                "RailBridge.CubicLinks.split_prices_of_protected",
+                "A joint repair budget gives an internal budget on each side of a cut",
+                "Share the link budget",
+            ),
+            (
                 "what is the exact price to join two regions with internal repair budgets",
                 "RailBridge.SixBlock.LabelBudget.join_iff",
                 "Every proper coloring of a separated network meets the repair budget",

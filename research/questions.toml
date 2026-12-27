@@ -1309,10 +1309,31 @@ proofs = [
 ]
 analogy = ["LinkPairs/Parallel.lean", "RailBridge.SixBlock.OtherColor.rank", "A charge on whole links with parallel witnesses also bounds the quotient price."]
 
+[questions."Joint repairs on cubic blocks"]
+goal = "Pay for all six factors when each side of a cut fails the internal budget. Keep all turn quotas. Exclude the edges at a specified root for the split price test."
+known = "Use cubic Kotzig blocks with one link at each city. Each pair of internal colors must give a Hamiltonian cycle in each block. If the quotient has no cut vertex, the exact price is six available links for each group after the first in each partition. Two blocks permit an arbitrary perfect matching. Protection of the star at one root suffices for the split inequality."
+missing = "Share the link budget when the three internal cycle partitions differ. A single color on the links also fails on the four-block graph. The median price inequality remains open for this method."
+test = "Contract the cycles of each pair of internal colors in turn. Can one set of links pay for two connectors on each of the three quotients?"
+guide = "CubicLinks/README.md#the-exact-test-on-a-network"
+terms = "joint repairs cubic Kotzig blocks Hamiltonian cycles internal colors perfect matching link partition simultaneous deficits factor twelve walks turns twelve tours six links one color both sides fail internal budget shared exterior paths root star split prices root deletion protected star"
+techniques = ["connectivity", "parity", "substitution"]
+limits = ["A joint repair budget gives an internal budget on each side of a cut", "Every proper coloring of a separated network meets the repair budget"]
+proofs = [
+  ["CubicLinks/Two.lean", "RailBridge.CubicLinks.two_blocks", "Twelve walks with all turn quotas for two cubic Kotzig graphs and an arbitrary perfect matching."],
+  ["CubicLinks/Budget.lean", "RailBridge.CubicLinks.Blocks.budget_iff", "Exact partition test for joint repairs on cubic blocks with exterior connectivity."],
+  ["CubicLinks/Separate.lean", "RailBridge.CubicLinks.Blocks.no_internal_budget", "The internal repair budget fails in each cubic block of order above four."],
+  ["CubicLinks/Two.lean", "RailBridge.CubicLinks.network", "A network of cubic blocks with no cut vertex in the quotient permits protection of two edges of each internal color."],
+  ["CubicLinks/Root.lean", "RailBridge.CubicLinks.Blocks.split_prices", "Pay for the three split prices on cubic blocks after exclusion of the link at the root."],
+  ["CubicLinks/Tours.lean", "RailBridge.CubicLinks.Blocks.tours", "Twelve tours save one sixth of the protected cost on a network of cubic Kotzig graphs."],
+  ["CubicLinks/Root.lean", "RailBridge.CubicLinks.split_prices_of_protected", "Protection of the star at a specified root suffices for the sum of the three split prices."],
+  ["TripleLines/Root.lean", "RailBridge.PairRank.root_rank_of_protected", "Keep the rank bound after root deletion with protection of just the four incident edges."],
+]
+analogy = ["LinkOrder/Join.lean", "RailBridge.SixBlock.LabelBudget.join_iff", "The exact price of a join with internal budgets counts the absent rows."]
+
 [questions."The exact cost to join two regions"]
 goal = "Use one list of twelve walks for all turns. Allow nested small cuts. Pay for each join from the links between its two regions."
 known = "For a fixed coloring and two disjoint regions with internal budgets, the exact price is two links for each absent row. Six available links suffice with no new color choice. A choice of two links with ends in one class at a block reduces the price to two available links. One proper coloring meets the choices at all blocks simultaneously. The initial region can use a dense subgraph alone."
-missing = "Share the repair budget when connectivity inside one region needs paths through the other. The exact price assumes an internal budget on each side."
+missing = "Share the repair budget when one side needs exterior paths. Cubic blocks with a common cycle partition permit this. The general join with different partitions remains open."
 test = "At a six-edge cut, retain the partitions of the visible ends for both rows. Can an exterior connection pay a local deficit without a second charge to its link?"
 guide = "LinkOrder/README.md#why-the-price-is-exact"
 terms = "join two regions internal repair budgets exact price pairs protected links all turns six links available growth three links to earlier blocks possibly different ends simple dense subgraph nested cuts six available links no new color choice no degree limit triple only two available links in each triple half an even selection one class simultaneously"
@@ -3175,6 +3196,15 @@ failure = "Agreement at the four ports forces the two samples to agree. The rank
 remains = "Other distributions remain possible. The rank test after deletion of one root suffices for the inserted piece."
 techniques = ["connectivity", "substitution", "parity"]
 evidence = "Lean proof of no_coupling in RootRankLoss.lean."
+
+[obstructions."A joint repair budget gives an internal budget on each side of a cut"]
+status = "Refuted"
+assumptions = "Use one proper coloring and the six pairs of colors. Use two copies of each row with disjoint repairs. Restrict this test to edges inside one block."
+witness = "CubicLinks/README.md#why-the-internal-budgets-fail"
+failure = "In a cubic block of order s above four, the three factors with links restrict to single matchings. The doubled deficit is 3s−6. Only 3s/2 internal edges are available. The joint test succeeds on two copies of a cubic Kotzig graph of order six or more with a perfect matching between them."
+remains = "Exterior paths can connect components in a block. Other colorings and other partitions are possible."
+techniques = ["connectivity", "parity", "substitution"]
+evidence = "Lean proves failure of the internal budget in CubicLinks/Separate.lean and the joint theorem in CubicLinks/Two.lean. The examples of unbounded order have written proofs."
 
 [obstructions."Two links of each color at every block suffice at minimum cut eight"]
 status = "Refuted"
