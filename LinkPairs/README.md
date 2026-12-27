@@ -137,6 +137,7 @@ The internal cut test differs from the [completion test](../BalancedTurns/README
 The completion test permits an internal cut of size ten with large shores.
 This proof needs twelve in the table. The network theorem permits many joins in one piece and gives a common list for all turns.
 
-A simple quotient has no parallel links.
-The [rank estimate](Lift.lean) also applies there. The missing step is a proper coloring with a sufficient price bound on that quotient.
+A [simple quotient](../LinkCuts/README.md) can use the same [rank estimate](Lift.lean).
+The [choice of colors](../LinkCuts/Spread.lean) and [prices on ends](../LinkCuts/Shares.lean) give a bound with no degree limit.
+A minimum cut of eight alone can fail for a fixed coloring.
 The general half-integral conjecture remains open.

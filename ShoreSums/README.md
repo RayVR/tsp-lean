@@ -258,6 +258,8 @@ Each leaf gives a disjoint cyclic shore with six exits.
 There is no limit on the number of leaves or the number of nested cuts along a path.
 Three leaves violate the [first disjoint set estimate](../FactorSwaps/Packing.lean), since $30>10+18$.
 The [girth-eight proof](../FactorContacts/GirthEight.md) also excludes this family by its hypotheses.
+A [different family](../LinkCuts/README.md#a-family-with-six-cycles-and-many-eight-edge-cuts) has girth six and an unlimited number of disjoint cyclic shores with eight exits.
+The sum test here fails there. The link prices give twelve walks with all turn quotas.
 
 ## Three parts with six exits
 

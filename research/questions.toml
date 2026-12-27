@@ -1267,11 +1267,11 @@ analogy = ["TurnJoins/Splice.lean", "RailBridge.FactorSwap.FitsTurns.splice", "A
 
 [questions."Twelve walks with all turn quotas on blocks"]
 goal = "Give one list of twelve walks with the exact quota for each of the six turns at each vertex. Keep the quotas across an unlimited number of balanced cuts and arbitrary path lengths."
-known = "A bipartite quartic graph admits the list for separated blocks with three available links at each edge of a simple connected spanning graph of maximum degree twelve. Each block can protect six internal edges. Two specified parallel links of different colors suffice at each selected adjacency. One orientation supplies the color choices at all blocks. The three binary lines reserve also gives twelve walks with all turn quotas."
-missing = "Remove the need for parallel links in the quotient. Control the sum of the six ranks after contraction by a suitable proper coloring. Also allow internal boundaries of size ten with large sides."
-test = "Can a choice of orientation on a simple quotient make one complementary pair connected in each color? Four disjoint spanning trees could then pay for the other two pairs."
+known = "A bipartite quartic graph admits the list for separated blocks with three available links at each edge of a simple connected spanning graph of maximum degree twelve. Each block can protect six internal edges. Two specified parallel links of different colors suffice at each selected adjacency. One orientation supplies the color choices at all blocks. The three binary lines reserve also gives twelve walks with all turn quotas. A separate cut test covers simple quotients of unbounded degree."
+missing = "Allow sparse simple quotients with small cuts that can nest. The cut test for simple quotients needs sixteen exits for shores of order three or more on both sides. Also allow internal boundaries of size ten with large sides."
+test = "Can several levels of connected blocks keep distinct colors on selected pairs at the same time? Try an internal correction that respects the smaller blocks."
 guide = "LinkPairs/README.md#the-graph-test"
-terms = "twelve walks turns exact quotas each vertex all pairs marked edges balanced cuts many joins tree chain connected simple spanning graph degree twelve parallel links network of separated blocks simultaneous coloring six protected edges orientations prescribed heads tails quota changes rotations cap cost path lengths twelve sets of changes on one Euler circuit protected set of links"
+terms = "twelve walks turns exact quotas each vertex all pairs marked edges balanced cuts many joins tree chain connected simple spanning graph degree twelve parallel links network of separated blocks simultaneous coloring six protected edges orientations prescribed heads tails quota changes rotations cap cost path lengths twelve sets of changes on one Euler circuit protected set of links twelve walks with quotas for all turns and the reserve from three binary lines"
 techniques = ["parity", "connectivity", "substitution"]
 limits = ["Every proper coloring of a separated network meets the repair budget", "Minimum cut three suffices for a fixed coloring"]
 proofs = [
@@ -1286,6 +1286,27 @@ proofs = [
   ["LinkPairs/Monochrome.lean", "RailBridge.SixBlock.monochrome_price", "A monochromatic four-edge cut costs six or more in the doubled rank test."],
 ]
 analogy = ["BalancedTurns/Expose.lean", "RailBridge.FactorSwap.bipartite_exposed_pair", "One comparison and a deletion estimate give the exact prescribed turns under a different internal cut condition."]
+
+[questions."All turn quotas on a simple quotient"]
+goal = "Give twelve connected walks with the exact quotas for all turns. Keep the total use of each edge at or below eight, or six on protected edges. Allow a simple quotient of unbounded degree."
+known = "For separated blocks of a bipartite quartic graph, a simple quotient needs eight, twelve and sixteen available links across cuts with smaller side of order one, two and three or more. A weighted cut test permits parallel edges. Each connected block can select any even set of its links. One orientation balances all the selections. Two chosen links with ends in the same class at each block can receive different colors simultaneously."
+missing = "Control nested small cuts in the quotient. Minimum cut eight with two copies of each color at each block can fail for a fixed coloring."
+test = "Can the corrections for two nested levels of blocks use distinct internal edges? Test whether a second orientation constraint can eliminate a monochromatic ring of parts without loss of the first."
+guide = "LinkCuts/README.md#the-graph-test"
+terms = "simple quotient eight twelve sixteen available links weighted cut test all turns exact quotas parallel edges balance any even selection of links at every connected block with one orientation simultaneous different colors to two specified same class links at each block simultaneously degree unbounded three prices sum to at most twelve end of a paid edge contribute a different price disjoint repairs lower bound six repair ranks monochromatic partition of many parts"
+techniques = ["connectivity", "parity", "substitution"]
+limits = ["Two links of each color at every block suffice at minimum cut eight", "Every proper coloring of a separated network meets the repair budget"]
+proofs = [
+  ["LinkCuts/Walks.lean", "RailBridge.SixBlock.simple_links", "Twelve walks for all turns on a simple quotient with eight, twelve and sixteen available links across cuts."],
+  ["LinkCuts/Balance.lean", "RailBridge.SixBlock.boundary_groups", "Balance an arbitrary even selection of links at each connected block with one orientation of a quartic graph."],
+  ["LinkCuts/Spread.lean", "RailBridge.SixBlock.same_class_links", "Give different colors simultaneously to two specified links with ends in the same class at each block."],
+  ["LinkCuts/Shares.lean", "RailBridge.SixBlock.cut_shares", "Each end of a paid edge can contribute a different price to the common budget for disjoint repairs."],
+  ["LinkCuts/OtherRows.lean", "RailBridge.SixBlock.Spread.three_prices", "The three prices sum to at most twelve at one end of a link."],
+  ["LinkCuts/Walks.lean", "RailBridge.SixBlock.LinkCuts.walks", "A weighted cut test gives all turn quotas on a quotient with parallel edges."],
+  ["LinkPairs/Monochrome.lean", "RailBridge.SixBlock.monochrome_parts", "Lower bound on the six repair ranks for a monochromatic partition of many parts."],
+  ["LinkPairs/Tours.lean", "RailBridge.SixBlock.TwelveTurns.tours", "The walk quotas give the tour bound for all path lengths."],
+]
+analogy = ["LinkPairs/Parallel.lean", "RailBridge.SixBlock.OtherColor.rank", "A charge on whole links with parallel witnesses also bounds the quotient price."]
 
 [questions."Prescribed turns on a bipartite graph"]
 goal = "For a marked pair of incident edges at each vertex, find one list of connected even spanning walks. Require odd total use of each pair in two thirds of the walks. Bound the mean use of each edge by two thirds."
@@ -3128,6 +3149,15 @@ failure = "Agreement at the four ports forces the two samples to agree. The rank
 remains = "Other distributions remain possible. The rank test after deletion of one root suffices for the inserted piece."
 techniques = ["connectivity", "substitution", "parity"]
 evidence = "Lean proof of no_coupling in RootRankLoss.lean."
+
+[obstructions."Two links of each color at every block suffice at minimum cut eight"]
+status = "Refuted"
+assumptions = "Fix a proper coloring. On a simple quotient of degree and minimum cut eight each color occurs two times at each vertex. Use each pair of colors two times with disjoint repairs."
+witness = "LinkCuts/README.md#minimum-cut-eight-with-a-fixed-coloring"
+failure = "In a ring of m copies of the complete graph of order eight, give all 4m edges between copies one color. Three rows miss them all. The doubled price is at least 6(m−1), too large for m above three."
+remains = "The price test works with the stronger cut test. Other color choices and laws are possible at minimum cut eight."
+techniques = ["connectivity", "parity", "substitution"]
+evidence = "Written family and lift to separated bipartite blocks. Lean proves the price bound for a monochromatic partition in LinkPairs/Monochrome.lean."
 
 [obstructions."Every proper coloring of a separated network meets the repair budget"]
 status = "Refuted"

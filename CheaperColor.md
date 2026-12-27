@@ -19,6 +19,7 @@ Two temporary edges replace the four links on each shore. One remote comparison 
 
 **[Twelve sets of changes](LinkPairs/Rotation.lean).** On a [network of blocks](LinkPairs/README.md), the same twelve sets work for all prices.
 Each vertex occurs in eight sets. The mean cost is at most two thirds of the total price less one sixth of the protected price.
+The [simple quotient theorem](LinkCuts/README.md) gives the same conclusion with an internal cut test and three lower bounds on available links.
 
 ## The test
 

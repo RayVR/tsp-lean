@@ -317,6 +317,7 @@ import TurnJoins.Budget
 import TurnJoins.Tours
 import LinkPairs.Triples
 import LinkPairs.Monochrome
+import LinkCuts.Walks
 import SixBlocks.Insertion
 import SixBlocks.JunctionTours
 import SixBlocks.PairTours

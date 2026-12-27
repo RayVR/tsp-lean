@@ -1,10 +1,10 @@
 import LinkPairs.Selection
 
 /-!
-# Minimum cut four for blocks with triple links
+# Minimum cut four from internal cuts and the quotient
 
 A cut that splits a block has at least three internal edges.
-A cut of whole blocks crosses all links of a selected adjacency.
+A cut of whole blocks has the size of the corresponding cut in the quotient.
 Each cut has even size.
 -/
 
@@ -21,9 +21,9 @@ open scoped Classical
 variable {J : Type} [Fintype J] {z : V → Bool} {d : J → I × I} {u : J × Bool → E}
 
 omit [Fintype I] in
-theorem triple_quartic (hd : ∀ v, (star g v).card = 4) (hl : Function.Surjective l)
-    (hs : ∀ i, Separated g (block l i)) (hc : Connected d univ)
-    (ht : ∀ j, 3 ≤ (parallelLinks g l (d j)).card) : Quartic g := by
+theorem block_quartic (hd : ∀ v, (star g v).card = 4) (hl : Function.Surjective l)
+    (hs : ∀ i, Separated g (block l i)) (hc : ∀ F : I → Bool, PathSubtour.Nonconstant F →
+      3 ≤ (changes (Prod.map l l ∘ g) F).card) : Quartic g := by
   refine ⟨hd,fun f hf => ?_⟩
   let U := univ.filter fun v => f v = true
   have he : (border g U).card = boundary g f := by
@@ -53,19 +53,32 @@ theorem triple_quartic (hd : ∀ v, (star g v).card = 4) (hl : Function.Surjecti
     obtain ⟨hi,hb⟩ := mem_inter.mp h
     obtain ⟨h₁,h₂⟩ := mem_inside.mp hi
     exact mem_border.mp hb (by simp only [A,mem_filter,h₁,h₂,heq])
-  have hsame := hc F (by
-    intro j _
-    by_contra hj
-    apply hn _ (ht j)
-    intro e h
-    apply hu
-    rw [hflat,hflat (g e).2]
-    rcases Sym2.eq_iff.mp (mem_filter.mp h).2 with ⟨ha,hb⟩|⟨ha,hb⟩
-    · rwa [ha,hb]
-    rw [ha,hb]
-    exact Ne.symm hj)
   obtain ⟨u,v,hv⟩ := hf
-  exact hv ((hflat u).trans ((hsame _ _).trans (hflat v).symm))
+  apply hn _ (hc F ⟨l u,l v,fun he => hv ((hflat u).trans (he.trans (hflat v).symm))⟩)
+  intro e h
+  apply hu
+  rw [hflat,hflat (g e).2]
+  exact (mem_filter.mp h).2
+
+omit [Fintype I] in
+theorem triple_quartic (hd : ∀ v, (star g v).card = 4) (hl : Function.Surjective l)
+    (hs : ∀ i, Separated g (block l i)) (hc : Connected d univ)
+    (ht : ∀ j, 3 ≤ (parallelLinks g l (d j)).card) : Quartic g := by
+  apply block_quartic hd hl hs
+  rintro F ⟨u,v,hv⟩
+  by_contra! hh
+  apply hv
+  apply hc
+  intro j _
+  by_contra hj
+  refine Nat.not_le_of_lt hh ((ht j).trans (card_le_card ?_))
+  intro e h
+  refine mem_filter.mpr ⟨mem_univ _,?_⟩
+  change F (l (g e).1) ≠ F (l (g e).2)
+  rcases Sym2.eq_iff.mp (mem_filter.mp h).2 with ⟨ha,hb⟩|⟨ha,hb⟩
+  · rwa [ha,hb]
+  rw [ha,hb]
+  exact Ne.symm hj
 
 #print axioms triple_quartic
 

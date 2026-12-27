@@ -147,6 +147,10 @@ An [unlimited number of balanced joins](LinkPairs/README.md) is possible under t
 A proper coloring gives [twelve walks](LinkPairs/Triples.lean) with the exact quotas on all turns.
 The [tour theorem](LinkPairs/Tours.lean) permits all path lengths and saves one sixth of the protected cap cost.
 
+A [simple quotient](LinkCuts/README.md) permits the same twelve walks on separated blocks of unbounded degree.
+The minimum number of available exits is eight, twelve or sixteen as the smaller side grows.
+A [balanced orientation](LinkCuts/Balance.lean) also permits independent selections of links at all connected blocks of a loopless quartic graph.
+
 The [tour theorem](FactorSwaps/SixTours.lean) needs no girth hypothesis for a bipartite quartic graph.
 A proper edge coloring in four colors and girth six or more also suffice.
 The [joint count](FactorSwaps/LargeRows.lean) uses [uncrossing](FactorSwaps/Uncross.lean) for components that meet large free parts.

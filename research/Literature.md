@@ -531,6 +531,12 @@ A [choice of orientation](../LinkPairs/Orientation.lean) controls the colors of 
 The [quotient estimate](../LinkPairs/Parallel.lean) uses two disjoint spanning sets of links with different colors on parallel links.
 The proof gives no subset law.
 
+The [simple quotient theorem](../LinkCuts/README.md) uses a different coloring argument.
+A [parity correction](../LinkCuts/Parity.lean) permits a choice of an even set of links at each connected block.
+One [orientation](../LinkCuts/Balance.lean) balances all these sets, with no condition on the number of links.
+The repairs use [prices on the ends](../LinkCuts/Shares.lean) and the same doubled edges as in the parallel case.
+The choice of ends gives no guarantee of a connected even subset.
+
 The [mean of opposite projections](../OppositeTours.md) allows doubled connectors in its sufficient law.
 The subset condition does not allow them. No converse from this mean to the subset condition is known here.
 
