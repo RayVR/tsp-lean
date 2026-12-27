@@ -85,7 +85,7 @@ theorem Separated.responds (hs : Separated g S) (hg : Quartic g)
   · rw [inter_comm]
     exact ((ht j).2 v hv true).1
   intro Y _ P f hf
-  exact internal_price hg hs hb hi ht P f hf
+  exact internal_price hg hs (hs.order hg hb) hi ht P f hf
 
 #print axioms single_response
 #print axioms Separated.responds

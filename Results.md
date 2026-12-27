@@ -279,6 +279,10 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
   The internal cut bounds rise from three to twelve. The quotient has minimum cut six.
   [Twelve tours](SixBlocks/Network.lean) save one sixth of the cost of all links and one selected edge per block.
   With at most `m` internal edges per block, `12m` tours give `4/3 − 1/(3m)` for every symmetric metric.
+* [Unequal blocks with unbounded port counts](PortStars/README.md) give the same savings with [twelve tours](PortStars/Tours.lean).
+  Use three disjoint reserves and the cut test on a core. Each remaining city has three or more edges to the core.
+  The quotient needs only two complementary closed spanning trails. This permits arbitrarily many four-edge cuts.
+  For four ports [each specified city](PortStars/Four.lean) can absorb the degree discrepancy without the internal cut test.
 * [Distinct repairs](SixBlocks/README.md#one-repair-edge-in-each-complementary-pair) give `2k` tours with mean cost at most `(1+2/k)c·x − c(links)/k`.
   On a six-regular quotient with minimum cut six, the blocks on six, eight and nine cities give `k = 8, 12, 9`.
   The [nine-city block](OddRings/Network.lean) also preserves the six-edge cut condition.

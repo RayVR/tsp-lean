@@ -1670,6 +1670,30 @@ class ResearchTests(unittest.TestCase):
                 "Choose the rows and their vertex weights together",
             ),
             (
+                "twelve tours for unequal blocks with unbounded numbers of ports and two closed spanning trails",
+                "RailBridge.SixBlock.port_tours",
+                "Two connected quotient colors suffice",
+                "Remove the separated core",
+            ),
+            (
+                "extend all even prescriptions at arbitrarily many ports with two exits per selected reserve city",
+                "RailBridge.SixBlock.PortReserve.extend",
+                "Two connected quotient colors suffice",
+                "Remove the separated core",
+            ),
+            (
+                "three disjoint reserves near a separated core for one common internal repair budget",
+                "RailBridge.SixBlock.PortBlock.responds",
+                "Two connected quotient colors suffice",
+                "Remove the separated core",
+            ),
+            (
+                "any specified city as sole exception to degree two on a four edge shore",
+                "RailBridge.SixBlock.extend_four",
+                "Two connected quotient colors suffice",
+                "Remove the separated core",
+            ),
+            (
                 "nine exits for each additional shore at girth eight with a proper coloring",
                 "RailBridge.FactorSwap.nine_sum_tours",
                 "The boundary sum at scale nine holds",

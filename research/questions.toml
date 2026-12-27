@@ -448,8 +448,8 @@ analogy = ["ManyPairs/ParityRates.lean", "RailBridge.Paired.weighted_parity_set"
 [questions."Nine exits and the quotient partition"]
 goal = "Extend the distribution of tours to networks of blocks with no lower bound of nine on the mean cut size after the first shore."
 known = "At girth eight Lean proves 3047/2286 with a proper four-coloring. For m disjoint sets of four or more vertices, the sum of the boundaries plus one twelfth of the omitted order must cover 9(m−1). Nine connected spanning sets in the quotient with at most two uses of each link suffice with the block tests."
-missing = "Allow four parts of width six to cover the graph. The quotient can still have three disjoint spanning trees."
-test = "Select the colors for the links on the quotient. Can a block of arbitrary even degree accept all three even prescriptions at once with a common repair bound?"
+missing = "Allow four parts of width six at the same uniform ratio without stronger tests on the blocks. Twelve tours now suffice for the separated core condition with no bound on the quotient degrees."
+test = "The reserve theorem handles three even prescriptions under stronger local conditions. Can the mixture pay the same repair costs when a core fails the separation test?"
 guide = "ShoreSums/NineExits.md#the-result"
 terms = "nine exits additional shore girth eight total boundary sum 3047 2286 bipartite quartic graph four coloring three six edge shores equality covering graph nine connected spanning sets quotient certificate two uses each link network of triangles last threshold contact estimates weights seventeen fifteen"
 techniques = ["connectivity", "parity", "convex decomposition", "decomposition"]
@@ -620,6 +620,30 @@ proofs = [
   ["SixBlocks/Tutte.lean", "RailBridge.SixBlock.Room.partners", "The disjoint odd set test gives a perfect matching by induction on tight families."],
 ]
 analogy = ["SixBlocks/Tails.lean", "RailBridge.SixBlock.tails", "Hall assigns the remaining edges to incident cities with prescribed numbers of slots."]
+
+[questions."Arbitrarily many prescribed ports"]
+goal = "Extend three even color choices at all links of a block. Pay for all new components from the internal edges. Leave one edge free at each nonempty price level."
+known = "Lean proves twelve tours for unequal blocks with unbounded numbers of ports. The links need two closed spanning trails on the quotient. Minimum cut six suffices. At a block with t ports, a reserve of t/2−1 cities permits each even prescription if each nonempty subset has two exits plus two for each reserve city. Three disjoint reserves and a separated core pay for the six rows together. No bipartition is necessary."
+missing = "Remove the separated core hypothesis. On a four-edge shore the degree extension already works with one arbitrary exceptional city. The missing estimate concerns the simultaneous repair costs of the six rows."
+test = "Can a partition with fewer than twelve exits between large regions still support the three different exceptional cities? Prove an internal cost bound that survives the union of two blocks."
+guide = "PortStars/README.md#the-result"
+terms = "unequal blocks arbitrary even number of prescribed ports links unbounded quotient degrees two closed spanning trails minimum cut six four edge cuts twelve tours network degree zero four reserve flexible cities degree two exterior core internal repair budget common paid set extension Tutte matching three disjoint reserves no bipartition specified exceptional city at four ports"
+techniques = ["matching", "connectivity", "parity", "substitution"]
+limits = ["Two connected quotient colors suffice for every internal repair", "Repeat one interior for a fixed even boundary prescription", "The boundary sum at scale nine holds for all six-edge shores"]
+proofs = [
+  ["PortStars/Tours.lean", "RailBridge.SixBlock.port_tours", "Twelve tours on unequal blocks save one sixth of the link costs and of one internal edge cost in each block."],
+  ["PortStars/Extension.lean", "RailBridge.SixBlock.PortReserve.extend", "Two exits plus two for each selected city suffice to extend all even prescriptions into a block."],
+  ["PortStars/Response.lean", "RailBridge.SixBlock.PortBlock.responds", "Three disjoint reserves near a separated core supply one common internal repair budget."],
+  ["PortStars/Four.lean", "RailBridge.SixBlock.extend_four", "On a four edge shore each specified city can be the sole exception to degree two."],
+  ["PortStars/Tours.lean", "RailBridge.SixBlock.uniform_port_tours", "A bound m on internal edges gives a uniform margin of one over three m."],
+  ["PortStars/Four.lean", "RailBridge.SixBlock.Separated.four_responds", "Four ports suffice with separation on the block and six or more cities."],
+  ["PortStars/Cuts.lean", "RailBridge.SixBlock.port_quartic", "The internal and quotient tests give minimum cut four."],
+  ["PortStars/Seats.lean", "RailBridge.SixBlock.seat_saving", "A selected city outside the mixed classes saves four units in the odd set estimate."],
+  ["PortStars/Spokes.lean", "RailBridge.SixBlock.spoke_price", "Each label absent in the core requires three paid edges at a city of degree zero."],
+  ["PortStars/Core.lean", "RailBridge.SixBlock.core_price", "The core has its own internal budget with one spare edge."],
+  ["PortStars/Islands.lean", "RailBridge.SixBlock.largest_violation", "Maximize the cost of the odd sets. Break ties by their number."],
+]
+analogy = ["SixBlocks/Lift.lean", "RailBridge.SixBlock.lift_rank", "Disconnected quotient rows can also transfer the rank budget without payment from the links."]
 
 [questions."Prescribed colors on six-port blocks"]
 goal = "Extend the three complementary pairs across a network of blocks and pay for the added components from internal edges."

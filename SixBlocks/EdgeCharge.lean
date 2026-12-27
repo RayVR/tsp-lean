@@ -123,24 +123,38 @@ theorem all_crossings (g : E → V × V) (S : Finset V)
   rw [← sum_union hd,← sum_filter,filter_mem_eq_inter,inter_eq_right.mpr hs]
   simp
 
+/-- An extra saving on the seats enters the same boundary inequality. -/
+theorem seat_bound (hd : ∀ v ∈ S, (star g v).card = 4) (hl : ∀ e, (g e).1 ≠ (g e).2)
+    (h : Islands adjacent (board g S x) F)
+    (hbad : (board g S x).card + 2 ≤ islandCost F) {p : ℤ}
+    (hv : p + (∑ v ∈ S, (charge F (seat v false) + charge F (seat v true))) ≤
+      ∑ v ∈ S, 4 * side F v) :
+    4 + p + faults g S x F + (∑ a ∈ mixedSets S F, ((border g (mixedCities S a)).card : ℤ)) ≤
+      (border g S).card + 2 * (mixedSets S F).card := by
+  have hc := charge_bound h hbad
+  rw [sum_board hl] at hc
+  have hi := sum_le_sum (s := inside g S) fun e he => on_edge h he (hl e)
+  have ho := sum_le_sum (s := border g S) fun _ he => at_port h he
+  have hh := sum_incidence hl S (fun v _ => side F v)
+  have hs : (∑ v ∈ S, 4 * side F v) = ∑ v ∈ S, ∑ _e ∈ star g v, side F v :=
+    sum_congr rfl fun v hv => by rw [sum_const,nsmul_eq_mul,hd v hv,Nat.cast_ofNat]
+  rw [← hs] at hh
+  rw [← all_crossings]
+  unfold faults
+  simp only [sum_add_distrib,sum_const,smul_zero,nsmul_eq_mul,mul_one]
+    at hi ho hv hh hc ⊢
+  linarith only [hc,hi,ho,hv,hh]
+
 theorem fault_bound (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
     (hb : (border g S).card = 6) (h : Islands adjacent (board g S x) F)
     (hbad : (board g S x).card + 2 ≤ islandCost F) :
     faults g S x F + (∑ a ∈ mixedSets S F, ((border g (mixedCities S a)).card : ℤ)) ≤
       2 + 2 * (mixedSets S F).card := by
-  have hc := charge_bound h hbad
-  rw [sum_board hl] at hc
-  have hi := sum_le_sum (s := inside g S) fun e he => on_edge h he (hl e)
-  have ho := sum_le_sum (s := border g S) fun _ he => at_port h he
-  have hv := sum_le_sum (s := S) fun v _ => seat_cost F v
-  have hh := sum_incidence hl S (fun v _ => side F v)
-  simp only [sum_const,hg.degree,nsmul_eq_mul,Nat.cast_ofNat] at hh
-  rw [← all_crossings]
-  unfold faults
-  simp only [sum_add_distrib,sum_const,smul_zero,nsmul_eq_mul,mul_one,hb,Nat.cast_ofNat]
-    at hi ho hv hh hc ⊢
-  linarith only [hc,hi,ho,hv,hh]
+  have hc := seat_bound (fun v _ => hg.degree v) hl h hbad (p := 0)
+    (by rw [zero_add];exact sum_le_sum (fun v _ => seat_cost F v))
+  omega
 
+#print axioms seat_bound
 #print axioms fault_bound
 
 end

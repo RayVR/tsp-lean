@@ -74,7 +74,8 @@ theorem network_tours [Nontrivial V] (hd : ∀ v, (star g v).card = 4)
   obtain ⟨hg,h6⟩ := network_cuts hd hs hb hcut
   have hl := block_onto hg hs hb
   exact ⟨hg.feasible hloop,h6,
-    quotient_tours hg hl (fun i => (hs i).responds hg hloop (hb i)) hcut Z hz r⟩
+    quotient_tours hg hl (fun i => (hs i).responds hg hloop (hb i))
+      (quotient_circuits hg hl hcut) Z hz r⟩
 
 #print axioms network_tours
 
@@ -93,8 +94,9 @@ theorem uniform_network [Nontrivial V] (hd : ∀ v, (star g v).card = 4)
         (4 / 3 - 1 / (3 * m)) * objective c (graphPoint 4 g) -
           (m - 1 : ℝ) / (6 * m) * ∑ e ∈ changes g l, c (g e).1 (g e).2 := by
   have hg := (network_cuts hd hs hb hcut).1
-  exact uniform_tours hg (block_onto hg hs hb)
-    (fun i => (hs i).responds hg hloop (hb i)) hcut m hm hm' r
+  have hl := block_onto hg hs hb
+  exact uniform_tours hg hl (fun i => (hs i).responds hg hloop (hb i))
+    (quotient_circuits hg hl hcut) m hm hm' r
 
 #print axioms uniform_network
 

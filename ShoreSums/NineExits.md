@@ -156,3 +156,6 @@ For $s\le5$ a set with no port has $2s+2$ or more internal exits.
 With a port, $i\ge2s+p\ge2s+1$. For $s\ge6$ the estimates above give $i\ge12$.
 The quotient has minimum cut six.
 The failure concerns the boundary sum alone.
+
+The [reserve construction](../PortStars/README.md#arbitrary-quotient-degrees) gives twelve tours when many such quotients share one vertex.
+The common vertex has unbounded degree. The blocks have stronger internal cut bounds.

@@ -32,7 +32,7 @@ theorem SixShore.width (hs : SixShore g S) (hg : Quartic g)
   have : border g {v} = star g v := by ext; simp [mem_border,Paired.star]
   rw [this,hg.degree]
 
-private theorem nonnegative_faults (g : E → V × V) (S : Finset V)
+theorem nonnegative_faults (g : E → V × V) (S : Finset V)
     (x : E → Bool) (F : Finset (Finset (Chip V E))) : 0 ≤ faults g S x F := by
   refine add_nonneg (sum_nonneg fun e _ => ?_) (sum_nonneg fun e _ => ?_)
   · unfold innerFault

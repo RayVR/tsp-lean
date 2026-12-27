@@ -87,6 +87,14 @@ The [proof](ThreeLines.md#twelve-tours-across-a-six-edge-join) uses the cut hypo
 [Repeated joins](TripleLines/README.md) now preserve four spare edges with six Hamiltonian factors and the specified cut and edge conditions on each new piece.
 For a seed with six connected rows, [eighteen tours](TripleLines/FactorRank.lean) give `11/9` at all depths.
 
+[Blocks with unbounded port counts](PortStars/README.md) can use three disjoint reserves next to a separated core.
+For each reserve, each nonempty part requires two exits plus two for each reserve city in the part.
+The [matching proof](PortStars/Extension.lean) works for odd cycles and each even boundary prescription.
+[One common repair bound](PortStars/Response.lean) suffices for all three prescriptions together.
+[The twelve tours](PortStars/Tours.lean) save one sixth of the cost of all links and one selected edge in each block.
+Two closed spanning trails that partition the links suffice on the quotient.
+The [examples](PortStars/README.md#arbitrary-quotient-degrees) include arbitrarily many four-edge cuts.
+
 For [blocks with six ports](SixBlocks/README.md), use the internal cut test and minimum cut six on the quotient.
 [Twelve tours](SixBlocks/Network.lean) save on all links and one chosen edge per block.
 At most `m` internal edges per block give a uniform margin of `1/(3m)` below four thirds with `12m` tours.

@@ -36,6 +36,11 @@ For bounded block orders the second ratio stays below four thirds as the network
 The proof uses no order on the ports, no edge coloring of the network and no connected factor in a block.
 A vertex of the quotient can have six different neighbors. Parallel links in the quotient are also possible.
 
+[Unequal blocks](../PortStars/README.md) permit unbounded numbers of ports.
+The new test uses a separated core and three disjoint reserves.
+It also permits the [original six-port test](Response.lean) at selected blocks.
+Two complementary closed spanning trails suffice on the quotient, even with four-edge cuts.
+
 **[A different local test](#one-repair-edge-in-each-complementary-pair).** For each two ports of one color, vary the internal assignment to get distinct repair edges.
 On the same class of quotients, this gives `5/4` for copies of `K₃,₃` and `7/6` for copies of `K₄,₄` without three disjoint edges.
 For the [block on nine cities](../OddRings/README.md#the-graph), the ratio is `11/9`.

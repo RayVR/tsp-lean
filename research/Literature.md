@@ -360,6 +360,14 @@ Each pair forms a Hamiltonian cycle before the join.
 **Networks with six ports.** For copies of `K₃,₃`, the [root price theorem](../BranchRows/SixPrices.lean) uses a law on the port colors.
 The [internal rank estimate](../SixBlocks/InternalPrice.lean) allows any three even color choices under stronger internal cut bounds.
 The estimate [preserves a quotient budget](../SixBlocks/Tours.lean) even for disconnected rows.
+
+The [reserve extension](../PortStars/Extension.lean) uses the same odd sets for an unbounded number of prescribed links.
+It makes the local matching graph complete at selected cities. It requires no bipartition.
+The [common internal price](../PortStars/Response.lean) uses three disjoint sets of these cities.
+[Two closed spanning trails](../PortStars/Tours.lean) that partition the links suffice on the quotient.
+The [written examples](../PortStars/README.md#arbitrary-quotient-degrees) use the quartic graphs of Morgenstern above.
+The [sum of cut sizes](../ShoreSums/NineExits.md) can fail on the block partition.
+
 The [constant boundary example](../SixBlocks/README.md#limits) shows why the same estimate cannot cover `K₃,₃` directly.
 The [distinct repairs](../SixBlocks/README.md#one-repair-edge-in-each-complementary-pair) instead use one connected pair on the quotient.
 The internal colors can vary with the repair edge.

@@ -45,10 +45,31 @@ theorem lift_budget [Nonempty V] (hg : Quartic g)
 
 #print axioms lift_budget
 
+/-- The links of the quotient form two closed spanning trails.
+Each link belongs to exactly one trail. -/
+def TwoSpanningCircuits (g : E → V × V) : Prop :=
+  ∃ X : Finset E, Connected g X ∧ EvenState g X ∧ Connected g Xᶜ ∧ EvenState g Xᶜ
+
+omit [DecidableEq V] in
+theorem of_three_spanning {q : E → V × V} (he : EvenState q univ)
+    (W : Fin 3 → Finset E) (hw : ∀ j, Connected q (W j))
+    (hu : ∀ e, (∑ j, if e ∈ W j then 1 else 0 : ℕ) ≤ 1) :
+    TwoSpanningCircuits q := by
+  obtain ⟨X,_,_,h⟩ := spare_parity he W hw hu
+  exact ⟨X,h⟩
+
+theorem quotient_circuits (hg : Quartic g) (hl : Function.Surjective l)
+    (hcut : ∀ A : Finset I, A.Nonempty → A ≠ univ →
+      6 ≤ (border (Prod.map l l ∘ g) A).card) :
+    TwoSpanningCircuits (Prod.map l l ∘ g) := by
+  have hc := quotient_connected hl (connected_of_four_cuts hg.cuts)
+  obtain ⟨W,hw,hu⟩ := spare_rank hc (fun _ => 0) (by simp) (fun U h h' => by
+    simpa only [sum_const_zero,add_zero] using hcut U h h')
+  exact of_three_spanning (fun f => CycleMidpoint.quartic_even hg (f ∘ l)) W hw hu
+
 theorem quotient_budget [Nonempty V] (hg : Quartic g)
     (hl : Function.Surjective l) (hr : ∀ i, Responds g (block l i))
-    (hcut : ∀ A : Finset I, A.Nonempty → A ≠ univ →
-      6 ≤ (border (Prod.map l l ∘ g) A).card)
+    (hq : TwoSpanningCircuits (Prod.map l l ∘ g))
     (m : ℕ) (z : E → ℕ)
     (hz : ∀ i, ∀ Q ⊆ inside g (block l i), m * (Q.card - 1) ≤ ∑ e ∈ Q, z e) :
     ∃ p : Fin 3 → E → Bool, (∀ j b, EvenState g (color (p j) b)) ∧
@@ -57,10 +78,7 @@ theorem quotient_budget [Nonempty V] (hg : Quartic g)
   let q := Prod.map l l ∘ g
   have hall := connected_of_four_cuts hg.cuts
   have hc : Connected q univ := quotient_connected hl hall
-  have he : EvenState q univ := fun f => CycleMidpoint.quartic_even hg (f ∘ l)
-  obtain ⟨W,hw,hu⟩ := spare_rank hc (fun _ => 0) (by simp) (fun U h h' => by
-    simpa only [sum_const_zero,add_zero] using hcut U h h')
-  obtain ⟨X,_,_,hx,heX,hy,_⟩ := spare_parity he W hw hu
+  obtain ⟨X,hx,heX,hy,_⟩ := hq
   let x (_ : Fin 3) (e : E) := decide (e ∈ X)
   have hx' (j) : color (x j) true = X := by ext; simp [x,color]
   have hzero (i : Fin 3 × Bool) (P : Finset E) :
@@ -84,8 +102,7 @@ theorem quotient_budget [Nonempty V] (hg : Quartic g)
 
 theorem quotient_tours [Nontrivial V] (hg : Quartic g)
     (hl : Function.Surjective l) (hr : ∀ i, Responds g (block l i))
-    (hcut : ∀ A : Finset I, A.Nonempty → A ≠ univ →
-      6 ≤ (border (Prod.map l l ∘ g) A).card)
+    (hq : TwoSpanningCircuits (Prod.map l l ∘ g))
     (Z : Finset E) (hz : ∀ i, (inside g (block l i) ∩ Z).card ≤ 1) (r : V) :
     ∃ L : Fin 2 × Fin 3 × Bool → List V, (∀ i, IsTour r (L i)) ∧
       ∀ c : V → V → ℝ, (∀ i j, c i j = c j i) → (∀ i, c i i = 0) →
@@ -97,7 +114,7 @@ theorem quotient_tours [Nontrivial V] (hg : Quartic g)
   have hsum (Q : Finset E) : (∑ e ∈ Q, z e) = (Q \ R).card := by
     rw [sdiff_eq_filter,card_filter]
     simp [z]
-  obtain ⟨p,hp,hP⟩ := quotient_budget hg hl hr hcut 1 z (by
+  obtain ⟨p,hp,hP⟩ := quotient_budget hg hl hr hq 1 z (by
     intro i Q hq
     have hs : Q ∩ R ⊆ inside g (block l i) ∩ Z := by
       intro e he
@@ -117,8 +134,7 @@ theorem quotient_tours [Nontrivial V] (hg : Quartic g)
 strict margin that does not depend on the order of the quotient. -/
 theorem uniform_tours [Nontrivial V] (hg : Quartic g)
     (hl : Function.Surjective l) (hr : ∀ i, Responds g (block l i))
-    (hcut : ∀ A : Finset I, A.Nonempty → A ≠ univ →
-      6 ≤ (border (Prod.map l l ∘ g) A).card)
+    (hq : TwoSpanningCircuits (Prod.map l l ∘ g))
     (m : ℕ) (hm : 0 < m) (hm' : ∀ i, (inside g (block l i)).card ≤ m) (r : V) :
     ∃ L : Fin (m * 2) × Fin 3 × Bool → List V, (∀ i, IsTour r (L i)) ∧
       ∀ c : V → V → ℝ, (∀ i j, c i j = c j i) → (∀ i, c i i = 0) →
@@ -127,7 +143,7 @@ theorem uniform_tours [Nontrivial V] (hg : Quartic g)
         (4 / 3 - 1 / (3 * m)) * objective c (graphPoint 4 g) -
           (m - 1 : ℝ) / (6 * m) * ∑ e ∈ changes g l, c (g e).1 (g e).2 := by
   let z (e : E) := if e ∈ changes g l then 0 else m - 1
-  obtain ⟨p,hp,hP⟩ := quotient_budget hg hl hr hcut m z (by
+  obtain ⟨p,hp,hP⟩ := quotient_budget hg hl hr hq m z (by
     intro i Q hq
     have he (e) (h : e ∈ Q) : z e = m - 1 := by
       obtain ⟨hu,hv⟩ := mem_inside.mp (hq h)
