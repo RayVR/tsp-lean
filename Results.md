@@ -321,9 +321,10 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
   An even prescription gives degree two in each color unless a city preference has one conflict.
   The [possible exceptions](SixBlocks/PortParity.lean) are all cities away from that edge.
   This result only requires six exits from each set of two or more cities in the shore.
-* [Two complementary factors](CycleMixtures/README.md) of minimum cycle length 25 suffice with small sides at widths four, six and eight.
-  One distribution gives [`1593/1195`](CycleMixtures/Lengths.lean) for every symmetric metric.
-  [Weights on components](CycleMixtures/Profile.lean) can replace the two length bounds.
+* [Two complementary factors](CycleMixtures/README.md) of minimum cycle length twelve suffice with small sides at widths four, six and eight.
+  The [exit counts](CycleMixtures/Exits.lean) give a charge of at most `19/12` for each free part away from the root.
+  One distribution gives [`301/226`](CycleMixtures/Lengths.lean) for each symmetric metric.
+  The [test with vertex weights](CycleMixtures/Profile.lean) gives `1593/1195` with a harmonic mean of 25.
   A [path substitution](CycleMixtures/Insertion.lean) preserves the ratio for a single marked pair.
 - A [twisted lift](Rungs.md) of a simple bridgeless cubic base on `n` vertices gives [one tour list](Rungs/Tours.lean) for all metrics.
   Set `m = max{32,n}`. The ratio is `4/3 − 8/(3m)` or less.

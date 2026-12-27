@@ -232,6 +232,8 @@ The Lean proof needs no spectral or girth theorem.
 The [mixture proof](../CycleMixtures/README.md) uses the uniform law and the [root estimate](../RootCycleBound.lean).
 It combines that estimate with [weights on the components of complementary rows](../CycleMixtures/Charges.lean) at every price level.
 The [result](../CycleMixtures/Lengths.lean) permits arbitrary ten-edge cuts with a length condition on two factors.
+The [exit count](../CycleMixtures/Exits.lean) uses the two ends available at each city beyond a free part.
+It gives a strict margin from cycle length twelve with small sides at widths four, six and eight.
 The [distinct ends theorem](../TenCutBoundaries.md) gives twelve tours with no such length condition.
 
 ## Nested ten-edge cuts and prescribed heads

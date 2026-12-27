@@ -105,8 +105,9 @@ This gives [twelve tours](SixBlocks/JunctionTours.lean) with savings on unchange
 For eight or more choices at each block, [one list](SixBlocks/PairTours.lean) saves `1/96` on internal edges and `1/12` on unchanged links.
 If the [external cities](SixBlocks/Independent.lean) form an independent set, the six-edge cut condition supplies the quotient.
 
-[Long complementary factors](CycleMixtures/README.md) give `1593/1195` with cycle lengths at least 25.
-Require smaller sides of at most one, ten and eighteen cities at widths four, six and eight respectively.
+[Long complementary factors](CycleMixtures/README.md) give `301/226` with cycle lengths of twelve or more.
+Use smaller sides of at most one, four and seven cities at widths four, six and eight respectively.
+[Factor exits](CycleMixtures/Exits.lean) decrease the charge on a free part.
 The [mixture proof](CycleMixtures/Tours.lean) also permits a distribution of factors with bounds on the mean weight at each city.
 The [two insertions](CycleMixtures/Series.lean) preserve the strict margin without an initial four-coloring.
 

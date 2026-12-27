@@ -447,14 +447,18 @@ analogy = ["ManyPairs/ParityRates.lean", "RailBridge.Paired.weighted_parity_set"
 
 [questions."Long complementary factors and uniform even subgraphs"]
 goal = "Extend the mixture of uniform even subgraphs and marked complementary pairs to quartic expanders with short cycles."
-known = "With short sides at widths four, six and eight, a harmonic mean of cycle length bounds at least 25 gives a strict margin. At 25 the ratio is 1593/1195. A bound on mean vertex charges also suffices. Path substitutions preserve the ratio even when every proper coloring fails the two cubic tests."
+known = "With cycle lengths of twelve or more in each factor the exit count gives 301/226. Use smaller sides of at most one, four and seven cities at widths four, six and eight. A harmonic mean of 25 gives 1593/1195 with different size limits. Path substitutions preserve the exit discount at all depths."
 missing = "Choose the rows and their vertex weights together when both factors can have short cycles. The limits at small cuts must hold for the same weights."
-test = "On a graph with the four cut bounds through width ten, can a distribution of complementary pairs put one unit on every component and at most 3/37 at each city in expectation? Exclude orders below 25."
+test = "Can the intersections of the two sets of cycles certify enough external weight when some cycles have length ten? Test the combined charges before the separate cut bounds."
 guide = "CycleMixtures/README.md#the-tour-bound"
-terms = "long complementary factors cycles girth at least 25 length harmonic mean strict tour bound small sides arbitrary ten edge cuts uniform even subgraph mixture vertex weights marks repairs 1593 1195 exponential growth expansion parameter cut throughput minimum cut to root blocks repeat path insertions cubic conflict"
+terms = "factor exits discount minimum length twelve 12 girth expansion parameter three 301 226 long complementary factors cycles girth at least 25 length harmonic mean strict tour bound small sides arbitrary ten edge cuts uniform even subgraph mixture vertex weights marks repairs 1593 1195 exponential growth expansion parameter cut throughput minimum cut to root blocks repeat path insertions cubic conflict"
 techniques = ["connectivity", "parity", "substitution", "convex decomposition"]
-limits = ["Every pair of factors admits light vertex charges", "A coloring always meets both cubic cut conditions on bipartite expanders"]
+limits = ["Every pair of factors admits light vertex charges", "The exit count estimate suffices at minimum length ten", "A coloring always meets both cubic cut conditions on bipartite expanders"]
 proofs = [
+  ["CycleMixtures/Lengths.lean", "RailBridge.CycleMixture.exit_tours", "The exit count gives a strict tour bound with cycles of length twelve or more in each factor."],
+  ["CycleMixtures/Lengths.lean", "RailBridge.CycleMixture.girth_exit_tours", "A graph of girth twelve with the small sides at widths four to eight permits arbitrary ten-edge cuts."],
+  ["CycleMixtures/Expansion.lean", "RailBridge.CycleMixture.expander_exit_tours", "Girth twelve and expansion parameter three suffice for a strict margin on quartic expanders."],
+  ["CycleMixtures/Exits.lean", "RailBridge.CycleMixture.exit_witness", "The certificate with an exit discount remains valid after path substitutions."],
   ["CycleMixtures/Lengths.lean", "RailBridge.CycleMixture.long_tours", "A harmonic mean of the two lower bounds on cycle length sets the tour ratio."],
   ["CycleMixtures/Lengths.lean", "RailBridge.CycleMixture.girth_tours", "A girth bound supplies the two lengths without any factor search."],
   ["CycleMixtures/Profile.lean", "RailBridge.CycleMixture.marked_tours", "A bound on the mean vertex charge suffices for a distribution of marked complementary pairs."],
@@ -2063,6 +2067,15 @@ failure = "Replace each internal vertex on three paths of m steps by a diamond. 
 remains = "A strict improvement that depends on order is possible. Five fourths holds with minimum cut three on the base."
 techniques = ["decomposition", "parity"]
 evidence = "Written proof for all m at least two"
+
+[obstructions."The exit count estimate suffices at minimum length ten"]
+status = "Refuted"
+assumptions = "Use the cut estimates at length ten for a singleton and a ten-edge cut with ten or more cities on each side."
+witness = "CycleMixtures/README.md#why-the-length-estimate-stops-at-twelve"
+failure = "The first estimate needs uniform probability at most 4/9. The second needs 32/69 or more."
+remains = "Use the actual component counts, a different choice of factors or a larger length bound. The estimates suffice at twelve."
+techniques = ["connectivity", "convex decomposition"]
+evidence = "Written inequalities for this estimate. Lean proves the positive result with exit counts."
 
 [obstructions."Every pair of factors admits light vertex charges"]
 status = "Refuted"

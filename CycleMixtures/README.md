@@ -2,6 +2,108 @@
 
 ## The tour bound
 
+**[Lean theorem with exit counts](Lengths.lean).** Use a loopless quartic multigraph of minimum cut four on two or more cities.
+The point $x$ has weight one half on each edge copy.
+Split the edges into two spanning factors of degree two.
+Let $L\ge10$ bound the cycle lengths from below in each factor.
+
+Let $s$ denote the number of cities on the smaller side of a cut.
+Use these limits.
+
+| Cut size | Bound | Maximum $s$ at $L=12$ |
+| --- | --- | --- |
+| 4 | $s\le1$ | 1 |
+| 6 | $38s\le16L-23$ | 4 |
+| 8 | $38s\le28L-64$ | 7 |
+| 10 or more | None | No limit |
+
+For each start, one distribution of tours works for each symmetric metric $c$.
+The mean cost is at most
+
+$$
+\frac{67L-202}{51L-160}\,c^\top x
+=\left(\frac43-\frac{3L-34}{3(51L-160)}\right)c^\top x.
+$$
+
+At **$L=12$** this gives **$301/226=4/3-1/678$**.
+The two factors can have short cycles in their union.
+A ten-edge cut can cross other cuts and have repeated endpoints.
+The theorem also applies to graphs with odd cycles.
+A [path substitution](#the-same-ratio-after-substitution) preserves the ratio at each depth.
+
+## How the exit count decreases the charge
+
+Select the paid edges $P$. The components of the other edges are the **free parts**.
+Add all free edges to each factor. Each new component $A$ contains $L$ or more cities.
+
+For one factor $X$ and a free part $B$ in $A$, let $e_X(B)$ count the factor edges that leave $B$.
+Charge this part
+
+$$
+ \frac{1}{L}\min\{|B|,\,L-\min(5,e_X(B)/2)\}.
+$$
+
+**Each component receives one unit or more.**
+If each part pays its size divided by $L$, the size of the component suffices.
+After a discount the charge is one half or more.
+Thus two such parts suffice.
+
+Suppose only $B$ has a discount.
+Each factor edge that leaves $B$ has its other end in $A\setminus B$.
+Each city in this difference supplies at most two ends. Thus the other parts supply $e_X(B)/(2L)$ units or more.
+This covers the full discount.
+
+**The two charges together.** Select a largest free part as the root. Omit the component of the root in each row.
+For each other part $B$ the sum of the two charges is at most
+
+$$
+\min\{2|B|/L,\,2-5/L\}.
+$$
+
+The first bound follows from the size of the part.
+At width ten or more the sum of the exit counts is ten or more. The total discount is $5/L$ or more.
+Below width ten, $B$ is a smaller side because the root has the maximum number of cities.
+The size limits give $|B|\le L-5/2$.
+This proves the [combined bound](Exits.lean).
+
+**The mixture.** Give the uniform even law probability $a$.
+Give the pair of factors the remaining probability.
+Use the parameters
+
+$$
+a=\frac{32L-160}{51L-160},\qquad b=\frac{8L-21}{51L-160}.
+$$
+
+At a cut of size $2k$ the [price test](Profile.lean) becomes
+
+$$
+2(32L-160)2^{-k}+38\min\{L-5/2,s\}\le k(8L-21).
+$$
+
+The size limits suffice at $k=2,3,4$.
+At $k=5$ equality holds if $s\ge L-5/2$. For larger $k$ the left side cannot increase.
+The [minimum cut argument](Levels.lean) below gives the tour ratio $1+2b$.
+
+For $L=12$ the uniform law has probability $56/113$ and the factor pair has probability $57/113$.
+Each free part has a single charge for the pair. Either factor can miss cuts of size ten.
+
+### Why the length estimate stops at twelve
+
+With the stated charges, a lower bound of ten on the cycle lengths gives two incompatible requirements.
+Use the target $b=1/6$. A singleton and a cut of size ten with ten or more cities on each side give
+
+$$
+a/2+(1-a)/5\le1/3,\qquad a/16+3(1-a)/2\le5/6.
+$$
+
+The first gives $a\le4/9$. The second gives $a\ge32/69>4/9$.
+The [ring with five links in each gap](../TenCutTours.md#why-the-choice-matters) has the two cut sizes.
+Its long cycles also permit a larger value of $L$.
+The conflict applies to the estimates at $L=10$ only.
+It leaves open a proof with the actual component counts or a different choice of factors.
+
+## Unequal lower bounds on length
+
 **[Lean theorem](Lengths.lean).** Let `G` be a loopless quartic multigraph of minimum cut four on two or more cities.
 Give each edge copy weight `1/2` to form the subtour point $x$.
 Let the edges split into two spanning factors of degree two.
@@ -122,7 +224,8 @@ $$
 6+2r\le L,\qquad 8K<4+3^r.
 $$
 
-Girth $L$ or more then suffices for the tour bound.
+Girth $L$ or more suffices for the first bound if $L\ge10$, and for the second bound in the full range.
+For example, $L=12$ and $r=3$ permit $K\le3$ and give $301/226$.
 For example, $L=25$ and $r=9$ permit $K\le2460$.
 
 Indeed, the smaller shore at width at most eight has at most $8K$ cities.
@@ -152,6 +255,10 @@ Use a loopless result of minimum cut four.
 
 Extend all vertex weights by zero. Each new row component meets an initial city and includes a component of the initial row.
 Thus the [weights cover the new components](Transfer.lean).
+For the [exit certificate](Exits.lean), give each new free part the discounts of its initial cities.
+A set closed under a new color restricts to a set closed under the initial color.
+All weights on that set and on its difference with the part stay the same.
+Thus the initial discount remains valid even when the new exit count differs.
 For each cut that separates initial cities, its restriction has the same two side weights and at most as many boundary edges.
 For each other cut the smaller weight is zero. The inequality $a/2\le 2b$ suffices.
 

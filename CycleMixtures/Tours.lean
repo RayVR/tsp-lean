@@ -19,7 +19,7 @@ open TSPRealTours FractionalCuts
 
 variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
     {g : E → V × V}
-variable {I : Type} [Fintype I] {X : I → Finset E} {u v : I → V → ℝ}
+variable {I : Type} [Fintype I] {X : I → Finset E} {cap : ℝ}
     {p : I → ℝ} {w : V → ℝ} {a b : ℝ}
 
 private theorem uniform_pair (he : EvenState g univ) (D : Finset E)
@@ -41,11 +41,15 @@ private theorem uniform_pair (he : EvenState g univ) (D : Finset E)
 variable [Nontrivial V]
 
 /-- Mix complementary pairs with the uniform law. Each edge has the same budget. -/
-theorem Fits.tours (r : V) (hfit : Fits g w a b) (hj : Joins g univ univ)
+theorem Fits.tours_of_charge (r : V) (hfit : Fits g w cap a b)
+    (hj : Joins g univ univ)
     (he : EvenState g univ) (h0 : 0 ≤ a) (ha : a ≤ 1) (hb : 0 ≤ b)
     (hp : ∀ i, 0 ≤ p i) (ht : ∑ i, p i = 1) (hx : ∀ i, EvenState g (X i))
-    (hu : ∀ i, Covers g (X i) (u i)) (hv : ∀ i, Covers g (univ \ X i) (v i))
-    (hw : ∀ z, ∑ i, p i * (u i z + v i z) ≤ w z) :
+    (hw : ∀ z, 0 ≤ w z)
+    (hpay : ∀ D R, R ∈ (clusters g D univ).parts →
+      (∀ B ∈ (clusters g D univ).parts.erase R, ∑ v ∈ B, w v ≤ ∑ v ∈ univ \ B, w v) →
+      ∑ i, p i * pairExcess g D (X i) ≤
+      ∑ B ∈ (clusters g D univ).parts.erase R, min cap (∑ z ∈ B, w z)) :
     ∃ (A : Type) (_ : Fintype A) (q : A → ℝ) (l : A → List V),
       (∀ i, 0 ≤ q i) ∧ (∑ i, q i = 1) ∧ (∀ i, IsTour r (l i)) ∧
       ∀ c : V → V → ℝ, (∀ i j, c i j = c j i) → (∀ i, c i i = 0) →
@@ -71,11 +75,9 @@ theorem Fits.tours (r : V) (hfit : Fits g w a b) (hj : Joins g univ univ)
   have hf : ∀ i, EvenState g (f i)
     | .inl S => hY S
     | .inr i => hx i
-  have hw0 (z) : 0 ≤ w z := (sum_nonneg fun i _ => mul_nonneg (hp i)
-    (add_nonneg ((hu i).1 z) ((hv i).1 z))).trans (hw z)
   have h (D : Finset E) : ∑ i, m i * pairExcess g D (f i) ≤ ∑ _ ∈ univ \ D, b := by
-    obtain ⟨R,hR,hprice⟩ := hfit.price hj he hw0 h0 ha hb D
-    have hcharge := mean_charge hp ht hu hv hw D hR
+    obtain ⟨R,hR,hsmall,hprice⟩ := hfit.price hj he hw h0 ha hb D
+    have hcharge := hpay D R hR hsmall
     simp only [Fintype.sum_sum_type,m,f,Sum.elim_inl,Sum.elim_inr,mul_assoc,
       ← mul_sum,sum_const,nsmul_eq_mul]
     rw [uniform_pair he D Y (fun S hs => if_neg hs)]
@@ -88,6 +90,22 @@ theorem Fits.tours (r : V) (hfit : Fits g w a b) (hj : Joins g univ univ)
   rw [graphPoint_cost _ _ _ cs, ← mul_sum]
   push_cast
   ring
+
+/-- Marks on the two rows give a charge of at most two per free part. -/
+theorem Fits.tours {u v : I → V → ℝ} (r : V) (hfit : Fits g w 2 a b) (hj : Joins g univ univ)
+    (he : EvenState g univ) (h0 : 0 ≤ a) (ha : a ≤ 1) (hb : 0 ≤ b)
+    (hp : ∀ i, 0 ≤ p i) (ht : ∑ i, p i = 1) (hx : ∀ i, EvenState g (X i))
+    (hu : ∀ i, Covers g (X i) (u i)) (hv : ∀ i, Covers g (univ \ X i) (v i))
+    (hw : ∀ z, ∑ i, p i * (u i z + v i z) ≤ w z) :
+    ∃ (A : Type) (_ : Fintype A) (q : A → ℝ) (l : A → List V),
+      (∀ i, 0 ≤ q i) ∧ (∑ i, q i = 1) ∧ (∀ i, IsTour r (l i)) ∧
+      ∀ c : V → V → ℝ, (∀ i j, c i j = c j i) → (∀ i, c i i = 0) →
+      (∀ i j, 0 ≤ c i j) → (∀ i j k, c i k ≤ c i j + c j k) →
+      (∑ i, q i * pathCost c r (l i) r) ≤ (1 + 2*b) * objective c (graphPoint 4 g) := by
+  have hw0 (z) : 0 ≤ w z := (sum_nonneg fun i _ => mul_nonneg (hp i)
+    (add_nonneg ((hu i).1 z) ((hv i).1 z))).trans (hw z)
+  exact hfit.tours_of_charge r hj he h0 ha hb hp ht hx hw0
+    fun D _ hR _ => mean_charge hp ht hu hv hw D hR
 
 #print axioms Fits.tours
 

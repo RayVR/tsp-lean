@@ -28,7 +28,9 @@ theorem mean_charge (hp : ∀ i, 0 ≤ p i) (ht : ∑ i, p i = 1)
   have h (i : I) : pairExcess g D (X i) ≤
       ∑ B ∈ (clusters g D univ).parts.erase R, f i B := by
     simp only [f,sum_add_distrib]
-    exact add_le_add ((hu i).excess_le D hr) ((hv i).excess_le D hr)
+    have h1 := (hu i).excess_le (zero_credit _ _ (hu i).1) D hr
+    have h2 := (hv i).excess_le (zero_credit _ _ (hv i).1) D hr
+    simpa only [sub_zero,min_comm] using add_le_add h1 h2
   refine (sum_le_sum fun i _ => mul_le_mul_of_nonneg_left (h i) (hp i)).trans ?_
   simp_rw [mul_sum]
   rw [sum_comm]

@@ -26,10 +26,10 @@ def ShortSides (g : E → V × V) (L : ℝ) : Prop :=
     ((border g S).card = 6 → 38*s ≤ 16*L+17) ∧
     ((border g S).card = 8 → 38*s ≤ 28*L+6)
 
-private theorem cost (hL : 3 ≤ L) {k : ℕ} {s : ℝ} (hk : 2 ≤ k)
+private theorem cost (hL : 3 ≤ L) {k : ℕ} {s q : ℝ} (hk : 2 ≤ k)
     (h2 : k = 2 → s ≤ 1) (h3 : k = 3 → 38*s ≤ 16*L+17)
-    (h4 : k = 4 → 38*s ≤ 28*L+6) :
-    2 * (32*L-80) * (1 / (2 : ℝ)^k) + 38 * min L s ≤ (8*L-1) * k := by
+    (h4 : k = 4 → 38*s ≤ 28*L+6) (hq : q ≤ s) (h5 : 5 ≤ k → q ≤ L) :
+    2 * (32*L-80) * (1 / (2 : ℝ)^k) + 38 * q ≤ (8*L-1) * k := by
   by_cases hn : 5 ≤ k
   · have hlo : 32 ≤ (2:ℝ)^k :=
       calc
@@ -39,42 +39,57 @@ private theorem cost (hL : 3 ≤ L) {k : ℕ} {s : ℝ} (hk : 2 ≤ k)
       (by linarith : 0 ≤ 2 * (32*L-80))
     have ht := mul_le_mul_of_nonneg_left (show (5:ℝ) ≤ k by exact_mod_cast hn)
       (show 0 ≤ 8*L-1 by linarith)
-    linarith [min_le_left L s]
+    linarith [h5 hn]
   interval_cases k
   · norm_num at h2 ⊢
-    linarith [min_le_right L s]
+    linarith
   · norm_num at h3 ⊢
-    linarith [min_le_right L s]
+    linarith
   · norm_num at h4 ⊢
-    linarith [min_le_right L s]
+    linarith
 
 omit [DecidableEq E] in
-theorem ShortSides.fits (hs : ShortSides g L) (hg : Quartic g) (hL : 3 ≤ L) :
-    Fits g (fun _ => 2/L) ((32*L-80)/(51*L-80)) ((8*L-1)/(51*L-80)) := by
-  intro S hn hne k hc
+/-- Only cuts of size ten or more need the bound on the whole part. -/
+theorem ShortSides.capped_fits {t : ℝ} {cap : ℝ}
+    (hs : ShortSides g t) (hg : Quartic g) (ht : 3 ≤ t)
+    (hL : 0 < L) (hc : cap ≤ 2*t/L) :
+    Fits g (fun _ => 2/L) cap ((32*t-80)/(32*t+19*L-80)) ((8*t-1)/(32*t+19*L-80)) := by
+  intro S hn hne k he
   have hk : 2 ≤ k := by
     obtain ⟨x,hx⟩ := hn
     obtain ⟨y,hy⟩ := not_forall.mp (fun h => hne (eq_univ_of_forall h))
     have hb := hg.cuts (fun v => decide (v ∈ S)) ⟨x,y,by simp [hx,hy]⟩
-    rw [card_border_boundary] at hc
+    rw [card_border_boundary] at he
     omega
   let s : ℝ := min S.card (univ \ S).card
-  have ht := cost (s := s) hL hk (fun h => (hs S).1 (by omega))
-    (fun h => (hs S).2.1 (by omega)) (fun h => (hs S).2.2 (by omega))
-  have hpos : 0 < L := by linarith
-  have hd : 0 < 51*L-80 := by linarith
-  have hnz : 0 ≤ 2 / L := by positivity
-  have hm : min 2 (min (∑ _ ∈ S, (2 : ℝ)/L) (∑ _ ∈ univ \ S, (2 : ℝ)/L)) =
-      min L s * (2/L) := by
-    simp only [sum_const,nsmul_eq_mul,s]
-    rw [min_mul_of_nonneg _ _ hnz, show L * (2/L) = 2 by field_simp]
-    rw [min_mul_of_nonneg _ _ hnz]
-  rw [hm]
+  let q := min cap (min (∑ _ ∈ S, (2 : ℝ)/L) (∑ _ ∈ univ \ S, (2 : ℝ)/L))
+  have hq : q * L / 2 ≤ s := by
+    have h1 : q ≤ s * (2/L) := by
+      unfold q s
+      simp only [sum_const,nsmul_eq_mul,Nat.cast_min]
+      rw [min_mul_of_nonneg _ _ (by positivity : 0 ≤ 2/L)]
+      exact min_le_right _ _
+    rw [← mul_div_assoc] at h1
+    linarith [(le_div_iff₀ hL).mp h1]
+  have h5 (_ : 5 ≤ k) : q * L / 2 ≤ t := by
+    have h1 : q ≤ 2*t/L := (min_le_left _ _).trans hc
+    linarith [(le_div_iff₀ hL).mp h1]
+  have hcost := cost ht hk (fun h => (hs S).1 (by omega))
+    (fun h => (hs S).2.1 (by omega)) (fun h => (hs S).2.2 (by omega)) hq h5
+  have hd : 0 < 32*t+19*L-80 := by linarith
+  change 2 * _ * _ + (1-_) * q ≤ _
   calc
-    _ = (2 * (32*L-80) * (1 / (2 : ℝ)^k) + 38 * min L s)/(51*L-80) := by
+    _ = (2 * (32*t-80) * (1 / (2 : ℝ)^k) + 38 * (q*L/2))/(32*t+19*L-80) := by
       field_simp
       ring
-    _ ≤ _ := by rw [div_mul_eq_mul_div]; exact div_le_div_of_nonneg_right ht hd.le
+    _ ≤ _ := by rw [div_mul_eq_mul_div]; exact div_le_div_of_nonneg_right hcost hd.le
+
+omit [DecidableEq E] in
+theorem ShortSides.fits (hs : ShortSides g L) (hg : Quartic g) (hL : 3 ≤ L) :
+    Fits g (fun _ => 2/L) 2 ((32*L-80)/(51*L-80)) ((8*L-1)/(51*L-80)) := by
+  have hp : 0 < L := by linarith
+  rw [show 51*L-80 = 32*L+19*L-80 by ring]
+  exact hs.capped_fits hg hL hp ((le_div_iff₀ hp).mpr le_rfl)
 
 theorem quartic_joins (hg : Quartic g) : Joins g univ univ :=
     fun x _ y _ f he => connected_of_four_cuts hg.cuts f (fun e h => he e

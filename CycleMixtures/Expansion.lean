@@ -68,10 +68,10 @@ private theorem small_side (hK : Expands g K) (S : Finset V) :
   · refine (min_le_right _ _).trans ?_
     simpa [jump,show univ \ S = univ.filter (fun v => v ∉ S) by ext; simp,card_filter] using h
 
-theorem short_sides_of_expansion (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
+theorem short_sides_of_expansion {t : ℝ} (ht : 4 ≤ t) (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
     (hK : Expands g K)
     (hG : ∀ A : Finset V, A.Nonempty → A.card < L → (inside g A).card < A.card)
-    (hr : 6 + 2*r ≤ L) (hs : 8*K < 4 + 3^r) : ShortSides g L := by
+    (hr : 6 + 2*r ≤ L) (hs : 8*K < 4 + 3^r) : ShortSides g t := by
   intro S s
   have hlow (h8 : (border g S).card ≤ 8) (hpos : 0 < (border g S).card) :
       2*s+2 ≤ ((border g S).card : ℝ) := by
@@ -93,9 +93,8 @@ theorem short_sides_of_expansion (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e)
       · simpa only [min_eq_right h] using hf (univ \ S) (min_eq_right h).symm (compl_border S)
     dsimp only [s]
     exact_mod_cast h
-  have hL : (6 : ℝ) ≤ L := by exact_mod_cast (show 6 ≤ L by omega)
   refine ⟨fun h => ?_,fun h => ?_,fun h => ?_⟩ <;>
-    have ht := hlow (by omega) (by omega) <;> rw [h] at ht <;> norm_num at ht <;> linarith
+    have hcut := hlow (by omega) (by omega) <;> rw [h] at hcut <;> norm_num at hcut <;> linarith
 
 /-- Use any expansion parameter. Girth sets the allowable range of parameters. -/
 theorem expander_tours [Nontrivial V] (o : V) (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
@@ -108,11 +107,30 @@ theorem expander_tours [Nontrivial V] (o : V) (hg : Quartic g) (hl : ∀ e, (g e
       ∀ c : V → V → ℝ, (∀ i j, c i j = c j i) → (∀ i, c i i = 0) →
       (∀ i j, 0 ≤ c i j) → (∀ i j k, c i k ≤ c i j + c j k) →
       (∑ i, q i * pathCost c o (l i) o) ≤ (67*(L:ℝ)-82)/(51*(L:ℝ)-80) * objective c (graphPoint 4 g) := by
-  exact girth_tours o hg hl (short_sides_of_expansion hg hl hK hG hr hs)
+  have ht : (4:ℝ) ≤ L := by exact_mod_cast (show 4 ≤ L by omega)
+  exact girth_tours o hg hl (short_sides_of_expansion ht hg hl hK hG hr hs)
     (by exact_mod_cast (show 3 ≤ L by omega))
     (fun A hn ha => hG A hn (by exact_mod_cast ha))
 
 #print axioms expander_tours
+
+/-- At girth twelve the exit count gives a strict margin for expansion parameter three. -/
+theorem expander_exit_tours [Nontrivial V] (o : V) (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
+    (hK : Expands g K)
+    (hG : ∀ A : Finset V, A.Nonempty → A.card < L → (inside g A).card < A.card)
+    (hL : 10 ≤ L) (hr : 6 + 2*r ≤ L) (hs : 8*K < 4 + 3^r) :
+    SubtourFeasible (graphPoint 4 g) ∧
+    ∃ (A : Type) (_ : Fintype A) (q : A → ℝ) (l : A → List V),
+      (∀ i, 0 ≤ q i) ∧ (∑ i, q i = 1) ∧ (∀ i, IsTour o (l i)) ∧
+      ∀ c : V → V → ℝ, (∀ i j, c i j = c j i) → (∀ i, c i i = 0) →
+      (∀ i j, 0 ≤ c i j) → (∀ i j k, c i k ≤ c i j + c j k) →
+      (∑ i, q i * pathCost c o (l i) o) ≤ (67*(L:ℝ)-202)/(51*(L:ℝ)-160) * objective c (graphPoint 4 g) := by
+  have hp : (10:ℝ) ≤ L := by exact_mod_cast hL
+  exact girth_exit_tours o hg hl (short_sides_of_expansion
+    (by linarith : 4 ≤ (L:ℝ) - 5/2) hg hl hK hG hr hs) hp
+    (fun A hn ha => hG A hn (by exact_mod_cast ha))
+
+#print axioms expander_exit_tours
 
 end
 end RailBridge.CycleMixture

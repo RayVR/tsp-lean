@@ -51,11 +51,16 @@ theorem Witness.reindex {F : Type} [Fintype F] [DecidableEq F]
     have he := ht.even d q
     rw [color,sum_filter,← Equiv.sum_comp ρ] at he
     simpa only [color,sum_filter,Function.comp_apply] using he
-  obtain ⟨u,w,hu,hw,hf⟩ := ht.weights
-  refine ⟨u,w,?_,hw,?_⟩
-  · intro d
+  obtain ⟨u,w,d,cap,hu,hw,hd,hcap,hf⟩ := ht.weights
+  refine ⟨u,w,d,cap,?_,hw,?_,hcap,?_⟩
+  · intro i
     rw [Covers,reindex_parts]
-    exact hu d
+    exact hu i
+  · intro i B
+    refine ⟨(hd i B).1,fun A hs ha => (hd i B).2 A hs ?_⟩
+    intro e he
+    obtain ⟨f,rfl⟩ := ρ.surjective e
+    exact ha f (by simpa [color] using he)
   intro S hn hne k hc
   refine hf S hn hne k ?_
   rw [card_border_boundary,boundary,← Equiv.sum_comp ρ]

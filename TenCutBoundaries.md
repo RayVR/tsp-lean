@@ -30,7 +30,7 @@ A nontrivial cut below twelve that misses a factor must have ten edges and [eigh
 Thus six copies of each factor have the [disjoint connectors](QuarticWide.lean) that give the twelve tours.
 
 The [mixture theorem](CycleMixtures/README.md) permits repeated endpoints on crossing ten-edge cuts.
-It uses a separate condition on two factors. At minimum cycle length 25, the ratio is at most `1593/1195`.
+It uses a separate condition on two factors. At minimum cycle length twelve, the ratio is at most `301/226`.
 That theorem gives a distribution with no specified number of tours.
 
 ## Which boundary choices to keep

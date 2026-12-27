@@ -36,15 +36,24 @@ theorem Witness.passage (ht : Witness g p a b) {t : Fin 3 → F → Bool}
     rw [expand_sum]
     exact (congrArg₂ (· + ·) (ht.even d (f ∘ Sum.inl))
       (hp.parity 0 d (f ∘ Sum.inr))).trans (zero_add _)
-  obtain ⟨u,w,hu,hw,hf⟩ := ht.weights
-  refine ⟨fun d => Sum.elim (u d) (fun _ => 0), Sum.elim w (fun _ => 0),?_,?_,
+  obtain ⟨u,w,d,cap,hu,hw,hd,hcap,hf⟩ := ht.weights
+  refine ⟨fun i => Sum.elim (u i) (fun _ => 0),Sum.elim w (fun _ => 0),
+    fun i B => d i (univ.filter fun v => Sum.inl v ∈ B),cap,?_,?_,?_,?_,
     hf.transfer (CycleMidpoint.quartic_even ht.quartic) hq ht.prob.1 ht.prob.2 ht.small
       (hp.changes g)⟩
-  · intro d
-    exact (hu d).transfer (fun f h => hp.labels (i := (0,d)) f h)
+  · intro i
+    exact (hu i).transfer (fun f h => hp.labels (i := (0,i)) f h)
   · rintro (v|v)
     · exact hw v
     · simp
+  · intro i
+    exact (hd i).transfer (fun f h => (hp.labels (i := (0,i)) f h).1)
+  · intro B hB
+    rw [weight_sum,weight_sum,show (univ.filter fun v : V => Sum.inl v ∈ univ \ B) =
+      univ \ (univ.filter fun v : V => Sum.inl v ∈ B) by ext; simp] at hB
+    dsimp only
+    rw [weight_sum]
+    exact hcap _ hB
 
 open Branch
 

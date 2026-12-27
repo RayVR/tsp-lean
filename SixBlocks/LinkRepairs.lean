@@ -19,7 +19,7 @@ variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
 
 omit [DecidableEq E] in
 private theorem six_fits (h6 : ∀ f, PathSubtour.Nonconstant f → 6 ≤ boundary g f) :
-    Fits g (fun _ => 0) 1 (1/12) := by
+    Fits g (fun _ => 0) 0 1 (1/12) := by
   intro S hs hn k hk
   have hk' : 3 ≤ k := by have := six_border h6 S hs hn; omega
   have hp : (8 : ℝ) ≤ 2^k := by
@@ -39,7 +39,7 @@ theorem link_rank (he : EvenState g univ)
   let D := univ \ P
   let F (S : Finset E) := ((clusters g (S ∪ D) univ).parts.card : ℝ) - 1
   have hq : 24 * ∑ S, cycleWeight g S * F S ≤ (P.card : ℝ) := by
-    obtain ⟨_,_,h⟩ := (six_fits h6).price (six_join h6) he (by simp) zero_le_one
+    obtain ⟨_,_,_,h⟩ := (six_fits h6).price (six_join h6) he (by simp) zero_le_one
       le_rfl (by norm_num) D
     rw [show univ \ D = P by ext; simp [D],sub_self,zero_mul,add_zero] at h
     unfold F

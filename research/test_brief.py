@@ -1646,6 +1646,30 @@ class ResearchTests(unittest.TestCase):
                 "Can the three orders separate arbitrary triples",
             ),
             (
+                "do factor exits give a strict tour bound with cycles of length twelve",
+                "RailBridge.CycleMixture.exit_tours",
+                "The exit count estimate suffices at minimum length ten",
+                "Choose the rows and their vertex weights together",
+            ),
+            (
+                "tour ratio from girth twelve with arbitrary ten edge cuts",
+                "RailBridge.CycleMixture.girth_exit_tours",
+                "The exit count estimate suffices at minimum length ten",
+                "Choose the rows and their vertex weights together",
+            ),
+            (
+                "girth twelve and expansion parameter three for quartic expanders",
+                "RailBridge.CycleMixture.expander_exit_tours",
+                "The exit count estimate suffices at minimum length ten",
+                "Choose the rows and their vertex weights together",
+            ),
+            (
+                "does the certificate with an exit discount remain valid after path substitutions",
+                "RailBridge.CycleMixture.exit_witness",
+                "The exit count estimate suffices at minimum length ten",
+                "Choose the rows and their vertex weights together",
+            ),
+            (
                 "disjoint paths on four cities with each city an endpoint half the time",
                 "PathMinimum.four_paths",
                 "All cuts can pay for each merge of path blocks",

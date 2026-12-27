@@ -6,6 +6,7 @@ import SingletonParity
 The root is a free part of largest total vertex weight.
 Each other part uses its minimum cut to that root.
 Every cut in the quotient preserves the original boundary.
+Each such part has at most half of the total weight.
 -/
 
 namespace RailBridge.CycleMixture
@@ -13,13 +14,13 @@ open Finset Uniform
 noncomputable section
 
 variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
-    {g : E → V × V} {w : V → ℝ} {a b : ℝ}
+    {g : E → V × V} {w : V → ℝ} {a b : ℝ} {cap : ℝ}
 
 /-- A cut with two times k exits must pay for both parts of the mixture. -/
-def Fits (g : E → V × V) (w : V → ℝ) (a b : ℝ) : Prop :=
+def Fits (g : E → V × V) (w : V → ℝ) (cap : ℝ) (a b : ℝ) : Prop :=
   ∀ S : Finset V, S.Nonempty → S ≠ univ → ∀ k : ℕ, (border g S).card = 2 * k →
     2 * a * (1 / (2 : ℝ) ^ k) +
-      (1 - a) * min 2 (min (∑ v ∈ S, w v) (∑ v ∈ univ \ S, w v)) ≤ b * k
+      (1 - a) * min cap (min (∑ v ∈ S, w v) (∑ v ∈ univ \ S, w v)) ≤ b * k
 
 omit [DecidableEq E] in
 private theorem minimum_separators (he : EvenState g univ) (r : V) :
@@ -56,14 +57,15 @@ private theorem minimum_separators (he : EvenState g univ) (r : V) :
   omega
 
 private theorem levels [Nonempty V] (he : EvenState g univ) (hw : ∀ v, 0 ≤ w v)
-    (ha : a ≤ 1) (hb : 0 ≤ b) (hfit : Fits g w a b) (D : Finset E) :
+    (ha : a ≤ 1) (hb : 0 ≤ b) (hfit : Fits g w cap a b) (D : Finset E) :
     let C := (clusters g D univ).parts
     let π : V → ↥C := fun v => ⟨(clusters g D univ).part v,
       (clusters g D univ).part_mem.mpr (mem_univ _)⟩
     let H : E → ↥C × ↥C := fun e => (π (g e).1,π (g e).2)
     ∃ (r : ↥C) (k : ↥C → ℕ), supports H r k ∧
+      (∀ B ∈ C.erase r.val, ∑ v ∈ B, w v ≤ ∑ v ∈ univ \ B, w v) ∧
       ∀ u : ↥C, u ≠ r → 2 * a * (1 / (2 : ℝ) ^ k u) +
-        (1 - a) * min 2 (∑ v ∈ u.val, w v) ≤ b * (border g u.val).card / 2 := by
+        (1 - a) * min cap (∑ v ∈ u.val, w v) ≤ b * (border g u.val).card / 2 := by
   intro C π H
   have hf (u : ↥C) (v : V) : π v = u ↔ v ∈ u.val := by
     rw [Subtype.ext_iff]
@@ -73,8 +75,13 @@ private theorem levels [Nonempty V] (he : EvenState g univ) (hw : ∀ v, 0 ≤ w
     ⟨π (Classical.arbitrary V),mem_univ _⟩
   have hh : EvenState H univ := fun f => he (f ∘ π)
   obtain ⟨k,hk,hB⟩ := minimum_separators hh r
-  refine ⟨r,k,hk,fun u hu => ?_⟩
-  obtain ⟨B,hU,hR,hc⟩ := hB u hu
+  refine ⟨r,k,hk,?_,fun u hu => ?_⟩
+  · intro B hB
+    obtain ⟨hne,hmem⟩ := mem_erase.mp hB
+    refine (hr ⟨B,hmem⟩ (mem_univ _)).trans (sum_le_sum_of_subset_of_nonneg ?_ (fun v _ _ => hw v))
+    exact fun v hv => mem_sdiff.mpr ⟨mem_univ _,disjoint_left.mp
+      ((clusters g D univ).disjoint r.property hmem hne.symm) hv⟩
+  obtain ⟨B,hU,hR,hsize⟩ := hB u hu
   let S := univ.filter fun v => π v ∈ B
   have hs : u.val ⊆ S := fun v hv =>
     mem_filter.mpr ⟨mem_univ _,by rwa [(hf u v).mpr hv]⟩
@@ -86,8 +93,8 @@ private theorem levels [Nonempty V] (he : EvenState g univ) (hw : ∀ v, 0 ≤ w
     rw [e,sdiff_self] at hne
     exact not_nonempty_empty hne
   have hb1 : border H B = border g S := by ext; simp [H,S]
-  rw [hb1] at hc
-  have hf1 := hfit S hn hu' (k u) hc
+  rw [hb1] at hsize
+  have hf1 := hfit S hn hu' (k u) hsize
   have ht : 2 * k u ≤ (border g u.val).card := by
     have hle := level_le (A := {u}) (v := u) (r := r) k (by simp [Ne.symm hu])
     have hs1 : border H {u} = border g u.val := by ext; simp [H,hf]
@@ -109,17 +116,18 @@ private theorem sum_over_parts {C : Finset (Finset V)} (r : ↥C)
   rw [← add_sum_erase _ _ (mem_univ r), ← add_sum_erase _ _ r.property] at hs
   exact add_left_cancel hs
 
-theorem Fits.price [Nonempty V] (hfit : Fits g w a b) (hj : Joins g univ univ)
+theorem Fits.price [Nonempty V] (hfit : Fits g w cap a b) (hj : Joins g univ univ)
     (he : EvenState g univ) (hw : ∀ v, 0 ≤ w v) (h0 : 0 ≤ a) (ha : a ≤ 1) (hb : 0 ≤ b)
     (D : Finset E) :
     let C := (clusters g D univ).parts
-    ∃ R ∈ C, 2 * a * (∑ X : Finset E, cycleWeight g X *
+    ∃ R ∈ C, (∀ B ∈ C.erase R, ∑ v ∈ B, w v ≤ ∑ v ∈ univ \ B, w v) ∧
+      2 * a * (∑ X : Finset E, cycleWeight g X *
         (((clusters g (X ∪ D) univ).parts.card : ℝ) - 1)) +
-      (1 - a) * (∑ B ∈ C.erase R, min 2 (∑ v ∈ B, w v)) ≤ b * (univ \ D).card := by
+      (1 - a) * (∑ B ∈ C.erase R, min cap (∑ v ∈ B, w v)) ≤ b * (univ \ D).card := by
   intro C
   obtain ⟨hs,hf,heq⟩ := free_fibres g D
-  obtain ⟨r,k,hr,hk⟩ := levels he hw ha hb hfit D
-  refine ⟨r.val,r.property,?_⟩
+  obtain ⟨r,k,hr,hm,hk⟩ := levels he hw ha hb hfit D
+  refine ⟨r.val,r.property,hm,?_⟩
   letI : Nonempty ↥C := ⟨r⟩
   have hu := projected_excess hs (cycle_law hj) (fun v u h => (hf v u).mp h) heq
   rw [cycle_average] at hu
@@ -132,7 +140,7 @@ theorem Fits.price [Nonempty V] (hfit : Fits g w a b) (hj : Joins g univ univ)
   have ht' := (sum_le_sum_of_subset_of_nonneg (erase_subset r.val C)
     (f := fun B => ((border g B).card : ℝ)) (fun _ _ _ => Nat.cast_nonneg _)).trans ht
   rw [← sum_over_parts r] at ht'
-  rw [← sum_over_parts r (fun B => min 2 (∑ v ∈ B, w v))]
+  rw [← sum_over_parts r (fun B => min cap (∑ v ∈ B, w v))]
   refine (add_le_add (mul_le_mul_of_nonneg_left hp (by positivity : 0 ≤ 2*a)) le_rfl).trans ?_
   rw [mul_sum,mul_sum,← sum_add_distrib]
   refine (sum_le_sum (fun u hu => hk u (mem_erase.mp hu).1)).trans ?_

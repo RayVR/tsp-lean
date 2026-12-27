@@ -18,7 +18,7 @@ variable {V W E F : Type} [Fintype V] [Fintype W] [DecidableEq V] [DecidableEq W
     [Fintype E] [Fintype F] [DecidableEq E] [DecidableEq F]
     {g : E → V × V} {h : F → (V ⊕ W) × (V ⊕ W)} {a b : ℝ}
 
-private theorem weight_sum (w : V → ℝ) (S : Finset (V ⊕ W)) :
+theorem weight_sum (w : V → ℝ) (S : Finset (V ⊕ W)) :
     ∑ v ∈ S, Sum.elim w (fun _ => 0) v =
       ∑ u ∈ univ.filter (fun u : V => Sum.inl u ∈ S), w u := by
   have h : univ.filter (fun v => v ∈ S) = S := by ext; simp
@@ -27,10 +27,10 @@ private theorem weight_sum (w : V → ℝ) (S : Finset (V ⊕ W)) :
   simp [sum_filter]
 
 omit [DecidableEq E] [DecidableEq F] in
-theorem Fits.transfer {w : V → ℝ} (hfit : Fits g w a b)
+theorem Fits.transfer {w : V → ℝ} {cap : ℝ} (hfit : Fits g w cap a b)
     (he : EvenState g univ) (hq : Quartic h) (ha : 0 ≤ a) (ha' : a ≤ 1) (hab : a ≤ 4 * b)
     (hcut : ∀ f : V ⊕ W → Bool, (changes g (f ∘ Sum.inl)).card ≤ (changes h f).card) :
-    Fits h (Sum.elim w (fun _ => 0)) a b := by
+    Fits h (Sum.elim w (fun _ => 0)) cap a b := by
   intro S hn hne k hk
   let T := univ.filter fun v : V => Sum.inl v ∈ S
   have hb : 0 ≤ b := by linarith
@@ -42,7 +42,7 @@ theorem Fits.transfer {w : V → ℝ} (hfit : Fits g w a b)
     omega
   rw [weight_sum,weight_sum,show (univ.filter fun v : V => Sum.inl v ∈ univ \ S) =
     univ \ T by ext; simp [T]]
-  change 2 * a * (1 / (2 : ℝ)^k) + (1-a) * min 2
+  change 2 * a * (1 / (2 : ℝ)^k) + (1-a) * min cap
     (min (∑ v ∈ T, w v) (∑ v ∈ univ \ T, w v)) ≤ b*k
   by_cases ht : T.Nonempty ∧ T ≠ univ
   · obtain ⟨m,hm⟩ := even_border he T
@@ -112,6 +112,29 @@ theorem Covers.transfer [Nonempty V] {X : Finset E} {Y : Finset F} {w : V → �
 
 #print axioms Fits.transfer
 #print axioms Covers.transfer
+
+omit [Fintype E] [Fintype F] [DecidableEq E] [DecidableEq F] in
+/-- The original vertices still supply all the weight outside each part. -/
+theorem Credit.transfer {X : Finset E} {Y : Finset F} {w : V → ℝ} {d : Finset V → ℝ}
+    (hd : Credit g X w d)
+    (hlabel : ∀ f : V ⊕ W → Bool, Flat h Y f → Flat g X (f ∘ Sum.inl)) :
+    Credit h Y (Sum.elim w (fun _ => 0))
+      (fun B => d (univ.filter fun v => Sum.inl v ∈ B)) := by
+  intro B
+  let B' := univ.filter fun v : V => Sum.inl v ∈ B
+  refine ⟨(hd B').1,fun A hsub hA => ?_⟩
+  let A' := univ.filter fun v : V => Sum.inl v ∈ A
+  have hsub' : B' ⊆ A' := fun v hv =>
+    mem_filter.mpr ⟨mem_univ _,hsub (mem_filter.mp hv).2⟩
+  let f (z : V ⊕ W) := decide (z ∈ A)
+  have hf : Flat h Y f := fun e he => by simp [f,hA e he]
+  have hg : ∀ e ∈ X, (g e).1 ∈ A' ↔ (g e).2 ∈ A' :=
+    fun e he => by simpa [A',f] using hlabel f hf e he
+  rw [weight_sum,show (univ.filter fun v : V => Sum.inl v ∈ A \ B) = A' \ B' by
+    ext; simp [A',B']]
+  exact (hd B').2 A' hsub' hg
+
+#print axioms Credit.transfer
 
 end
 end RailBridge.CycleMixture
