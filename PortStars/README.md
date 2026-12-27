@@ -132,6 +132,10 @@ The [rank estimate](../SixBlocks/Lift.lean) adds these costs to the quotient cos
 It also applies to disconnected rows on the quotient.
 For the two spanning trails the quotient cost is zero.
 
+[Repeated substitution](Substitution.md) allows a distribution on disconnected pairs on the quotient.
+Each link keeps its repair capacity. Each block pays for its own internal edges.
+At one sixth the [exact test](Rates.lean) also works in reverse.
+
 ## Arbitrary quotient degrees
 
 **Written family.** Start with a finite loopless network of minimum cut six and even degrees.

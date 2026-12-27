@@ -95,6 +95,11 @@ The [matching proof](PortStars/Extension.lean) works for odd cycles and each eve
 Two closed spanning trails that partition the links suffice on the quotient.
 The [examples](PortStars/README.md#arbitrary-quotient-degrees) include arbitrarily many four-edge cuts.
 
+The [substitution theorem](PortStars/Substitution.md) permits disconnected complementary pairs on the quotient.
+Each link keeps its capacity. Contraction alone requires no internal cut test.
+For blocks with the internal response, [the repair tests at one sixth agree](PortStars/Rates.lean).
+The [four initial estimates](PortStars/Seeds.lean) give strict margins at each depth with a size bound on each new block.
+
 For [blocks with six ports](SixBlocks/README.md), use the internal cut test and minimum cut six on the quotient.
 [Twelve tours](SixBlocks/Network.lean) save on all links and one chosen edge per block.
 At most `m` internal edges per block give a uniform margin of `1/(3m)` below four thirds with `12m` tours.

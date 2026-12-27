@@ -1670,6 +1670,36 @@ class ResearchTests(unittest.TestCase):
                 "Choose the rows and their vertex weights together",
             ),
             (
+                "expand a law on disconnected complementary pairs with the original link capacities",
+                "RailBridge.CycleMixture.PairBudget.expand",
+                "Each double edge accepts all four port colors",
+                "Remove the internal response assumption",
+            ),
+            (
+                "contract any partition of a connected graph and preserve the repair budget on each link",
+                "RailBridge.CycleMixture.PairBudget.contract",
+                "Each double edge accepts all four port colors",
+                "Remove the internal response assumption",
+            ),
+            (
+                "exact projection of admissible edge capacities onto the links of blocks with internal response",
+                "RailBridge.CycleMixture.pair_budget_iff",
+                "Each double edge accepts all four port colors",
+                "Remove the internal response assumption",
+            ),
+            (
+                "strict margin at every depth of repeated expansion with at most m internal edges per block",
+                "RailBridge.CycleMixture.strict_expansion",
+                "Each double edge accepts all four port colors",
+                "Remove the internal response assumption",
+            ),
+            (
+                "girth eight repeated expansion by blocks of up to 4072 internal edges",
+                "RailBridge.CycleMixture.girth_eight_budget",
+                "Each double edge accepts all four port colors",
+                "Remove the internal response assumption",
+            ),
+            (
                 "twelve tours for unequal blocks with unbounded numbers of ports and two closed spanning trails",
                 "RailBridge.SixBlock.port_tours",
                 "Two connected quotient colors suffice",

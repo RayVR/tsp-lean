@@ -69,7 +69,7 @@ theorem majority_cut (g : E → V × V) (l : V → I) (A : Finset V) :
   have ht : (∑ i, (across g (block l i) (minoritySide l A i)).card) +
       (P ∩ changes g l).card = P.card := by
     simpa only [minority_across,sum_const,smul_eq_mul,mul_one] using
-      SixBlock.internal_count g l P (fun _ => 1)
+      SixBlock.internal_count g l P (fun _ => (1 : ℕ))
   have hc : border (Prod.map l l ∘ g) Q ⊆ (P ∩ changes g l) ∪ univ.biUnion (movedLinks g l A) := by
     intro e he
     have hq : ¬(l (g e).1 ∈ Q ↔ l (g e).2 ∈ Q) := mem_border.mp he

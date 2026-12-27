@@ -530,6 +530,13 @@ The [metric reduction](../TwoCycleReduction.lean) permits repeated edges in the 
 The inserted graph needs a rooted three-color certificate for each of the two cross pairings.
 After root deletion, the complement of each color must connect the remaining vertices.
 
+In the [repair budget test](../PortStars/Substitution.md), each sample consists of two complementary even rows.
+Each row can be disconnected. Doubled connectors pay for the components.
+[Contraction](../PortStars/Contraction.lean) keeps the individual capacities of the links.
+[Expansion](../PortStars/Substitution.lean) needs an internal response to the prescribed colors.
+At one sixth the tests agree under this hypothesis. The proof gives no connected subset law.
+The [finite geometry example](../PortStars/Substitution.md#a-family-with-nested-four-edge-cuts) uses [Lee, Example 2.11](https://www.math.wm.edu/~eswartz/Lee_HonoursThesis.pdf#page=25).
+
 For a simple three-edge-connected cubic graph, [Theorem 5.4](https://hexagonmath.org/pdf/2612.07400v1#page=14) supplies all three pairings at each root of its line graph.
 [Theorem 5.6](https://hexagonmath.org/pdf/2612.07400v1#page=16) uses a perfect matching with specified intersections at the three-edge cuts and the selected pairs.
 

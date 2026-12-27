@@ -156,6 +156,8 @@ An even row is an edge set of even degree at each city. Count isolated cities as
 In a quartic graph the complement of an even row is even.
 
 Use a finite law on complementary pairs of even rows.
+The [budget on each edge](Budget.lean) can also serve as input for [repeated substitution](../PortStars/Substitution.md).
+The rows need no connectivity before the repairs.
 For each pair give each city nonnegative weights $u$ for the first row and $v$ for the second.
 Each component must have total weight one or more in its row.
 These weights mark the pair.

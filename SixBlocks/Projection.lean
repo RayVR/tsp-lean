@@ -88,7 +88,8 @@ theorem contract_price {Y : Type} [DecidableEq Y]
 
 #print axioms contract_price
 
-theorem internal_count (g : E → V × V) (l : V → I) (P : Finset E) (z : E → ℕ) :
+theorem internal_count {M : Type} [AddCommMonoid M] (g : E → V × V) (l : V → I)
+    (P : Finset E) (z : E → M) :
     (∑ i, ∑ e ∈ inside g (block l i) ∩ P, z e) + (∑ e ∈ P ∩ changes g l, z e) =
       ∑ e ∈ P, z e := by
   simp only [inter_comm _ P,← filter_mem_eq_inter,sum_filter]
@@ -96,7 +97,8 @@ theorem internal_count (g : E → V × V) (l : V → I) (P : Finset E) (z : E �
   refine sum_congr rfl fun e _ => ?_
   by_cases h : l (g e).1 = l (g e).2
   · simp [changes,h,sum_ite_eq]
-  rw [if_pos (show e ∈ changes g l from mem_filter.mpr ⟨mem_univ _,h⟩),add_eq_right]
+  rw [if_pos (show e ∈ changes g l from mem_filter.mpr ⟨mem_univ _,h⟩)]
+  refine (congrArg (· + z e) ?_).trans (zero_add _)
   refine sum_eq_zero fun i _ => if_neg ?_
   simp only [mem_inside,mem_block]
   exact fun hx => h (hx.1.trans hx.2.symm)

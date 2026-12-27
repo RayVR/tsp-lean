@@ -34,7 +34,7 @@ theorem project_cut (hd : ∀ v, (star g v).card = 4)
   let A i := (block l i).filter fun v => f v ≠ r i
   let d i := (inside g (block l i) ∩ P).card
   have htot : (∑ i, d i) + (P ∩ changes g l).card = P.card := by
-    simpa only [d,sum_const,smul_eq_mul,mul_one] using internal_count g l P (fun _ => 1)
+    simpa only [d,sum_const,smul_eq_mul,mul_one] using internal_count g l P (fun _ => (1 : ℕ))
   have hp : P.card = boundary g f := changes_bool g f
   have hle : (∑ i, d i) ≤ boundary g f := by omega
   have hall : (∑ i, (A i).card) = ∑ v, jump (f v) (r (l v)) := by

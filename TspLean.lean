@@ -311,7 +311,7 @@ import MatchingCuts.Tours
 import TripleLines.Tours
 import TripleLines.JoinedTours
 import TripleLines.FactorRank
-import PortStars.Tours
+import PortStars.Seeds
 import SixBlocks.Insertion
 import SixBlocks.JunctionTours
 import SixBlocks.PairTours

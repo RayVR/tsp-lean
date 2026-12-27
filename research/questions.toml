@@ -621,6 +621,33 @@ proofs = [
 ]
 analogy = ["SixBlocks/Tails.lean", "RailBridge.SixBlock.tails", "Hall assigns the remaining edges to incident cities with prescribed numbers of slots."]
 
+[questions."Substitution with disconnected rows"]
+goal = "Keep the repair budget when each vertex expands to a block. Preserve every old edge capacity. Allow the two colors to be disconnected in each sample."
+known = "A finite law on complementary even pairs can pay for all sets of components from edge capacities. Contraction of any partition preserves the link capacities. For blocks with the internal response, expansion also works if each internal set can pay for all but one edge in sixths. At one sixth the two tests coincide. Each of four starting bounds below four thirds can repeat at any depth with a size limit on each new block."
+missing = "Remove the internal response assumption at four ports. Remove the internal cut bounds for six ports. Determine which prescriptions the quotient can avoid."
+test = "Study a four-edge shore split internally by two edges. Can the quotient and the shore coordinate the probability that both edges have the same color?"
+guide = "PortStars/Substitution.md#the-exact-test"
+terms = "substitution expansion contraction projection exact repair budget simultaneous paid sets complementary even pairs disconnected quotient rows preserve edge capacities links graph arbitrary partition nested four cuts four ports girth eight nine exits strict margin all depths repeat blocks"
+techniques = ["connectivity", "parity", "substitution"]
+limits = ["Each double edge accepts all four port colors within its internal budget", "Two connected quotient colors suffice for every internal repair", "Repeat one interior for a fixed even boundary prescription"]
+proofs = [
+  ["PortStars/Rates.lean", "RailBridge.CycleMixture.pair_budget_iff", "Exact projection of admissible edge capacities onto the links for blocks with the internal response."],
+  ["PortStars/Substitution.lean", "RailBridge.CycleMixture.PairBudget.expand", "A law on disconnected complementary pairs survives substitution with the original capacities on all links."],
+  ["PortStars/Contraction.lean", "RailBridge.CycleMixture.PairBudget.contract", "Contraction of any partition of a connected graph preserves the repair budget on every link."],
+  ["PortStars/Rates.lean", "RailBridge.CycleMixture.strict_expansion", "At most m internal edges per block preserve a strict margin of one over three m at all depths."],
+  ["PortStars/Rates.lean", "RailBridge.CycleMixture.sixth_iff", "The repair test at one sixth is equivalent on both sides of the substitution."],
+  ["PortStars/Rates.lean", "RailBridge.CycleMixture.strict_tours", "A common distribution gives the same ratio for all symmetric metrics."],
+  ["PortStars/Seeds.lean", "RailBridge.CycleMixture.girth_eight_budget", "Girth eight with arbitrary eight-edge cuts permits repeated expansion by blocks of up to 4072 internal edges."],
+  ["PortStars/Seeds.lean", "RailBridge.CycleMixture.nine_sum_budget", "Nine exits on average give a starting budget for 762 internal edges per block."],
+  ["PortStars/Seeds.lean", "RailBridge.CycleMixture.six_factor_budget", "The six factor estimate starts the recursion at 112 internal edges per block."],
+  ["PortStars/Seeds.lean", "RailBridge.CycleMixture.ten_sum_budget", "The boundary sum at girth six starts the recursion at 1000 internal edges per block."],
+  ["CycleMixtures/Budget.lean", "RailBridge.CycleMixture.PairBudget.tours", "An individual capacity on each edge gives common tours with the corresponding cost bound."],
+  ["PortStars/OnePair.lean", "RailBridge.SixBlock.lift_one_pair", "Three interior choices suffice for each sample. They keep the colors of all links."],
+  ["PortStars/Uniform.lean", "RailBridge.CycleMixture.uniform_expansion", "One uniform capacity survives if each block meets its size threshold."],
+  ["PortStars/Links.lean", "RailBridge.SixBlock.link_excess", "The quotient can discard all loops without a change to the component counts."],
+]
+analogy = ["SixBlocks/Tours.lean", "RailBridge.SixBlock.lift_budget", "For three pairs with integer capacities, the extension keeps the number of rows."]
+
 [questions."Arbitrarily many prescribed ports"]
 goal = "Extend three even color choices at all links of a block. Pay for all new components from the internal edges. Leave one edge free at each nonempty price level."
 known = "Lean proves twelve tours for unequal blocks with unbounded numbers of ports. The links need two closed spanning trails on the quotient. Minimum cut six suffices. At a block with t ports, a reserve of t/2−1 cities permits each even prescription if each nonempty subset has two exits plus two for each reserve city. Three disjoint reserves and a separated core pay for the six rows together. No bipartition is necessary."
@@ -2332,6 +2359,15 @@ failure = "Mark the 2k edges at one vertex of the complete bipartite graph. Use 
 remains = "Up to k repetitions always work. Two marks for each color suffice on the same star."
 techniques = ["connectivity"]
 evidence = "Written obstruction for each k at least two and a Lean proof of the positive bound."
+
+[obstructions."Each double edge accepts all four port colors within its internal budget"]
+status = "Refuted"
+assumptions = "Use a block of two cities with two parallel edges and two links at each city. Prescribe blue on all four links. Charge the two internal edges only."
+witness = "PortStars/Substitution.md#a-limit-on-arbitrary-prescribed-colors"
+failure = "Parity forces the same color on the two internal edges. The other color has two components inside the block. Each pair costs one unit and the internal edges can pay for one third."
+remains = "The quotient can coordinate the prescribed colors. A global repair can also use paths outside the block."
+techniques = ["connectivity", "parity", "substitution"]
+evidence = "Written argument for the local test without a spare edge."
 
 [obstructions."Two connected quotient colors suffice for every internal repair"]
 status = "Refuted"
