@@ -247,6 +247,24 @@ The [reservation rule](../MatchingCuts/Reservations.lean) and [Hall bound](../Ma
 The [extension](../MatchingCuts/Join.lean) gives [246 or more choices and twelve tours](../MatchingCuts/Tours.lean).
 The number counts sufficient boundary choices. Sharpness remains open.
 
+## Two layers on a cubic base
+
+[Rosenfeld and Xiang](https://dmtcs.episciences.org/articles/2079/download#page=1) study a decomposition of an ordinary prism into two Hamiltonian cycles.
+Such a decomposition gives ratio one for the half-weight point on that prism.
+Their examples include prisms on cubic Halin graphs.
+The [twisted lift theorem](../Rungs.md) permits a separate twist on each edge.
+It gives a [finite list of walks](../Rungs/Lists.lean) with repeated edges.
+It does not give a Hamiltonian decomposition.
+
+[Kurz, page 17](https://hexagonmath.org/pdf/2612.07400v1#page=17) starts with a prism on a cycle and pairs selected rungs.
+Here the base is cubic before the lift.
+The [local rows](../Rungs/Rows.lean) use a matching on that base.
+The [switch proof](../Rungs/Switch.lean) uses the [parity join bound](../ManyPairs/ParityRates.lean) with capacity one half.
+
+Compare the [classical lower example, Figure 2.2](https://www.dm.uni-bonn.de/tspbook/book.pdf#page=49) with the [three paths](../Rungs.md#why-a-fixed-improvement-needs-a-hypothesis).
+The diamond replacement puts the three paths in a simple cubic base. Projection gives the same parity obstruction.
+No priority claim follows from these comparisons.
+
 ## Three lines and the six factor deficits
 
 The [binary plane](../TripleLines/Plane.lean) here records differences of three functions of a relation.

@@ -920,6 +920,36 @@ class ResearchTests(unittest.TestCase):
                 "Control the combined rank loss",
             ),
             (
+                "five fourths for twisted lifts of cubic graphs",
+                "RailBridge.Rungs.five_fourths",
+                "A fixed improvement holds for all doubled cubic graphs",
+                "Remove the global pairing of vertices",
+            ),
+            (
+                "strict ratio on doubled bridgeless cubic graphs with two edge cuts",
+                "RailBridge.Rungs.strict",
+                "A fixed improvement holds for all doubled cubic graphs",
+                "Remove the global pairing of vertices",
+            ),
+            (
+                "exact five eighths walk counts for rails and rungs",
+                "RailBridge.Rungs.three_schedule",
+                "A fixed improvement holds for all doubled cubic graphs",
+                "Remove the global pairing of vertices",
+            ),
+            (
+                "parity join switches four endpoints with two choices per edge",
+                "RailBridge.Rungs.switch_rows",
+                "A fixed improvement holds for all doubled cubic graphs",
+                "Remove the global pairing of vertices",
+            ),
+            (
+                "how can an exceptional pair split and stay connected in a twisted lift",
+                "RailBridge.Rungs.connected_rows",
+                "A fixed improvement holds for all doubled cubic graphs",
+                "Remove the global pairing of vertices",
+            ),
+            (
                 "disjoint paths on four cities with each city an endpoint half the time",
                 "PathMinimum.four_paths",
                 "All cuts can pay for each merge of path blocks",

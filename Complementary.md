@@ -4072,6 +4072,8 @@ It also survives [recursive joins](TripleLines/Splice.lean) with common colors o
 
 The [split inequality](TripleLines/Root.lean) follows for all admissible prices.
 The [tour theorem](TripleLines/Tours.lean) also gives a strict ratio for all metrics with one list of `6n` tours.
+The [fixed coloring can fail](ThreeLines.md#why-minimum-cut-three-alone-fails) even on a bipartite atom.
+A [parity switch](Rungs/Switch.lean) gives [five fourths](Rungs.md) on that entire family without the six-factor test.
 The median inequality remains open.
 
 **Proof of the count.** First include the root as a singleton. Write `M = m + 1`.

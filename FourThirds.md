@@ -73,6 +73,11 @@ The [bound on six deficits](TripleLines/Budget.lean) survives [four-edge joins](
 It gives [`6n` tours with ratio `4/3 − 2/(3n)`](TripleLines/Tours.lean) and the [sum of the root split prices](TripleLines/Root.lean).
 The median test and the general half-integral bound remain open.
 
+A [change of rows](Rungs.md) handles all twisted lifts of simple bridgeless cubic graphs.
+It uses [one parity join](Rungs/Switch.lean) and [one exceptional matched pair](Rungs/Connect.lean).
+For minimum cut three on the base, [each edge has rate five eighths](Rungs/Lists.lean) before shortcuts.
+The [tour ratio](Rungs/Tours.lean) is then `5/4`. With two-edge cuts the general bound depends on the order.
+
 ## A positive partition function
 
 The [local product test](NetworkCurrents.md) has one residue on each edge of a simple bipartite graph.

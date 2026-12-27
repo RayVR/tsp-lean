@@ -402,6 +402,27 @@ proofs = [
 ]
 analogy = ["TenCutTree.lean", "RailBridge.Paired.Ten.nested_heads", "The laminar result needs only the two port classes."]
 
+[questions."Twisted lifts of cubic graphs"]
+goal = "For a quartic graph, select two local rows per base edge. Pay for one connected even spanning walk with the mean price and a parity join."
+known = "A simple bridgeless cubic base gives a strict improvement on four thirds for each twist pattern. A unit of vertex mass that gives each shore of a two-edge cut at least one eighth suffices for five fourths. Minimum cut three suffices. Exact finite lists give the counts before shortcuts."
+missing = "Remove the global pairing of vertices. Each switch must still correct parity, and the graph must stay connected after the exceptional block splits."
+test = "Can a partial pairing use the same switch if the unpaired part has several paths between its ports?"
+guide = "Rungs.md#result"
+terms = "twisted lifts cubic graph prism two layers rungs rails opposite signed double cover arbitrary twists three edge connected bridgeless base five fourths five eighths schedule exact walk counts parity join minimum cut three exceptional pair switch two options four endpoints strict ratio matching omission two edge cuts"
+techniques = ["parity", "connectivity", "decomposition", "binary linear algebra"]
+limits = ["A fixed improvement holds for all doubled cubic graphs", "Minimum cut three suffices for a fixed coloring"]
+proofs = [
+  ["Rungs/Tours.lean", "RailBridge.Rungs.five_fourths", "One list of tours works for all symmetric metrics on twisted lifts with the cover."],
+  ["Rungs/Tours.lean", "RailBridge.Rungs.strict", "All simple bridgeless cubic bases give a strict bound at each order."],
+  ["Rungs/Lists.lean", "RailBridge.Rungs.three_schedule", "For minimum cut three, each rail and each rung has exact rate five eighths."],
+  ["Rungs/Switch.lean", "RailBridge.Rungs.switch_rows", "Two choices per edge suffice if the switches toggle the four endpoints and the parity tests pass."],
+  ["Rungs/Connect.lean", "RailBridge.Rungs.connected_rows", "Even degree connects the two pieces of the exceptional pair through the rest."],
+  ["Rungs/Lists.lean", "RailBridge.Rungs.schedule", "Exact rail and rung counts hold for all rational rates on the stated segment."],
+  ["Rungs/Cover.lean", "RailBridge.Rungs.cover_connection", "A vertex measure on shores of two-edge cuts pays for a connection."],
+  ["Rungs/Point.lean", "RailBridge.Rungs.feasible", "The lifted graph gives a feasible half-weight subtour point."],
+]
+analogy = ["ManyPairs/ParityRates.lean", "RailBridge.Paired.weighted_parity_set", "A parity join has price at most that of any fractional odd-cut cover."]
+
 [questions."Three binary lines and four spare edges"]
 goal = "For a proper four-coloring of a quartic graph, bound the sum D of the six connection deficits on each paid edge set P by 2D + 4 ≤ |P| when D is positive."
 known = "It suffices that each triple of colors has minimum cut three and no partition into three shores of width four with one of full width six. The bound survives joins at four-edge cuts. Twelve tours can avoid repairs on four specified edges. A list of 6n tours gives the strict ratio."
@@ -1572,12 +1593,21 @@ remains = "The laminar extension permits all mixed choices. With distinct endpoi
 techniques = ["parity", "decomposition"]
 evidence = "Written construction with the spectral estimate in TenCutTours.md"
 
+[obstructions."A fixed improvement holds for all doubled cubic graphs"]
+status = "Refuted"
+assumptions = "Require a ratio strictly below four thirds independent of the order. Allow arbitrary simple bridgeless cubic bases with two-edge cuts."
+witness = "Rungs.md#why-a-fixed-improvement-needs-a-hypothesis"
+failure = "Replace each internal vertex on three paths of m steps by a diamond. The lift projects to the path metric. The tour optimum is 4m−2 and the half-weight point costs 3m."
+remains = "A strict improvement that depends on order is possible. Five fourths holds with minimum cut three on the base."
+techniques = ["decomposition", "parity"]
+evidence = "Written proof for all m at least two"
+
 [obstructions."Minimum cut three suffices for a fixed coloring"]
 status = "Refuted"
 assumptions = "On a simple bipartite quartic atom use the six factors of a fixed proper coloring. Each cubic union has minimum cut three."
 witness = "ThreeLines.md#why-minimum-cut-three-alone-fails"
 failure = "On a family from cubic graphs with m squares the free rungs give six deficits of sum 7m−6. The two copies need 14m−12 units on 12m paid edges."
-remains = "The second cut property suffices. A different choice of rows can still work."
+remains = "The second cut property suffices. The twisted lift theorem gives five fourths on this family with a different choice of rows."
 techniques = ["binary linear algebra", "parity"]
 evidence = "Written construction for all m at least seven coprime to six"
 

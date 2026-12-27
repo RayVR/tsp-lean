@@ -317,7 +317,12 @@ After contraction the factors have the following component counts in `K`.
 - Each other pair has `m` paths on four vertices. The two ends of each `c` or `d` edge have distinct partners in the square matching.
 
 Thus `D = 7m − 6`. Even `2D ≤ 12m` fails.
-The second cut property cannot simply be dropped. A different law of the rows is still possible.
+Thus the second cut property has a role in the proof.
+
+**Change of rows.** The [twisted lift theorem](Rungs.md) gives `5/4` on this entire family.
+The base is `K`, and all twist bits are one.
+The [exact schedule](Rungs/Lists.lean) gives each edge rate `5/8` before shortcuts.
+The construction needs no proper coloring.
 
 ## Open step
 

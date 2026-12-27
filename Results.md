@@ -258,6 +258,10 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
   The [tour theorem](TripleLines/Tours.lean) gives twelve tours that save one sixth of the cost of four specified edges.
   A list of `6n` tours gives `4/3 − 2/(3n)` for all symmetric metrics.
   The [family with six-edge cuts](ThreeLines.md#a-family-with-six-edge-cuts) is a written proof.
+- A [twisted lift](Rungs.md) of a simple bridgeless cubic base on `n` vertices gives [one tour list](Rungs/Tours.lean) for all metrics.
+  Set `m = max{32,n}`. The ratio is `4/3 − 8/(3m)` or less.
+  Minimum cut three on the base gives `5/4`. A [cover of the two-edge cuts](Rungs/Cover.lean) also suffices.
+  The [walk counts](Rungs/Lists.lean) are exact. A [written lower bound](Rungs.md#why-a-fixed-improvement-needs-a-hypothesis) tends to four thirds with two-edge cuts.
 - The [connector bound](CubicInflation.lean) holds for all connected bridgeless cubic cores without loops.
   Replace vertices with triangles and edges with doubled paths of different lengths.
   At a specified core edge, the [two endpoint triangles](Complementary.md#two-edge-cuts-and-a-specified-core-edge) have zero connector budget.
