@@ -38,6 +38,11 @@ Starting with a graph that meets those conditions, choose three edges of distinc
 The [strict tour bound](TripleLines/Series.lean) survives both insertions by a separate choice of paths for each complementary pair.
 The [written construction](ThreeLines.md#initial-graphs-of-unbounded-order) gives unbounded orders with `K ≤ 103`.
 
+**[A linear number of failed cuts](OddRings/README.md).** For each `m ≥ 2`, a simple bipartite quartic expander on `72m` cities has `K ≤ 2334`.
+Each proper coloring repeats a left color on `m` disjoint balanced shores of width six.
+The cut edges are also disjoint. Thus the first cubic condition alone can fail at a positive density.
+The [same Lean theorem](OddRings/Family.lean) gives `11/9` with eighteen fixed tours on these graphs.
+
 The [six-edge join theorem](ThreeLines.md#twelve-tours-across-a-six-edge-join) gives twelve tours for two pieces of arbitrary orders.
 It permits all bijections of the selected triples. Its hypotheses concern the two inputs before the join.
 A single six-edge cut does not give those hypotheses.

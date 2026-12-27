@@ -36,6 +36,11 @@ For bounded block orders the second ratio stays below four thirds as the network
 The proof uses no order on the ports, no edge coloring of the network and no connected factor in a block.
 A vertex of the quotient can have six different neighbors. Parallel links in the quotient are also possible.
 
+**[A different local test](#one-repair-edge-in-each-complementary-pair).** For each two ports of one color, vary the internal assignment to get distinct repair edges.
+On the same class of quotients, this gives `5/4` for copies of `K₃,₃` and `7/6` for copies of `K₄,₄` without three disjoint edges.
+For the [block on nine cities](../OddRings/README.md#the-graph), the ratio is `11/9`.
+These results do not require the table of internal cut bounds.
+
 ## The boundary prescription
 
 Use [three disjoint connected spanning sets](../SpareCover.lean) on the quotient.
@@ -456,3 +461,103 @@ It does not exclude four thirds.
 
 The [general expander reduction](../ExpanderTours.md) permits arbitrary expansion constants and arbitrary internal structure.
 The block hypothesis remains a restriction. Six external edges alone do not give the internal price bound.
+
+## One repair edge in each complementary pair
+
+[General theorem](Lists.lean) · [Repair counts](Choices.lean) · [Balanced cuts](../OddRings/README.md)
+
+### A fixed list for all link orders
+
+Use a loopless six-regular multigraph of minimum cut six with two or more vertices.
+Replace each vertex with a copy of the same block.
+Put its six incident edge ends at the six ports in an arbitrary order.
+A link is an edge between two blocks. Write `L` for the set of links.
+
+**[Theorems in Lean](Lists.lean).** Each row below gives a feasible point `x` with weight one half on each edge.
+At each start, one list works for all symmetric metrics `c`.
+Write `c(L)` for the sum of link costs. The table gives upper bounds on the mean cost.
+
+| Block | Internal edges | Tours | Mean cost |
+| --- | ---: | ---: | --- |
+| [Complete bipartite graph on three plus three cities](SixCities.lean) | 9 | 16 | `(5/4)c·x − c(L)/8` |
+| [Complete bipartite graph on four plus four cities without three disjoint edges](EightCities.lean) | 13 | 24 | `(7/6)c·x − c(L)/12` |
+| [Block on five plus four cities](../OddRings/Network.lean) | 15 | 18 | `(11/9)c·x − c(L)/9` |
+
+In each block the six cities of degree three are the ports.
+For the last row, [delete five edges](../OddRings/README.md#the-graph) from the complete bipartite graph.
+Each other city has degree four.
+
+The full graph can have odd cycles. No coloring of its edges is necessary as input.
+The last row includes [expanders with conflicts](../OddRings/Family.lean).
+Each proper four-edge-coloring has a linear number of conflicts on balanced cuts.
+
+### The local condition
+
+Use a loopless block. Count the ports in its degrees. Require degree four at each city.
+For each assignment of red to two ports and blue to four, find `k` choices as follows.
+
+1. Give each internal edge one of the two colors.
+2. Include the port ends in the count. Each color must have even degree at each city.
+3. Select one internal edge. For the connectivity test, add it to the other color.
+   Each color must then connect all cities of the block.
+4. Use distinct selected edges for the `k` choices for this assignment.
+
+The [internal coloring](Choices.lean) can change with the selected edge.
+That freedom matters even on [a balanced block](#why-the-interiors-must-have-a-choice).
+Exchange the color names to cover four red ports.
+
+**[Network theorem](Lists.lean).** For `k ≥ 3` the subtour point is feasible.
+There are `2k` tours with mean cost at most
+
+`(1 + 2/k)c·x − c(L)/k`.
+
+Thus six choices suffice for four thirds. Seven or more give a strict improvement in the ratio.
+
+### How the distinct edges pay for the repairs
+
+On the quotient, choose [three disjoint connected spanning sets](../SpareCover.lean).
+Use edges of the third to correct parity in the first.
+The result and its complement are [connected and even](Wiring.lean).
+Each uses a positive even number of ends at each vertex. The two numbers must be two and four.
+
+Keep these colors on the links for all `k` pairs.
+At each block use its `j`-th choice in pair `j`.
+For each color use **two** copies of the selected edge if that color lacks it.
+This preserves parity. The internal connections and the quotient connections give a connected spanning walk.
+
+Each edge occurs in one color of each pair before repair.
+A link thus has `k` copies in all. Each internal edge has at most `k+2` copies.
+[Metric shortcuts](Choices.lean) give the stated bound.
+
+The same counts give [minimum cut four](Regular.lean).
+All cuts have even size. Each nonconstant cut needs two or more traversals in each walk.
+A cut of size two or less supplies at most `2k+4` copies. This is less than `4k`.
+
+### How to check the local data
+
+The [test](TestPairs.lean) uses all fifteen pairs of ports.
+Each entry has a repair edge, an integer for the color bits and two integers for heights.
+The lowest bit gives the color of edge zero. The units digit gives the height of city zero.
+Each other city has an edge to a city of lower height in the specified color or on the repair edge.
+
+This proves connectivity. An incidence sum checks degree parity.
+
+Lean checks the [eight](SixCities.lean), [twelve](EightCities.lean) and [nine](../OddRings/Nine.lean) choices for each pair.
+No upper bound on the possible number of choices is necessary.
+
+### Which small blocks occur
+
+**Written classification.** Use a simple bipartite interior, six distinct port cities and degree four with ports.
+The three blocks in the table exhaust the possibilities up to nine cities and a change of names.
+
+Let `p,q` count the ports in classes of orders `a ≥ b`.
+Then `p+q = 6` and `p−q = 4(a−b)`, by the two counts of internal edges.
+Thus `a−b` is zero or one.
+
+* If `a=b`, each class has three ports. Order six forces the complete graph between the classes.
+  At order eight each port misses one neighbor and each other city misses none.
+* If `a=b+1`, the larger class has five ports. Thus the order is nine in this range.
+  Each city in the larger class misses one neighbor. In the smaller class one city misses two neighbors.
+  The other three miss one each. This determines the five missing edges.
+
+This classification applies to individual blocks. Each formal list above uses one block type in the full network.

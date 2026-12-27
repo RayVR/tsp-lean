@@ -214,7 +214,7 @@ known = "Two data bits and one parity bit suffice. Each city has one of three no
 missing = "Bound the full tour length by four thirds of the two-bit value. The exact LP result does not compress the tour side."
 test = "Compare all representations of the full demand with the two-bit demands on a laminar family. Check the price of a zero sum across two different branches."
 guide = "DemandBits.md#two-bits-after-the-metric-is-known"
-terms = "two data bits per city after metric known adaptive labels three nonzero values exact subtour LP optimum Held Karp target laminar dual cut packing all pairs one bit odd order unit metric parity three rows Hamming"
+terms = "two data bits per city after metric known adaptive labels three nonzero values exact subtour LP optimum Held Karp target laminar dual cut packing all pairs one bit odd order unit metric parity Hamming three rows LP side binary length comparison"
 techniques = ["binary linear algebra", "LP duality", "parity"]
 reduces = ["Binary lengths for the tour and subtour optima"]
 limits = ["One data bit suffices after the metric is known"]
@@ -301,7 +301,7 @@ test = "The joint cubic cut test fails on some expanders. Can a mixture of compl
 guide = "ExpanderTours.md#the-theorem"
 terms = "uniform edge expansion rate expander families asymptotic tour ratio simple bipartite regular quartic graphs small error epsilon fixed gap two cyclic orders conjugate Hamilton cycles copies root edges shifts lift minimum cut"
 techniques = ["connectivity", "substitution"]
-limits = ["A common root shift preserves uniform expansion", "A coloring always meets both cubic cut conditions on bipartite expanders"]
+limits = ["A common root shift preserves uniform expansion", "A coloring always meets both cubic cut conditions on bipartite expanders", "One coloring gives distinct left colors on all balanced six-edge cuts"]
 proofs = [
   ["ExpanderTours.lean", "SymmetricLimits.half_integral_iff_expanders", "Degree four and arbitrarily small ratio errors suffice for the exact half-integral conjecture."],
   ["ExpanderTours.lean", "SymmetricLimits.four_thirds_iff_expanders", "All sufficiently large even degrees give general four thirds."],
@@ -546,15 +546,60 @@ proofs = [
 ]
 analogy = ["TripleLines/Splice.lean", "RailBridge.PairRank.Reserve.splice", "The four-edge join preserves the reserve with a common coloring."]
 
+[questions."Repeated left colors on balanced cuts"]
+goal = "Retain a uniform tour margin on simple bipartite quartic expanders where no coloring gives three distinct left colors on each balanced six-edge cut."
+known = "At order 72m a simple bipartite expander with no nontrivial four-edge cut can force m disjoint violations for each proper coloring. Eighteen fixed tours give 11/9 on the same graphs. A chain of eight odd blocks also preserves three mixed assignments or a single mixed pair with the length bound."
+missing = "Handle simultaneous balanced cuts without a common coloring or a specified block decomposition. A linear number of failures can persist at a fixed expansion rate."
+test = "On a maximal sequence of three-edge gaps, can two-color path choices preserve the repair budget at the ends without any choice of four perfect matchings?"
+guide = "OddRings/README.md#a-linear-number-of-failures"
+terms = "distinct left exits rainbow balanced six edge cuts repeating colors proper four edge coloring minimum cut three cubic complements parity perfect matching odd blocks eight triples gaps simple bipartite quartic expander linear number disjoint conflicts failures minority repeated colors order 72m 2334 only first cubic condition chain obstruction insertion preserves reserve strict long factors"
+techniques = ["parity", "connectivity", "substitution"]
+limits = ["One coloring gives distinct left colors on all balanced six-edge cuts", "A coloring always meets both cubic cut conditions on bipartite expanders"]
+proofs = [
+  ["OddRings/Family.lean", "RailBridge.OddRing.family", "Order 72m gives m disjoint failed cuts and eighteen tours at eleven ninths on the same expander."],
+  ["OddRings/Bundles.lean", "RailBridge.OddRing.four_on_six", "The two groups of four triples would require disjoint sets of three colors."],
+  ["OddRings/Expanders.lean", "RailBridge.OddRing.obstruction", "Insert the chain on three edges with no common city and increase the expansion parameter by at most twelve."],
+  ["OddRings/Tours.lean", "RailBridge.OddRing.strict", "Three distinct colors on the initial edges give a strict tour bound after insertion with the cubic hypotheses on the input."],
+  ["OddRings/Tours.lean", "RailBridge.OddRing.long_factors", "A single mixed pair suffices for the long factor bound through the eight odd blocks."],
+  ["OddRings/Tours.lean", "RailBridge.OddRing.reserve", "Three mixed pairs retain the four spare edges after insertion."],
+  ["OddRings/Balance.lean", "RailBridge.OddRing.repeated_exit", "Four edges of a color on an even shore of width six force a repeated left color."],
+  ["OddRings/Disjoint.lean", "RailBridge.OddRing.fails_in_each", "Each position supplies its own failed cut for the given coloring."],
+  ["OddRings/Routes.lean", "RailBridge.OddRing.passage", "The permutation at one block cancels at the next."],
+]
+analogy = ["TripleLines/Series.lean", "RailBridge.PairRank.no_wide_partition", "Three even shores obstruct the joint test but can still permit distinct colors on all balanced cuts."]
+
+[questions."Distinct repairs on blocks with six ports"]
+goal = "Use one connected complementary pair on the quotient and vary the internal colors with the repair edge."
+known = "For each minority pair on the ports, k choices with distinct internal repair edges give 2k fixed tours at 1+2/k. Each link saves a further 1/k of its cost. Copies of the blocks on six, eight and nine cities give 5/4, 7/6 and 11/9."
+missing = "Extend the local repair guarantee to blocks with no internal cut test and no list of distinct single repairs. Distinct port cities remove the known obstruction from a repeated endpoint."
+test = "Can each admissible pair of minority ports use six complementary pairs whose internal repair sets are disjoint, with several edges in a set if necessary?"
+guide = "SixBlocks/README.md#the-local-condition"
+terms = "one different internal repair edge per complementary pair distinct repairs two colors minority pair six ports link saving six regular network quotient minimum cut six fixed list tours complete bipartite blocks K33 K44 five fourths seven sixths eleven ninths 16 18 24 six eight nine cities no link repairs"
+techniques = ["parity", "connectivity", "substitution"]
+limits = ["Repeat one interior for a fixed even boundary prescription", "Two connected quotient colors suffice for every internal repair"]
+proofs = [
+  ["SixBlocks/Lists.lean", "RailBridge.SixBlock.Choices.bound", "One repair edge for each pair gives 2k tours at ratio 1+2/k with savings on links."],
+  ["SixBlocks/Lists.lean", "RailBridge.SixBlock.sixteen_tours", "Copies of the complete three by three block give five fourths."],
+  ["SixBlocks/Lists.lean", "RailBridge.SixBlock.twenty_four_tours", "The eight-city block without three disjoint edges gives seven sixths."],
+  ["OddRings/Network.lean", "RailBridge.OddRing.eighteen_tours", "The nine-city block gives eleven ninths in all link orders."],
+  ["SixBlocks/Choices.lean", "RailBridge.SixBlock.Choices.rows", "Each internal edge needs a repair in at most one row and the links need none."],
+  ["SixBlocks/Regular.lean", "RailBridge.SixBlock.repaired_cuts", "With three or more pairs the repair counts exclude a two-edge cut."],
+  ["SixBlocks/Wiring.lean", "RailBridge.SixBlock.link_pair", "At each vertex of the quotient one connected color has two ports and the other has four."],
+  ["SixBlocks/SixCities.lean", "RailBridge.SixBlock.eight_choices", "Eight different edges suffice for each of the fifteen minority pairs."],
+  ["SixBlocks/EightCities.lean", "RailBridge.SixBlock.twelve_choices", "Twelve choices suffice for each minority pair on the eight-city block."],
+  ["OddRings/Nine.lean", "RailBridge.OddRing.nine_choices", "Nine choices suffice for each minority pair on the nine-city block."],
+]
+analogy = ["SixBlocks/Network.lean", "RailBridge.SixBlock.network_tours", "A rank estimate permits larger blocks with the internal cut bounds."]
+
 [questions."Three independent assignments on bipartite expanders"]
 goal = "Retain four spare edges through a six-edge cut without a common proper coloring of the quartic graph."
 known = "Three complementary pairs of even rows suffice. A substitution can use a different path system for each pair. Two complete bipartite blocks preserve the strict tour bound on graphs where every coloring fails the joint cubic test."
-missing = "Extend the substitution to a general six-edge shore. For a balanced shore the weaker question about distinct colors alone remains open."
+missing = "Extend the substitution to a general six-edge shore. Distinct left colors on all balanced cuts can also be impossible."
 test = "Can a balanced shore and its complement admit closures for the twelve-tour theorem with compatible pairs of ends?"
 guide = "ThreeLines.md#three-complementary-pairs-without-a-common-coloring"
 terms = "bipartite expanders proper four coloring every coloring fails simultaneous cubic cut conditions distinct left exits balanced six edge cuts rainbow three even shores width six conflict partition 444 three independent assignments complementary pairs paths pins links replacement inserted complete bipartite graph K33 spare edges strict tour bound mixed bits"
 techniques = ["decomposition", "parity", "connectivity", "substitution"]
-limits = ["A coloring always meets both cubic cut conditions on bipartite expanders", "Minimum cut three suffices for a fixed coloring"]
+limits = ["A coloring always meets both cubic cut conditions on bipartite expanders", "One coloring gives distinct left colors on all balanced six-edge cuts", "Minimum cut three suffices for a fixed coloring"]
 proofs = [
   ["TripleLines/Expanders.lean", "RailBridge.PairRank.expander_conflict", "Two insertions preserve the cut bounds and increase the expansion parameter by at most three. Every coloring fails the joint test."],
   ["TripleLines/Series.lean", "RailBridge.PairRank.no_wide_partition", "Any three even shores of width six that partition the cities obstruct every coloring."],
@@ -1800,6 +1845,15 @@ failure = "Match two edges at one city with their copies at the other city. The 
 remains = "Twelve tours still suffice. The example uses parallel links. Reconnection of the active pairs preserves the reserve."
 techniques = ["decomposition", "parity", "connectivity"]
 evidence = "Written proof. The positive bounds are in TripleLines/Join.lean and TripleLines/JoinedTours.lean."
+
+[obstructions."One coloring gives distinct left colors on all balanced six-edge cuts"]
+status = "Refuted"
+assumptions = "Use a simple bipartite quartic expander of minimum cut four. Require six or more exits when each side has two or more cities. Ask only for the first cubic cut condition on balanced six-edge cuts."
+witness = "OddRings/README.md#four-triples-of-each-parity"
+failure = "Two groups of four gaps would each need three colors of odd multiplicity. An odd shore makes the two sets disjoint. Each group of 72 cities forces a failure."
+remains = "A single prescribed cut permits distinct colors. Different paths for complementary pairs retain the reserve. Eighteen tours give eleven ninths on the full family."
+techniques = ["parity", "connectivity", "substitution"]
+evidence = "Lean proof for each order 72m with m at least two. The cuts have disjoint shores and disjoint edges."
 
 [obstructions."A coloring always meets both cubic cut conditions on bipartite expanders"]
 status = "Refuted"

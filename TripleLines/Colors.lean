@@ -31,8 +31,8 @@ theorem three_eq {d : Fin 4} (h : ∀ i, i ≠ d ↔ i = a ∨ i = b ∨ i = c) 
   ext e
   simp only [in_three,mem_filter,mem_univ,true_and,h]
 
-theorem Proper.color_parity (hp : Proper g k) {U : Finset V} (hu : Even U.card) (d : Fin 4) :
-    Even (edges k d ∩ border g U).card := by
+theorem Proper.color_mod_two (hp : Proper g k) (U : Finset V) (d : Fin 4) :
+    ((edges k d ∩ border g U).card : ZMod 2) = U.card := by
   let f (v : V) : ZMod 2 := if v ∈ U then 1 else 0
   have hs := hp.label_sum d f
   have h₁ : ∑ v, f v = (U.card : ZMod 2) := by
@@ -45,7 +45,11 @@ theorem Proper.color_parity (hp : Proper g k) {U : Finset V} (hu : Even U.card) 
     by_cases h : (g e).1 ∈ U <;> by_cases h' : (g e).2 ∈ U <;> simp [h,h',f]
     decide
   rw [h₁,h₂] at hs
-  rw [even_iff_two_dvd,← ZMod.natCast_zmod_eq_zero_iff_dvd,← hs,
+  exact hs.symm
+
+theorem Proper.color_parity (hp : Proper g k) {U : Finset V} (hu : Even U.card) (d : Fin 4) :
+    Even (edges k d ∩ border g U).card := by
+  rw [even_iff_two_dvd,← ZMod.natCast_zmod_eq_zero_iff_dvd,hp.color_mod_two,
     ZMod.natCast_zmod_eq_zero_iff_dvd,← even_iff_two_dvd]
   exact hu
 

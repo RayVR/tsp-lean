@@ -114,7 +114,7 @@ theorem layer_bounds
   · intro v
     simp [hf,jump]
 
-private theorem two_changes {a : Perm I} (ha : CyclicOrder a)
+theorem two_changes {a : Perm I} (ha : CyclicOrder a)
     {f : I → Bool} (hf : PathSubtour.Nonconstant f) : 2 ≤ ∑ i, jump (f i) (f (a i)) := by
   let u (i) : ℕ := if f i = false ∧ f (a i) = true then 1 else 0
   have ht (i) : 2 * u i + (f i).toNat = jump (f i) (f (a i)) + (f (a i)).toNat := by

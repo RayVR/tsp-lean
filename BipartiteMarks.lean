@@ -18,7 +18,7 @@ variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
 
 omit [Fintype V] [DecidableEq E] in
 /-- Each edge has a unique incident vertex on a specified side. -/
-private theorem side_end {b : V → Bool} (hb : ∀ e, b (g e).1 ≠ b (g e).2)
+theorem side_end {b : V → Bool} (hb : ∀ e, b (g e).1 ≠ b (g e).2)
     (c : Bool) (e : E) :
     ∃ v : {v // b v = c}, ∀ w : {v // b v = c}, v = w ↔ e ∈ star g w := by
   by_cases he : b (g e).1 = c

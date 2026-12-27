@@ -169,6 +169,11 @@ The two blocks and the old cities give three even shores of width six.
 Thus no proper four-coloring meets [the two cubic tests](../ThreeLines.md#the-expander-test).
 The proof of the ratio uses no proper coloring on the initial graph.
 
+The [chain of eight odd blocks](../OddRings/README.md#insertion-in-a-given-graph) also preserves the ratio.
+Choose three edges that use the two colors of the factor pair.
+The new graph can violate the minimum cut condition alone in a cubic complement of each proper coloring.
+The [Lean proof](../OddRings/Tours.lean) preserves the bits on the new end links.
+
 **Written existence argument.** There are arbitrarily large simple bipartite examples with $K\le103$ and ratio at most $1593/1195$.
 Use the [four random matchings](../ThreeLines.md#initial-graphs-of-unbounded-order).
 Count all cycles of length two through 24 in the same factorial moment argument.

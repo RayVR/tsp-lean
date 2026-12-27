@@ -249,7 +249,12 @@ Each group of three links retains two or more.
 
 Thus each triple has minimum cut three.
 The left exits have distinct colors on each balanced six-edge cut.
-The weaker question for all bipartite atoms remains open.
+
+**[Counterexample in Lean](OddRings/README.md).** The distinct-color test alone fails on a different family.
+For each `m ≥ 2` there is a simple bipartite expander on `72m` cities with no nontrivial four-edge cut.
+Each proper coloring has `m` disjoint balanced shores of width six with repeated left colors.
+The cuts have no edge in common. [Eighteen tours](OddRings/Family.lean) give `11/9` on the same graphs.
+The [proof by insertion](OddRings/Tours.lean) also preserves the reserve on a host with three mixed assignments.
 
 ### One prescribed cut
 

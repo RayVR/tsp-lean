@@ -52,14 +52,19 @@ def differences (x y : Hub → Bool) := ∑ w, jump (x w) (y w)
 
 variable [Fintype V] [Fintype E]
 
+def exposed {W : Type} (a : Fin 3 → W × W) (y : W → Bool) (w : Hub) :=
+  y (side (a w.2) w.1)
+
 omit [Fintype V] in
-theorem inserted_boundary (g : E ⊕ Fin 3 → V × V) (f : V ⊕ Hub → Bool) :
-    boundary (extend g corners across) f = residue g (f ∘ Sum.inl) +
-      (differences (oldPins g (f ∘ Sum.inl)) (f ∘ Sum.inr) + boundary corners (f ∘ Sum.inr)) := by
+theorem inserted_boundary {W F : Type} [Fintype F] (g : E ⊕ Fin 3 → V × V)
+    (d : F → W × W) (a : Fin 3 → W × W) (f : V ⊕ W → Bool) :
+    boundary (extend g d a) f = residue g (f ∘ Sum.inl) +
+      (differences (oldPins g (f ∘ Sum.inl)) (exposed a (f ∘ Sum.inr)) +
+        boundary d (f ∘ Sum.inr)) := by
   rw [boundary,Fintype.sum_sum_type,Fintype.sum_sum_type,differences,
     ← Equiv.sum_comp (Equiv.prodComm (Fin 3) Bool) (fun w =>
-      jump (oldPins g (f ∘ Sum.inl) w) ((f ∘ Sum.inr) w))]
-  simp [Fintype.sum_prod_type,Fintype.sum_bool,residue,boundary,oldPins,extend,side,across]
+      jump (oldPins g (f ∘ Sum.inl) w) (exposed a (f ∘ Sum.inr) w))]
+  simp [Fintype.sum_prod_type,Fintype.sum_bool,residue,boundary,oldPins,exposed,extend,side]
 
 theorem compare_ports (x y : Hub → Bool) (b : Bool) :
     minority x b ≤ differences x y + minority y b ∧
@@ -140,29 +145,36 @@ private theorem single_lower (y : Hub → Bool) {b : Bool} (h : minority y b = 1
     simp [Hub]
   omega
 
+variable {W F : Type} [Fintype W] [Fintype F] {d : F → W × W} {a : Fin 3 → W × W}
+
 /-- A shore with two old cities on each side uses the original cut.
-Otherwise count the links and the internal cut in the inserted block. -/
-theorem insert_six (h6 : SixCuts g) (hs : spread g) (hl : ∀ e, (g e).1 ≠ (g e).2)
-    (hc : ∀ f, PathSubtour.Nonconstant f → 4 ≤ boundary g f) :
-    SixCuts (extend g corners across) := by
+Otherwise count the links and the internal cut in the inserted graph. -/
+theorem substitution_six [DecidableEq W] (h6 : SixCuts g) (hs : spread g)
+    (hl : ∀ e, (g e).1 ≠ (g e).2) (hc : ∀ f, PathSubtour.Nonconstant f → 4 ≤ boundary g f)
+    (hcost : ∀ f, boundary g (f ∘ Sum.inl) ≤ boundary (extend g d a) f)
+    (hmany : ∀ (y : W → Bool) {b}, 2 ≤ minority y b →
+      6 ≤ boundary d y + minority (exposed a y) b)
+    (hone : ∀ (y : W → Bool) {b}, minority y b = 1 →
+      3 ≤ boundary d y ∧ minority (exposed a y) b ≤ 1) :
+    SixCuts (extend g d a) := by
   rw [six_iff] at h6 ⊢
   intro f hf
   let x := f ∘ Sum.inl
   let y := f ∘ Sum.inr
   by_cases h : ∀ b, 2 ≤ minority x b
-  · exact (h6 _ h).trans (insertion_le _ f)
+  · exact (h6 _ h).trans (hcost f)
   push_neg at h
   obtain ⟨b,hb⟩ := h
   have hm : 2 ≤ minority x b + minority y b := by
     simpa only [minority,Fintype.sum_sum_type,x,y,Function.comp_apply] using hf b
   rw [inserted_boundary]
-  change 6 ≤ residue g x + (differences (oldPins g x) y + boundary corners y)
-  obtain ⟨h₁,h₂⟩ := compare_ports (oldPins g x) y b
+  change 6 ≤ residue g x + (differences (oldPins g x) (exposed a y) + boundary d y)
+  obtain ⟨h₁,h₂⟩ := compare_ports (oldPins g x) (exposed a y) b
   by_cases h0 : minority x b = 0
   · have he (v) : x v = b := by
       simpa [jump] using (sum_eq_zero_iff_of_nonneg (fun _ _ => Nat.zero_le _)).mp h0 v (mem_univ _)
     have hz : minority (oldPins g x) b = 0 := by simp [minority,oldPins,he,jump]
-    have := block_lower (b := b) y (by omega)
+    have := hmany (b := b) y (by omega)
     omega
   have h1 : minority x b = 1 := by omega
   have hn : PathSubtour.Nonconstant x := by
@@ -180,11 +192,27 @@ theorem insert_six (h6 : SixCuts g) (hs : spread g) (hl : ∀ e, (g e).1 ≠ (g 
   obtain ⟨hA,hB⟩ := one_pin hs hl h1
   have h4 := hc x hn
   by_cases hk : 2 ≤ minority y b
-  · have := block_lower y hk
+  · have := hmany y hk
     omega
-  have := single_lower (b := b) y (by omega)
+  obtain ⟨h₃,h₄⟩ := hone (b := b) y (by omega)
   omega
 
+private theorem across_bits (y : Hub → Bool) : exposed across y = y := by
+  funext w
+  rcases w with ⟨_|_,j⟩ <;> rfl
+
+theorem insert_six (h6 : SixCuts g) (hs : spread g) (hl : ∀ e, (g e).1 ≠ (g e).2)
+    (hc : ∀ f, PathSubtour.Nonconstant f → 4 ≤ boundary g f) :
+    SixCuts (extend g corners across) := by
+  refine substitution_six h6 hs hl hc (insertion_le g) ?_ ?_
+  · intro y b h
+    rw [across_bits]
+    exact block_lower y h
+  intro y b h
+  rw [across_bits]
+  exact ⟨single_lower y h,h.le⟩
+
+#print axioms substitution_six
 #print axioms insert_six
 
 omit [Fintype V] [Fintype E] [DecidableEq V] in
@@ -196,19 +224,22 @@ theorem second_spread (hs : spread g) : spread (second g) := by
   exact ⟨i,by simp [second,extend,again,side,across,hi]⟩
 
 omit [Fintype V] [DecidableEq V] in
-theorem insert_four (hc : ∀ f, PathSubtour.Nonconstant f → 4 ≤ boundary g f)
-    (f : V ⊕ Hub → Bool) (hf : PathSubtour.Nonconstant f) :
-    4 ≤ boundary (extend g corners across) f := by
+theorem substitution_four (hc : ∀ f, PathSubtour.Nonconstant f → 4 ≤ boundary g f)
+    (hcost : ∀ f, boundary g (f ∘ Sum.inl) ≤ boundary (extend g d a) f)
+    (hm : ∀ (y : W → Bool) {b}, 1 ≤ minority y b →
+      4 ≤ boundary d y + minority (exposed a y) b)
+    (f : V ⊕ W → Bool) (hf : PathSubtour.Nonconstant f) :
+    4 ≤ boundary (extend g d a) f := by
   let x := f ∘ Sum.inl
   let y := f ∘ Sum.inr
   by_cases h : PathSubtour.Nonconstant x
-  · exact (hc x h).trans (insertion_le g f)
+  · exact (hc x h).trans (hcost f)
   let b := x (g (.inr 0)).1
   have he (v) : x v = b := Classical.byContradiction fun hn => h ⟨v,(g (.inr 0)).1,hn⟩
   have ho : minority (oldPins g x) b = 0 := by simp [minority,oldPins,he,jump]
-  have h₁ := (compare_ports (oldPins g x) y b).2
+  have h₁ := (compare_ports (oldPins g x) (exposed a y) b).2
   rw [inserted_boundary]
-  change 4 ≤ residue g x + (differences (oldPins g x) y + boundary corners y)
+  change 4 ≤ residue g x + (differences (oldPins g x) (exposed a y) + boundary d y)
   have hu : minority y b ≠ 0 := by
     intro hz
     have hy (w) : y w = b := by
@@ -219,11 +250,22 @@ theorem insert_four (hc : ∀ f, PathSubtour.Nonconstant f → 4 ≤ boundary g 
       exact hy _
     obtain ⟨i,j,hij⟩ := hf
     exact hij ((ha i).trans (ha j).symm)
+  have := hm y (b := b) (by omega)
+  omega
+
+omit [Fintype V] [DecidableEq V] in
+theorem insert_four (hc : ∀ f, PathSubtour.Nonconstant f → 4 ≤ boundary g f)
+    (f : V ⊕ Hub → Bool) (hf : PathSubtour.Nonconstant f) :
+    4 ≤ boundary (extend g corners across) f := by
+  refine substitution_four hc (insertion_le g) ?_ f hf
+  intro y b h
+  rw [across_bits]
   by_cases hk : 2 ≤ minority y b
-  · have := block_lower y hk
-    omega
+  · exact le_trans (by decide : 4 ≤ 6) (block_lower y hk)
   have := single_lower (b := b) y (by omega)
   omega
+
+#print axioms substitution_four
 
 omit [Fintype V] [DecidableEq V] in
 theorem second_four (hc : ∀ f, PathSubtour.Nonconstant f → 4 ≤ boundary g f)

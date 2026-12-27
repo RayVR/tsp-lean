@@ -77,6 +77,11 @@ The median test and the general half-integral bound remain open.
 [Three complementary pairs](TripleLines/Passage.lean) can use different paths through a new block.
 The [two insertions](TripleLines/Series.lean) that cause the conflict still preserve the strict tour bound.
 
+[Eight odd blocks](OddRings/README.md) can force a conflict on the first cubic condition alone.
+For each `m ≥ 2` there is a simple bipartite expander with `72m` cities and no nontrivial four-edge cut.
+Each proper coloring repeats a left color on `m` disjoint balanced shores of width six.
+[Eighteen fixed tours](OddRings/Family.lean) give `11/9` on the same graph.
+
 A [six-edge join](TripleLines/JoinedTours.lean) can also keep twelve tours when all three path pairs disagree.
 The [proof](ThreeLines.md#twelve-tours-across-a-six-edge-join) uses the cut hypotheses on the two inputs.
 [Repeated joins](TripleLines/README.md) now preserve four spare edges with six Hamiltonian factors and the specified cut and edge conditions on each new piece.
@@ -88,6 +93,10 @@ At most `m` internal edges per block give a uniform margin of `1/(3m)` below fou
 No bipartition is necessary. [The test on preferences](SixBlocks/README.md#exact-extension-criterion) supplies the local degrees.
 [Two red links at one city](SixBlocks/README.md#why-two-boundary-colors-do-not-suffice) can prevent a local repair within the budget if the cut test fails.
 The case of unrestricted six-edge cuts remains open.
+
+[Distinct internal repairs](SixBlocks/README.md#one-repair-edge-in-each-complementary-pair) also suffice on networks of minimum cut six.
+For copies of the blocks on six, eight and nine cities the respective ratios are `5/4`, `7/6` and `11/9`.
+No link needs a repair.
 
 [Long complementary factors](CycleMixtures/README.md) give `1593/1195` with cycle lengths at least 25.
 Require smaller sides of at most one, ten and eighteen cities at widths four, six and eight respectively.

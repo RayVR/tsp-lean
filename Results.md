@@ -262,6 +262,9 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
   [Insertion along selected edges](TripleLines/Passage.lean) preserves the four spare edges.
   Two [complete bipartite blocks](TripleLines/Series.lean) give the strict ratio on graphs where no coloring meets both cubic cut conditions.
   [Expansion and the six-edge condition](TripleLines/Expanders.lean) persist. The [unbounded family](ThreeLines.md#initial-graphs-of-unbounded-order) has a written proof.
+- [A different family](OddRings/README.md) forces a repeated left color on a linear number of disjoint balanced cuts of size six.
+  For each `m ≥ 2`, the [Lean theorem](OddRings/Family.lean) gives a simple bipartite expander on `72m` cities.
+  Each proper coloring has `m` such failures. Eighteen tours give `11/9` on the same graph.
 - [Twelve tours on a six-edge join](TripleLines/JoinedTours.lean) work for every bijection between the two triples of edges and all endpoint orders.
   Each input meets the cubic cut conditions. No four-edge cut can have two cities or more on each side.
   Each triple uses distinct colors and has no common endpoint.
@@ -276,6 +279,9 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
   The internal cut bounds rise from three to twelve. The quotient has minimum cut six.
   [Twelve tours](SixBlocks/Network.lean) save one sixth of the cost of all links and one selected edge per block.
   With at most `m` internal edges per block, `12m` tours give `4/3 − 1/(3m)` for every symmetric metric.
+* [Distinct repairs](SixBlocks/README.md#one-repair-edge-in-each-complementary-pair) give `2k` tours with mean cost at most `(1+2/k)c·x − c(links)/k`.
+  On a six-regular quotient with minimum cut six, the blocks on six, eight and nine cities give `k = 8, 12, 9`.
+  Each [list](SixBlocks/Lists.lean) uses one block type. The [nine-city block](OddRings/Network.lean) also preserves the six-edge cut condition.
 * [Two colors on a six-edge shore](SixBlocks/README.md#exact-extension-criterion) need no bipartition.
   An even prescription gives degree two in each color unless a city preference has one conflict.
   The [possible exceptions](SixBlocks/PortParity.lean) are all cities away from that edge.

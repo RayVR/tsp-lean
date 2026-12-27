@@ -297,6 +297,9 @@ That theorem concerns proper colorings of a bipartite piece with three ends in e
 For a connected interior at least four of six orders extend.
 If there is no bridge, at least five extend.
 The [consequence for one balanced cut](../ThreeLines.md#one-prescribed-cut) does not give simultaneous choices.
+The [eight gaps](../OddRings/Bundles.lean) force a repeated color on some balanced cut in each group.
+The [expander theorem](../OddRings/Family.lean) includes the existence of a proper coloring and the disjointness of the conflicting cuts.
+This leaves the order count for any one prescribed cut intact.
 
 The [tour proof for six links](../TripleLines/JoinedTours.lean) has different input data.
 It starts with two graphs with specified rows on three selected edges in each.
@@ -315,6 +318,10 @@ Each pair forms a Hamiltonian cycle before the join.
 The [internal rank estimate](../SixBlocks/InternalPrice.lean) allows any three even color choices under stronger internal cut bounds.
 The estimate [preserves a quotient budget](../SixBlocks/Tours.lean) even for disconnected rows.
 The [constant boundary example](../SixBlocks/README.md#limits) shows why the same estimate cannot cover `K₃,₃` directly.
+The [distinct repairs](../SixBlocks/README.md#one-repair-edge-in-each-complementary-pair) instead use one connected pair on the quotient.
+The internal colors can vary with the repair edge.
+The new lists give `5/4` on copies of `K₃,₃` and save on all links.
+The [test](../SixBlocks/TestPairs.lean) checks the parity and connectivity together for all fifteen minority pairs.
 
 **Prescribed colors.** [Tutte, factor theorem, page 348](https://www.cambridge.org/core/services/aop-cambridge-core/content/view/3785657C35F370E32E5AEAFC3D1B84CE/S0008414X00023774a.pdf/short_proof_of_the_factor_theorem_for_finite_graphs.pdf#page=2) gives the reduction from prescribed degrees to a perfect matching.
 The [Lean proof](../SixBlocks/Tutte.lean) uses disjoint odd sets without edges between different sets.
