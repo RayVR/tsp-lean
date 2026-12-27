@@ -25,7 +25,8 @@ theorem signed_price (hg : Core g) (t : E → 𝔽) (v : V)
   obtain ⟨M,O,hm,ho,hc',hM⟩ := cheap_pairs hg v (horizontal g t c) (vertical c) h
   obtain ⟨P,hP,hz⟩ := safe_choice hg hm v t ho
   obtain ⟨b,hb,hw⟩ := switch_rows hg (rows g t M O P) (pair_parity hg hm t O P)
-    (fun b => (side_parity g t M O P b).trans hz) switch c
+    (fun b => (side_parity g t M O P b).trans hz) switch
+    (fun e a => price c (rows g t M O P e a))
   let L (z : E × Slot) := rows g t M O P z.1 (b z.1) z.2
   refine ⟨L,⟨fun f => ?_,fun f hf => ?_⟩,?_⟩
   · rw [parity,Fintype.sum_prod_type]

@@ -78,6 +78,9 @@ It uses [one parity join](Rungs/Switch.lean) and [one exceptional matched pair](
 For minimum cut three on the base, [each edge has rate five eighths](Rungs/Lists.lean) before shortcuts.
 The [tour ratio](Rungs/Tours.lean) is then `5/4`. With two-edge cuts the general bound depends on the order.
 
+[Repeated four-pin joins](Rungs.md#a-tree-of-joins-with-arbitrary-pin-orders) permit any bijection of the pins for bases of minimum cut three.
+The [common tour list](Rungs/Composition.lean) then saves one sixth of all original rung prices from the four-thirds bound.
+
 ## A positive partition function
 
 The [local product test](NetworkCurrents.md) has one residue on each edge of a simple bipartite graph.

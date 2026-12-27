@@ -310,6 +310,7 @@ import NestedCutTours
 import MatchingCuts.Tours
 import TripleLines.Tours
 import Rungs.Tours
+import Rungs.Composition
 import MetricEmbedding
 import PathShortcut
 import PathSelector

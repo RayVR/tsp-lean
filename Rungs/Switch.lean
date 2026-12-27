@@ -84,14 +84,14 @@ theorem switch_rows (hg : Core g)
     (hside : ∀ b : E → Bool, (∑ e, parity Prod.snd (L e (b e))) = 0)
     (hswitch : ∀ e a f, parity f (L e (!a)) =
       parity f (L e a) + (diff f (g e).1 + diff f (g e).2))
-    (c : City V → City V → ℝ) :
+    (cost : E → Bool → ℝ) :
     ∃ b : E → Bool, (∀ f, (∑ e, parity f (L e (b e))) = 0) ∧
-      2 * (∑ e, price c (L e (b e))) ≤ ∑ e, (price c (L e false) + price c (L e true)) := by
-  let a (e : E) := decide (price c (L e true) ≤ price c (L e false))
-  let w (e : E) := price c (L e (!a e)) - price c (L e (a e))
+      2 * (∑ e, cost e (b e)) ≤ ∑ e, (cost e false + cost e true) := by
+  let a (e : E) := decide (cost e true ≤ cost e false)
+  let w (e : E) := cost e (!a e) - cost e (a e)
   have hw (e : E) : 0 ≤ w e := by
     unfold w a
-    by_cases h : price c (L e true) ≤ price c (L e false)
+    by_cases h : cost e true ≤ cost e false
     · simp [h]
     simp [h,le_of_not_ge h]
   let A : E × I → City V × City V := fun p => L p.1 (a p.1) p.2
@@ -106,11 +106,11 @@ theorem switch_rows (hg : Core g)
       by_cases h : e ∈ D <;> simp [b,h,hswitch]
     simp_rw [hx]
     rw [sum_add_distrib,← hA,hu,← sum_filter,filter_mem_eq_inter,univ_inter,hd,twice]
-  have hx (e : E) : price c (L e (b e)) = price c (L e (a e)) +
+  have hx (e : E) : cost e (b e) = cost e (a e) +
       if e ∈ D then w e else 0 := by
     by_cases h : e ∈ D <;> simp [b,h,w]
-  have hy (e : E) : price c (L e false) + price c (L e true) =
-      2 * price c (L e (a e)) + w e := by
+  have hy (e : E) : cost e false + cost e true =
+      2 * cost e (a e) + w e := by
     unfold w
     cases a e <;> simp <;> ring
   simp_rw [hx,hy]

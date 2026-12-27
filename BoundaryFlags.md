@@ -32,6 +32,11 @@ This is the condition for one cycle.
 Two distinct lines span the plane. The same first line and span permit two different second lines.
 Thus the span operation has no cancellation law.
 
+The [rail construction](Rungs.md#why-every-bijection-works) uses the same three lines for a different purpose.
+Two choices on each shore permit one common split after any bijection.
+Each shore can keep the active pins connected internally.
+[The price law](Rungs/Compose.lean) survives the join and gives [a tour bound](Rungs/Composition.lean).
+
 The same three lines also give a [rank bound for repairs](ThreeLines.md#the-three-lines).
 The [transmitted functions](TripleLines/Plane.lean) change along these lines.
 The proof gives [twelve tours with four prescribed savings](TripleLines/Tours.lean) for proper colorings with the stated cut properties.

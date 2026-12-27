@@ -261,6 +261,11 @@ Here the base is cubic before the lift.
 The [local rows](../Rungs/Rows.lean) use a matching on that base.
 The [switch proof](../Rungs/Switch.lean) uses the [parity join bound](../ManyPairs/ParityRates.lean) with capacity one half.
 
+[Four-pin joins](../Rungs.md#a-tree-of-joins-with-arbitrary-pin-orders) can exclude any global layer exchange.
+They use a [common split](../Rungs/Align.lean) of the active pins.
+For two path systems at a cut, [a single cycle](../BoundaryFlags.md#the-space-at-four-ends) instead requires different splits.
+Here one side stays connected without the two rails.
+
 Compare the [classical lower example, Figure 2.2](https://www.dm.uni-bonn.de/tspbook/book.pdf#page=49) with the [three paths](../Rungs.md#why-a-fixed-improvement-needs-a-hypothesis).
 The diamond replacement puts the three paths in a simple cubic base. Projection gives the same parity obstruction.
 No priority claim follows from these comparisons.

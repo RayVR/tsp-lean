@@ -28,6 +28,125 @@ The [family with an unbounded deficit](ThreeLines.md#why-minimum-cut-three-alone
 Its proof of minimum cut three for the base is a written argument.
 The [walk theorem](Rungs/Lists.lean) needs no edge coloring.
 
+## A tree of joins with arbitrary pin orders
+
+Start with a finite family of the lifts above. Require minimum cut three on each base.
+In each of two different pieces, remove the two rails of one base edge.
+Join their four ends by a bijection of your choice. Keep the remaining pairs of rails available for subsequent joins.
+
+Each join must connect two different pieces. There is no bound on the number of joins.
+
+**[Tour theorem in Lean](Rungs/Composition.lean).** The half-weight point `x` stays [feasible](Rungs/Admissible.lean).
+For each start, one finite list of tours works for all symmetric metrics. Let `R` be the sum of the initial rung prices.
+
+```text
+mean tour price ≤ (4/3)c·x − R/6.
+```
+
+The [walk list](Rungs/Exact.lean) has `6q` rows for some positive integer `q`.
+Each row is a connected even spanning **edge set**. Each edge occurs at most one time in each row.
+Each initial rung occurs `3q` times. Each other edge occurs `4q` times.
+This includes each edge across a new cut.
+
+The [initial piece](Rungs/Piece.lean) uses the choice `p = 0`.
+The bound of `5/4` for a single lift uses different rows.
+The proof of composition does not extend that bound.
+
+### The choices at an opening
+
+Each pair of rails gives an opening with four pins.
+A twist pairs the pins in one of two ways. Set the twist at each opening.
+Select one opening, or none, before the prices. Omit its rails only from the connectivity test.
+
+The [price test](Rungs/Ports.lean) allows a signed price on each internal edge.
+At each opening give three more prices, one for each choice of active pins.
+
+| Choice | Active pins | Required frequency |
+| --- | --- | --- |
+| First rail | Its two ends | `1/3` |
+| Other rail | Its two ends | `1/3` |
+| Both rails | All four ends | `1/3` |
+
+The degrees must be even in the row with all active rails.
+It must stay connected when the selected opening loses its rails.
+Its total price must be at most the sum of the prices times their required frequencies.
+Each pin has frequency `2/3`.
+
+For the [initial price proof](Rungs/Offer.lean), write `B,F,S` for the three prices at an opening, with `B` for the pair of rails.
+Give the base edge price `2B − F − S` in the matching problem.
+A cheap perfect matching pays at most one third of the sum of these prices.
+On a match use the two rails. On each other edge give the two single rails equal weight.
+The [switch theorem](Rungs/Switch.lean) selects a row at or below this mean and corrects all parities.
+
+If a single rail is active at the selected opening, it cannot be a bridge in the even row.
+On a match, put the possible parity exception at that opening.
+The base stays connected after [deletion of the two ends](Rungs/OpenEnds.lean).
+Thus the remaining blocks form one component.
+[The proof at the opening](Rungs/Opened.lean) puts all four pins in that component even without the rails.
+
+### Why every bijection works
+
+Use the [three lines at four pins](BoundaryFlags.md#the-space-at-four-ends).
+Each side allows two of the three pairings.
+After each permutation of the pins the two sets have a [common pairing](Rungs/Align.lean).
+Select the two twists accordingly. Exchange the names of the two single rails if necessary.
+The two sides offer the same three sets of active pins.
+
+Charge the new edges on the first side. Each edge is active in two of the three choices.
+The [new price target](Rungs/Fees.lean) is thus two thirds of the sum of the four prices.
+Give each response a temporary price on one side and the opposite price on the other.
+The mean temporary charges cancel.
+
+[Set the temporary price](Rungs/Tariff.lean) to the minimum excess on the first side for that response.
+Use a price above all possible savings if the response is unavailable.
+The second side must then select an available response.
+Select its cheapest partner. The combined excess is nonpositive.
+
+[Parity](Rungs/Splice.lean) holds because the new edges use the same active pins on each side.
+At most one side must omit a different opening from the connectivity test.
+The other side stays connected without the rails of the join.
+It [connects](Rungs/Solid.lean) the active pins of the first side. One or more new edges are active.
+
+Thus [the same price test](Rungs/Compose.lean) holds after a join.
+[Close the remaining openings](Rungs/Close.lean) with the twists of your choice.
+The signed prices give [one list with exact counts](Rungs/Exact.lean).
+
+The [cut proof](Rungs/Cut.lean) needs no case analysis of cuts across a join.
+Each row uses two or more edges in each proper nonempty cut. The rates give three or more edges in that cut.
+All degrees are four. Thus each cut has four or more edges.
+
+### A join that is not a twisted lift
+
+**Written proof.** Use two simple cubic bases of minimum cut three. Select different orders of six or more.
+For example, use `K₃,₃` and the cube. Select a bijection that sends the two pins of a rung to different rungs.
+
+Before the join each four-edge cut isolates a city.
+Consider the set of base vertices with copies on opposite sides.
+If it is empty, each nonconstant cut has six or more rails.
+If it is full, the cut contains six or more rungs.
+
+For a proper nonempty set the [split bound](Rungs/Point.lean) counts its size plus its base boundary.
+Thus four edges require one split vertex.
+After its deletion the base stays connected. A separation of the other pairs adds two or more rails.
+
+Each cut that splits an open piece has three or more internal edges there.
+A singleton loses at most one edge. If each shore has two or more cities, the cut loses at most two of six edges.
+Thus a four-edge cut can split at most one piece.
+
+If it splits one piece, each removed rail across that cut has a replacement through the other piece.
+The initial cut has size at most four. Thus one internal shore is a singleton.
+If the singleton lies with the other piece, three or more new edges cross in addition to the internal edges.
+Thus the join itself is the only four-edge cut with two nonsingleton shores.
+
+In a twisted lift, exchange of the two layers is an automorphism.
+It maps each city to a neighbor and has no fixed point.
+It must map the unique cut to itself. Each shore maps to itself because the sizes differ.
+
+On each shore it permutes the four pins.
+The only adjacencies between those pins are the two rungs.
+Thus it must exchange the two ends of each rung.
+This contradicts the crossed bijection.
+
 ## Exact counts
 
 Let `H` be the total price of the rails. Let `R` be the total price of the rungs.
@@ -51,7 +170,7 @@ The edge counts include repeated copies. Empty slots in Lean are loops of price 
 | `1/8` | `8q` | `5q` | `5q` |
 | `4/m`, where `m = max{32,n}` | `6mq` | `(4m−8)q` | `(3m+24)q` |
 
-In each row `q` is a positive integer. The integer can vary with the instance.
+In each row `q` is a positive integer. The integer can change with the instance.
 There is no claim that eight walks always suffice.
 The [shortcut theorem](ParityTour.lean) selects one tour for each walk, before the metric is known.
 The cost of `x` is `(H+R)/2`. This gives the two ratios.
@@ -166,7 +285,7 @@ The obstruction applies when each rail crosses layers.
 
 ## Open step
 
-The degree-parity switch uses a two-element fibre at each vertex.
-Each ordinary block also supplies a local connection for each choice.
-Can a different decomposition of a quartic graph give the same two guarantees without a global pairing of its vertices?
+The tree construction removes the need for one global pairing of the cities.
+It still uses two choices of pairing at each opening and an internal connection on one side.
+Can a piece keep the same price guarantee after rail removal at two specified openings?
 The general half-integral conjecture remains open.

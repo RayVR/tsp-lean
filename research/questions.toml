@@ -402,11 +402,33 @@ proofs = [
 ]
 analogy = ["TenCutTree.lean", "RailBridge.Paired.Ten.nested_heads", "The laminar result needs only the two port classes."]
 
+[questions."Four pins on a tree of twisted lifts"]
+goal = "Join two pieces by any bijection on four pins. Preserve the price guarantee for later joins and all twists."
+known = "Simple cubic bases of minimum cut three allow all pin orders. One list of connected even edge sets uses each rung at rate one half and each other edge at rate two thirds. The tour cost saves one sixth of every rung price."
+missing = "Remove the tree restriction. The proof needs a side that stays connected without both rails at the join."
+test = "Determine when one piece can keep both of two specified openings out of the connectivity test at the same rates."
+guide = "Rungs.md#a-tree-of-joins-with-arbitrary-pin-orders"
+terms = "arbitrary pin permutations four pins arbitrary bijection tree joins twisted lifts cubic base rail pairs flexible pieces opening withhold remove two rails repeated cuts prices active choices exact counts saving on every rung without a global pairing"
+techniques = ["decomposition", "parity", "connectivity", "binary linear algebra"]
+limits = ["Every four-pin join is a twisted lift", "A fixed improvement holds for all doubled cubic graphs"]
+proofs = [
+  ["Rungs/Composition.lean", "RailBridge.Rungs.Piece.tours", "The mean tour price saves one sixth of each rung price after arbitrary joins."],
+  ["Rungs/Piece.lean", "RailBridge.Rungs.Piece.splice", "Every bijection preserves the price test and the quartic degrees."],
+  ["Rungs/Piece.lean", "RailBridge.Rungs.Core.piece", "A cubic base of minimum cut three supplies the first piece."],
+  ["Rungs/Exact.lean", "RailBridge.Rungs.Flexible.sets", "Each row is connected and even. Each edge has the specified frequency."],
+  ["Rungs/Compose.lean", "RailBridge.Rungs.Flexible.splice", "Keep the available openings and their full price guarantees."],
+  ["Rungs/Align.lean", "RailBridge.Rungs.align", "Two of three pairings on each side give a common choice under every pin permutation."],
+  ["Rungs/Tariff.lean", "RailBridge.Rungs.match_price", "Minimize the excess over one response class at a time."],
+  ["Rungs/Offer.lean", "RailBridge.Rungs.three_flexible", "Keep connectivity after removal of the rails at a specified opening."],
+  ["Rungs/Admissible.lean", "RailBridge.Rungs.Piece.point", "The half-weight point is feasible after all joins."],
+]
+analogy = ["TripleLines/Splice.lean", "RailBridge.PairRank.Reserve.splice", "Matching the four colors preserves the reserve for the six factor deficits."]
+
 [questions."Twisted lifts of cubic graphs"]
 goal = "For a quartic graph, select two local rows per base edge. Pay for one connected even spanning walk with the mean price and a parity join."
 known = "A simple bridgeless cubic base gives a strict improvement on four thirds for each twist pattern. A unit of vertex mass that gives each shore of a two-edge cut at least one eighth suffices for five fourths. Minimum cut three suffices. Exact finite lists give the counts before shortcuts."
-missing = "Remove the global pairing of vertices. Each switch must still correct parity, and the graph must stay connected after the exceptional block splits."
-test = "Can a partial pairing use the same switch if the unpaired part has several paths between its ports?"
+missing = "The global pairing is unnecessary on trees of four-pin joins. The exact five-eighths rate is still open under arbitrary pin permutations."
+test = "Can an omission avoid one specified opening and retain a uniform saving on the other rails?"
 guide = "Rungs.md#result"
 terms = "twisted lifts cubic graph prism two layers rungs rails opposite signed double cover arbitrary twists three edge connected bridgeless base five fourths five eighths schedule exact walk counts parity join minimum cut three exceptional pair switch two options four endpoints strict ratio matching omission two edge cuts"
 techniques = ["parity", "connectivity", "decomposition", "binary linear algebra"]
@@ -1592,6 +1614,15 @@ failure = "In a ring of four blocks, the five incoming edges at a mixed outer bo
 remains = "The laminar extension permits all mixed choices. With distinct endpoints on all major cuts, the protected choices suffice even for crossings."
 techniques = ["parity", "decomposition"]
 evidence = "Written construction with the spectral estimate in TenCutTours.md"
+
+[obstructions."Every four-pin join is a twisted lift"]
+status = "Refuted"
+assumptions = "Take two lifts of different orders and cross a pair of rails. Require a global partition into adjacent pairs that exchange under one automorphism."
+witness = "Rungs.md#a-join-that-is-not-a-twisted-lift"
+failure = "A layer exchange must preserve the unique nontrivial four-edge cut. The adjacencies at its pins force incompatible exchanges."
+remains = "A local choice of one of two pairings on each side suffices. The price law survives any tree of joins."
+techniques = ["decomposition", "connectivity"]
+evidence = "Written proof of the obstruction. Lean proof of the surviving tour bound."
 
 [obstructions."A fixed improvement holds for all doubled cubic graphs"]
 status = "Refuted"

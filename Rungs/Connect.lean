@@ -14,7 +14,7 @@ variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
     {O P : Finset E} {b : E → Bool} {f : City V → Bool}
 
 theorem outside {d : E} (hg : Core g) (hm : Perfect g M) (hd : d ∈ M)
-    (hf : ∀ i, Flat f (rows g t M ∅ {d} i (b i)))
+    (hf : ∀ i, i ≠ d → Flat f (rows g t M ∅ {d} i (b i)))
     {c : Bool} (hc : ∀ x ∉ endsOf g d, ∀ j, f (x,j) = c)
     (q : City V → 𝔽) (hq : ∀ x, f x = c → q x = 0) (e : E) (he : e ≠ d) :
     parity q (rows g t M ∅ {d} e (b e)) = 0 := by
@@ -26,7 +26,7 @@ theorem outside {d : E} (hg : Core g) (hm : Perfect g M) (hd : d ∈ M)
     simp [rows,h,square_sum,hs _ (show (g e).1 ∈ endsOf g e by simp [endsOf]),
       hs _ (show (g e).2 ∈ endsOf g e by simp [endsOf])]
   have hh : f ((g e).1,bit (b e)) = f ((g e).2,bit (b e) + t e) := by
-    simpa [rows,h,single,rail] using hf e (false,false)
+    simpa [rows,h,single,rail] using hf e he (false,false)
   have hu : f ((g e).1,bit (b e)) = c := by
     by_cases hx : (g e).1 ∈ endsOf g d
     · exact hh.trans (hc _ (fun hy => he (hg.simple hx hy)) _)
@@ -65,11 +65,11 @@ theorem connected_rows (hg : Core g) (hm : Perfect g M)
   · intro x
     refine flat_match hm hf x (fun e _ _ => Or.inr ?_)
     exact or_iff_not_imp_left.mpr fun he => (mem_singleton.mp (not_not.mp he)).symm ▸ hb
-  obtain ⟨c,hc'⟩ := flat_rest hm hf hu
+  obtain ⟨c,hc'⟩ := flat_rest hm (fun i _ => hf i) hu
   have hh : Level f (g d).1 ∧ Level f (g d).2 := by
     refine four_ends (hg.loopless d) c (fun q hq => ?_)
     have h := hp q
-    rw [Fintype.sum_eq_single d (outside hg hm hd hf hc' q hq)] at h
+    rw [Fintype.sum_eq_single d (outside hg hm hd (fun i _ => hf i) hc' q hq)] at h
     simpa [rows,hd,square_sum,show b d = true by simpa using hb] using h
   intro x
   by_cases hx : x ∈ endsOf g d

@@ -109,14 +109,18 @@ theorem feasible (hg : Core g) (t : E → 𝔽) :
     SubtourFeasible (graphPoint 4 (graph g t)) :=
   graphPoint_feasible 4 (by decide) _ (loopless hg t) (regular hg t) (four_cut hg t)
 
-omit [DecidableEq E] in
-theorem half (g : E → V × V) (t : E → 𝔽) (x y : City V) :
-    ∃ m : ℕ, 2 * graphPoint 4 (graph g t) x y = (m : ℝ) := by
-  let L := graph g t
+omit [Fintype V] [DecidableEq E] in
+theorem graph_point_half (L : E → V × V) (x y : V) :
+    ∃ m : ℕ, 2 * graphPoint 4 L x y = (m : ℝ) := by
   refine ⟨∑ e, ((if x = (L e).1 ∧ y = (L e).2 then 1 else 0) +
     if y = (L e).1 ∧ x = (L e).2 then 1 else 0),?_⟩
-  simp [graphPoint,edgeInd,L,and_comm,← mul_assoc]
+  simp [graphPoint,edgeInd,and_comm,← mul_assoc]
   ring
+
+omit [DecidableEq E] in
+theorem half (g : E → V × V) (t : E → 𝔽) (x y : City V) :
+    ∃ m : ℕ, 2 * graphPoint 4 (graph g t) x y = (m : ℝ) :=
+  graph_point_half _ _ _
 
 #print axioms feasible
 #print axioms half

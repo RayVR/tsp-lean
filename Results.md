@@ -262,6 +262,9 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
   Set `m = max{32,n}`. The ratio is `4/3 − 8/(3m)` or less.
   Minimum cut three on the base gives `5/4`. A [cover of the two-edge cuts](Rungs/Cover.lean) also suffices.
   The [walk counts](Rungs/Lists.lean) are exact. A [written lower bound](Rungs.md#why-a-fixed-improvement-needs-a-hypothesis) tends to four thirds with two-edge cuts.
+- [Join two pieces](Rungs/Piece.lean) at four pins in any order. With base minimum cut three, the same rule permits later joins.
+  The [edge sets](Rungs/Exact.lean) give [a tour list](Rungs/Composition.lean) with a saving of one sixth of each rung price.
+  [A crossed join](Rungs.md#a-join-that-is-not-a-twisted-lift) can exclude a global layer exchange.
 - The [connector bound](CubicInflation.lean) holds for all connected bridgeless cubic cores without loops.
   Replace vertices with triangles and edges with doubled paths of different lengths.
   At a specified core edge, the [two endpoint triangles](Complementary.md#two-edge-cuts-and-a-specified-core-edge) have zero connector budget.
