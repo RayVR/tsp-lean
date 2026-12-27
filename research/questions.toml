@@ -568,11 +568,53 @@ proofs = [
 ]
 analogy = ["TripleLines/Series.lean", "RailBridge.PairRank.no_wide_partition", "Three even shores obstruct the joint test but can still permit distinct colors on all balanced cuts."]
 
+[questions."Match two triples for all omissions"]
+goal = "Give each triple distinct labels. After omission of one label, extend the remaining labels to three connected spanning classes."
+known = "For any graph with three edge-disjoint spanning trees, two arbitrary disjoint triples admit a common matching. Each two matched pairs can have two specified colors in a connected partition. The partition can change with the choice. A proof by tight sets balances the mark counts in any number of connected classes."
+missing = "Can more groups use the same omissions with a reserve of three edges? A single common partition can already fail for two triples without a reserve."
+test = "Put one additional pair next to two triples. Use a different partition for each omitted label. Keep the two other labels fixed."
+guide = "LinkPaths/TwoTriples.md#the-theorem-for-two-triples"
+terms = "match two arbitrary triples omitted label omissions select two matched pairs bijection partitions three edge disjoint spanning trees equitable mark counts exchange balance one mark tight sets modular gap deficit balance marks paired color alignment mixed pair"
+techniques = ["connectivity", "matching", "substitution"]
+limits = ["One partition separates two triples on three spanning trees", "Arbitrary disjoint triples admit three connected classes"]
+proofs = [
+  ["LinkPaths/TwoTriples.lean", "RailBridge.Precolor.two_triples", "Match two disjoint triples on three spanning trees before the choice of an omitted label."],
+  ["LinkPaths/Balance.lean", "RailBridge.Precolor.equitable", "Balance the counts of marked edges in connected spanning classes to within one."],
+  ["LinkPaths/Transfer.lean", "RailBridge.Precolor.transfer_mark", "Transfer one mark by the tight sets of a supermodular deficit test."],
+  ["LinkPaths/TwoMixed.lean", "RailBridge.Precolor.two_mixed", "Two disjoint mixed pairs can each occupy a class on their own."],
+  ["LinkPaths/Align.lean", "RailBridge.Precolor.OnlyPair.align", "Hold one pair fixed and give the next pair a different color unless all three pairs work together."],
+  ["LinkPaths/Mixed.lean", "RailBridge.Precolor.change_mixed", "Change the first edge of a mixed pair."],
+  ["LinkPaths/TightGap.lean", "RailBridge.Precolor.tight_gap", "A modular decrease gives two sets that classify all the tight witnesses."],
+  ["LinkPaths/Drop.lean", "RailBridge.Precolor.compare_drop", "Compare the rank decreases after removal of all essential marks."],
+  ["LinkPaths/Balance.lean", "RailBridge.Precolor.transfer_edge", "Move one mark to the smaller class with only changes to unmarked edges."],
+  ["LinkPaths/TwoTriples.lean", "RailBridge.Precolor.short_groups", "Allow groups of size below three."],
+]
+analogy = ["LinkPaths/Exchange.lean", "RailBridge.Precolor.exchange", "A change between two classes can preserve all other classes."]
+
+[questions."Triples on nested six-edge shores"]
+goal = "Give new marked links at each six-edge cut the same three orders as all earlier marks. Keep the tour count constant."
+known = "Start with three disjoint triples on a six-regular graph of minimum cut six. At each replacement add two arbitrary disjoint groups of up to three links. All old marks stay. The local cut bound counts port ends. The same twelve tours work after the quartic blocks and paths at any depth."
+missing = "Can a triple contain links from two different pieces? No bound on depth or the total number of triples is necessary when the new triples stay local."
+test = "Expose one link of the next triple at a port. Distinguish a fixed label from a fixed bit in each of the three orders."
+guide = "LinkPaths/TwoTriples.md#new-triples-at-successive-cuts"
+terms = "successive cuts nested replacement arbitrary disjoint triples interior six edge shore six ports local requests two additional triples at each layer repeated substitutions degree six depth preserve groups paths fixed count twelve tours"
+techniques = ["parity", "connectivity", "substitution"]
+limits = ["One partition separates two triples on three spanning trees", "Arbitrary disjoint triples admit three connected classes"]
+proofs = [
+  ["LinkPaths/Nested.lean", "RailBridge.SixBlock.GroupOrders.expand", "Add two disjoint triples in each replacement at any depth. Retain all earlier groups."],
+  ["LinkPaths/ShoreTriples.lean", "RailBridge.SixBlock.shore_triples", "Two arbitrary disjoint triples inside a six-edge shore admit fixed labels for all even port requests."],
+  ["LinkPaths/Requests.lean", "RailBridge.SixBlock.response_of_omissions", "Two specified colors and a third connected class supply parity at the ports."],
+  ["LinkPaths/GroupTours.lean", "RailBridge.SixBlock.group_orders", "Start with three arbitrary disjoint triples on the quotient of minimum cut six."],
+  ["LinkPaths/TwoTriples.lean", "RailBridge.Precolor.two_triples", "Use one matching before all three omissions."],
+  ["LinkPaths/GroupTours.lean", "RailBridge.SixBlock.order_group_tours", "Twelve tours from disjoint groups with the three orders."],
+]
+analogy = ["LinkPaths/Replace.lean", "RailBridge.SixBlock.Orders.replace", "A local response to each even request retains the labels through the substitution."]
+
 [questions."Two connected colors in each order"]
 goal = "Specify two bits of each marked link in three cyclic orders. Connect both even rows of each order with the same marks."
-known = "The final rows suffice without three connected spanning classes. Replace each vertex by a graph that responds to all even port requests. Degree six allows another replacement and preserves all marks. Two triples at each replacement with doubled spokes give twelve tours even where the three classes fail."
-missing = "Can two arbitrary disjoint triples inside each six-edge shore use this construction? Can the links meet across shores?"
-test = "For three disjoint spanning trees, match the triples once. For each two matched pairs, require one tree per pair. Permit the trees to change with the omitted pair."
+known = "The two even rows suffice without three connected spanning classes. Two arbitrary disjoint triples in each six-edge shore have one labeling for all even requests. Each degree-six replacement preserves all marks. The twelve tours thus apply to the obstruction with doubled spokes and to arbitrary pieces with the local cut bound."
+missing = "Can the links meet across shores? The proof handles local groups at arbitrary depth."
+test = "Test a single triple with two marks in one piece and a third mark in a different piece. Consider permutations of the labels at the interface."
 guide = "LinkPaths/Orders.md#a-replacement-that-preserves-the-orders"
 terms = "three orders two connected even colors rows partial bits prescribed bits marks response replacement doubled spokes two triples at every vertex rim triangle center unbounded copies path meetings degree six preserve earlier marks port requests"
 techniques = ["parity", "connectivity", "substitution"]
@@ -593,7 +635,7 @@ analogy = ["SixBlocks/Varied.lean", "RailBridge.SixBlock.Repaired.expand", "Inse
 goal = "Choose a permutation of colors in each group. Require each color to connect all vertices."
 known = "From any partition into k connected spanning classes, separate three disjoint pairs for k equal to three, and 2k minus two pairs for larger k. At minimum cut 2k, reserve k more edges. At minimum cut six, a pair costs one and a triple costs two. A total of six gives twelve tours for meetings of different pairs. Three disjoint triples always work. Eight can prevent a connected partition."
 missing = "Do four disjoint triples always admit three connected classes at minimum cut six? For larger families seek a choice of even rows without a connected class for each color."
-test = "For three disjoint spanning trees, permit the trees to change between orders. Two fixed pairs at a time could suffice for two triples."
+test = "Use a common matching for two arbitrary triples in each piece. Test whether a third group can share the same three omissions."
 guide = "LinkPaths/Groups.md#separation-by-exchange"
 terms = "different colors within groups pairs of edges same class exchange separate disjoint pairs rainbow bases spanning trees factorization three arbitrary disjoint triples six pairs of links classes permutation two k minus two reserve meetings change pair transfer equality doubled spokes"
 techniques = ["connectivity", "substitution", "parity"]
@@ -614,7 +656,7 @@ analogy = ["SixTreeExchange.lean", "RailBridge.connected_extension", "In a parti
 goal = "Permit successive meetings of links at adjacent cities without a second repair on the same edge."
 known = "Partition the links into three connected spanning classes. Each new city uses two classes, with two edges of each class. Adjacent new cities must omit different classes. Six choices in each block then suffice for twelve tours. The list saves one sixth on unchanged links and prescribed internal edges. At minimum cut six two disjoint triples can use prescribed permutations. Three triples can choose the permutations. Arbitrarily many marks can use the single color test."
 missing = "Can arbitrary disjoint triples give the tour bound without a class hypothesis? The two meetings of a triple can need eight repairs on seven edges for fixed rows."
-test = "A response in each order suffices on the graph with doubled spokes. Extend this to two arbitrary triples inside one six-edge shore."
+test = "Two arbitrary triples in each six-edge shore now work. Test the orders on one triple that crosses the boundary."
 guide = "LinkPaths/README.md#the-path-theorem"
 terms = "paths links meeting adjacent new cities consecutive external chain of junctions omit different classes parity turn two classes twelve tours paths through cities consecutive pairs of disjoint triples one repair per edge minority ports segments preserve unaltered links"
 techniques = ["parity", "connectivity", "substitution"]
@@ -1954,6 +1996,15 @@ failure = "On a ring of layers of three cities, alternate gaps give two factors 
 remains = "Separate the two shifts on every gap. Both resulting factors have arbitrarily long cycles on the same graphs. A mixture can also vary the weights."
 techniques = ["connectivity", "convex decomposition"]
 evidence = "Written construction at every even number of layers from 26. The mixture theorem has a Lean proof."
+
+[obstructions."One partition separates two triples on three spanning trees"]
+status = "Refuted"
+assumptions = "A graph has a partition into three spanning trees. Two disjoint triples must each have all three colors in the same partition."
+witness = "LinkPaths/Groups.md#eight-triples-can-prevent-a-connected-partition"
+failure = "A triangle and two spokes to each vertex have a partition into three trees. Separation of the two marked triples would force three stars. The three rim edges rule out integer star counts."
+remains = "One fixed matching of the triples works for any two matched pairs. The partition can change with the omission."
+techniques = ["connectivity", "matching"]
+evidence = "Written obstruction from the four-vertex graph in the source notes. The matching with one omission has a Lean proof."
 
 [obstructions."Arbitrary disjoint triples admit three connected classes"]
 status = "Refuted"

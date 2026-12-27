@@ -303,6 +303,10 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
 * [Three orders](LinkPaths/Orders.md) permit different connected even rows with the same marked links.
   Each [replacement](LinkPaths/Replace.lean) can retain all marks and add others at degree six.
   [Two triples per vertex](LinkPaths/SpokeTours.lean) with doubled spokes give twelve tours even where the connected partition fails.
+* [Match two arbitrary triples](LinkPaths/TwoTriples.md) on three disjoint spanning trees.
+  Select two matched pairs. The [partition](LinkPaths/TwoTriples.lean) can give one pair to each of two specified classes.
+  A proof by [tight sets](LinkPaths/Transfer.lean) balances the counts of marks.
+  [Two new triples](LinkPaths/Nested.lean) in each six-edge shore preserve the twelve tours at arbitrary depth.
 * [Two colors on a six-edge shore](SixBlocks/README.md#exact-extension-criterion) need no bipartition.
   An even prescription gives degree two in each color unless a city preference has one conflict.
   The [possible exceptions](SixBlocks/PortParity.lean) are all cities away from that edge.

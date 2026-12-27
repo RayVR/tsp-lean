@@ -2,6 +2,7 @@
 
 [Eight disjoint triples](Groups.md#eight-triples-can-prevent-a-connected-partition) can prevent a partition of the links into three connected classes.
 The obstruction persists at arbitrary order. The same family admits twelve tours.
+The [general theorem](TwoTriples.md#new-triples-at-successive-cuts) permits two arbitrary triples in each piece through successive cuts.
 
 ## What the path proof needs
 

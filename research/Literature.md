@@ -374,6 +374,16 @@ The [eight triples](../LinkPaths/Groups.md#eight-triples-can-prevent-a-connected
 The [tour theorem](../LinkPaths/Orders.md#two-triples-at-every-vertex) for this construction uses two connected colors in each order.
 The comparison concerns a sufficient condition on the links. Priority remains open.
 
+**Balance and two triples.** [Akrami, Liu, Raj and Végh, Theorems 1.1 and 1.4](https://arxiv.org/pdf/2507.12100#page=2) give equitable balance and a transfer for disjoint bases.
+The [Lean proof of balance](../LinkPaths/Balance.lean) uses connected classes that can contain more edges than a tree.
+It derives the [transfer by tight sets](../LinkPaths/TwoTriples.md#a-proof-of-balance-by-the-tight-sets) from the integer deficit test.
+The balance of one set of marks is a known result.
+
+The [two-triple theorem](../LinkPaths/TwoTriples.md) chooses a bijection between the triples before the selection of two matched pairs.
+The partition into three connected classes can depend on this selection.
+This quantifier differs from the simultaneous rainbow partition in the four-vertex example.
+The [Lean proof](../LinkPaths/TwoTriples.lean) applies to graphs. The consequence for matroids is a written proof. Priority remains open.
+
 **Prescribed colors.** [Tutte, factor theorem, page 348](https://www.cambridge.org/core/services/aop-cambridge-core/content/view/3785657C35F370E32E5AEAFC3D1B84CE/S0008414X00023774a.pdf/short_proof_of_the_factor_theorem_for_finite_graphs.pdf#page=2) gives the reduction from prescribed degrees to a perfect matching.
 The [Lean proof](../SixBlocks/Tutte.lean) uses disjoint odd sets without edges between different sets.
 The [auxiliary graph](../SixBlocks/Chips.lean) has two seats at each city.

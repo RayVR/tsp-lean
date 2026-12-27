@@ -18,6 +18,14 @@ noncomputable section
 
 open Branch Paired PairRank
 
+/-- A common set of labels for the groups, with a connected even
+partition for each order. No link belongs to two groups. -/
+def GroupOrders {V E J : Type} [Fintype E] [DecidableEq E]
+    (g : E → V × V) (G : J → Finset E) : Prop :=
+  (∀ i j, ∀ e ∈ G i, e ∈ G j → i = j) ∧
+  ∃ (D : Finset E) (c : E → Fin 3), Orders g D c ∧
+    (∀ j, Set.InjOn c (G j)) ∧ ∀ j, G j ⊆ D
+
 variable {B E : Type} [Fintype B] [Fintype E] [DecidableEq B] [DecidableEq E]
     {a : B × Hub ≃ E × Bool}
     {U F : B → Type} [∀ i, Fintype (U i)] [∀ i, Fintype (F i)]
@@ -46,21 +54,27 @@ theorem group_classes
 
 #print axioms group_classes
 
+theorem group_orders
+    (h6 : ∀ f, PathSubtour.Nonconstant f → 6 ≤ boundary (baseSix a) f)
+    (hs : ∀ j, 2 ≤ (G j).card ∧ (G j).card ≤ 3)
+    (hw : (∑ j, (G j).card) ≤ Fintype.card J + 6)
+    (hd : ∀ i j, ∀ e ∈ G i, e ∈ G j → i = j) :
+    GroupOrders (baseSix a) G := by
+  obtain ⟨c,hc,hi⟩ := group_classes h6 hs hw hd
+  exact ⟨hd,univ,c,orders_of_classes hc,hi,fun _ => subset_univ _⟩
+
 omit [Fintype J] in
 /-- Only the links in the groups need prescribed bits.
 Connectivity is required of the two rows in each order. -/
-theorem order_group_tours [Nontrivial B] {D : Finset E} {c : E → Fin 3}
+theorem order_group_tours [Nontrivial B]
     (ha : ∀ i, Function.Injective (fun w => (a (i,w)).1))
-    (hc : Orders (baseSix a) D c)
-    (hi : ∀ j, Set.InjOn c (G j))
-    (hD : ∀ j, G j ⊆ D)
+    (ho : GroupOrders (baseSix a) G)
     (hg : ∀ i e, (d i e).1 ≠ (d i e).2)
     (hr : ∀ i v, incidences (d i) (t i) (fun _ => true) (fun _ => true) true v = 4)
     (ht : ∀ i, Choices (d i) (t i) (k i) (T i))
     (P : ∀ i, Finset (F i)) (hk : ∀ i, 6 + (P i).card ≤ k i)
     (H : Routes (varied a d t) h l)
     (hl : ∀ a, (h a).1 ≠ (h a).2)
-    (hd : ∀ i j, ∀ e ∈ G i, e ∈ G j → i = j)
     (hb : ∀ w, ∃ j, X w ⊆ G j)
     (hX : ∀ w, (X w).card = 2)
     (hL : ∀ w a, a ∈ star h (.inr w) → ∃ e ∈ X w, l a = .inr e)
@@ -74,6 +88,7 @@ theorem order_group_tours [Nontrivial B] {D : Finset E} {c : E → Fin 3}
       (∀ i j, 0 ≤ f i j) → (∀ i j k, f i k ≤ f i j + f j k) →
       (∑ i, pathCost f r (L i) r) / 12 ≤ 4/3 * objective f (graphPoint 4 h) -
         (∑ e ∈ saved h l P, f (h e).1 (h e).2) / 6 := by
+  obtain ⟨hd,D,c,hc,hi,hD⟩ := ho
   obtain ⟨z,m,M,hz⟩ := meeting_classes hi hd hb hX hL he hn
   refine order_tours ha hc hg hr ht P hk H M hl ?_
   intro w u hu
@@ -109,9 +124,8 @@ theorem group_tours [Nontrivial B]
       (∀ i j, 0 ≤ f i j) → (∀ i j k, f i k ≤ f i j + f j k) →
       (∑ i, pathCost f r (L i) r) / 12 ≤ 4/3 * objective f (graphPoint 4 h) -
         (∑ e ∈ saved h l P, f (h e).1 (h e).2) / 6 := by
-  obtain ⟨c,hc,hi⟩ := group_classes h6 hs hw hd
-  exact order_group_tours (distinct_ports h6) (orders_of_classes hc) hi
-    (fun _ => subset_univ _) hg hr ht P hk H hl hd hb hX hL he hn
+  exact order_group_tours (distinct_ports h6) (group_orders h6 hs hw hd)
+    hg hr ht P hk H hl hb hX hL he hn
 
 #print axioms group_tours
 

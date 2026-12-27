@@ -60,7 +60,7 @@ theorem tours [Nontrivial B]
     obtain ⟨i,j,hij⟩ := exists_pair_ne B
     exact ⟨⟨⟨i,0⟩,⟨j,0⟩,fun h => hij (congrArg Sigma.fst h)⟩⟩
   have ha := ports_injective hq (varied_loopless hd (fun _ => loopless) (fun _ => port))
-  exact order_group_tours ha hz hi hs hg hr ht P hk H hl disjoint hb hX hL he hn
+  exact order_group_tours ha ⟨disjoint,S,z,hz,hi,hs⟩ hg hr ht P hk H hl hb hX hL he hn
 
 #print axioms tours
 

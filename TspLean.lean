@@ -319,6 +319,7 @@ import SixBlocks.Independent
 import BlockCovers.Templates
 import LinkPaths.Prescribed
 import LinkPaths.SpokeTours
+import LinkPaths.Nested
 import CycleMixtures.Series
 import CycleMixtures.Expansion
 import OddRings.Family

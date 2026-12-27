@@ -47,6 +47,8 @@ The class names need no prescription for the [group theorem](Groups.md).
 At minimum cut six it permits three disjoint triples or six pairs, and mixtures at the same count.
 [Eight triples](Groups.md#eight-triples-can-prevent-a-connected-partition) can prevent the class partition.
 On that family [two connected colors in each order](Orders.md) still give twelve tours.
+The [matching theorem](TwoTriples.md) adds two arbitrary disjoint triples in each replacement across a six-edge cut.
+Keep all initial groups through all layers. The twelve tours still suffice.
 
 The number of new cities has no fixed limit.
 Select a spanning tree in one of the three connected classes.

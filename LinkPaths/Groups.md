@@ -127,3 +127,4 @@ The four copies give four edge-disjoint cycles, each of a single color.
 A partition into three connected classes on $N$ vertices has only three edges more than three spanning trees.
 It has $3N$ edges and needs $3(N-1)$.
 Thus no such class partition exists. [Two connected colors in each order](Orders.md) give twelve tours for these triples.
+A [common matching](TwoTriples.md) of two arbitrary triples in each piece suffices for the tour bound.
