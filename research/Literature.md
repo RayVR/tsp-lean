@@ -363,6 +363,16 @@ The [single color test](../LinkPaths/Universal.lean) uses supermodularity to com
 The [path theorem](../LinkPaths/Network.lean) assigns repairs on adjacent segments without a second charge.
 The [sharp bounds](../LinkPaths/README.md#sharpness-of-the-two-thresholds) apply to the extension problem. Priority for these observations is unconfirmed.
 
+**Disjoint pairs and triples.** [Greene](https://doi.org/10.2307/2038987) gives the multiple symmetric exchange theorem for bases.
+[Hörsch, Kaiser and Kriesell, Conjecture 4](https://arxiv.org/pdf/2206.10322#page=4) ask for a partition into rainbow bases for conditions on pairs.
+Their conjecture allows an arbitrary number of disjoint pairs for three or more bases.
+The [exchange count](../LinkPaths/PairCounts.lean) applies to a bounded number of pairs on connected classes in a graph.
+The [written proof](../LinkPaths/Groups.md#separation-by-exchange) applies to bases of one matroid.
+
+[Section 2.4](https://arxiv.org/pdf/2206.10322#page=8) of the same paper gives the four-vertex graph with repeated spokes.
+The [eight triples](../LinkPaths/Groups.md#eight-triples-can-prevent-a-connected-partition) use four copies in a regular graph of minimum cut six.
+The comparison concerns a sufficient condition on the links. The two results do not establish a priority claim.
+
 **Prescribed colors.** [Tutte, factor theorem, page 348](https://www.cambridge.org/core/services/aop-cambridge-core/content/view/3785657C35F370E32E5AEAFC3D1B84CE/S0008414X00023774a.pdf/short_proof_of_the_factor_theorem_for_finite_graphs.pdf#page=2) gives the reduction from prescribed degrees to a perfect matching.
 The [Lean proof](../SixBlocks/Tutte.lean) uses disjoint odd sets without edges between different sets.
 The [auxiliary graph](../SixBlocks/Chips.lean) has two seats at each city.

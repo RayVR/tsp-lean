@@ -297,6 +297,9 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
   Six choices in each block give [twelve tours](LinkPaths/Network.lean) with a saving of one sixth on each unchanged link.
   At minimum cut six, [three repeated marks](LinkPaths/Prescribed.lean) after one mark for each class are possible.
   For all graph orders and numbers of colors, [one constant assignment](LinkPaths/Universal.lean) tests if all prescriptions on a fixed edge set extend.
+* [Three disjoint triples or six pairs](LinkPaths/Groups.md) of links need no prescribed colors at minimum cut six.
+  The [twelve tours](LinkPaths/GroupTours.lean) allow adjacent meetings of different pairs from a common triple.
+  The [exchange count](LinkPaths/PairCounts.lean) also works on connected spanning partitions without a cut bound.
 * [Two colors on a six-edge shore](SixBlocks/README.md#exact-extension-criterion) need no bipartition.
   An even prescription gives degree two in each color unless a city preference has one conflict.
   The [possible exceptions](SixBlocks/PortParity.lean) are all cities away from that edge.

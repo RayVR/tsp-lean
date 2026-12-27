@@ -1430,6 +1430,30 @@ class ResearchTests(unittest.TestCase):
                 "Which groups of marks",
             ),
             (
+                "twelve tours with meetings on three arbitrary disjoint triples or six pairs of links",
+                "RailBridge.SixBlock.group_tours",
+                "Arbitrary disjoint triples admit three connected classes",
+                "Do four disjoint triples",
+            ),
+            (
+                "multiple symmetric exchange to separate disjoint pairs of edges in connected spanning classes",
+                "RailBridge.Precolor.separate_pairs",
+                "Arbitrary disjoint triples admit three connected classes",
+                "Do four disjoint triples",
+            ),
+            (
+                "two bounds on group sizes for distinct colors within each group of edges",
+                "RailBridge.Precolor.groups",
+                "Arbitrary disjoint triples admit three connected classes",
+                "Do four disjoint triples",
+            ),
+            (
+                "assign different classes to links when a pair costs one and a triple costs two",
+                "RailBridge.SixBlock.group_classes",
+                "Arbitrary disjoint triples admit three connected classes",
+                "Do four disjoint triples",
+            ),
+            (
                 "disjoint paths on four cities with each city an endpoint half the time",
                 "PathMinimum.four_paths",
                 "All cuts can pay for each merge of path blocks",

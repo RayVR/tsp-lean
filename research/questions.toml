@@ -568,11 +568,32 @@ proofs = [
 ]
 analogy = ["TripleLines/Series.lean", "RailBridge.PairRank.no_wide_partition", "Three even shores obstruct the joint test but can still permit distinct colors on all balanced cuts."]
 
+[questions."Different colors within groups of links"]
+goal = "Choose a permutation of colors in each group. Require each color to connect all vertices."
+known = "From any partition into k connected spanning classes, separate three disjoint pairs for k equal to three, and 2k minus two pairs for larger k. At minimum cut 2k, reserve k more edges. At minimum cut six, a pair costs one and a triple costs two. A total of six gives twelve tours for meetings of different pairs. Three disjoint triples always work. Eight can prevent a connected partition."
+missing = "Do four disjoint triples always admit three connected classes at minimum cut six? For larger families seek a choice of even rows without a connected class for each color."
+test = "Use the two marked triples on a four-vertex graph with doubled spokes. Allow a separate parity response for each order and require connectivity only for the final two bits."
+guide = "LinkPaths/Groups.md#separation-by-exchange"
+terms = "different colors within groups pairs of edges same class exchange separate disjoint pairs rainbow bases spanning trees factorization three arbitrary disjoint triples six pairs of links classes permutation two k minus two reserve meetings change pair transfer equality doubled spokes"
+techniques = ["connectivity", "substitution", "parity"]
+limits = ["Arbitrary disjoint triples admit three connected classes", "Equal omissions suffice for adjacent cities in fixed rows"]
+proofs = [
+  ["LinkPaths/GroupTours.lean", "RailBridge.SixBlock.group_tours", "Twelve tours from three arbitrary disjoint triples or six pairs with different meetings on adjacent cities."],
+  ["LinkPaths/GroupTours.lean", "RailBridge.SixBlock.group_classes", "A pair costs one and a triple costs two against six units on the quotient."],
+  ["LinkPaths/PairCounts.lean", "RailBridge.Precolor.separate_pairs", "Separate disjoint pairs of edges in any partition into connected spanning classes."],
+  ["LinkPaths/Groups.lean", "RailBridge.Precolor.groups", "Two bounds on group sizes give distinct colors within each group at minimum cut twice the number of colors."],
+  ["LinkPaths/Reserve.lean", "RailBridge.Precolor.reserve", "Put k arbitrary edges in reserve at minimum cut 2k."],
+  ["LinkPaths/ChangePair.lean", "RailBridge.Precolor.change_pair", "Move the repeated color and the edges of all pairs between the two colors."],
+  ["LinkPaths/Exchange.lean", "RailBridge.Precolor.exchange", "Prescribe the edges that leave one class in a multiple symmetric exchange."],
+  ["LinkPaths/Meetings.lean", "RailBridge.SixBlock.meeting_classes", "Different pairs at adjacent meetings give different omitted colors."],
+]
+analogy = ["SixTreeExchange.lean", "RailBridge.connected_extension", "In a partition with two connected colors one class can receive arbitrary new bits."]
+
 [questions."Adjacent cities on paths of links"]
 goal = "Permit successive meetings of links at adjacent cities without a second repair on the same edge."
-known = "Partition the links into three connected spanning classes. Each new city uses two classes, with two edges of each class. Adjacent new cities must omit different classes. Six choices in each block then suffice for twelve tours. The list saves one sixth on unchanged links and prescribed internal edges. At minimum cut six any two disjoint triples can each give one adjacent pair. Arbitrarily many marks can use the single color test."
+known = "Partition the links into three connected spanning classes. Each new city uses two classes, with two edges of each class. Adjacent new cities must omit different classes. Six choices in each block then suffice for twelve tours. The list saves one sixth on unchanged links and prescribed internal edges. At minimum cut six two disjoint triples can use prescribed permutations. Three triples can choose the permutations. Arbitrarily many marks can use the single color test."
 missing = "Can arbitrary disjoint triples give the tour bound without a class hypothesis? The two meetings of a triple can need eight repairs on seven edges for fixed rows."
-test = "For groups of three links, select their color permutations jointly. Compare the summed rank with the budget after the links become paths. Permit a change of the even rows."
+test = "On the four-vertex graph with doubled spokes, test connected even rows directly. A partition into three connected spanning classes fails for eight triples on four copies."
 guide = "LinkPaths/README.md#the-path-theorem"
 terms = "paths links meeting adjacent new cities consecutive external chain of junctions omit different classes parity turn two classes twelve tours paths through cities consecutive pairs of disjoint triples one repair per edge minority ports segments preserve unaltered links"
 techniques = ["parity", "connectivity", "substitution"]
@@ -593,7 +614,7 @@ analogy = ["SixBlocks/PinchPrice.lean", "RailBridge.SixBlock.pinch_repairs", "On
 goal = "Extend marked edge colors so that each color connects all vertices. Allow many edges of a color at a vertex."
 known = "For k colors at minimum cut 2k, allow k repeated marks after one representative of each color. Two marks of each color suffice. Any assignment extends if the unmarked minimum cut is at least 2k minus one. Both thresholds are sharp. On any graph, all prescriptions on the same set extend if and only if one fixed color can take the whole set. Other edges can change color."
 missing = "Which groups of marks admit a choice of distinct colors within each group? A test for all prescriptions can reject a set that permits such a choice."
-test = "At minimum cut six, prescribe three different colors on each of three disjoint triples. Vary the permutations and compare the rank deficits on each paid set."
+test = "Use the exchange bound for three triples at minimum cut six. Find the first failing number between four and eight when the permutations are free."
 guide = "LinkPaths/README.md#connected-classes-with-prescribed-colors"
 terms = "precolor precolored prescribe edge colors connected spanning classes extension minimum cut two k repeat budget two marks per color unmarked residual five exits constant prescription single color universal assignment all markings vertex charges width common labels supermodular rank disjoint spanning trees"
 techniques = ["connectivity", "matching"]
@@ -1912,6 +1933,15 @@ failure = "On a ring of layers of three cities, alternate gaps give two factors 
 remains = "Separate the two shifts on every gap. Both resulting factors have arbitrarily long cycles on the same graphs. A mixture can also vary the weights."
 techniques = ["connectivity", "convex decomposition"]
 evidence = "Written construction at every even number of layers from 26. The mixture theorem has a Lean proof."
+
+[obstructions."Arbitrary disjoint triples admit three connected classes"]
+status = "Refuted"
+assumptions = "Use three connected spanning classes of edges in a six-regular multigraph of minimum cut six. Require three distinct classes on each specified triple."
+witness = "LinkPaths/Groups.md#eight-triples-can-prevent-a-connected-partition"
+failure = "Two triples on a four-vertex graph with doubled spokes force a cycle of one class. Four disjoint copies force four losses. The partition has only three spare edges."
+remains = "Three disjoint triples always work. For more triples, connectivity of the final even rows can suffice."
+techniques = ["connectivity", "substitution"]
+evidence = "Written graph argument with eight triples and any number of copies from four. The positive bound has a Lean proof."
 
 [obstructions."Equal omissions suffice for adjacent cities in fixed rows"]
 status = "Refuted"

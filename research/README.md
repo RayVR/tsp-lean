@@ -55,6 +55,7 @@ One selects independent tests. The other finds one label for all changes when no
 
 For other terms, the search uses mathematical vocabulary, word stems, adjacent phrases and techniques.
 The brief can also identify a guide section by its heading or a set of words unique to the section.
+The index reads Markdown files at the root and in each direct subdirectory with a `README.md`.
 The search can connect a file to a question through a proof or a section of a guide.
 An indirect link shows a possible place to read. It gives no mathematical implication.
 

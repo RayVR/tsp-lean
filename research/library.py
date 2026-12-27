@@ -23,7 +23,8 @@ def sources():
     """Return the Lake modules, guides and input digests for Lean and the full index."""
     with Path("lakefile.toml").open("rb") as file:
         modules = [m for lib in tomllib.load(file)["lean_lib"] for m in lib["roots"]]
-    guides = sorted([*Path().glob("*.md"), *Path().glob("*/README.md"), LITERATURE])
+    topics = [p.parent for p in Path().glob("*/README.md")]
+    guides = sorted([*Path().glob("*.md"), *(p for topic in topics for p in topic.glob("*.md"))])
     paths = [Path(module.replace(".", "/") + ".lean") for module in modules]
     digest = hashlib.sha256()
     paths += [

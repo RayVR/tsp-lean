@@ -318,6 +318,7 @@ import SixBlocks.PairTours
 import SixBlocks.Independent
 import BlockCovers.Templates
 import LinkPaths.Prescribed
+import LinkPaths.GroupTours
 import CycleMixtures.Series
 import CycleMixtures.Expansion
 import OddRings.Family
