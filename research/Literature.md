@@ -349,6 +349,12 @@ The [direct cut argument](../SixBlocks/TurnCuts.lean) minimizes the contribution
 One of two [pairings](../SixBlocks/TurnChoice.lean) preserves the terminal bound at each step.
 The [tour estimate](../SixBlocks/Independent.lean) uses the repair counts after restoration.
 
+**A local subgraph test.** The [minimal shore lemma](../BlockCovers/Minimal.lean) uses cut submodularity and its complement form.
+Each small template attains the maximum internal edge count from the cut bound.
+The [copy theorem](../BlockCovers/Copies.lean) recovers the ports by degree counts and transports the repair choices.
+The [tour theorem](../BlockCovers/Templates.lean) needs one endpoint of each edge in such a copy.
+It removes the need to specify the partition. The independent set condition still holds for the recovered partition.
+
 **Prescribed colors.** [Tutte, factor theorem, page 348](https://www.cambridge.org/core/services/aop-cambridge-core/content/view/3785657C35F370E32E5AEAFC3D1B84CE/S0008414X00023774a.pdf/short_proof_of_the_factor_theorem_for_finite_graphs.pdf#page=2) gives the reduction from prescribed degrees to a perfect matching.
 The [Lean proof](../SixBlocks/Tutte.lean) uses disjoint odd sets without edges between different sets.
 The [auxiliary graph](../SixBlocks/Chips.lean) has two seats at each city.

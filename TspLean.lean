@@ -316,6 +316,7 @@ import SixBlocks.Insertion
 import SixBlocks.JunctionTours
 import SixBlocks.PairTours
 import SixBlocks.Independent
+import BlockCovers.Templates
 import CycleMixtures.Series
 import CycleMixtures.Expansion
 import OddRings.Family

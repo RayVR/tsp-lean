@@ -568,6 +568,26 @@ proofs = [
 ]
 analogy = ["TripleLines/Series.lean", "RailBridge.PairRank.no_wide_partition", "Three even shores obstruct the joint test but can still permit distinct colors on all balanced cuts."]
 
+[questions."A local witness at each edge"]
+goal = "Recover a tour list from a local subgraph test on the original quartic graph."
+known = "Suppose all cuts with two or more cities per side have width at least six. At each edge one endpoint in a certified minimal shore suffices. A copy of a template on six, eight or nine cities qualifies if its order is at most half the graph order. Separate witnesses force disjoint blocks and an independent exterior. One list saves 1/96 on internal edges and 1/12 on direct links."
+missing = "Can the edges outside all certified blocks form a matching? The proof for independent exterior cities can charge a common edge twice."
+test = "For two adjacent external cities, count both rank losses together on all seven incident edges. Require each edge to pay at most one twelfth for repairs before doubling."
+guide = "BlockCovers/README.md#find-the-blocks-from-individual-edges"
+terms = "one endpoint each edge touches local subgraph witness template copies induced graph internal edge count six eight nine cities K33 K44 K54 proper subsets strict sparse minimal six edge shores overlap coincide disjoint find partition recover without prescribed blocks cover exterior matching"
+techniques = ["parity", "connectivity", "substitution"]
+limits = ["Two connected quotient colors suffice for every internal repair", "Repeat one interior for a fixed even boundary prescription"]
+proofs = [
+  ["BlockCovers/Templates.lean", "RailBridge.SixBlock.Cover.small_tours", "For each edge one endpoint in one of three small subgraphs suffices."],
+  ["BlockCovers/Local.lean", "RailBridge.SixBlock.Cover.local_tours", "A minimal shore with eight choices at each edge suffices at arbitrary order."],
+  ["BlockCovers/Minimal.lean", "RailBridge.SixBlock.Cover.Minimal.unique", "Two smaller minimal six-edge shores of order at least five coincide or are disjoint."],
+  ["BlockCovers/Copies.lean", "RailBridge.SixBlock.Cover.Copy.certify", "Internal edge counts force an induced copy with the correct set of port ends."],
+  ["BlockCovers/Tours.lean", "RailBridge.SixBlock.Cover.covered_tours", "Disjoint blocks that touch each edge give a fixed tour list on the original graph."],
+  ["BlockCovers/Ports.lean", "RailBridge.SixBlock.Cover.wiring", "The two ends of each link match the six exits of each block."],
+  ["BlockCovers/Choices.lean", "RailBridge.SixBlock.Cover.match_ports", "The degree at each city determines the multiplicity of exits."],
+]
+analogy = ["SixBlocks/TurnChoice.lean", "RailBridge.SixBlock.turn_choice", "An uncrossing argument also gives two possible splits at a city outside the blocks."]
+
 [questions."Two links through one new city"]
 goal = "Give each disjoint pair of links a shared city. Keep four thirds without a common orientation. Seek a list of twelve tours."
 known = "On a six-regular quotient of minimum cut six, use blocks with eight distinct repairs for each minority pair. For N binary cycles of the quotient, 48N tours suffice for arbitrary disjoint pairs of links. The two links can be far apart. Independent cities outside the blocks need no assigned quotient. A cut bound of six between blocks supplies the pairs. The list saves 1/96 on all internal edges and 1/12 on unchanged links. With a balanced orientation and a common tail for each pair, six choices and three cyclic parity assignments give twelve tours."

@@ -1358,6 +1358,30 @@ class ResearchTests(unittest.TestCase):
                 "Can twelve tours suffice for arbitrary pairs",
             ),
             (
+                "one endpoint of each edge in a copy of a six eight or nine city template",
+                "RailBridge.SixBlock.Cover.small_tours",
+                "Two connected quotient colors suffice for every internal repair",
+                "Can the edges outside all certified blocks form a matching",
+            ),
+            (
+                "local witness at each edge from a minimal shore without a supplied partition",
+                "RailBridge.SixBlock.Cover.local_tours",
+                "Two connected quotient colors suffice for every internal repair",
+                "Can the edges outside all certified blocks form a matching",
+            ),
+            (
+                "when do two minimal six edge shores overlap or coincide",
+                "RailBridge.SixBlock.Cover.Minimal.unique",
+                "Two connected quotient colors suffice for every internal repair",
+                "Can the edges outside all certified blocks form a matching",
+            ),
+            (
+                "when do internal edge counts force an induced copy with the correct ports",
+                "RailBridge.SixBlock.Cover.Copy.certify",
+                "Two connected quotient colors suffice for every internal repair",
+                "Can the edges outside all certified blocks form a matching",
+            ),
+            (
                 "disjoint paths on four cities with each city an endpoint half the time",
                 "PathMinimum.four_paths",
                 "All cuts can pay for each merge of path blocks",

@@ -848,3 +848,8 @@ The number of tours is `48N` for `N` binary cycles of this quotient.
 The [source comparison](../research/Literature.md#three-lines-and-the-six-factor-deficits) distinguishes this cut argument from the tour estimate.
 Independence is necessary for the proof of the estimate.
 With two adjacent external cities, the repairs at the two cities can use the same edge.
+
+The [local test](../BlockCovers/README.md) finds the blocks from one witness per edge.
+In particular, the three small graphs above can occur as ordinary subgraphs.
+Under the size and cut bounds, each copy is induced.
+Different witnesses have equal or disjoint city sets.
