@@ -46,10 +46,10 @@ theorem varied_sum {A : Type} [AddCommMonoid A] (a : B × Hub ≃ E × Bool)
   refine sum_congr rfl fun e _ => ?_
   by_cases h : x e = b <;> simp [h]
 
-theorem varied_regular [∀ i, DecidableEq (W i)] (a : B × Hub ≃ E × Bool)
-    (hr : ∀ i v, incidences (d i) (t i) (fun _ => true) (fun _ => true) true v = 4)
+theorem varied_regular [∀ i, DecidableEq (W i)] {r : ℕ} (a : B × Hub ≃ E × Bool)
+    (hr : ∀ i v, incidences (d i) (t i) (fun _ => true) (fun _ => true) true v = r)
     (q : Sigma W → ℕ) :
-    (∑ e, (q (varied a d t e).1 + q (varied a d t e).2)) = 4 * ∑ v, q v := by
+    (∑ e, (q (varied a d t e).1 + q (varied a d t e).2)) = r * ∑ v, q v := by
   have h := varied_sum a d t (fun _ => true) (fun _ _ => true) true q
   have he : color (assign (fun _ : E => true) (fun i => fun _ : F i => true)) true = univ := by
     ext u

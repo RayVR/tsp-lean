@@ -46,6 +46,7 @@ The [prescription theorem](Prescribed.lean) below supplies the classes.
 The class names need no prescription for the [group theorem](Groups.md).
 At minimum cut six it permits three disjoint triples or six pairs, and mixtures at the same count.
 [Eight triples](Groups.md#eight-triples-can-prevent-a-connected-partition) can prevent the class partition.
+On that family [two connected colors in each order](Orders.md) still give twelve tours.
 
 The number of new cities has no fixed limit.
 Select a spanning tree in one of the three connected classes.
@@ -213,6 +214,6 @@ Give the three paths distinct classes to apply the theorem on the same graph.
 ## Scope
 
 The [source notes](../research/Literature.md#three-lines-and-the-six-factor-deficits) compare the packing results.
-The path theorem requires a partition into three connected classes.
+The [more general theorem](Orders.md#what-the-path-proof-needs) allows different partitions in the three orders.
 For a matching of adjacent pairs, a sufficient condition gives each triple of links three distinct classes.
 Can arbitrary pairs give the tour bound without a class hypothesis?

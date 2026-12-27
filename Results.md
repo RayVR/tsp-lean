@@ -300,6 +300,9 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
 * [Three disjoint triples or six pairs](LinkPaths/Groups.md) of links need no prescribed colors at minimum cut six.
   The [twelve tours](LinkPaths/GroupTours.lean) allow adjacent meetings of different pairs from a common triple.
   The [exchange count](LinkPaths/PairCounts.lean) also works on connected spanning partitions without a cut bound.
+* [Three orders](LinkPaths/Orders.md) permit different connected even rows with the same marked links.
+  Each [replacement](LinkPaths/Replace.lean) can retain all marks and add others at degree six.
+  [Two triples per vertex](LinkPaths/SpokeTours.lean) with doubled spokes give twelve tours even where the connected partition fails.
 * [Two colors on a six-edge shore](SixBlocks/README.md#exact-extension-criterion) need no bipartition.
   An even prescription gives degree two in each color unless a city preference has one conflict.
   The [possible exceptions](SixBlocks/PortParity.lean) are all cities away from that edge.

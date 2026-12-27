@@ -28,7 +28,7 @@ theorem meeting_classes [DecidableEq F]
       ((star h (.inr w)).filter fun a => l a = .inr e).card = 2)
     (hn : ∀ v w a, a ∈ star h (.inr v) → a ∈ star h (.inr w) → X v = X w → v = w) :
     ∃ z m, Turns h z m ∧
-      ∀ w a, a ∈ star h (.inr w) → ∃ e, l a = .inr e ∧ z a = c e := by
+      ∀ w a, a ∈ star h (.inr w) → ∃ e ∈ X w, l a = .inr e ∧ z a = c e := by
   classical
   let z (a : A) := Sum.elim (fun _ => (0 : Fin 3)) c (l a)
   have hv (w) : Set.InjOn c (X w) := by
@@ -73,8 +73,8 @@ theorem meeting_classes [DecidableEq F]
     obtain ⟨f,hf,heq⟩ := mem_image.mp (eq ▸ mem_image_of_mem c he : c e ∈ (X w).image c)
     exact (hc _ (hj hf) (hi he) heq) ▸ hf
   intro w a ha
-  obtain ⟨e,_,hl⟩ := hs _ _ ha
-  exact ⟨e,hl,by simp [z,hl]⟩
+  obtain ⟨e,he',hl⟩ := hs _ _ ha
+  exact ⟨e,he',hl,by simp [z,hl]⟩
 
 #print axioms meeting_classes
 

@@ -371,7 +371,8 @@ The [written proof](../LinkPaths/Groups.md#separation-by-exchange) applies to ba
 
 [Section 2.4](https://arxiv.org/pdf/2206.10322#page=8) of the same paper gives the four-vertex graph with repeated spokes.
 The [eight triples](../LinkPaths/Groups.md#eight-triples-can-prevent-a-connected-partition) use four copies in a regular graph of minimum cut six.
-The comparison concerns a sufficient condition on the links. The two results do not establish a priority claim.
+The [tour theorem](../LinkPaths/Orders.md#two-triples-at-every-vertex) for this construction uses two connected colors in each order.
+The comparison concerns a sufficient condition on the links. Priority remains open.
 
 **Prescribed colors.** [Tutte, factor theorem, page 348](https://www.cambridge.org/core/services/aop-cambridge-core/content/view/3785657C35F370E32E5AEAFC3D1B84CE/S0008414X00023774a.pdf/short_proof_of_the_factor_theorem_for_finite_graphs.pdf#page=2) gives the reduction from prescribed degrees to a perfect matching.
 The [Lean proof](../SixBlocks/Tutte.lean) uses disjoint odd sets without edges between different sets.

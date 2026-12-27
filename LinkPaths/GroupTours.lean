@@ -46,6 +46,43 @@ theorem group_classes
 
 #print axioms group_classes
 
+omit [Fintype J] in
+/-- Only the links in the groups need prescribed bits.
+Connectivity is required of the two rows in each order. -/
+theorem order_group_tours [Nontrivial B] {D : Finset E} {c : E → Fin 3}
+    (ha : ∀ i, Function.Injective (fun w => (a (i,w)).1))
+    (hc : Orders (baseSix a) D c)
+    (hi : ∀ j, Set.InjOn c (G j))
+    (hD : ∀ j, G j ⊆ D)
+    (hg : ∀ i e, (d i e).1 ≠ (d i e).2)
+    (hr : ∀ i v, incidences (d i) (t i) (fun _ => true) (fun _ => true) true v = 4)
+    (ht : ∀ i, Choices (d i) (t i) (k i) (T i))
+    (P : ∀ i, Finset (F i)) (hk : ∀ i, 6 + (P i).card ≤ k i)
+    (H : Routes (varied a d t) h l)
+    (hl : ∀ a, (h a).1 ≠ (h a).2)
+    (hd : ∀ i j, ∀ e ∈ G i, e ∈ G j → i = j)
+    (hb : ∀ w, ∃ j, X w ⊆ G j)
+    (hX : ∀ w, (X w).card = 2)
+    (hL : ∀ w a, a ∈ star h (.inr w) → ∃ e ∈ X w, l a = .inr e)
+    (he : ∀ w e, e ∈ X w →
+      ((star h (.inr w)).filter fun a => l a = .inr e).card = 2)
+    (hn : ∀ v w a, a ∈ star h (.inr v) → a ∈ star h (.inr w) → X v = X w → v = w) :
+    SubtourFeasible (graphPoint 4 h) ∧
+    ∀ r, ∃ L : Fin 6 × Bool → List (Sigma U ⊕ W), (∀ i, IsTour r (L i)) ∧
+      ∀ f : (Sigma U ⊕ W) → (Sigma U ⊕ W) → ℝ,
+      (∀ i j, f i j = f j i) → (∀ i, f i i = 0) →
+      (∀ i j, 0 ≤ f i j) → (∀ i j k, f i k ≤ f i j + f j k) →
+      (∑ i, pathCost f r (L i) r) / 12 ≤ 4/3 * objective f (graphPoint 4 h) -
+        (∑ e ∈ saved h l P, f (h e).1 (h e).2) / 6 := by
+  obtain ⟨z,m,M,hz⟩ := meeting_classes hi hd hb hX hL he hn
+  refine order_tours ha hc hg hr ht P hk H M hl ?_
+  intro w u hu
+  obtain ⟨e,he',h⟩ := hz _ _ hu
+  obtain ⟨j,hj⟩ := hb w
+  exact ⟨e,hD _ (hj he'),h⟩
+
+#print axioms order_group_tours
+
 /-- At most three disjoint triples, six disjoint pairs or a mixture
 of the two. The number of meetings in a triple has no fixed limit. -/
 theorem group_tours [Nontrivial B]
@@ -73,8 +110,8 @@ theorem group_tours [Nontrivial B]
       (∑ i, pathCost f r (L i) r) / 12 ≤ 4/3 * objective f (graphPoint 4 h) -
         (∑ e ∈ saved h l P, f (h e).1 (h e).2) / 6 := by
   obtain ⟨c,hc,hi⟩ := group_classes h6 hs hw hd
-  obtain ⟨z,m,M,hz⟩ := meeting_classes hi hd hb hX hL he hn
-  exact routed_tours (distinct_ports h6) hc hg hr ht P hk H M hl hz
+  exact order_group_tours (distinct_ports h6) (orders_of_classes hc) hi
+    (fun _ => subset_univ _) hg hr ht P hk H hl hd hb hX hL he hn
 
 #print axioms group_tours
 

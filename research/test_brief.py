@@ -1454,6 +1454,30 @@ class ResearchTests(unittest.TestCase):
                 "Do four disjoint triples",
             ),
             (
+                "twelve tours with two marked triples at every vertex and doubled spokes",
+                "RailBridge.SixBlock.Spokes.tours",
+                "Arbitrary disjoint triples admit three connected classes",
+                "Can two arbitrary disjoint triples",
+            ),
+            (
+                "preserve earlier marks at degree six through repeated replacement and port responses",
+                "RailBridge.SixBlock.Orders.replace",
+                "Arbitrary disjoint triples admit three connected classes",
+                "Can two arbitrary disjoint triples",
+            ),
+            (
+                "each order has two connected even rows without three connected spanning classes",
+                "RailBridge.SixBlock.order_tours",
+                "Arbitrary disjoint triples admit three connected classes",
+                "Can two arbitrary disjoint triples",
+            ),
+            (
+                "triangle with doubled spokes responds to all even port requests",
+                "RailBridge.SixBlock.Spokes.response",
+                "Arbitrary disjoint triples admit three connected classes",
+                "Can two arbitrary disjoint triples",
+            ),
+            (
                 "disjoint paths on four cities with each city an endpoint half the time",
                 "PathMinimum.four_paths",
                 "All cuts can pay for each merge of path blocks",
