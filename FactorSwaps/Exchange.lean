@@ -146,10 +146,14 @@ theorem cell_edge (hl : ∀ e, (g e).1 ≠ (g e).2)
   · exact ⟨hv,hi.mp hv⟩
   exact ⟨hi.mpr hv,hv⟩
 
-/-- If each of the two cycles at v is shortest, the exchange makes the second longer. -/
-theorem Girth.exchange_longer (hg : Girth g n) (hn : 3 ≤ n)
+/-- A switch that removes only the common edge at v breaks the second shortest cycle. -/
+theorem Girth.exchange_one (hg : Girth g n) (hn : 3 ≤ n)
     (hl : ∀ e, (g e).1 ≠ (g e).2) (hp : Proper g k)
-    (hx : (cell g (firstPair k) v).card ≤ n) (hy : (cell g (nextPair k) v).card ≤ n) :
+    (hy : (cell g (nextPair k) v).card ≤ n)
+    (hcommon : ∀ e f, e ∈ firstPair k ∩ inside g (cell g (firstPair k) v) →
+      e ∈ nextPair k ∩ inside g (cell g (nextPair k) v) →
+      f ∈ firstPair k ∩ inside g (cell g (firstPair k) v) →
+      f ∈ nextPair k ∩ inside g (cell g (nextPair k) v) → e = f) :
     n < (cell g (nextPair (exchange g v k)) v).card := by
   obtain ⟨a,_,hs,hk⟩ := hp v
   let e := a 0
@@ -160,9 +164,7 @@ theorem Girth.exchange_longer (hg : Girth g n) (hn : 3 ≤ n)
   have ht := hg.retain (e := e) (next_two hl hp) (cell_closed _ _ _) hy
     (cell_closed g (nextPair (exchange g v k)) v) (mem_cell _ _ _) (mem_cell _ _ _) (by
       intro j hj hj'
-      exact hg.common_eq (first_two hl hp) (next_two hl hp) (common hl hp)
-        (cell_closed _ _ _) (cell_closed _ _ _) hx hy
-        (lost_edge (mem_inter.mp hj).1 hj') hj heX heY)
+      exact hcommon j e (lost_edge (mem_inter.mp hj).1 hj') hj heX heY)
   by_contra! h
   have h2 := next_two hl (exchange_proper hl hp v)
   have heq := h.antisymm (hg.lower h2 ⟨_,mem_cell _ _ v⟩ (cell_closed _ _ _))
@@ -171,6 +173,14 @@ theorem Girth.exchange_longer (hg : Girth g n) (hn : 3 ≤ n)
     (mem_inside.mpr ⟨ht hh.1,ht hh.2⟩)
   rw [next_iff,exchange_at hl k v v he,if_pos (mem_cell _ _ _),h0] at hnew
   exact (by decide : ¬((Equiv.swap (0:Fin 4) 1) 0 = 0 ∨ (Equiv.swap (0:Fin 4) 1) 0 = 2)) hnew
+
+/-- If each of the two cycles at v is shortest, the exchange makes the second longer. -/
+theorem Girth.exchange_longer (hg : Girth g n) (hn : 3 ≤ n)
+    (hl : ∀ e, (g e).1 ≠ (g e).2) (hp : Proper g k)
+    (hx : (cell g (firstPair k) v).card ≤ n) (hy : (cell g (nextPair k) v).card ≤ n) :
+    n < (cell g (nextPair (exchange g v k)) v).card :=
+  hg.exchange_one hn hl hp hy fun _ _ => hg.common_eq (first_two hl hp) (next_two hl hp)
+    (common hl hp) (cell_closed _ _ _) (cell_closed _ _ _) hx hy
 
 #print axioms Girth.exchange_longer
 

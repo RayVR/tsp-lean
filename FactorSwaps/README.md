@@ -1,5 +1,10 @@
 # Two-color cycles and the tour cost
 
+The [six-factor theorem](SixFactors.md) gives the stronger bound $149/112-13/(2800n)$ with the cut limits below.
+For a bipartite quartic graph it uses the cut limits alone.
+For a graph with a proper edge coloring in four colors it suffices to have girth six or more.
+The [proof](SixTours.lean) counts components for all six pairs together.
+
 ## The girth ten theorem
 
 **[Lean proof](Tours.lean).** Let $G$ be a quartic graph of minimum cut four and girth ten or more.
@@ -136,4 +141,7 @@ The value $17/90$ meets this limit by $1/3330$. The value $2/9$ exceeds it.
 
 The calculation concerns upper bounds on the charges.
 It gives no graph that requires that much repair.
-Can a choice of factors or a joint count of components cover shorter cycles and larger six-edge shores?
+The [joint count](SixFactors.md#the-local-saving) permits cycles of length six and eight.
+It uses a [second frequency bound](SixWeights.lean) and [uncrossing](Uncross.lean).
+The price of a large part with ten exits decreases from $3/2$ to one.
+Larger six-edge shores remain a separate problem.

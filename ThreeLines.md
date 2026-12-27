@@ -359,6 +359,8 @@ The same two insertions preserve this certificate.
 [A distribution of colorings](FactorSwaps/README.md) also suffices at girth ten with the specified small sides below width ten.
 A [local exchange](FactorSwaps/Exchange.lean) limits the frequency of a shortest cycle.
 The [tour theorem](FactorSwaps/Tours.lean) uses no cut condition on any cubic complement.
+The [six-factor theorem](FactorSwaps/SixTours.lean) needs no girth condition in the bipartite case with the same small sides.
+It gives a [strict ratio](FactorSwaps/SixFactors.md) but no bound of twelve on the number of tours.
 
 ## Twelve tours across a six-edge join
 

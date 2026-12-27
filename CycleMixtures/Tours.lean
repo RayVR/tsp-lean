@@ -41,15 +41,12 @@ private theorem uniform_pair (he : EvenState g univ) (D : Finset E)
 variable [Nontrivial V]
 
 /-- Mix complementary pairs with the uniform law. Each edge has the same budget. -/
-theorem Fits.tours_of_charge (r : V) (hfit : Fits g w cap a b)
-    (hj : Joins g univ univ)
-    (he : EvenState g univ) (h0 : 0 ≤ a) (ha : a ≤ 1) (hb : 0 ≤ b)
+theorem mixture_tours (r : V) (hj : Joins g univ univ)
+    (he : EvenState g univ) (h0 : 0 ≤ a) (ha : a ≤ 1)
     (hp : ∀ i, 0 ≤ p i) (ht : ∑ i, p i = 1) (hx : ∀ i, EvenState g (X i))
-    (hw : ∀ z, 0 ≤ w z)
-    (hpay : ∀ D R, R ∈ (clusters g D univ).parts →
-      (∀ B ∈ (clusters g D univ).parts.erase R, ∑ v ∈ B, w v ≤ ∑ v ∈ univ \ B, w v) →
-      ∑ i, p i * pairExcess g D (X i) ≤
-      ∑ B ∈ (clusters g D univ).parts.erase R, min cap (∑ z ∈ B, w z)) :
+    (hprice : ∀ D : Finset E,
+      2 * a * (∑ S, cycleWeight g S * (((clusters g (S ∪ D) univ).parts.card : ℝ) - 1)) +
+      (1-a) * (∑ i, p i * pairExcess g D (X i)) ≤ b * (univ \ D).card) :
     ∃ (A : Type) (_ : Fintype A) (q : A → ℝ) (l : A → List V),
       (∀ i, 0 ≤ q i) ∧ (∑ i, q i = 1) ∧ (∀ i, IsTour r (l i)) ∧
       ∀ c : V → V → ℝ, (∀ i j, c i j = c j i) → (∀ i, c i i = 0) →
@@ -76,12 +73,10 @@ theorem Fits.tours_of_charge (r : V) (hfit : Fits g w cap a b)
     | .inl S => hY S
     | .inr i => hx i
   have h (D : Finset E) : ∑ i, m i * pairExcess g D (f i) ≤ ∑ _ ∈ univ \ D, b := by
-    obtain ⟨R,hR,hsmall,hprice⟩ := hfit.price hj he hw h0 ha hb D
-    have hcharge := hpay D R hR hsmall
     simp only [Fintype.sum_sum_type,m,f,Sum.elim_inl,Sum.elim_inr,mul_assoc,
       ← mul_sum,sum_const,nsmul_eq_mul]
     rw [uniform_pair he D Y (fun S hs => if_neg hs)]
-    linarith only [hprice,mul_le_mul_of_nonneg_left hcharge (sub_nonneg.mpr ha)]
+    linarith only [hprice D]
   obtain ⟨A,_,q,l,hp',ht',hl,hcost⟩ :=
     excess_tours r hj he hn hm hf (b := fun _ => b) h
   refine ⟨A,inferInstance,q,l,hp',ht',hl,?_⟩
@@ -90,6 +85,26 @@ theorem Fits.tours_of_charge (r : V) (hfit : Fits g w cap a b)
   rw [graphPoint_cost _ _ _ cs, ← mul_sum]
   push_cast
   ring
+
+/-- The minimum cut to a largest part can pay a common upper bound on each part. -/
+theorem Fits.tours_of_charge (r : V) (hfit : Fits g w cap a b)
+    (hj : Joins g univ univ)
+    (he : EvenState g univ) (h0 : 0 ≤ a) (ha : a ≤ 1) (hb : 0 ≤ b)
+    (hp : ∀ i, 0 ≤ p i) (ht : ∑ i, p i = 1) (hx : ∀ i, EvenState g (X i))
+    (hw : ∀ z, 0 ≤ w z)
+    (hpay : ∀ D R, R ∈ (clusters g D univ).parts →
+      (∀ B ∈ (clusters g D univ).parts.erase R, ∑ v ∈ B, w v ≤ ∑ v ∈ univ \ B, w v) →
+      ∑ i, p i * pairExcess g D (X i) ≤
+      ∑ B ∈ (clusters g D univ).parts.erase R, min cap (∑ z ∈ B, w z)) :
+    ∃ (A : Type) (_ : Fintype A) (q : A → ℝ) (l : A → List V),
+      (∀ i, 0 ≤ q i) ∧ (∑ i, q i = 1) ∧ (∀ i, IsTour r (l i)) ∧
+      ∀ c : V → V → ℝ, (∀ i j, c i j = c j i) → (∀ i, c i i = 0) →
+      (∀ i j, 0 ≤ c i j) → (∀ i j k, c i k ≤ c i j + c j k) →
+      (∑ i, q i * pathCost c r (l i) r) ≤ (1 + 2*b) * objective c (graphPoint 4 g) := by
+  refine mixture_tours r hj he h0 ha hp ht hx fun D => ?_
+  obtain ⟨R,hR,hsmall,hprice⟩ := hfit.price hj he hw h0 ha hb D
+  have hcharge := hpay D R hR hsmall
+  linarith only [hprice,mul_le_mul_of_nonneg_left hcharge (sub_nonneg.mpr ha)]
 
 /-- Use the marked mass or the sum of the two charges after discounts. -/
 theorem Fits.tours {u v : I → V → ℝ} {d e : I → Finset V → ℝ}

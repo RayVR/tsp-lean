@@ -244,6 +244,13 @@ The [overlap bound](../FactorSwaps/Overlap.lean) and [one switch](../FactorSwaps
 Under the uniform law on proper colorings, the [probability](../FactorSwaps/Frequency.lean) at a specified vertex is at most two thirds for a given pair.
 Together with a [parity count](../FactorSwaps/Outside.lean) this gives the [tour bound](../FactorSwaps/Tours.lean) at girth ten with the small cut bounds.
 
+The [joint frequency estimate](../FactorSwaps/SixWeights.lean) uses one switch to compare two different length limits.
+The probabilities of lengths six and eight at a specified vertex satisfy $3p_6+p_8\le2$ at girth six or more.
+The [six-factor argument](../FactorSwaps/SixFactors.md) uses the cut inequality for two set differences.
+The [uncrossing proof](../FactorSwaps/Uncross.lean) keeps the indices of the components and the parity of each vertex count.
+This permits a [local charge](../FactorSwaps/Incidences.lean) for three edges to large parts in three distinct colors.
+The [tour bound](../FactorSwaps/SixTours.lean) for bipartite quartic graphs uses the cut condition alone.
+
 ## Nested ten-edge cuts and prescribed heads
 
 [Hall's theorem](https://doi.org/10.1112/jlms/s1-10.37.26) gives distinct representatives from a family of finite sets.

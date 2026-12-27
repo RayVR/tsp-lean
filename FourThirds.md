@@ -116,6 +116,13 @@ At widths four, six and eight use smaller sides of at most one, two and three ci
 The [bipartite result](FactorSwaps/Tours.lean) requires no choice of coloring and permits arbitrary cuts of size ten.
 The [probability bound](FactorSwaps/Frequency.lean) concerns each vertex separately, at all girths of three or more.
 
+[Six factors](FactorSwaps/SixFactors.md) give `149/112 − 13/(2800n)` with the same small sides.
+The [tour theorem](FactorSwaps/SixTours.lean) needs no girth hypothesis for a bipartite quartic graph.
+A proper edge coloring in four colors and girth six or more also suffice.
+The [joint count](FactorSwaps/LargeRows.lean) uses [uncrossing](FactorSwaps/Uncross.lean) for components that meet large free parts.
+The [exchange](FactorSwaps/SixWeights.lean) limits the joint frequency of six-cycles and eight-cycles.
+The [price bound](FactorSwaps/SixPrice.lean) holds for each set of free edges.
+
 A [change of rows](Rungs.md) handles all twisted lifts of simple bridgeless cubic graphs.
 It uses [one parity join](Rungs/Switch.lean) and [one exceptional matched pair](Rungs/Connect.lean).
 For minimum cut three on the base, [each edge has rate five eighths](Rungs/Lists.lean) before shortcuts.

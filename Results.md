@@ -329,6 +329,11 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
 * [A uniform proper edge coloring](FactorSwaps/README.md) gives probability at most two thirds for a shortest cycle at one city in two specified colors.
   With girth ten or more and small sides at widths four through eight, the [tour bound](FactorSwaps/Tours.lean) is `4253/3190`.
   A [parity count](FactorSwaps/Outside.lean) gives six external cities in the two factors and a combined charge of at most `3/2`.
+* [Six factors](FactorSwaps/SixFactors.md) give [one distribution of tours](FactorSwaps/SixTours.lean) with ratio `149/112 − 13/(2800n)`.
+  On bipartite quartic graphs only cuts of size below ten have a restriction.
+  A cut with smaller side of size `s > 0` must have `2 min(s,4) + 2` edges or more.
+  [Uncrossing](FactorSwaps/Uncross.lean) gives a [joint bound](FactorSwaps/LargeRows.lean) on components that meet large free parts.
+  A [single exchange](FactorSwaps/SixWeights.lean) bounds the frequency of six-cycles and eight-cycles at each city.
 - A [twisted lift](Rungs.md) of a simple bridgeless cubic base on `n` vertices gives [one tour list](Rungs/Tours.lean) for all metrics.
   Set `m = max{32,n}`. The ratio is `4/3 − 8/(3m)` or less.
   Minimum cut three on the base gives `5/4`. A [cover of the two-edge cuts](Rungs/Cover.lean) also suffices.

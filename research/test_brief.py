@@ -1670,6 +1670,36 @@ class ResearchTests(unittest.TestCase):
                 "Choose the rows and their vertex weights together",
             ),
             (
+                "bipartite quartic graph tour bound from cut sizes alone with no girth condition",
+                "RailBridge.FactorSwap.bipartite_cut_tours",
+                "The shortest cycle frequency estimate suffices at girth eight",
+                "Control cyclic shores",
+            ),
+            (
+                "proper edge coloring with overlapping six cycles and crossing ten edge cuts",
+                "RailBridge.FactorSwap.six_factor_tours",
+                "The shortest cycle frequency estimate suffices at girth eight",
+                "Control cyclic shores",
+            ),
+            (
+                "joint count of components that meet large free parts in six factors",
+                "RailBridge.FactorSwap.hits_bound",
+                "The shortest cycle frequency estimate suffices at girth eight",
+                "Control cyclic shores",
+            ),
+            (
+                "probability of a cycle of length six or eight at one vertex",
+                "RailBridge.FactorSwap.Girth.six_eight_count",
+                "The shortest cycle frequency estimate suffices at girth eight",
+                "Control cyclic shores",
+            ),
+            (
+                "common repair allowance at all price levels with six color pairs",
+                "RailBridge.FactorSwap.six_price",
+                "The shortest cycle frequency estimate suffices at girth eight",
+                "Control cyclic shores",
+            ),
+            (
                 "strict tour bound for bipartite quartic graphs of girth ten with arbitrary ten edge cuts",
                 "RailBridge.FactorSwap.bipartite_tours",
                 "The exit count estimate suffices at minimum length ten",

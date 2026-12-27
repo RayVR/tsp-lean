@@ -2125,6 +2125,10 @@ Use the [minimum cut to the heaviest free component](CycleMixtures/Levels.lean) 
 One marked pair of long factors gives a [strict margin](CycleMixtures/Lengths.lean) at length 25 under the small cut bounds.
 A [fixed pair of short cycles](CycleMixtures/README.md#why-the-pair-matters) can exceed the vertex allowance on the same graph as a successful pair.
 
+The [six-factor proof](FactorSwaps/SixFactors.md) uses a uniform proper coloring and counts the components of all six factors together.
+It gives [one allowance](FactorSwaps/SixPrice.lean) for each set of free edges.
+For bipartite quartic graphs the [tour bound](FactorSwaps/SixTours.lean) uses only the small side limits at widths four, six and eight.
+
 ## A uniform even edge set at minimum cut six
 
 Let `H` be a finite multigraph on `n ≥ 1` vertices.

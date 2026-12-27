@@ -104,6 +104,8 @@ It leaves open a proof with the actual component counts or a different choice of
 
 The [color exchange theorem](../FactorSwaps/README.md) resolves this issue for girth ten with a proper four-coloring and the specified small cut bounds.
 The [frequency of a shortest cycle](../FactorSwaps/Frequency.lean) limits the mean weight, and parity increases the discount.
+The [six-factor proof](../FactorSwaps/SixFactors.md) permits girth six with the same cut limits.
+It uses a [joint count](../FactorSwaps/Families.lean) in place of the cap of three halves on one pair.
 A single prescribed pair need not attain that mean.
 
 ## Unequal lower bounds on length

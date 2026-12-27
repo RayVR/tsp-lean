@@ -25,7 +25,7 @@ def short (g : E → V × V) (n : ℕ) (v : V) (X : Finset E) : ℝ :=
   if (cell g X v).card ≤ n then 1 else 0
 
 omit [Fintype V] in
-private def permute (g : E → V × V) (π : Equiv.Perm (Fin 4)) :
+def permute (g : E → V × V) (π : Equiv.Perm (Fin 4)) :
     Equiv.Perm (Coloring g) where
   toFun k := ⟨π ∘ k.val,proper_permute k.property π⟩
   invFun k := ⟨π.symm ∘ k.val,proper_permute k.property π.symm⟩
@@ -67,29 +67,39 @@ theorem other_sum (g : E → V × V) (n : ℕ) (v : V) :
   revert x
   decide
 
-private theorem triple {a b c : ℕ} (h : a ≤ n → b ≤ n → n < c) :
-    (if a ≤ n then 1 else 0 : ℝ) + (if b ≤ n then 1 else 0) +
+private theorem triple {m a b c : ℕ} (h : a ≤ m → b ≤ n → n < c) :
+    (if a ≤ m then 1 else 0 : ℝ) + (if b ≤ n then 1 else 0) +
       (if c ≤ n then 1 else 0) ≤ 2 := by
   split_ifs <;> norm_num
   omega
+
+/-- The cycle for the switch and the cycle it breaks can have different length limits. -/
+theorem switch_count {m : ℕ} (hl : ∀ e, (g e).1 ≠ (g e).2) (v : V)
+    (hbreak : ∀ k : Coloring g, (cell g (firstPair k.val) v).card ≤ m →
+      (cell g (nextPair k.val) v).card ≤ n →
+      n < (cell g (nextPair (exchange g v k.val)) v).card) :
+    (∑ k : Coloring g, short g m v (firstPair k.val)) +
+      2 * ∑ k : Coloring g, short g n v (firstPair k.val) ≤ 2 * Fintype.card (Coloring g) := by
+  let s := localSwap v hl
+  let a := fun k : Coloring g => short g m v (firstPair k.val)
+  let b := fun k : Coloring g => short g n v (nextPair k.val)
+  have h (k : Coloring g) : a k + b k + b (s k) ≤ 2 := by
+    change short _ _ _ _ + short _ _ _ _ + short g n v (nextPair (exchange g v k.val)) ≤ 2
+    exact triple (hbreak k)
+  have hs : (∑ k, (a k + b k + b (s k))) ≤ ∑ _k : Coloring g, (2:ℝ) :=
+    sum_le_sum fun k _ => h k
+  rw [sum_add_distrib,sum_add_distrib,Equiv.sum_comp s b] at hs
+  have he : ∑ k, b k = ∑ k : Coloring g, short g n v (firstPair k.val) := next_sum g n v
+  rw [he,sum_const,nsmul_eq_mul,card_univ] at hs
+  dsimp only [a] at hs
+  linarith only [hs]
 
 /-- For a fixed vertex a given color pair has a shortest cycle in at most
 two thirds of all proper colorings. The girth may be odd or even. -/
 theorem Girth.frequency (hg : Girth g n) (hn : 3 ≤ n)
     (hl : ∀ e, (g e).1 ≠ (g e).2) (v : V) :
     3 * ∑ k : Coloring g, short g n v (firstPair k.val) ≤ 2 * Fintype.card (Coloring g) := by
-  let s := localSwap v hl
-  let a := fun k : Coloring g => short g n v (firstPair k.val)
-  let b := fun k : Coloring g => short g n v (nextPair k.val)
-  have h (k : Coloring g) : a k + b k + b (s k) ≤ 2 := by
-    change short _ _ _ _ + short _ _ _ _ + short g n v (nextPair (exchange g v k.val)) ≤ 2
-    exact triple (hg.exchange_longer (v := v) hn hl k.property)
-  have hs : (∑ k, (a k + b k + b (s k))) ≤ ∑ _k : Coloring g, (2:ℝ) :=
-    sum_le_sum fun k _ => h k
-  rw [sum_add_distrib,sum_add_distrib,Equiv.sum_comp s b] at hs
-  have he : ∑ k, b k = ∑ k, a k := next_sum g n v
-  rw [he,sum_const,nsmul_eq_mul,card_univ] at hs
-  change 3 * ∑ k, a k ≤ _
+  have hs := switch_count (m := n) (n := n) hl v fun k => hg.exchange_longer hn hl k.property
   linarith only [hs]
 
 #print axioms Girth.frequency
