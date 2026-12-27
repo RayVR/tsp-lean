@@ -1670,6 +1670,36 @@ class ResearchTests(unittest.TestCase):
                 "Choose the rows and their vertex weights together",
             ),
             (
+                "one fixed proper coloring with long two color cycles at girth four",
+                "RailBridge.FactorSwap.long_factor_tours",
+                "Ten units cover the deficits of all disjoint shores",
+                "Allow short two-color cycles",
+            ),
+            (
+                "bipartite quartic graphs at girth ten with arbitrarily many disjoint shores with eight exits",
+                "RailBridge.FactorSwap.bipartite_eight_cuts",
+                "Ten units cover the deficits of all disjoint shores",
+                "Allow short two-color cycles",
+            ),
+            (
+                "merge groups with common component labels at four thresholds",
+                "RailBridge.FactorSwap.label_rank",
+                "Ten units cover the deficits of all disjoint shores",
+                "Allow short two-color cycles",
+            ),
+            (
+                "local charge of 54 for vertices that miss large parts",
+                "RailBridge.FactorSwap.vertex_fee",
+                "Ten units cover the deficits of all disjoint shores",
+                "Allow short two-color cycles",
+            ),
+            (
+                "joint count with one unit of discount on six rows at girth ten",
+                "RailBridge.FactorSwap.ten_rows",
+                "Ten units cover the deficits of all disjoint shores",
+                "Allow short two-color cycles",
+            ),
+            (
                 "strict tour bound for five disjoint cyclic shores with eight exits",
                 "RailBridge.FactorSwap.five_shore_tours",
                 "Ten units cover the deficits of all disjoint shores",

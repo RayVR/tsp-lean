@@ -6,6 +6,8 @@ For a graph with a proper edge coloring in four colors it suffices to have girth
 The [proof](SixTours.lean) counts components for all six pairs together.
 The [eight-edge extension](EightCuts.md) permits up to five disjoint large shores with eight exits and no limit on their depth.
 It uses girth six or more and the same size limits at widths four and six.
+The [component label proof](../FactorContacts/README.md) has no limit on disjoint shores at girth ten.
+It also suffices to have girth four and one proper coloring with minimum two-color cycle length ten.
 
 ## The girth ten theorem
 

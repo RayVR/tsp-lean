@@ -144,4 +144,5 @@ The inequality in the packing lemma gives $60\le10+48$, a contradiction.
 
 This excludes the general disjoint family estimate on these graphs.
 The test ignores which sets can occur together in a layer of a coloring.
-The tour inequality with unrestricted eight-edge cuts remains open.
+The [proof with common component labels](../FactorContacts/README.md) covers this family for arbitrarily many leaves.
+At girth six, the tour inequality with unrestricted eight-edge cuts remains open.

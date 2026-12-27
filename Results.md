@@ -338,6 +338,12 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
   Use a proper four-coloring and girth six or more. Require eight or more exits when each side has four or more cities.
   Among those cuts, at most five pairwise disjoint shores can have eight exits.
   [Six layers](FactorSwaps/Layers.lean) allow a [total deficit of ten](FactorSwaps/Packing.lean) in each layer.
+* [Common component labels](FactorContacts/README.md) give [`607/456 − 151/(456n)`](FactorContacts/Tours.lean) with no limit on disjoint shores of width eight.
+  Each cut with four or more cities on each side needs eight or more edges.
+  Girth ten suffices for bipartite quartic graphs.
+  At girth four, one proper coloring in four colors with minimum two-color cycle length ten suffices.
+  [Four thresholds](FactorContacts/LabelRank.lean) bound the components that meet large free parts.
+  [Two boundary estimates](FactorContacts/Boundary.lean) give a [local charge](FactorContacts/VertexFee.lean) for all other components.
 - A [twisted lift](Rungs.md) of a simple bridgeless cubic base on `n` vertices gives [one tour list](Rungs/Tours.lean) for all metrics.
   Set `m = max{32,n}`. The ratio is `4/3 − 8/(3m)` or less.
   Minimum cut three on the base gives `5/4`. A [cover of the two-edge cuts](Rungs/Cover.lean) also suffices.

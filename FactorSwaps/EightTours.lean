@@ -19,7 +19,11 @@ variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
 open CycleMixture FractionalCuts TSPRealTours
 open scoped Classical
 
-theorem eight_levels (hg : Quartic g) (hG : Girth g 6)
+omit [Fintype V] [DecidableEq E] in
+theorem Girth.weaken {m n : ℕ} (hG : Girth g n) (h : m ≤ n) : Girth g m :=
+  fun S hs ht => hG S hs (ht.trans_le h)
+
+theorem eight_levels (hg : Quartic g) (hG : Girth g 4)
     (h8 : ∀ A : Finset V, 4 ≤ A.card → 4 ≤ Aᶜ.card → 8 ≤ (border g A).card)
     {s : ℕ} (hs : 1 ≤ s) (ha : s ≤ A.card) (hb : s ≤ (univ \ A).card) :
     2 * (min s 3 + 1) ≤ (border g A).card := by
@@ -43,7 +47,7 @@ private theorem eight_charge (hg : Quartic g) (hG : Girth g 6)
     2*(26/131)*levelFee 3 A + (1-26/131)*(factorCharge g A / (360:ℝ)) ≤
       349/4192 * (border g A).card := by
   have hn := card_pos.mpr ha
-  have hc := eight_levels hg hG h8 hn le_rfl hs
+  have hc := eight_levels hg (hG.weaken (by decide)) h8 hn le_rfl hs
   by_cases h4 : 4 ≤ A.card
   · have h : (8:ℝ) ≤ (border g A).card := by
       exact_mod_cast (show 8 ≤ (border g A).card by omega)
@@ -66,7 +70,7 @@ theorem eight_price [Nonempty V] [Nonempty (Coloring g)] (hg : Quartic g) (hG : 
         pairExcess g D (firstPair k.val)) ≤
       (349/2096 - 13/(2096 * Fintype.card V)) * (univ \ D).card := by
   have h := packed_price (a := 26/131) (b := 349/4192) (c := 13/4192) (m := 3)
-    hg hG (eight_packed hg (hG.loopless (by decide)) h8 h5) (fun {_ _} => eight_levels hg hG h8)
+    hg hG (eight_packed hg (hG.loopless (by decide)) h8 h5) (fun {_ _} => eight_levels hg (hG.weaken (by decide)) h8)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (fun _ => eight_charge hg hG h8) D
   refine h.trans_eq ?_
   ring

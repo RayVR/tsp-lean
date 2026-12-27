@@ -48,7 +48,7 @@ private theorem save_root (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2) (hG
   unfold P at hs
   linarith only [hs,ht,congrArg (fun x : ℝ => x * (border g R).card) hc]
 
-private theorem root_share (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
+theorem root_share (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
     (hr : R ∈ (clusters g D univ).parts) :
     (∑ A ∈ (clusters g D univ).parts, (border g A).card) ≤ Fintype.card V * (border g R).card := by
   let P := clusters g D univ
@@ -76,7 +76,7 @@ private theorem root_share (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
   rw [← sum_mul,P.sum_card_parts,card_univ] at hsum
   exact hsum.trans (Nat.mul_le_mul_left _ h₄)
 
-private theorem spread {t n p r : ℝ} (hn : 1 ≤ n) (ht : t ≤ n*r)
+theorem spread {t n p r : ℝ} (hn : 1 ≤ n) (ht : t ≤ n*r)
     (hs : t ≤ 2*p) (h0 : 0 ≤ c) (hc : c ≤ b) :
     b*t - c*r ≤ 2*(b - c/n)*p := by
   have hn' : 0 < n := by linarith

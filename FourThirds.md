@@ -129,6 +129,12 @@ Cuts with four or more cities on each side must have eight or more edges.
 Of these cuts at most five shores with eight exits can be pairwise disjoint.
 The [ratio](FactorSwaps/EightTours.lean) is then at most `1397/1048 − 13/(1048n)`.
 
+[Common component labels](FactorContacts/README.md) remove the limit on the number of disjoint shores at girth ten.
+Keep the lower bound of eight exits for cuts with four or more cities on each side.
+For a proper four-coloring, the [tour ratio](FactorContacts/Tours.lean) is at most `607/456 − 151/(456n)`.
+Girth four also suffices if all two-color cycles of one proper coloring have ten or more edges.
+The [group count](FactorContacts/LabelRank.lean) charges one per large free part and saves one for the root.
+
 A [change of rows](Rungs.md) handles all twisted lifts of simple bridgeless cubic graphs.
 It uses [one parity join](Rungs/Switch.lean) and [one exceptional matched pair](Rungs/Connect.lean).
 For minimum cut three on the base, [each edge has rate five eighths](Rungs/Lists.lean) before shortcuts.

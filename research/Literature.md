@@ -256,6 +256,12 @@ The [sum of the deficits](../FactorSwaps/Packing.lean) permits [five disjoint sh
 The [tree of blocks](../FactorSwaps/EightCuts.md#arbitrary-depth-and-five-leaves) uses the graph family in [Morgenstern, Theorem 4.13(b)](https://www.cs.ubc.ca/sites/default/files/tr/1991/TR-91-11.pdf#page=14).
 The construction distinguishes the hypotheses. The Lean tour proof uses no spectral estimate.
 
+The [label count](../FactorContacts/LabelRank.lean) uses a fixed coloring.
+It [merges groups](../FactorContacts/Merge.lean) when their common labels save enough of the component count.
+At each price the [extended groups](../FactorContacts/Regions.lean) have no edges between them.
+The [tour theorem](../FactorContacts/Tours.lean) permits arbitrary cyclic cuts of size eight at girth ten for bipartite quartic graphs.
+The same tree construction gives arbitrarily many disjoint shores with eight exits in the [cut test](../FactorContacts/README.md#the-result).
+
 ## Nested ten-edge cuts and prescribed heads
 
 [Hall's theorem](https://doi.org/10.1112/jlms/s1-10.37.26) gives distinct representatives from a family of finite sets.
