@@ -135,6 +135,11 @@ For a proper four-coloring, the [tour ratio](FactorContacts/Tours.lean) is at mo
 Girth four also suffices if all two-color cycles of one proper coloring have ten or more edges.
 The [group count](FactorContacts/LabelRank.lean) charges one per large free part and saves one for the root.
 
+[Girth eight](FactorContacts/GirthEight.md) also suffices under the same cut bound with a proper four-coloring.
+A [color switch](FactorContacts/ExchangeWeights.lean) gives a return path with seven or more edges.
+A [second extension](FactorContacts/AllCuts.lean) uses the rows that miss all large parts.
+The [tour ratio](FactorContacts/EightTours.lean) is at most `5429/4072 − 1357/(4072n)`. The cuts of size eight can cross.
+
 A [change of rows](Rungs.md) handles all twisted lifts of simple bridgeless cubic graphs.
 It uses [one parity join](Rungs/Switch.lean) and [one exceptional matched pair](Rungs/Connect.lean).
 For minimum cut three on the base, [each edge has rate five eighths](Rungs/Lists.lean) before shortcuts.

@@ -79,14 +79,15 @@ private theorem threshold_bound (hs : Separated (large g D) (labels g D k) t f)
 def metCount (g : E → V × V) (D : Finset E) (k : E → Fin 4) :=
   ∑ i, ((large g D).image (labels g D k i)).card
 
-/-- A bound for all components that meet a large free part. -/
-theorem label_rank (hg : Quartic g) (hp : Proper g k) (hl : ∀ e, (g e).1 ≠ (g e).2)
+def upperCost (p : ℕ) := 10 * sideCost 6 p + 5 * sideCost 4 p + 5 * sideCost 3 p
+
+/-- Leave the threshold-two partition available for different estimates of its cost. -/
+theorem last_partition (hg : Quartic g) (hp : Proper g k) (hl : ∀ e, (g e).1 ≠ (g e).2)
     (h8 : ∀ A : Finset V, 4 ≤ A.card → 4 ≤ Aᶜ.card → 8 ≤ (border g A).card) (D : Finset E) :
     let L := large g D
-    80 * metCount g D k +
-      20 * (∑ v ∈ Lᶜ, linkSaving (portsTo g L v).card (links g L k v).card) ≤
-      240 * largeCount g D + 240 +
-      ∑ v ∈ Lᶜ, cutFee (portsTo g L v).card (portsTo g (near g L 2) v).card := by
+    ∃ d, Separated L (labels g D k) 2 d ∧
+      80 * metCount g D k ≤ 240 * largeCount g D + 160 + 80 * (L.image d).card +
+        ∑ v ∈ Lᶜ, upperCost (portsTo g L v).card := by
   let L := large g D
   let l := labels g D k
   obtain ⟨a,ha,ha'⟩ := separate L l 6 (cell g D)
@@ -102,6 +103,22 @@ theorem label_rank (hg : Quartic g) (hp : Proper g k) (hl : ∀ e, (g e).1 ≠ (
   have ha8 := threshold_bound ha hg hp hl h8 (by decide) le_rfl
   have hb8 := threshold_bound hb hg hp hl h8 (by decide) (by decide)
   have hc8 := threshold_bound hc hg hp hl h8 (by decide) (by decide)
+  refine ⟨d,hd,?_⟩
+  simp only [upperCost,sum_add_distrib,← mul_sum]
+  unfold L at *
+  omega
+
+/-- A bound for all components that meet a large free part. -/
+theorem label_rank (hg : Quartic g) (hp : Proper g k) (hl : ∀ e, (g e).1 ≠ (g e).2)
+    (h8 : ∀ A : Finset V, 4 ≤ A.card → 4 ≤ Aᶜ.card → 8 ≤ (border g A).card) (D : Finset E) :
+    let L := large g D
+    80 * metCount g D k +
+      20 * (∑ v ∈ Lᶜ, linkSaving (portsTo g L v).card (links g L k v).card) ≤
+      240 * largeCount g D + 240 +
+      ∑ v ∈ Lᶜ, cutFee (portsTo g L v).card (portsTo g (near g L 2) v).card := by
+  let L := large g D
+  obtain ⟨d,hd,ht⟩ := last_partition hg hp hl h8 D
+  simp only [upperCost,sum_add_distrib,← mul_sum] at ht
   have hd8 := hd.region_cuts hg hp hl h8 le_rfl (by decide)
   have hr := hd.linkSavings hp
   have hu := reach_bound hg hl L 2

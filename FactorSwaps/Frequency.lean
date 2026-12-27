@@ -32,7 +32,7 @@ def permute (g : E → V × V) (π : Equiv.Perm (Fin 4)) :
   left_inv _ := Subtype.ext (funext fun _ => π.symm_apply_apply _)
   right_inv _ := Subtype.ext (funext fun _ => π.apply_symm_apply _)
 
-private def localSwap (v : V) (hl : ∀ e, (g e).1 ≠ (g e).2) :
+def localSwap (v : V) (hl : ∀ e, (g e).1 ≠ (g e).2) :
     Equiv.Perm (Coloring g) where
   toFun k := ⟨exchange g v k.val,exchange_proper hl k.property v⟩
   invFun k := ⟨exchange g v k.val,exchange_proper hl k.property v⟩

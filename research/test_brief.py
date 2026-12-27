@@ -1670,6 +1670,36 @@ class ResearchTests(unittest.TestCase):
                 "Choose the rows and their vertex weights together",
             ),
             (
+                "tour bound for arbitrary eight edge cuts at girth eight with a proper edge coloring",
+                "RailBridge.FactorSwap.girth_eight_tours",
+                "Ten units cover the deficits of all disjoint shores",
+                "Permit six-cycles with unrestricted eight-edge cuts",
+            ),
+            (
+                "bipartite quartic graph of girth eight with unrestricted disjoint eight edge shores",
+                "RailBridge.FactorSwap.bipartite_girth_eight",
+                "Ten units cover the deficits of all disjoint shores",
+                "Permit six-cycles with unrestricted eight-edge cuts",
+            ),
+            (
+                "new return path length for a shortest cycle with one lost edge",
+                "RailBridge.FactorSwap.Girth.return_length",
+                "Ten units cover the deficits of all disjoint shores",
+                "Permit six-cycles with unrestricted eight-edge cuts",
+            ),
+            (
+                "conditional mean weight of the three pairs that omit the color of a specified edge",
+                "RailBridge.FactorSwap.one_average",
+                "Ten units cover the deficits of all disjoint shores",
+                "Permit six-cycles with unrestricted eight-edge cuts",
+            ),
+            (
+                "second extension of the groups at threshold two with added regions",
+                "RailBridge.FactorSwap.extended_rank",
+                "Ten units cover the deficits of all disjoint shores",
+                "Permit six-cycles with unrestricted eight-edge cuts",
+            ),
+            (
                 "one fixed proper coloring with long two color cycles at girth four",
                 "RailBridge.FactorSwap.long_factor_tours",
                 "Ten units cover the deficits of all disjoint shores",

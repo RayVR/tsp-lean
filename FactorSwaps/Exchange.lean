@@ -146,6 +146,27 @@ theorem cell_edge (hl : ∀ e, (g e).1 ≠ (g e).2)
   · exact ⟨hv,hi.mp hv⟩
   exact ⟨hi.mpr hv,hv⟩
 
+/-- A switch with one lost edge forces a return path of length at least n - 1. -/
+theorem Girth.exchange_length (hg : Girth g n)
+    (hl : ∀ e, (g e).1 ≠ (g e).2) (hp : Proper g k)
+    (hy : (cell g (nextPair k) v).card ≤ n)
+    (hcommon : ∀ e f, e ∈ firstPair k ∩ inside g (cell g (firstPair k) v) →
+      e ∈ nextPair k ∩ inside g (cell g (nextPair k) v) →
+      f ∈ firstPair k ∩ inside g (cell g (firstPair k) v) →
+      f ∈ nextPair k ∩ inside g (cell g (nextPair k) v) → e = f) :
+    2 * n ≤ (cell g (nextPair (exchange g v k)) v).card + 2 := by
+  obtain ⟨a,_,hs,hk⟩ := hp v
+  let e := a 0
+  have he : e ∈ star g v := hs ▸ mem_image_of_mem a (mem_univ 0)
+  have h0 : k e = 0 := hk 0
+  have heX := cell_edge (X := firstPair k) hl he (first_iff.mpr (.inl h0))
+  have heY := cell_edge (X := nextPair k) hl he (next_iff.mpr (.inl h0))
+  refine hg.return_length (next_two hl hp) (next_two hl (exchange_proper hl hp v))
+    (cell_closed _ _ _) hy (cell_closed _ _ _) (mem_cell _ _ _) (mem_cell _ _ _) heY ?_
+    (fun j hj hj' => hcommon j e (lost_edge (mem_inter.mp hj).1 hj') hj heX heY)
+  rw [next_iff,exchange_at hl k v v he,if_pos (mem_cell _ _ _),h0]
+  decide
+
 /-- A switch that removes only the common edge at v breaks the second shortest cycle. -/
 theorem Girth.exchange_one (hg : Girth g n) (hn : 3 ≤ n)
     (hl : ∀ e, (g e).1 ≠ (g e).2) (hp : Proper g k)
@@ -155,24 +176,8 @@ theorem Girth.exchange_one (hg : Girth g n) (hn : 3 ≤ n)
       f ∈ firstPair k ∩ inside g (cell g (firstPair k) v) →
       f ∈ nextPair k ∩ inside g (cell g (nextPair k) v) → e = f) :
     n < (cell g (nextPair (exchange g v k)) v).card := by
-  obtain ⟨a,_,hs,hk⟩ := hp v
-  let e := a 0
-  have he : e ∈ star g v := hs ▸ mem_image_of_mem a (mem_univ 0)
-  have h0 : k e = 0 := hk 0
-  have heX := cell_edge (X := firstPair k) hl he (first_iff.mpr (.inl h0))
-  have heY := cell_edge (X := nextPair k) hl he (next_iff.mpr (.inl h0))
-  have ht := hg.retain (e := e) (next_two hl hp) (cell_closed _ _ _) hy
-    (cell_closed g (nextPair (exchange g v k)) v) (mem_cell _ _ _) (mem_cell _ _ _) (by
-      intro j hj hj'
-      exact hcommon j e (lost_edge (mem_inter.mp hj).1 hj') hj heX heY)
-  by_contra! h
-  have h2 := next_two hl (exchange_proper hl hp v)
-  have heq := h.antisymm (hg.lower h2 ⟨_,mem_cell _ _ v⟩ (cell_closed _ _ _))
-  have hh := mem_inside.mp (mem_inter.mp heY).2
-  have hnew := hg.induced hn h2 (cell_closed _ _ _) heq
-    (mem_inside.mpr ⟨ht hh.1,ht hh.2⟩)
-  rw [next_iff,exchange_at hl k v v he,if_pos (mem_cell _ _ _),h0] at hnew
-  exact (by decide : ¬((Equiv.swap (0:Fin 4) 1) 0 = 0 ∨ (Equiv.swap (0:Fin 4) 1) 0 = 2)) hnew
+  have := hg.exchange_length hl hp hy hcommon
+  omega
 
 /-- If each of the two cycles at v is shortest, the exchange makes the second longer. -/
 theorem Girth.exchange_longer (hg : Girth g n) (hn : 3 ≤ n)

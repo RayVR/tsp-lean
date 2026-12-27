@@ -344,6 +344,10 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
   At girth four, one proper coloring in four colors with minimum two-color cycle length ten suffices.
   [Four thresholds](FactorContacts/LabelRank.lean) bound the components that meet large free parts.
   [Two boundary estimates](FactorContacts/Boundary.lean) give a [local charge](FactorContacts/VertexFee.lean) for all other components.
+* [Girth eight](FactorContacts/GirthEight.md) suffices with the same cut bound and a proper four-coloring.
+  The [tour ratio](FactorContacts/EightTours.lean) is at most `5429/4072 − 1357/(4072n)`.
+  A switch on one of two shortest cycles with a common color forces [length fourteen or more](FactorContacts/ExchangeWeights.lean) on the other.
+  A [second extension](FactorContacts/AllCuts.lean) of the groups gives a [mean charge](FactorContacts/EightPrice.lean) of at most `83/360` per vertex of a small part.
 - A [twisted lift](Rungs.md) of a simple bridgeless cubic base on `n` vertices gives [one tour list](Rungs/Tours.lean) for all metrics.
   Set `m = max{32,n}`. The ratio is `4/3 − 8/(3m)` or less.
   Minimum cut three on the base gives `5/4`. A [cover of the two-edge cuts](Rungs/Cover.lean) also suffices.

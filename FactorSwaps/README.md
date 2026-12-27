@@ -8,6 +8,7 @@ The [eight-edge extension](EightCuts.md) permits up to five disjoint large shore
 It uses girth six or more and the same size limits at widths four and six.
 The [component label proof](../FactorContacts/README.md) has no limit on disjoint shores at girth ten.
 It also suffices to have girth four and one proper coloring with minimum two-color cycle length ten.
+The [return path bound](../FactorContacts/GirthEight.md) permits girth eight and a proper four-coloring with the same cut limits.
 
 ## The girth ten theorem
 

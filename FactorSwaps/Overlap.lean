@@ -183,5 +183,59 @@ theorem Girth.retain (hg : Girth g n) (hX : Two g X) (hc : Closed g X A)
 
 #print axioms Girth.retain
 
+/-- A shortest cycle that loses one edge must return along at least n - 1 other edges. -/
+theorem Girth.return_length (hg : Girth g n) (hX : Two g X) (hY : Two g Y)
+    (hc : Closed g X A) (ha : A.card ≤ n) (hd : Closed g Y B)
+    (hv : v ∈ A) (hw : v ∈ B) (he : e ∈ X ∩ inside g A) (hout : e ∉ Y)
+    (h : ∀ j ∈ X ∩ inside g A, j ∉ Y → j = e) : 2 * n ≤ B.card + 2 := by
+  have hs := hg.retain hX hc ha hd hv hw h
+  have heq := hg.lower hX ⟨v,hv⟩ hc
+  let P : Finset V := {(g e).1,(g e).2}
+  let S := A \ P
+  let T := B \ S
+  obtain ⟨h₁,h₂⟩ := mem_inside.mp (mem_inter.mp he).2
+  have hp : P ⊆ A := insert_subset h₁ (singleton_subset_iff.mpr h₂)
+  have h2 : P.card ≤ 2 := (card_insert_le _ _).trans (by simp)
+  have hS : S ⊆ A := sdiff_subset
+  have hT : S ⊆ B := hS.trans hs
+  have heP : e ∈ X ∩ inside g P :=
+    mem_inter.mpr ⟨(mem_inter.mp he).1,mem_inside.mpr ⟨by simp [P],by simp [P]⟩⟩
+  have heT : e ∈ inside g T := mem_inside.mpr
+    ⟨mem_sdiff.mpr ⟨hs h₁,by simp [S,P]⟩,mem_sdiff.mpr ⟨hs h₂,by simp [S,P]⟩⟩
+  have hP := card_pos.mpr ⟨e,heP⟩
+  have hcut : (X ∩ border g S).card ≤ 2 := by
+    unfold S
+    rw [hc.other hp]
+    have := hX.volume P
+    omega
+  have hk : X ∩ inside g S ⊆ Y ∩ inside g S := by
+    intro j hj
+    obtain ⟨hx,hi⟩ := mem_inter.mp hj
+    refine mem_inter.mpr ⟨?_,hi⟩
+    by_contra hn
+    obtain ⟨hu,hv'⟩ := mem_inside.mp hi
+    have hje := h j (mem_inter.mpr ⟨hx,mem_inside.mpr ⟨hS hu,hS hv'⟩⟩) hn
+    subst j
+    exact (mem_sdiff.mp hu).2 (mem_insert_self _ _)
+  have hcut' : (Y ∩ border g T).card ≤ 2 := by
+    unfold T
+    rw [hd.other hT]
+    have := card_le_card hk
+    have := hY.volume S
+    have := hX.volume S
+    omega
+  have hlow : n ≤ T.card := by
+    by_contra! hn
+    have hi := hg T ⟨_,(mem_inside.mp heT).1⟩ hn
+    have hlt := card_lt_card (show Y ∩ inside g T ⊂ inside g T from
+      ⟨inter_subset_right,fun h' => hout (mem_inter.mp (h' heT)).1⟩)
+    have := hY.volume T
+    omega
+  have hs' : S.card + P.card = A.card := card_sdiff_add_card_eq_card hp
+  have ht' : T.card + S.card = B.card := card_sdiff_add_card_eq_card hT
+  omega
+
+#print axioms Girth.return_length
+
 end
 end RailBridge.FactorSwap

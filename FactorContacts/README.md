@@ -28,6 +28,8 @@ No upper bound of twelve tours follows.
 The [five-shore proof](../FactorSwaps/EightCuts.md) permits shorter cycles in two colors.
 Its [six-leaf obstruction](../FactorSwaps/EightCuts.md#the-limit-of-this-estimate) applies to the estimate for arbitrary disjoint sets.
 The new proof covers those graphs.
+The [girth-eight theorem](GirthEight.md) also permits two-color cycles of length eight.
+It uses all proper colorings and has a smaller margin.
 
 **Written family.** Use the same [tree of blocks](../FactorSwaps/EightCuts.md#arbitrary-depth-and-five-leaves) with maximum degree three.
 The number of leaves can be arbitrarily large.

@@ -262,6 +262,11 @@ At each price the [extended groups](../FactorContacts/Regions.lean) have no edge
 The [tour theorem](../FactorContacts/Tours.lean) permits arbitrary cyclic cuts of size eight at girth ten for bipartite quartic graphs.
 The same tree construction gives arbitrarily many disjoint shores with eight exits in the [cut test](../FactorContacts/README.md#the-result).
 
+The [return path lemma](../FactorSwaps/Overlap.lean) gives a lower bound of $2g-2$ for the new cycle length after one lost edge at girth $g$.
+The [exchange estimate](../FactorContacts/ExchangeWeights.lean) also holds with a specified fourth color on a fixed edge.
+This [conditional mean](../FactorContacts/MeanWeights.lean) and a [second extension](../FactorContacts/AllCuts.lean) permit [girth eight](../FactorContacts/EightTours.lean) with the same cut bound.
+A [written example](../FactorContacts/GirthEight.md#arbitrarily-many-cycles-of-length-eight) uses the same blocks with additional eight-cycles.
+
 ## Nested ten-edge cuts and prescribed heads
 
 [Hall's theorem](https://doi.org/10.1112/jlms/s1-10.37.26) gives distinct representatives from a family of finite sets.

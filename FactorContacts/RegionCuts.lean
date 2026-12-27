@@ -30,7 +30,7 @@ private theorem boundary_tag (hs : Separated L (labels g D k) t f) (hp : Proper 
   · simpa [hu,hv] using he
   simp [hu,hv] at he
 
-private theorem region_total (hs : Separated L (labels g D k) t f) (hp : Proper g k)
+theorem region_total (hs : Separated L (labels g D k) t f) (hp : Proper g k)
     (hl : ∀ e, (g e).1 ≠ (g e).2) (ht : 2 ≤ t) (ht' : t ≤ 6) :
     ∑ B ∈ L.image f, (border g (region g L t f B)).card ≤ (border g (reach g L t)).card := by
   let F B := border g (region g L t f B)
@@ -42,6 +42,34 @@ private theorem region_total (hs : Separated L (labels g D k) t f) (hp : Proper 
   refine card_le_card fun e he => ?_
   obtain ⟨_,_,hb⟩ := mem_biUnion.mp he
   exact (boundary_tag hs hp hl ht ht' hb).1
+
+theorem Separated.region_lower (hs : Separated (large g D) (labels g D k) t f)
+    (h8 : ∀ A : Finset V, 4 ≤ A.card → 4 ≤ Aᶜ.card → 8 ≤ (border g A).card)
+    (ht' : t ≤ 6) (K : Finset V → Finset V)
+    (hd : ∀ B, Disjoint (reach g (large g D) t) (K B)) :
+    8 * ((large g D).image f).card ≤ 8 +
+      ∑ B ∈ (large g D).image f, (border g (region g (large g D) t f B ∪ K B)).card := by
+  let S := (large g D).image f
+  let R := region g (large g D) t f
+  let T B := R B ∪ K B
+  have hsiz (B) (hb : B ∈ S) : 4 ≤ (R B).card := hs.region_size ht' hb
+  have hlower : 8 * S.card ≤ 8 + ∑ B ∈ S, (border g (T B)).card := by
+    by_cases h : 1 < S.card
+    · have hc (B) (hb : B ∈ S) : 8 ≤ (border g (T B)).card := by
+        apply h8 _ ((hsiz B hb).trans (card_le_card subset_union_left))
+        obtain ⟨A,ha,hn⟩ := exists_mem_ne h B
+        refine (hsiz A ha).trans (card_le_card ?_)
+        intro v hv
+        apply mem_compl.mpr
+        intro hv'
+        rcases mem_union.mp hv' with h₁|h₁
+        · exact hn ((in_region.mp hv).2.symm.trans (in_region.mp h₁).2)
+        exact disjoint_left.mp (hd B) (in_region.mp hv).1 h₁
+      have := sum_le_sum hc
+      rw [sum_const,smul_eq_mul] at this
+      omega
+    omega
+  exact hlower
 
 theorem Separated.region_cuts (hs : Separated (large g D) (labels g D k) t f)
     (hg : Quartic g) (hp : Proper g k) (hl : ∀ e, (g e).1 ≠ (g e).2)
@@ -55,23 +83,9 @@ theorem Separated.region_cuts (hs : Separated (large g D) (labels g D k) t f)
   let W := reach g (large g D) t
   let R := region g (large g D) t f
   let T B := R B ∪ additions g W (R B)
-  have hsiz (B) (hb : B ∈ S) : 4 ≤ (R B).card := hs.region_size ht' hb
-  have hlower : 8 * S.card ≤ 8 + ∑ B ∈ S, (border g (T B)).card := by
-    by_cases h : 1 < S.card
-    · have hc (B) (hb : B ∈ S) : 8 ≤ (border g (T B)).card := by
-        apply h8 _ ((hsiz B hb).trans (card_le_card subset_union_left))
-        obtain ⟨A,ha,hn⟩ := exists_mem_ne h B
-        refine (hsiz A ha).trans (card_le_card ?_)
-        intro v hv
-        apply mem_compl.mpr
-        intro hv'
-        rcases mem_union.mp hv' with h₁|h₁
-        · exact hn ((in_region.mp hv).2.symm.trans (in_region.mp h₁).2)
-        exact mem_compl.mp (mem_filter.mp h₁).1 (in_region.mp hv).1
-      have := sum_le_sum hc
-      rw [sum_const,smul_eq_mul] at this
-      omega
-    omega
+  have hlower : 8 * S.card ≤ 8 + ∑ B ∈ S, (border g (T B)).card :=
+    hs.region_lower h8 ht' (fun B => additions g W (R B)) fun _ =>
+      disjoint_left.mpr fun _ hv hv' => mem_compl.mp (mem_filter.mp hv').1 hv
   have hu := sum_le_sum (s := S) (fun B _ => savings hg hl
     (show R B ⊆ W from region_subset _ _ _ _ _))
   rw [sum_add_distrib,← mul_sum] at hu
