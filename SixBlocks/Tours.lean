@@ -60,7 +60,7 @@ theorem quotient_budget [Nonempty V] (hg : Quartic g)
   have he : EvenState q univ := fun f => CycleMidpoint.quartic_even hg (f ∘ l)
   obtain ⟨W,hw,hu⟩ := spare_rank hc (fun _ => 0) (by simp) (fun U h h' => by
     simpa only [sum_const_zero,add_zero] using hcut U h h')
-  obtain ⟨X,hx,heX,hy,_⟩ := spare_parity he W hw hu
+  obtain ⟨X,_,_,hx,heX,hy,_⟩ := spare_parity he W hw hu
   let x (_ : Fin 3) (e : E) := decide (e ∈ X)
   have hx' (j) : color (x j) true = X := by ext; simp [x,color]
   have hzero (i : Fin 3 × Bool) (P : Finset E) :

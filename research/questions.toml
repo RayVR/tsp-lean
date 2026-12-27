@@ -489,7 +489,7 @@ analogy = ["SixBlocks/Tails.lean", "RailBridge.SixBlock.tails", "Hall assigns th
 goal = "Extend the three complementary pairs across a network of blocks and pay for the added components from internal edges."
 known = "A block with six ports accepts any three even boundary prescriptions without a bipartition under the internal cut test. Its internal cuts need three, five, seven, nine, eleven and then twelve edges as the smaller side grows. The rank bound leaves one spare edge per block. Minimum cut six on the quotient gives twelve tours with savings on all links and one selected internal edge per block. At most m internal edges per block give a uniform margin of 1/(3m) below four thirds."
 missing = "Remove the internal cut bounds while retaining a repair law on the whole network. Arbitrary boundary prescriptions can be too strong on small blocks."
-test = "Both colors can connect the quotient while a fixed minority pair at the same city prevents local repair. Can the quotient avoid such pairs simultaneously?"
+test = "Both colors can connect the quotient while a fixed minority pair at the same city prevents local repair. Three cyclic choices suffice on pairs of outgoing links. Can this work without a common orientation?"
 guide = "SixBlocks/README.md#networks-of-minimum-cut-six"
 terms = "six port bipartite blocks network arbitrary even prescriptions minority colors exceptional city internal cut test twelve tours savings links quotient component deficit rank projection boundary expansion one spare edge per block"
 techniques = ["matching", "connectivity", "parity", "substitution"]
@@ -567,6 +567,28 @@ proofs = [
   ["OddRings/Routes.lean", "RailBridge.OddRing.passage", "The permutation at one block cancels at the next."],
 ]
 analogy = ["TripleLines/Series.lean", "RailBridge.PairRank.no_wide_partition", "Three even shores obstruct the joint test but can still permit distinct colors on all balanced cuts."]
+
+[questions."Two outgoing links through one new city"]
+goal = "Give both colors access to each new city on a pair of links. Pay at most one repair per incident edge over twelve rows."
+known = "On a six-regular quotient of minimum cut six, direct three links out of each vertex. Three disjoint connected sets each use one exit per vertex. The three cyclic parity choices separate every pair of exits in at least one choice. Use each choice twice. Four edges pay for the missed rows at a new city on any two outgoing links. Blocks with at least six distinct repairs for each request give twelve tours at four thirds. Each unchanged link saves one sixth of its cost."
+missing = "Remove the common orientation condition on the marked pairs. The result on seven cities requires that both marked links leave the same vertex in a balanced orientation."
+test = "For prescribed disjoint pairs of links, can three disjoint connected spanning sets put each pair in different sets? The cyclic parity argument would then suffice."
+guide = "SixBlocks/README.md#two-outgoing-links-through-one-new-city"
+terms = "seven city block junctions repeated port K34 missing edge two outgoing links common tail distinct colors at least twice connected choices arc disjoint branchings directed exits Edmonds parity three cyclic orders agreement four times subdivide edges through new city disjoint repairs halves unchanged links"
+techniques = ["parity", "connectivity", "substitution", "matching"]
+limits = ["Two connected quotient colors suffice for every internal repair", "Repeat one interior for a fixed even boundary prescription"]
+proofs = [
+  ["SixBlocks/JunctionTours.lean", "RailBridge.SixBlock.junction_tours", "Twelve tours save on every unchanged link and the prescribed internal edges."],
+  ["SixBlocks/Differences.lean", "RailBridge.SixBlock.separate_exits", "One list separates every two outgoing links at least twice in six assignments."],
+  ["SixBlocks/HalfEdges.lean", "RailBridge.SixBlock.Repaired.pinch", "Use a different available half of a selected edge for each row that misses a new city."],
+  ["SixBlocks/Branchings.lean", "RailBridge.SixBlock.choices_of_exits", "For any k, k exits per nonempty set away from the root and k at the root give k disjoint connected choices."],
+  ["SixBlocks/Junctions.lean", "RailBridge.SixBlock.junction_rows", "At most four agreements on each pair suffice. All specified mixed triples remain available."],
+  ["SixBlocks/Differences.lean", "RailBridge.SixBlock.separate_sets", "Three cyclic uses of the parity set separate edges from different connected sets."],
+  ["SixBlocks/ThreeExits.lean", "RailBridge.SixBlock.outgoing_sets", "Each connected set uses exactly one arc per tail."],
+  ["SixBlocks/Exits.lean", "RailBridge.SixBlock.reserve_arc", "Extend one tree towards the root without loss of the required exits for later trees."],
+  ["SixBlocks/Pinch.lean", "RailBridge.SixBlock.pinch_even", "Both halves of an edge can keep its color after two subdivisions at one new city."],
+]
+analogy = ["TwoSelections.lean", "RailBridge.two_selections", "The two outgoing arcs at each vertex of a square network can also belong to separate connected sets."]
 
 [questions."Distinct repairs on blocks with six ports"]
 goal = "Use one connected complementary pair on the quotient and vary the internal colors with the repair edge."
@@ -1820,7 +1842,7 @@ status = "Refuted"
 assumptions = "Use the same even colors at six ports for three complementary pairs. Both quotient colors are connected. Permit different interiors and pay the full local rank increase from internal edges."
 witness = "SixBlocks/README.md#why-two-boundary-colors-do-not-suffice"
 failure = "Use the complete bipartite graph on three plus four cities without one edge. Two red links at a common city make all internal red degrees even. The combined forest rank is at most ten. The three pairs need twelve units on eleven edges."
-remains = "Change the boundary prescription, require distinct port cities or let the exterior connect parts. The full four-thirds bound remains possible."
+remains = "Three different prescriptions give twelve tours on the same example. The general argument uses a balanced orientation with both marked links outgoing."
 techniques = ["parity", "connectivity", "substitution"]
 evidence = "Written proof on a simple bipartite quartic atom with fourteen cities."
 

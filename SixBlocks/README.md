@@ -458,6 +458,7 @@ Thus `2D ≥ 12 > 11`, even if the three interiors differ.
 The obstruction uses one fixed choice of two links with a common end.
 It permits changes to the boundary prescription and connections supplied by the exterior.
 It does not exclude four thirds.
+The [new city theorem](#the-block-on-seven-cities) applies to these same two blocks with three different boundary assignments.
 
 The [general expander reduction](../ExpanderTours.md) permits arbitrary expansion constants and arbitrary internal structure.
 The block hypothesis remains a restriction. Six external edges alone do not give the internal price bound.
@@ -638,3 +639,77 @@ All other disjoint triples keep their colors.
 Thus the list length, the ratio and the savings rule persist for an arbitrary number of insertions.
 This argument uses the [edge correspondence](Repaired.lean) and the [single insertion](Insertion.lean) at each application.
 It makes no assertion about arbitrary triples in the new graph.
+
+## Two outgoing links through one new city
+
+**[Tour theorem in Lean](JunctionTours.lean).** Start with a loopless six-regular quotient of minimum cut six on two or more vertices.
+Give each vertex three outgoing links and three incoming links.
+Select an arbitrary set of vertices. At each selected vertex, mark two outgoing links before the choice of colors.
+
+Replace each vertex by a [block with distinct repairs](#the-local-condition).
+The blocks can differ. Each block `B` must have `k(B) ≥ 6` choices for each port request.
+Use its six ports in an arbitrary order.
+
+At each selected vertex, put one new city on the two marked links.
+Thus the two links become four edges incident with that city.
+The [construction](Junctions.lean) gives a loopless quartic multigraph.
+Give each edge copy weight one half for a feasible point `x`.
+
+Let `R` contain all unchanged links. Include at most `k(B) − 6` specified internal edges of each initial block.
+For each start, one list of **twelve tours** gives
+
+`mean cost ≤ (4/3)c·x − c(R)/6`
+
+for each symmetric metric `c`.
+All [specified mixed triples](#why-the-rule-can-repeat) of the initial blocks retain the two colors in each pair.
+This permits more insertions.
+
+### Why three assignments suffice
+
+1. Each nonconstant cut has as many outgoing as incoming links. Thus each side has [three or more exits](ThreeExits.lean).
+2. Select [three disjoint connected sets](Branchings.lean) with one outgoing link at each vertex in each set.
+   This uses the [disjoint branchings theorem](https://www.lamsade.dauphine.fr/~cornaz/Enseignement/M2_MODO/DATA/B5.PDF#page=52) with reversed directions.
+   At a fixed root, add one different outgoing link to each tree.
+   The [cut proof](Exits.lean) keeps sufficient exits for the other trees.
+3. Give two sets opposite colors. Use the third set for the [parity correction](../SpareCover.lean).
+   Each color is connected and even. Thus one uses two ports and the other uses four at each vertex.
+4. Use the [three cyclic orders](Differences.lean). Each two distinct outgoing links occur in different sets.
+   Thus one or more of the three orders give those links different colors.
+   Use each order two times. This gives six complementary pairs.
+5. In each block, assign [six different repair edges](Choices.lean) to the six requests.
+   The [assembly](Varied.lean) keeps the colors of all links. All links are free of repairs at this stage.
+
+The separation holds simultaneously for **all** pairs of outgoing links at **all** vertices.
+For the tour construction, each link can occur in at most one marked pair.
+
+### The four edges pay for the new city
+
+Each half of a marked link keeps its color.
+The [degree computation](Pinch.lean) preserves parity. Each initial path extends to a walk of its color.
+If the two colors differ, the new city has two edges of each color.
+If the colors agree, repair only the opposite row there.
+
+The links agree in at most four pairs. Assign a different incident edge to each row that misses the city.
+Use the edge two times in that row. This gives [disjoint repairs](HalfEdges.lean) at all new cities together.
+Each edge occurs six times before repairs and at most eight times after repairs.
+Edges in `R` occur six times. The [tour estimate](Repaired.lean) follows by metric shortcuts.
+
+The same [local rule](HalfEdges.lean) permits previous repairs on a selected edge.
+Copy each previous repair to the two halves. Count only rows that miss the city.
+Each such row must use a different half without a previous repair.
+
+### The block on seven cities
+
+Start with `K₃,₃`. Put two of the outgoing links at the two left cities other than `a`.
+After subdivision, the new city `X` has these two neighbors in the block.
+The result is `K₃,₄` without `aX`. Two links have the same port city `X`.
+
+This includes the [obstruction on fourteen cities](#why-two-boundary-colors-do-not-suffice).
+Orient the two links at `X` out of the first block and the two at `X′` out of the second.
+Give the other two links opposite directions.
+The fixed prescription in the obstruction would miss one city in six rows.
+The new proof changes the prescription and can use internal edges and links for repairs.
+
+The identification with the example is a written deduction from the general theorem.
+The orientation must give three exits at each vertex and must orient the two marked links outwards.
+The case without this common orientation remains open.

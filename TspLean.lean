@@ -313,6 +313,7 @@ import TripleLines.JoinedTours
 import TripleLines.FactorRank
 import SixBlocks.Network
 import SixBlocks.Insertion
+import SixBlocks.JunctionTours
 import CycleMixtures.Series
 import CycleMixtures.Expansion
 import OddRings.Family

@@ -99,6 +99,8 @@ For copies of the blocks on six, eight and nine cities the respective ratios are
 No link needs a repair.
 [The three types together](SixBlocks/README.md#different-blocks-and-repeated-insertions) give `5/4` with sixteen fixed tours.
 [Insertions on mixed triples](SixBlocks/Insertion.lean) supply new mixed triples at the same ratio.
+[Three choices of boundary colors](SixBlocks/Differences.lean) permit one new city on two outgoing links at each selected vertex.
+This gives [twelve tours](SixBlocks/JunctionTours.lean) with savings on unchanged links, also for [a repeated port](SixBlocks/README.md#the-block-on-seven-cities).
 
 [Long complementary factors](CycleMixtures/README.md) give `1593/1195` with cycle lengths at least 25.
 Require smaller sides of at most one, ten and eighteen cities at widths four, six and eight respectively.

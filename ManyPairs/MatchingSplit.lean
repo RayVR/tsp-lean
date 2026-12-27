@@ -85,7 +85,7 @@ theorem matching_split (hg : Quartic g)
     exact ⟨u,v,by simp [huU,hvU]⟩
   obtain ⟨W,hW,huse⟩ := Uniform.spare_rank hall (fun _ ↦ 0) (by simp)
     (fun U hn hu ↦ by simpa using hshore U hn hu)
-  obtain ⟨S,hSconn,hSeven,hTconn,hTeven⟩ := Uniform.spare_parity heven W hW huse
+  obtain ⟨S,_,_,hSconn,hSeven,hTconn,hTeven⟩ := Uniform.spare_parity heven W hW huse
   let R := univ.filter fun e : E ↦ Sum.inl e ∈ S
   refine ⟨R,?_⟩
   intro f hf hC

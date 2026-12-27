@@ -326,6 +326,13 @@ For [different port requests](../SixBlocks/Choices.lean), the size of each list 
 The [insertion proof](../SixBlocks/Insertion.lean) uses connected internal colors after repair.
 It permits arbitrary orders of the six ends. The [path substitution](../TripleLines/Passage.lean) uses specified pairs of ends.
 
+**Two links at one new city.** [Edmonds, Theorem 53.1 in Schrijver](https://www.lamsade.dauphine.fr/~cornaz/Enseignement/M2_MODO/DATA/B5.PDF#page=52) gives the disjoint branchings.
+The [cut proof](../SixBlocks/Exits.lean) uses the argument of Lovász with reversed arcs and a common root.
+The [earlier proof for two choices](../TwoSelections.lean) uses the same minimum set.
+The [three choices](../SixBlocks/Differences.lean) use a different connected set for parity in each cyclic order.
+This gives a simultaneous bound on color agreements at each tail.
+The [tour construction](../SixBlocks/JunctionTours.lean) uses that bound to assign different incident edges to the missed rows.
+
 **Prescribed colors.** [Tutte, factor theorem, page 348](https://www.cambridge.org/core/services/aop-cambridge-core/content/view/3785657C35F370E32E5AEAFC3D1B84CE/S0008414X00023774a.pdf/short_proof_of_the_factor_theorem_for_finite_graphs.pdf#page=2) gives the reduction from prescribed degrees to a perfect matching.
 The [Lean proof](../SixBlocks/Tutte.lean) uses disjoint odd sets without edges between different sets.
 The [auxiliary graph](../SixBlocks/Chips.lean) has two seats at each city.

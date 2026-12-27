@@ -58,31 +58,11 @@ theorem port_card (hd : ∀ i, Function.Injective (fun w => (a (i,w)).1))
     sum_image (hd i).injOn]
   rfl
 
-omit [Fintype W] [Fintype F] in
-theorem link_pair [Nontrivial B] (hd : ∀ i, Function.Injective (fun w => (a (i,w)).1))
-    (hc : ∀ f, PathSubtour.Nonconstant f → 6 ≤ boundary (baseSix a) f) :
-    ∃ x : E → Bool,
-      (∀ b, Connected (baseSix a) (color x b) ∧ EvenState (baseSix a) (color x b)) ∧
-      ∀ i, ∃ b, (color (atPorts a x i) b).card = 2 := by
-  have hall : Connected (baseSix a) univ :=
-    connected_of_four_cuts (fun f hf => le_trans (by decide) (hc f hf))
-  obtain ⟨W,hw,hu⟩ := spare_rank hall (fun _ => 0) (by simp) (by
-    intro U hU hne
-    obtain ⟨u,hu⟩ := hU
-    obtain ⟨v,hv⟩ : ∃ v, v ∉ U := by
-      by_contra! h
-      exact hne (eq_univ_of_forall h)
-    rw [sum_const_zero,add_zero,card_border_boundary]
-    exact hc _ ⟨u,v,by simp [hu,hv]⟩)
-  obtain ⟨X,hX,he,hY,he'⟩ := spare_parity (quotient_even _) W hw hu
-  let x e := decide (e ∈ X)
-  have hp (b) : Connected (baseSix a) (color x b) ∧ EvenState (baseSix a) (color x b) := by
-    cases b
-    · rw [show color x false = Xᶜ by ext; simp [color,x]]
-      exact ⟨hY,he'⟩
-    rw [show color x true = X by ext; simp [color,x]]
-    exact ⟨hX,he⟩
-  refine ⟨x,hp,fun i => ?_⟩
+omit [Fintype B] [Fintype W] [Fintype F] in
+theorem two_ports [Nontrivial B] (hd : ∀ i, Function.Injective (fun w => (a (i,w)).1))
+    {x : E → Bool}
+    (hp : ∀ b, Connected (baseSix a) (color x b) ∧ EvenState (baseSix a) (color x b)) (i : B) :
+    ∃ b, (color (atPorts a x i) b).card = 2 := by
   have h (b) : Even (color (atPorts a x i) b).card ∧
       0 < (color (atPorts a x i) b).card := by
     rw [port_card hd]
@@ -106,6 +86,32 @@ theorem link_pair [Nontrivial B] (hd : ∀ i, Function.Injective (fun w => (a (i
   by_cases h0 : (color (atPorts a x i) true).card = 2
   · exact ⟨true,h0⟩
   exact ⟨false,by omega⟩
+
+omit [Fintype W] [Fintype F] in
+theorem link_pair [Nontrivial B] (hd : ∀ i, Function.Injective (fun w => (a (i,w)).1))
+    (hc : ∀ f, PathSubtour.Nonconstant f → 6 ≤ boundary (baseSix a) f) :
+    ∃ x : E → Bool,
+      (∀ b, Connected (baseSix a) (color x b) ∧ EvenState (baseSix a) (color x b)) ∧
+      ∀ i, ∃ b, (color (atPorts a x i) b).card = 2 := by
+  have hall : Connected (baseSix a) univ :=
+    connected_of_four_cuts (fun f hf => le_trans (by decide) (hc f hf))
+  obtain ⟨W,hw,hu⟩ := spare_rank hall (fun _ => 0) (by simp) (by
+    intro U hU hne
+    obtain ⟨u,hu⟩ := hU
+    obtain ⟨v,hv⟩ : ∃ v, v ∉ U := by
+      by_contra! h
+      exact hne (eq_univ_of_forall h)
+    rw [sum_const_zero,add_zero,card_border_boundary]
+    exact hc _ ⟨u,v,by simp [hu,hv]⟩)
+  obtain ⟨X,_,_,hX,he,hY,he'⟩ := spare_parity (quotient_even _) W hw hu
+  let x e := decide (e ∈ X)
+  have hp (b) : Connected (baseSix a) (color x b) ∧ EvenState (baseSix a) (color x b) := by
+    cases b
+    · rw [show color x false = Xᶜ by ext; simp [color,x]]
+      exact ⟨hY,he'⟩
+    rw [show color x true = X by ext; simp [color,x]]
+    exact ⟨hX,he⟩
+  exact ⟨x,hp,two_ports hd hp⟩
 
 #print axioms link_pair
 

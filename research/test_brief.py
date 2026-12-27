@@ -1268,6 +1268,36 @@ class ResearchTests(unittest.TestCase):
                 "Extend the local repair guarantee",
             ),
             (
+                "twelve tours after two outgoing links pass through one new city per block",
+                "RailBridge.SixBlock.junction_tours",
+                "Two connected quotient colors suffice for every internal repair",
+                "Remove the common orientation condition",
+            ),
+            (
+                "seven city block with a repeated port and savings on unchanged links",
+                "RailBridge.SixBlock.junction_tours",
+                "Two connected quotient colors suffice for every internal repair",
+                "Remove the common orientation condition",
+            ),
+            (
+                "separate every pair of outgoing links at least twice in six assignments",
+                "RailBridge.SixBlock.separate_exits",
+                "Two connected quotient colors suffice for every internal repair",
+                "Remove the common orientation condition",
+            ),
+            (
+                "disjoint connected choices of outgoing arcs from exits away from a root",
+                "RailBridge.SixBlock.choices_of_exits",
+                "Two connected quotient colors suffice for every internal repair",
+                "Remove the common orientation condition",
+            ),
+            (
+                "repair each row that misses the new city with a different available half edge",
+                "RailBridge.SixBlock.Repaired.pinch",
+                "Two connected quotient colors suffice for every internal repair",
+                "Remove the common orientation condition",
+            ),
+            (
                 "disjoint paths on four cities with each city an endpoint half the time",
                 "PathMinimum.four_paths",
                 "All cuts can pay for each merge of path blocks",

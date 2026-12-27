@@ -284,6 +284,10 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
   The [nine-city block](OddRings/Network.lean) also preserves the six-edge cut condition.
   [Mixed networks](SixBlocks/Lists.lean) of the three types give `5/4` with sixteen tours.
   [Repeated insertion](SixBlocks/README.md#why-the-rule-can-repeat) on mixed triples retains the number of pairs and the ratio.
+* [Two outgoing links](SixBlocks/JunctionTours.lean) at each selected vertex can pass through a common new city.
+  Use a balanced orientation on the six-regular quotient. Each block must supply six or more choices.
+  The twelve tours save one sixth of the cost of each unchanged link.
+  The [example on seven cities](SixBlocks/README.md#the-block-on-seven-cities) fails the fixed local prescription.
 * [Two colors on a six-edge shore](SixBlocks/README.md#exact-extension-criterion) need no bipartition.
   An even prescription gives degree two in each color unless a city preference has one conflict.
   The [possible exceptions](SixBlocks/PortParity.lean) are all cities away from that edge.

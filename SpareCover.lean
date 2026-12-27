@@ -97,11 +97,12 @@ private lemma disjoint_of_sum_le_one {W : Fin 3 → Finset E}
   fin_cases i <;> fin_cases j <;> simp_all <;> omega
 
 omit [DecidableEq V] in
-/-- Give an even connected subset with a connected even complement. -/
+/-- Give the first two spanning sets different colors and make each color even. -/
 theorem spare_parity (heven : EvenState g univ) (W : Fin 3 → Finset E)
     (hc : ∀ j, Connected g (W j))
     (hu : ∀ e, (∑ j, if e ∈ W j then 1 else 0 : ℕ) ≤ 1) :
-    ∃ S : Finset E, Connected g S ∧ EvenState g S ∧ Connected g Sᶜ ∧ EvenState g Sᶜ := by
+    ∃ S : Finset E, W 0 ⊆ S ∧ W 1 ⊆ Sᶜ ∧
+      Connected g S ∧ EvenState g S ∧ Connected g Sᶜ ∧ EvenState g Sᶜ := by
   let L : (V → ZMod 2) → ZMod 2 := fun f => ∑ e ∈ W 0, (f (g e).1 + f (g e).2)
   have hL_add : ∀ f₁ f₂, L (f₁ + f₂) = L f₁ + L f₂ := fun f₁ f₂ => by
     simp only [L, Pi.add_apply, ← sum_add_distrib]
@@ -122,7 +123,7 @@ theorem spare_parity (heven : EvenState g univ) (W : Fin 3 → Finset E)
     (disjoint_union_right.mpr
       ⟨disjoint_of_sum_le_one hu (by decide : (1 : Fin 3) ≠ 0),
        (disjoint_of_sum_le_one hu (by decide : (1 : Fin 3) ≠ 2)).mono_right hR'_sub⟩).le_compl_right
-  refine ⟨W 0 ∪ R', connected_mono (hc 0) subset_union_left, hSe,
+  refine ⟨W 0 ∪ R', subset_union_left, hW1_sub, connected_mono (hc 0) subset_union_left, hSe,
     connected_mono (hc 1) hW1_sub, fun f => ?_⟩
   have htot := sum_add_sum_compl (W 0 ∪ R') (fun e => f (g e).1 + f (g e).2)
   rw [hSe f, zero_add] at htot
@@ -188,7 +189,7 @@ theorem two_spare_tours [Nontrivial V] (r : V) (he : EvenState g univ)
     rw [show a v = 2 from if_pos hvT] at hpos
     omega
   obtain ⟨W, hW, hw⟩ := spare_rank hall a ha hwide
-  obtain ⟨S, hs, hp, ht', hu⟩ := spare_parity he W hW hw
+  obtain ⟨S, _, _, hs, hp, ht', hu⟩ := spare_parity he W hW hw
   obtain ⟨l, hl, pl⟩ := even_connected_tour r hp hs
   obtain ⟨k, hk, pk⟩ := even_connected_tour r hu ht'
   refine ⟨fun b => if b then l else k, ?_, fun c cs cz ct => ?_⟩
