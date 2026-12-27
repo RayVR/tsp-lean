@@ -22,9 +22,8 @@ theorem Flexible.regroup (H : Flexible g G P)
     (hd : ∀ i j, ∀ e ∈ Z i, e ∈ Z j → i = j)
     (hp : ∀ k, Z k ⊆ P) :
     GroupOrders g (Sum.elim (fun j => G j \ P) Z) := by
-  obtain ⟨hG,hA,h⟩ := H
-  obtain ⟨z,hz,hZ⟩ := Precolor.two_families (by decide : 0 < 3) hA hs hG hd
-  obtain ⟨D,c,ho,hc,hD,he⟩ := h z (fun j => (hz j).mono inter_subset_left)
+  obtain ⟨hG,h⟩ := H
+  obtain ⟨z,⟨D,c,ho,hc,hD,he⟩,hZ⟩ := h.simultaneous (by decide) hs hd
   refine ⟨?_,D,c,ho,?_,?_⟩
   · rintro (i|i) (j|j) e hi hj
     · exact congrArg Sum.inl (hG _ _ _ (mem_sdiff.mp hi).1 (mem_sdiff.mp hj).1)

@@ -47,6 +47,38 @@ private theorem added_disjoint (hG : ∀ i j, ∀ e ∈ G i, e ∈ G j → i = j
   · exact (disjoint_left.mp (hd i) hy hx).elim
   rfl
 
+/-- Each piece specifies internal groups and exposed links.
+Different pieces can use different rules on the same level. -/
+theorem Flexible.combine {P : Finset E} {M : ∀ i, Finset (F i)}
+    (H : Flexible (baseSix a) G P)
+    (ha : ∀ i, Function.Injective (fun w => (a (i,w)).1))
+    (hl : ∀ i e, (d i e).1 ≠ (d i e).2)
+    (hr : ∀ i v, incidences (d i) (t i) (fun _ => true) (fun _ => true) true v = 6)
+    (hd : ∀ i, Disjoint (L i false) (L i true))
+    (hp : ∀ i, PortRule (d i) (t i) (L i) (M i)) :
+    ∃ q : Sigma U × Hub ≃ (Sigma F ⊕ E) × Bool, baseSix q = varied a d t ∧
+      (∀ v, Function.Injective (fun w => (q (v,w)).1)) ∧
+      Flexible (baseSix q) (added G L) (patch P M) := by
+  obtain ⟨hG,ho⟩ := H
+  obtain ⟨q,hq,he⟩ := number_ports (varied_loopless ha hl t) (varied_regular a hr)
+  refine ⟨q,hq,he,added_disjoint hG hd,ho.join hp ?_⟩
+  rintro x ⟨D,c,h,hi,hD,hp⟩ hx
+  choose z hz hy hw using hx
+  rw [hq]
+  refine ⟨_,_,h.expand ha hy,?_,?_,?_⟩
+  · rintro (j|⟨i,b⟩) e hu f hv hg <;>
+      obtain ⟨x,hx,rfl⟩ := mem_image.mp hu <;> obtain ⟨y,hy,rfl⟩ := mem_image.mp hv
+    · exact congrArg Sum.inr (hi _ hx hy hg)
+    rw [hz i b hx hy hg]
+  · rintro (j|⟨i,b⟩) e hu <;> obtain ⟨x,hx,rfl⟩ := mem_image.mp hu
+    · simp [patch,hD j hx]
+    cases b <;> simp [patch,hx]
+  rintro (⟨i,e⟩|e) hu <;> simp only [patch,mem_filter,mem_univ,true_and] at hu
+  · exact ⟨by simp [patch,hu],hw _ _ hu⟩
+  exact ⟨by simp [patch,(hp e hu).1],(hp e hu).2⟩
+
+#print axioms Flexible.combine
+
 /-- Choose the labels of the second group at each vertex after the
 replacement. Every earlier prescription is still available. -/
 theorem Flexible.expand {P : Finset E} (H : Flexible (baseSix a) G P)
@@ -59,39 +91,8 @@ theorem Flexible.expand {P : Finset E} (H : Flexible (baseSix a) G P)
     (hd : ∀ i, Disjoint (L i false) (L i true)) :
     ∃ q : Sigma U × Hub ≃ (Sigma F ⊕ E) × Bool, baseSix q = varied a d t ∧
       (∀ v, Function.Injective (fun w => (q (v,w)).1)) ∧
-      Flexible (baseSix q) (added G L) (patch P (fun i => L i true)) := by
-  obtain ⟨hG,hs,ho⟩ := H
-  obtain ⟨q,hq,he⟩ := number_ports (varied_loopless ha hl t) (varied_regular a hr)
-  refine ⟨q,hq,he,added_disjoint hG hd,?_,fun x hx => ?_⟩
-  · rintro (j|⟨i,b⟩)
-    · exact card_image_le.trans (hs j)
-    exact card_image_le.trans (hc i b)
-  have hx' (j) : Set.InjOn (x ∘ Sum.inr) ↑(G j ∩ P) := by
-    have hi (e) (hu : e ∈ G j ∩ P) : Sum.inr e ∈ added G L (.inl j) ∩
-        patch P (fun i => L i true) := by simpa [added,patch] using hu
-    exact fun e hu f hv hw => Sum.inr.inj (hx _ (hi e hu) (hi f hv) hw)
-  obtain ⟨D,c,h,hi,hD,hp⟩ := ho _ hx'
-  have hv (i) : Set.InjOn (fun e => x (.inl ⟨i,e⟩)) (L i true) := by
-    have hj (e) (hu : e ∈ L i true) : Sum.inl ⟨i,e⟩ ∈ added G L (.inr (i,true)) ∩
-        patch P (fun i => L i true) := by
-      exact mem_inter.mpr ⟨mem_image_of_mem _ hu,by simp [patch,hu]⟩
-    intro e hu f hv hw
-    simpa using hx _ (hj e hu) (hj f hv) hw
-  choose z hz hf hy hw' using fun i =>
-    shore_expose (hw i) (hr i) (hc i false) (hc i true) (hd i) (hv i)
-  rw [hq]
-  refine ⟨_,_,h.expand ha hy,?_,?_,?_⟩
-  · rintro (j|⟨i,b⟩) e hu f hv hg <;>
-      obtain ⟨x,hx,rfl⟩ := mem_image.mp hu <;> obtain ⟨y,hy,rfl⟩ := mem_image.mp hv
-    · exact congrArg Sum.inr (hi _ hx hy hg)
-    have hh : Set.InjOn (z i) (L i b) := by cases b; exact hz i; exact hf i
-    rw [hh hx hy hg]
-  · rintro (j|⟨i,b⟩) e hu <;> obtain ⟨x,hx,rfl⟩ := mem_image.mp hu
-    · simp [patch,hD j hx]
-    cases b <;> simp [patch,hx]
-  rintro (⟨i,e⟩|e) hu <;> simp only [patch,mem_filter,mem_univ,true_and] at hu
-  · exact ⟨by simp [patch,hu],hw' _ _ hu⟩
-  exact ⟨by simp [patch,(hp e hu).1],(hp e hu).2⟩
+      Flexible (baseSix q) (added G L) (patch P (fun i => L i true)) :=
+  H.combine ha hl hr hd (fun i => port_triples (hw i) (hr i) (hc i) (hd i))
 
 #print axioms Flexible.expand
 

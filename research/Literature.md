@@ -384,6 +384,12 @@ The partition into three connected classes can depend on this selection.
 This quantifier differs from the simultaneous rainbow partition in the four-vertex example.
 The [Lean proof](../LinkPaths/TwoTriples.lean) applies to graphs. The consequence for matroids is a written proof. Priority remains open.
 
+**Groups across graphs.** The [bound of one more mark than colors](../LinkPaths/Crossings.md#one-more-mark-than-colors) uses [multiple exchange](https://doi.org/10.2307/2038987) and [bipartite edge coloring](https://www.csa.iisc.ac.in/~arpita/DS14/KonigEC.pdf#page=1).
+The bound concerns marks per graph. A group can meet several graphs.
+The [classical example on four vertices](https://arxiv.org/pdf/2206.10322#page=2) has three pairs of opposite edges.
+Already two pairs exclude an extension for two colors. This gives sharpness at two colors.
+Priority for the [general bound](../LinkPaths/Coordination.lean) remains open.
+
 **Prescribed colors.** [Tutte, factor theorem, page 348](https://www.cambridge.org/core/services/aop-cambridge-core/content/view/3785657C35F370E32E5AEAFC3D1B84CE/S0008414X00023774a.pdf/short_proof_of_the_factor_theorem_for_finite_graphs.pdf#page=2) gives the reduction from prescribed degrees to a perfect matching.
 The [Lean proof](../SixBlocks/Tutte.lean) uses disjoint odd sets without edges between different sets.
 The [auxiliary graph](../SixBlocks/Chips.lean) has two seats at each city.

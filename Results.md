@@ -309,6 +309,10 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
   [Two new triples](LinkPaths/Nested.lean) in each six-edge shore preserve the twelve tours at arbitrary depth.
   The [second triple](LinkPaths/Crossings.md) in each piece can contribute its links to arbitrary triples across the cuts.
   A [bipartite edge coloring](LinkPaths/Double.lean) coordinates all [exposed sets](LinkPaths/Regroup.lean).
+* [One more mark than colors](LinkPaths/Crossings.md#one-more-mark-than-colors) works in each of arbitrarily many graphs with `k` disjoint spanning trees.
+  Each graph can supply `k+1` marks to disjoint groups of size at most `k` across the graphs.
+  One [common choice of connected partitions](LinkPaths/Coordination.lean) gives distinct colors to the members of each group.
+  Thus each piece can also [expose four links](LinkPaths/Expose.lean) for triples across six-edge cuts.
 * [Two colors on a six-edge shore](SixBlocks/README.md#exact-extension-criterion) need no bipartition.
   An even prescription gives degree two in each color unless a city preference has one conflict.
   The [possible exceptions](SixBlocks/PortParity.lean) are all cities away from that edge.

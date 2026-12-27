@@ -1,4 +1,4 @@
-import LinkPaths.Double
+import LinkPaths.Coordination
 import LinkPaths.GroupTours
 import LinkPaths.ShoreTriples
 
@@ -65,34 +65,37 @@ theorem Orders.relabel (H : Orders g D c) (p : Equiv.Perm (Fin 3)) :
       exact p.apply_symm_apply _
     simp [hp,h']
 
-/-- The labels on P can be prescribed. They must separate the
-members of P that occur in each group. -/
+/-- A rule for the labels on P that permits groups across pieces.
+Keep all the sets of G until the final choice of groups. -/
 def Flexible (g : E → V × V) (G : J → Finset E) (P : Finset E) : Prop :=
-  (∀ i j, ∀ e ∈ G i, e ∈ G j → i = j) ∧ (∀ j, (G j).card ≤ 3) ∧
-  ∀ z : E → Fin 3, (∀ j, Set.InjOn z ↑(G j ∩ P)) →
-    ∃ D c, Orders g D c ∧ (∀ j, Set.InjOn c (G j)) ∧
-      (∀ j, G j ⊆ D) ∧ ∀ e ∈ P, e ∈ D ∧ c e = z e
+  (∀ i j, ∀ e ∈ G i, e ∈ G j → i = j) ∧
+  Precolor.SlotRule (fun z : E → Fin 3 => ∃ D c, Orders g D c ∧
+    (∀ j, Set.InjOn c (G j)) ∧ (∀ j, G j ⊆ D) ∧ ∀ e ∈ P, e ∈ D ∧ c e = z e)
 
-/-- Any one group can receive its labels last. -/
+/-- One group can receive its labels last. -/
 theorem GroupOrders.expose (H : GroupOrders g G) (hp : P = ∅ ∨ ∃ j, P ⊆ G j) :
     Flexible g G P := by
   obtain ⟨hd,D,c,h,hc,hD⟩ := H
-  refine ⟨hd,fun j => ?_,fun z hz => ?_⟩
-  · rw [← card_image_of_injOn (hc j)]
-    simpa using card_le_univ ((G j).image c)
+  have hi : Set.InjOn c P := by
+    rcases hp with rfl|⟨j,hj⟩
+    · simp
+    exact (hc j).mono hj
+  have hs : P.card ≤ 3 := by
+    rw [← card_image_of_injOn hi]
+    simpa using card_le_univ (P.image c)
+  refine ⟨hd,Precolor.SlotRule.one hs (fun z hz => ?_)⟩
+  obtain ⟨p,he⟩ := agree hi hz
+  refine ⟨D,p ∘ c,h.relabel p,fun i => p.injective.comp_injOn (hc i),hD,?_⟩
+  intro e hu
   rcases hp with rfl|⟨j,hj⟩
-  · exact ⟨D,c,h,hc,hD,by simp⟩
-  have he := hz j
-  rw [inter_eq_right.mpr hj] at he
-  obtain ⟨p,hp⟩ := agree ((hc j).mono hj) he
-  exact ⟨D,p ∘ c,h.relabel p,fun i => p.injective.comp_injOn (hc i),hD,
-    fun e he => ⟨hD j (hj he),hp e he⟩⟩
+  · simp at hu
+  exact ⟨hD j (hj hu),he e hu⟩
 
-/-- Forget the right to prescribe the labels. -/
+/-- A choice without external groups retains all the initial sets. -/
 theorem Flexible.close (H : Flexible g G P) : GroupOrders g G := by
-  obtain ⟨hd,hs,h⟩ := H
-  obtain ⟨z,hz,_⟩ := Precolor.two_families (by decide : 0 < 3) hs hs hd hd
-  obtain ⟨D,c,ho,hc,hD,_⟩ := h z (fun j => (hz j).mono inter_subset_left)
+  obtain ⟨hd,h⟩ := H
+  obtain ⟨_,⟨D,c,ho,hc,hD,_⟩,_⟩ := h.simultaneous (Z := fun _ : Empty => ∅)
+    (by decide) (fun j => nomatch j) (fun j => nomatch j)
   exact ⟨hd,D,c,ho,hc,hD⟩
 
 variable [Fintype V] [DecidableEq V] {t : Hub → V}
@@ -122,6 +125,42 @@ theorem shore_expose
   exact fun h' => hn (by simp [h'])
 
 #print axioms shore_expose
+
+/-- L records groups on internal links. P records the links
+available for groups across pieces. Each label choice must serve
+all even requests at the six ports. -/
+def PortRule (g : E → V × V) (t : Hub → V) (L : Bool → Finset E) (P : Finset E) :
+    Prop :=
+  Precolor.SlotRule (fun z : E → Fin 3 => ∃ c : E → Fin 3,
+    (∀ b, Set.InjOn c (L b)) ∧ Response g t (L false ∪ L true ∪ P) c ∧ ∀ e ∈ P, c e = z e)
+
+/-- Keep one local triple and expose the second. -/
+theorem port_triples {L : Bool → Finset E}
+    (hw : ∀ S : Finset V, S.Nonempty → S ≠ univ →
+      6 ≤ (border g S).card + (univ.filter fun w => t w ∈ S).card)
+    (hr : ∀ v, incidences g t (fun _ => true) (fun _ => true) true v = 6)
+    (hc : ∀ b, (L b).card ≤ 3) (hd : Disjoint (L false) (L true)) :
+    PortRule g t L (L true) := by
+  refine Precolor.SlotRule.one (hc true) ?_
+  intro z hz
+  obtain ⟨c,h₁,h₂,h,he⟩ := shore_expose hw hr (hc false) (hc true) hd hz
+  refine ⟨c,by rintro (_|_); exact h₁; exact h₂,?_,he⟩
+  simpa [union_assoc] using h
+
+/-- Up to four exposed links in a piece without a local triple. -/
+theorem port_four
+    (hw : ∀ S : Finset V, S.Nonempty → S ≠ univ →
+      6 ≤ (border g S).card + (univ.filter fun w => t w ∈ S).card)
+    (hr : ∀ v, incidences g t (fun _ => true) (fun _ => true) true v = 6)
+    (hm : P.card ≤ 4) : PortRule g t (fun _ => ∅) P := by
+  obtain ⟨p,hp⟩ := shore_classes hw
+  refine (Precolor.slot_connected hp hm).mono ?_
+  rintro z ⟨q,hq,h⟩
+  refine ⟨z,by simp,?_,fun _ _ => rfl⟩
+  simp only [empty_union]
+  exact response_of_omissions hr (fun _ => ⟨q,hq,fun e he _ => h _ he⟩)
+
+#print axioms port_four
 
 end
 end RailBridge.SixBlock

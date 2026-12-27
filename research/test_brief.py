@@ -1532,6 +1532,42 @@ class ResearchTests(unittest.TestCase):
                 "Can four links per piece",
             ),
             (
+                "one more mark than colors on each of many graphs with disjoint spanning trees",
+                "RailBridge.Precolor.many_pieces",
+                "Two connected colors suffice for four marks in each graph",
+                "Can five marks per graph",
+            ),
+            (
+                "refine equalities of marks by exchange into an empty color",
+                "RailBridge.Precolor.refine_marks",
+                "Two connected colors suffice for four marks in each graph",
+                "Can five marks per graph",
+            ),
+            (
+                "split the marks into two parts so each pair across can have the repeated color",
+                "RailBridge.Precolor.repeat_split",
+                "Two connected colors suffice for four marks in each graph",
+                "Can five marks per graph",
+            ),
+            (
+                "force all colors on two parts by a common group for their empty slots",
+                "RailBridge.Precolor.fill_slots",
+                "Two connected colors suffice for four marks in each graph",
+                "Can five marks per graph",
+            ),
+            (
+                "expose four links per graph for groups across pieces with three colors",
+                "RailBridge.SixBlock.port_four",
+                "One partition separates two triples on three spanning trees",
+                "Can five marks per graph",
+            ),
+            (
+                "combine pieces with four exposed links and others with three",
+                "RailBridge.SixBlock.Flexible.combine",
+                "One partition separates two triples on three spanning trees",
+                "Can five marks per graph",
+            ),
+            (
                 "disjoint paths on four cities with each city an endpoint half the time",
                 "PathMinimum.four_paths",
                 "All cuts can pay for each merge of path blocks",

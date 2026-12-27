@@ -591,16 +591,40 @@ proofs = [
 ]
 analogy = ["LinkPaths/Exchange.lean", "RailBridge.Precolor.exchange", "A change between two classes can preserve all other classes."]
 
+[questions."One more mark than colors"]
+goal = "Give all members of each group distinct colors in connected spanning partitions of arbitrarily many graphs."
+known = "Give each graph k edge-disjoint spanning trees. Mark up to k+1 edges per graph. The groups can have up to k members, across graphs, with no mark in two groups. One simultaneous choice of connected classes works. For three colors this permits four exposed links at each six-edge replacement. The graph theorems are in Lean. The deduction for matroids is written."
+missing = "Can five marks per graph always work with three colors? Four marks work. Six can fail. At two colors the bound is sharp."
+test = "On five marks a balanced partition has two pairs and a singleton. Determine which pairs can have equal colors simultaneously, and whether their constraints have a bipartite realization."
+guide = "LinkPaths/Crossings.md#one-more-mark-than-colors"
+terms = "one more mark than colors k plus one arbitrary disjoint groups across many graphs multiple pieces distinct labels repeated color spanning trees partition k classes expose four links fifth mark split duplicate forced equality refinement empty color slots bipartite graph external group two parts"
+techniques = ["matching", "connectivity", "substitution"]
+limits = ["Two connected colors suffice for four marks in each graph", "One partition separates two triples on three spanning trees"]
+proofs = [
+  ["LinkPaths/Coordination.lean", "RailBridge.Precolor.many_pieces", "Each graph has k disjoint spanning trees. Give distinct colors to each group of marked edges across graphs."],
+  ["LinkPaths/Split.lean", "RailBridge.Precolor.refine_marks", "Refine the equality classes of the marks by exchanges into colors with no marks."],
+  ["LinkPaths/Split.lean", "RailBridge.Precolor.repeat_split", "Select two parts so that each pair across them can have a common color."],
+  ["LinkPaths/Split.lean", "RailBridge.Precolor.repeat_extend", "Only the repeated pair needs to agree at first."],
+  ["LinkPaths/Slots.lean", "RailBridge.Precolor.fill_slots", "Force all k colors on the two parts by one common group for the empty positions."],
+  ["LinkPaths/ColorSets.lean", "RailBridge.Precolor.slot_connected", "Each piece supplies its own pair of sets."],
+  ["LinkPaths/Coordination.lean", "RailBridge.Precolor.SlotRule.join", "Preserve the rule on the pairs of sets through composition."],
+  ["LinkPaths/Expose.lean", "RailBridge.SixBlock.port_four", "Expose four links in each six-edge piece."],
+  ["LinkPaths/Nested.lean", "RailBridge.SixBlock.Flexible.combine", "Combine pieces with three or four exposed links at the same level."],
+]
+analogy = ["LinkPaths/Double.lean", "RailBridge.Precolor.two_families", "A common bipartite coloring coordinates two families of sets."]
+
 [questions."Triples on nested six-edge shores"]
 goal = "Give new marked links at each six-edge cut the same three orders as all earlier marks. Keep the tour count constant."
-known = "Start with three disjoint triples on a six-regular graph of minimum cut six. At each replacement add two arbitrary disjoint groups of up to three links. All old marks stay. The local cut bound counts port ends. The same twelve tours work after the quartic blocks and paths at any depth. From each piece expose up to three links for arbitrary groups across pieces. One internal triple can stay."
+known = "Start with three disjoint triples on a six-regular graph of minimum cut six. At each replacement add two arbitrary disjoint groups of up to three links. All old marks stay. The local cut bound counts port ends. The same twelve tours work after the quartic blocks and paths at any depth. From each piece expose up to three links for arbitrary groups across pieces. One internal triple can stay. A piece without this local triple can expose four links."
 missing = "Can four links per piece enter arbitrary triples across the cuts while another local triple stays?"
-test = "Balance four marks at counts two, one and one. Ask which pair can have the repeated label."
+test = "Give one repeated color to a pair across the split of four exposed links. Test whether the same labels can preserve a local triple for all three omissions."
 guide = "LinkPaths/Crossings.md#the-result"
 terms = "successive cuts nested replacement arbitrary disjoint triples interior six edge shore six ports local requests two additional triples at each layer repeated substitutions degree six depth preserve groups paths fixed count twelve tours expose links exposed late labels regroup across pieces different layers common bipartite coloring two overlapping families coordinate cross triples label permutations"
 techniques = ["parity", "connectivity", "substitution"]
 limits = ["One partition separates two triples on three spanning trees", "Arbitrary disjoint triples admit three connected classes"]
 proofs = [
+  ["LinkPaths/Nested.lean", "RailBridge.SixBlock.Flexible.combine", "Coordinate pieces with different numbers of exposed links on one level."],
+  ["LinkPaths/Expose.lean", "RailBridge.SixBlock.port_four", "Expose up to four links from a piece with no local groups."],
   ["LinkPaths/Regroup.lean", "RailBridge.SixBlock.Flexible.regroup", "Group exposed links into disjoint triples across the pieces and all layers."],
   ["LinkPaths/Nested.lean", "RailBridge.SixBlock.Flexible.expand", "Each piece can expose up to three links and retain an internal triple."],
   ["LinkPaths/Expose.lean", "RailBridge.SixBlock.shore_expose", "Prescribe distinct labels on the second set for all even port requests."],
@@ -2001,6 +2025,15 @@ failure = "On a ring of layers of three cities, alternate gaps give two factors 
 remains = "Separate the two shifts on every gap. Both resulting factors have arbitrarily long cycles on the same graphs. A mixture can also vary the weights."
 techniques = ["connectivity", "convex decomposition"]
 evidence = "Written construction at every even number of layers from 26. The mixture theorem has a Lean proof."
+
+[obstructions."Two connected colors suffice for four marks in each graph"]
+status = "Refuted"
+assumptions = "Two spanning trees cover the graph. Two specified disjoint pairs must each have distinct colors."
+witness = "LinkPaths/Crossings.md#limits-for-two-and-three-colors"
+failure = "In a square of the complete graph on four vertices, mark both pairs of opposite edges. The two paths have the same missing diagonal."
+remains = "Three marks per graph work. At three colors four marks per graph work, and six can fail for a common partition."
+techniques = ["connectivity", "matching"]
+evidence = "Written proof on four vertices. The positive bound has a Lean proof."
 
 [obstructions."One partition separates two triples on three spanning trees"]
 status = "Refuted"
