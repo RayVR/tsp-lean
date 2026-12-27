@@ -445,11 +445,32 @@ proofs = [
 ]
 analogy = ["ManyPairs/ParityRates.lean", "RailBridge.Paired.weighted_parity_set", "A parity join has price at most that of any fractional odd-cut cover."]
 
+[questions."Color exchanges at the shortest cycles"]
+goal = "Use the choice of complementary factors to reduce the mean repair cost on quartic graphs with short cycles."
+known = "In a uniform proper four-coloring, a given pair has a shortest cycle through a specified vertex with probability at most two thirds. At girth ten the joint weight is at most 17/90 at each city. A parity count gives six external cities. With small sides at widths four to eight, the tour ratio is at most 4253/3190. Bipartite graphs supply the coloring."
+missing = "Cover shorter cycles or larger six-edge shores without an increase in the repair budget. A bound on the frequency of a shortest cycle alone can be too weak."
+test = "At girth eight, count the components that a switch joins. Can a single law save on short cycles at each vertex without a loss at a large ten-edge cut?"
+guide = "FactorSwaps/README.md#the-girth-ten-theorem"
+terms = "Kempe switch exchange one shortest two color cycle probability frequency proper edge coloring seven thirty sevenths external cities outside free part joint parity discount mean vertex weight distribution of complementary even factors six at least ten exits even complementary factors girth ten arbitrary ten edge cuts bipartite quartic tours strict bound 4253 3190 mean weight seventeen over ninety"
+techniques = ["parity", "convex decomposition", "connectivity", "matching"]
+limits = ["The shortest cycle frequency estimate suffices at girth eight", "The exit count estimate suffices at minimum length ten", "One coloring gives distinct left colors on all balanced six-edge cuts"]
+proofs = [
+  ["FactorSwaps/Tours.lean", "RailBridge.FactorSwap.bipartite_tours", "Bipartite quartic graphs of girth ten or more with small shores below width ten permit arbitrary ten-edge cuts."],
+  ["FactorSwaps/Tours.lean", "RailBridge.FactorSwap.proper_tours", "A proper four-coloring suffices in place of a bipartition for the tour ratio 4253/3190."],
+  ["FactorSwaps/Frequency.lean", "RailBridge.FactorSwap.Girth.frequency", "In a uniform proper edge coloring the probability of a shortest cycle for a fixed pair at a given city is at most two thirds."],
+  ["FactorSwaps/Exchange.lean", "RailBridge.FactorSwap.Girth.exchange_longer", "A color exchange on one shortest cycle makes the other cycle longer."],
+  ["FactorSwaps/Overlap.lean", "RailBridge.FactorSwap.Girth.common_eq", "Two shortest cycles with a matching of common edges share at most one edge."],
+  ["FactorSwaps/Outside.lean", "RailBridge.FactorSwap.six_outside", "The two even orders force six external cities for a part with ten exits or more."],
+  ["FactorSwaps/Marks.lean", "RailBridge.FactorSwap.even_factor_tours", "A common mean weight bound at each city gives a tour cost for a distribution of complementary even factors."],
+  ["FactorSwaps/TenWeights.lean", "RailBridge.FactorSwap.Girth.mean_weight", "The total weight at each city has mean at most 17/90."],
+]
+analogy = ["CycleMixtures/Exits.lean", "RailBridge.CycleMixture.exit_witness", "Two ends per external city give a discount without the parity count."]
+
 [questions."Long complementary factors and uniform even subgraphs"]
 goal = "Extend the mixture of uniform even subgraphs and marked complementary pairs to quartic expanders with short cycles."
 known = "With cycle lengths of twelve or more in each factor the exit count gives 301/226. Use smaller sides of at most one, four and seven cities at widths four, six and eight. A harmonic mean of 25 gives 1593/1195 with different size limits. Path substitutions preserve the exit discount at all depths."
 missing = "Choose the rows and their vertex weights together when both factors can have short cycles. The limits at small cuts must hold for the same weights."
-test = "Can the intersections of the two sets of cycles certify enough external weight when some cycles have length ten? Test the combined charges before the separate cut bounds."
+test = "Color exchanges and parity suffice at girth ten with a proper four-coloring. Can the mean weight bound survive a path substitution for a distribution of pairs?"
 guide = "CycleMixtures/README.md#the-tour-bound"
 terms = "factor exits discount minimum length twelve 12 girth expansion parameter three 301 226 long complementary factors cycles girth at least 25 length harmonic mean strict tour bound small sides arbitrary ten edge cuts uniform even subgraph mixture vertex weights marks repairs 1593 1195 exponential growth expansion parameter cut throughput minimum cut to root blocks repeat path insertions cubic conflict"
 techniques = ["connectivity", "parity", "substitution", "convex decomposition"]
@@ -968,14 +989,14 @@ analogy = ["MatchingDecomposition.lean", "OddMatching.Point.mixture", "The odd c
 
 [questions."Half-integral four thirds"]
 goal = "Prove the tour bound when twice each edge weight is integral. From three cities the weights are 0, 1/2 and 1."
-known = "A vector equation without prices on quartic expanders suffices. The cheaper color test on one circuit also gives an equivalence. One projection in the first closure meets the cost bound for all metrics. One successful orientation per extreme input implies the connected parity-cut condition of Kurz. Long factors and small sides at widths four to eight give a strict tour bound."
+known = "A vector equation without prices on quartic expanders suffices. The cheaper color test on one circuit also gives an equivalence. One projection in the first closure meets the cost bound for all metrics. One successful orientation per extreme input implies the connected parity-cut condition of Kurz. At girth ten, bipartite quartic graphs with small sides below width ten admit a strict tour bound."
 missing = "The vector equations must hold together at most vertices. Bound the binary target by four thirds of the mean step cost on the specified point. Prove the metric bound by a common labeling or by a joint distribution of color changes as alternatives. The stronger route asks for one admissible orientation per input with its projection in the tour hull."
 test = "On quartic expanders, mix complementary pairs with uniform even subgraphs. Can a choice of weights pay for short cycles and preserve the same allowance after substitution?"
 guide = "FourThirds.md#why-the-starting-city-and-the-size-agree"
 terms = "half integral four thirds formal Lean definition statement proof target twice each edge weight integer quartic multigraph tour bound small atoms half edges degree four tours composition across four edge cuts 4 edge cut four boundary edges James Kurz modular gluing Kurz reduction rooted certificates one admissible orientation for each half integral point outgoing heads integral triple projection simultaneous symmetric metrics walk budget exact packing"
 techniques = ["orientation", "decomposition", "connectivity"]
 reduces = ["Cheaper color on one Euler circuit", "A Hamiltonian cycle and a complement of squares", "Metric bound on two odd cycles", "One orientation on two odd cycles", "Tours for integral triples", "Root price inequalities", "Connectivity in a degree block", "Connected parity cuts", "Spanning trees and parity correction", "Integer boxes and open walks", "Local assignments and neighborhoods", "Cyclic labels and unit distances", "Cyclic translations and plane tours", "Parity joins for prescribed classes", "One chain of repair tests", "Binary lengths for the tour and subtour optima", "Two circles and the cost of a tour", "A positive partition function for tours", "Asymptotic tour bounds on expanders", "One vector of currents on each edge"]
-generalizes = ["Short fractional cycles", "Path bundles in unrelated orders", "Twelve tours across ten-edge cuts", "Long complementary factors and uniform even subgraphs"]
+generalizes = ["Short fractional cycles", "Path bundles in unrelated orders", "Twelve tours across ten-edge cuts", "Long complementary factors and uniform even subgraphs", "Color exchanges at the shortest cycles"]
 limits = ["Three tours suffice for integral triples", "Independent changes at every vertex suffice", "A half-integral optimum always admits a half-integral optimal vertex"]
 proofs = [
   ["FourThirds.lean", "SymmetricLimits.HalfIntegralBound", "Defines the open statement with no choice of start or lower bound of three cities."],
@@ -2068,12 +2089,21 @@ remains = "A strict improvement that depends on order is possible. Five fourths 
 techniques = ["decomposition", "parity"]
 evidence = "Written proof for all m at least two"
 
+[obstructions."The shortest cycle frequency estimate suffices at girth eight"]
+status = "Refuted"
+assumptions = "Use only a two-thirds probability bound for cycles of length eight. Charge one eighth on them and one twelfth on longer cycles. Use a cap of three halves at large ten-edge cuts."
+witness = "FactorSwaps/README.md#what-fails-at-girth-eight"
+failure = "The estimate gives 2/9 per city for the pair of factors. The singleton and ten-edge cut tests together require a bound of 7/37 or less."
+remains = "A better choice of the distribution or a direct count of the components could save the difference. The estimate gives a strict margin at girth ten."
+techniques = ["parity", "convex decomposition", "connectivity"]
+evidence = "Written calculation with upper bounds. It gives no example of a graph with excessive repair cost."
+
 [obstructions."The exit count estimate suffices at minimum length ten"]
 status = "Refuted"
 assumptions = "Use the cut estimates at length ten for a singleton and a ten-edge cut with ten or more cities on each side."
 witness = "CycleMixtures/README.md#why-the-length-estimate-stops-at-twelve"
 failure = "The first estimate needs uniform probability at most 4/9. The second needs 32/69 or more."
-remains = "Use the actual component counts, a different choice of factors or a larger length bound. The estimates suffice at twelve."
+remains = "Use the actual component counts, a different choice of factors or a larger length bound. The estimates suffice at twelve. Parity and color exchanges cover girth ten with a proper coloring and the stated cut bounds."
 techniques = ["connectivity", "convex decomposition"]
 evidence = "Written inequalities for this estimate. Lean proves the positive result with exit counts."
 

@@ -121,8 +121,11 @@ theorem marked_tours (r : V) (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
   have ha : (32*L-80)/(51*L-80) ≤ 1 := (div_le_iff₀ hd).mpr (by linarith)
   have hb : 0 ≤ (8*L-1)/(51*L-80) := div_nonneg (by linarith) hd.le
   rw [ratio_eq hL]
-  exact ⟨hg.feasible hl,(hs.fits hg hL).tours r (quartic_joins hg) (CycleMidpoint.quartic_even hg)
-    h0 ha hb hp ht hx hu hv hw⟩
+  refine ⟨hg.feasible hl,(hs.fits hg hL).tours r (quartic_joins hg) (CycleMidpoint.quartic_even hg)
+    h0 ha hb hp ht hx hu hv hw (d := fun _ _ => 0) (e := fun _ _ => 0)
+    (fun i => zero_credit _ _ (hu i).1) (fun i => zero_credit _ _ (hv i).1) ?_⟩
+  intro B _
+  exact (min_le_right _ _).trans (by simp [← sum_mul,ht])
 
 /-- The factor is below four thirds above the length threshold. -/
 theorem strict_ratio (hL : 74 / 3 < L) : (67*L-82)/(51*L-80) < 4/3 :=

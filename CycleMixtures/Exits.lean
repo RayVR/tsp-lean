@@ -16,7 +16,7 @@ noncomputable section
 variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
     {g : E → V × V} {L : ℝ} {X : Finset E}
 
-private theorem exits_le
+theorem exits_le
     (h2 : ∀ q : V → ℕ, (∑ e ∈ X, (q (g e).1 + q (g e).2)) = 2 * ∑ v, q v)
     {A B : Finset V} (hb : B ⊆ A) (ha : ∀ e ∈ X, (g e).1 ∈ A ↔ (g e).2 ∈ A) :
     (X ∩ border g B).card ≤ 2 * (A \ B).card := by
@@ -63,23 +63,12 @@ private theorem discount_sum (g : E → V × V) (X : Finset E) (B : Finset V) :
 
 open Paired
 
-private theorem exit_bound (hg : Quartic g) (hs : ShortSides g (L-5/2)) (hL : 10 ≤ L)
-    (B : Finset V) (hB : (∑ _ ∈ B, (2:ℝ)/L) ≤ ∑ _ ∈ univ \ B, (2:ℝ)/L) :
-    min (∑ _ ∈ B, (2:ℝ)/L) (2 - discount g X B/L - discount g (univ \ X) B/L)
-      ≤ (2*L-5)/L := by
-  have hp : 0 < L := by linarith
-  by_cases hi : 10 ≤ (border g B).card
-  · refine (min_le_right _ _).trans ?_
-    have hh := discount_sum g X B
-    have h : (10:ℝ) ≤ (border g B).card := by exact_mod_cast hi
-    rw [min_eq_left (by linarith : (5:ℝ) ≤ (border g B).card/2)] at hh
-    field_simp
-    exact div_le_div_of_nonneg_right (by linarith) hp.le
-  refine (min_le_left _ _).trans ?_
-  simp only [sum_const,nsmul_eq_mul] at hB ⊢
-  rw [← mul_div_assoc]
-  refine div_le_div_of_nonneg_right ?_ hp.le
-  have hc := le_of_mul_le_mul_right hB (by positivity : 0 < (2:ℝ)/L)
+omit [DecidableEq E] in
+theorem ShortSides.light (hs : ShortSides g L) (hg : Quartic g) (hL : 4 ≤ L)
+    {t : ℝ} (ht : 0 < t) (B : Finset V) (hB : (∑ _ ∈ B, t) ≤ ∑ _ ∈ univ \ B, t)
+    (hi : (border g B).card < 10) : (B.card : ℝ) ≤ L := by
+  simp only [sum_const,nsmul_eq_mul] at hB
+  have hc := le_of_mul_le_mul_right hB ht
   have hsub : B.card ≤ (univ \ B).card := by exact_mod_cast hc
   by_cases hn : B.Nonempty
   · obtain ⟨x,hx⟩ := hn
@@ -97,6 +86,23 @@ private theorem exit_bound (hg : Quartic g) (hs : ShortSides g (L-5/2)) (hL : 10
     · linarith [hh.2.2 h]
   rw [not_nonempty_iff_eq_empty.mp hn,card_empty,Nat.cast_zero]
   linarith
+
+private theorem exit_bound (hg : Quartic g) (hs : ShortSides g (L-5/2)) (hL : 10 ≤ L)
+    (B : Finset V) (hB : (∑ _ ∈ B, (2:ℝ)/L) ≤ ∑ _ ∈ univ \ B, (2:ℝ)/L) :
+    min (∑ _ ∈ B, (2:ℝ)/L) (2 - discount g X B/L - discount g (univ \ X) B/L)
+      ≤ (2*L-5)/L := by
+  have hp : 0 < L := by linarith
+  by_cases hi : 10 ≤ (border g B).card
+  · refine (min_le_right _ _).trans ?_
+    have hh := discount_sum g X B
+    have h : (10:ℝ) ≤ (border g B).card := by exact_mod_cast hi
+    rw [min_eq_left (by linarith : (5:ℝ) ≤ (border g B).card/2)] at hh
+    field_simp
+    exact div_le_div_of_nonneg_right (by linarith) hp.le
+  refine (min_le_left _ _).trans ?_
+  have ht := hs.light hg (by linarith) (by positivity) B hB (lt_of_not_ge hi)
+  rw [sum_const,nsmul_eq_mul,← mul_div_assoc]
+  exact div_le_div_of_nonneg_right (by linarith) hp.le
 
 theorem unit_charge {X : Finset E} {t : ℝ} (ht : 0 < t)
     (hx : ∀ A ∈ (clusters g X univ).parts, t ≤ (A.card : ℝ)) :

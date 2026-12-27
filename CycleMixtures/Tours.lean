@@ -91,12 +91,16 @@ theorem Fits.tours_of_charge (r : V) (hfit : Fits g w cap a b)
   push_cast
   ring
 
-/-- Marks on the two rows give a charge of at most two per free part. -/
-theorem Fits.tours {u v : I → V → ℝ} (r : V) (hfit : Fits g w 2 a b) (hj : Joins g univ univ)
+/-- Use the marked mass or the sum of the two charges after discounts. -/
+theorem Fits.tours {u v : I → V → ℝ} {d e : I → Finset V → ℝ}
+    (r : V) (hfit : Fits g w cap a b) (hj : Joins g univ univ)
     (he : EvenState g univ) (h0 : 0 ≤ a) (ha : a ≤ 1) (hb : 0 ≤ b)
     (hp : ∀ i, 0 ≤ p i) (ht : ∑ i, p i = 1) (hx : ∀ i, EvenState g (X i))
     (hu : ∀ i, Covers g (X i) (u i)) (hv : ∀ i, Covers g (univ \ X i) (v i))
-    (hw : ∀ z, ∑ i, p i * (u i z + v i z) ≤ w z) :
+    (hw : ∀ z, ∑ i, p i * (u i z + v i z) ≤ w z)
+    (hd : ∀ i, Credit g (X i) (u i) (d i)) (he' : ∀ i, Credit g (univ \ X i) (v i) (e i))
+    (hc : ∀ B, (∑ z ∈ B, w z) ≤ ∑ z ∈ univ \ B, w z →
+      min (∑ z ∈ B, w z) (∑ i, p i * (2 - d i B - e i B)) ≤ cap) :
     ∃ (A : Type) (_ : Fintype A) (q : A → ℝ) (l : A → List V),
       (∀ i, 0 ≤ q i) ∧ (∑ i, q i = 1) ∧ (∀ i, IsTour r (l i)) ∧
       ∀ c : V → V → ℝ, (∀ i j, c i j = c j i) → (∀ i, c i i = 0) →
@@ -105,7 +109,7 @@ theorem Fits.tours {u v : I → V → ℝ} (r : V) (hfit : Fits g w 2 a b) (hj :
   have hw0 (z) : 0 ≤ w z := (sum_nonneg fun i _ => mul_nonneg (hp i)
     (add_nonneg ((hu i).1 z) ((hv i).1 z))).trans (hw z)
   exact hfit.tours_of_charge r hj he h0 ha hb hp ht hx hw0
-    fun D _ hR _ => mean_charge hp ht hu hv hw D hR
+    fun D _ hR => mean_charge hp hu hv hw hd he' hc D hR
 
 #print axioms Fits.tours
 

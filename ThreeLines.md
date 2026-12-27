@@ -356,6 +356,10 @@ At initial girth 25 the [series theorem](CycleMixtures/Series.lean) gives `1593/
 The [exit count](CycleMixtures/Exits.lean) gives `301/226` from girth twelve with the [smaller shore bounds](CycleMixtures/README.md#the-tour-bound).
 The same two insertions preserve this certificate.
 
+[A distribution of colorings](FactorSwaps/README.md) also suffices at girth ten with the specified small sides below width ten.
+A [local exchange](FactorSwaps/Exchange.lean) limits the frequency of a shortest cycle.
+The [tour theorem](FactorSwaps/Tours.lean) uses no cut condition on any cubic complement.
+
 ## Twelve tours across a six-edge join
 
 **[Lean theorem](TripleLines/JoinedTours.lean).** Start with two loopless quartic graphs.

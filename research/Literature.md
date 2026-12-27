@@ -236,6 +236,14 @@ The [exit count](../CycleMixtures/Exits.lean) uses the two ends available at eac
 It gives a strict margin from cycle length twelve with small sides at widths four, six and eight.
 The [distinct ends theorem](../TenCutBoundaries.md) gives twelve tours with no such length condition.
 
+## Exchanges of two colors
+
+[Lazarovich and Levit](https://arxiv.org/abs/1803.08423) study edge Kempe switches and equivalence on finite covers.
+A switch exchanges two colors on a cycle in those colors.
+The [overlap bound](../FactorSwaps/Overlap.lean) and [one switch](../FactorSwaps/Exchange.lean) compare shortest cycles in the given graph.
+Under the uniform law on proper colorings, the [probability](../FactorSwaps/Frequency.lean) at a specified vertex is at most two thirds for a given pair.
+Together with a [parity count](../FactorSwaps/Outside.lean) this gives the [tour bound](../FactorSwaps/Tours.lean) at girth ten with the small cut bounds.
+
 ## Nested ten-edge cuts and prescribed heads
 
 [Hall's theorem](https://doi.org/10.1112/jlms/s1-10.37.26) gives distinct representatives from a family of finite sets.

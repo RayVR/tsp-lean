@@ -111,6 +111,11 @@ Use smaller sides of at most one, four and seven cities at widths four, six and 
 The [mixture proof](CycleMixtures/Tours.lean) also permits a distribution of factors with bounds on the mean weight at each city.
 The [two insertions](CycleMixtures/Series.lean) preserve the strict margin without an initial four-coloring.
 
+[Color exchanges](FactorSwaps/README.md) give `4253/3190` at girth ten for a quartic graph with a proper four-coloring.
+At widths four, six and eight use smaller sides of at most one, two and three cities.
+The [bipartite result](FactorSwaps/Tours.lean) requires no choice of coloring and permits arbitrary cuts of size ten.
+The [probability bound](FactorSwaps/Frequency.lean) concerns each vertex separately, at all girths of three or more.
+
 A [change of rows](Rungs.md) handles all twisted lifts of simple bridgeless cubic graphs.
 It uses [one parity join](Rungs/Switch.lean) and [one exceptional matched pair](Rungs/Connect.lean).
 For minimum cut three on the base, [each edge has rate five eighths](Rungs/Lists.lean) before shortcuts.

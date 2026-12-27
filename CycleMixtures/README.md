@@ -102,6 +102,10 @@ Its long cycles also permit a larger value of $L$.
 The conflict applies to the estimates at $L=10$ only.
 It leaves open a proof with the actual component counts or a different choice of factors.
 
+The [color exchange theorem](../FactorSwaps/README.md) resolves this issue for girth ten with a proper four-coloring and the specified small cut bounds.
+The [frequency of a shortest cycle](../FactorSwaps/Frequency.lean) limits the mean weight, and parity increases the discount.
+A single prescribed pair need not attain that mean.
+
 ## Unequal lower bounds on length
 
 **[Lean theorem](Lengths.lean).** Let `G` be a loopless quartic multigraph of minimum cut four on two or more cities.

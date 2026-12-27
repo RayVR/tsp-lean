@@ -326,6 +326,9 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
   One distribution gives [`301/226`](CycleMixtures/Lengths.lean) for each symmetric metric.
   The [test with vertex weights](CycleMixtures/Profile.lean) gives `1593/1195` with a harmonic mean of 25.
   A [path substitution](CycleMixtures/Insertion.lean) preserves the ratio for a single marked pair.
+* [A uniform proper edge coloring](FactorSwaps/README.md) gives probability at most two thirds for a shortest cycle at one city in two specified colors.
+  With girth ten or more and small sides at widths four through eight, the [tour bound](FactorSwaps/Tours.lean) is `4253/3190`.
+  A [parity count](FactorSwaps/Outside.lean) gives six external cities in the two factors and a combined charge of at most `3/2`.
 - A [twisted lift](Rungs.md) of a simple bridgeless cubic base on `n` vertices gives [one tour list](Rungs/Tours.lean) for all metrics.
   Set `m = max{32,n}`. The ratio is `4/3 − 8/(3m)` or less.
   Minimum cut three on the base gives `5/4`. A [cover of the two-edge cuts](Rungs/Cover.lean) also suffices.
