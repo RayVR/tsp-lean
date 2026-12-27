@@ -14,14 +14,14 @@ noncomputable section
 variable {I : Type} [Fintype I] [DecidableEq I] {R : Equiv.Perm (I × Bool)} {z : I → Bool}
 open scoped Classical
 
-theorem changes_of_rows [Nonempty I] (hR : ∀ p, p.1 ≠ (R p).1)
-    {m : ℕ} {f : Fin (3*(800*m)) → I × Bool → ℕ}
-    (hf : SplitRows R 2 f) (ht : ∀ i, portTotal R f i = 2*(800*m))
-    (hb : ∀ e, (∑ j, f j e) ≤ 1598*m) (hr : Single R) :
-    ∃ D : Fin (3*(800*m)) → Finset I,
-      (∀ i, (univ.filter fun j => i ∈ D j).card = 1600*m) ∧
+theorem changes_with_load [Nonempty I] (hR : ∀ p, p.1 ≠ (R p).1)
+    {m : ℕ} {f : Fin (3*m) → I × Bool → ℕ} {B : I × Bool → ℕ}
+    (hf : SplitRows R 2 f) (ht : ∀ i, portTotal R f i = 2*m)
+    (hb : ∀ e, (∑ j, f j e) ≤ B e) (hr : Single R) :
+    ∃ D : Fin (3*m) → Finset I,
+      (∀ i, (univ.filter fun j => i ∈ D j).card = 2*m) ∧
       ∀ U, Columns R U → ∀ w : I × Bool → ℝ, (∀ p, 0 ≤ w p) →
-        (∑ j, cheaper R U w (D j)) ≤ 1598*m * ∑ p, w p := by
+        (∑ j, cheaper R U w (D j)) ≤ ∑ p, B p * w p := by
   let D := fun j => univ.filter fun i => portBit R (f j) (i,false) = 1
   refine ⟨D,fun i => ?_,fun U hU w hp => ?_⟩
   · have he (j i) : portBit R (f j) (i,false) = if i ∈ D j then 1 else 0 := by
@@ -43,10 +43,22 @@ theorem changes_of_rows [Nonempty I] (hR : ∀ p, p.1 ≠ (R p).1)
       · exact min_le_left _ _
       exact min_le_right _ _
     _ ≤ _ := by
-      rw [sum_comm,mul_sum]
+      rw [sum_comm]
       refine sum_le_sum fun p _ => ?_
       rw [← sum_mul,← Nat.cast_sum]
       exact mul_le_mul_of_nonneg_right (by exact_mod_cast hb p) (hp p)
+
+theorem changes_of_rows [Nonempty I] (hR : ∀ p, p.1 ≠ (R p).1)
+    {m : ℕ} {f : Fin (3*(800*m)) → I × Bool → ℕ}
+    (hf : SplitRows R 2 f) (ht : ∀ i, portTotal R f i = 2*(800*m))
+    (hb : ∀ e, (∑ j, f j e) ≤ 1598*m) (hr : Single R) :
+    ∃ D : Fin (3*(800*m)) → Finset I,
+      (∀ i, (univ.filter fun j => i ∈ D j).card = 1600*m) ∧
+      ∀ U, Columns R U → ∀ w : I × Bool → ℝ, (∀ p, 0 ≤ w p) →
+        (∑ j, cheaper R U w (D j)) ≤ 1598*m * ∑ p, w p := by
+  obtain ⟨D,he,h⟩ := changes_with_load hR hf ht (B := fun _ => 1598*m) hb hr
+  refine ⟨D,fun i => by rw [he]; omega,fun U hU w hp => ?_⟩
+  simpa only [Nat.cast_mul,Nat.cast_ofNat,← mul_sum] using h U hU w hp
 
 /-- One list suffices for all prices. The coefficient on each edge
 is 1598 instead of the limit of 1600 per unit of the multiplier. -/

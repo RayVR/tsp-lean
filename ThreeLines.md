@@ -22,6 +22,10 @@ Use the [subtour point](RegularGraphPoint.lean) `x` with weight one half on each
 | A set `Z` of up to four edges | `12` | `(4/3)c·x − c(Z)/6` |
 | Equal savings on all edges | `6n` | `(4/3 − 2/(3n))c·x` |
 
+The [four-edge reserve also gives twelve walks](LinkPairs/Walks.lean) with the exact quota for each pair of incident edges.
+Thus [twelve tours](LinkPairs/Tours.lean) suffice after path expansion with all rotations and path lengths, including zero.
+The mean cost saves one sixth of the cost on the four specified cap edges.
+
 The [sum of the three split prices](TripleLines/Root.lean) is nonpositive for all admissible prices at each root.
 The [median inequality](Complementary.md#the-two-price-inequalities) is open for these graphs.
 

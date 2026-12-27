@@ -149,5 +149,6 @@ This cut fails the cut bound for a single piece. A first vertex join must give t
 One balanced join can occur at the center of the construction.
 The proof supplies one comparison of two temporary edges in each completion.
 It does not supply the joint law or the deletion budget for two or more such pairs in one piece.
+A [global coloring](../LinkPairs/README.md) gives twelve walks across many balanced joins under a different internal cut test.
 [Agreement alone](../Complementary.md#why-the-rank-test-deletes-the-root) does not imply the deletion bound.
 The general half-integral bound remains open.

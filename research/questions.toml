@@ -1065,7 +1065,7 @@ analogy = ["TripleLines/Splice.lean", "RailBridge.PairRank.Reserve.splice", "The
 
 [questions."Three binary lines and four spare edges"]
 goal = "For a proper four-coloring of a quartic graph, bound the sum D of the six connection deficits on each paid edge set P by 2D + 4 ≤ |P| when D is positive."
-known = "It suffices that each triple of colors has minimum cut three and no partition into three shores of width four with one of full width six. The bound survives joins at four-edge cuts. Twelve tours can avoid repairs on four specified edges. A list of 6n tours gives the strict ratio."
+known = "It suffices that each triple of colors has minimum cut three and no partition into three shores of width four with one of full width six. The bound survives joins at four-edge cuts. Twelve tours can avoid repairs on four specified edges. The same reserve gives twelve walks with all turn quotas for path expansion. A list of 6n tours gives the strict ratio."
 missing = "Control the combined rank loss by a choice or mixture of colorings. A fixed coloring can fail even with minimum cut three in each triple. The median inequality remains open."
 test = "On bipartite atoms can one change the colors along selected alternating cycles to pay the full split price?"
 guide = "ThreeLines.md#result"
@@ -1074,6 +1074,7 @@ techniques = ["binary linear algebra", "decomposition", "parity", "connectivity"
 limits = ["The even part count pays for all price levels", "Minimum cut three suffices for a fixed coloring", "A coloring always meets both cubic cut conditions on bipartite expanders"]
 proofs = [
   ["TripleLines/Tours.lean", "RailBridge.PairRank.Reserve.strict", "A fixed list of 6n tours gives the strict ratio for all symmetric metrics."],
+  ["LinkPairs/Walks.lean", "RailBridge.SixBlock.reserve_turns", "Preserve the exact quotas for all turns and protect four chosen edges at all path lengths."],
   ["TripleLines/Tours.lean", "RailBridge.PairRank.Reserve.twelve", "Twelve tours save one sixth of the price of four prescribed edges."],
   ["TripleLines/Root.lean", "RailBridge.PairRank.Reserve.split_prices", "The three split prices have nonpositive sum with arbitrary admissible prices."],
   ["TripleLines/Splice.lean", "RailBridge.PairRank.Reserve.splice", "Four spare edges after repeated joins at four-edge cuts give the full reserve on the common six factors."],
@@ -1221,7 +1222,7 @@ analogy = ["PrescribedCycle.lean", "RailBridge.Join.prescribed_cycle_iff", "The 
 [questions."Exact turns across four-edge cuts"]
 goal = "Fix one pair of edges at each vertex of the joined graph. Find connected even spanning walks that give each turn its exact quota and keep the same repair allowance at each depth."
 known = "A tree of bipartite quartic pieces admits a common list for all prices. Each cut below ten in a piece must have the small side in the cut bound. Four spare edges pay for deletion of a root. The split frequencies and the repair budget of 199/1200 survive each join. A single multiplier works for all path lengths. One balanced join with two suitable bipartite completions on each shore can precede all vertex joins."
-missing = "Handle balanced four-edge cuts at two or more joins in the same piece. Also allow large shores at six-edge cuts inside a piece."
+missing = "Handle balanced four-edge cuts at two or more joins in the same piece under the completion test. With larger internal cuts the network theorem permits many joins. Also allow large shores at six-edge cuts inside a piece."
 test = "Can a piece with a balanced join also pay for deletion of a vertex? Check each turn at the deleted vertex before composition."
 guide = "TurnJoins/README.md#the-theorem"
 terms = "exact turns across four port state counts unbounded depth tree bipartite pieces four port states split frequencies root deletion fifth paid edge joined graph 199/1200 repair allowance path lengths common multiplier expansion tours Euler changes"
@@ -1244,8 +1245,8 @@ analogy = ["TripleLines/Splice.lean", "RailBridge.PairRank.Reserve.splice", "A s
 [questions."Two temporary edges on a balanced cut"]
 goal = "Keep the exact turn counts and the repair bound at a cut with two ends in each class on each shore. Match the two shores without contraction to a single vertex."
 known = "One balanced join can precede an unlimited number of vertex joins. Each shore has four distinct ends. Its two bipartite completions need girth eight and the cut bound below ten. For two specified edges with distinct ends, the proof gives one remote comparison and an internal budget after deletion."
-missing = "Handle two balanced joins in one piece. Their comparisons must agree with the neighboring shores in the same samples. The proof for one pair spends its reserve at deletion."
-test = "For two pairs, can one coloring separate each pair? Can an exchange around a short cycle preserve the remote comparison? Check the cost after deletion for all paid sets."
+missing = "Handle two balanced joins in one piece with the ten-edge completion test. A different theorem for separated blocks now permits an unlimited number of joins. Their comparisons must agree with the neighboring shores in the same samples. The proof for one pair spends its reserve at deletion."
+test = "Can the internal label estimate for separated blocks use ten edges instead of twelve? Keep the six prices together in the quotient proof."
 guide = "BalancedTurns/README.md#theorem"
 terms = "balanced four edge cut prescribed turn quotas two temporary edges removed deleted remote comparisons two bipartite completions ends shores degree two pair deletion exposure link budget coloring switch girth eight separation"
 techniques = ["substitution", "parity", "connectivity", "averaging"]
@@ -1263,6 +1264,28 @@ proofs = [
   ["TurnJoins/Tours.lean", "RailBridge.FactorSwap.TenPieces.tours", "One multiplier works for all path lengths after the balanced join and further vertex joins."],
 ]
 analogy = ["TurnJoins/Splice.lean", "RailBridge.FactorSwap.FitsTurns.splice", "At a vertex join four local frequencies suffice. That proof also uses the repair budget after deletion."]
+
+[questions."Twelve walks with all turn quotas on blocks"]
+goal = "Give one list of twelve walks with the exact quota for each of the six turns at each vertex. Keep the quotas across an unlimited number of balanced cuts and arbitrary path lengths."
+known = "A bipartite quartic graph admits the list for separated blocks with three available links at each edge of a simple connected spanning graph of maximum degree twelve. Each block can protect six internal edges. Two specified parallel links of different colors suffice at each selected adjacency. One orientation supplies the color choices at all blocks. The three binary lines reserve also gives twelve walks with all turn quotas."
+missing = "Remove the need for parallel links in the quotient. Control the sum of the six ranks after contraction by a suitable proper coloring. Also allow internal boundaries of size ten with large sides."
+test = "Can a choice of orientation on a simple quotient make one complementary pair connected in each color? Four disjoint spanning trees could then pay for the other two pairs."
+guide = "LinkPairs/README.md#the-graph-test"
+terms = "twelve walks turns exact quotas each vertex all pairs marked edges balanced cuts many joins tree chain connected simple spanning graph degree twelve parallel links network of separated blocks simultaneous coloring six protected edges orientations prescribed heads tails quota changes rotations cap cost path lengths twelve sets of changes on one Euler circuit protected set of links"
+techniques = ["parity", "connectivity", "substitution"]
+limits = ["Every proper coloring of a separated network meets the repair budget", "Minimum cut three suffices for a fixed coloring"]
+proofs = [
+  ["LinkPairs/Triples.lean", "RailBridge.SixBlock.triple_links", "Twelve walks with all turn quotas for a network of separated blocks with three available links per selected adjacency. An unlimited number of balanced joins is possible."],
+  ["LinkPairs/Tours.lean", "RailBridge.SixBlock.TwelveTurns.tours", "Twelve tours for all path lengths save one sixth of the protected cap cost."],
+  ["LinkPairs/Network.lean", "RailBridge.SixBlock.colored_turns", "Two disjoint spanning sets of links with parallel edges of different colors pay for the quotient."],
+  ["LinkPairs/Cover.lean", "RailBridge.SixBlock.LinkSelection.proper", "Give two parallel links different colors simultaneously on each edge of a spanning graph of maximum degree twelve."],
+  ["LinkPairs/Orientation.lean", "RailBridge.SixBlock.Ends.orient", "Extend prescribed directions on links with up to twelve heads and twelve tails in each separated block."],
+  ["LinkPairs/Lift.lean", "RailBridge.SixBlock.proper_lift", "The price test for six factors transfers from the quotient with six protected internal edges in each block."],
+  ["LinkPairs/Walks.lean", "RailBridge.SixBlock.reserve_turns", "The four spare edges from three binary lines give twelve walks with all turn quotas."],
+  ["LinkPairs/Rotation.lean", "RailBridge.SixBlock.TwelveTurns.changes", "Twelve sets of changes have the exact quotas on an Euler circuit for all prices."],
+  ["LinkPairs/Monochrome.lean", "RailBridge.SixBlock.monochrome_price", "A monochromatic four-edge cut costs six or more in the doubled rank test."],
+]
+analogy = ["BalancedTurns/Expose.lean", "RailBridge.FactorSwap.bipartite_exposed_pair", "One comparison and a deletion estimate give the exact prescribed turns under a different internal cut condition."]
 
 [questions."Prescribed turns on a bipartite graph"]
 goal = "For a marked pair of incident edges at each vertex, find one list of connected even spanning walks. Require odd total use of each pair in two thirds of the walks. Bound the mean use of each edge by two thirds."
@@ -3105,6 +3128,15 @@ failure = "Agreement at the four ports forces the two samples to agree. The rank
 remains = "Other distributions remain possible. The rank test after deletion of one root suffices for the inserted piece."
 techniques = ["connectivity", "substitution", "parity"]
 evidence = "Lean proof of no_coupling in RootRankLoss.lean."
+
+[obstructions."Every proper coloring of a separated network meets the repair budget"]
+status = "Refuted"
+assumptions = "Use the six pairs of colors of a fixed proper coloring of a quartic graph. Use each factor two times and permit a single doubled repair on each edge."
+witness = "LinkPairs/README.md#a-monochromatic-cut"
+failure = "If a cut of size four has a single color, one factor in each complementary pair misses the cut. On these four paid edges the doubled sum of the six ranks is six or more."
+remains = "A choice of orientation gives two links of different colors at each selected adjacency. Other laws and other choices of coloring remain possible."
+techniques = ["connectivity", "parity", "substitution"]
+evidence = "Lean rank bound in LinkPairs/Monochrome.lean. Written construction with a monochromatic cut in a chain of bipartite blocks."
 
 [obstructions."Independent changes at every vertex suffice"]
 status = "Refuted"

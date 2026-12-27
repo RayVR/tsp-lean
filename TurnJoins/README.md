@@ -156,4 +156,5 @@ The open piece estimate above controls the cost after deletion.
 A four-edge cut with two ports in each class of the same connected bipartite shore does not give a bipartite contraction there.
 [Two temporary edges](../BalancedTurns/README.md) handle one such cut under the completion hypotheses above.
 The proof leaves two balanced joins in the same piece open. It also leaves large shores at six-edge cuts inside a piece open.
+With a different [internal cut test](../LinkPairs/README.md), twelve walks suffice across an unlimited number of balanced joins.
 The walks can use an edge two times. The [connected subset condition](../ParityCutTours.lean) excludes that operation.

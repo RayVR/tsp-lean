@@ -143,6 +143,10 @@ The initial graph can have one [balanced four-edge cut](BalancedTurns/README.md)
 This [join](BalancedTurns/Core.lean) uses two temporary edges on each shore.
 The two bipartite completions of each shore must satisfy the cut bound and have girth eight or more.
 
+An [unlimited number of balanced joins](LinkPairs/README.md) is possible under the internal cut test for separated blocks.
+A proper coloring gives [twelve walks](LinkPairs/Triples.lean) with the exact quotas on all turns.
+The [tour theorem](LinkPairs/Tours.lean) permits all path lengths and saves one sixth of the protected cap cost.
+
 The [tour theorem](FactorSwaps/SixTours.lean) needs no girth hypothesis for a bipartite quartic graph.
 A proper edge coloring in four colors and girth six or more also suffice.
 The [joint count](FactorSwaps/LargeRows.lean) uses [uncrossing](FactorSwaps/Uncross.lean) for components that meet large free parts.

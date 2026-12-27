@@ -141,5 +141,7 @@ It also controls the [double edge with four ports](../PortStars/Substitution.md#
 A fixed assignment of colors to the ports can cost too much.
 
 A connected walk can use a doubled edge. The proof does not supply [connected even subsets](../ParityCutTours.lean).
-The proof leaves open balanced cuts of size four and large shores at cuts of size six or eight inside a piece.
+[Two temporary edges](../BalancedTurns/README.md) treat one balanced cut of size four.
+[A network of blocks](../LinkPairs/README.md) permits many such cuts with a different internal cut test.
+Large shores at cuts of size six or eight inside an ordinary piece remain open here.
 The coefficient $199/1200$ bounds the cost for the specified distribution. A different distribution can cost less.

@@ -315,6 +315,8 @@ import PortStars.Seeds
 import TurnMix.Tours
 import TurnJoins.Budget
 import TurnJoins.Tours
+import LinkPairs.Triples
+import LinkPairs.Monochrome
 import SixBlocks.Insertion
 import SixBlocks.JunctionTours
 import SixBlocks.PairTours

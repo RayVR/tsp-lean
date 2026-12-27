@@ -525,6 +525,12 @@ It permits multiplicity two in one walk and gives mean use at most `799/1200` on
 This leaves the subset condition open on that class.
 For one circuit the [same list of changes](../TurnMix/Changes.lean) works for all price tables.
 
+The [twelve walks for all turns](../LinkPairs/README.md) permit an edge to occur two times in a walk.
+The same list attains the odd quota at each of the six pairs of incident edges.
+A [choice of orientation](../LinkPairs/Orientation.lean) controls the colors of the links across many cuts.
+The [quotient estimate](../LinkPairs/Parallel.lean) uses two disjoint spanning sets of links with different colors on parallel links.
+The proof gives no subset law.
+
 The [mean of opposite projections](../OppositeTours.md) allows doubled connectors in its sufficient law.
 The subset condition does not allow them. No converse from this mean to the subset condition is known here.
 

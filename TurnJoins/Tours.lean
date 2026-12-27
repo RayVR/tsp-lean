@@ -25,7 +25,9 @@ theorem TenPieces.rotation (h : TenPieces (edge R)) (hR : ∀ p, p.1 ≠ (R p).1
     exact (LineCore.split hR v).2.2.2.2
   obtain ⟨m,hm,f,he,hc,hu,hb,ht⟩ := h.walks hd hR
     (fun v => (v,false)) (fun v => R.symm (v,false)) (rotation_pair hR)
-  exact ⟨m,hm,f,split_of_turns hR he hc hu hb ht⟩
+  obtain ⟨hf,hp⟩ := split_of_turns hR he hc hu
+    (fun p => (hb p).trans (by omega)) (fun v => by rw [ht]; omega)
+  exact ⟨m,hm,f,hf,hp,hb⟩
 
 /-- One distribution of changes for every column and every price. -/
 theorem TenPieces.changes (h : TenPieces (edge R)) (hR : ∀ p, p.1 ≠ (R p).1) (hr : Single R) :

@@ -17,6 +17,39 @@ variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
 open scoped Classical
 
 omit [Fintype V] in
+/-- The repairs preserve all binary comparisons, including those
+between edges with no common endpoint. -/
+theorem assemble_pairs (hg : Quartic g) {J : Type} [Fintype J] {n : ℕ} {x : J → E → Bool}
+    (t : Fin n ≃ J × Bool) (he : ∀ j, Parity g (x j))
+    {F : J × Bool → Finset E} (hc : ∀ i, Connected g (color (x i.1) i.2 ∪ F i)) :
+    ∃ f : Fin n → E → ℕ,
+      (∀ i v, Even (∑ e ∈ star g v, f i e)) ∧
+      (∀ i, Connected g (univ.filter fun e => 0 < f i e)) ∧
+      (∀ i e, f i e ≤ 2) ∧ (∀ e, (∑ i, f i e) ≤ Fintype.card J + 2 * copies F e) ∧
+      ∀ a b, (univ.filter fun i => Odd (f i a + f i b)).card =
+        2 * (∑ j, jump (x j a) (x j b)) := by
+  let w (i : J × Bool) := rowUse (x i.1) (F i) i.2
+  let f (i) := w (t i)
+  refine ⟨f,fun i v => rowUse_even (he (t i).1) hg _ _ v,
+    fun i => ?_,fun i e => rowUse_le _ _ _ _,fun e => ?_,?_⟩
+  · unfold f w
+    rw [rowUse_set]
+    exact hc _
+  · have hu := sum_le_sum (s := univ) fun j _ => rowUse_sum (x j) (fun b => F (j,b)) e
+    rw [sum_add_distrib,← mul_sum,sum_const,smul_eq_mul,mul_one,card_univ] at hu
+    unfold f
+    rw [t.sum_comp (fun i => w i e),Fintype.sum_prod_type,copies,Fintype.sum_prod_type]
+    exact hu
+  intro a b
+  have hh (i) : (if Odd (f i a + f i b) then 1 else 0 : ℕ) = jump (x (t i).1 a) (x (t i).1 b) := by
+    simp only [f,w,rowUse_odd,ite_not,jump]
+  rw [card_filter]
+  simp_rw [hh]
+  rw [t.sum_comp (fun i => jump (x i.1 a) (x i.1 b)),Fintype.sum_prod_type]
+  simp only [sum_const,card_univ,Fintype.card_bool,smul_eq_mul,← mul_sum]
+
+
+omit [Fintype V] in
 theorem assemble_turns (hg : Quartic g) {J : Type} [Fintype J] {m : ℕ} {x : J → E → Bool}
     (hJ : Fintype.card J = 1200*m) (he : ∀ j, Parity g (x j))
     (ht : ∀ v a b, a ∈ star g v → b ∈ star g v → a ∈ X → b ∉ X →
@@ -31,20 +64,9 @@ theorem assemble_turns (hg : Quartic g) {J : Type} [Fintype J] {m : ℕ} {x : J 
         (univ.filter fun i => Odd (f i a + f i b)).card = 1600*m := by
   let t : Fin (3*(800*m)) ≃ J × Bool :=
     Fintype.equivOfCardEq (by rw [Fintype.card_fin,Fintype.card_prod,hJ,Fintype.card_bool]; ring)
-  let w (i : J × Bool) := rowUse (x i.1) (F i) i.2
-  let f (i) := w (t i)
-  refine ⟨f,fun i v => rowUse_even (he (t i).1) hg _ _ v,
-    fun i => ?_,fun i e => rowUse_le _ _ _ _,fun e => ?_,?_⟩
-  · unfold f w
-    rw [rowUse_set]
-    exact hc' _
-  · have hu := sum_le_sum (s := univ) fun j _ => rowUse_sum (x j) (fun b => F (j,b)) e
-    have hc₁ := hb e
-    rw [copies,Fintype.sum_prod_type] at hc₁
-    rw [sum_add_distrib,← mul_sum,sum_const,smul_eq_mul,mul_one,card_univ,hJ] at hu
-    unfold f
-    rw [t.sum_comp (fun i => w i e),Fintype.sum_prod_type]
-    dsimp only [w]
+  obtain ⟨f,h₁,h₂,h₃,h₄,h₅⟩ := assemble_pairs hg t he hc'
+  refine ⟨f,h₁,h₂,h₃,fun e => (h₄ e).trans ?_,?_⟩
+  · have := hb e
     omega
   intro v a b ha hb' hd
   have heq : ∑ j, jump (x j a) (x j b) = 800*m := by
@@ -54,12 +76,7 @@ theorem assemble_turns (hg : Quartic g) {J : Type} [Fintype J] {m : ℕ} {x : J 
     have hw (j) : jump (x j a) (x j b) = jump (x j b) (x j a) := by simp [jump,eq_comm]
     simp_rw [hw]
     exact ht v b a hb' ha hk h
-  have hh (i) : (if Odd (f i a + f i b) then 1 else 0 : ℕ) = jump (x (t i).1 a) (x (t i).1 b) := by
-    simp only [f,w,rowUse_odd,ite_not,jump]
-  rw [card_filter]
-  simp_rw [hh]
-  rw [t.sum_comp (fun i => jump (x i.1 a) (x i.1 b)),Fintype.sum_prod_type]
-  simp only [sum_const,card_univ,Fintype.card_bool,smul_eq_mul,← mul_sum,heq]
+  rw [h₅,heq]
   omega
 
 /-- Each walk traverses an edge at most twice. Each turn across

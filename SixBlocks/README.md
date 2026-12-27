@@ -36,6 +36,10 @@ For bounded block orders the second ratio stays below four thirds as the network
 The proof uses no order on the ports, no edge coloring of the network and no connected factor in a block.
 A vertex of the quotient can have six different neighbors. Parallel links in the quotient are also possible.
 
+The [theorem for all turns](../LinkPairs/README.md) uses the internal cut table in a bipartite graph.
+It allows more than six ports in a block and a quotient of minimum cut four.
+A connected graph on the blocks must have three available links at each selected adjacency and maximum degree twelve.
+
 [Unequal blocks](../PortStars/README.md) permit unbounded numbers of ports.
 The new test uses a separated core and three disjoint reserves.
 It also permits the [original six-port test](Response.lean) at selected blocks.

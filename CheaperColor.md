@@ -17,6 +17,9 @@ The [list of changes](TurnJoins/Tours.lean) still works for all prices.
 One [balanced cut](BalancedTurns/README.md) can precede these vertex joins.
 Two temporary edges replace the four links on each shore. One remote comparison aligns the samples.
 
+**[Twelve sets of changes](LinkPairs/Rotation.lean).** On a [network of blocks](LinkPairs/README.md), the same twelve sets work for all prices.
+Each vertex occurs in eight sets. The mean cost is at most two thirds of the total price less one sixth of the protected price.
+
 ## The test
 
 Use a nonempty simple bipartite quartic graph `G = (V,E)` with minimum cut four.
