@@ -68,6 +68,11 @@ The [laminar theorem](NestedCutTours.md) also permits arbitrarily many disjoint 
 The [boundary theorem](TenCutBoundaries.md) permits crossings if all major cuts have distinct endpoints.
 An expansion bound alone does not give those hypotheses.
 
+A [proper four-coloring](ThreeLines.md) with suitable cuts in each triple gives a different result.
+The [bound on six deficits](TripleLines/Budget.lean) survives [four-edge joins](TripleLines/Splice.lean).
+It gives [`6n` tours with ratio `4/3 − 2/(3n)`](TripleLines/Tours.lean) and the [sum of the root split prices](TripleLines/Root.lean).
+The median test and the general half-integral bound remain open.
+
 ## A positive partition function
 
 The [local product test](NetworkCurrents.md) has one residue on each edge of a simple bipartite graph.

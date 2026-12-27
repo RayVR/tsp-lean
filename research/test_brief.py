@@ -878,6 +878,48 @@ class ResearchTests(unittest.TestCase):
                 "Joint choices with repeated endpoints remain open",
             ),
             (
+                "three binary lines and six factors give a strict ratio with 6n tours",
+                "RailBridge.PairRank.Reserve.strict",
+                "The even part count pays for all price levels",
+                "Control the combined rank loss",
+            ),
+            (
+                "twelve tours avoid repairs on four prescribed edges",
+                "RailBridge.PairRank.Reserve.twelve",
+                "The even part count pays for all price levels",
+                "Control the combined rank loss",
+            ),
+            (
+                "four spare edges after repeated joins at four edge cuts",
+                "RailBridge.PairRank.Reserve.splice",
+                "The even part count pays for all price levels",
+                "Control the combined rank loss",
+            ),
+            (
+                "sum of split prices from the reserve on six factors",
+                "RailBridge.PairRank.Reserve.split_prices",
+                "The even part count pays for all price levels",
+                "Control the combined rank loss",
+            ),
+            (
+                "proper four coloring and cut hypotheses on each cubic triple",
+                "RailBridge.PairRank.WideTriples.reserve",
+                "The even part count pays for all price levels",
+                "Control the combined rank loss",
+            ),
+            (
+                "rank saving on even parts of width six with three binary lines",
+                "RailBridge.PairRank.six_gain",
+                "The even part count pays for all price levels",
+                "Control the combined rank loss",
+            ),
+            (
+                "binary plane functions transmitted at a marked part",
+                "RailBridge.PairRank.plane_saving",
+                "The even part count pays for all price levels",
+                "Control the combined rank loss",
+            ),
+            (
                 "disjoint paths on four cities with each city an endpoint half the time",
                 "PathMinimum.four_paths",
                 "All cuts can pay for each merge of path blocks",

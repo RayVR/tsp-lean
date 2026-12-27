@@ -247,6 +247,19 @@ The [reservation rule](../MatchingCuts/Reservations.lean) and [Hall bound](../Ma
 The [extension](../MatchingCuts/Join.lean) gives [246 or more choices and twelve tours](../MatchingCuts/Tours.lean).
 The number counts sufficient boundary choices. Sharpness remains open.
 
+## Three lines and the six factor deficits
+
+The [binary plane](../TripleLines/Plane.lean) here records differences of three functions of a relation.
+The [filtration argument](../BoundaryFlags.md) uses spans to select a compatible action.
+The [dimension argument](../TripleLines/Detection.lean) instead restricts functions to the kernel of one coordinate.
+It does not need a theorem about Gaussian filtrations.
+
+[König's theorem](https://www.csa.iisc.ac.in/~arpita/DS14/KonigEC.pdf#page=1) supplies a proper four-coloring in the regular bipartite setting.
+The [triple hypotheses](../TripleLines/Count.lean) are additional.
+The [rank gain](../TripleLines/Six.lean) pays for even parts of width six.
+The [reserve](../TripleLines/Budget.lean) supplies the hypotheses of [integral repair](../RepairLaw.lean).
+The [tours](../TripleLines/Tours.lean), [split prices](../TripleLines/Root.lean) and [composition](../TripleLines/Splice.lean) use this same inequality.
+
 ## Six trees and three tours on cycle cuts
 
 [Jin, Klein and Williamson, Theorem 1](https://arxiv.org/pdf/2211.04639#page=4) give four thirds on half-integral cycle-cut instances.

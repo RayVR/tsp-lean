@@ -402,6 +402,32 @@ proofs = [
 ]
 analogy = ["TenCutTree.lean", "RailBridge.Paired.Ten.nested_heads", "The laminar result needs only the two port classes."]
 
+[questions."Three binary lines and four spare edges"]
+goal = "For a proper four-coloring of a quartic graph, bound the sum D of the six connection deficits on each paid edge set P by 2D + 4 ≤ |P| when D is positive."
+known = "It suffices that each triple of colors has minimum cut three and no partition into three shores of width four with one of full width six. The bound survives joins at four-edge cuts. Twelve tours can avoid repairs on four specified edges. A list of 6n tours gives the strict ratio."
+missing = "Control the combined rank loss by a choice or mixture of colorings. A fixed coloring can fail even with minimum cut three in each triple. The median inequality remains open."
+test = "On bipartite atoms can one change the colors along selected alternating cycles to pay the full split price?"
+guide = "ThreeLines.md#result"
+terms = "three binary lines plane quartic proper four coloring six factors connection deficits four spare edges reserve avoiding prescribed repairs twelve tours stronger strict 6n tours edge colors minimum cut cubic three shores four edge join recursive composition shared labels arbitrary split prices sum even parts width six switches dimensions kernel transmission"
+techniques = ["binary linear algebra", "decomposition", "parity", "connectivity"]
+limits = ["The even part count pays for all price levels", "Minimum cut three suffices for a fixed coloring"]
+proofs = [
+  ["TripleLines/Tours.lean", "RailBridge.PairRank.Reserve.strict", "A fixed list of 6n tours gives the strict ratio for all symmetric metrics."],
+  ["TripleLines/Tours.lean", "RailBridge.PairRank.Reserve.twelve", "Twelve tours save one sixth of the price of four prescribed edges."],
+  ["TripleLines/Root.lean", "RailBridge.PairRank.Reserve.split_prices", "The three split prices have nonpositive sum with arbitrary admissible prices."],
+  ["TripleLines/Splice.lean", "RailBridge.PairRank.Reserve.splice", "The four spare edges survive repeated joins across four-edge cuts."],
+  ["TripleLines/Budget.lean", "RailBridge.PairRank.WideTriples.reserve", "The cut properties of the four cubic graphs suffice for the reserve."],
+  ["TripleLines/Six.lean", "RailBridge.PairRank.six_gain", "Each even part with six exits saves one unit in the combined rank test."],
+  ["TripleLines/Deficit.lean", "RailBridge.PairRank.triple_gain", "The intersection with the marked space costs at most two thirds of its dimension."],
+  ["TripleLines/Plane.lean", "RailBridge.PairRank.plane_saving", "The three binary lines give a common point at each unmarked part."],
+  ["TripleLines/Transmission.lean", "RailBridge.PairRank.Transmits.crowded", "An edge transmits one of two values at a mark."],
+  ["TripleLines/Count.lean", "RailBridge.PairRank.three_switches", "A value has three or more switches on a partition into three or more parts."],
+  ["TripleLines/Detection.lean", "RailBridge.PairRank.test_dimension", "Restriction to a coordinate kernel identifies two distinct tests."],
+  ["TripleLines/Colors.lean", "RailBridge.PairRank.missed_color", "One color misses an even cut of size six."],
+  ["TripleLines/Shared.lean", "RailBridge.PairRank.side_label", "Each color pair has a shared label available at a contraction."],
+]
+analogy = ["PartWidths.lean", "RailBridge.PairRank.even_six_of_excess", "The older test identifies the parts that need a rank saving."]
+
 [questions."Metric extensions and deletion"]
 goal = "Change the city set of a metric instance without loss in the four-thirds bound. Keep the denominator for half-integral points."
 known = "A projection to any subset of two or more cities retains the denominator and dominates the restriction. Insertion at zero cost needs exactly one unit available on shortest paths through the new city at one optimum. A unique half-integral optimum needs one common endpoint."
@@ -803,9 +829,9 @@ analogy = ["TriangleCoverTours.lean", "RailBridge.triangle_weighted_tours", "A c
 
 [questions."Root price inequalities"]
 goal = "On each simple quartic atom, bound the four root costs D after optimization of even colors and a shared repair."
-known = "Price replies combine across four-edge cuts. In a smallest failure, one root test blocks two or more pairings at each nonroot vertex."
+known = "Price replies combine across four-edge cuts. A proper coloring with the four-edge reserve gives the sum inequality for all prices. In a smallest failure, one root test blocks two or more pairings at each nonroot vertex."
 missing = "Prove D₁ + D₂ + D₃ ≤ 0 and D₀ + 2 median(D₁,D₂,D₃) ≤ 0 for all admissible prices."
-test = "Search for an inequality that uses graph connectivity and excludes the abstract price table for fifteen joins."
+test = "Can a change of the split law at the root pay for a monochrome state with the same reserve on the other vertices?"
 guide = "Complementary.md#the-two-price-inequalities"
 terms = "root price inequalities all states split sum median signed vertex charges abstract table fifteen joins"
 techniques = ["LP duality", "price induction"]
@@ -815,6 +841,7 @@ proofs = [
   ["PriceEnvelope.lean", "RailBridge.Paired.price_bound_iff", "Characterizes admissible state prices by a pointwise upper bound."],
   ["PriceSplice.lean", "RailBridge.Paired.RootedPrices.splice", "Combines price replies across a four-edge cut."],
   ["StarBalance.lean", "RailBridge.Paired.StarPrice.coordinates", "Bounds a star charge by nonnegative coefficients on pair tests."],
+  ["TripleLines/Root.lean", "RailBridge.PairRank.Reserve.root_rank", "A saving of four edges pays all split prices after root deletion."],
   ["OrdinaryLaw.lean", "RailBridge.Paired.rooted_prices_iff_affordable", "Gives the equivalence of root prices and joint frequency bounds."],
   ["ForkAgreement.lean", "RailBridge.Paired.simultaneous_failure", "For one test, each passing triple on a blocked split has two or more agreements with the required cheap connections."],
 ]
@@ -1544,6 +1571,24 @@ failure = "In a ring of four blocks, the five incoming edges at a mixed outer bo
 remains = "The laminar extension permits all mixed choices. With distinct endpoints on all major cuts, the protected choices suffice even for crossings."
 techniques = ["parity", "decomposition"]
 evidence = "Written construction with the spectral estimate in TenCutTours.md"
+
+[obstructions."Minimum cut three suffices for a fixed coloring"]
+status = "Refuted"
+assumptions = "On a simple bipartite quartic atom use the six factors of a fixed proper coloring. Each cubic union has minimum cut three."
+witness = "ThreeLines.md#why-minimum-cut-three-alone-fails"
+failure = "On a family from cubic graphs with m squares the free rungs give six deficits of sum 7m−6. The two copies need 14m−12 units on 12m paid edges."
+remains = "The second cut property suffices. A different choice of rows can still work."
+techniques = ["binary linear algebra", "parity"]
+evidence = "Written construction for all m at least seven coprime to six"
+
+[obstructions."The even part count pays for all price levels"]
+status = "Refuted"
+assumptions = "Use a proper coloring of a simple quartic graph. Delete a root and ask for 2(m+q−1) paid edges when m parts include q even parts."
+witness = "ThreeLines.md#why-the-part-count-fails"
+failure = "One free perfect matching before root deletion leaves n/2−1 pairs and one singleton. At price zero the test needs 2n−4 edges but there are only 3n/2−3."
+remains = "The six deficits can cost less. The three lines suffice on the stated class even at arbitrary prices."
+techniques = ["binary linear algebra", "parity"]
+evidence = "Written general count in ThreeLines.md. Lean proof of the stronger sufficient condition in TripleLines/Budget.lean."
 
 [obstructions."A homomorphism supplies balanced labels on the cyclic group"]
 status = "Refuted"

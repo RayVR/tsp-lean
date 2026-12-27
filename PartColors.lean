@@ -61,16 +61,10 @@ theorem Proper.star [DecidableEq E] (h : Proper g k) (v : V) (i : Fin 4) :
 
 variable [Fintype V] [DecidableEq E]
 
-theorem Proper.even (h : Proper g k) (i : Fin 4) : EvenParts g (edges k i) := by
-  intro f hf
-  have hzero : ∑ e ∈ edges k i, (f (g e).1 + f (g e).2) = 0 := by
-    apply sum_eq_zero
-    intro e he
-    rw [hf e he]
-    exact (show ∀ z : ZMod 2, z + z = 0 by decide) _
-  simp_rw [edge_sum_star] at hzero
-  rw [sum_comm] at hzero
-  refine Eq.trans ?_ hzero
+theorem Proper.label_sum (h : Proper g k) (i : Fin 4) (f : V → ZMod 2) :
+    ∑ v, f v = ∑ e ∈ edges k i, (f (g e).1 + f (g e).2) := by
+  simp_rw [edge_sum_star]
+  rw [sum_comm]
   apply sum_congr rfl
   intro v _
   rw [← sum_filter]
@@ -79,6 +73,14 @@ theorem Proper.even (h : Proper g k) (i : Fin 4) : EvenParts g (edges k i) := by
     ext
     simp [Paired.star]
   rw [hs,sum_const,h.star,one_smul]
+
+theorem Proper.even (h : Proper g k) (i : Fin 4) : EvenParts g (edges k i) := by
+  intro f hf
+  rw [h.label_sum i]
+  apply sum_eq_zero
+  intro e he
+  rw [hf e he]
+  exact (show ∀ z : ZMod 2, z + z = 0 by decide) _
 
 /-- Each union of three colors connects the vertices. -/
 def Triples (g : E → V × V) (k : E → Fin 4) : Prop :=

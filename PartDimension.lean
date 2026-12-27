@@ -4,7 +4,8 @@ import PartOrthogonal
 # The dimension of the sum of three label spaces
 
 If only constants give relations, two values specify each relation.
-The dimension bound then limits the total number of labels.
+Include a subspace on the even parts before the dimension count.
+The gain is its dimension modulo the image of the labels.
 -/
 
 namespace RailBridge.PairRank
@@ -13,7 +14,7 @@ noncomputable section
 
 variable {I A B C : Type}
 
-private def labels (a : I → A) (b : I → B) (c : I → C) :
+def labels (a : I → A) (b : I → B) (c : I → C) :
     ((A → ZMod 2) × (B → ZMod 2) × (C → ZMod 2)) →ₗ[ZMod 2] (I → ZMod 2) where
   toFun p i := p.1 (a i) + p.2.1 (b i) + p.2.2 (c i)
   map_add' := by
@@ -72,13 +73,25 @@ theorem label_bound (r : I) (z : I → ZMod 2) (a : I → A) (b : I → B) (c : 
       (∀ i j, f (a i) = f (a j)) ∧ (∀ i j, g (b i) = g (b j)))
     (hdot : ∀ (f f' : A → ZMod 2) (g g' : B → ZMod 2) (h h' : C → ZMod 2),
       ∑ i, z i * ((f (a i) + g (b i) + h (c i)) *
-        (f' (a i) + g' (b i) + h' (c i))) = 0) :
-    2 * (Fintype.card A + Fintype.card B + Fintype.card C) ≤
-      Fintype.card I + (univ.filter fun i => z i = 0).card + 4 := by
+        (f' (a i) + g' (b i) + h' (c i))) = 0)
+    (R : Submodule (ZMod 2) (I → ZMod 2))
+    (hR : ∀ x ∈ R, ∀ i, z i ≠ 0 → x i = 0) :
+    2 * (Fintype.card A + Fintype.card B + Fintype.card C + finrank (ZMod 2) R) ≤
+      Fintype.card I + (univ.filter fun i => z i = 0).card + 4 +
+        2 * finrank (ZMod 2) (LinearMap.range (labels a b c) ⊓ R : Submodule _ _) := by
   have hk := kernel r a b c ha hb hc hrel
-  have hr := isotropic_bound z (LinearMap.range (labels a b c)) (by
-    rintro _ ⟨x,rfl⟩ _ ⟨y,rfl⟩
-    exact hdot x.1 y.1 x.2.1 y.2.1 x.2.2 y.2.2)
+  have hr := isotropic_bound z (LinearMap.range (labels a b c) ⊔ R) (by
+    intro u hu v hv
+    obtain ⟨_,⟨x,rfl⟩,s,hs,rfl⟩ := Submodule.mem_sup.mp hu
+    obtain ⟨_,⟨y,rfl⟩,t,ht,rfl⟩ := Submodule.mem_sup.mp hv
+    refine Eq.trans ?_ (hdot x.1 y.1 x.2.1 y.2.1 x.2.2 y.2.2)
+    apply sum_congr rfl
+    intro i _
+    by_cases hi : z i = 0
+    · simp [hi]
+    simp only [Pi.add_apply,hR _ hs i hi,hR _ ht i hi,add_zero]
+    rfl)
+  have hd := Submodule.finrank_sup_add_finrank_inf_eq (LinearMap.range (labels a b c)) R
   have he := LinearMap.finrank_range_add_finrank_ker (labels a b c)
   simp only [finrank_prod,finrank_pi] at he
   omega

@@ -10,7 +10,7 @@ The parity of the parts limits the sum of the three label counts.
 -/
 
 namespace RailBridge.PairRank
-open Finset
+open Finset Module
 noncomputable section
 
 variable {V E I α β γ : Type} {g : E → V × V} {A B C : Finset E}
@@ -88,7 +88,8 @@ variable [Fintype I] [DecidableEq I]
 def evenCount (l : V → I) : ℕ :=
   (univ.filter fun i => Even (univ.filter fun v => l v = i).card).card
 
-/-- Each odd part contributes one unit. Each even part contributes two units. -/
+/-- Each odd part contributes one unit. Each even part contributes two units.
+A subspace on even parts gives a deduction for its dimension outside the label image. -/
 theorem triple [Fintype α] [Fintype β] [Fintype γ]
     (u : V) (l : V → I) (hl : Function.Surjective l)
     (hA : EvenParts g A) (hB : EvenParts g B) (hC : EvenParts g C)
@@ -96,9 +97,12 @@ theorem triple [Fintype α] [Fintype β] [Fintype γ]
     (a : I → α) (b : I → β) (c : I → γ)
     (ha : Function.Surjective a) (hb : Function.Surjective b) (hc : Function.Surjective c)
     (fa : Flat g (B ∪ C) (a ∘ l)) (fb : Flat g (A ∪ C) (b ∘ l))
-    (fc : Flat g (A ∪ B) (c ∘ l)) :
-    2 * (Fintype.card α + Fintype.card β + Fintype.card γ) ≤
-      Fintype.card I + evenCount l + 4 := by
+    (fc : Flat g (A ∪ B) (c ∘ l))
+    (R : Submodule (ZMod 2) (I → ZMod 2))
+    (hR : ∀ x ∈ R, ∀ i, ¬ Even (univ.filter fun v => l v = i).card → x i = 0) :
+    2 * (Fintype.card α + Fintype.card β + Fintype.card γ + finrank (ZMod 2) R) ≤
+      Fintype.card I + evenCount l + 4 +
+        2 * finrank (ZMod 2) (LinearMap.range (labels a b c) ⊓ R : Submodule _ _) := by
   let z (i : I) : ZMod 2 := (univ.filter fun v => l v = i).card
   have hz (i : I) : z i = 0 ↔ Even (univ.filter fun v => l v = i).card := by
     rw [even_iff_two_dvd]
@@ -112,7 +116,8 @@ theorem triple [Fintype α] [Fintype β] [Fintype γ]
     exact sum_congr rfl fun v hv => congrArg F (mem_filter.mp hv).2.symm
   unfold evenCount
   simp_rw [← hz]
-  apply label_bound (l u) z a b c ha hb hc
+  refine label_bound (l u) z a b c ha hb hc ?_ ?_ R
+    (fun x hx i hi => hR x hx i (fun hh => hi ((hz i).mpr hh)))
   · intro f p q h
     have hh := relations hconn (fa.comp f) (fb.comp p) (fc.comp q) (fun v => h (l v))
     constructor

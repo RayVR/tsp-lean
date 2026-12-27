@@ -4062,6 +4062,16 @@ Each part excludes the root. A perfect matching implies that the number of verti
 
 A common price on all interior edges passes the test.
 The [level theorem](JointFee.lean) permits arbitrary nonnegative prices and ties.
+
+**All prices on a class.** The [binary plane proof](ThreeLines.md) removes the test on `m + q` for a class of proper colorings.
+Each union of three colors must have minimum cut three.
+If three shores each have width four in that union, none can have width six in the full graph.
+The [six deficits](TripleLines/Six.lean) pay for all even parts of width six.
+The [reserve](TripleLines/Budget.lean) covers the four edges of the root.
+It also survives [recursive joins](TripleLines/Splice.lean) with common colors on the four ports.
+
+The [split inequality](TripleLines/Root.lean) follows for all admissible prices.
+The [tour theorem](TripleLines/Tours.lean) also gives a strict ratio for all metrics with one list of `6n` tours.
 The median inequality remains open.
 
 **Proof of the count.** First include the root as a singleton. Write `M = m + 1`.

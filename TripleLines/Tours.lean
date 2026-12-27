@@ -1,0 +1,144 @@
+import TripleLines.Root
+import TripleLines.Splice
+import EulerBasis
+import RepairTours
+import RegularGraphPoint
+
+/-!
+# Tours from six factors with four spare edges
+
+Use each factor twice to avoid repairs on four prescribed
+edges. Use each factor once per vertex for a strict ratio
+that applies to all symmetric metrics.
+-/
+
+namespace RailBridge.PairRank
+open Finset Module
+noncomputable section
+
+open Paired Uniform
+
+variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
+    {g : E → V × V} {k : E → Fin 4} {P : Finset E} {S : Finset V}
+
+theorem Reserve.rank [Nonempty V] (ht : Reserve g k) (hg : Quartic g) (P : Finset E) :
+    let X := fun i : Fin 3 × Bool => color (cut k i.1) i.2
+    (∑ i, repairRank g (X i) P) = 0 ∨ 2 * (∑ i, repairRank g (X i) P) + 4 ≤ P.card := by
+  intro X
+  choose f hf hd using fun i => repair_rank_labels (connected_of_four_cuts hg.cuts) (X i) P
+  simpa only [deficit,hd] using ht P f hf
+
+open TSPRealTours FractionalCuts
+
+variable [Nontrivial V]
+
+theorem Reserve.tours (ht : Reserve g k) (hg : Quartic g) (hp : Proper g k) (r : V)
+    (q : ℕ) (z : E → ℕ) (hz : ∀ P : Finset E, q * P.card ≤ 2 * (∑ e ∈ P, z e) + 4 * q) :
+    ∃ l : Fin q × Fin 3 × Bool → List V, (∀ i, IsTour r (l i)) ∧
+      ∀ c : V → V → ℝ, (∀ i j, c i j = c j i) → (∀ i, c i i = 0) →
+      (∀ i j, 0 ≤ c i j) → (∀ i j k, c i k ≤ c i j + c j k) →
+      (∑ i, pathCost c r (l i) r) ≤ ∑ e, ((3 * q + 2 * z e : ℕ) : ℝ) * c (g e).1 (g e).2 := by
+  let X (i : Fin 3 × Bool) := color (cut k i.1) i.2
+  let R (i : Fin q × Fin 3 × Bool) := X i.2
+  let b (e) := 3 * q + 2 * z e
+  have hc (e) : copies R e = 3 * q := by
+    have h (j : Fin 3) : (∑ d : Bool, if e ∈ X (j,d) then 1 else 0 : ℕ) = 1 := by
+      rw [Fintype.sum_bool]
+      cases he : cut k j e <;> simp [X,color,he]
+    rw [copies,Fintype.sum_prod_type]
+    simp_rw [R,Fintype.sum_prod_type,h]
+    simp [mul_comm]
+  refine repair_tours (S := R) (b := b) r (connected_of_four_cuts hg.cuts)
+    (fun i => even_color (hp.parity i.2.1) hg i.2.2) (fun e => by rw [hc]; exact Nat.le_add_right _ _) ?_
+  intro P
+  have he (e) : (b e - copies R e) / 2 = z e := by
+    rw [hc]
+    unfold b
+    omega
+  rw [Fintype.sum_prod_type]
+  simp only [he,R,sum_const,card_univ,
+    Fintype.card_fin,smul_eq_mul]
+  rcases ht.rank hg P with h|h
+  · change (∑ i, repairRank g (X i) P) = 0 at h
+    simp [h]
+  have h' := (Nat.mul_le_mul_left q h).trans (hz P)
+  change q * (2 * (∑ i, repairRank g (X i) P) + 4) ≤ _ at h'
+  rw [mul_add,mul_left_comm q 2,mul_comm q 4] at h'
+  omega
+
+#print axioms Reserve.tours
+
+theorem Reserve.twelve (ht : Reserve g k) (hg : Quartic g) (hp : Proper g k) (r : V)
+    (Z : Finset E) (hz : Z.card ≤ 4) :
+    ∃ l : Fin 2 × Fin 3 × Bool → List V, (∀ i, IsTour r (l i)) ∧
+      ∀ c : V → V → ℝ, (∀ i j, c i j = c j i) → (∀ i, c i i = 0) →
+      (∀ i j, 0 ≤ c i j) → (∀ i j k, c i k ≤ c i j + c j k) →
+      (∑ i, pathCost c r (l i) r) / 12 ≤
+        4 / 3 * objective c (graphPoint 4 g) - (∑ e ∈ Z, c (g e).1 (g e).2) / 6 := by
+  let z (e) := if e ∈ Z then 0 else 1
+  have h (P : Finset E) : 2 * P.card ≤ 2 * (∑ e ∈ P, z e) + 4 * 2 := by
+    have hs : (∑ e ∈ P, z e) = (P \ Z).card := by
+      rw [sdiff_eq_filter,card_filter]
+      simp [z]
+    have := card_sdiff_add_card_inter P Z
+    have := card_le_card (show P ∩ Z ⊆ Z from inter_subset_right)
+    omega
+  obtain ⟨l,hl,hc⟩ := ht.tours hg hp r 2 z h
+  refine ⟨l,hl,fun c cs cz cn ct => ?_⟩
+  have hs := hc c cs cz cn ct
+  let w (e : E) := c (g e).1 (g e).2
+  have he (e : E) : ((3 * 2 + 2 * z e : ℕ) : ℝ) * c (g e).1 (g e).2 =
+      8 * w e - 2 * (if e ∈ Z then w e else 0) := by
+    by_cases h : e ∈ Z <;> simp [z,w,h]
+    ring
+  simp_rw [he] at hs
+  rw [sum_sub_distrib,← mul_sum,← mul_sum,← sum_filter,filter_mem_eq_inter,univ_inter] at hs
+  rw [graphPoint_cost _ _ _ cs]
+  unfold w at hs
+  push_cast
+  linarith only [hs]
+
+theorem Reserve.strict (ht : Reserve g k) (hg : Quartic g) (hp : Proper g k)
+    (hloop : ∀ e, (g e).1 ≠ (g e).2) (r : V) :
+    ∃ l : Fin (Fintype.card V) × Fin 3 × Bool → List V, (∀ i, IsTour r (l i)) ∧
+      ∀ c : V → V → ℝ, (∀ i j, c i j = c j i) → (∀ i, c i i = 0) →
+      (∀ i j, 0 ≤ c i j) → (∀ i j k, c i k ≤ c i j + c j k) →
+      (∑ i, pathCost c r (l i) r) / (6 * (Fintype.card V : ℝ)) ≤
+        (4 / 3 - 2 / (3 * (Fintype.card V : ℝ))) * objective c (graphPoint 4 g) := by
+  let n := Fintype.card V
+  let z := (n - 2) / 2
+  have hn : 1 < n := Fintype.one_lt_card
+  have hz : 2 * z + 2 = n := by
+    have hall := hp.even 0 (fun _ => 1) (by intro _ _; rfl)
+    rw [sum_const,card_univ,nsmul_eq_mul,mul_one] at hall
+    have hd : 2 ∣ n := (ZMod.natCast_zmod_eq_zero_iff_dvd _ _).mp hall
+    unfold z
+    omega
+  have h (P : Finset E) : n * P.card ≤ 2 * (∑ _ ∈ P, z) + 4 * n := by
+    have hcard : P.card ≤ 2 * n := (card_le_univ P).trans_eq (Turns.four_count hg hloop)
+    rw [sum_const,smul_eq_mul,mul_comm P.card,← mul_assoc]
+    have he := congrArg (fun a => a * P.card) hz
+    simp only [add_mul] at he
+    omega
+  obtain ⟨l,hl,hc⟩ := ht.tours hg hp r n (fun _ => z) h
+  refine ⟨l,hl,fun c cs cz cn ct => ?_⟩
+  have hs := hc c cs cz cn ct
+  rw [← mul_sum] at hs
+  rw [graphPoint_cost _ _ _ cs]
+  have hn' : (0 : ℝ) < n := by exact_mod_cast (show 0 < n by omega)
+  have he : ((3 * n + 2 * z : ℕ) : ℝ) = 4 * n - 2 := by
+    have hz' : (2:ℝ) * z + 2 = n := by exact_mod_cast hz
+    push_cast
+    linarith only [hz']
+  rw [he] at hs
+  change _ / (6 * (n : ℝ)) ≤ (4 / 3 - 2 / (3 * (n : ℝ))) * _
+  refine (div_le_iff₀ (by positivity : (0 : ℝ) < 6 * n)).mpr (hs.trans_eq ?_)
+  push_cast
+  field_simp
+  ring
+
+#print axioms Reserve.twelve
+#print axioms Reserve.strict
+
+end
+end RailBridge.PairRank

@@ -10,6 +10,8 @@ A rule can limit the number of walks, the allowed edges or the stage at which co
 
 | Question | Restriction that fails | What remains possible |
 | --- | --- | --- |
+| [Does the even part count pay for all levels?](ThreeLines.md#why-the-part-count-fails) | One free matching leaves `3n/2 − 3` paid edges. The count needs `2n − 4`. | [Three binary lines](TripleLines/Plane.lean) give the rank saving on graphs with the stated cut properties. |
+| [Does minimum cut three in each color triple suffice?](ThreeLines.md#why-minimum-cut-three-alone-fails) | On a family of simple bipartite atoms the fixed coloring needs `14m − 12` repairs on `12m` paid edges. | The cut condition on three shores suffices. Rows can also change with the prices. |
 | [Will each pair of factors work at width ten?](TenCutTours.md#why-the-choice-matters) | Six copies of one color require `6(m−1)` links among `m` blocks. Only `5m` exist. | Another pair gives twelve tours on the same rings for all even `m ≥ 8`. |
 | [Can each mixed outer choice extend through crossing ten-edge cuts?](NestedCutTours.md#a-legal-choice-that-cannot-extend) | Five incoming edges in one gap force five heads of a single class at a smaller shore. | Mixed choices extend through laminar cuts. With distinct endpoints on all major cuts, [protected choices](TenCutBoundaries.md) extend through crossings. |
 | [Can the translated copies use unit spacing?](BoxCovers.md#the-open-step) | Copies of the same nonroot city at adjacent sites have distance one. Their total projection price is at least two. | Use a step of three times the base distance bound. The ratio of box sites to cities stays constant as the number of copies increases. |

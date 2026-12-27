@@ -21,7 +21,7 @@ def deficit (a : V → T) := (univ.image a).card - 1
 def Respects (g : E → V × V) (l : V → I) (S : Finset E) (a : V → T) : Prop :=
   Flat g S a ∧ ∀ v w, l v = l w → a v = a w
 
-private theorem lift_labels {S : Finset E} (hl : Function.Surjective l)
+theorem lift_labels {S : Finset E} (hl : Function.Surjective l)
     {a : V → T} (h : Respects g l S a) :
     ∃ p : I → ↥(univ.image a), Function.Surjective p ∧ Flat g S (p ∘ l) := by
   let p (i : I) : ↥(univ.image a) :=
@@ -47,8 +47,10 @@ theorem three_deficits (u : V) (hl : Function.Surjective l)
   obtain ⟨p,hp,fp⟩ := lift_labels hl ha
   obtain ⟨q,hq,fq⟩ := lift_labels hl hb
   obtain ⟨r,hr,fr⟩ := lift_labels hl hc
-  have h := triple u l hl hA hB hC hconn p q r hp hq hr fp fq fr
-  simp only [Fintype.card_coe] at h
+  have h := triple u l hl hA hB hC hconn p q r hp hq hr fp fq fr ⊥
+    (fun x hx i _ => by rw [show x = 0 from hx]; rfl)
+  rw [inf_bot_eq] at h
+  simp at h
   have pos (d : V → T) : 0 < (univ.image d).card :=
     card_pos.mpr ⟨d u,mem_image_of_mem d (mem_univ u)⟩
   unfold deficit

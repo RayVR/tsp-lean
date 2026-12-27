@@ -15,7 +15,7 @@ noncomputable section
 variable {V E I : Type} [Fintype E] [DecidableEq E] [DecidableEq V]
     {k : E → Fin 4}
 
-private theorem two_at_star {g : E → V × V} (hp : Proper g k) (v : V)
+theorem two_at_star {g : E → V × V} (hp : Proper g k) (v : V)
     (j : Fin 3) (b : Bool) : (color (cut k j) b ∩ Paired.star g v).card = 2 := by
   obtain ⟨a,ha,hs,hk⟩ := hp v
   have he : color (cut k j) b ∩ Paired.star g v =
@@ -27,7 +27,7 @@ private theorem two_at_star {g : E → V × V} (hp : Proper g k) (v : V)
   fin_cases j <;> cases b <;> decide
 
 omit [DecidableEq V] in
-private theorem color_pair (j : Fin 3) (b : Bool) (p q : Fin 4)
+theorem color_pair (j : Fin 3) (b : Bool) (p q : Fin 4)
     (h : ∀ i, pattern j.succ i = b ↔ i = p ∨ i = q) :
     color (cut k j) b = edges k p ∪ edges k q := by
   ext e

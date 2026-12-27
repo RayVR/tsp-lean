@@ -32,6 +32,10 @@ This is the condition for one cycle.
 Two distinct lines span the plane. The same first line and span permit two different second lines.
 Thus the span operation has no cancellation law.
 
+The same three lines also give a [rank bound for repairs](ThreeLines.md#the-three-lines).
+The [transmitted functions](TripleLines/Plane.lean) change along these lines.
+The proof gives [twelve tours with four prescribed savings](TripleLines/Tours.lean) for proper colorings with the stated cut properties.
+
 The dimension gives a distance on subspaces.
 
 ```text

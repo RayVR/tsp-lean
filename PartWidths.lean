@@ -15,7 +15,7 @@ variable {V E I : Type} [Fintype E] [DecidableEq V] [DecidableEq E]
     [Fintype I] [DecidableEq I] {g : E → Option V × Option V}
     {k : E → Fin 4} {P : Finset E} {r : V}
 
-private theorem two_ends (p q : Option I) :
+theorem two_ends (p q : Option I) :
     (∑ i, jump (decide (p = some i)) (decide (q = some i))) ≤
       (if p = none then 0 else 1) + (if q = none then 0 else 1) := by
   calc
@@ -92,12 +92,7 @@ theorem even_six_of_excess (hg : Quartic g) (hp : Proper g k) (hs : SixCuts g)
       boundary g (fun v => decide (v ∈ i.val.image some)) = 6 := by
   intro L
   let l := HalfCuts.label L
-  have hf : Flat (interior g r) Pᶜ l := by
-    intro e he
-    have hmem : (interior g r e).2 ∈ L.part (interior g r e).1 := by
-      rw [mem_part]
-      exact ⟨mem_univ _,mem_univ _,fun b hb => hb e (mem_inter.mpr ⟨he,by simp⟩)⟩
-    exact Subtype.ext (L.part_eq_of_mem (L.part_mem.mpr (mem_univ _)) hmem).symm
+  have hf := free_labels (interior g r) P
   by_contra! hn
   have lower (i : ↥L.parts) :
       4 + (if Even (univ.filter fun v => l v = i).card then 4 else 0) ≤

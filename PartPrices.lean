@@ -21,7 +21,16 @@ def charge (a : E → V × V) (P : Finset E) : ℕ :=
   let L := clusters a Pᶜ univ
   L.parts.card + evenCount (HalfCuts.label L)
 
-theorem respects_free {a : E → V × V} {P S : Finset E} {f : V → V}
+theorem free_labels (a : E → V × V) (P : Finset E) :
+    Flat a Pᶜ (HalfCuts.label (clusters a Pᶜ univ)) := by
+  let L := clusters a Pᶜ univ
+  intro e he
+  have hmem : (a e).2 ∈ L.part (a e).1 := by
+    rw [mem_part]
+    exact ⟨mem_univ _,mem_univ _,fun b hb => hb e (mem_inter.mpr ⟨he,by simp⟩)⟩
+  exact Subtype.ext (L.part_eq_of_mem (L.part_mem.mpr (mem_univ _)) hmem).symm
+
+theorem respects_free {Y : Type} [DecidableEq Y] {a : E → V × V} {P S : Finset E} {f : V → Y}
     (hf : ∀ e, e ∈ S ∨ e ∉ P → f (a e).1 = f (a e).2) :
     Respects a (HalfCuts.label (clusters a Pᶜ univ)) S f := by
   refine ⟨fun e he => hf e (Or.inl he),?_⟩
@@ -65,18 +74,15 @@ theorem level_repair (hg : Quartic g) (hp : Proper g k) (ht : Triples g k)
   rw [← mul_sum] at hw'
   exact ⟨H,hH,by linarith only [hw']⟩
 
-/-- The three split responses meet the sum inequality for all admissible vertex prices. -/
-theorem split_prices (hg : Quartic g) (hp : Proper g k) (ht : Triples g k)
-    (r : V) (hw : ∀ e, 0 ≤ w e)
-    (hlevel : ∀ t : ℝ, 0 ≤ t → let P := univ.filter fun e => t < w e
-      2 * charge (interior g r) P ≤ P.card + 2)
+theorem split_of_repair (hp : Proper g k) {H : Fin 3 → Finset E}
+    (hH : ∀ j v b, Connected (interior g v) (color (cut k j) b ∪ H j))
+    (hcost : 2 * (∑ j, ∑ e ∈ H j, w e) ≤ ∑ e, w e)
     (C : V → (E → Bool) → ℝ) (hC : ∀ v, StarPrice (Paired.star g (some v)) (C v)) :
     ∃ (a : Fin 4 → E) (x : Fin 3 → E → Bool) (H : Fin 3 → Finset E),
       Ports g a ∧ (∀ j, Parity g (x j)) ∧ (∀ j, cutState (x j ∘ a) = j.succ) ∧
       (∀ j v b, Connected (interior g v) (color (x j) b ∪ H j)) ∧
       (∑ j, (6 * (∑ e ∈ H j, w e) + (∑ v, C v (x j)) - ∑ e, w e)) ≤ 0 := by
   obtain ⟨a,ha,hs,hk⟩ := hp none
-  obtain ⟨H,hH,hcost⟩ := level_repair hg hp ht r hw hlevel
   refine ⟨a,cut k,H,⟨ha,hs⟩,hp.parity,?_,hH,?_⟩
   · intro j
     rw [show cut k j ∘ a = pattern j.succ from funext fun i => by simp [cut,hk]]
@@ -88,6 +94,19 @@ theorem split_prices (hg : Quartic g) (hp : Proper g k) (ht : Triples g k)
       Fintype.card_fin]
     push_cast
     linarith only [hsum,hcost]
+
+/-- The three split responses meet the sum inequality for all admissible vertex prices. -/
+theorem split_prices (hg : Quartic g) (hp : Proper g k) (ht : Triples g k)
+    (r : V) (hw : ∀ e, 0 ≤ w e)
+    (hlevel : ∀ t : ℝ, 0 ≤ t → let P := univ.filter fun e => t < w e
+      2 * charge (interior g r) P ≤ P.card + 2)
+    (C : V → (E → Bool) → ℝ) (hC : ∀ v, StarPrice (Paired.star g (some v)) (C v)) :
+    ∃ (a : Fin 4 → E) (x : Fin 3 → E → Bool) (H : Fin 3 → Finset E),
+      Ports g a ∧ (∀ j, Parity g (x j)) ∧ (∀ j, cutState (x j ∘ a) = j.succ) ∧
+      (∀ j v b, Connected (interior g v) (color (x j) b ∪ H j)) ∧
+      (∑ j, (6 * (∑ e ∈ H j, w e) + (∑ v, C v (x j)) - ∑ e, w e)) ≤ 0 := by
+  obtain ⟨H,hH,hcost⟩ := level_repair hg hp ht r hw hlevel
+  exact split_of_repair hp hH hcost C hC
 
 #print axioms level_repair
 #print axioms split_prices
