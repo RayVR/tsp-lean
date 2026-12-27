@@ -568,11 +568,53 @@ proofs = [
 ]
 analogy = ["TripleLines/Series.lean", "RailBridge.PairRank.no_wide_partition", "Three even shores obstruct the joint test but can still permit distinct colors on all balanced cuts."]
 
+[questions."Adjacent cities on paths of links"]
+goal = "Permit successive meetings of links at adjacent cities without a second repair on the same edge."
+known = "Partition the links into three connected spanning classes. Each new city uses two classes, with two edges of each class. Adjacent new cities must omit different classes. Six choices in each block then suffice for twelve tours. The list saves one sixth on unchanged links and prescribed internal edges. At minimum cut six any two disjoint triples can each give one adjacent pair. Arbitrarily many marks can use the single color test."
+missing = "Can arbitrary disjoint triples give the tour bound without a class hypothesis? The two meetings of a triple can need eight repairs on seven edges for fixed rows."
+test = "For groups of three links, select their color permutations jointly. Compare the summed rank with the budget after the links become paths. Permit a change of the even rows."
+guide = "LinkPaths/README.md#the-path-theorem"
+terms = "paths links meeting adjacent new cities consecutive external chain of junctions omit different classes parity turn two classes twelve tours paths through cities consecutive pairs of disjoint triples one repair per edge minority ports segments preserve unaltered links"
+techniques = ["parity", "connectivity", "substitution"]
+limits = ["Equal omissions suffice for adjacent cities in fixed rows", "Four unmarked exits at minimum cut six"]
+proofs = [
+  ["LinkPaths/Network.lean", "RailBridge.SixBlock.routed_tours", "Twelve tours for paths through adjacent new cities that omit different classes."],
+  ["LinkPaths/Prescribed.lean", "RailBridge.SixBlock.prescribed_tours", "Prescribe the classes only on the affected links. Two disjoint triples work at minimum cut six."],
+  ["LinkPaths/Assignments.lean", "RailBridge.SixBlock.Turns.once", "Two ends cannot both request the same segment as a repair."],
+  ["LinkPaths/Connections.lean", "RailBridge.SixBlock.Repaired.route", "Transfer the even rows and keep the unchanged repair counts."],
+  ["LinkPaths/Classes.lean", "RailBridge.SixBlock.tail_classes", "The three outgoing links at each vertex can have distinct classes."],
+  ["LinkPaths/Classes.lean", "RailBridge.SixBlock.cyclic_colors", "Keep opposite bits on the two fixed classes in each cyclic order."],
+  ["LinkPaths/Network.lean", "RailBridge.SixBlock.class_rows", "The link bits stay constant across copies of one order."],
+  ["LinkPaths/Routes.lean", "RailBridge.SixBlock.Routes.even", "Each segment of a link can keep its bit after the change of paths."],
+]
+analogy = ["SixBlocks/PinchPrice.lean", "RailBridge.SixBlock.pinch_repairs", "On independent cities a joint count on the four incident edges suffices for the binary cycle law."]
+
+[questions."Connected classes with prescribed colors"]
+goal = "Extend marked edge colors so that each color connects all vertices. Allow many edges of a color at a vertex."
+known = "For k colors at minimum cut 2k, allow k repeated marks after one representative of each color. Two marks of each color suffice. Any assignment extends if the unmarked minimum cut is at least 2k minus one. Both thresholds are sharp. On any graph, all prescriptions on the same set extend if and only if one fixed color can take the whole set. Other edges can change color."
+missing = "Which groups of marks admit a choice of distinct colors within each group? A test for all prescriptions can reject a set that permits such a choice."
+test = "At minimum cut six, prescribe three different colors on each of three disjoint triples. Vary the permutations and compare the rank deficits on each paid set."
+guide = "LinkPaths/README.md#connected-classes-with-prescribed-colors"
+terms = "precolor precolored prescribe edge colors connected spanning classes extension minimum cut two k repeat budget two marks per color unmarked residual five exits constant prescription single color universal assignment all markings vertex charges width common labels supermodular rank disjoint spanning trees"
+techniques = ["connectivity", "matching"]
+limits = ["Four unmarked exits at minimum cut six", "One more repeated mark for connected classes"]
+proofs = [
+  ["LinkPaths/Universal.lean", "RailBridge.Precolor.universal", "One constant prescription on a marked set tests all color assignments."],
+  ["LinkPaths/Extension.lean", "RailBridge.Precolor.extend", "Count unmarked exits, distinct prescribed colors and charges on each shore."],
+  ["LinkPaths/Repeats.lean", "RailBridge.Precolor.repeats", "The repetition allowance equals the number of colors at minimum cut twice that number."],
+  ["LinkPaths/Repeats.lean", "RailBridge.Precolor.twice", "Two marked edges of each color can always extend at minimum cut twice the number of colors."],
+  ["LinkPaths/Extension.lean", "RailBridge.Precolor.residual", "Unmarked minimum cut at least two k minus one suffices with initial minimum cut two k."],
+  ["LinkPaths/Universal.lean", "RailBridge.Precolor.concentrate", "At fixed prices the total deficit is greatest with all marks in one class."],
+  ["LinkPaths/Fibers.lean", "RailBridge.Precolor.seen_sum", "A marked color that leaves a part forces another part with the same label."],
+  ["LinkPaths/CutCounts.lean", "RailBridge.Precolor.demand", "A count on joint label classes bounds the sum of all separate demands."],
+]
+analogy = ["RepairLaw.lean", "RailBridge.repair_counts_iff", "The same rank test gives simultaneous disjoint completions with arbitrary integer budgets."]
+
 [questions."A local witness at each edge"]
 goal = "Recover a tour list from a local subgraph test on the original quartic graph."
 known = "Suppose all cuts with two or more cities per side have width at least six. At each edge one endpoint in a certified minimal shore suffices. A copy of a template on six, eight or nine cities qualifies if its order is at most half the graph order. Separate witnesses force disjoint blocks and an independent exterior. One list saves 1/96 on internal edges and 1/12 on direct links."
-missing = "Can the edges outside all certified blocks form a matching? The proof for independent exterior cities can charge a common edge twice."
-test = "For two adjacent external cities, count both rank losses together on all seven incident edges. Require each edge to pay at most one twelfth for repairs before doubling."
+missing = "Can the edges outside all certified blocks form a matching? The path theorem works for adjacent cities that omit different classes. It needs a connected partition of the links."
+test = "Split each adjacent pair into three links. Seek a choice of splits that admits distinct classes on each triple, or a direct repair budget on the original graph."
 guide = "BlockCovers/README.md#find-the-blocks-from-individual-edges"
 terms = "one endpoint each edge touches local subgraph witness template copies induced graph internal edge count six eight nine cities K33 K44 K54 proper subsets strict sparse minimal six edge shores overlap coincide disjoint find partition recover without prescribed blocks cover exterior matching"
 techniques = ["parity", "connectivity", "substitution"]
@@ -591,8 +633,8 @@ analogy = ["SixBlocks/TurnChoice.lean", "RailBridge.SixBlock.turn_choice", "An u
 [questions."Two links through one new city"]
 goal = "Give each disjoint pair of links a shared city. Keep four thirds without a common orientation. Seek a list of twelve tours."
 known = "On a six-regular quotient of minimum cut six, use blocks with eight distinct repairs for each minority pair. For N binary cycles of the quotient, 48N tours suffice for arbitrary disjoint pairs of links. The two links can be far apart. Independent cities outside the blocks need no assigned quotient. A cut bound of six between blocks supplies the pairs. The list saves 1/96 on all internal edges and 1/12 on unchanged links. With a balanced orientation and a common tail for each pair, six choices and three cyclic parity assignments give twelve tours."
-missing = "Can twelve tours suffice for arbitrary pairs of distant links? Independence of the cities outside the blocks suffices for the longer list. For adjacent cities their repair budgets can count the common edge twice."
-test = "Seek three disjoint connected sets that put the two links of each specified pair in different sets. For consecutive new cities, test the rank budget on the seven incident edges."
+missing = "Can twelve tours suffice for arbitrary pairs of distant links? Independence suffices for the longer list. For adjacent cities different omitted classes give twelve tours."
+test = "Seek a connected partition into three classes that separates the links of each specified pair. A single class on all affected links suffices as an initial certificate."
 guide = "SixBlocks/README.md#arbitrary-pairs-of-links"
 terms = "seven city block junctions repeated port K34 missing edge two outgoing links common tail distinct colors at least twice connected choices arc disjoint branchings directed exits Edmonds parity three cyclic orders agreement four times subdivide edges through new city disjoint repairs halves unchanged links distant links arbitrary disjoint pairs shared city no common endpoint orientation binary cycles constant request all six ports agree eight connected sets missed rows extra label price paid halves independent set cities outside blocks terminals cut splitting two allowed pairings uncross tight cuts four incident ends"
 techniques = ["parity", "connectivity", "substitution", "matching"]
@@ -1870,6 +1912,33 @@ failure = "On a ring of layers of three cities, alternate gaps give two factors 
 remains = "Separate the two shifts on every gap. Both resulting factors have arbitrarily long cycles on the same graphs. A mixture can also vary the weights."
 techniques = ["connectivity", "convex decomposition"]
 evidence = "Written construction at every even number of layers from 26. The mixture theorem has a Lean proof."
+
+[obstructions."Equal omissions suffice for adjacent cities in fixed rows"]
+status = "Refuted"
+assumptions = "Use three connected classes on six links between two blocks. Replace three links by paths. Each of two adjacent new cities uses two classes. Permit the same omitted class."
+witness = "LinkPaths/README.md#equal-omissions-can-exhaust-seven-edges"
+failure = "Two cyclic orders can make all three links agree. Four rows miss two adjacent cities. Eight repairs exceed the capacity of seven incident edges."
+remains = "Different omitted classes separate the repairs. A change of the chosen classes works on this graph."
+techniques = ["parity", "connectivity", "substitution"]
+evidence = "Written proof for fixed complementary rows. Lean proof for different omissions."
+
+[obstructions."Four unmarked exits at minimum cut six"]
+status = "Refuted"
+assumptions = "At minimum cut 2k keep 2k minus two unmarked exits on each cut. Require every prescription of k colors to extend to connected spanning classes."
+witness = "LinkPaths/README.md#a-decrease-of-one-unmarked-exit"
+failure = "On a cycle of 2m blocks with marked antipodal pairs of one color, the unmarked edge shortfall is m minus k. This also holds for simple regular bipartite graphs."
+remains = "One further unmarked exit suffices. A specific assignment can also pass with fewer unmarked exits."
+techniques = ["connectivity", "matching"]
+evidence = "Written infinite family for each k at least two. Lean proof of sufficiency at the next threshold."
+
+[obstructions."One more repeated mark for connected classes"]
+status = "Refuted"
+assumptions = "Use k colors and minimum cut 2k. Allow k plus one marks after the first mark of each prescribed color."
+witness = "LinkPaths/README.md#one-more-repetition"
+failure = "Mark the 2k edges at one vertex of the complete bipartite graph. Use k minus one distinct colors. The omitted color cannot reach that vertex."
+remains = "Up to k repetitions always work. Two marks for each color suffice on the same star."
+techniques = ["connectivity"]
+evidence = "Written obstruction for each k at least two and a Lean proof of the positive bound."
 
 [obstructions."Two connected quotient colors suffice for every internal repair"]
 status = "Refuted"

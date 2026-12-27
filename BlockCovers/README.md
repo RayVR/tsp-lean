@@ -79,6 +79,6 @@ The class of graphs with a suitable partition stays the same.
 If the graph has no six-edge shore in the size range, this test cannot apply.
 The general case of bipartite expanders remains open.
 
-An edge between two external cities is the first missing case.
-The current estimate can charge it for two different external cities.
-There is no proof that the budget covers the two charges.
+The [path theorem](../LinkPaths/README.md) permits adjacent external cities when their two omitted classes differ.
+With minimum cut six on the quotient, two disjoint triples of links can each give one such adjacent pair.
+The general case of a matching of external edges still lacks a proof here.

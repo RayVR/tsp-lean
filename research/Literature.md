@@ -355,6 +355,14 @@ The [copy theorem](../BlockCovers/Copies.lean) recovers the ports by degree coun
 The [tour theorem](../BlockCovers/Templates.lean) needs one endpoint of each edge in such a copy.
 It removes the need to specify the partition. The independent set condition still holds for the recovered partition.
 
+**Connected classes with prescribed edges.** [Nash-Williams](https://londmathsoc.onlinelibrary.wiley.com/doi/abs/10.1112/jlms/s1-36.1.445) gives the spanning tree packing theorem.
+For the disjoint bases of different matroids, see [Bérczi-Kovács and coauthors, Theorem 2.3](https://londmathsoc.onlinelibrary.wiley.com/doi/full/10.1112/jlms.70668).
+Contract each color's marks separately. The unmarked edges must supply disjoint bases in the resulting graphic matroids.
+The [cut estimate](../LinkPaths/CutCounts.lean) counts distinct prescribed colors and vertex charges.
+The [single color test](../LinkPaths/Universal.lean) uses supermodularity to compare all prescriptions on one marked set.
+The [path theorem](../LinkPaths/Network.lean) assigns repairs on adjacent segments without a second charge.
+The [sharp bounds](../LinkPaths/README.md#sharpness-of-the-two-thresholds) apply to the extension problem. Priority for these observations is unconfirmed.
+
 **Prescribed colors.** [Tutte, factor theorem, page 348](https://www.cambridge.org/core/services/aop-cambridge-core/content/view/3785657C35F370E32E5AEAFC3D1B84CE/S0008414X00023774a.pdf/short_proof_of_the_factor_theorem_for_finite_graphs.pdf#page=2) gives the reduction from prescribed degrees to a perfect matching.
 The [Lean proof](../SixBlocks/Tutte.lean) uses disjoint odd sets without edges between different sets.
 The [auxiliary graph](../SixBlocks/Chips.lean) has two seats at each city.

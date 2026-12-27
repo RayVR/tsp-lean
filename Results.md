@@ -292,6 +292,11 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
   Eight choices in each block suffice. No two links in a pair need a common endpoint.
   For `N` binary cycles of the quotient, the list of `48N` tours saves `1/96` of the internal cost and `1/12` of the unchanged link cost.
   With [independent external cities](SixBlocks/README.md#independent-external-cities), the six-edge cut condition gives the required quotient.
+* [Adjacent new cities](LinkPaths/README.md) can occur on the same link. Give the links three connected spanning classes.
+  Each new city uses two classes. Adjacent cities must omit different classes.
+  Six choices in each block give [twelve tours](LinkPaths/Network.lean) with a saving of one sixth on each unchanged link.
+  At minimum cut six, [three repeated marks](LinkPaths/Prescribed.lean) after one mark for each class are possible.
+  For all graph orders and numbers of colors, [one constant assignment](LinkPaths/Universal.lean) tests if all prescriptions on a fixed edge set extend.
 * [Two colors on a six-edge shore](SixBlocks/README.md#exact-extension-criterion) need no bipartition.
   An even prescription gives degree two in each color unless a city preference has one conflict.
   The [possible exceptions](SixBlocks/PortParity.lean) are all cities away from that edge.

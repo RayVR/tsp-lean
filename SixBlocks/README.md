@@ -849,6 +849,10 @@ The [source comparison](../research/Literature.md#three-lines-and-the-six-factor
 Independence is necessary for the proof of the estimate.
 With two adjacent external cities, the repairs at the two cities can use the same edge.
 
+The [path theorem](../LinkPaths/README.md) uses a different repair assignment at adjacent cities.
+Three connected classes of links and six choices in each block suffice for twelve tours under its local class test.
+The [extension theorem](../LinkPaths/README.md#connected-classes-with-prescribed-colors) only needs the classes on the links with new cities as input.
+
 The [local test](../BlockCovers/README.md) finds the blocks from one witness per edge.
 In particular, the three small graphs above can occur as ordinary subgraphs.
 Under the size and cut bounds, each copy is induced.
