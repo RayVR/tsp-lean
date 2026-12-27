@@ -18,6 +18,9 @@ Choose two disjoint sets of at most three internal links in each piece.
 * Expose the second set.
 * Keep all old groups and exposed links.
 
+Alternatively a piece can [expose five links](../FiveMarks/README.md) with no local group.
+The [composition](Nested.lean) permits both choices at the same depth.
+
 There is no limit on the depth. Form arbitrary disjoint groups of at most three exposed links each.
 Keep the other groups intact.
 The graph of sets and groups can have cycles.
@@ -68,10 +71,11 @@ There is one coloring of all edges with $k$ colors that meets two conditions.
 * Each group has distinct colors.
 
 For the [tour construction](Nested.lean) use $k=3$.
-A piece can [expose four links](Expose.lean). The other option keeps one internal triple and exposes three links.
+A piece can [expose five links](Expose.lean). The other option keeps one internal triple and exposes three links.
 The two choices can occur at the same depth.
 All initial groups, the twelve tours and the cost reserve have the same guarantees.
-The proof selects the two exposed links with equal labels.
+The proof below selects the two exposed links with equal labels for $k+1$ marks.
+The [binary argument for five](../FiveMarks/README.md#sixteen-binary-coefficients) coordinates two pairs.
 
 ### Which pair can repeat
 
@@ -128,8 +132,8 @@ The two paths have the same endpoints and different middle vertices.
 Only the diagonal between the middle vertices can connect each path to its fourth vertex.
 Only one copy exists.
 
-With three colors the [triangle with doubled spokes](Groups.md#eight-triples-can-prevent-a-connected-partition) excludes six marks for a single connected partition.
-The theorem for four marks leaves five open.
+With three colors the [triangle with doubled spokes](../FiveMarks/Sharp.lean) excludes six marks for a single connected partition.
+The [bound of five](../FiveMarks/README.md) is sharp.
 The [two-triple theorem](TwoTriples.md) at six marks lets the partition change with the omitted label.
 
 **Written consequence for matroids.** Use a matroid in each piece. Require its ground set to be the disjoint union of $k$ bases.

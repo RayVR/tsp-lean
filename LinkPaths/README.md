@@ -50,7 +50,7 @@ On that family [two connected colors in each order](Orders.md) still give twelve
 The [matching theorem](TwoTriples.md) adds two arbitrary disjoint triples in each replacement across a six-edge cut.
 Keep all initial groups through all layers. The twelve tours still suffice.
 Alternatively [form new triples](Crossings.md) from exposed links across all layers.
-Each piece can expose [four links](Crossings.md#one-more-mark-than-colors) or expose three and keep one internal triple.
+Each piece can expose [five links](../FiveMarks/README.md) or expose three and keep one internal triple.
 
 The number of new cities has no fixed limit.
 Select a spanning tree in one of the three connected classes.

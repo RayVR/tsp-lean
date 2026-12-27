@@ -593,11 +593,11 @@ analogy = ["LinkPaths/Exchange.lean", "RailBridge.Precolor.exchange", "A change 
 
 [questions."One more mark than colors"]
 goal = "Give all members of each group distinct colors in connected spanning partitions of arbitrarily many graphs."
-known = "Give each graph k edge-disjoint spanning trees. Mark up to k+1 edges per graph. The groups can have up to k members, across graphs, with no mark in two groups. One simultaneous choice of connected classes works. For three colors this permits four exposed links at each six-edge replacement. The graph theorems are in Lean. The deduction for matroids is written."
-missing = "Can five marks per graph always work with three colors? Four marks work. Six can fail. At two colors the bound is sharp."
-test = "On five marks a balanced partition has two pairs and a singleton. Determine which pairs can have equal colors simultaneously, and whether their constraints have a bipartite realization."
+known = "Give each graph k edge-disjoint spanning trees. Mark up to k+1 edges per graph. The groups can have up to k members, across graphs, with no mark in two groups. One simultaneous choice of connected classes works. For three colors this permits five exposed links at each six-edge replacement. The graph theorems are in Lean. The deduction for matroids is written."
+missing = "Can k+2 marks per graph always work for k greater than three? The bounds at two and three colors are sharp."
+test = "For four colors, balance six marks into two pairs and two singletons. Test the binary equations for the two repeated colors."
 guide = "LinkPaths/Crossings.md#one-more-mark-than-colors"
-terms = "one more mark than colors k plus one arbitrary disjoint groups across many graphs multiple pieces distinct labels repeated color spanning trees partition k classes expose four links fifth mark split duplicate forced equality refinement empty color slots bipartite graph external group two parts"
+terms = "one more mark than colors k plus one arbitrary disjoint groups across many graphs multiple pieces distinct labels repeated color spanning trees partition k classes split duplicate forced equality refinement empty color slots bipartite graph external group two parts"
 techniques = ["matching", "connectivity", "substitution"]
 limits = ["Two connected colors suffice for four marks in each graph", "One partition separates two triples on three spanning trees"]
 proofs = [
@@ -608,14 +608,37 @@ proofs = [
   ["LinkPaths/Slots.lean", "RailBridge.Precolor.fill_slots", "Force all k colors on the two parts by one common group for the empty positions."],
   ["LinkPaths/ColorSets.lean", "RailBridge.Precolor.slot_connected", "Each piece supplies its own pair of sets."],
   ["LinkPaths/Coordination.lean", "RailBridge.Precolor.SlotRule.join", "Preserve the rule on the pairs of sets through composition."],
-  ["LinkPaths/Expose.lean", "RailBridge.SixBlock.port_four", "Expose four links in each six-edge piece."],
-  ["LinkPaths/Nested.lean", "RailBridge.SixBlock.Flexible.combine", "Combine pieces with three or four exposed links at the same level."],
+  ["LinkPaths/Expose.lean", "RailBridge.SixBlock.port_five", "Expose five links in each six-edge piece."],
+  ["LinkPaths/Nested.lean", "RailBridge.SixBlock.Flexible.combine", "Combine pieces with three or five exposed links at the same level."],
 ]
 analogy = ["LinkPaths/Double.lean", "RailBridge.Precolor.two_families", "A common bipartite coloring coordinates two families of sets."]
 
+[questions."Five marks on three spanning trees"]
+goal = "Give all members of each disjoint group distinct colors in one partition into three connected spanning classes."
+known = "Each graph has three edge-disjoint spanning trees. Mark at most five edges in each graph. Groups of at most three can cross graphs. A projection to sixteen binary coefficients gives a common partition. A triangle with doubled spokes excludes six marks. Each six-edge piece can expose five links to the twelve-tour construction."
+missing = "Can six marks per piece enter arbitrary groups across cuts if the connected partition can change with the omitted label?"
+test = "Balance six marks into three pairs. Test the binary equations with two fixed pairs and free directions for the omitted pair. Select the local parts before the global groups."
+guide = "FiveMarks/README.md#the-sharp-bound"
+terms = "five marks per graph sharp three connected colors spanning trees projection binary coefficients sixteen bits equations full rank unmarked basis direction equality pattern shapes two pairs singleton balanced numbering distinct labels exposed links three parts auxiliary positions matching two triples six marks double spokes triangle counterexample regroup nested"
+techniques = ["binary linear algebra", "connectivity", "matching", "substitution"]
+limits = ["One partition separates two triples on three spanning trees"]
+proofs = [
+  ["FiveMarks/Theorem.lean", "RailBridge.FiveMarks.five", "Five marks in each graph admit local parts for all external groups."],
+  ["LinkPaths/Coordination.lean", "RailBridge.Precolor.many_pieces", "Coordinate all groups across graphs with three disjoint spanning trees and five marks each."],
+  ["FiveMarks/Projection.lean", "RailBridge.FiveMarks.projection", "Sixteen binary coefficients specify the differences on the five marks."],
+  ["FiveMarks/Binary.lean", "RailBridge.FiveMarks.FullRank.extend", "Replace unmarked directions by basis vectors without loss of full rank."],
+  ["FiveMarks/Profiles.lean", "RailBridge.FiveMarks.select_parts", "Choose local parts for all required equality patterns before the labels."],
+  ["FiveMarks/Theorem.lean", "RailBridge.FiveMarks.five_patterns", "All patterns for the chosen parts admit connected partitions."],
+  ["FiveMarks/Sharp.lean", "RailBridge.FiveMarks.six_fail", "Six marks can exclude one connected partition on a triangle with doubled spokes."],
+  ["LinkPaths/Auxiliary.lean", "RailBridge.Precolor.SlotRule.parts", "Give the three parts one common group of auxiliary positions."],
+  ["LinkPaths/Expose.lean", "RailBridge.SixBlock.port_five", "Expose five links from one six-edge piece for arbitrary groups across cuts."],
+  ["LinkPaths/Nested.lean", "RailBridge.SixBlock.Flexible.combine", "Combine pieces with five exposed links and others with three."],
+]
+analogy = ["LinkPaths/TwoTriples.lean", "RailBridge.Precolor.two_triples", "The same two triples admit a partition for each omission after a common choice of pairs."]
+
 [questions."Triples on nested six-edge shores"]
 goal = "Give new marked links at each six-edge cut the same three orders as all earlier marks. Keep the tour count constant."
-known = "Start with three disjoint triples on a six-regular graph of minimum cut six. At each replacement add two arbitrary disjoint groups of up to three links. All old marks stay. The local cut bound counts port ends. The same twelve tours work after the quartic blocks and paths at any depth. From each piece expose up to three links for arbitrary groups across pieces. One internal triple can stay. A piece without this local triple can expose four links."
+known = "Start with three disjoint triples on a six-regular graph of minimum cut six. At each replacement add two arbitrary disjoint groups of up to three links. All old marks stay. The local cut bound counts port ends. The same twelve tours work after the quartic blocks and paths at any depth. From each piece expose up to three links for arbitrary groups across pieces. One internal triple can stay. A piece without this local triple can expose five links."
 missing = "Can four links per piece enter arbitrary triples across the cuts while another local triple stays?"
 test = "Give one repeated color to a pair across the split of four exposed links. Test whether the same labels can preserve a local triple for all three omissions."
 guide = "LinkPaths/Crossings.md#the-result"
@@ -624,7 +647,7 @@ techniques = ["parity", "connectivity", "substitution"]
 limits = ["One partition separates two triples on three spanning trees", "Arbitrary disjoint triples admit three connected classes"]
 proofs = [
   ["LinkPaths/Nested.lean", "RailBridge.SixBlock.Flexible.combine", "Coordinate pieces with different numbers of exposed links on one level."],
-  ["LinkPaths/Expose.lean", "RailBridge.SixBlock.port_four", "Expose up to four links from a piece with no local groups."],
+  ["LinkPaths/Expose.lean", "RailBridge.SixBlock.port_five", "Expose up to five links from a piece with no local groups."],
   ["LinkPaths/Regroup.lean", "RailBridge.SixBlock.Flexible.regroup", "Group exposed links into disjoint triples across the pieces and all layers."],
   ["LinkPaths/Nested.lean", "RailBridge.SixBlock.Flexible.expand", "Each piece can expose up to three links and retain an internal triple."],
   ["LinkPaths/Expose.lean", "RailBridge.SixBlock.shore_expose", "Prescribe distinct labels on the second set for all even port requests."],
@@ -2031,18 +2054,19 @@ status = "Refuted"
 assumptions = "Two spanning trees cover the graph. Two specified disjoint pairs must each have distinct colors."
 witness = "LinkPaths/Crossings.md#limits-for-two-and-three-colors"
 failure = "In a square of the complete graph on four vertices, mark both pairs of opposite edges. The two paths have the same missing diagonal."
-remains = "Three marks per graph work. At three colors four marks per graph work, and six can fail for a common partition."
+remains = "Three marks per graph work. At three colors five marks per graph work, and six can fail for a common partition."
 techniques = ["connectivity", "matching"]
 evidence = "Written proof on four vertices. The positive bound has a Lean proof."
 
 [obstructions."One partition separates two triples on three spanning trees"]
 status = "Refuted"
 assumptions = "A graph has a partition into three spanning trees. Two disjoint triples must each have all three colors in the same partition."
-witness = "LinkPaths/Groups.md#eight-triples-can-prevent-a-connected-partition"
+theorem = "RailBridge.FiveMarks.six_fail"
+witness = "FiveMarks/README.md#why-six-can-fail"
 failure = "A triangle and two spokes to each vertex have a partition into three trees. Separation of the two marked triples would force three stars. The three rim edges rule out integer star counts."
 remains = "One fixed matching of the triples works for any two matched pairs. The partition can change with the omission."
 techniques = ["connectivity", "matching"]
-evidence = "Written obstruction from the four-vertex graph in the source notes. The matching with one omission has a Lean proof."
+evidence = "Lean proof in FiveMarks/Sharp.lean on the four-vertex graph in the source notes."
 
 [obstructions."Arbitrary disjoint triples admit three connected classes"]
 status = "Refuted"

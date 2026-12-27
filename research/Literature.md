@@ -363,6 +363,8 @@ The [single color test](../LinkPaths/Universal.lean) uses supermodularity to com
 The [path theorem](../LinkPaths/Network.lean) assigns repairs on adjacent segments without a second charge.
 The [sharp bounds](../LinkPaths/README.md#sharpness-of-the-two-thresholds) apply to the extension problem. Priority for these observations is unconfirmed.
 
+## Groups of marked edges
+
 **Disjoint pairs and triples.** [Greene](https://doi.org/10.2307/2038987) gives the multiple symmetric exchange theorem for bases.
 [Hörsch, Kaiser and Kriesell, Conjecture 4](https://arxiv.org/pdf/2206.10322#page=4) ask for a partition into rainbow bases for conditions on pairs.
 Their conjecture allows an arbitrary number of disjoint pairs for three or more bases.
@@ -389,6 +391,13 @@ The bound concerns marks per graph. A group can meet several graphs.
 The [classical example on four vertices](https://arxiv.org/pdf/2206.10322#page=2) has three pairs of opposite edges.
 Already two pairs exclude an extension for two colors. This gives sharpness at two colors.
 Priority for the [general bound](../LinkPaths/Coordination.lean) remains open.
+
+**Three colors and five marks.** The [sharp bound](../FiveMarks/README.md) uses the balance theorem above.
+The [binary test](../FiveMarks/Projection.lean) reduces the problem for arbitrary graphs to sixteen coefficients.
+It gives local choices of parts before the global choice of groups.
+The [six-mark limit](../FiveMarks/Sharp.lean) uses two triples of the example in [Proposition 14(b)](https://arxiv.org/pdf/2206.10322#page=8).
+This result permits triples and bounds the number of marks per graph.
+It leaves the conjecture for arbitrary disjoint pairs open. Priority for the positive result remains open.
 
 **Prescribed colors.** [Tutte, factor theorem, page 348](https://www.cambridge.org/core/services/aop-cambridge-core/content/view/3785657C35F370E32E5AEAFC3D1B84CE/S0008414X00023774a.pdf/short_proof_of_the_factor_theorem_for_finite_graphs.pdf#page=2) gives the reduction from prescribed degrees to a perfect matching.
 The [Lean proof](../SixBlocks/Tutte.lean) uses disjoint odd sets without edges between different sets.

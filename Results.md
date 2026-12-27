@@ -312,7 +312,9 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
 * [One more mark than colors](LinkPaths/Crossings.md#one-more-mark-than-colors) works in each of arbitrarily many graphs with `k` disjoint spanning trees.
   Each graph can supply `k+1` marks to disjoint groups of size at most `k` across the graphs.
   One [common choice of connected partitions](LinkPaths/Coordination.lean) gives distinct colors to the members of each group.
-  Thus each piece can also [expose four links](LinkPaths/Expose.lean) for triples across six-edge cuts.
+* With three colors the [sharp bound is five marks](FiveMarks/README.md) per graph.
+  [Sixteen binary coefficients](FiveMarks/Projection.lean) suffice at any graph size. [Six marks can fail](FiveMarks/Sharp.lean) for one partition.
+  Each piece can [expose five links](LinkPaths/Expose.lean) for triples across six-edge cuts.
 * [Two colors on a six-edge shore](SixBlocks/README.md#exact-extension-criterion) need no bipartition.
   An even prescription gives degree two in each color unless a city preference has one conflict.
   The [possible exceptions](SixBlocks/PortParity.lean) are all cities away from that edge.

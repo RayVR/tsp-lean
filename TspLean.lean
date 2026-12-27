@@ -320,6 +320,7 @@ import BlockCovers.Templates
 import LinkPaths.Prescribed
 import LinkPaths.SpokeTours
 import LinkPaths.Regroup
+import FiveMarks.Sharp
 import CycleMixtures.Series
 import CycleMixtures.Expansion
 import OddRings.Family

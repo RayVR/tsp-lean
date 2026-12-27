@@ -147,20 +147,20 @@ theorem port_triples {L : Bool → Finset E}
   refine ⟨c,by rintro (_|_); exact h₁; exact h₂,?_,he⟩
   simpa [union_assoc] using h
 
-/-- Up to four exposed links in a piece without a local triple. -/
-theorem port_four
+/-- Up to five exposed links in a piece without a local triple. -/
+theorem port_five
     (hw : ∀ S : Finset V, S.Nonempty → S ≠ univ →
       6 ≤ (border g S).card + (univ.filter fun w => t w ∈ S).card)
     (hr : ∀ v, incidences g t (fun _ => true) (fun _ => true) true v = 6)
-    (hm : P.card ≤ 4) : PortRule g t (fun _ => ∅) P := by
+    (hm : P.card ≤ 5) : PortRule g t (fun _ => ∅) P := by
   obtain ⟨p,hp⟩ := shore_classes hw
-  refine (Precolor.slot_connected hp hm).mono ?_
+  refine (FiveMarks.five hp hm).mono ?_
   rintro z ⟨q,hq,h⟩
   refine ⟨z,by simp,?_,fun _ _ => rfl⟩
   simp only [empty_union]
   exact response_of_omissions hr (fun _ => ⟨q,hq,fun e he _ => h _ he⟩)
 
-#print axioms port_four
+#print axioms port_five
 
 end
 end RailBridge.SixBlock

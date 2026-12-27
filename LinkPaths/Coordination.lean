@@ -1,4 +1,4 @@
-import LinkPaths.ColorSets
+import FiveMarks.Theorem
 
 /-!
 # Coordinate all groups after several replacements
@@ -11,82 +11,73 @@ namespace RailBridge.Precolor
 open Finset
 noncomputable section
 
-variable {E W J I : Type} [DecidableEq E] [DecidableEq W] {k : ℕ}
+variable {E J B : Type} [Fintype B] {k : ℕ}
     {R : (E → Fin k) → Prop}
-
-private theorem restrict_rule {A : J × Bool → Finset E} {c : W → Fin k}
-    {B : I × Bool → Finset W}
-    (h : ∀ z, (∀ i, Set.InjOn z (A i)) →
-      (∀ j, k ≤ (A (j,false)).card + (A (j,true)).card →
-        (A (j,false) ∪ A (j,true)).image z = univ) → R z)
-    (u : E → W) (hu : Function.Injective u)
-    (f : J → I) (hf : ∀ j b, B (f j,b) = (A (j,b)).image u)
-    (hi : ∀ i, Set.InjOn c (B i))
-    (hc : ∀ i, k ≤ (B (i,false)).card + (B (i,true)).card →
-        (B (i,false) ∪ B (i,true)).image c = univ) :
-    R (c ∘ u) := by
-  apply h
-  · rintro ⟨j,b⟩ e he e' he' hh
-    have ht := hi (f j,b)
-    rw [hf] at ht
-    exact hu (ht (mem_image_of_mem u he) (mem_image_of_mem u he') hh)
-  intro j hj
-  have ht := hc (f j)
-  rw [hf,hf,card_image_of_injective _ hu,card_image_of_injective _ hu,← image_union,
-    image_image] at ht
-  exact ht hj
-
-variable {B : Type} [Fintype B] [DecidableEq B]
-    {F : B → Type} [∀ i, DecidableEq (F i)]
+    {F : B → Type}
     {S : ∀ i, (F i → Fin k) → Prop} {T : (Sigma F ⊕ E → Fin k) → Prop}
 
-/-- The same rule applies to a union of pieces. Each piece has its
-own label test. One external group can use several pieces. -/
+/-- Give each piece private auxiliary vertices. External groups
+can then use real edges from all the pieces. -/
 theorem SlotRule.join (H : SlotRule R) (hs : ∀ i, SlotRule (S i))
     (h : ∀ z, R (z ∘ Sum.inr) →
       (∀ i, S i (fun e => z (.inl ⟨i,e⟩))) → T z) : SlotRule T := by
-  obtain ⟨J,hJ,A,ha,hd,hR⟩ := H
-  choose K hK C hc he hS using hs
+  classical
+  obtain ⟨I,J,hJ,A,ha,hd,hR⟩ := H
+  choose U K hK C hc he hS using hs
   letI : ∀ i, Fintype (K i) := hK
-  let L : (Sigma K ⊕ J) × Bool → Finset (Sigma F ⊕ E)
-    | (.inl ⟨i,j⟩,b) => (C i (j,b)).image fun e => .inl ⟨i,e⟩
-    | (.inr j,b) => (A (j,b)).image Sum.inr
-  refine ⟨Sigma K ⊕ J,inferInstance,L,?_,?_,?_⟩
-  · rintro ⟨(⟨i,j⟩|j),b⟩
+  let W := (Sigma F ⊕ E) ⊕ (Sigma K ⊕ J) × Fin k
+  let old : E ⊕ J × Fin k → W := Sum.elim (fun e => .inl (.inr e))
+    (fun u => .inr (.inr u.1,u.2))
+  let localEdge (i : B) : F i ⊕ K i × Fin k → W :=
+    Sum.elim (fun e => .inl (.inl ⟨i,e⟩)) (fun u => .inr (.inl ⟨i,u.1⟩,u.2))
+  let L : Sigma U ⊕ I → Finset W
+    | .inl ⟨i,j⟩ => (C i j).image (localEdge i)
+    | .inr j => (A j).image old
+  have hi : Function.Injective old := by
+    rintro (x|⟨a,b⟩) (y|⟨c,d⟩) <;> simp [old,W]
+  have hj (i) : Function.Injective (localEdge i) := by
+    rintro (x|⟨a,b⟩) (y|⟨c,d⟩) <;> simp [localEdge,W]
+  have hn (i) (x) (y) : localEdge i x ≠ old y := by cases x <;> cases y <;> simp [old,localEdge,W]
+  refine ⟨Sigma U ⊕ I,Sigma K ⊕ J,inferInstance,L,?_,?_,?_⟩
+  · rintro (⟨i,j⟩|j)
     · exact card_image_le.trans (hc i _)
     exact card_image_le.trans (ha _)
-  · rintro ⟨(⟨i,j⟩|j),b⟩ ⟨(⟨u,v⟩|v),d⟩ e hu hv <;>
+  · rintro (⟨i,j⟩|j) (⟨u,v⟩|v) e hu hv <;>
       obtain ⟨x,hx,rfl⟩ := mem_image.mp hu <;> obtain ⟨y,hy,hxy⟩ := mem_image.mp hv
-    · have hu : u = i := congrArg Sigma.fst (Sum.inl.inj hxy)
+    · have heq : u = i := by
+        cases y <;> cases x <;> simp [localEdge,W] at hxy
+        · exact hxy.1
+        exact hxy.1.1
       subst u
-      obtain rfl : y = x := by simpa using hxy
-      obtain ⟨rfl,rfl⟩ := Prod.mk.inj (he i _ _ _ hx hy)
-      rfl
-    · contradiction
-    · contradiction
-    obtain rfl := Sum.inr.inj hxy
-    obtain ⟨rfl,rfl⟩ := Prod.mk.inj (hd _ _ _ hx hy)
-    rfl
-  intro z hi ht
-  refine h z (restrict_rule (A := A) hR Sum.inr Sum.inr_injective Sum.inr
-    (fun _ _ => rfl) hi ht) ?_
+      obtain rfl := hj i hxy
+      rw [he i _ _ _ hx hy]
+    · exact (hn _ _ _ hxy.symm).elim
+    · exact (hn _ _ _ hxy).elim
+    obtain rfl := hi hxy
+    rw [hd _ _ _ hx hy]
+  intro z hz ht
+  refine h _ (hR (z ∘ old) ?_ (fun j => ht (.inr j))) ?_
+  · exact fun j _ hu _ hv he => hi
+      (hz (.inr j) (mem_image_of_mem _ hu) (mem_image_of_mem _ hv) he)
   intro i
-  exact restrict_rule (A := C i) (hS i) (fun e => .inl ⟨i,e⟩) (by intro a b; simp)
-    (fun j => .inl ⟨i,j⟩) (fun _ _ => rfl) hi ht
+  refine hS i (z ∘ localEdge i) ?_ (fun j => ht (.inl ⟨i,j⟩))
+  exact fun j _ hu _ hv hh => hj i
+    (hz (.inl ⟨i,j⟩) (mem_image_of_mem _ hu) (mem_image_of_mem _ hv) hh)
 
 #print axioms SlotRule.join
 
+variable [DecidableEq B] [∀ i, DecidableEq (F i)]
 variable {V : B → Type} [∀ i, Fintype (F i)]
     {g : ∀ i, F i → V i × V i} {p : ∀ i, F i → Fin k}
     {M : ∀ i, Finset (F i)} {Z : J → Finset (Sigma F)}
 
 /-- In each graph partition the edges into k connected spanning
-classes. Up to k+1 marks per graph can belong to arbitrary disjoint
-groups of size at most k across the graphs. All groups have distinct
-colors on their members in one simultaneous choice of partitions. -/
+classes. Select k+1 marks or less per graph. At k = 3 the limit
+increases to five. One simultaneous choice of partitions gives
+distinct colors in each group across the graphs. -/
 theorem many_pieces (hk : 0 < k)
     (hp : ∀ i j, Connected (g i) (univ.filter fun e => p i e = j))
-    (hm : ∀ i, (M i).card ≤ k+1)
+    (hm : ∀ i, (M i).card ≤ if k = 3 then 5 else k+1)
     (hz : ∀ j, (Z j).card ≤ k)
     (hd : ∀ i j, ∀ e ∈ Z i, e ∈ Z j → i = j)
     (hs : ∀ j, ∀ e ∈ Z j, e.2 ∈ M e.1) :
@@ -97,9 +88,14 @@ theorem many_pieces (hk : 0 < k)
     SlotRule.one (M := ∅) (by simp) (fun _ _ => trivial)
   let L i (z : F i → Fin k) := ∃ q : F i → Fin k,
     (∀ j, Connected (g i) (univ.filter fun e => q e = j)) ∧ ∀ e ∈ M i, q e = z e
+  have localRule (i) : SlotRule (L i) := by
+    by_cases h : k = 3
+    · subst k
+      exact FiveMarks.five (hp i) (by simpa using hm i)
+    exact slot_connected (hp i) (by simpa [h] using hm i)
   have h : SlotRule (fun z : Sigma F ⊕ Empty → Fin k =>
       ∀ i, L i (fun e => z (.inl ⟨i,e⟩))) :=
-    h₀.join (S := L) (fun i => slot_connected (hp i) (hm i)) (fun _ _ h => h)
+    h₀.join (S := L) localRule (fun _ _ h => h)
   let U (j) : Finset (Sigma F ⊕ Empty) := (Z j).image Sum.inl
   have hu : ∀ i j, ∀ e ∈ U i, e ∈ U j → i = j := by
     intro i j e hi hj
