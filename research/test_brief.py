@@ -1334,6 +1334,30 @@ class ResearchTests(unittest.TestCase):
                 "Can twelve tours suffice for arbitrary pairs",
             ),
             (
+                "four thirds when the cities outside the blocks form an independent set",
+                "RailBridge.SixBlock.independent_tours",
+                "Two connected quotient colors suffice for every internal repair",
+                "Can twelve tours suffice for arbitrary pairs",
+            ),
+            (
+                "choose pairings at all independent degree four cities to keep six edges between terminals",
+                "RailBridge.SixBlock.split_links",
+                "Two connected quotient colors suffice for every internal repair",
+                "Can twelve tours suffice for arbitrary pairs",
+            ),
+            (
+                "one of two allowed pairings of the four incident ends preserves the cut bound",
+                "RailBridge.SixBlock.turn_choice",
+                "Two connected quotient colors suffice for every internal repair",
+                "Can twelve tours suffice for arbitrary pairs",
+            ),
+            (
+                "two tight cuts force different pairings and lose two exits under intersection and union",
+                "RailBridge.SixBlock.strict_width",
+                "Two connected quotient colors suffice for every internal repair",
+                "Can twelve tours suffice for arbitrary pairs",
+            ),
+            (
                 "disjoint paths on four cities with each city an endpoint half the time",
                 "PathMinimum.four_paths",
                 "All cuts can pay for each merge of path blocks",

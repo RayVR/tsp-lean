@@ -796,3 +796,55 @@ The [application](PairCycles.lean) uses `a = 2N`, `m = 12N` and `b = 4N`.
 The second inequality holds with equality. The repair frequency on each new edge is at most `1/12`.
 There is no separation condition on the positions of different pairs.
 The proof uses distinct links. Two new cities on the same link would have one edge in common.
+
+## Independent external cities
+
+**[Theorem in Lean](Independent.lean).** Use a loopless quartic graph with two or more disjoint blocks.
+Each block has six ports and [eight or more choices](#the-local-condition) for each minority pair.
+A city is external if it is in none of these blocks. The external cities form an independent set.
+Each cut with two or more cities on each side has six or more edges.
+
+No quotient with a cut guarantee is necessary as input.
+For each start, one list of tours has
+
+`mean cost ≤ (4/3)c·x − c(I)/96 − c(D)/12`
+
+for all symmetric metrics. Here `x` gives weight one half to each edge copy.
+The set `I` contains the internal edges of the blocks. The set `D` contains the direct links between blocks.
+The [three small blocks](#which-small-blocks-occur) can occur together.
+
+### How to select the pairs
+
+Contract each block to a terminal. The other cities have degree four.
+At each such city, partition the four incident ends into two groups of two.
+Use only pairs with one end in each group.
+This leaves two possible pairings. Thus the groups can exclude a specified pairing at each city.
+
+Select a cut of the terminals. Its [minimum width](TurnLinks.lean) counts the direct links across it.
+For each external city, add the smaller number of ends on one side.
+Each city can select its side independently. The minimum width is even.
+The [cut hypothesis](Terminals.lean) gives six or more edges because each terminal contains two or more cities.
+
+At one city replace the four edges by two links.
+The [local count](Gate.lean) can decrease only at a split of two ends on each side.
+It decreases by two if the pairing keeps the ends on their own sides.
+Thus only a cut of width six can prevent a choice.
+
+Suppose two cuts of width six prevent the two different choices.
+The four ends then occupy the four different regions of the two cuts.
+The intersection and union each have terminals on the two sides.
+The two initial widths count four exits at this city. The intersection and union count only two.
+
+All other contributions satisfy submodularity.
+Thus the intersection and union have [total width at most ten](TurnCuts.lean).
+Their total width must be twelve or more. This contradiction gives [a choice at each city](TurnChoice.lean) that keeps all widths at six or more.
+The cut sizes stay even.
+
+The result is a loopless six-regular quotient of minimum cut six.
+Use the [theorem on arbitrary pairs](#arbitrary-pairs-of-links) to add all external cities.
+The [change of edge indices](Independent.lean) preserves the subtour point and the two savings.
+The number of tours is `48N` for `N` binary cycles of this quotient.
+
+The [source comparison](../research/Literature.md#three-lines-and-the-six-factor-deficits) distinguishes this cut argument from the tour estimate.
+Independence is necessary for the proof of the estimate.
+With two adjacent external cities, the repairs at the two cities can use the same edge.

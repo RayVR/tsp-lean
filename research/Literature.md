@@ -340,6 +340,15 @@ The [block choices](../SixBlocks/ConstantPorts.lean) then give internal repairs 
 The [rank argument](../SixBlocks/PinchRank.lean) counts a new label only if all four incident edges have prices.
 The [result](../SixBlocks/PairTours.lean) needs no common endpoint or orientation for the two links.
 
+**Independent external cities.** [Boyd and coauthors, Lemmas 7 and 8](https://drops.dagstuhl.de/storage/00lipics/lipics-vol176-approx-random2020/LIPIcs.APPROX-RANDOM.2020.61/LIPIcs.APPROX-RANDOM.2020.61.pdf#page=5) give the admissible partner bound and the degree-four split.
+The source is [Bang-Jensen, Gabow, Jordán and Szigeti, Theorem 2.12](https://doi.org/10.1137/S0895480197324700).
+The lemma uses the connectivity bound between all vertices except the specified vertex.
+
+Here the six-edge bound applies between terminals. Other vertices can have degree four.
+The [direct cut argument](../SixBlocks/TurnCuts.lean) minimizes the contribution of each remaining independent city.
+One of two [pairings](../SixBlocks/TurnChoice.lean) preserves the terminal bound at each step.
+The [tour estimate](../SixBlocks/Independent.lean) uses the repair counts after restoration.
+
 **Prescribed colors.** [Tutte, factor theorem, page 348](https://www.cambridge.org/core/services/aop-cambridge-core/content/view/3785657C35F370E32E5AEAFC3D1B84CE/S0008414X00023774a.pdf/short_proof_of_the_factor_theorem_for_finite_graphs.pdf#page=2) gives the reduction from prescribed degrees to a perfect matching.
 The [Lean proof](../SixBlocks/Tutte.lean) uses disjoint odd sets without edges between different sets.
 The [auxiliary graph](../SixBlocks/Chips.lean) has two seats at each city.

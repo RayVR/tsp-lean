@@ -570,16 +570,21 @@ analogy = ["TripleLines/Series.lean", "RailBridge.PairRank.no_wide_partition", "
 
 [questions."Two links through one new city"]
 goal = "Give each disjoint pair of links a shared city. Keep four thirds without a common orientation. Seek a list of twelve tours."
-known = "On a six-regular quotient of minimum cut six, use blocks with eight distinct repairs for each minority pair. For N binary cycles of the quotient, 48N tours suffice for arbitrary disjoint pairs of links. The two links can be far apart. The list saves 1/96 on all internal edges and 1/12 on unchanged links. With a balanced orientation and a common tail for each pair, six choices and three cyclic parity assignments give twelve tours."
-missing = "Can twelve tours suffice for arbitrary pairs of distant links? The longer list permits one new city on each link. Two consecutive new cities can use the same edge for repairs."
+known = "On a six-regular quotient of minimum cut six, use blocks with eight distinct repairs for each minority pair. For N binary cycles of the quotient, 48N tours suffice for arbitrary disjoint pairs of links. The two links can be far apart. Independent cities outside the blocks need no assigned quotient. A cut bound of six between blocks supplies the pairs. The list saves 1/96 on all internal edges and 1/12 on unchanged links. With a balanced orientation and a common tail for each pair, six choices and three cyclic parity assignments give twelve tours."
+missing = "Can twelve tours suffice for arbitrary pairs of distant links? Independence of the cities outside the blocks suffices for the longer list. For adjacent cities their repair budgets can count the common edge twice."
 test = "Seek three disjoint connected sets that put the two links of each specified pair in different sets. For consecutive new cities, test the rank budget on the seven incident edges."
 guide = "SixBlocks/README.md#arbitrary-pairs-of-links"
-terms = "seven city block junctions repeated port K34 missing edge two outgoing links common tail distinct colors at least twice connected choices arc disjoint branchings directed exits Edmonds parity three cyclic orders agreement four times subdivide edges through new city disjoint repairs halves unchanged links distant links arbitrary disjoint pairs shared city no common endpoint orientation binary cycles constant request all six ports agree eight connected sets missed rows extra label price paid halves"
+terms = "seven city block junctions repeated port K34 missing edge two outgoing links common tail distinct colors at least twice connected choices arc disjoint branchings directed exits Edmonds parity three cyclic orders agreement four times subdivide edges through new city disjoint repairs halves unchanged links distant links arbitrary disjoint pairs shared city no common endpoint orientation binary cycles constant request all six ports agree eight connected sets missed rows extra label price paid halves independent set cities outside blocks terminals cut splitting two allowed pairings uncross tight cuts four incident ends"
 techniques = ["parity", "connectivity", "substitution", "matching"]
 limits = ["Two connected quotient colors suffice for every internal repair", "Repeat one interior for a fixed even boundary prescription"]
 proofs = [
   ["SixBlocks/JunctionTours.lean", "RailBridge.SixBlock.junction_tours", "Twelve tours save on every unchanged link and the prescribed internal edges."],
   ["SixBlocks/PairTours.lean", "RailBridge.SixBlock.pair_tours", "Four thirds with savings on internal edges and unchanged links for arbitrary disjoint pairs of distant links."],
+  ["SixBlocks/Independent.lean", "RailBridge.SixBlock.independent_tours", "Four thirds with internal savings when the cities outside the blocks form an independent set."],
+  ["SixBlocks/TurnLinks.lean", "RailBridge.SixBlock.split_links", "Choose pairings at all independent degree-four cities to retain six edges on all cuts between terminals."],
+  ["SixBlocks/TurnChoice.lean", "RailBridge.SixBlock.turn_choice", "One of two allowed pairings at the next city preserves the cut bound."],
+  ["SixBlocks/TurnCuts.lean", "RailBridge.SixBlock.strict_width", "Incompatible splits on two tight cuts give a strict decrease under intersection and union."],
+  ["SixBlocks/Terminals.lean", "RailBridge.SixBlock.cut_links", "The six-edge cut assumption on the full graph gives a suitable quotient."],
   ["SixBlocks/PinchPrice.lean", "RailBridge.SixBlock.pinch_repairs", "Budgets a on each link and b on each half suffice for m missed rows when a ≤ b and 2a + m ≤ 4b."],
   ["SixBlocks/LinkCounts.lean", "RailBridge.SixBlock.constant_rate", "All six ports agree in at most one binary cycle in sixteen."],
   ["SixBlocks/LinkCounts.lean", "RailBridge.SixBlock.two_misses", "A row misses two specified links with probability one quarter."],
