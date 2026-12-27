@@ -21,7 +21,7 @@ variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
     {k : E → Fin 4} {t : ℕ}
     {f : V → Finset V} {R : Finset V} {w r : ℕ}
 
-private theorem label_hits (g : E → V × V) (D : Finset E) (k : E → Fin 4) (i : Duo) :
+theorem label_hits (g : E → V × V) (D : Finset E) (k : E → Fin 4) (i : Duo) :
     (large g D).image (labels g D k i) = hits g D (factor k i) := by
   ext A
   constructor

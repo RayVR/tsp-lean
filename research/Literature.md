@@ -335,6 +335,9 @@ The [rank gain](../TripleLines/Six.lean) pays for even parts of width six.
 The [reserve](../TripleLines/Budget.lean) supplies the hypotheses of [integral repair](../RepairLaw.lean).
 The [tours](../TripleLines/Tours.lean), [split prices](../TripleLines/Root.lean) and [composition](../TripleLines/Splice.lean) use this same inequality.
 
+The [join for prescribed turns](../TurnJoins/Pieces.lean) uses a three-part mixture with four state frequencies at each vertex.
+[Degree balance](../TurnJoins/Balance.lean) gives the reference split in each piece from a single factor of the joined graph.
+
 **Six exposed ends.** Traverso Gianini gives a [bound on the possible orders, Theorem 1.1](https://zenodo.org/records/25645081/files/stars-en.pdf#page=2).
 That theorem concerns proper colorings of a bipartite piece with three ends in each class.
 For a connected interior at least four of six orders extend.
@@ -534,6 +537,13 @@ The [metric reduction](../TwoCycleReduction.lean) permits repeated edges in the 
 [Kurz, Theorem 5.2(iii)](https://hexagonmath.org/pdf/2612.07400v1#page=13) starts with a structured law that omits each edge with probability one third.
 The inserted graph needs a rooted three-color certificate for each of the two cross pairings.
 After root deletion, the complement of each color must connect the remaining vertices.
+
+The [exact turn proof](../TurnJoins/README.md) uses a different hypothesis and conclusion.
+The two complementary colors can have several components.
+A [four-edge reserve](../TurnJoins/Reserve.lean) pays for the [interior test](../TurnJoins/Law.lean) after deletion.
+The [four states](../TurnJoins/Match.lean) match by a permutation and color exchange.
+The [walks](../TurnJoins/Walks.lean) have the exact quotas and can use doubled connectors.
+The proof gives no distribution on connected subsets.
 
 In the [repair budget test](../PortStars/Substitution.md), each sample consists of two complementary even rows.
 Each row can be disconnected. Doubled connectors pay for the components.

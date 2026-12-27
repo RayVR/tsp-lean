@@ -135,6 +135,10 @@ The [exact turn theorem](TurnMix/README.md) uses the same small sides on the bip
 The [common tours](TurnMix/Tours.lean) save the cost of all cap edges divided by 1200 below four thirds.
 The paths can have zero steps. The graph before contraction can have unbounded numbers of proper four-edge cuts.
 
+The [four-edge join theorem](TurnJoins/README.md) allows a tree of such pieces **after** path contraction.
+The [same repair allowance](TurnJoins/Budget.lean) and the [turn quotas](TurnJoins/Walks.lean) hold at each depth.
+One [tour multiplier](TurnJoins/Tours.lean) works for all path lengths. The saving on cap edges stays the same.
+
 The [tour theorem](FactorSwaps/SixTours.lean) needs no girth hypothesis for a bipartite quartic graph.
 A proper edge coloring in four colors and girth six or more also suffice.
 The [joint count](FactorSwaps/LargeRows.lean) uses [uncrossing](FactorSwaps/Uncross.lean) for components that meet large free parts.

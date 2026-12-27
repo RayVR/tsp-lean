@@ -18,7 +18,7 @@ variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
 open scoped Classical
 
 omit [Fintype V] in
-private theorem exact_changes [Nonempty (Coloring g)] {a b : E}
+theorem exact_changes [Nonempty (Coloring g)] {a b : E}
     (h : EvenState g X) (ha : a ∈ star g v) (hb : b ∈ star g v) (hx : a ∈ X) (hy : b ∉ X) :
     let f (S : Finset E) := (jump (decide (a ∈ S)) (decide (b ∈ S)) : ℝ)
     1/5 * (∑ A, cycleWeight g A * f A) + 1/10 * f X +

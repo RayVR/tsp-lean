@@ -19,6 +19,9 @@ Let $m$ be the number of even edge subsets times the number of proper edge color
 The list has $2400m$ walks. This bound on the list size can be large.
 The multiplier is independent of the marks.
 
+The [four-edge join theorem](../TurnJoins/README.md) gives the same turn and edge frequencies for a tree of these pieces.
+The multiplier can increase. Only the pieces need the cut bounds.
+
 On [one Euler circuit](Changes.lean), mark the two edges of the first visit to each vertex.
 The vertices with odd total use give a set of changes in each walk.
 The same list of sets works for **all** column choices and all nonnegative edge prices.
@@ -138,5 +141,5 @@ It also controls the [double edge with four ports](../PortStars/Substitution.md#
 A fixed assignment of colors to the ports can cost too much.
 
 A connected walk can use a doubled edge. The proof does not supply [connected even subsets](../ParityCutTours.lean).
-The proof leaves open the half-integral bound on bipartite graphs with larger sides at cuts of size four, six or eight.
+The proof leaves open balanced cuts of size four and large shores at cuts of size six or eight inside a piece.
 The coefficient $199/1200$ bounds the cost for the specified distribution. A different distribution can cost less.

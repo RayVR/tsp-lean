@@ -17,6 +17,27 @@ noncomputable section
 variable {I : Type} [Fintype I] [DecidableEq I] {R : Equiv.Perm (I × Bool)} {z : I → Bool}
 open scoped Classical
 
+theorem split_of_turns (hR : ∀ p, p.1 ≠ (R p).1)
+    {m : ℕ} {f : Fin (3*(800*m)) → I × Bool → ℕ}
+    (he : ∀ j v, Even (∑ e ∈ star (edge R) v, f j e))
+    (hc : ∀ j, Connected (edge R) (univ.filter fun e => 0 < f j e))
+    (hu : ∀ j e, f j e ≤ 2) (hb : ∀ e, (∑ j, f j e) ≤ 1598*m)
+    (ht : ∀ v, (univ.filter fun j =>
+      Odd (f j (v,false) + f j (R.symm (v,false)))).card = 1600*m) :
+    SplitRows R 2 f ∧ (∀ i, portTotal R f i = 2*(800*m)) ∧
+      ∀ e, (∑ j, f j e) ≤ 1598*m := by
+  refine ⟨⟨fun j i => ?_,fun i => ?_,hc,hu,fun p => ?_⟩,fun i => ?_,hb⟩
+  · rw [← rotation_star hR]
+    exact he j i
+  · simp_rw [side_sum_symm hR]
+    rw [ht i]
+    omega
+  · exact (hb p).trans (by omega)
+  rw [portTotal_eq hR]
+  simp_rw [side_sum_symm hR]
+  rw [ht i]
+  omega
+
 /-- The rotation can have any number of circuits. -/
 theorem exact_rotation (hn : 4 ≤ Fintype.card I) (hz : ∀ p, z p.1 ≠ z (R p).1)
     (hw : Ten.CutBound (edge R)) :
@@ -38,17 +59,7 @@ theorem exact_rotation (hn : 4 ≤ Fintype.card I) (hz : ∀ p, z p.1 ≠ z (R p
     exact ⟨v,mem_filter.mpr ⟨mem_univ _,hv⟩⟩
   obtain ⟨hm,f,he,hc,hu,hb,ht⟩ := bipartite_turn_walks hn hg hz hw
     (fun v => (v,false)) (fun v => R.symm (v,false)) (rotation_pair hR)
-  refine ⟨hm,f,⟨fun j i => ?_,fun i => ?_,hc,hu,fun p => ?_⟩,fun i => ?_,hb⟩
-  · rw [← rotation_star hR]
-    exact he j i
-  · simp_rw [side_sum_symm hR]
-    rw [ht i]
-    omega
-  · exact (hb p).trans (by omega)
-  rw [portTotal_eq hR]
-  simp_rw [side_sum_symm hR]
-  rw [ht i]
-  omega
+  exact ⟨hm,f,split_of_turns hR he hc hu hb ht⟩
 
 #print axioms exact_rotation
 

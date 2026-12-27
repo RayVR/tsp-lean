@@ -1076,7 +1076,7 @@ proofs = [
   ["TripleLines/Tours.lean", "RailBridge.PairRank.Reserve.strict", "A fixed list of 6n tours gives the strict ratio for all symmetric metrics."],
   ["TripleLines/Tours.lean", "RailBridge.PairRank.Reserve.twelve", "Twelve tours save one sixth of the price of four prescribed edges."],
   ["TripleLines/Root.lean", "RailBridge.PairRank.Reserve.split_prices", "The three split prices have nonpositive sum with arbitrary admissible prices."],
-  ["TripleLines/Splice.lean", "RailBridge.PairRank.Reserve.splice", "The four spare edges survive repeated joins across four-edge cuts."],
+  ["TripleLines/Splice.lean", "RailBridge.PairRank.Reserve.splice", "Four spare edges after repeated joins at four-edge cuts give the full reserve on the common six factors."],
   ["TripleLines/Budget.lean", "RailBridge.PairRank.WideTriples.reserve", "The cut properties of the four cubic graphs suffice for the reserve."],
   ["TripleLines/Six.lean", "RailBridge.PairRank.six_gain", "Each even part with six exits saves one unit in the combined rank test."],
   ["TripleLines/Deficit.lean", "RailBridge.PairRank.triple_gain", "The intersection with the marked space costs at most two thirds of its dimension."],
@@ -1151,9 +1151,9 @@ analogy = ["MatchingDecomposition.lean", "OddMatching.Point.mixture", "The odd c
 
 [questions."Half-integral four thirds"]
 goal = "Prove the tour bound when twice each edge weight is integral. From three cities the weights are 0, 1/2 and 1."
-known = "A vector equation without prices on quartic expanders suffices. The cheaper color test on one circuit also gives an equivalence. One projection in the first closure meets the cost bound for all metrics. One successful orientation per extreme input implies the connected parity-cut condition of Kurz. Six factors give a strict tour bound on bipartite quartic graphs with small sides below width ten."
+known = "A vector equation without prices on quartic expanders suffices. The cheaper color test on one circuit also gives an equivalence. One projection in the first closure meets the cost bound for all metrics. One successful orientation per extreme input implies the connected parity-cut condition of Kurz. A tree of bipartite quartic pieces with small sides below width ten gives exact turn quotas through four-edge joins."
 missing = "The vector equations must hold together at most vertices. Bound the binary target by four thirds of the mean step cost on the specified point. Prove the metric bound by a common labeling or by a joint distribution of color changes as alternatives. The stronger route asks for one admissible orientation per input with its projection in the tour hull."
-test = "On bipartite quartic expanders, extend the six-factor count to cyclic shores with fewer than ten exits. Can the same repair allowance hold after a four-edge join?"
+test = "On bipartite quartic expanders, extend the six-factor count to cyclic shores with fewer than ten exits. Can the four-edge join proof for exact turns extend to balanced cuts?"
 guide = "FourThirds.md#why-the-starting-city-and-the-size-agree"
 terms = "half integral four thirds formal Lean definition statement proof target twice each edge weight integer quartic multigraph tour bound small atoms half edges degree four tours composition across four edge cuts 4 edge cut four boundary edges James Kurz modular gluing Kurz reduction rooted certificates one admissible orientation for each half integral point outgoing heads integral triple projection simultaneous symmetric metrics walk budget exact packing"
 techniques = ["orientation", "decomposition", "connectivity"]
@@ -1162,6 +1162,7 @@ generalizes = ["Short fractional cycles", "Path bundles in unrelated orders", "T
 limits = ["Three tours suffice for integral triples", "Independent changes at every vertex suffice", "A half-integral optimum always admits a half-integral optimal vertex"]
 proofs = [
   ["FourThirds.lean", "SymmetricLimits.HalfIntegralBound", "Defines the open statement with no choice of start or lower bound of three cities."],
+  ["TurnJoins/Tours.lean", "RailBridge.FactorSwap.TenPieces.tours", "A tree of bipartite pieces gives a common list for all metrics after expansion of the paths."],
   ["PackingNetworks.lean", "SymmetricLimits.half_integral_iff_packings", "Each edge has a capacity near two thirds. A small common set of exceptions is possible."],
   ["EulerChangeBound.lean", "RailBridge.Chords.half_integral_iff_cheaper", "Converts the metric conjecture to a choice of subsets on one Euler circuit."],
   ["DigitTargets.lean", "SymmetricLimits.half_integral_iff_shifts", "A single cyclic group suffices for the transport test."],
@@ -1217,10 +1218,33 @@ proofs = [
 ]
 analogy = ["PrescribedCycle.lean", "RailBridge.Join.prescribed_cycle_iff", "The eight-vertex expansion gives an exact test for each fraction of the specified cycle."]
 
+[questions."Exact turns across four-edge cuts"]
+goal = "Fix one pair of edges at each vertex of the joined graph. Find connected even spanning walks that give each turn its exact quota and keep the same repair allowance at each depth."
+known = "A tree of bipartite quartic pieces admits a common list for all prices. Each cut below ten in a piece must have the small side in the cut bound. Four spare edges pay for deletion of a root. The split frequencies and the repair budget of 199/1200 survive each join. A single multiplier works for all path lengths."
+missing = "Handle balanced four-edge cuts with two ports in each class on a connected shore. The contraction to one vertex can then destroy the bipartition. Also allow large shores at six-edge cuts inside a piece."
+test = "Can two new edges replace the four ports in a balanced shore? Match the resulting turn frequencies and pay for deletion of those edges with the same reserve."
+guide = "TurnJoins/README.md#the-theorem"
+terms = "exact turns across four port state counts unbounded depth tree bipartite pieces four port states split frequencies root deletion fifth paid edge joined graph 199/1200 repair allowance path lengths common multiplier expansion tours Euler changes"
+techniques = ["connectivity", "substitution", "parity", "averaging"]
+limits = ["Equal root frequencies and two full rank tests suffice for a join", "Each double edge accepts all four port colors within its internal budget"]
+proofs = [
+  ["TurnJoins/Tours.lean", "RailBridge.FactorSwap.TenPieces.tours", "After repeated four-edge joins one tour multiplier works for all path lengths. The cost saving is the cap cost divided by 1200."],
+  ["TurnJoins/Walks.lean", "RailBridge.FactorSwap.TenPieces.walks", "Preserve the exact quota of each marked turn through a tree of bipartite pieces with mean use at most 799/1200."],
+  ["TurnJoins/Reserve.lean", "RailBridge.FactorSwap.turn_reserve", "Four spare edges in the repair budget for prescribed turns from the fifth paid edge."],
+  ["TurnJoins/Pieces.lean", "RailBridge.FactorSwap.TenPieces.fits", "All turn counts and the same repair allowance survive arbitrary depth."],
+  ["TurnJoins/Splice.lean", "RailBridge.FactorSwap.FitsTurns.splice", "Join two lists with the same four state frequencies. One side pays for internal repairs after root deletion."],
+  ["TurnJoins/Balance.lean", "RailBridge.FactorSwap.TenPiece.root_two", "The reference factor uses exactly two ports of the contracted root by bipartite degree balance."],
+  ["TurnJoins/Match.lean", "RailBridge.FactorSwap.TurnList.matching", "The separation counts at one port determine the four states up to color reversal."],
+  ["TurnJoins/Erase.lean", "RailBridge.FactorSwap.erase_rank", "Each component at the root has two or more contacts of its color."],
+  ["TurnJoins/Budget.lean", "RailBridge.FactorSwap.TenPieces.budget", "The pair budget of the joined graph permits more substitutions."],
+  ["TurnJoins/Tours.lean", "RailBridge.FactorSwap.TenPieces.changes", "One distribution of changes works for all prices on one Euler circuit after all joins."],
+]
+analogy = ["TripleLines/Splice.lean", "RailBridge.PairRank.Reserve.splice", "A single proper coloring gives a reserve for the full joined graph with three complementary pairs."]
+
 [questions."Prescribed turns on a bipartite graph"]
 goal = "For a marked pair of incident edges at each vertex, find one list of connected even spanning walks. Require odd total use of each pair in two thirds of the walks. Bound the mean use of each edge by two thirds."
 known = "On a bipartite quartic graph of order four or more, suppose cuts of size four, six and eight isolate at most one, two and three vertices. One list gives the exact quotas and mean use at most 799/1200. The rotation can have several circuits. Paths with zero or more steps have common tours with a saving of one over 1200 of the cap cost."
-missing = "Allow larger sides at cuts below ten while the turn probabilities stay exact. For the subset condition, also exclude doubled edges."
+missing = "Allow larger sides at cuts below ten inside a piece while the turn probabilities stay exact. Four-edge joins of bipartite pieces already work. For the subset condition, also exclude doubled edges."
 test = "Apply the contact count to the components on the union of the large parts. Can a sum of their boundary sizes replace the individual cut hypothesis?"
 guide = "TurnMix/README.md#the-theorem"
 terms = "prescribed turns arbitrary marked pair of incident edges odd total use exact quotas rotation several circuits paths zero steps all prices common list Euler changes cheaper color all nonnegative prices cap saving 799/1200 bipartite quartic graph spanning walks two factors edge multiplicities 199/1200 cost prescribed factor"
@@ -1243,7 +1267,7 @@ analogy = ["FactorSwaps/SixTours.lean", "RailBridge.FactorSwap.bipartite_cut_tou
 
 [questions."Cheaper color on one Euler circuit"]
 goal = "On each simple bipartite quartic graph of minimum cut four, fix one Euler circuit. For each nonnegative edge price table, choose subsets with each vertex in two thirds of them. Change color at the two visits to each selected vertex. Bound the mean cheaper color cost with doubled connectors by two thirds of the total price."
-known = "The test is equivalent to the half-integral metric bound. A single subset for each signed vertex price table suffices. Three disjoint spanning trees after free contraction give mean cost at most 11/18 and eighteen fixed tours. With small sides at all cuts below ten, one list works for all prices at 799/1200. Long doubled paths can make six subsets necessary."
+known = "The test is equivalent to the half-integral metric bound. A single subset for each signed vertex price table suffices. Three disjoint spanning trees after free contraction give mean cost at most 11/18 and eighteen fixed tours. With small sides below ten in each bipartite piece, one list works for all prices at 799/1200 through four-edge joins. Long doubled paths can make six subsets necessary."
 missing = "Control the joint distribution of the changes for arbitrary prices. The minimum can use a different color for each subset."
 test = "Allow larger lists when no cheap contraction leaves three trees. Compare the repair ranks on all paid sets. Use lists other than mixtures of triples with zero sum modulo two."
 guide = "CheaperColor.md#why-the-choice-of-color-is-sufficient"
@@ -1255,6 +1279,7 @@ limits = ["Independent changes at every vertex suffice", "Three subsets suffice 
 proofs = [
   ["EulerChangeBound.lean", "RailBridge.Chords.half_integral_iff_cheaper", "Tests the full metric conjecture on a single cyclic order."],
   ["TurnMix/Changes.lean", "RailBridge.FactorSwap.common_changes", "Small sides below cut size ten give one list for all prices at 799/1200."],
+  ["TurnJoins/Tours.lean", "RailBridge.FactorSwap.TenPieces.changes", "A common list still works after repeated four-edge joins of these pieces."],
   ["CheaperColor.lean", "RailBridge.Chords.exact_ports_iff_cheaper", "Converts the price-dependent subset lists to a common law for a fixed circuit."],
   ["TreeCapTours.lean", "RailBridge.Chords.three_tree_tours", "Gives eighteen fixed tours from three disjoint spanning trees after contraction."],
   ["UnpairedPrices.lean", "RailBridge.Chords.six_cut_price", "Gives eleven eighteenths at minimum cut six after free contraction."],
@@ -3048,6 +3073,15 @@ failure = "Eight tests on four bits permit at most five successes per assignment
 remains = "The comparison theorem uses two variables in each test and an order of deletion of vertices of degree at most two."
 techniques = ["binary linear algebra", "parity"]
 evidence = "Written proof"
+
+[obstructions."Equal root frequencies and two full rank tests suffice for a join"]
+status = "Refuted"
+assumptions = "Join the prescribed three rows on each of two copies of the complete graph on five vertices. The three splits have equal frequencies at the root. Permit a color exchange in each sample and arbitrary division of the sample weights."
+witness = "Complementary.md#why-the-rank-test-deletes-the-root"
+failure = "Agreement at the four ports forces the two samples to agree. The rank test on eight singleton parts gives a mean deficit of 8/3 with allowance 7/3."
+remains = "Other distributions remain possible. The rank test after deletion of one root suffices for the inserted piece."
+techniques = ["connectivity", "substitution", "parity"]
+evidence = "Lean proof of no_coupling in RootRankLoss.lean."
 
 [obstructions."Independent changes at every vertex suffice"]
 status = "Refuted"

@@ -43,20 +43,20 @@ theorem region_total (hs : Separated L (labels g D k) t f) (hp : Proper g k)
   obtain ⟨_,_,hb⟩ := mem_biUnion.mp he
   exact (boundary_tag hs hp hl ht ht' hb).1
 
-theorem Separated.region_lower (hs : Separated (large g D) (labels g D k) t f)
-    (h8 : ∀ A : Finset V, 4 ≤ A.card → 4 ≤ Aᶜ.card → 8 ≤ (border g A).card)
+theorem Separated.region_lower {n : ℕ} (hs : Separated (large g D) (labels g D k) t f)
+    (hw : ∀ A : Finset V, 4 ≤ A.card → 4 ≤ Aᶜ.card → n ≤ (border g A).card)
     (ht' : t ≤ 6) (K : Finset V → Finset V)
     (hd : ∀ B, Disjoint (reach g (large g D) t) (K B)) :
-    8 * ((large g D).image f).card ≤ 8 +
+    n * ((large g D).image f).card ≤ n +
       ∑ B ∈ (large g D).image f, (border g (region g (large g D) t f B ∪ K B)).card := by
   let S := (large g D).image f
   let R := region g (large g D) t f
   let T B := R B ∪ K B
   have hsiz (B) (hb : B ∈ S) : 4 ≤ (R B).card := hs.region_size ht' hb
-  have hlower : 8 * S.card ≤ 8 + ∑ B ∈ S, (border g (T B)).card := by
+  have hlower : n * S.card ≤ n + ∑ B ∈ S, (border g (T B)).card := by
     by_cases h : 1 < S.card
-    · have hc (B) (hb : B ∈ S) : 8 ≤ (border g (T B)).card := by
-        apply h8 _ ((hsiz B hb).trans (card_le_card subset_union_left))
+    · have hc (B) (hb : B ∈ S) : n ≤ (border g (T B)).card := by
+        apply hw _ ((hsiz B hb).trans (card_le_card subset_union_left))
         obtain ⟨A,ha,hn⟩ := exists_mem_ne h B
         refine (hsiz A ha).trans (card_le_card ?_)
         intro v hv
@@ -66,9 +66,9 @@ theorem Separated.region_lower (hs : Separated (large g D) (labels g D k) t f)
         · exact hn ((in_region.mp hv).2.symm.trans (in_region.mp h₁).2)
         exact disjoint_left.mp (hd B) (in_region.mp hv).1 h₁
       have := sum_le_sum hc
-      rw [sum_const,smul_eq_mul] at this
-      omega
-    omega
+      rw [sum_const,smul_eq_mul,mul_comm] at this
+      exact this.trans (Nat.le_add_left _ _)
+    exact (Nat.mul_le_mul_left n (show S.card ≤ 1 by omega)).trans (by simp)
   exact hlower
 
 theorem Separated.region_cuts (hs : Separated (large g D) (labels g D k) t f)

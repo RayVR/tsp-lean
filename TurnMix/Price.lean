@@ -17,7 +17,7 @@ variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
 open scoped Classical
 
 omit [DecidableEq E] in
-private theorem turn_charge (hw : Ten.CutBound g) (ha : A.Nonempty)
+theorem turn_charge (hw : Ten.CutBound g) (ha : A.Nonempty)
     (hs : A.card ≤ (univ \ A).card) :
     2/5 * levelFee 4 A + 1/10 * (if 4 ≤ A.card then (7:ℝ)/6 else A.card/3) +
       7/10 * (factorCharge g A / (360:ℝ)) ≤ 199/2400 * (border g A).card := by

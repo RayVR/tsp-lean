@@ -3037,6 +3037,9 @@ Their mean is `8/3`. The limit is `7/3`.
 
 The theorem `no_coupling` also lets each row split its mass.
 
+For the [exact turn law](TurnJoins/README.md), four spare edges pay for the [rank test after deletion](TurnJoins/Law.lean).
+The [join](TurnJoins/Splice.lean) uses the full test on one side and the interior test on the other.
+
 The [exact join test](JoinPacking.lean) requires each component to reach a contact.
 An isolated red vertex has no red contact. Thus the example violates that hypothesis.
 It rules out the direct replacement of the internal rank bound by the two full rank bounds.

@@ -16,28 +16,24 @@ variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
 
 open scoped Classical
 
-/-- Each walk traverses an edge at most twice. Each turn across
-the two specified factors has odd total use in exactly two thirds
-of the walks. Each edge has mean use at most 799/1200. -/
-theorem factor_turn_walks [Nonempty V] (hg : Quartic g) (hc : ∃ k, Proper g k)
-    (hw : Ten.CutBound g) (hG : Girth g 6) (hX : Two g X) :
-    let m := (allCycles g).card * Fintype.card (Coloring g)
-    0 < m ∧ ∃ f : Fin (3*(800*m)) → E → ℕ,
+omit [Fintype V] in
+theorem assemble_turns (hg : Quartic g) {J : Type} [Fintype J] {m : ℕ} {x : J → E → Bool}
+    (hJ : Fintype.card J = 1200*m) (he : ∀ j, Parity g (x j))
+    (ht : ∀ v a b, a ∈ star g v → b ∈ star g v → a ∈ X → b ∉ X →
+      (∑ j, jump (x j a) (x j b)) = 800*m)
+    {F : J × Bool → Finset E} (hc' : ∀ i, Connected g (color (x i.1) i.2 ∪ F i))
+    (hb : ∀ e, copies F e ≤ 199*m) :
+    ∃ f : Fin (3*(800*m)) → E → ℕ,
       (∀ i v, Even (∑ e ∈ star g v, f i e)) ∧
       (∀ i, Connected g (univ.filter fun e => 0 < f i e)) ∧
       (∀ i e, f i e ≤ 2) ∧ (∀ e, (∑ i, f i e) ≤ 1598*m) ∧
       ∀ v a b, a ∈ star g v → b ∈ star g v → ¬ (a ∈ X ↔ b ∈ X) →
         (univ.filter fun i => Odd (f i a + f i b)).card = 1600*m := by
-  intro m
-  letI : Nonempty (Coloring g) := ⟨⟨hc.choose,hc.choose_spec⟩⟩
-  obtain ⟨J,_,S,_,rfl,hm,hJ,he,ht,hp⟩ := turn_list hg hw hG hX
-  obtain ⟨F,hc',hb⟩ := turn_repairs hg hp
   let t : Fin (3*(800*m)) ≃ J × Bool :=
-    Fintype.equivOfCardEq (by rw [Fintype.card_fin,Fintype.card_prod,hJ,Fintype.card_bool]; unfold m; ring)
-  let x (j : J) (e) := decide (e ∈ S j)
+    Fintype.equivOfCardEq (by rw [Fintype.card_fin,Fintype.card_prod,hJ,Fintype.card_bool]; ring)
   let w (i : J × Bool) := rowUse (x i.1) (F i) i.2
   let f (i) := w (t i)
-  refine ⟨hm,f,fun i v => rowUse_even (membership_parity (he (t i).1)) hg _ _ v,
+  refine ⟨f,fun i v => rowUse_even (he (t i).1) hg _ _ v,
     fun i => ?_,fun i e => rowUse_le _ _ _ _,fun e => ?_,?_⟩
   · unfold f w
     rw [rowUse_set]
@@ -49,7 +45,6 @@ theorem factor_turn_walks [Nonempty V] (hg : Quartic g) (hc : ∃ k, Proper g k)
     unfold f
     rw [t.sum_comp (fun i => w i e),Fintype.sum_prod_type]
     dsimp only [w]
-    unfold m
     omega
   intro v a b ha hb' hd
   have heq : ∑ j, jump (x j a) (x j b) = 800*m := by
@@ -66,6 +61,24 @@ theorem factor_turn_walks [Nonempty V] (hg : Quartic g) (hc : ∃ k, Proper g k)
   rw [t.sum_comp (fun i => jump (x i.1 a) (x i.1 b)),Fintype.sum_prod_type]
   simp only [sum_const,card_univ,Fintype.card_bool,smul_eq_mul,← mul_sum,heq]
   omega
+
+/-- Each walk traverses an edge at most twice. Each turn across
+the two specified factors has odd total use in exactly two thirds
+of the walks. Each edge has mean use at most 799/1200. -/
+theorem factor_turn_walks [Nonempty V] (hg : Quartic g) (hc : ∃ k, Proper g k)
+    (hw : Ten.CutBound g) (hG : Girth g 6) (hX : Two g X) :
+    let m := (allCycles g).card * Fintype.card (Coloring g)
+    0 < m ∧ ∃ f : Fin (3*(800*m)) → E → ℕ,
+      (∀ i v, Even (∑ e ∈ star g v, f i e)) ∧
+      (∀ i, Connected g (univ.filter fun e => 0 < f i e)) ∧
+      (∀ i e, f i e ≤ 2) ∧ (∀ e, (∑ i, f i e) ≤ 1598*m) ∧
+      ∀ v a b, a ∈ star g v → b ∈ star g v → ¬ (a ∈ X ↔ b ∈ X) →
+        (univ.filter fun i => Odd (f i a + f i b)).card = 1600*m := by
+  intro m
+  letI : Nonempty (Coloring g) := ⟨⟨hc.choose,hc.choose_spec⟩⟩
+  obtain ⟨J,_,S,_,rfl,hm,hJ,he,ht,hp⟩ := turn_list hg hw hG hX
+  obtain ⟨F,hc',hb⟩ := turn_repairs hg hp
+  exact ⟨hm,assemble_turns hg hJ (fun j => membership_parity (he j)) ht hc' hb⟩
 
 #print axioms factor_turn_walks
 

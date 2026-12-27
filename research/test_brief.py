@@ -1670,6 +1670,42 @@ class ResearchTests(unittest.TestCase):
                 "Choose the rows and their vertex weights together",
             ),
             (
+                "one tour multiplier for all path lengths after repeated four edge joins",
+                "RailBridge.FactorSwap.TenPieces.tours",
+                "Equal root frequencies and two full rank tests suffice for a join",
+                "Handle balanced four-edge cuts",
+            ),
+            (
+                "preserve the exact quota of each marked turn through a tree of bipartite pieces",
+                "RailBridge.FactorSwap.TenPieces.walks",
+                "Equal root frequencies and two full rank tests suffice for a join",
+                "Handle balanced four-edge cuts",
+            ),
+            (
+                "four spare edges in the repair budget for prescribed turns from the fifth paid edge",
+                "RailBridge.FactorSwap.turn_reserve",
+                "Equal root frequencies and two full rank tests suffice for a join",
+                "Handle balanced four-edge cuts",
+            ),
+            (
+                "how many ports does the reference factor use at the contracted root by bipartite degree balance",
+                "RailBridge.FactorSwap.TenPiece.root_two",
+                "Equal root frequencies and two full rank tests suffice for a join",
+                "Handle balanced four-edge cuts",
+            ),
+            (
+                "join two lists with the same four state frequencies after root deletion",
+                "RailBridge.FactorSwap.FitsTurns.splice",
+                "Equal root frequencies and two full rank tests suffice for a join",
+                "Handle balanced four-edge cuts",
+            ),
+            (
+                "one distribution of changes for all prices on a tree of bipartite pieces after four edge joins",
+                "RailBridge.FactorSwap.TenPieces.changes",
+                "Equal root frequencies and two full rank tests suffice for a join",
+                "Handle balanced four-edge cuts",
+            ),
+            (
                 "arbitrary marked pair of incident edges at each vertex odd in two thirds of the walks",
                 "RailBridge.FactorSwap.bipartite_turn_walks",
                 "Independent changes at every vertex suffice",

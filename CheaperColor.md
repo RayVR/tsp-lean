@@ -11,6 +11,10 @@ One [list of changes](TurnMix/Changes.lean) works for all prices.
 The mean is at most `799/1200` times the total price.
 For several circuits the [same proof](TurnMix/Rotation.lean) gives the exact quota on each turn.
 
+**[Lean proof for a tree of pieces](TurnJoins/README.md).** The same coefficient holds after repeated four-edge joins of these graphs.
+Align the four states at each join. The [cost estimate after root deletion](TurnJoins/Law.lean) pays for all internal repairs.
+The [list of changes](TurnJoins/Tours.lean) still works for all prices.
+
 ## The test
 
 Use a nonempty simple bipartite quartic graph `G = (V,E)` with minimum cut four.
