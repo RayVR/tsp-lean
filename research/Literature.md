@@ -554,6 +554,11 @@ The [joint repair proof](../CubicLinks/README.md) uses cubic Kotzig graphs in a 
 A perfect matching between blocks supplies the fourth color.
 The partition test counts links for disjoint repairs of six factors. The walks meet all turn quotas before metric shortcuts.
 
+The [three partitions](../CubicLinks/Partitions.md) can differ. Each factor without links has its own cycle quotient.
+[Integral repair packing](../RepairLaw.lean) counts each available link in the union of the three boundaries only one time.
+The [joint proof](../CubicLinks/Sharing.lean) allows the Hamiltonian side of a cubic pair to depend on the two colors.
+Neither side has to meet the Kotzig condition in the specified coloring.
+
 The [mean of opposite projections](../OppositeTours.md) allows doubled connectors in its sufficient law.
 The subset condition does not allow them. No converse from this mean to the subset condition is known here.
 

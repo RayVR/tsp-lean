@@ -32,6 +32,8 @@ The [median inequality](Complementary.md#the-two-price-inequalities) is open for
 The [proof after root deletion](TripleLines/Root.lean) only needs protection of the four edges at the root.
 The [cubic block theorem](CubicLinks/Root.lean) uses this weaker hypothesis.
 One color can contain all links, so deletion of that color disconnects the graph.
+Even the [full reserve](CubicLinks/Reserve.lean) can hold with this disconnection.
+The [two sides](CubicLinks/Partitions.md) can use different cycle partitions.
 
 All three conclusions extend to repeated joins across four-edge cuts.
 Use the same color on each port in the two contractions.

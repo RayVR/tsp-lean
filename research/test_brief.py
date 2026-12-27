@@ -1670,6 +1670,48 @@ class ResearchTests(unittest.TestCase):
                 "Choose the rows and their vertex weights together",
             ),
             (
+                "each color pair can select a Hamiltonian side with cycles of length six or more on the other side",
+                "RailBridge.CubicLinks.alternating_sides",
+                "Two disjoint connectors in each cycle quotient suffice without a joint test",
+                "Pay for a deficit of links",
+            ),
+            (
+                "count a link only once in the union of the boundaries for three cycle partitions",
+                "RailBridge.CubicLinks.Shares.iff_pack",
+                "Two disjoint connectors in each cycle quotient suffice without a joint test",
+                "Pay for a deficit of links",
+            ),
+            (
+                "length ten on the other side gives four spare edges for repeated joins",
+                "RailBridge.CubicLinks.alternating_reserve",
+                "Two disjoint connectors in each cycle quotient suffice without a joint test",
+                "Pay for a deficit of links",
+            ),
+            (
+                "eight exits and a shared matching give twelve walks for all turns",
+                "RailBridge.CubicLinks.Shares.walks",
+                "Two disjoint connectors in each cycle quotient suffice without a joint test",
+                "Pay for a deficit of links",
+            ),
+            (
+                "eight exits for the factors with the matching and twelve in each link quotient",
+                "RailBridge.CubicLinks.eight_twelve",
+                "Two disjoint connectors in each cycle quotient suffice without a joint test",
+                "Pay for a deficit of links",
+            ),
+            (
+                "six spanning trees on each cycle quotient without a simultaneous choice of trees",
+                "RailBridge.CubicLinks.Shares.of_six",
+                "Two disjoint connectors in each cycle quotient suffice without a joint test",
+                "Pay for a deficit of links",
+            ),
+            (
+                "two cubic graphs of minimum cut three with a joint link test and the protection bound",
+                "RailBridge.CubicLinks.two_sides",
+                "Two disjoint connectors in each cycle quotient suffice without a joint test",
+                "Pay for a deficit of links",
+            ),
+            (
                 "twelve walks with all turns for two cubic Kotzig graphs and an arbitrary perfect matching",
                 "RailBridge.CubicLinks.two_blocks",
                 "A joint repair budget gives an internal budget on each side of a cut",

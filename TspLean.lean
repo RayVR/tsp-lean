@@ -321,6 +321,7 @@ import LinkCuts.Walks
 import LinkOrder.Walks
 import CubicLinks.Tours
 import CubicLinks.Root
+import CubicLinks.Reserve
 import SixBlocks.Insertion
 import SixBlocks.JunctionTours
 import SixBlocks.PairTours

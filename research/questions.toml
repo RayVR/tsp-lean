@@ -1309,11 +1309,31 @@ proofs = [
 ]
 analogy = ["LinkPairs/Parallel.lean", "RailBridge.SixBlock.OtherColor.rank", "A charge on whole links with parallel witnesses also bounds the quotient price."]
 
+[questions."Three cycle partitions with one matching"]
+goal = "Use a single matching to connect three different cycle partitions. Keep all turn quotas. Permit a different Hamiltonian side for each pair of colors."
+known = "The union of the three boundaries counts each link one time. This gives an exact test for two disjoint connectors on each quotient with one common capacity. Cuts that miss the matching and one more color need eight exits. For two cubic graphs of minimum cut three with an arbitrary perfect matching, each internal color pair can be Hamiltonian on one side with minimum length six on the other. Length ten gives the full reserve for repeated joins."
+missing = "Pay for a deficit of links from internal edges without a second charge. Variation of the boundary colors is necessary for some restricted constructions."
+test = "Fix a paid edge set. For each internal factor, count the connections that remain after the maximum possible allocation of links. Can the internal edges pay the rest?"
+guide = "CubicLinks/Partitions.md#the-general-test"
+terms = "cycle quotients shared matching three partitions joint links union of boundaries minimum cut three arbitrary matching between two cubic graphs Hamiltonian on one side each pair other side length six ten eight twelve exits all turn quotas disjoint connectors spanning trees repeated joins four spare edges full reserve"
+techniques = ["connectivity", "parity", "substitution"]
+limits = ["Two disjoint connectors in each cycle quotient suffice without a joint test", "A joint repair budget gives an internal budget on each side of a cut"]
+proofs = [
+  ["CubicLinks/Sides.lean", "RailBridge.CubicLinks.alternating_sides", "Each color pair can select a Hamiltonian side with cycles of length six or more on the other side."],
+  ["CubicLinks/Sharing.lean", "RailBridge.CubicLinks.Shares.iff_pack", "Count a link only once in the union of the boundaries for three cycle partitions."],
+  ["CubicLinks/Reserve.lean", "RailBridge.CubicLinks.alternating_reserve", "Length ten on the other side gives four spare edges for repeated joins."],
+  ["CubicLinks/Eight.lean", "RailBridge.CubicLinks.Shares.walks", "Eight exits and a shared matching give twelve walks for all turns."],
+  ["CubicLinks/Reserve.lean", "RailBridge.CubicLinks.eight_twelve", "Eight exits for the factors with the matching and twelve in each link quotient give the full reserve."],
+  ["CubicLinks/Trees.lean", "RailBridge.CubicLinks.Shares.of_six", "Six spanning trees on each cycle quotient suffice without a simultaneous choice of the trees."],
+  ["CubicLinks/Sides.lean", "RailBridge.CubicLinks.two_sides", "Two cubic graphs of minimum cut three need only the joint link test and the protection bound."],
+]
+analogy = ["CubicLinks/Budget.lean", "RailBridge.CubicLinks.Blocks.budget_iff", "One partition suffices when all internal factors connect the same blocks."]
+
 [questions."Joint repairs on cubic blocks"]
 goal = "Pay for all six factors when each side of a cut fails the internal budget. Keep all turn quotas. Exclude the edges at a specified root for the split price test."
 known = "Use cubic Kotzig blocks with one link at each city. Each pair of internal colors must give a Hamiltonian cycle in each block. If the quotient has no cut vertex, the exact price is six available links for each group after the first in each partition. Two blocks permit an arbitrary perfect matching. Protection of the star at one root suffices for the split inequality."
-missing = "Share the link budget when the three internal cycle partitions differ. A single color on the links also fails on the four-block graph. The median price inequality remains open for this method."
-test = "Contract the cycles of each pair of internal colors in turn. Can one set of links pay for two connectors on each of the three quotients?"
+missing = "Share the link budget when the three internal cycle partitions differ, even if a link cannot pay for each connection. A joint test now solves this for a fixed allocation of colors. The median price inequality remains open for this method."
+test = "When the joint link test fails, can changes of the internal factors pay the remaining price on the four-block graph?"
 guide = "CubicLinks/README.md#the-exact-test-on-a-network"
 terms = "joint repairs cubic Kotzig blocks Hamiltonian cycles internal colors perfect matching link partition simultaneous deficits factor twelve walks turns twelve tours six links one color both sides fail internal budget shared exterior paths root star split prices root deletion protected star"
 techniques = ["connectivity", "parity", "substitution"]
@@ -3196,6 +3216,15 @@ failure = "Agreement at the four ports forces the two samples to agree. The rank
 remains = "Other distributions remain possible. The rank test after deletion of one root suffices for the inserted piece."
 techniques = ["connectivity", "substitution", "parity"]
 evidence = "Lean proof of no_coupling in RootRankLoss.lean."
+
+[obstructions."Two disjoint connectors in each cycle quotient suffice without a joint test"]
+status = "Refuted"
+assumptions = "Use two copies of each internal factor. Only the links of one perfect matching can pay for their connectors."
+witness = "CubicLinks/Partitions.md#a-limit-on-independent-choices"
+failure = "Two cubic graphs of order twelve with shifts 0, 1, 5 and 3, 0, 1 have three cycle quotients. Each has two disjoint spanning trees. The six trees together need fourteen links. The matching has twelve."
+remains = "The joint partition test is exact for the restricted connectors. Other allocations of internal edges and other color choices remain possible."
+techniques = ["connectivity", "parity", "substitution"]
+evidence = "Written example with explicit shifts. The exact joint test has a Lean proof in CubicLinks/Sharing.lean."
 
 [obstructions."A joint repair budget gives an internal budget on each side of a cut"]
 status = "Refuted"

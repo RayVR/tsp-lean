@@ -161,6 +161,11 @@ Each pair of internal colors must give a Hamiltonian cycle in each block.
 For two such blocks of equal order six or more, an arbitrary perfect matching suffices for all turns.
 The [root proof](CubicLinks/Root.lean) gives the split inequality if the partition test permits deletion of the link at the root.
 
+The [three cycle partitions](CubicLinks/Partitions.md) can differ.
+Each internal color pair can select a side with one Hamiltonian cycle.
+In two cubic graphs of minimum cut three, length six on the opposite side gives the twelve walks.
+Length ten gives the [full reserve](CubicLinks/Reserve.lean) for repeated joins.
+
 The [tour theorem](FactorSwaps/SixTours.lean) needs no girth hypothesis for a bipartite quartic graph.
 A proper edge coloring in four colors and girth six or more also suffice.
 The [joint count](FactorSwaps/LargeRows.lean) uses [uncrossing](FactorSwaps/Uncross.lean) for components that meet large free parts.

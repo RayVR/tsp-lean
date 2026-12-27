@@ -131,7 +131,9 @@ The partition into single blocks needs eighteen for the fixed coloring here.
 Even the walk budget fails for these six factors.
 The [rooted network theorem](../BranchRows/SixPrices.lean) permits variation of the boundary colors and proves the two price inequalities on that graph.
 
-The next question is how different cycle partitions can share a single link budget.
+[Three different cycle partitions](Partitions.md) can share a single link budget.
+Each pair of internal colors can use its own side for a Hamiltonian cycle.
+The other side needs length six for the walks or length ten for the full reserve.
 The [three-line test](../ThreeLines.md) needs connected cubic graphs after removal of each color.
 Removal of color zero here disconnects all the blocks.
 The general half-integral problem remains open.

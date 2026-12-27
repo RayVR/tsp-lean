@@ -19,17 +19,18 @@ open scoped Classical
 
 variable {D : Finset V} {j : Fin 3} {i : I} {e : E} {a : Fin 4}
 
-omit [Fintype I] in
-theorem Blocks.other (h : Blocks g k l) (x : V) :
+omit [Fintype V] [Fintype I] [DecidableEq I] in
+theorem across_zero (hp : Proper g k) (hb : ∀ e, k e = 0 ↔ l (g e).1 ≠ l (g e).2)
+    (x : V) :
     ∃ e, k e = 0 ∧ ∃ y, l y ≠ l x ∧
       (((g e).1 = x ∧ (g e).2 = y) ∨ ((g e).2 = x ∧ (g e).1 = y)) := by
-  obtain ⟨e,he⟩ := card_pos.mp (by rw [h.proper.star x 0]; decide :
+  obtain ⟨e,he⟩ := card_pos.mp (by rw [hp.star x 0]; decide :
     0 < (edges k 0 ∩ star g x).card)
-  obtain ⟨ha,hb⟩ := mem_inter.mp he
+  obtain ⟨ha,hx'⟩ := mem_inter.mp he
   have hz := (mem_filter.mp ha).2
-  have hd := (h.link e).mp hz
+  have hd := (hb e).mp hz
   refine ⟨e,hz,?_⟩
-  rcases (star_ends.mp hb).2 with hx|hx
+  rcases (star_ends.mp hx').2 with hx|hx
   · exact ⟨_,hx ▸ hd.symm,.inl ⟨hx,rfl⟩⟩
   exact ⟨_,hx ▸ hd,.inr ⟨hx,rfl⟩⟩
 
@@ -53,7 +54,7 @@ theorem Blocks.outside (h : Blocks g k l) (hl : Function.Surjective l)
     exact (hw _ hx).symm.trans ((hD a ha b hb).trans (hw _ hy))
   have hm (v) : ∃ a, a ≠ i ∧ f v = f (u a) := by
     by_cases hv : l v = i
-    · obtain ⟨e,he,w,hn,hw'⟩ := h.other v
+    · obtain ⟨e,he,w,hn,hw'⟩ := across_zero h.proper h.link v
       have hz := hf e fun hi => (h.link e).mp he ((mem_block.mp (mem_inside.mp hi).1).trans
         (mem_block.mp (mem_inside.mp hi).2).symm)
       have hp : l w ≠ i := hv ▸ hn
