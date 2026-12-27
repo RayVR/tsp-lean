@@ -298,6 +298,13 @@ It can use all orders of the three edges and of their ends.
 The [cost bound](../TripleLines/Price.lean) includes the corrections for components away from the six links.
 Compare the [one-shore repair theorem](../SixPortRepairs.md), which starts after each component has access to a pin.
 
+**Repeated joins.** [Three copies of the six rows](../TripleLines/FactorRank.lean) give `11/9` under a rank bound on the host.
+The [proof for each new piece](../TripleLines/Repeated.lean) uses the [widths of three cuts and their sums](../TripleLines/SplitCuts.lean).
+The [seven-sum count](../TripleLines/SevenCuts.lean) is elementary binary linear algebra.
+The application pays for changes in connectivity at successive joins.
+The [prime examples](../TripleLines/README.md#a-family-with-three-losses-at-each-join) use four cyclic matchings.
+Each pair forms a Hamiltonian cycle before the join.
+
 ## Six trees and three tours on cycle cuts
 
 [Jin, Klein and Williamson, Theorem 1](https://arxiv.org/pdf/2211.04639#page=4) give four thirds on half-integral cycle-cut instances.

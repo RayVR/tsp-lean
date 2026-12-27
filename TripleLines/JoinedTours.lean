@@ -21,12 +21,14 @@ variable {V W E F : Type} [Fintype V] [Fintype W] [Fintype E] [Fintype F]
     {d : F ⊕ Fin 3 → Fin 4}
 variable [DecidableEq V] [DecidableEq E] [DecidableEq W] [DecidableEq F]
 
-private theorem join_regular (hg : Quartic g) (hh : Quartic (Sum.elim h a))
-    (hl : ∀ e, (g e).1 ≠ (g e).2) (hl' : ∀ e, (Sum.elim h a e).1 ≠ (Sum.elim h a e).2)
+omit [DecidableEq V] [DecidableEq E] [DecidableEq W] [DecidableEq F] in
+theorem join_regular
+    (hg : ∀ q : V → ℕ, (∑ e, (q (g e).1 + q (g e).2)) = 4 * ∑ v, q v)
+    (hh : ∀ q : W → ℕ, (∑ e, (q (Sum.elim h a e).1 + q (Sum.elim h a e).2)) = 4 * ∑ w, q w)
     (f : V ⊕ W → ℕ) :
     (∑ e, (f (extend g h a e).1 + f (extend g h a e).2)) = 4 * ∑ x, f x := by
-  have ha := hg.regular hl (f ∘ Sum.inl)
-  have hb := hh.regular hl' (f ∘ Sum.inr)
+  have ha := hg (f ∘ Sum.inl)
+  have hb := hh (f ∘ Sum.inr)
   simp only [Function.comp_apply] at ha hb
   rw [Fintype.sum_sum_type f,mul_add,← ha,← hb]
   simp only [Fintype.sum_sum_type,Fintype.sum_prod_type,Fintype.sum_bool,Function.comp_apply,
@@ -57,7 +59,7 @@ theorem WideTriples.join_twelve
   have hc := budget_cuts he (hw.join_budget hp hk hs h6 hb hs' h6')
   have hall := connected_of_four_cuts hc
   refine ⟨graphPoint_feasible 4 (by decide) _ (extend_loopless hl (fun e => hl' (.inl e)) a)
-    (join_regular (hw.quartic hp) hg' hl hl') hc,?_⟩
+    (join_regular ((hw.quartic hp).regular hl) (hg'.regular hl')) hc,?_⟩
   let X (i : Fin 3 × Bool) := color (extendRows (cut k) r i.1) i.2
   have hz (P : Finset (E ⊕ Fin 3 × Bool ⊕ F)) :
       2 * (∑ i, repairRank (extend g h a) (X i) P) ≤ ∑ _e ∈ P, 1 := by

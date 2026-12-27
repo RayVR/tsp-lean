@@ -445,10 +445,31 @@ proofs = [
 ]
 analogy = ["ManyPairs/ParityRates.lean", "RailBridge.Paired.weighted_parity_set", "A parity join has price at most that of any fractional odd-cut cover."]
 
+[questions."Repeated joins with six links"]
+goal = "Retain a common tour bound when the host already has disconnected factors and the three new pairs of paths can disagree."
+known = "On a new piece use six Hamiltonian factors, three disjoint selected edges of distinct colors and a lower bound of four on all nonsingleton cuts in each cubic triple. This preserves four spare edges on the host. It also preserves the stronger bound of three times the sum of deficits by the number of paid edges. Six connected initial rows suffice for eighteen tours at 11/9 at arbitrary depth."
+missing = "Permit cycles away from the links in the new piece and pay for their repair together with the three lost connections."
+test = "Can a cut bound on unions of components after deletion pay for the lost connections with no charge to the host?"
+guide = "TripleLines/README.md#eighteen-tours-at-eleven-ninths"
+terms = "repeated six link joins three losses per step eighteen tours eleven ninths 11/9 arbitrary depth host disconnected factors new piece Hamiltonian cycles three disjoint selected edges of distinct colors seven binary sums cuts union rank three copies repair component deficit"
+techniques = ["connectivity", "parity", "binary linear algebra", "substitution"]
+limits = ["Hamiltonian factors reconnect the same paths after each join", "Every six-link join preserves the four spare edges of the inherited rows"]
+proofs = [
+  ["TripleLines/FactorRank.lean", "RailBridge.PairRank.SixRows.eighteen", "Eighteen tours at eleven ninths work simultaneously for all symmetric metrics."],
+  ["TripleLines/FactorRank.lean", "RailBridge.PairRank.SixRows.three_copies", "The price bound for three copies of each row survives repeated six-link joins."],
+  ["TripleLines/Repeated.lean", "RailBridge.PairRank.SixRows.factor_join", "Preserve the reserve on a host with disconnected factors. The paths can disagree."],
+  ["TripleLines/FactorRank.lean", "RailBridge.PairRank.factor_rank", "Each new component uses three paid edges in the new piece."],
+  ["TripleLines/SevenCuts.lean", "RailBridge.PairRank.cut_union", "The seven binary sums of three cuts bound the size of their union."],
+  ["TripleLines/SplitCuts.lean", "RailBridge.PairRank.split_difference", "The sum of two splits misses one matching. Its width is at least six."],
+  ["TripleLines/FactorPrice.lean", "RailBridge.PairRank.split_price", "Three lost connections cost nine or more internal edges."],
+  ["TripleLines/FactorRank.lean", "RailBridge.PairRank.SixRows.rename_three", "The next triple can include previous links."],
+]
+analogy = ["TripleLines/JoinedTours.lean", "RailBridge.PairRank.WideTriples.six_link_tours", "A single join uses separate reserves and permits cycles in both pieces."]
+
 [questions."Twelve tours across a six-edge join"]
 goal = "Prove four thirds across repeated six-edge joins even when the paths at a cut disagree."
 known = "Two colored inputs with the cubic cut conditions admit twelve tours after a six-link join. Every bijection of the triples and every order of the two ends of each edge works. Select three edges of distinct colors without a common endpoint on each side. Each nonsingleton cut between two or more cities on each side has size at least six. With paths that reconnect, the four spare edges persist."
-missing = "Pay for several joins when one piece meets more than one cut. A single join can use the reserve of the inherited rows."
+missing = "Pay for several joins with cycles off the links in each piece. Six connected factors on each new piece permit repeated joins under a different cut hypothesis."
 test = "Does the reserve persist when the result is simple and all its four-edge cuts isolate one city?"
 guide = "ThreeLines.md#twelve-tours-across-a-six-edge-join"
 terms = "twelve tours after a six link join every bijection of two triples order endpoints pins paths disagree disconnected cycles active reconnect six edge cut fifth spare edge three different exit colors at one label tuple equality strict dimension reserve"
@@ -1673,6 +1694,15 @@ failure = "Replace each internal vertex on three paths of m steps by a diamond. 
 remains = "A strict improvement that depends on order is possible. Five fourths holds with minimum cut three on the base."
 techniques = ["decomposition", "parity"]
 evidence = "Written proof for all m at least two"
+
+[obstructions."Hamiltonian factors reconnect the same paths after each join"]
+status = "Refuted"
+assumptions = "Join bipartite quartic pieces with four cyclic matchings on two copies of the residues modulo a prime. Keep the six two-color rows. Match three disjoint edges of distinct colors and join opposite classes."
+witness = "TripleLines/README.md#a-family-with-three-losses-at-each-join"
+failure = "In each row with two active edges, deletion gives a path between left ends and a path between right ends. The links produce two cycles. The sum of deficits increases by three at each join with all edges paid."
+remains = "The sum of deficits costs at most one third of the paid edges. The eighteen tours suffice even at arbitrary depth."
+techniques = ["parity", "connectivity", "substitution"]
+evidence = "Written cyclic construction for arbitrary orders of the ring. The transfer and cost estimates are Lean proofs."
 
 [obstructions."Every six-link join preserves the four spare edges of the inherited rows"]
 status = "Refuted"

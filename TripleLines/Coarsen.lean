@@ -38,7 +38,7 @@ theorem small_ports (hk : Function.Injective (fun i => k (.inr i))) (i : Fin 3 �
   exact he ((hh x).trans (hh y).symm)
 
 omit [Fintype E] in
-private theorem pair_index (hk : Function.Injective (fun i => k (.inr i)))
+theorem pair_index (hk : Function.Injective (fun i => k (.inr i)))
     (i j : Fin 3 × Bool) {u v : Fin 3} (huv : u ≠ v)
     (h₁ : u ∈ color (ports (cut k) i.1) i.2) (h₂ : v ∈ color (ports (cut k) i.1) i.2)
     (h₃ : u ∈ color (ports (cut k) j.1) j.2) (h₄ : v ∈ color (ports (cut k) j.1) j.2) :
@@ -82,7 +82,7 @@ private theorem one_label (f : V → Y) (x y : Y) :
   omega
 
 omit [Fintype V] [DecidableEq Y] in
-private theorem two_changes {i : Fin 3 × Bool}
+theorem two_pin_changes {i : Fin 3 × Bool}
     (hk : Function.Injective (fun i => k (.inr i)))
     (he : EvenState g (color (cut k i.1) i.2)) {f : V → Y}
     (hf : ∀ e, Sum.inl e ∈ color (cut k i.1) i.2 →
@@ -121,11 +121,13 @@ edges lie on the same circuit on each side. -/
 theorem coarsen_pairs (hk : Function.Injective (fun i => k (.inr i)))
     (ht : SixRows g (cut k)) (f : Fin 3 × Bool → V ⊕ W → Y)
     (hf : ∀ i, Flat (extend g h a) (color (extendRows (cut k) r i.1) i.2) (f i)) :
-    ∃ (φ : Fin 3 × Bool → Y → Y) (m : ℕ),
+    ∃ (φ : Fin 3 × Bool → Y → Y) (B : Finset (Fin 3 × Bool)),
       (∀ i, Flat g (color (cut k i.1) i.2) (φ i ∘ f i ∘ Sum.inl)) ∧
-      (∑ i, deficit (f i)) ≤ (∑ i, deficit (φ i ∘ f i)) + m ∧
-      m ≤ (changes (g ∘ Sum.inr) (fun v i => f i (.inl v))).card ∧
-      m ≤ (changes a (fun w i => f i (.inr w))).card := by
+      (∑ i, deficit (f i)) ≤ (∑ i, deficit (φ i ∘ f i)) + B.card ∧
+      (∀ i ∈ B, (color (ports (cut k) i.1) i.2).card = 2 ∧
+        ∀ u ∈ color (ports (cut k) i.1) i.2, f i (.inl (g (.inr u)).1) ≠ f i (.inl (g (.inr u)).2)) ∧
+      B.card ≤ (changes (g ∘ Sum.inr) (fun v i => f i (.inl v))).card ∧
+      B.card ≤ (changes a (fun w i => f i (.inr w))).card := by
   classical
   let S (i : Fin 3 × Bool) := color (ports (cut k) i.1) i.2
   let L (i : Fin 3 × Bool) (v : V) := f i (.inl v)
@@ -136,7 +138,7 @@ theorem coarsen_pairs (hk : Function.Injective (fun i => k (.inr i)))
   have hd (i) (hi : i ∈ B) :
       (S i).card = 2 ∧ ∀ u ∈ S i, L i (g (.inr u)).1 ≠ L i (g (.inr u)).2 := by
     obtain ⟨u,hu,hne⟩ := (mem_filter.mp hi).2
-    exact (two_changes hk (ht.even _ _) (hl i)).resolve_left fun h => hne (h u hu)
+    exact (two_pin_changes hk (ht.even _ _) (hl i)).resolve_left fun h => hne (h u hu)
   have hc (i) : ∃ φ : Y → Y, Flat g (color (cut k i.1) i.2) (φ ∘ L i) ∧
       deficit (f i) ≤ deficit (φ ∘ f i) + (if i ∈ B then 1 else 0) := by
     by_cases hi : i ∈ B
@@ -144,7 +146,7 @@ theorem coarsen_pairs (hk : Function.Injective (fun i => k (.inr i)))
       let q (x : Y) := if x = L i (g (.inr u)).1 then L i (g (.inr u)).2 else x
       refine ⟨q,?_,by rw [if_pos hi]; exact one_label _ _ _⟩
       have he : q (L i (g (.inr u)).1) = q (L i (g (.inr u)).2) := by simp [q]
-      have hu' := (two_changes hk (ht.even i.1 i.2) (f := q ∘ L i)
+      have hu' := (two_pin_changes hk (ht.even i.1 i.2) (f := q ∘ L i)
         (fun e h => congrArg q (hl i e h))).resolve_right (fun h => h.2 u hu he)
       rintro (e|v) hv
       · exact congrArg q (hl i e hv)
@@ -155,7 +157,7 @@ theorem coarsen_pairs (hk : Function.Injective (fun i => k (.inr i)))
     exact Classical.byContradiction fun hn => hi
       (mem_filter.mpr ⟨mem_univ _,u,by simpa [S,color,ports] using he,hn⟩)
   choose φ hφ hprice using hc
-  refine ⟨φ,B.card,hφ,?_,count_pairs hk B _ (fun i hi => (hd i hi).1) ?_,
+  refine ⟨φ,B,hφ,?_,hd,count_pairs hk B _ (fun i hi => (hd i hi).1) ?_,
     count_pairs hk B _ (fun i hi => (hd i hi).1) ?_⟩
   · have hh := sum_le_sum (s := univ) fun i _ => hprice i
     simpa only [sum_add_distrib,← card_filter,filter_mem_eq_inter,univ_inter] using hh

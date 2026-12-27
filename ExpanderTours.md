@@ -42,6 +42,10 @@ The [six-edge join theorem](ThreeLines.md#twelve-tours-across-a-six-edge-join) g
 It permits all bijections of the selected triples. Its hypotheses concern the two inputs before the join.
 A single six-edge cut does not give those hypotheses.
 
+[One family of repeated joins](TripleLines/README.md#a-family-with-three-losses-at-each-join) has three new row components at each join.
+The [price estimate](TripleLines/Repeated.lean) gives [eleven ninths](TripleLines/FactorRank.lean) on this family.
+The ring does not give a uniform expansion bound as the number of pieces increases.
+
 The [unweighted test](CurrentPacking.md) permits the same expander restriction. It has no metric or edge prices.
 
 ## Why one cycle fails

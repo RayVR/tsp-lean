@@ -22,8 +22,9 @@ def Flat (g : E → V × V) (A : Finset E) (f : V → α) : Prop :=
 theorem Flat.comp {f : V → α} (h : Flat g A f) (k : α → β) : Flat g A (k ∘ f) :=
   fun e he => congrArg k (h e he)
 
-private theorem flat_constant {f : V → ZMod 2} (hc : Connected g A) (hf : Flat g A f)
+theorem Flat.constant {f : V → α} (hc : Connected g A) (hf : Flat g A f)
     (u v : V) : f u = f v := by
+  classical
   have h := hc (fun i => decide (f i = f v)) (by
     intro e he
     dsimp only
@@ -37,14 +38,14 @@ private theorem relations (hc : Connected g (A ∪ B ∪ C))
     (hk : Flat g (A ∪ B) k) (he : ∀ v, f v + h v + k v = 0) :
     (∀ u v, f u = f v) ∧ (∀ u v, h u = h v) := by
   constructor
-  · apply flat_constant hc
+  · apply Flat.constant hc
     intro e hmem
     by_cases ha : e ∈ A
     · have eq := (he (g e).1).trans (he (g e).2).symm
       rw [hh e (mem_union_left _ ha),hk e (mem_union_left _ ha)] at eq
       exact add_right_cancel (add_right_cancel eq)
     · exact hf e (by simpa [ha] using hmem)
-  · apply flat_constant hc
+  · apply Flat.constant hc
     intro e hmem
     by_cases hb : e ∈ B
     · have eq := (he (g e).1).trans (he (g e).2).symm

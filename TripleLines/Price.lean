@@ -156,7 +156,7 @@ private theorem joined_count [DecidableEq V] [DecidableEq E]
     exact lt_of_lt_of_le ((hu.resolve_left ha.ne').2 h3 z hz) (Nat.add_le_add_right h₃ _)
   exact .inr (.inr h')
 
-private theorem change_map {D A T Z : Type} [Fintype D] [DecidableEq T] [DecidableEq Z]
+theorem change_map {D A T Z : Type} [Fintype D] [DecidableEq T] [DecidableEq Z]
     (f : A → T) (φ : T → Z) (d : D → A × A) :
     (changes d (φ ∘ f)).card ≤ (changes d f).card := by
   refine card_le_card fun e he => mem_filter.mpr ⟨mem_univ _,fun h => ?_⟩
@@ -177,7 +177,8 @@ theorem WideTriples.join_budget [DecidableEq V] [DecidableEq E] [DecidableEq W]
   have ht := Reserve.rows (hw.reserve hp (g (.inr 0)).1) (hw.quartic hp) hp
   have hflat (i) : Flat (extend g h a) (color (extendRows (cut k) r i.1) i.2) (f i) :=
     fun e he => hf i e (.inl he)
-  obtain ⟨φ,m,hφ,hd,hm,hm'⟩ := coarsen_pairs hk ht f hflat
+  obtain ⟨φ,B,hφ,hd,_,hm,hm'⟩ := coarsen_pairs hk ht f hflat
+  let m := B.card
   let c x i := f i x
   let q (t : Fin 3 × Bool → Y) i := φ i (t i)
   let u := (changes (g ∘ Sum.inl) (c ∘ Sum.inl)).card

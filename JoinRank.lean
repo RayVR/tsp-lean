@@ -12,17 +12,17 @@ open Finset
 
 noncomputable section
 
-private def LabelConnected {V E : Type} (ends : E → V × V)
-    (F : Finset E) (g : V → V) : Prop :=
+private def LabelConnected {V E Y : Type} (ends : E → V × V)
+    (F : Finset E) (g : V → Y) : Prop :=
   ∀ f : V → Bool, (∀ i j, g i = g j → f i = f j) →
     (∀ e ∈ F, f (ends e).1 = f (ends e).2) → ∀ i j, f i = f j
 
-private def mergeLabel {V : Type} [DecidableEq V]
-    (a b : V) (g : V → V) (v : V) : V :=
+private def mergeLabel {V Y : Type} [DecidableEq Y]
+    (a b : Y) (g : V → Y) (v : V) : Y :=
   if g v = b then a else g v
 
-private theorem image_merge_bound {V : Type} [Fintype V] [DecidableEq V]
-    (a b : V) (g : V → V) :
+private theorem image_merge_bound {V Y : Type} [Fintype V] [DecidableEq Y]
+    (a b : Y) (g : V → Y) :
     (univ.image g).card ≤ (univ.image (mergeLabel a b g)).card + 1 := by
   calc
     (univ.image g).card ≤
@@ -58,8 +58,8 @@ theorem finite_label_merge {V E : Type} [Fintype V] [DecidableEq V] [DecidableEq
       rw [Finset.card_insert_of_not_mem he]
       omega
 
-private theorem label_rank {V E : Type} [Fintype V] [DecidableEq V] [DecidableEq E]
-    (ends : E → V × V) (F : Finset E) (g : V → V)
+private theorem label_rank {V E Y : Type} [Fintype V] [DecidableEq Y] [DecidableEq E]
+    (ends : E → V × V) (F : Finset E) (g : V → Y)
     (hconn : LabelConnected ends F g) :
     (univ.image g).card - 1 ≤ F.card := by
   induction F using Finset.induction generalizing g with
@@ -102,9 +102,9 @@ private theorem label_rank {V E : Type} [Fintype V] [DecidableEq V] [DecidableEq
       rw [card_insert_of_not_mem he]
       omega
 
-theorem connected_rank {V E : Type} [Fintype V] [DecidableEq V] [DecidableEq E]
+theorem connected_rank {V E Y : Type} [Fintype V] [DecidableEq Y] [DecidableEq E]
     {ends : E → V × V} {S F : Finset E}
-    (hconn : Connected ends (S ∪ F)) (g : V → V)
+    (hconn : Connected ends (S ∪ F)) (g : V → Y)
     (hg : ∀ e ∈ S, g (ends e).1 = g (ends e).2) :
     (univ.image g).card - 1 ≤ F.card := by
   apply label_rank ends F g

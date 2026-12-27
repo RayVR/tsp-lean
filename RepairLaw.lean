@@ -45,9 +45,10 @@ theorem repair_rank_le {e : E → V × V} (hall : Connected e univ)
 
 variable [Fintype V] [DecidableEq V] [Nonempty V]
 
-omit [Nonempty V] in
-theorem labels_le_repair_rank {e : E → V × V} (hall : Connected e univ) {s P : Finset E}
-    (h : V → V) (hh : ∀ a, a ∈ s ∨ a ∉ P → h (e a).1 = h (e a).2) :
+omit [Nonempty V] [DecidableEq V] in
+theorem labels_le_repair_rank {Y : Type} [DecidableEq Y] {e : E → V × V}
+    (hall : Connected e univ) {s P : Finset E}
+    (h : V → Y) (hh : ∀ a, a ∈ s ∨ a ∉ P → h (e a).1 = h (e a).2) :
     (univ.image h).card - 1 ≤ repairRank e s P := by
   obtain ⟨D, hD, hcost⟩ := fee_attained (w := fun _ => 1) (X := s ∪ Pᶜ) hall
   have heq : repairRank e s P = D.card := by

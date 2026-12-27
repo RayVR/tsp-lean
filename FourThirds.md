@@ -79,7 +79,9 @@ The [two insertions](TripleLines/Series.lean) that cause the conflict still pres
 
 A [six-edge join](TripleLines/JoinedTours.lean) can also keep twelve tours when all three path pairs disagree.
 The [proof](ThreeLines.md#twelve-tours-across-a-six-edge-join) uses the cut hypotheses on the two inputs.
-An arbitrary sequence of these joins remains open.
+[Repeated joins](TripleLines/README.md) now preserve four spare edges with six Hamiltonian factors and the specified cut and edge conditions on each new piece.
+For a seed with six connected rows, [eighteen tours](TripleLines/FactorRank.lean) give `11/9` at all depths.
+The case of unrestricted six-edge cuts remains open.
 
 A [change of rows](Rungs.md) handles all twisted lifts of simple bridgeless cubic graphs.
 It uses [one parity join](Rungs/Switch.lean) and [one exceptional matched pair](Rungs/Connect.lean).

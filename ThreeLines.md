@@ -36,6 +36,8 @@ On some [simple bipartite expanders](#the-expander-test) of this type each four-
 
 [A join on six links](#twelve-tours-across-a-six-edge-join) permits each bijection between triples of edges of distinct colors.
 Twelve tours suffice even when the paths on the two sides disagree.
+[Repeated joins](TripleLines/README.md) preserve four spare edges under different conditions.
+Six connected factors on each piece and the stated cubic cut bounds give [eighteen tours at `11/9`](TripleLines/FactorRank.lean).
 
 ## The common bound
 
@@ -482,7 +484,7 @@ A width-four cut cannot contain all three selected edges under the hypotheses of
 Thus [one more unit](TripleLines/Pins.lean) covers the two possible exceptions.
 
 **Limit.** This proof gives the full repair budget after an arbitrary join on three edges of distinct colors.
-It gives no new four-edge reserve in that generality. Repeated joins with no control of the paths remain open.
+It gives no new four-edge reserve in that generality. A [different hypothesis](TripleLines/README.md) permits repeated joins even when the paths disagree.
 
 ### Why a join can use the reserve
 
@@ -763,5 +765,5 @@ Can a change of color on selected alternating cycles, or a mixture of colorings,
 
 For tours the question is different.
 The [six-link proof](#twelve-tours-across-a-six-edge-join) permits disagreement of all three pairs of paths.
-Can several joins use the same bound if a piece meets more than one cut?
-A proof has to allocate the spare edges of such a piece only once.
+[A second proof](TripleLines/Repeated.lean) permits the next join without a new coloring of the host.
+Can cycles away from the six links use the same budget as the paths in an arbitrary sequence of joins?

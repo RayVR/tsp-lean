@@ -1022,6 +1022,36 @@ class ResearchTests(unittest.TestCase):
                 "Pay for several joins",
             ),
             (
+                "eighteen tours at eleven ninths after repeated six link joins",
+                "RailBridge.PairRank.SixRows.eighteen",
+                "Hamiltonian factors reconnect the same paths after each join",
+                "Permit cycles away from the links",
+            ),
+            (
+                "price bound for three copies of each row through repeated joins",
+                "RailBridge.PairRank.SixRows.three_copies",
+                "Hamiltonian factors reconnect the same paths after each join",
+                "Permit cycles away from the links",
+            ),
+            (
+                "preserve the reserve on a host with disconnected factors",
+                "RailBridge.PairRank.SixRows.factor_join",
+                "Hamiltonian factors reconnect the same paths after each join",
+                "Permit cycles away from the links",
+            ),
+            (
+                "seven binary sums of three cuts bound the size of their union",
+                "RailBridge.PairRank.cut_union",
+                "Hamiltonian factors reconnect the same paths after each join",
+                "Permit cycles away from the links",
+            ),
+            (
+                "three lost connections cost nine internal edges in the new piece",
+                "RailBridge.PairRank.split_price",
+                "Hamiltonian factors reconnect the same paths after each join",
+                "Permit cycles away from the links",
+            ),
+            (
                 "disjoint paths on four cities with each city an endpoint half the time",
                 "PathMinimum.four_paths",
                 "All cuts can pay for each merge of path blocks",

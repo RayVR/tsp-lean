@@ -267,6 +267,11 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
   Each triple uses distinct colors and has no common endpoint.
   The [fifth spare edge](TripleLines/Pins.lean) pays for the last possible loss of a connection.
   The [stronger reserve](TripleLines/Join.lean) persists when the active pairs reconnect.
+- [Repeated joins on six links](TripleLines/README.md) preserve the [reserve](TripleLines/Repeated.lean) with no condition on the paths of the host.
+  Each new piece has six Hamiltonian factors. Each cubic graph has four or more exits on each nonsingleton cut with two or more cities on each side.
+  The three marked edges of the new piece have distinct colors and six distinct ends.
+  The [seven binary sums](TripleLines/SevenCuts.lean) pay for [all three splits](TripleLines/FactorPrice.lean).
+  With six connected initial rows, [eighteen tours](TripleLines/FactorRank.lean) give `11/9` for all symmetric metrics.
 - A [twisted lift](Rungs.md) of a simple bridgeless cubic base on `n` vertices gives [one tour list](Rungs/Tours.lean) for all metrics.
   Set `m = max{32,n}`. The ratio is `4/3 − 8/(3m)` or less.
   Minimum cut three on the base gives `5/4`. A [cover of the two-edge cuts](Rungs/Cover.lean) also suffices.
