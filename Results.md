@@ -307,6 +307,8 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
   Select two matched pairs. The [partition](LinkPaths/TwoTriples.lean) can give one pair to each of two specified classes.
   A proof by [tight sets](LinkPaths/Transfer.lean) balances the counts of marks.
   [Two new triples](LinkPaths/Nested.lean) in each six-edge shore preserve the twelve tours at arbitrary depth.
+  The [second triple](LinkPaths/Crossings.md) in each piece can contribute its links to arbitrary triples across the cuts.
+  A [bipartite edge coloring](LinkPaths/Double.lean) coordinates all [exposed sets](LinkPaths/Regroup.lean).
 * [Two colors on a six-edge shore](SixBlocks/README.md#exact-extension-criterion) need no bipartition.
   An even prescription gives degree two in each color unless a city preference has one conflict.
   The [possible exceptions](SixBlocks/PortParity.lean) are all cities away from that edge.

@@ -593,14 +593,19 @@ analogy = ["LinkPaths/Exchange.lean", "RailBridge.Precolor.exchange", "A change 
 
 [questions."Triples on nested six-edge shores"]
 goal = "Give new marked links at each six-edge cut the same three orders as all earlier marks. Keep the tour count constant."
-known = "Start with three disjoint triples on a six-regular graph of minimum cut six. At each replacement add two arbitrary disjoint groups of up to three links. All old marks stay. The local cut bound counts port ends. The same twelve tours work after the quartic blocks and paths at any depth."
-missing = "Can a triple contain links from two different pieces? No bound on depth or the total number of triples is necessary when the new triples stay local."
-test = "Expose one link of the next triple at a port. Distinguish a fixed label from a fixed bit in each of the three orders."
-guide = "LinkPaths/TwoTriples.md#new-triples-at-successive-cuts"
-terms = "successive cuts nested replacement arbitrary disjoint triples interior six edge shore six ports local requests two additional triples at each layer repeated substitutions degree six depth preserve groups paths fixed count twelve tours"
+known = "Start with three disjoint triples on a six-regular graph of minimum cut six. At each replacement add two arbitrary disjoint groups of up to three links. All old marks stay. The local cut bound counts port ends. The same twelve tours work after the quartic blocks and paths at any depth. From each piece expose up to three links for arbitrary groups across pieces. One internal triple can stay."
+missing = "Can four links per piece enter arbitrary triples across the cuts while another local triple stays?"
+test = "Balance four marks at counts two, one and one. Ask which pair can have the repeated label."
+guide = "LinkPaths/Crossings.md#the-result"
+terms = "successive cuts nested replacement arbitrary disjoint triples interior six edge shore six ports local requests two additional triples at each layer repeated substitutions degree six depth preserve groups paths fixed count twelve tours expose links exposed late labels regroup across pieces different layers common bipartite coloring two overlapping families coordinate cross triples label permutations"
 techniques = ["parity", "connectivity", "substitution"]
 limits = ["One partition separates two triples on three spanning trees", "Arbitrary disjoint triples admit three connected classes"]
 proofs = [
+  ["LinkPaths/Regroup.lean", "RailBridge.SixBlock.Flexible.regroup", "Group exposed links into disjoint triples across the pieces and all layers."],
+  ["LinkPaths/Nested.lean", "RailBridge.SixBlock.Flexible.expand", "Each piece can expose up to three links and retain an internal triple."],
+  ["LinkPaths/Expose.lean", "RailBridge.SixBlock.shore_expose", "Prescribe distinct labels on the second set for all even port requests."],
+  ["LinkPaths/Expose.lean", "RailBridge.SixBlock.GroupOrders.expose", "One initial group can expose all its labels."],
+  ["LinkPaths/Double.lean", "RailBridge.Precolor.two_families", "Separate all groups in each of two families by a bipartite edge coloring."],
   ["LinkPaths/Nested.lean", "RailBridge.SixBlock.GroupOrders.expand", "Add two disjoint triples in each replacement at any depth. Retain all earlier groups."],
   ["LinkPaths/ShoreTriples.lean", "RailBridge.SixBlock.shore_triples", "Two arbitrary disjoint triples inside a six-edge shore admit fixed labels for all even port requests."],
   ["LinkPaths/Requests.lean", "RailBridge.SixBlock.response_of_omissions", "Two specified colors and a third connected class supply parity at the ports."],

@@ -157,4 +157,4 @@ The [same twelve tours](GroupTours.lean) give the four-thirds bound with the sam
 The number of layers does not change the number of tours.
 
 The number of triples has no fixed limit.
-Each new triple stays in the piece that supplies it. The proof does not cover a new triple across pieces.
+[Triples across pieces](Crossings.md) can use the second set of links in each piece.
