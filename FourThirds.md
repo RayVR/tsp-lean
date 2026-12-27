@@ -97,6 +97,8 @@ The case of unrestricted six-edge cuts remains open.
 [Distinct internal repairs](SixBlocks/README.md#one-repair-edge-in-each-complementary-pair) also suffice on networks of minimum cut six.
 For copies of the blocks on six, eight and nine cities the respective ratios are `5/4`, `7/6` and `11/9`.
 No link needs a repair.
+[The three types together](SixBlocks/README.md#different-blocks-and-repeated-insertions) give `5/4` with sixteen fixed tours.
+[Insertions on mixed triples](SixBlocks/Insertion.lean) supply new mixed triples at the same ratio.
 
 [Long complementary factors](CycleMixtures/README.md) give `1593/1195` with cycle lengths at least 25.
 Require smaller sides of at most one, ten and eighteen cities at widths four, six and eight respectively.

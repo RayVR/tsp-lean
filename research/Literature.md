@@ -322,6 +322,9 @@ The [distinct repairs](../SixBlocks/README.md#one-repair-edge-in-each-complement
 The internal colors can vary with the repair edge.
 The new lists give `5/4` on copies of `K₃,₃` and save on all links.
 The [test](../SixBlocks/TestPairs.lean) checks the parity and connectivity together for all fifteen minority pairs.
+For [different port requests](../SixBlocks/Choices.lean), the size of each list alone gives Hall's condition.
+The [insertion proof](../SixBlocks/Insertion.lean) uses connected internal colors after repair.
+It permits arbitrary orders of the six ends. The [path substitution](../TripleLines/Passage.lean) uses specified pairs of ends.
 
 **Prescribed colors.** [Tutte, factor theorem, page 348](https://www.cambridge.org/core/services/aop-cambridge-core/content/view/3785657C35F370E32E5AEAFC3D1B84CE/S0008414X00023774a.pdf/short_proof_of_the_factor_theorem_for_finite_graphs.pdf#page=2) gives the reduction from prescribed degrees to a perfect matching.
 The [Lean proof](../SixBlocks/Tutte.lean) uses disjoint odd sets without edges between different sets.

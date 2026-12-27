@@ -103,10 +103,11 @@ instance (d : F → W × W) (t : Hub → W) (r : W) (i : Fin 15)
   unfold checks descends
   infer_instance
 
-theorem choices_of_checks {r : W}
+theorem choices_of_checks {r : W} {m : ℕ} {T : Fin m → Fin 3 → F}
     {y : Fin 15 → Fin k → F → Bool} {u : Fin 15 → Fin k → F}
     {h : Fin 15 → Fin k → Bool → W → ℕ}
-    (hc : ∀ i, checks d t r i (y i) (u i) (h i)) : Choices d t k := by
+    (hc : ∀ i, checks d t r i (y i) (u i) (h i))
+    (hm : ∀ i j v, PathSubtour.Nonconstant (y i j ∘ T v)) : Choices d t k T := by
   rintro x ⟨b,hb⟩
   obtain ⟨i,hi⟩ := selected x hb
   let z (j) (e) := decide (y i j e = b)
@@ -114,7 +115,9 @@ theorem choices_of_checks {r : W}
     ext e
     simp only [color,mem_filter,mem_univ,true_and,z]
     exact (by decide : ∀ a b c : Bool, decide (a = b) = c ↔ a = decide (c = b)) _ _ _
-  refine ⟨z,u i,fun _ _ => (hc i).1 _ _,fun j c => ?_⟩
+  refine ⟨z,u i,fun _ _ => (hc i).1 _ _,fun j l => ?_,fun j c => ?_⟩
+  · obtain ⟨v,w,hvw⟩ := hm i j l
+    exact ⟨v,w,(by decide : ∀ a b c : Bool, a ≠ b → decide (a = c) ≠ decide (b = c)) _ _ b hvw⟩
   rw [hz,hi]
   have hp := (hc i).2 j (decide (c = b))
   exact ⟨even_eval hp.1,hp.2.connected⟩

@@ -1244,6 +1244,30 @@ class ResearchTests(unittest.TestCase):
                 "Extend the local repair guarantee",
             ),
             (
+                "five fourths on a network of different blocks with six ports",
+                "RailBridge.SixBlock.varied_tours",
+                "Repeat one interior for a fixed even boundary prescription",
+                "Extend the local repair guarantee",
+            ),
+            (
+                "repeated insertion on mixed triples with disjoint repairs and fixed number of pairs",
+                "RailBridge.SixBlock.Repaired.insert",
+                "Repeat one interior for a fixed even boundary prescription",
+                "Extend the local repair guarantee",
+            ),
+            (
+                "different requests on six ports avoid prescribed repair edges by Hall",
+                "RailBridge.SixBlock.Choices.assign",
+                "Repeat one interior for a fixed even boundary prescription",
+                "Extend the local repair guarantee",
+            ),
+            (
+                "different blocks preserve the link repair counts on the quotient",
+                "RailBridge.SixBlock.Repaired.expand",
+                "Repeat one interior for a fixed even boundary prescription",
+                "Extend the local repair guarantee",
+            ),
+            (
                 "disjoint paths on four cities with each city an endpoint half the time",
                 "PathMinimum.four_paths",
                 "All cuts can pay for each merge of path blocks",

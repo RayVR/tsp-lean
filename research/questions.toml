@@ -570,11 +570,11 @@ analogy = ["TripleLines/Series.lean", "RailBridge.PairRank.no_wide_partition", "
 
 [questions."Distinct repairs on blocks with six ports"]
 goal = "Use one connected complementary pair on the quotient and vary the internal colors with the repair edge."
-known = "For each minority pair on the ports, k choices with distinct internal repair edges give 2k fixed tours at 1+2/k. Each link saves a further 1/k of its cost. Copies of the blocks on six, eight and nine cities give 5/4, 7/6 and 11/9."
+known = "For each minority pair on the ports, k choices with distinct internal repair edges give 2k fixed tours at 1+2/k. Copies of the blocks on six, eight and nine cities give 5/4, 7/6 and 11/9. Different blocks can share one network at 5/4. Insertion on mixed triples preserves the number of pairs. The internal triples and the triples of links permit repeated insertions."
 missing = "Extend the local repair guarantee to blocks with no internal cut test and no list of distinct single repairs. Distinct port cities remove the known obstruction from a repeated endpoint."
 test = "Can each admissible pair of minority ports use six complementary pairs whose internal repair sets are disjoint, with several edges in a set if necessary?"
 guide = "SixBlocks/README.md#the-local-condition"
-terms = "one different internal repair edge per complementary pair distinct repairs two colors minority pair six ports link saving six regular network quotient minimum cut six fixed list tours complete bipartite blocks K33 K44 five fourths seven sixths eleven ninths 16 18 24 six eight nine cities no link repairs"
+terms = "one different internal repair edge per complementary pair distinct repairs two colors minority pair six ports link saving six regular network quotient minimum cut six fixed list tours complete bipartite blocks K33 K44 five fourths seven sixths eleven ninths 16 18 24 six eight nine cities no link repairs different sizes varied blocks different requests Hall prescribed spare edges repeated insertion mixed triples disjoint repairs fixed number complementary pairs preserve link counts"
 techniques = ["parity", "connectivity", "substitution"]
 limits = ["Repeat one interior for a fixed even boundary prescription", "Two connected quotient colors suffice for every internal repair"]
 proofs = [
@@ -582,7 +582,12 @@ proofs = [
   ["SixBlocks/Lists.lean", "RailBridge.SixBlock.sixteen_tours", "Copies of the complete three by three block give five fourths."],
   ["SixBlocks/Lists.lean", "RailBridge.SixBlock.twenty_four_tours", "The eight-city block without three disjoint edges gives seven sixths."],
   ["OddRings/Network.lean", "RailBridge.OddRing.eighteen_tours", "The nine-city block gives eleven ninths in all link orders."],
-  ["SixBlocks/Choices.lean", "RailBridge.SixBlock.Choices.rows", "Each internal edge needs a repair in at most one row and the links need none."],
+  ["SixBlocks/Varied.lean", "RailBridge.SixBlock.Choices.rows", "Each internal edge needs a repair in at most one row and the links need none."],
+  ["SixBlocks/Lists.lean", "RailBridge.SixBlock.varied_tours", "The smallest number of choices suffices for a network of different blocks."],
+  ["SixBlocks/Insertion.lean", "RailBridge.SixBlock.Repaired.insert", "Insert a block on a mixed triple. Each new triple of links and the specified internal triples permit another insertion."],
+  ["SixBlocks/Choices.lean", "RailBridge.SixBlock.Choices.assign", "Different requests on the ports can avoid prescribed internal repairs together."],
+  ["SixBlocks/Varied.lean", "RailBridge.SixBlock.Repaired.expand", "A repaired quotient passes its link counts to a network of different blocks."],
+  ["SixBlocks/Repaired.lean", "RailBridge.SixBlock.Repaired.tours", "The number of complementary pairs and the edges without repairs determine the cost bound."],
   ["SixBlocks/Regular.lean", "RailBridge.SixBlock.repaired_cuts", "With three or more pairs the repair counts exclude a two-edge cut."],
   ["SixBlocks/Wiring.lean", "RailBridge.SixBlock.link_pair", "At each vertex of the quotient one connected color has two ports and the other has four."],
   ["SixBlocks/SixCities.lean", "RailBridge.SixBlock.eight_choices", "Eight different edges suffice for each of the fifteen minority pairs."],

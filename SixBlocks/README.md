@@ -464,7 +464,7 @@ The block hypothesis remains a restriction. Six external edges alone do not give
 
 ## One repair edge in each complementary pair
 
-[General theorem](Lists.lean) · [Repair counts](Choices.lean) · [Balanced cuts](../OddRings/README.md)
+[General theorem](Lists.lean) · [Repair choices](Choices.lean) · [Different blocks](#different-blocks-and-repeated-insertions) · [Balanced cuts](../OddRings/README.md)
 
 ### A fixed list for all link orders
 
@@ -527,7 +527,7 @@ This preserves parity. The internal connections and the quotient connections giv
 
 Each edge occurs in one color of each pair before repair.
 A link thus has `k` copies in all. Each internal edge has at most `k+2` copies.
-[Metric shortcuts](Choices.lean) give the stated bound.
+[Metric shortcuts](Repaired.lean) give the stated bound.
 
 The same counts give [minimum cut four](Regular.lean).
 All cuts have even size. Each nonconstant cut needs two or more traversals in each walk.
@@ -560,4 +560,81 @@ Thus `a−b` is zero or one.
   Each city in the larger class misses one neighbor. In the smaller class one city misses two neighbors.
   The other three miss one each. This determines the five missing edges.
 
-This classification applies to individual blocks. Each formal list above uses one block type in the full network.
+This classification applies to individual blocks. The next theorem permits different blocks in one network.
+
+## Different blocks and repeated insertions
+
+**[Theorem in Lean](Lists.lean).** The quotient can use a different block at each vertex.
+Keep the hypotheses on degree and ports from the [local condition](#the-local-condition).
+Let each block `B` have `k(B)` choices.
+Select a common number `h ≥ 3` with `h ≤ k(B)` for each block.
+
+Mark at most `k(B) − h` internal edges of each block. Include all links in the marked set `R`.
+For each start, [one list](Repaired.lean) of `2h` tours has mean cost at most
+
+`(1 + 2/h)c·x − c(R)/h`
+
+for all symmetric metrics `c`.
+
+For example, use the six-, eight- and nine-city blocks in arbitrary proportions and orders.
+With `h = 8` the ratio is `5/4`. Each eight-city block can save on four specified internal edges.
+Each nine-city block can save on one. All links retain their savings.
+For blocks with only eight or nine cities use `h = 9` to get `11/9`.
+
+### Different port colors in each pair
+
+The [proof on the quotient](Varied.lean) also accepts a list of `h` complementary pairs.
+Require two ends of one color and four of the other at each vertex in each pair.
+Each row must connect the vertices of the quotient after repairs.
+Each link can occur in at most one repair set across the `2h` rows.
+
+Each port request has `k(B)` choices with distinct repair edges.
+After exclusion of the marked internal edges, each request has `h` or more available edges.
+Thus each nonempty set of requests has sufficient edges for a distinct choice for each request.
+[Hall's theorem](Choices.lean) supplies the choices. The block can use a different internal coloring with each choice.
+
+Each link keeps its colors and its repair count.
+For this version, include only links with no repair in the savings on `R`.
+The minimum cut six on the quotient suffices for a list without link repairs.
+A supplied list needs no such cut bound.
+
+### Replace three edges in arbitrary order
+
+**[Insertion theorem in Lean](Insertion.lean).** Use a loopless quartic graph with `h` complementary pairs of even rows.
+Each row must connect all cities after repairs. No edge can occur in two repair sets.
+Select three edges. Each pair must use the two colors on the triple.
+
+Remove the three edges. Insert a block with `k ≥ h` choices.
+Match the six exposed ends to its ports in an arbitrary order.
+Give each new link the color of its initial edge in each pair.
+This gives two ports of one color and four of the other.
+
+* Keep the repairs on all unchanged edges.
+* For a repair on a selected edge, use its two new links.
+* In the new block, use one different repair edge in each pair. Avoid at most `k−h` prescribed internal edges.
+
+The two links and the connected block replace each use of a selected edge for connectivity.
+Each color has access to the block because the triple is mixed.
+The [incidence sums](Pins.lean) give degree four and even degrees in each row.
+The [cut count](Regular.lean) gives feasibility for `h ≥ 3`.
+
+### Why the rule can repeat
+
+The three links at the first ends form a mixed triple in each pair.
+The three at the other ends do also.
+A spare selected edge leaves two spare links. A repaired edge leaves two links with the same repair count.
+
+The tables supply more triples. Each entry gives the two colors on each specified triple.
+The triples in one block have disjoint edge sets.
+
+| Block | New internal triples | Internal edges in the triples |
+| --- | ---: | ---: |
+| [Six cities](SixCities.lean) | 3 | 9 of 9 |
+| [Eight cities](EightCities.lean) | 4 | 12 of 13 |
+| [Nine cities](../OddRings/Nine.lean) | 5 | 15 of 15 |
+
+Each new insertion can use one of these triples or a triple of links.
+All other disjoint triples keep their colors.
+Thus the list length, the ratio and the savings rule persist for an arbitrary number of insertions.
+This argument uses the [edge correspondence](Repaired.lean) and the [single insertion](Insertion.lean) at each application.
+It makes no assertion about arbitrary triples in the new graph.

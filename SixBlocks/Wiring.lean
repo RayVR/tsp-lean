@@ -32,33 +32,12 @@ def assembly (a : B × Hub ≃ E × Bool) (d : F → W × W) (t : Hub → W) :
 def atPorts (a : B × Hub ≃ E × Bool) (x : E → Bool) (i : B) (w : Hub) :=
   x (a (i,w)).1
 
-def paint (x : E → Bool) (y : B → F → Bool) : NetEdge B F E → Bool :=
-  Sum.elim (fun v => y v.1 v.2) x
-
 omit [Fintype W] [Fintype F] in
 theorem ends_sum {A : Type} [AddCommMonoid A] (a : B × Hub ≃ E × Bool) (f : B × Hub → A) :
     (∑ e, (f (a.symm (e,false)) + f (a.symm (e,true)))) = ∑ i, ∑ w, f (i,w) := by
   have h := Equiv.sum_comp a.symm f
   rw [Fintype.sum_prod_type,Fintype.sum_prod_type] at h
   simpa only [Fintype.sum_bool,add_comm] using h
-
-omit [Fintype W] in
-theorem local_sum {A : Type} [AddCommMonoid A] (a : B × Hub ≃ E × Bool)
-    (d : F → W × W) (t : Hub → W) (x : E → Bool) (y : B → F → Bool) (b : Bool)
-    (f : B × W → A) :
-    (∑ e ∈ color (paint x y) b,
-      (f (assembly a d t e).1 + f (assembly a d t e).2)) =
-    ∑ i, ((∑ e ∈ color (y i) b, (f (i,(d e).1) + f (i,(d e).2))) +
-      ∑ w ∈ color (atPorts a x i) b, f (i,t w)) := by
-  conv_rhs => rw [sum_add_distrib]
-  simp only [color,sum_filter,Fintype.sum_sum_type,Fintype.sum_prod_type,paint,assembly,
-    Sum.elim_inl,Sum.elim_inr]
-  congr 1
-  have h := ends_sum a (fun v => if x (a v).1 = b then f (attach t v) else 0)
-  simp only [Fintype.sum_prod_type,Equiv.apply_symm_apply] at h
-  refine Eq.trans ?_ h
-  refine sum_congr rfl fun e _ => ?_
-  by_cases h : x e = b <;> simp [h]
 
 omit [Fintype W] [Fintype F] in
 theorem quotient_even (a : B × Hub ≃ E × Bool) : EvenState (baseSix a) univ := by
@@ -67,7 +46,6 @@ theorem quotient_even (a : B × Hub ≃ E × Bool) : EvenState (baseSix a) univ 
     ∑ i, ∑ _ : Hub, f i from ends_sum a (fun v => f v.1)]
   simp [Hub,show (6 : ZMod 2) = 0 by decide]
 
-#print axioms local_sum
 #print axioms quotient_even
 
 variable [DecidableEq B] [DecidableEq E]
@@ -83,7 +61,8 @@ theorem port_card (hd : ∀ i, Function.Injective (fun w => (a (i,w)).1))
 omit [Fintype W] [Fintype F] in
 theorem link_pair [Nontrivial B] (hd : ∀ i, Function.Injective (fun w => (a (i,w)).1))
     (hc : ∀ f, PathSubtour.Nonconstant f → 6 ≤ boundary (baseSix a) f) :
-    ∃ x : E → Bool, (∀ b, Connected (baseSix a) (color x b)) ∧
+    ∃ x : E → Bool,
+      (∀ b, Connected (baseSix a) (color x b) ∧ EvenState (baseSix a) (color x b)) ∧
       ∀ i, ∃ b, (color (atPorts a x i) b).card = 2 := by
   have hall : Connected (baseSix a) univ :=
     connected_of_four_cuts (fun f hf => le_trans (by decide) (hc f hf))
@@ -103,7 +82,7 @@ theorem link_pair [Nontrivial B] (hd : ∀ i, Function.Injective (fun w => (a (i
       exact ⟨hY,he'⟩
     rw [show color x true = X by ext; simp [color,x]]
     exact ⟨hX,he⟩
-  refine ⟨x,fun b => (hp b).1,fun i => ?_⟩
+  refine ⟨x,hp,fun i => ?_⟩
   have h (b) : Even (color (atPorts a x i) b).card ∧
       0 < (color (atPorts a x i) b).card := by
     rw [port_card hd]

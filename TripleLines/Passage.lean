@@ -25,13 +25,13 @@ def extend (g : E ⊕ I → V × V) (h : F → W × W) (a : I → W × W) :
   | .inr (.inl (i,b)) => (.inl (side (g (.inr i)) b),.inr (side (a i) b))
   | .inr (.inr e) => (.inr (h e).1,.inr (h e).2)
 
-def extendRows (p : Fin 3 → E ⊕ I → Bool) (r : Fin 3 → F → Bool) :
-    Fin 3 → E ⊕ I × Bool ⊕ F → Bool
+def extendRows {J : Type} (p : J → E ⊕ I → Bool) (r : J → F → Bool) :
+    J → E ⊕ I × Bool ⊕ F → Bool
   | j,.inl e => p j (.inl e)
   | j,.inr (.inl (i,_)) => p j (.inr i)
   | j,.inr (.inr e) => r j e
 
-def ports (p : Fin 3 → E ⊕ I → Bool) (j : Fin 3) (i : I) := p j (.inr i)
+def ports {J : Type} (p : J → E ⊕ I → Bool) (j : J) (i : I) := p j (.inr i)
 
 def changes {Y : Type} [DecidableEq Y] (h : F → W × W) (f : W → Y) : Finset F :=
   univ.filter fun e => f (h e).1 ≠ f (h e).2
@@ -55,9 +55,9 @@ theorem Passage.parity (hs : Passage h a s r) (j : Fin 3) (b : Bool) (f : W → 
   simpa [ZMod.natCast_zmod_val,show (2 : ZMod 2) = 0 by decide] using hc
 
 omit [Fintype V] [Fintype W] in
-theorem expand_sum {A : Type} [AddCommMonoid A] (g : E ⊕ I → V × V) (h : F → W × W)
-    (a : I → W × W) (p : Fin 3 → E ⊕ I → Bool) (r : Fin 3 → F → Bool)
-    (j : Fin 3) (b : Bool) (f : V ⊕ W → A) :
+theorem expand_sum {A J : Type} [AddCommMonoid A] (g : E ⊕ I → V × V) (h : F → W × W)
+    (a : I → W × W) (p : J → E ⊕ I → Bool) (r : J → F → Bool)
+    (j : J) (b : Bool) (f : V ⊕ W → A) :
     (∑ e ∈ color (extendRows p r j) b,
       (f (extend g h a e).1 + f (extend g h a e).2)) =
     (∑ e ∈ color (p j) b, (f (.inl (g e).1) + f (.inl (g e).2))) +

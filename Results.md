@@ -281,7 +281,9 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
   With at most `m` internal edges per block, `12m` tours give `4/3 − 1/(3m)` for every symmetric metric.
 * [Distinct repairs](SixBlocks/README.md#one-repair-edge-in-each-complementary-pair) give `2k` tours with mean cost at most `(1+2/k)c·x − c(links)/k`.
   On a six-regular quotient with minimum cut six, the blocks on six, eight and nine cities give `k = 8, 12, 9`.
-  Each [list](SixBlocks/Lists.lean) uses one block type. The [nine-city block](OddRings/Network.lean) also preserves the six-edge cut condition.
+  The [nine-city block](OddRings/Network.lean) also preserves the six-edge cut condition.
+  [Mixed networks](SixBlocks/Lists.lean) of the three types give `5/4` with sixteen tours.
+  [Repeated insertion](SixBlocks/README.md#why-the-rule-can-repeat) on mixed triples retains the number of pairs and the ratio.
 * [Two colors on a six-edge shore](SixBlocks/README.md#exact-extension-criterion) need no bipartition.
   An even prescription gives degree two in each color unless a city preference has one conflict.
   The [possible exceptions](SixBlocks/PortParity.lean) are all cities away from that edge.
