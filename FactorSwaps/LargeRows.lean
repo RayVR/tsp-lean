@@ -94,7 +94,7 @@ private theorem trace_pair (hp : Proper g k) (hv : v ∉ large g D)
   exact ⟨⟨i,⟨A,hA⟩⟩,hi,h₁,ht _ hb hi.2⟩
 
 theorem hits_bound (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
-    (hw : Ten.CutBound g) (hp : Proper g k) (D : Finset E) :
+    (hw : PackedCuts g) (hp : Proper g k) (D : Finset E) :
     10 * (∑ i : Duo, (hits g D (factor k i)).card) ≤
       60 + 3 * (∑ A ∈ (clusters g D univ).parts.filter fun B => 4 ≤ B.card, (border g A).card)
         + ∑ v ∈ (large g D)ᶜ, extra (portsTo g (large g D) v).card := by

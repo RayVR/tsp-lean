@@ -192,6 +192,7 @@ $$
 \le b_n|E\setminus D|.
 $$
 
-The proof uses ten exits after uncrossing.
-A cyclic side with only six or eight exits can prevent this step.
+The proof uses ten exits after uncrossing, with a total allowance of sixty.
+The [layer argument](EightCuts.md) also meets this allowance with up to five disjoint cyclic shores of width eight.
+It uses a different probability for the uniform law.
 The general half-integral conjecture remains open.

@@ -1,4 +1,4 @@
-import FactorSwaps.Adjoin
+import FactorSwaps.Packing
 import FactorSwaps.Incidences
 
 /-!
@@ -81,7 +81,7 @@ private theorem outside_at (hg : Quartic g) (hp : Proper g k) (hv : v ∉ L)
   rw [← card_filter,hp']
 
 theorem family_charge (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
-    (hw : Ten.CutBound g) (hp : Proper g k)
+    (hw : PackedCuts g) (hp : Proper g k)
     (hL : ∀ i, F i ⊆ large g D) (hc : ∀ i, Closed g D (F i)) (hn : ∀ i, (F i).Nonempty)
     (hm : ∀ v ∈ large g D, multiplicity F v = 6)
     (he : ∀ e ∈ inside g (large g D), separations F (g e).1 (g e).2 ≤ 6)
@@ -97,7 +97,7 @@ theorem family_charge (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
     exact flat_of_zero (Nat.eq_zero_of_le_zero ((hd _ _).trans_eq
       (zero_of_flat fun j => hc j e ha))) i
   have hs' (i) : H i ⊆ L := (hs i).trans (hL i)
-  have hlow := family_lower hg hl hw hs' hc' hne fun v hv =>
+  have hlow := family_lower hg hl hw hs' hc' hne hH fun v hv =>
     (multiplicity_le hs v).trans_eq (hm v hv)
   have hi := inside_bound (L := L) hc' fun e h => (hd _ _).trans (he e h)
   have ho := sum_le_sum (s := Lᶜ) fun v hv => outside_at hg hp (mem_compl.mp hv)

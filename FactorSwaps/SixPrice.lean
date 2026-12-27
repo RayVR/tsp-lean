@@ -21,28 +21,34 @@ open CycleMixture
 
 variable {R : Finset V}
 
-private theorem save_root (hw : Ten.CutBound g) (h6 : 6 ≤ Fintype.card V)
+variable {a b c : ℝ} {m : ℕ}
+
+private theorem save_root (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2) (hG : Girth g 6)
+    (ha : a ≤ 1) (hc : (1-a)/10 + c = b)
+    (hp : ∀ A : Finset V, A.Nonempty → A.card ≤ (univ \ A).card →
+      2*a*levelFee m A + (1-a)*(factorCharge g A / (360:ℝ)) ≤ b * (border g A).card)
     (hr : R ∈ (clusters g D univ).parts)
     (hmax : ∀ A ∈ (clusters g D univ).parts, A.card ≤ R.card) :
-    2 * (13/70) * (∑ A ∈ (clusters g D univ).parts.erase R, levelFee A) +
-      (1-13/70) * (∑ A ∈ (clusters g D univ).parts, (factorCharge g A : ℝ) / 360) +
-      13/11200 * (border g R).card ≤
-      37/448 * ∑ A ∈ (clusters g D univ).parts, ((border g A).card : ℝ) := by
+    2*a * (∑ A ∈ (clusters g D univ).parts.erase R, levelFee m A) +
+      (1-a) * (∑ A ∈ (clusters g D univ).parts, (factorCharge g A : ℝ) / 360) +
+      c * (border g R).card ≤
+      b * ∑ A ∈ (clusters g D univ).parts, ((border g A).card : ℝ) := by
   let P := clusters g D univ
   have h (A) (ha : A ∈ P.parts.erase R) : A.card ≤ (univ \ A).card := by
     obtain ⟨hne,hA⟩ := mem_erase.mp ha
     exact (hmax A hA).trans (card_le_card fun v hv =>
       mem_sdiff.mpr ⟨mem_univ _,disjoint_left.mp (P.disjoint hr hA hne.symm) hv⟩)
   have hs := sum_le_sum (s := P.parts.erase R) fun A ha =>
-    part_price (g := g) hw (P.nonempty_of_mem_parts (mem_erase.mp ha).2) (h A ha)
+    hp A (P.nonempty_of_mem_parts (mem_erase.mp ha).2) (h A ha)
   rw [sum_add_distrib,← mul_sum,← mul_sum,← mul_sum] at hs
-  have ht := root_price hw h6 (P.nonempty_of_mem_parts hr)
+  have ht := mul_le_mul_of_nonneg_left (root_price hg hl hG (P.nonempty_of_mem_parts hr))
+    (sub_nonneg.mpr ha)
   rw [← add_sum_erase _ (fun A => (factorCharge g A : ℝ)/360) hr,
     ← add_sum_erase _ (fun A => ((border g A).card : ℝ)) hr]
   unfold P at hs
-  linarith only [hs,ht]
+  linarith only [hs,ht,congrArg (fun x : ℝ => x * (border g R).card) hc]
 
-private theorem root_share (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2) (hw : Ten.CutBound g)
+private theorem root_share (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
     (hr : R ∈ (clusters g D univ).parts) :
     (∑ A ∈ (clusters g D univ).parts, (border g A).card) ≤ Fintype.card V * (border g R).card := by
   let P := clusters g D univ
@@ -58,7 +64,11 @@ private theorem root_share (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2) (h
     rw [card_sdiff (subset_univ R)]
     have := card_lt_card (Finset.ssubset_iff_subset_ne.mpr ⟨subset_univ R,h⟩)
     omega
-  have h₄ := shore_bound hw (s := 1) le_rfl h₁ h₂
+  have h₄ : 4 ≤ (border g R).card := by
+    obtain ⟨v,hv⟩ := card_pos.mp h₁
+    obtain ⟨u,hu⟩ := card_pos.mp h₂
+    rw [card_border_boundary]
+    exact hg.cuts _ ⟨v,u,by simp [hv,(mem_sdiff.mp hu).2]⟩
   have hA (A : Finset V) : (border g A).card ≤ A.card * 4 := by
     have := paid_counts hg hl A
     omega
@@ -66,20 +76,47 @@ private theorem root_share (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2) (h
   rw [← sum_mul,P.sum_card_parts,card_univ] at hsum
   exact hsum.trans (Nat.mul_le_mul_left _ h₄)
 
-private theorem spread {t n p r : ℝ} (hn : 6 ≤ n) (ht : t ≤ n*r)
-    (hs : t ≤ 2*p) :
-    37/448*t - 13/11200*r ≤ (37/224 - 13/(5600*n))*p := by
+private theorem spread {t n p r : ℝ} (hn : 1 ≤ n) (ht : t ≤ n*r)
+    (hs : t ≤ 2*p) (h0 : 0 ≤ c) (hc : c ≤ b) :
+    b*t - c*r ≤ 2*(b - c/n)*p := by
   have hn' : 0 < n := by linarith
-  have h : 0 ≤ 37/448 - 13/(11200*n) :=
-    sub_nonneg.mpr ((div_le_iff₀ (by positivity)).mpr (by linarith))
-  have hdiv : 13 / (11200*n) * t ≤ 13/11200 * r := by
+  have h : 0 ≤ b - c/n :=
+    sub_nonneg.mpr ((div_le_iff₀ hn').mpr (hc.trans (le_mul_of_one_le_right (h0.trans hc) hn)))
+  have hdiv : c/n * t ≤ c * r := by
     rw [div_mul_eq_mul_div]
-    apply (div_le_iff₀ (by positivity)).mpr
-    linarith only [ht]
-  refine le_trans (b := (37/448 - 13/(11200*n)) * t) (by linarith) ?_
-  refine (mul_le_mul_of_nonneg_left hs h).trans_eq ?_
-  field_simp
-  ring
+    apply (div_le_iff₀ hn').mpr
+    linarith only [mul_le_mul_of_nonneg_left ht h0]
+  refine le_trans (b := (b - c/n) * t) (by linarith) ?_
+  exact (mul_le_mul_of_nonneg_left hs h).trans_eq (by ring)
+
+theorem packed_price [Nonempty V] [Nonempty (Coloring g)] (hg : Quartic g)
+    (hG : Girth g 6) (hw : PackedCuts g)
+    (hcut : ∀ {A : Finset V} {s : ℕ}, 1 ≤ s → s ≤ A.card → s ≤ (univ \ A).card →
+      2 * (min s m + 1) ≤ (border g A).card)
+    (ha0 : 0 ≤ a) (ha : a ≤ 1) (h0 : 0 ≤ c) (hc : (1-a)/10 + c = b)
+    (hp : ∀ A : Finset V, A.Nonempty → A.card ≤ (univ \ A).card →
+      2*a*levelFee m A + (1-a)*(factorCharge g A / (360:ℝ)) ≤ b * (border g A).card)
+    (D : Finset E) :
+    2*a * (∑ S, cycleWeight g S * (((clusters g (S ∪ D) univ).parts.card : ℝ) - 1)) +
+      (1-a) * (∑ k : Coloring g, (Fintype.card (Coloring g) : ℝ)⁻¹ *
+        pairExcess g D (firstPair k.val)) ≤
+      2*(b - c / Fintype.card V) * (univ \ D).card := by
+  let P := clusters g D univ
+  have hl := hG.loopless (by decide)
+  obtain ⟨R,hr,hmax⟩ := exists_max_image P.parts Finset.card
+    ⟨P.part (Classical.arbitrary V),P.part_mem.mpr (mem_univ _)⟩
+  have hu := level_price (m := m) (quartic_joins hg) (CycleMidpoint.quartic_even hg) hcut hr hmax
+  have hm := factor_price hg hl hw hG D
+  have hsave := save_root hg hl hG ha hc hp hr hmax
+  have hs : ∑ A ∈ P.parts, (border g A).card ≤ 2 * (univ \ D).card := by
+    simpa [P,show univ \ (univ \ D) = D by ext; simp] using border_sum_le (g := g) (univ \ D)
+  have hb := spread (n := (Fintype.card V : ℝ)) (p := ((univ \ D).card : ℝ))
+    (t := ∑ A ∈ P.parts, ((border g A).card : ℝ)) (r := ((border g R).card : ℝ))
+    (by exact_mod_cast Fintype.card_pos) (by exact_mod_cast root_share hg hl hr)
+    (by exact_mod_cast hs) h0 (show c ≤ b by linarith)
+  unfold P at hb
+  exact (add_le_add (mul_le_mul_of_nonneg_left hu (by positivity : 0 ≤ 2*a))
+    (mul_le_mul_of_nonneg_left hm (sub_nonneg.mpr ha))).trans ((le_sub_iff_add_le.mpr hsave).trans hb)
 
 theorem six_price [Nonempty V] [Nonempty (Coloring g)] (hg : Quartic g)
     (hG : Girth g 6) (hw : Ten.CutBound g) (D : Finset E) :
@@ -87,25 +124,11 @@ theorem six_price [Nonempty V] [Nonempty (Coloring g)] (hg : Quartic g)
       (1-13/70) * (∑ k : Coloring g, (Fintype.card (Coloring g) : ℝ)⁻¹ *
         pairExcess g D (firstPair k.val)) ≤
       (37/224 - 13/(5600 * Fintype.card V)) * (univ \ D).card := by
-  let P := clusters g D univ
-  have hl := hG.loopless (by decide)
-  obtain ⟨R,hr,hmax⟩ := exists_max_image P.parts Finset.card
-    ⟨P.part (Classical.arbitrary V),P.part_mem.mpr (mem_univ _)⟩
-  have h6 : 6 ≤ Fintype.card V := by
-    let k := Classical.arbitrary (Coloring g)
-    rw [← card_univ]
-    exact hG.lower (first_two hl k.property) univ_nonempty (fun _ _ => by simp)
-  have hu := level_price (quartic_joins hg) (CycleMidpoint.quartic_even hg) hw hr hmax
-  have hm := factor_price hg hl hw hG D
-  have hsave := save_root hw h6 hr hmax
-  have hs : ∑ A ∈ P.parts, (border g A).card ≤ 2 * (univ \ D).card := by
-    simpa [P,show univ \ (univ \ D) = D by ext; simp] using border_sum_le (g := g) (univ \ D)
-  have hb := spread (n := (Fintype.card V : ℝ)) (p := ((univ \ D).card : ℝ))
-    (t := ∑ A ∈ P.parts, ((border g A).card : ℝ)) (r := ((border g R).card : ℝ))
-    (by exact_mod_cast h6) (by exact_mod_cast root_share hg hl hw hr)
-    (by exact_mod_cast hs)
-  unfold P at hb
-  linarith only [hu,hm,hsave,hb]
+  have h := packed_price (a := 13/70) (b := 37/448) (c := 13/11200) (m := 4)
+    hg hG (ten_packed hw) (fun {_ _} => shore_bound hw)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (fun _ => part_price hw) D
+  refine h.trans_eq ?_
+  ring
 
 #print axioms six_price
 

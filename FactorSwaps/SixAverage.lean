@@ -21,7 +21,7 @@ def factorCharge (g : E → V × V) (A : Finset V) : ℕ :=
   if 4 ≤ A.card then 36 * (border g A).card else A.card * allowance A.card
 
 private theorem count_rows (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
-    (hw : Ten.CutBound g) (hG : Girth g 6) (hp : Proper g k) (D : Finset E) :
+    (hw : PackedCuts g) (hG : Girth g 6) (hp : Proper g k) (D : Finset E) :
     120 * (∑ i : Duo, (clusters g (factor k i ∪ D) univ).parts.card) ≤
       720 + 36 * (∑ A ∈ (clusters g D univ).parts.filter fun B => 4 ≤ B.card, (border g A).card)
         + ∑ v ∈ (large g D)ᶜ, lightFee g D k v := by
@@ -56,7 +56,7 @@ private theorem charge_sum (g : E → V × V) (D : Finset E) :
   split <;> simp
 
 theorem count_colorings (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
-    (hw : Ten.CutBound g) (hG : Girth g 6) (D : Finset E) :
+    (hw : PackedCuts g) (hG : Girth g 6) (D : Finset E) :
     720 * (∑ k : Coloring g, (clusters g (firstPair k.val ∪ D) univ).parts.card) ≤
       Fintype.card (Coloring g) * (720 + ∑ A ∈ (clusters g D univ).parts, factorCharge g A) := by
   let f (X : Finset E) := (clusters g (X ∪ D) univ).parts.card
@@ -77,7 +77,7 @@ theorem count_colorings (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
   exact le_trans (by rw [← mul_assoc] at h; exact h) (add_le_add le_rfl hlight)
 
 theorem factor_price [Nonempty (Coloring g)] (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
-    (hw : Ten.CutBound g) (hG : Girth g 6) (D : Finset E) :
+    (hw : PackedCuts g) (hG : Girth g 6) (D : Finset E) :
     ∑ k : Coloring g, (Fintype.card (Coloring g) : ℝ)⁻¹ * pairExcess g D (firstPair k.val) ≤
       ∑ A ∈ (clusters g D univ).parts, (factorCharge g A : ℝ) / 360 := by
   have hc : 0 < (Fintype.card (Coloring g) : ℝ) := by exact_mod_cast Fintype.card_pos

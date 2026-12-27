@@ -445,11 +445,29 @@ proofs = [
 ]
 analogy = ["ManyPairs/ParityRates.lean", "RailBridge.Paired.weighted_parity_set", "A parity join has price at most that of any fractional odd-cut cover."]
 
+[questions."Eight-edge cuts and disjoint layers"]
+goal = "Prove a tour bound for quartic graphs with arbitrary cuts of size eight. Use a proper four-coloring and girth six or more."
+known = "With eight or more exits for cuts with four or more cities on each side, five disjoint shores of width eight are permissible. The tour ratio is at most 1397/1048 minus 13/(1048n). The same finite distribution works for all symmetric metrics. The layers can have arbitrary depth."
+missing = "Permit six or more disjoint cyclic shores of width eight. The bound for all disjoint sets can fail. Use the joint restrictions that a coloring places on the sets in one layer."
+test = "For a large free part with eight exits, count the components that miss it in all six factors. Can a change of two colors force a saving when many such parts occur?"
+guide = "FactorSwaps/EightCuts.md#the-sum-in-one-layer"
+terms = "strict tour bound bipartite quartic five disjoint cyclic shores eight exits eight edge cuts arbitrary depth 1397 1048 width eight nested sets multiplicity repetitions disjoint layers sum deficits ten large parts uncrossing packing colors"
+techniques = ["uncrossing", "parity", "convex decomposition", "connectivity"]
+limits = ["Ten units cover the deficits of all disjoint shores at width eight", "The shortest cycle frequency estimate suffices at girth eight"]
+proofs = [
+  ["FactorSwaps/EightTours.lean", "RailBridge.FactorSwap.five_shore_tours", "Five disjoint shores of width eight and a proper coloring suffice at girth six with the cut bounds."],
+  ["FactorSwaps/EightTours.lean", "RailBridge.FactorSwap.bipartite_five_shores", "A bipartition supplies the coloring. The girth limit still applies."],
+  ["FactorSwaps/Layers.lean", "RailBridge.FactorSwap.Nested.layers", "Separate a nested family of multiplicity m into m disjoint layers. Equal sets can repeat."],
+  ["FactorSwaps/Packing.lean", "RailBridge.FactorSwap.family_lower", "Each layer has enough exits in total after the addition of the exterior vertices."],
+  ["FactorSwaps/Packing.lean", "RailBridge.FactorSwap.eight_packed", "A limit of five disjoint large shores with eight exits gives a total deficit of at most ten."],
+]
+analogy = ["GirthPrice/Packing.lean", "RailBridge.Uniform.packed_deficit", "Count the deficit of disjoint shores in the components of one factor."]
+
 [questions."Six factors and the cuts of large parts"]
 goal = "Prove the repair inequality for all bipartite quartic graphs of minimum cut four. Permit large parts with a cut of size below ten."
 known = "The tour ratio is at most 149/112 minus 13/(2800n) if cuts of size four, six and eight isolate at most one, two and three cities. The distribution works for all symmetric metrics. A proper edge coloring with four colors and girth six or more also suffice with the same cut limits. The count permits intersections of six-cycles and ten-edge cuts."
-missing = "Control cyclic shores with fewer than ten exits. The joint count uses ten exits for each set of large parts that misses the root after uncrossing. It gives no fixed bound of twelve tours."
-test = "At each price level, count the loss at eight-edge cuts against the saving from the six sets that can contain a root. Determine how the choice of the root affects the total."
+missing = "Control cyclic shores with six exits or unrestricted sets of disjoint cyclic shores with eight exits. The joint count gives no fixed bound of twelve tours."
+test = "The layer proof permits five disjoint shores with eight exits. Can an estimate for one incidence pattern permit more such shores without an increase at singletons?"
 guide = "FactorSwaps/SixFactors.md#the-local-saving"
 terms = "six factors bipartite quartic graphs no girth condition cut sizes alone tour cost arbitrary crossing ten edge cuts repeated endpoints overlapping six cycles 149 112 joint count six color pairs components large free parts uncrossing nested differences three intact edges mean repair allowance price levels short cycles length six and eight frequency probability at one vertex 3p6 p8"
 techniques = ["parity", "convex decomposition", "connectivity", "matching", "uncrossing"]
@@ -1015,7 +1033,7 @@ guide = "FourThirds.md#why-the-starting-city-and-the-size-agree"
 terms = "half integral four thirds formal Lean definition statement proof target twice each edge weight integer quartic multigraph tour bound small atoms half edges degree four tours composition across four edge cuts 4 edge cut four boundary edges James Kurz modular gluing Kurz reduction rooted certificates one admissible orientation for each half integral point outgoing heads integral triple projection simultaneous symmetric metrics walk budget exact packing"
 techniques = ["orientation", "decomposition", "connectivity"]
 reduces = ["Cheaper color on one Euler circuit", "A Hamiltonian cycle and a complement of squares", "Metric bound on two odd cycles", "One orientation on two odd cycles", "Tours for integral triples", "Root price inequalities", "Connectivity in a degree block", "Connected parity cuts", "Spanning trees and parity correction", "Integer boxes and open walks", "Local assignments and neighborhoods", "Cyclic labels and unit distances", "Cyclic translations and plane tours", "Parity joins for prescribed classes", "One chain of repair tests", "Binary lengths for the tour and subtour optima", "Two circles and the cost of a tour", "A positive partition function for tours", "Asymptotic tour bounds on expanders", "One vector of currents on each edge"]
-generalizes = ["Short fractional cycles", "Path bundles in unrelated orders", "Twelve tours across ten-edge cuts", "Long complementary factors and uniform even subgraphs", "Color exchanges at the shortest cycles", "Six factors and the cuts of large parts"]
+generalizes = ["Short fractional cycles", "Path bundles in unrelated orders", "Twelve tours across ten-edge cuts", "Long complementary factors and uniform even subgraphs", "Color exchanges at the shortest cycles", "Six factors and the cuts of large parts", "Eight-edge cuts and disjoint layers"]
 limits = ["Three tours suffice for integral triples", "Independent changes at every vertex suffice", "A half-integral optimum always admits a half-integral optimal vertex"]
 proofs = [
   ["FourThirds.lean", "SymmetricLimits.HalfIntegralBound", "Defines the open statement with no choice of start or lower bound of three cities."],
@@ -2107,6 +2125,15 @@ failure = "Replace each internal vertex on three paths of m steps by a diamond. 
 remains = "A strict improvement that depends on order is possible. Five fourths holds with minimum cut three on the base."
 techniques = ["decomposition", "parity"]
 evidence = "Written proof for all m at least two"
+
+[obstructions."Ten units cover the deficits of all disjoint shores at width eight"]
+status = "Refuted"
+assumptions = "Use a bipartite quartic graph of girth six or more. Each cut with four or more cities on each side has eight or more exits. Charge each disjoint large shore the positive part of ten minus its boundary size."
+witness = "FactorSwaps/EightCuts.md#the-limit-of-this-estimate"
+failure = "A tree of blocks with six leaves gives six disjoint shores with eight exits each. The total deficit is twelve."
+remains = "The test for all disjoint sets ignores the relation between the six factors. The graph need not realize these six shores in the same layer."
+techniques = ["uncrossing", "connectivity", "decomposition"]
+evidence = "Written proof for the family of trees. Lean proves the positive theorem for five disjoint shores."
 
 [obstructions."The shortest cycle frequency estimate suffices at girth eight"]
 status = "Refuted"

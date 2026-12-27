@@ -41,6 +41,29 @@ private theorem ratio :
   field_simp
   ring
 
+theorem coloring_tours {a b : ℝ} (r : V) (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
+    (hc : ∃ k, Proper g k) (ha : 0 ≤ a) (ha' : a ≤ 1)
+    (hprice : ∀ [Nonempty (Coloring g)] (D : Finset E),
+      2*a * (∑ S, cycleWeight g S * (((clusters g (S ∪ D) univ).parts.card : ℝ) - 1)) +
+      (1-a) * (∑ k : Coloring g, (Fintype.card (Coloring g) : ℝ)⁻¹ *
+        pairExcess g D (firstPair k.val)) ≤ b * (univ \ D).card) :
+    SubtourFeasible (graphPoint 4 g) ∧
+    ∃ (A : Type) (_ : Fintype A) (q : A → ℝ) (l : A → List V),
+      (∀ i, 0 ≤ q i) ∧ (∑ i, q i = 1) ∧ (∀ i, IsTour r (l i)) ∧
+      ∀ c : V → V → ℝ, (∀ i j, c i j = c j i) → (∀ i, c i i = 0) →
+      (∀ i j, 0 ≤ c i j) → (∀ i j k, c i k ≤ c i j + c j k) →
+      (∑ i, q i * pathCost c r (l i) r) ≤
+        (1 + 2*b) * objective c (graphPoint 4 g) := by
+  letI : Nonempty (Coloring g) := ⟨⟨hc.choose,hc.choose_spec⟩⟩
+  let p (_ : Coloring g) := (Fintype.card (Coloring g) : ℝ)⁻¹
+  have ht : ∑ k, p k = 1 := by
+    rw [sum_const,nsmul_eq_mul,card_univ]
+    exact mul_inv_cancel₀ (by positivity)
+  exact ⟨hg.feasible hl,mixture_tours (X := fun k : Coloring g => firstPair k.val)
+    (a := a) (p := p) r (quartic_joins hg) (CycleMidpoint.quartic_even hg)
+    ha ha' (fun _ => by unfold p; positivity) ht
+    (fun k => evenState_of_deg_two (first_two hl k.property)) hprice⟩
+
 /-- The cut condition permits arbitrary intersections of six-cycles and of ten-edge cuts. -/
 theorem six_factor_tours (r : V) (hg : Quartic g) (hc : ∃ k, Proper g k)
     (hG : Girth g 6) (hw : Ten.CutBound g) :
@@ -51,17 +74,9 @@ theorem six_factor_tours (r : V) (hg : Quartic g) (hc : ∃ k, Proper g k)
       (∀ i j, 0 ≤ c i j) → (∀ i j k, c i k ≤ c i j + c j k) →
       (∑ i, q i * pathCost c r (l i) r) ≤
         (149/112 - 13/(2800 * Fintype.card V)) * objective c (graphPoint 4 g) := by
-  letI : Nonempty (Coloring g) := ⟨⟨hc.choose,hc.choose_spec⟩⟩
-  have hl := hG.loopless (by decide)
-  let p (_ : Coloring g) := (Fintype.card (Coloring g) : ℝ)⁻¹
-  have ht : ∑ k, p k = 1 := by
-    rw [sum_const,nsmul_eq_mul,card_univ]
-    exact mul_inv_cancel₀ (by positivity)
   rw [ratio]
-  exact ⟨hg.feasible hl,mixture_tours (X := fun k : Coloring g => firstPair k.val)
-    (a := 13/70) (p := p) r (quartic_joins hg) (CycleMidpoint.quartic_even hg)
-    (by norm_num) (by norm_num) (fun _ => by unfold p; positivity) ht
-    (fun k => evenState_of_deg_two (first_two hl k.property)) (six_price hg hG hw)⟩
+  exact coloring_tours (a := 13/70) r hg (hG.loopless (by decide)) hc
+    (by norm_num) (by norm_num) (fun [_] => six_price hg hG hw)
 
 /-- For a bipartite graph the cut sizes alone suffice. The start is arbitrary. -/
 theorem bipartite_cut_tours (r : V) (hg : Quartic g) {z : V → Bool}

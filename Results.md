@@ -334,6 +334,10 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
   A cut with smaller side of size `s > 0` must have `2 min(s,4) + 2` edges or more.
   [Uncrossing](FactorSwaps/Uncross.lean) gives a [joint bound](FactorSwaps/LargeRows.lean) on components that meet large free parts.
   A [single exchange](FactorSwaps/SixWeights.lean) bounds the frequency of six-cycles and eight-cycles at each city.
+* [Five disjoint shores](FactorSwaps/EightCuts.md) permit a [tour ratio](FactorSwaps/EightTours.lean) of `1397/1048 − 13/(1048n)`.
+  Use a proper four-coloring and girth six or more. Require eight or more exits when each side has four or more cities.
+  Among those cuts, at most five pairwise disjoint shores can have eight exits.
+  [Six layers](FactorSwaps/Layers.lean) allow a [total deficit of ten](FactorSwaps/Packing.lean) in each layer.
 - A [twisted lift](Rungs.md) of a simple bridgeless cubic base on `n` vertices gives [one tour list](Rungs/Tours.lean) for all metrics.
   Set `m = max{32,n}`. The ratio is `4/3 − 8/(3m)` or less.
   Minimum cut three on the base gives `5/4`. A [cover of the two-edge cuts](Rungs/Cover.lean) also suffices.

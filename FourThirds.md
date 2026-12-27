@@ -123,6 +123,12 @@ The [joint count](FactorSwaps/LargeRows.lean) uses [uncrossing](FactorSwaps/Uncr
 The [exchange](FactorSwaps/SixWeights.lean) limits the joint frequency of six-cycles and eight-cycles.
 The [price bound](FactorSwaps/SixPrice.lean) holds for each set of free edges.
 
+The [eight-edge extension](FactorSwaps/EightCuts.md) uses [disjoint layers](FactorSwaps/Layers.lean).
+Use a proper four-coloring and girth six or more.
+Cuts with four or more cities on each side must have eight or more edges.
+Of these cuts at most five shores with eight exits can be pairwise disjoint.
+The [ratio](FactorSwaps/EightTours.lean) is then at most `1397/1048 − 13/(1048n)`.
+
 A [change of rows](Rungs.md) handles all twisted lifts of simple bridgeless cubic graphs.
 It uses [one parity join](Rungs/Switch.lean) and [one exceptional matched pair](Rungs/Connect.lean).
 For minimum cut three on the base, [each edge has rate five eighths](Rungs/Lists.lean) before shortcuts.

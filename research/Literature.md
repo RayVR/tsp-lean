@@ -251,6 +251,11 @@ The [uncrossing proof](../FactorSwaps/Uncross.lean) keeps the indices of the com
 This permits a [local charge](../FactorSwaps/Incidences.lean) for three edges to large parts in three distinct colors.
 The [tour bound](../FactorSwaps/SixTours.lean) for bipartite quartic graphs uses the cut condition alone.
 
+The [layer lemma](../FactorSwaps/Layers.lean) applies the idea of [disjoint shore deficits](../GirthPrice/Packing.lean) after uncrossing.
+The [sum of the deficits](../FactorSwaps/Packing.lean) permits [five disjoint shores of width eight](../FactorSwaps/EightTours.lean).
+The [tree of blocks](../FactorSwaps/EightCuts.md#arbitrary-depth-and-five-leaves) uses the graph family in [Morgenstern, Theorem 4.13(b)](https://www.cs.ubc.ca/sites/default/files/tr/1991/TR-91-11.pdf#page=14).
+The construction distinguishes the hypotheses. The Lean tour proof uses no spectral estimate.
+
 ## Nested ten-edge cuts and prescribed heads
 
 [Hall's theorem](https://doi.org/10.1112/jlms/s1-10.37.26) gives distinct representatives from a family of finite sets.

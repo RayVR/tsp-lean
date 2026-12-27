@@ -1670,6 +1670,30 @@ class ResearchTests(unittest.TestCase):
                 "Choose the rows and their vertex weights together",
             ),
             (
+                "strict tour bound for five disjoint cyclic shores with eight exits",
+                "RailBridge.FactorSwap.five_shore_tours",
+                "Ten units cover the deficits of all disjoint shores",
+                "Permit six or more disjoint cyclic shores",
+            ),
+            (
+                "bipartite quartic graphs of girth six with eight edge cuts of arbitrary depth and five disjoint shores",
+                "RailBridge.FactorSwap.bipartite_five_shores",
+                "Ten units cover the deficits of all disjoint shores",
+                "Permit six or more disjoint cyclic shores",
+            ),
+            (
+                "split a nested family with repetitions into disjoint layers by multiplicity",
+                "RailBridge.FactorSwap.Nested.layers",
+                "Ten units cover the deficits of all disjoint shores",
+                "Permit six or more disjoint cyclic shores",
+            ),
+            (
+                "total deficit at most ten for disjoint shores with eight exits",
+                "RailBridge.FactorSwap.eight_packed",
+                "Ten units cover the deficits of all disjoint shores",
+                "Permit six or more disjoint cyclic shores",
+            ),
+            (
                 "bipartite quartic graph tour bound from cut sizes alone with no girth condition",
                 "RailBridge.FactorSwap.bipartite_cut_tours",
                 "The shortest cycle frequency estimate suffices at girth eight",
