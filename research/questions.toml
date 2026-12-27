@@ -489,7 +489,7 @@ analogy = ["SixBlocks/Tails.lean", "RailBridge.SixBlock.tails", "Hall assigns th
 goal = "Extend the three complementary pairs across a network of blocks and pay for the added components from internal edges."
 known = "A block with six ports accepts any three even boundary prescriptions without a bipartition under the internal cut test. Its internal cuts need three, five, seven, nine, eleven and then twelve edges as the smaller side grows. The rank bound leaves one spare edge per block. Minimum cut six on the quotient gives twelve tours with savings on all links and one selected internal edge per block. At most m internal edges per block give a uniform margin of 1/(3m) below four thirds."
 missing = "Remove the internal cut bounds while retaining a repair law on the whole network. Arbitrary boundary prescriptions can be too strong on small blocks."
-test = "Both colors can connect the quotient while a fixed minority pair at the same city prevents local repair. Three cyclic choices suffice on pairs of outgoing links. Can this work without a common orientation?"
+test = "Both colors can connect the quotient while a fixed minority pair at the same city prevents local repair. For outgoing links, three cyclic choices suffice. Binary cycles remove the orientation condition for eight choices. Can the same list also serve two consecutive new cities?"
 guide = "SixBlocks/README.md#networks-of-minimum-cut-six"
 terms = "six port bipartite blocks network arbitrary even prescriptions minority colors exceptional city internal cut test twelve tours savings links quotient component deficit rank projection boundary expansion one spare edge per block"
 techniques = ["matching", "connectivity", "parity", "substitution"]
@@ -568,17 +568,26 @@ proofs = [
 ]
 analogy = ["TripleLines/Series.lean", "RailBridge.PairRank.no_wide_partition", "Three even shores obstruct the joint test but can still permit distinct colors on all balanced cuts."]
 
-[questions."Two outgoing links through one new city"]
-goal = "Give both colors access to each new city on a pair of links. Pay at most one repair per incident edge over twelve rows."
-known = "On a six-regular quotient of minimum cut six, direct three links out of each vertex. Three disjoint connected sets each use one exit per vertex. The three cyclic parity choices separate every pair of exits in at least one choice. Use each choice twice. Four edges pay for the missed rows at a new city on any two outgoing links. Blocks with at least six distinct repairs for each request give twelve tours at four thirds. Each unchanged link saves one sixth of its cost."
-missing = "Remove the common orientation condition on the marked pairs. The result on seven cities requires that both marked links leave the same vertex in a balanced orientation."
-test = "For prescribed disjoint pairs of links, can three disjoint connected spanning sets put each pair in different sets? The cyclic parity argument would then suffice."
-guide = "SixBlocks/README.md#two-outgoing-links-through-one-new-city"
-terms = "seven city block junctions repeated port K34 missing edge two outgoing links common tail distinct colors at least twice connected choices arc disjoint branchings directed exits Edmonds parity three cyclic orders agreement four times subdivide edges through new city disjoint repairs halves unchanged links"
+[questions."Two links through one new city"]
+goal = "Give each disjoint pair of links a shared city. Keep four thirds without a common orientation. Seek a list of twelve tours."
+known = "On a six-regular quotient of minimum cut six, use blocks with eight distinct repairs for each minority pair. For N binary cycles of the quotient, 48N tours suffice for arbitrary disjoint pairs of links. The two links can be far apart. The list saves 1/96 on all internal edges and 1/12 on unchanged links. With a balanced orientation and a common tail for each pair, six choices and three cyclic parity assignments give twelve tours."
+missing = "Can twelve tours suffice for arbitrary pairs of distant links? The longer list permits one new city on each link. Two consecutive new cities can use the same edge for repairs."
+test = "Seek three disjoint connected sets that put the two links of each specified pair in different sets. For consecutive new cities, test the rank budget on the seven incident edges."
+guide = "SixBlocks/README.md#arbitrary-pairs-of-links"
+terms = "seven city block junctions repeated port K34 missing edge two outgoing links common tail distinct colors at least twice connected choices arc disjoint branchings directed exits Edmonds parity three cyclic orders agreement four times subdivide edges through new city disjoint repairs halves unchanged links distant links arbitrary disjoint pairs shared city no common endpoint orientation binary cycles constant request all six ports agree eight connected sets missed rows extra label price paid halves"
 techniques = ["parity", "connectivity", "substitution", "matching"]
 limits = ["Two connected quotient colors suffice for every internal repair", "Repeat one interior for a fixed even boundary prescription"]
 proofs = [
   ["SixBlocks/JunctionTours.lean", "RailBridge.SixBlock.junction_tours", "Twelve tours save on every unchanged link and the prescribed internal edges."],
+  ["SixBlocks/PairTours.lean", "RailBridge.SixBlock.pair_tours", "Four thirds with savings on internal edges and unchanged links for arbitrary disjoint pairs of distant links."],
+  ["SixBlocks/PinchPrice.lean", "RailBridge.SixBlock.pinch_repairs", "Budgets a on each link and b on each half suffice for m missed rows when a ≤ b and 2a + m ≤ 4b."],
+  ["SixBlocks/LinkCounts.lean", "RailBridge.SixBlock.constant_rate", "All six ports agree in at most one binary cycle in sixteen."],
+  ["SixBlocks/LinkCounts.lean", "RailBridge.SixBlock.two_misses", "A row misses two specified links with probability one quarter."],
+  ["SixBlocks/ConstantPorts.lean", "RailBridge.SixBlock.Choices.supplements", "Eight connected sets use each internal edge at most five times."],
+  ["SixBlocks/LinkRepairs.lean", "RailBridge.SixBlock.link_repairs", "Each link needs repair in at most one row in twenty-four before subdivision."],
+  ["SixBlocks/PinchRank.lean", "RailBridge.SixBlock.pinch_labels", "A new label needs four paid halves and a missed row."],
+  ["SixBlocks/NetworkCycles.lean", "RailBridge.SixBlock.varied_cycles", "A common list of binary cycles pays for the internal and link repairs together."],
+  ["SixBlocks/PairCycles.lean", "RailBridge.SixBlock.pair_cycles", "The rank budget gives all repairs on the graph with the new cities."],
   ["SixBlocks/Differences.lean", "RailBridge.SixBlock.separate_exits", "One list separates every two outgoing links at least twice in six assignments."],
   ["SixBlocks/HalfEdges.lean", "RailBridge.SixBlock.Repaired.pinch", "Use a different available half of a selected edge for each row that misses a new city."],
   ["SixBlocks/Branchings.lean", "RailBridge.SixBlock.choices_of_exits", "For any k, k exits per nonempty set away from the root and k at the root give k disjoint connected choices."],
@@ -1842,7 +1851,7 @@ status = "Refuted"
 assumptions = "Use the same even colors at six ports for three complementary pairs. Both quotient colors are connected. Permit different interiors and pay the full local rank increase from internal edges."
 witness = "SixBlocks/README.md#why-two-boundary-colors-do-not-suffice"
 failure = "Use the complete bipartite graph on three plus four cities without one edge. Two red links at a common city make all internal red degrees even. The combined forest rank is at most ten. The three pairs need twelve units on eleven edges."
-remains = "Three different prescriptions give twelve tours on the same example. The general argument uses a balanced orientation with both marked links outgoing."
+remains = "Three prescriptions give twelve tours on this example. For blocks with eight choices, a longer list allows arbitrary disjoint pairs of links. The repairs can use the links."
 techniques = ["parity", "connectivity", "substitution"]
 evidence = "Written proof on a simple bipartite quartic atom with fourteen cities."
 

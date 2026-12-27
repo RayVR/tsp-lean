@@ -40,7 +40,7 @@ theorem Repaired.link_bound [Nontrivial V] [DecidableEq D] [DecidableEq E]
     (hl : ∀ e, (g e).1 ≠ (g e).2)
     (hr : ∀ f : V → ℕ, (∑ e, (f (g e).1 + f (g e).2)) = 4 * ∑ v, f v)
     (hz : ∀ e, copies Z (.inr e) = 0) : LinkBound g k (1 + 2/(k : ℝ)) := by
-  refine ⟨h.feasible hk hl hr,fun r => ?_⟩
+  refine ⟨repaired_feasible h.even h.connected h.once (by simpa using hk) hl hr,fun r => ?_⟩
   obtain ⟨L,hL,hw⟩ := h.tours (by omega) (univ.image Sum.inr) (by
     rintro e he
     obtain ⟨u,_,rfl⟩ := mem_image.mp he

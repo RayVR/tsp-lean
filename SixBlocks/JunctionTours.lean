@@ -43,7 +43,8 @@ theorem junction_tours (hd : ∀ i, Function.Injective (fun w => (a (i,w)).1))
   intro g
   obtain ⟨x,hx,hs,ha⟩ := separate_exits hd ho h6
   obtain ⟨p,Z,h,hD,hP,_⟩ := junction_rows hx hs (fun u => ha _ _ (by simp) (hp u)) hc P hk
-  refine ⟨h.feasible (by decide) (junctions_loopless hd hl t) (junctions_regular a hr),fun r => ?_⟩
+  refine ⟨repaired_feasible h.even h.connected h.once (by simp)
+    (junctions_loopless hd hl t) (junctions_regular a hr),fun r => ?_⟩
   letI : Nontrivial (Sigma W ⊕ K) := by
     obtain ⟨i,j,hij⟩ := exists_pair_ne B
     exact ⟨⟨.inl ⟨i,t i (false,0)⟩,.inl ⟨j,t j (false,0)⟩,

@@ -101,6 +101,8 @@ No link needs a repair.
 [Insertions on mixed triples](SixBlocks/Insertion.lean) supply new mixed triples at the same ratio.
 [Three choices of boundary colors](SixBlocks/Differences.lean) permit one new city on two outgoing links at each selected vertex.
 This gives [twelve tours](SixBlocks/JunctionTours.lean) with savings on unchanged links, also for [a repeated port](SixBlocks/README.md#the-block-on-seven-cities).
+[Arbitrary disjoint pairs of links](SixBlocks/README.md#arbitrary-pairs-of-links) need no common orientation.
+For eight or more choices at each block, [one list](SixBlocks/PairTours.lean) saves `1/96` on internal edges and `1/12` on unchanged links.
 
 [Long complementary factors](CycleMixtures/README.md) give `1593/1195` with cycle lengths at least 25.
 Require smaller sides of at most one, ten and eighteen cities at widths four, six and eight respectively.

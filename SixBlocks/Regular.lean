@@ -73,14 +73,14 @@ theorem assembly_regular [DecidableEq W] (a : B × Hub ≃ E × Bool)
 section
 
 variable {V D : Type} [Fintype V] [Fintype D] [DecidableEq V] [DecidableEq D]
-    {g : D → V × V} {k : ℕ}
+    {g : D → V × V} {I : Type} [Fintype I] {c : ℕ}
 
 /-- A two-edge cut needs four uses per pair, but the two edges
-together can supply at most two uses per pair plus four extra copies. -/
-theorem repaired_cuts {S Z : Fin k × Bool → Finset D} (hk : 3 ≤ k)
+together supply at most two uses per pair and four per repair allowance. -/
+theorem repaired_cuts {S Z : I × Bool → Finset D} (hk : 2 * c < Fintype.card I)
     (hr : EvenState g univ)
     (he : ∀ j, EvenState g (S j)) (hc : ∀ j, Connected g (S j ∪ Z j))
-    (hS : ∀ e, copies S e = k) (hZ : ∀ e, copies Z e ≤ 1)
+    (hS : ∀ e, copies S e = Fintype.card I) (hZ : ∀ e, copies Z e ≤ c)
     (f : V → Bool) (hf : PathSubtour.Nonconstant f) : 4 ≤ boundary g f := by
   let U := univ.filter fun v => f v = true
   have hb : (border g U).card = boundary g f := by rw [card_border_boundary]; simp [U]
@@ -99,9 +99,9 @@ theorem repaired_cuts {S Z : Fin k × Bool → Finset D} (hk : 3 ≤ k)
     omega
   have hs := sum_le_sum (s := univ) fun j _ => ha j
   rw [sum_add_distrib,← mul_sum,← copies_sum,← copies_sum] at hs
-  have hz : (∑ e ∈ P, copies Z e) ≤ P.card :=
+  have hz : (∑ e ∈ P, copies Z e) ≤ P.card * c :=
     (sum_le_sum fun e _ => hZ e).trans (by simp)
-  simp only [hS,sum_const,card_univ,Fintype.card_prod,Fintype.card_fin,Fintype.card_bool,
+  simp only [hS,sum_const,card_univ,Fintype.card_prod,Fintype.card_bool,
     smul_eq_mul] at hs
   have hp : Even P.card := even_border hr U
   rw [← hb]
@@ -109,26 +109,30 @@ theorem repaired_cuts {S Z : Fin k × Bool → Finset D} (hk : 3 ≤ k)
   apply le_of_not_gt
   intro h
   have hp' := Nat.even_iff.mp hp
-  have := Nat.mul_le_mul_right k (show P.card ≤ 2 by omega)
+  have h₂ : P.card ≤ 2 := by omega
+  have := Nat.mul_le_mul_right (Fintype.card I) h₂
+  have := Nat.mul_le_mul_right c h₂
   omega
 
 open FractionalCuts
 
-theorem Repaired.feasible {p : Fin k → D → Bool} {Z : Fin k × Bool → Finset D}
-    (h : Repaired g p Z) (hk : 3 ≤ k)
+theorem repaired_feasible {p : I → D → Bool} {Z : I × Bool → Finset D}
+    (he : ∀ j b, EvenState g (color (p j) b))
+    (hc : ∀ j, Connected g (color (p j.1) j.2 ∪ Z j))
+    (hZ : ∀ e, copies Z e ≤ c) (hk : 2 * c < Fintype.card I)
     (hl : ∀ e, (g e).1 ≠ (g e).2)
     (hr : ∀ f : V → ℕ, (∑ e, (f (g e).1 + f (g e).2)) = 4 * ∑ v, f v) :
     SubtourFeasible (graphPoint 4 g) := by
   refine graphPoint_feasible 4 (by decide) _ hl hr
-    (repaired_cuts (S := fun i => color (p i.1) i.2) hk ?_ (fun j => h.even _ _)
-      h.connected (pair_count p) h.once)
+    (repaired_cuts (S := fun i => color (p i.1) i.2) hk ?_ (fun _ => he _ _)
+      hc (pair_count p) hZ)
   intro f
   have h' := congrArg (Nat.cast : ℕ → ZMod 2) (hr fun v => (f v).val)
   push_cast at h'
   simpa only [ZMod.natCast_zmod_val,show (4 : ZMod 2) = 0 by decide,zero_mul] using h'
 
 #print axioms repaired_cuts
-#print axioms Repaired.feasible
+#print axioms repaired_feasible
 
 end
 

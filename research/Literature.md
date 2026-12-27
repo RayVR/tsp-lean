@@ -333,6 +333,13 @@ The [three choices](../SixBlocks/Differences.lean) use a different connected set
 This gives a simultaneous bound on color agreements at each tail.
 The [tour construction](../SixBlocks/JunctionTours.lean) uses that bound to assign different incident edges to the missed rows.
 
+**Arbitrary pairs.** The [cycle estimate](../CycleMixtures/Levels.lean) and [integral repair theorem](../RepairLaw.lean) give a different list.
+At minimum cut six the [repair frequency](../SixBlocks/LinkRepairs.lean) on each link is at most `1/24`.
+All six ports agree in [at most one cycle in sixteen](../SixBlocks/LinkCounts.lean).
+The [block choices](../SixBlocks/ConstantPorts.lean) then give internal repairs with a strict margin.
+The [rank argument](../SixBlocks/PinchRank.lean) counts a new label only if all four incident edges have prices.
+The [result](../SixBlocks/PairTours.lean) needs no common endpoint or orientation for the two links.
+
 **Prescribed colors.** [Tutte, factor theorem, page 348](https://www.cambridge.org/core/services/aop-cambridge-core/content/view/3785657C35F370E32E5AEAFC3D1B84CE/S0008414X00023774a.pdf/short_proof_of_the_factor_theorem_for_finite_graphs.pdf#page=2) gives the reduction from prescribed degrees to a perfect matching.
 The [Lean proof](../SixBlocks/Tutte.lean) uses disjoint odd sets without edges between different sets.
 The [auxiliary graph](../SixBlocks/Chips.lean) has two seats at each city.

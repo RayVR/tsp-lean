@@ -70,27 +70,45 @@ theorem varied_loopless (hd : ∀ i, Function.Injective (fun w => (a (i,w)).1))
 
 variable [DecidableEq B] [DecidableEq E] [∀ i, DecidableEq (F i)]
 
-def patch (Z : Finset E) (y : ∀ i, F i → Bool) (u : ∀ i, F i) (b : Bool) :
+def fixOne {G : Type} [Fintype G] [DecidableEq G] (x : G → Bool) (u : G) (b : Bool) :
+    Finset G := univ.filter fun e => u = e ∧ x e ≠ b
+
+theorem color_fixOne {G : Type} [Fintype G] [DecidableEq G] (x : G → Bool) (u : G) (b : Bool) :
+    color x b ∪ fixOne x u b = insert u (color x b) := by
+  ext e
+  by_cases h : x e = b <;> simp [fixOne,color,h]
+  exact eq_comm
+
+theorem fixOne_count {J G : Type} [Fintype J] [Fintype G] [DecidableEq G]
+    (y : J → G → Bool) {u : J → G} (hu : Function.Injective u) (e : G) :
+    copies (fun j : J × Bool => fixOne (y j.1) (u j.1) j.2) e ≤ 1 := by
+  rw [copies,← card_filter]
+  refine card_le_one.mpr ?_
+  rintro ⟨j,b⟩ hj ⟨l,c⟩ hl
+  simp only [fixOne,mem_filter,mem_univ,true_and] at hj hl
+  have hjl := hu (hj.1.trans hl.1.symm)
+  subst l
+  exact Prod.ext rfl ((by decide : ∀ a b c : Bool, a ≠ b → a ≠ c → b = c) _ _ _ hj.2 hl.2)
+
+def patch (Z : Finset E) (U : ∀ i, Finset (F i)) :
     Finset (Sigma F ⊕ E) := by
   classical
   exact univ.filter (fun e => match e with
-    | .inl v => u v.1 = v.2 ∧ y v.1 v.2 ≠ b
+    | .inl v => v.2 ∈ U v.1
     | .inr e => e ∈ Z)
 
 omit [∀ i, Fintype (W i)] in
-theorem patch_connect {x : E → Bool} {y : ∀ i, F i → Bool} {u : ∀ i, F i}
+theorem patch_connect {x : E → Bool} {y : ∀ i, F i → Bool} {U : ∀ i, Finset (F i)}
     {b : Bool} {Z : Finset E}
     (hc : Connected (baseSix a) (color x b ∪ Z))
-    (hi : ∀ i, Connected (d i) (insert (u i) (color (y i) b))) :
-    Connected (varied a d t) (color (assign x y) b ∪ patch Z y u b) := by
+    (hi : ∀ i, Connected (d i) (color (y i) b ∪ U i)) :
+    Connected (varied a d t) (color (assign x y) b ∪ patch Z U) := by
   intro f hf
   have h (i : B) (v w : W i) : f ⟨i,v⟩ = f ⟨i,w⟩ := by
     refine hi i (fun q => f ⟨i,q⟩) ?_ v w
     intro e he
     apply hf (.inl ⟨i,e⟩)
-    rcases mem_insert.mp he with rfl|h'
-    · by_cases he : y i (u i) = b <;> simp [assign,patch,color,he]
-    exact mem_union_left _ (by simpa [color,assign] using h')
+    simpa [assign,patch,color] using he
   let r i := t i (false,0)
   have hh (v) (hv : v ∈ color x b ∪ Z) :
       f ⟨(baseSix a v).1,r _⟩ = f ⟨(baseSix a v).2,r _⟩ :=
@@ -106,20 +124,14 @@ omit [∀ i, Fintype (W i)] in
 theorem patch_counts {n : ℕ} {u : ∀ i, Fin n → F i}
     (Z : Fin n × Bool → Finset E) (y : ∀ i, Fin n → F i → Bool)
     (hu : ∀ i, Function.Injective (u i)) :
-    let D (j : Fin n × Bool) := patch (Z j) (fun i => y i j.1) (fun i => u i j.1) j.2
+    let D (j : Fin n × Bool) := patch (Z j) (fun i => fixOne (y i j.1) (u i j.1) j.2)
     (∀ e, copies D (.inr e) = copies Z e) ∧
     (∀ i e, copies D (.inl ⟨i,e⟩) ≤ 1) ∧
     ∀ i e, (∀ j, u i j ≠ e) → copies D (.inl ⟨i,e⟩) = 0 := by
   intro D
-  refine ⟨fun _ => by simp [D,copies,patch],?_,fun i e h => by simp [D,copies,patch,h]⟩
+  refine ⟨fun _ => by simp [D,copies,patch],?_,fun i e h => by simp [D,copies,patch,fixOne,h]⟩
   intro i e
-  rw [copies,← card_filter]
-  refine card_le_one.mpr ?_
-  rintro ⟨j,b⟩ hj ⟨l,c⟩ hl
-  simp only [D,patch,mem_filter,mem_univ,true_and] at hj hl
-  have hjl := hu i (hj.1.trans hl.1.symm)
-  subst l
-  exact Prod.ext rfl ((by decide : ∀ a b c : Bool, a ≠ b → a ≠ c → b = c) _ _ _ hj.2 hl.2)
+  simpa [D,copies,patch] using fixOne_count (y i) (hu i) e
 
 #print axioms patch_counts
 
@@ -141,9 +153,10 @@ theorem Repaired.expand (h : Repaired (baseSix a) x Z)
   choose y e he hP hm hy using fun i =>
     (hc i).assign (P i) (hk i) (fun j => atPorts a (x j) i) (hx i)
   let p j := assign (x j) (fun i => y i j)
-  let D (j : Fin n × Bool) := patch (Z j) (fun i => y i j.1) (fun i => e i j.1) j.2
+  let D (j : Fin n × Bool) := patch (Z j) (fun i => fixOne (y i j.1) (e i j.1) j.2)
   obtain ⟨h₁,h₂,h₃⟩ := patch_counts Z y he
-  refine ⟨p,D,⟨?_,fun j => patch_connect (h.connected j) (fun i => (hy i j.1 j.2).2),?_⟩,
+  refine ⟨p,D,⟨?_,fun j => patch_connect (h.connected j)
+    (fun i => by rw [color_fixOne]; exact (hy i j.1 j.2).2),?_⟩,
     fun _ _ => rfl,fun j i v => hm i j v,h₁,fun i u hu =>
       h₃ i u (fun j hj => hP i j (hj.symm ▸ hu))⟩
   · intro j b f

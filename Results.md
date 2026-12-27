@@ -288,6 +288,9 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
   Use a balanced orientation on the six-regular quotient. Each block must supply six or more choices.
   The twelve tours save one sixth of the cost of each unchanged link.
   The [example on seven cities](SixBlocks/README.md#the-block-on-seven-cities) fails the fixed local prescription.
+* [Arbitrary disjoint pairs of links](SixBlocks/PairTours.lean) can have one new city for each pair.
+  Eight choices in each block suffice. No two links in a pair need a common endpoint.
+  For `N` binary cycles of the quotient, the list of `48N` tours saves `1/96` of the internal cost and `1/12` of the unchanged link cost.
 * [Two colors on a six-edge shore](SixBlocks/README.md#exact-extension-criterion) need no bipartition.
   An even prescription gives degree two in each color unless a city preference has one conflict.
   The [possible exceptions](SixBlocks/PortParity.lean) are all cities away from that edge.

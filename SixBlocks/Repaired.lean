@@ -27,12 +27,12 @@ structure Repaired (g : D → V × V) (p : Fin k → D → Bool)
   once : ∀ e, copies Z e ≤ 1
 
 omit [Fintype V] in
-theorem pair_count (p : Fin k → D → Bool) (e : D) :
-    copies (fun i : Fin k × Bool => color (p i.1) i.2) e = k := by
-  have h (j : Fin k) : (∑ b : Bool, if e ∈ color (p j) b then 1 else 0 : ℕ) = 1 := by
+theorem pair_count {I : Type} [Fintype I] (p : I → D → Bool) (e : D) :
+    copies (fun i : I × Bool => color (p i.1) i.2) e = Fintype.card I := by
+  have h (j : I) : (∑ b : Bool, if e ∈ color (p j) b then 1 else 0 : ℕ) = 1 := by
     cases he : p j e <;> simp [color,he]
   rw [copies,Fintype.sum_prod_type]
-  simp only [h,sum_const,card_univ,Fintype.card_fin,smul_eq_mul,mul_one]
+  simp only [h,sum_const,card_univ,smul_eq_mul,mul_one]
 
 omit [Fintype V] in
 theorem Repaired.reindex {A : Type} [Fintype A] [DecidableEq A] (h : Repaired g p Z) (a : A ≃ D) :
@@ -62,7 +62,7 @@ theorem Repaired.tours [DecidableEq V] [Nontrivial V]
   let b (e) := k + 2 * (if e ∈ R then 0 else 1)
   have hall : Connected g univ := connected_mono (h.connected (⟨0,hk⟩,false)) (subset_univ _)
   have hb (e) : copies S e + 2 * copies Z e ≤ b e := by
-    rw [show copies S e = k from pair_count p e]
+    rw [show copies S e = k by simpa using pair_count p e]
     by_cases he : e ∈ R
     · simp [b,he,hr e he]
     simp only [b,if_neg he]

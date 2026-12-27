@@ -712,4 +712,87 @@ The new proof changes the prescription and can use internal edges and links for 
 
 The identification with the example is a written deduction from the general theorem.
 The orientation must give three exits at each vertex and must orient the two marked links outwards.
-The case without this common orientation remains open.
+The [longer list](#arbitrary-pairs-of-links) also works without a common orientation.
+
+## Arbitrary pairs of links
+
+**[Theorem in Lean](PairTours.lean).** Start with a loopless six-regular quotient on two or more vertices with minimum cut six.
+Use a [block with distinct repairs](#the-local-condition) at each vertex.
+Each block must have eight or more choices for each minority pair.
+This includes all mixtures of the blocks on six, eight and nine cities.
+
+Select disjoint pairs of links. A link can occur in at most one pair.
+The two links of a pair can be arbitrarily far apart.
+Put one vertex on each link of the pair. Identify the two new vertices to give one new city.
+Use a different new city for each pair.
+
+Give each edge copy of the result weight one half. This gives a feasible subtour point `x`.
+Let `I` be the internal edges of the blocks. Let `D` be the unchanged links.
+Let `N` count the binary cycles of the quotient. Count the empty set.
+For each start, **one list of `48N` tours** has
+
+`mean cost ≤ (4/3)c·x − c(I)/96 − c(D)/12`
+
+for each symmetric metric `c`. Each cost on an edge set is the sum on its edge copies.
+
+The list can have exponential length.
+The [twelve-tour construction](#two-outgoing-links-through-one-new-city) needs only six choices in each block and retains the specified mixed triples.
+
+### The two repair estimates
+
+Use each binary cycle on the links and its complement.
+Each cycle gives a pair of rows. Use each pair 24 times.
+Each edge has a color and occurs in one row of its pair before repairs.
+
+Each repair adds two copies to one row. The mean edge use must stay at or below `2/3`.
+Thus each edge can supply repairs in at most `1/12` of the rows.
+
+* **Links.** Select a set `P` of links and make the rest free.
+  At a cut of size `2k` the minimum cut gives `k ≥ 3`. Thus `2/2^k ≤ k/12`.
+  The [cycle estimate](../CycleMixtures/Levels.lean) bounds the mean component count minus one by `|P|/24`.
+  This holds for all `P`. The [integral repair theorem](../RepairLaw.lean) gives [at most `2N` repairs on each link](LinkRepairs.lean).
+* **Ports.** Removal of five arbitrary links leaves the quotient connected.
+  The [probability](LinkCycles.lean) that a given color misses all links of a specified set of size `s ≤ 5` is `2^(−s)`.
+  Thus all six ports agree in [at most one cycle in sixteen](LinkCounts.lean).
+  If the ports differ, their degrees give a split of two and four.
+  Use eight choices with distinct repair edges. In these eight pairs each edge supplies at most one repair.
+* **Constant request.** Give all internal edges the port color.
+  The other row needs a connected set of internal edges.
+  Take four complementary pairs for a fixed split of two and four.
+  After their repairs, these give [eight connected sets](ConstantPorts.lean).
+  Each edge occurs four times before repairs and at most five times after repairs.
+  Use the eight sets in turn for the empty row.
+
+Use the eight choices three times in each cycle.
+The [internal repair count](NetworkCycles.lean) on each edge is at most `3(N + 4N/16) = 15N/4`.
+The mean use of an internal edge is at most `1/2 + 2(15N/4)/(48N) = 21/32`.
+This saves `1/96` relative to `2/3`. An unchanged link saves `1/12`.
+
+### How to pay for the new cities
+
+The two halves of each selected link keep its color.
+A row misses the new city if and only if it misses the two initial links.
+This occurs in [one quarter of the rows](LinkCounts.lean), even for distant links.
+
+**[General repair rule](PinchPrice.lean).** Let `a` bound the repairs on each selected link.
+Let `m` bound the number of rows that miss each new city.
+Each new edge can have budget `b` if
+
+`a ≤ b` and `2a + m ≤ 4b`.
+
+To prove this, select a set of paid edges in the new graph.
+Charge an initial link if one or two halves have prices.
+Give the vertices constant labels on the active and free edges of a row.
+The labels on the initial vertices satisfy the initial rank test.
+
+A new city can have [a new label](PinchRank.lean) only if all four incident edges have prices and the row misses the city.
+
+If one or more halves are free, each charged link has one or two paid halves to cover its budget.
+If all four have prices, pay for two link budgets and the new labels together.
+The integral repair theorem then gives one assignment for all rows.
+This argument can change the initial repairs.
+
+The [application](PairCycles.lean) uses `a = 2N`, `m = 12N` and `b = 4N`.
+The second inequality holds with equality. The repair frequency on each new edge is at most `1/12`.
+There is no separation condition on the positions of different pairs.
+The proof uses distinct links. Two new cities on the same link would have one edge in common.

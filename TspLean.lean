@@ -314,6 +314,7 @@ import TripleLines.FactorRank
 import SixBlocks.Network
 import SixBlocks.Insertion
 import SixBlocks.JunctionTours
+import SixBlocks.PairTours
 import CycleMixtures.Series
 import CycleMixtures.Expansion
 import OddRings.Family
