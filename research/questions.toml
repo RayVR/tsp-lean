@@ -1220,9 +1220,9 @@ analogy = ["PrescribedCycle.lean", "RailBridge.Join.prescribed_cycle_iff", "The 
 
 [questions."Exact turns across four-edge cuts"]
 goal = "Fix one pair of edges at each vertex of the joined graph. Find connected even spanning walks that give each turn its exact quota and keep the same repair allowance at each depth."
-known = "A tree of bipartite quartic pieces admits a common list for all prices. Each cut below ten in a piece must have the small side in the cut bound. Four spare edges pay for deletion of a root. The split frequencies and the repair budget of 199/1200 survive each join. A single multiplier works for all path lengths."
-missing = "Handle balanced four-edge cuts with two ports in each class on a connected shore. The contraction to one vertex can then destroy the bipartition. Also allow large shores at six-edge cuts inside a piece."
-test = "Can two new edges replace the four ports in a balanced shore? Match the resulting turn frequencies and pay for deletion of those edges with the same reserve."
+known = "A tree of bipartite quartic pieces admits a common list for all prices. Each cut below ten in a piece must have the small side in the cut bound. Four spare edges pay for deletion of a root. The split frequencies and the repair budget of 199/1200 survive each join. A single multiplier works for all path lengths. One balanced join with two suitable bipartite completions on each shore can precede all vertex joins."
+missing = "Handle balanced four-edge cuts at two or more joins in the same piece. Also allow large shores at six-edge cuts inside a piece."
+test = "Can a piece with a balanced join also pay for deletion of a vertex? Check each turn at the deleted vertex before composition."
 guide = "TurnJoins/README.md#the-theorem"
 terms = "exact turns across four port state counts unbounded depth tree bipartite pieces four port states split frequencies root deletion fifth paid edge joined graph 199/1200 repair allowance path lengths common multiplier expansion tours Euler changes"
 techniques = ["connectivity", "substitution", "parity", "averaging"]
@@ -1240,6 +1240,29 @@ proofs = [
   ["TurnJoins/Tours.lean", "RailBridge.FactorSwap.TenPieces.changes", "One distribution of changes works for all prices on one Euler circuit after all joins."],
 ]
 analogy = ["TripleLines/Splice.lean", "RailBridge.PairRank.Reserve.splice", "A single proper coloring gives a reserve for the full joined graph with three complementary pairs."]
+
+[questions."Two temporary edges on a balanced cut"]
+goal = "Keep the exact turn counts and the repair bound at a cut with two ends in each class on each shore. Match the two shores without contraction to a single vertex."
+known = "One balanced join can precede an unlimited number of vertex joins. Each shore has four distinct ends. Its two bipartite completions need girth eight and the cut bound below ten. For two specified edges with distinct ends, the proof gives one remote comparison and an internal budget after deletion."
+missing = "Handle two balanced joins in one piece. Their comparisons must agree with the neighboring shores in the same samples. The proof for one pair spends its reserve at deletion."
+test = "For two pairs, can one coloring separate each pair? Can an exchange around a short cycle preserve the remote comparison? Check the cost after deletion for all paid sets."
+guide = "BalancedTurns/README.md#theorem"
+terms = "balanced four edge cut prescribed turn quotas two temporary edges removed deleted remote comparisons two bipartite completions ends shores degree two pair deletion exposure link budget coloring switch girth eight separation"
+techniques = ["substitution", "parity", "connectivity", "averaging"]
+limits = ["Equal root frequencies and two full rank tests suffice for a join", "Each double edge accepts all four port colors within its internal budget"]
+proofs = [
+  ["BalancedTurns/Core.lean", "RailBridge.FactorSwap.BalancedJoin.fits", "Keep exact turn counts across one balanced four-edge cut with two ends in each class. The repair allowance is 199/1200."],
+  ["BalancedTurns/Expose.lean", "RailBridge.FactorSwap.bipartite_exposed_pair", "Delete two edges with four distinct ends and keep a prescribed comparison and an internal repair budget. The multiplier is independent of the reference factor."],
+  ["BalancedTurns/Color.lean", "RailBridge.FactorSwap.separating_coloring", "A proper four-edge coloring can give two specified edges different colors on a bipartite quartic graph of minimum cut four."],
+  ["BalancedTurns/Match.lean", "RailBridge.FactorSwap.FourLinks.matching", "The reference factor uses equally many links of each class on a balanced shore. One bipartite pairing respects membership in the factor."],
+  ["BalancedTurns/LinkBudget.lean", "RailBridge.FactorSwap.root_budget", "The four links can pay for a missing color across the cut."],
+  ["BalancedTurns/Align.lean", "RailBridge.FactorSwap.PairOpening.align", "Align the remote comparisons by repetition, a permutation and exchange of colors."],
+  ["BalancedTurns/Join.lean", "RailBridge.FactorSwap.FourLinks.join", "One compatible pairing of links suffices for a given reference factor."],
+  ["BalancedTurns/Cuts.lean", "RailBridge.FactorSwap.BalancedJoin.cuts", "Derive minimum cut four from the two completed shores."],
+  ["BalancedTurns/Fixed.lean", "RailBridge.FactorSwap.fixed_price", "One proper coloring suffices if each two-color cycle has length eight or more."],
+  ["TurnJoins/Tours.lean", "RailBridge.FactorSwap.TenPieces.tours", "One multiplier works for all path lengths after the balanced join and further vertex joins."],
+]
+analogy = ["TurnJoins/Splice.lean", "RailBridge.FactorSwap.FitsTurns.splice", "At a vertex join four local frequencies suffice. That proof also uses the repair budget after deletion."]
 
 [questions."Prescribed turns on a bipartite graph"]
 goal = "For a marked pair of incident edges at each vertex, find one list of connected even spanning walks. Require odd total use of each pair in two thirds of the walks. Bound the mean use of each edge by two thirds."

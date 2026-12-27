@@ -14,6 +14,8 @@ For several circuits the [same proof](TurnMix/Rotation.lean) gives the exact quo
 **[Lean proof for a tree of pieces](TurnJoins/README.md).** The same coefficient holds after repeated four-edge joins of these graphs.
 Align the four states at each join. The [cost estimate after root deletion](TurnJoins/Law.lean) pays for all internal repairs.
 The [list of changes](TurnJoins/Tours.lean) still works for all prices.
+One [balanced cut](BalancedTurns/README.md) can precede these vertex joins.
+Two temporary edges replace the four links on each shore. One remote comparison aligns the samples.
 
 ## The test
 

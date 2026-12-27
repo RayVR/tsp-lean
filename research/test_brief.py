@@ -1670,6 +1670,36 @@ class ResearchTests(unittest.TestCase):
                 "Choose the rows and their vertex weights together",
             ),
             (
+                "keep exact turn counts across a balanced four edge cut with two ends in each class",
+                "RailBridge.FactorSwap.BalancedJoin.fits",
+                "Equal root frequencies and two full rank tests suffice for a join",
+                "Handle two balanced joins",
+            ),
+            (
+                "delete two edges with four distinct ends and keep the remote comparison and internal repair budget",
+                "RailBridge.FactorSwap.bipartite_exposed_pair",
+                "Equal root frequencies and two full rank tests suffice for a join",
+                "Handle two balanced joins",
+            ),
+            (
+                "can a proper four edge coloring give two specified edges different colors in a bipartite quartic graph",
+                "RailBridge.FactorSwap.separating_coloring",
+                "Equal root frequencies and two full rank tests suffice for a join",
+                "Handle two balanced joins",
+            ),
+            (
+                "which bipartite pairing of the links respects the reference factor on a balanced shore",
+                "RailBridge.FactorSwap.FourLinks.matching",
+                "Equal root frequencies and two full rank tests suffice for a join",
+                "Handle two balanced joins",
+            ),
+            (
+                "can the four links pay for a missing color on a balanced cut",
+                "RailBridge.FactorSwap.root_budget",
+                "Equal root frequencies and two full rank tests suffice for a join",
+                "Handle two balanced joins",
+            ),
+            (
                 "one tour multiplier for all path lengths after repeated four edge joins",
                 "RailBridge.FactorSwap.TenPieces.tours",
                 "Equal root frequencies and two full rank tests suffice for a join",

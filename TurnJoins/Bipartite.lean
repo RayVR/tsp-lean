@@ -23,11 +23,11 @@ private theorem side_distinct (S : Finset V) (h : u ≠ v) (hh : u ∈ S ∨ v �
     simp [sideVertex,hi,hj,Subtype.ext_iff,h]
   tauto
 
-omit [DecidableEq E] in
 theorem TenPieces.bipartite (h : TenPieces g) :
     ∃ z : V → Bool, ∀ e, (g e).1 ≠ (g e).2 → z (g e).1 ≠ z (g e).2 := by
   induction h with
   | one hl => exact hl.sides
+  | balanced hl => exact ⟨_,hl.parts⟩
   | @join V _ _ g S _ _ _ hl _ ih =>
     obtain ⟨x,hx⟩ := hl.sides
     obtain ⟨y,hy⟩ := ih

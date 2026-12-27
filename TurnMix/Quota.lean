@@ -51,7 +51,7 @@ theorem even_half (h : EvenState g X) (ha : a ∈ X) (hb : b ∉ X) :
     _ = _ := by simp [hh]
 
 omit [Fintype V] [DecidableEq V] in
-private theorem four_choices (k : E → Fin 4) (h : k a ≠ k b) :
+theorem four_choices (k : E → Fin 4) (h : k a ≠ k b) :
     (∑ i : Duo, jump (decide (a ∈ factor k i)) (decide (b ∈ factor k i))) = 4 := by
   have h₁ := use_one (k a)
   have h₂ := use_one (k b)

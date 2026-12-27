@@ -51,18 +51,25 @@ private theorem rank_ext [Nonempty W] {a : E → W × W}
   simpa [color,extendEdges,d.property] using hd
 
 omit [Fintype V] in
+theorem TurnList.extend {J : Type} [Fintype J] {m : ℕ} {x : J → live g → Bool}
+    (ht : TurnList (trim g) (X.subtype fun e => (g e).1 ≠ (g e).2) m x) :
+    TurnList g X m (fun j => extendEdges g (x j)) := by
+  refine ⟨ht.pos,ht.size,fun j => parity_ext (ht.even j),?_⟩
+  intro v d hd e he hne
+  let u : live g := ⟨d,nonloop_of_mem_star hd⟩
+  let w : live g := ⟨e,nonloop_of_mem_star he⟩
+  have hh := ht.counts v u ((live_star _ _).mpr hd) w ((live_star _ _).mpr he)
+    (fun h => hne (congrArg Subtype.val h))
+  simpa [u,w,extendEdges,nonloop_of_mem_star hd,nonloop_of_mem_star he] using hh
+
+omit [Fintype V] in
 theorem FitsTurns.extend [Nonempty W] {a : E → W × W}
     (hc : Connected a univ) (hc' : Connected (fun e : live g => a e.val) univ)
     (h : FitsTurns (trim g) (X.subtype fun e => (g e).1 ≠ (g e).2) (fun e => a e.val)) :
     FitsTurns g X a := by
   obtain ⟨J,_,m,x,ht,hp⟩ := h
   refine ⟨J,inferInstance,m,fun j => extendEdges g (x j),
-    ⟨ht.pos,ht.size,fun j => parity_ext (ht.even j),?_⟩,?_⟩
-  · intro v d hd e he hne
-    let u : live g := ⟨d,nonloop_of_mem_star hd⟩
-    let w : live g := ⟨e,nonloop_of_mem_star he⟩
-    have hh := ht.counts v u ((live_star _ _).mpr hd) w ((live_star _ _).mpr he) (fun h => hne (congrArg Subtype.val h))
-    simpa [u,w,extendEdges,nonloop_of_mem_star hd,nonloop_of_mem_star he] using hh
+    ht.extend,?_⟩
   intro P
   have h₀ : (P.subtype fun e => (g e).1 ≠ (g e).2).card ≤ P.card :=
     card_le_card_of_injOn Subtype.val (fun _ h => mem_subtype.mp h) Subtype.val_injective.injOn

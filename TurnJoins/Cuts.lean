@@ -29,18 +29,11 @@ private theorem across (S : Finset V) (r : S) (s : ↥Sᶜ)
   obtain ⟨u,v,hne⟩ := hf
   exact hne ((he u).trans (he v).symm)
 
-omit [DecidableEq E] in
 theorem TenPieces.cuts (h : TenPieces g) (f : V → Bool) (hf : PathSubtour.Nonconstant f) :
     4 ≤ boundary g f := by
   induction h with
-  | one hl =>
-    apply hl.cuts f 1 le_rfl (by decide)
-    obtain ⟨u,v,hu⟩ := hf
-    intro b
-    apply card_pos.mpr
-    rcases (show ∀ x y w : Bool, x ≠ y → x = w ∨ y = w by decide) _ _ b hu with hv|hv
-    · exact ⟨u,mem_filter.mpr ⟨mem_univ _,hv⟩⟩
-    exact ⟨v,mem_filter.mpr ⟨mem_univ _,hv⟩⟩
+  | one hl => exact minimum_cut hl.cuts f hf
+  | balanced hl => exact hl.cuts f hf
   | @join V _ _ g S r s hc hl _ ih =>
     obtain ⟨u,v,hu⟩ := across S r s hf
     let l : Option S → Bool := fun | none => f v.val | some w => f w.val

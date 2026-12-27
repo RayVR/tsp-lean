@@ -36,6 +36,36 @@ theorem complementary_mean (he : EvenState g univ) (D : Finset E) :
   simp only [mul_add,sum_add_distrib,opposite_mass he f]
   rfl
 
+omit [DecidableEq V] in
+theorem mixed_sample {K : Type} [Fintype K] [Nonempty K] {Y : K → Finset E}
+    (hX : Two g X) (hY : ∀ k, Two g (Y k)) :
+    ∃ (J : Type) (_ : Fintype J) (S : J → Finset E),
+      Fintype.card J = 1200 * ((allCycles g).card * Fintype.card K) ∧
+      (∀ j, EvenState g (S j)) ∧ ∀ f : Finset E → ℝ,
+        (∑ j, f (S j)) = 1200 * ((allCycles g).card * (Fintype.card K : ℝ)) *
+          (1/5 * (∑ A, cycleWeight g A * f A) + 1/10 * f X +
+            7/10 * (∑ k : K, (Fintype.card K : ℝ)⁻¹ * f (Y k))) := by
+  let J := (Fin 240 ⊕ Fin 120 ⊕ Fin 840) × ↥(allCycles g) × K
+  let S (j : J) : Finset E :=
+    Sum.elim (fun _ => selected j.2.1.val)
+      (Sum.elim (fun _ => X) (fun _ => Y j.2.2)) j.1
+  refine ⟨J,inferInstance,S,?_,?_,?_⟩
+  · simp only [J,Fintype.card_prod,Fintype.card_sum,Fintype.card_coe,Fintype.card_fin,Nat.reduceAdd]
+  · rintro ⟨j,x,k⟩
+    rcases j with i|i|i
+    · exact cycle_support x.property
+    · exact evenState_of_deg_two hX
+    exact evenState_of_deg_two (hY k)
+  intro f
+  have hu := card_allCycles_pos g
+  have hc : 0 < Fintype.card K := Fintype.card_pos
+  rw [sum_cycleWeight_mul,← mul_sum]
+  simp only [J,Fintype.sum_prod_type,Fintype.sum_sum_type,S,Sum.elim_inl,Sum.elim_inr,
+    sum_const,nsmul_eq_mul,card_univ,Fintype.card_fin,Fintype.card_coe,Nat.cast_ofNat]
+  rw [← mul_sum,Finset.sum_coe_sort (allCycles g) (fun x => f (selected x))]
+  field_simp
+  ring
+
 theorem turn_sample [Nonempty (Coloring g)] (hl : ∀ e, (g e).1 ≠ (g e).2)
     (hX : Two g X) :
     ∃ (J : Type) (_ : Fintype J) (S : J → Finset E),
@@ -44,26 +74,7 @@ theorem turn_sample [Nonempty (Coloring g)] (hl : ∀ e, (g e).1 ≠ (g e).2)
         (∑ j, f (S j)) = 1200 * ((allCycles g).card * (Fintype.card (Coloring g) : ℝ)) *
           (1/5 * (∑ A, cycleWeight g A * f A) + 1/10 * f X +
             7/10 * (∑ k : Coloring g, (Fintype.card (Coloring g) : ℝ)⁻¹ * f (firstPair k.val))) := by
-  let J := (Fin 240 ⊕ Fin 120 ⊕ Fin 840) × ↥(allCycles g) × Coloring g
-  let S (j : J) : Finset E :=
-    Sum.elim (fun _ => selected j.2.1.val)
-      (Sum.elim (fun _ => X) (fun _ => firstPair j.2.2.val)) j.1
-  refine ⟨J,inferInstance,S,?_,?_,?_⟩
-  · simp only [J,Fintype.card_prod,Fintype.card_sum,Fintype.card_coe,Fintype.card_fin,Nat.reduceAdd]
-  · rintro ⟨j,x,k⟩
-    rcases j with i|i|i
-    · exact cycle_support x.property
-    · exact evenState_of_deg_two hX
-    exact evenState_of_deg_two (first_two hl k.property)
-  intro f
-  have hu := card_allCycles_pos g
-  have hc : 0 < Fintype.card (Coloring g) := Fintype.card_pos
-  rw [sum_cycleWeight_mul,← mul_sum]
-  simp only [J,Fintype.sum_prod_type,Fintype.sum_sum_type,S,Sum.elim_inl,Sum.elim_inr,
-    sum_const,nsmul_eq_mul,card_univ,Fintype.card_fin,Fintype.card_coe,Nat.cast_ofNat]
-  rw [← mul_sum,Finset.sum_coe_sort (allCycles g) (fun x => f (selected x))]
-  field_simp
-  ring
+  exact mixed_sample (Y := fun k : Coloring g => firstPair k.val) hX (fun k => first_two hl k.property)
 
 #print axioms turn_sample
 

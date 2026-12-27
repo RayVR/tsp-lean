@@ -22,7 +22,7 @@ def lightFee (g : E → V × V) (D : Finset E) (k : E → Fin 4) (v : V) : ℕ :
 
 def allowance (s : ℕ) : ℕ := if s ≤ 1 then 102 else if s = 2 then 96 else 92
 
-private theorem port_limit (hg : Quartic g) (hs : 2 ≤ (cell g D v).card) :
+theorem port_limit (hg : Quartic g) (hs : 2 ≤ (cell g D v).card) :
     (portsTo g (large g D) v).card ≤ 3 := by
   have hsub : {v} ⊂ cell g D v := Finset.ssubset_iff_subset_ne.mpr
     ⟨singleton_subset_iff.mpr (mem_cell _ _ _),fun h => by rw [← h,card_singleton] at hs; omega⟩

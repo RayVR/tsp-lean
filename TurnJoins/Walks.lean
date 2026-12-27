@@ -36,10 +36,10 @@ theorem FitsTurns.walks [Nonempty V] (h : FitsTurns g X g) (hg : Quartic g) :
   have h := ht.counts v a ha b hb' (fun e => hy (e ▸ hx))
   simpa [hx,hy,jump] using h
 
-omit [DecidableEq E] in
 theorem TenPieces.inhabited (h : TenPieces g) : Nonempty V := by
   cases h with
   | one hl => exact Fintype.card_pos_iff.mp (lt_of_lt_of_le (by decide) hl.order)
+  | @balanced _ _ _ _ _ r => exact ⟨r.val⟩
   | join S r => exact ⟨r.val⟩
 
 /-- Every turn can be chosen in advance. Each edge has a strict saving

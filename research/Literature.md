@@ -545,6 +545,11 @@ The [four states](../TurnJoins/Match.lean) match by a permutation and color exch
 The [walks](../TurnJoins/Walks.lean) have the exact quotas and can use doubled connectors.
 The proof gives no distribution on connected subsets.
 
+For a [balanced cut](../BalancedTurns/README.md), a one-vertex contraction can destroy the bipartition.
+Instead, pair the four ends across classes on each shore.
+The [deletion estimate](../BalancedTurns/Expose.lean) handles two specified edges and retains a single comparison of their colors.
+The two possible completions must satisfy the cut and girth bounds. No connected subset law for either completion is necessary.
+
 In the [repair budget test](../PortStars/Substitution.md), each sample consists of two complementary even rows.
 Each row can be disconnected. Doubled connectors pay for the components.
 [Contraction](../PortStars/Contraction.lean) keeps the individual capacities of the links.

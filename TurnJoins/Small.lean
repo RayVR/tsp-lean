@@ -43,11 +43,11 @@ theorem covers_pair (hg : Quartic g) (hG : Girth g 6) (hX : Two g X)
     covers_factor hG (hX.other hg (hG.loopless (by decide))) hr hs]
   norm_num
 
-theorem four_discount (hw : Ten.CutBound g)
+theorem small_discount (hw : Ten.CutBound g)
     (hr : R ∈ (clusters g D univ).parts) (hR : ∀ A ∈ (clusters g D univ).parts, A.card ≤ R.card)
     (hp : 5 ≤ (univ \ D).card) :
     2/5 * (∑ A ∈ (clusters g D univ).parts.erase R, levelFee 4 A) ≤
-      (199/1200 : ℝ) * (((univ \ D).card : ℝ) - 4) := by
+      (((univ \ D).card : ℝ) - 2) / 20 := by
   let P := clusters g D univ
   have hn : (5:ℝ) ≤ (univ \ D).card := by exact_mod_cast hp
   by_cases h : (univ \ R).Nonempty
@@ -85,7 +85,7 @@ theorem four_discount (hw : Ten.CutBound g)
   linarith only [hn]
 
 #print axioms covers_pair
-#print axioms four_discount
+#print axioms small_discount
 
 end
 end RailBridge.FactorSwap

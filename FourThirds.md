@@ -139,6 +139,10 @@ The [four-edge join theorem](TurnJoins/README.md) allows a tree of such pieces *
 The [same repair allowance](TurnJoins/Budget.lean) and the [turn quotas](TurnJoins/Walks.lean) hold at each depth.
 One [tour multiplier](TurnJoins/Tours.lean) works for all path lengths. The saving on cap edges stays the same.
 
+The initial graph can have one [balanced four-edge cut](BalancedTurns/README.md) with two distinct ends of each class on each shore.
+This [join](BalancedTurns/Core.lean) uses two temporary edges on each shore.
+The two bipartite completions of each shore must satisfy the cut bound and have girth eight or more.
+
 The [tour theorem](FactorSwaps/SixTours.lean) needs no girth hypothesis for a bipartite quartic graph.
 A proper edge coloring in four colors and girth six or more also suffice.
 The [joint count](FactorSwaps/LargeRows.lean) uses [uncrossing](FactorSwaps/Uncross.lean) for components that meet large free parts.

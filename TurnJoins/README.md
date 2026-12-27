@@ -11,6 +11,10 @@ Thus cuts of sizes four, six and eight isolate at most one, two and three vertic
 Delete one vertex from each of two graphs. Match their four loose ends by a bijection of your choice.
 Repeat at a surviving vertex of your choice. There is no limit on the number of joins.
 
+One initial graph can instead be a [balanced join](../BalancedTurns/README.md) of two shores.
+Use four distinct ends on each shore, two of each class.
+Each of the two bipartite completions on each shore must have girth eight or more and satisfy the cut bound.
+
 The [formal definition](Pieces.lean) reverses the construction. It identifies one piece at a time by contraction of the other shore.
 Edges that become loops retain their names but have no effect on the piece.
 
@@ -150,5 +154,6 @@ The example permits other laws on this graph.
 The open piece estimate above controls the cost after deletion.
 
 A four-edge cut with two ports in each class of the same connected bipartite shore does not give a bipartite contraction there.
-This question remains open. The argument also leaves large shores at six-edge cuts inside a piece open.
+[Two temporary edges](../BalancedTurns/README.md) handle one such cut under the completion hypotheses above.
+The proof leaves two balanced joins in the same piece open. It also leaves large shores at six-edge cuts inside a piece open.
 The walks can use an edge two times. The [connected subset condition](../ParityCutTours.lean) excludes that operation.
