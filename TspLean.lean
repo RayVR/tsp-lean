@@ -312,6 +312,8 @@ import TripleLines.Tours
 import TripleLines.JoinedTours
 import TripleLines.FactorRank
 import SixBlocks.Network
+import CycleMixtures.Series
+import CycleMixtures.Expansion
 import Rungs.Tours
 import Rungs.Composition
 import MetricEmbedding

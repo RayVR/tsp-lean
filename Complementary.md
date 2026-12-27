@@ -2118,6 +2118,13 @@ Parity forces the last two values to agree. The resulting probability is at most
 For `m = 0` the same bound follows from probability at most one.
 Induction gives the sum for all nonroot vertices.
 
+## Two distributions on the same graph
+
+[Uniform even subgraphs and marked pairs](CycleMixtures/README.md) share a repair allowance at every price level.
+Use the [minimum cut to the heaviest free component](CycleMixtures/Levels.lean) to charge both distributions.
+One marked pair of long factors gives a [strict margin](CycleMixtures/Lengths.lean) at length 25 under the small cut bounds.
+A [fixed pair of short cycles](CycleMixtures/README.md#why-the-pair-matters) can exceed the vertex allowance on the same graph as a successful pair.
+
 ## A uniform even edge set at minimum cut six
 
 Let `H` be a finite multigraph on `n ≥ 1` vertices.

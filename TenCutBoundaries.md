@@ -29,6 +29,10 @@ Each choice can use a different pair.
 A nontrivial cut below twelve that misses a factor must have ten edges and [eight or more vertices on each side](TenCutSizes.lean).
 Thus six copies of each factor have the [disjoint connectors](QuarticWide.lean) that give the twelve tours.
 
+The [mixture theorem](CycleMixtures/README.md) permits repeated endpoints on crossing ten-edge cuts.
+It uses a separate condition on two factors. At minimum cycle length 25, the ratio is at most `1593/1195`.
+That theorem gives a distribution with no specified number of tours.
+
 ## Which boundary choices to keep
 
 A port of `C` is an edge of `δC`. Its class is the class of its endpoint in `C`.

@@ -89,6 +89,11 @@ No bipartition is necessary. [The test on preferences](SixBlocks/README.md#exact
 [Two red links at one city](SixBlocks/README.md#why-two-boundary-colors-do-not-suffice) can prevent a local repair within the budget if the cut test fails.
 The case of unrestricted six-edge cuts remains open.
 
+[Long complementary factors](CycleMixtures/README.md) give `1593/1195` with cycle lengths at least 25.
+Require smaller sides of at most one, ten and eighteen cities at widths four, six and eight respectively.
+The [mixture proof](CycleMixtures/Tours.lean) also permits a distribution of factors with bounds on the mean weight at each city.
+The [two insertions](CycleMixtures/Series.lean) preserve the strict margin without an initial four-coloring.
+
 A [change of rows](Rungs.md) handles all twisted lifts of simple bridgeless cubic graphs.
 It uses [one parity join](Rungs/Switch.lean) and [one exceptional matched pair](Rungs/Connect.lean).
 For minimum cut three on the base, [each edge has rate five eighths](Rungs/Lists.lean) before shortcuts.

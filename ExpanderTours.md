@@ -53,6 +53,12 @@ If each block has at most `a` cities, the new [expansion parameter](SixBlocks/Cu
 [The tour ratio](SixBlocks/Network.lean) is at most `4/3 − 1/(3(2a−3))`.
 These bounds apply even when three even shores of width six prevent every proper coloring from passing both cubic tests.
 
+**[A girth bound for each expansion rate](CycleMixtures/README.md#the-expander-case).**
+At degree four and minimum cut four, let the smaller shore size be at most `K` times the cut size.
+For integers `L ≥ 25` and `r ≥ 0` require `6+2r ≤ L` and `8K < 4+3^r`.
+Girth at least `L` gives [ratio at most `(67L−82)/(51L−80)`](CycleMixtures/Expansion.lean) on loopless graphs.
+[Substitutions](CycleMixtures/Insertion.lean) can restore short cycles with the same margin. Arbitrary short cycles remain open.
+
 The [unweighted test](CurrentPacking.md) permits the same expander restriction. It has no metric or edge prices.
 
 ## Why one cycle fails

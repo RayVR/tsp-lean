@@ -295,9 +295,9 @@ analogy = ["JoinProjection.lean", "RailBridge.SharedJoins.projected_tour", "Bina
 
 [questions."Asymptotic tour bounds on expanders"]
 goal = "Prove four thirds with arbitrarily small error on sufficiently large simple bipartite expander families of degree and minimum cut 2d. The threshold may depend on the expansion rate and the error."
-known = "At degree four the asymptotic bound is equivalent to exact half-integral four thirds. The bounds for all sufficiently large even degrees give general four thirds. Two cyclic orders preserve any strict gap at all multiples of the original order with a fixed expansion rate."
+known = "At degree four the asymptotic bound is equivalent to exact half-integral four thirds. The bounds for all sufficiently large even degrees give general four thirds. Two cyclic orders preserve any strict gap at all multiples of the original order with a fixed expansion rate. For each expansion rate, sufficiently large girth gives a strict margin at degree four."
 missing = "The tour ratio on expander families remains open. A single lower bound on the expansion rate would miss some families."
-test = "The joint cubic cut test fails on some expanders. Can a choice of complementary rows on a quotient cover more general bipartite blocks with low internal cuts?"
+test = "The joint cubic cut test fails on some expanders. Can a mixture of complementary pairs retain low mean vertex weights without a girth bound?"
 guide = "ExpanderTours.md#the-theorem"
 terms = "uniform edge expansion rate expander families asymptotic tour ratio simple bipartite regular quartic graphs small error epsilon fixed gap two cyclic orders conjugate Hamilton cycles copies root edges shifts lift minimum cut"
 techniques = ["connectivity", "substitution"]
@@ -444,6 +444,27 @@ proofs = [
   ["Rungs/Point.lean", "RailBridge.Rungs.feasible", "The lifted graph gives a feasible half-weight subtour point."],
 ]
 analogy = ["ManyPairs/ParityRates.lean", "RailBridge.Paired.weighted_parity_set", "A parity join has price at most that of any fractional odd-cut cover."]
+
+[questions."Long complementary factors and uniform even subgraphs"]
+goal = "Extend the mixture of uniform even subgraphs and marked complementary pairs to quartic expanders with short cycles."
+known = "With short sides at widths four, six and eight, a harmonic mean of cycle length bounds at least 25 gives a strict margin. At 25 the ratio is 1593/1195. A bound on mean vertex charges also suffices. Path substitutions preserve the ratio even when every proper coloring fails the two cubic tests."
+missing = "Choose the rows and their vertex weights together when both factors can have short cycles. The limits at small cuts must hold for the same weights."
+test = "On a graph with the four cut bounds through width ten, can a distribution of complementary pairs put one unit on every component and at most 3/37 at each city in expectation? Exclude orders below 25."
+guide = "CycleMixtures/README.md#the-tour-bound"
+terms = "long complementary factors cycles girth at least 25 length harmonic mean strict tour bound small sides arbitrary ten edge cuts uniform even subgraph mixture vertex weights marks repairs 1593 1195 exponential growth expansion parameter cut throughput minimum cut to root blocks repeat path insertions cubic conflict"
+techniques = ["connectivity", "parity", "substitution", "convex decomposition"]
+limits = ["Every pair of factors admits light vertex charges", "A coloring always meets both cubic cut conditions on bipartite expanders"]
+proofs = [
+  ["CycleMixtures/Lengths.lean", "RailBridge.CycleMixture.long_tours", "A harmonic mean of the two lower bounds on cycle length sets the tour ratio."],
+  ["CycleMixtures/Lengths.lean", "RailBridge.CycleMixture.girth_tours", "A girth bound supplies the two lengths without any factor search."],
+  ["CycleMixtures/Profile.lean", "RailBridge.CycleMixture.marked_tours", "A bound on the mean vertex charge suffices for a distribution of marked complementary pairs."],
+  ["CycleMixtures/Expansion.lean", "RailBridge.CycleMixture.expander_tours", "Exponential growth gives the cut test from the girth and expansion parameter."],
+  ["CycleMixtures/Series.lean", "RailBridge.CycleMixture.series_tours", "The same strict ratio survives two insertions that defeat every proper coloring."],
+  ["CycleMixtures/Insertion.lean", "RailBridge.CycleMixture.Witness.passage", "A path substitution preserves the joint certificate with zero weight at all new vertices."],
+  ["CycleMixtures/Tours.lean", "RailBridge.CycleMixture.Fits.tours", "Mix the uniform even law with a marked law under bounds on the smaller weight of each cut."],
+  ["CycleMixtures/Levels.lean", "RailBridge.CycleMixture.Fits.price", "Pay both terms at a minimum cut from each free part to the heaviest part."],
+]
+analogy = ["RootCycleBound.lean", "RailBridge.Uniform.root_average", "A minimum cut of size 2k to the root gives a contribution of at most two to the power minus k."]
 
 [questions."Prescribed degrees on a six-edge shore"]
 goal = "Choose three local extensions so that the prescribed degrees and the available repairs agree on a six-edge shore."
@@ -635,14 +656,14 @@ analogy = ["MatchingDecomposition.lean", "OddMatching.Point.mixture", "The odd c
 
 [questions."Half-integral four thirds"]
 goal = "Prove the tour bound when twice each edge weight is integral. From three cities the weights are 0, 1/2 and 1."
-known = "A vector equation without prices on quartic expanders suffices. The cheaper color test on one circuit also gives an equivalence. One projection in the first closure meets the cost bound for all metrics. One successful orientation per extreme input implies the connected parity-cut condition of Kurz."
+known = "A vector equation without prices on quartic expanders suffices. The cheaper color test on one circuit also gives an equivalence. One projection in the first closure meets the cost bound for all metrics. One successful orientation per extreme input implies the connected parity-cut condition of Kurz. Long factors and small sides at widths four to eight give a strict tour bound."
 missing = "The vector equations must hold together at most vertices. Bound the binary target by four thirds of the mean step cost on the specified point. Prove the metric bound by a common labeling or by a joint distribution of color changes as alternatives. The stronger route asks for one admissible orientation per input with its projection in the tour hull."
-test = "On quartic expanders seek a simultaneous assignment of residue vectors. The mean number of copies per edge can exceed two thirds by a small amount."
+test = "On quartic expanders, mix complementary pairs with uniform even subgraphs. Can a choice of weights pay for short cycles and preserve the same allowance after substitution?"
 guide = "FourThirds.md#why-the-starting-city-and-the-size-agree"
 terms = "half integral four thirds formal Lean definition statement proof target twice each edge weight integer quartic multigraph tour bound small atoms half edges degree four tours composition across four edge cuts 4 edge cut four boundary edges James Kurz modular gluing Kurz reduction rooted certificates one admissible orientation for each half integral point outgoing heads integral triple projection simultaneous symmetric metrics walk budget exact packing"
 techniques = ["orientation", "decomposition", "connectivity"]
 reduces = ["Cheaper color on one Euler circuit", "A Hamiltonian cycle and a complement of squares", "Metric bound on two odd cycles", "One orientation on two odd cycles", "Tours for integral triples", "Root price inequalities", "Connectivity in a degree block", "Connected parity cuts", "Spanning trees and parity correction", "Integer boxes and open walks", "Local assignments and neighborhoods", "Cyclic labels and unit distances", "Cyclic translations and plane tours", "Parity joins for prescribed classes", "One chain of repair tests", "Binary lengths for the tour and subtour optima", "Two circles and the cost of a tour", "A positive partition function for tours", "Asymptotic tour bounds on expanders", "One vector of currents on each edge"]
-generalizes = ["Short fractional cycles", "Path bundles in unrelated orders", "Twelve tours across ten-edge cuts"]
+generalizes = ["Short fractional cycles", "Path bundles in unrelated orders", "Twelve tours across ten-edge cuts", "Long complementary factors and uniform even subgraphs"]
 limits = ["Three tours suffice for integral triples", "Independent changes at every vertex suffice", "A half-integral optimum always admits a half-integral optimal vertex"]
 proofs = [
   ["FourThirds.lean", "SymmetricLimits.HalfIntegralBound", "Defines the open statement with no choice of start or lower bound of three cities."],
@@ -1734,6 +1755,15 @@ failure = "Replace each internal vertex on three paths of m steps by a diamond. 
 remains = "A strict improvement that depends on order is possible. Five fourths holds with minimum cut three on the base."
 techniques = ["decomposition", "parity"]
 evidence = "Written proof for all m at least two"
+
+[obstructions."Every pair of factors admits light vertex charges"]
+status = "Refuted"
+assumptions = "Use one fixed factor pair. Put one unit on each component and permit at most 2/25 at each city across the two factors."
+witness = "CycleMixtures/README.md#why-the-pair-matters"
+failure = "On a ring of layers of three cities, alternate gaps give two factors of six-cycles. One such cycle has room for at most 12/25 units."
+remains = "Separate the two shifts on every gap. Both resulting factors have arbitrarily long cycles on the same graphs. A mixture can also vary the weights."
+techniques = ["connectivity", "convex decomposition"]
+evidence = "Written construction at every even number of layers from 26. The mixture theorem has a Lean proof."
 
 [obstructions."Two connected quotient colors suffice for every internal repair"]
 status = "Refuted"

@@ -345,6 +345,10 @@ Choose three disjoint edges in three prescribed colors. In the triple of those c
 Removal of the three edges cannot disconnect that triple.
 The new graphs have expansion parameter at most `103`.
 
+The [mixture theorem](CycleMixtures/README.md#two-insertions-that-prevent-the-joint-coloring-test) permits a different choice of the three edges.
+It needs both colors of a factor pair. Two edges can belong to the same matching.
+For initial girth at least 25 the [new ratio](CycleMixtures/Series.lean) is at most `1593/1195` at all orders under the stated expansion bound.
+
 ## Twelve tours across a six-edge join
 
 **[Lean theorem](TripleLines/JoinedTours.lean).** Start with two loopless quartic graphs.

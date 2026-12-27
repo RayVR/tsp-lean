@@ -228,6 +228,12 @@ The disjoint [region theorem](../CircuitFactors/Regions.lean) also permits presc
 The [two ring constructions](../TenCutTours.md#arbitrarily-many-disjoint-cyclic-shores) use them only to distinguish the sufficient tests.
 The Lean proof needs no spectral or girth theorem.
 
+[Grimmett and Janson](https://www.combinatorics.org/ojs/index.php/eljc/article/view/v16i1r46) study random even subgraphs and their sampling.
+The [mixture proof](../CycleMixtures/README.md) uses the uniform law and the [root estimate](../RootCycleBound.lean).
+It combines that estimate with [weights on the components of complementary rows](../CycleMixtures/Charges.lean) at every price level.
+The [result](../CycleMixtures/Lengths.lean) permits arbitrary ten-edge cuts with a length condition on two factors.
+The [distinct ends theorem](../TenCutBoundaries.md) gives twelve tours with no such length condition.
+
 ## Nested ten-edge cuts and prescribed heads
 
 [Hall's theorem](https://doi.org/10.1112/jlms/s1-10.37.26) gives distinct representatives from a family of finite sets.
