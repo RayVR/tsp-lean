@@ -23,7 +23,7 @@ The parallel edge need not belong to the set. -/
 def OtherColor (g : E → V × V) (k : E → Fin 4) (A : Finset E) : Prop :=
   ∀ e ∈ A, ∃ d, s((g e).1,(g e).2) = s((g d).1,(g d).2) ∧ k e ≠ k d
 
-private theorem missed_once (x y : Fin 4) (h : x ≠ y) :
+theorem missed_once (x y : Fin 4) (h : x ≠ y) :
     ∑ i : Fin 3 × Bool, (if pattern i.1.succ x ≠ i.2 ∧ pattern i.1.succ y ≠ i.2
       then 1 else 0 : ℕ) = 1 := by
   rw [Fintype.sum_prod_type,Fin.sum_univ_three]

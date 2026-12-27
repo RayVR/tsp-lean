@@ -537,6 +537,16 @@ One [orientation](../LinkCuts/Balance.lean) balances all these sets, with no con
 The repairs use [prices on the ends](../LinkCuts/Shares.lean) and the same doubled edges as in the parallel case.
 The choice of ends gives no guarantee of a connected even subset.
 
+The [region theorem](../CircuitFactors/Regions.lean) splits a choice of three or more exits in each of several disjoint connected sets.
+It also splits even sets at vertices in the complement.
+The [orientation theorem](../LinkCuts/Balance.lean) balances selected even sets of exits without a bipartition.
+For a bipartite graph [one proper coloring](../LinkCuts/Selections.lean) puts at most half a selection in one color if the ends belong to one class.
+
+For two regions with internal budgets, [the exact join test](../LinkOrder/Join.lean) counts the absent rows.
+[Six available links](../LinkOrder/Walks.lean) suffice for a join with no new selection.
+The test permits doubled connectors. The [six visible rows](../BoundaryPrices/SixRows.lean) use prescribed port laws and internal repairs.
+Neither result gives the general connected subset requirement of Definition 1.1.
+
 The [mean of opposite projections](../OppositeTours.md) allows doubled connectors in its sufficient law.
 The subset condition does not allow them. No converse from this mean to the subset condition is known here.
 

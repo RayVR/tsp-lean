@@ -21,6 +21,10 @@ For a simple quotient use this table. Count vertices of the quotient.
 There is no upper bound on the number of links at a block.
 The proof uses no given coloring or bipartition of the quotient.
 
+The [subgraph theorem](../LinkOrder/Walks.lean) can impose this table on an initial set of blocks.
+Each new block needs two available links to the current set and two links with ends in one class there.
+A [written family](../LinkOrder/README.md#a-simple-quotient-with-nested-cuts) permits nested cuts of size eight and blocks of degree four.
+
 The [network theorem](Walks.lean) gives one list of **twelve connected even spanning walks**.
 
 * The minimum cut in the full graph is four.
@@ -166,7 +170,8 @@ The failure applies to this fixed coloring. A different coloring or distribution
 
 ## Open question
 
-Can one orientation control two or more levels of small cuts at once?
+The [order proof](../LinkOrder/README.md) permits many levels when each block makes one selection.
+Can one orientation control two selections at the same block?
 The balance theorem applies to disjoint connected blocks. An inner correction for a larger block can use edges of a smaller block.
 The proof gives no simultaneous balance for those two selections.
 The general half-integral conjecture remains open.

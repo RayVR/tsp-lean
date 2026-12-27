@@ -20,6 +20,10 @@ Before the construction, select a set $Z$ of protected edges.
 It can include six internal edges in each block. For each edge of $D$, keep three or more links out of $Z$.
 No other restriction applies to the links in $Z$.
 
+The [order theorem](../LinkOrder/Network.lean) gives the same walk and tour conclusions with fewer conditions.
+There is no upper bound on degree. Each selected adjacency needs three links. Two must be available.
+The proof here gives distinct colors at each selected adjacency at the same time.
+
 The [network theorem](Triples.lean) gives one list of **twelve connected even spanning walks**.
 
 * Each walk uses each edge at most two times.

@@ -151,6 +151,11 @@ A [simple quotient](LinkCuts/README.md) permits the same twelve walks on separat
 The minimum number of available exits is eight, twelve or sixteen as the smaller side grows.
 A [balanced orientation](LinkCuts/Balance.lean) also permits independent selections of links at all connected blocks of a loopless quartic graph.
 
+A [join with six available links](LinkOrder/Walks.lean) preserves the internal budgets for all turn quotas.
+A selection of two links with ends in one class at a block can reduce the price to two.
+The [order theorem](LinkOrder/Network.lean) drops the degree limit for a network of triples. Only two links in each triple must be available.
+A [simple quotient with nested cuts](LinkOrder/README.md#a-simple-quotient-with-nested-cuts) can start with the dense subgraph alone.
+
 The [tour theorem](FactorSwaps/SixTours.lean) needs no girth hypothesis for a bipartite quartic graph.
 A proper edge coloring in four colors and girth six or more also suffice.
 The [joint count](FactorSwaps/LargeRows.lean) uses [uncrossing](FactorSwaps/Uncross.lean) for components that meet large free parts.

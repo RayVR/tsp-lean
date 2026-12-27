@@ -1154,7 +1154,7 @@ analogy = ["MatchingDecomposition.lean", "OddMatching.Point.mixture", "The odd c
 goal = "Prove the tour bound when twice each edge weight is integral. From three cities the weights are 0, 1/2 and 1."
 known = "A vector equation without prices on quartic expanders suffices. The cheaper color test on one circuit also gives an equivalence. One projection in the first closure meets the cost bound for all metrics. One successful orientation per extreme input implies the connected parity-cut condition of Kurz. A tree of bipartite quartic pieces with small sides below width ten gives exact turn quotas through four-edge joins."
 missing = "The vector equations must hold together at most vertices. Bound the binary target by four thirds of the mean step cost on the specified point. Prove the metric bound by a common labeling or by a joint distribution of color changes as alternatives. The stronger route asks for one admissible orientation per input with its projection in the tour hull."
-test = "On bipartite quartic expanders, extend the six-factor count to cyclic shores with fewer than ten exits. Can the four-edge join proof for exact turns extend to balanced cuts?"
+test = "Across a six-edge cut, pay for internal connectivity and external repairs from a single budget. The exact join price covers two regions with independent internal budgets. Determine when exterior paths can pay for a deficit inside a region."
 guide = "FourThirds.md#why-the-starting-city-and-the-size-agree"
 terms = "half integral four thirds formal Lean definition statement proof target twice each edge weight integer quartic multigraph tour bound small atoms half edges degree four tours composition across four edge cuts 4 edge cut four boundary edges James Kurz modular gluing Kurz reduction rooted certificates one admissible orientation for each half integral point outgoing heads integral triple projection simultaneous symmetric metrics walk budget exact packing"
 techniques = ["orientation", "decomposition", "connectivity"]
@@ -1163,6 +1163,7 @@ generalizes = ["Short fractional cycles", "Path bundles in unrelated orders", "T
 limits = ["Three tours suffice for integral triples", "Independent changes at every vertex suffice", "A half-integral optimum always admits a half-integral optimal vertex"]
 proofs = [
   ["FourThirds.lean", "SymmetricLimits.HalfIntegralBound", "Defines the open statement with no choice of start or lower bound of three cities."],
+  ["LinkOrder/Join.lean", "RailBridge.SixBlock.LabelBudget.join_iff", "The exact join price for fixed colors is two per absent row when each side has an internal budget."],
   ["TurnJoins/Tours.lean", "RailBridge.FactorSwap.TenPieces.tours", "A tree of bipartite pieces gives a common list for all metrics after expansion of the paths."],
   ["PackingNetworks.lean", "SymmetricLimits.half_integral_iff_packings", "Each edge has a capacity near two thirds. A small common set of exceptions is possible."],
   ["EulerChangeBound.lean", "RailBridge.Chords.half_integral_iff_cheaper", "Converts the metric conjecture to a choice of subsets on one Euler circuit."],
@@ -1268,8 +1269,8 @@ analogy = ["TurnJoins/Splice.lean", "RailBridge.FactorSwap.FitsTurns.splice", "A
 [questions."Twelve walks with all turn quotas on blocks"]
 goal = "Give one list of twelve walks with the exact quota for each of the six turns at each vertex. Keep the quotas across an unlimited number of balanced cuts and arbitrary path lengths."
 known = "A bipartite quartic graph admits the list for separated blocks with three available links at each edge of a simple connected spanning graph of maximum degree twelve. Each block can protect six internal edges. Two specified parallel links of different colors suffice at each selected adjacency. One orientation supplies the color choices at all blocks. The three binary lines reserve also gives twelve walks with all turn quotas. A separate cut test covers simple quotients of unbounded degree."
-missing = "Allow sparse simple quotients with small cuts that can nest. The cut test for simple quotients needs sixteen exits for shores of order three or more on both sides. Also allow internal boundaries of size ten with large sides."
-test = "Can several levels of connected blocks keep distinct colors on selected pairs at the same time? Try an internal correction that respects the smaller blocks."
+missing = "Allow sparse simple quotients without a suitable order or initial subgraph. A block can now select two links to a previous set. Three links with two available suffice without a degree limit. Also allow internal boundaries of size ten with large sides."
+test = "Can one control two pairs in one block if two joins require it? A six-link join needs no further choice."
 guide = "LinkPairs/README.md#the-graph-test"
 terms = "twelve walks turns exact quotas each vertex all pairs marked edges balanced cuts many joins tree chain connected simple spanning graph degree twelve parallel links network of separated blocks simultaneous coloring six protected edges orientations prescribed heads tails quota changes rotations cap cost path lengths twelve sets of changes on one Euler circuit protected set of links twelve walks with quotas for all turns and the reserve from three binary lines"
 techniques = ["parity", "connectivity", "substitution"]
@@ -1290,8 +1291,8 @@ analogy = ["BalancedTurns/Expose.lean", "RailBridge.FactorSwap.bipartite_exposed
 [questions."All turn quotas on a simple quotient"]
 goal = "Give twelve connected walks with the exact quotas for all turns. Keep the total use of each edge at or below eight, or six on protected edges. Allow a simple quotient of unbounded degree."
 known = "For separated blocks of a bipartite quartic graph, a simple quotient needs eight, twelve and sixteen available links across cuts with smaller side of order one, two and three or more. A weighted cut test permits parallel edges. Each connected block can select any even set of its links. One orientation balances all the selections. Two chosen links with ends in the same class at each block can receive different colors simultaneously."
-missing = "Control nested small cuts in the quotient. Minimum cut eight with two copies of each color at each block can fail for a fixed coloring."
-test = "Can the corrections for two nested levels of blocks use distinct internal edges? Test whether a second orientation constraint can eliminate a monochromatic ring of parts without loss of the first."
+missing = "Control nested small cuts when their joins require more than one selection at the same block. An initial subgraph and an order now allow nested cuts with one selection per block."
+test = "Can disjoint parity corrections at the same block supply two choices? Minimum cut eight with two copies of each color at each vertex can fail for a fixed coloring."
 guide = "LinkCuts/README.md#the-graph-test"
 terms = "simple quotient eight twelve sixteen available links weighted cut test all turns exact quotas parallel edges balance any even selection of links at every connected block with one orientation simultaneous different colors to two specified same class links at each block simultaneously degree unbounded three prices sum to at most twelve end of a paid edge contribute a different price disjoint repairs lower bound six repair ranks monochromatic partition of many parts"
 techniques = ["connectivity", "parity", "substitution"]
@@ -1307,6 +1308,31 @@ proofs = [
   ["LinkPairs/Tours.lean", "RailBridge.SixBlock.TwelveTurns.tours", "The walk quotas give the tour bound for all path lengths."],
 ]
 analogy = ["LinkPairs/Parallel.lean", "RailBridge.SixBlock.OtherColor.rank", "A charge on whole links with parallel witnesses also bounds the quotient price."]
+
+[questions."The exact cost to join two regions"]
+goal = "Use one list of twelve walks for all turns. Allow nested small cuts. Pay for each join from the links between its two regions."
+known = "For a fixed coloring and two disjoint regions with internal budgets, the exact price is two links for each absent row. Six available links suffice with no new color choice. A choice of two links with ends in one class at a block reduces the price to two available links. One proper coloring meets the choices at all blocks simultaneously. The initial region can use a dense subgraph alone."
+missing = "Share the repair budget when connectivity inside one region needs paths through the other. The exact price assumes an internal budget on each side."
+test = "At a six-edge cut, retain the partitions of the visible ends for both rows. Can an exterior connection pay a local deficit without a second charge to its link?"
+guide = "LinkOrder/README.md#why-the-price-is-exact"
+terms = "join two regions internal repair budgets exact price pairs protected links all turns six links available growth three links to earlier blocks possibly different ends simple dense subgraph nested cuts six available links no new color choice no degree limit triple only two available links in each triple half an even selection one class simultaneously"
+techniques = ["connectivity", "parity", "substitution"]
+generalizes = ["Twelve walks with all turn quotas on blocks", "All turn quotas on a simple quotient"]
+limits = ["Every proper coloring of a separated network meets the repair budget", "Two links of each color at every block suffice at minimum cut eight"]
+proofs = [
+  ["LinkOrder/Join.lean", "RailBridge.SixBlock.LabelBudget.join_iff", "Exact price to join two regions with internal repair budgets."],
+  ["LinkOrder/Requests.lean", "RailBridge.SixBlock.CanPay.six", "Six available links join two regions without a new color choice."],
+  ["LinkOrder/Requests.lean", "RailBridge.SixBlock.CanPay.join", "Two protected links of different colors can witness a join with two other available links."],
+  ["LinkOrder/Network.lean", "RailBridge.SixBlock.triple_network", "Twelve walks for all turns with no degree limit and only two available links in each triple."],
+  ["LinkOrder/Network.lean", "RailBridge.SixBlock.three_back", "Three links to earlier blocks with possibly different ends also suffice."],
+  ["LinkOrder/Walks.lean", "RailBridge.SixBlock.core_growth", "Grow a simple dense subgraph by two links to earlier blocks with ends in one class."],
+  ["LinkCuts/Selections.lean", "RailBridge.SixBlock.request_coloring", "Give each color at most half an even selection at each block simultaneously."],
+  ["LinkOrder/Walks.lean", "RailBridge.SixBlock.six_link_join", "Twelve walks for all turns across six links between regions with internal budgets."],
+  ["LinkOrder/Realize.lean", "RailBridge.SixBlock.ordered_links", "Use an order from one block with two available links and a pair in one class."],
+  ["LinkOrder/Earlier.lean", "RailBridge.SixBlock.CanPay.grow", "Select successive blocks from any initial region with an internal budget."],
+  ["LinkOrder/Core.lean", "RailBridge.SixBlock.CanPay.core", "A dense subgraph can supply an initial budget and reserve all other blocks for future choices."],
+]
+analogy = ["TurnJoins/Pieces.lean", "RailBridge.FactorSwap.TenPieces.fits", "An internal budget after deletion of a vertex permits a join with four links."]
 
 [questions."Prescribed turns on a bipartite graph"]
 goal = "For a marked pair of incident edges at each vertex, find one list of connected even spanning walks. Require odd total use of each pair in two thirds of the walks. Bound the mean use of each edge by two thirds."

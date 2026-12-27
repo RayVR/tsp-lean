@@ -1,4 +1,4 @@
-import LinkCuts.Balance
+import LinkCuts.Selections
 
 /-!
 # Simultaneous separation of two links at every connected block
@@ -24,17 +24,6 @@ variable {M : Finset E} {z : V → Bool} {T : I → Finset E}
 def Spread (g : E → V × V) (k : E → Fin 4) : Prop :=
   ∀ v c, 2 ≤ ((star g v).filter fun e => k e ≠ c).card
 
-omit [Fintype I] [DecidableEq E] in
-private theorem pin_class {p : E → V} (hp : ∀ e, e ∈ star g (p e))
-    (hz : ∀ e, z (g e).1 ≠ z (g e).2)
-    {i : I} {e : E} (h : e ∈ star (Prod.map l l ∘ g) i) :
-    z (p e) = z (pin g (block l i) e) ↔ l (p e) = i := by
-  have hu := mem_border.mp (star_links g l i ▸ h : e ∈ border g (block l i))
-  simp only [mem_block] at hu
-  rcases (star_ends.mp (hp e)).2 with hw|hw <;> rw [← hw] <;>
-    by_cases hy : l (g e).1 = i <;> by_cases hj : l (g e).2 = i <;>
-      simp [pin,hy,hj,hz e,(hz e).symm] at hu ⊢
-
 omit [Fintype I] in
 theorem same_class_links (hg : Quartic g) (hz : ∀ e, z (g e).1 ≠ z (g e).2)
     (hj : ∀ i, Joins g univ (block l i)) {a b : I → E}
@@ -43,19 +32,12 @@ theorem same_class_links (hg : Quartic g) (hz : ∀ e, z (g e).1 ≠ z (g e).2)
     (hs : ∀ i, z (pin g (block l i) (a i)) = z (pin g (block l i) (b i))) :
     ∃ k, Proper g k ∧ ∀ i, k (a i) ≠ k (b i) := by
   let T i := ({a i,b i} : Finset E)
-  have ht (i) : T i ⊆ star (Prod.map l l ∘ g) i :=
-    insert_subset (ha i) (singleton_subset_iff.mpr (hb i))
-  have hc (i) : (T i).card = 2 := card_pair (hn i)
-  obtain ⟨p,hp,hb',hd⟩ := boundary_groups hg.degree (fun e h => hz e (congrArg z h)) hj ht
-    (fun i => by rw [hc]; decide)
-  obtain ⟨k,hk,hf⟩ := FactorSwap.proper_refinement hg hz (tail_factor hg hz hp hb')
-  refine ⟨k,hk,fun i he => ?_⟩
-  have hx : z (p (a i)) = z (p (b i)) := by simpa using hf _ _ he
-  have hw := pin_class hp hz (ha i)
-  rw [hs,hx,pin_class hp hz (hb i)] at hw
-  have hs' := hd i
-  rw [hc,card_filter,sum_pair (hn i)] at hs'
-  by_cases ha' : l (p (a i)) = i <;> simp [hw,ha'] at hs'
+  have hr (i) : Request (Prod.map l l ∘ g) (portClass g l z) i (T i) := by
+    refine ⟨insert_subset (ha i) (singleton_subset_iff.mpr (hb i)),
+      by rw [show (T i).card = 2 from card_pair (hn i)]; decide,?_⟩
+    simp [portClass,T,hs i]
+  obtain ⟨k,hk,hc⟩ := request_coloring hg hz hj hr
+  exact ⟨k,hk,fun i => (hc i).ne⟩
 
 private theorem split_colors (a b : Fin 4) (hn : a ≠ b) :
     ∃ j : Fin 3, pattern j.succ a ≠ pattern j.succ b := by

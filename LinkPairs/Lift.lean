@@ -17,6 +17,34 @@ variable {V E I : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
 
 open scoped Classical
 
+/-- The six rows can pay for all internal label changes without
+repairs on the protected edges. -/
+def LabelBudget (g : E → V × V) (S : Finset V) (k : E → Fin 4) (Z : Finset E) : Prop :=
+  ∀ (Y : Type) [DecidableEq Y] (P : Finset E) (f : Fin 3 × Bool → V → Y),
+    (∀ i : Fin 3 × Bool, ∀ e ∈ inside g S, e ∈ color (cut k i.1) i.2 ∨ e ∉ P →
+      f i (g e).1 = f i (g e).2) →
+    2 * (∑ i, ((S.image (f i)).card - 1)) ≤ (inside g S ∩ (P \ Z)).card
+
+omit [Fintype V] in
+theorem Separated.labels (hs : Separated g S) (hg : Quartic g) (hk : Proper g k)
+    (hz : (inside g S ∩ Z).card ≤ 6) : LabelBudget g S k Z := by
+  intro Y _ P f hf
+  have he := proper_internal (P := P) hg hs hk f hf
+  have hb := card_sdiff_add_card_inter (inside g S ∩ P) Z
+  have ht : ((inside g S ∩ P) ∩ Z).card ≤ 6 := by
+    refine le_trans (card_le_card ?_) hz
+    exact fun _ h => mem_inter.mpr ⟨(mem_inter.mp (mem_inter.mp h).1).1,(mem_inter.mp h).2⟩
+  rw [show inside g S ∩ (P \ Z) = (inside g S ∩ P) \ Z by ext; simp; tauto]
+  omega
+
+theorem LabelBudget.rank [Nonempty V] (h : LabelBudget g univ k Z) (hc : Connected g univ)
+    (P : Finset E) :
+    2 * (∑ i : Fin 3 × Bool, repairRank g (color (cut k i.1) i.2) P) ≤ (P \ Z).card := by
+  choose f hf hd using fun i : Fin 3 × Bool => repair_rank_labels hc (color (cut k i.1) i.2) P
+  have ha := h V P f (fun i e _ => hf i e)
+  simp only [hd,show inside g univ = univ by ext; simp,univ_inter] at ha
+  exact ha
+
 theorem proper_lift [Nonempty V] (hg : Quartic g) (hl : Function.Surjective l)
     (hs : ∀ i, Separated g (block l i)) (hk : Proper g k)
     (hz : ∀ i, (inside g (block l i) ∩ Z).card ≤ 6)
@@ -30,13 +58,7 @@ theorem proper_lift [Nonempty V] (hg : Quartic g) (hl : Function.Surjective l)
   choose f hf hd using fun i => repair_rank_labels hall (X i) P
   have hloc (t) : 2 * (∑ i, (((block l t).image (f i)).card - 1)) ≤
       (inside g (block l t) ∩ (P \ Z)).card := by
-    have he := proper_internal (P := P) hg (hs t) hk f (fun i e _ h => hf i e h)
-    have hb := card_sdiff_add_card_inter (inside g (block l t) ∩ P) Z
-    have ht : ((inside g (block l t) ∩ P) ∩ Z).card ≤ 6 := by
-      refine le_trans (card_le_card ?_) (hz t)
-      exact fun _ h => mem_inter.mpr ⟨(mem_inter.mp (mem_inter.mp h).1).1,(mem_inter.mp h).2⟩
-    rw [show inside g (block l t) ∩ (P \ Z) = (inside g (block l t) ∩ P) \ Z by ext; simp; tauto]
-    omega
+    exact (hs t).labels hg hk (hz t) V P f (fun i e _ h => hf i e h)
   have hfull (i) : repairRank g (X i) P ≤
       repairRank (Prod.map l l ∘ g) (X i) (P ∩ changes g l) +
         ∑ t, (((block l t).image (f i)).card - 1) := by

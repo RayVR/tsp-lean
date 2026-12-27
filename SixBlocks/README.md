@@ -41,6 +41,8 @@ It allows more than six ports in a block and a quotient of minimum cut four.
 A connected graph on the blocks must have three available links at each selected adjacency and maximum degree twelve.
 For a [simple quotient](../LinkCuts/README.md), lower bounds of eight, twelve and sixteen available links also suffice.
 The [orientation theorem](../LinkCuts/Balance.lean) applies to an arbitrary partition into connected blocks.
+The [order theorem](../LinkOrder/Network.lean) removes the degree limit and permits one of the three links to be protected.
+[Six available links](../LinkOrder/Walks.lean) also join regions with internal budgets for all turns.
 
 [Unequal blocks](../PortStars/README.md) permit unbounded numbers of ports.
 The new test uses a separated core and three disjoint reserves.
