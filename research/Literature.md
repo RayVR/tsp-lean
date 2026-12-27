@@ -399,6 +399,14 @@ The [six-mark limit](../FiveMarks/Sharp.lean) uses two triples of the example in
 This result permits triples and bounds the number of marks per graph.
 It leaves the conjecture for arbitrary disjoint pairs open. Priority for the positive result remains open.
 
+**One exception at six marks.** The [six-mark theorem](../SixMarks/Omissions.lean) permits groups across graphs.
+The choice of an omitted label follows the choice of all labels.
+The partition retains the labels except on at most one mark with the omitted label.
+The [four-vertex example](../FiveMarks/Sharp.lean) needs one exception for each omission.
+This differs from the [two-triple theorem](../LinkPaths/TwoTriples.md), which treats two groups in one graph and permits two exceptions.
+The [reserve argument](../SixMarks/Extra.lean) also permits nine marks at minimum cut six.
+Priority for these bounds remains open.
+
 **Prescribed colors.** [Tutte, factor theorem, page 348](https://www.cambridge.org/core/services/aop-cambridge-core/content/view/3785657C35F370E32E5AEAFC3D1B84CE/S0008414X00023774a.pdf/short_proof_of_the_factor_theorem_for_finite_graphs.pdf#page=2) gives the reduction from prescribed degrees to a perfect matching.
 The [Lean proof](../SixBlocks/Tutte.lean) uses disjoint odd sets without edges between different sets.
 The [auxiliary graph](../SixBlocks/Chips.lean) has two seats at each city.

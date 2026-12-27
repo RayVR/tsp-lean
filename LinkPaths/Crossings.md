@@ -1,14 +1,17 @@
 # Triples across different pieces
 
-A [six-edge piece](TwoTriples.md#new-triples-at-successive-cuts) can supply a triple of its own.
-It can also supply three links to triples that cross cuts.
+A [six-edge piece](TwoTriples.md#new-triples-at-successive-cuts) can supply six links to triples that cross cuts.
+The initial network can [supply nine](../SixMarks/README.md#twelve-tours-at-arbitrary-depth).
 Decide which links form those triples after all the replacements.
 
 ## The result
 
-**[Lean theorem](Regroup.lean).** Start with three disjoint triples on a loopless six-regular network of minimum cut six.
-The [group theorem](GroupTours.lean) also permits one or two triples and mixtures with pairs.
-Optionally select one initial group for new triples. Its links are exposed.
+**[Lean theorem](Regroup.lean).** Start with a loopless six-regular network of minimum cut six.
+There are two options for the initial links.
+
+* [Expose nine specified links or less](Expose.lean) for groups across the cuts.
+* Use the [group theorem](GroupTours.lean) for three disjoint triples, six pairs or a mixture.
+  Optionally expose one initial group for new triples.
 
 At each replacement, count all six port ends in the degrees.
 Use loopless pieces of degree six. Each nonempty proper subset of a piece must have a total of six or more internal exits and port ends.
@@ -18,7 +21,7 @@ Choose two disjoint sets of at most three internal links in each piece.
 * Expose the second set.
 * Keep all old groups and exposed links.
 
-Alternatively a piece can [expose five links](../FiveMarks/README.md) with no local group.
+Alternatively a piece can [expose six links](../SixMarks/README.md) with no local group.
 The [composition](Nested.lean) permits both choices at the same depth.
 
 There is no limit on the depth. Form arbitrary disjoint groups of at most three exposed links each.
@@ -31,6 +34,13 @@ The [twelve tours](GroupTours.lean) work for all symmetric metrics.
 Their mean cost is at most $4c^\top x/3-c(S)/6$, with the same reserve $S$ as in the path theorem.
 
 ## Why the labels can wait
+
+For six links the [local proof](../SixMarks/Omissions.lean) supplies two triples or three pairs with auxiliary positions.
+For nine initial links, three links [in reserve](../SixMarks/Extra.lean) accept all labels.
+The other six use the same proof as in a piece.
+Each omission retains all specified labels with at most one exception in each piece.
+
+The next argument gives a second proof for three exposed links and one local triple.
 
 The [two-triple theorem](ShoreTriples.lean) supplies distinct labels in each local set.
 Each assignment of distinct labels on one set comes from a permutation of the three labels.
@@ -71,7 +81,7 @@ There is one coloring of all edges with $k$ colors that meets two conditions.
 * Each group has distinct colors.
 
 For the [tour construction](Nested.lean) use $k=3$.
-A piece can [expose five links](Expose.lean). The other option keeps one internal triple and exposes three links.
+A piece can [expose five links](../FiveMarks/README.md) with one partition. A different partition for each omission permits [six](../SixMarks/README.md).
 The two choices can occur at the same depth.
 All initial groups, the twelve tours and the cost reserve have the same guarantees.
 The proof below selects the two exposed links with equal labels for $k+1$ marks.
@@ -135,6 +145,7 @@ Only one copy exists.
 With three colors the [triangle with doubled spokes](../FiveMarks/Sharp.lean) excludes six marks for a single connected partition.
 The [bound of five](../FiveMarks/README.md) is sharp.
 The [two-triple theorem](TwoTriples.md) at six marks lets the partition change with the omitted label.
+The [six-mark theorem](../SixMarks/README.md) also permits groups across the graphs.
 
 **Written consequence for matroids.** Use a matroid in each piece. Require its ground set to be the disjoint union of $k$ bases.
 The same $k+1$ bound gives partitions into bases with the required distinct colors.

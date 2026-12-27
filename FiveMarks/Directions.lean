@@ -79,16 +79,17 @@ private theorem test_eq (z : Input) {j : ℕ} (hj : j < 2^16)
   have hh := read (fun i => column 16 i.val) (fun a => if s.testBit a.val then full 16 else 0) hz hx
   simp only [test,dot,Nat.testBit_xor,ht,hh]
 
-def passes (w : Word) : ℕ :=
-  anyBit bases fun T => allBits 16 (List.range 32).tail fun s =>
+def passes (B : List (Fin 3 → Vector)) (w : Word) : ℕ :=
+  anyBit B fun T => allBits 16 (List.range 32).tail fun s =>
     anyBit (List.finRange 5) fun i => test s (T (w i)) i
 
-theorem passes_sound (z : Input) {j : ℕ} (hj : j < 2^16)
+theorem passes_sound {B : List (Fin 3 → Vector)} (hv : ∀ T ∈ B, basis T)
+    (z : Input) {j : ℕ} (hj : j < 2^16)
     (hz : ∀ i, (column 16 i.val).testBit j = z i)
-    {w : Word} (h : (passes w).testBit j = true) :
+    {w : Word} (h : (passes B w).testBit j = true) :
     ∃ T, basis T ∧ detects z w T := by
   obtain ⟨T,hT,h⟩ := (anyBit_iff _ _ _).mp h
-  refine ⟨T,valid_basis T hT,?_⟩
+  refine ⟨T,hv T hT,?_⟩
   intro x hx i
   by_contra hn
   have aux : ∀ x : Fin 5 → Bool, ∀ i, x i ≠ false →

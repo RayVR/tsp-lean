@@ -76,7 +76,7 @@ def tests : Fin 25 → List (Fin 15)
   | _ => [1,2,3,5,6,8,9,10]
 
 private def rowTest (s : Fin 25) :=
-  allBits 16 (tests s) fun p => passes (word p)
+  allBits 16 (tests s) fun p => passes bases (word p)
 
 private theorem coverage : anyBit (List.finRange 25) rowTest = full 16 := by
   decide +kernel
@@ -87,7 +87,7 @@ theorem select_parts (z : Input) :
   have hh := full_on hj
   rw [← coverage] at hh
   obtain ⟨s,_,hs⟩ := (anyBit_iff _ _ _).mp hh
-  refine ⟨s,fun p hp => passes_sound z hj hz ?_⟩
+  refine ⟨s,fun p hp => passes_sound valid_basis z hj hz ?_⟩
   exact (allBits_iff _ _ hj).mp hs p hp
 
 #print axioms select_parts

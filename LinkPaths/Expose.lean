@@ -1,4 +1,4 @@
-import LinkPaths.Coordination
+import SixMarks.Extra
 import LinkPaths.GroupTours
 import LinkPaths.ShoreTriples
 
@@ -147,20 +147,45 @@ theorem port_triples {L : Bool → Finset E}
   refine ⟨c,by rintro (_|_); exact h₁; exact h₂,?_,he⟩
   simpa [union_assoc] using h
 
-/-- Up to five exposed links in a piece without a local triple. -/
-theorem port_five
+/-- Expose six links to arbitrary external groups. -/
+theorem port_six
     (hw : ∀ S : Finset V, S.Nonempty → S ≠ univ →
       6 ≤ (border g S).card + (univ.filter fun w => t w ∈ S).card)
     (hr : ∀ v, incidences g t (fun _ => true) (fun _ => true) true v = 6)
-    (hm : P.card ≤ 5) : PortRule g t (fun _ => ∅) P := by
+    (hm : P.card ≤ 6) : PortRule g t (fun _ => ∅) P := by
   obtain ⟨p,hp⟩ := shore_classes hw
-  refine (FiveMarks.five hp hm).mono ?_
-  rintro z ⟨q,hq,h⟩
+  refine (SixMarks.six hp hm).mono ?_
+  intro z hz
   refine ⟨z,by simp,?_,fun _ _ => rfl⟩
   simp only [empty_union]
-  exact response_of_omissions hr (fun _ => ⟨q,hq,fun e he _ => h _ he⟩)
+  apply response_of_omissions hr
+  intro r
+  obtain ⟨q,hq,h,_⟩ := hz r
+  exact ⟨q,hq,h⟩
 
-#print axioms port_five
+#print axioms port_six
+
+variable {W : Type} [Fintype W] [DecidableEq W] {a : W × Hub ≃ E × Bool}
+
+omit [DecidableEq W] in
+private theorem from_omissions (h : SixMarks.Omit (baseSix a) P z) :
+    Orders (baseSix a) P z := by
+  choose q hq he _ using h
+  choose x hx ht using fun r => cyclic_colors (hq r)
+  refine ⟨fun r => x r r,fun r => hx r r,?_⟩
+  intro r e hu hn
+  change x r r e = _
+  rw [ht r r e ((he r e hu hn).trans_ne hn),he r e hu hn]
+
+/-- All nine links of the initial network can enter groups across
+later pieces. Choose the labels after all replacements. -/
+theorem root_nine (h6 : ∀ f, PathSubtour.Nonconstant f → 6 ≤ boundary (baseSix a) f)
+    (hm : P.card ≤ 9) : Flexible (baseSix a) (fun _ : Empty => ∅) P := by
+  refine ⟨(fun i => nomatch i),(SixMarks.nine (six_border h6) hm).mono ?_⟩
+  intro z hz
+  exact ⟨P,z,from_omissions hz,(fun j => nomatch j),(fun j => nomatch j),fun _ hu => ⟨hu,rfl⟩⟩
+
+#print axioms root_nine
 
 end
 end RailBridge.SixBlock

@@ -41,30 +41,34 @@ private theorem number (n : Fin 3 → ℕ) (hs : n 0 + n 1 + n 2 = 5)
   rw [size]
   fin_cases i <;> simp <;> omega
 
-theorem numbered (hp : ∀ i, Connected g (univ.filter fun e => p e = i))
-    (hm : M.card = 5) :
-    ∃ (q : E → Fin 3) (m : Fin 5 → E), (∀ i, Connected g (univ.filter fun e => q e = i)) ∧
-      Function.Injective m ∧ univ.image m = M ∧ ∀ i, q (m i) = initial i := by
+/-- Number the marks in an order with specified class sizes. -/
+theorem assign {d : ℕ} (w : Fin d → Fin 3)
+    (hn : ∀ n : Fin 3 → ℕ, n 0 + n 1 + n 2 = d → (∀ i j, n i ≤ n j + 1) →
+      ∃ u : Equiv.Perm (Fin 3), ∀ i, n (u i) = Fintype.card {j // w j = i})
+    (hp : ∀ i, Connected g (univ.filter fun e => p e = i))
+    (hm : M.card = d) :
+    ∃ (q : E → Fin 3) (m : Fin d → E), (∀ i, Connected g (univ.filter fun e => q e = i)) ∧
+      Function.Injective m ∧ univ.image m = M ∧ ∀ i, q (m i) = w i := by
   obtain ⟨q,hq,hb⟩ := Precolor.equitable M hp
   let n (i) := (M.filter fun e => q e = i).card
-  have hs : n 0 + n 1 + n 2 = 5 := by
+  have hs : n 0 + n 1 + n 2 = d := by
     simpa only [Fin.sum_univ_three,n,hm] using
       (card_eq_sum_card_fiberwise (s := M) (t := univ) (f := q) (fun _ _ => mem_univ _)).symm
-  obtain ⟨u,hu⟩ := number n hs hb
+  obtain ⟨u,hu⟩ := hn n hs hb
   let L (i) := M.filter fun e => q e = u i
-  let f (i) : {j // initial j = i} ≃ ↥(L i) :=
+  let f (i) : {j // w j = i} ≃ ↥(L i) :=
     Fintype.equivOfCardEq (by rw [Fintype.card_coe]; exact (hu i).symm)
-  let m (j) := (f (initial j) ⟨j,rfl⟩).val
-  have he (j) : m j ∈ M ∧ q (m j) = u (initial j) :=
-    mem_filter.mp (f (initial j) ⟨j,rfl⟩).property
+  let m (j) := (f (w j) ⟨j,rfl⟩).val
+  have he (j) : m j ∈ M ∧ q (m j) = u (w j) :=
+    mem_filter.mp (f (w j) ⟨j,rfl⟩).property
   have hi : Function.Injective m := by
     intro i j h
     have ha := u.injective ((he i).2.symm.trans ((congrArg q h).trans (he j).2))
-    have hb (b) (h₁ : initial i = b) (h₂ : initial j = b)
+    have hb (b) (h₁ : w i = b) (h₂ : w j = b)
         (h₃ : (f b ⟨i,h₁⟩).val = (f b ⟨j,h₂⟩).val) : i = j :=
       congrArg Subtype.val ((f b).injective (Subtype.ext h₃))
-    apply hb (initial j) ha rfl
-    have ht (b) (hu : initial i = b) : (f b ⟨i,hu⟩).val = m i := by subst b; rfl
+    apply hb (w j) ha rfl
+    have ht (b) (hu : w i = b) : (f b ⟨i,hu⟩).val = m i := by subst b; rfl
     rw [ht]
     exact h
   refine ⟨u.symm ∘ q,m,?_,hi,?_,?_⟩
@@ -80,6 +84,12 @@ theorem numbered (hp : ∀ i, Connected g (univ.filter fun e => p e = i))
     simp
   intro i
   exact u.symm_apply_eq.mpr (he i).2
+
+theorem numbered (hp : ∀ i, Connected g (univ.filter fun e => p e = i))
+    (hm : M.card = 5) :
+    ∃ (q : E → Fin 3) (m : Fin 5 → E), (∀ i, Connected g (univ.filter fun e => q e = i)) ∧
+      Function.Injective m ∧ univ.image m = M ∧ ∀ i, q (m i) = initial i :=
+  assign initial number hp hm
 
 #print axioms numbered
 

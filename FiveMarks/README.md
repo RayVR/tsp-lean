@@ -152,5 +152,5 @@ The three trees cannot divide an odd number of rim edges into even counts.
 The formal proof fixes the names of the colors on the first triple and checks vertex incidence.
 
 This obstruction concerns **one partition**. The [two-triple theorem](../LinkPaths/TwoTriples.md) permits a different partition for each omitted pair.
-Can six specified links in each piece use this freedom for groups across cuts?
+The [six-mark theorem](../SixMarks/README.md) gives this freedom for groups across cuts.
 See the [source comparisons](../research/Literature.md#groups-of-marked-edges).

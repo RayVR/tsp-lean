@@ -14,16 +14,17 @@ open Finset
 variable {V E : Type} [Fintype E] [DecidableEq E] {g : E → V × V}
     {p : E → Fin 3} {m : Fin 5 → E}
 
-def outside (p : E → Fin 3) (m : Fin 5 → E) (j : Fin 3) : Finset E :=
+def outside {d : ℕ} (p : E → Fin 3) (m : Fin d → E) (j : Fin 3) : Finset E :=
   univ.filter fun e => p e = j ∧ e ∉ univ.image m
 
 def observed (g : E → V × V) (m : Fin 5 → E) (F : Fin 3 → V → Bool) (i : Fin 5) :=
   change g (F (initial i)) (m i)
 
-theorem determine (hp : ∀ i, Connected g (univ.filter fun e => p e = i))
-    (hm : ∀ i, p (m i) = initial i) (j : Fin 3)
+theorem determine {d : ℕ} {m : Fin d → E} {w : Fin d → Fin 3}
+    (hp : ∀ i, Connected g (univ.filter fun e => p e = i))
+    (hm : ∀ i, p (m i) = w i) (j : Fin 3)
     (f) (hf : fixed g (outside p m j) f)
-    (hx : ∀ i, initial i = j → change g f (m i) = false) : ∀ u v, f u = f v := by
+    (hx : ∀ i, w i = j → change g f (m i) = false) : ∀ u v, f u = f v := by
   apply hp j
   intro e he
   have he' := (mem_filter.mp he).2

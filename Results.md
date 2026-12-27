@@ -314,7 +314,9 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
   One [common choice of connected partitions](LinkPaths/Coordination.lean) gives distinct colors to the members of each group.
 * With three colors the [sharp bound is five marks](FiveMarks/README.md) per graph.
   [Sixteen binary coefficients](FiveMarks/Projection.lean) suffice at any graph size. [Six marks can fail](FiveMarks/Sharp.lean) for one partition.
-  Each piece can [expose five links](LinkPaths/Expose.lean) for triples across six-edge cuts.
+* With [six marks](SixMarks/README.md) the labels stay fixed. Each omitted label permits a partition with at most one change of that label.
+  The [binary proof](SixMarks/Cover.lean) selects the local parts before the groups across graphs.
+  The [twelve tours](LinkPaths/GroupTours.lean) permit [nine initial links and six links in each piece](LinkPaths/Expose.lean) in groups across cuts.
 * [Two colors on a six-edge shore](SixBlocks/README.md#exact-extension-criterion) need no bipartition.
   An even prescription gives degree two in each color unless a city preference has one conflict.
   The [possible exceptions](SixBlocks/PortParity.lean) are all cities away from that edge.

@@ -608,16 +608,16 @@ proofs = [
   ["LinkPaths/Slots.lean", "RailBridge.Precolor.fill_slots", "Force all k colors on the two parts by one common group for the empty positions."],
   ["LinkPaths/ColorSets.lean", "RailBridge.Precolor.slot_connected", "Each piece supplies its own pair of sets."],
   ["LinkPaths/Coordination.lean", "RailBridge.Precolor.SlotRule.join", "Preserve the rule on the pairs of sets through composition."],
-  ["LinkPaths/Expose.lean", "RailBridge.SixBlock.port_five", "Expose five links in each six-edge piece."],
-  ["LinkPaths/Nested.lean", "RailBridge.SixBlock.Flexible.combine", "Combine pieces with three or five exposed links at the same level."],
+  ["FiveMarks/Theorem.lean", "RailBridge.FiveMarks.five", "Expose five links with one partition of three connected colors."],
+  ["LinkPaths/Nested.lean", "RailBridge.SixBlock.Flexible.combine", "Combine pieces with three or six exposed links at the same level."],
 ]
 analogy = ["LinkPaths/Double.lean", "RailBridge.Precolor.two_families", "A common bipartite coloring coordinates two families of sets."]
 
 [questions."Five marks on three spanning trees"]
 goal = "Give all members of each disjoint group distinct colors in one partition into three connected spanning classes."
-known = "Each graph has three edge-disjoint spanning trees. Mark at most five edges in each graph. Groups of at most three can cross graphs. A projection to sixteen binary coefficients gives a common partition. A triangle with doubled spokes excludes six marks. Each six-edge piece can expose five links to the twelve-tour construction."
-missing = "Can six marks per piece enter arbitrary groups across cuts if the connected partition can change with the omitted label?"
-test = "Balance six marks into three pairs. Test the binary equations with two fixed pairs and free directions for the omitted pair. Select the local parts before the global groups."
+known = "Each graph has three edge-disjoint spanning trees. Mark at most five edges in each graph. Groups of at most three can cross graphs. A projection to sixteen binary coefficients gives a common partition. A triangle with doubled spokes excludes six marks. If each omission can change one mark, all six can enter the twelve-tour construction."
+missing = "Can the sharp five-mark proof extend from binary representations to arbitrary matroids?"
+test = "Test whether exchange of independent sets alone can force one of the two arrangements for five marks."
 guide = "FiveMarks/README.md#the-sharp-bound"
 terms = "five marks per graph sharp three connected colors spanning trees projection binary coefficients sixteen bits equations full rank unmarked basis direction equality pattern shapes two pairs singleton balanced numbering distinct labels exposed links three parts auxiliary positions matching two triples six marks double spokes triangle counterexample regroup nested"
 techniques = ["binary linear algebra", "connectivity", "matching", "substitution"]
@@ -631,23 +631,47 @@ proofs = [
   ["FiveMarks/Theorem.lean", "RailBridge.FiveMarks.five_patterns", "All patterns for the chosen parts admit connected partitions."],
   ["FiveMarks/Sharp.lean", "RailBridge.FiveMarks.six_fail", "Six marks can exclude one connected partition on a triangle with doubled spokes."],
   ["LinkPaths/Auxiliary.lean", "RailBridge.Precolor.SlotRule.parts", "Give the three parts one common group of auxiliary positions."],
-  ["LinkPaths/Expose.lean", "RailBridge.SixBlock.port_five", "Expose five links from one six-edge piece for arbitrary groups across cuts."],
-  ["LinkPaths/Nested.lean", "RailBridge.SixBlock.Flexible.combine", "Combine pieces with five exposed links and others with three."],
+  ["SixMarks/Omissions.lean", "RailBridge.SixMarks.across_pieces", "Permit one change for the omitted label to coordinate six marks in each graph."],
 ]
 analogy = ["LinkPaths/TwoTriples.lean", "RailBridge.Precolor.two_triples", "The same two triples admit a partition for each omission after a common choice of pairs."]
 
+[questions."One exception on six marks"]
+goal = "Choose labels on six marked edges in each graph before the choice of the omitted label. Groups can cross graphs."
+known = "Three disjoint spanning trees suffice. Choose distinct labels in each disjoint group of at most three. For each omitted label a connected spanning partition retains all labels with one possible exception. Its label must be the omitted one. The triangle with doubled spokes needs one exception. Minimum cut six permits nine marks. The twelve-tour construction uses six links in each replacement at arbitrary depth."
+missing = "Can the three orders separate arbitrary triples without a bound on the marks in each piece?"
+test = "Allow a connected even pair to use two different partitions of the marked edges. Test whether local choices on common cuts admit one law across all orders."
+guide = "SixMarks/README.md#the-theorem"
+terms = "six marks nine links exposure first network minimum cut six one exception change omitted label all graphs connected colors free mark per pair arbitrary groups across pieces twenty four binary coefficients choose arrangement three omissions code two triples three pairs minor parity masks grouping order delete one"
+techniques = ["binary linear algebra", "connectivity", "matching", "substitution"]
+limits = ["One partition separates two triples on three spanning trees", "Arbitrary disjoint triples admit three connected classes"]
+proofs = [
+  ["SixMarks/Omissions.lean", "RailBridge.SixMarks.across_pieces", "Distinct labels for all groups across graphs, with one exception at each omission."],
+  ["SixMarks/Omissions.lean", "RailBridge.SixMarks.six", "One change of an omitted label suffices at six marks on three spanning trees."],
+  ["SixMarks/Cover.lean", "RailBridge.SixMarks.arrange", "Choose one arrangement before all pairings and omissions on twenty four binary coefficients."],
+  ["SixMarks/Restriction.lean", "RailBridge.SixMarks.one_code", "Use one code for all six possible free marks."],
+  ["SixMarks/Minors.lean", "RailBridge.SixMarks.test_sound", "Odd sums of binary minors certify the five equations."],
+  ["SixMarks/Extra.lean", "RailBridge.SixMarks.nine", "A graph of minimum cut six permits nine marks with one exception."],
+  ["SixMarks/Extra.lean", "RailBridge.SixMarks.with_reserve", "Marks in a reserve do not count against the six."],
+  ["LinkPaths/Expose.lean", "RailBridge.SixBlock.port_six", "Expose six links per piece for groups across replacements."],
+  ["LinkPaths/Expose.lean", "RailBridge.SixBlock.root_nine", "Expose nine links from the initial network for later groups."],
+  ["LinkPaths/Nested.lean", "RailBridge.SixBlock.Flexible.combine", "Combine pieces with six exposed links and others with three."],
+  ["LinkPaths/Regroup.lean", "RailBridge.SixBlock.Flexible.regroup", "Regroup exposed links across all layers."],
+]
+analogy = ["FiveMarks/Theorem.lean", "RailBridge.FiveMarks.five_patterns", "Choose parts before the labels in one common partition with five marks."]
+
 [questions."Triples on nested six-edge shores"]
 goal = "Give new marked links at each six-edge cut the same three orders as all earlier marks. Keep the tour count constant."
-known = "Start with three disjoint triples on a six-regular graph of minimum cut six. At each replacement add two arbitrary disjoint groups of up to three links. All old marks stay. The local cut bound counts port ends. The same twelve tours work after the quartic blocks and paths at any depth. From each piece expose up to three links for arbitrary groups across pieces. One internal triple can stay. A piece without this local triple can expose five links."
-missing = "Can four links per piece enter arbitrary triples across the cuts while another local triple stays?"
-test = "Give one repeated color to a pair across the split of four exposed links. Test whether the same labels can preserve a local triple for all three omissions."
+known = "Start with three disjoint triples on a six-regular graph of minimum cut six. At each replacement add two arbitrary disjoint groups of up to three links. All old marks stay. The local cut bound counts port ends. The same twelve tours work after the quartic blocks and paths at any depth. Alternatively expose nine initial links and six links from each piece. Arbitrary groups across all layers can use these links."
+missing = "Can the three orders separate arbitrary triples without a bound on the marks in each piece?"
+test = "Test if a decomposition into six-edge cuts can preserve the orders when a piece uses two or more groups that cross the same cut."
 guide = "LinkPaths/Crossings.md#the-result"
 terms = "successive cuts nested replacement arbitrary disjoint triples interior six edge shore six ports local requests two additional triples at each layer repeated substitutions degree six depth preserve groups paths fixed count twelve tours expose links exposed late labels regroup across pieces different layers common bipartite coloring two overlapping families coordinate cross triples label permutations"
 techniques = ["parity", "connectivity", "substitution"]
 limits = ["One partition separates two triples on three spanning trees", "Arbitrary disjoint triples admit three connected classes"]
 proofs = [
   ["LinkPaths/Nested.lean", "RailBridge.SixBlock.Flexible.combine", "Coordinate pieces with different numbers of exposed links on one level."],
-  ["LinkPaths/Expose.lean", "RailBridge.SixBlock.port_five", "Expose up to five links from a piece with no local groups."],
+  ["LinkPaths/Expose.lean", "RailBridge.SixBlock.port_six", "Expose six links from each piece for groups across cuts."],
+  ["LinkPaths/Expose.lean", "RailBridge.SixBlock.root_nine", "Expose nine links from the initial network at minimum cut six."],
   ["LinkPaths/Regroup.lean", "RailBridge.SixBlock.Flexible.regroup", "Group exposed links into disjoint triples across the pieces and all layers."],
   ["LinkPaths/Nested.lean", "RailBridge.SixBlock.Flexible.expand", "Each piece can expose up to three links and retain an internal triple."],
   ["LinkPaths/Expose.lean", "RailBridge.SixBlock.shore_expose", "Prescribe distinct labels on the second set for all even port requests."],
@@ -2064,7 +2088,7 @@ assumptions = "A graph has a partition into three spanning trees. Two disjoint t
 theorem = "RailBridge.FiveMarks.six_fail"
 witness = "FiveMarks/README.md#why-six-can-fail"
 failure = "A triangle and two spokes to each vertex have a partition into three trees. Separation of the two marked triples would force three stars. The three rim edges rule out integer star counts."
-remains = "One fixed matching of the triples works for any two matched pairs. The partition can change with the omission."
+remains = "One choice of labels permits a partition with at most one change at each omission. The groups can cross graphs."
 techniques = ["connectivity", "matching"]
 evidence = "Lean proof in FiveMarks/Sharp.lean on the four-vertex graph in the source notes."
 
