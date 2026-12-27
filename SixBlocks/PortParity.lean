@@ -1,12 +1,11 @@
 import SixBlocks.BoundaryHall
-import TerminalSearch.Expansion
+import SixBlocks.TwoFactor
 
 /-!
-# Parity of the incoming ports
+# A choice of the exceptional city with no bipartition
 
-Fix an even prescription on six boundary edges. On the two classes
-of the internal graph, choose opposite meanings of an outgoing edge.
-One class order gives one or three incoming ports.
+An even color prescription at six ports can prevent degree two at every city.
+In this case one edge has a conflict. Choose the exception away from its ends.
 -/
 
 namespace RailBridge.SixBlock
@@ -14,53 +13,7 @@ open Finset Paired Uniform PairRank
 noncomputable section
 
 variable {V E : Type} [DecidableEq V] [Fintype E] [DecidableEq E]
-    {g : E → V × V} {S A : Finset V}
-
-/-- The parity of the six boundary bits is the only color constraint. -/
-theorem incoming_ports (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
-    (hb : (border g S).card = 6)
-    (hbip : ∃ z : V → Bool, ∀ e ∈ inside g S, z (g e).1 ≠ z (g e).2)
-    (x : E → Bool) (hx : Even (∑ e ∈ border g S, (x e).toNat)) :
-    ∃ (z : V → Bool) (R : Finset E),
-      (∀ e ∈ inside g S, z (g e).1 ≠ z (g e).2) ∧ R ⊆ border g S ∧
-      (R.card = 3 ∨ R.card = 1) ∧
-      ∀ e ∈ border g S, e ∈ R ↔ x e ≠ z (pin g S e) := by
-  obtain ⟨z,hz⟩ := hbip
-  let A := S.filter fun v => z v
-  have hs : A ⊆ S := filter_subset _ _
-  have hall : across g S A = inside g S := by
-    refine Subset.antisymm inter_subset_left ?_
-    intro e he
-    obtain ⟨h₁,h₂⟩ := mem_inside.mp he
-    refine mem_inter.mpr ⟨he,?_⟩
-    have := hz e he
-    simpa [mem_border,A,h₁,h₂] using this
-  have ht : (border g S ∩ contacts g A).card = ∑ e ∈ border g S, (z (pin g S e)).toNat := by
-    rw [← filter_mem_eq_inter,card_filter]
-    refine sum_congr rfl fun e he => ?_
-    simp only [pin_contact he hs,show pin g S e ∈ A ↔ z (pin g S e) by simp [A,pin_mem he]]
-    cases z (pin g S e) <;> simp
-  have hp := paid_counts hg hl S
-  have ha := split_border g hs
-  rw [ht,hall] at ha
-  obtain ⟨k,hk⟩ := quartic_border_even g A (fun v _ => hg.degree v)
-  obtain ⟨m,hm⟩ := hx
-  let R := (border g S).filter fun e => x e ≠ z (pin g S e)
-  have he : R.card + 2 * (∑ e ∈ border g S, (x e && z (pin g S e)).toNat) =
-      (∑ e ∈ border g S, (x e).toNat) + ∑ e ∈ border g S, (z (pin g S e)).toNat := by
-    simp only [R,card_filter,mul_sum,← sum_add_distrib]
-    refine sum_congr rfl fun e _ => ?_
-    cases x e <;> cases z (pin g S e) <;> rfl
-  have hr : R ⊆ border g S := filter_subset _ _
-  have := card_le_card hr
-  by_cases h : R.card = 5
-  · refine ⟨fun v => !z v,border g S \ R,fun e he => ?_,sdiff_subset,
-      Or.inr (by rw [card_sdiff hr,hb,h]),fun e he => ?_⟩
-    · simpa using hz e he
-    simp [R,he]
-  exact ⟨z,R,hz,hr,by omega,fun e he => by simp [R,he]⟩
-
-#print axioms incoming_ports
+    {g : E → V × V} {S : Finset V} {x : E → Bool} {z : V → Bool} {e : E}
 
 /-- The two degrees are even. Only one specified row at one city
 can have degree below two. -/
@@ -68,37 +21,48 @@ def Fits (g : E → V × V) (S : Finset V) (y : E → Bool) (u : V) (c : Bool) :
   ∀ v ∈ S, ∀ b, Even (star g v ∩ color y b).card ∧
     ((star g v ∩ color y b).card < 2 → v = u ∧ b = c)
 
-private theorem color_at (hg : Quartic g) (hs : Separated g S) (hb : (border g S).card = 6)
-    (x : E → Bool) (z : V → Bool)
-    (hz : ∀ e ∈ inside g S, z (g e).1 ≠ z (g e).2) (R : Finset E)
-    (hr : R ⊆ border g S) (hc : R.card = 3 ∨ R.card = 1)
-    (hx : ∀ e ∈ border g S, e ∈ R ↔ x e ≠ z (pin g S e))
-    {e : E} (he : e ∈ border g S \ R) :
-    ∃ y : E → Bool, (∀ i ∈ border g S, y i = x i) ∧ Fits g S y (pin g S e) (!z (pin g S e)) := by
-  obtain ⟨t,ht,hd⟩ := hs.assign hg hb hr hc he
+/-- Give the edge in conflict its less preferred color at each end.
+Every other edge supplies a unit of preferred degree at its assigned city. -/
+theorem color_away (hs : SixShore g S) (hg : Quartic g)
+    (hl : ∀ e, (g e).1 ≠ (g e).2) (hb : (border g S).card = 6)
+    (hz : (conflicts g S x z).card = 1) {u : V} (hu : u ∈ S)
+    (he : Disjoint (star g u) (conflicts g S x z)) :
+    ∃ y : E → Bool, (∀ i ∈ border g S, y i = x i) ∧
+      ∀ v ∈ S, (star g v ∩ color y (z v)).card = 2 + if u = v then 2 else 0 := by
+  let R := conflicts g S x z
   let P := contacts g S \ R
-  let y (a : E) := if a ∈ border g S then x a else z (t a)
-  refine ⟨y,fun i hi => if_pos hi,fun v hv b => ?_⟩
+  obtain ⟨t,ht,hd⟩ := hs.assign hg hb (conflicts_subset hl) hz hu he
+  let y (a : E) := if a ∈ border g S then x a
+    else if a ∈ R then !z (g a).1 else z (t a)
+  refine ⟨y,fun i hi => if_pos hi,fun v hv => ?_⟩
   have hstar (a : E) (ha : a ∈ star g v) :
       y a = z v ↔ a ∈ P ∧ t a = v := by
     have hm : a ∈ contacts g S := mem_biUnion.mpr ⟨v,hv,ha⟩
     by_cases h : a ∈ border g S
-    · have hu : ∀ w ∈ S, a ∈ star g w → pin g S a = w := by
+    · have h₁ : ∀ w ∈ S, a ∈ star g w → pin g S a = w := by
         intro w hw hw'
         exact mem_singleton.mp ((pin_contact h (singleton_subset_iff.mpr hw)).mp
           (mem_biUnion.mpr ⟨w,mem_singleton_self _,hw'⟩))
-      have h₁ : pin g S a = v := hu v hv ha
-      have h₂ : a ∈ P ↔ x a = z v := by simp [P,hm,hx a h,h₁]
+      have h₂ : a ∈ P ↔ x a = z v := by
+        rw [show P = contacts g S \ R from rfl,mem_sdiff,and_iff_right hm]
+        simp only [R,link_conflict h,h₁ v hv ha,ne_eq,not_not]
       rw [show y a = x a from if_pos h,← h₂]
-      exact ⟨fun hp => ⟨hp,(hu _ (ht a hp).1 (ht a hp).2).symm.trans h₁⟩,And.left⟩
-    have hp : a ∈ P := mem_sdiff.mpr ⟨hm,fun h' => h (hr h')⟩
-    have ha' : a ∈ inside g S := by
+      exact ⟨fun hp => ⟨hp,(h₁ _ (ht a hp).1 (ht a hp).2).symm.trans (h₁ v hv ha)⟩,And.left⟩
+    have hi : a ∈ inside g S := by
       have : (g a).1 ∈ S ↔ (g a).2 ∈ S := by simpa [mem_border] using h
-      have hh := (mem_contacts.mp hm).2
+      have := (mem_contacts.mp hm).2
       exact mem_inside.mpr (by tauto)
-    rw [show y a = z (t a) from if_neg h,and_iff_right hp]
+    by_cases hr : a ∈ R
+    · have ha' : z (g a).1 = z v := by
+        rcases (star_ends.mp ha).2 with h₁|h₁
+        · rw [h₁]
+        exact ((internal_conflict hi).mp hr).trans (congrArg z h₁)
+      simp only [y,if_neg h,if_pos hr,ha',P,mem_sdiff,hr,not_true_eq_false,and_false,
+        false_and,if_true,iff_false,Bool.not_eq_self]
+    have hp : a ∈ P := mem_sdiff.mpr ⟨hm,hr⟩
+    have hne : z (g a).1 ≠ z (g a).2 := fun heq => hr ((internal_conflict hi).mpr heq)
+    simp only [y,if_neg h,if_neg hr,hp,true_and]
     refine ⟨fun h' => ?_,fun h' => congrArg z h'⟩
-    have hne := hz a ha'
     rcases (star_ends.mp (ht a hp).2).2 with h₁|h₁ <;>
       rcases (star_ends.mp ha).2 with h₂|h₂ <;>
       first | exact h₁.symm.trans h₂ | exact (hne (by rw [h₁,h₂];exact h')).elim |
@@ -110,60 +74,108 @@ private theorem color_at (hg : Quartic g) (hs : Separated g S) (hb : (border g S
     have ha := (ht a h.1).2
     rw [h.2] at ha
     exact ⟨ha,(hstar a ha).mpr h⟩
-  have hcount := hd v hv
-  change (P.filter fun a => t a = v).card = _ at hcount
-  rw [← heq] at hcount
-  by_cases heq' : b = z v
+  rw [heq]
+  exact hd v hv
+
+/-- All but at most two cities can serve as the only possible exception. -/
+theorem SixShore.choices (hs : SixShore g S) (hg : Quartic g)
+    (hl : ∀ e, (g e).1 ≠ (g e).2) (hb : (border g S).card = 6)
+    (hx : Even (∑ e ∈ border g S, (x e).toNat)) :
+    ∃ U ⊆ S, S.card ≤ U.card + 2 ∧ ∀ u ∈ U, ∃ (y : E → Bool) (c : Bool),
+      (∀ a ∈ border g S, y a = x a) ∧ Fits g S y u c := by
+  rcases factor_or_conflict hg hl hs hb hx with ⟨y,hy,hd⟩|⟨z,hz⟩
+  · refine ⟨S,Subset.rfl,by omega,fun u _ => ⟨y,true,hy,fun v hv b => ?_⟩⟩
+    rw [unforced_degree hg (hd v hv)]
+    exact ⟨even_two,by omega⟩
+  obtain ⟨a,ha⟩ := card_eq_one.mp hz
+  let D := ({(g a).1,(g a).2} : Finset V)
+  refine ⟨S \ D,sdiff_subset,?_,?_⟩
+  · have hc := card_sdiff_add_card_inter S D
+    have := card_le_card (show S ∩ D ⊆ D from inter_subset_right)
+    have hd : D.card = 2 := by simp [D,hl a]
+    omega
+  intro u hu
+  obtain ⟨hu,he⟩ := mem_sdiff.mp hu
+  have hn : Disjoint (star g u) (conflicts g S x z) := by
+    rw [ha,disjoint_singleton_right]
+    intro h
+    exact he (by simpa [D,eq_comm] using (star_ends.mp h).2)
+  obtain ⟨y,hy,hd⟩ := color_away hs hg hl hb hz hu hn
+  refine ⟨y,!z u,hy,fun v hv b => ?_⟩
+  have hh := hd v hv
+  have ha' := complement_degree hg y v (z v)
+  by_cases hb' : b = z v
   · subst b
-    rw [hcount]
-    split <;> exact ⟨by decide,fun h => by omega⟩
-  have hnot : b = !z v := Bool.eq_not_of_ne heq'
-  have hadd : (star g v ∩ color y (z v)).card + (star g v ∩ color y b).card = 4 := by
-    rw [← hg.degree v,← filter_mem_eq_inter,← filter_mem_eq_inter,card_filter,card_filter,
-      ← sum_add_distrib]
-    refine (sum_congr rfl (g := fun _ => 1) fun a _ => ?_).trans (by simp)
-    rw [hnot]
-    cases z v <;> cases hy : y a <;> simp [color,hy]
-  split at hcount
-  · next ht =>
-      have hzero : (star g v ∩ color y b).card = 0 := by omega
-      rw [hzero]
-      refine ⟨Even.zero,fun _ => ⟨ht.2.symm,?_⟩⟩
-      rw [ht.2]
-      exact hnot
-  have htwo : (star g v ∩ color y b).card = 2 := by omega
-  rw [htwo]
+    rw [hh]
+    split <;> exact ⟨by decide,by omega⟩
+  rw [Bool.eq_not_of_ne hb']
+  split at hh
+  · next hv =>
+      rw [show (star g v ∩ color y (!z v)).card = 0 by omega]
+      exact ⟨Even.zero,fun _ => by simp [hv]⟩
+  rw [show (star g v ∩ color y (!z v)).card = 2 by omega]
   exact ⟨even_two,by omega⟩
 
-/-- Three arbitrary even prescriptions have extensions with distinct
-exceptional cities. The prescriptions can coincide. -/
-theorem Separated.extend_three (hs : Separated g S) (hg : Quartic g)
-    (hl : ∀ e, (g e).1 ≠ (g e).2) (hb : (border g S).card = 6)
-    (hbip : ∃ z : V → Bool, ∀ e ∈ inside g S, z (g e).1 ≠ z (g e).2)
+/-- The three prescriptions can coincide. Use different exceptional cities. -/
+theorem SixShore.extend_three (hs : SixShore g S) (hg : Quartic g)
+    (hl : ∀ e, (g e).1 ≠ (g e).2) (hb : (border g S).card = 6) (hn : 5 ≤ S.card)
     (x : Fin 3 → E → Bool) (hx : ∀ j, Even (∑ e ∈ border g S, (x j e).toNat)) :
     ∃ (y : Fin 3 → E → Bool) (u : Fin 3 → V) (c : Fin 3 → Bool),
       (∀ j e, e ∈ border g S → y j e = x j e) ∧ Function.Injective u ∧
       ∀ j, u j ∈ S ∧ Fits g S (y j) (u j) (c j) := by
-  choose z R hz hr hc he using fun j => incoming_ports hg hl hb hbip (x j) (hx j)
-  let T j := border g S \ R j
-  have hall (A : Finset (Fin 3)) : A.card ≤ (A.biUnion T).card := by
+  choose U hu hc he using fun i => hs.choices hg hl hb (hx i)
+  have hall (A : Finset (Fin 3)) : A.card ≤ (A.biUnion U).card := by
     rcases A.eq_empty_or_nonempty with h|⟨j,hj⟩
     · simp [h]
-    have h₁ := (card_le_univ A).trans_eq (Fintype.card_fin 3)
-    have h₂ : 3 ≤ (T j).card := by
-      unfold T
-      rw [card_sdiff (hr j),hb]
-      have := hc j
-      omega
-    exact (h₁.trans h₂).trans (card_le_card (subset_biUnion_of_mem T hj))
-  obtain ⟨a,hi,ha⟩ := (all_card_le_biUnion_card_iff_exists_injective T).mp hall
-  choose y hy hf using fun j => color_at hg hs hb (x j) (z j) (hz j) (R j)
-    (hr j) (hc j) (he j) (ha j)
-  have hmem (j) : a j ∈ border g S := (mem_sdiff.mp (ha j)).1
-  exact ⟨y,fun j => pin g S (a j),fun j => !z j (pin g S (a j)),hy,
-    fun i j h => hi (hs.distinct hg hb (hmem i) (hmem j) h),fun j => ⟨pin_mem (hmem j),hf j⟩⟩
+    have := (card_le_univ A).trans_eq (Fintype.card_fin 3)
+    have := hc j
+    have := card_le_card (subset_biUnion_of_mem U hj)
+    omega
+  obtain ⟨u,hi,ha⟩ := (all_card_le_biUnion_card_iff_exists_injective U).mp hall
+  choose y c hy hf using fun j => he j (u j) (ha j)
+  exact ⟨y,u,c,hy,hi,fun j => ⟨hu j (ha j),hf j⟩⟩
 
-#print axioms Separated.extend_three
+#print axioms color_away
+#print axioms SixShore.choices
+#print axioms SixShore.extend_three
+
+/-- A single conflict gives the exact set of possible exceptional cities.
+None of its ends in the shore can be that city. -/
+theorem exception_iff (hs : SixShore g S) (hg : Quartic g)
+    (hl : ∀ e, (g e).1 ≠ (g e).2) (hb : (border g S).card = 6)
+    (hz : (conflicts g S x z).card = 1) {u : V} (hu : u ∈ S) :
+    (∃ y : E → Bool, (∀ e ∈ border g S, y e = x e) ∧
+      ∀ v ∈ S, v ≠ u → (star g v ∩ color y true).card = 2) ↔
+    Disjoint (star g u) (conflicts g S x z) := by
+  constructor
+  · rintro ⟨y,hy,hd⟩
+    have hc := preferred_count hg hb hy z
+    let R := conflicts g S x z
+    let T v := (star g v ∩ color y (z v)) \ R
+    have hv (v) (hv : v ∈ S.erase u) : (T v).card ≤ 2 :=
+      (card_le_card sdiff_subset).trans_eq
+        (unforced_degree hg (hd v (mem_erase.mp hv).2 (mem_erase.mp hv).1) _)
+    have hsum := sum_le_sum hv
+    rw [sum_const,smul_eq_mul,card_erase_of_mem hu] at hsum
+    have heq := sum_erase_add S (fun v => (T v).card) hu
+    dsimp only at heq
+    have ht : T u ⊆ star g u \ R := sdiff_subset_sdiff inter_subset_left (Subset.refl _)
+    have hh := card_le_card ht
+    have hp := card_sdiff_add_card_inter (star g u) R
+    have := hg.degree u
+    have := card_pos.mpr (show S.Nonempty from ⟨u,hu⟩)
+    change 2 * S.card + 3 ≤ (conflicts g S x z).card + ∑ v ∈ S, (T v).card at hc
+    exact disjoint_iff_inter_eq_empty.mpr (card_eq_zero.mp
+      (show (star g u ∩ R).card = 0 by omega))
+  intro he
+  obtain ⟨y,hy,hd⟩ := color_away hs hg hl hb hz hu he
+  refine ⟨y,hy,fun v hv hne => ?_⟩
+  have h := hd v hv
+  rw [if_neg (Ne.symm hne),add_zero] at h
+  have hc := complement_degree hg y v (z v)
+  cases h₁ : z v <;> simp [h₁] at h hc <;> omega
+
+#print axioms exception_iff
 
 end
 end RailBridge.SixBlock

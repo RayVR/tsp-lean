@@ -3664,7 +3664,7 @@ Replace each vertex by a copy of `K₃,₃`.
 Use an arbitrary bijection from the six incident edges to the six vertices of the block.
 Parallel edges in the base are permitted. A block can have six different neighbors.
 
-The [tour theorem for larger bipartite blocks](SixBlocks/README.md) uses internal cut bounds that exclude `K₃,₃`.
+The [tour theorem for larger blocks](SixBlocks/README.md) uses internal cut bounds that exclude `K₃,₃`.
 It gives a strict uniform margin for bounded block orders. Its conclusion concerns tour costs.
 
 The [expansion](BranchRows/SixGraph.lean) is a [simple](BranchRows/SixSimple.lean) quartic atom.

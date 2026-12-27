@@ -1,6 +1,6 @@
-# Twelve tours on a network of bipartite blocks
+# Twelve tours on a network of six-port blocks
 
-[Tour theorem](Network.lean) · [Expansion](CutProjection.lean) · [Local proof](InternalPrice.lean) · [Half-integral problem](../FourThirds.md)
+[Tour theorem](Network.lean) · [Exact extension criterion](#exact-extension-criterion) · [Expansion](CutProjection.lean) · [Local proof](InternalPrice.lean) · [Half-integral problem](../FourThirds.md)
 
 ## Networks of minimum cut six
 
@@ -8,7 +8,7 @@ Use a loopless quartic multigraph. Partition its cities into blocks.
 Each block has six links to the other blocks.
 The six ends in a block are its ports.
 
-* Each block is bipartite internally. The two classes are local to the block.
+* There is no bipartition condition. The blocks can contain odd cycles.
 * Contract each block to one vertex. This quotient has minimum cut six.
 * In each block count only internal edges for the [cut test](Separation.lean) below.
 
@@ -48,7 +48,7 @@ The [local theorem](Response.lean) permits all triples of even prescriptions. Th
 
 ### Why the interiors must have a choice
 
-**Written obstruction.** Use a balanced block with three left and three right ports.
+**Written obstruction.** Use a balanced bipartite block with three left and three right ports.
 Join two copies by six links between opposite classes.
 Make the links at two left ports of the first block red. Make the other four links blue.
 Each quotient color is even and connected.
@@ -66,44 +66,155 @@ Then `2D ≥ 6 > 4`. The full repair budget cannot pay for this choice.
 This argument excludes a single repeated extension for this prescription.
 The prescription itself stays available. The [blocks below](#blocks-of-unbounded-order) realize the example.
 
-### How to move the exceptional city
+## Exact extension criterion
 
-[Direct](PortParity.lean) each red edge from left to right and each blue edge from right to left.
-Only internal edges and the ends of the links in this block matter.
-Each ordinary city must have two outgoing edges.
+Use a loopless quartic multigraph of minimum cut four.
+Select a set `S` with six boundary edges. The ends in `S` are the ports.
+Require six or more exits in the full graph for each subset of `S` with two or more cities.
+This is the [shore condition](OneConflict.lean). It permits repeated ports, parallel edges and odd cycles.
 
-The block has an odd number of internal edges. Thus the number of left ports is odd.
-An even number of red links gives an odd number of incoming ports.
-Exchange the class names if necessary. The number of incoming ports is then three or one.
+Prescribe a red or blue color on each boundary edge. The number of red edges must be even.
+An extension colors each internal edge and keeps the boundary colors.
+Count internal and boundary edges in the degrees at cities of `S`.
 
-* With three, prescribe two outgoing edges at each city.
-* With one, select an outgoing port. Prescribe four outgoing edges there and two elsewhere.
+Assign a preferred color to each city of `S`. Count conflicts with these rules.
 
-One color can miss the exceptional city. All other cities have degree two in each color.
-Each prescription has three or more eligible outgoing ports.
-Their ends are distinct by the singleton cut test. Select a different city for each of the three prescriptions.
+* An internal edge has a conflict if its ends prefer the same color.
+* A boundary edge has a conflict if its prescribed color differs from the preference of its port.
 
-**[Hall count](BoundaryHall.lean).** Omit the incoming links. Assign each remaining incident edge to a tail in the block.
-Give each city its prescribed number of [slots](Tails.lean). The two totals agree.
+**[Theorem in Lean](TwoFactor.lean).**
+There is an extension with degree two in each color at each city if and only if all preferences give three or more conflicts.
 
-For a set `A` of cities let `i` count the incoming ports in it.
-Let `b` be one if it contains a city with four slots and zero if it does not.
-The number of incident edges before omission is `2|A| + |δ(A)|/2`.
-Thus the required inequality is
+If no such extension exists, some preferences give one conflict.
+Use such preferences and let `e` be the edge with the conflict.
+For `u ∈ S`, the next two conditions are [equivalent](PortParity.lean).
+
+* An extension has degree two in each color at all other cities.
+* The city `u` is not an end of `e`.
+
+The exception then has four edges of its preferred color.
+This permits three different exceptions for three even prescriptions if `|S| ≥ 5`.
+The prescriptions can coincide. No condition on the internal cuts alone is necessary for the extension.
+
+**Consequence.** If two internal odd cycles have no common edge, all even prescriptions admit degree two at each city.
+Each odd cycle must have an edge with equal preferences.
+The existence of degree two has no general implication of connectivity.
+
+## The count at the cities
+
+Let `n = |S|`. There are `2n−3` internal edges and `2n+3` edges that touch `S`.
+For each internal edge without a conflict one end and only that end prefers its actual color.
+The same count holds on each boundary edge without a conflict.
+Degree two permits only `2n` such incidences, which proves [necessity](TwoFactor.lean).
+
+The [number of conflicts is odd](Conflicts.lean).
+With all preferences blue, this follows from the odd internal edge count and the even red prescription.
+A change at one city reverses the status of four edges.
+
+## When no perfect matching exists
+
+The proof uses a version of the [factor construction of Tutte](https://www.cambridge.org/core/services/aop-cambridge-core/content/view/3785657C35F370E32E5AEAFC3D1B84CE/S0008414X00023774a.pdf/short_proof_of_the_factor_theorem_for_finite_graphs.pdf#page=2).
+The [matching theorem](Tutte.lean) and the count below have Lean proofs.
+
+### The auxiliary graph
+
+Give each city two seats. Give each internal edge two tips, one at each end.
+A red boundary edge has one tip at its port. A blue boundary edge has none.
+Each tip can match a local seat or the other tip of its edge.
+
+In a [perfect matching](SeatColors.lean), color an internal edge blue if the matching pairs its two tips.
+Give the other edges with tips the color red. Each city then has two red edges.
+A degree-two extension also supplies such a matching.
+
+If the matching fails, select disjoint odd sets of auxiliary vertices with no edges between different sets.
+Let `k` count the sets and `p` count the vertices that they omit.
+The [odd set test](OddSets.lean) gives `k > p`. The auxiliary graph has even order. Thus `k ≥ p+2`.
+
+### Three signs
+
+A vertex of the auxiliary graph has a mark if it is in one of these sets.
+Use these signs and tentative preferences.
+
+| Marks at a city | Sign | Preference |
+| --- | ---: | --- |
+| No marked seat | `−1` | Red |
+| A marked seat and no marked tip | `+1` | Blue |
+| A marked seat and a marked tip | `0` | Undecided |
+
+At a zero city, all marked local vertices belong to the same odd set.
+Group the zero cities by this set. Write `C₁,…,Cₜ` for the nonempty groups.
+Let `g` count the conflicts that have no zero end.
+
+The key [cut bound](EdgeCharge.lean) is
 
 ```text
-2i + 4b ≤ |δ(A)|.
+2g + Σᵢ (|δ(Cᵢ)| − 2) ≤ 2.
 ```
 
-Here the cut includes the external links. For the full block equality holds.
-For a nonempty proper part the internal cut has size three or more. The full cut has even size.
+### Proof of the cut bound
 
-A demand above four requires two or more ports in the part.
-Three internal edges and two links give five edges or more. Parity increases the lower bound to six.
-The maximum demand is six.
+Give each omitted vertex charge `−2`.
+Give a marked vertex charge `2` if no marked vertex is adjacent to it. Give the others charge zero.
+Let `Q` be the sum of charges.
 
-The assignment gives an orientation. Read the two colors from the directions.
-The [three extensions](PortParity.lean) agree with all the prescribed link colors.
+Each odd set without a zero city contains a marked vertex with no marked neighbor.
+Without such a vertex each seat in the set would have a local tip in the same set.
+This would give a zero city. Thus only complete pairs of tips could remain, contrary to odd size.
+Thus [`Q + 2t ≥ 2(k−p) ≥ 4`](OddCharge.lean).
+
+At each city with sign `s`, the two seats have [total charge at most `4s`](Signs.lean).
+Replace their charges in the upper bound by one copy of `s` on each incident edge.
+For an edge let `q` be its tip charges plus the signs at its ends in `S`.
+Let `d` count the cuts `δ(Cᵢ)` that it crosses. Set `a = 1` for a conflict in `g` and `a = 0` for each other edge.
+
+| Edge | [Bound](EdgeCharge.lean) |
+| --- | --- |
+| Internal | `q + d + 2a ≤ 0` |
+| Boundary | `q + d + 2a ≤ 1` |
+
+For an internal edge, the signs `−1,−1` and `+1,+1` give `q ≤ −2`.
+For `+1,+1` the two tips have no marks. Opposite nonzero signs give `q ≤ 0`.
+One zero end and one nonzero end give `q ≤ −1`.
+For zero ends in different groups, one or more tips have no marks, which gives `q ≤ −2`.
+For two ends in the same group, `d = 0` and `q ≤ 0`.
+
+For a boundary edge with a zero end, `d = 1` and `q ≤ 0`.
+At a nonzero end a conflict gives `q ≤ −1`. Without a conflict `q ≤ 1`.
+Addition on all edges gives `Q + Σᵢ |δ(Cᵢ)| + 2g ≤ 6`.
+The lower bound on `Q` gives the cut bound.
+
+### Completion of the preferences
+
+Each nonempty group has four or more exits. Two or more cities give six or more exits.
+Thus there is at most one group. If a group exists, it is a singleton and `g = 0`.
+
+Without a group, the tentative preferences have at most one conflict.
+With a singleton, give it the better of the two colors. Its four incident edges give at most two conflicts.
+The number of conflicts must be odd. Thus [one conflict](OneConflict.lean) suffices with or without a singleton.
+
+## The exact choice of exception
+
+Omit the edge `e` with the conflict.
+The remaining `2n+2` edges must each supply one preferred incidence.
+Degree two away from `u` requires all four incidences at `u` to come from these edges.
+Thus `u` cannot meet `e`.
+
+Now select `u` away from `e`. Give `u` four slots and each other city two.
+Assign each remaining edge to one incident slot.
+A set `A ⊆ S` touches `2|A| + |δ(A)|/2` edges before the omission.
+
+* For `u ∉ A`, the cut pays for the omission if `A` is nonempty.
+* For `A = {u}`, all four edges remain.
+* For `u ∈ A` and `|A| ≥ 2`, six exits suffice for the omission and the two more slots at `u`.
+
+[Hall's theorem](BoundaryHall.lean) gives the assignment.
+Give each remaining edge the preferred color at its assigned city.
+On `e` use the opposite of the common preference, or retain the prescribed color for a boundary edge.
+This [extension](PortParity.lean) keeps all prescriptions and gives the stated degrees.
+
+The network theorem uses three prescriptions and the stronger test on internal cuts.
+The internal test [implies the shore condition](Response.lean).
+The block has six or more cities, which gives a choice of three different exceptions.
 
 ## One spare edge in each block
 
@@ -194,48 +305,61 @@ This proves a uniform expansion bound for bounded block orders.
 
 ## Blocks of unbounded order
 
-**Written proof.** Start with a simple bipartite quartic graph of girth eight or more.
-Require cut size sixteen or more when the smaller side has seven or more cities.
+**Written proof.** Start with a simple bipartite quartic graph of girth ten or more.
+Require cut size eighteen or more when the smaller side has eight or more cities.
 
 Examples exist at all sufficiently large even orders.
 Use four independent uniform perfect matchings on two sets of `N` cities.
-The [short cycle count](../ThreeLines.md#initial-graphs-of-unbounded-order) applies also to cycles of length six.
+The [short cycle count](../ThreeLines.md#initial-graphs-of-unbounded-order) applies also to cycles of lengths six and eight.
 A specified cycle fixes permutation entries. Count a parallel pair as a cycle of length two.
 
 For each fixed factorial moment, disjoint cycles give the specified power of the limiting mean.
 Each overlap has more edges than vertices in one component. Thus its total contribution tends to zero.
-Inclusion and exclusion give a positive limiting probability of no cycles of lengths two, four or six.
+Inclusion and exclusion give a positive limiting probability of no cycles of lengths two, four, six or eight.
 
 Use a smaller shore with `a ≥ b` cities in its two classes. Exchange names if necessary.
-A cut of size at most fourteen requires `a−b ≤ 3`.
-Put `k = a+b`. This shore requires `2k−7` or more internal edges.
+A cut of size at most sixteen implies `a−b ≤ 4`.
+Put `k = a+b`. This shore has `2k−8` or more internal edges.
 
-* For `k = 7` this forces a cycle of length at most seven.
-* For each fixed `k ≥ 8` the expected number of these shores is `O(N^(7−k))`.
+* For `k = 8` this forces a cycle of length at most eight.
+* For each fixed `k ≥ 9` the expected number of these shores is `O(N^(8−k))`.
   There are `O(N^k)` choices of cities and only a bounded number of edge patterns on them.
-  A compatible pattern of edge colors has probability `O(N^(−(2k−7)))` or less.
-* For `a ≥ 60` each matching has at most fourteen images in the complement of the chosen `b` cities.
-  Its image is a uniform `a`-set. At most `15N^28` images work.
-  For `j ≤ 14` such images, select `j` cities from that complement. Omit `b−a+j ≤ j` of the chosen `b`.
+  A compatible pattern of edge colors has probability `O(N^(−(2k−8)))` or less.
+* For `a ≥ 70` each matching has at most sixteen images in the complement of the chosen `b` cities.
+  Its image is a uniform `a`-set. At most `17N^32` images work.
+  For `j ≤ 16` such images, select `j` cities from that complement. Omit `b−a+j ≤ j` of the chosen `b`.
   Since `b ≤ a ≤ N−b`, there are at most `binom(N,a)^2` shores of these sizes.
-  For four matchings the union bound is at most `15^4 N^112 / binom(N,a)^2`.
-  Here `a ≤ (N+3)/2`. Thus for large `N`, `binom(N,a) ≥ binom(N,60)`.
+  For four matchings the union bound is at most `17^4 N^128 / binom(N,a)^2`.
+  Here `a ≤ (N+4)/2`. Thus for large `N`, `binom(N,a) ≥ binom(N,70)`.
   The sum over at most `N²` size pairs tends to zero.
 
 Thus the two requirements hold together for some graphs.
-Remove three edges at pairwise distance six or more. Bounded degree permits this choice for large orders.
+Remove three edges at pairwise distance seven or more. Bounded degree permits this choice for large orders.
 Use their six ends as the ports.
 
-A cut with seven or more cities on each side loses at most three edges.
-A smaller side of size `k ≤ 6` induces a forest.
+A cut with eight or more cities on each side loses at most three edges.
+A smaller side of size `k ≤ 7` induces a forest.
 Each tree has at most one port. Two ends from the same removed edge would give a short cycle before removal.
 Two ends from different removed edges would be too close.
 For `t` trees the internal boundary has lower bound `4k−2(k−t)−t = 2k+t`.
 This proves the required cut test.
 
+**Blocks with odd cycles.** Remove five edges at pairwise distance seven or more.
+The same argument gives the cut test before addition of new edges.
+The large cuts retain thirteen or more edges. Each small tree has at most one end of a removed edge.
+Thus the graph stays connected.
+
+Keep the ends of three removed edges as ports.
+For the other two edges, join the two left ends to each other. Join the two right ends to each other.
+
+The block is simple and has the required degrees. The new edges cannot decrease a cut.
+The earlier connected bipartite interior has an even path between the two left ends.
+That path and the new edge give an odd cycle.
+Thus the theorem without a bipartition applies to blocks of unbounded order.
+
 ## Expanders on which every coloring fails the joint test
 
-**Written application.** Fix one block from the preceding construction.
+**Written application.** Use one of the bipartite blocks from the preceding construction.
 Start with one of the [quartic expanders of unbounded order](../ThreeLines.md#initial-graphs-of-unbounded-order).
 
 Add a Hamiltonian cycle on its cities. Parallel edges are permitted.
@@ -282,6 +406,53 @@ Pay for all nine internal edges. The sum of the two deficits is two or more in e
 Thus `2D ≥ 12 > 9`, even if the three extensions differ.
 If each quotient color is connected, each color occurs at each block.
 This obstruction permits that possibility.
+
+### Why two boundary colors do not suffice
+
+**Written obstruction to the local rank bound.**
+Let `S` have three left cities and four right cities.
+Start with `K₃,₄` and omit one edge `aX`, with `a` on the left and `X` on the right.
+Write `Y,Z,W` for the other right cities.
+Use a second copy with opposite classes and primed names.
+Join the copies by these six links.
+
+```text
+a—a′    X—Y′    X—Z′    Y—X′    Z—X′    W—W′
+```
+
+The result is simple, bipartite and quartic. Each link has weight one half, like each internal edge.
+The quotient has two vertices and six parallel links.
+
+**Cuts.** A set of `k` cities in one copy induces at most `2k−3` edges for `2 ≤ k ≤ 7`.
+For `2 ≤ k ≤ 6` use the bipartite bound `⌊k²/4⌋`. For `k = 7` the copy has eleven edges.
+If only one copy splits, use the side that omits the other copy.
+For two or more cities on this side, the cut has size six or more.
+
+For a split inside one copy, the smaller side has at most three cities.
+The minimum internal degree is two, attained only at `X`.
+Two cities have three or more internal exits and three cities have four or more.
+Thus only isolation of `X` gives an internal cut of size two.
+
+If the two copies split, a cut of size four would have to isolate `X` and `X′` in their copies.
+If the other six cities of each copy have the same bit across copies, the links at `X` cross.
+If those two bits differ, `a—a′` crosses. Thus the full graph has no nonsingleton four-edge cut.
+
+**The prescription.** Color the two links at `X` red and all other links blue in each pair.
+Each quotient color is even and connected.
+The [local coloring theorem](#exact-extension-criterion) applies.
+
+Pay for the eleven internal edges of `S`.
+In each pair the internal red degrees are even. A nonempty internal red graph must contain a cycle.
+Thus the combined forest rank of red and blue is at most ten.
+For an empty red graph the combined rank is at most six.
+
+Each color requires rank six for connectivity on `S`.
+The sum of the two deficits is two or more in each pair.
+Thus `2D ≥ 12 > 11`, even if the three interiors differ.
+
+The obstruction uses one fixed choice of two links with a common end.
+It permits changes to the boundary prescription and connections supplied by the exterior.
+It does not exclude four thirds.
 
 The [general expander reduction](../ExpanderTours.md) permits arbitrary expansion constants and arbitrary internal structure.
 The block hypothesis remains a restriction. Six external edges alone do not give the internal price bound.

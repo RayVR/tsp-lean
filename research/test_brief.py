@@ -1065,7 +1065,7 @@ class ResearchTests(unittest.TestCase):
             ),
             (
                 "three even boundary prescriptions with distinct exceptional cities",
-                "RailBridge.SixBlock.Separated.extend_three",
+                "RailBridge.SixBlock.SixShore.extend_three",
                 "Repeat one interior for a fixed even boundary prescription",
                 "Remove the internal cut bounds",
             ),
@@ -1098,6 +1098,42 @@ class ResearchTests(unittest.TestCase):
                 "RailBridge.SixBlock.Separated.responds",
                 "Repeat one interior for a fixed even boundary prescription",
                 "Remove the internal cut bounds",
+            ),
+            (
+                "when does a prescribed coloring on six ports extend to a two factor of degree two",
+                "RailBridge.SixBlock.two_factor_iff",
+                "Two connected quotient colors suffice for every internal repair",
+                "Control the internal connectivity cost",
+            ),
+            (
+                "possible exceptional cities away from the single edge in conflict",
+                "RailBridge.SixBlock.exception_iff",
+                "Two connected quotient colors suffice for every internal repair",
+                "Control the internal connectivity cost",
+            ),
+            (
+                "a single conflict explains failure of prescribed degrees on a six edge shore",
+                "RailBridge.SixBlock.factor_or_conflict",
+                "Two connected quotient colors suffice for every internal repair",
+                "Control the internal connectivity cost",
+            ),
+            (
+                "all but two cities can serve as the only exception",
+                "RailBridge.SixBlock.SixShore.choices",
+                "Two connected quotient colors suffice for every internal repair",
+                "Control the internal connectivity cost",
+            ),
+            (
+                "odd set charge controls the cuts of mixed cities",
+                "RailBridge.SixBlock.fault_bound",
+                "Two connected quotient colors suffice for every internal repair",
+                "Control the internal connectivity cost",
+            ),
+            (
+                "Tutte perfect matching by induction on disjoint tight odd sets",
+                "RailBridge.SixBlock.Room.partners",
+                "Two connected quotient colors suffice for every internal repair",
+                "Control the internal connectivity cost",
             ),
             (
                 "disjoint paths on four cities with each city an endpoint half the time",

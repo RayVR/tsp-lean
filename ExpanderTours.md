@@ -48,7 +48,7 @@ The ring does not give a uniform expansion bound as the number of pieces increas
 
 **[Networks of bounded blocks](SixBlocks/README.md#expanders-on-which-every-coloring-fails-the-joint-test).**
 Start with a six-regular quotient of minimum cut six and expansion parameter `K`.
-Replace each vertex by a bipartite block with the [internal cut bounds](SixBlocks/Separation.lean).
+Replace each vertex by a block with the [internal cut bounds](SixBlocks/Separation.lean).
 If each block has at most `a` cities, the new [expansion parameter](SixBlocks/CutProjection.lean) is at most `a(K+1)`.
 [The tour ratio](SixBlocks/Network.lean) is at most `4/3 − 1/(3(2a−3))`.
 These bounds apply even when three even shores of width six prevent every proper coloring from passing both cubic tests.

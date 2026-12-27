@@ -1,6 +1,7 @@
 import SixBlocks.Lift
 import TripleLines.Tours
 import SpareCover
+import CycleMidpoint.Contacts
 
 /-!
 # Twelve tours without repairs on the edges between blocks

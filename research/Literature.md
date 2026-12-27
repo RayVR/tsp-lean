@@ -310,6 +310,13 @@ The [internal rank estimate](../SixBlocks/InternalPrice.lean) allows any three e
 The estimate [preserves a quotient budget](../SixBlocks/Tours.lean) even for disconnected rows.
 The [constant boundary example](../SixBlocks/README.md#limits) shows why the same estimate cannot cover `K₃,₃` directly.
 
+**Prescribed colors.** [Tutte, factor theorem, page 348](https://www.cambridge.org/core/services/aop-cambridge-core/content/view/3785657C35F370E32E5AEAFC3D1B84CE/S0008414X00023774a.pdf/short_proof_of_the_factor_theorem_for_finite_graphs.pdf#page=2) gives the reduction from prescribed degrees to a perfect matching.
+The [Lean proof](../SixBlocks/Tutte.lean) uses disjoint odd sets without edges between different sets.
+The [auxiliary graph](../SixBlocks/Chips.lean) has two seats at each city.
+The specific [cut count](../SixBlocks/EdgeCharge.lean) reduces a failure to one edge in conflict on a six-edge shore.
+The [exception theorem](../SixBlocks/PortParity.lean) identifies where one color can have degree four while all other cities have degree two.
+This concerns two colors with prescribed degrees. The two-star question above concerns four perfect matchings.
+
 ## Six trees and three tours on cycle cuts
 
 [Jin, Klein and Williamson, Theorem 1](https://arxiv.org/pdf/2211.04639#page=4) give four thirds on half-integral cycle-cut instances.

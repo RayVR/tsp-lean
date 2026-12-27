@@ -445,19 +445,38 @@ proofs = [
 ]
 analogy = ["ManyPairs/ParityRates.lean", "RailBridge.Paired.weighted_parity_set", "A parity join has price at most that of any fractional odd-cut cover."]
 
+[questions."Prescribed degrees on a six-edge shore"]
+goal = "Choose three local extensions so that the prescribed degrees and the available repairs agree on a six-edge shore."
+known = "Give each city a red or blue preference. Count internal edges with equal preferences and links whose color differs from the port preference. Suppose each subset of two or more cities has six exits or more in the full graph. An even prescription extends to degree two at all cities exactly when all preferences have three or more conflicts. Otherwise a single conflict excludes only its ends as choices of the exceptional city. This works without a bipartition."
+missing = "Control the internal connectivity cost after the local degrees are set. The choice of two minority links can matter even with connected quotient colors."
+test = "If the six ports are distinct, can the freedom to place the exceptional city pay for the repair of both colors? Test a fixed two-edge minority first."
+guide = "SixBlocks/README.md#exact-extension-criterion"
+terms = "two factor iff degree two prescribed edge coloring red blue six ports preference conflicts exact criterion arbitrary quartic shore graph Tutte matching odd sets mixed cities possible exceptional city choices four incidence choose defect not bipartite"
+techniques = ["matching", "parity", "connectivity"]
+limits = ["Two connected quotient colors suffice for every internal repair", "Repeat one interior for a fixed even boundary prescription"]
+proofs = [
+  ["SixBlocks/TwoFactor.lean", "RailBridge.SixBlock.two_factor_iff", "A two-factor with prescribed colors exists if and only if all city preferences have three or more conflicts."],
+  ["SixBlocks/PortParity.lean", "RailBridge.SixBlock.exception_iff", "The possible exceptional cities are exactly those away from the one edge in conflict."],
+  ["SixBlocks/OneConflict.lean", "RailBridge.SixBlock.factor_or_conflict", "A single edge in conflict explains a failure of prescribed degrees on a six-edge shore."],
+  ["SixBlocks/PortParity.lean", "RailBridge.SixBlock.SixShore.choices", "All but at most two cities can serve as the only possible exception."],
+  ["SixBlocks/EdgeCharge.lean", "RailBridge.SixBlock.fault_bound", "The odd set charge controls the full cuts of all mixed classes."],
+  ["SixBlocks/Tutte.lean", "RailBridge.SixBlock.Room.partners", "The disjoint odd set test gives a perfect matching by induction on tight families."],
+]
+analogy = ["SixBlocks/Tails.lean", "RailBridge.SixBlock.tails", "Hall assigns the remaining edges to incident cities with prescribed numbers of slots."]
+
 [questions."Prescribed colors on six-port blocks"]
 goal = "Extend the three complementary pairs across a network of blocks and pay for the added components from internal edges."
-known = "A bipartite block with six ports accepts any three even boundary prescriptions. Its internal cuts need three, five, seven, nine, eleven and then twelve edges as the smaller side grows. The rank bound leaves one spare edge per block. Minimum cut six on the quotient gives twelve tours with savings on all links and one selected internal edge per block. At most m internal edges per block give a uniform margin of 1/(3m) below four thirds."
+known = "A block with six ports accepts any three even boundary prescriptions without a bipartition under the internal cut test. Its internal cuts need three, five, seven, nine, eleven and then twelve edges as the smaller side grows. The rank bound leaves one spare edge per block. Minimum cut six on the quotient gives twelve tours with savings on all links and one selected internal edge per block. At most m internal edges per block give a uniform margin of 1/(3m) below four thirds."
 missing = "Remove the internal cut bounds while retaining a repair law on the whole network. Arbitrary boundary prescriptions can be too strong on small blocks."
-test = "Can the two connected colors on the quotient always lift across a bipartite six-port block if each color meets the boundary? Check a fixed two-edge minority and allow three different extensions."
+test = "Both colors can connect the quotient while a fixed minority pair at the same city prevents local repair. Can the quotient avoid such pairs simultaneously?"
 guide = "SixBlocks/README.md#networks-of-minimum-cut-six"
 terms = "six port bipartite blocks network arbitrary even prescriptions minority colors exceptional city internal cut test twelve tours savings links quotient component deficit rank projection boundary expansion one spare edge per block"
 techniques = ["matching", "connectivity", "parity", "substitution"]
-limits = ["Repeat one interior for a fixed even boundary prescription", "A coloring always meets both cubic cut conditions on bipartite expanders"]
+limits = ["Repeat one interior for a fixed even boundary prescription", "Two connected quotient colors suffice for every internal repair", "A coloring always meets both cubic cut conditions on bipartite expanders"]
 proofs = [
   ["SixBlocks/Network.lean", "RailBridge.SixBlock.network_tours", "Twelve tours save on all links and one chosen internal edge per block."],
   ["SixBlocks/Network.lean", "RailBridge.SixBlock.uniform_network", "A uniform margin below four thirds depends only on the largest block."],
-  ["SixBlocks/PortParity.lean", "RailBridge.SixBlock.Separated.extend_three", "Extend three even boundary prescriptions with distinct exceptional cities."],
+  ["SixBlocks/PortParity.lean", "RailBridge.SixBlock.SixShore.extend_three", "Extend three even boundary prescriptions with distinct exceptional cities."],
   ["SixBlocks/InternalPrice.lean", "RailBridge.SixBlock.internal_price", "The six rows together leave one spare internal edge per block."],
   ["SixBlocks/Lift.lean", "RailBridge.SixBlock.lift_rank", "The increase of twice the quotient rank is at most the sum of the internal allowances."],
   ["SixBlocks/Tours.lean", "RailBridge.SixBlock.lift_budget", "Preserve repair capacities on a quotient with disconnected rows."],
@@ -1715,6 +1734,15 @@ failure = "Replace each internal vertex on three paths of m steps by a diamond. 
 remains = "A strict improvement that depends on order is possible. Five fourths holds with minimum cut three on the base."
 techniques = ["decomposition", "parity"]
 evidence = "Written proof for all m at least two"
+
+[obstructions."Two connected quotient colors suffice for every internal repair"]
+status = "Refuted"
+assumptions = "Use the same even colors at six ports for three complementary pairs. Both quotient colors are connected. Permit different interiors and pay the full local rank increase from internal edges."
+witness = "SixBlocks/README.md#why-two-boundary-colors-do-not-suffice"
+failure = "Use the complete bipartite graph on three plus four cities without one edge. Two red links at a common city make all internal red degrees even. The combined forest rank is at most ten. The three pairs need twelve units on eleven edges."
+remains = "Change the boundary prescription, require distinct port cities or let the exterior connect parts. The full four-thirds bound remains possible."
+techniques = ["parity", "connectivity", "substitution"]
+evidence = "Written proof on a simple bipartite quartic atom with fourteen cities."
 
 [obstructions."Repeat one interior for a fixed even boundary prescription"]
 status = "Refuted"

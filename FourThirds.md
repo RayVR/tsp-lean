@@ -82,9 +82,11 @@ The [proof](ThreeLines.md#twelve-tours-across-a-six-edge-join) uses the cut hypo
 [Repeated joins](TripleLines/README.md) now preserve four spare edges with six Hamiltonian factors and the specified cut and edge conditions on each new piece.
 For a seed with six connected rows, [eighteen tours](TripleLines/FactorRank.lean) give `11/9` at all depths.
 
-For [bipartite blocks with six ports](SixBlocks/README.md), use the internal cut test and minimum cut six on the quotient.
+For [blocks with six ports](SixBlocks/README.md), use the internal cut test and minimum cut six on the quotient.
 [Twelve tours](SixBlocks/Network.lean) save on all links and one chosen edge per block.
 At most `m` internal edges per block give a uniform margin of `1/(3m)` below four thirds with `12m` tours.
+No bipartition is necessary. [The test on preferences](SixBlocks/README.md#exact-extension-criterion) supplies the local degrees.
+[Two red links at one city](SixBlocks/README.md#why-two-boundary-colors-do-not-suffice) can prevent a local repair within the budget if the cut test fails.
 The case of unrestricted six-edge cuts remains open.
 
 A [change of rows](Rungs.md) handles all twisted lifts of simple bridgeless cubic graphs.
