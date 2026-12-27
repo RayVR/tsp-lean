@@ -77,6 +77,10 @@ The median test and the general half-integral bound remain open.
 [Three complementary pairs](TripleLines/Passage.lean) can use different paths through a new block.
 The [two insertions](TripleLines/Series.lean) that cause the conflict still preserve the strict tour bound.
 
+A [six-edge join](TripleLines/JoinedTours.lean) can also keep twelve tours when all three path pairs disagree.
+The [proof](ThreeLines.md#twelve-tours-across-a-six-edge-join) uses the cut hypotheses on the two inputs.
+An arbitrary sequence of these joins remains open.
+
 A [change of rows](Rungs.md) handles all twisted lifts of simple bridgeless cubic graphs.
 It uses [one parity join](Rungs/Switch.lean) and [one exceptional matched pair](Rungs/Connect.lean).
 For minimum cut three on the base, [each edge has rate five eighths](Rungs/Lists.lean) before shortcuts.

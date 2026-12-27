@@ -338,7 +338,7 @@ known = "The bound holds with at most six disjoint balanced shores bounded by a 
 missing = "A common choice for arbitrary crossings with repeated endpoints remains open."
 test = "Combine the four reserved slots for matching boundaries with the pair constraints at repeated endpoints."
 guide = "TenCutTours.md#which-cuts-count"
-terms = "twelve fixed tours mean all metrics ten edge cuts width ten disjoint balanced shores twenty distinct ends minimum cut six marks each color split all forced pairs common endpoint prescribed pairing complementary two factors bipartite quartic cyclic shores color misses matching boundary"
+terms = "twelve fixed tours mean all metrics ten edge cuts width ten disjoint balanced shores twenty distinct ends minimum cut six marks each color split all cuts with a common endpoint into two colors forced pairs prescribed pairing complementary two factors bipartite quartic cyclic shores color misses matching boundary"
 techniques = ["parity", "connectivity", "decomposition"]
 limits = ["Any pair of factors works at width ten", "Every mixed choice extends across crossing ten-edge cuts"]
 proofs = [
@@ -445,11 +445,30 @@ proofs = [
 ]
 analogy = ["ManyPairs/ParityRates.lean", "RailBridge.Paired.weighted_parity_set", "A parity join has price at most that of any fractional odd-cut cover."]
 
+[questions."Twelve tours across a six-edge join"]
+goal = "Prove four thirds across repeated six-edge joins even when the paths at a cut disagree."
+known = "Two colored inputs with the cubic cut conditions admit twelve tours after a six-link join. Every bijection of the triples and every order of the two ends of each edge works. Select three edges of distinct colors without a common endpoint on each side. Each nonsingleton cut between two or more cities on each side has size at least six. With paths that reconnect, the four spare edges persist."
+missing = "Pay for several joins when one piece meets more than one cut. A single join can use the reserve of the inherited rows."
+test = "Does the reserve persist when the result is simple and all its four-edge cuts isolate one city?"
+guide = "ThreeLines.md#twelve-tours-across-a-six-edge-join"
+terms = "twelve tours after a six link join every bijection of two triples order endpoints pins paths disagree disconnected cycles active reconnect six edge cut fifth spare edge three different exit colors at one label tuple equality strict dimension reserve"
+techniques = ["binary linear algebra", "connectivity", "decomposition", "parity"]
+limits = ["Every six-link join preserves the four spare edges of the inherited rows", "A coloring always meets both cubic cut conditions on bipartite expanders"]
+proofs = [
+  ["TripleLines/JoinedTours.lean", "RailBridge.PairRank.WideTriples.six_link_tours", "The twelve tours work for all symmetric metrics. Either order of each pair of ends works."],
+  ["TripleLines/JoinedTours.lean", "RailBridge.PairRank.WideTriples.join_twelve", "One input only needs six rows with the reserve and the specified three bits."],
+  ["TripleLines/Price.lean", "RailBridge.PairRank.WideTriples.join_budget", "The common price pays for three pairs of paths that disagree at a six-edge join."],
+  ["TripleLines/Pins.lean", "RailBridge.PairRank.WideTriples.pin_price", "Three changed edges of different colors at one tuple supply a fifth spare edge."],
+  ["TripleLines/Join.lean", "RailBridge.PairRank.SixRows.join", "Retain four spare edges across a join with cycles away from the active pins when the pairs reconnect."],
+  ["TripleLines/Coarsen.lean", "RailBridge.PairRank.coarsen_pairs", "Parity permits one identification for each division into two pairs of colors."],
+]
+analogy = ["TripleLines/Splice.lean", "RailBridge.PairRank.Reserve.splice", "The four-edge join preserves the reserve with a common coloring."]
+
 [questions."Three independent assignments on bipartite expanders"]
 goal = "Retain four spare edges through a six-edge cut without a common proper coloring of the quartic graph."
 known = "Three complementary pairs of even rows suffice. A substitution can use a different path system for each pair. Two complete bipartite blocks preserve the strict tour bound on graphs where every coloring fails the joint cubic test."
 missing = "Extend the substitution to a general six-edge shore. For a balanced shore the weaker question about distinct colors alone remains open."
-test = "If a row has no active pin, can the change in the paid edge count pay for one additional component?"
+test = "Can a balanced shore and its complement admit closures for the twelve-tour theorem with compatible pairs of ends?"
 guide = "ThreeLines.md#three-complementary-pairs-without-a-common-coloring"
 terms = "bipartite expanders proper four coloring every coloring fails simultaneous cubic cut conditions distinct left exits balanced six edge cuts rainbow three even shores width six conflict partition 444 three independent assignments complementary pairs paths pins links replacement inserted complete bipartite graph K33 spare edges strict tour bound mixed bits"
 techniques = ["decomposition", "parity", "connectivity", "substitution"]
@@ -473,7 +492,7 @@ known = "It suffices that each triple of colors has minimum cut three and no par
 missing = "Control the combined rank loss by a choice or mixture of colorings. A fixed coloring can fail even with minimum cut three in each triple. The median inequality remains open."
 test = "On bipartite atoms can one change the colors along selected alternating cycles to pay the full split price?"
 guide = "ThreeLines.md#result"
-terms = "three binary lines plane quartic proper four coloring six factors connection deficits four spare edges reserve avoiding prescribed repairs twelve tours stronger strict 6n tours edge colors minimum cut cubic three shores four edge join recursive composition shared labels arbitrary split prices sum even parts width six switches dimensions kernel transmission cut hypotheses on each cubic triple"
+terms = "three binary lines plane quartic proper four coloring six factors connection deficits four spare edges reserve avoiding prescribed repairs twelve tours stronger strict 6n tours edge colors minimum cut cubic three shores four edge join repeated joins at four edge cuts recursive composition shared labels arbitrary split prices sum even parts width six switches dimensions kernel transmission cut hypotheses on each cubic triple"
 techniques = ["binary linear algebra", "decomposition", "parity", "connectivity"]
 limits = ["The even part count pays for all price levels", "Minimum cut three suffices for a fixed coloring", "A coloring always meets both cubic cut conditions on bipartite expanders"]
 proofs = [
@@ -1654,6 +1673,15 @@ failure = "Replace each internal vertex on three paths of m steps by a diamond. 
 remains = "A strict improvement that depends on order is possible. Five fourths holds with minimum cut three on the base."
 techniques = ["decomposition", "parity"]
 evidence = "Written proof for all m at least two"
+
+[obstructions."Every six-link join preserves the four spare edges of the inherited rows"]
+status = "Refuted"
+assumptions = "Join two simple colored inputs with the cubic cut conditions and no four-edge cuts except at singletons. On each side select three edges of distinct colors without a common endpoint."
+witness = "ThreeLines.md#why-a-join-can-use-the-reserve"
+failure = "Match two edges at one city with their copies at the other city. The factor of these two colors has a separate two-cycle. The four exits give a positive deficit."
+remains = "Twelve tours still suffice. The example uses parallel links. Reconnection of the active pairs preserves the reserve."
+techniques = ["decomposition", "parity", "connectivity"]
+evidence = "Written proof. The positive bounds are in TripleLines/Join.lean and TripleLines/JoinedTours.lean."
 
 [obstructions."A coloring always meets both cubic cut conditions on bipartite expanders"]
 status = "Refuted"

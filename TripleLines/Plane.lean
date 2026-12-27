@@ -46,7 +46,7 @@ theorem plane_saving (hw : CubicBound g (three k a b c))
     (hj : Flat g (edges k a ∪ edges k c) (j ∘ l))
     (hr : Flat g (edges k a ∪ edges k b) (r ∘ l))
     (he : ∀ i (x : D), f i x + j i x + r i x = x.val i) :
-    3 * finrank (ZMod 2) D ≤ 2 * T.card := by
+    3 * finrank (ZMod 2) D + min 1 T.card ≤ 2 * T.card := by
   classical
   let P i (x : D) := (j i x + r i x,j i x)
   let Q i (x : D) := (f i x,f i x + r i x)

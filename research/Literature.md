@@ -286,6 +286,18 @@ The [rank gain](../TripleLines/Six.lean) pays for even parts of width six.
 The [reserve](../TripleLines/Budget.lean) supplies the hypotheses of [integral repair](../RepairLaw.lean).
 The [tours](../TripleLines/Tours.lean), [split prices](../TripleLines/Root.lean) and [composition](../TripleLines/Splice.lean) use this same inequality.
 
+**Six exposed ends.** Traverso Gianini gives a [bound on the possible orders, Theorem 1.1](https://zenodo.org/records/25645081/files/stars-en.pdf#page=2).
+That theorem concerns proper colorings of a bipartite piece with three ends in each class.
+For a connected interior at least four of six orders extend.
+If there is no bridge, at least five extend.
+The [consequence for one balanced cut](../ThreeLines.md#one-prescribed-cut) does not give simultaneous choices.
+
+The [tour proof for six links](../TripleLines/JoinedTours.lean) has different input data.
+It starts with two graphs with specified rows on three selected edges in each.
+It can use all orders of the three edges and of their ends.
+The [cost bound](../TripleLines/Price.lean) includes the corrections for components away from the six links.
+Compare the [one-shore repair theorem](../SixPortRepairs.md), which starts after each component has access to a pin.
+
 ## Six trees and three tours on cycle cuts
 
 [Jin, Klein and Williamson, Theorem 1](https://arxiv.org/pdf/2211.04639#page=4) give four thirds on half-integral cycle-cut instances.

@@ -38,6 +38,10 @@ Starting with a graph that meets those conditions, choose three edges of distinc
 The [strict tour bound](TripleLines/Series.lean) survives both insertions by a separate choice of paths for each complementary pair.
 The [written construction](ThreeLines.md#initial-graphs-of-unbounded-order) gives unbounded orders with `K ≤ 103`.
 
+The [six-edge join theorem](ThreeLines.md#twelve-tours-across-a-six-edge-join) gives twelve tours for two pieces of arbitrary orders.
+It permits all bijections of the selected triples. Its hypotheses concern the two inputs before the join.
+A single six-edge cut does not give those hypotheses.
+
 The [unweighted test](CurrentPacking.md) permits the same expander restriction. It has no metric or edge prices.
 
 ## Why one cycle fails

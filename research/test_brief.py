@@ -998,6 +998,30 @@ class ResearchTests(unittest.TestCase):
                 "Extend the substitution to a general six-edge shore",
             ),
             (
+                "twelve tours after a six link join for every bijection of two triples",
+                "RailBridge.PairRank.WideTriples.six_link_tours",
+                "Every six-link join preserves the four spare edges of the inherited rows",
+                "Pay for several joins",
+            ),
+            (
+                "pay for three pairs of paths that disagree at a six edge join",
+                "RailBridge.PairRank.WideTriples.join_budget",
+                "Every six-link join preserves the four spare edges of the inherited rows",
+                "Pay for several joins",
+            ),
+            (
+                "fifth spare edge with three different exit colors at one label tuple",
+                "RailBridge.PairRank.WideTriples.pin_price",
+                "Every six-link join preserves the four spare edges of the inherited rows",
+                "Pay for several joins",
+            ),
+            (
+                "four spare edges across a join with cycles away from the active pins",
+                "RailBridge.PairRank.SixRows.join",
+                "Every six-link join preserves the four spare edges of the inherited rows",
+                "Pay for several joins",
+            ),
+            (
                 "disjoint paths on four cities with each city an endpoint half the time",
                 "PathMinimum.four_paths",
                 "All cuts can pay for each merge of path blocks",

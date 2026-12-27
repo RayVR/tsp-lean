@@ -88,7 +88,7 @@ theorem saving (D : Submodule (ZMod 2) (I → ZMod 2)) (T : Finset I)
     [DecidableEq (D → Y)] (a b : I → D → Y) (u : I)
     (hn : 2 ≤ Fintype.card I) (he : ∀ i (x : D), a i x = b i x ↔ x.val i = 0)
     (h : 1 < (tips a b).card → ∀ p ∈ tips a b, min 3 (Fintype.card I) ≤ (switches T a b p).card) :
-    3 * finrank (ZMod 2) D ≤ 2 * T.card := by
+    3 * finrank (ZMod 2) D + min 1 T.card ≤ 2 * T.card := by
   have ha (i) : a i ∈ tips a b := mem_union_left _ (mem_image_of_mem a (mem_univ _))
   have hb (i) : b i ∈ tips a b := mem_union_right _ (mem_image_of_mem b (mem_univ _))
   have hd := test_dimension D (tips a b) ⟨a u,ha u⟩ fun i _ => ⟨_,ha i,_,hb i,he i⟩

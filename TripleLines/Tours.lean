@@ -33,8 +33,9 @@ open TSPRealTours FractionalCuts
 
 variable [Nontrivial V]
 
-theorem SixRows.tours (ht : SixRows g p) (r : V)
-    (q : ℕ) (z : E → ℕ) (hz : ∀ P : Finset E, q * P.card ≤ 2 * (∑ e ∈ P, z e) + 4 * q) :
+theorem paired_tours (hall : Connected g univ) (heven : ∀ j b, EvenState g (color (p j) b))
+    (r : V) (q : ℕ) (z : E → ℕ) (hz : ∀ P : Finset E,
+      q * (∑ i : Fin 3 × Bool, repairRank g (color (p i.1) i.2) P) ≤ ∑ e ∈ P, z e) :
     ∃ l : Fin q × Fin 3 × Bool → List V, (∀ i, IsTour r (l i)) ∧
       ∀ c : V → V → ℝ, (∀ i j, c i j = c j i) → (∀ i, c i i = 0) →
       (∀ i j, 0 ≤ c i j) → (∀ i j k, c i k ≤ c i j + c j k) →
@@ -49,8 +50,8 @@ theorem SixRows.tours (ht : SixRows g p) (r : V)
     rw [copies,Fintype.sum_prod_type]
     simp_rw [R,Fintype.sum_prod_type,h]
     simp [mul_comm]
-  refine repair_tours (S := R) (b := b) r (connected_of_four_cuts ht.cuts)
-    (fun i => ht.even i.2.1 i.2.2) (fun e => by rw [hc]; exact Nat.le_add_right _ _) ?_
+  refine repair_tours (S := R) (b := b) r hall
+    (fun i => heven i.2.1 i.2.2) (fun e => by rw [hc]; exact Nat.le_add_right _ _) ?_
   intro P
   have he (e) : (b e - copies R e) / 2 = z e := by
     rw [hc]
@@ -59,6 +60,18 @@ theorem SixRows.tours (ht : SixRows g p) (r : V)
   rw [Fintype.sum_prod_type]
   simp only [he,R,sum_const,card_univ,
     Fintype.card_fin,smul_eq_mul]
+  exact hz P
+
+theorem SixRows.tours (ht : SixRows g p) (r : V)
+    (q : ℕ) (z : E → ℕ) (hz : ∀ P : Finset E, q * P.card ≤ 2 * (∑ e ∈ P, z e) + 4 * q) :
+    ∃ l : Fin q × Fin 3 × Bool → List V, (∀ i, IsTour r (l i)) ∧
+      ∀ c : V → V → ℝ, (∀ i j, c i j = c j i) → (∀ i, c i i = 0) →
+      (∀ i j, 0 ≤ c i j) → (∀ i j k, c i k ≤ c i j + c j k) →
+      (∑ i, pathCost c r (l i) r) ≤ ∑ e, ((3 * q + 2 * z e : ℕ) : ℝ) * c (g e).1 (g e).2 := by
+  let X (i : Fin 3 × Bool) := color (p i.1) i.2
+  refine paired_tours (connected_of_four_cuts ht.cuts) ht.even r q z ?_
+  intro P
+  change q * (∑ i, repairRank g (X i) P) ≤ _
   rcases ht.rank P with h|h
   · change (∑ i, repairRank g (X i) P) = 0 at h
     simp [h]

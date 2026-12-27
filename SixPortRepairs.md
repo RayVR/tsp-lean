@@ -2,6 +2,12 @@
 
 [Port partition](BoundaryPrices/Internal.lean) · [The one-sixth bound](BoundaryPrices/SixRows.lean) · [Vertex prices](SixPorts/PairLaw.lean) · [First repair costs](#the-half-edge-shortfall)
 
+**[A different theorem with twelve tours](ThreeLines.md#twelve-tours-across-a-six-edge-join).**
+When the two closures meet the stated color and cut conditions, the [combined repair proof](TripleLines/Price.lean) pays for all components.
+Cycles with no active pin can occur. All three selected pairs of paths can disagree.
+This result uses a common budget on the whole graph.
+The result below applies to one shore with a visibility hypothesis.
+
 ## What one sixth pays for
 
 Use a shore `S` without the root in a quartic atom.

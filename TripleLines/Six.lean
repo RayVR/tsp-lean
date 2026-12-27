@@ -38,7 +38,10 @@ theorem six_gain (hp : Proper g k) (hw : WideTriples g k) (hn : 2 ≤ Fintype.ca
     (hl : Function.Surjective l) (u : V)
     (hf : ∀ i, Respects g l (color (cut k i.1) i.2) (f i)) :
     2 * (∑ i, deficit (f i)) + 4 + (sixParts g l).card ≤
-      2 * (Fintype.card I + evenCount l) := by
+      2 * (Fintype.card I + evenCount l) ∧
+    (2 * (∑ i, deficit (f i)) + 4 + (sixParts g l).card =
+      2 * (Fintype.card I + evenCount l) → ∀ i, Even (block l i).card →
+      ∀ d, (edges k d ∩ border g (block l i)).card ≠ 2) := by
   let P := sixParts g l
   have hm (i : I) (hi : i ∈ P) := (mem_filter.mp hi).2
   choose! w hw' using fun i (hi : i ∈ P) => missed_color hp hw (hm i hi).1 (hm i hi).2
@@ -48,7 +51,10 @@ theorem six_gain (hp : Proper g k) (hw : WideTriples g k) (hn : 2 ≤ Fintype.ca
       (hy : Respects g l (edges k a ∪ edges k c) y)
       (hz : Respects g l (edges k a ∪ edges k b) z) :
       6 * (deficit x + deficit y + deficit z) + 6 + 2 * (P.filter fun i => w i ≠ d).card ≤
-        3 * (Fintype.card I + evenCount l) := by
+        3 * (Fintype.card I + evenCount l) ∧
+      (6 * (deficit x + deficit y + deficit z) + 6 + 2 * (P.filter fun i => w i ≠ d).card =
+        3 * (Fintype.card I + evenCount l) → ∀ i, Even (block l i).card →
+          (edges k a ∩ border g (block l i)).card ≠ 2) := by
     refine triple_gain hp (by rw [three_eq h]; exact hw d) hn hl u ?_ ?_ hx hy hz
     · intro i hi
       obtain ⟨hi,hd⟩ := mem_filter.mp hi
@@ -80,15 +86,25 @@ theorem six_gain (hp : Proper g k) (hw : WideTriples g k) (hn : 2 ≤ Fintype.ca
   have h12 := pair 2 false 1 2 (by decide)
   have h13 := pair 1 false 1 3 (by decide)
   have h23 := pair 0 false 2 3 (by decide)
-  have h₁ := one (d := 3) (by decide) h12 h02 h01
-  have h₂ := one (d := 2) (by decide) h13 h03 h01
-  have h₃ := one (d := 1) (by decide) h23 h03 h02
-  have h₄ := one (d := 0) (by decide) h23 h13 h12
+  have h10 := pair 0 true 1 0 (by decide)
+  have h20 := pair 1 true 2 0 (by decide)
+  have h31 := pair 1 false 3 1 (by decide)
+  have h32 := pair 0 false 3 2 (by decide)
+  obtain ⟨h₁,t₁⟩ := one (d := 3) (by decide) h12 h02 h01
+  obtain ⟨h₂,t₂⟩ := one (d := 2) (by decide) h03 h13 h10
+  obtain ⟨h₃,t₃⟩ := one (d := 1) (by decide) h03 h23 h20
+  obtain ⟨h₄,t₄⟩ := one (d := 0) (by decide) h12 h32 h31
   have := three_times P w
-  rw [Fintype.sum_prod_type,Fin.sum_univ_three]
-  simp only [Fintype.sum_bool]
-  change 2 * _ + 4 + P.card ≤ _
-  omega
+  simp only [Fintype.sum_prod_type,Fin.sum_univ_three,Fintype.sum_bool]
+  generalize hP : sixParts g l = Q
+  change P = Q at hP
+  subst Q
+  refine ⟨by omega,fun heq i hi d => ?_⟩
+  fin_cases d
+  · exact t₁ (by omega) i hi
+  · exact t₂ (by omega) i hi
+  · exact t₃ (by omega) i hi
+  exact t₄ (by omega) i hi
 
 #print axioms six_gain
 

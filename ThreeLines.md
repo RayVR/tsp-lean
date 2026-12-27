@@ -34,6 +34,9 @@ It does not require the two cut properties on the joined graph.
 [Three independent assignments](#three-complementary-pairs-without-a-common-coloring) extend the tour theorem to graphs on which no coloring meets the two cut properties.
 On some [simple bipartite expanders](#the-expander-test) of this type each four-edge cut isolates one city.
 
+[A join on six links](#twelve-tours-across-a-six-edge-join) permits each bijection between triples of edges of distinct colors.
+Twelve tours suffice even when the paths on the two sides disagree.
+
 ## The common bound
 
 There are six factors, one for each unordered color pair.
@@ -208,7 +211,7 @@ A balanced shore has the same number of left and right cities.
 For each matching, count its exits from the left and from the right.
 Their difference is the difference in the two city counts.
 An unbalanced cut of size six thus has counts `3,1,1,1` in each proper four-coloring.
-On a balanced cut of size six, the three left exits have distinct colors precisely for counts `2,2,2,0`.
+On a balanced cut of size six, the three left exits have distinct colors if and only if the counts are `2,2,2,0`.
 The right exits then use the same three colors.
 
 **Written observation.** In the family below even the distinct-color test on all balanced six-edge cuts can hold.
@@ -218,6 +221,7 @@ Let each initial cubic triple have minimum cut three.
 Choose three disjoint edges of distinct colors from a connected cubic triple.
 The triple must stay connected after their removal.
 Keep the three colors on the links. In each block use the fourth color on the three diagonal edges.
+
 On `Aᵢ Bⱼ` for `i ≠ j` use the link color of the third index.
 This gives a proper coloring.
 
@@ -232,7 +236,7 @@ Each group of three links retains two or more.
   If the blocks differ, two or more links cross between them and one initial edge crosses.
 * If only one block splits and its neighbors have different values, the other links give two more crossings.
 * If its neighbors agree, let `k` count the cities on the other side in that block.
-  For `1 ≤ k ≤ 4` the cubic boundary is at least `3k − 2⌊k²/4⌋ ≥ 3`.
+  For `1 ≤ k ≤ 4` the cubic boundary is `≥ 3k − 2⌊k²/4⌋ ≥ 3`.
   For `k = 5` start with the four or more links at the full block. Omission of one city loses at most one link.
 * With no split piece, two groups of links cross each nonconstant cut.
 
@@ -240,16 +244,39 @@ Thus each triple has minimum cut three.
 The left exits have distinct colors on each balanced six-edge cut.
 The weaker question for all bipartite atoms remains open.
 
+### One prescribed cut
+
+**Written consequence of [Traverso Gianini, Theorem 1.1](https://zenodo.org/records/25645081/files/stars-en.pdf#page=2).**
+In a bipartite quartic graph of minimum cut four with the six-edge condition, fix one balanced cut of size six.
+At least four of the six bijections between the left and right exits occur in proper colorings with three distinct left colors.
+
+To prove this, consider one shore with its six exposed ends.
+If a partition of its cities into two nonempty sets has `d` internal edges between them, their full boundaries sum to `6+2d`.
+Thus `d ≥ 1`. Equality gives two boundaries of size four.
+Each set must then be a singleton. On this two-city shore all six orders work.
+
+On a larger shore the interior is connected and has no bridge.
+Add two adjacent cities. Join each to the three ends in the opposite class.
+This is a quartic bipartite multigraph, with a single edge between the new cities.
+The cited theorem gives five or more orders on this shore. It permits repeated endpoints.
+
+Apply the result to the other shore and invert its orders.
+The two sets of orders have four or more members in common.
+Select a common order and rename the colors on one side. This gives a coloring on the full graph.
+Other cuts can restrict the same choice.
+
 ### Initial graphs of unbounded order
 
 **Written proof.** The two insertions apply to an unbounded family with one expansion constant.
-The following count gives suitable initial graphs and colors. This part has no Lean proof.
+A probability argument gives the initial graphs and colors.
 
 On two sets of `m` cities select four independent uniform perfect matchings. Give each matching a different color.
 The probability of no parallel edges and no four-cycle has a positive limit.
 
 Count the cycles of length two or four. A pair of parallel edges is one cycle.
-Let `X` be their total. Each cycle with specified colors imposes a fixed set of permutation entries.
+Let `X` be their total.
+
+Each cycle with specified colors fixes some permutation entries.
 For `d` distinct entries of one permutation the probability is `1/(m)₍d₎`.
 The denominator is a falling factorial.
 Thus `E X` has a finite limit `λ`. There are finitely many color types, each with equal numbers of edges and vertices.
@@ -275,14 +302,18 @@ For each sum first check the fixed indices below seven.
 For the other indices use `binom(m,t) ≥ binom(m,7)` up to the middle.
 There are only four triples.
 
-Thus the following event has probability bounded away from zero.
-The graph is simple. In each triple each cut of size at most four isolates a singleton or an adjacent pair.
+Thus two properties hold together with probability bounded away from zero.
+
+* The graph is simple.
+* In each triple each cut of size at most four isolates a singleton or an adjacent pair.
+
 Above order six no partition can then have three shores of width four.
 For the full graph a cut of size at most six has size at most four in some triple, by averaging.
 This gives the cut bounds.
 
 **Expansion.** With probability tending to one, the initial graph has parameter `K = 100`.
-Let a cut violate this bound. Again take `a ≥ b` and `a+b ≤ m`.
+Let a cut violate this bound. Use `a ≥ b` and `a+b ≤ m`.
+
 For each matching form the symmetric difference of the image of the left set and the right set.
 It has fewer than `(a+b)/100` elements.
 Thus `a ≤ 0.505m`.
@@ -306,6 +337,168 @@ Thus arbitrarily large initial graphs meet all the requirements simultaneously.
 Choose three disjoint edges in three prescribed colors. In the triple of those colors a cut of size three isolates a city.
 Removal of the three edges cannot disconnect that triple.
 The new graphs have expansion parameter at most `103`.
+
+## Twelve tours across a six-edge join
+
+**[Lean theorem](TripleLines/JoinedTours.lean).** Start with two loopless quartic graphs.
+Each has a proper four-coloring with the [two cubic cut properties](#result).
+Each cut with two or more cities on each side must have six or more edges.
+
+Select three edges of distinct colors in each graph. No city can meet all three selected edges in its graph.
+Use an arbitrary bijection of the triples.
+
+For each matched pair `uv,ab`, delete the two edges. Add `ua,vb` or `ub,va` at choice.
+These choices are independent. The six new edges are the **links**.
+
+The half-weight point on the result is feasible.
+Fix a start. Use one list of twelve tours for all symmetric metrics.
+Its mean cost is at most `4/3` times the value of this point.
+The two sides can have different orders.
+There is no condition on the paths in their two-color factors.
+
+The [more general version](TripleLines/JoinedTours.lean) uses a coloring only on the first graph.
+On the second it suffices to have [six rows](TripleLines/Rows.lean) with the reserve.
+Their three bits on the selected edges must agree with the first graph.
+All other input conditions still apply.
+With two proper colorings, a permutation of the four colors gives this agreement.
+
+**Scope.** The join can exclude all global colorings with the two cut properties.
+In the first graph choose adjacent cities `u,v`.
+From the six exits of `{u,v}` select two at `u` and one at `v`, with three different colors.
+At order four or more a cubic triple with two parallel edges would have a cut of size at most two.
+
+After the join, the pair, the other initial cities and the second graph each have six exits.
+All three sets have even size. The [three-shore obstruction](TripleLines/Series.lean) applies.
+For simple bipartite inputs, use three disjoint edges on the second side and join opposite classes.
+The result is again simple and bipartite.
+
+### A join that preserves the reserve
+
+Use two graphs with six rows each. Match the three bits on each pair of selected edges.
+
+First suppose that each active pair of ends reconnects in the complete row after the join.
+The path can use the two sides. Other cycles can have no active pin.
+At most one row can miss all six links.
+
+**[Lean theorem](TripleLines/Join.lean).** With these conditions, the join of two graphs with six rows preserves all four spare edges.
+The result can be an input to the next join.
+This version uses neither colors nor the lower bounds of six on cuts.
+
+Use the tuple of six labels at each city. A link is unchanged if its two tuples agree.
+Each row uses the labels of its own coordinate.
+An active edge is free for that row even if its tuples are different.
+
+Write `A,B` for the sums of deficits on the two sides and `D` for the sum on the result.
+Let `u,v` count the internal changes on the two sides. Use `L` for the changed links and `X,Y` for the changes on the two initial triples.
+
+The paths make the labels valid on each initial graph.
+Each positive side deficit gives one of the bounds
+
+```text
+2A + 4 ≤ u + X,      2B + 4 ≤ v + Y,      X,Y ≤ 3.
+```
+
+* If there are unchanged links and all have the same tuple, then `D ≤ A+B`.
+  Each initial pair with distinct tuples has a changed link. Thus `X,Y ≤ L`.
+* If two unchanged links have different tuples, then `A,B > 0` and `D+1 ≤ A+B`.
+  Each row has a common label. One row has two or more.
+* If all six links change, then `D ≤ A+B+1`. Each row with an active link has a common label.
+
+These estimates give `2D+4 ≤ u+v+L` for `D > 0`.
+For instance in the first case with two positive deficits, `X+Y ≤ L+3`.
+When only one side has a positive deficit, its pin count is at most `L`.
+
+### How to dispense with the paths
+
+Return to the hypotheses of the twelve-tour theorem.
+A division into two pairs of colors selects one edge of the triple in one row and two in the other.
+In the first row parity forces equal labels at the ends of the selected edge.
+In the second row, if one active pair has unequal labels, the other has the same two unequal labels.
+Indeed, each label must occur an even number of times at the active pins.
+
+[Identify the two labels](TripleLines/Coarsen.lean) in each such row.
+Let `m` be the number of these identifications. Use `A,B,D,X,Y,L` **after** the identifications.
+Keep `u,v` from **before** the identifications. The initial demand is at most `2(D+m)`.
+The new labels are valid in each initial graph.
+
+* Each identification uses a different pair from the three initial edges.
+  The number of pairs from `s ≤ 3` edges is at most `s`.
+  Thus `m ≤ 3` and `m` or more initial edges on each side have different tuples before identification.
+* [Each side](TripleLines/Pins.lean) has no more changes on its initial triple than on its internal edges.
+  For a binary cut of size four, at most two selected edges cross. For size six or more, at most three cross.
+  Add these inequalities for all classes of equal tuples. Each change counts two times. Thus `m ≤ u,v`.
+* [The fifth spare edge](#the-fifth-spare-edge) gives `2A+5 ≤ u+X` if `A > 0`, `X = 3` and one tuple touches all three initial edges.
+
+**[Price proof in Lean](TripleLines/Price.lean).** It remains to prove `2(D+m) ≤ u+v+L`.
+Every row has an active link. Thus `D ≤ A+B`.
+If one side deficit is zero, all tuples there agree. The other side has at most `L` changes on its initial triple.
+
+Use `2m ≤ 4 + min(u,v)`. If the deficits are zero, use `2m ≤ u+v`.
+
+Let `A,B` be positive. Set `J = A+B−D`.
+In each row subtract one from the number of common labels. By inclusion and exclusion the sum is `J`.
+It suffices to prove `X+Y ≤ L+2+2J`. The fifth spare edge permits one more unit on the left when it applies.
+
+* For `J ≥ 2` or `L = 6`, use `X+Y ≤ 6`.
+* For `J = 0`, all unchanged links have the same tuple. Thus `X,Y ≤ min(3,L)`.
+  Only `X = Y = L = 3` can use this unit.
+  Each initial edge on the first side then has one changed link. The unchanged ends have the common tuple.
+* For `J = 1`, the unchanged links use at most two tuples.
+  Only one coordinate can have two common labels. All other coordinates have one.
+  If `L = 0`, that coordinate has an active pair. Its two ends have the same tuple on each side.
+  Thus `X,Y ≤ 2`. For `L ≥ 2` the bound follows from `X+Y ≤ 6`.
+  The last possibility is `L = 1` and `X = Y = 3`.
+  The two pairs with no changed link each see the two tuples.
+  The unchanged end of the third pair supplies a tuple on all three. The fifth spare edge applies again.
+
+[Integral repair](RepairLaw.lean) applies to two copies of each row. Each edge occurs at most eight times in total before shortcuts.
+
+### The fifth spare edge
+
+**[Lean result](TripleLines/Budget.lean).** Use a test with `D > 0` and `2D+4 = |P|` in the graph with the specified coloring.
+Select a class of equal tuples.
+If its width exceeds four, its exits have at most two colors.
+The class can be disconnected.
+
+The [binary rank argument](#the-rank-saving) below gives this conclusion as follows.
+
+1. For a nonempty set of marks `T`, the [dimension bound](TripleLines/Detection.lean) is strict.
+   The number of distinct tests is larger than the dimension.
+   Even with two free parts, `3 dim L < 2|T|` for nonempty `T`.
+   Equality in the total estimate thus forces all four sets of marks to be empty.
+2. For an even part, suppose one color `a` has two exits.
+   Use a triple `a,b,c` and the indicator of that part.
+   Equality forces the indicator into the image of the addition map.
+   Otherwise its span increases the isotropic dimension by one.
+3. In a representation `x+y+z` of the indicator, `x` is constant on `b,c` and `y,z` are constant on `a`.
+   Thus `x` changes on the two exits of color `a` and nowhere else in the triple.
+   This [contradicts minimum cut three](TripleLines/Deficit.lean).
+4. The [summed bound](TripleLines/Six.lean) excludes a count of two for each color at an even part.
+   Equality in the cut count forces width four for odd parts and at most eight for even parts.
+   Each positive count at an even part is four or more.
+
+If a tuple touches three changed edges of distinct colors, its class has three or more exit colors.
+A width-four cut cannot contain all three selected edges under the hypotheses of the join.
+Thus [one more unit](TripleLines/Pins.lean) covers the two possible exceptions.
+
+**Limit.** This proof gives the full repair budget after an arbitrary join on three edges of distinct colors.
+It gives no new four-edge reserve in that generality. Repeated joins with no control of the paths remain open.
+
+### Why a join can use the reserve
+
+**Written obstruction.** A join of two colored inputs can destroy the reserve for the inherited rows.
+Use two copies of a simple input as [above](#initial-graphs-of-unbounded-order).
+Choose an edge `uv` of color `d`. Select the edges of colors `a,b` at `u` and the edge of color `c` at `v`.
+
+Use the same choices on the other copy. Match corresponding ends.
+
+Two parallel links join `u` to its copy. The factor `ab` has a separate cycle on these two cities.
+Pay only for the four exits of the pair. The deficit sum is positive, so `2D+4 > 4`.
+The cut conditions for the inputs put no restriction on four-edge cuts of the result.
+
+This excludes a repeated application of the reserve proof to these fixed rows.
+The [twelve-tour theorem](TripleLines/JoinedTours.lean) applies.
+The example uses parallel links. It leaves open the case of a simple result with no nonsingleton four-edge cut.
 
 ## Why the part count fails
 
@@ -424,7 +617,7 @@ A free port can differ from the new vertex only if its label is a second common 
 Only the two other ports can do this. Thus `2J` additional edges suffice.
 
 The first contraction gives `2D₁ + 4 ≤ |P| − |P₂| + 2J`.
-Add the two bounds to get the [same reserve](TripleLines/Splice.lean), with no loss per join.
+Add the two bounds to get the [same reserve](TripleLines/Splice.lean) at each join.
 
 ## A family with six-edge cuts
 
@@ -433,7 +626,9 @@ The arguments in this section are written proofs. The tour and composition theor
 **Base graph.** For `m ≥ 3` use two copies of `(ℤ/mℤ)²` with coordinate vectors `a,b`.
 Join left `v` to right `v+d` for `d ∈ {0,a,b,a+b}`. Give each offset a distinct color.
 For two distinct offsets the difference has order `m`.
-Each factor has `m` cycles of length `2m`. Thus the number of components before repair has no fixed bound.
+Each factor has `m` cycles of length `2m`.
+
+Thus the number of components before repair has no fixed bound.
 
 The two left vertices `0,a` and the two right vertices `a,a+b` form a square with cut size eight.
 The [size test at four vertices](TenCutTours.md#which-cuts-count) needs ten edges.
@@ -505,7 +700,7 @@ This is a written counterexample for a **fixed** coloring. The excess in the six
 It applies even to simple bipartite graphs in which each four-edge cut isolates a vertex.
 
 Use `m ≥ 7` coprime to six. Index `m` disjoint squares `uᵢ vᵢ wᵢ xᵢ` modulo `m`.
-Make a cubic graph `K` with the following color classes.
+Make a cubic graph `K` with these color classes.
 
 | Color | Edges |
 | --- | --- |
@@ -567,6 +762,6 @@ The example shows that the loss can persist across the four triples.
 Can a change of color on selected alternating cycles, or a mixture of colorings, always pay for the split prices on bipartite atoms?
 
 For tours the question is different.
-Which six-edge shores can replace three edges with the same reserve?
-In the [substitution proof](TripleLines/Passage.lean) each active pair has a path in the shore.
-Other paths can suffice if the other shore connects the necessary ends.
+The [six-link proof](#twelve-tours-across-a-six-edge-join) permits disagreement of all three pairs of paths.
+Can several joins use the same bound if a piece meets more than one cut?
+A proof has to allocate the spare edges of such a piece only once.

@@ -309,7 +309,7 @@ import TenCutTours
 import NestedCutTours
 import MatchingCuts.Tours
 import TripleLines.Tours
-import TripleLines.Expanders
+import TripleLines.JoinedTours
 import Rungs.Tours
 import Rungs.Composition
 import MetricEmbedding

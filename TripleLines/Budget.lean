@@ -77,13 +77,34 @@ theorem block_sum (h : Flat g Pᶜ l) : ∑ i, (border g (block l i)).card ≤ 2
 
 variable {Y : Type} [DecidableEq Y] {f : Fin 3 × Bool → V → Y}
 
+private theorem few_exits (hp : Proper g k) {U : Finset V}
+    (he : Even U.card) (hc : (border g U).card ≤ 8)
+    (ht : ∀ d, (edges k d ∩ border g U).card ≠ 2) :
+    ((border g U).image k).card ≤ 2 := by
+  let S := (border g U).image k
+  have h (d) (hd : d ∈ S) : 4 ≤ (edges k d ∩ border g U).card := by
+    obtain ⟨e,he',rfl⟩ := mem_image.mp hd
+    have hh := card_pos.mpr (show (edges k (k e) ∩ border g U).Nonempty from
+      ⟨e,mem_inter.mpr ⟨mem_filter.mpr ⟨mem_univ _,rfl⟩,he'⟩⟩)
+    obtain ⟨m,hm⟩ := hp.color_parity he (k e)
+    have := ht (k e)
+    omega
+  have hs := (sum_le_sum h).trans (sum_le_sum_of_subset (subset_univ S))
+  rw [sum_const,smul_eq_mul,color_sum] at hs
+  change S.card ≤ 2
+  omega
+
+/-- In an equality case each part of width above four has at most two exit colors. -/
 theorem four_spare (hp : Proper g k) (hw : WideTriples g k) (u : V)
     (hl : Function.Surjective l) (h : Flat g Pᶜ l)
     (hf : ∀ i, Respects g l (color (cut k i.1) i.2) (f i)) :
-    (∑ i, deficit (f i)) = 0 ∨ 2 * (∑ i, deficit (f i)) + 4 ≤ P.card := by
+    (∑ i, deficit (f i)) = 0 ∨
+      2 * (∑ i, deficit (f i)) + 4 ≤ P.card ∧
+        (2 * (∑ i, deficit (f i)) + 4 = P.card → ∀ i, (border g (block l i)).card ≠ 4 →
+          ((border g (block l i)).image k).card ≤ 2) := by
   by_cases hn : 2 ≤ Fintype.card I
   · right
-    have hd := six_gain hp hw hn hl u hf
+    obtain ⟨hd,ht⟩ := six_gain hp hw hn hl u hf
     have hh (i : I) : 4 + (if Even (block l i).card then 4 else 0) ≤
         (border g (block l i)).card +
           2 * (if Even (block l i).card ∧ (border g (block l i)).card = 6 then 1 else 0) := by
@@ -92,11 +113,25 @@ theorem four_spare (hp : Proper g k) (hw : WideTriples g k) (u : V)
       obtain ⟨w,hw'⟩ := hl j
       exact part_budget hp hw (U := block l i) ⟨v,mem_block.mpr hv⟩ ⟨w,by simp [hw',hj]⟩
     have hc := sum_le_sum (s := univ) (fun i _ => hh i)
+    have he := (sum_eq_sum_iff_of_le (s := univ) (fun i _ => hh i)).mp
     simp only [sum_add_distrib,← mul_sum,← card_filter,sum_const,card_univ,smul_eq_mul] at hc
     rw [← sum_filter,sum_const,smul_eq_mul] at hc
     have := block_sum h
-    unfold sixParts evenCount at hd
-    unfold block at *
+    have hs : 4 * Fintype.card I + 4 * evenCount l ≤
+        (∑ i, (border g (block l i)).card) + 2 * (sixParts g l).card := by
+      simpa only [sixParts,evenCount,block,mul_comm] using hc
+    refine ⟨by omega,fun heq i hi => ?_⟩
+    have hx := ht (by omega)
+    have hh' := he (by
+      simp only [sum_add_distrib,← mul_sum,← card_filter,sum_const,card_univ,smul_eq_mul]
+      rw [← sum_filter,sum_const,smul_eq_mul]
+      have hsum : 4 * Fintype.card I + 4 * evenCount l =
+          (∑ i, (border g (block l i)).card) + 2 * (sixParts g l).card := by omega
+      simpa only [sixParts,evenCount,block,mul_comm] using hsum) i (mem_univ _)
+    by_cases hv : Even (block l i).card
+    · exact few_exits hp hv (by simp only [hv,if_true,true_and] at hh'; split at hh' <;> omega)
+        (hx _ hv)
+    simp [hv] at hh'
     omega
   left
   haveI : Subsingleton I := Fintype.card_le_one_iff_subsingleton.mp (by omega)
@@ -125,8 +160,8 @@ def Reserve (g : E → V × V) (k : E → Fin 4) : Prop := Spare g (cut k)
 theorem WideTriples.reserve (hw : WideTriples g k) (hp : Proper g k) (u : V) :
     Reserve g k := by
   intro Y _ P f hf
-  exact four_spare hp hw u (HalfCuts.label_surjective _) (free_labels g P)
-    (fun i => respects_free (hf i))
+  exact (four_spare hp hw u (HalfCuts.label_surjective _) (free_labels g P)
+    (fun i => respects_free (hf i))).imp_right And.left
 
 #print axioms WideTriples.reserve
 

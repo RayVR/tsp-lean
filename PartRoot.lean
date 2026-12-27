@@ -15,14 +15,15 @@ noncomputable section
 variable {V E I : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
     {g : E → Option V × Option V} {S : Finset E} {r : V}
 
-omit [Fintype V] [DecidableEq E] [Fintype E] [DecidableEq V] in
-theorem last_edge (hS : EvenState g S) (f : Option V → I) (e : E) (he : e ∈ S)
+omit [DecidableEq E] [Fintype E] in
+theorem last_edge {W : Type} {g : E → W × W}
+    (hS : EvenState g S) (f : W → I) (e : E) (he : e ∈ S)
     (hf : ∀ a ∈ S, a ≠ e → f (g a).1 = f (g a).2) : Flat g S f := by
   classical
   intro a ha
   by_cases h : a = e
   · subst a
-    let b (v : Option V) : ZMod 2 := if f v = f (g e).2 then 1 else 0
+    let b (v : W) : ZMod 2 := if f v = f (g e).2 then 1 else 0
     have hz := hS b
     rw [sum_eq_single_of_mem e he] at hz
     · by_contra hn
