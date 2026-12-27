@@ -348,6 +348,10 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
   The [tour ratio](FactorContacts/EightTours.lean) is at most `5429/4072 − 1357/(4072n)`.
   A switch on one of two shortest cycles with a common color forces [length fourteen or more](FactorContacts/ExchangeWeights.lean) on the other.
   A [second extension](FactorContacts/AllCuts.lean) of the groups gives a [mean charge](FactorContacts/EightPrice.lean) of at most `83/360` per vertex of a small part.
+* [Disjoint shores and omitted vertices](ShoreSums/README.md) give [`1333/1000`](ShoreSums/TenTours.lean) at girth six with a proper four-coloring under a boundary sum.
+  [Two return paths](FactorSwaps/ReturnConflict.lean) force a [joint bound](FactorSwaps/JointCount.lean) for six-cycles and ten-cycles.
+  A [quotient test](ShoreSums/Partitions.lean) uses strict majorities and internal cuts.
+  [Trees with no limit on six-edge shores](ShoreSums/README.md#trees-with-six-exits-and-six-cycles) satisfy this test by a written construction.
 - A [twisted lift](Rungs.md) of a simple bridgeless cubic base on `n` vertices gives [one tour list](Rungs/Tours.lean) for all metrics.
   Set `m = max{32,n}`. The ratio is `4/3 − 8/(3m)` or less.
   Minimum cut three on the base gives `5/4`. A [cover of the two-edge cuts](Rungs/Cover.lean) also suffices.

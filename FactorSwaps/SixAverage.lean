@@ -20,11 +20,12 @@ open scoped Classical
 def factorCharge (g : E → V × V) (A : Finset V) : ℕ :=
   if 4 ≤ A.card then 36 * (border g A).card else A.card * allowance A.card
 
-private theorem count_rows (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
-    (hw : PackedCuts g) (hG : Girth g 6) (hp : Proper g k) (D : Finset E) :
-    120 * (∑ i : Duo, (clusters g (factor k i ∪ D) univ).parts.card) ≤
-      720 + 36 * (∑ A ∈ (clusters g D univ).parts.filter fun B => 4 ≤ B.card, (border g A).card)
-        + ∑ v ∈ (large g D)ᶜ, lightFee g D k v := by
+theorem row_balance (hl : ∀ e, (g e).1 ≠ (g e).2)
+    (hG : Girth g 6) (hp : Proper g k) (D : Finset E) :
+    120 * (∑ i : Duo, (clusters g (factor k i ∪ D) univ).parts.card) +
+      12 * (∑ v ∈ (large g D)ᶜ, extra (portsTo g (large g D) v).card) ≤
+      120 * (∑ i : Duo, (hits g D (factor k i)).card) +
+        ∑ v ∈ (large g D)ᶜ, lightFee g D k v := by
   have ht := sum_le_sum (s := univ) fun (i : Duo) _ =>
     small_total hG (factor_two hl hp i) (factor_even hp i) D
   have hs : (∑ i : Duo, ∑ v, smallFee g D (factor k i) v) =
@@ -35,10 +36,18 @@ private theorem count_rows (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
     exact sum_eq_zero fun i _ => fee_zero (not_not.mp (mt mem_compl.mpr hv)) _
   rw [← mul_sum,sum_add_distrib,← mul_sum,hs] at ht
   simp only [lightFee,sum_add_distrib,← mul_sum]
-  have := hits_bound hg hl hw hp D
   omega
 
-private theorem charge_sum (g : E → V × V) (D : Finset E) :
+private theorem count_rows (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
+    (hw : PackedCuts g) (hG : Girth g 6) (hp : Proper g k) (D : Finset E) :
+    120 * (∑ i : Duo, (clusters g (factor k i ∪ D) univ).parts.card) ≤
+      720 + 36 * (∑ A ∈ (clusters g D univ).parts.filter fun B => 4 ≤ B.card, (border g A).card)
+        + ∑ v ∈ (large g D)ᶜ, lightFee g D k v := by
+  have := hits_bound hg hl hw hp D
+  have := row_balance hl hG hp D
+  omega
+
+theorem charge_sum (g : E → V × V) (D : Finset E) :
     (∑ A ∈ (clusters g D univ).parts, factorCharge g A) =
       36 * (∑ A ∈ (clusters g D univ).parts.filter fun B => 4 ≤ B.card, (border g A).card)
         + ∑ v ∈ (large g D)ᶜ, allowance (cell g D v).card := by

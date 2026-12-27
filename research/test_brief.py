@@ -1670,6 +1670,42 @@ class ResearchTests(unittest.TestCase):
                 "Choose the rows and their vertex weights together",
             ),
             (
+                "tour bound from the total boundary of disjoint six edge shores at girth six",
+                "RailBridge.FactorSwap.ten_sum_tours",
+                "The boundary sum at scale ten holds",
+                "Remove the boundary sum for arbitrary cyclic cuts",
+            ),
+            (
+                "bipartite quartic graph with six edge cuts and a boundary sum for omitted vertices",
+                "RailBridge.FactorSwap.bipartite_ten_sum",
+                "The boundary sum at scale ten holds",
+                "Remove the boundary sum for arbitrary cyclic cuts",
+            ),
+            (
+                "five links for each additional part of a quotient partition give the boundary sum",
+                "RailBridge.FactorSwap.ten_sum_of_blocks",
+                "The boundary sum at scale ten holds",
+                "Remove the boundary sum for arbitrary cyclic cuts",
+            ),
+            (
+                "transfer disjoint shore bounds by strict majority projection of blocks",
+                "RailBridge.FactorSwap.LocalCuts.transfer",
+                "The boundary sum at scale ten holds",
+                "Remove the boundary sum for arbitrary cyclic cuts",
+            ),
+            (
+                "why two return paths of length five have a conflict of colors",
+                "RailBridge.FactorSwap.Girth.two_returns",
+                "The boundary sum at scale ten holds",
+                "Remove the boundary sum for arbitrary cyclic cuts",
+            ),
+            (
+                "mean price of seventeen units from joint six and ten cycle counts",
+                "RailBridge.FactorSwap.Girth.return_fee",
+                "The boundary sum at scale ten holds",
+                "Remove the boundary sum for arbitrary cyclic cuts",
+            ),
+            (
                 "tour bound for arbitrary eight edge cuts at girth eight with a proper edge coloring",
                 "RailBridge.FactorSwap.girth_eight_tours",
                 "Ten units cover the deficits of all disjoint shores",

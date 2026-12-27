@@ -140,6 +140,13 @@ A [color switch](FactorContacts/ExchangeWeights.lean) gives a return path with s
 A [second extension](FactorContacts/AllCuts.lean) uses the rows that miss all large parts.
 The [tour ratio](FactorContacts/EightTours.lean) is at most `5429/4072 − 1357/(4072n)`. The cuts of size eight can cross.
 
+A [boundary sum](ShoreSums/README.md) also allows six-edge cuts.
+Use girth six or more and a proper four-coloring.
+For each family of `m` disjoint sets with four or more vertices, let `T` be the sum of their cut sizes.
+Let `o` count the vertices in the complement of the union.
+If `1999(m−1) ≤ 200T + o`, the [tour ratio](ShoreSums/TenTours.lean) is at most `1333/1000`.
+A [local test](ShoreSums/Partitions.lean) suffices on a [tree with arbitrarily many six-edge cuts](ShoreSums/README.md#trees-with-six-exits-and-six-cycles).
+
 A [change of rows](Rungs.md) handles all twisted lifts of simple bridgeless cubic graphs.
 It uses [one parity join](Rungs/Switch.lean) and [one exceptional matched pair](Rungs/Connect.lean).
 For minimum cut three on the base, [each edge has rate five eighths](Rungs/Lists.lean) before shortcuts.

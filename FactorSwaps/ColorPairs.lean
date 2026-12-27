@@ -1,4 +1,4 @@
-import FactorSwaps.SixWeights
+import FactorSwaps.JointCount
 
 /-!
 # All pairs of a proper coloring
@@ -121,14 +121,14 @@ theorem other_color_sum {M : Type} [AddCommMonoid M] (g : E → V × V)
 
 theorem Girth.six_fee (hg : Girth g 6) (hl : ∀ e, (g e).1 ≠ (g e).2) (v : V) :
     (∑ k : Coloring g, ∑ i : Duo, lengthFee (cell g (factor k.val i) v).card) ≤
-      105 * Fintype.card (Coloring g) := by
+      102 * Fintype.card (Coloring g) := by
   rw [sum_comm]
   let f (X : Finset E) := lengthFee (cell g X v).card
   change ∑ i : Duo, ∑ k : Coloring g, f (factor k.val i) ≤ _
   simp_rw [color_sum g f]
   rw [sum_const,smul_eq_mul,card_univ,duo_card]
   unfold f
-  have := hg.fee_sum hl v
+  have := hg.return_fee hl v
   omega
 
 #print axioms Girth.six_fee

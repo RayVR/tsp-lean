@@ -35,7 +35,7 @@ theorem large_image (g : E → V × V) (D : Finset E) :
   obtain ⟨v,hv⟩ := (mem_clusters.mp ha).1
   exact mem_image.mpr ⟨v,(part_large ha hv).mpr h4,(clusters g D univ).part_eq_of_mem ha hv⟩
 
-private theorem initial_bill (g : E → V × V) (D : Finset E) (k : E → Fin 4) :
+theorem initial_bill (g : E → V × V) (D : Finset E) (k : E → Fin 4) :
     labelCount (large g D) (labels g D k) (cell g D) ≤ 6 * largeCount g D := by
   let L := large g D
   have h (i : Duo) :
@@ -59,7 +59,7 @@ private theorem initial_bill (g : E → V × V) (D : Finset E) (k : E → Fin 4)
   exact hh
 
 omit [Fintype V] in
-private theorem final_bill (L : Finset V) (l : Duo → V → Finset V) (f : V → Finset V) :
+theorem final_bill (L : Finset V) (l : Duo → V → Finset V) (f : V → Finset V) :
     ∑ i, (L.image (l i)).card ≤ labelCount L l f := by
   refine sum_le_sum fun i _ => ?_
   have he : L.image (l i) = (L.image fun v => (f v,l i v)).image Prod.snd := by rw [image_image]; rfl

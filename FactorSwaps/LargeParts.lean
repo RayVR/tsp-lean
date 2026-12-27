@@ -61,10 +61,6 @@ omit [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E] in
 theorem Closed.restrict (ha : Closed g X A) (hs : D ⊆ X) : Closed g D A :=
   fun e he => ha e (hs he)
 
-omit [Fintype V] [Fintype E] [DecidableEq E] in
-theorem Closed.inter (ha : Closed g D A) (hb : Closed g D B) : Closed g D (A ∩ B) :=
-  fun e he => by simp [ha e he,hb e he]
-
 omit [Fintype V] in
 theorem colors_inj (hp : Proper g k) (v : V) : Set.InjOn k (star g v) := by
   intro e he f hf h

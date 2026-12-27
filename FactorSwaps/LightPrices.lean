@@ -20,7 +20,7 @@ open scoped Classical
 def lightFee (g : E → V × V) (D : Finset E) (k : E → Fin 4) (v : V) : ℕ :=
   12 * extra (portsTo g (large g D) v).card + ∑ i : Duo, smallFee g D (factor k i) v
 
-def allowance (s : ℕ) : ℕ := if s ≤ 1 then 105 else if s = 2 then 96 else 92
+def allowance (s : ℕ) : ℕ := if s ≤ 1 then 102 else if s = 2 then 96 else 92
 
 private theorem port_limit (hg : Quartic g) (hs : 2 ≤ (cell g D v).card) :
     (portsTo g (large g D) v).card ≤ 3 := by
@@ -168,7 +168,7 @@ theorem light_sum (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2) (hG : Girth
     many_ports hg k.property hv (by omega)
   rw [sum_const,smul_eq_mul,card_univ] at ht
   refine ht.trans ?_
-  rw [mul_comm 105]
+  rw [mul_comm 102]
   apply Nat.mul_le_mul_left
   split <;> decide
 

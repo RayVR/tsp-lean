@@ -189,3 +189,7 @@ The [tour theorem](EightTours.lean) follows from integral tours after repair and
 The proof permits unrestricted eight-edge cuts at girth eight.
 A six-cycle would need more weight to reach 80 units.
 The proof also needs eight exits for the regions that contain large parts.
+
+The [boundary sum proof](../ShoreSums/README.md) allows six-cycles and six-edge cuts.
+It uses disjoint families and the number of vertices they omit.
+Its [test on whole blocks](../ShoreSums/Partitions.lean) needs a separate local estimate in each block.

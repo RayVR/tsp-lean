@@ -45,6 +45,28 @@ theorem mean_pair (g : E → V × V) (D : Finset E) (k : E → Fin 4) :
   rw [← mul_sum,sum_add_distrib,h,hx]
   ring
 
+/-- A common bound on the six row counts gives a mean price for the pair. -/
+theorem price_from_rows [Nonempty (Coloring g)] (ht :
+    ∑ k : Coloring g, (rowCount g D k.val : ℝ) ≤ Fintype.card (Coloring g) * (6 + 3 * q)) :
+    ∑ k : Coloring g, (Fintype.card (Coloring g) : ℝ)⁻¹ * pairExcess g D (firstPair k.val) ≤ q := by
+  let f (X : Finset E) := ((clusters g (X ∪ D) univ).parts.card : ℝ)
+  have hsum : (∑ k : Coloring g, ∑ i : Duo, f (factor k.val i)) =
+      6 * ∑ k : Coloring g, f (firstPair k.val) := by
+    rw [sum_comm]
+    simp_rw [color_sum g f]
+    rw [sum_const,nsmul_eq_mul,card_univ,duo_card]
+    norm_num
+  unfold rowCount at ht
+  push_cast at ht
+  change (∑ k : Coloring g, ∑ i : Duo, f (factor k.val i)) ≤ _ at ht
+  have hc : 0 < (Fintype.card (Coloring g) : ℝ) := by exact_mod_cast Fintype.card_pos
+  rw [hsum] at ht
+  rw [← mul_sum,inv_mul_le_iff₀ hc]
+  change (∑ k : Coloring g, (f (firstPair k.val) - 1 + (f (univ \ firstPair k.val) - 1))) ≤ _
+  rw [sum_add_distrib,sum_sub_distrib,sum_sub_distrib,sum_const,nsmul_eq_mul,card_univ,
+    other_color_sum g f]
+  linarith only [ht]
+
 def partRate (q : ℝ) (A : Finset V) : ℝ := if 4 ≤ A.card then 1 else q * A.card
 
 theorem rate_sum (g : E → V × V) (D : Finset E) (q : ℝ) :

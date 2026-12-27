@@ -54,25 +54,10 @@ theorem color_rate [Nonempty (Coloring g)] (hg : Quartic g) (hG : Girth g 8)
     ∑ k : Coloring g, (Fintype.card (Coloring g) : ℝ)⁻¹ * pairExcess g D (firstPair k.val) ≤
       ∑ A ∈ (clusters g D univ).parts.erase R, partRate (83/360) A := by
   refine le_trans ?_ (rate_erase (by norm_num) hr)
-  let f (X : Finset E) := ((clusters g (X ∪ D) univ).parts.card : ℝ)
-  have hsum : (∑ k : Coloring g, ∑ i : Duo, f (factor k.val i)) =
-      6 * ∑ k : Coloring g, f (firstPair k.val) := by
-    rw [sum_comm]
-    simp_rw [color_sum g f]
-    rw [sum_const,nsmul_eq_mul,card_univ,duo_card]
-    norm_num
-  have ht : (240:ℝ) * (∑ k : Coloring g, ∑ i : Duo, f (factor k.val i)) ≤
+  apply price_from_rows
+  have ht : (240:ℝ) * (∑ k : Coloring g, (rowCount g D k.val : ℝ)) ≤
       Fintype.card (Coloring g) * (720 * (largeCount g D : ℝ) + 720 + 166 * (large g D)ᶜ.card) := by
-    have h := color_rows hg hG hl h8 D
-    unfold f
-    unfold rowCount at h
-    exact_mod_cast h
-  have hc : 0 < (Fintype.card (Coloring g) : ℝ) := by exact_mod_cast Fintype.card_pos
-  rw [hsum] at ht
-  rw [← mul_sum,inv_mul_le_iff₀ hc]
-  change (∑ k : Coloring g, (f (firstPair k.val) - 1 + (f (univ \ firstPair k.val) - 1))) ≤ _
-  rw [sum_add_distrib,sum_sub_distrib,sum_sub_distrib,sum_const,nsmul_eq_mul,card_univ,
-    other_color_sum g f]
+    exact_mod_cast color_rows hg hG hl h8 D
   linarith only [ht]
 
 theorem girth_eight_price [Nonempty V] [Nonempty (Coloring g)] (hg : Quartic g)

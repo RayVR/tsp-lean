@@ -445,6 +445,26 @@ proofs = [
 ]
 analogy = ["ManyPairs/ParityRates.lean", "RailBridge.Paired.weighted_parity_set", "A parity join has price at most that of any fractional odd-cut cover."]
 
+[questions."A boundary sum for disjoint shores"]
+goal = "Give tour distributions at girth six on quartic graphs with a proper four-coloring, even for many shores of width six."
+known = "Lean proves 1333/1000 if 1999 times the number of disjoint large shores after the first is at most 200 times their total boundary plus the omitted order. Large means four or more cities. A block test transfers a partition estimate on the quotient. A color exchange gives two incompatible returns, which reduces the mean price for six factors to 102 units."
+missing = "Remove the boundary sum for arbitrary cyclic cuts of size six. Three parts with six exits each can violate this sum."
+test = "Use a different charge for parts with six exits. A monochromatic cut has three rows without a contact. Prove that a choice of colors or of rows reduces this total."
+guide = "ShoreSums/README.md#the-result"
+terms = "tour bound disjoint six edge cuts bipartite quartic graph girth six proper coloring arbitrarily many six edge shores cumulative total boundary sum outside omitted vertices excess exits 1333 1000 two return paths length five conflict two colors exchange six ten cycle joint count mean 17 120 overlapping cycles block majority projection transfer quotient partition five edge disjoint spanning trees links local internal cut smaller side"
+techniques = ["connectivity", "parity", "convex decomposition", "decomposition"]
+limits = ["The boundary sum at scale ten holds on any network of six-edge shores", "Ten units cover the deficits of all disjoint shores at width eight"]
+proofs = [
+  ["ShoreSums/TenTours.lean", "RailBridge.FactorSwap.ten_sum_tours", "A proper four-coloring and the boundary sum give 1333/1000 with one distribution for all metrics."],
+  ["ShoreSums/TenTours.lean", "RailBridge.FactorSwap.bipartite_ten_sum", "Bipartite graphs supply the coloring."],
+  ["ShoreSums/Partitions.lean", "RailBridge.FactorSwap.ten_sum_of_blocks", "Five links for each additional part of a quotient partition suffice with the local tests."],
+  ["ShoreSums/Transfer.lean", "RailBridge.FactorSwap.LocalCuts.transfer", "Strict majorities project disjoint shores to disjoint sets of blocks at different rates."],
+  ["FactorSwaps/ReturnConflict.lean", "RailBridge.FactorSwap.Girth.two_returns", "Two returns of length five need incompatible colors on their common middle edge."],
+  ["FactorSwaps/JointCount.lean", "RailBridge.FactorSwap.Girth.return_fee", "The joint cycle count gives a mean price of at most seventeen units in one color pair."],
+  ["ShoreSums/TwoThresholds.lean", "RailBridge.FactorSwap.two_thresholds", "Two thresholds give the same local charge as the difference of sets."],
+]
+analogy = ["SixBlocks/CutProjection.lean", "RailBridge.SixBlock.project_cut", "A majority at the ports controls a quotient cut for blocks with six links."]
+
 [questions."Girth eight and the return path"]
 goal = "Prove four thirds at girth six with arbitrarily many disjoint shores of width eight in a quartic graph with a proper edge coloring."
 known = "Lean proves a ratio of 5429/4072 minus 1357/(4072n) at girth eight. A proper edge coloring in four colors suffices. Each cut with four or more cities on each side needs eight or more edges. A color exchange forces a return path with seven or more edges. A second extension of groups at threshold two gives the allowance 83/360 below 3/13."
@@ -2170,6 +2190,15 @@ failure = "A tree of blocks with six leaves gives six disjoint shores with eight
 remains = "The common label count uses relations between the factors. It proves the tour bound for the whole family, with any number of leaves."
 techniques = ["uncrossing", "connectivity", "decomposition"]
 evidence = "Written proof for the family of trees. Lean proves the positive theorem for five disjoint shores."
+
+[obstructions."The boundary sum at scale ten holds on any network of six-edge shores"]
+status = "Refuted"
+assumptions = "Use a bipartite quartic graph of girth six and minimum cut four. Each cut of size four isolates one vertex."
+witness = "ShoreSums/README.md#three-parts-with-six-exits"
+failure = "Three blocks have three links between each two. The blocks cover all vertices. Their six exits each give 3998 on the left and only 3600 on the right."
+remains = "The two laws could still give the tour bound. A tree of blocks satisfies the boundary sum under the stated local tests, with no limit on the number of leaves."
+techniques = ["connectivity", "decomposition"]
+evidence = "Written construction and cut count. Lean proves the positive theorem under the boundary sum."
 
 [obstructions."The shortest cycle frequency estimate suffices at girth eight"]
 status = "Refuted"

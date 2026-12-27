@@ -267,6 +267,12 @@ The [exchange estimate](../FactorContacts/ExchangeWeights.lean) also holds with 
 This [conditional mean](../FactorContacts/MeanWeights.lean) and a [second extension](../FactorContacts/AllCuts.lean) permit [girth eight](../FactorContacts/EightTours.lean) with the same cut bound.
 A [written example](../FactorContacts/GirthEight.md#arbitrarily-many-cycles-of-length-eight) uses the same blocks with additional eight-cycles.
 
+The [conflict between two return paths](../FactorSwaps/ReturnConflict.lean) gives a [joint frequency bound](../FactorSwaps/JointCount.lean) at girth six.
+The [boundary sum](../ShoreSums/TenTours.lean) uses the vertices in the complement of a disjoint family.
+A [strict majority in each block](../ShoreSums/Transfer.lean) transfers a partition bound on the quotient to this sum.
+The [tree construction](../ShoreSums/README.md#trees-with-six-exits-and-six-cycles) uses the same theorem of Morgenstern.
+The examples with three blocks also satisfy the [six-port condition](../SixBlocks/Separation.lean).
+
 ## Nested ten-edge cuts and prescribed heads
 
 [Hall's theorem](https://doi.org/10.1112/jlms/s1-10.37.26) gives distinct representatives from a family of finite sets.

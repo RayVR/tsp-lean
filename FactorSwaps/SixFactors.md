@@ -159,6 +159,12 @@ $$
 Use $3p_6+p_8\le2$ and $p_6+p_8\le1$.
 This estimate holds at each specified city.
 
+The [joint count](JointCount.lean) improves the bound from $35/4$ to $17/2$.
+It uses the [conflict of two return paths](ReturnConflict.lean) and a smaller charge at lengths twelve and above.
+The [current charge](LightPrices.lean) is 102 units of $1/12$ at a singleton.
+The table below retains the valid upper bound of $105/360=7/24$ for the mean pair.
+The improvement gives a [different tour theorem](../ShoreSums/README.md) with arbitrarily many disjoint shores of width six under a boundary sum.
+
 ## The price test
 
 [Divide by thirty](SixAverage.lean) for the mean complementary pair.
