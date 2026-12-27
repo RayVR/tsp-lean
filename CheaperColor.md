@@ -6,6 +6,11 @@
 The distribution can depend on the price table.
 Use the cheaper color after the addition of the minimum connection cost to each color.
 
+**[Lean proof for small sides](TurnMix/README.md).** Suppose cuts of size four, six and eight isolate at most one, two and three vertices, in that order.
+One [list of changes](TurnMix/Changes.lean) works for all prices.
+The mean is at most `799/1200` times the total price.
+For several circuits the [same proof](TurnMix/Rotation.lean) gives the exact quota on each turn.
+
 ## The test
 
 Use a nonempty simple bipartite quartic graph `G = (V,E)` with minimum cut four.

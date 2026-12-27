@@ -145,6 +145,9 @@ Each expansion adds a new nontrivial cut of size four, which the initial graph t
 
 ## A limit on arbitrary prescribed colors
 
+The [exact turn theorem](../TurnMix/README.md) controls the frequency of the two equal colors in the example below.
+It permits simultaneous path expansions of a bipartite quartic graph with the stated small sides.
+
 **Written obstruction.** Use two cities with a double edge between them and two ports at each.
 Prescribe blue on all four ports. The internal edges must have the same color by parity.
 

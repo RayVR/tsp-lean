@@ -517,6 +517,11 @@ The [edge probabilities](../RingCosts.md#one-copy-of-each-edge) still have upper
 With repeated edges the [cheaper color test](../CheaperColor.md) is equivalent to the half-integral metric bound.
 The converse from this metric test to the subset law is open.
 
+The [prescribed turn theorem](../TurnMix/README.md) gives the exact quotas on a bipartite quartic graph with small sides at cuts below ten.
+It permits multiplicity two in one walk and gives mean use at most `799/1200` on each edge.
+This leaves the subset condition open on that class.
+For one circuit the [same list of changes](../TurnMix/Changes.lean) works for all price tables.
+
 The [mean of opposite projections](../OppositeTours.md) allows doubled connectors in its sufficient law.
 The subset condition does not allow them. No converse from this mean to the subset condition is known here.
 

@@ -312,6 +312,7 @@ import TripleLines.Tours
 import TripleLines.JoinedTours
 import TripleLines.FactorRank
 import PortStars.Seeds
+import TurnMix.Tours
 import SixBlocks.Insertion
 import SixBlocks.JunctionTours
 import SixBlocks.PairTours

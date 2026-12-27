@@ -7,6 +7,10 @@ A cut of size eight isolates at most three.
 
 Ten-edge cuts can cross. Their edges can share endpoints.
 
+Under these hypotheses on the graph after path contraction, [prescribed turns](../TurnMix/README.md) permit paths of zero or more steps.
+A third distribution gives the exact change probability at each vertex.
+The [common tours](../TurnMix/Tours.lean) save the total cap cost divided by 1200 below four thirds.
+
 Give each edge weight one half to form the subtour point $x$.
 For each start, one finite distribution of tours has mean cost at most
 

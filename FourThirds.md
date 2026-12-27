@@ -130,6 +130,11 @@ The [bipartite result](FactorSwaps/Tours.lean) requires no choice of coloring an
 The [probability bound](FactorSwaps/Frequency.lean) concerns each vertex separately, at all girths of three or more.
 
 [Six factors](FactorSwaps/SixFactors.md) give `149/112 − 13/(2800n)` with the same small sides.
+
+The [exact turn theorem](TurnMix/README.md) uses the same small sides on the bipartite graph after path contraction.
+The [common tours](TurnMix/Tours.lean) save the cost of all cap edges divided by 1200 below four thirds.
+The paths can have zero steps. The graph before contraction can have unbounded numbers of proper four-edge cuts.
+
 The [tour theorem](FactorSwaps/SixTours.lean) needs no girth hypothesis for a bipartite quartic graph.
 A proper edge coloring in four colors and girth six or more also suffice.
 The [joint count](FactorSwaps/LargeRows.lean) uses [uncrossing](FactorSwaps/Uncross.lean) for components that meet large free parts.

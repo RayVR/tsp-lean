@@ -64,7 +64,7 @@ variable {V : Type} [Fintype V] [DecidableEq V] [Nontrivial V] {L : I → List V
 The excess over four thirds is at most the cost of sixteen copies of K
 less one copy of all cap edges, divided by eighteen. -/
 theorem three_tree_tours (r : V) (hcover : ∀ v, ∃ i, v ∈ L i)
-    (hL : ∀ i, 2 ≤ (L i).length) (hr : Single R) (hd : TripleDensity (edge R) K) :
+    (hL : ∀ i, 1 ≤ (L i).length) (hr : Single R) (hd : TripleDensity (edge R) K) :
     ∃ l : Fin 18 → List V, (∀ j, IsTour r (l j)) ∧
       ∀ c : V → V → ℝ, (∀ u v, c u v = c v u) → (∀ u, c u u = 0) →
         (∀ u v, 0 ≤ c u v) → (∀ u v z, c u z ≤ c u v + c v z) →

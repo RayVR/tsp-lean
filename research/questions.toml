@@ -1217,9 +1217,33 @@ proofs = [
 ]
 analogy = ["PrescribedCycle.lean", "RailBridge.Join.prescribed_cycle_iff", "The eight-vertex expansion gives an exact test for each fraction of the specified cycle."]
 
+[questions."Prescribed turns on a bipartite graph"]
+goal = "For a marked pair of incident edges at each vertex, find one list of connected even spanning walks. Require odd total use of each pair in two thirds of the walks. Bound the mean use of each edge by two thirds."
+known = "On a bipartite quartic graph of order four or more, suppose cuts of size four, six and eight isolate at most one, two and three vertices. One list gives the exact quotas and mean use at most 799/1200. The rotation can have several circuits. Paths with zero or more steps have common tours with a saving of one over 1200 of the cap cost."
+missing = "Allow larger sides at cuts below ten while the turn probabilities stay exact. For the subset condition, also exclude doubled edges."
+test = "Apply the contact count to the components on the union of the large parts. Can a sum of their boundary sizes replace the individual cut hypothesis?"
+guide = "TurnMix/README.md#the-theorem"
+terms = "prescribed turns arbitrary marked pair of incident edges odd total use exact quotas rotation several circuits paths zero steps all prices common list Euler changes cheaper color all nonnegative prices cap saving 799/1200 bipartite quartic graph spanning walks two factors edge multiplicities 199/1200 cost prescribed factor"
+techniques = ["parity", "connectivity", "averaging", "Euler circuits"]
+limits = ["Independent changes at every vertex suffice", "Each double edge accepts all four port colors within its internal budget", "Every row can meet every port"]
+proofs = [
+  ["TurnMix/Bipartite.lean", "RailBridge.FactorSwap.bipartite_turn_walks", "Arbitrary marked pair of incident edges at each vertex has odd total use in two thirds of the connected even spanning walks."],
+  ["TurnMix/Tours.lean", "RailBridge.FactorSwap.rotation_tours", "Tours for paths with zero or more steps save one over 1200 of the cap cost for all metrics."],
+  ["TurnMix/Changes.lean", "RailBridge.FactorSwap.common_changes", "One list of changes on a single Euler circuit for all nonnegative edge prices gives the cheaper color coefficient 799/1200."],
+  ["TurnMix/Rows.lean", "RailBridge.FactorSwap.factor_turn_walks", "One walk list for both ways to pair the two edges of each factor with the other factor at each vertex."],
+  ["TurnMix/Special.lean", "RailBridge.FactorSwap.forced_pair", "Bound the cost of a prescribed factor pair by exits of the large parts and the girth."],
+  ["TurnMix/Rotation.lean", "RailBridge.FactorSwap.exact_rotation", "Exact port quotas for an arbitrary number of circuits with a strict edge bound."],
+  ["TurnMix/Price.lean", "RailBridge.FactorSwap.turn_price", "A mixture of three distributions meets the repair allowance 199/1200 for all free sets."],
+  ["TurnMix/List.lean", "RailBridge.FactorSwap.turn_list", "The integer sample counts give the exact changes before the choice of repairs."],
+  ["TurnMix/Repairs.lean", "RailBridge.FactorSwap.turn_repairs", "The integral packing needs no extra repetition."],
+  ["TurnMix/Contacts.lean", "RailBridge.FactorSwap.factor_contacts", "Each contact with the large parts reduces the incidences that can pay for small components."],
+  ["TurnMix/Internal.lean", "RailBridge.FactorSwap.restricted_pair", "Count two complementary colors by the rank inequality on a restriction."],
+]
+analogy = ["FactorSwaps/SixTours.lean", "RailBridge.FactorSwap.bipartite_cut_tours", "The unmarked tours use two distributions and give a larger saving on the original graph."]
+
 [questions."Cheaper color on one Euler circuit"]
 goal = "On each simple bipartite quartic graph of minimum cut four, fix one Euler circuit. For each nonnegative edge price table, choose subsets with each vertex in two thirds of them. Change color at the two visits to each selected vertex. Bound the mean cheaper color cost with doubled connectors by two thirds of the total price."
-known = "The test is equivalent to the half-integral metric bound. A single subset for each signed vertex price table suffices. Three disjoint spanning trees after free contraction give mean cost at most 11/18 and eighteen fixed tours. Long doubled paths can make six subsets necessary."
+known = "The test is equivalent to the half-integral metric bound. A single subset for each signed vertex price table suffices. Three disjoint spanning trees after free contraction give mean cost at most 11/18 and eighteen fixed tours. With small sides at all cuts below ten, one list works for all prices at 799/1200. Long doubled paths can make six subsets necessary."
 missing = "Control the joint distribution of the changes for arbitrary prices. The minimum can use a different color for each subset."
 test = "Allow larger lists when no cheap contraction leaves three trees. Compare the repair ranks on all paid sets. Use lists other than mixtures of triples with zero sum modulo two."
 guide = "CheaperColor.md#why-the-choice-of-color-is-sufficient"
@@ -1230,6 +1254,7 @@ generalizes = ["Prices on pairs between free groups"]
 limits = ["Independent changes at every vertex suffice", "Three subsets suffice for each price table", "Every row can meet every port"]
 proofs = [
   ["EulerChangeBound.lean", "RailBridge.Chords.half_integral_iff_cheaper", "Tests the full metric conjecture on a single cyclic order."],
+  ["TurnMix/Changes.lean", "RailBridge.FactorSwap.common_changes", "Small sides below cut size ten give one list for all prices at 799/1200."],
   ["CheaperColor.lean", "RailBridge.Chords.exact_ports_iff_cheaper", "Converts the price-dependent subset lists to a common law for a fixed circuit."],
   ["TreeCapTours.lean", "RailBridge.Chords.three_tree_tours", "Gives eighteen fixed tours from three disjoint spanning trees after contraction."],
   ["UnpairedPrices.lean", "RailBridge.Chords.six_cut_price", "Gives eleven eighteenths at minimum cut six after free contraction."],
@@ -1277,6 +1302,7 @@ limits = ["Exact equality can replace the connected parity-cut bounds", "Every r
 proofs = [
   ["ExactPortQuotas.lean", "RailBridge.Subdivision.parity_cut_iff_exact_ports", "Tests connected parity cuts with all port probabilities equal to two thirds."],
   ["ExactPortQuotas.lean", "RailBridge.Subdivision.half_integral_iff_exact_ports", "Gives the metric equivalence for walks."],
+  ["TurnMix/Rotation.lean", "RailBridge.FactorSwap.exact_rotation", "Small sides at cuts of size four, six and eight suffice on bipartite quartic graphs."],
   ["ExactPortQuotas.lean", "RailBridge.Subdivision.exact_port_totals", "Preserves each universal restriction on the multiplier."],
   ["QuotaInsertion.lean", "RailBridge.Subdivision.Insertion.split_iff_exact", "Tests one equality at a fixed rotation by insertion of a triangle."],
   ["QuotaContraction.lean", "RailBridge.Subdivision.Insertion.contract_rows", "Keeps all other labels and the multiplier."],

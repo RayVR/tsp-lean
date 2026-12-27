@@ -1670,6 +1670,36 @@ class ResearchTests(unittest.TestCase):
                 "Choose the rows and their vertex weights together",
             ),
             (
+                "arbitrary marked pair of incident edges at each vertex odd in two thirds of the walks",
+                "RailBridge.FactorSwap.bipartite_turn_walks",
+                "Independent changes at every vertex suffice",
+                "Allow larger sides at cuts below ten",
+            ),
+            (
+                "one list of changes on an Euler circuit for all nonnegative edge prices at 799/1200",
+                "RailBridge.FactorSwap.common_changes",
+                "Independent changes at every vertex suffice",
+                "Allow larger sides at cuts below ten",
+            ),
+            (
+                "tours for paths with zero or more steps save one over 1200 of the cap cost",
+                "RailBridge.FactorSwap.rotation_tours",
+                "Independent changes at every vertex suffice",
+                "Allow larger sides at cuts below ten",
+            ),
+            (
+                "both ways to pair the two factors at every vertex in one walk list",
+                "RailBridge.FactorSwap.factor_turn_walks",
+                "Independent changes at every vertex suffice",
+                "Allow larger sides at cuts below ten",
+            ),
+            (
+                "bound the cost of a prescribed factor pair by exits and girth",
+                "RailBridge.FactorSwap.forced_pair",
+                "Independent changes at every vertex suffice",
+                "Allow larger sides at cuts below ten",
+            ),
+            (
                 "expand a law on disconnected complementary pairs with the original link capacities",
                 "RailBridge.CycleMixture.PairBudget.expand",
                 "Each double edge accepts all four port colors",

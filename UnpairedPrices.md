@@ -8,7 +8,8 @@ The proof permits graphs without parallel edges.
 
 ## The bound
 
-Use paths of positive length. Each path has two ports, one at each end.
+Use paths of zero or more steps. Each path has two ports, one at each end.
+For a path with zero steps, the [tour proof](PortLoadTours.lean) uses the same city at the two ports.
 Join the ports in one cycle of cap edges.
 Contract each path to a label. The cap edges form a quartic graph with a specified Euler circuit.
 
