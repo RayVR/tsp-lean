@@ -885,6 +885,10 @@ The [destination theorem](../TourAmplification/Minimum.lean) uses one more verte
 The right side of each cut inequality is the probability of a parity change there.
 Only one end can vary. Arbitrary random odd sets can [fail the equality](../ProofAttempts.md#why-cut-bounds-can-fail-to-pay-for-a-join).
 
+The [split graph formula](../TourAmplification/Spanning.lean) uses the same odd cut theorem with one initial pair per new copy.
+The [additional test](../TourAmplification/Force.lean) characterizes connectivity for every solution after identification of the copies.
+The resulting minimum for connected walks depends on the specified visits.
+
 [Li, Theorem 1.1](https://arxiv.org/pdf/2612.22861#page=1) bounds one open path by three halves of the path relaxation.
 The [pair theorem](../TourAmplification/PairBound.lean) bounds the sum of an open walk and a closed walk on the same graph.
 It applies to general cut capacities without degree equations.

@@ -277,3 +277,131 @@ This proves the pair theorem.
 The common initial parity and the single variable end matter.
 In [the wheel example](../ProofAttempts.md#why-cut-bounds-can-fail-to-pay-for-a-join), the full initial parity can vary.
 The cut demands fit one sixth of each edge. The minimum mean cost of the added traversals is `10/7 > 8/6`.
+
+## A cut formula for connected walks
+
+Use a graph with nonnegative edge costs. Split each city into one base vertex and zero or more new copies.
+Assign each end of each edge to one of the vertices of its city. The split graph must have no loops.
+Use the same edge costs before and after the split.
+
+Select a root and a finite list of destinations that includes the root.
+For each destination, each new copy must have odd degree.
+After identification of copies, the result must have [the parity of a walk](Visits.lean) from the root to the destination.
+
+For each cut of the split graph, count the new copies apart from their base vertices.
+Write `b` for this count modulo two.
+The cut has odd demand if and only if `b` differs from the indicator for separation of the two base ends.
+
+[The connectivity criterion](Force.lean) is exact for each destination.
+All integral choices with these parities connect the cities if and only if this test holds.
+
+> Each nonconstant cut of the cities contains the edges of some required odd cut of the split graph.
+
+For necessity, let a city cut fail. Give its edges price one and the other edges price zero.
+Put weight one on the free edges and zero elsewhere. This covers each required odd cut.
+The odd cut theorem gives an integral choice of cost zero. It misses the city cut.
+
+For sufficiency, each required odd cut uses one or more edges.
+
+Give the destinations positive probabilities of sum one. The test must hold for each destination.
+Let `d(C)` be the probability of odd demand on a split cut `C`.
+If the constraints below are feasible, the [minimum mean cost](Spanning.lean) for these visits equals
+
+```
+min { w · y | y ≥ 0, y(C) ≥ d(C) for each split cut C }.
+```
+
+The proof uses one initial edge from each new copy to its base vertex.
+Give these edges zero capacity and a sufficiently high price to exclude them from the new traversals.
+Apply the [single destination law](Minimum.lean). Remove the initial edges and identify the copies.
+The visits force connectivity. The proof selects no common tree.
+
+For [one closed and two open walks](Spanning.lean) multiply the vector by three.
+The table gives the required total cut weights.
+
+| Base terminals | Even count of copies apart | Odd count of copies apart |
+| --- | ---: | ---: |
+| Same side | 0 | 3 |
+| Opposite sides | 2 | 1 |
+
+A split that forces connectivity in the two states and a feasible vector of cost `≤ 4L` suffice.
+The equality for each split leaves the choice of split open.
+
+## Three possible neighbors
+
+Keep the base graph and the fractional path vector `x` of cost `L`.
+Specify lists of three incident edges. The center of a list is their common city. Edges and centers can repeat.
+
+* Each selection of one edge from each list must connect all cities.
+  [Equivalently](Parents.lean), each nonconstant cut separates some center from all three neighbors on its list.
+  For example, order the cities. Each city after the first can have a list of edges to its predecessors.
+* Test only nonconstant cuts that keep each triple of neighbors together.
+  Each selection has the same number of edges across such a cut.
+  For terminals together and cut weight below three, the number must be even.
+  For terminals apart and cut weight below two, the number must be odd.
+
+With these assumptions the [joint bound](Choices.lean) gives
+
+```
+A + 2B ≤ L + total cost of the listed edges, with repetitions.
+```
+
+Each list gets a new copy of its center. Connect it to the three base neighbors with unit weights.
+The isolated copy gives the required odd cut for connectivity.
+For a cut nonconstant on the base vertices, [one new edge](Threshold.lean) suffices for the largest quota.
+Without such an edge, the test gives the parity for the smaller quota on each cut below the threshold.
+If the cut is constant on the base vertices, a copy on the other side contributes three edges.
+
+## Why the lists can cost more than three times the fractional path
+
+This written argument applies to complete positive metrics and half-integral inputs.
+
+Start with a loopless quartic multigraph on `k` vertices of minimum cut four.
+Select two parallel edges between vertices `a,b`.
+Assume their deletion leaves no Hamiltonian path from `a` to `b`.
+
+For example, double each spoke of the [Petersen graph](../RootDivisions.md#a-forced-division) and select one doubled spoke.
+A cut that splits the two pentagons has size `≥ 4`.
+A cut that splits one pentagon also cuts a doubled spoke.
+A cut between the pentagons has ten edges.
+Add one spoke to such a path. This gives an impossible Hamiltonian cycle in the Petersen graph.
+
+Replace the chosen pair by three doubled links in series through new cities `s,t`, in that order.
+Each cut that splits the initial vertices keeps or increases its size.
+Each cut that isolates only new cities cuts two or more doubled links.
+
+Replace each initial vertex by a complete graph on four cities. Give each city one of its four initial incidences.
+Each cut that splits a complete graph has three or more internal edges. Its size is even, hence `≥ 4`.
+
+Delete the middle doubled link from `s` to `t`. Give each residual edge weight one half.
+The resulting fractional path has even doubled cuts.
+Form one group for each initial vertex. Include `s` in the group of `a` and `t` in the group of `b`.
+Each city has at most one edge to a different group.
+
+Give internal edges cost one and edges between groups cost two. Use shortest path distances on all pairs.
+Give absent pairs weight zero. A group of size `m` contains weight `m−1`.
+The weight between groups is `k−1`. With `N` cities the fractional cost is
+
+```
+L = (N−k) + 2(k−1) = N+k−2.
+```
+
+Assume lists satisfy the two tests and cost at most `3L`.
+Each selection needs `≥ N−1` edges and `≥ k−1` edges between groups. Thus each costs `≥ L`.
+Each selection can form the first column after independent permutations of the lists.
+All three columns must cost `L`. Thus each selection has equality.
+
+Each selection is a tree with `k−1` edges between groups.
+It uses only edges of the construction. Each absent pair costs more than the lower bound for its type.
+All groups are internally connected by the edge count.
+
+Change one choice at a time. Its cost cannot change.
+Thus each list stays inside one group or repeats the unique external edge of its center.
+
+Each group cut needs a parity test.
+The two end groups have weight one across the cut. All other groups have weight two.
+Contract the groups of a selection. The tree on the groups has even degree at all vertices other than the two ends.
+Only the ends can be leaves. Thus the tree gives the excluded Hamiltonian path.
+
+The obstruction uses the allocation of `L` to the base edges and `3L` to independent lists.
+The [full cut formula](#a-cut-formula-for-connected-walks) allows a different allocation of all `4L`.

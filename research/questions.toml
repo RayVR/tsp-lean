@@ -2164,6 +2164,35 @@ proofs = [
 ]
 analogy = ["HalfFace14.lean", "HalfFace14.middle_not_half_extreme_hull", "The tight equalities on a segment also show where the next decomposition fails."]
 
+[questions."Odd visits and connectivity"]
+goal = "For a fractional path of cost L, give one closed and two open walks of total cost at most 4L. Permit different visits to the same city."
+known = "For any specified split, a cut condition characterizes connectivity of all parity solutions. With one variable end the cut probabilities give the exact mean cost. Three choices per center reduce the cut test to parity on small fixed cuts."
+missing = "Choose the visits and the full vector together. Independent lists of cost at most 3L can fail even on a half-integral path in a complete positive metric."
+test = "Can a single split enforce connectivity for two optimal walks with different ends? Permit copies at both ends of an edge and arbitrary nonnegative weights on the split graph."
+guide = "TourAmplification/README.md#a-cut-formula-for-connected-walks"
+terms = "when do odd visits to city copies force connectivity after projection exact mean cost of connected walks on a split graph four cut quotas for one closed and two open walks three possible neighbors at each center bound the joint walk cost split vertices prescribed incidences odd degrees projections original copies"
+techniques = ["parity", "connectivity"]
+limits = ["Independent lists of three neighbors can always cost at most three fractional paths", "The mean parity demand suffices for arbitrary random odd sets"]
+proofs = [
+  ["TourAmplification/Force.lean", "TourAmplification.Visits.forces_iff", "Each original cut must contain the edges of a required odd cut."],
+  ["TourAmplification/Spanning.lean", "TourAmplification.Visits.minimum", "One fractional vector suffices for arbitrary positive destination probabilities."],
+  ["TourAmplification/Spanning.lean", "TourAmplification.Visits.joint", "Use the four quotas for the joint bound with one closed and two open walks."],
+  ["TourAmplification/Choices.lean", "TourAmplification.Visits.three", "Use the original fractional path and three incident edges per center."],
+  ["TourAmplification/Parents.lean", "TourAmplification.Visits.access_iff", "Characterize connectivity for independent selections."],
+  ["TourAmplification/Threshold.lean", "TourAmplification.Visits.threshold", "Check only fixed cuts below the threshold."],
+  ["TourAmplification/Visits.lean", "TourAmplification.Visits.bound", "An initial pair per copy gives the bound on the split graph."],
+]
+analogy = ["TourAmplification/Minimum.lean", "TourAmplification.destination_minimum", "One extra vertex encodes a law of destinations."]
+
+[obstructions."Independent lists of three neighbors can always cost at most three fractional paths"]
+status = "Refuted"
+assumptions = "Each selection connects all cities. Each small cut that fixes all lists has the prescribed parity. Retain the fractional path on the original edges."
+witness = "TourAmplification/README.md#why-the-lists-can-cost-more-than-three-times-the-fractional-path"
+failure = "With a separate exit for each edge, equality forces the same tree between groups for all selections. The group cuts would force a Hamiltonian path after deletion of a doubled spoke."
+remains = "The full split graph formula permits a different allocation of all 4L. The example leaves the joint inequality open."
+techniques = ["parity", "connectivity"]
+evidence = "Written proof for quartic graphs with no Hamiltonian path after deletion of the specified pair."
+
 [questions."One variable destination"]
 goal = "Let L denote the fractional path cost. Bound the sum of one closed walk cost and two open walk costs by 4L."
 known = "A closed walk and an open walk have total cost at most 2M + L ≤ 3L for minimum tree cost M. With a common initial multigraph, mean parity demands give the exact minimum cost to change one end."
@@ -2207,6 +2236,7 @@ proofs = [
   ["TourAmplification/Tours.lean", "TourAmplification.real_iff_joint", "The joint inequality for real capacities and the metric conjecture imply each other."],
   ["TourAmplification/Tours.lean", "TourAmplification.half_iff_joint", "Use half-integral capacities and even doubled cuts for the half-integral theorem."],
   ["TourAmplification/PairBound.lean", "TourAmplification.Data.pair", "One open and one closed walk have total cost at most 3L."],
+  ["TourAmplification/Spanning.lean", "TourAmplification.Visits.joint", "A split that forces connectivity needs four cut quotas and one vector of cost at most 4L."],
   ["TourAmplification/FourCosts.lean", "TourAmplification.link_bound_iff", "Eliminate the two prices. Select the closed parity and the ports for the open walks."],
   ["TourAmplification/Mirror.lean", "TourAmplification.Joint.mirror", "A reversed copy forces different open ports on one side."],
   ["TourAmplification/Orders.lean", "TourAmplification.both_orders", "The absolute differences of the open costs determine the gain for both orders."],

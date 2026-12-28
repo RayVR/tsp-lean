@@ -1736,6 +1736,30 @@ class ResearchTests(unittest.TestCase):
                 "Prove the joint inequality on the same weighted graph",
             ),
             (
+                "when do odd visits to city copies force connectivity after projection",
+                "TourAmplification.Visits.forces_iff",
+                "Independent lists of three neighbors can always cost at most three fractional paths",
+                "Choose the visits and the full vector together",
+            ),
+            (
+                "exact mean cost of connected walks on a split graph",
+                "TourAmplification.Visits.minimum",
+                "Independent lists of three neighbors can always cost at most three fractional paths",
+                "Choose the visits and the full vector together",
+            ),
+            (
+                "four cut quotas for one closed and two open walks",
+                "TourAmplification.Visits.joint",
+                "Independent lists of three neighbors can always cost at most three fractional paths",
+                "Choose the visits and the full vector together",
+            ),
+            (
+                "three possible neighbors at each center bound the joint walk cost",
+                "TourAmplification.Visits.three",
+                "Independent lists of three neighbors can always cost at most three fractional paths",
+                "Choose the visits and the full vector together",
+            ),
+            (
                 "one closed walk and one open walk total cost three times the fractional path",
                 "TourAmplification.Data.pair",
                 "The mean parity demand suffices for arbitrary random odd sets",

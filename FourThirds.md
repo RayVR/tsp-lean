@@ -44,6 +44,10 @@ A [single vector of edge weights](TourAmplification/Minimum.lean) gives the exac
 The open step includes two free terminal leaves at the same city.
 Then the two walk costs equal the initial tour cost.
 
+A single fractional vector on a [split graph](TourAmplification/README.md#a-cut-formula-for-connected-walks) gives the exact cost for specified visits.
+The [cut criterion](TourAmplification/Force.lean) decides when parity alone forces connectivity after projection.
+The choice of visits remains open. [Independent lists](TourAmplification/README.md#why-the-lists-can-cost-more-than-three-times-the-fractional-path) can cost too much.
+
 [Two links of mass one half](TourAmplification/README.md#eliminate-the-prices-of-two-links) allow exact elimination of the two prices.
 Four walk costs on each side suffice.
 A [common convex combination](TourAmplification/Orders.lean) permits the two orders of the links.

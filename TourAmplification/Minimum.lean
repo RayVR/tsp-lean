@@ -44,6 +44,29 @@ private theorem mean_cost (w : E → ℝ) (p : I → ℝ) (n : I → E → ℕ) 
   rw [sum_comm]
   exact sum_congr rfl fun i _ => sum_congr rfl fun e _ => by ring
 
+/-- Turn a bound for all lower estimates into one set of integral choices.
+Each choice has minimum cost at its index. Their mean also has minimum cost. -/
+theorem mean_minimum {P : I → (E → ℕ) → Prop} {Q : (E → ℝ) → Prop}
+    (hw : ∀ e, 0 ≤ w e) (hp : ∀ i, 0 < p i) (hy : Q y)
+    (hf : ∀ n : I → E → ℕ, (∀ i, P i (n i)) → Q (fun e => ∑ i, p i * n i e))
+    (hb : ∀ z, Q z → ∀ a : I → ℝ, (∀ i n, P i n → a i ≤ price w n) →
+      ∑ i, p i * a i ≤ ∑ e, z e * w e) :
+    ∃ n : I → E → ℕ, (∀ i, P i (n i)) ∧ (∀ i u, P i u → price w (n i) ≤ price w u) ∧
+      Q (fun e => ∑ i, p i * n i e) ∧
+      ∀ z, Q z → (∑ e, (∑ i, p i * n i e) * w e) ≤ ∑ e, z e * w e := by
+  let L := ∑ e, y e * w e
+  choose C hn hc hmin using fun i => price_floor (L / p i) hw (P i)
+  have h := hb y hy C hc
+  have hget (i : I) : C i ≤ L / p i := by
+    rw [le_div_iff₀ (hp i),mul_comm]
+    exact (single_le_sum (f := fun i => p i * C i)
+      (fun j _ => mul_nonneg (hp j).le (hn j)) (mem_univ i)).trans h
+  choose n hn he using fun i => hmin i (hget i)
+  refine ⟨n,hn,fun i u hu => (he i).trans_le (hc i u hu),hf n hn,fun z hz => ?_⟩
+  rw [mean_cost]
+  simp_rw [he]
+  exact hb z hz C hc
+
 /-- At a positive probability for every listed end, some set of integral
 extensions attains the minimum of the common fractional problem. -/
 theorem destination_minimum [Fintype V] (r : I)
@@ -56,20 +79,15 @@ theorem destination_minimum [Fintype V] (r : I)
       (∀ f, demand g b r t p f ≤ mass g (fun e => ∑ i, p i * n i e) f) ∧
       ∀ z : E → ℝ, (∀ e, 0 ≤ z e) → (∀ f, demand g b r t p f ≤ mass g z f) →
         (∑ e, (∑ i, p i * n i e) * w e) ≤ ∑ e, z e * w e := by
-  let L := ∑ e, y e * w e
-  choose C hn hc hmin using fun i => price_floor (L / p i) hw
-    (fun n => Ends g (b + n) (t r) (t i) 1)
+  let Q (z : E → ℝ) := (∀ e, 0 ≤ z e) ∧ ∀ f, demand g b r t p f ≤ mass g z f
   have hp' := fun i => (hp i).le
-  have h := destination_bound r hl hw hy hp' hs hcut hc
-  have hget (i : I) : C i ≤ L / p i := by
-    rw [le_div_iff₀ (hp i),mul_comm]
-    exact (single_le_sum (f := fun i => p i * C i)
-      (fun j _ => mul_nonneg (hp' j) (hn j)) (mem_univ i)).trans h
-  choose n hn he using fun i => hmin i (hget i)
-  refine ⟨n,hn,demand_le_mean r hp' hn,fun z hz hcut' => ?_⟩
-  rw [mean_cost]
-  simp_rw [he]
-  exact destination_bound r hl hw hz hp' hs hcut' hc
+  obtain ⟨n,hn,_,hm,hmin⟩ := mean_minimum
+    (P := fun i n => Ends g (b + n) (t r) (t i) 1) (Q := Q) hw hp
+    (y := y) ⟨hy,hcut⟩
+    (fun n hn => ⟨fun e => sum_nonneg fun i _ => mul_nonneg (hp' i) (Nat.cast_nonneg _),
+      demand_le_mean r hp' hn⟩)
+    (fun z hz _ ha => destination_bound r hl hw hz.1 hp' hs hz.2 ha)
+  exact ⟨n,hn,hm.2,fun z hz hc => hmin z ⟨hz,hc⟩⟩
 
 #print axioms destination_minimum
 

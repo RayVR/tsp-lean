@@ -428,6 +428,7 @@ import CubicShores.Squares
 import TourAmplification.Orders
 import TourAmplification.Minimum
 import TourAmplification.PairBound
+import TourAmplification.Choices
 
 -- Triangle and square points, split covers and tour counts.
 import CapChoice
