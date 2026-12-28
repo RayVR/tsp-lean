@@ -1736,6 +1736,24 @@ class ResearchTests(unittest.TestCase):
                 "Prove the joint inequality on the same weighted graph",
             ),
             (
+                "one closed walk and one open walk total cost three times the fractional path",
+                "TourAmplification.Data.pair",
+                "The mean parity demand suffices for arbitrary random odd sets",
+                "Save the excess of the open cost over the fractional cost",
+            ),
+            (
+                "minimum mean cost to change parity for a prescribed law of destinations",
+                "TourAmplification.destination_minimum",
+                "The mean parity demand suffices for arbitrary random odd sets",
+                "Save the excess of the open cost over the fractional cost",
+            ),
+            (
+                "common spanning tree for all destination probabilities",
+                "TourAmplification.destination_walks",
+                "The mean parity demand suffices for arbitrary random odd sets",
+                "Save the excess of the open cost over the fractional cost",
+            ),
+            (
                 "strict increase of the tour ratio above one at every finite order",
                 "TourAmplification.increase",
                 "Independent constants suffice for one closed walk and two open walks",

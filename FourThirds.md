@@ -38,6 +38,12 @@ The total cost must be at most four times the cost of one fractional path.
 This test applies to arbitrary nonnegative edge costs and has no degree equations.
 It gives the full conjecture in each domain. [Independent cost bounds](TourAmplification/README.md#why-the-two-constants-do-not-suffice) cannot give the required sum.
 
+For [one closed walk and one open walk](TourAmplification/PairBound.lean) the sum is at most `2M + L ≤ 3L`.
+Here `M` is the minimum cost of a spanning tree. The estimate is sharp on paths.
+A [single vector of edge weights](TourAmplification/Minimum.lean) gives the exact mean cost to change parity for each law of one destination.
+The open step includes two free terminal leaves at the same city.
+Then the two walk costs equal the initial tour cost.
+
 [Two links of mass one half](TourAmplification/README.md#eliminate-the-prices-of-two-links) allow exact elimination of the two prices.
 Four walk costs on each side suffice.
 A [common convex combination](TourAmplification/Orders.lean) permits the two orders of the links.

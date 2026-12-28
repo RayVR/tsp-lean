@@ -212,3 +212,68 @@ The [proof](Orders.lean) needs no relation between the walks in each table.
 The unresolved step is a bound on costs that actual weighted graphs can realize.
 The test includes arbitrary fractional paths when the two ports coincide at one end.
 Then the two closed choices agree and the two open choices agree.
+
+## One closed walk and one open walk
+
+Let `M` denote the minimum cost of a connected spanning set of edges.
+The [pair theorem](PairBound.lean) gives
+
+```
+A + B ≤ 2M + L ≤ 3L.
+```
+
+The result holds for real weights with no degree equations.
+A path with mass one on each edge has equality in each bound.
+The [exact target](Tours.lean) needs a saving of `B − L` from the bound `3L` when `B > L`.
+
+The difficulty remains for two terminal leaves at distance zero from the same city.
+Attach the leaves by edges of mass one to a tour instance.
+Then `A` and `B` equal the initial tour cost. The pair theorem gives the factor `3/2`.
+
+## A common vector for all destinations
+
+Start with a multigraph `b` on a finite loopless graph.
+Select one root and a list of destinations that includes the root.
+Use probabilities `pᵢ` of sum one. Cities can repeat in the list.
+
+In state `i`, add traversals to give the parity of a path from the root to destination `i`.
+For the root itself the required degrees are even.
+Write `τᵢ` for the minimum cost of the added traversals. This step has no connectivity requirement.
+
+For a cut `C`, let `d(C)` be the probability that the initial cut parity differs from the required parity.
+For positive probabilities and a feasible right side the [minimum theorem](Minimum.lean) gives
+
+```
+∑ᵢ pᵢ τᵢ = min { w · y | y ≥ 0, y(C) ≥ d(C) for each cut C }.
+```
+
+Each set of integral choices gives a feasible mean vector.
+For the converse, [add a new vertex](Destinations.lean) with one edge to each destination.
+Put one copy of its edge to the root in the initial multigraph.
+
+Give the new edges fractional weights `pᵢ`. Keep `y` on the old edges.
+On each odd cut of the new initial multigraph the new edges contribute `1 − d(C)`.
+Thus the total weight is `≥ 1`.
+
+Give the new edges prices `H − τᵢ` with `H ≥ 2 maxᵢ τᵢ`.
+An [integral parity correction](ParityCost.lean) must use an odd number of new edges.
+With one new edge to destination `i`, the cost on the old edges is `≥ τᵢ`.
+With three or more, the new edges alone cost `≥ H`.
+
+Thus `H ≤ w · y + ∑ᵢ pᵢ (H − τᵢ)`. Cancel `H`.
+The [lower bound proof](Destinations.lean) can use finite lower bounds for the added costs, even before feasibility is known.
+
+Give the graph capacities `x` of cost `L`.
+For each nonconstant cut put `x(C) ≥ 2p(S)` for each side `S`.
+A partition into `k ≥ 2` parts then has total capacity `≥ k − 1` between its parts.
+Add the bounds from the complements of the parts and divide by two.
+Thus [a spanning tree](Start.lean) costs at most `L`.
+
+Use such a tree of minimum cost as `b`. On each cut, `d(C)` is the mass of one side.
+The choice `y = x/2` gives a mean walk cost at most `M + L/2`.
+With equal probabilities at the two terminals the capacity conditions coincide with the fractional path conditions.
+This proves the pair theorem.
+
+The common initial parity and the single variable end matter.
+In [the wheel example](../ProofAttempts.md#why-cut-bounds-can-fail-to-pay-for-a-join), the full initial parity can vary.
+The cut demands fit one sixth of each edge. The minimum mean cost of the added traversals is `10/7 > 8/6`.

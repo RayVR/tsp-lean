@@ -1155,9 +1155,9 @@ analogy = ["MatchingDecomposition.lean", "OddMatching.Point.mixture", "The odd c
 
 [questions."Half-integral four thirds"]
 goal = "Prove the tour bound when twice each edge weight is integral. From three cities the weights are 0, 1/2 and 1."
-known = "The joint closed and open walk test keeps half integrality. The ratio increase preserves the same denominator. One admissible integral projection in the tour hull per extreme input would suffice. The cheaper color test also gives an equivalence."
+known = "The joint test preserves half integrality. One closed and one open walk cost at most 3L. One integral projection in the tour hull per extreme input also suffices."
 missing = "Prove the joint walk cost bound for half-integral capacities with even doubled cuts. The projection route asks for one admissible orientation per input with its projection in the tour hull."
-test = "On a cut with two half edges, can the closed walk use the two distinct contacts and the two open walks use one each? Check the joint cost with that prescription."
+test = "Save B − L from 3L for open cost B > L. Include two free leaves at one city."
 guide = "FourThirds.md#why-the-starting-city-and-the-size-agree"
 terms = "half integral four thirds formal Lean definition statement proof target twice each edge weight integer quartic multigraph tour bound small atoms half edges degree four tours composition across four edge cuts 4 edge cut four boundary edges James Kurz modular gluing Kurz reduction rooted certificates one admissible orientation for each half integral point outgoing heads integral triple projection simultaneous symmetric metrics walk budget exact packing"
 techniques = ["orientation", "decomposition", "connectivity"]
@@ -2164,11 +2164,40 @@ proofs = [
 ]
 analogy = ["HalfFace14.lean", "HalfFace14.middle_not_half_extreme_hull", "The tight equalities on a segment also show where the next decomposition fails."]
 
+[questions."One variable destination"]
+goal = "Let L denote the fractional path cost. Bound the sum of one closed walk cost and two open walk costs by 4L."
+known = "A closed walk and an open walk have total cost at most 2M + L ≤ 3L for minimum tree cost M. With a common initial multigraph, mean parity demands give the exact minimum cost to change one end."
+missing = "Save the excess of the open cost over the fractional cost from the bound 3L. The problem includes two free terminal leaves at the same vertex. Then the two costs coincide."
+test = "Allow the initial spanning tree to depend on the end. Can a choice of two trees reduce the total cost for arbitrary prices, also when both leaves meet the same city?"
+guide = "TourAmplification/README.md#one-closed-walk-and-one-open-walk"
+terms = "one closed walk and one open walk total cost three times the fractional path minimum mean cost to change parity for a prescribed law of destinations common spanning tree for all destination probabilities common vector destination root single end odd cut probabilities arbitrary initial parity"
+techniques = ["parity", "connectivity"]
+limits = ["The mean parity demand suffices for arbitrary random odd sets", "Independent constants suffice for one closed walk and two open walks"]
+proofs = [
+  ["TourAmplification/PairBound.lean", "TourAmplification.Data.pair", "Obtain one closed walk and one open walk on the same weighted graph."],
+  ["TourAmplification/Minimum.lean", "TourAmplification.destination_minimum", "The integral choices attain the common fractional minimum."],
+  ["TourAmplification/Start.lean", "TourAmplification.destination_walks", "Use a tree and half the fractional vector for one prescribed law of destinations."],
+  ["TourAmplification/Destinations.lean", "TourAmplification.destination_bound", "Introduce one more vertex. The prices of the new edges give the weighted inequality."],
+  ["TourAmplification/PairBound.lean", "TourAmplification.pair_with_start", "The starting cost appears twice in the sum."],
+  ["TourAmplification/Tours.lean", "TourAmplification.real_iff_joint", "The sum with a second open walk would give the metric conjecture."],
+  ["TourAmplification/Tours.lean", "TourAmplification.half_iff_joint", "Use even doubled cuts in the half-integral version."],
+]
+analogy = ["ManyPairs/ParityRates.lean", "RailBridge.Paired.weighted_parity_set", "Cover odd cuts for one fixed demand."]
+
+[obstructions."The mean parity demand suffices for arbitrary random odd sets"]
+status = "Refuted"
+assumptions = "Specify a law of odd sets. Require one nonnegative edge vector to cover the probability of odd parity on each cut."
+witness = "ProofAttempts.md#why-cut-bounds-can-fail-to-pay-for-a-join"
+failure = "On the wheel with four rim vertices the vector with one sixth on each edge is feasible. The minimum mean join cost at unit prices is 10/7 > 8/6."
+remains = "A single variable end works. The example also permits a different law of initial trees."
+techniques = ["parity", "connectivity"]
+evidence = "Written count of the 28 ordered partitions of the wheel into two trees"
+
 [questions."One closed walk and two open walks"]
 goal = "For a fractional path of cost L, let A and B be the least costs of closed and open spanning walks. Prove A + 2B ≤ 4L for arbitrary nonnegative edge costs."
 known = "The joint test without degrees is equivalent to each conjecture at the respective scale. A finite tour ratio above one always admits a strict increase. Four costs on each side determine the exact test for two links. A common convex combination suffices for both orders."
 missing = "Prove the joint inequality on the same weighted graph. Opposite choices of closed parity may conflict in numerical tables. The question concerns actual graph costs."
-test = "Prove a common bound for all three choices of ends on an arbitrary side. Include coincident ports. Check whether the bound survives deletion of one more vertex."
+test = "One open walk and one closed walk cost at most 3L. Save B − L from this estimate if B > L. The limit of two free leaves includes the full tour problem."
 guide = "TourAmplification/README.md#the-theorem"
 terms = "strict increase of the tour ratio above one at every finite order higher ratio finite maximum attainment joint path cost closed walk two open walks same fractional path three branches extreme subtour point edge mass at least two thirds amplification four walk costs on each side of two links reverse a copy and send one open walk to each port both orders of two links across a cut of mass one delete an endpoint with two half edges from a fractional path common convex combination of open and closed walk costs"
 techniques = ["substitution", "parity", "connectivity"]
@@ -2177,6 +2206,7 @@ proofs = [
   ["TourAmplification/Increase.lean", "TourAmplification.increase", "Increase a ratio above one. The new fractional cost is one and a tour attains the new ratio."],
   ["TourAmplification/Tours.lean", "TourAmplification.real_iff_joint", "The joint inequality for real capacities and the metric conjecture imply each other."],
   ["TourAmplification/Tours.lean", "TourAmplification.half_iff_joint", "Use half-integral capacities and even doubled cuts for the half-integral theorem."],
+  ["TourAmplification/PairBound.lean", "TourAmplification.Data.pair", "One open and one closed walk have total cost at most 3L."],
   ["TourAmplification/FourCosts.lean", "TourAmplification.link_bound_iff", "Eliminate the two prices. Select the closed parity and the ports for the open walks."],
   ["TourAmplification/Mirror.lean", "TourAmplification.Joint.mirror", "A reversed copy forces different open ports on one side."],
   ["TourAmplification/Orders.lean", "TourAmplification.both_orders", "The absolute differences of the open costs determine the gain for both orders."],

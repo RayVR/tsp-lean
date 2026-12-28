@@ -880,6 +880,16 @@ It also specifies endpoint probabilities.
 
 ## Fractional paths and tours through one root
 
+[The odd cut theorem of Edmonds and Johnson](https://www.sfu.ca/~mdevos/notes/pack-cover/Cornuejols.pdf#page=22) gives the minimum cost of a join for one even set.
+The [destination theorem](../TourAmplification/Minimum.lean) uses one more vertex and a price for each possible end.
+The right side of each cut inequality is the probability of a parity change there.
+Only one end can vary. Arbitrary random odd sets can [fail the equality](../ProofAttempts.md#why-cut-bounds-can-fail-to-pay-for-a-join).
+
+[Li, Theorem 1.1](https://arxiv.org/pdf/2612.22861#page=1) bounds one open path by three halves of the path relaxation.
+The [pair theorem](../TourAmplification/PairBound.lean) bounds the sum of an open walk and a closed walk on the same graph.
+It applies to general cut capacities without degree equations.
+The [two conjectures](../TourAmplification/Tours.lean) need the stronger sum with two copies of the open cost.
+
 [Traub and Vygen, Figure 2.2 and Proposition 2.24](https://www.or.uni-bonn.de/tspbook/book.pdf#page=49) give the envelope example for the subtour bound.
 The [path example](../RailWindows.md) uses these sites with the end triangles at zero distance.
 It has a simple bipartite support with three long cycles.

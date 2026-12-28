@@ -426,6 +426,8 @@ import CubicShores.Squares
 
 -- Strict growth of the ratio at all finite orders, and one closed walk with two open walks.
 import TourAmplification.Orders
+import TourAmplification.Minimum
+import TourAmplification.PairBound
 
 -- Triangle and square points, split covers and tour counts.
 import CapChoice
