@@ -295,7 +295,7 @@ analogy = ["JoinProjection.lean", "RailBridge.SharedJoins.projected_tour", "Bina
 
 [questions."Asymptotic tour bounds on expanders"]
 goal = "Prove four thirds with arbitrarily small error on sufficiently large simple bipartite expander families of degree and minimum cut 2d. The threshold may depend on the expansion rate and the error."
-known = "At degree four the asymptotic bound is equivalent to exact half-integral four thirds. The bounds for all sufficiently large even degrees give general four thirds. Two cyclic orders preserve any strict gap at all multiples of the original order with a fixed expansion rate. For each expansion rate, sufficiently large girth gives a strict margin at degree four."
+known = "At degree four the asymptotic bound is equivalent to exact half-integral four thirds. The bounds for all sufficiently large even degrees give general four thirds. Two cyclic orders preserve any strict gap at all multiples of the original order with a fixed expansion rate. For each expansion rate and each positive error, one girth threshold gives a ratio within that error of one for all even degrees from four."
 missing = "The tour ratio on expander families remains open. A single lower bound on the expansion rate would miss some families."
 test = "The joint cubic cut test fails on some expanders. Can a mixture of complementary pairs retain low mean vertex weights without a girth bound?"
 guide = "ExpanderTours.md#the-theorem"
@@ -305,6 +305,7 @@ limits = ["A common root shift preserves uniform expansion", "A coloring always 
 proofs = [
   ["ExpanderTours.lean", "SymmetricLimits.half_integral_iff_expanders", "Degree four and arbitrarily small ratio errors suffice for the exact half-integral conjecture."],
   ["ExpanderTours.lean", "SymmetricLimits.four_thirds_iff_expanders", "All sufficiently large even degrees give general four thirds."],
+  ["GirthTours/Limits.lean", "RailBridge.GirthTours.near_one", "One girth threshold gives a ratio near one for all even degrees from four at a fixed expansion rate."],
   ["CyclicBoundaries.lean", "RailBridge.Layers.expanding_cycles", "Two cyclic orders give edge expansion at least one over 32 for every order at least two."],
   ["LayerExpansion.lean", "RailBridge.Layers.expanding_orders", "One root edge uses the first cycle. The other selected edges use the second."],
   ["RewiredLayers.lean", "RailBridge.Layers.rewire_cut", "Independent cyclic shifts preserve the minimum cut."],
@@ -1308,6 +1309,28 @@ proofs = [
   ["LinkPairs/Tours.lean", "RailBridge.SixBlock.TwelveTurns.tours", "The walk quotas give the tour bound for all path lengths."],
 ]
 analogy = ["LinkPairs/Parallel.lean", "RailBridge.SixBlock.OtherColor.rank", "A charge on whole links with parallel witnesses also bounds the quotient price."]
+
+[questions."A common girth threshold for all even degrees"]
+goal = "Give a tour bound for expanders of degree and minimum cut 2d at all even degrees from four. Use one list for all symmetric metrics."
+known = "For each expansion rate one girth threshold gives a ratio near one at all degrees. The ratio is at most 1 + 2/L − 2/n at girth L with the growth condition. At girth six, 12K ≤ d+3 gives 4/3 − 2/n. A shorter list protects a specified set of edges."
+missing = "Permit short cycles and arbitrary expansion constants at each degree. The unrestricted expander test remains open."
+test = "Can a sparse set of edges meet all short cycles? Charge small components to the endpoints of these edges across all factors."
+guide = "GirthTours/README.md#one-threshold-for-all-degrees"
+terms = "one common girth threshold all even degrees large degree expansion rate high girth arbitrary denominators uniform near one ratio expander families six linear degree threshold protects specified edges joint repair price factor width minimum shore tree growth radius exponential"
+techniques = ["connectivity", "parity"]
+limits = ["Girth six suffices for factor width at all expansion rates"]
+proofs = [
+  ["GirthTours/Limits.lean", "RailBridge.GirthTours.near_one", "The tour ratio approaches one at large girth with the same threshold for all even degrees from four."],
+  ["GirthTours/Limits.lean", "RailBridge.GirthTours.girth_six", "At girth six a linear degree threshold gives four thirds minus two divided by the order."],
+  ["GirthTours/Expanders.lean", "RailBridge.GirthTours.expander_tours", "Two tour lists give equal savings or protection of specified edges under the growth condition."],
+  ["GirthTours/Rows.lean", "RailBridge.GirthTours.uniform_rank", "Count the joint repair cost of all factors at each price level with equal savings."],
+  ["GirthTours/Rows.lean", "RailBridge.GirthTours.protected_rank", "The spare edges in each factor complement can protect one specified set."],
+  ["GirthTours/Expansion.lean", "RailBridge.GirthTours.factor_width", "The expansion and growth bounds give the width of each cut that misses a factor."],
+  ["GirthTours/Density.lean", "RailBridge.GirthTours.shore_width", "A minimum shore with few exits has high internal degree and exponential growth."],
+  ["GirthPrice/Growth.lean", "RailBridge.Uniform.internal_growth", "Count a tree of specified radius inside a shore with a minimum internal degree."],
+  ["RegularFactorPrice.lean", "RailBridge.Join.factor_partition", "A balanced orientation gives a partition into factors of degree two at each even degree."],
+]
+analogy = ["CubicLinks/Price.lean", "RailBridge.CubicLinks.price_of_width", "A width bound can pay for a row with spare edges."]
 
 [questions."Three cycle partitions with one matching"]
 goal = "Use a single matching to connect three different cycle partitions. Keep all turn quotas. Permit a different Hamiltonian side for each pair of colors."
@@ -3216,6 +3239,15 @@ failure = "Agreement at the four ports forces the two samples to agree. The rank
 remains = "Other distributions remain possible. The rank test after deletion of one root suffices for the inserted piece."
 techniques = ["connectivity", "substitution", "parity"]
 evidence = "Lean proof of no_coupling in RootRankLoss.lean."
+
+[obstructions."Girth six suffices for factor width at all expansion rates"]
+status = "Refuted"
+assumptions = "Use simple bipartite graphs of girth six or more with degree and minimum cut 2d. For each d permit a fixed expansion constant K. Ask for 12(d−1) exits across each nontrivial cut that misses a spanning factor of degree two."
+witness = "GirthTours/README.md#a-limit-at-girth-six"
+failure = "Two incidence graphs of identical projective planes admit a matching of 2d links. Two untouched matchings miss all links. The two cyclic orders retain the obstruction at unbounded orders for each such degree."
+remains = "Other factor choices and joint repair estimates can still give four thirds. A degree threshold that depends on K suffices for the width proof."
+techniques = ["connectivity", "substitution"]
+evidence = "Written family for arbitrarily large d. The order extension uses the Lean theorem on two cyclic orders."
 
 [obstructions."Two disjoint connectors in each cycle quotient suffice without a joint test"]
 status = "Refuted"

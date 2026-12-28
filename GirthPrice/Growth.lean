@@ -5,7 +5,7 @@ import ComponentBorders
 
 Start with a tree on m + 1 vertices in the shore. Include all its neighbors in the shore at each step.
 Two edges to the same new vertex would close a short cycle. The same applies to an extra internal edge.
-Each step increases the diameter bound by two and triples the lower bound on the size above m.
+Each step increases the diameter bound by two. The internal degree or the cut size gives a lower bound on growth.
 -/
 
 namespace RailBridge.Uniform
@@ -359,23 +359,24 @@ private theorem shortTree_expand {A U : Finset V} {T : Finset E} {d : ℕ}
       · rw [card_insert_of_not_mem hyInsert,card_insert_of_not_mem hxW]
         omega
 
-private structure GrowthState (g : E → V × V) (A : Finset V) (m i : ℕ) where
+private structure GrowthState (g : E → V × V) (A : Finset V) (m : ℕ) (F : ℕ → ℕ) (i : ℕ) where
   U : Finset V
   T : Finset E
   vertices : U ⊆ A
   edges : T ⊆ inside g U
   tree : T.card + 1 = U.card
   short : ShortTree g T U (m + 1 + 2 * i)
-  large : m + 3 ^ i ≤ U.card
+  large : F i ≤ U.card
 
 omit [Fintype V] in
-private def grow_state {A : Finset V} {m i k : ℕ}
+private def grow_state {A : Finset V} {m i k : ℕ} {F : ℕ → ℕ}
     (hl : ∀ e, (g e).1 ≠ (g e).2)
-    (h4 : ∀ v, (border g {v}).card = 4)
     (hg : ∀ U : Finset V, U ⊆ A → 2 ≤ U.card → U.card < k →
       (inside g U).card < U.card)
-    (hd : (border g A).card ≤ 2 * m + 1) (hik : m + 2 + 2 * i < k)
-    (s : GrowthState g A m i) : GrowthState g A m (i + 1) := by
+    (hs : ∀ U ⊆ A, (inside g U).card + 1 = U.card → F i ≤ U.card →
+      F (i+1) ≤ U.card + (inside g A ∩ border g U).card)
+    (hik : m + 2 + 2 * i < k)
+    (s : GrowthState g A m F i) : GrowthState g A m F (i + 1) := by
   let B := inside g A ∩ border g s.U
   let N := B.image (outerEnd (g := g) s.U)
   let U' := s.U ∪ N
@@ -419,26 +420,75 @@ private def grow_state {A : Finset V} {m i k : ℕ}
       rcases hends.2.2 with h|h
       · exact mem_inside.mpr ⟨h.1 ▸ hi,h.2 ▸ ho⟩
       · exact mem_inside.mpr ⟨h.1 ▸ ho,h.2 ▸ hi⟩
-  have hvolume := degree_volume_lower h4 s.U
-  rw [hinside] at hvolume
-  have hborder := border_inside_lower s.vertices hd
-  have htree := s.tree
-  have hBgrowth : 2 * s.U.card + 1 ≤ B.card + 2 * m := by
-    change _ ≤ (inside g A ∩ border g s.U).card + 2 * m
-    omega
-  have hlarge : m + 3 ^ (i + 1) ≤ U'.card := by
-    rw [hUcard,pow_succ]
-    have hprev := s.large
-    omega
+  have hlarge : F (i+1) ≤ U'.card := by
+    rw [hUcard]
+    exact hs _ s.vertices (by rw [hinside]; exact s.tree) s.large
   exact {
     U := U'
     T := T'
     vertices := hvertices
     edges := hedges
-    tree := by rw [hTcard,hUcard]; omega
+    tree := by rw [hTcard,hUcard]; have := s.tree; omega
     short := by simpa [U',T',Nat.mul_add] using shortTree_expand (A := A) s.short
     large := hlarge
   }
+
+omit [Fintype V] in
+private theorem grow_from {A : Finset V} {m r k : ℕ} {F : ℕ → ℕ}
+    (hl : ∀ e, (g e).1 ≠ (g e).2)
+    (hg : ∀ U : Finset V, U ⊆ A → 2 ≤ U.card → U.card < k →
+      (inside g U).card < U.card)
+    (hr : m + 2 * r < k) (s0 : GrowthState g A m F 0)
+    (hs : ∀ i, ∀ U ⊆ A, (inside g U).card + 1 = U.card → F i ≤ U.card →
+      F (i+1) ≤ U.card + (inside g A ∩ border g U).card) :
+    F r ≤ A.card := by
+  have states : ∀ i, i ≤ r → GrowthState g A m F i := by
+    intro i hi
+    induction i with
+    | zero => exact s0
+    | succ i ih =>
+        exact grow_state hl hg (hs i) (by omega) (ih (by omega))
+  let s := states r (le_refl r)
+  exact s.large.trans (card_le_card s.vertices)
+
+omit [Fintype V] in
+/-- Count the vertices within distance r of one vertex in a shore
+with minimum internal degree d+1. The shore can have several components. -/
+theorem internal_growth {A : Finset V} {d r k : ℕ}
+    (hl : ∀ e, (g e).1 ≠ (g e).2)
+    (hg : ∀ U : Finset V, U ⊆ A → 2 ≤ U.card → U.card < k →
+      (inside g U).card < U.card)
+    (ha : A.Nonempty) (hr : 2 * r < k)
+    (hd : ∀ U ⊆ A, (d+1) * U.card ≤
+      2 * (inside g U).card + (inside g A ∩ border g U).card) :
+    d ^ r + 2 * (∑ j ∈ range r, d ^ j) ≤ A.card := by
+  obtain ⟨v,hv⟩ := ha
+  let F (i : ℕ) := d ^ i + 2 * (∑ j ∈ range i, d ^ j)
+  let s : GrowthState g A 0 F 0 := {
+    U := {v}
+    T := ∅
+    vertices := singleton_subset_iff.mpr hv
+    edges := empty_subset _
+    tree := by simp
+    short := by
+      intro x hx y hy
+      refine ⟨{v},Subset.rfl,hx,hy,?_,by simp⟩
+      intro a ha b hb
+      rw [mem_singleton.mp ha,mem_singleton.mp hb]
+    large := by simp [F]
+  }
+  apply grow_from hl hg (by omega : 0 + 2 * r < k) s
+  intro i U hu ht hf
+  have h := hd U hu
+  rw [add_mul,one_mul] at h
+  have hs : F (i+1) = d * F i + 2 := by
+    simp only [F,pow_succ',sum_range_succ',pow_zero,← mul_sum]
+    ring
+  rw [hs]
+  have := Nat.mul_le_mul_left d hf
+  omega
+
+#print axioms internal_growth
 
 omit [Fintype V] in
 /-- The absence of short cycles inside the shore forces exponential growth. -/
@@ -456,7 +506,7 @@ theorem large_shore {A : Finset V} {r k m : ℕ}
   have hshort : ShortTree g T S (m + 1) := by
     intro x hx y hy
     exact ⟨S,Subset.rfl,hx,hy,hTj,by omega⟩
-  let s0 : GrowthState g A m 0 := {
+  let s0 : GrowthState g A m (fun i => m + 3 ^ i) 0 := {
     U := S
     T := T
     vertices := hSA
@@ -465,14 +515,12 @@ theorem large_shore {A : Finset V} {r k m : ℕ}
     short := by simpa using hshort
     large := by simp [hScard]
   }
-  have states : ∀ i, i ≤ r → GrowthState g A m i := by
-    intro i hi
-    induction i with
-    | zero => exact s0
-    | succ i ih =>
-        exact grow_state hl h4 hg hd (by omega) (ih (by omega))
-  let s := states r (le_refl r)
-  exact s.large.trans (card_le_card s.vertices)
+  apply grow_from hl hg (by omega : m + 2 * r < k) s0
+  intro i U hu ht hf
+  have hvolume := degree_volume_lower h4 U
+  have hborder := border_inside_lower hu hd
+  rw [pow_succ]
+  omega
 
 #print axioms large_shore
 

@@ -1670,6 +1670,36 @@ class ResearchTests(unittest.TestCase):
                 "Choose the rows and their vertex weights together",
             ),
             (
+                "one girth threshold gives a tour ratio near one for all even degrees",
+                "RailBridge.GirthTours.near_one",
+                "Girth six suffices for factor width at all expansion rates",
+                "Permit short cycles and arbitrary expansion constants",
+            ),
+            (
+                "girth six linear degree threshold for expanders gives a strict four thirds bound",
+                "RailBridge.GirthTours.girth_six",
+                "Girth six suffices for factor width at all expansion rates",
+                "Permit short cycles and arbitrary expansion constants",
+            ),
+            (
+                "two tour lists protect specified edges at arbitrary even degree with high girth",
+                "RailBridge.GirthTours.expander_tours",
+                "Girth six suffices for factor width at all expansion rates",
+                "Permit short cycles and arbitrary expansion constants",
+            ),
+            (
+                "joint repair cost of all factors with equal savings at large degree",
+                "RailBridge.GirthTours.uniform_rank",
+                "Girth six suffices for factor width at all expansion rates",
+                "Permit short cycles and arbitrary expansion constants",
+            ),
+            (
+                "minimum internal degree and exponential growth of a shore with few exits",
+                "RailBridge.GirthTours.shore_width",
+                "Girth six suffices for factor width at all expansion rates",
+                "Permit short cycles and arbitrary expansion constants",
+            ),
+            (
                 "each color pair can select a Hamiltonian side with cycles of length six or more on the other side",
                 "RailBridge.CubicLinks.alternating_sides",
                 "Two disjoint connectors in each cycle quotient suffice without a joint test",

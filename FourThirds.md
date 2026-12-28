@@ -62,6 +62,11 @@ The [equivalences](ExpanderTours.lean) require a bound only above a size thresho
 The statement at degree four gives the half-integral conjecture.
 The statement at all sufficiently large even degrees gives general four thirds.
 
+At [each even degree](GirthTours/README.md) the ratio is at most $1+2/L-2/n$ for sufficiently large girth $L$.
+For a fixed expansion rate, [one threshold](GirthTours/Limits.lean) suffices for all degrees and each specified positive error.
+At girth six the condition $12K\le d+3$ gives $4/3-2/n$.
+The full test permits squares and arbitrarily large $K$ for each $d$.
+
 At degree four an [exact theorem](TenCutTours.lean) gives twelve tours on a class of bipartite graphs.
 The [cut hypotheses](TenCutTours.md#which-cuts-count) allow unbounded numbers of cyclic shores of width ten.
 The [laminar theorem](NestedCutTours.md) also permits arbitrarily many disjoint shores with a matching boundary.

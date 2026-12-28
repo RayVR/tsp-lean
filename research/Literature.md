@@ -4,6 +4,18 @@ Compare the hypotheses and the outputs before a claim of priority.
 These notes compare statements in the cited versions. Priority and the correctness of the external proofs remain open for review.
 Each section links to the applicable local proofs.
 
+## Uniform covers and large girth
+
+[Haddadan, Newman and Ravi](https://arxiv.org/pdf/1707.05387#page=1) study uniform edge bounds on convex combinations of tours.
+[Alon, Hoory and Linial](https://web.math.princeton.edu/~nalon/PDFS/ahl1.pdf#page=1) give the Moore bound for average degree.
+The [growth lemma](../GirthPrice/Growth.lean) uses the elementary tree count for minimum degree.
+
+The [minimum shore](../GirthTours/Density.lean) has internal degree at least $d+1$.
+The width deduction uses expansion. The [joint estimate](../GirthTours/Rows.lean) counts each edge in $d-1$ factor complements.
+The result gives [two lists](../GirthTours/Expanders.lean) for all symmetric metrics and [one girth threshold](../GirthTours/Limits.lean) for all even degrees from four.
+The comparison is with the specified point of weight $1/d$.
+A gap on a support of large girth with unequal weights or variable expansion does not contradict this result.
+
 ## Metric extensions and deletion
 
 [Goemans and Bertsimas, Theorem 5](https://www.mit.edu/~dbertsim/papers/ApproximationAlgorithms/Survivable%20networks%2C%20LP%20relaxations%20and%20the%20parsimonious%20property.pdf#page=8) give monotonicity of the Held–Karp value under deletion.

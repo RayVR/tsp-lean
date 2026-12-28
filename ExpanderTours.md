@@ -31,6 +31,11 @@ $$
 **Open.** The construction gives no bound on the tour ratio for the expander families themselves.
 A proof for only one fixed expansion rate would give no result for slower expansion.
 
+**[A bound at all degrees](GirthTours/README.md).** For each fixed `K` and positive error, one girth threshold gives ratio at most one plus the error.
+The [tour list](GirthTours/Expanders.lean) works for all symmetric metrics. The proof also permits graphs with odd cycles.
+At girth six [the ratio](GirthTours/Limits.lean) is at most `4/3 − 2/n` if `12K ≤ d+3`.
+Two [projective planes](GirthTours/README.md#a-limit-at-girth-six) show why the width proof needs a restriction on `K` at girth six.
+
 **[A test at degree four](ThreeLines.md#the-expander-test).**
 Even when all cuts with at least two cities on each side have size at least six, the two cubic cut conditions can fail for every coloring.
 [Two insertions](TripleLines/Expanders.lean) force this conflict and increase `K` by at most three.

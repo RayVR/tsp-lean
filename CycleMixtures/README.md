@@ -1,5 +1,8 @@
 # Long factors and uniform even subgraphs
 
+For large girth at a fixed expansion rate the [sum for all factors](../GirthTours/README.md) gives a ratio near one.
+It applies at each even degree of four or more. Here the cycle lengths refer only to the selected factors.
+
 ## The tour bound
 
 **[Lean theorem with exit counts](Lengths.lean).** Use a loopless quartic multigraph of minimum cut four on two or more cities.
