@@ -1706,6 +1706,48 @@ class ResearchTests(unittest.TestCase):
                 "Allow cuts of size six between large shores",
             ),
             (
+                "nine cubic bipartite walks use each edge eight times",
+                "CubicShores.nine_walks",
+                "Each matching can pay for three disjoint connections",
+                "Allow crossing four-edge cuts",
+            ),
+            (
+                "strict tour ratio on cubic bipartite graphs with noncrossing four edge cuts",
+                "CubicShores.strict_tours",
+                "Each matching can pay for three disjoint connections",
+                "Allow crossing four-edge cuts",
+            ),
+            (
+                "proper edge coloring protecting a family of compatible four edge cuts",
+                "CubicShores.protect",
+                "Each matching can pay for three disjoint connections",
+                "Allow crossing four-edge cuts",
+            ),
+            (
+                "independent light weights from one third on unequal squares",
+                "CubicShores.unequal_squares",
+                "Each matching can pay for three disjoint connections",
+                "Allow crossing four-edge cuts",
+            ),
+            (
+                "square price bound from mean edge counts and single edge frequencies",
+                "CubicShores.weighted_tour",
+                "Each matching can pay for three disjoint connections",
+                "Allow crossing four-edge cuts",
+            ),
+            (
+                "three prescribed spare squares start at one quarter",
+                "CubicShores.with_spares",
+                "Each matching can pay for three disjoint connections",
+                "Allow crossing four-edge cuts",
+            ),
+            (
+                "six exits between cycles after omission of a color on a cubic bipartite graph",
+                "CubicShores.six_exits",
+                "Each matching can pay for three disjoint connections",
+                "Allow crossing four-edge cuts",
+            ),
+            (
                 "tour hull membership of the half point on two square factors of a simple atom",
                 "RailBridge.SquareSwitch.Switches.atom_hull",
                 "Any pair of factors works at width ten",

@@ -31,6 +31,13 @@ The [infinite family](../StableTrees/README.md#two-unbounded-cycle-counts) uses 
 The selection and tour theorems need no graph existence hypothesis.
 
 [Haddadan, Newman and Ravi](https://arxiv.org/pdf/1707.05387#page=1) study uniform edge bounds on convex combinations of tours.
+The [nine cubic walks](../CubicShores/Walks.lean) give their [Conjecture 2](https://arxiv.org/pdf/1707.05387#page=3) on bipartite graphs with compatible four-edge cuts inside perfect matchings.
+[Boyd, Iwata and Takazawa](https://www.kurims.kyoto-u.ac.jp/preprint/file/RIMS1731.pdf#page=3) discuss one 2-factor that meets all three-edge and four-edge cuts.
+[Takazawa, Section 4](https://www.kurims.kyoto-u.ac.jp/preprint/file/RIMS1826.pdf#page=7) uses that property for graph TSP.
+The [coloring theorem](../CubicShores/Coloring.lean) gives three factors together for a specified compatible family. Each edge occurs in two of them.
+The [ladder obstruction](../CubicShores/README.md#crossing-ladders) rules out these marginals for arbitrary four-edge cuts.
+
+
 [Alon, Hoory and Linial](https://web.math.princeton.edu/~nalon/PDFS/ahl1.pdf#page=1) give the Moore bound for average degree.
 The [growth lemma](../GirthPrice/Growth.lean) uses the elementary tree count for minimum degree.
 

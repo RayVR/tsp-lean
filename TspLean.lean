@@ -420,6 +420,10 @@ import HexagonVariable
 import CubicUniform
 import HexagonBound
 
+-- Nine walks for the cubic point and unequal squares on a bipartite quotient.
+import CubicShores.Tours
+import CubicShores.Squares
+
 -- Triangle and square points, split covers and tour counts.
 import CapChoice
 import TriangleCoverCuts

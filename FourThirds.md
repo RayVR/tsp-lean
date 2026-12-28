@@ -34,6 +34,11 @@ The [same nine tours](ThirdCuts/Tours.lean) have total cost at most `12 c·x` fo
 The proof preserves a choice for two children at each split.
 It requires the tree and the denominator condition.
 
+A different construction applies when each edge of a 3-edge-connected cubic bipartite graph has weight `2/3`.
+Mark the four-edge cuts inside perfect matchings. If these cuts do not cross, [nine walks](CubicShores/README.md) use each edge at most eight times.
+The [tour ratio](CubicShores/Tours.lean) is at most `4/3 − 2/n` for `n ≥ 6`.
+The [square expansion](CubicShores/Squares.lean) permits independent light weights from one third to one half.
+
 ## What if one factor has few cycles?
 
 On a loopless quartic atom, [three walks](FactorBridges/README.md) suffice if one factor has at most three cycles.

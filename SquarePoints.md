@@ -1750,6 +1750,17 @@ For each metric, the [cost](HexagonCost.lean) is affine in `a`.
 Use the cheaper endpoint and the tour theorem for that endpoint.
 This argument does not establish the cover for all cubic graphs.
 
+### A choice of three matchings
+
+Suppose D is bipartite. Mark each four-edge cut that is a subset of a perfect matching.
+If the marked cuts do not cross, [nine walks](CubicShores/Walks.lean) give the cover.
+The [square theorem](CubicShores/Squares.lean) permits independent light weights in `[1/3,1/2]`.
+It saves one sixth of the sum of the cheaper pair prices across all squares.
+
+The [coloring proof](CubicShores/README.md#a-choice-of-colors) selects the three matchings together.
+The [example with disjoint squares](CubicShores/README.md#more-cuts-than-a-single-charge-budget-permits) excludes a charge budget of six for all perfect matchings.
+The [crossing ladders](CubicShores/README.md#crossing-ladders) explain why a joint price bound matters for an extension.
+
 ### An interval that needs no cover hypothesis
 
 **[Four-thirds theorem](HexagonVariable.lean).** For each graph `D` in this construction, the tour bound holds for independent light weights in `[3/8,1/2]`.

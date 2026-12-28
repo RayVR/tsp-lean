@@ -7,7 +7,7 @@ guide = "FourThirds.md#what-counts-as-a-proof"
 terms = "4/3 general conjecture Lean definition formal statement proof target all symmetric metrics real subtour Held Karp approximation ratio shortcut detours arm proportions all metrics two Hamiltonian cycles two distinct Hamilton cycles girth uniform bipartite fixed denominator"
 techniques = ["LP duality", "substitution"]
 reduces = ["Triple projections and tour membership", "Exclusion of persistent hierarchy gaps", "Open paths on square orders", "Integer boxes and open walks", "Local assignments and neighborhoods", "Cyclic labels and unit distances", "Cyclic translations and plane tours", "Parity joins for prescribed classes", "One chain of repair tests", "Binary lengths for the tour and subtour optima", "Two circles and the cost of a tour", "A positive partition function for tours", "Asymptotic tour bounds on expanders", "One vector of currents on each edge"]
-generalizes = ["Half-integral four thirds"]
+generalizes = ["Half-integral four thirds", "Uniform cubic covers and unequal squares"]
 limits = ["Fixed arm proportions preserve the best shortcut factor", "The additive allowance pays for disjoint paths from a fractional cover"]
 proofs = [
   ["SymmetricLimits.lean", "SymmetricLimits.FourThirdsBound", "Defines the open statement. A proof of this type must have no additional hypotheses."],
@@ -2162,6 +2162,30 @@ proofs = [
 ]
 analogy = ["HalfFace14.lean", "HalfFace14.middle_not_half_extreme_hull", "The tight equalities on a segment also show where the next decomposition fails."]
 
+[questions."Uniform cubic covers and unequal squares"]
+goal = "Give connected even spanning walks of mean load at most eight ninths on each edge of each 3-edge-connected cubic bipartite graph."
+known = "Nine walks suffice if no two four-edge cuts inside perfect matchings cross. On n vertices the tour ratio is at most 4/3 minus 2/n for n at least six. Independent light weights from one third to one half work in the square expansion."
+missing = "Allow crossing four-edge cuts in the matching test. Preserve one third on each edge and at most one ninth in the joint law of connections."
+test = "At a cut with four contacts, can two shores agree on the law of the contact pairs while keeping the unconditional connection budget? Permit a large conditional cost on rare pairs."
+guide = "CubicShores/README.md#the-theorem"
+terms = "uniform covers cubic bipartite graph eight ninths 8/9 three edge coloring compatible family four edge cuts perfect matching six exits nine walks spare edges unequal squares independent weights light one third six cycles three disjoint connectors"
+techniques = ["connectivity", "decomposition", "parity"]
+limits = ["Each matching can pay for three disjoint connections"]
+proofs = [
+  ["CubicShores/Walks.lean", "CubicShores.nine_walks", "Nine cubic walks use each edge at most eight times. Three reserves per color have at most six uses."],
+  ["CubicShores/Tours.lean", "CubicShores.strict_tours", "A strict bound on one list of tours for all symmetric metrics at the cubic point."],
+  ["CubicShores/Coloring.lean", "CubicShores.protect", "A proper edge coloring with three colors protects each prescribed family of compatible four-edge cuts."],
+  ["CubicShores/Squares.lean", "CubicShores.unequal_squares", "Four thirds on the six-cycle expansion for independent light weights from one third."],
+  ["CubicShores/Weighted.lean", "CubicShores.weighted_tour", "The mean edge counts and the single edge frequencies suffice for the square price bound."],
+  ["CubicShores/Squares.lean", "CubicShores.with_spares", "Three squares can start at one quarter for the price bound."],
+  ["CubicShores/MatchingCuts.lean", "CubicShores.six_exits", "Each cut between cycles has six or more edges."],
+  ["CubicShores/Ports.lean", "CubicShores.align_four", "Prescribe one contact pair and recover the full order at four contacts."],
+  ["CubicShores/Connectors.lean", "CubicShores.pack_three", "Three disjoint connections with three prescribed spare edges."],
+  ["CubicShores/Matching.lean", "CubicShores.Cubic.prescribed", "A perfect matching can contain two disjoint edges adjacent to the same edge."],
+  ["HexagonEquivalence.lean", "Hexagon.Wiring.walk_iff", "Cubic cover and the expansion at one third have equivalent walk budgets."],
+]
+analogy = ["ThirdCuts/Joint.lean", "RailBridge.ThirdCuts.joint", "One shared choice at the contacts works for two children."]
+
 [questions."Nine tours for weights in thirds on a tree of tight cuts"]
 goal = "Give one law of connected even walks for a subtour point on a trivalent tree of tight cuts, with mean use at most four thirds of the point."
 known = "When three times the point is integral, nine fixed tours suffice at arbitrary depth. Each copy occurs in four walks before shortcuts. A single tree suffices."
@@ -2533,6 +2557,15 @@ proofs = [
   ["ToughExample.lean", "ToughGraph.sharp_outside", "Gives the sharp nonedge mass in a graph of toughness two."],
 ]
 analogy = ["FractionalEndpoints.lean", "HalfCuts.fractional_hamiltonian_path", "One new vertex converts the fixed-end path problem to a separator test."]
+
+[obstructions."Each matching can pay for three disjoint connections"]
+status = "Refuted"
+assumptions = "Each edge of a cubic bipartite graph belongs to the random perfect matching with probability one third. For each matching, a random connection uses each edge with probability at most one third."
+witness = "CubicShores/README.md#crossing-ladders"
+failure = "On two ladders with at least nineteen gaps each, both ladders must have odd parity with probability above one half. The four links exclude this."
+remains = "A law can assign different repair rates to the same edge in different matching samples. Only the total use must fit."
+techniques = ["connectivity", "parity"]
+evidence = "Written proof for all ladder lengths above the threshold"
 
 [obstructions."One hub price pays for restoration after a city deletion"]
 status = "Refuted"
