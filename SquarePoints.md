@@ -21,6 +21,9 @@ For each symmetric metric `c`, there is a Hamiltonian tour of cost at most `(4/3
 The [Lean proof](SquareFourThirds.lean) permits zero distances and puts no restriction on the lengths of the unit paths.
 The point `x` need not be extreme or optimal.
 
+A different [square theorem](SquareSwitch/README.md) concerns the graph after contraction of unit paths.
+Its two factors are unions of squares. The prescribed visits can form one circuit of unbounded length.
+
 | Lean theorem in `SquareAxes` | Conclusion |
 | --- | --- |
 | `Point.exact_walks` | For some positive integer `k`, the multigraph `4k·x` splits into `3k` connected even spanning multigraphs. |

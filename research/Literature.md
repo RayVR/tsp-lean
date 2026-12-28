@@ -6,6 +6,11 @@ Each section links to the applicable local proofs.
 
 ## Uniform covers and large girth
 
+The [two square factors](../SquareSwitch/README.md) occur after contraction of the paths.
+Compare the [square points](../SquarePoints.md), where the fractional cycles themselves are squares.
+The [mean over independent switches](../SquareSwitch/CostCurve.lean) uses the derivative of a product probability from [PivotalEdges](../PivotalEdges.lean).
+The [component comparison](../SquareSwitch/Average.lean) gives the same four spare edges as the [six-row argument](../ThreeLines.md) with a different distribution.
+
 [Aharoni and Berger, Theorems 4.2 and 4.5](https://doi.org/10.1090/S0002-9947-06-03833-5) give a topological Hall criterion and an intersection bound for a matroid and a simplicial complex.
 The [Lean argument](../StableTrees/Intersect.lean) uses binary chains and a nondecreasing supermodular deficit.
 The [degree sum](../StableTrees/Bound.lean) controls the loss at a pair of adjacent vertices in a conflict graph.

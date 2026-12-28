@@ -48,6 +48,11 @@ The proof selects [separated connectors](StableTrees/Select.lean) and partitions
 The [three tours](StableTrees/Tours.lean) permit paths of arbitrary lengths in the expansion of the contracted graph.
 At girth four the proof needs lower bounds on cuts that miss a factor.
 
+For [two factors of squares](SquareSwitch/README.md) on an atom, width eight for cuts that miss one fixed factor suffices.
+The [same list](SquareSwitch/Walks.lean) meets the quota on each pair of incident edges and saves four specified edges.
+The [tours](SquareSwitch/Tours.lean) permit arbitrary visits and path lengths.
+The mixed rows have a [mean repair allowance](SquareSwitch/Average.lean) of one sixteenth per paid edge.
+
 ## Which estimates survive a join?
 
 The cost of a join is a common issue for the two conjectures.

@@ -67,6 +67,10 @@ The [same three-set bound](StableTrees/Tours.lean) holds for each fixed expansio
 The two alternating factors can have unbounded cycle counts.
 The [cut theorem](StableTrees/README.md#squares-through-each-vertex) also permits a square through each vertex.
 
+The [independent switches](SquareSwitch/README.md) give a common list for all turns on an atom with two factors of squares.
+Only cuts that miss a fixed factor need width eight.
+The [sets of changes](SquareSwitch/Tours.lean) save one sixth of the price on four specified edges.
+
 ## Why the choice of color is sufficient
 
 A row is a connected spanning walk with even degrees. Each edge has multiplicity zero, one or two.

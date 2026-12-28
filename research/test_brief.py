@@ -1676,6 +1676,36 @@ class ResearchTests(unittest.TestCase):
                 "Construct visible laws for each signed price test",
             ),
             (
+                "fixed tours for arbitrary visits on two factors of squares",
+                "RailBridge.SquareSwitch.Squares.tours",
+                "Any pair of factors works at width ten",
+                "Allow six-edge cuts that miss a fixed factor",
+            ),
+            (
+                "exact quotas on all turns with four spare edges on square factors",
+                "RailBridge.SquareSwitch.Squares.spare",
+                "Any pair of factors works at width ten",
+                "Allow six-edge cuts that miss a fixed factor",
+            ),
+            (
+                "why a mixed square row cannot miss a six edge cut on an atom",
+                "RailBridge.SquareSwitch.Squares.of_atom",
+                "Any pair of factors works at width ten",
+                "Allow six-edge cuts that miss a fixed factor",
+            ),
+            (
+                "one sixteenth for repairs from independent switches on squares",
+                "RailBridge.SquareSwitch.Squares.average",
+                "Any pair of factors works at width ten",
+                "Allow six-edge cuts that miss a fixed factor",
+            ),
+            (
+                "a uniform saving on each cap edge with two square factors",
+                "RailBridge.SquareSwitch.Squares.uniform",
+                "Any pair of factors works at width ten",
+                "Allow six-edge cuts that miss a fixed factor",
+            ),
+            (
                 "three fixed tours for arbitrarily many factor cycles and long paths",
                 "RailBridge.StableTrees.three_tours",
                 "Three walks always suffice on a simple bipartite quartic graph",
