@@ -34,6 +34,21 @@ theorem alternating_degree (hR : ∀ p, p.1 ≠ (R p).1)
   rw [rotation_star hR,inter_comm,← filter_mem_eq_inter,card_filter]
   exact hh
 
+theorem rows_of_walks (hR : ∀ p, p.1 ≠ (R p).1) (ha : ∀ p, p ∈ A ↔ R p ∉ A)
+    {f : Fin 3 → I × Bool → ℕ}
+    (he : ∀ j v, Even (∑ e ∈ star (edge R) v, f j e))
+    (hc : ∀ j, Connected (edge R) (univ.filter fun e => 0 < f j e))
+    (hu : ∀ j e, f j e ≤ 2) (hb : ∀ e, (∑ j, f j e) = 2)
+    (ho : ∀ a b, ¬ (a ∈ A ↔ b ∈ A) → (univ.filter fun j => Odd (f j a + f j b)).card = 2) :
+    ∃ f : Fin (3*1) → I × Bool → ℕ,
+      SplitRows R 2 f ∧ (∀ i, portTotal R f i = 2) ∧ ∀ p, ∑ j, f j p = 2 := by
+  obtain ⟨hf,ht⟩ := FactorSwap.split_of_turns (m := 1) (f := f) hR he hc hu
+    (fun p => (hb p).le) (fun v => ho (v,false) (R.symm (v,false)) (by
+      have h := ha (R.symm (v,false))
+      rw [Equiv.apply_symm_apply] at h
+      tauto))
+  exact ⟨f,hf,ht,hb⟩
+
 /-- The cut condition is on the contracted graph. Each prescribed turn
 changes parity twice and each edge occurs twice in total. -/
 theorem three_rows (hn : 4 ≤ Fintype.card I) (hR : ∀ p, p.1 ≠ (R p).1)
@@ -42,12 +57,7 @@ theorem three_rows (hn : 4 ≤ Fintype.card I) (hR : ∀ p, p.1 ≠ (R p).1)
     ∃ f : Fin (3*1) → I × Bool → ℕ,
       SplitRows R 2 f ∧ (∀ i, portTotal R f i = 2) ∧ ∀ p, ∑ j, f j p = 2 := by
   obtain ⟨f,he,hc,hu,hb,ho⟩ := three_walks hg hn hR h6 (alternating_degree hR ha) hr
-  obtain ⟨hf,ht⟩ := FactorSwap.split_of_turns (m := 1) (f := f) hR he hc hu
-    (fun p => (hb p).le) (fun v => ho (v,false) (R.symm (v,false)) (by
-      have h := ha (R.symm (v,false))
-      rw [Equiv.apply_symm_apply] at h
-      tauto))
-  exact ⟨f,hf,ht,hb⟩
+  exact rows_of_walks hR ha he hc hu hb ho
 
 theorem three_changes (hn : 4 ≤ Fintype.card I) (hR : ∀ p, p.1 ≠ (R p).1)
     (hg : Quartic (edge R)) (h6 : SixCuts (edge R))
@@ -66,10 +76,9 @@ open TSPRealTours RailMixture FractionalCuts
 
 variable {V : Type} [Fintype V] [DecidableEq V] [Nontrivial V] {L : I → List V}
 
-/-- Three fixed tours work simultaneously for all symmetric metrics. -/
-theorem three_tours (hn : 4 ≤ Fintype.card I) (hR : ∀ p, p.1 ≠ (R p).1)
-    (hg : Quartic (edge R)) (h6 : SixCuts (edge R))
-    (ha : ∀ p, p ∈ A ↔ R p ∉ A) (hr : repairRank (edge R) A univ ≤ 2)
+theorem tours_of_rows (hR : ∀ p, p.1 ≠ (R p).1)
+    {f : Fin (3*1) → I × Bool → ℕ} (hf : SplitRows R 2 f)
+    (ht : ∀ i, portTotal R f i = 2) (hb : ∀ p, ∑ j, f j p = 2)
     (r : V) (hcover : ∀ v, ∃ i, v ∈ L i) (hL : ∀ i, 1 ≤ (L i).length)
     {x : V → V → ℝ} (hv : ∀ c : V → V → ℝ, (∀ u v, c u v = c v u) →
       objective c x = (∑ i, line c (L i)) + portSum r L R c / 2) :
@@ -77,7 +86,6 @@ theorem three_tours (hn : 4 ≤ Fintype.card I) (hR : ∀ p, p.1 ≠ (R p).1)
       ∀ c : V → V → ℝ, (∀ u v, c u v = c v u) → (∀ u, c u u = 0) →
         (∀ u v, 0 ≤ c u v) → (∀ u v z, c u z ≤ c u v + c v z) →
         (∑ j, pathCost c r (l j) r) ≤ 4 * objective c x := by
-  obtain ⟨f,hf,ht,hb⟩ := three_rows hn hR hg h6 ha hr
   have he (j p) : portBit R (f j) p = portBit R (f j) (p.1,false) := by
     obtain ⟨i,b⟩ := p
     cases b
@@ -90,6 +98,20 @@ theorem three_tours (hn : 4 ≤ Fintype.card I) (hR : ∀ p, p.1 ≠ (R p).1)
   rw [hv c hs]
   simp only [portSum,Nat.cast_one,Nat.cast_ofNat,← mul_sum]
   exact le_of_eq (by ring)
+
+/-- Three fixed tours work simultaneously for all symmetric metrics. -/
+theorem three_tours (hn : 4 ≤ Fintype.card I) (hR : ∀ p, p.1 ≠ (R p).1)
+    (hg : Quartic (edge R)) (h6 : SixCuts (edge R))
+    (ha : ∀ p, p ∈ A ↔ R p ∉ A) (hr : repairRank (edge R) A univ ≤ 2)
+    (r : V) (hcover : ∀ v, ∃ i, v ∈ L i) (hL : ∀ i, 1 ≤ (L i).length)
+    {x : V → V → ℝ} (hv : ∀ c : V → V → ℝ, (∀ u v, c u v = c v u) →
+      objective c x = (∑ i, line c (L i)) + portSum r L R c / 2) :
+    ∃ l : Fin 3 → List V, (∀ j, IsTour r (l j)) ∧
+      ∀ c : V → V → ℝ, (∀ u v, c u v = c v u) → (∀ u, c u u = 0) →
+        (∀ u v, 0 ≤ c u v) → (∀ u v z, c u z ≤ c u v + c v z) →
+        (∑ j, pathCost c r (l j) r) ≤ 4 * objective c x := by
+  obtain ⟨f,hf,ht,hb⟩ := three_rows hn hR hg h6 ha hr
+  exact tours_of_rows hR hf ht hb r hcover hL hv
 
 #print axioms three_rows
 #print axioms three_changes

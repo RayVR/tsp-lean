@@ -1676,6 +1676,36 @@ class ResearchTests(unittest.TestCase):
                 "Construct visible laws for each signed price test",
             ),
             (
+                "three fixed tours for arbitrarily many factor cycles and long paths",
+                "RailBridge.StableTrees.three_tours",
+                "Three walks always suffice on a simple bipartite quartic graph",
+                "Permit narrow cuts of the first factor",
+            ),
+            (
+                "three walks with exact turns on quartic expanders of large girth",
+                "RailBridge.StableTrees.large_girth",
+                "Three walks always suffice on a simple bipartite quartic graph",
+                "Permit narrow cuts of the first factor",
+            ),
+            (
+                "a conflict free connection from the repair rank and the sum of two degrees",
+                "RailBridge.StableTrees.connection",
+                "Three walks always suffice on a simple bipartite quartic graph",
+                "Permit narrow cuts of the first factor",
+            ),
+            (
+                "three sets of changes on any Euler circuit at large girth",
+                "RailBridge.StableTrees.common_changes",
+                "Three walks always suffice on a simple bipartite quartic graph",
+                "Permit narrow cuts of the first factor",
+            ),
+            (
+                "three tours after path expansion with a common girth threshold",
+                "RailBridge.StableTrees.girth_tours",
+                "Three walks always suffice on a simple bipartite quartic graph",
+                "Permit narrow cuts of the first factor",
+            ),
+            (
                 "nine tours for weights in thirds on a binary tree of tight cuts",
                 "RailBridge.ThirdCuts.nine_tours",
                 "A separate two-thirds law works on each auxiliary graph",

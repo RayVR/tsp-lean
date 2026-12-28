@@ -6,6 +6,13 @@ Each section links to the applicable local proofs.
 
 ## Uniform covers and large girth
 
+[Aharoni and Berger, Theorems 4.2 and 4.5](https://doi.org/10.1090/S0002-9947-06-03833-5) give a topological Hall criterion and an intersection bound for a matroid and a simplicial complex.
+The [Lean argument](../StableTrees/Intersect.lean) uses binary chains and a nondecreasing supermodular deficit.
+The [degree sum](../StableTrees/Bound.lean) controls the loss at a pair of adjacent vertices in a conflict graph.
+Compare the [application](../StableTrees/README.md) to separated connectors and two simultaneous cut bounds for the residual walks.
+The [infinite family](../StableTrees/README.md#two-unbounded-cycle-counts) uses the Cayley graph in [Morgenstern, Theorem 4.13(b)](https://www.cs.ubc.ca/sites/default/files/tr/1991/TR-91-11.pdf#page=16).
+The selection and tour theorems need no graph existence hypothesis.
+
 [Haddadan, Newman and Ravi](https://arxiv.org/pdf/1707.05387#page=1) study uniform edge bounds on convex combinations of tours.
 [Alon, Hoory and Linial](https://web.math.princeton.edu/~nalon/PDFS/ahl1.pdf#page=1) give the Moore bound for average degree.
 The [growth lemma](../GirthPrice/Growth.lean) uses the elementary tree count for minimum degree.

@@ -62,17 +62,17 @@ theorem add_first {p m : E → ℕ}
   rw [← ht e]
   exact single_le_sum (f := fun i => f i e) (fun _ _ => Nat.zero_le _) (mem_univ j)
 
-/-- One factor has at most three components. The other factor is unrestricted.
-Every pair from opposite factors has odd total use twice. -/
-theorem three_walks (hg : Quartic g) (hn : 4 ≤ Fintype.card V)
-    (hl : ∀ e, (g e).1 ≠ (g e).2) (h6 : SixCuts g)
-    (ha : ∀ v, (A ∩ star g v).card = 2) (hr : repairRank g A univ ≤ 2) :
+omit [Fintype V] in
+/-- Double the connectors and partition the copies that remain. -/
+theorem walks_of_residual (ha : ∀ v, (A ∩ star g v).card = 2)
+    (hK : K ⊆ Aᶜ) (hc : Connected g (A ∪ K))
+    (hd : let H := graph g (leftOver A K)
+          ∃ S, Connected H S ∧ EvenState H S ∧ Connected H Sᶜ ∧ EvenState H Sᶜ) :
     ∃ f : Fin 3 → E → ℕ,
       (∀ j v, Even (∑ e ∈ star g v, f j e)) ∧
       (∀ j, Connected g (univ.filter fun e => 0 < f j e)) ∧
       (∀ j e, f j e ≤ 2) ∧ (∀ e, (∑ j, f j e) = 2) ∧
       ∀ a b, ¬ (a ∈ A ↔ b ∈ A) → (univ.filter fun j => Odd (f j a + f j b)).card = 2 := by
-  obtain ⟨K,hK,ht,hc,hm,hs⟩ := find_connectors hg hn hl h6 ha hr
   let p (e : E) := (if e ∈ A then 1 else 0) + 2 * (if e ∈ K then 1 else 0)
   have hsum (e : E) : p e + leftOver A K e = 2 := by
     by_cases h : e ∈ K
@@ -85,8 +85,7 @@ theorem three_walks (hg : Quartic g) (hn : 4 ≤ Fintype.card V)
   have hp : univ.filter (fun e => 0 < p e) = A ∪ K := by
     ext e
     by_cases h : e ∈ K <;> by_cases h' : e ∈ A <;> simp [p,h,h']
-  obtain ⟨f,hf,he',hc',hu,hf'⟩ := add_first hsum he (by rwa [hp])
-    (divide_left hg hn hl h6 ha hK ht hm hs)
+  obtain ⟨f,hf,he',hc',hu,hf'⟩ := add_first hsum he (by rwa [hp]) hd
   refine ⟨f,he',hc',hu,hf',fun a b hab => odd_count hf' a b ?_⟩
   rw [hf,Nat.odd_iff]
   by_cases h : a ∈ A
@@ -96,6 +95,19 @@ theorem three_walks (hg : Quartic g) (hn : 4 ≤ Fintype.card V)
   have hb : b ∈ A := by tauto
   simp only [p,h,hb,if_true,if_false]
   omega
+
+/-- One factor has at most three components. The other factor is unrestricted.
+Every pair from opposite factors has odd total use twice. -/
+theorem three_walks (hg : Quartic g) (hn : 4 ≤ Fintype.card V)
+    (hl : ∀ e, (g e).1 ≠ (g e).2) (h6 : SixCuts g)
+    (ha : ∀ v, (A ∩ star g v).card = 2) (hr : repairRank g A univ ≤ 2) :
+    ∃ f : Fin 3 → E → ℕ,
+      (∀ j v, Even (∑ e ∈ star g v, f j e)) ∧
+      (∀ j, Connected g (univ.filter fun e => 0 < f j e)) ∧
+      (∀ j e, f j e ≤ 2) ∧ (∀ e, (∑ j, f j e) = 2) ∧
+      ∀ a b, ¬ (a ∈ A ↔ b ∈ A) → (univ.filter fun j => Odd (f j a + f j b)).card = 2 := by
+  obtain ⟨K,hK,ht,hc,hm,hs⟩ := find_connectors hg hn hl h6 ha hr
+  exact walks_of_residual ha hK hc (divide_left hg hn hl h6 ha hK ht hm hs)
 
 #print axioms three_walks
 

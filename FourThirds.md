@@ -40,7 +40,13 @@ On a loopless quartic atom, [three walks](FactorBridges/README.md) suffice if on
 Each edge occurs twice. Each pair from opposite factors has odd total use twice.
 An alternating choice on the cap circuits gives [three fixed tours](FactorBridges/Tours.lean) for all symmetric metrics.
 The [two remaining walks](FactorBridges/Residual.lean) tolerate four exceptional vertices.
-The case of arbitrarily many cycles in both factors remains open for this construction.
+
+## What if the two cycle counts are unbounded?
+
+For each fixed expansion bound, [three walks](StableTrees/README.md) suffice on quartic graphs of sufficiently large girth.
+The proof selects [separated connectors](StableTrees/Select.lean) and partitions the residual copies between two walks.
+The [three tours](StableTrees/Tours.lean) permit paths of arbitrary lengths in the expansion of the contracted graph.
+At girth four the proof needs lower bounds on cuts that miss a factor.
 
 ## Which estimates survive a join?
 

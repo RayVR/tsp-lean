@@ -1834,10 +1834,43 @@ proofs = [
 ]
 analogy = ["BoundaryPrices/Product.lean", "RailBridge.ShorePrice.exists_product_representative", "A linear form also preserves the cheapest action against a fixed exterior."]
 
+[questions."Three walks with arbitrarily many cycles in both factors"]
+goal = "Give three connected even walks with exact edge counts and two changes for each pair from opposite factors. Permit any number of cycles in each factor."
+known = "On a quartic expander one girth threshold works for every pair of complementary factors. At girth four, a bound on the cuts of each factor suffices on atoms. The second factor needs only width eight."
+missing = "Permit narrow cuts of the first factor without a bound on its number of cycles. Proper four-edge cuts can require a longer list."
+test = "Can a choice of connectors keep four edges on each cut of the core without a distance bound? Allow the first walk to change on short cycles."
+guide = "StableTrees/README.md#the-theorem"
+terms = "stable spanning tree forbidden pairs topological Hall matroid simplicial complex homology binary chains widely separated matching connectors three walks arbitrary cycles alternating factors prescribed turns quartic expanders girth threshold three fixed tours any path lengths"
+techniques = ["connectivity", "parity", "decomposition"]
+limits = ["Three walks always suffice on a simple bipartite quartic graph", "One whole alternating color in each row suffices"]
+proofs = [
+  ["StableTrees/Tours.lean", "RailBridge.StableTrees.three_tours", "Three fixed tours for arbitrarily many factor cycles and long paths."],
+  ["StableTrees/Walks.lean", "RailBridge.StableTrees.large_girth", "Three walks with exact turns on quartic expanders of large girth."],
+  ["StableTrees/Bound.lean", "RailBridge.StableTrees.connection", "A conflict free connection from the repair rank and the sum of two degrees."],
+  ["StableTrees/Tours.lean", "RailBridge.StableTrees.common_changes", "Three sets of changes on any Euler circuit at large girth."],
+  ["StableTrees/Tours.lean", "RailBridge.StableTrees.girth_tours", "Three tours after path expansion with a common girth threshold."],
+  ["StableTrees/Walks.lean", "RailBridge.StableTrees.three_walks", "The first factor needs wide cuts. Width eight suffices for the other factor."],
+  ["StableTrees/Divide.lean", "RailBridge.StableTrees.divide", "Divide the residual copies between two walks."],
+  ["StableTrees/Bare.lean", "RailBridge.StableTrees.one_bare", "A nearby connector costs at most eight edges in the sum of two extensions."],
+  ["StableTrees/Heights.lean", "RailBridge.StableTrees.full_small", "Every full cut through the core has at least six edges on a small connected shore."],
+  ["StableTrees/Tips.lean", "RailBridge.StableTrees.residual_core", "The ends of the connectors are independent in the residual graph."],
+  ["StableTrees/Shore.lean", "RailBridge.StableTrees.small_shore", "Reduce the cut test to small connected shores."],
+  ["StableTrees/Packing.lean", "RailBridge.StableTrees.at_most_one", "A shore with at most four unaffected exits touches at most one connector."],
+  ["StableTrees/Select.lean", "RailBridge.StableTrees.select", "Connect disjoint cycles with edges that have disjoint neighborhoods."],
+  ["StableTrees/Distance.lean", "RailBridge.StableTrees.volume", "A ball in the line graph grows by a factor of at most eight."],
+  ["StableTrees/Conflicts.lean", "RailBridge.StableTrees.depth", "A pivot gives a lower bound on the depth of the independent sets."],
+  ["StableTrees/Intersect.lean", "RailBridge.StableTrees.meet", "Supermodular deficits and binary chains give a spanning set."],
+  ["StableTrees/Hall.lean", "RailBridge.StableTrees.hall", "A topological Hall theorem over the binary field."],
+  ["StableTrees/Trace.lean", "RailBridge.StableTrees.tally_bd", "Repeated labels cancel on the boundary."],
+  ["StableTrees/Fill.lean", "RailBridge.StableTrees.fills_step", "Combine a deletion and a link."],
+  ["StableTrees/Boundary.lean", "RailBridge.StableTrees.bd_bd", "The boundary of the boundary vanishes."],
+]
+analogy = ["FactorBridges/Walks.lean", "RailBridge.FactorBridges.three_walks", "For at most three cycles the selection uses the six-edge cuts directly."]
+
 [questions."Three walks from one factor with at most three cycles"]
 goal = "Give connected even spanning walks with mean edge use two thirds. Require odd total use for each pair from opposite factors in two thirds of the walks."
 known = "Three walks suffice on a loopless quartic atom if either factor has at most three cycles. Every edge occurs twice. Three tours give four thirds for arbitrary path lengths if the factor alternates on the cap circuits."
-missing = "Allow arbitrarily many cycles in both factors. With two doubled connectors the residual graph already has too few edges for three disjoint spanning trees."
+missing = "Allow arbitrarily many cycles in both factors without the width conditions of the expander theorem. Two doubled connectors already prevent three disjoint spanning trees."
 test = "Can the two residual colors use different connectors in different rows while the first factor keeps all its changes?"
 guide = "FactorBridges/README.md#the-theorem"
 terms = "three fixed tours factor three cycles two doubled connectors matching four exceptional vertices degree four core partition residual copies connected even spanning sets alternating factor opposite factors exact turns changes one Euler circuit paths length zero odd total use"

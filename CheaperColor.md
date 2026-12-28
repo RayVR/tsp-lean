@@ -63,6 +63,10 @@ A counterexample must violate the inequality for all subsets with the same two p
 If they form at most three cycles, [two doubled connectors](FactorBridges/README.md#why-two-connectors-suffice) suffice for the first walk.
 The remaining two walks give the exact quotas and mean edge use of two thirds.
 
+The [same three-set bound](StableTrees/Tours.lean) holds for each fixed expansion bound at sufficiently large girth.
+The two alternating factors can have unbounded cycle counts.
+The [cut theorem](StableTrees/README.md#squares-through-each-vertex) also permits a square through each vertex.
+
 ## Why the choice of color is sufficient
 
 A row is a connected spanning walk with even degrees. Each edge has multiplicity zero, one or two.

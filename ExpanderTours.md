@@ -40,6 +40,10 @@ Two [projective planes](GirthTours/README.md#a-limit-at-girth-six) show why the 
 The [joint price](GirthTours/Cover.lean) counts the ends of the selected edges at vertices of high paid degree.
 Deletion can give more than one component. The degree and expansion tests apply to the full graph.
 
+**[Three tours at degree four](StableTrees/README.md).** For each fixed expansion bound, one girth threshold suffices for all pairs of complementary factors.
+The [exact turn counts](StableTrees/Walks.lean) permit arbitrary path lengths after a choice of alternate edges on each cap circuit.
+The [cut version](StableTrees/Tours.lean) also permits girth four. It requires wide cuts without edges of the first factor.
+
 **[Sparse cuts](GirthTours/Logarithmic.md).** At degree four, logarithmic girth permits each ratio between one and four thirds if `K` has no upper bound.
 The [conditional proof](GirthTours/Logarithmic.lean) uses a [published graph theorem](GirthTours/Logarithmic.md#the-graph-input).
 The [restriction to degrees one more than a prime](GirthTours/PrimeDegrees.lean) in the expander test needs no such hypothesis.

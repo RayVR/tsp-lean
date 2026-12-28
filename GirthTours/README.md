@@ -17,6 +17,9 @@ $$
 
 A single list of tours works for each symmetric metric. The graph need not be bipartite.
 
+At degree four, [three walks with exact turns](../StableTrees/README.md) also permit expansion of each path to arbitrary length.
+This result uses a different threshold and gives ratio four thirds after path expansion.
+
 For variable $K$, [logarithmic girth](Logarithmic.md) permits all ratios between one and four thirds at degree four.
 The [Lean lower bound](Logarithmic.lean) uses a [graph existence result](Logarithmic.md#the-graph-input) from the literature.
 

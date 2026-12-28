@@ -92,6 +92,8 @@ For $n$ vertices and two connectors, $H$ has $3n-4$ edges.
 Three disjoint spanning trees need $3n-3$.
 The positions of the four ends permit a proof without the third tree.
 
-The method remains open when each factor can have an arbitrary number of cycles.
+A [separate selection theorem](../StableTrees/README.md) permits unbounded cycle counts under cut and expansion hypotheses.
+The first walk still doubles the connectors. The new choice keeps four edges on each cut of the core.
+
 A [simple bipartite example](../BipartiteWalks.md#the-threshold) with proper four-edge cuts rules out three walks on all quartic supports.
 The half-integral conjecture permits a longer list.
