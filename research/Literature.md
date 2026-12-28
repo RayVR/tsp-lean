@@ -581,6 +581,13 @@ Compare the [integral triples and one bound for all metrics](../HalfIntegralProj
 
 ## James Kurz on connected even subsets
 
+The [removable cycle cover](../RemovableCycles/README.md) uses connectivity after edge deletion.
+Compare the definition in [Cycle double covers and non-separating cycles](https://www.sciencedirect.com/science/article/pii/S0195669819300691).
+Here each member must be a single circuit.
+[Fleischner, Genest and Jackson](https://doi.org/10.1002/jgt.20262) study circuit partitions that avoid specified transitions.
+The [fractional theorem](../RemovableCycles/Cover.lean) gives all six transitions at each vertex equal weight.
+It also gives a joint bound for edges without a common end.
+
 [Kurz, Definition 1.1](https://hexagonmath.org/pdf/2612.07400v1#page=3) asks for a law on connected spanning even subsets of a quartic graph with minimum cut four.
 For `CPC(1/3)` each edge has probability at most two thirds.
 The [structured law in Section 5.1](https://hexagonmath.org/pdf/2612.07400v1#page=12) restricts omissions at a split in each row.

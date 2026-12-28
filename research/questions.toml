@@ -2112,15 +2112,18 @@ analogy = ["SplitExpansion.lean", "RailBridge.Subdivision.walk_budget_iff_split"
 
 [questions."Connected parity cuts"]
 goal = "For each nonempty loopless quartic multigraph of minimum cut four, find connected spanning even subsets with probability at most two thirds per edge."
-known = "Two equivalent tests suffice. Use one orientation on two odd cycles at length two, or one cap on a simple bipartite core at arbitrarily large lengths."
+known = "A fractional cover by removable cycles gives weight one per edge and at most one third per pair. A common four-edge cut forces equality. Equivalent tests use one orientation on two odd cycles or one cap on a simple bipartite core."
 missing = "For arbitrary nonnegative prices, delete vertex-disjoint cycles of total price at least one third of the total. The complement must stay connected."
-test = "Find a maximum price even subset whose complement contains a spanning tree. Try exchanges of the tree and cycles together."
+test = "Change cycles and edge totals together. Seek a heavy union of cycles whose edges are independent in the cographic matroid. Test the exchanges against the doubled rim and the odd rims."
 guide = "SplitTours.md#connected-parity-cuts"
-terms = "Kurz CPC one third parity cut weighted nonseparating cycle packing loopless quartic multigraph edge probability double path single Euler circuit simple bipartite graph odd quota"
+terms = "Kurz CPC one third parity cut weighted nonseparating cycle packing loopless quartic multigraph edge probability double path single Euler circuit simple bipartite graph odd quota removable cycles cover all edges joint weight distant pairs six pair weights equal four edge cut cheap detour around any edge connected even remainder cographic matroid independent cocycle"
 techniques = ["connectivity", "parity", "substitution", "LP duality"]
 reduces = ["Tour mixtures for arbitrary cap cycles", "One orientation on two odd cycles", "Exact quotas at all ports"]
-limits = ["One whole alternating color in each row suffices", "Exact equality can replace the connected parity-cut bounds"]
+limits = ["The removable cycle cover can keep all pair weights after normalization", "One whole alternating color in each row suffices", "Exact equality can replace the connected parity-cut bounds"]
 proofs = [
+  ["RemovableCycles/Cover.lean", "RailBridge.RemovableCycles.exists_cover", "One cover gives weight one to each edge. Each distinct pair has joint weight at most one third."],
+  ["RemovableCycles/Basic.lean", "RailBridge.RemovableCycles.Cover.tight", "All six pairs of a four-edge cut have joint weight one third."],
+  ["RemovableCycles/Detours.lean", "RailBridge.RemovableCycles.detour", "A path around each edge costs at most a third of the remaining price. Its complement after removal of that edge stays connected and even."],
   ["ConnectedParityCut.lean", "RailBridge.connected_parity_cut_iff", "Replaces real weights by a finite list of equal weights."],
   ["FactorRows.lean", "RailBridge.FactorTree.tree_rows", "Gives three connected even subsets if a Hamiltonian cycle links the other cycles as a tree."],
   ["DoubledProjection.lean", "RailBridge.Subdivision.Doubled.simple_of_unbounded", "Recovers port quotas in the limit."],
@@ -3715,6 +3718,15 @@ failure = "On one circuit of K₄,₄ each such row has at least 12 edges. The e
 remains = "Three unrestricted rows meet the edge and port quotas on the same circuit."
 techniques = ["connectivity", "parity"]
 evidence = "Written proof and direct check"
+
+[obstructions."The removable cycle cover can keep all pair weights after normalization"]
+status = "Refuted"
+assumptions = "Keep the joint weights within each four-edge cut. Use total weight three for unions of cycles with connected complement."
+witness = "RemovableCycles/README.md#a-written-obstruction"
+failure = "On a doubled rim of order n each parallel pair requires weight one third. No deletion set can contain two such pairs. This requires total weight at least n/3."
+remains = "A different distribution deletes each copy with probability one half. The universal lower bound of one third remains open."
+techniques = ["connectivity", "parity"]
+evidence = "Written proof"
 
 [obstructions."Exact equality can replace the connected parity-cut bounds"]
 status = "Refuted"

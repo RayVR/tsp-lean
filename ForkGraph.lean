@@ -16,12 +16,16 @@ noncomputable section
 variable {V E : Type} [DecidableEq V] [Fintype E] [DecidableEq E]
     {g : E → V × V} {v : V} {p : Fin 4 → E} {a : Fin 4 → Rest v}
 
-/-- A vertex with four different neighbors. -/
-structure Arms (g : E → V × V) (v : V) (p : Fin 4 → E) (a : Fin 4 → Rest v) : Prop where
+/-- Each incident edge has an index. The other ends can coincide. -/
+structure Incidences (g : E → V × V) (v : V) (p : Fin 4 → E) (a : Fin 4 → Rest v) : Prop where
   distinct : Function.Injective p
   image : univ.image p = star g v
-  simple : Function.Injective a
   ends : ∀ i, g (p i) = (v,(a i).val) ∨ g (p i) = ((a i).val,v)
+
+/-- A vertex with four different neighbors. -/
+structure Arms (g : E → V × V) (v : V) (p : Fin 4 → E) (a : Fin 4 → Rest v) : Prop
+    extends Incidences g v p a where
+  simple : Function.Injective a
 
 abbrev Keep (g : E → V × V) (v : V) :=
   {e : E // (g e).1 ≠ v ∧ (g e).2 ≠ v}
@@ -37,7 +41,7 @@ def collapse (g : E → V × V) (v : V) (p : Fin 4 → E) (e : E) : Smaller g v 
   if h : (g e).1 ≠ v ∧ (g e).2 ≠ v then .inr ⟨e,h⟩
   else .inl (decide (e = p 2 ∨ e = p 3))
 
-theorem Arms.at_arm (h : Arms g v p a) (i) :
+theorem Incidences.at_arm (h : Incidences g v p a) (i) :
     collapse g v p (p i) = .inl (decide (i = 2 ∨ i = 3)) := by
   rcases h.ends i with hi | hi <;> simp [collapse,hi,h.distinct.eq_iff]
 
@@ -50,7 +54,7 @@ theorem Arms.incident (h : Arms g v p a) (i) (w : Rest v) :
     p i ∈ star g w.val ↔ a i = w := by
   rcases h.ends i with he|he <;> simp [star,he,Ne.symm w.property,Subtype.ext_iff]
 
-theorem Arms.cases (h : Arms g v p a) (hl : ∀ e, (g e).1 ≠ (g e).2) (e : E) :
+theorem Incidences.cases (h : Incidences g v p a) (hl : ∀ e, (g e).1 ≠ (g e).2) (e : E) :
     (∃ d : Keep g v, d.val = e) ∨ ∃ i, p i = e := by
   by_cases he : e ∈ star g v
   · rw [← h.image] at he
@@ -104,7 +108,7 @@ theorem Arms.local_image (h : Arms g v p a) (hl : ∀ e, (g e).1 ≠ (g e).2) (w
         exact ⟨p 3,(h.incident 3 w).mpr hh,h.at_arm 3⟩
     · exact ⟨d.val,(keep_star a w d).mp he,collapse_keep _ _⟩
 
-theorem Arms.sum (h : Arms g v p a) (hl : ∀ e, (g e).1 ≠ (g e).2)
+theorem Incidences.sum (h : Incidences g v p a) (hl : ∀ e, (g e).1 ≠ (g e).2)
     {M : Type} [AddCommMonoid M] (f : E → M) :
     ∑ e, f e = ∑ i, f (p i) + ∑ d : Keep g v, f d.val := by
   rw [← sum_add_sum_compl (star g v)]
@@ -133,7 +137,7 @@ theorem arms_of_simple (hs : ∀ u v : V, u ≠ v → (star g u ∩ star g v).ca
     ∃ a, Arms g v p a := by
   choose a ha using fun i => other_end_of_star
     (show p i ∈ star g v by rw [← he]; exact mem_image_of_mem p (mem_univ i))
-  refine ⟨a,hp,he,?_,ha⟩
+  refine ⟨a,⟨hp,he,ha⟩,?_⟩
   have hi (i) : p i ∈ star g v ∩ star g (a i).val := by
     refine mem_inter.mpr ⟨he ▸ mem_image_of_mem p (mem_univ i),?_⟩
     rcases ha i with hi | hi <;> simp [star,hi,Ne.symm (a i).property]
@@ -145,28 +149,28 @@ theorem Arms.degree (h : Arms g v p a) (hl : ∀ e, (g e).1 ≠ (g e).2)
     (hg : Quartic g) (w : Rest v) : (star (smooth g a) w).card = 4 := by
   rw [← h.local_image hl,card_image_of_injOn (h.local_inj hl w),hg.degree]
 
-private def put (f : Rest v → Bool) (b : Bool) (w : V) : Bool :=
+def putAt (f : Rest v → Bool) (b : Bool) (w : V) : Bool :=
   if h : w ≠ v then f ⟨w,h⟩ else b
 
-private theorem put_val (f : Rest v → Bool) (b : Bool) (w : Rest v) :
-    put f b w.val = f w := by simp [put,w.property]
+theorem putAt_val (f : Rest v → Bool) (b : Bool) (w : Rest v) :
+    putAt f b w.val = f w := by simp [putAt,w.property]
 
-private theorem Arms.cut (h : Arms g v p a) (hl : ∀ e, (g e).1 ≠ (g e).2)
+theorem Incidences.cut (h : Incidences g v p a) (hl : ∀ e, (g e).1 ≠ (g e).2)
     (f : Rest v → Bool) (b : Bool) :
-    boundary g (put f b) + jump (f (a 0)) (f (a 1)) + jump (f (a 2)) (f (a 3)) =
+    boundary g (putAt f b) + jump (f (a 0)) (f (a 1)) + jump (f (a 2)) (f (a 3)) =
     boundary (smooth g a) f + ∑ i, jump b (f (a i)) := by
-  have harm (i) : jump (put f b (g (p i)).1) (put f b (g (p i)).2) = jump b (f (a i)) := by
-    rcases h.ends i with he|he <;> simp [he,put,(a i).property,jump,eq_comm]
+  have harm (i) : jump (putAt f b (g (p i)).1) (putAt f b (g (p i)).2) = jump b (f (a i)) := by
+    rcases h.ends i with he|he <;> simp [he,putAt,(a i).property,jump,eq_comm]
   have hd (d : Keep g v) :
-      jump (put f b (g d.val).1) (put f b (g d.val).2) =
+      jump (putAt f b (g d.val).1) (putAt f b (g d.val).2) =
       jump (f (smooth g a (.inr d)).1) (f (smooth g a (.inr d)).2) := by
-    simp [put,d.property,smooth]
+    simp [putAt,d.property,smooth]
   unfold boundary
   rw [h.sum hl,Fintype.sum_sum_type,Fintype.sum_bool]
   simp only [harm,hd,smooth]
   ac_rfl
 
-private theorem pair_cost : ∀ x y z t : Bool, ∃ b : Bool,
+theorem Incidences.pair_cost : ∀ x y z t : Bool, ∃ b : Bool,
     jump b x + jump b y + jump b z + jump b t ≤ jump x y + jump z t ∨
     (jump b x + jump b y + jump b z + jump b t ≤ 2 ∧ x = y ∧ z = t ∧ x ≠ z) := by
   unfold jump
@@ -195,20 +199,20 @@ theorem Arms.quartic (h : Arms g v p a) (hl : ∀ e, (g e).1 ≠ (g e).2)
     (hg : Quartic g) (h6 : SixCuts g) : Quartic (smooth g a) := by
   refine ⟨h.degree hl hg,?_⟩
   rintro f ⟨i,j,hij⟩
-  obtain ⟨b,hb⟩ := pair_cost (f (a 0)) (f (a 1)) (f (a 2)) (f (a 3))
+  obtain ⟨b,hb⟩ := Incidences.pair_cost (f (a 0)) (f (a 1)) (f (a 2)) (f (a 3))
   have hc := h.cut hl f b
   rw [Fin.sum_univ_four] at hc
   rcases hb with hle|⟨hle,h01,h23,h02⟩
-  · have hn : PathSubtour.Nonconstant (put f b) :=
-      ⟨i.val,j.val,by simpa only [put_val] using hij⟩
+  · have hn : PathSubtour.Nonconstant (putAt f b) :=
+      ⟨i.val,j.val,by simpa only [putAt_val] using hij⟩
     have := hg.cuts _ hn
     omega
-  · have hh := six_pairs h6 (put f b) (a 0).val (a 1).val (a 2).val (a 3).val
+  · have hh := six_pairs h6 (putAt f b) (a 0).val (a 1).val (a 2).val (a 3).val
       (fun he => absurd (h.simple (Subtype.ext he)) (by decide))
       (fun he => absurd (h.simple (Subtype.ext he)) (by decide))
-      (by simpa only [put_val] using h01)
-      (by simpa only [put_val] using h23)
-      (by simpa only [put_val] using h02)
+      (by simpa only [putAt_val] using h01)
+      (by simpa only [putAt_val] using h23)
+      (by simpa only [putAt_val] using h02)
     omega
 
 #print axioms Arms.quartic
@@ -227,15 +231,15 @@ theorem Arms.four_cut (h : Arms g v p a) (hl : ∀ e, (g e).1 ≠ (g e).2)
     (hc : boundary (smooth g a) (fun w => decide (w ∈ S)) = 4) :
     (a 0 ∈ S ↔ a 1 ∈ S) ∧ (a 2 ∈ S ↔ a 3 ∈ S) ∧ (a 0 ∈ S ↔ a 2 ∉ S) := by
   let f (w : Rest v) := decide (w ∈ S)
-  obtain ⟨b,hb⟩ := pair_cost (f (a 0)) (f (a 1)) (f (a 2)) (f (a 3))
+  obtain ⟨b,hb⟩ := Incidences.pair_cost (f (a 0)) (f (a 1)) (f (a 2)) (f (a 3))
   rcases hb with hb|⟨_,h01,h23,h02⟩
   · obtain ⟨i,hi,j,hj,hij⟩ := one_lt_card.mp hs
     obtain ⟨k,hk,l,hℓ,hkl⟩ := one_lt_card.mp ht
-    have hbig := six_pairs h6 (put f b) i.val j.val k.val l.val
+    have hbig := six_pairs h6 (putAt f b) i.val j.val k.val l.val
       (fun he => hij (Subtype.ext he)) (fun he => hkl (Subtype.ext he))
-      (by simp [put_val,f,hi,hj])
-      (by simp [put_val,f,mem_compl.mp hk,mem_compl.mp hℓ])
-      (by simp [put_val,f,hi,mem_compl.mp hk])
+      (by simp [putAt_val,f,hi,hj])
+      (by simp [putAt_val,f,mem_compl.mp hk,mem_compl.mp hℓ])
+      (by simp [putAt_val,f,hi,mem_compl.mp hk])
     have hsum := h.cut hl f b
     change boundary (smooth g a) f = 4 at hc
     rw [Fin.sum_univ_four] at hsum
@@ -257,9 +261,9 @@ theorem Arms.six_of_four (h : Arms g v p a) (hl : ∀ e, (g e).1 ≠ (g e).2)
       6 ≤ boundary g (fun w => decide (w ∈ T)) := by
     let S := univ.filter fun w : Rest v => w.val ∈ T
     let f (w : Rest v) := decide (w ∈ S)
-    have he : (fun w => decide (w ∈ T)) = put f true := by
+    have he : (fun w => decide (w ∈ T)) = putAt f true := by
       funext w
-      by_cases hw : w = v <;> simp [put,hw,f,S,hv]
+      by_cases hw : w = v <;> simp [putAt,hw,f,S,hv]
     rw [he]
     obtain ⟨i,hi,hiv⟩ := exists_ne_of_one_lt_card ht v
     have hi' : (⟨i,hiv⟩ : Rest v) ∈ S := by simp [S,hi]

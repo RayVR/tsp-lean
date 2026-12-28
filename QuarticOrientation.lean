@@ -28,7 +28,7 @@ private theorem cut_lower (hg : Quartic g) (hs : S.Nonempty) (hr : r ∉ S) :
   exact hg.cuts _ ⟨v,r,by simp [hv,hr]⟩
 
 /-- Nested shores give the same pair. Incomparable shores give disjoint pairs. -/
-private theorem tight_pairs (hg : Quartic g) (hs : r ∉ S) (ht : r ∉ T)
+theorem tight_pairs (hg : Quartic g) (hs : r ∉ S) (ht : r ∉ T)
     (hS : (border g S).card = 4) (hT : (border g T).card = 4)
     (ha : (star g r ∩ border g S).card = 2) (hb : (star g r ∩ border g T).card = 2) :
     star g r ∩ border g T = star g r ∩ border g S ∨

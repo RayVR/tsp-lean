@@ -159,6 +159,9 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
 - A [Hamiltonian cycle and a tree of cycles](SplitTours.md#three-tours-from-a-tree-of-cycles) give [three tours with the exact triple mean](FactorPorts.lean) for each such length.
   The Hamiltonian cycle must use one edge at each port. The other factor can have any number of cycles.
 - [Connected parity cuts at one third](SplitTours.md#connected-parity-cuts) on all loopless quartic graphs of minimum cut four have an [equivalent tour test](ParityCutTours.lean).
+- On the same graphs, a [fractional cover by removable cycles](RemovableCycles/README.md) gives each edge weight one.
+  The [joint bound](RemovableCycles/Cover.lean) is one third for each pair of distinct edges.
+  The [total weight](RemovableCycles/README.md#a-written-obstruction) can increase without bound.
   One cap on each simple bipartite core suffices. Either universal assertion would imply the half-integral bound.
 - [Exact tours and relaxation gaps](HierarchyResults.md) gives the limit of two for the balanced directed family in Watson's question.
   It also compares an exact algorithm with Sherali–Adams and Sum-of-Squares on the same symmetric metrics.

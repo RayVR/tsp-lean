@@ -429,6 +429,7 @@ import TourAmplification.Orders
 import TourAmplification.Minimum
 import TourAmplification.PairBound
 import TourAmplification.Choices
+import RemovableCycles.Detours
 
 -- Triangle and square points, split covers and tour counts.
 import CapChoice

@@ -1736,6 +1736,24 @@ class ResearchTests(unittest.TestCase):
                 "Prove the joint inequality on the same weighted graph",
             ),
             (
+                "can removable cycles cover all edges with joint weight at most one third on distant pairs",
+                "RailBridge.RemovableCycles.exists_cover",
+                "The removable cycle cover can keep all pair weights after normalization",
+                "delete vertex-disjoint cycles",
+            ),
+            (
+                "are all six pair weights equal in a four edge cut of a removable cycle cover",
+                "RailBridge.RemovableCycles.Cover.tight",
+                "The removable cycle cover can keep all pair weights after normalization",
+                "delete vertex-disjoint cycles",
+            ),
+            (
+                "cheap detour around any edge with a connected even remainder",
+                "RailBridge.RemovableCycles.detour",
+                "The removable cycle cover can keep all pair weights after normalization",
+                "delete vertex-disjoint cycles",
+            ),
+            (
                 "when do odd visits to city copies force connectivity after projection",
                 "TourAmplification.Visits.forces_iff",
                 "Independent lists of three neighbors can always cost at most three fractional paths",
