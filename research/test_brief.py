@@ -1706,6 +1706,36 @@ class ResearchTests(unittest.TestCase):
                 "Allow cuts of size six between large shores",
             ),
             (
+                "four walk costs on each side of two links",
+                "TourAmplification.link_bound_iff",
+                "Independent choices of closed parity suffice in two cost tables",
+                "Prove the joint inequality on the same weighted graph",
+            ),
+            (
+                "reverse a copy and send one open walk to each port",
+                "TourAmplification.Joint.mirror",
+                "Independent choices of closed parity suffice in two cost tables",
+                "Prove the joint inequality on the same weighted graph",
+            ),
+            (
+                "both orders of two links across a cut of mass one",
+                "TourAmplification.both_orders",
+                "Independent choices of closed parity suffice in two cost tables",
+                "Prove the joint inequality on the same weighted graph",
+            ),
+            (
+                "delete an endpoint with two half edges from a fractional path",
+                "TourAmplification.endpoint",
+                "Independent choices of closed parity suffice in two cost tables",
+                "Prove the joint inequality on the same weighted graph",
+            ),
+            (
+                "common convex combination of open and closed walk costs",
+                "TourAmplification.common_mix",
+                "Independent choices of closed parity suffice in two cost tables",
+                "Prove the joint inequality on the same weighted graph",
+            ),
+            (
                 "strict increase of the tour ratio above one at every finite order",
                 "TourAmplification.increase",
                 "Independent constants suffice for one closed walk and two open walks",

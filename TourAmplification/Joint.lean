@@ -16,25 +16,26 @@ open RailBridge PairMeanCost FractionalCuts CutObjectives TSPRealTours
 variable {V E : Type} [Fintype E] [Fintype V] {g : E → V × V}
     {x w : E → ℝ} {s t : V} {d : ℕ} {L A B : ℝ}
 
-omit [Fintype V] in
-private theorem best (hd : Data d g x w L) (P : (E → ℕ) → Prop) :
+/-- A nonempty collection of walks has a cheapest member. For an empty
+collection a lower bound above the given threshold suffices. -/
+theorem price_floor (T : ℝ) (hw : ∀ e, 0 ≤ w e) (P : (E → ℕ) → Prop) :
     ∃ A : ℝ, 0 ≤ A ∧ (∀ m, P m → A ≤ price w m) ∧
-      (A ≤ 4*L → ∃ m, P m ∧ price w m = A) := by
+      (A ≤ T → ∃ m, P m ∧ price w m = A) := by
   let M := {m | P m}
   by_cases h : M.Nonempty
   · have hmono : Monotone (price w) := by
       intro a b hab
-      exact sum_le_sum fun e _ => mul_le_mul_of_nonneg_left (Nat.cast_le.mpr (hab e)) (hd.cost e)
-    have hw := ((Pi.isPWO M).image_of_monotone hmono).isWF
+      exact sum_le_sum fun e _ => mul_le_mul_of_nonneg_left (Nat.cast_le.mpr (hab e)) (hw e)
+    have hf := ((Pi.isPWO M).image_of_monotone hmono).isWF
     have hne := h.image (price w)
-    obtain ⟨m,hm,he⟩ := hw.min_mem hne
-    refine ⟨_,?_,fun a ha => hw.min_le hne ⟨a,ha,rfl⟩,fun _ => ⟨m,hm,he⟩⟩
+    obtain ⟨m,hm,he⟩ := hf.min_mem hne
+    refine ⟨_,?_,fun a ha => hf.min_le hne ⟨a,ha,rfl⟩,fun _ => ⟨m,hm,he⟩⟩
     rw [← he]
-    exact sum_nonneg fun e _ => mul_nonneg (hd.cost e) (Nat.cast_nonneg _)
-  refine ⟨max 0 (4*L) + 1,by linarith [le_max_left 0 (4*L)],
+    exact sum_nonneg fun e _ => mul_nonneg (hw e) (Nat.cast_nonneg _)
+  refine ⟨max 0 T + 1,by linarith [le_max_left 0 T],
     fun m hm => (h ⟨m,hm⟩).elim,?_⟩
   intro ha
-  linarith [le_max_right 0 (4*L)]
+  linarith [le_max_right 0 T]
 
 /-- At four thirds the link price cancels. Each nonterminal cut needs
 weight two. Each cut between the terminals needs only one. -/
@@ -48,8 +49,8 @@ theorem Data.joint (hg : Data d g x w L) (hd : Even d) (hne : s ≠ t)
       ∃ l, IsTour r l ∧ pathCost c r l r ≤ (4/3 : ℝ) * objective c y) :
     ∃ m n, Spans g m ∧ Ends g m s t 0 ∧ Spans g n ∧ Ends g n s t 1 ∧
       price w m + 2*price w n ≤ 4*L := by
-  obtain ⟨A,ha,hA,ha'⟩ := best hg (fun m => Spans g m ∧ Ends g m s t 0)
-  obtain ⟨B,hb,hB,hb'⟩ := best hg (fun m => Spans g m ∧ Ends g m s t 1)
+  obtain ⟨A,ha,hA,ha'⟩ := price_floor (4*L) hg.cost (fun m => Spans g m ∧ Ends g m s t 0)
+  obtain ⟨B,hb,hB,hb'⟩ := price_floor (4*L) hg.cost (fun m => Spans g m ∧ Ends g m s t 1)
   let C := max 0 (B-A)
   have hc : 0 ≤ C := le_max_left _ _
   have hba : B ≤ A + C := by linarith [show B-A ≤ C from le_max_right _ _]

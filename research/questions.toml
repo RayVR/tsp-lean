@@ -2166,17 +2166,22 @@ analogy = ["HalfFace14.lean", "HalfFace14.middle_not_half_extreme_hull", "The ti
 
 [questions."One closed walk and two open walks"]
 goal = "For a fractional path of cost L, let A and B be the least costs of closed and open spanning walks. Prove A + 2B ≤ 4L for arbitrary nonnegative edge costs."
-known = "The joint test without degrees is equivalent to each conjecture at the respective scale. A finite tour ratio above one always admits a strict increase. At four thirds the larger order is at most 12n + 2. The construction can preserve half integrality."
-missing = "Prove the joint inequality on the same weighted graph. Strict growth of the ratio permits a finite limit above four thirds."
-test = "At a cut of mass one between the terminals, determine which combinations of terminal pairs preserve the sum. Account for the closed and open walks together."
+known = "The joint test without degrees is equivalent to each conjecture at the respective scale. A finite tour ratio above one always admits a strict increase. Four costs on each side determine the exact test for two links. A common convex combination suffices for both orders."
+missing = "Prove the joint inequality on the same weighted graph. Opposite choices of closed parity may conflict in numerical tables. The question concerns actual graph costs."
+test = "Prove a common bound for all three choices of ends on an arbitrary side. Include coincident ports. Check whether the bound survives deletion of one more vertex."
 guide = "TourAmplification/README.md#the-theorem"
-terms = "strict increase of the tour ratio above one at every finite order higher ratio finite maximum attainment joint path cost closed walk two open walks same fractional path three branches extreme subtour point edge mass at least two thirds amplification"
+terms = "strict increase of the tour ratio above one at every finite order higher ratio finite maximum attainment joint path cost closed walk two open walks same fractional path three branches extreme subtour point edge mass at least two thirds amplification four walk costs on each side of two links reverse a copy and send one open walk to each port both orders of two links across a cut of mass one delete an endpoint with two half edges from a fractional path common convex combination of open and closed walk costs"
 techniques = ["substitution", "parity", "connectivity"]
-limits = ["Independent constants suffice for one closed walk and two open walks"]
+limits = ["Independent constants suffice for one closed walk and two open walks", "Independent choices of closed parity suffice in two cost tables"]
 proofs = [
   ["TourAmplification/Increase.lean", "TourAmplification.increase", "Increase a ratio above one. The new fractional cost is one and a tour attains the new ratio."],
   ["TourAmplification/Tours.lean", "TourAmplification.real_iff_joint", "The joint inequality for real capacities and the metric conjecture imply each other."],
   ["TourAmplification/Tours.lean", "TourAmplification.half_iff_joint", "Use half-integral capacities and even doubled cuts for the half-integral theorem."],
+  ["TourAmplification/FourCosts.lean", "TourAmplification.link_bound_iff", "Eliminate the two prices. Select the closed parity and the ports for the open walks."],
+  ["TourAmplification/Mirror.lean", "TourAmplification.Joint.mirror", "A reversed copy forces different open ports on one side."],
+  ["TourAmplification/Orders.lean", "TourAmplification.both_orders", "The absolute differences of the open costs determine the gain for both orders."],
+  ["TourAmplification/Orders.lean", "TourAmplification.endpoint", "One of three sums suffices for all endpoint prices. This is also necessary."],
+  ["TourAmplification/Orders.lean", "TourAmplification.common_mix", "One common convex combination suffices for both orders."],
   ["TourAmplification/Heavy.lean", "TourAmplification.heavy", "At a vertex of the subtour polytope some pair has mass at least two thirds."],
   ["TourAmplification/Tours.lean", "TourAmplification.strict", "The weak bound through 12n + 2 gives a strict bound through n."],
   ["TourAmplification/Joint.lean", "TourAmplification.Data.joint", "The link price cancels when the coefficient is four thirds."],
@@ -2590,6 +2595,15 @@ failure = "A path forces a ≥ 2. Cycles with opposite terminals force b ≥ 3/2
 remains = "A joint estimate can trade a higher open cost for a lower closed cost on each graph."
 techniques = ["parity", "connectivity"]
 evidence = "Written proof for paths and cycles of arbitrary length"
+
+[obstructions."Independent choices of closed parity suffice in two cost tables"]
+status = "Refuted"
+assumptions = "Each of two numerical tables passes the test against its own reversed copy."
+witness = "TourAmplification/README.md#what-two-different-sides-must-share"
+failure = "Each table needs 30. The pair needs 61. The two tables prefer opposite parities."
+remains = "Feasible graph costs could force compatible choices. The numerical example gives no graph."
+techniques = ["parity", "connectivity"]
+evidence = "Written arithmetic example and Lean proof of the exact test for graphs"
 
 [obstructions."Each matching can pay for three disjoint connections"]
 status = "Refuted"

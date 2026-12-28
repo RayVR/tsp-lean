@@ -122,3 +122,93 @@ The target sum has coefficient four. The path has equality in the sum. The cycle
 
 The open problem is to bound the **two costs on the same weighted instance**.
 A proof must show that the excess is nonpositive at all orders. Strict growth alone gives no such exclusion.
+
+## Eliminate the prices of two links
+
+Take two disjoint finite graphs. Put one terminal on each side.
+Connect ports of equal index by two links of mass one half.
+The two ports on a side can coincide.
+On each [side](Sides.lean), use these lower bounds for nonconstant internal cuts.
+
+| Position of the marks | Required mass |
+|---|---:|
+| The ports and terminal stay together. | 2 |
+| The ports stay together apart from the terminal. | 1 |
+| The cut separates the ports. | 3/2 |
+
+Put the opposite side in one block. This gives the necessary bounds.
+The bounds also suffice for the cut bounds in the joint test.
+For half-integral data, add a half edge between distinct ports.
+Each doubled cut must then be even.
+This gives even doubled cuts on the full graph.
+
+Let the four minimum costs for connected spanning walks on the left be
+
+| Cost | Ends |
+|---|---|
+| `D₀` | Closed |
+| `D₁` | Between the two ports |
+| `Pᵢ` | From the terminal to port `i` |
+
+Use `K₀,K₁,Qᵢ` on the right. Equal ends mean a closed walk.
+Let `L,R` be four times the two fractional costs **inside** the two sides.
+Let `c₀,c₁` be nonnegative prices of the links.
+
+**Exact test.** Test this bound for all choices of the two prices.
+The full graph must satisfy `A + 2B ≤ L + R + 2(c₀ + c₁)`.
+[Lean proves](FourCosts.lean) that this holds if and only if
+
+```
+min(D₀ + K₀ + 2 minᵢ(Pᵢ + Qᵢ),
+    D₁ + K₁ + P₀ + Q₀ + P₁ + Q₁) ≤ L + R.
+```
+
+The test itself needs only nonnegative prices and a nonnegative total allowance.
+It uses no fractional cut hypothesis.
+
+* For necessity, set the price of each link to the combined open cost at the other port.
+  Add a [large common price](Mirror.lean). This forces two crossings for the closed walk and one for the open walk.
+  The open cost is `≥ P₀ + P₁ + Q₀ + Q₁` plus the common price.
+  Each [restriction to a side](Crossings.lean) stays connected.
+  Two copies of a single link give a closed walk on each side.
+  One copy of each link leaves a walk between the ports on each side.
+* For sufficiency, [join](Joining.lean) the walks.
+  In the first term, use the cheaper port for the two open walks.
+  Use two copies of the other link for the closed walk.
+  In the second term, the closed walk uses the two links.
+  For the open walk select the cheaper choice after addition of the prices.
+  Two times this cost is at most the sum of the two choices.
+
+A [single new terminal](Orders.lean) on the right has all costs zero.
+This gives three tests for an endpoint with two half edges.
+One of `D₀ + 2P₀`, `D₀ + 2P₁`, `D₁ + P₀ + P₁` must be at most `L`.
+
+## What two different sides must share
+
+With a [reversed copy](Mirror.lean) on the right, the exact test gives
+
+```
+min(D₀,D₁) + P₀ + P₁ ≤ L.
+```
+
+Thus each conjecture in its domain would give one open walk to **each** port.
+Numerical tables show a limitation of this result.
+
+For example, use `(D₀,D₁,P₀,P₁) = (11,10,10,10)` and `(K₀,K₁,Q₀,Q₁) = (10,11,10,10)`.
+Use `L = R = 30`. Each table passes with equality.
+Together they need 61, above 60.
+This arithmetic example makes no claim that feasible weighted graphs realize the tables.
+
+Write `Eⱼ = Dⱼ + P₀ + P₁ − L` and `r = |P₀ − P₁|`.
+Use `Fⱼ,q` on the right. [The two orders](Orders.lean) of the ports work if and only if
+
+```
+E₁ + F₁ ≤ 0    or    E₀ + F₀ ≤ |r − q|.
+```
+
+Thus a common `p ∈ [0,1]` with `pE₀ + (1−p)E₁ ≤ 0` and `pF₀ + (1−p)F₁ ≤ 0` suffices.
+The [proof](Orders.lean) needs no relation between the walks in each table.
+
+The unresolved step is a bound on costs that actual weighted graphs can realize.
+The test includes arbitrary fractional paths when the two ports coincide at one end.
+Then the two closed choices agree and the two open choices agree.

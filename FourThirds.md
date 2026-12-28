@@ -38,6 +38,11 @@ The total cost must be at most four times the cost of one fractional path.
 This test applies to arbitrary nonnegative edge costs and has no degree equations.
 It gives the full conjecture in each domain. [Independent cost bounds](TourAmplification/README.md#why-the-two-constants-do-not-suffice) cannot give the required sum.
 
+[Two links of mass one half](TourAmplification/README.md#eliminate-the-prices-of-two-links) allow exact elimination of the two prices.
+Four walk costs on each side suffice.
+A [common convex combination](TourAmplification/Orders.lean) permits the two orders of the links.
+The unresolved question concerns compatibility for arbitrary weighted graphs.
+
 ## What if three times the point is integral?
 
 A [binary tree of tight cuts](ThirdCuts/README.md) suffices at arbitrary depth.
