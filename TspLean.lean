@@ -318,7 +318,7 @@ import FactorBridges.Tours
 import ThirdCuts.Tours
 import StableTrees.Tours
 import SparseCuts.Tours
-import SquareSwitch.Atom
+import SquareSwitch.Hamilton
 import SquareSwitch.Equal
 import TurnJoins.Budget
 import TurnJoins.Tours

@@ -4,6 +4,9 @@
 
 ## The theorem
 
+For the graph before path expansion, [two square factors on an atom](Hull.md) give a stronger conclusion.
+The half point itself belongs to the [tour polytope](Hamilton.lean). No width test on the fixed factors is necessary.
+
 **Lean proof.** Let $G$ be a loopless quartic graph of minimum cut four on $n$ vertices.
 Partition its edges into two spanning factors $X,\bar X$ of degree two. Each cycle has even length.
 

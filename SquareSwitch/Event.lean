@@ -34,15 +34,8 @@ theorem local_count (hg : Quartic g) (hf : Labels g (color (s.mixed A) true) P f
   unfold event
   split
   next h =>
-    obtain ⟨e,he⟩ := h
-    obtain ⟨h₁,h₂⟩ := mem_inter.mp he
-    have h := s.crossing hq hg hf h₂ (mem_filter.mp h₁).2
-    have heq : changes g f ∩ s.tile i = s.active (A ∆ {i}) i := by
-      refine Subset.antisymm (fun z hz => ?_) (fun z hz => mem_inter.mpr
-        ⟨h hz,(mem_inter.mp hz).1⟩)
-      obtain ⟨hz,ht⟩ := mem_inter.mp hz
-      exact s.in_other ht (mem_sdiff.mp (hf.paid hz)).2
-    rw [heq,s.active_two _ _ hq,mul_one]
+    rw [s.exits hg hq (A := A) (fun z hz => hf.flat z (.inl hz)) h,
+      s.active_two _ _ hq,mul_one]
   next h =>
     rw [not_nonempty_iff_eq_empty.mp h,card_empty,mul_zero]
 
@@ -84,7 +77,8 @@ theorem unite (hq : s.Square i) (hg : Quartic g) (hi : ¬ s.tile i ⊆ P)
   intro z hz
   by_contra h
   obtain ⟨e,he,hn⟩ := s.free_pair hi A
-  exact (mem_filter.mp (s.crossing hq hg hf hz h he)).2 (hf.flat _ (.inr hn))
+  exact s.across hg hq (A := insert i A ∆ s.offset P) (fun a ha => hf.flat a (.inl ha))
+    hz h e he (hf.flat _ (.inr hn))
 
 theorem save (hq : s.Square i) (hg : Quartic g) (hi : ¬ s.tile i ⊆ P)
     (hf : Labels g (color (s.mixed (A ∆ s.offset P)) true) P f)

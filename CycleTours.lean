@@ -163,7 +163,7 @@ theorem cycle_tour {g : E → V × V} (hloop : ∀ e, (g e).1 ≠ (g e).2)
     (T : Finset E) (hT : Connected g T)
     (hdeg : ∀ v, (T ∩ star g v).card = 2) (r : V) :
     ∃ l, IsTour r l ∧ ∀ c : V → V → ℝ, (∀ i j, c i j = c j i) →
-      (∀ i, c i i = 0) → pathCost c r l r = ∑ e ∈ T, c (g e).1 (g e).2 := by
+      pathCost c r l r = ∑ e ∈ T, c (g e).1 (g e).2 := by
   let h : ↑T → V × V := fun e => g e.1
   have heven : ∀ f : V → ZMod 2, (∑ e : ↑T, (f (h e).1 + f (h e).2)) = 0 := by
     intro f
@@ -176,7 +176,7 @@ theorem cycle_tour {g : E → V × V} (hloop : ∀ e, (g e).1 ≠ (g e).2)
   have hcard : Fintype.card ↑T = Fintype.card V := by
     rw [Fintype.card_coe,cycle_edge_card hloop T hdeg]
   obtain ⟨l,hl,heq⟩ := tour_of_edge_count (g := h) (fun e => hloop e.1) hcard r heven hconn
-  refine ⟨l,hl,fun c hc _ => ?_⟩
+  refine ⟨l,hl,fun c hc => ?_⟩
   rw [heq c hc, sum_coe_sort T (fun e => c (g e).1 (g e).2)]
 
 /-- Two complementary degree-two cycles give the exact half mixture of two tours. -/
@@ -191,10 +191,10 @@ theorem cycle_pair_tours {g : E → V × V} (hloop : ∀ e, (g e).1 ≠ (g e).2)
   obtain ⟨l₀,hl₀,hc₀⟩ := cycle_tour hloop T hT hdeg r
   obtain ⟨l₁,hl₁,hc₁⟩ := cycle_tour hloop Tᶜ hTc hdegc r
   let l : Bool → List V := fun b => if b then l₁ else l₀
-  refine ⟨l,fun b => by cases b <;> simp [l,hl₀,hl₁],fun c hc hd => ?_⟩
+  refine ⟨l,fun b => by cases b <;> simp [l,hl₀,hl₁],fun c hc _ => ?_⟩
   change objective c (graphPoint 4 g) =
     (pathCost c r l₀ r + pathCost c r l₁ r) / 2
-  rw [graphPoint_cost 4 g c hc,hc₀ c hc hd,hc₁ c hc hd]
+  rw [graphPoint_cost 4 g c hc,hc₀ c hc,hc₁ c hc]
   rw [← sum_add_sum_compl T]
   ring
 

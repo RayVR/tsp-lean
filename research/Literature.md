@@ -6,10 +6,20 @@ Each section links to the applicable local proofs.
 
 ## Uniform covers and large girth
 
-The [two square factors](../SquareSwitch/README.md) occur after contraction of the paths.
+The [two even factors](../SquareSwitch/README.md) occur after contraction of the paths.
+The [separate weights](../SquareSwitch/Weights.lean) apply to fixed and mixed rows.
+The [examples](../SquareSwitch/Cuts.md) include unbounded even cycle lengths and a fixed row with six exits.
 Compare the [square points](../SquarePoints.md), where the fractional cycles themselves are squares.
 The [mean over independent switches](../SquareSwitch/CostCurve.lean) uses the derivative of a product probability from [PivotalEdges](../PivotalEdges.lean).
 The [component comparison](../SquareSwitch/Average.lean) gives the same four spare edges as the [six-row argument](../ThreeLines.md) with a different distribution.
+
+For square factors make one vertex per square and one edge per common city of two squares.
+A connected mixed row gives an Euler circuit of this incidence graph with one forbidden transition at each vertex.
+Compare [Moffatt, Definition 6.1 and Theorem 6.2](https://pure.royalholloway.ac.uk/ws/portalfiles/portal/34389673/bcc_v3.pdf#page=28) on Eulerian delta-matroids.
+The graph on the cycles of an initial row is a [touch-graph in Traldi, Section 5](https://arxiv.org/pdf/1307.8097#page=21).
+The [partition proof](../SquareSwitch/Hull.md) gives a direct cost test on this graph.
+It uses the same connection argument as the [tree of switches](../SquarePoints.md#a-tour-from-a-tree-of-switches).
+The [application to atoms](../SquareSwitch/Bias.lean) permits a total bias of one and gives the [tour hull result](../SquareSwitch/Hamilton.lean).
 
 [Aharoni and Berger, Theorems 4.2 and 4.5](https://doi.org/10.1090/S0002-9947-06-03833-5) give a topological Hall criterion and an intersection bound for a matroid and a simplicial complex.
 The [Lean argument](../StableTrees/Intersect.lean) uses binary chains and a nondecreasing supermodular deficit.

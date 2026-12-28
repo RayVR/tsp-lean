@@ -1865,14 +1865,23 @@ analogy = ["StableTrees/Bound.lean", "RailBridge.StableTrees.connection", "Pair 
 
 [questions."Independent switches on two even factors"]
 goal = "Meet the quota on each turn in one law and retain the full four-edge reserve. Permit six-edge cuts and arbitrarily many short cycles."
-known = "Different cut weights for the fixed and mixed rows permit cycles of arbitrary even length. One test gives weight three on squares and two elsewhere. For square factors, fixed width six with mixed width twelve suffices. On atoms fixed width eight alone suffices."
+known = "The half point on a simple atom with two square factors belongs to the tour hull. The switch polytope permits two prescribed bits. For all turns, different weights permit arbitrary even cycles. One test gives weight three on squares and two elsewhere. For square factors, fixed width six with mixed width twelve suffices. On atoms with squares, fixed width eight alone suffices."
 missing = "Allow mixed width eight when a fixed factor misses a six-edge cut. The two extremal weight requirements conflict at a common edge."
-test = "Can a component with six exits in a fixed row force a further decrease in the mean rank of mixed rows?"
+test = "Can distributions of connected switches preserve pair probabilities across the two factors at the same time?"
 guide = "SquareSwitch/README.md#the-theorem"
-terms = "two square factors even cycles long lengths joint weights fixed mixed width six twelve edge allowance switch flip cost curve average pivotal derivative independent choices opposite pairs contracted quartic graphs turns simultaneous exact quotas mixed rows six edge cuts atom four spare edges tours"
+terms = "two square factors even cycles long lengths tour hull Hamiltonian Eulerian delta matroid prescribed choices fair switch probabilities signed cost joint weights fixed mixed width six twelve edge allowance switch flip cost curve average pivotal derivative independent choices opposite pairs contracted quartic graphs turns simultaneous exact quotas mixed rows six edge cuts atom four spare edges tours"
 techniques = ["connectivity", "parity", "convex decomposition"]
 limits = ["Any pair of factors works at width ten", "Minimum cut three suffices for a fixed coloring"]
 proofs = [
+  ["SquareSwitch/Hamilton.lean", "RailBridge.SquareSwitch.Switches.atom_hull", "Tour hull membership of the half point on two square factors of a simple atom."],
+  ["SquareSwitch/Hull.lean", "RailBridge.SquareSwitch.Switches.switch_hull", "Exact probabilities of square switches that form a single cycle."],
+  ["SquareSwitch/Prescribe.lean", "RailBridge.SquareSwitch.Switches.prescribe", "Prescribe two square choices and keep all others fair."],
+  ["SquareSwitch/Hamilton.lean", "RailBridge.SquareSwitch.Switches.hamilton_tours", "Hamiltonian cycles with exact mean for all signed symmetric costs on square factors."],
+  ["SquareSwitch/Bias.lean", "RailBridge.SquareSwitch.Switches.atom_bias", "The unit ball for the sum of absolute deviations from one half inside the cube."],
+  ["SquareSwitch/Contacts.lean", "RailBridge.SquareSwitch.Switches.required", "A connected row changes enough contact squares to connect the classes."],
+  ["SquareSwitch/Connect.lean", "RailBridge.SquareSwitch.Switches.connect", "A subset of the available switches suffices to make one cycle."],
+  ["SquareSwitch/Price.lean", "RailBridge.SquareSwitch.Switches.signed", "Use the cheaper matching and pay for changes with the partition inequality."],
+  ["CycleTours.lean", "RailBridge.Paired.cycle_tour", "A connected row of degree two gives an exact tour for all signed symmetric costs."],
   ["SquareSwitch/Average.lean", "RailBridge.SquareSwitch.Switches.joint", "Different cut weights for fixed and mixed factors with four spare edges."],
   ["SquareSwitch/Widths.lean", "RailBridge.SquareSwitch.Switches.common_weights", "Two even factors with arbitrarily long cycles and extra weight on squares."],
   ["SquareSwitch/Widths.lean", "RailBridge.SquareSwitch.Switches.six_twelve", "A six edge cut missed by a fixed factor with mixed width twelve."],

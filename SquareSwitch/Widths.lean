@@ -64,7 +64,7 @@ theorem common_weights (s : Switches g I) (a : I → ℕ)
   exact (hs i).imp_right fun h => by omega
 
 omit [DecidableEq E] in
-private theorem eight_wide (he : Width g 8 P) : Wide g (fun _ => 3) 12 P := by
+theorem eight_wide (he : Width g 8 P) : Wide g (fun _ => 3) 12 P := by
   intro U hn hu hf
   rw [sum_const,smul_eq_mul]
   have := he U hn hu hf

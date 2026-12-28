@@ -1706,6 +1706,30 @@ class ResearchTests(unittest.TestCase):
                 "Allow cuts of size six between large shores",
             ),
             (
+                "tour hull membership of the half point on two square factors of a simple atom",
+                "RailBridge.SquareSwitch.Switches.atom_hull",
+                "Any pair of factors works at width ten",
+                "Allow mixed width eight when a fixed factor misses a six-edge cut",
+            ),
+            (
+                "exact probabilities of square switches that form a single cycle",
+                "RailBridge.SquareSwitch.Switches.switch_hull",
+                "Any pair of factors works at width ten",
+                "Allow mixed width eight when a fixed factor misses a six-edge cut",
+            ),
+            (
+                "prescribe two square choices and keep all others fair",
+                "RailBridge.SquareSwitch.Switches.prescribe",
+                "Any pair of factors works at width ten",
+                "Allow mixed width eight when a fixed factor misses a six-edge cut",
+            ),
+            (
+                "hamiltonian cycles with exact mean for all signed symmetric costs on square factors",
+                "RailBridge.SquareSwitch.Switches.hamilton_tours",
+                "Any pair of factors works at width ten",
+                "Allow mixed width eight when a fixed factor misses a six-edge cut",
+            ),
+            (
                 "different cut weights for fixed and mixed factors with four spare edges",
                 "RailBridge.SquareSwitch.Switches.joint",
                 "Any pair of factors works at width ten",

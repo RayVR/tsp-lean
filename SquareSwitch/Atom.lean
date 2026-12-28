@@ -37,10 +37,8 @@ theorem four_dvd (hq : ∀ i, s.Square i) (hl : ∀ e, (g e).1 ≠ (g e).2)
   obtain ⟨b,hb⟩ := s.even_inside hq hl hs hf
   exact ⟨a-b,by omega⟩
 
-theorem of_atom (hq : ∀ i, s.Square i) (hn : 4 ≤ Fintype.card V) (hl : ∀ e, (g e).1 ≠ (g e).2)
-    (hg : Quartic g) (h₆ : SixCuts g)
-    (hw : ∀ b, Width g 8 (color s.first b)) : s.WideRows := by
-  refine s.eight hq hw ?_
+theorem mixed_width (hq : ∀ i, s.Square i) (hn : 4 ≤ Fintype.card V) (hl : ∀ e, (g e).1 ≠ (g e).2)
+    (hg : Quartic g) (h₆ : SixCuts g) : ∀ B, Width g 8 (s.row B) := by
   intro A U hU hne hf
   have hu := s.even_size hl hf
   have hv := s.even_size (A := A) (U := Uᶜ) hl (fun e he => by simp [hf e he])
@@ -52,6 +50,11 @@ theorem of_atom (hq : ∀ i, s.Square i) (hn : 4 ≤ Fintype.card V) (hl : ∀ e
   rw [← card_border_boundary] at h
   have := s.four_dvd hq hl (h₆.simple hg hn) U hf
   omega
+
+theorem of_atom (hq : ∀ i, s.Square i) (hn : 4 ≤ Fintype.card V) (hl : ∀ e, (g e).1 ≠ (g e).2)
+    (hg : Quartic g) (h₆ : SixCuts g)
+    (hw : ∀ b, Width g 8 (color s.first b)) : s.WideRows :=
+  s.eight hq hw (s.mixed_width hq hn hl hg h₆)
 
 #print axioms of_atom
 

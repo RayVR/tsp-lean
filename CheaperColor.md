@@ -69,8 +69,9 @@ The [cut theorem](StableTrees/README.md#squares-through-each-vertex) also permit
 The [same quota without an expansion bound](SparseCuts/Tours.lean) permits a cut of size sixteen between large shores.
 It requires [wide cuts](SparseCuts/README.md) where the first factor has no edge.
 
-The [independent switches](SquareSwitch/README.md) give a common list for all turns on an atom with two factors of squares.
-Only cuts that miss a fixed factor need width eight.
+The [weighted switches](SquareSwitch/README.md) give a common list for all turns on two even factors under weighted cut bounds.
+For two square factors on an atom, width eight on the fixed rows suffices.
+[The exact switch polytope](SquareSwitch/Hull.md) controls the marginals of connected rows. Joint turn frequencies need a separate argument.
 The [sets of changes](SquareSwitch/Tours.lean) save one sixth of the price on four specified edges.
 
 ## Why the choice of color is sufficient

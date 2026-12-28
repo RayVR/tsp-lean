@@ -61,13 +61,27 @@ private theorem both {W : Type} [DecidableEq W] (hq : s.Square i) (hg : Quartic 
 variable {P : Finset E} {f h : V → V}
 
 /-- Both new edges cross the old labels. -/
-theorem crossing (hq : s.Square i) (hg : Quartic g) (hf : Labels g (color (s.mixed A) true) P f)
-    (he : e ∈ s.tile i) (hn : f (g e).1 ≠ f (g e).2) :
-    s.active (A ∆ {i}) i ⊆ changes g f := by
-  intro z hz
-  have he' := s.in_other he (show e ∉ color (s.mixed A) true from fun h => hn (hf.flat _ (.inl h)))
-  have hw := s.both hq hg f (fun z h hi => hf.flat z (.inl ((s.same A hi).mp h))) he' hn hz
-  exact mem_filter.mpr ⟨mem_univ _,fun h => mem_border.mp hw (by simp [h])⟩
+theorem across {W : Type} [DecidableEq W] {l : V → W}
+    (hg : Quartic g) (hq : s.Square i)
+    (hl : ∀ z ∈ color (s.mixed A) true, l (g z).1 = l (g z).2)
+    (he : e ∈ s.tile i) (hn : l (g e).1 ≠ l (g e).2) :
+    ∀ z ∈ s.active (A ∆ {i}) i, l (g z).1 ≠ l (g z).2 := by
+  have he' := s.in_other he (show e ∉ color (s.mixed A) true from fun h => hn (hl e h))
+  have hw := s.both hq hg l (fun z h hi => hl z ((s.same A hi).mp h)) he' hn
+  exact fun z hz h => mem_border.mp (hw hz) (by simp [h])
+
+/-- If one edge separates classes, the entire opposite pair does. -/
+theorem exits (hg : Quartic g) (hq : s.Square i)
+    (hf : ∀ z ∈ color (s.mixed A) true, f (g z).1 = f (g z).2)
+    (hi : (changes g f ∩ s.tile i).Nonempty) :
+    changes g f ∩ s.tile i = s.active (A ∆ {i}) i := by
+  obtain ⟨e,he⟩ := hi
+  obtain ⟨he,ht⟩ := mem_inter.mp he
+  have hx := s.across hg hq hf ht (mem_filter.mp he).2
+  refine Subset.antisymm (fun z hz => ?_) (fun z hz =>
+    mem_inter.mpr ⟨mem_filter.mpr ⟨mem_univ _,hx z hz⟩,(mem_inter.mp hz).1⟩)
+  obtain ⟨hz,ht'⟩ := mem_inter.mp hz
+  exact s.in_other ht' (fun h => (mem_filter.mp hz).2 (hf z h))
 
 /-- The switch unites all ends of the square. -/
 theorem joined (hq : s.Square i) (hg : Quartic g) (hf : Labels g (color (s.mixed A) true) P f)

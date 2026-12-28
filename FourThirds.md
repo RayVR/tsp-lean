@@ -43,6 +43,11 @@ The [two remaining walks](FactorBridges/Residual.lean) tolerate four exceptional
 
 ## What if the two cycle counts are unbounded?
 
+For two square factors on a simple atom, the [half point belongs to the tour hull](SquareSwitch/Hull.md).
+A [single list of Hamiltonian cycles](SquareSwitch/Hamilton.lean) gives the exact mean cost for all signed symmetric costs.
+[Fix two square choices](SquareSwitch/Prescribe.lean) and all other switches can retain their exact half frequencies.
+This statement concerns the graph before expansion of its vertices into paths.
+
 For each fixed expansion bound, [three walks](StableTrees/README.md) suffice on quartic graphs of sufficiently large girth.
 The proof selects [separated connectors](StableTrees/Select.lean) and partitions the residual copies between two walks.
 The [three tours](StableTrees/Tours.lean) permit paths of arbitrary lengths in the expansion of the contracted graph.
