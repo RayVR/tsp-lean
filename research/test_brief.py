@@ -1670,6 +1670,30 @@ class ResearchTests(unittest.TestCase):
                 "Choose the rows and their vertex weights together",
             ),
             (
+                "four thirds when a sparse set meets all cycles of length at most six",
+                "RailBridge.GirthTours.cover_six",
+                "A sparse set can meet all squares of the complete bipartite regions",
+                "Pay for dense groups of short cycles",
+            ),
+            (
+                "a ratio near one with squares at all cities and a cover of longer cycles",
+                "RailBridge.GirthTours.longer_cover",
+                "A sparse set can meet all squares of the complete bipartite regions",
+                "Pay for dense groups of short cycles",
+            ),
+            (
+                "the total charged endpoints of high paid degree in all factors",
+                "RailBridge.GirthTours.summed_endpoints",
+                "A sparse set can meet all squares of the complete bipartite regions",
+                "Pay for dense groups of short cycles",
+            ),
+            (
+                "one budget for small and large components with sparse short cycles",
+                "RailBridge.GirthTours.sparse_rank",
+                "A sparse set can meet all squares of the complete bipartite regions",
+                "Pay for dense groups of short cycles",
+            ),
+            (
                 "one girth threshold gives a tour ratio near one for all even degrees",
                 "RailBridge.GirthTours.near_one",
                 "Girth six suffices for factor width at all expansion rates",

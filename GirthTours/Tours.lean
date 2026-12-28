@@ -28,7 +28,7 @@ variable {X : Fin d → Finset E}
 variable (hall : Connected g univ)
 include hu hX hall
 
-private theorem lists (o : V) (q : ℕ) (z : E → ℕ)
+theorem lists (o : V) (q : ℕ) (z : E → ℕ)
     (hz : ∀ P : Finset E, q * (∑ i, repairRank g (X i) P) ≤ ∑ e ∈ P, z e) :
     ∃ a : Fin q × Fin d → List V, (∀ i, IsTour o (a i)) ∧
       ∀ c : V → V → ℝ, (∀ u v, c u v = c v u) → (∀ u, c u u = 0) →

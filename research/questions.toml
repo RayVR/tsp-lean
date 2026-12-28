@@ -1273,7 +1273,7 @@ known = "A bipartite quartic graph admits the list for separated blocks with thr
 missing = "Allow sparse simple quotients without a suitable order or initial subgraph. A block can now select two links to a previous set. Three links with two available suffice without a degree limit. Also allow internal boundaries of size ten with large sides."
 test = "Can one control two pairs in one block if two joins require it? A six-link join needs no further choice."
 guide = "LinkPairs/README.md#the-graph-test"
-terms = "twelve walks turns exact quotas each vertex all pairs marked edges balanced cuts many joins tree chain connected simple spanning graph degree twelve parallel links network of separated blocks simultaneous coloring six protected edges orientations prescribed heads tails quota changes rotations cap cost path lengths twelve sets of changes on one Euler circuit protected set of links twelve walks with quotas for all turns and the reserve from three binary lines"
+terms = "twelve walks turns exact quotas each vertex all pairs marked edges balanced cuts many joins tree chain connected simple spanning graph degree twelve parallel links network of separated blocks simultaneous coloring six protected internal edges contraction quotient price transfer for six factors orientations prescribed heads tails quota changes rotations cap cost path lengths twelve sets of changes on one Euler circuit protected set of links twelve walks with quotas for all turns and the reserve from three binary lines"
 techniques = ["parity", "connectivity", "substitution"]
 limits = ["Every proper coloring of a separated network meets the repair budget", "Minimum cut three suffices for a fixed coloring"]
 proofs = [
@@ -1310,11 +1310,31 @@ proofs = [
 ]
 analogy = ["LinkPairs/Parallel.lean", "RailBridge.SixBlock.OtherColor.rank", "A charge on whole links with parallel witnesses also bounds the quotient price."]
 
+[questions."Tours with a sparse set of edges on short cycles"]
+goal = "Pay for short cycles on expanders of degree and minimum cut 2d. Retain all edges in the factors for the tours."
+known = "Select at most b incident edges at each city. Meet all cycles of length at most six. If d ≥ 5, 46b+1 ≤ d and 16K ≤ (d−b)², one list of 6d tours gives four thirds. A cover up to length 2L permits a ratio of 1+2/L with sufficient degree and expansion. The graph after deletion can be disconnected."
+missing = "Pay for dense groups of short cycles and sparse cyclic shores beyond the width bound. The general expander test remains open."
+test = "Can the price of a short component use the number of factors that close it, even if no sparse set meets all its cycles?"
+guide = "GirthTours/ShortCycles.md#a-tour-theorem-with-squares"
+terms = "sparse set selected edges meet all short cycles length six through six deletion graph disconnected covers high degree ratio near one squares at all cities paid degree endpoints small components two kinds single joint budget all factors"
+techniques = ["connectivity", "parity"]
+limits = ["A sparse set can meet all squares of the complete bipartite regions", "Girth six suffices for factor width at all expansion rates"]
+proofs = [
+  ["GirthTours/ShortCycles.lean", "RailBridge.GirthTours.cover_six", "Four thirds when a sparse set meets all cycles of length at most six."],
+  ["GirthTours/ShortCycles.lean", "RailBridge.GirthTours.longer_cover", "A ratio near one with squares at all cities when the selected edges also meet longer cycles."],
+  ["GirthTours/Cover.lean", "RailBridge.GirthTours.sparse_tours", "A common budget gives the full list of tours after metric shortcuts."],
+  ["GirthTours/Cover.lean", "RailBridge.GirthTours.sparse_rank", "Sum the joint cost of small components and large components across all factors."],
+  ["GirthTours/Charges.lean", "RailBridge.GirthTours.sparse_row", "Count one largest component separately in each row."],
+  ["GirthTours/Endpoints.lean", "RailBridge.GirthTours.summed_endpoints", "High paid degree bounds the total number of charged endpoints in all factors."],
+  ["GirthTours/Widths.lean", "RailBridge.GirthTours.sparse_width", "Prove a cut bound in the full graph by tree growth after deletion."],
+]
+analogy = ["GirthTours/Rows.lean", "RailBridge.GirthTours.protected_rank", "Each edge lies in all but one of the factor complements."]
+
 [questions."A common girth threshold for all even degrees"]
 goal = "Give a tour bound for expanders of degree and minimum cut 2d at all even degrees from four. Use one list for all symmetric metrics."
 known = "For each expansion rate one girth threshold gives a ratio near one at all degrees. The ratio is at most 1 + 2/L − 2/n at girth L with the growth condition. At girth six, 12K ≤ d+3 gives 4/3 − 2/n. A shorter list protects a specified set of edges."
 missing = "Permit short cycles and arbitrary expansion constants at each degree. The unrestricted expander test remains open."
-test = "Can a sparse set of edges meet all short cycles? Charge small components to the endpoints of these edges across all factors."
+test = "The endpoint estimate permits a sparse set of edges that meets the short cycles. Can a common factor choice control the cuts below the width threshold?"
 guide = "GirthTours/README.md#one-threshold-for-all-degrees"
 terms = "one common girth threshold all even degrees large degree expansion rate high girth arbitrary denominators uniform near one ratio expander families six linear degree threshold protects specified edges joint repair price factor width minimum shore tree growth radius exponential"
 techniques = ["connectivity", "parity"]
@@ -1326,7 +1346,7 @@ proofs = [
   ["GirthTours/Rows.lean", "RailBridge.GirthTours.uniform_rank", "Count the joint repair cost of all factors at each price level with equal savings."],
   ["GirthTours/Rows.lean", "RailBridge.GirthTours.protected_rank", "The spare edges in each factor complement can protect one specified set."],
   ["GirthTours/Expansion.lean", "RailBridge.GirthTours.factor_width", "The expansion and growth bounds give the width of each cut that misses a factor."],
-  ["GirthTours/Density.lean", "RailBridge.GirthTours.shore_width", "A minimum shore with few exits has high internal degree and exponential growth."],
+  ["GirthTours/Widths.lean", "RailBridge.GirthTours.shore_width", "A minimum shore with few exits has high internal degree and exponential growth."],
   ["GirthPrice/Growth.lean", "RailBridge.Uniform.internal_growth", "Count a tree of specified radius inside a shore with a minimum internal degree."],
   ["RegularFactorPrice.lean", "RailBridge.Join.factor_partition", "A balanced orientation gives a partition into factors of degree two at each even degree."],
 ]
@@ -3239,6 +3259,15 @@ failure = "Agreement at the four ports forces the two samples to agree. The rank
 remains = "Other distributions remain possible. The rank test after deletion of one root suffices for the inserted piece."
 techniques = ["connectivity", "substitution", "parity"]
 evidence = "Lean proof of no_coupling in RootRankLoss.lean."
+
+[obstructions."A sparse set can meet all squares of the complete bipartite regions"]
+status = "Refuted"
+assumptions = "Use the complete bipartite regions of the uniform reduction at degree 2d. Select at most b edges at each city with b below d−1."
+witness = "GirthTours/ShortCycles.md#a-dense-obstruction-to-deletion"
+failure = "Two ports retain at least 2d−1−2b common centers. Two common centers give a square. A region away from the root keeps all internal edges in the expander construction."
+remains = "The obstruction applies to sparse deletion. A different region or a different joint price estimate remains possible."
+techniques = ["connectivity", "substitution"]
+evidence = "Written count in the regions from UniformLift.lean."
 
 [obstructions."Girth six suffices for factor width at all expansion rates"]
 status = "Refuted"

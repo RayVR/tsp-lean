@@ -67,6 +67,10 @@ For a fixed expansion rate, [one threshold](GirthTours/Limits.lean) suffices for
 At girth six the condition $12K\le d+3$ gives $4/3-2/n$.
 The full test permits squares and arbitrarily large $K$ for each $d$.
 
+A [sparse set of edges](GirthTours/ShortCycles.md) can cover the short cycles.
+If it meets all cycles of length at most six, let $b$ bound its degree.
+For $d\ge5$, $46b+1\le d$ and $16K\le(d-b)^2$, [one list of $6d$ tours](GirthTours/ShortCycles.lean) gives four thirds.
+
 At degree four an [exact theorem](TenCutTours.lean) gives twelve tours on a class of bipartite graphs.
 The [cut hypotheses](TenCutTours.md#which-cuts-count) allow unbounded numbers of cyclic shores of width ten.
 The [laminar theorem](NestedCutTours.md) also permits arbitrarily many disjoint shores with a matching boundary.

@@ -16,6 +16,11 @@ The result gives [two lists](../GirthTours/Expanders.lean) for all symmetric met
 The comparison is with the specified point of weight $1/d$.
 A gap on a support of large girth with unequal weights or variable expansion does not contradict this result.
 
+The [short cycle theorem](../GirthTours/ShortCycles.lean) tests girth after deletion of a sparse set of edges.
+The [endpoint sum](../GirthTours/Endpoints.lean) uses all factors of the full graph.
+The [Cartesian product example](../GirthTours/ShortCycles.md#squares-at-all-cities) uses [Morgenstern, Theorem 4.13(b)](https://www.cs.ubc.ca/sites/default/files/tr/1991/TR-91-11.pdf#page=16).
+The Lean theorem requires no spectral bound.
+
 ## Metric extensions and deletion
 
 [Goemans and Bertsimas, Theorem 5](https://www.mit.edu/~dbertsim/papers/ApproximationAlgorithms/Survivable%20networks%2C%20LP%20relaxations%20and%20the%20parsimonious%20property.pdf#page=8) give monotonicity of the Held–Karp value under deletion.

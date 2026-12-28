@@ -3,10 +3,9 @@ import FactorSwaps.Sides
 /-!
 # Minimum internal degree of a small cut
 
-Use a shore of least size among the subsets with at least L
-vertices and fewer than 2L(d-1) exits. A set of L vertices has
-at most L internal edges by girth. Deletion of one vertex
-therefore gives a minimum internal degree of d+1.
+Use a shore of minimum size among the subsets with L or more
+vertices and a boundary below a specified threshold. If the
+order exceeds L, each vertex has internal degree d+1 or more.
 -/
 
 namespace RailBridge.GirthTours
@@ -85,23 +84,14 @@ theorem exact_length (hl : ∀ e, (g e).1 ≠ (g e).2) (hg : Girth g L)
 
 #print axioms exact_length
 
-theorem minimum_shore (hl : ∀ e, (g e).1 ≠ (g e).2) (hd : ∀ q : V → ℕ, (∑ e, (q (g e).1 + q (g e).2)) = 2*d * ∑ v, q v)
-    (hg : Girth g L) (hL : 3 ≤ L) (hd' : 2 ≤ d)
-    (ha : L ≤ A.card) (hb : (border g A).card < 2 * L * (d - 1))
-    (hm : ∀ B ⊆ A, L ≤ B.card → (border g B).card < 2 * L * (d - 1) → A.card ≤ B.card) :
+theorem minimum_shore {q : ℕ} (hl : ∀ e, (g e).1 ≠ (g e).2)
+    (hd : ∀ q : V → ℕ, (∑ e, (q (g e).1 + q (g e).2)) = 2*d * ∑ v, q v)
+    (ht : L < A.card) (hb : (border g A).card < q)
+    (hm : ∀ B ⊆ A, L ≤ B.card → (border g B).card < q → A.card ≤ B.card) :
     ∀ v ∈ A, d+1 ≤ (inside g A ∩ border g {v}).card := by
-  have ht : L < A.card := by
-    by_contra! h
-    have he := exact_length hl hg hL (le_antisymm h ha)
-    have hv := volume hd A
-    rw [le_antisymm h ha] at hv
-    have hh : 2 * L * (d - 1) + 2 * L = 2 * d * L := by
-      rw [← Nat.mul_succ,show (d-1).succ = d by omega]
-      ring
-    omega
   intro v hv
   have hs := card_erase_of_mem hv
-  have he : 2 * L * (d - 1) ≤ (border g (A.erase v)).card := by
+  have he : q ≤ (border g (A.erase v)).card := by
     by_contra hn
     have hh := hm (A.erase v) (erase_subset v A) (by omega) (lt_of_not_ge hn)
     omega
@@ -111,31 +101,7 @@ theorem minimum_shore (hl : ∀ e, (g e).1 ≠ (g e).2) (hd : ∀ q : V → ℕ,
   rw [show A.card = (A.erase v).card + 1 by omega,mul_add,mul_one] at hw'
   omega
 
-/-- Below this order a shore with L or more cities must have
-at least 2L(d-1) exits. -/
-theorem shore_width (hl : ∀ e, (g e).1 ≠ (g e).2)
-    (hd : ∀ q : V → ℕ, (∑ e, (q (g e).1 + q (g e).2)) = 2*d * ∑ v, q v)
-    (hg : Girth g L) (hL : 3 ≤ L) (hd' : 2 ≤ d)
-    (hr : 2 * r < L) (ha : L ≤ A.card)
-    (hs : A.card < d ^ r + 2 * (∑ j ∈ range r, d ^ j)) :
-    2 * L * (d - 1) ≤ (border g A).card := by
-  by_contra! hb
-  let S := A.powerset.filter fun U => L ≤ U.card ∧ (border g U).card < 2 * L * (d - 1)
-  have hs' : A ∈ S := mem_filter.mpr ⟨mem_powerset.mpr Subset.rfl,ha,hb⟩
-  obtain ⟨U,hu,hm⟩ := exists_min_image S Finset.card ⟨_,hs'⟩
-  obtain ⟨hh,ha',hb'⟩ := mem_filter.mp hu
-  have hv := minimum_shore hl hd hg hL hd' ha' hb' fun B hB h₁ h₂ =>
-    hm _ (mem_filter.mpr ⟨mem_powerset.mpr (hB.trans (mem_powerset.mp hh)),h₁,h₂⟩)
-  apply (not_le_of_gt hs)
-  refine le_trans ?_ (card_le_card (mem_powerset.mp hh))
-  refine internal_growth hl (fun W _ h h' => hg _ (card_pos.mp (by omega)) h')
-    (card_pos.mp (by omega)) hr ?_
-  intro W hW
-  have ht := sum_le_sum (s := W) fun v hv' => hv v (hW hv')
-  rwa [internal_sum hl hW,sum_const,smul_eq_mul,mul_comm W.card] at ht
-
 #print axioms minimum_shore
-#print axioms shore_width
 
 end
 end RailBridge.GirthTours

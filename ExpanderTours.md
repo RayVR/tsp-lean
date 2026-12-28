@@ -36,6 +36,10 @@ The [tour list](GirthTours/Expanders.lean) works for all symmetric metrics. The 
 At girth six [the ratio](GirthTours/Limits.lean) is at most `4/3 − 2/n` if `12K ≤ d+3`.
 Two [projective planes](GirthTours/README.md#a-limit-at-girth-six) show why the width proof needs a restriction on `K` at girth six.
 
+**[Short cycles](GirthTours/ShortCycles.md).** A sparse set of edges can meet the short cycles, even with a square through each edge.
+The [joint price](GirthTours/Cover.lean) counts the ends of the selected edges at vertices of high paid degree.
+Deletion can give more than one component. The degree and expansion tests apply to the full graph.
+
 **[A test at degree four](ThreeLines.md#the-expander-test).**
 Even when all cuts with at least two cities on each side have size at least six, the two cubic cut conditions can fail for every coloring.
 [Two insertions](TripleLines/Expanders.lean) force this conflict and increase `K` by at most three.

@@ -1,4 +1,4 @@
-import GirthTours.Density
+import GirthTours.Widths
 import LayerExpansion
 import CyclicFactor
 
@@ -18,14 +18,11 @@ variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
 
 open scoped Classical
 
-/-- A small cut has a side with fewer than L vertices. -/
-theorem short_side
-    (hl : ∀ e, (g e).1 ≠ (g e).2)
-    (hd : ∀ q : V → ℕ, (∑ e, (q (g e).1 + q (g e).2)) = 2*d * ∑ v, q v)
-    (hg : Girth g L) (hL : 3 ≤ L) (hd' : 2 ≤ d)
-    (hr : 2 * r < L) (hk : K * (2 * L * (d - 1)) ≤ d ^ r + 2 * (∑ j ∈ range r, d ^ j))
-    (hx : Layers.Expands g K)
-    (f : V → Bool) (hw : boundary g f < 2 * L * (d - 1)) :
+omit [DecidableEq E] in
+theorem short_side_of_bound {p t : ℕ} (hL : 0 < L)
+    (hx : Layers.Expands g K) (hk : K * t ≤ p)
+    (hbnd : ∀ A : Finset V, L ≤ A.card → A.card < p → t ≤ (border g A).card)
+    (f : V → Bool) (hw : boundary g f < t) :
     ∃ b : Bool, (univ.filter fun v => f v = b).card < L := by
   obtain ⟨b,hb⟩ := hx f
   let U := univ.filter fun v => f v = !b
@@ -45,7 +42,18 @@ theorem short_side
     rw [show K = 0 by omega,zero_mul] at hb
     omega
   have hs := (he.le.trans hb).trans_lt ((Nat.mul_lt_mul_of_pos_left hw hp).trans_le hk)
-  exact (not_le_of_gt hw) ((shore_width hl hd hg hL hd' hr ha hs).trans_eq hu)
+  exact (not_le_of_gt hw) ((hbnd U ha hs).trans_eq hu)
+
+/-- A small cut has a side with fewer than L vertices. -/
+theorem short_side
+    (hl : ∀ e, (g e).1 ≠ (g e).2)
+    (hd : ∀ q : V → ℕ, (∑ e, (q (g e).1 + q (g e).2)) = 2*d * ∑ v, q v)
+    (hg : Girth g L) (hL : 3 ≤ L) (hd' : 2 ≤ d)
+    (hr : 2 * r < L) (hk : K * (2 * L * (d - 1)) ≤ d ^ r + 2 * (∑ j ∈ range r, d ^ j))
+    (hx : Layers.Expands g K)
+    (f : V → Bool) (hw : boundary g f < 2 * L * (d - 1)) :
+    ∃ b : Bool, (univ.filter fun v => f v = b).card < L := by
+  exact short_side_of_bound (by omega) hx hk (fun _ => shore_width hl hd hg hL hd' hr) f hw
 
 /-- This is the factor width used in the cyclic connection estimate. -/
 theorem factor_width

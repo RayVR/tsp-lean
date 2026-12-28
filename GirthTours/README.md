@@ -8,7 +8,7 @@
 One girth threshold gives ratio at most $1+\varepsilon$ at each even degree $2d\ge4$.
 
 Use a graph on $n\ge2$ cities of degree and minimum cut $2d$.
-Give each edge weight $1/d$ to give the subtour point $x$.
+The subtour point $x$ has weight $1/d$ on each edge.
 For each shore $A$ require
 
 $$
@@ -134,5 +134,6 @@ The inverse image of the factor misses the boundary of each intact second copy.
 The [expander reduction](../ExpanderTours.lean) permits squares and each fixed $K$ at each degree.
 The degree threshold at girth six depends on $K$.
 The limit theorem allows each $K$ but requires a girth threshold that depends on it.
+A [sparse set of edges](ShortCycles.md) can cover short cycles, even with a square through each edge.
 The unrestricted bound remains open.
 At degree four the [six-factor proof](../FactorSwaps/SixFactors.md) permits overlapping six-cycles under different cut conditions.
