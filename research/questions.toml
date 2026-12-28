@@ -1834,17 +1834,41 @@ proofs = [
 ]
 analogy = ["BoundaryPrices/Product.lean", "RailBridge.ShorePrice.exists_product_representative", "A linear form also preserves the cheapest action against a fixed exterior."]
 
+[questions."A common repair budget across boundary colors"]
+goal = "Use one sixth on each edge for visibility and the last connection at a clean six-edge cut. Select the boundary colors after the prices."
+known = "On an atom with six distinct interior ports, two sums across all boundary colors suffice. The exterior can pay for one selected conflict after root deletion. Each necessary new edge changes one bit in a common code for that coloring. With the full remaining budget, the interior split threshold is two thirds for arbitrary minority pairs and five sixths for the six choices from two triples."
+missing = "Construct visible laws for each signed price test. The laws must give the prescribed root probabilities, a nonpositive mean vertex charge and the two bounds on split conflicts."
+test = "Start with a root split in each row. No exterior row can exclude all splits. Can the two laws limit the sum of the largest excess masses to three times the interior reserve plus the exterior reserve?"
+guide = "BoundaryPrices/README.md#the-two-sums"
+terms = "one common repair budget total initial loads visibility residual capacities across boundary colors pooled sums six-edge cut two shores exterior assistance after root deletion repeated endpoints minority pairs threshold split excesses compatible local marginal distributions signed prices passing triple three bits Hamming distance five states geometry four active ends"
+techniques = ["connectivity", "decomposition", "LP duality", "parity"]
+limits = ["The marked pair frequencies leave one twelfth on each edge after visibility", "A clean six-edge cut keeps the sharp unrestricted root allowance", "Rectangle capacities suffice for arbitrary repair resources"]
+proofs = [
+  ["BoundaryPrices/Pool.lean", "RailBridge.ShorePrice.pooled_budget", "Pool the repair budget for visibility and the last edge across all boundary colorings."],
+  ["BoundaryPrices/RootTest.lean", "RailBridge.ShorePrice.pooled_test", "Select a passing triple for the signed price test from two local laws with the root probabilities."],
+  ["BoundaryPrices/Assistance.lean", "RailBridge.ShorePrice.two_shores", "Use both shores after root deletion. One choice of three bits counts the last repair of each row."],
+  ["BoundaryPrices/AtomBudget.lean", "RailBridge.ShorePrice.atom_budget", "The split threshold on an atom includes the initial repairs on each side for one coloring."],
+  ["BranchRows/Minimum.lean", "RailBridge.Paired.permitted_allowance", "A monochrome root needs one permitted repair edge. This gives the sharp lower bound at the clean cuts on four blocks."],
+  ["BoundaryPrices/RootWidth.lean", "RailBridge.ShorePrice.outside_connected", "The exterior remains connected after removal of the root even at repeated exterior ports."],
+  ["BoundaryPrices/Coordinates.lean", "RailBridge.ShorePrice.exterior_bit", "Removal of one specified split changes one bit even if the exterior excludes all splits."],
+  ["BoundaryPrices/Shared.lean", "RailBridge.ShorePrice.shared_law", "Pay for a conflict with different splits from half the sum of the three residual terminal cut bounds."],
+  ["BoundaryPrices/Excess.lean", "RailBridge.ShorePrice.one_excess", "At most one split has excess above half the total allowance for conflicts."],
+  ["BoundaryPrices/Cells.lean", "RailBridge.ShorePrice.four_cells", "Two distinct splits give four nonempty parts. Each edge between them occurs on two boundaries."],
+]
+analogy = ["RepairRectangles.lean", "RailBridge.Interface.route_iff_rectangles", "A common capacity on each edge suffices when the users of each edge form a product."]
+
 [questions."Six ports and visible rows"]
 goal = "Select a law on six ports that meets the marked comparisons and pays for all internal connections."
-known = "For six distinct ports on an atom, a partition into two triples gives six minority pairs. One new edge per visible row connects each color internally. The edges can be disjoint. A separate law on the same pairs meets all marked comparisons."
+known = "For six distinct ports on an atom, two triples give six minority pairs. One new edge for each visible row connects each color internally. The edges can be disjoint. A separate law on the same pairs meets all marked comparisons. The common repair theorem permits a coefficient of four on the remaining interior capacity for these pairs."
 missing = "Pay for visibility and the last connection in the same law. The specified internal frequencies of the comparison law prevent full internal connectivity."
-test = "Allow a split that the exterior can connect. Test the two color deficits for each set of paid edges before any repair."
+test = "Vary the internal edge frequencies while the six pairs keep equal probability. Can the two sums fit the remaining capacities on the shores?"
 guide = "SixPortRepairs.md#what-one-sixth-pays-for"
 terms = "six ports visible rows parity visibility triples boundary patterns minority pair majority color internal cuts six rows distinct repairs one sixth 1/6 probability per edge marked comparisons six stubs"
 techniques = ["connectivity", "decomposition", "matching", "parity"]
 limits = ["The minority pair law pays for full internal connectivity", "Uniform even boundary words suffice on a six-edge cut"]
 proofs = [
   ["BoundaryPrices/SixRows.lean", "RailBridge.ShorePrice.Triples.law", "Preserves arbitrary real row probabilities with one sixth per minority pair."],
+  ["BoundaryPrices/Shared.lean", "RailBridge.ShorePrice.Triples.shared", "The terminal cuts for each of the six choices give a coefficient of four for the interior reserve."],
   ["BoundaryPrices/SixRows.lean", "RailBridge.ShorePrice.Triples.six_rows", "Assigns disjoint new repairs to six visible rows."],
   ["SixPorts/PairLaw.lean", "RailBridge.Trail.Ports.pair_law", "The same six minority pairs admit the marked probabilities and all pair upper bounds."],
   ["BoundaryPrices/Atom.lean", "RailBridge.ShorePrice.atom_triples", "Selects the triples from a quartic atom with distinct port vertices."],
@@ -1860,7 +1884,7 @@ analogy = ["RepairRectangles.lean", "RailBridge.Interface.route_iff_rectangles",
 goal = "Keep the laws of the two partial rows and cap the probability of each new repair edge."
 known = "On a clean six-edge cut one more edge suffices whenever a set of new internal edges works. Four families of capacity tests are exact for repairs on the left. They also apply on the right if each exterior accepts a split."
 missing = "Pay for visibility and the remaining split in one edge budget. The local laws must also satisfy the vertex prices."
-test = "Start with the six minority pairs. Subtract the initial visibility loads before the capacity tests."
+test = "Keep the actual residual capacity of each edge. Compare the two-shore terminal cut bounds with the uniform lower bounds across the boundary colors."
 guide = "CutRepairs.md#one-more-edge-suffices"
 terms = "repair capacities on a cut extra edge upper bounds prescribed marginal laws one more repair edge clean six edge cut eliminate conflicts capacity split Hall inequalities blocked rectangle network flow resource subspace joint law"
 techniques = ["decomposition", "connectivity", "LP duality"]
@@ -1869,6 +1893,7 @@ proofs = [
   ["BoundaryPrices/ManyEdges.lean", "RailBridge.ShorePrice.six_extract", "One edge suffices with the same local laws and all upper bounds."],
   ["BoundaryPrices/ManyEdges.lean", "RailBridge.ShorePrice.six_one_suffices", "Keeps at most one edge of a specified successful repair."],
   ["BoundaryPrices/OneEdge.lean", "RailBridge.ShorePrice.six_capacity", "Tests four types of conflicts by the available edges on each side."],
+  ["BoundaryPrices/Allowances.lean", "RailBridge.ShorePrice.residual_cuts", "A single conflict uses one terminal cut. Two different conflicts can use half the sum of all three cut bounds."],
   ["SubspaceRepairs.lean", "RailBridge.Interface.route_iff_subspaces", "Uses a subspace in each test when a linear form detects compatibility."],
   ["RepairRectangles.lean", "RailBridge.Interface.route_iff_rectangles", "Gives the exact capacity inequalities for product resources."],
   ["SplitRepairs.lean", "RailBridge.Interface.route_iff_splits", "Contains each nonempty blocked rectangle in one of four split conflicts."],
@@ -1879,15 +1904,16 @@ analogy = ["BoundaryPrices/SixFlags.lean", "RailBridge.ShorePrice.six_prices", "
 
 [questions."Composition across six-edge cuts"]
 goal = "Join the root tests across a shore of boundary size six without an increase in the price."
-known = "On a clean cut with fixed colors, two prices and a split give the exact coupling cost. One price suffices if the larger color misses a root edge. Three interiors suffice at fixed prices without marginal constraints."
+known = "On a clean cut with fixed colors, two prices and a split give the exact coupling cost. One price suffices if the larger color misses a root edge. Three interiors suffice at fixed prices without marginal constraints. On an atom with six distinct interior ports, two sums across all colors suffice for the total repair budget."
 missing = "Pay for the coupling and local repairs within the vertex and edge budgets. The two sides must have compatible boundary probabilities that satisfy the vertex prices."
-test = "Use the six minority pairs with the exterior split test. Compare the savings with the internal cost of visibility."
+test = "Select the colors with the two sides together. First use root splits only. Can the sum of the largest split excesses fit the remaining budgets after visibility?"
 guide = "BoundaryFlags.md#the-two-prices-on-six-edges"
 terms = "6 edge cut gluing six boundary edges shore six ports interface representatives interiors that cover exterior boundary colors boundary assignments price law two split prices charges root accepts one split ban all"
 techniques = ["decomposition", "connectivity", "price induction"]
 limits = ["Uniform even boundary words suffice on a six-edge cut", "Separate split prices suffice for all menus"]
 proofs = [
   ["BoundaryPrices/SixFlags.lean", "RailBridge.ShorePrice.six_prices", "Two prices per split give the exact optimum with arbitrary local state probabilities."],
+  ["BoundaryPrices/Pool.lean", "RailBridge.ShorePrice.pool_laws", "Preserve the two local laws across all boundary patterns with a common repair budget."],
   ["BoundaryPrices/SixFlags.lean", "RailBridge.ShorePrice.six_one_price", "A different color at the root removes the charge for all splits."],
   ["BoundaryPrices/SixFlags.lean", "RailBridge.ShorePrice.six_split_iff", "The two local rows clash precisely at a common split."],
   ["BoundaryPrices/SixFlags.lean", "RailBridge.ShorePrice.accepts_split", "The exterior accepts a split unless the root has the larger color on all its edges."],
@@ -2985,6 +3011,24 @@ failure = "Each pair can use the two opposite assignments with equal probabiliti
 remains = "On a tree conditional sampling gives a joint law. A single cut has an exact weighted flag test."
 techniques = ["decomposition", "parity"]
 evidence = "Written proof"
+
+[obstructions."A clean six-edge cut keeps the sharp unrestricted root allowance"]
+status = "Refuted"
+assumptions = "Use the root at vertex zero on four complete bipartite blocks. Forbid all six exits of block three as repairs."
+witness = "Complementary.md#exact-cost-of-a-clean-boundary-on-four-blocks"
+failure = "A monochrome root needs a permitted edge. The median test gives it mass one third. Only 38 edges remain, so the sharp allowance rises from 1/132 to 1/114."
+remains = "Two clean boundaries give a sharp allowance of 1/102. Even a ban on all links allows 1/99. These bounds leave room below one sixth."
+techniques = ["connectivity", "price induction"]
+evidence = "Lean lower bound in BranchRows/Minimum.lean. The written upper bounds use 73 exact mixtures and rational edge loads in experiments/branch_prices.py."
+
+[obstructions."The marked pair frequencies leave one twelfth on each edge after visibility"]
+status = "Refuted"
+assumptions = "A six-edge shore has at least six vertices. Each internal edge has the majority color with probability one third. Each color must have a port in each component after the initial repairs. The total allowance for each edge is one sixth."
+witness = "BoundaryPrices/README.md#the-missing-local-laws"
+failure = "The total remaining capacity on the interior is at most the probability of a split minus one half. One twelfth on each of at least nine internal edges would need three quarters or more."
+remains = "Change the internal frequencies or permit a small interior reserve. The exterior can complete a split. Only the sum of the loads across the boundary colors matters."
+techniques = ["connectivity", "parity"]
+evidence = "Written count of components for the fixed internal frequencies of the pair law in SixPorts/PairLaw.lean."
 
 [obstructions."The minority pair law pays for full internal connectivity"]
 status = "Refuted"

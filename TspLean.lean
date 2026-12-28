@@ -218,6 +218,7 @@ import BoundaryPrices.Flags
 import BoundaryPrices.OneEdge
 import BoundaryPrices.ManyEdges
 import BoundaryPrices.SixRows
+import BoundaryPrices.RootTest
 import BoundaryPrices.Atom
 import BoundaryPrices.Restriction
 import BoundaryPrices.Tables

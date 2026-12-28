@@ -40,7 +40,9 @@ Most of the cost can occur on the edges between pieces.
   A [second estimate](TurnJoins/README.md#why-the-repair-budget-survives) pays for the joins with a repair allowance of `199/1200` for each edge.
 * **At six edges.** With fixed prices and colors, [three interior choices](Complementary.md#three-interior-choices-at-a-six-edge-cut) suffice for a clean cut.
   For prescribed state probabilities, [the flag theorem](BoundaryFlags.md) gives the cost.
-  The [one-sixth allowance](SixPortRepairs.md) for six visible choices excludes the cost to make the components visible.
+  [Two sums](BoundaryPrices/README.md#the-two-sums) suffice for a common repair budget on an atom with six distinct interior ports.
+  They include the [initial cost of visibility](BoundaryPrices/Pool.lean). Each coloring can have a different cost.
+  One choice of [three bits](BoundaryPrices/README.md#three-bits-for-the-last-repair) counts the last repairs for each coloring.
 * **With a common budget.** In [two cubic blocks](CubicLinks/README.md#why-the-internal-budgets-fail) each internal budget fails for the specified rows.
   Six links suffice for the joint repair.
   For [a network of these blocks](CubicLinks/README.md#the-exact-test-on-a-network), each partition into `m` groups needs `6(m−1)` available links or more.
@@ -48,7 +50,12 @@ Most of the cost can occur on the edges between pieces.
 **A test of the limit.** The [four-block atom](Complementary.md#sharp-rooted-allowance-on-four-blocks) has twelve links.
 With one color for all links, these six factors need eighteen. Thus the doubled repair test fails for these factors.
 [Other color choices](BranchRows/SixPrices.lean) give the two rooted price inequalities on that graph.
-The general clean six-edge cut remains open. The color choice must permit visibility and a final repair with the same allowance.
+With [one or two clean boundaries](Complementary.md#exact-cost-of-a-clean-boundary-on-four-blocks) the sharp allowances are $1/114$ and $1/102$.
+These values use a written proof and exact certificates.
+
+The [passing triple](BoundaryPrices/RootTest.lean) needs visible laws with the root probabilities and a nonpositive mean sum of signed vertex prices.
+The open step is to construct these laws with the two bounds for each test.
+The [fixed internal frequencies](BoundaryPrices/README.md#the-missing-local-laws) leave at most half an edge of total interior capacity after visibility.
 
 ## A common space for the two optima
 

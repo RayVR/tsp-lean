@@ -31,6 +31,10 @@ Use arbitrary real probabilities on the visible rows with mass `1/6` for each ch
 A refinement keeps the full row law. Each internal edge has probability `≤ 1/6` in the new repair.
 This gives one law for all edge costs. The bound excludes the initial repairs.
 
+For a [total budget](BoundaryPrices/README.md#the-two-sums), the exterior can accept a split or pay for a connection.
+The [two sums](BoundaryPrices/Pool.lean) use the remaining capacity after visibility.
+The six minority pairs increase the coefficient for internal edges from three to four.
+
 ## The choice of triples
 
 Use the graph internal to `S`. Its [minimum cut has size three or more](BoundaryPrices/Atom.lean).

@@ -69,7 +69,7 @@ theorem trace_sub {T : Finset E}
     z.edges b ⊆ (z.addEdges Z).edges b) hk
 
 omit [Fintype V] in
-private theorem trace_keep {T : Finset E} (he : e ∉ inside g S)
+theorem trace_keep {T : Finset E} (he : e ∉ inside g S)
     (hz : Trace g u S (z.edges b) A o T) :
     Trace g u S ((z.addEdges {e}).edges b) A o T := by
   obtain ⟨h,h',w,hw,hp⟩ := hz

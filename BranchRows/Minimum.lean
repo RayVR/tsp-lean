@@ -74,6 +74,46 @@ theorem monochrome_needs_repair (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).
 
 #print axioms monochrome_needs_repair
 
+/-- A monochrome root needs one of the permitted edges.
+The median test gives this state mass one third. -/
+theorem permitted_allowance (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
+    (hn : 3 ≤ Fintype.card V) {r : V} {a : ℝ} (F : Finset E)
+    (hp : ∃ P, StarPrice (star g r) P ∧ ∀ y : E → Bool,
+      Even (∑ e ∈ star g r, (y e).toNat) →
+      ∃ (x : E → Bool) (H : Finset E), Parity g x ∧ (∀ e ∈ star g r, x e = y e) ∧
+        (∀ c, Away g r (color x c ∪ H)) ∧ H ∩ inside g {r}ᶜ ⊆ F ∧
+        ((H ∩ F).card : ℝ) ≤ a * F.card + P y) :
+    1 ≤ 3 * a * F.card := by
+  obtain ⟨P,⟨e,he,hs,z,hz,hP⟩,hp⟩ := hp
+  have hcost (s : Fin 4) :
+      (if s = 0 then (1 : ℝ) else 0) ≤ a * F.card + z s := by
+    let y := Function.extend e (pattern s) (fun _ => false)
+    have heq : y ∘ e = pattern s := funext fun i => he.extend_apply (pattern s) (fun _ => false) i
+    have hy : Even (∑ d ∈ star g r, (y d).toNat) := by
+      rw [← hs,sum_image he.injOn]
+      simpa only [← heq,Function.comp_apply] using pattern_even s
+    obtain ⟨x,H,hx,hr,hc,hF,hw⟩ := hp y hy
+    rw [hP,heq,pattern_state] at hw
+    apply le_trans _ hw
+    split
+    · rename_i h
+      have hzero (d : E) (hd : d ∈ star g r) : x d = false := by
+        rw [hr d hd]
+        rw [← hs] at hd
+        obtain ⟨i,_,rfl⟩ := mem_image.mp hd
+        exact (congrFun heq i).trans (by simp [pattern,h])
+      have he := (monochrome_needs_repair hg hl hn hx hzero hc).mono
+        (show H ∩ inside g {r}ᶜ ⊆ H ∩ F from fun _ h => mem_inter.mpr ⟨(mem_inter.mp h).1,hF h⟩)
+      exact_mod_cast card_pos.mpr he
+    · exact Nat.cast_nonneg _
+  have h0 := hcost 0
+  have h1 := hcost 1
+  have h2 := hcost 2
+  simp at h0 h1 h2
+  rcases hz.2 1 2 (by decide) (by decide) (by decide) with h|h <;> linarith
+
+#print axioms permitted_allowance
+
 /-- Unit interior prices and zero vertex prices force the allowance to be
 one third divided by the number of interior edges or more. -/
 theorem root_allowance_lower (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
@@ -84,7 +124,6 @@ theorem root_allowance_lower (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
         (∀ c, Away g r (color x c ∪ H)) ∧
         ((H ∩ inside g {r}ᶜ).card : ℝ) ≤ a * (inside g {r}ᶜ).card + P y) :
     1 ≤ 3 * a * (2 * (Fintype.card V : ℝ) - 4) := by
-  obtain ⟨P,⟨e,he,hs,z,hz,hP⟩,hp⟩ := hp
   have hc := paid_counts hg hl {r}ᶜ
   rw [show border g {r}ᶜ = star g r by ext; simp [border,star,not_iff_not],
     hg.degree,card_compl,card_singleton] at hc
@@ -93,30 +132,12 @@ theorem root_allowance_lower (hg : Quartic g) (hl : ∀ e, (g e).1 ≠ (g e).2)
     have h' : ((inside g {r}ᶜ).card : ℝ) + 4 = 2 * (Fintype.card V : ℝ) := by exact_mod_cast heq
     linarith
   rw [← hcast]
-  have hcost (s : Fin 4) :
-      (if s = 0 then (1 : ℝ) else 0) ≤ a * (inside g {r}ᶜ).card + z s := by
-    let y := Function.extend e (pattern s) (fun _ => false)
-    have heq : y ∘ e = pattern s := funext fun i => he.extend_apply (pattern s) (fun _ => false) i
-    have hy : Even (∑ d ∈ star g r, (y d).toNat) := by
-      rw [← hs,sum_image he.injOn]
-      simpa only [← heq,Function.comp_apply] using pattern_even s
-    obtain ⟨x,H,hx,hr,hc,hw⟩ := hp y hy
-    rw [hP,heq,pattern_state] at hw
-    apply le_trans _ hw
-    split
-    · rename_i h
-      have hzero (d : E) (hd : d ∈ star g r) : x d = false := by
-        rw [hr d hd]
-        rw [← hs] at hd
-        obtain ⟨i,_,rfl⟩ := mem_image.mp hd
-        exact (congrFun heq i).trans (by simp [pattern,h])
-      exact_mod_cast card_pos.mpr (monochrome_needs_repair hg hl hn hx hzero hc)
-    · exact Nat.cast_nonneg _
-  have h0 := hcost 0
-  have h1 := hcost 1
-  have h2 := hcost 2
-  simp at h0 h1 h2
-  rcases hz.2 1 2 (by decide) (by decide) (by decide) with h|h <;> linarith
+  obtain ⟨P,hP,hp⟩ := hp
+  apply permitted_allowance hg hl hn (r := r)
+  refine ⟨P,hP,?_⟩
+  intro y hy
+  obtain ⟨x,H,hx,hr,hc,hw⟩ := hp y hy
+  exact ⟨x,H,hx,hr,hc,inter_subset_right,hw⟩
 
 #print axioms root_allowance_lower
 

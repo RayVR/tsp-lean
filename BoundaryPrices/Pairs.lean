@@ -78,13 +78,11 @@ theorem trace_unique (hp : p ∈ A) (ha : A.card ≤ 4)
   exact Nat.not_even_one hv
 
 omit [Fintype E] in
-/-- Two distinct pairs force acceptance of all three as traces on four ports. -/
-theorem trace_all_pairs (hp : p ∈ A) (ha : A.card = 4)
-    (ht : Trace g u S Y A p T) (hl : Trace g u S Y A p L)
+/-- The third pair in a triple is the symmetric difference of the first two. -/
+theorem third_pair {D : Finset E} (hd : D.card = 3) (ht : T ⊆ D) (hl : L ⊆ D)
     (hT : T.card = 2) (hL : L.card = 2) (hne : T ≠ L) :
-    ∀ B ⊆ A.erase p, B.card = 2 → Trace g u S Y A p B := by
-  have hd : (A.erase p).card = 3 := by rw [card_erase_of_mem hp,ha]
-  have hi := pair_inter hd.le ht.erase_subset hl.erase_subset hT hL hne
+    (T ∆ L).card = 2 ∧ T ∆ L ≠ T ∧ T ∆ L ≠ L := by
+  have hi := pair_inter hd.le ht hl hT hL hne
   have hU := card_union_add_card_inter T L
   have hx : (T ∆ L).card = 2 := by
     rw [symmDiff_eq_sup_sdiff_inf,sup_eq_union,inf_eq_inter,card_sdiff
@@ -98,6 +96,16 @@ theorem trace_all_pairs (hp : p ∈ A) (ha : A.card = 4)
     intro h
     have he : T = ∅ := by simpa using congrArg (fun v => v ∆ L) h
     simp [he] at hT
+  exact ⟨hx,h1,h2⟩
+
+omit [Fintype E] in
+/-- Two distinct pairs force acceptance of all three as traces on four ports. -/
+theorem trace_all_pairs (hp : p ∈ A) (ha : A.card = 4)
+    (ht : Trace g u S Y A p T) (hl : Trace g u S Y A p L)
+    (hT : T.card = 2) (hL : L.card = 2) (hne : T ≠ L) :
+    ∀ B ⊆ A.erase p, B.card = 2 → Trace g u S Y A p B := by
+  have hd : (A.erase p).card = 3 := by rw [card_erase_of_mem hp,ha]
+  obtain ⟨hx,h1,h2⟩ := third_pair hd ht.erase_subset hl.erase_subset hT hL hne
   have heq : {T ∆ L,T,L} = (A.erase p).powersetCard 2 := by
     refine eq_of_subset_of_card_le ?_ ?_
     · intro x h

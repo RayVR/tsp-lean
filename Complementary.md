@@ -3472,6 +3472,51 @@ The [exterior obstruction](ProofAttempts.md#a-fixed-exterior-can-prevent-equal-s
 uv run --no-project --python 3.12 --with networkx --with scipy --with sympy python experiments/branch_prices.py
 ```
 
+### Exact cost of a clean boundary on four blocks
+
+**Written proof with [integer certificates](experiments/branch_prices.py).** Keep the root at $u(0,1)$.
+Only blocks two and three have six exits with no edge at the root.
+For each row exclude the specified links from the repair set.
+This restriction applies to the repair edges. The original colors can use all links.
+
+| Links excluded from repairs | Permitted edges away from the root | Sharp allowance |
+| --- | ---: | ---: |
+| None | 44 | $1/132$ |
+| All exits of one of blocks two and three | 38 | $1/114$ |
+| All exits of blocks two and three | 34 | $1/102$ |
+| All links | 33 | $1/99$ |
+
+**Lower bound in Lean.** Give all $D$ permitted edges price one and all other edges price zero.
+Use zero vertex prices. A monochrome root needs a repair away from the root.
+The [median inequality](BranchRows/Minimum.lean) gives $3D\lambda\ge1$.
+In particular, a fixed clean cut loses the sharp unrestricted allowance.
+
+**Upper bound.** The same 73 mixtures suffice with a change of group probabilities.
+Write $c_v$ for the number of permitted edges at the partner $v$.
+Each permitted edge has one partner end. Thus $\sum_v c_v=D$.
+
+Number the partners in block zero by $3,4,5$ as above.
+The certificate gives the pair group $\{3,4\}$ and singletons apart from $3,4$.
+The permutation of blocks two and three fixes the root. It also gives the pair $\{3,5\}$ and the singleton $\{4\}$.
+A permutation can change the split labels. Each partner has two distinct price choices, so at least one is at most the median.
+
+Divide $c_3$ into $a+b$ with $0\le a\le c_4$ and $0\le b\le c_5$.
+This is possible if $c_3\le c_4+c_5$.
+Each row in the table has this property. The same proof applies to each nonempty set of permitted edges with this property.
+
+* Give groups $\{3,4\}$ and $\{3,5\}$ probabilities $2a/D$ and $2b/D$.
+* Give the singletons $4,5$ probabilities $(c_4-a)/D$ and $(c_5-b)/D$.
+* Give each other singleton $v$ probability $c_v/D$. Omit groups of probability zero.
+
+In each pair group the partners have equal conditional probability.
+Thus each median test puts mass $c_v/(3D)$ on the monochrome partner $v$.
+Select one of its $c_v$ permitted edges uniformly.
+Each permitted edge has repair probability $1/(3D)$. The vertex price estimates hold in each group separately.
+
+For each clean cut, restrict the resulting rows to its two sides.
+The two laws already have a compatible coupling, so the [two excess sums](BoundaryPrices/README.md#the-two-sums) vanish.
+The calculation tests the cost of the clean cut restriction. It gives no bound on the cost of a positive split excess in another graph.
+
 ### Three interior choices at a six-edge cut
 
 The [flag theorem](BoundaryFlags.md#the-two-prices-on-six-edges) adds prescribed local state laws.
@@ -3623,6 +3668,11 @@ The choice of triples uses the [internal cuts of size three](BoundaryPrices/Inte
 [The marked comparisons](SixPorts/PairLaw.lean) admit the same six boundary patterns.
 The internal frequencies from that construction [leave a shortfall](SixPortRepairs.md#the-half-edge-shortfall) of half an edge in the mean.
 The two proofs do not give one common law for the full repair cost.
+
+The [two-shore theorem](BoundaryPrices/README.md#the-two-sums) includes initial repairs and permits the exterior to complete a split.
+Only [two sums across all colorings](BoundaryPrices/Pool.lean) need upper bounds after the initial costs.
+For each signed price test, the [selection of three rows](BoundaryPrices/RootTest.lean) also needs the root probabilities and a nonpositive mean vertex charge.
+The existence of these local laws remains open.
 
 ### Uniform boundary words on a six-edge shore
 

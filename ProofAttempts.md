@@ -2922,6 +2922,10 @@ Each must have an end of its own color.
 The comparison law does not supply this hypothesis for free.
 A common law can use other internal frequencies or keep a split for the exterior.
 
+Even for visibility alone, those frequencies leave [at most half an edge](BoundaryPrices/README.md#the-missing-local-laws) of total interior capacity.
+Thus an initial allowance of one twelfth on each edge cannot suffice at six or more vertices.
+The [common budget](BoundaryPrices/Pool.lean) permits higher initial loads if the two sides can avoid enough conflicts.
+
 ## Equal probabilities on a six-edge cut can violate a vertex price
 
 [Separate tests of the two split prices](BoundaryFlags.md#why-the-prices-must-vary-together) can also fail.

@@ -16,7 +16,7 @@ variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
     {g : E → V × V} {x y : V} {D : Finset E}
 
 omit [Fintype V] in
-private theorem cut_xor (g : E → V × V) (A B : Finset V) :
+theorem cut_xor (g : E → V × V) (A B : Finset V) :
     border g (A ∆ B) = border g A ∆ border g B := by
   ext e
   simp only [mem_symmDiff, mem_border]

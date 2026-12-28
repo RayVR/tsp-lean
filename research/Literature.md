@@ -39,6 +39,14 @@ For a [six-edge cut](../SixPortRepairs.md), the repair estimate assumes visibili
 The [three representatives](../BoundaryPrices/Six.lean) preserve minima for fixed prices.
 [Compatibility with fixed probabilities](../BoundaryFlags.md) requires a different test.
 
+At a clean six-edge cut, the two sides can have different laws of components.
+They agree on the boundary colors. The [coupling](../BoundaryPrices/Assistance.lean) keeps the two laws and pays for conflicts.
+Only one split can need exterior repairs. Thus [one code](../BoundaryPrices/Coordinates.lean) counts each new edge by a change of one bit.
+
+The weighted estimate for the [full five-state metric](../BoundaryPrices/README.md#three-bits-for-the-last-repair) is a written proof.
+The [two sums](../BoundaryPrices/Pool.lean) include initial repairs and the cost of the last connection.
+The open step for the [signed price test](../BoundaryPrices/RootTest.lean) is a construction of the local laws.
+
 ## Metric extensions and deletion
 
 [Goemans and Bertsimas, Theorem 5](https://www.mit.edu/~dbertsim/papers/ApproximationAlgorithms/Survivable%20networks%2C%20LP%20relaxations%20and%20the%20parsimonious%20property.pdf#page=8) give monotonicity of the Held–Karp value under deletion.

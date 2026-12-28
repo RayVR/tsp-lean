@@ -32,6 +32,9 @@ The two local marginals stay fixed. The probability of use of each new edge cann
 For a variable boundary law, [six choices](SixPortRepairs.md) give an upper bound of one sixth on each new edge.
 The Lean theorem `six_extract` gives the equivalence for all upper bounds simultaneously.
 
+The [two-shore theorem](BoundaryPrices/README.md#why-a-single-exterior-split-suffices) reserves exterior edges for one specified split.
+It permits a ban on all splits. The [sum across colorings](BoundaryPrices/Pool.lean) includes all initial repairs in the same budget.
+
 ## A flow test for the capacities
 
 Give left and right actions `i,j` fixed nonnegative masses `pᵢ,qⱼ` of common total `M`.

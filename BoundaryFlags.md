@@ -19,7 +19,8 @@ The open problem is to pay for the actions and the cost of compatibility at the 
 The price test alone supplies no uniform four-thirds bound.
 
 For a clean cut of size six, a [single new edge](BoundaryPrices/ManyEdges.lean) suffices if a set of new internal edges works.
-The [capacity tests](CutRepairs.md) give exact conditions for a common law with upper bounds on edge use.
+The [capacity tests](CutRepairs.md) give exact conditions for product sets of repair choices.
+On an atom with six distinct interior ports, [two sufficient bounds](BoundaryPrices/README.md#the-two-sums) include the initial repairs across all boundary colors.
 
 ## The space at four ends
 
@@ -51,7 +52,10 @@ The triangle inequality follows from the dimension formula in the middle subspac
 Indeed `dim(U ∩ V) + dim(V ∩ W) ≤ dim V + dim(U ∩ W)`.
 For zero, the plane and two distinct lines, the three sums of opposite distances are `4,2,2`.
 A tree metric has two equal largest sums. This finite geometry excludes tree distances.
-The statement about distances is a written argument.
+The statement about tree distances is a written argument.
+The [five-state metric](BoundaryPrices/README.md#three-bits-for-the-last-repair) has optimal distortion four thirds in $\ell_1$.
+In [the two-shore proof](BoundaryPrices/Assistance.lean) each new repair changes one bit.
+The selection of a single split for exterior repairs permits a common code for each coloring.
 
 ## The common filtration
 

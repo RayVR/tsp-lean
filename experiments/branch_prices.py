@@ -1,6 +1,7 @@
 """Check the sharp rooted repair allowance on four complete bipartite blocks."""
 
 from collections import defaultdict
+from fractions import Fraction
 from itertools import product
 
 import networkx as nx
@@ -105,6 +106,42 @@ def certificate(states, counts):
     assert (matrix[:, active] @ x[active] == d * rhs.astype(object)).all()
 
 
+def boundary_allowances(edges, partners, inner):
+    """Check the exact edge loads when specified links cannot serve as repairs."""
+    # Exchange blocks two and three. This gives the groups (3, 5) and (4,).
+    swap = (0, 2, 1, 3, 5, 4, 6, 8, 7, 9, 11, 10, *range(18, 24), *range(12, 18))
+    assert swap[0] == 0 and swap[3:6] == (3, 5, 4)
+    assert {(swap[u], swap[v]) for u, v in edges} == set(edges)
+    cuts = [
+        {i for i, (u, v) in enumerate(edges) if (u // 6 == b) != (v // 6 == b)}
+        for b in range(4)
+    ]
+    for excluded, denominator in (
+        (cuts[3], 114),
+        (cuts[2] | cuts[3], 102),
+        (set.union(*cuts), 99),
+    ):
+        available = set(inner) - excluded
+        slots = {v: {i for i in available if v in edges[i]} for v in partners}
+        size = {v: len(slots[v]) for v in partners}
+        assert 3 * len(available) == denominator
+        # Each pair group gives equal partner mass to its two vertices.
+        a = min(size[3], size[4])
+        b = size[3] - a
+        groups = {(3, 4): a, (3, 5): b, (4,): size[4] - a, (5,): size[5] - b}
+        groups.update({(v,): size[v] for v in partners[3:]})
+        assert min(groups.values()) >= 0
+        assert sum(len(group) * units for group, units in groups.items()) == len(available)
+        loads = defaultdict(Fraction)
+        for group, units in groups.items():
+            for v in group:
+                for i in slots[v]:
+                    loads[i] += Fraction(units, denominator * size[v])
+        assert set(loads) == available
+        assert set(loads.values()) == {Fraction(1, denominator)}
+        print(f"{len(available)} permitted edges have repair probability 1/{denominator}.")
+
+
 def check():
     """Test all four root omissions and cover every choice of signed vertex prices."""
     edges = edges_of_blocks()
@@ -146,6 +183,7 @@ def check():
     assert len(inner) == 2 * len(stars) - 4 == 44
     print(tests, "exact mixtures verified for all four root tests")
     print("Repair probability on each internal edge in each median test is 1/132.")
+    boundary_allowances(edges, partners, inner)
 
 
 if __name__ == "__main__":
