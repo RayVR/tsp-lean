@@ -15,9 +15,9 @@ open Uniform Paired FactorSwap Subdivision Subdivision.LineCore Chords
 open TSPRealTours RailMixture FractionalCuts
 open scoped Classical
 
-namespace Squares
+namespace Switches
 variable {I T V : Type} [Fintype I] [DecidableEq I] [Nonempty I] [Fintype T] [DecidableEq T]
-    {R : Equiv.Perm (I × Bool)} (s : Squares (edge R) T)
+    {R : Equiv.Perm (I × Bool)} (s : Switches (edge R) T)
     [Fintype V] [DecidableEq V] [Nontrivial V] {L : I → List V}
 
 omit [Nonempty I] in
@@ -61,7 +61,7 @@ theorem uniform (hR : ∀ p, p.1 ≠ (R p).1) (hg : Quartic (edge R)) (hw : s.Wi
 
 #print axioms uniform
 
-end Squares
+end Switches
 
 end
 end RailBridge.SquareSwitch

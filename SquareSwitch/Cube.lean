@@ -4,9 +4,8 @@ import Mathlib.Data.Finset.Interval
 /-!
 # Two types of choice on a finite set
 
-At a position of cost four, an event and its reversal exclude each other.
-At every other position, the second choice can only reduce the score.
-The event there forces a strict reduction. It requires two units of cost.
+On the set D, bound the sum of two opposite charges.
+Elsewhere use a decrease in the score to pay each charge.
 -/
 
 namespace RailBridge.SquareSwitch
@@ -78,30 +77,26 @@ private theorem fewer (hi : ∀ A i, i ∉ D → g A i + f (insert i A) ≤ f A)
   have := saves hi S h
   omega
 
-private theorem halves (hx : ∀ A i, i ∈ D → g A i + g (A ∆ {i}) i ≤ 1)
+private theorem halves {p : I → ℕ} (hx : ∀ A i, i ∈ D → 2 * (g A i + g (A ∆ {i}) i) ≤ p i)
     (S : Finset I) {i : I} (he : i ∈ D) :
-    2 * (∑ T, g (pick D S T) i) ≤ Fintype.card (Finset I) := by
-  rw [two_mul]
-  conv_lhs => rhs; rw [← sum_flips {i} (fun T => g (pick D S T) i)]
+    4 * (∑ T, g (pick D S T) i) ≤ Fintype.card (Finset I) * p i := by
+  rw [show 4 = 2 * 2 from rfl, mul_assoc]
+  conv_lhs => rhs; rw [two_mul]
+  conv_lhs => rhs; rhs; rw [← sum_flips {i} (fun T => g (pick D S T) i)]
   simp_rw [pick_flip D S _ he]
-  rw [← sum_add_distrib]
+  rw [← sum_add_distrib,mul_sum]
   simpa using sum_le_sum (s := univ) (fun T _ => hx (pick D S T) i he)
 
 /-- Both types of position have the same allowance per unit of cost. -/
 theorem mean_bound (p : I → ℕ)
     (hcut : ∀ A, 2 * f A ≤ ∑ i, g A i)
-    (hx : ∀ A i, p i = 4 → g A i + g (A ∆ {i}) i ≤ 1)
-    (hi : ∀ A i, p i ≠ 4 → g A i + f (insert i A) ≤ f A)
-    (hp : ∀ A i, 2 * g A i ≤ p i) :
-    16 * (∑ A, f A) ≤ Fintype.card (Finset I) * ∑ i, p i := by
+    (hx : ∀ A i, i ∈ D → 2 * (g A i + g (A ∆ {i}) i) ≤ p i)
+    (hi : ∀ A i, i ∉ D → g A i + f (insert i A) ≤ f A)
+    (hp : ∀ A i, i ∉ D → g A i ≤ p i) :
+    8 * (∑ A, f A) ≤ Fintype.card (Finset I) * ∑ i, p i := by
   let N := Fintype.card (Finset I)
-  let D := univ.filter fun i => p i = 4
-  let b (i : I) := if i ∈ D then 2*N else 0
-  let c (i : I) := if i ∈ D then 0 else N*p i
-  have he (A) (i) (h : i ∉ D) : g A i + f (insert i A) ≤ f A :=
-    hi A i (by simpa [D] using h)
-  have hpair (A) (i) (h : i ∈ D) : g A i + g (A ∆ {i}) i ≤ 1 :=
-    hx A i (mem_filter.mp h).2
+  let b (i : I) := if i ∈ D then N * p i else 0
+  let c (i : I) := if i ∈ D then 0 else 2 * (N * p i)
   have hb (S : Finset I) : 4 * score D f S ≤ ∑ i, 4 * ∑ T, g (pick D S T) i := by
     unfold score
     rw [← mul_sum]
@@ -113,12 +108,12 @@ theorem mean_bound (p : I → ℕ)
     rw [mul_sum,← sum_add_distrib]
     refine sum_le_sum fun i _ => ?_
     by_cases h : i ∈ D
-    · have hu := halves hpair ∅ h
+    · have hu := halves hx ∅ h
       simp only [b,c,if_pos h]
       unfold N
       omega
-    have hs := sum_le_sum (s := univ) (fun T _ => hp (pick D ∅ T) i)
-    rw [← mul_sum,sum_const,card_univ,smul_eq_mul] at hs
+    have hs := sum_le_sum (s := univ) (fun T _ => hp (pick D ∅ T) i h)
+    rw [sum_const,card_univ,smul_eq_mul] at hs
     simp only [b,c,if_neg h]
     unfold N
     omega
@@ -128,25 +123,22 @@ theorem mean_bound (p : I → ℕ)
     rw [mul_sum,← sum_add_distrib]
     refine sum_le_sum fun i _ => ?_
     by_cases h : i ∈ D
-    · have hu := halves hpair S h
+    · have hu := halves hx S h
       simp only [b,if_pos h]
       unfold N
       omega
-    have := saves he S h
+    have := saves hi S h
     omega
-  have h := half_selection _ (fewer he) _ _ h0 step
-  have heq : 2*(∑ i, b i) + ∑ i, c i = N * ∑ i, p i := by
-    rw [mul_sum,← sum_add_distrib,mul_sum]
+  have h := half_selection _ (fewer hi) _ _ h0 step
+  have heq : 2*(∑ i, b i) + ∑ i, c i = N * (2 * ∑ i, p i) := by
+    rw [mul_sum,← sum_add_distrib,mul_sum,mul_sum]
     refine sum_congr rfl fun i _ => ?_
-    by_cases hi : i ∈ D
-    · simp [b,c,hi,(mem_filter.mp hi).2]
-      ring
-    simp [b,c,hi]
+    by_cases he : i ∈ D <;> simp [b,c,he,mul_left_comm]
   rw [heq] at h
   simp only [score,← mul_sum,sum_pick] at h
-  apply le_of_mul_le_mul_left _ (Fintype.card_pos (α := Finset I))
-  refine le_trans ?_ h
-  exact le_of_eq (by ring)
+  apply le_of_mul_le_mul_left _ (show 0 < 2 * Fintype.card (Finset I) by positivity)
+  unfold N at h
+  convert h using 1 <;> ring
 
 #print axioms mean_bound
 

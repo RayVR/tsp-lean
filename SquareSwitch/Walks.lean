@@ -17,8 +17,8 @@ open scoped symmDiff
 variable {V E I : Type} [Fintype E] [DecidableEq E] [DecidableEq V] [DecidableEq I]
     {g : E → V × V}
 
-namespace Squares
-variable (s : Squares g I) [Fintype V] [Nonempty V] [Fintype I]
+namespace Switches
+variable (s : Switches g I) [Fintype V] [Nonempty V] [Fintype I]
 
 /-- One list for every turn with prescribed individual capacities for the repairs. -/
 theorem walks (hg : Quartic g) (hw : s.WideRows) (q : ℕ) (c : E → ℕ)
@@ -83,7 +83,7 @@ theorem spare (hg : Quartic g) (hw : s.WideRows) (Z : Finset E) (hz : Z.card ≤
 #print axioms walks
 #print axioms spare
 
-end Squares
+end Switches
 
 end
 end RailBridge.SquareSwitch

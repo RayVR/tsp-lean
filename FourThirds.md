@@ -53,10 +53,15 @@ A cut with sixteen edges can have two arbitrarily large sides.
 The theorem requires girth six, two cut bounds and a large width on cuts that miss the first factor.
 The [same three tours](SparseCuts/Tours.lean) work for all symmetric metrics.
 
-For [two factors of squares](SquareSwitch/README.md) on an atom, width eight for cuts that miss one fixed factor suffices.
+For [two even factors](SquareSwitch/README.md), one cut test assigns weight three to square edges and two to all others.
+Each cut that misses a fixed factor or a mixed row must have weight 24 or more.
+[Different weights](SquareSwitch/Weights.lean) for the two types of row can also work.
+For square factors, width six on fixed rows and twelve on mixed rows suffices.
+On atoms with square factors, width eight on fixed rows alone suffices.
+
 The [same list](SquareSwitch/Walks.lean) meets the quota on each pair of incident edges and saves four specified edges.
 The [tours](SquareSwitch/Tours.lean) permit arbitrary visits and path lengths.
-The mixed rows have a [mean repair allowance](SquareSwitch/Average.lean) of one sixteenth per paid edge.
+The [written applications](SquareSwitch/Cuts.md) include a family without squares and a family that needs the six-edge allowance for the specified factors.
 
 ## Which estimates survive a join?
 

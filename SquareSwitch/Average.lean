@@ -1,10 +1,11 @@
-import SquareSwitch.Event
+import SquareSwitch.Charges
+import SquareSwitch.Trim
 
 /-!
 # The repair bound at every price level
 
-Averaging over all switches pays for the mixed rows.
-The allowance excludes four edges at every nonzero level.
+The expected rank of the mixed row uses the part of the edge budget
+that the two original factors leave available.
 -/
 
 namespace RailBridge.SquareSwitch
@@ -17,77 +18,76 @@ open scoped symmDiff
 variable {V E I : Type} [Fintype E] [DecidableEq E] [DecidableEq V] [DecidableEq I]
     {g : E → V × V}
 
-omit [DecidableEq I] in
-private theorem trim [Fintype I] (r : I → ℕ) (p : ℕ)
-    (hp : ∀ i, 4 * count (r i) ≤ p)
-    (hs : 16 * (∑ i, count (r i)) ≤ Fintype.card I * p) :
-    16 * (∑ i, r i) ≤ Fintype.card I * (p-4) := by
-  have h (i) : p * r i ≤ (p-4) * count (r i) := by
-    by_cases he : r i = 0
-    · simp [he]
-    have hu := hp i
-    rw [count,if_neg he] at hu ⊢
-    rw [Nat.sub_mul]
-    apply Nat.le_sub_of_add_le
-    rw [mul_add p,mul_one]
-    omega
-  by_cases hz : p = 0
-  · have hr (i) : r i = 0 := by
-      have := hp i
-      unfold count at this
-      split at this <;> omega
-    simp [hr]
-  have ht := sum_le_sum (s := univ) (fun i _ => h i)
-  rw [← mul_sum,← mul_sum] at ht
-  apply le_of_mul_le_mul_left _ (Nat.pos_of_ne_zero hz)
-  rw [mul_left_comm p]
-  refine (Nat.mul_le_mul_left 16 ht).trans ?_
-  rw [mul_left_comm 16]
-  exact (Nat.mul_le_mul_left (p-4) hs).trans_eq (by ring)
+namespace Switches
+variable {s : Switches g I} {k : ℕ} {u w : E → ℕ} {i : I} {P : Finset E}
 
-namespace Squares
-variable (s : Squares g I) [Fintype V] [Nonempty V] [Fintype I]
+variable [Fintype V] [Nonempty V] [Fintype I]
 
-def row (A : Finset I) := color (s.mixed A) true
-
-/-- The mixed rows pay at most one sixteenth per unprotected edge. -/
-theorem average (hg : Quartic g) (hw : ∀ A, Eight g (s.row A)) (P : Finset E) :
-    16 * (∑ A, repairRank g (s.row A) P) ≤ Fintype.card (Finset I) * (P.card - 4) := by
+theorem Rates.average (hr : s.Rates k u w) (hg : Quartic g)
+    (hw : ∀ A, Wide g w (12*k) (s.row A)) (P : Finset E) :
+    48*k * (∑ A, count (repairRank g (s.row A) P)) ≤
+      Fintype.card (Finset I) * ∑ e ∈ P, allowance k u e := by
   choose f hf using fun A => labels (connected_of_four_cuts hg.cuts) (s.row A) P
-  apply trim
-  · exact fun A => ((hf A).bound (hw A)).trans (card_le_card sdiff_subset)
   let D := s.offset P
-  let F (A) := count (repairRank g (s.row A) P)
-  let H (A : Finset I) (i : I) := s.event (f (A ∆ D)) i
-  have hu : ∀ A i, s.fee P i = 4 → H A i + H (A ∆ {i}) i ≤ 1 := by
-    intro A i _
+  let F (A) := 6*k * count (repairRank g (s.row A) P)
+  let H (A : Finset I) (i : I) := s.feeSum (changes g (f (A ∆ D))) w i
+  have hu : ∀ A i, i ∈ s.paired k u w P →
+      2 * (H A i + H (A ∆ {i}) i) ≤ s.feeSum P (allowance k u) i := by
+    intro A i hi
     have h : (A ∆ {i}) ∆ D = (A ∆ D) ∆ {i} := by
       rw [symmDiff_assoc,symmDiff_comm ({i} : Finset I),← symmDiff_assoc]
     unfold H
     rw [h]
-    exact s.exclusive hg (hf _) (hf _)
-  have ht := mean_bound (f := fun A => F (A ∆ D)) (g := H) (s.fee P)
-    (fun A => s.total_event hg (hf _) (hw _)) hu
-    (fun A i hi => s.save (A := A) hg hi (hf _) (hf _))
-    (fun A i => s.event_fee hg (hf _) i)
-  rw [s.total_fee, sum_flips D F] at ht
+    exact hr.paired_bound hg hi (hf _) (hf _)
+  have hc (A) : 2 * F (A ∆ D) ≤ ∑ i, H A i := by
+    unfold H F
+    rw [s.sum_feeSum,← mul_assoc,← mul_assoc]
+    exact (hf _).lower (hw _)
+  have ht := mean_bound (f := fun A => F (A ∆ D)) (g := H)
+    (s.feeSum P (allowance k u)) hc hu
+    (fun A i hi => hr.open_bound (A := A) hg hi (hf _) (hf _))
+    (fun A i _ => hr.edge_bound (hf _) i)
+  rw [s.sum_feeSum,sum_flips D F] at ht
+  unfold F at ht
+  rw [← mul_sum,← mul_assoc,← mul_assoc] at ht
   exact ht
 
+theorem joint (s : Switches g I) (hg : Quartic g) (hw : s.WideRows) (P : Finset E) :
+    2 * (Fintype.card (Finset I) * (∑ b, repairRank g (color s.first b) P) +
+      4 * ∑ A, repairRank g (s.row A) P) ≤ Fintype.card (Finset I) * (P.card - 4) := by
+  obtain ⟨k,u,w,hr,hx,hy⟩ := hw
+  have hc := connected_of_four_cuts hg.cuts
+  have hm (A) : 12*k*count (repairRank g (s.row A) P) ≤ ∑ e ∈ P, w e := by
+    obtain ⟨f,hf⟩ := labels hc (s.row A) P
+    exact (hf.bound (hy A)).trans (sum_le_sum_of_subset sdiff_subset)
+  refine reserve (fun A => repairRank g (s.row A) P) k _ _ (∑ e ∈ P, u e)
+    (∑ e ∈ P, allowance k u e) hr.pos ?_ ?_ (base hc s.first hx P) ?_ ?_ (hr.average hg hy P)
+  · rw [← sum_add_distrib]
+    have he (e) : u e + allowance k u e = 6*k := by
+      have := hr.fixed e
+      unfold allowance
+      omega
+    simp [he,mul_comm]
+  · rw [mul_sum]
+    refine sum_le_sum fun e _ => ?_
+    have := hr.fixed e
+    unfold allowance
+    omega
+  · exact fun A => (hm A).trans (sum_le_sum fun e _ => hr.share e)
+  intro A
+  refine (hm A).trans ?_
+  simpa only [sum_const,smul_eq_mul,mul_comm P.card] using
+    sum_le_sum (s := P) fun e _ => hr.mixed e
+
 omit [Fintype V] [Nonempty V] in
-theorem other (A : Finset I) : color (s.mixed A) false = s.row (A ∆ univ) := by
+theorem other (s : Switches g I) (A : Finset I) : color (s.mixed A) false = s.row (A ∆ univ) := by
   ext e
   by_cases h : s.idx e ∈ A <;> cases b : s.bit e <;>
     simp [row,color,mixed,mem_symmDiff,h,b]
 
-/-- The complementary rows have the same total rank. -/
-theorem both_rows (hg : Quartic g) (hw : ∀ A, Eight g (s.row A)) (P : Finset E) :
-    8 * (∑ A, ∑ b, repairRank g (color (s.mixed A) b) P) ≤
-      Fintype.card (Finset I) * (P.card - 4) := by
-  simp_rw [Fintype.sum_bool,other]
-  rw [sum_add_distrib,sum_flips univ (fun A => repairRank g (s.row A) P)]
-  exact le_trans (le_of_eq (by unfold row; ring)) (s.average hg hw P)
+#print axioms joint
 
-end Squares
+end Switches
 
 end
 end RailBridge.SquareSwitch

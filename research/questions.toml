@@ -1863,30 +1863,37 @@ proofs = [
 ]
 analogy = ["StableTrees/Bound.lean", "RailBridge.StableTrees.connection", "Pair conflicts and a sum of degrees suffice for separated edges."]
 
-[questions."Independent switches on two factors of squares"]
+[questions."Independent switches on two even factors"]
 goal = "Meet the quota on each turn in one law and retain the full four-edge reserve. Permit six-edge cuts and arbitrarily many short cycles."
-known = "For two factors of squares on an atom, width eight for cuts disjoint from a fixed factor suffices. The tours permit arbitrary visits and path lengths. The mean repair cost for a mixed row is at most one sixteenth per paid edge."
-missing = "Allow six-edge cuts that miss a fixed factor. Longer cycles also require control of a switch that can split a component."
+known = "Different cut weights for the fixed and mixed rows permit cycles of arbitrary even length. One test gives weight three on squares and two elsewhere. For square factors, fixed width six with mixed width twelve suffices. On atoms fixed width eight alone suffices."
+missing = "Allow mixed width eight when a fixed factor misses a six-edge cut. The two extremal weight requirements conflict at a common edge."
 test = "Can a component with six exits in a fixed row force a further decrease in the mean rank of mixed rows?"
 guide = "SquareSwitch/README.md#the-theorem"
-terms = "two square factors switch flip cost curve average pivotal derivative independent choices opposite pairs contracted quartic graphs turns simultaneous exact quotas mixed rows six edge cuts atom four spare edges tours"
+terms = "two square factors even cycles long lengths joint weights fixed mixed width six twelve edge allowance switch flip cost curve average pivotal derivative independent choices opposite pairs contracted quartic graphs turns simultaneous exact quotas mixed rows six edge cuts atom four spare edges tours"
 techniques = ["connectivity", "parity", "convex decomposition"]
 limits = ["Any pair of factors works at width ten", "Minimum cut three suffices for a fixed coloring"]
 proofs = [
-  ["SquareSwitch/Tours.lean", "RailBridge.SquareSwitch.Squares.tours", "Fixed tours for arbitrary visits on two factors of squares."],
-  ["SquareSwitch/Walks.lean", "RailBridge.SquareSwitch.Squares.spare", "Exact quotas on all turns with four spare edges on square factors."],
-  ["SquareSwitch/Atom.lean", "RailBridge.SquareSwitch.Squares.of_atom", "Why a mixed square row cannot miss a six edge cut on an atom."],
-  ["SquareSwitch/Average.lean", "RailBridge.SquareSwitch.Squares.average", "One sixteenth for repairs from independent switches on squares."],
-  ["SquareSwitch/Equal.lean", "RailBridge.SquareSwitch.Squares.uniform", "A uniform saving on each cap edge with two square factors."],
-  ["SquareSwitch/Tours.lean", "RailBridge.SquareSwitch.Squares.common_changes", "One list of changes for square factors on an Euler circuit."],
-  ["SquareSwitch/Walks.lean", "RailBridge.SquareSwitch.Squares.walks", "Pack repairs for all capacities that cover the paid sets."],
-  ["SquareSwitch/Law.lean", "RailBridge.SquareSwitch.Squares.budget", "The two fixed rows and four mixed rows in the mean."],
-  ["SquareSwitch/Law.lean", "RailBridge.SquareSwitch.Squares.quota", "The separation count on each pair of incident edges."],
-  ["SquareSwitch/Inside.lean", "RailBridge.SquareSwitch.Squares.even_inside", "The unused edges in a closed shore occur in pairs."],
-  ["SquareSwitch/Event.lean", "RailBridge.SquareSwitch.Squares.save", "Opening a partial square with a separation decreases the rank."],
-  ["SquareSwitch/Flip.lean", "RailBridge.SquareSwitch.Squares.joined", "A reversal unites all four ends at a separation."],
-  ["SquareSwitch/Count.lean", "RailBridge.SquareSwitch.Labels.lower", "Each component has eight or more exits."],
-  ["SquareSwitch/Factors.lean", "RailBridge.SquareSwitch.Squares.at_pair", "Incident edges of the same square have distinct bits."],
+  ["SquareSwitch/Average.lean", "RailBridge.SquareSwitch.Switches.joint", "Different cut weights for fixed and mixed factors with four spare edges."],
+  ["SquareSwitch/Widths.lean", "RailBridge.SquareSwitch.Switches.common_weights", "Two even factors with arbitrarily long cycles and extra weight on squares."],
+  ["SquareSwitch/Widths.lean", "RailBridge.SquareSwitch.Switches.six_twelve", "A six edge cut missed by a fixed factor with mixed width twelve."],
+  ["SquareSwitch/Average.lean", "RailBridge.SquareSwitch.Switches.Rates.average", "Mean component count for switches with unequal edge weights."],
+  ["SquareSwitch/Weights.lean", "RailBridge.SquareSwitch.Switches.Rates", "Edge bounds and the allowance for each matching."],
+  ["SquareSwitch/Charges.lean", "RailBridge.SquareSwitch.Switches.Rates.paired_bound", "Charge disjoint exits on long cycles and exclusive exits on squares."],
+  ["SquareSwitch/Trim.lean", "RailBridge.SquareSwitch.reserve", "Four spare edges from the two bounds on mixed ranks."],
+  ["SquareSwitch/Tours.lean", "RailBridge.SquareSwitch.Switches.tours", "Fixed tours for arbitrary visits on two factors of squares."],
+  ["SquareSwitch/Walks.lean", "RailBridge.SquareSwitch.Switches.spare", "Exact quotas on all turns with four spare edges on square factors."],
+  ["SquareSwitch/Atom.lean", "RailBridge.SquareSwitch.Switches.of_atom", "Why a mixed square row cannot miss a six edge cut on an atom."],
+  ["SquareSwitch/Widths.lean", "RailBridge.SquareSwitch.Switches.average", "One sixteenth for repairs from independent switches on squares."],
+  ["SquareSwitch/Equal.lean", "RailBridge.SquareSwitch.Switches.uniform", "A uniform saving on each cap edge with two square factors."],
+  ["SquareSwitch/Tours.lean", "RailBridge.SquareSwitch.Switches.common_changes", "One list of changes for square factors on an Euler circuit."],
+  ["SquareSwitch/Walks.lean", "RailBridge.SquareSwitch.Switches.walks", "Pack repairs for all capacities that cover the paid sets."],
+  ["SquareSwitch/Law.lean", "RailBridge.SquareSwitch.Switches.budget", "The two fixed rows and four mixed rows in the mean."],
+  ["SquareSwitch/Law.lean", "RailBridge.SquareSwitch.Switches.quota", "The separation count on each pair of incident edges."],
+  ["SquareSwitch/Inside.lean", "RailBridge.SquareSwitch.Switches.even_inside", "The unused edges in a closed shore occur in pairs."],
+  ["SquareSwitch/Event.lean", "RailBridge.SquareSwitch.Switches.save", "Opening a partial square with a separation decreases the rank."],
+  ["SquareSwitch/Flip.lean", "RailBridge.SquareSwitch.Switches.joined", "A reversal unites all four ends at a separation."],
+  ["SquareSwitch/Count.lean", "RailBridge.SquareSwitch.Labels.lower", "Exit weight pays for each component of a disconnected row."],
+  ["SquareSwitch/Factors.lean", "RailBridge.SquareSwitch.Switches.at_pair", "Incident edges of the same square have distinct bits."],
   ["SquareSwitch/Cube.lean", "RailBridge.SquareSwitch.mean_bound", "Combine full and partial switches in one mean."],
   ["SquareSwitch/CostCurve.lean", "RailBridge.SquareSwitch.half_selection", "A quadratic estimate from the losses on individual additions."],
 ]

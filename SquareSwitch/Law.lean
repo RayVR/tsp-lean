@@ -4,8 +4,8 @@ import SquareSwitch.Average
 # Separation at every turn
 
 Use one pair of original factors and two pairs of mixed factors.
-For two different squares the choices are independent. On one square
-the opposite pairs always receive different colors in a mixed row.
+For two different switches the choices are independent. On one switch
+the two matchings always receive different colors in a mixed row.
 -/
 
 namespace RailBridge.SquareSwitch
@@ -18,8 +18,8 @@ open scoped symmDiff
 variable {V E I : Type} [Fintype E] [DecidableEq E] [DecidableEq V] [DecidableEq I]
     {g : E → V × V}
 
-namespace Squares
-variable (s : Squares g I) {v : V} {a b : E} [Fintype I]
+namespace Switches
+variable (s : Switches g I) {v : V} {a b : E} [Fintype I]
 
 def sample (q : ℕ) (j : Fin q × Fin 3 × Finset I) : E → Bool :=
   if j.2.1 = 0 then s.first else s.mixed j.2.2
@@ -72,30 +72,28 @@ theorem quota (q : ℕ) (ha : a ∈ star g v) (hb : b ∈ star g v) (hn : a ≠ 
 
 variable [Fintype V] [Nonempty V]
 
-/-- Only the two original factors and the mixed factors need the cut bound. -/
-structure WideRows (s : Squares g I) : Prop where
-  fixed : ∀ b, Eight g (color s.first b)
-  varying : ∀ A, Eight g (s.row A)
-
 theorem budget (hg : Quartic g) (hw : s.WideRows) (q : ℕ) (P : Finset E) :
     2 * (∑ j, ∑ b, repairRank g (color (s.sample q j) b) P) ≤
       q * Fintype.card (Finset I) * (P.card - 4) := by
-  have hh := Nat.mul_le_mul_left (Fintype.card (Finset I))
-    (base (connected_of_four_cuts hg.cuts) s.first hw.fixed P)
-  have ha := s.both_rows hg hw.varying P
-  rw [mul_left_comm] at hh
+  have hh := s.joint hg hw P
   rw [Fintype.sum_prod_type]
   simp only [Fintype.sum_prod_type,Fin.sum_univ_three,sample,if_true,show (1 : Fin 3) ≠ 0 from by decide,
     if_false,show (2 : Fin 3) ≠ 0 from by decide,sum_const,card_univ,Fintype.card_fin,
     smul_eq_mul]
   rw [mul_left_comm,mul_assoc q (Fintype.card (Finset I))]
   apply Nat.mul_le_mul_left
+  have he : (∑ A, ∑ b, repairRank g (color (s.mixed A) b) P) =
+      2 * ∑ A, repairRank g (s.row A) P := by
+    simp_rw [Fintype.sum_bool,other]
+    rw [sum_add_distrib,sum_flips univ (fun A => repairRank g (s.row A) P),two_mul]
+    rfl
+  rw [he]
   omega
 
 #print axioms quota
 #print axioms budget
 
-end Squares
+end Switches
 
 end
 end RailBridge.SquareSwitch

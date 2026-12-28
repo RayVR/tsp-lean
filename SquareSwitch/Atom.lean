@@ -1,4 +1,5 @@
 import SquareSwitch.Inside
+import SquareSwitch.Widths
 
 /-!
 # Only two original factors need cut tests on an atom
@@ -17,11 +18,11 @@ open scoped symmDiff
 variable {V E I : Type} [Fintype E] [DecidableEq E] [DecidableEq V] [DecidableEq I]
     {g : E → V × V}
 
-namespace Squares
-variable (s : Squares g I) [Fintype V] [Fintype I] {A : Finset I}
+namespace Switches
+variable (s : Switches g I) [Fintype V] [Fintype I] {A : Finset I}
 
 omit [Fintype V] in
-theorem four_dvd (hl : ∀ e, (g e).1 ≠ (g e).2)
+theorem four_dvd (hq : ∀ i, s.Square i) (hl : ∀ e, (g e).1 ≠ (g e).2)
     (hs : ∀ u v, u ≠ v → (star g u ∩ star g v).card ≤ 1)
     (U : Finset V) (hf : ∀ e ∈ s.row A, (g e).1 ∈ U ↔ (g e).2 ∈ U) :
     4 ∣ (border g U).card := by
@@ -33,13 +34,13 @@ theorem four_dvd (hl : ∀ e, (g e).1 ≠ (g e).2)
   rw [hc] at hw
   simp only [s.mixed_two,sum_const,smul_eq_mul] at hw
   obtain ⟨a,ha⟩ := s.even_size hl hf
-  obtain ⟨b,hb⟩ := s.even_inside hl hs hf
+  obtain ⟨b,hb⟩ := s.even_inside hq hl hs hf
   exact ⟨a-b,by omega⟩
 
-theorem of_atom (hn : 4 ≤ Fintype.card V) (hl : ∀ e, (g e).1 ≠ (g e).2)
+theorem of_atom (hq : ∀ i, s.Square i) (hn : 4 ≤ Fintype.card V) (hl : ∀ e, (g e).1 ≠ (g e).2)
     (hg : Quartic g) (h₆ : SixCuts g)
-    (hw : ∀ b, Eight g (color s.first b)) : s.WideRows := by
-  refine ⟨hw,?_⟩
+    (hw : ∀ b, Width g 8 (color s.first b)) : s.WideRows := by
+  refine s.eight hq hw ?_
   intro A U hU hne hf
   have hu := s.even_size hl hf
   have hv := s.even_size (A := A) (U := Uᶜ) hl (fun e he => by simp [hf e he])
@@ -49,12 +50,12 @@ theorem of_atom (hn : 4 ≤ Fintype.card V) (hl : ∀ e, (g e).1 ≠ (g e).2)
   rw [Nat.even_iff] at hu hv
   have h := h₆ U (by omega) (by omega)
   rw [← card_border_boundary] at h
-  have := s.four_dvd hl (h₆.simple hg hn) U hf
+  have := s.four_dvd hq hl (h₆.simple hg hn) U hf
   omega
 
 #print axioms of_atom
 
-end Squares
+end Switches
 
 end
 end RailBridge.SquareSwitch

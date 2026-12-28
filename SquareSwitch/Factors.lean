@@ -2,10 +2,10 @@ import TurnMix.Rows
 import SquareSwitch.Cube
 
 /-!
-# Two factors of squares
+# Two factors with alternating colors
 
-Each star meets one square from each factor. The bit on an edge
-specifies one of the two opposite pairs in its square.
+Each vertex meets one switch from each factor. The bit on an edge
+specifies one of the two matchings of that switch.
 -/
 
 namespace RailBridge.SquareSwitch
@@ -19,17 +19,18 @@ variable {V E I : Type} [Fintype E] [DecidableEq E] [DecidableEq V] [DecidableEq
     {g : E → V × V}
 
 /-- The two factors and their alternating edge colors. -/
-structure Squares (g : E → V × V) (I : Type) [DecidableEq I] where
+structure Switches (g : E → V × V) (I : Type) [DecidableEq I] where
   idx : E → I
   side : I → Bool
   bit : E → Bool
-  size : ∀ i b, (univ.filter fun e => idx e = i ∧ bit e = b).card = 2
   atStar : ∀ v, ∃ (a : Bool × Bool → E) (j : Bool → I), Function.Injective a ∧
     univ.image a = star g v ∧ (∀ b, side (j b) = b) ∧
     (∀ t, idx (a t) = j t.1) ∧ ∀ t, bit (a t) = t.2
 
-namespace Squares
-variable (s : Squares g I) {e z : E} {i : I}
+namespace Switches
+variable (s : Switches g I) {e z : E} {i : I}
+
+def Square (i : I) := ∀ b, (univ.filter fun e => s.idx e = i ∧ s.bit e = b).card = 2
 
 def first (e : E) := s.side (s.idx e)
 
@@ -39,19 +40,19 @@ def tile (i : I) := univ.filter fun e => s.idx e = i
 
 def active (A : Finset I) (i : I) := s.tile i ∩ color (s.mixed A) true
 
-theorem active_two (A : Finset I) (i : I) : (s.active A i).card = 2 := by
+theorem active_two (A : Finset I) (i : I) (hq : s.Square i) : (s.active A i).card = 2 := by
   rw [show s.active A i =
       univ.filter fun e => s.idx e = i ∧ s.bit e = decide (i ∈ A) by
     ext e
     by_cases h : s.idx e = i <;> simp [active,tile,color,mixed,h]]
-  exact s.size _ _
+  exact hq _
 
-theorem tile_four (i : I) : (s.tile i).card = 4 := by
+theorem tile_four (i : I) (hq : s.Square i) : (s.tile i).card = 4 := by
   let p (e) := s.bit e = true
   have h : ((s.tile i).filter p).card = 2 := by
-    simpa [tile,p,filter_filter] using s.size i true
+    simpa [tile,p,filter_filter] using hq true
   have h' : ((s.tile i).filter fun e => ¬ p e).card = 2 := by
-    simpa [tile,p,filter_filter] using s.size i false
+    simpa [tile,p,filter_filter] using hq false
   have := filter_card_add_filter_neg_card_eq_card (s := s.tile i) p
   omega
 
@@ -118,7 +119,7 @@ theorem at_pair {v : V} (he : e ∈ star g v) (hz : z ∈ star g v) (hne : e ≠
   · exact .inl ⟨congrArg j h,fun he => hne (congrArg a (Prod.ext h he))⟩
   exact .inr ⟨fun he => h (by simpa [hj] using congrArg s.side he),h⟩
 
-end Squares
+end Switches
 
 end
 end RailBridge.SquareSwitch
