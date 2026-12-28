@@ -1,0 +1,124 @@
+# A higher ratio from each finite instance above one
+
+## The theorem
+
+Use a symmetric metric on `n ≥ 2` cities and a feasible subtour point of positive cost.
+
+Write `R` for the minimum tour cost divided by this cost.
+Suppose `R > 1`. Select an integer `k ≥ 2` with `k(R − 1) > 1`.
+
+The [increase theorem](Increase.lean) constructs a metric and a point on at most `3kn + 2` cities with a **higher ratio**.
+The new point has cost one. A tour attains the new minimum.
+For half-integral input the construction can keep half integrality.
+In each case distinct cities can have distance zero.
+
+Use `k = 4` for `R ≥ 4/3`.
+A [bound of four thirds](Tours.lean) through `12n + 2` cities gives a strict bound through `n` cities at each positive fractional cost.
+
+Thus a finite maximum at or above four thirds is impossible for the two domains.
+The argument leaves the supremum open. The increases may have a finite sum.
+
+## The price of one deletion
+
+Write `G` for a lower bound on the tour cost and `L` for the cost of the fractional point.
+[Remove a duplicate](Increase.lean) if two cities have distance zero. The fractional cost cannot increase.
+A tour extends to the duplicate at no cost. Two cities alone cannot give a ratio above one.
+
+[Select a point](Gain.lean) of at most the same cost and one pair `s,t` of mass `p ≥ 2/3`.
+Use `L` for the cost after this selection and `b > 0` for the distance between the two cities.
+
+* For real weights select a vertex of the subtour polytope.
+  Use a [laminar family](../TightSpan.lean) that spans the tight equations on the support.
+  Select a smallest nonsingleton member `S`. Include the full set as a candidate.
+  The family cuts the inside of `S` only at singletons.
+  The [rank bound](../SupportRank.lean) allows at most `|S|` positive internal pairs.
+  The internal mass is `≥ |S| − 1`.
+  A two-city set gives a unit pair. For larger sets the [average](Heavy.lean) is `≥ 2/3`.
+* For half-integral weights the [midpoint theorem](../CycleMidpoint/Dyadic.lean) gives a unit pair.
+  Its deletion keeps each doubled cut even. Deletion of a half edge can change this parity.
+
+[Remove](Removal.lean) the mass of the selected pair.
+Each cut between the terminals has weight `≥ 1`. Each other nonconstant cut has weight `≥ 2`.
+The residual cost is `L − pb`.
+
+| State of a spanning walk in one copy | [Lower bound](Amplify.lean) | How to close it |
+| --- | --- | --- |
+| Connected and even | `G` | Use shortcuts. |
+| Connected with odd ends at the terminals | `G − b` | Add one copy of the pair. |
+| Even and connected after identification of the terminals | `G − 2b` | Add two copies of the pair. |
+
+## Three branches
+
+Make [three chains](Multiply.lean) of `k` copies each.
+Use a free [link](Bridge.lean) of mass one at each internal join.
+Connect their ends to [two common cities](Parallel.lean) with free links of mass two.
+Each nonconstant cut has mass `≥ 2`.
+The [metric construction](Metric.lean) reduces the degrees and keeps the cost and parity bounds.
+
+Each chain has the same parity at all its links.
+An odd chain must connect all its copies.
+On an even chain at most one copy can have disconnected ends.
+Two separations would [isolate the part between them](Series.lean).
+At each common city [zero or two](Parity.lean) chains have odd parity.
+
+Thus an even chain loses at most `2b` and an odd one loses at most `kb`.
+Since `k ≥ 2`, the total loss is at most `2(k+1)b`.
+The new fractional cost and the new tour cost satisfy
+
+```
+L' ≤ 3k(L − pb)
+G' ≥ 3kG − 2(k+1)b
+G' − R L' ≥ 2(k(R−1) − 1)b > 0     if G ≥ R L.
+```
+
+For `R = 4/3` and `k = 4` the lower bound on the gain is `2b/3`.
+The [normalization](../MetricMaximum.lean) selects a metric of fractional cost one on the new point.
+
+## One closed walk and two open walks
+
+The construction also works for arbitrary [weighted graphs with two distinct terminals](Segment.lean).
+A fractional edge vector of cost `L` must have cut weight `≥ 1` between the terminals.
+The other nonconstant cuts must have weight `≥ 2`.
+There are no degree equations.
+Use real weights, or use half-integral weights with even doubled cuts.
+Edge costs must be nonnegative.
+
+Let `A` be the minimum cost of a connected even spanning walk.
+Let `B` be the minimum cost of a spanning walk from one terminal to the other.
+The [two equivalences](Tours.lean) give the same target in the two domains.
+
+```
+A + 2B ≤ 4L
+```
+
+For necessity give each internal link the price `C = max(0, B − A)`.
+Each connected even passage has link cost `≥ 2C`. Each odd passage has link cost `≥ C`.
+In the limit for one copy, the even price `A + 2C` dominates the odd price `B + C`.
+The possible loss from a split stays bounded as the chain grows.
+A universal four-thirds bound [implies](Multiply.lean)
+
+```
+A + 2B + 4C ≤ 4(L + C).
+```
+
+The price cancels. [The minimum argument](Joint.lean) uses Dickson's lemma, even for real edge costs with zeros.
+For sufficiency use the deleted pair on the initial cities.
+The closed walk gives a tour. Add one copy of the pair to each open walk.
+The three tours together cost at most `4(L − pb) + 2b ≤ 4L`.
+
+## Why the two constants do not suffice
+
+Suppose constants `a,b` give `A ≤ aL` and `B ≤ bL` on all these graphs.
+On a path of unit edges with mass one, each edge must occur two or more times in a closed walk.
+Thus `a ≥ 2`.
+
+Use a cycle of `2k` unit edges with mass one and opposite terminals.
+Each arc of length `k` has constant parity in an open walk.
+One arc is odd. The even arc can omit at most one edge by connectivity.
+
+Thus `B ≥ k + 2(k−1)`. Equality follows by a single traversal of one arc and a doubled return excursion on the other.
+Thus `b ≥ 3/2` and `a + 2b ≥ 5`.
+The target sum has coefficient four. The path has equality in the sum. The cycles approach equality.
+
+The open problem is to bound the **two costs on the same weighted instance**.
+A proof must show that the excess is nonpositive at all orders. Strict growth alone gives no such exclusion.

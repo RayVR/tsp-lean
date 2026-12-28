@@ -424,6 +424,9 @@ import HexagonBound
 import CubicShores.Tours
 import CubicShores.Squares
 
+-- Strict growth of the ratio at all finite orders, and one closed walk with two open walks.
+import TourAmplification.Tours
+
 -- Triangle and square points, split covers and tour counts.
 import CapChoice
 import TriangleCoverCuts

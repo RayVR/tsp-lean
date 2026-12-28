@@ -1,16 +1,17 @@
 [questions."Metric four thirds"]
 goal = "For each finite ordered set of at least two cities, subtour point x and symmetric metric c, find a tour of cost at most (4/3)c·x."
-known = "The test by vectors of currents has no input prices. Asymptotic tour bounds on expanders suffice. Two maxima on one binary space give the exact tour and subtour values."
-missing = "A common assignment of bounded currents is open. The Hamming comparison must retain three quarters of one target length. The shortcut weights must give a mixture of tours with the required edge counts in the alternative formulation."
-test = "Assign bounded vectors on simple bipartite expanders of degree and minimum cut 2d. A small set of vertex errors can be common to all coordinates."
+known = "A joint inequality for one closed walk and two open walks suffices and is necessary. No finite instance maximizes the ratio above one. An asymptotic bound on expanders also suffices."
+missing = "Bound the sum of the minimum closed cost and two times the minimum terminal path cost by four times the fractional path cost. An increasing sequence of ratios may have a limit above four thirds. For the alternative reduction, the shortcut weights must give a mixture of tours with the required edge counts."
+test = "Use the joint cost at terminal cuts of mass one. Couple the choices on the two shores. Keep the trade between the closed and open costs."
 guide = "FourThirds.md#what-counts-as-a-proof"
 terms = "4/3 general conjecture Lean definition formal statement proof target all symmetric metrics real subtour Held Karp approximation ratio shortcut detours arm proportions all metrics two Hamiltonian cycles two distinct Hamilton cycles girth uniform bipartite fixed denominator"
 techniques = ["LP duality", "substitution"]
-reduces = ["Triple projections and tour membership", "Exclusion of persistent hierarchy gaps", "Open paths on square orders", "Integer boxes and open walks", "Local assignments and neighborhoods", "Cyclic labels and unit distances", "Cyclic translations and plane tours", "Parity joins for prescribed classes", "One chain of repair tests", "Binary lengths for the tour and subtour optima", "Two circles and the cost of a tour", "A positive partition function for tours", "Asymptotic tour bounds on expanders", "One vector of currents on each edge"]
+reduces = ["One closed walk and two open walks", "Triple projections and tour membership", "Exclusion of persistent hierarchy gaps", "Open paths on square orders", "Integer boxes and open walks", "Local assignments and neighborhoods", "Cyclic labels and unit distances", "Cyclic translations and plane tours", "Parity joins for prescribed classes", "One chain of repair tests", "Binary lengths for the tour and subtour optima", "Two circles and the cost of a tour", "A positive partition function for tours", "Asymptotic tour bounds on expanders", "One vector of currents on each edge"]
 generalizes = ["Half-integral four thirds", "Uniform cubic covers and unequal squares"]
 limits = ["Fixed arm proportions preserve the best shortcut factor", "The additive allowance pays for disjoint paths from a fractional cover"]
 proofs = [
   ["SymmetricLimits.lean", "SymmetricLimits.FourThirdsBound", "Defines the open statement. A proof of this type must have no additional hypotheses."],
+  ["TourAmplification/Tours.lean", "TourAmplification.real_iff_joint", "Bound one closed cost and two open costs together on the same weighted graph."],
   ["PackingNetworks.lean", "SymmetricLimits.four_thirds_iff_packings", "The test has no prices. Choose simultaneous vectors on the edges of expander families."],
   ["MetricDetours.lean", "FractionalCuts.metric_detours_iff", "Gives the exact shortcut test for a fixed point."],
   ["DigitTargets.lean", "SymmetricLimits.four_thirds_iff_shifts", "The same list of translations works at all residues. There is no additive error."],
@@ -1154,17 +1155,18 @@ analogy = ["MatchingDecomposition.lean", "OddMatching.Point.mixture", "The odd c
 
 [questions."Half-integral four thirds"]
 goal = "Prove the tour bound when twice each edge weight is integral. From three cities the weights are 0, 1/2 and 1."
-known = "A vector equation without prices on quartic expanders suffices. The cheaper color test on one circuit also gives an equivalence. One projection in the first closure meets the cost bound for all metrics. One successful orientation per extreme input implies the connected parity-cut condition of Kurz. A tree of bipartite quartic pieces with small sides below width ten gives exact turn quotas through four-edge joins."
-missing = "The vector equations must hold together at most vertices. Bound the binary target by four thirds of the mean step cost on the specified point. Prove the metric bound by a common labeling or by a joint distribution of color changes as alternatives. The stronger route asks for one admissible orientation per input with its projection in the tour hull."
-test = "Across a six-edge cut, pay for internal connectivity and external repairs from a single budget. The exact join price covers two regions with independent internal budgets. Determine when exterior paths can pay for a deficit inside a region."
+known = "The joint closed and open walk test keeps half integrality. The ratio increase preserves the same denominator. One admissible integral projection in the tour hull per extreme input would suffice. The cheaper color test also gives an equivalence."
+missing = "Prove the joint walk cost bound for half-integral capacities with even doubled cuts. The projection route asks for one admissible orientation per input with its projection in the tour hull."
+test = "On a cut with two half edges, can the closed walk use the two distinct contacts and the two open walks use one each? Check the joint cost with that prescription."
 guide = "FourThirds.md#why-the-starting-city-and-the-size-agree"
 terms = "half integral four thirds formal Lean definition statement proof target twice each edge weight integer quartic multigraph tour bound small atoms half edges degree four tours composition across four edge cuts 4 edge cut four boundary edges James Kurz modular gluing Kurz reduction rooted certificates one admissible orientation for each half integral point outgoing heads integral triple projection simultaneous symmetric metrics walk budget exact packing"
 techniques = ["orientation", "decomposition", "connectivity"]
-reduces = ["Cheaper color on one Euler circuit", "A Hamiltonian cycle and a complement of squares", "Metric bound on two odd cycles", "One orientation on two odd cycles", "Tours for integral triples", "Root price inequalities", "Connectivity in a degree block", "Connected parity cuts", "Spanning trees and parity correction", "Integer boxes and open walks", "Local assignments and neighborhoods", "Cyclic labels and unit distances", "Cyclic translations and plane tours", "Parity joins for prescribed classes", "One chain of repair tests", "Binary lengths for the tour and subtour optima", "Two circles and the cost of a tour", "A positive partition function for tours", "Asymptotic tour bounds on expanders", "One vector of currents on each edge"]
+reduces = ["One closed walk and two open walks", "Cheaper color on one Euler circuit", "A Hamiltonian cycle and a complement of squares", "Metric bound on two odd cycles", "One orientation on two odd cycles", "Tours for integral triples", "Root price inequalities", "Connectivity in a degree block", "Connected parity cuts", "Spanning trees and parity correction", "Integer boxes and open walks", "Local assignments and neighborhoods", "Cyclic labels and unit distances", "Cyclic translations and plane tours", "Parity joins for prescribed classes", "One chain of repair tests", "Binary lengths for the tour and subtour optima", "Two circles and the cost of a tour", "A positive partition function for tours", "Asymptotic tour bounds on expanders", "One vector of currents on each edge"]
 generalizes = ["Short fractional cycles", "Path bundles in unrelated orders", "Twelve tours across ten-edge cuts", "Long complementary factors and uniform even subgraphs", "Color exchanges at the shortest cycles", "Six factors and the cuts of large parts", "Eight-edge cuts and disjoint layers", "Common labels at eight-edge cuts", "Girth eight and the return path"]
 limits = ["Three tours suffice for integral triples", "Independent changes at every vertex suffice", "A half-integral optimum always admits a half-integral optimal vertex"]
 proofs = [
   ["FourThirds.lean", "SymmetricLimits.HalfIntegralBound", "Defines the open statement with no choice of start or lower bound of three cities."],
+  ["TourAmplification/Tours.lean", "TourAmplification.half_iff_joint", "The joint path test needs only the cut lower bounds and even doubled cuts."],
   ["LinkOrder/Join.lean", "RailBridge.SixBlock.LabelBudget.join_iff", "The exact join price for fixed colors is two per absent row when each side has an internal budget."],
   ["TurnJoins/Tours.lean", "RailBridge.FactorSwap.TenPieces.tours", "A tree of bipartite pieces gives a common list for all metrics after expansion of the paths."],
   ["PackingNetworks.lean", "SymmetricLimits.half_integral_iff_packings", "Each edge has a capacity near two thirds. A small common set of exceptions is possible."],
@@ -2162,6 +2164,28 @@ proofs = [
 ]
 analogy = ["HalfFace14.lean", "HalfFace14.middle_not_half_extreme_hull", "The tight equalities on a segment also show where the next decomposition fails."]
 
+[questions."One closed walk and two open walks"]
+goal = "For a fractional path of cost L, let A and B be the least costs of closed and open spanning walks. Prove A + 2B ≤ 4L for arbitrary nonnegative edge costs."
+known = "The joint test without degrees is equivalent to each conjecture at the respective scale. A finite tour ratio above one always admits a strict increase. At four thirds the larger order is at most 12n + 2. The construction can preserve half integrality."
+missing = "Prove the joint inequality on the same weighted graph. Strict growth of the ratio permits a finite limit above four thirds."
+test = "At a cut of mass one between the terminals, determine which combinations of terminal pairs preserve the sum. Account for the closed and open walks together."
+guide = "TourAmplification/README.md#the-theorem"
+terms = "strict increase of the tour ratio above one at every finite order higher ratio finite maximum attainment joint path cost closed walk two open walks same fractional path three branches extreme subtour point edge mass at least two thirds amplification"
+techniques = ["substitution", "parity", "connectivity"]
+limits = ["Independent constants suffice for one closed walk and two open walks"]
+proofs = [
+  ["TourAmplification/Increase.lean", "TourAmplification.increase", "Increase a ratio above one. The new fractional cost is one and a tour attains the new ratio."],
+  ["TourAmplification/Tours.lean", "TourAmplification.real_iff_joint", "The joint inequality for real capacities and the metric conjecture imply each other."],
+  ["TourAmplification/Tours.lean", "TourAmplification.half_iff_joint", "Use half-integral capacities and even doubled cuts for the half-integral theorem."],
+  ["TourAmplification/Heavy.lean", "TourAmplification.heavy", "At a vertex of the subtour polytope some pair has mass at least two thirds."],
+  ["TourAmplification/Tours.lean", "TourAmplification.strict", "The weak bound through 12n + 2 gives a strict bound through n."],
+  ["TourAmplification/Joint.lean", "TourAmplification.Data.joint", "The link price cancels when the coefficient is four thirds."],
+  ["TourAmplification/Amplify.lean", "TourAmplification.amplify", "Three chains with k copies each lose at most 2(k + 1) times one distance."],
+  ["TourAmplification/Series.lean", "TourAmplification.Segment.series", "One disconnection allowance suffices after a join."],
+  ["SupportRank.lean", "FractionalCuts.innerEdges_card_le_traces", "Only nonempty proper traces can constrain the internal edges."],
+]
+analogy = ["MetricMaximum.lean", "FractionalCuts.metric_maximum", "The maximum for a fixed point exists. The increase uses a different point."]
+
 [questions."Uniform cubic covers and unequal squares"]
 goal = "Give connected even spanning walks of mean load at most eight ninths on each edge of each 3-edge-connected cubic bipartite graph."
 known = "Nine walks suffice if no two four-edge cuts inside perfect matchings cross. On n vertices the tour ratio is at most 4/3 minus 2/n for n at least six. Independent light weights from one third to one half work in the square expansion."
@@ -2557,6 +2581,15 @@ proofs = [
   ["ToughExample.lean", "ToughGraph.sharp_outside", "Gives the sharp nonedge mass in a graph of toughness two."],
 ]
 analogy = ["FractionalEndpoints.lean", "HalfCuts.fractional_hamiltonian_path", "One new vertex converts the fixed-end path problem to a separator test."]
+
+[obstructions."Independent constants suffice for one closed walk and two open walks"]
+status = "Refuted"
+assumptions = "Universal constants a and b bound the closed and open walk costs in units of the fractional path cost. Require a + 2b ≤ 4."
+witness = "TourAmplification/README.md#why-the-two-constants-do-not-suffice"
+failure = "A path forces a ≥ 2. Cycles with opposite terminals force b ≥ 3/2."
+remains = "A joint estimate can trade a higher open cost for a lower closed cost on each graph."
+techniques = ["parity", "connectivity"]
+evidence = "Written proof for paths and cycles of arbitrary length"
 
 [obstructions."Each matching can pay for three disjoint connections"]
 status = "Refuted"

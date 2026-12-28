@@ -26,6 +26,18 @@ The half-integral statement adds one condition. Each entry of `2x` must be a nat
 For three or more cities the cut on two cities gives `x(i,j) ≤ 1`.
 Thus the possible edge weights are `0, 1/2, 1`.
 
+## Can a finite instance attain the conjectured worst ratio?
+
+[Each instance with ratio above one](TourAmplification/README.md) gives an instance with a higher ratio.
+The proof applies to real weights and can preserve half integrality.
+At ratio `≥ 4/3`, [the new order](TourAmplification/Increase.lean) is at most `12n + 2`.
+A finite maximum at that value is impossible. An increasing sequence could still have a limit above four thirds.
+
+The [joint walk inequality](TourAmplification/Tours.lean) asks for one closed walk and two open walks.
+The total cost must be at most four times the cost of one fractional path.
+This test applies to arbitrary nonnegative edge costs and has no degree equations.
+It gives the full conjecture in each domain. [Independent cost bounds](TourAmplification/README.md#why-the-two-constants-do-not-suffice) cannot give the required sum.
+
 ## What if three times the point is integral?
 
 A [binary tree of tight cuts](ThirdCuts/README.md) suffices at arbitrary depth.

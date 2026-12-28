@@ -203,13 +203,13 @@ class ResearchTests(unittest.TestCase):
                 "formal statement of the general 4/3 conjecture for all symmetric metrics",
                 "SymmetricLimits.FourThirdsBound",
                 "Fixed arm proportions",
-                "The shortcut weights",
+                "Bound the sum of the minimum closed cost",
             ),
             (
                 "formal definition of the half integral four thirds conjecture",
                 "SymmetricLimits.HalfIntegralBound",
                 "Three tours suffice",
-                "Prove the metric bound",
+                "Prove the joint walk cost bound",
             ),
             (
                 "repeated shifts in one cyclic group for four thirds",
@@ -1704,6 +1704,30 @@ class ResearchTests(unittest.TestCase):
                 "RailBridge.SparseCuts.choose",
                 "Three walks always suffice on a simple bipartite quartic graph",
                 "Allow cuts of size six between large shores",
+            ),
+            (
+                "strict increase of the tour ratio above one at every finite order",
+                "TourAmplification.increase",
+                "Independent constants suffice for one closed walk and two open walks",
+                "Prove the joint inequality on the same weighted graph",
+            ),
+            (
+                "one closed walk and two open walks on the same fractional path",
+                "TourAmplification.real_iff_joint",
+                "Independent constants suffice for one closed walk and two open walks",
+                "Prove the joint inequality on the same weighted graph",
+            ),
+            (
+                "half integral joint path cost three branches",
+                "TourAmplification.half_iff_joint",
+                "Independent constants suffice for one closed walk and two open walks",
+                "Prove the joint inequality on the same weighted graph",
+            ),
+            (
+                "extreme subtour point edge mass at least two thirds",
+                "TourAmplification.heavy",
+                "Independent constants suffice for one closed walk and two open walks",
+                "Prove the joint inequality on the same weighted graph",
             ),
             (
                 "nine cubic bipartite walks use each edge eight times",

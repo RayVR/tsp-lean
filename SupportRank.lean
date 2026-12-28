@@ -133,25 +133,19 @@ private theorem restricted_laminar {V : Type*} [Fintype V] [LinearOrder V]
         ⟨h (Finset.mem_inter.mp hz).1, (Finset.mem_inter.mp hz).2⟩)
   · exact le_trans Finset.card_erase_le Finset.card_image_le
 
-theorem innerEdges_card_lt_twice {V : Type} [Fintype V] [LinearOrder V]
+/-- Only proper nonempty traces give equations on the internal edges. -/
+theorem innerEdges_card_le_traces {V : Type} [Fintype V] [LinearOrder V]
     {x : V → V → ℝ} (hx : SubtourFeasible x)
     (L : Finset (Finset V))
-    (hl : ∀ S ∈ L, ∀ T ∈ L, Disjoint S T ∨ S ⊆ T ∨ T ⊆ S)
     (hker : ∀ y : V → V → ℝ,
       (∀ u v, y u v = y v u) →
       (∀ u v, x u v = 0 → y u v = 0) →
       (∀ S ∈ L, cutWeight y S = 0) → y = 0) :
-    ∀ U : Finset V, U.Nonempty → (innerEdges x U).card < 2 * U.card := by
+    ∀ U : Finset V, (innerEdges x U).card ≤
+      (((L.image fun S => S ∩ U).erase ∅).erase U).card := by
   classical
-  intro U hU
-  let R : Finset (Finset V) := (L.image fun S => S ∩ U).erase ∅
-  have hR :
-      (∀ A ∈ R, A.Nonempty ∧ A ⊆ U) ∧
-        (∀ A ∈ R, ∀ B ∈ R, Disjoint A B ∨ A ⊆ B ∨ B ⊆ A) ∧
-        R.card ≤ L.card := by
-    simpa [R] using restricted_laminar L hl U
-  have hRcard : R.card < 2 * U.card :=
-    laminar_count U hU R hR.1 hR.2.1
+  intro U
+  let R := ((L.image fun S => S ∩ U).erase ∅).erase U
   let Phi : (↑(innerEdges x U) → ℝ) →ₗ[ℝ] (↑R → ℝ) :=
     { toFun := fun w T => cutWeight (symExtend w) T.1
       map_add' := by
@@ -181,8 +175,12 @@ theorem innerEdges_card_lt_twice {V : Type} [Fintype V] [LinearOrder V]
         exact cutWeight_inter (w - z) S]
       by_cases hne : S ∩ U = ∅
       · simp [hne, cutWeight, crossWeight]
-      · have hmem : S ∩ U ∈ R := Finset.mem_erase.mpr
-          ⟨hne, Finset.mem_image.mpr ⟨S, hSL, rfl⟩⟩
+      · by_cases hall : S ∩ U = U
+        · rw [hall]
+          exact sum_eq_zero fun i _ => sum_eq_zero fun j hj =>
+            symExtend_zero_right (w - z) (mem_compl.mp hj)
+        have hmem : S ∩ U ∈ R := mem_erase.mpr
+          ⟨hall, mem_erase.mpr ⟨hne, mem_image.mpr ⟨S, hSL, rfl⟩⟩⟩
         have hd : Phi (w - z) = 0 := by
           rw [map_sub, hwz, sub_self]
         exact congrFun hd ⟨S ∩ U, hmem⟩
@@ -194,7 +192,30 @@ theorem innerEdges_card_lt_twice {V : Type} [Fintype V] [LinearOrder V]
     simpa [y, symExtend, e.2, hrev] using he
   have hrank := LinearMap.finrank_le_finrank_of_injective hPhi
   rw [Module.finrank_pi, Module.finrank_pi, Fintype.card_coe, Fintype.card_coe] at hrank
-  exact lt_of_le_of_lt hrank hRcard
+  exact hrank
+
+theorem innerEdges_card_lt_twice {V : Type} [Fintype V] [LinearOrder V]
+    {x : V → V → ℝ} (hx : SubtourFeasible x)
+    (L : Finset (Finset V))
+    (hl : ∀ S ∈ L, ∀ T ∈ L, Disjoint S T ∨ S ⊆ T ∨ T ⊆ S)
+    (hker : ∀ y : V → V → ℝ,
+      (∀ u v, y u v = y v u) →
+      (∀ u v, x u v = 0 → y u v = 0) →
+      (∀ S ∈ L, cutWeight y S = 0) → y = 0) :
+    ∀ U : Finset V, U.Nonempty → (innerEdges x U).card < 2 * U.card := by
+  classical
+  intro U hU
+  let R : Finset (Finset V) := (L.image fun S => S ∩ U).erase ∅
+  have hR :
+      (∀ A ∈ R, A.Nonempty ∧ A ⊆ U) ∧
+        (∀ A ∈ R, ∀ B ∈ R, Disjoint A B ∨ A ⊆ B ∨ B ⊆ A) ∧
+        R.card ≤ L.card := by
+    simpa [R] using restricted_laminar L hl U
+  have hRcard : R.card < 2 * U.card :=
+    laminar_count U hU R hR.1 hR.2.1
+  exact lt_of_le_of_lt ((innerEdges_card_le_traces hx L hker U).trans card_erase_le) hRcard
+
+#print axioms innerEdges_card_le_traces
 
 #print axioms innerEdges_card_lt_twice
 
