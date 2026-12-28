@@ -26,6 +26,14 @@ The half-integral statement adds one condition. Each entry of `2x` must be a nat
 For three or more cities the cut on two cities gives `x(i,j) ≤ 1`.
 Thus the possible edge weights are `0, 1/2, 1`.
 
+## What if one factor has few cycles?
+
+On a loopless quartic atom, [three walks](FactorBridges/README.md) suffice if one factor has at most three cycles.
+Each edge occurs twice. Each pair from opposite factors has odd total use twice.
+An alternating choice on the cap circuits gives [three fixed tours](FactorBridges/Tours.lean) for all symmetric metrics.
+The [two remaining walks](FactorBridges/Residual.lean) tolerate four exceptional vertices.
+The case of arbitrarily many cycles in both factors remains open for this construction.
+
 ## Which estimates survive a join?
 
 The cost of a join is a common issue for the two conjectures.

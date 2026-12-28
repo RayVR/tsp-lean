@@ -1834,6 +1834,26 @@ proofs = [
 ]
 analogy = ["BoundaryPrices/Product.lean", "RailBridge.ShorePrice.exists_product_representative", "A linear form also preserves the cheapest action against a fixed exterior."]
 
+[questions."Three walks from one factor with at most three cycles"]
+goal = "Give connected even spanning walks with mean edge use two thirds. Require odd total use for each pair from opposite factors in two thirds of the walks."
+known = "Three walks suffice on a loopless quartic atom if either factor has at most three cycles. Every edge occurs twice. Three tours give four thirds for arbitrary path lengths if the factor alternates on the cap circuits."
+missing = "Allow arbitrarily many cycles in both factors. With two doubled connectors the residual graph already has too few edges for three disjoint spanning trees."
+test = "Can the two residual colors use different connectors in different rows while the first factor keeps all its changes?"
+guide = "FactorBridges/README.md#the-theorem"
+terms = "three fixed tours factor three cycles two doubled connectors matching four exceptional vertices degree four core partition residual copies connected even spanning sets alternating factor opposite factors exact turns changes one Euler circuit paths length zero odd total use"
+techniques = ["connectivity", "parity", "decomposition"]
+limits = ["Three walks always suffice on a simple bipartite quartic graph", "One whole alternating color in each row suffices"]
+proofs = [
+  ["FactorBridges/Tours.lean", "RailBridge.FactorBridges.three_tours", "Three fixed tours from an alternating factor with at most three cycles. The paths can have length zero."],
+  ["FactorBridges/Walks.lean", "RailBridge.FactorBridges.three_walks", "Three walks give odd total use twice to every pair from opposite factors."],
+  ["FactorBridges/FourTips.lean", "RailBridge.FactorBridges.four_tips", "Partition an even graph with four exceptional vertices and a cut that splits them in pairs."],
+  ["FactorBridges/Residual.lean", "RailBridge.FactorBridges.divide_left", "Divide the residual copies after two doubled connectors join the cycles."],
+  ["FactorBridges/Tours.lean", "RailBridge.FactorBridges.three_changes", "On one Euler circuit, three sets of changes suffice from three alternating cycles."],
+  ["FactorBridges/Connectors.lean", "RailBridge.FactorBridges.find_connectors", "Choose the two connectors with distinct ends and avoid one extra neighbor."],
+  ["FactorBridges/Multiplicity.lean", "RailBridge.FactorBridges.project_walk", "Project the connected even edge sets on the copies back to the given edges."],
+]
+analogy = ["CoreFour.lean", "RailBridge.Uniform.core_four_marked", "Remove one exceptional vertex and mark the other three to meet the conditions on the core cuts."]
+
 [questions."A common repair budget across boundary colors"]
 goal = "Use one sixth on each edge for visibility and the last connection at a clean six-edge cut. Select the boundary colors after the prices."
 known = "On an atom with six distinct interior ports, two sums across all boundary colors suffice. The exterior can pay for one selected conflict after root deletion. Each necessary new edge changes one bit in a common code for that coloring. With the full remaining budget, the interior split threshold is two thirds for arbitrary minority pairs and five sixths for the six choices from two triples."

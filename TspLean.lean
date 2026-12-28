@@ -314,6 +314,7 @@ import TripleLines.JoinedTours
 import TripleLines.FactorRank
 import PortStars.Seeds
 import TurnMix.Tours
+import FactorBridges.Tours
 import TurnJoins.Budget
 import TurnJoins.Tours
 import LinkPairs.Triples

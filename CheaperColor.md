@@ -59,6 +59,10 @@ For example, a negative price reduces the cost of a change at a specified vertex
 A counterexample must violate the inequality for all subsets with the same two price tables.
 [Independent choices can cost too much](ProofAttempts.md#independent-changes-on-one-euler-circuit) on an infinite family of simple bipartite graphs.
 
+**[Lean proof with three sets of changes](FactorBridges/Tours.lean).** On a quartic atom, select alternate edges of the circuit.
+If they form at most three cycles, [two doubled connectors](FactorBridges/README.md#why-two-connectors-suffice) suffice for the first walk.
+The remaining two walks give the exact quotas and mean edge use of two thirds.
+
 ## Why the choice of color is sufficient
 
 A row is a connected spanning walk with even degrees. Each edge has multiplicity zero, one or two.

@@ -1676,6 +1676,36 @@ class ResearchTests(unittest.TestCase):
                 "Construct visible laws for each signed price test",
             ),
             (
+                "three fixed tours from an alternating factor with at most three cycles",
+                "RailBridge.FactorBridges.three_tours",
+                "Three walks always suffice on a simple bipartite quartic graph",
+                "Allow arbitrarily many cycles in both factors",
+            ),
+            (
+                "three walks give odd total use twice to every pair from opposite factors",
+                "RailBridge.FactorBridges.three_walks",
+                "Three walks always suffice on a simple bipartite quartic graph",
+                "Allow arbitrarily many cycles in both factors",
+            ),
+            (
+                "partition an even graph with four exceptional vertices and a cut that splits them in pairs",
+                "RailBridge.FactorBridges.four_tips",
+                "Three walks always suffice on a simple bipartite quartic graph",
+                "Allow arbitrarily many cycles in both factors",
+            ),
+            (
+                "divide the residual copies after two doubled connectors join the cycles",
+                "RailBridge.FactorBridges.divide_left",
+                "Three walks always suffice on a simple bipartite quartic graph",
+                "Allow arbitrarily many cycles in both factors",
+            ),
+            (
+                "one Euler circuit three sets of changes from three alternating cycles",
+                "RailBridge.FactorBridges.three_changes",
+                "Three walks always suffice on a simple bipartite quartic graph",
+                "Allow arbitrarily many cycles in both factors",
+            ),
+            (
                 "one budget for initial visibility and the last repair across all boundary colorings",
                 "RailBridge.ShorePrice.pooled_budget",
                 "The marked pair frequencies leave one twelfth on each edge after visibility",

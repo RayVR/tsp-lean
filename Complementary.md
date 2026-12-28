@@ -14,7 +14,7 @@
 | Which graphs have direct price bounds? | [Cubic line graphs](#prices-on-cubic-line-graphs) and [cubic networks](#connected-colors-on-cubic-networks) | Check the conditions on the root and the core. |
 | Do the size and rank bounds suffice? | [A sharp cut example](#why-the-cycle-space-matters) | Incidence matrices with the same bounds can require a factor close to `3/2`. |
 | How does rank control repair costs? | [Partition ranks](#a-rank-bound-without-an-order) | The bound controls both colors at once. |
-| Can three walks suffice? | [A prescribed first tour](#three-tours-with-a-prescribed-first-tour) | A construction under extra hypotheses. [Three can fail](BipartiteWalks.md) in general. |
+| Can three walks suffice? | [One factor with at most three cycles](FactorBridges/README.md) or [a prescribed first tour](#three-tours-with-a-prescribed-first-tour) | On a quartic atom the first result controls all pairs from opposite factors. [Three can fail](BipartiteWalks.md) in general. |
 | Which calculations are separate from Lean? | [Exact checks](#exact-checks) | These results concern specific inputs. |
 
 In a 4-regular, 4-edge-connected loopless multigraph, give each edge copy weight one half.
