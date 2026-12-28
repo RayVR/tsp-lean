@@ -1670,6 +1670,36 @@ class ResearchTests(unittest.TestCase):
                 "Choose the rows and their vertex weights together",
             ),
             (
+                "exact tour gap at logarithmic girth for a uniform optimal point",
+                "RailBridge.GirthTours.sharp",
+                "Large girth alone gives a ratio near one for uniform optimal points",
+                "Pay for the joins across sparse cuts",
+            ),
+            (
+                "test four thirds at logarithmic girth with sparse cuts",
+                "RailBridge.GirthTours.logarithmic_test",
+                "Large girth alone gives a ratio near one for uniform optimal points",
+                "Pay for the joins across sparse cuts",
+            ),
+            (
+                "expander tests at degrees one more than a prime",
+                "SymmetricLimits.prime_degrees",
+                "Large girth alone gives a ratio near one for uniform optimal points",
+                "Pay for the joins across sparse cuts",
+            ),
+            (
+                "a strict metric on lifted cities with the same LP optima and a specified tour ratio",
+                "RailBridge.GirthTours.positive_lift",
+                "Large girth alone gives a ratio near one for uniform optimal points",
+                "Pay for the joins across sparse cuts",
+            ),
+            (
+                "a uniform bipartite lift with large girth and the same cost for all symmetric tables",
+                "RailBridge.GirthTours.girth_lift",
+                "Large girth alone gives a ratio near one for uniform optimal points",
+                "Pay for the joins across sparse cuts",
+            ),
+            (
                 "four thirds when a sparse set meets all cycles of length at most six",
                 "RailBridge.GirthTours.cover_six",
                 "A sparse set can meet all squares of the complete bipartite regions",

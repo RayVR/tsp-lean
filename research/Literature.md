@@ -21,6 +21,24 @@ The [endpoint sum](../GirthTours/Endpoints.lean) uses all factors of the full gr
 The [Cartesian product example](../GirthTours/ShortCycles.md#squares-at-all-cities) uses [Morgenstern, Theorem 4.13(b)](https://www.cs.ubc.ca/sites/default/files/tr/1991/TR-91-11.pdf#page=16).
 The Lean theorem requires no spectral bound.
 
+[Wang, Theorem 7.5](https://zenodo.org/records/24630526/files/Wang-Fixed-Terminal-Metric-TSP.pdf#page=17) retains the gap on cubic bipartite supports of arbitrarily large girth.
+The [uniform lift](../GirthTours/Lift.lean) keeps degree and minimum cut $2d$ and edge weight $1/d$.
+The [sharp ratios](../GirthTours/Logarithmic.lean) require even $d$ and specified pieces.
+The [written proof](../GirthTours/Logarithmic.md#the-graph-input) uses the girth and eigenvalue estimates in Morgenstern's theorem above for $2d-1$ an odd prime power.
+The [degree restriction](../GirthTours/PrimeDegrees.lean) in the expander test uses Dirichlet's theorem in Lean.
+
+## Joint distributions at a cut
+
+*L1 Embeddings of Graphs of Bounded Treewidth* (23 September 2026), Lemma 2.2, joins compatible measures on adjacent bags.
+It preserves the joint law on the intersection. Its distance estimate concerns separation by cuts.
+A bound on distortion gives no specific price for the repair of a disconnected color.
+
+In [the four-edge construction](../TurnJoins/README.md#four-states-at-a-cut), the common law uses four states up to exchange of colors.
+The [reserve estimate](../TurnJoins/Reserve.lean) controls a separate cost.
+For a [six-edge cut](../SixPortRepairs.md), the repair estimate assumes visibility.
+The [three representatives](../BoundaryPrices/Six.lean) preserve minima for fixed prices.
+[Compatibility with fixed probabilities](../BoundaryFlags.md) requires a different test.
+
 ## Metric extensions and deletion
 
 [Goemans and Bertsimas, Theorem 5](https://www.mit.edu/~dbertsim/papers/ApproximationAlgorithms/Survivable%20networks%2C%20LP%20relaxations%20and%20the%20parsimonious%20property.pdf#page=8) give monotonicity of the Held–Karp value under deletion.

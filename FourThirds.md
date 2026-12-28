@@ -26,6 +26,30 @@ The half-integral statement adds one condition. Each entry of `2x` must be a nat
 For three or more cities the cut on two cities gives `x(i,j) ≤ 1`.
 Thus the possible edge weights are `0, 1/2, 1`.
 
+## Which estimates survive a join?
+
+The cost of a join is a common issue for the two conjectures.
+The [ratio approaches one](GirthTours/README.md) at large girth with a fixed expansion bound.
+Without this bound, [logarithmic girth](GirthTours/Logarithmic.md) permits a ratio near four thirds at degree four.
+Most of the cost can occur on the edges between pieces.
+
+* **Inside a piece.** The [six factors](FactorSwaps/SixFactors.md) permit six-cycles with common edges.
+  The proof counts the components in all six factors together. The theorem needs small shores at cuts of sizes four, six and eight.
+* **At four edges.** The [four-state law](TurnJoins/README.md#four-states-at-a-cut) includes the constant state and the three splits.
+  Agreement on this law permits repeated joins of the specified pieces.
+  A [second estimate](TurnJoins/README.md#why-the-repair-budget-survives) pays for the joins with a repair allowance of `199/1200` for each edge.
+* **At six edges.** With fixed prices and colors, [three interior choices](Complementary.md#three-interior-choices-at-a-six-edge-cut) suffice for a clean cut.
+  For prescribed state probabilities, [the flag theorem](BoundaryFlags.md) gives the cost.
+  The [one-sixth allowance](SixPortRepairs.md) for six visible choices excludes the cost to make the components visible.
+* **With a common budget.** In [two cubic blocks](CubicLinks/README.md#why-the-internal-budgets-fail) each internal budget fails for the specified rows.
+  Six links suffice for the joint repair.
+  For [a network of these blocks](CubicLinks/README.md#the-exact-test-on-a-network), each partition into `m` groups needs `6(m−1)` available links or more.
+
+**A test of the limit.** The [four-block atom](Complementary.md#sharp-rooted-allowance-on-four-blocks) has twelve links.
+With one color for all links, these six factors need eighteen. Thus the doubled repair test fails for these factors.
+[Other color choices](BranchRows/SixPrices.lean) give the two rooted price inequalities on that graph.
+The general clean six-edge cut remains open. The color choice must permit visibility and a final repair with the same allowance.
+
 ## A common space for the two optima
 
 The [binary matrix formulation](Hamming.md) uses the same target and the same step costs for each optimum.
@@ -70,6 +94,11 @@ The full test permits squares and arbitrarily large $K$ for each $d$.
 A [sparse set of edges](GirthTours/ShortCycles.md) can cover the short cycles.
 If it meets all cycles of length at most six, let $b$ bound its degree.
 For $d\ge5$, $46b+1\le d$ and $16K\le(d-b)^2$, [one list of $6d$ tours](GirthTours/ShortCycles.lean) gives four thirds.
+
+[Logarithmic girth alone](GirthTours/Logarithmic.md) permits all ratios between one and four thirds at degree four.
+The [Lean proof](GirthTours/Logarithmic.lean) has one [external input](GirthTours/Logarithmic.md#the-graph-input) on the pieces.
+The cost can occur mainly on the joins.
+For general four thirds the [expander test at degrees one more than a prime](GirthTours/PrimeDegrees.lean) suffices at all sufficiently large such degrees.
 
 At degree four an [exact theorem](TenCutTours.lean) gives twelve tours on a class of bipartite graphs.
 The [cut hypotheses](TenCutTours.md#which-cuts-count) allow unbounded numbers of cyclic shores of width ten.

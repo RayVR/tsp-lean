@@ -40,6 +40,10 @@ Two [projective planes](GirthTours/README.md#a-limit-at-girth-six) show why the 
 The [joint price](GirthTours/Cover.lean) counts the ends of the selected edges at vertices of high paid degree.
 Deletion can give more than one component. The degree and expansion tests apply to the full graph.
 
+**[Sparse cuts](GirthTours/Logarithmic.md).** At degree four, logarithmic girth permits each ratio between one and four thirds if `K` has no upper bound.
+The [conditional proof](GirthTours/Logarithmic.lean) uses a [published graph theorem](GirthTours/Logarithmic.md#the-graph-input).
+The [restriction to degrees one more than a prime](GirthTours/PrimeDegrees.lean) in the expander test needs no such hypothesis.
+
 **[A test at degree four](ThreeLines.md#the-expander-test).**
 Even when all cuts with at least two cities on each side have size at least six, the two cubic cut conditions can fail for every coloring.
 [Two insertions](TripleLines/Expanders.lean) force this conflict and increase `K` by at most three.

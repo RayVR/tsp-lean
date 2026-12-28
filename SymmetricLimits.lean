@@ -190,7 +190,7 @@ theorem strict_gap_iff_shared {ρ : ℝ} (hρ : 0 ≤ ρ) :
       rw [hobjective]
       exact hgap a l htour
 
-private theorem objective_cost_id {V : Type} [Fintype V] [DecidableEq V]
+theorem objective_cost_id {V : Type} [Fintype V] [DecidableEq V]
     (c x : V → V → ℝ) (A : ℝ) (hx : FractionalCuts.SubtourFeasible x) :
     FractionalCuts.objective (DirectedProjection.cost id c A) x =
       A * FractionalCuts.objective c x + Fintype.card V := by

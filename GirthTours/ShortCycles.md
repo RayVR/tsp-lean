@@ -109,3 +109,7 @@ The two sufficient conditions above cannot apply to these regions.
 For the [two cyclic orders](../ExpanderTours.md#the-graph-and-its-projections), select a region away from the root.
 Its internal edges remain intact in each copy.
 The deletion hypothesis fails. This gives no lower bound on tour cost.
+
+The [replacement proof](Logarithmic.md) permits a different region with large girth.
+Even without the dense regions the tour ratio can stay near four thirds.
+This construction has no common expansion bound.

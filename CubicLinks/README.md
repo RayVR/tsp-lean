@@ -73,7 +73,7 @@ For each partition into $m$ nonempty groups of blocks, the number of available l
 
 $$
 a ≥ 6(m-1).
-$
+$$
 
 Available links are those outside $Z$. The [quotient proof](Quotient.lean) uses this condition.
 The [cut proof](Cuts.lean) gives minimum cut four in the full graph.
@@ -83,6 +83,11 @@ The [network theorem](Two.lean) gives the same walks and tour bound.
 Necessity also holds without the deletion assumption.
 Pay only for links between groups. Each of the three factors without links has $m$ or more parts.
 No claim of necessity applies to other tour laws.
+
+**[Four blocks](../Complementary.md#sharp-rooted-allowance-on-four-blocks).** Color each copy of the complete bipartite graph with three vertices in each class by three matchings.
+Each pair gives a Hamiltonian cycle. Give all twelve links the fourth color.
+The partition into single blocks needs eighteen available links.
+Thus this choice fails even without protection. The [rooted construction](../BranchRows/SixPrices.lean) permits different colors on the links.
 
 ### How the exterior pays
 

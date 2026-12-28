@@ -297,7 +297,8 @@ analogy = ["JoinProjection.lean", "RailBridge.SharedJoins.projected_tour", "Bina
 goal = "Prove four thirds with arbitrarily small error on sufficiently large simple bipartite expander families of degree and minimum cut 2d. The threshold may depend on the expansion rate and the error."
 known = "At degree four the asymptotic bound is equivalent to exact half-integral four thirds. The bounds for all sufficiently large even degrees give general four thirds. Two cyclic orders preserve any strict gap at all multiples of the original order with a fixed expansion rate. For each expansion rate and each positive error, one girth threshold gives a ratio within that error of one for all even degrees from four."
 missing = "The tour ratio on expander families remains open. A single lower bound on the expansion rate would miss some families."
-test = "The joint cubic cut test fails on some expanders. Can a mixture of complementary pairs retain low mean vertex weights without a girth bound?"
+test = "Large girth alone permits ratios near four thirds if the expansion rate can decrease. Can a joint price estimate control the cost between large pieces when short cycles occur?"
+reduces = ["Sharp uniform gaps at logarithmic girth"]
 guide = "ExpanderTours.md#the-theorem"
 terms = "uniform edge expansion rate expander families asymptotic tour ratio simple bipartite regular quartic graphs small error epsilon fixed gap two cyclic orders conjugate Hamilton cycles copies root edges shifts lift minimum cut"
 techniques = ["connectivity", "substitution"]
@@ -1310,6 +1311,27 @@ proofs = [
 ]
 analogy = ["LinkPairs/Parallel.lean", "RailBridge.SixBlock.OtherColor.rank", "A charge on whole links with parallel witnesses also bounds the quotient price."]
 
+[questions."Sharp uniform gaps at logarithmic girth"]
+goal = "Establish the asymptotic tour bound at logarithmic girth when the expansion constant can grow with the order."
+known = "At degree four each exact ratio between one and four thirds occurs on arbitrarily large bipartite graphs of logarithmic girth. The uniform point is optimal for a strict metric. The result extends to even denominators d with 2d−1 a prime power. The Lean implication assumes the pieces. The written proof supplies them by a graph theorem of Morgenstern. The restriction to degrees one more than a prime in the expander test is unconditional."
+missing = "Pay for the joins across sparse cuts while the prices can concentrate on the external edges. The bound at four thirds remains open."
+test = "For each cut of size 2d, can the costs of the full joint boundary law and of internal connectivity use the same allowance? Start with d equal to two."
+guide = "GirthTours/Logarithmic.md#exact-gaps-on-uniform-supports"
+terms = "logarithmic girth log order sparse cuts ratio near four thirds gap uniform optimum exact smallest denominator strict metric sharp prime degrees one more than a prime progression test replacement twins ports bipartite lift large pieces expansion rate variable"
+techniques = ["connectivity", "substitution"]
+limits = ["Large girth alone gives a ratio near one for uniform optimal points", "A sparse set can meet all squares of the complete bipartite regions"]
+proofs = [
+  ["GirthTours/Logarithmic.lean", "RailBridge.GirthTours.sharp", "Conditional exact gaps on uniform optimal points at logarithmic girth with the smallest possible denominator."],
+  ["GirthTours/Logarithmic.lean", "RailBridge.GirthTours.logarithmic_test", "An asymptotic test at logarithmic girth suffices with the same hypothesis on the pieces."],
+  ["GirthTours/PrimeDegrees.lean", "SymmetricLimits.prime_degrees", "Expander tests at large degrees one more than a prime suffice for general four thirds."],
+  ["GirthTours/Prices.lean", "RailBridge.GirthTours.positive_lift", "Strict metric with a specified tour ratio and the same set of LP optima on the lifted cities."],
+  ["GirthTours/Lift.lean", "RailBridge.GirthTours.girth_lift", "A bipartite lift preserves girth and the cost of each symmetric table with zero diagonal."],
+  ["GirthTours/Replacement.lean", "RailBridge.GirthTours.replacement_girth", "Count two ports for each external edge to preserve girth after replacement."],
+  ["GirthTours/Logarithmic.lean", "RailBridge.GirthTours.large_lift", "The order constant depends only on the number of base cities."],
+  ["UniformLift.lean", "RailBridge.Join.twin_graph", "Make two vertices for each city before the uniform lift."],
+]
+analogy = ["FixedLift/Exact.lean", "FundamentalMatch.exact_ratio", "Consecutive copies of each city preserve all restrictions on the grid of optimal points."]
+
 [questions."Tours with a sparse set of edges on short cycles"]
 goal = "Pay for short cycles on expanders of degree and minimum cut 2d. Retain all edges in the factors for the tours."
 known = "Select at most b incident edges at each city. Meet all cycles of length at most six. If d ≥ 5, 46b+1 ≤ d and 16K ≤ (d−b)², one list of 6d tours gives four thirds. A cover up to length 2L permits a ratio of 1+2/L with sufficient degree and expansion. The graph after deletion can be disconnected."
@@ -1338,7 +1360,7 @@ test = "The endpoint estimate permits a sparse set of edges that meets the short
 guide = "GirthTours/README.md#one-threshold-for-all-degrees"
 terms = "one common girth threshold all even degrees large degree expansion rate high girth arbitrary denominators uniform near one ratio expander families six linear degree threshold protects specified edges joint repair price factor width minimum shore tree growth radius exponential"
 techniques = ["connectivity", "parity"]
-limits = ["Girth six suffices for factor width at all expansion rates"]
+limits = ["Girth six suffices for factor width at all expansion rates", "Large girth alone gives a ratio near one for uniform optimal points"]
 proofs = [
   ["GirthTours/Limits.lean", "RailBridge.GirthTours.near_one", "The tour ratio approaches one at large girth with the same threshold for all even degrees from four."],
   ["GirthTours/Limits.lean", "RailBridge.GirthTours.girth_six", "At girth six a linear degree threshold gives four thirds minus two divided by the order."],
@@ -3259,6 +3281,15 @@ failure = "Agreement at the four ports forces the two samples to agree. The rank
 remains = "Other distributions remain possible. The rank test after deletion of one root suffices for the inserted piece."
 techniques = ["connectivity", "substitution", "parity"]
 evidence = "Lean proof of no_coupling in RootRankLoss.lean."
+
+[obstructions."Large girth alone gives a ratio near one for uniform optimal points"]
+status = "Refuted"
+assumptions = "Consider simple bipartite graphs of degree and minimum cut four. Give each edge weight one half. Permit a different expansion constant at each order."
+witness = "GirthTours/Logarithmic.md#two-roles-for-expansion"
+failure = "A piece of unbounded order can have only four exits. The joins can have most of the cost. Even at logarithmic girth the exact tour ratio can approach four thirds."
+remains = "For each fixed expansion rate one girth threshold gives a ratio near one for all even degrees from four. The unrestricted upper bound of four thirds remains open."
+techniques = ["connectivity", "substitution"]
+evidence = "Lean proof from specified pieces in GirthTours/Logarithmic.lean. Written construction of the pieces by Theorem 4.13(b) of Morgenstern."
 
 [obstructions."A sparse set can meet all squares of the complete bipartite regions"]
 status = "Refuted"

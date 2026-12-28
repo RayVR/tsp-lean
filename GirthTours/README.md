@@ -17,6 +17,9 @@ $$
 
 A single list of tours works for each symmetric metric. The graph need not be bipartite.
 
+For variable $K$, [logarithmic girth](Logarithmic.md) permits all ratios between one and four thirds at degree four.
+The [Lean lower bound](Logarithmic.lean) uses a [graph existence result](Logarithmic.md#the-graph-input) from the literature.
+
 **[Finite bound](Expanders.lean).** Let $L\ge3$ be a lower bound on the girth.
 Select an integer $r\ge0$ such that
 
