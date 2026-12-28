@@ -26,6 +26,14 @@ The half-integral statement adds one condition. Each entry of `2x` must be a nat
 For three or more cities the cut on two cities gives `x(i,j) ≤ 1`.
 Thus the possible edge weights are `0, 1/2, 1`.
 
+## What if three times the point is integral?
+
+A [binary tree of tight cuts](ThirdCuts/README.md) suffices at arbitrary depth.
+Each edge copy of `3x` occurs in four of nine connected even spanning subgraphs.
+The [same nine tours](ThirdCuts/Tours.lean) have total cost at most `12 c·x` for each symmetric metric.
+The proof preserves a choice for two children at each split.
+It requires the tree and the denominator condition.
+
 ## What if one factor has few cycles?
 
 On a loopless quartic atom, [three walks](FactorBridges/README.md) suffice if one factor has at most three cycles.

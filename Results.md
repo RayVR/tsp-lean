@@ -660,6 +660,9 @@ The [price induction](PriceAtoms.lean) also needs a result on nonbipartite atoms
 
 ### Tight chains
 
+- [Nine fixed tours](ThirdCuts/README.md) give four thirds on a tree of tight cuts for weights in thirds.
+  Each copy of `3x` occurs four times before shortcuts. [Lean checks](ThirdCuts/Tours.lean) the result at arbitrary depth.
+
 - [Binary trees of tight cuts](BinaryCuts.md) give a distribution of auxiliary graphs.
   The [price test on 134 vertices](LadderPrices.md) excludes a separate guarantee for every graph.
   The [sharp probability of contact](BinaryCuts.md#how-often-must-a-central-pair-be-missing) tends to zero on a family with three paths.

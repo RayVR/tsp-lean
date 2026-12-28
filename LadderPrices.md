@@ -19,6 +19,7 @@ The second graph has cuts of size three.
 Half its edge table violates a subtour inequality.
 The four-thirds conjecture remains open.
 The [ordered-chain theorem](Spine.md) uses different assignments.
+For integral `3x`, [nine walks](ThirdCuts/README.md) use the copies of the point directly.
 
 ## The graph on 106 vertices
 

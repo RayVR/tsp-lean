@@ -2055,9 +2055,33 @@ proofs = [
 ]
 analogy = ["HalfFace14.lean", "HalfFace14.middle_not_half_extreme_hull", "The tight equalities on a segment also show where the next decomposition fails."]
 
+[questions."Nine tours for weights in thirds on a tree of tight cuts"]
+goal = "Give one law of connected even walks for a subtour point on a trivalent tree of tight cuts, with mean use at most four thirds of the point."
+known = "When three times the point is integral, nine fixed tours suffice at arbitrary depth. Each copy occurs in four walks before shortcuts. A single tree suffices."
+missing = "Handle arbitrary denominators on the same trees. At each split one new group must work for two prescribed divisions."
+test = "Replace the twelve patterns by distributions on even boundary sets. Can the two child distributions share one choice on the new contacts?"
+guide = "ThirdCuts/README.md#the-theorem"
+terms = "third integral trivalent binary tree tight cuts weights in thirds three times the point nine walks tours arbitrary depth twelve boundary patterns groups of three six contacts each edge copy four uses both children strict cycle cuts"
+techniques = ["parity", "connectivity", "decomposition"]
+limits = ["A separate two-thirds law works on each auxiliary graph", "Both sides can always use the same contact pair"]
+proofs = [
+  ["ThirdCuts/Tours.lean", "RailBridge.ThirdCuts.nine_tours", "Nine tours for weights in thirds on a binary tree of tight cuts."],
+  ["ThirdCuts/Tours.lean", "RailBridge.ThirdCuts.nine_walks", "Nine walks with four uses of each copy on a tree of cuts of size six."],
+  ["ThirdCuts/Tours.lean", "RailBridge.ThirdCuts.cycle_nine_tours", "Third integral points with strict cycle cuts give nine fixed tours."],
+  ["ThirdCuts/Joint.lean", "RailBridge.ThirdCuts.joint", "One contact triple for both children in all twelve boundary patterns."],
+  ["ThirdCuts/Tours.lean", "RailBridge.ThirdCuts.four_thirds", "Four thirds at arbitrary depth when three times the point is integral."],
+  ["ThirdCuts/Exchange.lean", "RailBridge.ThirdCuts.exchange", "Check the 25 local choices at each pattern."],
+  ["ThirdCuts/Patterns.lean", "RailBridge.ThirdCuts.frame_even", "A row meets the boundary an even number of times."],
+  ["ThirdCuts/Alignment.lean", "RailBridge.ThirdCuts.position", "Normalize the two marks on the same new group."],
+  ["ThirdCuts/Division.lean", "RailBridge.ThirdCuts.start", "The initial pattern meets all nine rows."],
+  ["ThirdCuts/Shore.lean", "RailBridge.ThirdCuts.triples", "Three boundaries of size six give three sets of three contacts."],
+  ["ThirdCuts/Tree.lean", "RailBridge.ThirdCuts.tree", "Extend the states through each internal node."],
+]
+analogy = ["SixTreeCycles.lean", "CutParityLaw.Six.cycle_three_tours", "At half-integral cycle cuts use three tours and save twice the cost of one prescribed positive edge."]
+
 [questions."Tight chains and contacts"]
 goal = "Extend the tour bound from ordered chains and two sides with two arms each to more branches of tight cuts."
-known = "Correlated assignments and parity corrections give a walk budget for the chain and the two-sided layout."
+known = "Correlated assignments and parity corrections give a walk budget for the chain and the two-sided layout. For weights in thirds, nine tours suffice on any binary tree of tight cuts."
 missing = "At a new split, the distributions of contacts must keep the inherited budgets on each side."
 test = "Follow each contact marginal through a second split. The two sides can use different pairs."
 guide = "Spine.md#two-orders-across-a-tight-cut"
@@ -3145,6 +3169,15 @@ remains = "A midpoint split need not end at vertices. An expansion can change th
 techniques = ["tight cuts", "convex decomposition"]
 evidence = "Lean"
 theorem = "HalfFace14.no_half_optimal_extreme"
+
+[obstructions."A separate two-thirds law works on each auxiliary graph"]
+status = "Refuted"
+assumptions = "Use the directed assignment of contacts on a binary tree. Ask for mean use at most two thirds on each arc of each sample."
+witness = "LadderPrices.md#positive-prices-with-no-limit-on-repetitions"
+failure = "On 134 vertices the minimum walk cost is 18478. The total price is 27716. A cut of size three prevents a half-integral subtour point."
+remains = "Work on the contact copies of the point directly or combine different assignments."
+techniques = ["matching", "parity"]
+evidence = "Written proof"
 
 [obstructions."Both sides can always use the same contact pair"]
 status = "Refuted"

@@ -6,6 +6,10 @@ A binary tree permits a pair of contacts to have **zero** uses in one walk.
 A construction that cannot omit a pair loses even on three paths.
 This page gives a written proof. The [ordered-chain result](Spine/Theorem.lean) has a Lean proof.
 
+The [nine-tour theorem](ThirdCuts/README.md) treats integral `3x` on the tree below.
+Lean verifies all [twelve patterns](ThirdCuts/Patterns.lean) and the [induction](ThirdCuts/Tree.lean).
+The proof uses the contacts of `3x` directly. Each copy occurs in four of the nine walks.
+
 ## From a real point to a graph
 
 Let `x` be a subtour point. Use a tree with the cities as leaves.

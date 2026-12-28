@@ -1676,6 +1676,36 @@ class ResearchTests(unittest.TestCase):
                 "Construct visible laws for each signed price test",
             ),
             (
+                "nine tours for weights in thirds on a binary tree of tight cuts",
+                "RailBridge.ThirdCuts.nine_tours",
+                "A separate two-thirds law works on each auxiliary graph",
+                "Handle arbitrary denominators on the same trees",
+            ),
+            (
+                "nine walks with four uses of each copy on a tree of cuts of size six",
+                "RailBridge.ThirdCuts.nine_walks",
+                "A separate two-thirds law works on each auxiliary graph",
+                "Handle arbitrary denominators on the same trees",
+            ),
+            (
+                "third integral points with strict cycle cuts give nine fixed tours",
+                "RailBridge.ThirdCuts.cycle_nine_tours",
+                "A separate two-thirds law works on each auxiliary graph",
+                "Handle arbitrary denominators on the same trees",
+            ),
+            (
+                "one contact triple for both children in all twelve boundary patterns",
+                "RailBridge.ThirdCuts.joint",
+                "A separate two-thirds law works on each auxiliary graph",
+                "Handle arbitrary denominators on the same trees",
+            ),
+            (
+                "four thirds at arbitrary depth when three times the point is integral",
+                "RailBridge.ThirdCuts.four_thirds",
+                "A separate two-thirds law works on each auxiliary graph",
+                "Handle arbitrary denominators on the same trees",
+            ),
+            (
                 "three fixed tours from an alternating factor with at most three cycles",
                 "RailBridge.FactorBridges.three_tours",
                 "Three walks always suffice on a simple bipartite quartic graph",

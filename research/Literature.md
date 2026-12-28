@@ -518,6 +518,10 @@ Compare the [six trees and joins](../SixTreeLaw.lean) and [three fixed tours wit
 The [internal rule](../TripleQuotient.lean) also permits larger quotients.
 The assumption at each child concerns three connected rows with specified boundary parities.
 
+The [nine-tour result](../ThirdCuts/README.md) uses integral `3x` and one tree of tight cuts.
+The [two divisions](../ThirdCuts/Joint.lean) have one common triple of new contacts.
+Each contact copy occurs four times. The proof requires no decomposition into half-integral points.
+
 [Woodall's exchange theorem](https://doi.org/10.1016/0095-8956(74)90067-7) gives a simultaneous exchange for two bases.
 For two trees this supplies the [connected extension](../SixTreeExchange.lean).
 Compare the choice of six parities, the [permutation of the rows](../SixTreePorts.lean) and the [substitution](../SixTreeBlocks.lean).
