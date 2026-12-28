@@ -1676,6 +1676,36 @@ class ResearchTests(unittest.TestCase):
                 "Construct visible laws for each signed price test",
             ),
             (
+                "three fixed tours when a cut of sixteen edges separates arbitrarily large shores",
+                "RailBridge.SparseCuts.three_tours",
+                "Three walks always suffice on a simple bipartite quartic graph",
+                "Allow cuts of size six between large shores",
+            ),
+            (
+                "exact turns on opposite factors without an expansion bound",
+                "RailBridge.SparseCuts.three_walks",
+                "Three walks always suffice on a simple bipartite quartic graph",
+                "Allow cuts of size six between large shores",
+            ),
+            (
+                "choose connectors when conflicts can involve many edges at once",
+                "RailBridge.SparseCuts.select",
+                "Three walks always suffice on a simple bipartite quartic graph",
+                "Allow cuts of size six between large shores",
+            ),
+            (
+                "one partition to bound blocked edges after deletions",
+                "RailBridge.SparseCuts.regions",
+                "Three walks always suffice on a simple bipartite quartic graph",
+                "Allow cuts of size six between large shores",
+            ),
+            (
+                "protect core cuts for every subset of the connectors",
+                "RailBridge.SparseCuts.choose",
+                "Three walks always suffice on a simple bipartite quartic graph",
+                "Allow cuts of size six between large shores",
+            ),
+            (
                 "fixed tours for arbitrary visits on two factors of squares",
                 "RailBridge.SquareSwitch.Squares.tours",
                 "Any pair of factors works at width ten",

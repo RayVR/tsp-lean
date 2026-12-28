@@ -1834,6 +1834,35 @@ proofs = [
 ]
 analogy = ["BoundaryPrices/Product.lean", "RailBridge.ShorePrice.exists_product_representative", "A linear form also preserves the cheapest action against a fixed exterior."]
 
+[questions."Three walks on quartic graphs with sparse cuts"]
+goal = "Give three walks with exact turns for two factors with arbitrarily many cycles. Remove the expansion bound and allow cuts of size six."
+known = "At girth six, width ten for shores of size four and width sixteen for large shores suffice if cuts that miss the first factor are wide. A cut of size sixteen can have two arbitrarily large sides. One partition controls conflicts of arbitrary size."
+missing = "Allow cuts of size six between large shores. The first factor still needs very wide cuts."
+test = "Can a different order of choice protect narrow cuts that contain many candidate connectors?"
+guide = "SparseCuts/README.md#the-theorem"
+terms = "three walks arbitrary cycles opposite factors rare cuts without expansion bounds blocked edges many conflicts at once arbitrary simplicial complex topological selection connectors distant edges disjoint neighborhoods size sixteen core cuts remaining vertices turns paths"
+techniques = ["connectivity", "parity", "decomposition"]
+limits = ["Three walks always suffice on a simple bipartite quartic graph", "One whole alternating color in each row suffices"]
+proofs = [
+  ["SparseCuts/Tours.lean", "RailBridge.SparseCuts.three_tours", "Three fixed tours when a cut of sixteen edges separates arbitrarily large shores."],
+  ["SparseCuts/Walks.lean", "RailBridge.SparseCuts.three_walks", "Exact turns on opposite factors without an expansion bound."],
+  ["SparseCuts/Selection.lean", "RailBridge.SparseCuts.select", "Choose connectors when conflicts can involve many edges at once."],
+  ["SparseCuts/Regions.lean", "RailBridge.SparseCuts.regions", "One partition to bound blocked edges after deletions."],
+  ["SparseCuts/Choose.lean", "RailBridge.SparseCuts.choose", "Protect core cuts for every subset of the connectors."],
+  ["SparseCuts/Tours.lean", "RailBridge.SparseCuts.common_changes", "Changes on one cap circuit that work at all prices."],
+  ["SparseCuts/Local.lean", "RailBridge.SparseCuts.at_pair", "Cut bounds after deletion of the ends of one edge."],
+  ["SparseCuts/Bare.lean", "RailBridge.SparseCuts.bare", "Three original edges in a singleton cut give at least four copies."],
+  ["SparseCuts/Singleton.lean", "RailBridge.SparseCuts.single_full", "A cut with one core vertex has at least five copies before parity."],
+  ["SparseCuts/Keep.lean", "RailBridge.SparseCuts.keep", "Insertion of a distant edge preserves the cut bounds."],
+  ["SparseCuts/Split.lean", "RailBridge.SparseCuts.small", "A cut in the new core gives a cut of width seven or less in the old core."],
+  ["SparseCuts/Zone.lean", "RailBridge.SparseCuts.within", "A ball stays inside a region if it misses all boundary edges."],
+  ["SparseCuts/Pieces.lean", "RailBridge.SparseCuts.pieces", "Separate the boundaries of two components."],
+  ["SparseCuts/Pivot.lean", "RailBridge.SparseCuts.fill_of_free", "Remove minimal obstructions to one pivot."],
+  ["SparseCuts/Block.lean", "RailBridge.SparseCuts.exchange", "Every element of a minimal obstruction can act as the pivot."],
+  ["SparseCuts/Face.lean", "RailBridge.SparseCuts.fill_face", "A link and deletion argument for binary chains."],
+]
+analogy = ["StableTrees/Bound.lean", "RailBridge.StableTrees.connection", "Pair conflicts and a sum of degrees suffice for separated edges."]
+
 [questions."Independent switches on two factors of squares"]
 goal = "Meet the quota on each turn in one law and retain the full four-edge reserve. Permit six-edge cuts and arbitrarily many short cycles."
 known = "For two factors of squares on an atom, width eight for cuts disjoint from a fixed factor suffices. The tours permit arbitrary visits and path lengths. The mean repair cost for a mixed row is at most one sixteenth per paid edge."
@@ -1867,7 +1896,7 @@ analogy = ["TripleLines/Tours.lean", "RailBridge.PairRank.SixRows.rank", "The sa
 goal = "Give three connected even walks with exact edge counts and two changes for each pair from opposite factors. Permit any number of cycles in each factor."
 known = "On a quartic expander one girth threshold works for every pair of complementary factors. At girth four, a bound on the cuts of each factor suffices on atoms. The second factor needs only width eight."
 missing = "Permit narrow cuts of the first factor without a bound on its number of cycles. Proper four-edge cuts can require a longer list."
-test = "Can a choice of connectors keep four edges on each cut of the core without a distance bound? Allow the first walk to change on short cycles."
+test = "A single partition can protect cuts without expansion if large shores have sixteen exits. Can it also protect cuts of width six?"
 guide = "StableTrees/README.md#the-theorem"
 terms = "stable spanning tree forbidden pairs topological Hall matroid simplicial complex homology binary chains widely separated matching connectors three walks arbitrary cycles alternating factors prescribed turns quartic expanders girth threshold three fixed tours any path lengths"
 techniques = ["connectivity", "parity", "decomposition"]

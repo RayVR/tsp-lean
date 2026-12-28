@@ -48,6 +48,11 @@ The proof selects [separated connectors](StableTrees/Select.lean) and partitions
 The [three tours](StableTrees/Tours.lean) permit paths of arbitrary lengths in the expansion of the contracted graph.
 At girth four the proof needs lower bounds on cuts that miss a factor.
 
+[Three walks across sparse cuts](SparseCuts/README.md) permit unbounded ratios of shore size to cut size.
+A cut with sixteen edges can have two arbitrarily large sides.
+The theorem requires girth six, two cut bounds and a large width on cuts that miss the first factor.
+The [same three tours](SparseCuts/Tours.lean) work for all symmetric metrics.
+
 For [two factors of squares](SquareSwitch/README.md) on an atom, width eight for cuts that miss one fixed factor suffices.
 The [same list](SquareSwitch/Walks.lean) meets the quota on each pair of incident edges and saves four specified edges.
 The [tours](SquareSwitch/Tours.lean) permit arbitrary visits and path lengths.

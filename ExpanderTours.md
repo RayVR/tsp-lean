@@ -43,6 +43,8 @@ Deletion can give more than one component. The degree and expansion tests apply 
 **[Three tours at degree four](StableTrees/README.md).** For each fixed expansion bound, one girth threshold suffices for all pairs of complementary factors.
 The [exact turn counts](StableTrees/Walks.lean) permit arbitrary path lengths after a choice of alternate edges on each cap circuit.
 The [cut version](StableTrees/Tours.lean) also permits girth four. It requires wide cuts without edges of the first factor.
+The [three tours across sparse cuts](SparseCuts/README.md) allow a cut of width sixteen between two arbitrarily large shores.
+The proof uses girth six and two other cut conditions.
 
 **[Sparse cuts](GirthTours/Logarithmic.md).** At degree four, logarithmic girth permits each ratio between one and four thirds if `K` has no upper bound.
 The [conditional proof](GirthTours/Logarithmic.lean) uses a [published graph theorem](GirthTours/Logarithmic.md#the-graph-input).

@@ -15,6 +15,8 @@ The [component comparison](../SquareSwitch/Average.lean) gives the same four spa
 The [Lean argument](../StableTrees/Intersect.lean) uses binary chains and a nondecreasing supermodular deficit.
 The [degree sum](../StableTrees/Bound.lean) controls the loss at a pair of adjacent vertices in a conflict graph.
 Compare the [application](../StableTrees/README.md) to separated connectors and two simultaneous cut bounds for the residual walks.
+The [proof for conflicts of arbitrary size](../SparseCuts/Pivot.lean) uses deletion of a face and its link.
+The [application](../SparseCuts/README.md) preserves the core cuts after each subset of the connectors.
 The [infinite family](../StableTrees/README.md#two-unbounded-cycle-counts) uses the Cayley graph in [Morgenstern, Theorem 4.13(b)](https://www.cs.ubc.ca/sites/default/files/tr/1991/TR-91-11.pdf#page=16).
 The selection and tour theorems need no graph existence hypothesis.
 

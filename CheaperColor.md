@@ -66,6 +66,8 @@ The remaining two walks give the exact quotas and mean edge use of two thirds.
 The [same three-set bound](StableTrees/Tours.lean) holds for each fixed expansion bound at sufficiently large girth.
 The two alternating factors can have unbounded cycle counts.
 The [cut theorem](StableTrees/README.md#squares-through-each-vertex) also permits a square through each vertex.
+The [same quota without an expansion bound](SparseCuts/Tours.lean) permits a cut of size sixteen between large shores.
+It requires [wide cuts](SparseCuts/README.md) where the first factor has no edge.
 
 The [independent switches](SquareSwitch/README.md) give a common list for all turns on an atom with two factors of squares.
 Only cuts that miss a fixed factor need width eight.

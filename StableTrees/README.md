@@ -46,6 +46,9 @@ The [proof](Walks.lean) also permits these three conditions as an alternative to
 Here a nontrivial cut has two nonempty sides.
 Girth $4+Kw$ or more suffices for all three tests.
 The girth bounds the size of each nonempty union of factor cycles from below.
+
+A [different selection theorem](../SparseCuts/README.md) permits conflicts of arbitrary size.
+At girth six it replaces the expansion bound with cut conditions.
 For the first test, a shore with fewer vertices than the girth contains no cycle.
 The bound is large even for small $K$.
 
